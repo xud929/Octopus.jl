@@ -128,6 +128,44 @@ design (2026-11-21):
   builder; one compatibility testset pins every deprecated spelling (warns
   once, silent in the scope, same spec bit for bit, the thin kind tracking
   as `ns = 1` on CPU and CUDA) for as long as the code exists.
+- **S8 The scale is the bunch's, derived from the beam the task tracks
+  (owner, 2026-11-27).** `kbb = charge_weak * charge * npart * r0_weak *
+  mc2_weak / E0_weak` and `klum = npart * npart_weak / n_macro` fold the
+  TRACKED beam into the element, so typed into a spec they put a weak beam
+  and a run size into every machine snapshot
+  (`../history/weak_strong_machine_description_example_2026_11_27.md`,
+  section 3). The strong beam stores its scale in ONE of two forms. The
+  physics form, `charge` and `npart` of the strong bunch, lives on the
+  ELEMENT (`GaussianStrongBeamSpec`; a placement override reaches it), the
+  kernel it builds carrying no scale: the compile derives both numbers from
+  the factors `execute!(task, beam)` puts in scope (`_STRONG_BEAM_FACTORS`:
+  the beam's `charge`, `r0`, `mc2`, `E0` and `npart`, whether `npart` was
+  given, whether it carries a reference, `Beam.n_global` -- the WHOLE beam's
+  count, every rank's under a multi-process policy -- and the backend), with
+  the strong-strong task's R5 checks (a zero or non-finite factor on either
+  side refused by name; a reference-built beam without `npart` refused; a
+  flat one warned once), keys the task's compiled line on those factors when
+  the line holds such a beam (another beam recompiles; a scale-independent
+  line never does, as a knob-independent line does not recompile when a knob
+  moves), and records the resolved scales in the `:strong_beam_scale`
+  receipt of every `execute!`, beside the beam's factors. A compile with no
+  beam in scope (`compile_runtime(spec)` alone, `execute!` on a bare
+  representation) is refused by name with the remedy. The explicit form,
+  `kbb` with `klum` (default 1), is kept and not deprecated: kick scans and
+  unit tests need a scale without a physical beam (98 constructor sites of
+  the suite, the response study's `OCTOPUS_KBB_SCALE`), and it stays on the
+  kernel as every spec before S8 stored it. Both forms on one spec, or on the
+  element and its kernel (an override of `npart` on an explicit placement),
+  are two sources and refused. The products associate as the weak-strong
+  examples typed them (`q_w * q_s * N_s * r0 * mc2 / E0`), so a physics-form
+  spec compiles bit for bit to what those scripts computed; the strong-strong
+  R5 derivation associates `r0` before `npart` and is left alone. The
+  registry examples stay explicit, because the metadata validator compiles
+  them with no beam; the deprecated thin kind takes both forms. The
+  weak-strong `klum` divides by the beam's INITIAL whole count, as the scripts
+  always did, while the strong-strong task divides by the LIVE count
+  (`_strong_strong_luminosity_scales`): a convention difference recorded in
+  `../todo.md`, not resolved here.
 
 ## 3. Stages
 
@@ -141,7 +179,13 @@ design (2026-11-21):
    measured unchanged before and after on CPU threads, MPI and CUDA
    ([record](../history/strong_beam_element_stage2_2026_11_22.md)). `ns`
    stays required (owner).
-3. Nothing scheduled. Removing the deprecated spellings is the owner's
+3. Stage 3 (2026-11-27/28): S8, the derived scale -- the physics form on
+   both kinds, the compile keyed on the tracked beam, the receipt, the
+   refusals; the examples, the harness, the BBSCL comparison and the
+   profiling drivers moved to the physics form (bit for bit the same runs);
+   the machine-description example's snapshot rewritten without a run
+   quantity ([record](../history/strong_beam_derived_scales_2026_11_28.md)).
+4. Nothing scheduled. Removing the deprecated spellings is the owner's
    decision alone and is not planned; a turn-dependent offset through a
    scheduled task action (never the element) remains a candidate, as the
    turn-modulation design already provides for cavities.

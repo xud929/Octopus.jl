@@ -609,12 +609,26 @@ struct Beam{BTAG <: AbstractExecutionBackend, BPAR <: BeamParams, REP<:AbstractP
 	# task. The positional form records `true`: its caller built the
 	# `BeamParams` itself.
 	npart_given::Bool
+	# The WHOLE beam's macroparticle count: `length(rep)` for a beam one
+	# process holds, and under a multi-process policy the count every rank's
+	# shard was cut from (`Beam(n_global, policy::MultiProcessExecutionPolicy, ...)`),
+	# the same on every rank. Read by the strong beams' derived luminosity
+	# scale `klum = npart * npart_weak / n_macro` (design
+	# docs/design/strong_beam_element.md, S8), which must divide by the beam
+	# the macroparticles represent, not by this rank's share of it.
+	n_global::Int
 end
 
 # The two-field form every caller before 2026-11-26 wrote (the validation
 # scripts and the suite hold a few): no reference, `npart` taken as given.
 Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP) where {BTAG,BPAR,REP} =
     Beam{BTAG,BPAR,REP}(params, rep, nothing, true)
+# The four-field form: a beam one process holds whole, so the representation's
+# length is the whole beam's count. The shard copy
+# (`_shard_initialized_beam`) is the one construction that passes the count
+# explicitly, because its representation is this rank's slice.
+Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP, reference, npart_given::Bool) where {BTAG,BPAR,REP} =
+    Beam{BTAG,BPAR,REP}(params, rep, reference, npart_given, length(rep))
 
 coordinate_arrays(beam::Beam) = coordinate_arrays(beam.rep)
 coordinate_array(beam::Beam, dim::Integer) = coordinate_array(beam.rep, dim)
@@ -713,10 +727,15 @@ is refused by name since 2026-11-26 (R3 of
 bit what every script used to type, so a converted script's results do not
 move). `npart` is the one beam-level physical input: when a strong-strong
 task derives its kick scale from the beams (`kbb1`/`kbb2` not given on the
-solver), a reference-built beam without `npart` is refused by name before
-the first turn and a flat-keyword beam without it warns once per task (R5),
-because the default, the macro-particle count, makes the force the
-population's fraction too weak with nothing else saying so.
+solver), or a weak-strong line holds a strong beam in its physics form
+(`charge` and `npart` on the element, design S8 of
+`docs/design/strong_beam_element.md`: its kick coefficient and luminosity
+scale derived at compile from this beam's `charge`, `r0`, `mc2`, `E0`,
+`npart` and whole macroparticle count, `n_global`), a reference-built beam
+without `npart` is refused by name before the first turn and a flat-keyword
+beam without it warns once (R5), because the default, the macro-particle
+count, makes the force the population's fraction too weak with nothing else
+saying so.
 
 `reference = ref`, a [`ReferenceParticle`](@ref) (design
 `docs/design/machine_description.md`, D12), gives `charge`, `mc2` and `E0` at
@@ -816,7 +835,7 @@ _shard_initialized_beam(whole::Beam, ::Nothing) = whole
 function _shard_initialized_beam(whole::Beam{BTAG}, shard::UnitRange) where {BTAG}
     rep = _shard_rep(whole.rep, shard)
     return Beam{BTAG,typeof(whole.params),typeof(rep)}(whole.params, rep, whole.reference,
-                                                      whole.npart_given)
+                                                      whole.npart_given, whole.n_global)
 end
 
 """This rank's copy of `rep[range]`: a copy, not a view, so the whole beam the

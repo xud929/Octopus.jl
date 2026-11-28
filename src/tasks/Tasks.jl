@@ -1124,7 +1124,26 @@ same guard and refuse while execution is in progress.
 Returns `rep`.
 """
 execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
-    (execute!(task, beam.rep; turns=turns, start_turn=start_turn); beam)
+    (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam)) do
+         execute!(task, beam.rep; turns=turns, start_turn=start_turn)
+     end; beam)
+
+"""
+    _strong_beam_factors(beam::Beam) -> NamedTuple
+
+The tracked beam's factors of the strong beams' derived scales (design
+docs/design/strong_beam_element.md, S8), which `execute!(task, beam)` puts in
+scope (`_STRONG_BEAM_FACTORS`) for the line's compile: the weak beam's
+`charge`, `r0`, `mc2`, `E0` and `npart` as Float64, whether `npart` was given
+and whether the beam carries a reference (the R5 refusals), `n_macro`, the
+WHOLE beam's macroparticle count (`Beam.n_global`, every rank's under a
+multi-process policy), and the backend type. An isbits named tuple, so the
+compile cache compares it with `isequal`.
+"""
+_strong_beam_factors(beam::Beam{BTAG}) where {BTAG} = (
+    charge=Float64(beam.params.charge), r0=Float64(beam.params.r0), mc2=Float64(beam.params.mc2),
+    E0=Float64(beam.params.E0), npart=Float64(beam.params.npart), npart_given=beam.npart_given,
+    has_reference=beam.reference !== nothing, n_macro=beam.n_global, backend=BTAG)
 
 function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     _begin_tracking_task_mutation!(task,
@@ -1614,6 +1633,18 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
     # read from the compile cache `_runtime_entries` filled before this call.
     cached = task.runtime_entries_cache[]
     cached === nothing || _record_execution!(:tracking_line_binding, backend_type(policy), cached[6])
+    # The strong beams' scales this compile resolved (design S8) with the
+    # tracked beam's factors they came from: one receipt per execute! whose
+    # line holds a strong beam, like the turn-modulation receipt, carrying
+    # what the run used rather than what was requested.
+    if cached !== nothing && !isempty(cached[8])
+        f = cached[7]
+        _record_execution!(:strong_beam_scale, backend_type(policy),
+            (elements=cached[8],
+             weak=f === nothing ? nothing :
+                  (charge=f.charge, r0=f.r0, mc2=f.mc2, E0=f.E0, npart=f.npart, npart_given=f.npart_given),
+             n_macro=f === nothing ? nothing : f.n_macro))
+    end
     return nothing
 end
 
@@ -2124,19 +2155,34 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # recompiled line. Keying the cache on the record identity is what makes
     # that automatic rather than a footgun.
     record = _ensure_loss_record!(task, rep)
+    # The tracked beam's factors (design S8): a line holding a strong beam in
+    # the physics form compiles its kick and luminosity scales from them, so
+    # they are part of THAT line's compile key -- a task re-run on another
+    # beam recompiles -- and of no other line's: a scale-independent line does
+    # not recompile when the beam changes, as a knob-independent line does not
+    # when a knob moves (`experiences.md`).
+    factors = _STRONG_BEAM_FACTORS[]
+    scale_dependent = _has_derived_strong_beam(task.elements)
     cached = task.runtime_entries_cache[]
     if cached !== nothing
-        entries, knob_dependent, kepoch, sepoch, crecord, _ = cached
+        entries, knob_dependent, kepoch, sepoch, crecord, _, cfactors, _ = cached
         # Knob-dependent lines recompile when the knob epoch has moved, and any
         # line recompiles when a spec parameter was mutated in place
         # (post-construction knob binding), so both kinds of change reach this
         # task at its next execute!.
         ((!knob_dependent || kepoch == knob_epoch()) && sepoch == _spec_epoch() &&
-         crecord === record) && return _checked_beam_eltype(entries, rep)
+         crecord === record && (!scale_dependent || isequal(cfactors, factors))) &&
+            return _checked_beam_eltype(entries, rep)
     end
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
-    entries = _runtime_line_entries(task.elements)
+    # Every strong beam compiled under this scope appends the scale it
+    # resolved; the vector travels with the compiled entries for the per-run
+    # `:strong_beam_scale` receipt.
+    scales = Any[]
+    entries = Base.ScopedValues.with(_STRONG_BEAM_SCALE_LOG => scales) do
+        _runtime_line_entries(task.elements)
+    end
     # A ReferenceRamp sits last in the line, alone, on every turn, and beside
     # no state-bound feature (docs/theory/reference_ramp.md, section 3).
     _check_reference_ramp_placement(entries)
@@ -2152,7 +2198,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # The binding travels with the compiled entries, so the per-run receipt
     # (`:tracking_line_binding`, R2) reads what this compile bound.
     task.runtime_entries_cache[] =
-        (entries, _has_knob_parameters(task.elements), kepoch, sepoch, record, binding)
+        (entries, _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales))
     empty!(task.plan_cache)
     # Once per compilation, over the RESOLVED line: equal table digests across
     # modulated elements (a SpectralNoise beside its offline twin, one spec
@@ -2160,6 +2206,29 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     _warn_resolved_duplicate_tables(((task.elements, _physics_line(entries), nothing),),
                                     task.reported_sharing)
     return _checked_beam_eltype(entries, rep)
+end
+
+"""
+    _has_derived_strong_beam(elements::Tuple) -> Bool
+
+Whether the task's line holds a strong beam whose scale is the physics form
+(design S8) -- on the element, on its kernel, or through a placement override
+of `charge` or `npart` -- so that the compiled line depends on the tracked
+beam's factors and `_runtime_entries` keys its cache on them. Mirrors
+`_has_knob_parameters`: entries, nested lines kept whole, bare specs.
+"""
+_has_derived_strong_beam(elements::Tuple) = any(_derives_strong_beam_scale, elements)
+_derives_strong_beam_scale(x) = false
+_derives_strong_beam_scale(entry::LineEntry) =
+    _derives_strong_beam_scale(getfield(entry, :spec)) ||
+    any(k -> k === :charge || k === :npart, keys(getfield(entry, :overrides)))
+_derives_strong_beam_scale(line::ElementSpec{:line}) =
+    any(_derives_strong_beam_scale, line_entries(line))
+function _derives_strong_beam_scale(spec::ElementSpec{K}) where {K}
+    (K === :gaussian_strong_beam || K === :thin_strong_beam) || return false
+    _strong_beam_scale_form(spec) === :physics && return true
+    kernel = getparam(spec, :thin, nothing)
+    return kernel isa ElementSpec && _strong_beam_scale_form(kernel) === :physics
 end
 
 # The beam's element type meets the compiled line HERE and nowhere earlier:

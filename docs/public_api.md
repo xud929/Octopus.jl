@@ -146,8 +146,9 @@ Linear6DSpec(ip, sext)                                   # transfer, dmu = sext.
 Linear6DSpec(ip, advance_phase(ip, 2pi .* (0.228, 0.210, -0.01)))   # one-turn map
 ChromaticityKickSpec(; xi=(2.0, 2.0), optics=ip)
 LumpedRadSpec(; damping_turns=(4e3, 4e3, 2e3), optics=ip, sigma=(95e-6, 8.5e-6, 6e-2))
-GaussianStrongBeamSpec(; kbb=kbb, optics=LinearOptics(; beta=(0.45, 0.056, 1.0)), sigma=(95e-6, 8.5e-6),
-                       ns=7, sigz=0.7e-2)          # the strong beam as one element; ns=1 is the 4D kick
+GaussianStrongBeamSpec(; charge=-1.0, npart=1.7203e11, optics=LinearOptics(; beta=(0.45, 0.056, 1.0)),
+                       sigma=(95e-6, 8.5e-6), ns=7, sigz=0.7e-2)   # the strong beam as one element, its kick and
+                                                   # luminosity scales derived from the tracked Beam (S8); ns=1 is the 4D kick
 offset_slices!(gsb, Dict(:dim => :x, :coef => 2e-4, :frequency => 394e6))   # the user's slice offsets, in place (:add)
 gsb2 = offset_slices(gsb, z -> (0.0, 0.0, 1e-5 * z, 0.0); mode=:replace)   # on a copy; the bunch's own tilt (a point's zeta) stays
 XYCouplingSpec(ip.twiss); MomentumDispersionSpec(ip.dispersion); CrabDispersionSpec(ip.dispersion)

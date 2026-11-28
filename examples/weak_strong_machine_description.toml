@@ -3,9 +3,10 @@
 # format is `?write_machine`'s), the definition of record of the lattice
 # examples/weak_strong_machine_description.jl reads with `read_lattice`.
 #
-# Written once, 2026-11-27, by `write_machine` from the weak-strong example's
-# objects, each element named through the class form so that a placement is
-# addressable by its path (`HSR/TCCB`, `HSR/GSB`, ...):
+# Written 2026-11-27 by `write_machine` from the weak-strong example's
+# objects (and rewritten the same day when the strong beam moved to its
+# physics form), each element named through the class form so that a
+# placement is addressable by its path (`HSR/TCCB`, `HSR/GSB`, ...):
 #
 #   include("examples/weak_strong_tracking.jl")        # its default 2-turn case; the specs stay in Main
 #   named = (Linear6DSpec(tccb2ip_inv; name = "TCCB2IP_INV"), ThinCrabCavitySpec(tccb; name = "TCCB"),
@@ -17,12 +18,14 @@
 #   write_machine("examples/weak_strong_machine_description.toml",
 #                 Lattice("HSR"; line = BeamLine("HSR", named...), reference = wb_ref))
 #
-# The strong beam `GSB` stores its luminosity scale `klum = N_strong N_weak /
-# n_macro` for the generating run's 10,000 macroparticles, so the example holds
-# its own count to that (another count needs this recipe run again at that
-# count). Hand edits are the normal way to change the machine from here on; the
-# reader refuses an unknown key or kind, a value outside its declared type, and
-# a bare string where a number belongs, by name.
+# The strong beam `GSB` is stored in its PHYSICS form (the strong bunch's
+# charge and npart; docs/design/strong_beam_element.md, S8): its kick
+# coefficient and its luminosity scale are derived when the example's task
+# compiles the line for the beam it tracks and are recorded in that run's
+# :strong_beam_scale receipt, so the file carries the machine and no run
+# quantity. Hand edits are the normal way to change the machine from here on;
+# the reader refuses an unknown key or kind, a value outside its declared
+# type, and a bare string where a number belongs, by name.
 
 format = 1
 
@@ -91,10 +94,12 @@ tracking_method = { type = "NonSymplectic6DMap" }
 
 [lattices.HSR.elements.GSB]
 kind = "gaussian_strong_beam"
+charge = -1.0
 covariance = { nothing = true }
 hvoffset = { nothing = true }
 mean = { nothing = true }
 name = "GSB"
+npart = 1.7203e11
 ns = 7
 numeric_type = "Float64"
 sigz = 0.007
@@ -106,7 +111,7 @@ slice_pyoffset = { nothing = true }
 slice_voffset = { nothing = true }
 slice_weight = { nothing = true }
 slice_width = { nothing = true }
-thin = { kind = "thin_strong_beam", angle = [0.0, 0.0, 0.0], center = [0.0, 0.0, 0.0], covariance = { matrix = [[9.025000000000001e-9, -0.0, 0.0, 0.0], [-0.0, 2.983471074380165e-8, 0.0, 0.0], [0.0, 0.0, 7.225e-11, -0.0], [0.0, 0.0, -0.0, 2.303890306122449e-8]] }, curvature = [0.0, 0.0, 0.0], kbb = -9.00789458182559e-10, klum = 1.18373843e18, numeric_type = "Float64", tracking_method = { type = "WeakStrongBeamBeamMap" }, virtual_drift = { type = "HirataParaxialDrift" } }
+thin = { kind = "thin_strong_beam", angle = [0.0, 0.0, 0.0], center = [0.0, 0.0, 0.0], covariance = { matrix = [[9.025000000000001e-9, -0.0, 0.0, 0.0], [-0.0, 2.983471074380165e-8, 0.0, 0.0], [0.0, 0.0, 7.225e-11, -0.0], [0.0, 0.0, -0.0, 2.303890306122449e-8]] }, curvature = [0.0, 0.0, 0.0], numeric_type = "Float64", tracking_method = { type = "WeakStrongBeamBeamMap" }, virtual_drift = { type = "HirataParaxialDrift" } }
 tracking_method = { type = "WeakStrongBeamBeamMap" }
 
 [lattices.HSR.elements.RLB]

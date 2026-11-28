@@ -126,9 +126,10 @@ function example_catalog()
             "(examples/weak_strong_machine_description.toml, read_lattice), a " *
             "module that derives the run's Lattice from the file through " *
             "with_overrides -- a WhiteNoise rule on every active harmonic of " *
-            "both crab cavities, each slot its own stream -- the strong beam's " *
-            "two derived numbers (kbb, its luminosity scale) checked against " *
-            "the config and the file rather than retyped, the weak Beam built from the file's " *
+            "both crab cavities, each slot its own stream -- the strong beam " *
+            "in its physics form (charge, npart), its kick and luminosity scales " *
+            "derived at compile from the run's Beam and read back from the " *
+            ":strong_beam_scale receipt, the weak Beam built from the file's " *
             "reference and the IP LinearOptics point read off the one-turn " *
             "map's stored parameters, and the TrackingTask run on the derived " *
             "lattice with a RunArtifact. The precedent for a lattice whose " *

@@ -121,7 +121,7 @@ function transverse_covariance(m::StrongTransverseMoments{T}) where {T}
 end
 
 """
-    ThinStrongBeamSpec{T=Float64}(; kbb, klum=1, beta=nothing,
+    ThinStrongBeamSpec{T=Float64}(; charge, npart | kbb, klum=1, beta=nothing,
                                   alpha=(0,0), sigma=nothing,
                                   covariance=nothing, coupling=nothing,
                                   optics=nothing,
@@ -220,7 +220,7 @@ ThinStrongBeamSpec(; kwargs...) = (_strong_beam_deprecated(:ThinStrongBeamSpec);
 # trips pass back; building the kernel yourself through `ThinStrongBeamSpec` is
 # what warns.
 const _STRONG_BEAM_DEPRECATIONS = (
-    ThinStrongBeamSpec = "GaussianStrongBeamSpec(; kbb, klum, optics or beta/alpha/sigma or a 4 x 4 covariance, " *
+    ThinStrongBeamSpec = "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *
                          "coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
                          "(one slice needs no sigz)",
     hvoffset = "offset_slices!(spec, Dict(:dim => ..., :coef => ..., :frequency => ..., :harmonics => ...)) or " *
@@ -240,6 +240,225 @@ function _strong_beam_deprecated(spelling::Symbol)
     return nothing
 end
 
+# ---------------------------------------------------------------------------
+# The strong beam's two scales (design docs/design/strong_beam_element.md, S8).
+#
+# `kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak` is the
+# kick coefficient and `klum = npart * npart_weak / n_macro` the luminosity
+# scale; both fold the beam the task TRACKS (its reference, population and
+# whole macroparticle count) with the strong bunch's `charge` and `npart`.
+# A spec stores its scale in ONE form: the physics form, `charge` and `npart`,
+# derived here at compile from the tracked beam's factors in scope; or the
+# explicit form, `kbb` with `klum`, the two numbers given directly for kick
+# scans and unit tests. The association of the products is the weak-strong
+# examples' (`q_w * q_s * N_s * r0 * mc2 / E0`), so a physics-form spec
+# compiles bit for bit to what those scripts typed; the strong-strong task's
+# R5 derivation (`src/tasks/strongstrong/interface.jl`) associates `r0`
+# before `npart` and is left as it is.
+# ---------------------------------------------------------------------------
+
+"""
+    _STRONG_BEAM_FACTORS
+
+The tracked beam's factors of the strong beam's derived scales, in scope while
+a `TrackingTask` compiles its line for a `Beam` (`execute!(task, beam)` sets it
+through `_strong_beam_factors`), `nothing` otherwise: a `NamedTuple` with the
+weak beam's `charge`, `r0`, `mc2`, `E0` and `npart`, whether `npart` was given
+and whether the beam carries a reference, `n_macro` (the WHOLE beam's
+macroparticle count, every rank's under a multi-process policy) and the
+`backend` type. Read by the strong beams' compile for a spec in the physics
+form; a physics-form spec compiled with nothing in scope is refused by name.
+"""
+const _STRONG_BEAM_FACTORS = Base.ScopedValues.ScopedValue{Any}(nothing)
+
+"""
+    _STRONG_BEAM_SCALE_LOG
+
+A `Vector` the task's compile puts in scope so that every strong beam compiled
+under it appends the scale it resolved (`_strong_beam_scales`): the element's
+placement name and kind, the form, `kbb`, `klum`, and the strong bunch's
+`charge` and `npart` where the physics form gave them. The task caches the
+vector beside the compiled line and records it as the `:strong_beam_scale`
+receipt on every `execute!` (what the run used, not what was requested).
+"""
+const _STRONG_BEAM_SCALE_LOG = Base.ScopedValues.ScopedValue{Any}(nothing)
+
+_strong_beam_present(spec::ElementSpec, key::Symbol) = getparam(spec, key, nothing) !== nothing
+
+"""
+    _strong_beam_scale_form(spec) -> :physics | :explicit | :both | :none
+
+Which form a strong beam spec (either kind) stores its scale in: `charge` or
+`npart` present is the physics form, `kbb` or `klum` present the explicit
+form; a stored `nothing` counts as absent.
+"""
+function _strong_beam_scale_form(spec::ElementSpec)
+    physics = _strong_beam_present(spec, :charge) || _strong_beam_present(spec, :npart)
+    explicit = _strong_beam_present(spec, :kbb) || _strong_beam_present(spec, :klum)
+    return physics && explicit ? :both : physics ? :physics : explicit ? :explicit : :none
+end
+
+const _STRONG_BEAM_FORMS_HELP =
+    "charge and npart of the strong bunch (the physics form: the kick coefficient kbb and the luminosity scale " *
+    "klum are then derived from the beam the task tracks), or kbb with klum (the explicit form, the two scales " *
+    "given directly, klum default 1)"
+
+"""
+    _strong_beam_scale_params(T, who; kbb, klum, charge, npart, unscaled=false) -> NamedTuple
+
+The scale keys a strong beam constructor stores, ONE form (S8): `(; charge,
+npart)` for the physics form, `(; kbb, klum)` for the explicit form with
+`klum` defaulting to one. Both forms, half of the physics form, `klum`
+without `kbb`, or neither form are refused by name. `unscaled` is the
+Gaussian element's own kernel, which carries no scale because the element
+does: then any scale keyword is refused and nothing is stored.
+"""
+function _strong_beam_scale_params(::Type{T}, who::AbstractString; kbb, klum, charge, npart,
+                                   unscaled::Bool=false) where {T}
+    explicit = kbb !== nothing || klum !== nothing
+    physics = charge !== nothing || npart !== nothing
+    if unscaled
+        (explicit || physics) && throw(ArgumentError(
+            "$(who): the Gaussian strong beam's kernel carries no scale of its own when the element holds the " *
+            "physics form; this is an internal construction error"))
+        return (;)
+    end
+    explicit && physics && throw(ArgumentError(
+        "$(who): kbb/klum and charge/npart are two spellings of the strong beam's scale; give one form: " *
+        _STRONG_BEAM_FORMS_HELP))
+    if physics
+        (charge === nothing || npart === nothing) && throw(ArgumentError(
+            "$(who): the physics form takes both charge and npart of the strong bunch; got " *
+            (charge === nothing ? "npart without charge" : "charge without npart")))
+        return (; charge=_as_number_or_expression(T, charge), npart=_as_number_or_expression(T, npart))
+    end
+    explicit || throw(ArgumentError(
+        "$(who) requires the strong beam's scale: " * _STRONG_BEAM_FORMS_HELP))
+    kbb === nothing && throw(ArgumentError(
+        "$(who): klum was given without kbb; the explicit form takes kbb (with klum, default 1), " *
+        "the physics form charge and npart"))
+    return (; kbb=_as_number_or_expression(T, kbb), klum=_as_number_or_expression(T, something(klum, one(T))))
+end
+
+"""The weak-strong kick coefficient, associated as the weak-strong examples type it."""
+_strong_beam_kick_scale(charge_w, charge_s, npart_s, r0_w, mc2_w, E0_w) =
+    charge_w * charge_s * npart_s * r0_w * mc2_w / E0_w
+"""The luminosity scale: the two populations over the WHOLE beam's macroparticle count."""
+_strong_beam_luminosity_scale(npart_s, npart_w, n_macro) = npart_s * npart_w / n_macro
+
+_strong_beam_who(owner::ElementSpec) = begin
+    name = getparam(owner, :name, nothing)
+    base = kind(owner) === :gaussian_strong_beam ? "GaussianStrongBeam" : "ThinStrongBeam"
+    name === nothing ? base : "$(base) `$(name)`"
+end
+
+"""
+    _derived_strong_beam_scales(spec, T, who, factors) -> (kbb::T, klum::T)
+
+The physics form's two scales from the strong bunch's `charge` and `npart` and
+the tracked beam's factors (`_STRONG_BEAM_FACTORS`), with the R5 checks of the
+strong-strong task's derived kick: no beam in scope, a zero or non-finite
+factor on either side, and a reference-built beam whose `npart` was defaulted
+are refused by name with the remedy; a flat beam whose `npart` was defaulted
+warns once per process.
+"""
+function _derived_strong_beam_scales(spec::ElementSpec, ::Type{T}, who::AbstractString, factors) where {T}
+    formula = "kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak, klum = npart * npart_weak / n_macro"
+    factors === nothing && throw(ArgumentError(
+        "$(who): the strong beam's kick coefficient and luminosity scale are derived from the beam it tracks " *
+        "($(formula)), and no beam is in scope: compile and track it through a TrackingTask, " *
+        "`execute!(task, beam)` with the Beam itself (not its representation), or give kbb and klum " *
+        "explicitly for a fixed kick scale (the explicit form, for kick scans and tests)"))
+    charge_s = param(spec, :charge)
+    npart_s = param(spec, :npart)
+    for (name, v) in ((:charge, charge_s), (:npart, npart_s))
+        (v isa Number && isfinite(v) && !iszero(v)) || throw(ArgumentError(
+            "$(who): the strong bunch's $(name) is $(repr(v)), so the derived kick coefficient would be zero " *
+            "(or not finite) while the luminosity is still computed and written; give a non-zero $(name), " *
+            "or the explicit form kbb = 0 if a switched-off kick is the intent"))
+    end
+    for name in (:charge, :r0, :mc2, :E0)
+        v = getproperty(factors, name)
+        (isfinite(v) && !iszero(v)) || throw(ArgumentError(
+            "$(who): the tracked beam's `$(name)` is $(v), so the derived kick coefficient ($(formula)) would be " *
+            "zero (or not finite) while the luminosity is still computed and written. Build the Beam with " *
+            "`reference = ReferenceParticle(...)` (or `charge`, `mc2` and `E0`), or give kbb and klum explicitly."))
+    end
+    if !factors.npart_given
+        n = factors.npart
+        factors.has_reference && throw(ArgumentError(
+            "$(who): the tracked beam was built from a ReferenceParticle without `npart`, so its population " *
+            "defaults to its macro-particle count ($(n)) and the derived luminosity scale ($(formula)) would " *
+            "count every macro-particle as one particle of the bunch. Give the Beam `npart = <bunch population>`, " *
+            "or give kbb and klum explicitly."))
+        @warn "$(who): the tracked beam's `npart` defaults to its macro-particle count ($(n)): the derived " *
+              "luminosity scale ($(formula)) treats every macro-particle as one particle of the bunch. Give " *
+              "`npart = <bunch population>` on the Beam if it stands for a real bunch, or kbb and klum " *
+              "explicitly. This message prints once per process." maxlog=1 _id=:octopus_strong_beam_npart_default
+    end
+    kbb = _strong_beam_kick_scale(T(factors.charge), T(charge_s), T(npart_s), T(factors.r0), T(factors.mc2), T(factors.E0))
+    klum = _strong_beam_luminosity_scale(T(npart_s), T(factors.npart), T(factors.n_macro))
+    return kbb, klum
+end
+
+"""
+    _strong_beam_scales(spec, T, owner) -> (kbb::T, klum::T)
+
+The two scales a strong beam compiles with, from the form `spec` stores
+(`_strong_beam_scale_form`): the explicit form's numbers as given, the physics
+form derived from the tracked beam (`_derived_strong_beam_scales`); both forms
+on one spec, or neither, refused by name. `owner` is the element the receipt
+names (the Gaussian element for its kernel). When a task is compiling (the
+scale log in scope) the resolved scale is appended to the log.
+"""
+function _strong_beam_scales(spec::ElementSpec, ::Type{T}, owner::ElementSpec) where {T}
+    form = _strong_beam_scale_form(spec)
+    who = _strong_beam_who(owner)
+    factors = _STRONG_BEAM_FACTORS[]
+    if form === :explicit
+        _strong_beam_present(spec, :kbb) || throw(ArgumentError(
+            "$(who): klum is stored without kbb; the explicit form takes kbb (with klum, default 1)"))
+        kbb = T(param(spec, :kbb))
+        klum = T(getparam(spec, :klum, one(T)))
+    elseif form === :physics
+        (_strong_beam_present(spec, :charge) && _strong_beam_present(spec, :npart)) || throw(ArgumentError(
+            "$(who): the physics form takes both charge and npart of the strong bunch; the spec stores " *
+            (_strong_beam_present(spec, :charge) ? "charge without npart" : "npart without charge")))
+        kbb, klum = _derived_strong_beam_scales(spec, T, who, factors)
+    elseif form === :both
+        throw(ArgumentError(
+            "$(who): kbb/klum and charge/npart are two spellings of the strong beam's scale stored on one spec; " *
+            "give one form: " * _STRONG_BEAM_FORMS_HELP))
+    else
+        throw(ArgumentError("$(who): no scale is stored; the spec needs " * _STRONG_BEAM_FORMS_HELP))
+    end
+    log = _STRONG_BEAM_SCALE_LOG[]
+    log === nothing || push!(log, (element=getparam(owner, :name, nothing), kind=kind(owner), form=form,
+                                   kbb=kbb, klum=klum,
+                                   charge=form === :physics ? param(spec, :charge) : nothing,
+                                   npart=form === :physics ? param(spec, :npart) : nothing))
+    return kbb, klum
+end
+
+"""
+    _gaussian_strong_beam_scale(spec, kernel, T) -> (kbb, klum) or nothing
+
+The Gaussian element's scale: its own physics form when the element stores
+`charge` and `npart` (the kernel then carries none; a scale on both levels is
+two sources and refused), else `nothing`, the kernel's own form deciding.
+"""
+function _gaussian_strong_beam_scale(spec::ElementSpec{:gaussian_strong_beam},
+                                     kernel::ElementSpec{:thin_strong_beam}, ::Type{T}) where {T}
+    element_form = _strong_beam_scale_form(spec)
+    element_form === :none && return nothing
+    kernel_form = _strong_beam_scale_form(kernel)
+    kernel_form === :none || throw(ArgumentError(
+        "$(_strong_beam_who(spec)): the strong beam's scale is stored twice, the $(element_form) form on the " *
+        "element and the $(kernel_form) form on its kernel (thin); a placement override of charge or npart " *
+        "on an element built with kbb/klum does this. Give one form at one level: " * _STRONG_BEAM_FORMS_HELP))
+    return _strong_beam_scales(spec, T, spec)
+end
+
 # The implementation behind `ThinStrongBeamSpec`: Octopus's own callers (the
 # Gaussian constructor building its kernel, the contracts' probes, the
 # registry example) build the thin spec here, so the deprecation warning is
@@ -254,9 +473,9 @@ Design D10's refusal by name for the strong beams: `beta`, `alpha`, `sigma`,
 derivation made at construction -- the transverse covariance, built and
 validated here (positive sizes, a positive position block) -- which a knob
 expression resolving only at compile cannot pass. Each is refused by name
-with the remedy; `kbb`, `klum`, `center`, the transverse `angle` and
-`curvature`, `sigz` and the slice tables are plain conversions and accept
-expressions.
+with the remedy; `kbb`, `klum`, `charge`, `npart`, `center`, the transverse
+`angle` and `curvature`, `sigz` and the slice tables are plain conversions and
+accept expressions.
 """
 function _refuse_strong_beam_expression(who::AbstractString, given::NamedTuple)
     for (name, value) in pairs(given)
@@ -267,15 +486,19 @@ function _refuse_strong_beam_expression(who::AbstractString, given::NamedTuple)
             "positive position block), which a knob expression that resolves only at compile cannot pass. " *
             "Give the covariance computed from knob_value(expression), or put the knob in an entry of the " *
             "stored covariance through the flexible form ElementSpec{:thin_strong_beam}(; covariance=..., " *
-            "kbb=..., klum=..., center=..., angle=..., curvature=..., virtual_drift=HirataParaxialDrift()), " *
+            "charge=..., npart=... (or kbb=..., klum=...), center=..., angle=..., curvature=..., " *
+            "virtual_drift=HirataParaxialDrift()), " *
             "every kernel parameter spelled out" *
             (who == "GaussianStrongBeamSpec" ? ", passed as thin=" : "")))
     end
     return nothing
 end
 
-function _thin_strong_beam_spec(::Type{T}; kbb,
-                                        klum=one(T),
+function _thin_strong_beam_spec(::Type{T}; kbb=nothing,
+                                        klum=nothing,
+                                        charge=nothing,
+                                        npart=nothing,
+                                        _unscaled::Bool=false,
                                         beta=nothing,
                                         alpha=nothing,
                                         sigma=nothing,
@@ -324,10 +547,11 @@ function _thin_strong_beam_spec(::Type{T}; kbb,
         covariance=covariance, coupling=coupling)
     angle3 = _strong_inert_longitudinal(_strong_tuple(angle, 3, T), "angle", 3)
     curvature3 = _strong_inert_longitudinal(_strong_tuple(curvature, 3, T), "curvature", 3)
+    # ONE form of the scale, or none for the Gaussian element's own kernel (S8).
+    scale = _strong_beam_scale_params(T, "ThinStrongBeamSpec"; kbb, klum, charge, npart, unscaled=_unscaled)
     return ElementSpec{:thin_strong_beam}(_stamp_numeric_type!(
         _spec_params(;
-            kbb=_as_number_or_expression(T, kbb),
-            klum=_as_number_or_expression(T, klum),
+            scale...,
             covariance=covariance4,
             center=_strong_tuple(center, 3, T),
             angle=angle3,
@@ -399,7 +623,8 @@ function _cross_backend_rounding(op::ThinStrongBeam)
 end
 
 function ThinStrongBeam(spec::ElementSpec{:thin_strong_beam},
-                        method::AbstractTrackingMethod=tracking_method(spec))
+                        method::AbstractTrackingMethod=tracking_method(spec);
+                        scale=nothing, owner::ElementSpec=spec)
     covariance4 = param(spec, :covariance)
     center = param(spec, :center)
     # The flexible form `ElementSpec{:thin_strong_beam}(...)` stores what it is
@@ -412,11 +637,15 @@ function ThinStrongBeam(spec::ElementSpec{:thin_strong_beam},
     # parameters.
     T = numeric_type(spec)
     moments = _strong_transverse_moments(covariance4, T)
+    # The scale (S8): handed down by the Gaussian element that holds it, else
+    # this spec's own form (explicit as given, physics derived from the
+    # tracked beam in scope), recorded under `owner`.
+    kbb, klum = scale === nothing ? _strong_beam_scales(spec, T, owner) : (T(scale[1]), T(scale[2]))
     return ThinStrongBeam(
         method,
         moments,
-        T(param(spec, :kbb)),
-        T(param(spec, :klum)),
+        kbb,
+        klum,
         T(center[1]), T(center[2]), T(center[3]),
         T(angle[1]), T(angle[2]), T(angle[3]),
         T(curvature[1]), T(curvature[2]), T(curvature[3]),
@@ -459,7 +688,7 @@ two carriers."""
 const _ThinStrongKickSource = Union{ThinStrongBeam,ThinStrongBeamSlice}
 
 """
-    GaussianStrongBeamSpec{T=Float64}(; kbb, klum=1,
+    GaussianStrongBeamSpec{T=Float64}(; charge, npart | kbb, klum=1,
                                       optics=nothing | beta, alpha=(0,0), sigma | covariance (4 x 4),
                                       coupling=nothing, center=(0,0,0), angle=(0,0,0),
                                       curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing,
@@ -475,7 +704,7 @@ Create an `ElementSpec{:gaussian_strong_beam}`, the strong beam of a
 weak-strong collision: the kick of a rigid Gaussian bunch, sliced in z, each
 slice a thin Bassetti-Erskine kick. The first form, the recommended one
 (design `docs/design/strong_beam_element.md`, S1), takes the strong beam's own
-parameters: `kbb` and `klum`, its transverse optics as a [`LinearOptics`](@ref)
+parameters: its scale in one of two forms (S8, below), its transverse optics as a [`LinearOptics`](@ref)
 point (`optics`, with `sigma`), as the `beta`/`alpha`/`sigma` pairs or as a
 `4 x 4` `covariance` (already coupled: `coupling` is refused beside it), and
 `center`, `angle`, `curvature`, `virtual_drift`, with the meanings the kernel's
@@ -491,6 +720,23 @@ through `ThinStrongBeamSpec` warns once per process (stage 2). A `6 x 6`
 `covariance` alone also describes the strong beam (S6): the kernel's stored
 transverse covariance is then its transverse block, replaced at compile by
 each slice's conditional covariance as for every `6 x 6`.
+
+The scale takes ONE of two forms (design S8, 2026-11-27). The physics form,
+`charge` and `npart` of the strong bunch (stored on the element, so a
+placement override reaches them): the compile derives the kick coefficient
+`kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak` and the
+luminosity scale `klum = npart * npart_weak / n_macro` from the `Beam` the
+task tracks (`execute!(task, beam)`: its `charge`, `r0`, `mc2`, `E0`, `npart`
+and whole macroparticle count), keys the compiled line on those factors (a
+task re-run on another beam recompiles), records both in the
+`:strong_beam_scale` receipt of every `execute!`, and refuses by name a zero
+factor on either side, a reference-built beam without `npart`, and a compile
+with no beam in scope (`compile_runtime(spec)` alone, or `execute!` on a bare
+representation). This is the form for a machine description: a snapshot then
+holds the strong bunch, never a run's count. The explicit form, `kbb` with
+`klum` (default 1), the two numbers given directly, stays for kick scans and
+unit tests; the kernel (`thin`) carries them as every stored spec before S8
+did. Both forms on one spec, or on the element and its kernel, are refused.
 
 A point carrying dispersion (S2) is consumed here, at the slice level: with
 `sigz` and `sigma_delta` (the strong beam's rms relative momentum spread, a
@@ -572,6 +818,8 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                             ns,
                                             kbb=nothing,
                                             klum=nothing,
+                                            charge=nothing,
+                                            npart=nothing,
                                             beta=nothing,
                                             alpha=nothing,
                                             sigma=nothing,
@@ -623,23 +871,51 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                 "stored in thin) or 6 x 6 (the sliced Gaussian's); got $(size(covariance))"))
         end
     end
-    own = [String(k) for (k, v) in pairs((; kbb, klum, beta, alpha, sigma, coupling, optics, center, angle,
-                                            curvature, virtual_drift, sigma_delta)) if v !== nothing]
+    own = [String(k) for (k, v) in pairs((; kbb, klum, charge, npart, beta, alpha, sigma, coupling, optics, center,
+                                            angle, curvature, virtual_drift, sigma_delta)) if v !== nothing]
     cov4 === nothing || push!(own, "covariance (4 x 4)")
+    # The scale the ELEMENT stores (S8): the physics form's charge and npart,
+    # where a placement override reaches them; empty for the explicit form,
+    # which the kernel carries as every stored spec before S8 did, and for
+    # the thin= form, whose kernel decides.
+    element_scale = (;)
     if thin !== nothing
         # Audit U1-7 (2026-11-22): anything else was stored and died at compile
         # with a MethodError rather than being refused by name here.
         thin isa Union{ElementSpec{:thin_strong_beam},ThinStrongBeam} || throw(ArgumentError(
             "GaussianStrongBeamSpec thin must be an ElementSpec{:thin_strong_beam} (the kernel spec) or a compiled " *
             "ThinStrongBeam; got $(typeof(thin))"))
-        isempty(own) || throw(ArgumentError(
-            "GaussianStrongBeamSpec takes the strong beam either as thin= or as its own parameters (kbb, klum, " *
-            "beta, alpha, sigma, a 4 x 4 covariance, coupling, optics, center, angle, curvature, virtual_drift, " *
-            "sigma_delta); " * join(own, ", ") * " cannot be given beside thin (give one form)"))
+        # S8: the element-level physics form, `charge` and `npart` beside a
+        # kernel that carries no scale, IS the stored representation of the
+        # physics form, so the class form (`GaussianStrongBeamSpec(template;
+        # name=...)`) and an ElementSpec round trip hand it back here; accepted
+        # when the kernel stores no scale of its own (two levels would be two
+        # sources). The explicit scale stays the kernel's and is refused here.
+        rest = filter(k -> k != "charge" && k != "npart", own)
+        isempty(rest) || throw(ArgumentError(
+            "GaussianStrongBeamSpec takes the strong beam either as thin= or as its own parameters (charge, npart " *
+            "or kbb, klum; beta, alpha, sigma, a 4 x 4 covariance, coupling, optics, center, angle, curvature, " *
+            "virtual_drift, sigma_delta); " * join(rest, ", ") * " cannot be given beside thin (give one form)"))
+        if charge !== nothing || npart !== nothing
+            (charge === nothing || npart === nothing) && throw(ArgumentError(
+                "GaussianStrongBeamSpec: the physics form takes both charge and npart of the strong bunch; got " *
+                (charge === nothing ? "npart without charge" : "charge without npart") * " beside thin"))
+            kernel_form = thin isa ThinStrongBeam ? :compiled : _strong_beam_scale_form(thin)
+            kernel_form === :none || throw(ArgumentError(
+                "GaussianStrongBeamSpec: charge and npart on the element beside a kernel (thin) that carries " *
+                (kernel_form === :compiled ? "its compiled scale" : "the $(kernel_form) form of the scale") *
+                " would store the strong beam's scale twice; give one form at one level: " * _STRONG_BEAM_FORMS_HELP))
+            element_scale = (; charge=_as_number_or_expression(T, charge), npart=_as_number_or_expression(T, npart))
+        end
         thin_spec = thin
     else
-        kbb === nothing && throw(ArgumentError(
-            "GaussianStrongBeamSpec requires kbb, the beam-beam kick coefficient, when no thin= spec is given"))
+        scale = _strong_beam_scale_params(T, "GaussianStrongBeamSpec"; kbb, klum, charge, npart)
+        if haskey(scale, :charge)
+            element_scale = (; charge=scale.charge, npart=scale.npart)
+            thin_scale = (; _unscaled=true)
+        else
+            thin_scale = (; kbb=scale.kbb, klum=scale.klum)
+        end
         (mean === nothing || (center === nothing && angle === nothing)) || throw(ArgumentError(
             "GaussianStrongBeamSpec: mean and center/angle spell the strong beam's centroid and angle twice; " *
             "give center and angle (mean is a deprecated spelling kept for existing scripts; design S5)"))
@@ -668,7 +944,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                 "a 4 x 4 covariance, a LinearOptics point (with sigma), or a 6 x 6 covariance"))
             cov4 = _validated_covariance(cov6, 6, T)[1:4, 1:4]
         end
-        thin_kw = (; kbb=kbb, klum=something(klum, one(T)),
+        thin_kw = (; thin_scale...,
                    center=something(center, (zero(T), zero(T), zero(T))),
                    angle=something(angle, (zero(T), zero(T), zero(T))),
                    curvature=something(curvature, (zero(T), zero(T), zero(T))),
@@ -729,6 +1005,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
         _spec_params(;
             thin=thin_spec,
             ns=Int(ns),
+            element_scale...,
             sigz=sigz === nothing ? nothing : _as_number_or_expression(T, sigz),
             slice_method=slice_method,
             slice_width=slice_width,
@@ -801,8 +1078,12 @@ function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
     # than mixed (fix H, 2026-10-16).
     T0 = numeric_type(spec)
     thin_raw = param(spec, :thin)
+    # The scale (S8): the element's own physics form, else the kernel's form
+    # (explicit, or the kernel's own physics form), the receipt naming this
+    # element either way; a compiled kernel carries its scale already.
+    scale = thin_raw isa ThinStrongBeam ? nothing : _gaussian_strong_beam_scale(spec, thin_raw, T0)
     thin = thin_raw isa ThinStrongBeam ? thin_raw :
-           ThinStrongBeam(_with_numeric_type(thin_raw, T0), method)
+           ThinStrongBeam(_with_numeric_type(thin_raw, T0), method; scale=scale, owner=spec)
     typeof(thin.kbb) === T0 || throw(ArgumentError(
         "gaussian_strong_beam: the wrapped thin strong beam compiled in $(typeof(thin.kbb)) " *
         "but this spec's numeric type is $(T0); build both in one type " *
@@ -2425,8 +2706,10 @@ end
     contracts = [ElementTrackingBackendConsistencyContract]
     analyses = [PlaceholderAnalysis]
     parameters = (
-        kbb=ParamMeta(type=Real, required=true, meaning="beam-beam kick coefficient"),
-        klum=ParamMeta(type=Real, default=1, meaning="luminosity scale"),
+        charge=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8): the strong bunch's charge in units of e; with npart, the compile derives the kick coefficient kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and the luminosity scale klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam): its charge, r0, mc2, E0, npart and whole macroparticle count), records both in the :strong_beam_scale receipt, and refuses by name a zero factor, a reference-built beam without npart, or a compile outside a task; exclusive with kbb/klum"),
+        npart=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8): the strong bunch's population N; see charge. On the Gaussian element a placement override reaches it (with_overrides)"),
+        kbb=ParamMeta(type=Union{Nothing,Real}, meaning="EXPLICIT form of the scale: the beam-beam kick coefficient given directly (for kick scans and unit tests), kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak; exclusive with charge/npart, the physics form, where the compile derives it"),
+        klum=ParamMeta(type=Union{Nothing,Real}, default=1, meaning="EXPLICIT form's luminosity scale, klum = npart * npart_weak / n_macro, default 1 beside kbb (the luminosity channel in units of one macroparticle pair); derived beside charge/npart"),
         beta=ParamMeta(type=Tuple{Vararg{Real}}, meaning="strong-beam beta functions for the uncoupled convenience constructor"),
         alpha=ParamMeta(type=Tuple{Vararg{Real}}, default=(0, 0), meaning="strong-beam alpha functions"),
         sigma=ParamMeta(type=Tuple{Vararg{Real}}, meaning="strong-beam transverse sizes for the uncoupled convenience constructor"),
@@ -2440,7 +2723,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = _thin_strong_beam_spec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3))
-    construction_help = "DEPRECATED spelling, kept for existing scripts: each public form warns once per process and names the replacement, GaussianStrongBeamSpec{T}(; kbb, klum, optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns=1), the strong beam as one element (one slice needs no sigz; design docs/design/strong_beam_element.md, stage 2); no feature is added to this constructor. Friendly constructor: ThinStrongBeamSpec{T}(; kbb, klum=1, beta=nothing, alpha=(0,0), sigma=nothing, covariance=nothing, coupling=nothing, optics=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, tracking_method=WeakStrongBeamBeamMap(), kwargs...). The optics= form (design D15): optics=o::LinearOptics supplies beta, alpha and coupling (its transverse projection; a point carrying dispersion is refused, and beta/alpha/coupling/covariance are refused beside optics) with sigma given separately. Otherwise supply beta/sigma or covariance; coupling transforms the uncoupled covariance. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "DEPRECATED spelling, kept for existing scripts: each public form warns once per process and names the replacement, GaussianStrongBeamSpec{T}(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns=1), the strong beam as one element (one slice needs no sigz; design docs/design/strong_beam_element.md, stage 2); no feature is added to this constructor. Friendly constructor: ThinStrongBeamSpec{T}(; charge, npart | kbb, klum=1, beta=nothing, alpha=(0,0), sigma=nothing, covariance=nothing, coupling=nothing, optics=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, tracking_method=WeakStrongBeamBeamMap(), kwargs...). The scale takes ONE of two forms (design S8): charge and npart of the strong bunch, derived at compile from the Beam the task tracks, or kbb with klum given directly. The optics= form (design D15): optics=o::LinearOptics supplies beta, alpha and coupling (its transverse projection; a point carrying dispersion is refused, and beta/alpha/coupling/covariance are refused beside optics) with sigma given separately. Otherwise supply beta/sigma or covariance; coupling transforms the uncoupled covariance. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 @element_spec begin
@@ -2454,7 +2737,9 @@ end
     contracts = [ElementTrackingBackendConsistencyContract]
     analyses = [PlaceholderAnalysis]
     parameters = (
-        thin=ParamMeta(type=Union{AbstractElementSpec,ThinStrongBeam}, required=true, meaning="the per-slice kernel, a ThinStrongBeamSpec or compiled ThinStrongBeam: built by the constructor from the strong beam's own parameters (kbb, klum, optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift; the recommended form, design docs/design/strong_beam_element.md S1), or given through thin= (exclusive with them); the stored spec is the same either way"),
+        charge=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8), stored on the ELEMENT so that a placement override reaches it: the strong bunch's charge in units of e; with npart, the compile derives the kick coefficient kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and the luminosity scale klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam): its charge, r0, mc2, E0, npart and whole macroparticle count), records both in the :strong_beam_scale receipt, and refuses by name a zero factor, a reference-built beam without npart, a compile outside a task, or a scale stored on the kernel too; absent in the explicit form, whose kbb and klum the kernel (thin) carries"),
+        npart=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8): the strong bunch's population N, on the element beside charge; see charge"),
+        thin=ParamMeta(type=Union{AbstractElementSpec,ThinStrongBeam}, required=true, meaning="the per-slice kernel, a ThinStrongBeamSpec or compiled ThinStrongBeam: built by the constructor from the strong beam's own parameters (charge, npart or kbb, klum; optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift; the recommended form, design docs/design/strong_beam_element.md S1), or given through thin= (exclusive with them); the stored spec is the same either way"),
         ns=ParamMeta(type=Integer, required=true, meaning="number of longitudinal slices"),
         slice_center=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice centers"),
         slice_weight=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice weights"),
@@ -2472,7 +2757,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = GaussianStrongBeamSpec(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=3, sigz=0.01)
-    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, slice_hoffset=nothing, slice_voffset=nothing, slice_pxoffset=nothing, slice_pyoffset=nothing, hvoffset=nothing, covariance (6 x 6)=nothing, mean=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case. The thin= form, GaussianStrongBeamSpec{T}(; thin::ThinStrongBeamSpec, ns, ...), spells the same spec and is exclusive with the strong beam's own parameters; thin= itself is silent (the stored form's keyword), building the kernel through ThinStrongBeamSpec warns once (stage 2). A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset and slice_*offset keywords and mean are DEPRECATED spellings kept for existing scripts (each warns once per process naming its replacement; hvoffset and slice_*offset add at compile as before, mean acts as center and angle in every case since stage 2). mean beside center/angle is refused (S5). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. hvoffset: a Dict with the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, slice_hoffset=nothing, slice_voffset=nothing, slice_pxoffset=nothing, slice_pyoffset=nothing, hvoffset=nothing, covariance (6 x 6)=nothing, mean=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ThinStrongBeamSpec, ns, ...), spells the same spec and is exclusive with the strong beam's own parameters; thin= itself is silent (the stored form's keyword), building the kernel through ThinStrongBeamSpec warns once (stage 2). A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset and slice_*offset keywords and mean are DEPRECATED spellings kept for existing scripts (each warns once per process naming its replacement; hvoffset and slice_*offset add at compile as before, mean acts as center and angle in every case since stage 2). mean beside center/angle is refused (S5). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. hvoffset: a Dict with the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 default_method(::Type{ElementSpec{:thin_strong_beam}}) = WeakStrongBeamBeamMap()

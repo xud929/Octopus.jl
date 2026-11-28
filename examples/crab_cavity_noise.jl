@@ -418,7 +418,6 @@ set_global_rng!(seed = input.seed, method = :philox)
 wb = input.weak_beam
 beta_z = wb.sigz / wb.sigd
 emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd)
-weak_r0 = RE * ME0 / wb.mass
 # The weak beam's species and energy as one ReferenceParticle
 # (docs/design/machine_description.md, D12): the Beam takes it in place of
 # the flat charge, mc2, E0 keywords, so the three cannot disagree. The
@@ -587,16 +586,21 @@ one_turn = Linear6DSpec{Float64}(ip_point, ip_point;
 chrom = ChromaticityKickSpec{Float64}(; xi = opt.chromaticity, optics = ip_point)
 
 strong = input.strong_beam
-kbb = wb.charge * strong.charge * strong.n_particle * weak_r0 * wb.mass / wb.energy
-klum = strong.n_particle * wb.n_particle / n_macro
 # The strong beam as one element (design docs/design/strong_beam_element.md):
 # its own parameters beside the slicing; ns = 1 would be the 4D single kick.
-# Its optics stay the transverse beta and alpha pairs: this strong beam
-# carries no dispersion, and a 6D LinearOptics point would add an inert
-# third plane here.
+# Its scale is the PHYSICS form (S8, 2026-11-27): the strong bunch's charge
+# and population. The kick coefficient kbb = q_w q_s N_s r0_w mc2_w / E0_w and
+# the luminosity scale klum = N_s N_w / n_macro are derived at compile from
+# the Beam `execute!` tracks (its reference, population and whole
+# macroparticle count) and recorded in the :strong_beam_scale receipt, so
+# neither is typed here and a machine snapshot of this line
+# (examples/weak_strong_machine_description.toml) carries the bunch, never a
+# run's count. Its optics stay the transverse beta and alpha pairs: this
+# strong beam carries no dispersion, and a 6D LinearOptics point would add an
+# inert third plane here.
 gsb = GaussianStrongBeamSpec{Float64}(;
-    kbb = kbb,
-    klum = klum,
+    charge = strong.charge,
+    npart = strong.n_particle,
     beta = strong.beta,
     alpha = strong.alpha,
     sigma = (strong.sigma[1], strong.sigma[2]),

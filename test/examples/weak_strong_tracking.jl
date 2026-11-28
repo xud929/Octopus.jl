@@ -397,7 +397,6 @@ set_global_rng!(seed = input.seed, method = :philox)
 wb = input.weak_beam
 beta_z = wb.sigz / wb.sigd
 emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd)
-weak_r0 = RE * ME0 / wb.mass
 
 beam = Beam(n_macro, policy, Float64;
     beta = (wb.beta_x, wb.beta_y, beta_z),
@@ -484,11 +483,12 @@ chrom = ChromaticityKickSpec{Float64}(;
 )
 
 strong = input.strong_beam
-kbb = wb.charge * strong.charge * strong.n_particle * weak_r0 * wb.mass / wb.energy
-klum = strong.n_particle * wb.n_particle / n_macro
+# The physics form of the scale (design S8): the kick coefficient and the
+# luminosity scale are derived at compile from the Beam the task tracks and
+# recorded in the :strong_beam_scale receipt (read back below).
 gsb = GaussianStrongBeamSpec{Float64}(;
-    kbb = kbb,
-    klum = klum,
+    charge = strong.charge,
+    npart = strong.n_particle,
     beta = strong.beta,
     alpha = strong.alpha,
     sigma = (strong.sigma[1], strong.sigma[2]),

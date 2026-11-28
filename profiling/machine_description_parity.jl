@@ -363,13 +363,13 @@ function ws_points()
                               zeta = zero4, eta = zero4, R = zero4),
             crab = LinearOptics(; beta = (WS.crab_beta..., beta_z)),
             ref = ReferenceParticle(; charge = wb.charge, mc2 = wb.mass, E0 = wb.energy),
-            emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd),
-            r0 = RE * ME0 / wb.mass)
+            emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd))
 end
 const WS_P = ws_points()
 
 # The weak-strong line in tracking order (observer left out, header); the
-# luminosity factor klum reads N_MACRO as the example reads its n_macro.
+# strong beam is the physics form (design S8), its kick and luminosity scales
+# derived at compile from the beam the task tracks, as the example's is.
 function ws_elements()
     wb, st = WS.weak, WS.strong
     zero3 = (0.0, 0.0, 0.0)
@@ -378,9 +378,7 @@ function ws_elements()
     inverse(spec) = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(spec))))
     tccb2ip = Linear6DSpec{Float64}(WS_P.crab, WS_P.ip; dmu = (pi / 2.0, 0.0, 0.0))
     ip2tcca = Linear6DSpec{Float64}(WS_P.ip, WS_P.crab; dmu = (pi / 2.0, 0.0, 0.0))
-    kbb = wb.charge * st.charge * st.n_particle * WS_P.r0 * wb.mass / wb.energy
-    klum = st.n_particle * wb.n_particle / N_MACRO
-    strong_beam = GaussianStrongBeamSpec{Float64}(; kbb = kbb, klum = klum, beta = st.beta, alpha = st.alpha,
+    strong_beam = GaussianStrongBeamSpec{Float64}(; charge = st.charge, npart = st.n_particle, beta = st.beta, alpha = st.alpha,
         sigma = (st.sigma[1], st.sigma[2]), center = zero3, angle = zero3, curvature = zero3,
         virtual_drift = :hirata, ns = st.z_slices, sigz = st.sigma[3], slice_method = :equal_area)
     return (inverse(tccb2ip), cavity(), tccb2ip,

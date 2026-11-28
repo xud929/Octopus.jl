@@ -1085,6 +1085,11 @@ chrom = ChromaticityKickSpec{Float64}(;
 )
 
 strong = input.strong_beam
+# This harness keeps the strong beam's EXPLICIT form (kbb, klum; design
+# docs/design/strong_beam_element.md, S8) on purpose: OCTOPUS_KBB_SCALE
+# multiplies the kick coefficient alone, which the physics form (charge,
+# npart, the scales derived from the tracked beam) cannot say. At scale 1 the
+# product below is the physics form's, in the same order, bit for bit.
 # OCTOPUS_KBB_SCALE scales the kick strength ONLY; `klum` keeps the luminosity
 # channel alive at kbb_scale = 0, so the noise-only run and the colliding run
 # are read through the same columns.

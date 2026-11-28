@@ -2731,7 +2731,10 @@ spelling as a deprecate-and-keep override; until then a reader holds the
 run to the file by a refusal that names the remedy, never by scaling
 silently; and a workaround that needs the flexible spec form to reconstruct
 a kind no constructor offers is the signal that the kind is retired or the
-parameter is misplaced.
+parameter is misplaced. (The strong beam's derivation landed the same
+night as S8 of `design/strong_beam_element.md`: the physics form `charge`,
+`npart`, the compile keyed on the tracked beam, the `:strong_beam_scale`
+receipt; the stopgap refusal lived for one commit.)
 
 ## Standing decisions, deliberately not being done
 

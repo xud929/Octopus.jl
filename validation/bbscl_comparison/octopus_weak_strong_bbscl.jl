@@ -56,15 +56,14 @@ tune = (0.228, 0.210, -0.01)
 
 beta_z = wb.sigz / wb.sigd
 emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd)
-weak_r0 = RE * ME0 / wb.mass
 ip_point = LinearOptics(; beta = (wb.beta_x, wb.beta_y, beta_z))
 
 beam = Beam(N, policy, Float64; optics = ip_point, emit = emit, cutoff = wb.cutoff, rng_id = 1,
             charge = wb.charge, mc2 = wb.mass, E0 = wb.energy, npart = wb.n_particle)
 
-kbb = wb.charge * strong.charge * strong.n_particle * weak_r0 * wb.mass / wb.energy
-klum = strong.n_particle * wb.n_particle / N
-gsb = GaussianStrongBeamSpec{Float64}(; kbb = kbb, klum = klum, beta = strong.beta,
+# The physics form of the scale (design S8): kbb and klum are derived at
+# compile from the Beam above (its species, population and count N).
+gsb = GaussianStrongBeamSpec{Float64}(; charge = strong.charge, npart = strong.n_particle, beta = strong.beta,
         alpha = strong.alpha, sigma = (strong.sigma[1], strong.sigma[2]),
         virtual_drift = :hirata, ns = NS, sigz = strong.sigma[3], slice_method = :equal_area)
 one_turn = Linear6DSpec{Float64}(ip_point, ip_point; dmu = (2pi * tune[1], 2pi * tune[2], 2pi * tune[3]))

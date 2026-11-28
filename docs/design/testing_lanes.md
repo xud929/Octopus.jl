@@ -151,7 +151,9 @@ script, the CUDA validation arm) holding 44 of them.
   3 min 29 s wall on the GPU node at first landing, 2 min 09 s of it
   "Architecture integrity".
 - **The split is staged.** `core.jl` and the first area file
-  (`artifact_observers.jl`, 23 testsets with their 12 fixtures) are peeled;
+  (`artifact_observers.jl`, 23 testsets with their 12 fixtures) are peeled,
+  and a new area lands as its own file from the start
+  (`strong_beam_scales.jl`, the derived-scale campaign of 2026-11-27);
   `legacy.jl` holds the other 451 testsets and 17 lane-gated blocks in the
   single file's order. Each further peel moves one area by title through
   `test/move_testsets.jl`, with its helpers, under the layout tripwire, as

@@ -25,20 +25,19 @@ STRUCTURE.
    beam's sizes and population, the strong bunch, the crab noise. Every field
    is consumed; a field nothing reads is the defect class AGENTS.md names.
 2. `module HSRMachine`: `read_lattice` of the snapshot beside this file; the IP
-   optics read off the one-turn map's stored point; the strong beam `GSB`'s
-   two derived numbers checked against the config (`kbb` against the strong
-   bunch through the file's reference, its luminosity scale against the
-   macroparticle count the file was written for); the derived lattice through
-   `with_overrides`: a `WhiteNoise` rule on every active harmonic of `TCCB`
-   and `TCCA`, phase and strength, each slot its own stream.
+   optics read off the one-turn map's stored point; the derived lattice
+   through `with_overrides`: a `WhiteNoise` rule on every active harmonic of
+   `TCCB` and `TCCA`, phase and strength, each slot its own stream.
 3. The weak `Beam` from the lattice's `ReferenceParticle` and the IP point.
 4. `TrackingTask(HSRMachine.lattice)` with a `RunArtifact`, `execute!` inside
    an execution audit.
 5. Read back from the artifact, by the rank that holds it: the derived
    lattice's own snapshot written beside the artifact, the turn-modulation
    receipt and provenance, the recorded offsets' realised rms per slot against
-   the requested rms, the luminosity, the weak beam's emittances, and the
-   machine the artifact embeds, compared with the derived lattice.
+   the requested rms, the strong beam's kick and luminosity scales as the run
+   derived them (the `:strong_beam_scale` receipt), the luminosity, the weak
+   beam's emittances, and the machine the artifact embeds, compared with the
+   derived lattice.
 
 INPUTS. `weak_strong_machine_description.toml` beside this file: one lattice,
 `HSR`, with the entrance `ReferenceParticle` (the 275 GeV proton) and the line
@@ -59,13 +58,14 @@ claims 1 and the file's radiation element 2). A zero rms leaves its slots
 inactive, so with both at 0.0 the line is the weak-strong example's and the
 run is the noise-free reference.
 
-`config.n_macro` is held to the file: the strong beam stores its luminosity
-scale as `klum = N_strong N_weak / n_macro`, a derived number that fixes the
-weak beam's macroparticle count the file was written for (10,000; the header
-recipe rewrites the snapshot for another count), and a config asking for
-another count is refused by name rather than scaling the luminosity silently.
-Deriving `kbb` and `klum` from the strong bunch's population and the tracked
-beam, so that no file states them, is the open row of docs/todo.md.
+The strong beam `GSB` is stored in its PHYSICS form (design
+docs/design/strong_beam_element.md, S8): the strong bunch's `charge` and
+`npart`, nothing else. Its kick coefficient `kbb` and its luminosity scale
+`klum` are derived when the task compiles the line for the weak `Beam` this
+run tracks (its reference, population and macroparticle count) and recorded
+in the `:strong_beam_scale` receipt, which the read-back prints; so the file
+carries the bunch and never a run's count, and `config.n_macro` is this run's
+choice alone.
 
 OUTPUTS. ONE run artifact, result/<seed>/<case_name>.h5
 (docs/design/run_artifact.md): `/luminosity/strong_beam_1`,
@@ -108,7 +108,7 @@ config = (
     threads = :auto,       # CPU logical workers per process
     ranks = :auto,         # :multiprocess only; an integer asserts the count
     turns = 2,             # raise for a real run (production: 1_000_000)
-    n_macro = 10_000,      # the count the snapshot's strong beam was written for (checked below)
+    n_macro = 10_000,      # ~1_024_000 for a production weak beam
 
     # The weak beam: what the machine description does NOT hold (R1 of the
     # follow-ups note: a beam is a run object built on the lattice's
@@ -121,11 +121,6 @@ config = (
         cutoff = 5.0,
         rng_id = 1,
     ),
-    # The strong bunch the file's strong beam was built from: its population
-    # and charge enter the file's `kbb` and its luminosity scale, both checked
-    # against the file below.
-    strong_beam = (charge = -1.0, n_particle = 1.7203e11),
-
     crab_noise = (
         phase_rms = 1.0e-4,          # rad, per active harmonic
         strength_rel_rms = 1.0e-4,   # relative rms of the kick strength, per active harmonic
@@ -182,35 +177,12 @@ function noise_rules(cavity, id_base)
     return (phase_noise = phase, strength_noise = strength)
 end
 
-# 4. The strong beam's two DERIVED numbers, checked against the config rather
-#    than retyped (nothing is built from the stored kernel; the element's own
-#    derivation of both from the strong bunch and the tracked beam is the open
-#    row of docs/todo.md). `kbb` folds the strong bunch's charge and population
-#    with the weak reference: the config's bunch against the file's reference
-#    must give the file's value. The luminosity scale `klum = N_strong N_weak /
-#    n_macro` divides by the weak beam's macroparticle count, so the file fixes
-#    that count: the one it was written for is read back from it, and a config
-#    asking for another is refused by name with the remedy, never scaled
-#    silently.
-const gsb = spec_at(source, "HSR/GSB")
-const kernel = getparam(gsb, :thin)
-const kbb_expected = reference.charge * config.strong_beam.charge * config.strong_beam.n_particle *
-                     reference.r0 * reference.mc2 / reference.E0
-isapprox(getparam(kernel, :kbb), kbb_expected; rtol = 1e-9) || error(
-    "the file's strong beam has kbb = $(getparam(kernel, :kbb)) where config.strong_beam " *
-    "(charge $(config.strong_beam.charge), $(config.strong_beam.n_particle) particles) against the file's " *
-    "reference gives $(kbb_expected): the config and the file describe different strong bunches")
-const klum_file = getparam(kernel, :klum)
-const n_macro_file = config.strong_beam.n_particle * config.weak_beam.n_particle / klum_file
-isapprox(n_macro_file, config.n_macro; rtol = 1e-9) || error(
-    "the snapshot's strong beam stores klum = $(klum_file) = N_strong N_weak / $(round(Int, n_macro_file)): " *
-    "it was written for $(round(Int, n_macro_file)) macroparticles, and config.n_macro = $(config.n_macro) " *
-    "would scale the luminosity by $(n_macro_file / config.n_macro) silently. Rewrite the snapshot for this " *
-    "count (the recipe in its header) or keep the count")
-
-# 5. The derived lattice: the source's placements copied, the two cavities
+# 4. The derived lattice: the source's placements copied, the two cavities
 #    with overrides, under its own name. The source and this coexist; the run
-#    uses this one, and the artifact embeds it.
+#    uses this one, and the artifact embeds it. The strong beam `GSB` needs
+#    nothing from this run: its physics form (charge, npart) is the file's,
+#    and its kick and luminosity scales are derived at compile from the beam
+#    the task tracks (S8).
 const lattice = with_overrides(source,
     "HSR/TCCB" => noise_rules(spec_at(source, "HSR/TCCB"), config.crab_noise.tccb_ids),
     "HSR/TCCA" => noise_rules(spec_at(source, "HSR/TCCA"), config.crab_noise.tcca_ids);
@@ -375,11 +347,24 @@ for entry in provenance
     end
 end
 
+# The strong beam's scales as the run DERIVED them (S8): from the file's bunch
+# (charge, npart) and this run's beam (its reference, population and whole
+# macroparticle count), recorded on every execute!; nothing here retypes them.
+scale_receipts = filter(r -> r.consumer === :strong_beam_scale, execution_receipts(audit))
+isempty(scale_receipts) && error("the line holds a strong beam, but the run recorded no :strong_beam_scale receipt")
+sb = only(last(scale_receipts).values.elements)
+weak = last(scale_receipts).values.weak
+println("strong beam scale receipt: ", sb.element, " (", sb.form, " form): kbb = ", sb.kbb, ", klum = ", sb.klum,
+        " from the bunch's charge ", sb.charge, " and npart ", sb.npart,
+        " and the beam's npart ", weak.npart, " over n_macro ", last(scale_receipts).values.n_macro)
+sb.form === :physics || error("the file's strong beam is not in its physics form: the receipt says $(sb.form)")
+last(scale_receipts).values.n_macro == config.n_macro || error(
+    "the derived luminosity scale divided by $(last(scale_receipts).values.n_macro) macroparticles, not config.n_macro = $(config.n_macro)")
+
 out = TaskOutput(artifact_path)
 lum = read(out, :luminosity; name = "strong_beam_1")
 println("luminosity mean over ", length(lum.value), " turns = ", sum(lum.value) / length(lum.value),
-        " (per-turn values in /luminosity/strong_beam_1; the scale klum = ", HSRMachine.klum_file,
-        " is the file's, N_strong N_weak / n_macro at the checked count)")
+        " (per-turn values in /luminosity/strong_beam_1, scaled by the recorded klum)")
 mom = read(out, :moments; name = "weak_beam")
 eps_x = sqrt.(mom.m200000 .* mom.m020000 .- mom.m110000 .^ 2)
 eps_y = sqrt.(mom.m002000 .* mom.m000200 .- mom.m001100 .^ 2)

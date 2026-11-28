@@ -113,7 +113,6 @@ rad = (damping_turns = (1.0e100, 1.0e100, 1.0e100), is_damping = false,
 
 beta_z = wb.sigz / wb.sigd
 emit = (wb.sigx^2 / wb.beta_x, wb.sigy^2 / wb.beta_y, wb.sigz * wb.sigd)
-weak_r0 = RE * ME0 / wb.mass
 
 beam = Beam(N_MACRO, policy, Float64;
     beta = (wb.beta_x, wb.beta_y, beta_z), alpha = wb.alpha, emit = emit,
@@ -150,9 +149,10 @@ one_turn = Linear6DSpec{Float64}(;
 chrom = ChromaticityKickSpec{Float64}(; xi = opt.chromaticity,
     beta = (wb.beta_x, wb.beta_y, beta_z), alpha = wb.alpha,
     zeta = zero4, eta = zero4, R = zero4)
-kbb = wb.charge * strong.charge * strong.n_particle * weak_r0 * wb.mass / wb.energy
-klum = strong.n_particle * wb.n_particle / N_MACRO
-gsb = GaussianStrongBeamSpec{Float64}(; kbb = kbb, klum = klum,
+# The physics form of the scale (design S8): kbb and klum are derived at
+# compile from the Beam above (its species, population and N_MACRO), bit for
+# bit the values this driver used to type, so the digest is unchanged.
+gsb = GaussianStrongBeamSpec{Float64}(; charge = strong.charge, npart = strong.n_particle,
     beta = strong.beta, alpha = strong.alpha,
     sigma = (strong.sigma[1], strong.sigma[2]), center = strong.center,
     angle = strong.angle, curvature = strong.curvature,

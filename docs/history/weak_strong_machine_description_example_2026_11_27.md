@@ -223,3 +223,9 @@ Written first for the draft 5e2810c, which rebuilt the strong beam's kernel
 for the run's macroparticle count; rewritten the same evening, before the
 batch left this machine, for the revision section 3 describes. The draft's
 runs (one on CUDA, one with the device hidden) are superseded by section 4.
+The derivation campaign the owner then ordered the same night
+(`strong_beam_derived_scales_2026_11_28.md`) moved the strong beam to its
+physics form: the module's two checks of section 1 and `config.strong_beam`
+are gone, the read-back prints the `:strong_beam_scale` receipt, and the
+snapshot was regenerated without a run quantity; the consistency study of
+section 4 was rerun on that tree (its record, section 2).

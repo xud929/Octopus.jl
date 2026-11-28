@@ -450,12 +450,20 @@ Procedures, one per task class, routed from the Task Routing table in
   (`examples/weak_strong_machine_description.jl` and its TOML snapshot):
   the owner's request, the design (the file as the definition of record,
   the module deriving the run's lattice through `with_overrides`, the IP
-  optics read off the one-turn map, the strong beam's two derived numbers
-  checked against the file), what the probes found (the `kbb`/`klum` seam,
+  optics read off the one-turn map, the strong beam in its physics form after
+  the derivation campaign), what the probes found (the `kbb`/`klum` seam,
   the refused override, the retired kernel spelling), the owner's
   corrections and the revision they caused, the consistency study (CPU
   threads, CUDA and two MPI ranks, both load modes, against the weak-strong
   and crab-noise examples), the checks and the gate.
+- [`strong_beam_derived_scales_2026_11_28.md`](history/strong_beam_derived_scales_2026_11_28.md)
+  — the strong beam's scale derived from the tracked beam (design S8): the
+  physics form `charge`/`npart` on the element, the explicit form kept on the
+  kernel, the compile keyed on the beam's factors, the `:strong_beam_scale`
+  receipt, `Beam.n_global`, the migrated scripts and the regenerated
+  snapshot, the probes, checks, consistency rerun and gate, the decisions
+  (the explicit form kept, the association, the count convention) and what
+  stays open.
 - [`audit_machine_description_compile_path1_2026_11_26.md`](history/audit_machine_description_compile_path1_2026_11_26.md)
   — the scoped neighbour audit of batch A: the call sites and sibling
   surfaces of each unit re-walked, the properties re-run on what the units
