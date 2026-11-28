@@ -137,8 +137,11 @@ seam is `weak_strong_machine_description_example_2026_11_27.md` (its section
   rounding in the moments (2.0e-10 of that scale), script mode against
   package mode identical. The physics form therefore compiles to the
   artifacts the typed scales produced, on every backend the examples offer.
-- **The full gate** at CI settings, CUDA active, on the batch's final tree:
-  [GATE]
+- **The full gate** at CI settings, CUDA active: the first run, on 1b4d15c,
+  stopped after 186 testsets at one assertion, the effectiveness contract's
+  ratchet on rejected parameters (section 3; `full_gate_s8.log`, 00:08:07
+  EST); the second, on the batch's final tree 52cad99 with the contract fix,
+  green: 530 testsets, 163,762 assertions, exit 0, 101 min 17 s (00:30:53 to 02:12:10 EST on 2026-11-28; `result/gates/split/full_gate_s8b.log`), the RTX 4500 Ada active (the CUDA arms ran; no lane skip).
 
 ## 3. Decisions
 

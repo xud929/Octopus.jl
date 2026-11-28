@@ -205,7 +205,11 @@ order 10^5, the crab-noise example's study).
   41, "Every example script runs against the current interface" 23 of 23 in
   12 min 54 s (22:24 to 22:37 EST), the new example among them on the `:auto`
   device line.
-- The full gate at CI settings, CUDA active, on the batch's final tree: [GATE].
+- The full gate at CI settings, CUDA active, on the batch's final tree 52cad99 (this
+  record's revision, the derivation campaign and its contract fix): green: 530 testsets, 163,762 assertions, exit 0, 101 min 17 s (00:30:53 to 02:12:10 EST on 2026-11-28; `result/gates/split/full_gate_s8b.log`), the RTX 4500 Ada active (the CUDA arms ran; no lane skip).
+  The first gate on 1b4d15c stopped at one assertion of the effectiveness
+  contract's ratchet after 186 testsets and was rerun after the fix (the
+  campaign record, section 3).
 
 ## 6. Files
 

@@ -2736,6 +2736,29 @@ night as S8 of `design/strong_beam_element.md`: the physics form `charge`,
 `npart`, the compile keyed on the tracked beam, the `:strong_beam_scale`
 receipt; the stopgap refusal lived for one commit.)
 
+## A parameter exclusive with the example's spelling is undecidable to the effectiveness contract until it gets a move of its own
+
+The strong beam's physics form (`charge`, `npart`; S8, 2026-11-27) is
+exclusive with the explicit `kbb`/`klum` its registry examples spell, so
+the element parameter effectiveness contract's generic move -- one key added
+beside the example's -- was refused by the constructor for all four new
+parameters, and they landed in the contract's rejected bucket. The first
+gate caught it at the ratchet (36 against the bound of 32), after every
+targeted check had passed: the contract itself had reported "passed" with
+the four under "undecided and NOT verified", a line in a long message.
+**Why:** the contract decides a parameter by perturbing the example; a
+parameter the example cannot hold beside its own spelling needs the probe
+re-spelled, and the contract has a table for exactly that
+(`_perturb_coupled_overrides`: the thin beam's inert third components, form
+2 of the optics point), which a new exclusive spelling must join. **How to
+apply:** when a kind gains a parameter that is an alternative spelling of
+something its example already has, add the coupled move in the same batch
+(withdraw the example's spelling with `nothing`, give the new one, move it),
+give the probe whatever the new spelling needs to compile
+(`_STRONG_BEAM_PROBE_FACTORS` for a scale derived from a beam), and read the
+contract's `rejected` metric against the suite's ratchet BEFORE the gate: the
+ratchet is the tripwire, and it fires in the gate's second hour.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
