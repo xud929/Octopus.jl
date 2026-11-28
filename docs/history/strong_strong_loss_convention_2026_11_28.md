@@ -53,7 +53,12 @@ physical one, and the strong-strong task should be consistent with it.
   dropped from every slicing method" and "Lost-particle masking agrees between
   CPU and CUDA" hold the masked weights to the survivors-only weights times
   the live fraction, summing to it, with both counts on the record; the two
-  alias testsets compare `total` across methods and backends.
+  alias testsets compare `total` across methods and backends; and the MPI
+  seam child (`test/mpi_seam_check.jl`), whose half-dead beam's weights
+  summed to one on every rank, now holds them to the live fraction (128 of
+  256) with both counts of the whole beam -- the first full gate on this
+  batch stopped there, at every rank count, which is how the child's pin was
+  found.
 - **Records.** The todo row closed into the archive with the ruling; design
   notes `multi_process_policy.md` (the spectral scale's history) and
   `strong_beam_element.md` (S8's last sentence) updated; the lesson "Two

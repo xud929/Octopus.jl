@@ -1024,11 +1024,24 @@ let policy = mp_policy(threads=1)
             end
         end
         Octopus._with_beam_shards(b1.rep) do
-            weights = allow_lost_particles() do
-                Octopus.longitudinal_slices(b1.rep, slc).weight
+            sliced = allow_lost_particles() do
+                Octopus.longitudinal_slices(b1.rep, slc)
             end
-            isapprox(sum(weights), 1.0; rtol=1.0e-12) ||
-                fail("half-dead beam sliced to weights $(weights) on rank $(Octopus._mp_rank())")
+            weights = sliced.weight
+            # The weights are the slices' shares of the WHOLE beam (owner
+            # ruling 2026-11-28, history/strong_strong_loss_convention_2026_11_28.md):
+            # with particles 129..256 dead they sum to the live fraction, 128
+            # of 256, the same on every rank, and the record carries both
+            # counts of the whole beam, never a shard's. (Until that day they
+            # summed to one over the survivors.)
+            killed = length(129:256)
+            live_frac = (global_n - killed) / global_n
+            isapprox(sum(weights), live_frac; rtol=1.0e-12) ||
+                fail("half-dead beam sliced to weights $(weights), sum $(sum(weights)) where the live fraction " *
+                     "is $(live_frac), on rank $(Octopus._mp_rank())")
+            (sliced.live == global_n - killed && sliced.total == global_n) ||
+                fail("half-dead beam's counts live = $(sliced.live), total = $(sliced.total) on rank " *
+                     "$(Octopus._mp_rank()); expected $(global_n - killed) and $(global_n)")
             for a in Octopus.coordinate_arrays(b1.rep)
                 fill!(a, NaN)
             end
