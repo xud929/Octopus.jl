@@ -17,9 +17,10 @@
 #   write_machine("examples/weak_strong_machine_description.toml",
 #                 Lattice("HSR"; line = BeamLine("HSR", named...), reference = wb_ref))
 #
-# The strong beam `GSB` stores its luminosity scale `klum` for the generating
-# run's 10,000 macroparticles; the example rebuilds that kernel for its own
-# count. Hand edits are the normal way to change the machine from here on; the
+# The strong beam `GSB` stores its luminosity scale `klum = N_strong N_weak /
+# n_macro` for the generating run's 10,000 macroparticles, so the example holds
+# its own count to that (another count needs this recipe run again at that
+# count). Hand edits are the normal way to change the machine from here on; the
 # reader refuses an unknown key or kind, a value outside its declared type, and
 # a bare string where a number belongs, by name.
 

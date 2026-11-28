@@ -2,8 +2,7 @@
 Weak-strong tracking from a machine description: the crab-crossing case of
 examples/weak_strong_tracking.jl with its beam line and its reference particle
 read from a TOML snapshot, a module that derives the run's lattice from the
-file (RF phase and amplitude noise on both proton crab cavities, the strong
-beam's luminosity scale for the run's macroparticle count), and the
+file (RF phase and amplitude noise on both proton crab cavities), and the
 weak-strong simulation on the derived lattice.
 
 PURPOSE. The weak-strong example declares its line in Julia, and the
@@ -17,29 +16,29 @@ the file never carries a run's choices and the run never retypes the file's
 physics. This is the precedent for three things: reading a lattice from its
 snapshot and taking the beam's optics and reference from what the file holds
 (no number typed twice); deriving a variant in a module -- a rule added to an
-element, a kernel parameter rescaled -- without touching the source; and
-checking that the run artifact embeds exactly the lattice that ran
-(`read_machine(out)`).
+element -- without touching the source; and checking that the run artifact
+embeds exactly the lattice that ran (`read_machine(out)`).
 
 STRUCTURE.
 
-1. `config`: the run (device, turns, macroparticles, seed, output), the weak
+1. `config`: the run (device, ranks, turns, macroparticles, seed, output), the weak
    beam's sizes and population, the strong bunch, the crab noise. Every field
    is consumed; a field nothing reads is the defect class AGENTS.md names.
 2. `module HSRMachine`: `read_lattice` of the snapshot beside this file; the IP
-   optics read off the one-turn map's stored point; the derived lattice through
+   optics read off the one-turn map's stored point; the strong beam `GSB`'s
+   two derived numbers checked against the config (`kbb` against the strong
+   bunch through the file's reference, its luminosity scale against the
+   macroparticle count the file was written for); the derived lattice through
    `with_overrides`: a `WhiteNoise` rule on every active harmonic of `TCCB`
-   and `TCCA` (phase and strength, each slot its own stream) and the strong
-   beam `GSB`'s per-slice kernel rebuilt with the luminosity scale of THIS
-   run's macroparticle count.
+   and `TCCA`, phase and strength, each slot its own stream.
 3. The weak `Beam` from the lattice's `ReferenceParticle` and the IP point.
 4. `TrackingTask(HSRMachine.lattice)` with a `RunArtifact`, `execute!` inside
-   an execution audit; the derived lattice's own snapshot written beside the
-   artifact.
-5. Read back from the artifact: the turn-modulation receipt and provenance,
-   the recorded offsets' realised rms per slot against the requested rms, the
-   luminosity, the weak beam's emittances, and the machine the artifact
-   embeds, compared with the derived lattice.
+   an execution audit.
+5. Read back from the artifact, by the rank that holds it: the derived
+   lattice's own snapshot written beside the artifact, the turn-modulation
+   receipt and provenance, the recorded offsets' realised rms per slot against
+   the requested rms, the luminosity, the weak beam's emittances, and the
+   machine the artifact embeds, compared with the derived lattice.
 
 INPUTS. `weak_strong_machine_description.toml` beside this file: one lattice,
 `HSR`, with the entrance `ReferenceParticle` (the 275 GeV proton) and the line
@@ -59,6 +58,14 @@ one factor per cavity scaling both planes' strengths, `?ThinCrabCavitySpec`),
 claims 1 and the file's radiation element 2). A zero rms leaves its slots
 inactive, so with both at 0.0 the line is the weak-strong example's and the
 run is the noise-free reference.
+
+`config.n_macro` is held to the file: the strong beam stores its luminosity
+scale as `klum = N_strong N_weak / n_macro`, a derived number that fixes the
+weak beam's macroparticle count the file was written for (10,000; the header
+recipe rewrites the snapshot for another count), and a config asking for
+another count is refused by name rather than scaling the luminosity silently.
+Deriving `kbb` and `klum` from the strong bunch's population and the tracked
+beam, so that no file states them, is the open row of docs/todo.md.
 
 OUTPUTS. ONE run artifact, result/<seed>/<case_name>.h5
 (docs/design/run_artifact.md): `/luminosity/strong_beam_1`,
@@ -90,16 +97,18 @@ config = (
     seed = 123456789,
     snapshot = joinpath(@__DIR__, "weak_strong_machine_description.toml"),
 
-    # WHICH DEVICE THIS RUN USES (the weak-strong example's rule, without the
-    # launcher form: for `:multiprocess` see that example):
-    #   :auto     CUDA when a device is functional, CPU threads otherwise;
-    #   :cuda     one CUDA device, an ERROR if none is functional;
-    #   :threads  CPU logical workers, one process.
+    # WHICH DEVICE THIS RUN USES (the weak-strong example's rule):
+    #   :auto          CUDA when a device is functional, CPU threads otherwise;
+    #   :cuda          one CUDA device, an ERROR if none is functional;
+    #   :threads       CPU logical workers, one process;
+    #   :multiprocess  MPI ranks x CPU threads, in PACKAGE mode under a
+    #                  launcher (the execution policy block below).
     execution = :auto,
     gpu_device = nothing,  # CUDA device index, or nothing for the current one
-    threads = :auto,       # CPU logical workers
+    threads = :auto,       # CPU logical workers per process
+    ranks = :auto,         # :multiprocess only; an integer asserts the count
     turns = 2,             # raise for a real run (production: 1_000_000)
-    n_macro = 10_000,      # ~1_024_000 for a production weak beam
+    n_macro = 10_000,      # the count the snapshot's strong beam was written for (checked below)
 
     # The weak beam: what the machine description does NOT hold (R1 of the
     # follow-ups note: a beam is a run object built on the lattice's
@@ -113,8 +122,8 @@ config = (
         rng_id = 1,
     ),
     # The strong bunch the file's strong beam was built from: its population
-    # and charge enter the file's `kbb` (checked against it below) and the
-    # luminosity scale of the run (derived below).
+    # and charge enter the file's `kbb` and its luminosity scale, both checked
+    # against the file below.
     strong_beam = (charge = -1.0, n_particle = 1.7203e11),
 
     crab_noise = (
@@ -173,13 +182,16 @@ function noise_rules(cavity, id_base)
     return (phase_noise = phase, strength_noise = strength)
 end
 
-# 4. The strong beam's luminosity scale. `GSB`'s per-slice kernel stores
-#    `klum = N_strong N_weak / n_macro`, the ONE number in the file that
-#    belongs to a run (it divides by the weak beam's macroparticle count), so
-#    the kernel is rebuilt for this run's count and handed to the placement as
-#    its `thin` override; `kbb`, which folds the strong bunch's charge and
-#    population with the weak reference, is checked against the config instead
-#    of retyped, so the two cannot disagree silently.
+# 4. The strong beam's two DERIVED numbers, checked against the config rather
+#    than retyped (nothing is built from the stored kernel; the element's own
+#    derivation of both from the strong bunch and the tracked beam is the open
+#    row of docs/todo.md). `kbb` folds the strong bunch's charge and population
+#    with the weak reference: the config's bunch against the file's reference
+#    must give the file's value. The luminosity scale `klum = N_strong N_weak /
+#    n_macro` divides by the weak beam's macroparticle count, so the file fixes
+#    that count: the one it was written for is read back from it, and a config
+#    asking for another is refused by name with the remedy, never scaled
+#    silently.
 const gsb = spec_at(source, "HSR/GSB")
 const kernel = getparam(gsb, :thin)
 const kbb_expected = reference.charge * config.strong_beam.charge * config.strong_beam.n_particle *
@@ -188,16 +200,20 @@ isapprox(getparam(kernel, :kbb), kbb_expected; rtol = 1e-9) || error(
     "the file's strong beam has kbb = $(getparam(kernel, :kbb)) where config.strong_beam " *
     "(charge $(config.strong_beam.charge), $(config.strong_beam.n_particle) particles) against the file's " *
     "reference gives $(kbb_expected): the config and the file describe different strong bunches")
-const klum_run = config.strong_beam.n_particle * config.weak_beam.n_particle / config.n_macro
-const kernel_run = ElementSpec{:thin_strong_beam}(merge(params(kernel), Dict{Symbol,Any}(:klum => klum_run)))
+const klum_file = getparam(kernel, :klum)
+const n_macro_file = config.strong_beam.n_particle * config.weak_beam.n_particle / klum_file
+isapprox(n_macro_file, config.n_macro; rtol = 1e-9) || error(
+    "the snapshot's strong beam stores klum = $(klum_file) = N_strong N_weak / $(round(Int, n_macro_file)): " *
+    "it was written for $(round(Int, n_macro_file)) macroparticles, and config.n_macro = $(config.n_macro) " *
+    "would scale the luminosity by $(n_macro_file / config.n_macro) silently. Rewrite the snapshot for this " *
+    "count (the recipe in its header) or keep the count")
 
-# 5. The derived lattice: the source's placements copied, three of them with
-#    overrides, under its own name. The source and this coexist; the run uses
-#    this one, and the artifact embeds it.
+# 5. The derived lattice: the source's placements copied, the two cavities
+#    with overrides, under its own name. The source and this coexist; the run
+#    uses this one, and the artifact embeds it.
 const lattice = with_overrides(source,
     "HSR/TCCB" => noise_rules(spec_at(source, "HSR/TCCB"), config.crab_noise.tccb_ids),
-    "HSR/TCCA" => noise_rules(spec_at(source, "HSR/TCCA"), config.crab_noise.tcca_ids),
-    "HSR/GSB"  => (thin = kernel_run,);
+    "HSR/TCCA" => noise_rules(spec_at(source, "HSR/TCCA"), config.crab_noise.tcca_ids);
     name = "HSR_RUN")
 end # module HSRMachine
 
@@ -217,12 +233,35 @@ if config.execution === :auto || config.execution === :cuda
     config.execution === :cuda && !cuda_ok && error(
         "config.execution = :cuda, but CUDA.functional(false) is false: no usable device. " *
         "Use :auto to fall back to CPU threads, or :threads.")
-elseif config.execution !== :threads
-    error("config.execution = $(repr(config.execution)) is not one of :auto, :cuda, :threads " *
-          "(for :multiprocess see examples/weak_strong_tracking.jl)")
+elseif !(config.execution in (:threads, :multiprocess))
+    error("config.execution = $(repr(config.execution)) is not one of :auto, :cuda, :threads, :multiprocess")
 end
-policy = cuda_ok ? CUDAExecutionPolicy(device = config.gpu_device) :
-                   CPUThreadsExecutionPolicy(threads = config.threads)
+# `ranks` is read by `:multiprocess` alone; set anywhere else it would be a
+# configuration nothing read.
+config.execution === :multiprocess || config.ranks === :auto || error(
+    "config.ranks = $(repr(config.ranks)) is read only under config.execution = :multiprocess; " *
+    "under $(repr(config.execution)) it would go unread")
+policy = if config.execution === :multiprocess
+    # One Octopus process per MPI rank, each with its own CPU workers. The file
+    # must then run in PACKAGE MODE under a launcher,
+    #
+    #   mpiexec -n 4 julia --project=. -e 'using Octopus, MPI; include("examples/weak_strong_machine_description.jl")'
+    #
+    # because the multi-process policy reaches a real communicator only through
+    # the OctopusMPIExt package extension, which attaches to a PACKAGE, not to
+    # the `include` of src/Octopus.jl at the top of this file (the weak-strong
+    # example's note: without it, every rank would be a communicator of one and
+    # run the whole simulation on the same artifact path).
+    Base.get_extension(Main.Octopus, :OctopusMPIExt) === nothing && error(
+        "config.execution = :multiprocess needs the OctopusMPIExt extension, which attaches only when " *
+        "Octopus is loaded as a PACKAGE with MPI also loaded. Run: mpiexec -n <P> julia --project=. " *
+        "-e 'using Octopus, MPI; include(\"examples/weak_strong_machine_description.jl\")'")
+    MultiProcessExecutionPolicy(threads = config.threads, ranks = config.ranks)
+elseif cuda_ok
+    CUDAExecutionPolicy(device = config.gpu_device)
+else
+    CPUThreadsExecutionPolicy(threads = config.threads)
+end
 println("execution policy = ", nameof(typeof(policy)),
         config.execution === :auto ?
             (cuda_ok ? "  (auto: a CUDA device is available)" :
@@ -231,7 +270,7 @@ policy isa CUDAExecutionPolicy || config.gpu_device === nothing || error(
     "config.gpu_device = $(repr(config.gpu_device)) is read only when the run executes on CUDA; " *
     "this run's policy is $(nameof(typeof(policy))), so the device index would go unread")
 !(policy isa CUDAExecutionPolicy) || config.threads === :auto || error(
-    "config.threads = $(repr(config.threads)) is read only by the CPU policy; this run executes on CUDA, " *
+    "config.threads = $(repr(config.threads)) is read only by the CPU policies; this run executes on CUDA, " *
     "so the worker count would go unread")
 set_global_rng!(seed = config.seed, method = :philox)
 
@@ -258,13 +297,13 @@ beam = Beam(config.n_macro, policy, Float64;
 
 # ---------------------------------------------------------------------------
 # Output: result/<seed>/<case_name>.h5 and, beside it, the derived lattice's
-# own snapshot -- the text the artifact embeds, as a file.
+# own snapshot -- the text the artifact embeds, as a file (written after the
+# run, by the rank that holds the artifact).
 # ---------------------------------------------------------------------------
 outdir = joinpath(config.result_dir, string(config.seed))
 mkpath(outdir)
 artifact_path = normpath(joinpath(outdir, config.case_name * ".h5"))
 snapshot_path = normpath(joinpath(outdir, config.case_name * ".machine.toml"))
-write_machine(snapshot_path, HSRMachine.lattice)
 
 # `policy = policy` is load-bearing (the weak-strong example's note): without
 # it `execute!` resolves a fresh default and the one built above reaches only
@@ -279,10 +318,25 @@ end
 
 # ---------------------------------------------------------------------------
 # Read back. Everything printed is read from the artifact or the receipts the
-# run recorded, never from the objects built above.
+# run recorded, never from the objects built above. Under `:multiprocess`
+# rank 0 alone holds the artifact, so it alone reads back; which rank this is
+# comes from the `:multi_process_communicator` receipt the run recorded.
 # ---------------------------------------------------------------------------
+comm_receipts = filter(r -> r.consumer === :multi_process_communicator, execution_receipts(audit))
+policy isa MultiProcessExecutionPolicy && isempty(comm_receipts) && error(
+    "config.execution = :multiprocess, but the run recorded no :multi_process_communicator receipt")
+mp_nranks = isempty(comm_receipts) ? 1 : Int(last(comm_receipts).values.nranks)
+mp_rank = isempty(comm_receipts) ? 0 : Int(last(comm_receipts).values.rank)
+policy isa MultiProcessExecutionPolicy && println("mpi_rank = ", mp_rank, " of ", mp_nranks,
+    " (recorded by the run; threads per rank = ", last(comm_receipts).values.threads, ")")
+if mp_rank != 0
+    println("rank ", mp_rank, " of ", mp_nranks, ": shard tracked; rank 0 holds the artifact and prints the readback")
+else
 println("turns = ", config.turns, ", n_macro = ", config.n_macro)
 println("artifact = ", artifact_path)
+# The derived lattice as a file beside the artifact: the same text the
+# artifact embeds, written once by the rank that holds the artifact.
+write_machine(snapshot_path, HSRMachine.lattice)
 println("snapshot = ", snapshot_path)
 
 # The receipt: one per `execute!` whose line held a modulated element, naming
@@ -324,8 +378,8 @@ end
 out = TaskOutput(artifact_path)
 lum = read(out, :luminosity; name = "strong_beam_1")
 println("luminosity mean over ", length(lum.value), " turns = ", sum(lum.value) / length(lum.value),
-        " (per-turn values in /luminosity/strong_beam_1; the scale klum = ", HSRMachine.klum_run,
-        " is this run's, N_strong N_weak / n_macro)")
+        " (per-turn values in /luminosity/strong_beam_1; the scale klum = ", HSRMachine.klum_file,
+        " is the file's, N_strong N_weak / n_macro at the checked count)")
 mom = read(out, :moments; name = "weak_beam")
 eps_x = sqrt.(mom.m200000 .* mom.m020000 .- mom.m110000 .^ 2)
 eps_y = sqrt.(mom.m002000 .* mom.m000200 .- mom.m001100 .^ 2)
@@ -338,14 +392,11 @@ println("  eps_y: first recorded (turn ", Int(mom.turn[1]), ") = ", eps_y[1],
 println("  the first-to-last growth is a measurement only for long runs (raise config.turns)")
 
 # The machine the artifact embeds is the derived lattice, and nothing else:
-# read back from the file alone, compared structurally, and its strong beam's
-# kernel carries this run's luminosity scale. The source file is untouched.
+# read back from the artifact alone and compared structurally. The source file
+# is untouched.
 embedded = read_machine(out)
-embedded_lattice = embedded[:HSR_RUN]
-recorded_klum = getparam(getparam(HSRMachine.spec_at(embedded_lattice, "HSR/GSB"), :thin), :klum)
-println("the artifact's embedded machine equals the derived lattice: ", embedded == Machine(HSRMachine.lattice),
-        "; its strong beam's klum = ", recorded_klum)
+println("the artifact's embedded machine equals the derived lattice: ", embedded == Machine(HSRMachine.lattice))
 embedded == Machine(HSRMachine.lattice) || error("the artifact embeds a machine other than the derived lattice")
-recorded_klum == HSRMachine.klum_run || error("the recorded klum $(recorded_klum) is not this run's $(HSRMachine.klum_run)")
 println("the source file still reads as the source lattice: ", read_lattice(config.snapshot) == HSRMachine.source,
-        " (the derived lattice differs from it by the three overrides alone)")
+        " (the derived lattice differs from it by the two cavities' overrides alone)")
+end # rank 0

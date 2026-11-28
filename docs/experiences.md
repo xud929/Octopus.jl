@@ -2708,6 +2708,31 @@ reorder of the suite -- a split, an `only=` run -- as the instrument that
 finds such leaks, which is one more reason for testsets that do not depend
 on their order.
 
+## A derived number typed into a spec puts the object it came from into the spec's snapshot
+
+`GaussianStrongBeamSpec` takes `kbb` and `klum` as inputs, and both are
+derived from the TRACKED beam -- its charge, reference and population, and
+for `klum` its macroparticle count -- with the strong bunch. In a script
+that is invisible: two lines beside the constructor compute them from the
+same `input` block. Written to a machine snapshot (2026-11-27, the
+weak-strong example from a machine description), the element carries a weak
+beam and a run size into a file whose rule is that it holds the machine
+alone (R1 of `design/machine_description_followups.md`). The first draft
+worked around it by rebuilding the kernel through the flexible spec form,
+which also revived the retired thin-kernel spelling, and the owner refused
+both the same day (`history/weak_strong_machine_description_example_2026_11_27.md`,
+"Revisions"). **Why:** a spec parameter is whatever its constructor accepts;
+a number that depends on another object is a dependency the file cannot
+express, so it either binds the file to that object or is retyped by every
+reader and checked. **How to apply:** when a spec takes a parameter that a
+run object determines, derive it at compile from that object (the
+strong-strong kick scale, R5, is the precedent) and keep the explicit
+spelling as a deprecate-and-keep override; until then a reader holds the
+run to the file by a refusal that names the remedy, never by scaling
+silently; and a workaround that needs the flexible spec form to reconstruct
+a kind no constructor offers is the signal that the kind is retired or the
+parameter is misplaced.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

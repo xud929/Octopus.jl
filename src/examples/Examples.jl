@@ -126,19 +126,20 @@ function example_catalog()
             "(examples/weak_strong_machine_description.toml, read_lattice), a " *
             "module that derives the run's Lattice from the file through " *
             "with_overrides -- a WhiteNoise rule on every active harmonic of " *
-            "both crab cavities, each slot its own stream, and the strong " *
-            "beam's per-slice kernel rebuilt with the luminosity scale of the " *
-            "run's macroparticle count -- the weak Beam built from the file's " *
+            "both crab cavities, each slot its own stream -- the strong beam's " *
+            "two derived numbers (kbb, its luminosity scale) checked against " *
+            "the config and the file rather than retyped, the weak Beam built from the file's " *
             "reference and the IP LinearOptics point read off the one-turn " *
             "map's stored parameters, and the TrackingTask run on the derived " *
             "lattice with a RunArtifact. The precedent for a lattice whose " *
             "definition of record is a file, for the module as the authoring " *
             "layer that derives what a run changes, and for checking that the " *
             "artifact embeds the lattice that ran (read_machine(out) equal to " *
-            "the derived lattice, its kernel carrying the run's scale). Its " *
+            "the derived lattice); it offers the weak-strong example's four " *
+            "execution modes, :multiprocess included. Its " *
             "noise-free reference run is the same file with both rms at zero.",
             Type[TrackingTask, Lattice, ReferenceParticle, LinearOptics, Beam,
-                 WhiteNoise, RunArtifact, ElementSpec, ThinCrabCavitySpec,
+                 WhiteNoise, RunArtifact, ThinCrabCavitySpec,
                  GaussianStrongBeamSpec]),
         ReferenceExample(
             "examples/knob_control.jl",

@@ -694,8 +694,7 @@ shipped DBA example declares its ring this way in a module, and
 lattice whose definition of record is a FILE (R10 of
 `docs/design/machine_description_followups.md`): a one-lattice snapshot read
 with `read_lattice`, the run's variant derived in a module through
-`with_overrides` (noise rules on the crab cavities, the strong beam's kernel
-rebuilt for the run's macroparticle count), the weak beam built on the file's
+`with_overrides` (noise rules on the crab cavities), the weak beam built on the file's
 reference and on the IP point read off the one-turn map's stored parameters,
 and the artifact's embedded machine checked equal to the derived lattice. The MAD-X class
 form (R11 of `docs/design/machine_description_followups.md`, 2026-11-26) is

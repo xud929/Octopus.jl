@@ -450,10 +450,12 @@ Procedures, one per task class, routed from the Task Routing table in
   (`examples/weak_strong_machine_description.jl` and its TOML snapshot):
   the owner's request, the design (the file as the definition of record,
   the module deriving the run's lattice through `with_overrides`, the IP
-  optics read off the one-turn map, the strong beam's kernel rebuilt for the
-  run's macroparticle count), what the probes found (the `klum` seam, the
-  refused override, the deprecated kernel spelling), the runs on both
-  backends, the checks and the gate.
+  optics read off the one-turn map, the strong beam's two derived numbers
+  checked against the file), what the probes found (the `kbb`/`klum` seam,
+  the refused override, the retired kernel spelling), the owner's
+  corrections and the revision they caused, the consistency study (CPU
+  threads, CUDA and two MPI ranks, both load modes, against the weak-strong
+  and crab-noise examples), the checks and the gate.
 - [`audit_machine_description_compile_path1_2026_11_26.md`](history/audit_machine_description_compile_path1_2026_11_26.md)
   — the scoped neighbour audit of batch A: the call sites and sibling
   surfaces of each unit re-walked, the properties re-run on what the units
