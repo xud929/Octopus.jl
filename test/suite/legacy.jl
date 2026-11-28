@@ -16577,6 +16577,10 @@ if _lane_gate("Element parameter effectiveness")
     # lumped_radiation.form are measured effective through the joint move of
     # _perturb_coupled_overrides (the probe re-spelled as a form-2 LinearOptics point, the
     # probes' R nonzero); 555 checked on that tree, the ratchet two below as before.
+    # 555 -> 559 on 2026-11-28 (strong beam S8): charge and npart of the two strong-beam
+    # kinds are measured effective through the coupled physics-form move of
+    # _perturb_coupled_overrides, compiled under the probes' fixed tracked-beam factors
+    # (_STRONG_BEAM_PROBE_FACTORS); rejected stays at its bound.
     @test r.metrics[:checked] >= 553
 
     # What the contract does NOT decide has to be visible, and bounded

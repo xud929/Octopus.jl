@@ -112,8 +112,9 @@ seam is `weak_strong_machine_description_example_2026_11_27.md` (its section
   `validate_element_metadata()` passed (614 declared defaults checked, 34
   runtime-variant pairs; one iteration of the metadata named a unit `e` the
   validator does not know, dropped); `validate(ElementParameterEffectivenessContract())`
-  passed, 555 parameters checked, `charge` and `npart` of both kinds in its
-  refused-by-the-constructor bucket (section 3); `only=strong_beam_scales`
+  passed (555 parameters checked on the first tree, `charge` and `npart` of
+  both kinds then in its refused-by-the-constructor bucket, which the gate's
+  ratchet caught: section 3 and the gate line below); `only=strong_beam_scales`
   green, nine testsets and 62 assertions after one correction of the tests
   themselves (an `ElementSpec` compares by identity, so the rebuilt-spec
   check reads the snapshot text instead); 43 of the 46 strong-beam testsets
@@ -164,14 +165,23 @@ seam is `weak_strong_machine_description_example_2026_11_27.md` (its section
   there a lost macroparticle leaves the bunch population on the survivors.
   Two conventions for one quantity; the owner's decision, carried as a
   `todo.md` row, not changed here.
-- **The registry examples stay explicit.** The metadata validator and the
-  element parameter effectiveness contract compile examples with no beam in
-  scope; a physics-form example would fail both. The contract therefore sees
-  `charge` and `npart` as parameters whose every candidate the constructor
-  refuses beside the explicit example (its refused-by-name bucket), and the
-  effectiveness of the physics form is proved by the suite file at the
-  consumer boundary instead (the derived scale equal to the explicit one,
-  `npart` doubling `klum`, the override moving the luminosity).
+- **The registry examples stay explicit, and the effectiveness contract
+  decides the physics form through a coupled move.** The metadata validator
+  compiles examples with no beam in scope, so a physics-form example would
+  fail it. The element parameter effectiveness contract first saw `charge`
+  and `npart` as parameters whose every candidate the constructor refuses
+  beside the explicit example, which its ratchet on the rejected count
+  caught at the first gate (36 against the bound of 32, the gate's one
+  failure); the fix is the contract's own pattern for an exclusive spelling
+  (`_perturb_coupled_overrides`): the move re-spells the probe in the physics
+  form with `kbb`/`klum` withdrawn, and the probes' entry for the two kinds
+  (`_element_metadata_probe`) compiles a deriving spec under fixed
+  tracked-beam factors (`_STRONG_BEAM_PROBE_FACTORS`, a 275 GeV proton bunch
+  of 1e11, one macroparticle) that no user compile sees. The contract then
+  measures both parameters moving the map (checked 555 to 559, rejected back
+  at its bound), and the suite file proves the physics form at the consumer
+  boundary (the derived scale equal to the explicit one, `npart` doubling
+  `klum`, the override moving the luminosity).
 - **One receipt per `execute!`, from the compile.** The derivation happens
   once per compile, so the compile logs it and the task records the log on
   every run beside the binding receipt: what the run used, repeated for each
@@ -181,9 +191,6 @@ seam is `weak_strong_machine_description_example_2026_11_27.md` (its section
 
 - The two-rank arm with the physics form is the consistency rerun's M mode
   (section 2); rank counts other than 2 were not run.
-- The effectiveness contract cannot decide `charge` and `npart` (above); if
-  a probe beam for strong beams is ever wanted there, it is a
-  `_element_metadata_probe` specialization scoping fixed factors.
 - The suite's explicit constructor sites and the validation scripts that
   scan the kick keep the explicit form (section 3).
 - The weak-strong against strong-strong luminosity-count convention

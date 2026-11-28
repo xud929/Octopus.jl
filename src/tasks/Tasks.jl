@@ -2231,6 +2231,32 @@ function _derives_strong_beam_scale(spec::ElementSpec{K}) where {K}
     return kernel isa ElementSpec && _strong_beam_scale_form(kernel) === :physics
 end
 
+"""
+    _STRONG_BEAM_PROBE_FACTORS
+
+The tracked-beam factors the metadata and parameter-effectiveness probes
+compile a physics-form strong beam with, since those probes hold no beam: a
+275 GeV proton bunch of 1e11 (`charge` 1, `r0 = RE * ME0 / mc2`, `mc2` the
+proton rest energy, `E0` 275 GeV, `npart` given, a reference, one
+macroparticle, the CPU backend). Read by `_element_metadata_probe` for the
+two strong beam kinds alone, so the effectiveness contract can prove that
+`charge` and `npart` reach the map through the derived kick (design S8); a
+user's compile never sees it: a physics-form spec compiled with no beam in
+scope is refused by name.
+"""
+const _STRONG_BEAM_PROBE_FACTORS = (charge=1.0, r0=RE * ME0 / PMASS_EV, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11,
+                                    npart_given=true, has_reference=true, n_macro=1, backend=CPUThreadsBackend)
+
+# The probes' entry for the strong beams: a spec in the physics form compiles
+# under the fixed probe factors, every other spec as every kind does.
+function _element_metadata_probe(spec::Union{ElementSpec{:gaussian_strong_beam},ElementSpec{:thin_strong_beam}},
+                                 coordinates)
+    _derives_strong_beam_scale(spec) || return collect(compile_runtime(spec)(coordinates...))
+    return Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _STRONG_BEAM_PROBE_FACTORS) do
+        collect(compile_runtime(spec)(coordinates...))
+    end
+end
+
 # The beam's element type meets the compiled line HERE and nowhere earlier:
 # `compile_runtime` sees a spec alone, so the check runs on every call with a
 # representation, cached entries included (a task re-run on a beam of another

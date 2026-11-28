@@ -4276,6 +4276,31 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
         current = get(probe, key, (0.0, 0.0, 0.0))
         return [Dict{Symbol,Any}(key => (Float64(current[1]) + 0.17, Float64(current[2]) + 0.34, 0.0))]
     end
+    # The strong beams' physics form (design docs/design/strong_beam_element.md,
+    # S8): `charge` and `npart` are exclusive with the explicit example's
+    # `kbb`/`klum`, so the generic move (one key added beside them) is refused
+    # by the constructor and the two parameters would be counted REJECTED. The
+    # legal move re-spells the probe in the physics form -- `kbb` and `klum`
+    # withdrawn (`nothing` is "not given" to these constructors), the bunch's
+    # charge and population given, the perturbed one moved -- and the probe
+    # compiles under the probes' fixed tracked-beam factors
+    # (`_element_metadata_probe` for the two kinds, `_STRONG_BEAM_PROBE_FACTORS`),
+    # so what is proved is that charge and npart reach the map through the
+    # derived kick coefficient.
+    if (kind === :gaussian_strong_beam || kind === :thin_strong_beam) && (key === :charge || key === :npart)
+        move = Dict{Symbol,Any}(:kbb => nothing, :klum => nothing,
+                                :charge => (key === :charge ? -0.7 : -1.0),
+                                :npart => (key === :npart ? 1.3e11 : 1.0e11))
+        # The Gaussian probe carries its kernel (`thin`, the stored form) with
+        # the explicit scale inside it; the physics form needs that kernel
+        # unscaled, or the element would hold the scale twice.
+        kernel = get(probe, :thin, nothing)
+        if kernel isa ElementSpec{:thin_strong_beam}
+            move[:thin] = ElementSpec{:thin_strong_beam}(Dict{Symbol,Any}(
+                k => v for (k, v) in params(kernel) if k !== :kbb && k !== :klum))
+        end
+        return [move]
+    end
     # Form 2 reaches the chromaticity kick and the lumped radiation element
     # only through a LinearOptics point (design docs/design/linear_optics.md,
     # D11): the flat `form=2` is refused by name, so the generic alternative

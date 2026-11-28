@@ -161,7 +161,11 @@ design (2026-11-21):
   spec compiles bit for bit to what those scripts computed; the strong-strong
   R5 derivation associates `r0` before `npart` and is left alone. The
   registry examples stay explicit, because the metadata validator compiles
-  them with no beam; the deprecated thin kind takes both forms. The
+  them with no beam; the parameter-effectiveness contract decides `charge`
+  and `npart` through a coupled move to the physics form compiled under the
+  probes' fixed tracked-beam factors (`_STRONG_BEAM_PROBE_FACTORS`, read by
+  `_element_metadata_probe` for the two kinds and by no user compile); the
+  deprecated thin kind takes both forms. The
   weak-strong `klum` divides by the beam's INITIAL whole count, as the scripts
   always did, while the strong-strong task divides by the LIVE count
   (`_strong_strong_luminosity_scales`): a convention difference recorded in
