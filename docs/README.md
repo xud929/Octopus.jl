@@ -462,7 +462,8 @@ Procedures, one per task class, routed from the Task Routing table in
   with it) is the framework's, the strong-strong soft-Gaussian and spectral
   solvers moved to it (`LongitudinalSlices.total`, the slice weights and
   luminosity scales over the whole count), the rewritten pins, what a run
-  sees, the checks and the gate.
+  sees, the checks and the gate; its addendum, the CI run and the collide's
+  measured cost (unchanged, bit for bit).
 - [`strong_beam_derived_scales_2026_11_28.md`](history/strong_beam_derived_scales_2026_11_28.md)
   — the strong beam's scale derived from the tracked beam (design S8): the
   physics form `charge`/`npart` on the element, the explicit form kept on the
@@ -470,7 +471,8 @@ Procedures, one per task class, routed from the Task Routing table in
   receipt, `Beam.n_global`, the migrated scripts and the regenerated
   snapshot, the probes, checks, consistency rerun and gate, the decisions
   (the explicit form kept, the association, the count convention) and what
-  stays open.
+  stays open; its addendum, the owner's rulings, CI and the measured per-turn
+  cost (unchanged, bit for bit).
 - [`audit_machine_description_compile_path1_2026_11_26.md`](history/audit_machine_description_compile_path1_2026_11_26.md)
   — the scoped neighbour audit of batch A: the call sites and sibling
   surfaces of each unit re-walked, the properties re-run on what the units

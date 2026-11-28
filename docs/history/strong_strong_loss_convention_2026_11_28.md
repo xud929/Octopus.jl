@@ -145,3 +145,41 @@ the file already existed in `result/123456789/` from the day's manual runs
 `docs/history/weak_strong_machine_description_example_2026_11_27.md` (addendum 8), `docs/design/multi_process_policy.md`,
 `docs/design/strong_beam_element.md`, `docs/todo.md`,
 `docs/history/todo_ledger_archive.md`, `docs/experiences.md`, `docs/README.md`.
+
+## 7. Addendum, 2026-11-28: CI run 503 and the collide's cost
+
+CI run 503 (id 46180507364), on this batch's final tree `c596395` with the
+CI-502 fix of section 5, is green: success, 2026-11-28T19:18:50Z to
+2026-11-28T20:36:52Z, 78 min 2 s, read from the public `actions/runs` API by
+`result/gates/split/ci_watch_loss.sh` (its log beside it, untracked). The
+owner's standing word for this batch was "push after the gate green", and the
+push went out on the record commit; the CI result arrived in time for the
+housekeeping touch of the same evening (`todo_ledger_archive.md`, "The
+2026-11-28 housekeeping touch").
+
+The owner asked whether the two batches cost tracking time; the weak-strong
+measurement is addendum 6 of `strong_beam_derived_scales_2026_11_28.md`, the
+strong-strong one is here (`result/gates/split/perf/ss_before.log` and
+`ss_after.log`, untracked). Nothing per slice pair changed: the slicing folds
+a two-entry vector where it folded one count, in the same exchange, and
+divides the weights by `total` where it divided by `live`; the CUDA twins'
+whole count is `_mp_global_count`, the serial passthrough under the one
+backend that runs them (`backend_type(::MultiProcessExecutionPolicy)` is the
+CPU threads backend, so a CUDA collide is never divided and no collective was
+added). Measured with `profiling/benchmark_collide_cpu.jl` at its iteration
+point (PIC, 640,000 electrons against 256,000 protons, 15 slices, grid 128,
+16 threads, three timed collides after the warm-up), the baseline `81e268e`
+in a detached worktree against `c596395`, one process per arm:
+
+| arm | collide, median | min | max | alloc | luminosity | digest |
+|---|---|---|---|---|---|---|
+| before, `81e268e` | 1.1553 s | 1.1289 s | 1.1600 s | 0.068 GiB | 1.0256189506784735e30 | `0xab6d9ab8486b414e` |
+| after, `c596395` | 1.1986 s | 1.1109 s | 1.2966 s | 0.068 GiB | 1.0256189506784735e30 | `0xab6d9ab8486b414e` |
+
+The medians differ by less than either arm's own spread (the after arm's
+first collide carried a 2.3% GC pause), the minima favour the after arm by
+1.6%, and the luminosity and the digest are identical: with no particle dead,
+`total` is `live` and every number is the same bit. Not measured: the
+soft-Gaussian and spectral solvers' collide time (their scale is one division
+per collide), a divided collide, and a collide with dead particles, whose
+numbers this batch changed on purpose.

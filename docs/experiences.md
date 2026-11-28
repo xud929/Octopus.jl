@@ -999,6 +999,20 @@ alternating rep by rep. Interleaving costs nothing and removes the confound;
 the spread between an arm's own reps (54.8 best against 123.2 median, in the
 contended run) is the tell that the numbers are not yet about the code.
 
+Placement is a second confound of the same kind, and interleaving does not
+remove it. The derived-scale campaign's per-turn A/B (2026-11-28,
+`history/strong_beam_derived_scales_2026_11_28.md`, addendum 6) ran the
+weak-strong production point at 16 threads ABAB on the idle two-socket box and
+read a 20% win for the arm that had changed nothing per turn: 0.19-0.20
+against 0.15-0.16 s/turn, twice. The CPU-seconds per turn were equal within a
+few percent and the utilisation column was not (75% against 94%): the OS had
+placed the arms' threads differently across the sockets, a per-process coin
+that fell the same way in both pairs. Bound to one NUMA node (`numactl
+--cpunodebind=0 --membind=0`, both arms) the arms sat within 2% of each
+other, inside one arm's own spread. So: pin both arms of a threaded A/B to
+the same cores and memory, and read equal CPU time at unequal wall time as
+placement before reading it as code.
+
 ## A structural claim read off one route is not a claim about the solver
 
 A solver with a flag that selects a different ALGORITHM has more than one

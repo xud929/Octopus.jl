@@ -213,3 +213,58 @@ scope on `execute!`, `_strong_beam_factors`, the compile key and scale log in
 `docs/public_api.md`, `docs/experiences.md`, `docs/todo.md`,
 `docs/history/todo_ledger_archive.md`, `docs/registry_snapshot.md`,
 `docs/README.md`.
+
+## 6. Addendum, 2026-11-28: the owner's rulings, the per-turn cost, CI
+
+Later the same day the owner ruled on the two decisions section 3 left open.
+The explicit form stays as the low-level input ("it is good to keep" it), so
+the suite's explicit constructor sites and the kick-scan scripts are not a
+migration owed; and of the two luminosity-count conventions the weak-strong
+one is the physical one and the strong-strong task follows it, which
+`strong_strong_loss_convention_2026_11_28.md` implements (`d6f42c0`).
+Section 4's second and third bullets are closed by those rulings.
+
+Asked whether the derivation costs tracking time, the answer was measured
+rather than argued (`result/gates/split/perf/`, untracked: the runner scripts
+`perf_ab.sh` and `perf_ab_pinned.sh` beside their logs). Nothing that runs per
+turn changed: the runtime slice carrier keeps its `kbb` and `klum` fields, the
+derivation runs once per compile, and the additions are per `execute!` call
+-- the scoped-value wrapper, one walk of the task's elements for a
+physics-form strong beam, one `isequal` of the factors against the compile
+key, one receipt. The instrument is `profiling/benchmark_track_cpu.jl` at its
+production point (1,024,000 protons, 16 threads, three windows of 20 turns
+after a two-turn warm-up), the baseline `81e268e` (the tree before this
+campaign, the script in its explicit form) in a detached worktree against
+`c596395` (this campaign and the loss-convention batch, the script in the
+physics form), the arms interleaved, each run a fresh process. Seconds per
+turn of the two steady windows:
+
+| arm | unpinned, run 1 | unpinned, run 2 | pinned to NUMA node 0, run 1 | pinned, run 2 |
+|---|---|---|---|---|
+| before, `81e268e` | 0.1910, 0.1949 | 0.1889, 0.2010 | 0.1535, 0.1539 | 0.1512, 0.1514 |
+| after, `c596395` | 0.1517, 0.1505 | 0.1612, 0.1516 | 0.1564, 0.1566 | 0.1521, 0.1514 |
+
+The unpinned rows read as a 20% speed-up and are not one: the CPU-seconds per
+turn were equal within a few percent while the utilisation column was not
+(0.19 s at 75% of 16 threads against 0.15 s at 94%), so the wall-clock
+difference was where the OS had placed the threads on the two-socket box, a
+per-process coin that fell the same way in both pairs. With both arms bound
+to one node (`numactl --cpunodebind=0 --membind=0`) they interleave within 2%
+of each other, the spread of one arm's own runs. Every run allocates 0.000
+GiB per turn, and every one of the eight ends on the digest
+`0xbb09efa9e44e2017` after 62 turns: the physics form reproduces the explicit
+numbers bit for bit, as section 3's association decision intended. Not
+measured: the CUDA tracking path (unchanged by the same argument; the
+consistency rerun of section 2 holds its bitwise agreement within the mode)
+and a divided run. The strong-strong collide's measurement is addendum 7 of
+the loss-convention record. The placement lesson is in `../experiences.md`
+("Interleave the arms of an A/B").
+
+CI: the push carrying this record (`46fbd6d`) was run 502, red -- in the
+examples testset's leftover tripwire on the example's machine snapshot, a
+test-side accident of the example's declaration and not this batch's code
+(`weak_strong_machine_description_example_2026_11_27.md`, addendum 8; the fix
+`13012cc` rode the loss-convention batch). Run 503 (id 46180507364), on the
+loss-convention batch's final tree `c596395` with that fix, is green: success,
+2026-11-28T19:18:50Z to 2026-11-28T20:36:52Z, 78 min 2 s
+(`result/gates/split/ci_watch_loss.log`).
