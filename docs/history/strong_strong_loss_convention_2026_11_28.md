@@ -92,8 +92,15 @@ owner now did.
   which, "Lost particles cannot influence a strong-strong collision", rerun
   with a logging prelude: 21 of 21 (the three corpse variants still agree,
   since the whole count is theirs alike).
-- **The full gate** at CI settings, CUDA active, on the batch's final tree:
-  [GATE]
+- **The full gate** at CI settings, CUDA active: the first run, on the
+  convention commit and the CI-502 fix (`13012cc`), stopped after 354
+  testsets in "The multi-process seam runs under an MPI launcher" at every
+  rank count -- the child's half-dead weights pin (`full_gate_loss.log`,
+  11:32 EST), having already run the examples testset with the seed
+  directory cleared, 25 of 25; the second, on the batch's final tree
+  `8ae87e0` with that pin moved to the live fraction: green, 530 testsets,
+  163,779 assertions, exit 0, 101 min 22 s (11:45:55 to 13:27:17 EST on
+  2026-11-28; `full_gate_loss2.log`), the RTX 4500 Ada active, no lane skip.
 
 ## 4. Not verified, and open
 
