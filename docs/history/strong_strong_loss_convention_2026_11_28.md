@@ -100,10 +100,36 @@ owner now did.
   dead) is now the expected behaviour and was not re-measured at that size;
   the suite's tenth-dead pins carry the claim.
 
-## 5. Files
+## 5. Riding this batch: the fix of CI run 502
+
+The push of the derived-scale batch (`46fbd6d`) went red on CI while this
+batch was being built: the examples testset's leftover tripwire named the
+machine-description example's snapshot file,
+`result/123456789/weak_strong_machine_description.machine.toml`, written
+beside the artifact and declared on a `snapshot = ` line the cleanup does not
+read (`weak_strong_machine_description_example_2026_11_27.md`, section 8).
+Reproduced in a fresh worktree of `46fbd6d` under CI's conditions (Julia
+1.12.7, the GPU hidden, an empty `result/`): the testset failed 2 of 23 with
+TWO leftovers, that file and `123456789/pic_hcc.machine.toml`, the
+strong-strong example's snapshot, which had passed every CI run since
+2026-11-25 only because an earlier testset of the suite writes it before the
+examples testset lists the directory, plus the seed directory left standing
+(`ci_repro_examples.log`). The fix: the testset collects `machine snapshot =
+<path>` declarations beside `artifact = ` ones (the line the strong-strong
+example already printed; the machine-description example prints it now) and
+removes those files too. On the fixed tree with the seed directory cleared,
+the testset passes 25 of 25 in 13 min 03 s (`examples_green.log`; two more
+assertions, one per declared snapshot). The local gates had passed because
+the file already existed in `result/123456789/` from the day's manual runs
+(the lesson "A leftover tripwire compares against what is already there" in
+`../experiences.md`).
+
+## 6. Files
 
 `src/tasks/strongstrong/slicing.jl`, `src/tasks/strongstrong/spectral.jl`,
 `src/tasks/strongstrong/pic_cuda.jl`, `src/tasks/strongstrong/interface.jl`,
-`test/suite/legacy.jl`, `docs/design/multi_process_policy.md`,
+`test/suite/legacy.jl` (the convention pins and the examples testset's snapshot declarations),
+`examples/weak_strong_machine_description.jl` (the `machine snapshot = ` line),
+`docs/history/weak_strong_machine_description_example_2026_11_27.md` (addendum 8), `docs/design/multi_process_policy.md`,
 `docs/design/strong_beam_element.md`, `docs/todo.md`,
 `docs/history/todo_ledger_archive.md`, `docs/experiences.md`, `docs/README.md`.

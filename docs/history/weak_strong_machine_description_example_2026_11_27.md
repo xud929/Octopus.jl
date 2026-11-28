@@ -233,3 +233,26 @@ physics form: the module's two checks of section 1 and `config.strong_beam`
 are gone, the read-back prints the `:strong_beam_scale` receipt, and the
 snapshot was regenerated without a run quantity; the consistency study of
 section 4 was rerun on that tree (its record, section 2).
+
+## 8. Addendum, 2026-11-28: CI run 502
+
+The push carrying this record (`46fbd6d`) went red on CI: the examples
+testset's leftover tripwire named `result/123456789/weak_strong_machine_description.machine.toml`,
+the derived lattice's snapshot this example writes beside its artifact, as a
+file no run had declared. The testset learns what each script writes from the
+`artifact = <path>` line it prints and removes exactly those files; this
+example printed its snapshot as `snapshot = `, so the cleanup left it and the
+listing taken before the runs did not hold it. Locally the gate had passed
+because that file already existed in `result/123456789/` from the day's
+manual runs, so the listing taken before the runs already contained it: a
+leftover tripwire compares against what is already there, and a result
+directory populated by hand blinds it. The strong-strong example's snapshot
+escaped the same tripwire on every run for a different accident: an earlier
+testset of the suite writes it before the examples testset lists the
+directory. The fix (the commit after `d6f42c0`): the testset also collects
+`machine snapshot = <path>` declarations, the line the strong-strong example
+already prints and this example now prints, and removes those files too; the
+reproduction in a fresh worktree of `46fbd6d` under CI's conditions (Julia
+1.12.7, the GPU hidden, an empty `result/`) and the fixed tree's run with the
+seed directory cleared are in `strong_strong_loss_convention_2026_11_28.md`'s
+batch record of the same push. The lesson is in `../experiences.md`.

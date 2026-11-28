@@ -2781,6 +2781,29 @@ conventions differ, open a todo row for the owner's decision instead of
 pinning the difference, and until the ruling state at both sites which
 convention each follows and why.
 
+## A leftover tripwire compares against what is already there
+
+The examples testset lists `result/<seed>/` before it runs the examples,
+removes the files each run declared on its `artifact = ` line, and fails on
+anything new that remains. On 2026-11-28 CI run 502 failed on the
+machine-description example's snapshot file, declared on a `snapshot = ` line
+the cleanup did not read; the full gate on this machine had passed twice,
+because the same file already sat in `result/123456789/` from the day's
+manual runs and so was in the listing taken before. The strong-strong
+example's snapshot had passed the same tripwire since 2026-11-25 for another
+accident: an earlier testset writes it first. **Why:** a check that compares
+against a prior state is only as strong as that state is clean; a developer
+who runs the example by hand before the suite, or a testset that runs it
+earlier, hands the tripwire the very file it should catch, and a green that
+depends on what was already there is the vacuous pass AGENTS.md names.
+**How to apply:** before the gate that precedes a push carrying a new or
+changed example, clear `result/<seed>/` of that example's outputs (or move
+the directory aside) so the examples testset meets CI's empty tree; when an
+example writes any file beside its artifact, declare it on the line the
+testset reads (`machine snapshot = <path>` since this fix); and when a
+tripwire passes locally and fails on CI, ask first what state the local tree
+carried that CI's did not.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

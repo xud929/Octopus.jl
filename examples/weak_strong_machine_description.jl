@@ -307,9 +307,12 @@ else
 println("turns = ", config.turns, ", n_macro = ", config.n_macro)
 println("artifact = ", artifact_path)
 # The derived lattice as a file beside the artifact: the same text the
-# artifact embeds, written once by the rank that holds the artifact.
+# artifact embeds, written once by the rank that holds the artifact, and
+# declared on the `machine snapshot = ` line the suite's examples testset
+# reads to clean up after the run (as the strong-strong example declares its
+# own; a file a run writes without saying so fails that testset by name).
 write_machine(snapshot_path, HSRMachine.lattice)
-println("snapshot = ", snapshot_path)
+println("machine snapshot = ", snapshot_path)
 
 # The receipt: one per `execute!` whose line held a modulated element, naming
 # the elements (line order: TCCB then TCCA) and the slots it realised.

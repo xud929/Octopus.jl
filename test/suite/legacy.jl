@@ -25978,15 +25978,22 @@ if _lane_gate("Every example script runs against the current interface")
     # header, OUTPUTS; gitignored, but every Pkg.test left them behind,
     # 2026-08-05 audit, U18-3). Which files they create is derived from what
     # each run RECORDED: every writing script prints the one line
-    # `artifact = <path>`, and exactly those files are removed, with a seed
-    # directory the runs created once it is empty, and nothing else in
-    # result/ -- no fixed names, which is how the cleanup stayed two files
-    # long while a third writer landed. The tripwire for a file a run wrote
-    # without saying so is the seed directories' listing: taken before the
-    # runs, it must be what remains after the cleanup, and a leftover fails
-    # here by name. The layout, <digits>/<file> directly under result/, is
-    # the scan's one assumption, so every recorded path is held to it and a
-    # path outside it is left alone and reported rather than removed.
+    # `artifact = <path>`, and a script that writes its machine's snapshot
+    # beside the artifact (design D13; the strong-strong and the
+    # machine-description examples) prints `machine snapshot = <path>` for
+    # it, and exactly those files are removed, with a seed directory the runs
+    # created once it is empty, and nothing else in result/ -- no fixed
+    # names, which is how the cleanup stayed two files long while a third
+    # writer landed. The tripwire for a file a run wrote without saying so is
+    # the seed directories' listing: taken before the runs, it must be what
+    # remains after the cleanup, and a leftover fails here by name (CI run
+    # 502, 2026-11-28: the machine-description example's snapshot, declared
+    # as `snapshot = `, was the leftover; the strong-strong example's was not
+    # only because an earlier testset had already written it, so the listing
+    # taken before the runs held it -- a check that passes by ordering). The
+    # layout, <digits>/<file> directly under result/, is the scan's one
+    # assumption, so every recorded path is held to it and a path outside it
+    # is left alone and reported rather than removed.
     result_root = normpath(joinpath(root, "result"))
     seed_dirs(dir) = isdir(dir) ? filter(d -> all(isdigit, d) && isdir(joinpath(dir, d)), readdir(dir)) : String[]
     seed_files(dir) = Set(joinpath(d, f) for d in seed_dirs(dir) for f in readdir(joinpath(dir, d)))
@@ -25997,7 +26004,8 @@ if _lane_gate("Every example script runs against the current interface")
     recorded = String[]
     for name in catalogued
         text = run_script(joinpath(root, "examples", name), Pair{String,String}[])
-        append!(recorded, String(strip(m.captures[1])) for m in eachmatch(r"^artifact = (.+)$"m, text))
+        append!(recorded, String(strip(m.captures[1]))
+                for m in eachmatch(r"^(?:artifact|machine snapshot) = (.+)$"m, text))
     end
     # The three writers of 2026-10-14 (weak_strong, strong_strong,
     # crab_cavity_noise); an empty list would mean the cleanup had nothing to
