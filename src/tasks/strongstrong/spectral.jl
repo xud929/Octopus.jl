@@ -309,18 +309,18 @@ _spectral_kbb2(solver, beam1, beam2) = _strong_strong_kbb2(solver, beam1, beam2)
 
 # Density-overlap luminosity scale, the PIC form: divides by both
 # macroparticle counts (a grid overlap of the two deposited slices carries both
-# 1/nmacro factors) -- the LIVE counts, as the slicing folded them
-# (`LongitudinalSlices.live`, the beams' and the same on every rank, no
-# collective). Not PIC's full counts: this solver renormalizes to the live beam
-# like the soft-Gaussian (the slice weights are live fractions and each plane
-# is normalized by its slice's live count, so a half-dead beam delivers its
-# full charge's kick), and its luminosity follows the same convention; with the
-# full counts it fell by the survival fraction while the kick did not -- the
-# split the 2026-10-18 audit found in the soft-Gaussian (F-8) and named here as
-# the same family's.
+# 1/nmacro factors) -- the WHOLE counts, dead included, as the slicing folded
+# them (`LongitudinalSlices.total`, the beams' and the same on every rank, no
+# collective), PIC's own counts. Each plane is still normalized by its slice's
+# live members (the shape), and the slice weight `members / total` carries the
+# charge, so a dead macroparticle takes its share of the bunch out of the kick
+# and out of the luminosity alike (owner ruling 2026-11-28,
+# history/strong_strong_loss_convention_2026_11_28.md; until then the live
+# counts, this solver renormalizing to the live beam like the soft-Gaussian,
+# the 2026-10-18 audit's F-8 reading).
 function _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
     solver.luminosity_scale !== nothing && return solver.luminosity_scale
-    return beam1.params.npart * beam2.params.npart / (slices1.live * slices2.live)
+    return beam1.params.npart * beam2.params.npart / (slices1.total * slices2.total)
 end
 
 # Luminosity scheduling, same convention as PICPoissonSolver: when the schedule

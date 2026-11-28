@@ -3,13 +3,23 @@ struct LongitudinalSlices{T,I}
     weight::Vector{T}
     boundary::Vector{T}
     indices::I
-    # The whole beam's LIVE macroparticle count, the same on every rank: the
-    # denominator of `weight` (`members / live`), folded once by the slicing.
-    # The luminosity scales of the renormalizing solvers divide by it, so a
-    # dead particle leaves the luminosity as it leaves every kick (2026-10-18
-    # audit, F-8: they divided by the full count, dead included, and the
-    # luminosity fell with the survival fraction while the kick did not).
+    # The whole beam's LIVE macroparticle count, the same on every rank,
+    # folded once by the slicing: the count the refusals read (an all-dead
+    # beam cannot be sliced) and the shape statistics divide by. Until
+    # 2026-11-28 it was also the denominator of `weight`, so the slice weights
+    # summed to one over the survivors and a dead particle left the kick and
+    # the luminosity alike (2026-10-18 audit, F-8); the owner's ruling of
+    # 2026-11-28 made a lost macroparticle a lost share of the bunch in every
+    # task and solver, and `total` below is the denominator.
     live::Int
+    # The whole beam's macroparticle count, dead included: the representation's
+    # length across the ranks (`Beam.n_global`), the count each macroparticle's
+    # share `npart / total` of the bunch is defined by. The denominator of
+    # `weight` (`members / total`, summing to the live fraction) and of the
+    # luminosity scales, so a dead particle takes its share with it, as it does
+    # in the weak-strong element and in PIC
+    # (history/strong_strong_loss_convention_2026_11_28.md).
+    total::Int
 end
 
 """
@@ -69,8 +79,8 @@ function longitudinal_slices(rep::Phase6DRep, slicing::LongitudinalSlicing)
         throw(ArgumentError("longitudinal slicing requires at least one particle"))
     method = slicing.method
     flags = _live_flags(rep, active_live_mask())
-    # Every method below divides by the live count and sizes boundaries from
-    # live extrema, so an all-dead beam has to be rejected here rather than
+    # Every method below sizes its boundaries and statistics from the live
+    # particles, so an all-dead beam has to be rejected here rather than
     # surfacing downstream as a non-finite boundary.
     if flags !== nothing
         live = _masked_global_count(k -> _flag_live(flags, k), length(rep.z))
@@ -133,27 +143,28 @@ end
 
 The soft-Gaussian's default luminosity scales, `(klum1, klum2)`: `klum1` goes
 with sampling beam 1 against beam 2's Gaussian, `klum2` with sampling beam 2.
-Each is `npart1 * npart2 / n_live` of the SAMPLED beam -- its live
-macroparticle count as the slicing folded it (`LongitudinalSlices.live`, the
-whole beam's and the same on every rank, no collective here). The live count,
-not the full one: the kick renormalizes to the live beam (slice weights are
-live fractions summing to one), and the luminosity follows the same
-convention, so under `allow_lost_particles` a masked beam's luminosity is the
-survivors' as its kick is (2026-10-18 audit, F-8: `last(_mp_current_shard(rep))`
-counted the dead too, and the luminosity fell by the survival fraction while
-the kick did not; measured L/L0 = 0.49976 with half the sampled beam dead).
+Each is `npart1 * npart2 / n_total` of the SAMPLED beam -- its whole
+macroparticle count, dead included, as the slicing folded it
+(`LongitudinalSlices.total`, the beam's and the same on every rank, no
+collective here): each macroparticle stands for `npart / n_total` real
+particles, so a dead one takes its share out of the luminosity as it does out
+of every kick (the slice weights are `members / total`). The weak-strong
+element's and PIC's convention, made the framework's by the owner's ruling of
+2026-11-28 (`history/strong_strong_loss_convention_2026_11_28.md`); until
+then this solver and the spectral one renormalized to the LIVE count (the
+2026-10-18 audit's F-8 made the luminosity follow a kick that already did), so
+a half-dead beam delivered its full charge. An all-dead sampled beam is
+refused by name.
 """
 function _strong_strong_luminosity_scales(solver, beam1, beam2, slices1, slices2)
     if solver.luminosity_scale !== nothing
         return solver.luminosity_scale, solver.luminosity_scale
     end
     p1, p2 = beam1.params, beam2.params
-    n1 = slices1.live
-    n2 = slices2.live
-    n1 == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam1"))
-    n2 == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam2"))
-    return p1.npart * p2.npart / n1,
-           p1.npart * p2.npart / n2
+    slices1.live == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam1"))
+    slices2.live == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam2"))
+    return p1.npart * p2.npart / slices1.total,
+           p1.npart * p2.npart / slices2.total
 end
 
 function _longitudinal_slices_equal_area(rep::Phase6DRep, slicing::LongitudinalSlicing, flags)
@@ -676,17 +687,24 @@ function _finish_longitudinal_slices(rep::Phase6DRep, slicing, indices, boundari
         _nonfinite_coordinate_error(:beam, (z=rep.z,); context="longitudinal slicing")
     z = _host_array(rep.z)
     T = eltype(z)
-    # Weights are a fraction of the *live* beam, so they still sum to one when
-    # part of the beam is dead. Dividing by the full length would silently scale
-    # every slice weight -- and therefore every kick -- by the survival ratio.
-    # The whole beam's live count, so a slice's weight is its share of the
-    # BEAM and not of the shard -- every kick scales with it.
-    total = _mp_nranks() == 1 ? _live_count(flags, length(z)) :
-            _masked_global_count(k -> _flag_live(flags, k), length(z))
+    # Weights are each slice's share of the WHOLE beam, dead included, so they
+    # sum to the live fraction when part of the beam is dead and every kick
+    # scales with it: a lost macroparticle takes its `npart / total` share of
+    # the bunch with it, as it does in the weak-strong element and in PIC
+    # (owner ruling 2026-11-28, history/strong_strong_loss_convention_2026_11_28.md;
+    # until then the denominator was the live count, so the weights summed to
+    # one over the survivors and a dead particle left the kick untouched, F-8).
+    # The whole beam's counts, not the shard's -- a slice's weight is its share
+    # of the BEAM -- and both counts travel in ONE exchange, so a divided
+    # collide issues the collective it always did here. The live count stays
+    # on the record for the refusals and the shape statistics.
+    divided = _mp_nranks() > 1
+    counts = [_live_count(flags, length(z)), length(z)]
+    divided && _mp_allsum!(counts)
+    live, total = counts[1], counts[2]
     ns = length(indices)
     centers = Vector{T}(undef, ns)
     weights = Vector{T}(undef, ns)
-    divided = _mp_nranks() > 1
     centroid = slicing.center_position == :centroid
     centroid || slicing.center_position == :midpoint ||
         throw(ArgumentError("unknown slice center_position $(slicing.center_position)"))
@@ -725,7 +743,7 @@ function _finish_longitudinal_slices(rep::Phase6DRep, slicing, indices, boundari
             zsums[s] / members[s]
         end
     end
-    return LongitudinalSlices(centers, weights, collect(boundaries), indices, Int(total))
+    return LongitudinalSlices(centers, weights, collect(boundaries), indices, Int(live), Int(total))
 end
 
 function _slice_collision_order(slices1, slices2)

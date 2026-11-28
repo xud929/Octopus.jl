@@ -167,9 +167,10 @@ design (2026-11-21):
   `_element_metadata_probe` for the two kinds and by no user compile); the
   deprecated thin kind takes both forms. The
   weak-strong `klum` divides by the beam's INITIAL whole count, as the scripts
-  always did, while the strong-strong task divides by the LIVE count
-  (`_strong_strong_luminosity_scales`): a convention difference recorded in
-  `../todo.md`, not resolved here.
+  always did; the strong-strong soft-Gaussian and spectral solvers divided by
+  the LIVE count until the owner's ruling of 2026-11-28 made the whole count
+  the framework's one convention
+  (`../history/strong_strong_loss_convention_2026_11_28.md`).
 
 ## 3. Stages
 

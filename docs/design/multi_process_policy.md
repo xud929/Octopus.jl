@@ -957,10 +957,14 @@ different on different ranks, and a rank that decided from an exchanged bound
 would throw while its peers walked into the next collective. Same rule the
 PIC collide follows. `_spectral_luminosity_scale` divided by
 `length(beam.rep)`, the 4c shard-count defect still live in spectral; from 4g
-it read the scoped global count, and since the 2026-10-18 audit's fix batch 3
-(F-8) it reads the beams' LIVE counts the slicing folded
-(`LongitudinalSlices.live`), so under `allow_lost_particles` the luminosity
-renormalizes to the live beam as the kick does.
+it read the scoped global count; the 2026-10-18 audit's fix batch 3 (F-8) made
+it read the beams' LIVE counts the slicing folded, the luminosity renormalizing
+to the live beam as the kick then did; and since the owner's ruling of
+2026-11-28 it reads the beams' WHOLE counts (`LongitudinalSlices.total`, the
+same on every rank), the slice weights dividing by them too, so a dead
+macroparticle takes its share of the bunch out of the kick and the luminosity
+alike, in every solver family
+(`../history/strong_strong_loss_convention_2026_11_28.md`).
 
 `_reject_undivided_solver` has nothing left to refuse, so it became a
 deny-by-default tripwire: `_solver_divides` answers `false` for

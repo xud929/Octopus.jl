@@ -456,6 +456,13 @@ Procedures, one per task class, routed from the Task Routing table in
   corrections and the revision they caused, the consistency study (CPU
   threads, CUDA and two MPI ranks, both load modes, against the weak-strong
   and crab-noise examples), the checks and the gate.
+- [`strong_strong_loss_convention_2026_11_28.md`](history/strong_strong_loss_convention_2026_11_28.md)
+  — one meaning of a lost macroparticle: the owner's ruling that the
+  weak-strong convention (a dead macroparticle takes its share of the bunch
+  with it) is the framework's, the strong-strong soft-Gaussian and spectral
+  solvers moved to it (`LongitudinalSlices.total`, the slice weights and
+  luminosity scales over the whole count), the rewritten pins, what a run
+  sees, the checks and the gate.
 - [`strong_beam_derived_scales_2026_11_28.md`](history/strong_beam_derived_scales_2026_11_28.md)
   — the strong beam's scale derived from the tracked beam (design S8): the
   physics form `charge`/`npart` on the element, the explicit form kept on the

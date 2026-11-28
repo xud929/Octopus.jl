@@ -5789,7 +5789,10 @@ if _HAS_CUDA
             T = eltype(z_host)
             ns = length(boundaries) - 1
             live = _cuda_live_count(flags, length(rep))
-            total = T(live)
+            # Each slice's share of the WHOLE beam, dead included, as the CPU
+            # twin's (`_finish_longitudinal_slices`; owner ruling 2026-11-28).
+            whole = _mp_global_count(length(rep))
+            total = T(whole)
             centers = Vector{T}(undef, ns)
             weights = Vector{T}(undef, ns)
             indices = Vector{Any}(undef, ns)
@@ -5811,7 +5814,7 @@ if _HAS_CUDA
                     throw(ArgumentError("unknown slice center_position $(slicing.center_position)"))
                 end
             end
-            return LongitudinalSlices(centers, weights, boundaries, indices, Int(live))
+            return LongitudinalSlices(centers, weights, boundaries, indices, Int(live), Int(whole))
         end
 
         function _cuda_slices_from_boundaries(rep::Phase6DRep, slicing::LongitudinalSlicing,
@@ -5836,10 +5839,12 @@ if _HAS_CUDA
             if ns > 0 && boundaries[1] == boundaries[end]
                 return _cuda_degenerate_slices(rep, slicing, boundaries, flags)
             end
-            # Fraction of the *live* beam, so weights still sum to one when part
-            # of the beam is dead.
+            # Each slice's share of the WHOLE beam, dead included, so the weights
+            # sum to the live fraction when part of the beam is dead, as the CPU
+            # twin's (`_finish_longitudinal_slices`; owner ruling 2026-11-28).
             live = _cuda_live_count(flags, length(rep))
-            total = T(live)
+            whole = _mp_global_count(length(rep))
+            total = T(whole)
             centers = Vector{T}(undef, ns)
             weights = Vector{T}(undef, ns)
             indices = Vector{Any}(undef, ns)
@@ -5873,7 +5878,7 @@ if _HAS_CUDA
                     throw(ArgumentError("unknown slice center_position $(slicing.center_position)"))
                 end
             end
-            return LongitudinalSlices(centers, weights, boundaries, indices, Int(live))
+            return LongitudinalSlices(centers, weights, boundaries, indices, Int(live), Int(whole))
         end
 
         # Zero-width distribution: every live particle in slice 1, matching the
@@ -5887,7 +5892,10 @@ if _HAS_CUDA
             mask = flags === nothing ? isfinite.(z) : copy(flags)
             idx1 = _cuda_indices_from_mask(mask)
             live = length(idx1)
-            total = T(max(live, 1))
+            # The whole beam's count, dead included (owner ruling 2026-11-28);
+            # the entry refused an empty beam, so it is at least one.
+            whole = _mp_global_count(length(rep))
+            total = T(max(whole, 1))
             centers = fill(T(boundaries[1]), ns)
             weights = zeros(T, ns)
             indices = Vector{Any}(undef, ns)
@@ -5896,7 +5904,7 @@ if _HAS_CUDA
             for s in 2:ns
                 indices[s] = CUDA.CuArray{Int}(undef, 0)
             end
-            return LongitudinalSlices(centers, weights, boundaries, indices, live)
+            return LongitudinalSlices(centers, weights, boundaries, indices, live, whole)
         end
 
         # Concatenate a beam's per-slice index vectors into one contiguous device

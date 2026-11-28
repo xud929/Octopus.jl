@@ -1,0 +1,109 @@
+# One meaning of a lost macroparticle: the strong-strong task follows the weak-strong convention (2026-11-28)
+
+The derived-scale campaign of the night before
+(`strong_beam_derived_scales_2026_11_28.md`) had to say what the weak-strong
+element's luminosity scale divides by and found the framework holding two
+answers. The weak-strong element, every weak-strong script before it, and the
+strong-strong PIC solvers divide by the beam's WHOLE macroparticle count:
+each macroparticle stands for `npart / n_total` real particles for the run,
+and a dead one takes that share of the bunch with it, so the force it exerted
+and the luminosity it contributed fall with the survival fraction. The
+strong-strong soft-Gaussian and spectral solvers divided by the LIVE count:
+their slice weights were live fractions summing to one, so a dead
+macroparticle redistributed its share over the survivors and neither the kick
+nor the luminosity fell. The second rule was the 2026-10-18 audit's F-8
+decision for the luminosity (made to follow a kick that already renormalized),
+and the suite pinned the two families apart on purpose. The owner, asked which
+one the framework means, ruled on 2026-11-28: the weak-strong one is the
+physical one, and the strong-strong task should be consistent with it.
+
+## 1. What changed
+
+- **`LongitudinalSlices` carries the whole count.** A new field `total::Int`,
+  the beam's macroparticle count with the dead included (the representation's
+  length across the ranks, `Beam.n_global`), beside `live`, which stays for
+  the refusals (an all-dead beam cannot be sliced) and for the shape
+  statistics (slice centroids, the Dirichlet box's rms, the z statistics),
+  which remain the survivors'. `_finish_longitudinal_slices` folds both counts
+  in ONE exchange, so a divided collide issues the collective it always did
+  there; the three CUDA slicing twins in `pic_cuda.jl` construct the same
+  record.
+- **The slice weights are `members / total`.** They sum to the live fraction
+  when part of the beam is dead, and every kick that multiplies them (the
+  soft-Gaussian's `kbb * weight`, the spectral and sliced solvers' per-slice
+  scales) scales with it. PIC's `_pic_kbb1`/`_pic_kbb2` divided by the full
+  count already and are untouched.
+- **The default luminosity scales divide by the whole count.**
+  `_strong_strong_luminosity_scales` (the soft-Gaussian, sampled form) returns
+  `npart1 * npart2 / total` of the sampled beam; `_spectral_luminosity_scale`
+  returns `npart1 * npart2 / (total1 * total2)`, PIC's own form with PIC's
+  own counts. An explicit `luminosity_scale` on a solver bypasses both as
+  before.
+- **Docstrings and comments** at every site state the convention and its
+  date, and what the live count still means; `GaussianPoissonSolver`'s and
+  `PICPoissonSolver`'s `luminosity_scale` texts say the families now agree.
+- **The suite.** The testset "Lost-particle charge semantics are pinned per
+  solver family" pinned the two semantics apart; it now pins the four solver
+  families together on the live fraction (the kick rms ratio of a tenth-dead
+  beam to its survivors-only twin within 1e-3 of 0.9 for the soft-Gaussian,
+  PIC, Gaussian-PIC and spectral solvers; the luminosity sums within 1e-4; the
+  default scales at the live fraction), its bitwise Gaussian pins loosened to
+  the sibling tolerances because the target's positions during the collide
+  now differ between the arms by the kick difference. "Lost particles are
+  dropped from every slicing method" and "Lost-particle masking agrees between
+  CPU and CUDA" hold the masked weights to the survivors-only weights times
+  the live fraction, summing to it, with both counts on the record; the two
+  alias testsets compare `total` across methods and backends.
+- **Records.** The todo row closed into the archive with the ruling; design
+  notes `multi_process_policy.md` (the spectral scale's history) and
+  `strong_beam_element.md` (S8's last sentence) updated; the lesson "Two
+  families each consistent with themselves are one decision not taken" in
+  `../experiences.md`.
+
+## 2. What it means for a run
+
+Nothing changes while nothing is lost: with every macroparticle alive the live
+count is the whole count and every weight, kick and luminosity is bit for bit
+what it was. Under `allow_lost_particles`, a strong-strong soft-Gaussian or
+spectral run whose beam loses a fraction of its macroparticles now delivers a
+kick and a luminosity smaller by that fraction, as PIC and the weak-strong
+element always did; a study that held the bunch population fixed through
+losses on those two solvers was relying on the renormalization and should
+state so when it is repeated. The F-8 record of 2026-10-18 stands as written:
+its finding (the luminosity divided by one count while the kick used another)
+was real, and its fix chose the other side of the inconsistency than the
+owner now did.
+
+## 3. Measured
+
+- **Checks on this tree** (`result/gates/split/loss_checks.log`,
+  `loss_broad.log`): the five affected testsets extracted green -- the
+  convention testset 15 of 15, "Lost particles are dropped from every slicing
+  method" 71 of 71, "Lost-particle masking agrees between CPU and CUDA" 23 of
+  23 on the RTX 4500 Ada, the slicing-method table 25 of 25 and "Slice
+  geometry is bit-identical across backends" 76 of 76; the broader selection
+  of 87 strong-strong testsets of `legacy.jl` extracted, 82 green and 5
+  unrunnable outside the suite for the test-only `Logging` dependency, one of
+  which, "Lost particles cannot influence a strong-strong collision", rerun
+  with a logging prelude: 21 of 21 (the three corpse variants still agree,
+  since the whole count is theirs alike).
+- **The full gate** at CI settings, CUDA active, on the batch's final tree:
+  [GATE]
+
+## 4. Not verified, and open
+
+- A divided run with dead particles was not measured here beyond the suite's
+  two-rank harness arm (`half_dead_sliced=true`), which the gate runs; the
+  single exchange that now folds both counts is the same collective the
+  slicing issued before, so the collective-count pins hold by construction.
+- The 2026-10-18 F-8 measurement (L/L0 = 0.49976 with half the sampled beam
+  dead) is now the expected behaviour and was not re-measured at that size;
+  the suite's tenth-dead pins carry the claim.
+
+## 5. Files
+
+`src/tasks/strongstrong/slicing.jl`, `src/tasks/strongstrong/spectral.jl`,
+`src/tasks/strongstrong/pic_cuda.jl`, `src/tasks/strongstrong/interface.jl`,
+`test/suite/legacy.jl`, `docs/design/multi_process_policy.md`,
+`docs/design/strong_beam_element.md`, `docs/todo.md`,
+`docs/history/todo_ledger_archive.md`, `docs/experiences.md`, `docs/README.md`.

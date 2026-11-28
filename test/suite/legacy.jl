@@ -34821,21 +34821,25 @@ end
     # family's semantics against a survivors-only reference so a silent change
     # on either side fails here.
     #
-    # Gaussian: slice weights are live fractions summing to one, so the solver
-    # RENORMALIZES -- a masked beam collides bit-identically to a beam that
-    # simply does not contain the corpses.
-    # PIC: `_pic_kbb1`/`_pic_kbb2` keep dividing by the FULL macro count (the
-    # `_nonfinite_coordinate_error` docstring in interface.jl): a dead particle
-    # stops depositing and the bunch carries proportionally less charge, so the
-    # kick on the opposing beam scales by the live fraction, while the
-    # luminosity -- normalized per live particle -- stays put.
+    # ONE convention since 2026-11-28 (owner ruling, record
+    # history/strong_strong_loss_convention_2026_11_28.md): a dead macroparticle
+    # takes its `npart / n_total` share of the bunch with it, in every family.
+    # The slice weights are `members / total` (total the whole count, dead
+    # included), so the soft-Gaussian and spectral kicks scale by the live
+    # fraction as PIC's always did (`_pic_kbb1`/`_pic_kbb2` divide by the FULL
+    # count; a dead particle stops depositing), and the default luminosity
+    # scales divide by the whole count too. Until that day the Gaussian and
+    # spectral solvers RENORMALIZED -- weights summing to one over the
+    # survivors, a masked beam colliding bit-identically to a beam without the
+    # corpses -- and this testset pinned the two semantics apart; it now pins
+    # them together.
     #
     # kbb is tiny so the kick is linear and the live fraction is read off the
-    # kick rms directly: measured masked/survivors kick rms ratio 0.899934
-    # against live_frac 0.9 (residual 7.3e-5), and the Gaussian arms are
-    # bit-identical. A renormalizing PIC lands at 1.0, 111x outside the rtol;
-    # a charge-reducing Gaussian breaks the bit equality by ~1e-7 in the
-    # coordinates and the luminosity in the 5th digit.
+    # kick rms directly: measured masked/survivors kick rms ratio 0.899934 for
+    # PIC against live_frac 0.9 (residual 7.3e-5). A renormalizing solver
+    # lands at 1.0, 111x outside the rtol. The target's positions during the
+    # collide differ between the arms by the kick difference, so no arm is
+    # bitwise any more; the luminosity sums are held to 1e-4 as PIC's were.
     n = 4000
     dead = collect(1:10:n)                      # 10% dead, spread across z
     live_frac = (n - length(dead)) / n
@@ -34863,9 +34867,17 @@ end
 
     lg_m, lg_s, gt_m, gt_s = masked_vs_survivors(GaussianPoissonSolver(
         kbb1=kbb, kbb2=kbb, luminosity_scale=1.0, slicing=sl))
-    @test lg_m == lg_s
-    @test all(a == b for (a, b) in zip(coordinate_arrays(gt_m),
-                                       coordinate_arrays(gt_s)))
+    # The explicit scale and the same sampled survivors: the luminosity sums
+    # agree to the kick difference's effect on the target's positions. The
+    # kick on the target scales by the live fraction and by nothing else: the
+    # slice moments are the survivors' on both arms, only the weights differ.
+    @test isapprox(lg_m, lg_s; rtol=1.0e-4)                 # was bitwise equal (renormalized)
+    z0g = clean()
+    kick_g_masked = gt_m.rep.py .- z0g.py
+    kick_g_surv = gt_s.rep.py .- z0g.py
+    @test rms(kick_g_surv) > 0
+    r_gauss = rms(kick_g_masked) / rms(kick_g_surv)
+    @test isapprox(r_gauss, live_frac; rtol=1.0e-3)        # was 1.0 (renormalized)
 
     lp_m, lp_s, pt_m, pt_s = masked_vs_survivors(PICPoissonSolver(
         kbb1=kbb, kbb2=kbb, luminosity_scale=1.0, grid=(64, 64),
@@ -34878,16 +34890,14 @@ end
     @test isapprox(lp_m, lp_s; rtol=1.0e-4)
 
     # 2026-08-05_b audit, U19-3: this pinned 2 of the 5 solver configurations
-    # its sibling testset exercises, and the two it omitted are exactly the two
-    # a reader would most likely guess wrong -- SpectralPoissonSolver
-    # renormalizes (like Gaussian) while GaussianPICPoissonSolver keeps the live
-    # fraction (like PIC), which is the opposite of what the names suggest. A
-    # silent change to either failed nothing anywhere in the suite.
-    #
-    # The ratio is the discriminating instrument, not the family name: measured
-    # masked/survivors kick rms 0.899981 for GaussianPIC and 1.000000 for
-    # Spectral against live_frac = 0.9. A renormalizing PIC lands at 0.999919,
-    # 111x outside this rtol, so the check separates the two semantics cleanly.
+    # its sibling testset exercises, and the two it omitted were the two a
+    # reader would most likely guess wrong (SpectralPoissonSolver renormalized
+    # like Gaussian, GaussianPICPoissonSolver kept the live fraction like PIC).
+    # The ratio is the instrument, not the family name: measured
+    # masked/survivors kick rms 0.899981 for GaussianPIC against live_frac =
+    # 0.9; since 2026-11-28 Spectral is held to the same fraction (it measured
+    # 1.000000 while it renormalized), and a solver that renormalizes again
+    # lands at 1.0, 111x outside this rtol.
     function kick_ratio(solver)
         m, s, tm, ts = masked_vs_survivors(solver)
         base = clean()
@@ -34902,33 +34912,32 @@ end
 
     r_spec, lsp_m, lsp_s = kick_ratio(SpectralPoissonSolver(
         kbb1=kbb, kbb2=kbb, luminosity_scale=1.0, grid=(64, 64), slicing=sl))
-    @test isapprox(r_spec, 1.0; rtol=1.0e-3)         # renormalizes
+    @test isapprox(r_spec, live_frac; rtol=1.0e-3)   # the dead take their charge (was 1.0: renormalized)
     @test isapprox(lsp_m, lsp_s; rtol=1.0e-4)
-    # The two semantics must stay distinguishable: if a change collapsed them,
-    # both ratios would agree and this margin would vanish.
-    @test abs(r_spec - r_gpic) > 0.05
+    # Every family on the one convention: the four kick ratios agree on the
+    # live fraction. A solver that renormalized again would stand 0.1 apart.
+    r_pic = rms(kick_masked) / rms(kick_surv)
+    @test all(r -> isapprox(r, live_frac; rtol=1.0e-3), (r_gauss, r_pic, r_gpic, r_spec))
 
-    # 2026-10-18 audit F-8 (U8-1): the DEFAULT luminosity scale of the two
-    # renormalizing solvers divided by the macroparticle count INCLUDING the
-    # dead (`last(_mp_current_shard(rep))`) while their kicks renormalize to the
-    # live count, so the reported luminosity fell with the survival fraction of
-    # the sampled beam and the kick did not (measured L/L0 = 0.49976 with half
-    # of the sampled beam dead against a kick rms ratio of 1.0013); every pin
-    # above sets `luminosity_scale=1.0` and so bypassed the default. The default
-    # now divides by the LIVE count the slicing folded (`LongitudinalSlices.live`),
-    # so under the default scale the masked beam's luminosity is the survivors'
-    # -- bit for bit for the Gaussian, whose folds run over the slice members,
-    # and to the sibling pin's 1e-4 for spectral, whose lane folds over the
-    # array see the corpses' slots. The charge-reducing family keeps the full
-    # count -- its luminosity follows its charge -- pinned beside it so the two
-    # conventions stay distinguishable under the default scales too. The 1e-3
-    # on the PIC ratios: the sibling pins hold the two runs' overlap sums to
-    # 1e-4 (the kicked coordinates differ by the live fraction between the
-    # runs), and the effect being discriminated is 0.1.
+    # The DEFAULT luminosity scales. 2026-10-18 audit F-8 (U8-1): the two
+    # renormalizing solvers divided theirs by the count INCLUDING the dead
+    # while their kicks renormalized to the live count, so the luminosity fell
+    # with the survival fraction and the kick did not (measured L/L0 = 0.49976
+    # with half of the sampled beam dead against a kick rms ratio of 1.0013);
+    # F-8 made the scale follow the kick (the live count). The owner's ruling
+    # of 2026-11-28 made the kick follow the scale instead: every default
+    # divides by the WHOLE count (`LongitudinalSlices.total`), so under the
+    # default scale a masked beam's luminosity is the live fraction of the
+    # survivors' -- to the sibling pins' 1e-4 for the Gaussian and for
+    # spectral (the target's positions during the collide differ by the kick
+    # difference; spectral's lane folds over the array see the corpses' slots
+    # too) -- exactly as PIC's always was. The 1e-3 on the PIC ratios: the
+    # sibling pins hold the two runs' overlap sums to 1e-4, and the effect
+    # being discriminated is 0.1.
     lg_m0, lg_s0, _, _ = masked_vs_survivors(GaussianPoissonSolver(kbb1=kbb, kbb2=kbb, slicing=sl))
-    @test lg_m0 == lg_s0                                   # was live_frac x: 0.9
+    @test isapprox(lg_m0 / lg_s0, live_frac; rtol=1.0e-4)   # was equal (renormalized)
     _, lsp_m0, lsp_s0 = kick_ratio(SpectralPoissonSolver(kbb1=kbb, kbb2=kbb, grid=(64, 64), slicing=sl))
-    @test isapprox(lsp_m0, lsp_s0; rtol=1.0e-4)            # was live_frac x
+    @test isapprox(lsp_m0 / lsp_s0, live_frac; rtol=1.0e-4)  # was equal (renormalized)
     _, lp_m0, lp_s0 = kick_ratio(PICPoissonSolver(kbb1=kbb, kbb2=kbb, grid=(64, 64),
                                                   green_cache=:none, slicing=sl))
     @test isapprox(lp_m0 / lp_s0, live_frac; rtol=1.0e-3)      # keeps the live fraction
@@ -34958,10 +34967,14 @@ end
         end
         reference = Octopus.longitudinal_slices(survivors, sl)
         @test masked.center ≈ reference.center atol=1e-18
-        @test masked.weight ≈ reference.weight atol=1e-15
+        # Weights are each slice's share of the WHOLE beam (owner ruling
+        # 2026-11-28): the masked beam's are the survivors-only beam's times the
+        # live fraction, and they sum to it; the record carries both counts.
+        @test masked.weight ≈ reference.weight .* ((n - length(dead)) / n) atol=1e-15
         @test masked.boundary ≈ reference.boundary atol=1e-18
-        # Weights are a fraction of the live beam, so they still sum to one.
-        @test sum(masked.weight) ≈ 1.0
+        @test sum(masked.weight) ≈ (n - length(dead)) / n
+        @test masked.live == n - length(dead) && masked.total == n
+        @test reference.live == reference.total == n - length(dead)
         # No dead particle joins any slice, under any method.
         @test sum(length, masked.indices) == n - length(dead)
         for s in 1:4
@@ -35020,7 +35033,8 @@ end
             @test Octopus._longitudinal_slicing_method(alias) === canonical
             s = Octopus.longitudinal_slices(rep, LongitudinalSlicing(nslices=4, method=alias, positions=positions))
             @test s.center == ref.center && s.weight == ref.weight &&
-                  s.boundary == ref.boundary && s.indices == ref.indices && s.live == ref.live
+                  s.boundary == ref.boundary && s.indices == ref.indices && s.live == ref.live &&
+                  s.total == ref.total
         end
     end
     @test Octopus._longitudinal_slicing_method(:bogus) === nothing
@@ -35107,9 +35121,13 @@ end
             end
             cpu_slices = Octopus.longitudinal_slices(survivors, sl)
             @test cuda_slices.center ≈ cpu_slices.center atol=1e-15
-            @test cuda_slices.weight ≈ cpu_slices.weight atol=1e-15
+            # The CPU slicing here is of the survivors-only beam, so the masked
+            # device weights are its times the live fraction (whole-count
+            # shares, owner ruling 2026-11-28).
+            @test cuda_slices.weight ≈ cpu_slices.weight .* ((n - length(dead)) / n) atol=1e-15
             @test sum(length, cuda_slices.indices) == n - length(dead)
-            @test sum(cuda_slices.weight) ≈ 1.0
+            @test sum(cuda_slices.weight) ≈ (n - length(dead)) / n
+            @test cuda_slices.live == n - length(dead) && cuda_slices.total == n
         end
     else
         @test_skip "CUDA device not available"
@@ -43024,7 +43042,7 @@ end
                 for alias in aliases
                     dev = Octopus._cuda_longitudinal_slices(grep, LongitudinalSlicing(nslices=4, method=alias, positions=positions))
                     @test dev.boundary == ref.boundary && dev.center == ref.center &&
-                          dev.weight == ref.weight && dev.live == ref.live
+                          dev.weight == ref.weight && dev.live == ref.live && dev.total == ref.total
                     @test all(Array(dev.indices[k]) == Array(ref.indices[k]) for k in 1:4)
                 end
             end

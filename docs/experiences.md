@@ -2759,6 +2759,28 @@ give the probe whatever the new spelling needs to compile
 contract's `rejected` metric against the suite's ratchet BEFORE the gate: the
 ratchet is the tripwire, and it fires in the gate's second hour.
 
+## Two families each consistent with themselves are one decision not taken
+
+The 2026-10-18 audit found the soft-Gaussian's luminosity dividing by the
+full macroparticle count while its kick renormalized to the survivors (F-8)
+and made the luminosity follow the kick; PIC followed the other rule, a dead
+particle taking its charge with it, and the suite pinned the two families
+apart ("the two semantics must stay distinguishable"). Each family was
+consistent with itself, and the framework held two meanings of a lost
+macroparticle for six weeks without anyone asking which one it meant. The
+weak-strong element's derived luminosity scale (S8, 2026-11-27) had to pick
+one, the question reached the owner as a todo row, and the ruling of
+2026-11-28 made the physical one the framework's
+(`history/strong_strong_loss_convention_2026_11_28.md`). **Why:** aligning a
+quantity with its neighbour inside one family is a local repair; a physical
+convention is a framework-wide decision, and a pin that keeps two
+conventions distinguishable records the absence of that decision as if it
+were one. **How to apply:** when a fix aligns one quantity with another
+inside a family, grep every other family for the same quantity; if the
+conventions differ, open a todo row for the owner's decision instead of
+pinning the difference, and until the ruling state at both sites which
+convention each follows and why.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

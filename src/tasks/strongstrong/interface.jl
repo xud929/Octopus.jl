@@ -999,14 +999,17 @@ kbb2 = beam1.charge * beam2.charge * beam2.r0 * beam1.npart * beam2.mc2 / beam2.
 
 `luminosity_scale` defaults to a macroparticle-to-physical-particle
 normalization for the beam sampled by the luminosity estimate,
-`beam1.npart * beam2.npart / n_live`, with `n_live` the sampled beam's LIVE
-macroparticle count as the slicing folded it (`LongitudinalSlices.live`): the
-same renormalizing convention as the slice weights, so under
-`allow_lost_particles` a beam's luminosity, like its kick, is that of the beam
-without the corpses (2026-10-18 audit, F-8: the default divided by the count
-including the dead, so the luminosity fell with the survival fraction while the
-kick did not). This solver is a sliced moment-based Poisson approximation, not
-a grid PIC solver.
+`beam1.npart * beam2.npart / n_total`, with `n_total` the sampled beam's WHOLE
+macroparticle count, dead included, as the slicing folded it
+(`LongitudinalSlices.total`): the same convention as the slice weights
+(`members / total`), so under `allow_lost_particles` a dead macroparticle
+takes its `npart / n_total` share of the bunch out of the kick and the
+luminosity alike -- the weak-strong element's and PIC's convention, the
+framework's since the owner's ruling of 2026-11-28
+(`docs/history/strong_strong_loss_convention_2026_11_28.md`; until then this
+solver renormalized to the live count, the 2026-10-18 audit's F-8 having made
+the luminosity follow a kick that already did). This solver is a sliced
+moment-based Poisson approximation, not a grid PIC solver.
 
 `luminosity_schedule` gates luminosity REPORTING (2026-08-19): this solver's
 luminosity is an inseparable free by-product of the kick, so unscheduled
@@ -1439,10 +1442,13 @@ therefore means the same physical quantity as it does for `GaussianPoissonSolver
 `luminosity_scale` overrides the PIC grid-overlap luminosity normalization
 `beam1.npart * beam2.npart / (n_macro1 * n_macro2)`; it differs in form from the
 soft-Gaussian sampled estimator because PIC deposits both beams onto grids. The
-counts are the beams' FULL macroparticle counts, dead particles included: PIC
-keeps the charge-reducing convention (a dead particle stops depositing and the
-bunch carries proportionally less charge), so its luminosity follows its charge,
-where the soft-Gaussian and spectral solvers renormalize to the live count.
+counts are the beams' FULL macroparticle counts, dead particles included: a
+dead particle stops depositing and the bunch carries proportionally less
+charge, so the luminosity follows the charge. Since the owner's ruling of
+2026-11-28 the soft-Gaussian and spectral solvers share this charge-reducing
+convention (their slice weights and luminosity scales divide by the whole
+count, `LongitudinalSlices.total`); until then they renormalized to the live
+count.
 
 `min_transverse_extent` is a physical lower bound on the unpadded interaction
 mesh width in `(x, y)`, in the same length units as the particle coordinates. A
