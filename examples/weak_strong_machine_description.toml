@@ -1,0 +1,232 @@
+# The weak-strong crab-crossing line of examples/weak_strong_tracking.jl as a
+# one-lattice machine snapshot (docs/design/machine_description.md, D13; the
+# format is `?write_machine`'s), the definition of record of the lattice
+# examples/weak_strong_machine_description.jl reads with `read_lattice`.
+#
+# Written once, 2026-11-27, by `write_machine` from the weak-strong example's
+# objects, each element named through the class form so that a placement is
+# addressable by its path (`HSR/TCCB`, `HSR/GSB`, ...):
+#
+#   include("examples/weak_strong_tracking.jl")        # its default 2-turn case; the specs stay in Main
+#   named = (Linear6DSpec(tccb2ip_inv; name = "TCCB2IP_INV"), ThinCrabCavitySpec(tccb; name = "TCCB"),
+#            Linear6DSpec(tccb2ip; name = "TCCB2IP"), LorentzBoostSpec(line_specs[4]; name = "LB"),
+#            GaussianStrongBeamSpec(gsb; name = "GSB"), RevLorentzBoostSpec(line_specs[6]; name = "RLB"),
+#            Linear6DSpec(ip2tcca; name = "IP2TCCA"), ThinCrabCavitySpec(tcca; name = "TCCA"),
+#            Linear6DSpec(ip2tcca_inv; name = "IP2TCCA_INV"), Linear6DSpec(one_turn; name = "ONE_TURN"),
+#            ChromaticityKickSpec(chrom; name = "CHROM"), LumpedRadSpec(radiation; name = "RAD"), moment_observer)
+#   write_machine("examples/weak_strong_machine_description.toml",
+#                 Lattice("HSR"; line = BeamLine("HSR", named...), reference = wb_ref))
+#
+# The strong beam `GSB` stores its luminosity scale `klum` for the generating
+# run's 10,000 macroparticles; the example rebuilds that kernel for its own
+# count. Hand edits are the normal way to change the machine from here on; the
+# reader refuses an unknown key or kind, a value outside its declared type, and
+# a bare string where a number belongs, by name.
+
+format = 1
+
+[machine]
+name = "HSR"
+knob_roots = []
+lattices = ["HSR"]
+
+[lattices.HSR]
+eltype = "Float64"
+knob_roots = []
+reference = { charge = 1.0, mc2 = 9.3827208943e8, E0 = 2.75e11 }
+line = "HSR"
+
+[lattices.HSR.elements.TCCB2IP_INV]
+kind = "linear6d"
+matrix = [2.4683545363386914e-15, -32.2490309931942, 0.0, -0.0, 0.0, -0.0, 0.031008683647302117, 1.5189874069776564e-18, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 37.2677996249965, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, 0.02683281572999748, 0.0, -0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+name = "TCCB2IP_INV"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+
+[lattices.HSR.elements.TCCB]
+kind = "thin_crab_cavity"
+N = 3
+frequency = 1.97e8
+name = "TCCB"
+phase = [0.0, 0.0, 0.0]
+phase_noise = [
+  { nothing = true },
+  { nothing = true },
+  { nothing = true },
+]
+strengthX = [0.0005168383130642476, -0.0001292095782660619, 0.0]
+strengthY = [0.0, 0.0, 0.0]
+strength_noise = [
+  { nothing = true },
+  { nothing = true },
+  { nothing = true },
+]
+tracking_method = { type = "Symplectic6DMap" }
+
+[lattices.HSR.elements.TCCB2IP]
+kind = "linear6d"
+R1 = [0.0, -0.0, -0.0, 0.0]
+R2 = [0.0, -0.0, -0.0, 0.0]
+alpha1 = [0.0, 0.0, 0.0]
+alpha2 = [0.0, 0.0, 0.0]
+beta1 = [1300.0, 100.0, 90.9090909090909]
+beta2 = [0.8, 0.072, 90.9090909090909]
+dmu = [1.5707963267948966, 0.0, 0.0]
+eta1 = [0.0, 0.0, 0.0, 0.0]
+eta2 = [0.0, 0.0, 0.0, 0.0]
+form1 = 1
+form2 = 1
+name = "TCCB2IP"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+zeta1 = [0.0, 0.0, 0.0, 0.0]
+zeta2 = [0.0, 0.0, 0.0, 0.0]
+
+[lattices.HSR.elements.LB]
+kind = "lorentz_boost"
+angle = 0.0125
+name = "LB"
+tracking_method = { type = "NonSymplectic6DMap" }
+
+[lattices.HSR.elements.GSB]
+kind = "gaussian_strong_beam"
+covariance = { nothing = true }
+hvoffset = { nothing = true }
+mean = { nothing = true }
+name = "GSB"
+ns = 7
+numeric_type = "Float64"
+sigz = 0.007
+slice_center = { nothing = true }
+slice_hoffset = { nothing = true }
+slice_method = "equal_area"
+slice_pxoffset = { nothing = true }
+slice_pyoffset = { nothing = true }
+slice_voffset = { nothing = true }
+slice_weight = { nothing = true }
+slice_width = { nothing = true }
+thin = { kind = "thin_strong_beam", angle = [0.0, 0.0, 0.0], center = [0.0, 0.0, 0.0], covariance = { matrix = [[9.025000000000001e-9, -0.0, 0.0, 0.0], [-0.0, 2.983471074380165e-8, 0.0, 0.0], [0.0, 0.0, 7.225e-11, -0.0], [0.0, 0.0, -0.0, 2.303890306122449e-8]] }, curvature = [0.0, 0.0, 0.0], kbb = -9.00789458182559e-10, klum = 1.18373843e18, numeric_type = "Float64", tracking_method = { type = "WeakStrongBeamBeamMap" }, virtual_drift = { type = "HirataParaxialDrift" } }
+tracking_method = { type = "WeakStrongBeamBeamMap" }
+
+[lattices.HSR.elements.RLB]
+kind = "rev_lorentz_boost"
+angle = 0.0125
+name = "RLB"
+tracking_method = { type = "NonSymplectic6DMap" }
+
+[lattices.HSR.elements.IP2TCCA]
+kind = "linear6d"
+R1 = [0.0, -0.0, -0.0, 0.0]
+R2 = [0.0, -0.0, -0.0, 0.0]
+alpha1 = [0.0, 0.0, 0.0]
+alpha2 = [0.0, 0.0, 0.0]
+beta1 = [0.8, 0.072, 90.9090909090909]
+beta2 = [1300.0, 100.0, 90.9090909090909]
+dmu = [1.5707963267948966, 0.0, 0.0]
+eta1 = [0.0, 0.0, 0.0, 0.0]
+eta2 = [0.0, 0.0, 0.0, 0.0]
+form1 = 1
+form2 = 1
+name = "IP2TCCA"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+zeta1 = [0.0, 0.0, 0.0, 0.0]
+zeta2 = [0.0, 0.0, 0.0, 0.0]
+
+[lattices.HSR.elements.TCCA]
+kind = "thin_crab_cavity"
+N = 3
+frequency = 1.97e8
+name = "TCCA"
+phase = [0.0, 0.0, 0.0]
+phase_noise = [
+  { nothing = true },
+  { nothing = true },
+  { nothing = true },
+]
+strengthX = [0.0005168383130642476, -0.0001292095782660619, 0.0]
+strengthY = [0.0, 0.0, 0.0]
+strength_noise = [
+  { nothing = true },
+  { nothing = true },
+  { nothing = true },
+]
+tracking_method = { type = "Symplectic6DMap" }
+
+[lattices.HSR.elements.IP2TCCA_INV]
+kind = "linear6d"
+matrix = [1.5189874069776564e-18, -32.2490309931942, 0.0, -0.0, 0.0, -0.0, 0.031008683647302117, 2.4683545363386914e-15, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.02683281572999748, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, 37.2677996249965, 0.0, -0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+name = "IP2TCCA_INV"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+
+[lattices.HSR.elements.ONE_TURN]
+kind = "linear6d"
+R1 = [0.0, -0.0, -0.0, 0.0]
+R2 = [0.0, -0.0, -0.0, 0.0]
+alpha1 = [0.0, 0.0, 0.0]
+alpha2 = [0.0, 0.0, 0.0]
+beta1 = [0.8, 0.072, 90.9090909090909]
+beta2 = [0.8, 0.072, 90.9090909090909]
+dmu = [1.4325662500369458, 1.319468914507713, -0.06283185307179587]
+eta1 = [0.0, 0.0, 0.0, 0.0]
+eta2 = [0.0, 0.0, 0.0, 0.0]
+form1 = 1
+form2 = 1
+name = "ONE_TURN"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+zeta1 = [0.0, 0.0, 0.0, 0.0]
+zeta2 = [0.0, 0.0, 0.0, 0.0]
+
+[lattices.HSR.elements.CHROM]
+kind = "chromaticity_kick"
+R = [0.0, 0.0, 0.0, 0.0]
+alpha = [0.0, 0.0, 0.0]
+beta = [0.8, 0.072, 90.9090909090909]
+eta = [0.0, 0.0, 0.0, 0.0]
+form = 1
+name = "CHROM"
+numeric_type = "Float64"
+tracking_method = { type = "Symplectic6DMap" }
+xi = [2.0, 2.0]
+zeta = [0.0, 0.0, 0.0, 0.0]
+
+[lattices.HSR.elements.RAD]
+kind = "lumped_radiation"
+R = [0.0, 0.0, 0.0, 0.0]
+alpha = [0.0, 0.0, 0.0]
+beta = [0.8, 0.072, 90.9090909090909]
+damping_turns = [1.0e100, 1.0e100, 1.0e100]
+eta = [0.0, 0.0, 0.0, 0.0]
+form = 1
+is_damping = false
+is_excitation = true
+name = "RAD"
+numeric_type = "Float64"
+rng_id = 2
+sigma = [9.5e-5, 8.5e-6, 0.06]
+tracking_method = { type = "Radiation6DMap" }
+zeta = [0.0, 0.0, 0.0, 0.0]
+
+[lattices.HSR.hooks.SCHEDULEDOBSERVER]
+type = "ScheduledObserver"
+observer = { type = "MomentObserver", moments = ["m100000", "m010000", "m001000", "m000100", "m000010", "m000001", "m200000", "m110000", "m101000", "m100100", "m100010", "m100001", "m020000", "m011000", "m010100", "m010010", "m010001", "m002000", "m001100", "m001010", "m001001", "m000200", "m000110", "m000101", "m000020", "m000011", "m000002"], name = "weak_beam" }
+schedule = { type = "EveryNSteps", start = 0, step = 1 }
+
+[lattices.HSR.lines.HSR]
+members = [
+  { ref = "TCCB2IP_INV", path = "HSR/TCCB2IP_INV" },
+  { ref = "TCCB", path = "HSR/TCCB" },
+  { ref = "TCCB2IP", path = "HSR/TCCB2IP" },
+  { ref = "LB", path = "HSR/LB" },
+  { ref = "GSB", path = "HSR/GSB" },
+  { ref = "RLB", path = "HSR/RLB" },
+  { ref = "IP2TCCA", path = "HSR/IP2TCCA" },
+  { ref = "TCCA", path = "HSR/TCCA" },
+  { ref = "IP2TCCA_INV", path = "HSR/IP2TCCA_INV" },
+  { ref = "ONE_TURN", path = "HSR/ONE_TURN" },
+  { ref = "CHROM", path = "HSR/CHROM" },
+  { ref = "RAD", path = "HSR/RAD" },
+  { ref = "SCHEDULEDOBSERVER", path = "HSR/SCHEDULEDOBSERVER" },
+]

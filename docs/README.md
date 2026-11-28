@@ -445,6 +445,15 @@ Procedures, one per task class, routed from the Task Routing table in
   first peel (468) read and placed in an area, the per-area counts and
   summed gate times, the recommended order, and the title lists the mover
   takes as input.
+- [`weak_strong_machine_description_example_2026_11_27.md`](history/weak_strong_machine_description_example_2026_11_27.md)
+  — the weak-strong example from a machine description
+  (`examples/weak_strong_machine_description.jl` and its TOML snapshot):
+  the owner's request, the design (the file as the definition of record,
+  the module deriving the run's lattice through `with_overrides`, the IP
+  optics read off the one-turn map, the strong beam's kernel rebuilt for the
+  run's macroparticle count), what the probes found (the `klum` seam, the
+  refused override, the deprecated kernel spelling), the runs on both
+  backends, the checks and the gate.
 - [`audit_machine_description_compile_path1_2026_11_26.md`](history/audit_machine_description_compile_path1_2026_11_26.md)
   — the scoped neighbour audit of batch A: the call sites and sibling
   surfaces of each unit re-walked, the properties re-run on what the units

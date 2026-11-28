@@ -338,6 +338,8 @@ entry's script with `example_script_path`.
   - Objects: `TrackingTask`, `GaussianStrongBeamSpec`, `ThinCrabCavitySpec`, `Beam`, `LinearOptics`, `ReferenceParticle`
 - `examples/crab_cavity_noise.jl` (`ReferenceExample`)
   - Objects: `TrackingTask`, `ThinCrabCavitySpec`, `WhiteNoise`, `PinkNoise`, `SpectralNoise`, `TurnTable`, `TurnModulated`, `RunArtifact`, `LinearOptics`, `ReferenceParticle`
+- `examples/weak_strong_machine_description.jl` (`ReferenceExample`)
+  - Objects: `TrackingTask`, `Lattice`, `ReferenceParticle`, `LinearOptics`, `Beam`, `WhiteNoise`, `RunArtifact`, `ElementSpec`, `ThinCrabCavitySpec`, `GaussianStrongBeamSpec`
 - `examples/knob_control.jl` (`ReferenceExample`)
   - Objects: `TrackingTask`, `ElementSpec`, `BeamLine`
 - `examples/twiss_dispersion_dba_ring.jl` (`ReferenceExample`)

@@ -689,7 +689,15 @@ shares. The `@elements` block (`@element` for one declaration) declares
 elements by registered kind name over the friendly constructors, the
 binding name as each element's `name`, the header type as each element's
 `numeric_type` (`Float64` when omitted), and `line(...)` as `BeamLine`; the
-shipped DBA example declares its ring this way in a module. The MAD-X class
+shipped DBA example declares its ring this way in a module, and
+`examples/weak_strong_machine_description.jl` is the shipped shape of a
+lattice whose definition of record is a FILE (R10 of
+`docs/design/machine_description_followups.md`): a one-lattice snapshot read
+with `read_lattice`, the run's variant derived in a module through
+`with_overrides` (noise rules on the crab cavities, the strong beam's kernel
+rebuilt for the run's macroparticle count), the weak beam built on the file's
+reference and on the IP point read off the one-turn map's stored parameters,
+and the artifact's embedded machine checked equal to the derived lattice. The MAD-X class
 form (R11 of `docs/design/machine_description_followups.md`, 2026-11-26) is
 one method on every kind's friendly constructor, `QuadrupoleSpec(Q; name =
 "QF", k1 = 1.0)` -- in the block, `QF = quadrupole(RHIC.Q; k1 = 1.0)` -- a
