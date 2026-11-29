@@ -1,0 +1,1205 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(julia_args=[\"--threads=4\"])"
+  ],
+  "lane": "full",
+  "julia_threads": 4,
+  "started_utc": "2026-11-29T20:20:10.468385+00:00",
+  "baseline_head": "f20331a4509a01cdb7d0bb17d4e72eb254222d10",
+  "input_manifest_sha256": "a719656c87623dfaf5e4a14d47ca3348192e9989c4ec973bbdeea7d23a31d74e",
+  "input_file_count": 1079,
+  "input_exclusion": "Only this indexed evidence directory: gate outputs are generated records, not changing source/test/example/document inputs.",
+  "status": "failed",
+  "cuda": "unavailable: no device nodes; see device_probe.json; no CUDA check counts as passed",
+  "environment": {
+    "JULIA_DEPOT_PATH": "/tmp/octopus-machine-description-20261129:/cfs/ad/dxu/.julia:"
+  },
+  "exit_code": 1,
+  "finished_utc": "2026-11-29T20:40:33.904913+00:00",
+  "input_changes": [],
+  "summary_rows": [
+    {
+      "name": "Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "CUDA coverage status",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "Architecture integrity",
+      "Pass": 50,
+      "Total": 50
+    },
+    {
+      "name": "every public configuration schema is exported",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "No method grows a Core.Box outside the argued allowlist",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Every export is documented",
+      "Pass": 1,
+      "Total": 1
+    },
+    {
+      "name": "Observer schema keys must name public fields",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The module precompiles without overwriting its own methods",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Metadata queries and the validator check declarations, not themselves",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "The U12-8 probe leaves the drift's class form as it found it",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "No docstring is detached by comment lines",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "The documented configuration-status vocabulary is the real one",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Every exported API name appears in the registry snapshot",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Every registry type describes itself",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "TSC weights are bit-identical across backends (U2-3)",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "Symplectic kernel: form, inverse, adjugate, rotation block",
+      "Pass": 247,
+      "Total": 247
+    },
+    {
+      "name": "Symplectic defect is at roundoff on 200 manufactured maps and catches a perturbation",
+      "Pass": 623,
+      "Total": 623
+    },
+    {
+      "name": "Reciprocal canonical scaling: modes, wrong length, C'SC = S",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Back-transformation rows are scaling-invariant on manufactured 6D maps",
+      "Pass": 547,
+      "Total": 547
+    },
+    {
+      "name": "Invariance residual (I1): eigenmode and graph forms, normalized and raw",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "First perturbation scale rho_M0 takes the largest arm",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Manufactured symplectic maps: seed, symmetry, stability",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Availability vocabularies are pinned against the source",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Determined accessors throw with the reason",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "AmbiguitySet refuses multiplicity one and a bad kind; the interval reads a'center +- sqrt(a'shape a)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Stage 5 declares the analysis: the placeholder and TwissDispersionAnalysis are the analyses, analyze exists, and the declared kind set is the derived set plus :line",
+      "Pass": 128,
+      "Total": 128
+    },
+    {
+      "name": "Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason",
+      "Pass": 64,
+      "Total": 64
+    },
+    {
+      "name": "Stage 6 registers TwissDispersionIdentityContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Stage 6: _identity_contract_record! fails a row by name when its kappa is not finite (F-141)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Stage 8: the MAD-X dispersion rows assert their coasting precondition (F-143)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144)",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "stage 6 identity pins: ratio at the frozen c",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red",
+      "Pass": 179,
+      "Total": 179
+    },
+    {
+      "name": "Stage 6: the Layer 3 rows judge the physical tunes, Twiss functions and the covariance accessor against independent references, and the V1 re-derivation sees a doctored verdict (F-142)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "4D eigenmodes: R(2pi 0.7) (+) R(2pi 0.31) gives tunes 0.7 and 0.31 with the orientation Im(v'Sv) < 0",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "4D eigenmodes: (E7), (E8), projectors, signed areas and (M5) on 200 manufactured maps",
+      "Pass": 12602,
+      "Total": 12602
+    },
+    {
+      "name": "4D eigenmodes: closed-form (E10)-(E14) agrees with the eigenvector route and its guards fire",
+      "Pass": 6891,
+      "Total": 6891
+    },
+    {
+      "name": "4D eigenmodes: normal coordinates and actions (E9) agree and are invariant under the map",
+      "Pass": 904,
+      "Total": 904
+    },
+    {
+      "name": "4D eigenmodes: the FODO cell of validation/lattice_cells.jl against its Courant-Snyder rule (benchmark 12.2-1)",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "4D eigenmodes: clusters land diag(2, 1/2, R(1.2)) in :unstable_spectrum, equal pairs in :cluster_unresolved, R(a) (+) R(-a) in :indefinite_cluster",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "4D eigenmodes: scaling invariance through _reciprocal_scaling and _unscale_twiss on three scalings",
+      "Pass": 1361,
+      "Total": 1361
+    },
+    {
+      "name": "Mais-Ripken: (M1)-(M8) on 200 manufactured normalizers, zero projections, loud input",
+      "Pass": 8018,
+      "Total": 8018
+    },
+    {
+      "name": "Mais-Ripken: the (M7) rephasing is the frame's one phase convention, floor included (F-193)",
+      "Pass": 87,
+      "Total": 87
+    },
+    {
+      "name": "Mais-Ripken covariance: (M9)-(M16) agree, close under the map, and refuse a zero projection",
+      "Pass": 1208,
+      "Total": 1208
+    },
+    {
+      "name": "Edwards-Teng: normalizer (B10), map (T9) and direct (B11) routes agree on 200 maps; every reconstruction returns M; the 7.5 round trips",
+      "Pass": 33862,
+      "Total": 33862
+    },
+    {
+      "name": "LinearOptics: the shared optics object feeds every consumer by one flattening rule",
+      "Pass": 114,
+      "Total": 114
+    },
+    {
+      "name": "Owner items 1, 4, 5 (2026-11-21, design D11-D13): form 2 through the point, the untyped LumpedRadSpec promotes, :auto is form 1",
+      "Pass": 49,
+      "Total": 49
+    },
+    {
+      "name": "Edwards-Teng: the coupled construction of benchmark 12.2-2 (Linear6DSpec optics form conjugated by XYCouplingSpec)",
+      "Pass": 451,
+      "Total": 451
+    },
+    {
+      "name": "Edwards-Teng: the uncoupled FODO has R = 0 and lambda = 1, zero projections and inadmissible forms carry their reasons, the map-route guards fire",
+      "Pass": 101,
+      "Total": 101
+    },
+    {
+      "name": "Edwards-Teng: the Sagan-Rubin identities (T12) on the (T9) branch, and scaling invariance of R, lambda, det R, u, beta/alpha/gamma",
+      "Pass": 1969,
+      "Total": 1969
+    },
+    {
+      "name": "Mode clusters: pinned vocabulary and documented structs",
+      "Pass": 91,
+      "Total": 91
+    },
+    {
+      "name": "Mode clusters: rolled equal-tune FODO (13.10) and its detuned controls",
+      "Pass": 71,
+      "Total": 71
+    },
+    {
+      "name": "Mode clusters: resolution_chord = Inf forces the exact FODO, explicit partition",
+      "Pass": 48,
+      "Total": 48
+    },
+    {
+      "name": "Mode clusters: 200 + 200 manufactured stable maps are resolved singletons",
+      "Pass": 11406,
+      "Total": 11406
+    },
+    {
+      "name": "Mode clusters: definite m = 2 and m = 3 6D fixtures (N4, N5, N6/N7, N21, N19)",
+      "Pass": 725,
+      "Total": 725
+    },
+    {
+      "name": "Mode clusters: indefinite fixture, near collision, R(a) (+) R(-a)",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Mode clusters: defective spectator is unresolved with the minimal-polynomial sub-reason",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Mode clusters: unstable and unit-eigenvalue fixtures (D4, D5)",
+      "Pass": 77,
+      "Total": 77
+    },
+    {
+      "name": "Mode clusters: the chord and rho_M0 are READ (D11) on R(0.9) (+) R(0.9 + 1e-7)",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Mode clusters: the crab ladder k = k_c (1 - eps) is stable for eps > 0 (D5 with kappa_c)",
+      "Pass": 98,
+      "Total": 98
+    },
+    {
+      "name": "Mode clusters: scaling invariance of classification, tunes, P_c, G_c; q reported per scaling",
+      "Pass": 46,
+      "Total": 46
+    },
+    {
+      "name": "Mode clusters: argument errors and the receipt lists every candidate",
+      "Pass": 34,
+      "Total": 34
+    },
+    {
+      "name": "real-class floor (F-193): accepted extreme",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "Mode clusters: the real-class floor's window is measured from the tree: rotated Jordan pairs stay real-class, the smallest complex pair stays complex (F-193)",
+      "Pass": 195,
+      "Total": 195
+    },
+    {
+      "name": "Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195)",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "Ambiguity set: pins on diag(R(0.73), R(1.41), R(0.73))",
+      "Pass": 145,
+      "Total": 145
+    },
+    {
+      "name": "Ambiguity set: 30 conjugated copies (N12 surface, N14 endpoints, affine readout)",
+      "Pass": 5431,
+      "Total": 5431
+    },
+    {
+      "name": "Ambiguity set: three coincident modes (N13) and the (D12) convention on resolved maps",
+      "Pass": 1685,
+      "Total": 1685
+    },
+    {
+      "name": "Ambiguity set: refusals name their reason before any set is built",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Ambiguity set: exact-set versus envelope kind on the FODO gaps",
+      "Pass": 46,
+      "Total": 46
+    },
+    {
+      "name": "Ambiguity set: the trial-015 isospectral family",
+      "Pass": 419,
+      "Total": 419
+    },
+    {
+      "name": "Ambiguity set: N15 indefinite family and the N16/N17 negative controls of 13.7",
+      "Pass": 88,
+      "Total": 88
+    },
+    {
+      "name": "Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels)",
+      "Pass": 11805,
+      "Total": 11805
+    },
+    {
+      "name": "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
+      "Pass": 169,
+      "Total": 169
+    },
+    {
+      "name": "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
+      "Pass": 124,
+      "Total": 124
+    },
+    {
+      "name": "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Stage 9 audit: conditions beyond Float64, non-finite graphs and scaling quotients",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Stage 9 audit U4a-2-2: the indefinite cluster's signed basis pairs each column with its own eigenvalue",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Stage 9 audit: the constructor rejects Bool stand-ins and repeated cluster indices with ArgumentErrors",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Stage 9 audit: a non-finite external-reference difference is an infinite worst ratio, not a NaN one",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Dispersion routes: coasting maps, the weak cavity, and the DBA cell at delta = +-1e-4",
+      "Pass": 61,
+      "Total": 61
+    },
+    {
+      "name": "Dispersion routes: singular projection, isotropic graph, degeneracy rejection (theory 13.7, E9)",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Dispersion routes: non-definite longitudinal clusters (E9): indefinite, unit-eigenvalue, hyperbolic",
+      "Pass": 44,
+      "Total": 44
+    },
+    {
+      "name": "Dispersion routes: the trial-011 crab map against its analytic eta_+",
+      "Pass": 78,
+      "Total": 78
+    },
+    {
+      "name": "Dispersion routes: linear-map line versus matrix, and the DBA cell with RF and a thin crab cavity",
+      "Pass": 32,
+      "Total": 32
+    },
+    {
+      "name": "Dispersion routes: route selection, newton_max_iterations READ, rho_M1 READ, scaling (E13)",
+      "Pass": 52,
+      "Total": 52
+    },
+    {
+      "name": "Dispersion routes: an unconverged iterate is :not_invariant whatever the (I1) floor says (M1, 2026-09-13)",
+      "Pass": 68,
+      "Total": 68
+    },
+    {
+      "name": "Dispersion routes: argument errors, label ties, and the kernels' loud inputs",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "Dispersion routes: a coasting map refuses a bad longitudinal index before its early return (F-178)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Canonical separation: (D3) block form, (K2) inverse and (K1) for every h",
+      "Pass": 262,
+      "Total": 262
+    },
+    {
+      "name": "Canonical separation: dense maps (K4), (K5), (K7), (K8), raw defect",
+      "Pass": 2800,
+      "Total": 2800
+    },
+    {
+      "name": "Canonical separation: prescribed-h maps, (K8) on every symplectic map, h = 0",
+      "Pass": 275,
+      "Total": 275
+    },
+    {
+      "name": "Canonical separation: 4D pipeline on Mbar_beta and the longitudinal normalizer",
+      "Pass": 57,
+      "Total": 57
+    },
+    {
+      "name": "Canonical separation: (K9) U_6 symplectic, reconstructs the rotations, equals W up to phase",
+      "Pass": 440,
+      "Total": 440
+    },
+    {
+      "name": "Canonical separation: the (K12) 3x3 array, (M5) and (K13)",
+      "Pass": 199,
+      "Total": 199
+    },
+    {
+      "name": "Canonical separation: matched covariance (K10), (K12), (K14), bunch length",
+      "Pass": 231,
+      "Total": 231
+    },
+    {
+      "name": "Canonical separation: Ohmi factorization (O2)-(O5), h < 0 and h = 0",
+      "Pass": 251,
+      "Total": 251
+    },
+    {
+      "name": "Canonical separation: scaling back-transformation (E13) for U_6, Sigma, P_j, G_j",
+      "Pass": 45,
+      "Total": 45
+    },
+    {
+      "name": "Canonical separation: a perturbed triple is :not_invariant, an inconsistent triple throws",
+      "Pass": 31,
+      "Total": 31
+    },
+    {
+      "name": "Stage 4a chain: _canonical_separation(M, routes) and _transverse_optics_6d on dense, repeated-betatron and coasting maps (E1, E12a)",
+      "Pass": 584,
+      "Total": 584
+    },
+    {
+      "name": "Dispersion routes and canonical separation: pinned vocabulary, documented structs, functions and consts, PROVISIONAL constants",
+      "Pass": 162,
+      "Total": 162
+    },
+    {
+      "name": "Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2)",
+      "Pass": 128,
+      "Total": 128
+    },
+    {
+      "name": "TwissDispersionAnalysis: _with_longitudinal_mode carries every other option",
+      "Pass": 29,
+      "Total": 29
+    },
+    {
+      "name": "validation/twiss_dispersion_identities.jl: the reporting code on a fake result (dry run)",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Dense 6D map: the default path is :degraded by the uncertified heuristic, certified it :passed (F3, F4, dossier row 1)",
+      "Pass": 88,
+      "Total": 88
+    },
+    {
+      "name": "Dense 4x4 map: no longitudinal notions, two normal modes, the 4D matched covariance, the presented form (F3 step 8, F7)",
+      "Pass": 60,
+      "Total": 60
+    },
+    {
+      "name": "Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13)",
+      "Pass": 116,
+      "Total": 116
+    },
+    {
+      "name": "Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5)",
+      "Pass": 34,
+      "Total": 34
+    },
+    {
+      "name": "Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6)",
+      "Pass": 71,
+      "Total": 71
+    },
+    {
+      "name": "Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13)",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Verdict and strictness: the near-non-symplectic map fails, strict throws the same result, :flag degrades, :error throws (F4, row 11)",
+      "Pass": 43,
+      "Total": 43
+    },
+    {
+      "name": "Receipts: one probe per option, the requested value under the option's own name, absent where inactive (F5)",
+      "Pass": 68,
+      "Total": 68
+    },
+    {
+      "name": "Configuration report: the statuses per option on the four input forms, never :inactive (F6)",
+      "Pass": 148,
+      "Total": 148
+    },
+    {
+      "name": "Explicit partitions promise the grouping only; a forced resolution is a degradation (F3 steps 6-8, row 14)",
+      "Pass": 33,
+      "Total": 33
+    },
+    {
+      "name": "Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177)",
+      "Pass": 40,
+      "Total": 40
+    },
+    {
+      "name": "Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199)",
+      "Pass": 104,
+      "Total": 104
+    },
+    {
+      "name": "4b-B validator block and AbstractAnalysis tree guard",
+      "Pass": 69,
+      "Total": 69
+    },
+    {
+      "name": "4b-B probe tables: valid non-default alternatives, F6 inactive pairs, F8 tripwire",
+      "Pass": 110,
+      "Total": 110
+    },
+    {
+      "name": "4b-B probe fixtures: forms, determinism, coasting structure, exact provenance",
+      "Pass": 32,
+      "Total": 32
+    },
+    {
+      "name": "4b-B receipt matcher and probe helpers",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "4b-B contract plumbing through an injected run: metrics count, every negative is red",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "4b-B registry, description, snapshot lines, the real validate",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Non-symplectic Lorentz method classification",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Linear6D rejects non-symplectic matrices",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Counter RNG smoke tests",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "TrackingTask smoke test",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "The fused route carries luminosity through every wrapper",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "luminosity_tracking selects the route and both give the same number",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "A wrapped strong beam cannot silently lose its luminosity",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "TrackingTask records per-turn timings on BOTH of its turn loops",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "TrackingTask absolute turns survive chunked execution",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Turn modulation: effectiveness at the kernel boundary, chunking and repositioning",
+      "Pass": 57,
+      "Total": 57
+    },
+    {
+      "name": "Lumped radiation method and flag semantics",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "The deprecated CUDA LumpedRad route draws from the counter RNG",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104)",
+      "Pass": 11,
+      "Broken": 1,
+      "Total": 12
+    },
+    {
+      "name": "Physical and unsafe weak-strong virtual drifts",
+      "Pass": 27,
+      "Total": 27
+    },
+    {
+      "name": "Round Gaussian near-axis stability",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Near-round Gaussian transition",
+      "Pass": 133,
+      "Total": 133
+    },
+    {
+      "name": "Near-round precision support and tracking consumers",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "Weak-strong coupled covariance and longitudinal limits",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Virtual drifts: the named three are symplectic, the unsafe two are not",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "The chromatic composite kicks at the collision point's own S and is symplectic to the dual-Jacobian floor (F-119)",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "The exact drift's forward form is cancellation-free: its BigFloat reference and its round trip within the round class (F-120)",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "A ForwardDiff dual passes through gaussian_strong_beam_covariance and the dispersion graph (F-121)",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "hvoffset keys are validated by name and the Float32 Gaussian with hvoffset compiles in Float32 (F-122, F-123)",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "The strong beam's inert longitudinal components and a degenerate transverse covariance are refused by name (F-124, F-125)",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Conditional 6D Gaussian strong-beam slicing",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Strong beam element stage 1 (docs/design/strong_beam_element.md S1-S6): the self-contained GaussianStrongBeamSpec",
+      "Pass": 61,
+      "Total": 61
+    },
+    {
+      "name": "Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean",
+      "Pass": 51,
+      "Broken": 1,
+      "Total": 52
+    },
+    {
+      "name": "Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Gaussian longitudinal slicing rules",
+      "Pass": 470,
+      "Total": 470
+    },
+    {
+      "name": "Lattice magnets",
+      "Pass": 83,
+      "Total": 83
+    },
+    {
+      "name": "Named magnet strength keywords",
+      "Pass": 58,
+      "Total": 58
+    },
+    {
+      "name": "PTC fringe and wedge conventions",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Misalignment maps",
+      "Pass": 26,
+      "Broken": 2,
+      "Total": 28
+    },
+    {
+      "name": "Aperture ids thread through the frame wrappers and kept-whole lines",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "The bend map is cancellation-free as b0 goes to zero",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid",
+      "Pass": 1463,
+      "Total": 1463
+    },
+    {
+      "name": "Series helpers hold full precision across their crossovers",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "ref_tilt rolls the design orbit",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "Turn modulation: rules, wrapper and the pure hook",
+      "Pass": 582,
+      "Total": 582
+    },
+    {
+      "name": "Elements and scripts follow-ups: the crab cavity's realize and update at forty harmonics, the drift's z update, the catalogue in the snapshot, the harness's readbacks and device, the derived default seed, the ownership tripwire by forwarding",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "Turn modulation: slot bounds and labels at the wrap",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Spectral turn table: exact spectrum, rms, phases and refusals",
+      "Pass": 382,
+      "Total": 382
+    },
+    {
+      "name": "Spectral turn table: the producer through the consumer and the recorder",
+      "Pass": 79,
+      "Broken": 2,
+      "Total": 81
+    },
+    {
+      "name": "A turn-modulation provenance entry carries the rule's sigma and octaves",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Turn modulation: white and pink spectra",
+      "Pass": 45,
+      "Total": 45
+    },
+    {
+      "name": "Turn modulation: the RF cavity by the same wrap",
+      "Pass": 141,
+      "Broken": 1,
+      "Total": 142
+    },
+    {
+      "name": "Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam",
+      "Pass": 61,
+      "Broken": 2,
+      "Total": 63
+    },
+    {
+      "name": "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form",
+      "Pass": 553,
+      "Broken": 2,
+      "Total": 555
+    },
+    {
+      "name": "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule",
+      "Pass": 133,
+      "Broken": 2,
+      "Total": 135
+    },
+    {
+      "name": "A raw spec with only its required keys compiles with the schema's declared defaults (F-93)",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94)",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99)",
+      "Pass": 49,
+      "Total": 49
+    },
+    {
+      "name": "The thin kinds refuse a key their shared runtime reads but they do not declare (F-92)",
+      "Pass": 56,
+      "Total": 56
+    },
+    {
+      "name": "The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96)",
+      "Pass": 41,
+      "Total": 41
+    },
+    {
+      "name": "Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165)",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "The curved solenoid's gauge function and its derivative are one consistent pair (F-166)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "The bend's design excess is cancellation-free at b0 = 2h as well (F-161)",
+      "Pass": 110,
+      "Total": 110
+    },
+    {
+      "name": "bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160)",
+      "Pass": 29,
+      "Total": 29
+    },
+    {
+      "name": "The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164)",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Thin elements, markers and RBEND",
+      "Pass": 114,
+      "Total": 114
+    },
+    {
+      "name": "Element parameter effectiveness",
+      "Pass": 80,
+      "Total": 80
+    },
+    {
+      "name": "Lattice-magnet body schemas are complete (U9-2)",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Curved magnets against straight magnets and coordinate changes",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "PTC coverage cannot narrow silently",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "PTC rows cannot be lost silently: one dropped row, one malformed row (F-115)",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "MAD-X survey consistency",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Integrated Green kernel on the axes",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "The luminosity tree reduction's power-of-two guard is enforced",
+      "Pass": 14,
+      "Broken": 1,
+      "Total": 15
+    },
+    {
+      "name": "A launch config a bare collide! cannot apply is not discarded silently",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "Solver option effectiveness",
+      "Pass": 7,
+      "Broken": 2,
+      "Total": 9
+    },
+    {
+      "name": "Solver option effectiveness: baseline-equal alternatives, NaN slots and the configuration dump (F-109, F-110, F-113)",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Element parameters carry their own number type",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "RF cavity closes the longitudinal plane",
+      "Pass": 38,
+      "Total": 38
+    },
+    {
+      "name": "RF velocity slip closes the full slip factor (F16)",
+      "Pass": 40,
+      "Total": 40
+    },
+    {
+      "name": "Accelerating cavity changes the reference exactly (Scope B)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Reference particle: the cavities take the reference in place of beta0 and gamma0",
+      "Pass": 59,
+      "Total": 59
+    },
+    {
+      "name": "Cavity chain composition, single-pass refusal, harmon resolution",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "knob_report over a container reports the wiring",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "CUDA surveyed cavity matches CPU within its derived rounding class",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "Longitudinal conventions convert exactly",
+      "Pass": 220,
+      "Total": 220
+    },
+    {
+      "name": "script mode picks up the ForwardDiff rules",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "a torn coordinate record is reported, not mis-framed",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "write_beam_coordinates refuses npart beyond the count; a record past the end and mixed coordinate arrays are refused by name",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "the Example core object answers with real scripts",
+      "Pass": 82,
+      "Fail": 3,
+      "Total": 85
+    }
+  ],
+  "broken_or_skipped_rows": [
+    {
+      "name": "CUDA coverage status",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "The deprecated CUDA LumpedRad route draws from the counter RNG",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104)",
+      "Pass": 11,
+      "Broken": 1,
+      "Total": 12
+    },
+    {
+      "name": "Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean",
+      "Pass": 51,
+      "Broken": 1,
+      "Total": 52
+    },
+    {
+      "name": "Misalignment maps",
+      "Pass": 26,
+      "Broken": 2,
+      "Total": 28
+    },
+    {
+      "name": "Aperture ids thread through the frame wrappers and kept-whole lines",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "Spectral turn table: the producer through the consumer and the recorder",
+      "Pass": 79,
+      "Broken": 2,
+      "Total": 81
+    },
+    {
+      "name": "Turn modulation: the RF cavity by the same wrap",
+      "Pass": 141,
+      "Broken": 1,
+      "Total": 142
+    },
+    {
+      "name": "Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam",
+      "Pass": 61,
+      "Broken": 2,
+      "Total": 63
+    },
+    {
+      "name": "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form",
+      "Pass": 553,
+      "Broken": 2,
+      "Total": 555
+    },
+    {
+      "name": "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule",
+      "Pass": 133,
+      "Broken": 2,
+      "Total": 135
+    },
+    {
+      "name": "The luminosity tree reduction's power-of-two guard is enforced",
+      "Pass": 14,
+      "Broken": 1,
+      "Total": 15
+    },
+    {
+      "name": "A launch config a bare collide! cannot apply is not discarded silently",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "Solver option effectiveness",
+      "Pass": 7,
+      "Broken": 2,
+      "Total": 9
+    },
+    {
+      "name": "CUDA surveyed cavity matches CPU within its derived rounding class",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    }
+  ],
+  "recorded_skip_announcements": [
+    "\u250c Info: NO CUDA DEVICE: the GPU half of this suite did NOT run.",
+    "\u2502 Every CUDA-gated testset was skipped, including all CPU/CUDA parity",
+    "\u2502 checks; each reports itself as Broken/skipped in the summary below.",
+    "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  5.2s",
+    "   Evaluated: occursin(r\"\\bLinearOptics\\b\", \"#=\\nWeak-strong tracking from a machine description: the crab-crossing case of\\nexamples/weak_strong_tracking.jl with its beam line and its reference particle\\nread from a TOML snapshot, a module that derives the run's lattice from the\\nfile (RF phase and amplitude noise on both proton crab cavities), and the\\nweak-strong simulation on the derived lattice.\\n\\nPURPOSE. The weak-strong example declares its line in Julia, and the\\ncrab-noise example adds the noise where the cavities are constructed. Here the\\nline's DEFINITION OF RECORD is a file -- the machine description's data form\\n(docs/design/machine_description.md, D13, extended by\\ndocs/design/machine_description_composition.md) -- and everything a run changes\\nabout it goes through the derived-lattice route, `with_overrides` (D11), so\\nthe source stays unchanged and the run never retypes its physics. Saved\\nbeam defaults come from Machine.data; run overrides remain explicit in config. This is the precedent for three things: reading a lattice from its\\nsnapshot and taking the saved beam keywords, optics and reference from the\\nfile (no number typed twice); deriving a variant in a module -- a rule added to an\\nelement -- without touching the source; and checking that the run artifact\\nembeds exactly the lattice that ran (`read_machine(out)`).\\n\\nSTRUCTURE.\\n\\n1. `config`: the run (device, ranks, turns, macroparticles, seed, output), optional\\n   weak Beam keyword overrides, and the crab noise. Every field\\n   is consumed; a field nothing reads is the defect class AGENTS.md names.\\n2. `module HSRMachine`: `read_machine` of the snapshot beside this file; the IP\\n   optics and Beam keyword definition from Machine.data; the derived lattice\\n   through `with_overrides`: a `WhiteNoise` rule on every active harmonic of\\n   `TCCB` and `TCCA`, phase and strength, each slot its own stream.\\n3. The weak `Beam` from the lattice's `ReferenceParticle` and the IP point.\\n4. `TrackingTask(HSRMachine.run_machine)` with a `RunArtifact`, `execute!` inside\\n   an execution audit.\\n5. Read back from the artifact, by the rank that holds it: the derived\\n   lattice's own snapshot written beside the artifact, the turn-modulation\\n   receipt and provenance, the recorded offsets' realised rms per slot against\\n   the requested rms, the strong beam's kick and luminosity scales as the run\\n   derived them (the `:strong_beam_scale` receipt), the luminosity, the weak\\n   beam's emittances, and the machine the artifact embeds, compared with the\\n   derived lattice.\\n\\nINPUTS. `weak_strong_machine_description.toml` beside this file: one lattice,\\n`HSR`, with the entrance `ReferenceParticle` (the 275 GeV proton) and the line\\nin tracking order -- the crab-cavity transfer maps, the two three-harmonic crab\\ncavities `TCCB` and `TCCA` (`ThinCrabCavitySpec`, no noise in the file), the\\nLorentz boosts, the sliced Gaussian strong beam `GSB`\\n(`GaussianStrongBeamSpec`), the one-turn map `ONE_TURN`, the chromaticity\\nkick, the lumped radiation element and the scheduled moment observer --\\nwritten once by `write_machine` from the weak-strong example's objects (the\\nfile's header says how), with selected IP optics and Beam keywords under\\n`Machine.data`, and the versioned definition since. Edit the file to\\nchange the machine; edit `config` to change the run.\\n\\n`config.crab_noise`: `phase_rms` (rad, the rms of the RF phase offset per\\nactive harmonic), `strength_rel_rms` (the relative rms of the kick strength,\\none factor per cavity scaling both planes' strengths, `?ThinCrabCavitySpec`),\\n`tccb_ids` and `tcca_ids` (the first stream id of each cavity's slots; the beam\\nclaims 1 and the file's radiation element 2). A zero rms leaves its slots\\ninactive, so with both at 0.0 the line is the weak-strong example's and the\\nrun is the noise-free reference.\\n\\nThe strong beam `GSB` is stored in its PHYSICS form (design\\ndocs/design/strong_beam_element.md, S8): the strong bunch's `charge` and\\n`npart`, nothing else. Its kick coefficient `kbb` and its luminosity scale\\n`klum` are derived when the task compiles the line for the weak `Beam` this\\nrun tracks (its reference, population and macroparticle count) and recorded\\nin the `:strong_beam_scale` receipt, which the read-back prints; so the file\\ncarries the bunch and never a run's count, and `config.n_macro` is this run's\\nchoice alone.\\n\\nOUTPUTS. ONE run artifact, result/<seed>/<case_name>.h5\\n(docs/design/run_artifact.md): `/luminosity/strong_beam_1`,\\n`/moments/weak_beam`, the `/execution` ledger, `/turn_modulation` with the\\nrecorded series per active slot (`output.record_turn_modulation = true`), and\\nthe derived lattice's snapshot under `/machine_snapshots` (`read(out,\\n:machine)`, `read_machine(out)`); beside it result/<seed>/<case_name>.machine.toml,\\nthe same text as a file. Read everything with `out = TaskOutput(path)`.\\n\\nRun from the project root:\\n\\n    julia --project=. examples/weak_strong_machine_description.jl\\n\\nThe defaults are the suite's size (2 turns, 10,000 macroparticles); raise\\n`config.turns` for a measurement. The noise response is the emittance growth\\nagainst the noise-free run (both rms at 0.0).\\n=#\\n\\nif !isdefined(Main, :Octopus)\\n    include(joinpath(@__DIR__, \\\"..\\\", \\\"src\\\", \\\"Octopus.jl\\\"))\\nend\\nusing .Octopus\\n\\nconfig = (\\n    # `case_name` and `seed` name the output directory and files; `snapshot`\\n    # is the lattice's definition of record.\\n    case_name = \\\"weak_strong_machine_description\\\",\\n    result_dir = joinpath(@__DIR__, \\\"..\\\", \\\"result\\\"),\\n    seed = 123456789,\\n    snapshot = joinpath(@__DIR__, \\\"weak_strong_machine_description.toml\\\"),\\n\\n    # WHICH DEVICE THIS RUN USES (the weak-strong example's rule):\\n    #   :auto          CUDA when a device is functional, CPU threads otherwise;\\n    #   :cuda          one CUDA device, an ERROR if none is functional;\\n    #   :threads       CPU logical workers, one process;\\n    #   :multiprocess  MPI ranks x CPU threads, in PACKAGE mode under a\\n    #                  launcher (the execution policy block below).\\n    execution = :auto,\\n    gpu_device = nothing,  # CUDA device index, or nothing for the current one\\n    threads = :auto,       # CPU logical workers per process\\n    ranks = :auto,         # :multiprocess only; an integer asserts the count\\n    turns = 2,             # raise for a real run (production: 1_000_000)\\n    n_macro = 10_000,      # ~1_024_000 for a production weak beam\\n\\n    # Saved Beam keyword defaults come from Machine.data. Override selected\\n    # Beam keywords here for this run; RNG identity remains an explicit run choice.\\n    weak_beam = NamedTuple(),\\n    beam_rng_id = 1,\\n    crab_noise = (\\n        phase_rms = 1.0e-4,          # rad, per active harmonic\\n        strength_rel_rms = 1.0e-4,   # relative rms of the kick strength, per active harmonic\\n        tccb_ids = 10,               # tccb's slots take 10 + slot, tcca's 20 + slot\\n        tcca_ids = 20,\\n    ),\\n\\n    output = (\\n        capacity = 1024,                 # the artifact's rows-per-flush batching\\n        record_turn_modulation = true,   # the per-turn offsets, 8 bytes per active slot per turn\\n    ),\\n)\\n\\n# ---------------------------------------------------------------------------\\n# The machine, as a module (R10, R12): the file is the source, and the module\\n# is where the run's lattice is derived from it. Declarations only, so that\\n# including the module twice builds equal objects.\\n# ---------------------------------------------------------------------------\\nmodule HSRMachine\\nusing ..Octopus                      # the parent module holds Octopus: Main in a run, the suite's sandbox in the test\\nconst config = parentmodule(@__MODULE__).config\\n\\n# 1. The source `Lattice` and its reference, read from the file. Nothing about\\n#    the machine is typed in this file: the reference below is the file's.\\nconst machine = read_machine(config.snapshot)\\nconst source = machine[:HSR]\\nconst reference = source.reference\\n\\n\\\"The spec placed at `path` (`<line>/<name>`, the names the file gives its elements).\\\"\\nspec_at(lattice, path) = line_entries(lattice)[only(find_entries(lattice, path))].spec\\n\\n# 2. User-selected saved objects are ready to reuse. No map internals are\\n#    inspected and no physics-validity/freshness claim is made by saving them.\\nconst ip_point = machine.data[:ip_optics]\\nconst beam_definition = machine.data[:weak_beam]\\n\\n# 3. The crab cavities' noise. A rule per ACTIVE harmonic (a nonzero horizontal\\n#    strength in the file), `phase_noise[i]` with the phase rms and\\n#    `strength_noise[i]` with the relative strength rms, each slot on its own\\n#    stream (`id_base + i`, `id_base + N + i`); a zero rms leaves the slot\\n#    inactive (`nothing`), as the file has it. The rule objects go into the\\n#    placement's overrides: the file's cavity spec is never mutated.\\nfunction noise_rules(cavity, id_base)\\n    sx = getparam(cavity, :strengthX)\\n    n = length(sx)\\n    rule(sigma, id) = sigma > 0 ? WhiteNoise(sigma; rng_id = id) : nothing\\n    phase = ntuple(i -> iszero(sx[i]) ? nothing : rule(config.crab_noise.phase_rms, id_base + i), n)\\n    strength = ntuple(i -> iszero(sx[i]) ? nothing : rule(config.crab_noise.strength_rel_rms, id_base + n + i), n)\\n    return (phase_noise = phase, strength_noise = strength)\\nend\\n\\n# 4. The derived lattice: the source's placements copied, the two cavities\\n#    with overrides, under its own name. The source and this coexist; the run\\n#    uses this one, and the artifact embeds it. The strong beam `GSB` needs\\n#    nothing from this run: its physics form (charge, npart) is the file's,\\n#    and its kick and luminosity scales are derived at compile from the beam\\n#    the task tracks (S8).\\nconst lattice = with_overrides(source,\\n    \\\"HSR/TCCB\\\" => noise_rules(spec_at(source, \\\"HSR/TCCB\\\"), config.crab_noise.tccb_ids),\\n    \\\"HSR/TCCA\\\" => noise_rules(spec_at(source, \\\"HSR/TCCA\\\"), config.crab_noise.tcca_ids);\\n    name = \\\"HSR_RUN\\\")\\nconst run_machine = Machine(lattice; data=machine.data)\\nend # module HSRMachine\\n\\nprintln(\\\"source lattice:  \\\", HSRMachine.source)\\nprintln(\\\"derived lattice: \\\", HSRMachine.lattice)\\nprintln(\\\"reference: \\\", HSRMachine.reference)\\n\\n# ---------------------------------------------------------------------------\\n# Execution policy (the weak-strong example's rule: `:auto` prints what it\\n# chose, every other symbol outside the three is refused, and a field the\\n# chosen policy cannot read is refused by name).\\n# ---------------------------------------------------------------------------\\ncuda_ok = false\\nif config.execution === :auto || config.execution === :cuda\\n    import CUDA\\n    cuda_ok = CUDA.functional(false)\\n    config.execution === :cuda && !cuda_ok && error(\\n        \\\"config.execution = :cuda, but CUDA.functional(false) is false: no usable device. \\\" *\\n        \\\"Use :auto to fall back to CPU threads, or :threads.\\\")\\nelseif !(config.execution in (:threads, :multiprocess))\\n    error(\\\"config.execution = \\$(repr(config.execution)) is not one of :auto, :cuda, :threads, :multiprocess\\\")\\nend\\n# `ranks` is read by `:multiprocess` alone; set anywhere else it would be a\\n# configuration nothing read.\\nconfig.execution === :multiprocess || config.ranks === :auto || error(\\n    \\\"config.ranks = \\$(repr(config.ranks)) is read only under config.execution = :multiprocess; \\\" *\\n    \\\"under \\$(repr(config.execution)) it would go unread\\\")\\npolicy = if config.execution === :multiprocess\\n    # One Octopus process per MPI rank, each with its own CPU workers. The file\\n    # must then run in PACKAGE MODE under a launcher,\\n    #\\n    #   mpiexec -n 4 julia --project=. -e 'using Octopus, MPI; include(\\\"examples/weak_strong_machine_description.jl\\\")'\\n    #\\n    # because the multi-process policy reaches a real communicator only through\\n    # the OctopusMPIExt package extension, which attaches to a PACKAGE, not to\\n    # the `include` of src/Octopus.jl at the top of this file (the weak-strong\\n    # example's note: without it, every rank would be a communicator of one and\\n    # run the whole simulation on the same artifact path).\\n    Base.get_extension(Main.Octopus, :OctopusMPIExt) === nothing && error(\\n        \\\"config.execution = :multiprocess needs the OctopusMPIExt extension, which attaches only when \\\" *\\n        \\\"Octopus is loaded as a PACKAGE with MPI also loaded. Run: mpiexec -n <P> julia --project=. \\\" *\\n        \\\"-e 'using Octopus, MPI; include(\\\\\\\"examples/weak_strong_machine_description.jl\\\\\\\")'\\\")\\n    MultiProcessExecutionPolicy(threads = config.threads, ranks = config.ranks)\\nelseif cuda_ok\\n    CUDAExecutionPolicy(device = config.gpu_device)\\nelse\\n    CPUThreadsExecutionPolicy(threads = config.threads)\\nend\\nprintln(\\\"execution policy = \\\", nameof(typeof(policy)),\\n        config.execution === :auto ?\\n            (cuda_ok ? \\\"  (auto: a CUDA device is available)\\\" :\\n                       \\\"  (auto: no CUDA device, running on CPU threads)\\\") : \\\"\\\")\\npolicy isa CUDAExecutionPolicy || config.gpu_device === nothing || error(\\n    \\\"config.gpu_device = \\$(repr(config.gpu_device)) is read only when the run executes on CUDA; \\\" *\\n    \\\"this run's policy is \\$(nameof(typeof(policy))), so the device index would go unread\\\")\\n!(policy isa CUDAExecutionPolicy) || config.threads === :auto || error(\\n    \\\"config.threads = \\$(repr(config.threads)) is read only by the CPU policies; this run executes on CUDA, \\\" *\\n    \\\"so the worker count would go unread\\\")\\nset_global_rng!(seed = config.seed, method = :philox)\\n\\n# ---------------------------------------------------------------------------\\n# The weak beam, from the saved reference, optics and ordinary Beam keywords.\\n# The file contains the same emittance inputs as the original example; run\\n# overrides are explicit and Beam validates their normal keyword combinations.\\n# ---------------------------------------------------------------------------\\nwb = merge(HSRMachine.beam_definition, config.weak_beam)\\nbeam = Beam(config.n_macro, policy, Float64;\\n    optics = HSRMachine.ip_point,\\n    reference = HSRMachine.reference,\\n    wb...,\\n    rng_id = config.beam_rng_id,\\n)\\nemit = get(wb, :emit, nothing)\\nif emit === nothing && haskey(wb, :sigma)\\n    emit = ntuple(i -> wb.sigma[i]^2 / HSRMachine.ip_point.twiss.beta[i], 3)\\nend\\n\\n# ---------------------------------------------------------------------------\\n# Output: result/<seed>/<case_name>.h5 and, beside it, the derived lattice's\\n# own snapshot -- the text the artifact embeds, as a file (written after the\\n# run, by the rank that holds the artifact).\\n# ---------------------------------------------------------------------------\\noutdir = joinpath(config.result_dir, string(config.seed))\\nmkpath(outdir)\\nartifact_path = normpath(joinpath(outdir, config.case_name * \\\".h5\\\"))\\nsnapshot_path = normpath(joinpath(outdir, config.case_name * \\\".machine.toml\\\"))\\n\\n# `policy = policy` is load-bearing (the weak-strong example's note): without\\n# it `execute!` resolves a fresh default and the one built above reaches only\\n# `Beam(...)`.\\ntask = TrackingTask(HSRMachine.run_machine;\\n    policy = policy,\\n    artifact = RunArtifact(artifact_path; capacity = config.output.capacity,\\n                           record_turn_modulation = config.output.record_turn_modulation))\\naudit = with_execution_audit() do\\n    execute!(task, beam; turns = config.turns)\\nend\\n\\n# ---------------------------------------------------------------------------\\n# Read back. Everything printed is read from the artifact or the receipts the\\n# run recorded, never from the objects built above. Under `:multiprocess`\\n# rank 0 alone holds the artifact, so it alone reads back; which rank this is\\n# comes from the `:multi_process_communicator` receipt the run recorded.\\n# ---------------------------------------------------------------------------\\ncomm_receipts = filter(r -> r.consumer === :multi_process_communicator, execution_receipts(audit))\\npolicy isa MultiProcessExecutionPolicy && isempty(comm_receipts) && error(\\n    \\\"config.execution = :multiprocess, but the run recorded no :multi_process_communicator receipt\\\")\\nmp_nranks = isempty(comm_receipts) ? 1 : Int(last(comm_receipts).values.nranks)\\nmp_rank = isempty(comm_receipts) ? 0 : Int(last(comm_receipts).values.rank)\\npolicy isa MultiProcessExecutionPolicy && println(\\\"mpi_rank = \\\", mp_rank, \\\" of \\\", mp_nranks,\\n    \\\" (recorded by the run; threads per rank = \\\", last(comm_receipts).values.threads, \\\")\\\")\\nif mp_rank != 0\\n    println(\\\"rank \\\", mp_rank, \\\" of \\\", mp_nranks, \\\": shard tracked; rank 0 holds the artifact and prints the readback\\\")\\nelse\\nprintln(\\\"turns = \\\", config.turns, \\\", n_macro = \\\", config.n_macro)\\nprintln(\\\"artifact = \\\", artifact_path)\\n# The derived lattice as a file beside the artifact: the same text the\\n# artifact embeds, written once by the rank that holds the artifact, and\\n# declared on the `machine snapshot = ` line the suite's examples testset\\n# reads to clean up after the run (as the strong-strong example declares its\\n# own; a file a run writes without saying so fails that testset by name).\\nwrite_machine(snapshot_path, HSRMachine.run_machine)\\nprintln(\\\"machine snapshot = \\\", snapshot_path)\\n\\n# The receipt: one per `execute!` whose line held a modulated element, naming\\n# the elements (line order: TCCB then TCCA) and the slots it realised.\\nlabels = (\\\"TCCB\\\", \\\"TCCA\\\")\\nlabel(k) = k <= length(labels) ? labels[k] : \\\"element \\$(k)\\\"\\ntm_receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))\\nisempty(tm_receipts) && println(\\\"turn_modulation receipt = none recorded (no active slot: both rms are 0.0)\\\")\\nfor r in tm_receipts\\n    println(\\\"turn_modulation receipt: first_turn = \\\", r.values.first_turn, \\\", turns = \\\", r.values.turns,\\n            \\\", backend = \\\", r.backend)\\n    for (k, e) in enumerate(r.values.elements)\\n        println(\\\"  [\\\", label(k), \\\"] \\\", e.element, \\\": \\\", join((\\\"\\$(s.slot) \\$(s.kind)\\\" for s in e.slots), \\\", \\\"))\\n    end\\nend\\n\\n# The provenance and the recorded series, per element and active slot: the\\n# stream id the slot drew from, and the realised rms of the offsets the rule\\n# produced against the requested rms (a white rule: 1 within one sigma\\n# 1/sqrt(2 turns) of the estimator).\\ncn = config.crab_noise\\nprovenance = turn_modulation_provenance(artifact_path)\\nfmt(x) = string(round(x; sigdigits = 6))\\none_sigma = 1 / sqrt(2 * config.turns)\\nfor entry in provenance\\n    println(\\\"turn_modulation provenance, /execution row \\\", entry.execution,\\n            \\\" (realised rms / requested rms: 1 +- \\\", fmt(one_sigma), \\\" at one sigma)\\\")\\n    for (k, e) in enumerate(entry.elements), s in e.slots\\n        requested = startswith(s.slot, \\\"phase_noise\\\") ? cn.phase_rms : cn.strength_rel_rms\\n        series = s.series\\n        series === nothing && error(\\\"output.record_turn_modulation = true, but \\$(label(k)) \\$(s.slot) recorded no series\\\")\\n        realised = sqrt(sum(abs2, series) / length(series))\\n        println(\\\"  \\\", rpad(\\\"\\$(label(k)) \\$(s.slot)\\\", 24), rpad(string(s.kind), 7), \\\"rng_id = \\\", lpad(string(Int(s.rng_id)), 3),\\n                \\\"  length = \\\", length(series), \\\"  realised rms = \\\", fmt(realised),\\n                \\\"  requested = \\\", fmt(requested), \\\"  ratio = \\\", fmt(realised / requested))\\n    end\\nend\\n\\n# The strong beam's scales as the run DERIVED them (S8): from the file's bunch\\n# (charge, npart) and this run's beam (its reference, population and whole\\n# macroparticle count), recorded on every execute!; nothing here retypes them.\\nscale_receipts = filter(r -> r.consumer === :strong_beam_scale, execution_receipts(audit))\\nisempty(scale_receipts) && error(\\\"the line holds a strong beam, but the run recorded no :strong_beam_scale receipt\\\")\\nsb = only(last(scale_receipts).values.elements)\\nweak = last(scale_receipts).values.weak\\nprintln(\\\"strong beam scale receipt: \\\", sb.element, \\\" (\\\", sb.form, \\\" form): kbb = \\\", sb.kbb, \\\", klum = \\\", sb.klum,\\n        \\\" from the bunch's charge \\\", sb.charge, \\\" and npart \\\", sb.npart,\\n        \\\" and the beam's npart \\\", weak.npart, \\\" over n_macro \\\", last(scale_receipts).values.n_macro)\\nsb.form === :physics || error(\\\"the file's strong beam is not in its physics form: the receipt says \\$(sb.form)\\\")\\nlast(scale_receipts).values.n_macro == config.n_macro || error(\\n    \\\"the derived luminosity scale divided by \\$(last(scale_receipts).values.n_macro) macroparticles, not config.n_macro = \\$(config.n_macro)\\\")\\n\\nout = TaskOutput(artifact_path)\\nlum = read(out, :luminosity; name = \\\"strong_beam_1\\\")\\nprintln(\\\"luminosity mean over \\\", length(lum.value), \\\" turns = \\\", sum(lum.value) / length(lum.value),\\n        \\\" (per-turn values in /luminosity/strong_beam_1, scaled by the recorded klum)\\\")\\nmom = read(out, :moments; name = \\\"weak_beam\\\")\\neps_x = sqrt.(mom.m200000 .* mom.m020000 .- mom.m110000 .^ 2)\\neps_y = sqrt.(mom.m002000 .* mom.m000200 .- mom.m001100 .^ 2)\\nprintln(\\\"weak beam rms emittances from the central second moments of /moments/weak_beam\\\")\\nemit === nothing || println(\\\"  saved beam definition: eps_x = \\\", emit[1], \\\", eps_y = \\\", emit[2])\\nprintln(\\\"  eps_x: first recorded (turn \\\", Int(mom.turn[1]), \\\") = \\\", eps_x[1],\\n        \\\", last recorded (turn \\\", Int(mom.turn[end]), \\\") = \\\", eps_x[end])\\nprintln(\\\"  eps_y: first recorded (turn \\\", Int(mom.turn[1]), \\\") = \\\", eps_y[1],\\n        \\\", last recorded (turn \\\", Int(mom.turn[end]), \\\") = \\\", eps_y[end])\\nprintln(\\\"  the first-to-last growth is a measurement only for long runs (raise config.turns)\\\")\\n\\n# The artifact embeds the derived lattice and the explicitly attached saved data:\\n# read back from the artifact alone and compared structurally. The source file\\n# is untouched.\\nembedded = read_machine(out)\\nprintln(\\\"the artifact's embedded machine equals the derived lattice and saved data: \\\", embedded == HSRMachine.run_machine)\\nembedded == HSRMachine.run_machine || error(\\\"the artifact embeds a machine other than the derived lattice and saved data\\\")\\nprintln(\\\"the source file still reads as the source lattice: \\\", read_lattice(config.snapshot) == HSRMachine.source,\\n        \\\" (the derived lattice differs from it by the two cavities' overrides alone)\\\")\\nend # rank 0\\n\")"
+  ],
+  "package_test_success_message": false
+}

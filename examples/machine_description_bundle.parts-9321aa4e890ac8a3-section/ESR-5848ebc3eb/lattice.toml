@@ -1,0 +1,5 @@
+[lattices.ESR]
+eltype = "Float64"
+knob_roots = ["machine_demo"]
+reference = { charge = -1.0, mc2 = 510998.95069, E0 = 1.0e10 }
+line = "ESR"

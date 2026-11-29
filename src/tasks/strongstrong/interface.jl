@@ -2039,6 +2039,7 @@ concrete solver/observer defined in Octopus is covered. Throws an
 """
 function validate_configuration_metadata()
     errors = String[]
+    append!(errors, _machine_description_metadata_errors())
     append!(errors, _beam_initialization_metadata_errors())
     # Completeness by TYPE TREE, not hand list. The U3-4 repair totalized the
     # solver and observer loops this way and stopped at them: policies and
@@ -2621,6 +2622,7 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # lines are `nothing` too. The tracking never reads it: the field changes
     # no result and no kernel.
     machine::Union{Nothing,Machine}
+    description_boundaries::Tuple
     # The rendered snapshot of `machine` keyed on the knob and spec epochs, the
     # TrackingTask's `machine_snapshot_cache` twin (R9, 2026-11-26): the
     # artifact renders and digests the machine once per distinct machine
@@ -2758,6 +2760,7 @@ function _strong_strong_task(line1, line2, machine::Union{Nothing,Machine};
         (Ref{Any}(WeakRef(nothing)), Ref{Any}(WeakRef(nothing))),
         reported_sharing,
         machine,
+        (_description_boundaries(line1), _description_boundaries(line2)),
         Ref{Any}(nothing),
     )
 end
@@ -4037,6 +4040,7 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
     record = _ensure_loss_record!(task, which, rep)
     cached = cache[]
     _strong_strong_cache_current(cached) && cached[5] === record && return cached[1]
+    _check_description_boundaries(task.description_boundaries[which])
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
     blocks = _split_strong_strong_line(line, record)

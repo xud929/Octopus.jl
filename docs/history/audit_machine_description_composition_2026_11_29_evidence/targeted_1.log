@@ -1,0 +1,23 @@
+Precompiling packages...
+  26057.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+ERROR: LoadError: Some tests did not pass: 23 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:57
+Test Summary:                                                                            | Pass  Total  Time
+Machine composition: expansion is explicit and the default preserves legacy construction |   15     15  3.4s
+Machine composition: recursive inspection and overrides isolate one shared-cell occurrence: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:82
+  Expression: (shifted.line[1]).spec === (shifted.line[2]).spec === f.cell
+   Evaluated: ElementSpec{:line}(Dict{Symbol, Any}(:name => "FODO", :entries => LineEntry[LineEntry(FODO/QF :: quadrupole), LineEntry(FODO/D :: drift), LineEntry(FODO/QD :: quadrupole), LineEntry(FODO/D[2] :: drift)])) === ElementSpec{:line}(Dict{Symbol, Any}(:name => "FODO", :entries => LineEntry[LineEntry(FODO/QF :: quadrupole, overridden), LineEntry(FODO/D :: drift, overridden), LineEntry(FODO/QD :: quadrupole, overridden), LineEntry(FODO/D[2] :: drift, overridden)])) === ElementSpec{:line}(Dict{Symbol, Any}(:name => "FODO", :entries => LineEntry[LineEntry(FODO/QF :: quadrupole), LineEntry(FODO/D :: drift), LineEntry(FODO/QD :: quadrupole), LineEntry(FODO/D[2] :: drift)]))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:58
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:82 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                              | Pass  Fail  Total  Time
+Machine composition: recursive inspection and overrides isolate one shared-cell occurrence |   23     1     24  3.4s
+RNG of the outermost testset: Random.Xoshiro(0x27b90b2d3755faac, 0xaaf8266c2a625bcf, 0x5644b12832d04da7, 0x9090703fc243144a, 0xcbec05f904642062)

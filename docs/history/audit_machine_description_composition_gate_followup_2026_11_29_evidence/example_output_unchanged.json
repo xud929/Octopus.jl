@@ -1,0 +1,5 @@
+{
+  "committed_standalone_equals_rerun_output": true,
+  "tracking_runtime_source_changed": false,
+  "artifact_constructor": "same RunArtifact(String(path)) defaults as the former TrackingTask string convenience"
+}

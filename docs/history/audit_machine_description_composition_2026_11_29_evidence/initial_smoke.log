@@ -1,0 +1,5 @@
+Precompiling packages...
+  25555.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+LOAD_OK
+ContractResult(true, :passed, "Machine description options reached construction, written/read files and inspection.", nothing, Dict{Symbol, Any}(:checked => 4, :errors => String[]))

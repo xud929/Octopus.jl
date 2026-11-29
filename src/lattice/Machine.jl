@@ -1,8 +1,8 @@
 export Machine
 
 """
-    Machine(name; lattices, knob_root=nothing)
-    Machine(lattice::Lattice)
+    Machine(name; lattices, knob_root=nothing, data=Dict())
+    Machine(lattice::Lattice; data=Dict())
 
 The facility's namespace of definitions (design note
 `docs/design/machine_description.md`, decision D5): its lattices by name, in
@@ -41,8 +41,13 @@ Reading the machine: `machine[:ESR]` or `machine["ESR"]` is the lattice of
 that name (an unknown name is refused listing the names the machine holds),
 `keys(machine)` the names in declaration order, `haskey(machine, :ESR)`,
 `length(machine)` the lattice count, and iteration yields the lattices in
-order; `machine.name`, `machine.lattices` and `machine.knob_roots` are the
-stored fields. Two machines are `==` when their names and shared roots agree
+order; `machine.name`, `machine.lattices`, `machine.knob_roots` and `machine.data`
+are the stored fields. `data` is a user-selected dictionary or named tuple,
+with keys normalized to symbols. The outer mapping is copied; values are the
+user's objects. Persistence does not recalculate data, validate it against the
+lattice, or automatically configure tracking. Use `read_machine` to retrieve
+machine-level data; `read_lattice` returns the lattice alone. Two machines are
+`==` when their names, data and shared roots agree
 and their lattices agree pairwise in order by `Lattice`'s structural equality;
 `hash` is consistent with it; `show` prints one line.
 
@@ -61,10 +66,10 @@ kernels and its per-turn work are those of the tuple spelling, which the suite
 pins by comparing the compiled runtimes and the tracked coordinates of the two
 spellings.
 
-Not in this record: beam definitions and machine-level reference particles
-(listed by D5; a `Lattice` carries its entrance reference, and no runtime
-consumer reads a machine-level one yet, so none is stored, a stage-3 decision
-recorded in `docs/history/machine_description_stage3_2026_11_25.md`); the
+User data may include beam initialization keywords, optics or analysis results;
+saving them makes no physics-validity claim. A live beam remains tracking
+state and a `Lattice` carries its entrance reference. The owner's revision is
+`docs/design/machine_description_composition.md`. The
 TOML form, `write_machine` and `read_machine` (stage 4, D13); `with_overrides`
 (stage 5, D11). Not a Core Object (D16): a record over the lattice layer, like
 `Lattice` and `LinearOptics`.
@@ -83,17 +88,36 @@ struct Machine
     name::String
     lattices::Tuple{Vararg{Lattice}}
     knob_roots::Tuple{Vararg{Symbol}}
+    data::Dict{Symbol,Any}
 end
 
-function Machine(name::AbstractString; lattices, knob_root=nothing)
+function Machine(name::AbstractString; lattices, knob_root=nothing, data=Dict{Symbol,Any}())
     stored = _machine_lattices(String(name), lattices)
     roots = _lattice_knob_roots(knob_root, "Machine")
     _machine_check_knob_roots(String(name), stored, roots)
-    return Machine(String(name), stored, roots)
+    return Machine(String(name), stored, roots, _machine_saved_data(data))
 end
 
+function _machine_saved_data(data)
+    data isa Union{AbstractDict,NamedTuple} || throw(ArgumentError(
+        "Machine data must be a dictionary or NamedTuple of named saved values"))
+    result = Dict{Symbol,Any}()
+    for (key, value) in pairs(data)
+        key isa Union{Symbol,AbstractString} || throw(ArgumentError("Machine data keys must be symbols or strings"))
+        normalized = Symbol(key)
+        haskey(result, normalized) && throw(ArgumentError("duplicate Machine data key $(repr(normalized))"))
+        result[normalized] = value
+    end
+    return result
+end
+
+# Preserve the former raw three-field construction.
+Machine(name::String, lattices::Tuple{Vararg{Lattice}}, roots::Tuple{Vararg{Symbol}}) =
+    Machine(name, lattices, roots, Dict{Symbol,Any}())
+
 # The implicit one-lattice machine made explicit (D5).
-Machine(lattice::Lattice) = Machine(getfield(lattice, :name); lattices=(lattice,))
+Machine(lattice::Lattice; data=Dict{Symbol,Any}()) =
+    Machine(getfield(lattice, :name); lattices=(lattice,), data=data)
 
 """
     _machine_lattices(name::String, lattices) -> Tuple{Vararg{Lattice}}
@@ -253,10 +277,31 @@ Base.eltype(::Type{Machine}) = Lattice
 Base.:(==)(a::Machine, b::Machine) =
     getfield(a, :name) == getfield(b, :name) &&
     getfield(a, :knob_roots) == getfield(b, :knob_roots) &&
-    getfield(a, :lattices) == getfield(b, :lattices)
+    getfield(a, :lattices) == getfield(b, :lattices) &&
+    _machine_data_equal(getfield(a, :data), getfield(b, :data))
+
+# Built-in optics records contain BigFloat references when used at high
+# precision, so their default object identity is not saved-value equality.
+# Other user types keep their ordinary Julia equality convention.
+_machine_data_equal(a, b) = isequal(a, b)
+_machine_data_equal(a::Union{LinearOptics,EdwardsTengTwiss,CanonicalDispersion},
+                    b::Union{LinearOptics,EdwardsTengTwiss,CanonicalDispersion}) =
+    _lattice_structurally_equal(a, b)
+_machine_data_equal(a::Dict, b::Dict) =
+    a === b || (length(a) == length(b) && all(k -> haskey(b, k) && _machine_data_equal(a[k], b[k]), keys(a)))
+_machine_data_equal(a::Array, b::Array) =
+    a === b || (axes(a) == axes(b) && all(i -> _machine_data_equal(a[i], b[i]), eachindex(a)))
+_machine_data_equal(a::Tuple, b::Tuple) =
+    length(a) == length(b) && all(i -> _machine_data_equal(a[i], b[i]), eachindex(a))
+_machine_data_equal(a::NamedTuple, b::NamedTuple) =
+    keys(a) == keys(b) && _machine_data_equal(values(a), values(b))
 # Consistent with `==`: the name, the shared roots, then every lattice through
 # `hash(::Lattice)`, which equal lattices share.
 function Base.hash(a::Machine, h::UInt)
+    # As Lattice's hash uses its shape, this uses the saved-data key set.
+    # Values are checked by equality; omitting them allows collisions while
+    # keeping custom objects and built-in optics consistent with that check.
+    h = hash(Set(keys(getfield(a, :data))), h)
     h = hash(getfield(a, :name), h)
     h = hash(getfield(a, :knob_roots), h)
     for l in getfield(a, :lattices)

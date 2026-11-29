@@ -1,0 +1,80 @@
+[gaussian]
+cpus = "0-3"
+digest = "0xbc6256df63c5c4aa"
+driver_sha256 = "42dff42fd74a038bc4478260107b3fb0f1d40567c62b6d1a571c2bbc55e59491"
+log = "final_gaussian.log"
+luminosity = 1.0267549388598384e30
+median_seconds = 0.0156
+threads = 4
+
+    [gaussian.configuration]
+    OCTOPUS_BENCH_GRID = "16"
+    OCTOPUS_BENCH_N_ELE = "8192"
+    OCTOPUS_BENCH_N_PRO = "4096"
+    OCTOPUS_BENCH_REPEATS = "7"
+    OCTOPUS_BENCH_SLICES = "3"
+    OCTOPUS_BENCH_SOLVER = "gaussian"
+
+[gaussian_pic]
+cpus = "0-3"
+digest = "0x2f714dc00fe2421c"
+driver_sha256 = "42dff42fd74a038bc4478260107b3fb0f1d40567c62b6d1a571c2bbc55e59491"
+log = "final_gaussian_pic.log"
+luminosity = 9.90368162961392e29
+median_seconds = 0.0304
+threads = 4
+
+    [gaussian_pic.configuration]
+    OCTOPUS_BENCH_GRID = "16"
+    OCTOPUS_BENCH_N_ELE = "8192"
+    OCTOPUS_BENCH_N_PRO = "4096"
+    OCTOPUS_BENCH_REPEATS = "7"
+    OCTOPUS_BENCH_SLICES = "3"
+    OCTOPUS_BENCH_SOLVER = "gaussian_pic"
+
+[pic]
+cpus = "0-3"
+digest = "0x68977ad298cffa12"
+driver_sha256 = "42dff42fd74a038bc4478260107b3fb0f1d40567c62b6d1a571c2bbc55e59491"
+log = "final_pic.log"
+luminosity = 9.795838242400256e29
+median_seconds = 0.0073
+threads = 4
+
+    [pic.configuration]
+    OCTOPUS_BENCH_GRID = "16"
+    OCTOPUS_BENCH_N_ELE = "8192"
+    OCTOPUS_BENCH_N_PRO = "4096"
+    OCTOPUS_BENCH_REPEATS = "7"
+    OCTOPUS_BENCH_SLICES = "3"
+    OCTOPUS_BENCH_SOLVER = "pic"
+
+[spectral]
+cpus = "0-3"
+digest = "0x9955e12595615340"
+driver_sha256 = "42dff42fd74a038bc4478260107b3fb0f1d40567c62b6d1a571c2bbc55e59491"
+log = "final_spectral.log"
+luminosity = 1.0323377532417792e30
+median_seconds = 0.1633
+threads = 4
+
+    [spectral.configuration]
+    OCTOPUS_BENCH_GRID = "16"
+    OCTOPUS_BENCH_N_ELE = "8192"
+    OCTOPUS_BENCH_N_PRO = "4096"
+    OCTOPUS_BENCH_REPEATS = "7"
+    OCTOPUS_BENCH_SLICES = "3"
+    OCTOPUS_BENCH_SOLVER = "spectral"
+
+[tracking]
+cpus = "0-3"
+digest = "0x941f6b6d13adb299"
+driver_sha256 = "02a850830228c9cc961318818d85c731bf8b6ecdb0b0db0429d9bcfd155bf829"
+log = "final_tracking.log"
+median_seconds = 0.0284
+threads = 4
+
+    [tracking.configuration]
+    OCTOPUS_BENCH_N_MACRO = "32768"
+    OCTOPUS_BENCH_TURNS = "4"
+    OCTOPUS_BENCH_WINDOWS = "5"

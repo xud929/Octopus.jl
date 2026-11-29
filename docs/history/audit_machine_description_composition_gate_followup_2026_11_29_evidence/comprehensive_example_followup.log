@@ -1,0 +1,54 @@
+Facility: Machine("EXAMPLE": 2 lattices HSR (4 placements), ESR (3 placements), shared knob roots (machine_demo,))
+HSR hierarchy:
+HSR (13 leaf placements)
+  FODO  HSR/FODO
+    QF  HSR/FODO/QF
+    D  HSR/FODO/D
+    QD  HSR/FODO/QD
+    D  HSR/FODO/D[2] (shared)
+  FODO  HSR/FODO[2] (shared)
+  CRYO  HSR/CRYO
+    QF  HSR/CRYO/QF (shared)
+    D  HSR/CRYO/D (shared)
+    QD  HSR/CRYO/QD (shared)
+    D  HSR/CRYO/D[2] (shared)
+  SCHEDULEDOBSERVER  HSR/SCHEDULEDOBSERVER
+
+HSR physical placements (path, kind, s [m], length [m]):
+  ("HSR/FODO/QF", :quadrupole, 0.0, 0.2)
+  ("HSR/FODO/D", :drift, 0.2, 1.0)
+  ("HSR/FODO/QD", :quadrupole, 1.2, 0.2)
+  ("HSR/FODO/D[2]", :drift, 1.4, 1.0)
+  ("HSR/FODO[2]/QF", :quadrupole, 2.4, 0.2)
+  ("HSR/FODO[2]/D", :drift, 2.6, 1.0)
+  ("HSR/FODO[2]/QD", :quadrupole, 3.6, 0.2)
+  ("HSR/FODO[2]/D[2]", :drift, 3.8000000000000003, 1.0)
+  ("HSR/CRYO/QF", :quadrupole, 4.8, 0.2)
+  ("HSR/CRYO/D", :drift, 5.0, 1.0)
+  ("HSR/CRYO/QD", :quadrupole, 6.0, 0.2)
+  ("HSR/CRYO/D[2]", :drift, 6.2, 1.0)
+  ("HSR/SCHEDULEDOBSERVER", :ScheduledObserver, 7.199999999999999, 0.0)
+  lattice bundle: 3 source files
+  QF source: (file = "/tmp/jl_abK2Yq/lattice.parts-6c6ef23c9cddb829-lattice/HSR-91b496a29a.toml", table = "lattices.HSR.elements.QF")
+  section bundle: 11 source files
+  QF source: (file = "/tmp/jl_abK2Yq/section.parts-6c6ef23c9cddb829-section/HSR-91b496a29a/elements.toml", table = "lattices.HSR.elements.QF")
+Variant changes:
+(path = "lattices.HSR.lines.\"FODO#2\".members[1].overrides.kn[1]", change = :added, before = nothing, after = 0.0)
+(path = "lattices.HSR.lines.\"FODO#2\".members[1].overrides.kn[2]", change = :added, before = nothing, after = 1.05)
+(path = "lattices.HSR.lines.\"FODO#2\".members[1].path", change = :added, before = nothing, after = "FODO/QF")
+(path = "lattices.HSR.lines.\"FODO#2\".members[1].ref", change = :added, before = nothing, after = "QF")
+(path = "lattices.HSR.lines.\"FODO#2\".members[1].tags[1]", change = :added, before = nothing, after = "arc_cell")
+(path = "lattices.HSR.lines.\"FODO#2\".members[2].path", change = :added, before = nothing, after = "FODO/D")
+(path = "lattices.HSR.lines.\"FODO#2\".members[2].ref", change = :added, before = nothing, after = "D")
+(path = "lattices.HSR.lines.\"FODO#2\".members[2].tags[1]", change = :added, before = nothing, after = "arc_cell")
+(path = "lattices.HSR.lines.\"FODO#2\".members[3].path", change = :added, before = nothing, after = "FODO/QD")
+(path = "lattices.HSR.lines.\"FODO#2\".members[3].ref", change = :added, before = nothing, after = "QD")
+(path = "lattices.HSR.lines.\"FODO#2\".members[3].tags[1]", change = :added, before = nothing, after = "arc_cell")
+(path = "lattices.HSR.lines.\"FODO#2\".members[4].path", change = :added, before = nothing, after = "FODO/D[2]")
+(path = "lattices.HSR.lines.\"FODO#2\".members[4].ref", change = :added, before = nothing, after = "D")
+(path = "lattices.HSR.lines.\"FODO#2\".members[4].tags[1]", change = :added, before = nothing, after = "arc_cell")
+(path = "lattices.HSR.lines.\"FODO#2\".name", change = :added, before = nothing, after = "FODO")
+(path = "lattices.HSR.lines.HSR.members[2].ref", change = :changed, before = "FODO", after = "FODO#2")
+artifact = /cfs/ad/dxu/Library/Julia/Octopus/result/20261129/machine_description.h5
+machine snapshot = /cfs/ad/dxu/Library/Julia/Octopus/result/20261129/machine_description.toml
+MACHINE-DESCRIPTION-EXAMPLE-PASS turns=3 particles=128

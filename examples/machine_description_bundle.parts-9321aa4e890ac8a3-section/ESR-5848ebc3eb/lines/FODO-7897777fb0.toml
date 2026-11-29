@@ -1,0 +1,7 @@
+[lattices.ESR.lines.FODO]
+members = [
+  { ref = "QF", path = "FODO/QF", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D", tags = ["arc_cell"] },
+  { ref = "QD", path = "FODO/QD", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D[2]", tags = ["arc_cell"] },
+]

@@ -8,28 +8,27 @@ weak-strong simulation on the derived lattice.
 PURPOSE. The weak-strong example declares its line in Julia, and the
 crab-noise example adds the noise where the cavities are constructed. Here the
 line's DEFINITION OF RECORD is a file -- the machine description's data form
-(docs/design/machine_description.md, D13; R10 of
-docs/design/machine_description_followups.md: the multi-file description is a
-Julia module reading one-lattice snapshots) -- and everything a run changes
+(docs/design/machine_description.md, D13, extended by
+docs/design/machine_description_composition.md) -- and everything a run changes
 about it goes through the derived-lattice route, `with_overrides` (D11), so
-the file never carries a run's choices and the run never retypes the file's
-physics. This is the precedent for three things: reading a lattice from its
-snapshot and taking the beam's optics and reference from what the file holds
-(no number typed twice); deriving a variant in a module -- a rule added to an
+the source stays unchanged and the run never retypes its physics. Saved
+beam defaults come from Machine.data; run overrides remain explicit in config. This is the precedent for three things: reading a lattice from its
+snapshot and taking the saved beam keywords, optics and reference from the
+file (no number typed twice); deriving a variant in a module -- a rule added to an
 element -- without touching the source; and checking that the run artifact
 embeds exactly the lattice that ran (`read_machine(out)`).
 
 STRUCTURE.
 
-1. `config`: the run (device, ranks, turns, macroparticles, seed, output), the weak
-   beam's sizes and population, the strong bunch, the crab noise. Every field
+1. `config`: the run (device, ranks, turns, macroparticles, seed, output), optional
+   weak Beam keyword overrides, and the crab noise. Every field
    is consumed; a field nothing reads is the defect class AGENTS.md names.
-2. `module HSRMachine`: `read_lattice` of the snapshot beside this file; the IP
-   optics read off the one-turn map's stored point; the derived lattice
+2. `module HSRMachine`: `read_machine` of the snapshot beside this file; the IP
+   LinearOptics value and Beam keyword definition from Machine.data; the derived lattice
    through `with_overrides`: a `WhiteNoise` rule on every active harmonic of
    `TCCB` and `TCCA`, phase and strength, each slot its own stream.
 3. The weak `Beam` from the lattice's `ReferenceParticle` and the IP point.
-4. `TrackingTask(HSRMachine.lattice)` with a `RunArtifact`, `execute!` inside
+4. `TrackingTask(HSRMachine.run_machine)` with a `RunArtifact`, `execute!` inside
    an execution audit.
 5. Read back from the artifact, by the rank that holds it: the derived
    lattice's own snapshot written beside the artifact, the turn-modulation
@@ -47,7 +46,8 @@ Lorentz boosts, the sliced Gaussian strong beam `GSB`
 (`GaussianStrongBeamSpec`), the one-turn map `ONE_TURN`, the chromaticity
 kick, the lumped radiation element and the scheduled moment observer --
 written once by `write_machine` from the weak-strong example's objects (the
-file's header says how) and the versioned definition since. Edit the file to
+file's header says how), with selected IP optics and Beam keywords under
+`Machine.data`, and the versioned definition since. Edit the file to
 change the machine; edit `config` to change the run.
 
 `config.crab_noise`: `phase_rms` (rad, the rms of the RF phase offset per
@@ -110,17 +110,10 @@ config = (
     turns = 2,             # raise for a real run (production: 1_000_000)
     n_macro = 10_000,      # ~1_024_000 for a production weak beam
 
-    # The weak beam: what the machine description does NOT hold (R1 of the
-    # follow-ups note: a beam is a run object built on the lattice's
-    # reference). Its optics come from the file (the IP point below), so only
-    # its sizes, momentum spread, population, cutoff and stream are typed here.
-    weak_beam = (
-        n_particle = 0.6881e11,
-        sigma = (95.0e-6, 8.5e-6, 6.0e-2),   # rms x, y, z at the IP
-        sigd = 6.6e-4,                       # rms relative momentum spread
-        cutoff = 5.0,
-        rng_id = 1,
-    ),
+    # Saved Beam keyword defaults come from Machine.data. Override selected
+    # Beam keywords here for this run; RNG identity remains an explicit run choice.
+    weak_beam = NamedTuple(),
+    beam_rng_id = 1,
     crab_noise = (
         phase_rms = 1.0e-4,          # rad, per active harmonic
         strength_rel_rms = 1.0e-4,   # relative rms of the kick strength, per active harmonic
@@ -145,22 +138,17 @@ const config = parentmodule(@__MODULE__).config
 
 # 1. The source `Lattice` and its reference, read from the file. Nothing about
 #    the machine is typed in this file: the reference below is the file's.
-const source = read_lattice(config.snapshot)
+const machine = read_machine(config.snapshot)
+const source = machine[:HSR]
 const reference = source.reference
 
 "The spec placed at `path` (`<line>/<name>`, the names the file gives its elements)."
 spec_at(lattice, path) = line_entries(lattice)[only(find_entries(lattice, path))].spec
 
-# 2. The IP optics, read off the one-turn map's stored point rather than typed
-#    again: `ONE_TURN` is the weak-strong example's Linear6DSpec(ip, ip; dmu),
-#    and a linear map built from LinearOptics points stores the flattened
-#    quintuple of each point (beta1, alpha1, zeta1, eta1, R1, form1 for the
-#    entrance), so the beam's optics and the map's are one set of numbers.
-const one_turn = spec_at(source, "HSR/ONE_TURN")
-const ip_beta = getparam(one_turn, :beta1)
-const ip_point = LinearOptics(; beta = ip_beta, alpha = getparam(one_turn, :alpha1),
-                              zeta = getparam(one_turn, :zeta1), eta = getparam(one_turn, :eta1),
-                              R = getparam(one_turn, :R1), form = getparam(one_turn, :form1))
+# 2. User-selected saved objects are ready to reuse. No map internals are
+#    inspected and no physics-validity/freshness claim is made by saving them.
+const ip_point = machine.data[:ip_optics]
+const beam_definition = machine.data[:weak_beam]
 
 # 3. The crab cavities' noise. A rule per ACTIVE harmonic (a nonzero horizontal
 #    strength in the file), `phase_noise[i]` with the phase rms and
@@ -187,6 +175,7 @@ const lattice = with_overrides(source,
     "HSR/TCCB" => noise_rules(spec_at(source, "HSR/TCCB"), config.crab_noise.tccb_ids),
     "HSR/TCCA" => noise_rules(spec_at(source, "HSR/TCCA"), config.crab_noise.tcca_ids);
     name = "HSR_RUN")
+const run_machine = Machine(lattice; data=machine.data)
 end # module HSRMachine
 
 println("source lattice:  ", HSRMachine.source)
@@ -247,25 +236,21 @@ policy isa CUDAExecutionPolicy || config.gpu_device === nothing || error(
 set_global_rng!(seed = config.seed, method = :philox)
 
 # ---------------------------------------------------------------------------
-# The weak beam, from the file's reference and the file's IP point. The
-# emittances come from the configured sizes over the file's betas; the
-# longitudinal beta the file's point carries must be the configured sigz/sigd,
-# or the beam built here would not have the configured bunch length.
+# The weak beam, from the saved reference, optics and ordinary Beam keywords.
+# The file contains the same emittance inputs as the original example; run
+# overrides are explicit and Beam validates their normal keyword combinations.
 # ---------------------------------------------------------------------------
-wb = config.weak_beam
-beta_z = wb.sigma[3] / wb.sigd
-isapprox(HSRMachine.ip_beta[3], beta_z; rtol = 1e-9) || error(
-    "the file's IP point has beta_z = $(HSRMachine.ip_beta[3]) where config.weak_beam gives " *
-    "sigz / sigd = $(beta_z): the beam would not have the configured bunch length")
-emit = (wb.sigma[1]^2 / HSRMachine.ip_beta[1], wb.sigma[2]^2 / HSRMachine.ip_beta[2], wb.sigma[3] * wb.sigd)
+wb = merge(HSRMachine.beam_definition, config.weak_beam)
 beam = Beam(config.n_macro, policy, Float64;
     optics = HSRMachine.ip_point,
-    emit = emit,
-    cutoff = wb.cutoff,
-    rng_id = wb.rng_id,
     reference = HSRMachine.reference,
-    npart = wb.n_particle,
+    wb...,
+    rng_id = config.beam_rng_id,
 )
+emit = get(wb, :emit, nothing)
+if emit === nothing && haskey(wb, :sigma)
+    emit = ntuple(i -> wb.sigma[i]^2 / HSRMachine.ip_point.twiss.beta[i], 3)
+end
 
 # ---------------------------------------------------------------------------
 # Output: result/<seed>/<case_name>.h5 and, beside it, the derived lattice's
@@ -280,7 +265,7 @@ snapshot_path = normpath(joinpath(outdir, config.case_name * ".machine.toml"))
 # `policy = policy` is load-bearing (the weak-strong example's note): without
 # it `execute!` resolves a fresh default and the one built above reaches only
 # `Beam(...)`.
-task = TrackingTask(HSRMachine.lattice;
+task = TrackingTask(HSRMachine.run_machine;
     policy = policy,
     artifact = RunArtifact(artifact_path; capacity = config.output.capacity,
                            record_turn_modulation = config.output.record_turn_modulation))
@@ -311,7 +296,7 @@ println("artifact = ", artifact_path)
 # declared on the `machine snapshot = ` line the suite's examples testset
 # reads to clean up after the run (as the strong-strong example declares its
 # own; a file a run writes without saying so fails that testset by name).
-write_machine(snapshot_path, HSRMachine.lattice)
+write_machine(snapshot_path, HSRMachine.run_machine)
 println("machine snapshot = ", snapshot_path)
 
 # The receipt: one per `execute!` whose line held a modulated element, naming
@@ -372,19 +357,19 @@ mom = read(out, :moments; name = "weak_beam")
 eps_x = sqrt.(mom.m200000 .* mom.m020000 .- mom.m110000 .^ 2)
 eps_y = sqrt.(mom.m002000 .* mom.m000200 .- mom.m001100 .^ 2)
 println("weak beam rms emittances from the central second moments of /moments/weak_beam")
-println("  design: eps_x = ", emit[1], ", eps_y = ", emit[2])
+emit === nothing || println("  saved beam definition: eps_x = ", emit[1], ", eps_y = ", emit[2])
 println("  eps_x: first recorded (turn ", Int(mom.turn[1]), ") = ", eps_x[1],
         ", last recorded (turn ", Int(mom.turn[end]), ") = ", eps_x[end])
 println("  eps_y: first recorded (turn ", Int(mom.turn[1]), ") = ", eps_y[1],
         ", last recorded (turn ", Int(mom.turn[end]), ") = ", eps_y[end])
 println("  the first-to-last growth is a measurement only for long runs (raise config.turns)")
 
-# The machine the artifact embeds is the derived lattice, and nothing else:
+# The artifact embeds the derived lattice and the explicitly attached saved data:
 # read back from the artifact alone and compared structurally. The source file
 # is untouched.
 embedded = read_machine(out)
-println("the artifact's embedded machine equals the derived lattice: ", embedded == Machine(HSRMachine.lattice))
-embedded == Machine(HSRMachine.lattice) || error("the artifact embeds a machine other than the derived lattice")
+println("the artifact's embedded machine equals the derived lattice and saved data: ", embedded == HSRMachine.run_machine)
+embedded == HSRMachine.run_machine || error("the artifact embeds a machine other than the derived lattice and saved data")
 println("the source file still reads as the source lattice: ", read_lattice(config.snapshot) == HSRMachine.source,
         " (the derived lattice differs from it by the two cavities' overrides alone)")
 end # rank 0

@@ -1,5 +1,12 @@
 # The machine description after the staging: the owner's rulings of 2026-11-26 and the agreed batches
 
+Current extension (2026-11-29):
+[`machine_description_composition.md`](machine_description_composition.md) supersedes the earlier
+no-saved-data/no-include decisions and the unconditional construction expansion.
+`BeamLine(...; expand=false)` retains nesting, `Machine.data` stores selected
+objects, and format 2 supports include bundles. The earlier design below
+records the decisions at its date.
+
 > **Status: agreed 2026-11-26 in owner discussion, the day after the staging
 > of [`machine_description.md`](machine_description.md) completed (stage 5
 > pushed as `f877ac1`; CI run 493 green). Nothing in this note is

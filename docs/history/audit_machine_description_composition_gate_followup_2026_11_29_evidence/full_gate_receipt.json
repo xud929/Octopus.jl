@@ -1,0 +1,3256 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(julia_args=[\"--threads=4\"])"
+  ],
+  "lane": "full",
+  "julia_threads": 4,
+  "started_utc": "2026-11-29T20:45:41.269603+00:00",
+  "baseline_head": "f20331a4509a01cdb7d0bb17d4e72eb254222d10",
+  "input_manifest_sha256": "f10cefab70a5008f0d29a61d075f06f1d7ccef56ec4dfc07271cf7558634ba95",
+  "input_file_count": 1168,
+  "input_exclusion": "Only this indexed evidence directory: gate outputs are generated records, not changing source/test/example/document inputs.",
+  "status": "passed",
+  "cuda": "unavailable: no device nodes; see device_probe.json; no CUDA check counts as passed",
+  "environment": {
+    "JULIA_DEPOT_PATH": "/tmp/octopus-machine-description-20261129:/cfs/ad/dxu/.julia:"
+  },
+  "exit_code": 0,
+  "finished_utc": "2026-11-29T21:41:19.123302+00:00",
+  "input_changes": [],
+  "summary_rows": [
+    {
+      "name": "Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "CUDA coverage status",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "Architecture integrity",
+      "Pass": 50,
+      "Total": 50
+    },
+    {
+      "name": "every public configuration schema is exported",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "No method grows a Core.Box outside the argued allowlist",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Every export is documented",
+      "Pass": 1,
+      "Total": 1
+    },
+    {
+      "name": "Observer schema keys must name public fields",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The module precompiles without overwriting its own methods",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Metadata queries and the validator check declarations, not themselves",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "The U12-8 probe leaves the drift's class form as it found it",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "No docstring is detached by comment lines",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "The documented configuration-status vocabulary is the real one",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Every exported API name appears in the registry snapshot",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Every registry type describes itself",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "TSC weights are bit-identical across backends (U2-3)",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "Symplectic kernel: form, inverse, adjugate, rotation block",
+      "Pass": 247,
+      "Total": 247
+    },
+    {
+      "name": "Symplectic defect is at roundoff on 200 manufactured maps and catches a perturbation",
+      "Pass": 623,
+      "Total": 623
+    },
+    {
+      "name": "Reciprocal canonical scaling: modes, wrong length, C'SC = S",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Back-transformation rows are scaling-invariant on manufactured 6D maps",
+      "Pass": 547,
+      "Total": 547
+    },
+    {
+      "name": "Invariance residual (I1): eigenmode and graph forms, normalized and raw",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "First perturbation scale rho_M0 takes the largest arm",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Manufactured symplectic maps: seed, symmetry, stability",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Availability vocabularies are pinned against the source",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Determined accessors throw with the reason",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "AmbiguitySet refuses multiplicity one and a bad kind; the interval reads a'center +- sqrt(a'shape a)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Stage 5 declares the analysis: the placeholder and TwissDispersionAnalysis are the analyses, analyze exists, and the declared kind set is the derived set plus :line",
+      "Pass": 128,
+      "Total": 128
+    },
+    {
+      "name": "Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason",
+      "Pass": 64,
+      "Total": 64
+    },
+    {
+      "name": "Stage 6 registers TwissDispersionIdentityContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Stage 6: _identity_contract_record! fails a row by name when its kappa is not finite (F-141)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Stage 8: the MAD-X dispersion rows assert their coasting precondition (F-143)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144)",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "stage 6 identity pins: ratio at the frozen c",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red",
+      "Pass": 179,
+      "Total": 179
+    },
+    {
+      "name": "Stage 6: the Layer 3 rows judge the physical tunes, Twiss functions and the covariance accessor against independent references, and the V1 re-derivation sees a doctored verdict (F-142)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "4D eigenmodes: R(2pi 0.7) (+) R(2pi 0.31) gives tunes 0.7 and 0.31 with the orientation Im(v'Sv) < 0",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "4D eigenmodes: (E7), (E8), projectors, signed areas and (M5) on 200 manufactured maps",
+      "Pass": 12602,
+      "Total": 12602
+    },
+    {
+      "name": "4D eigenmodes: closed-form (E10)-(E14) agrees with the eigenvector route and its guards fire",
+      "Pass": 6891,
+      "Total": 6891
+    },
+    {
+      "name": "4D eigenmodes: normal coordinates and actions (E9) agree and are invariant under the map",
+      "Pass": 904,
+      "Total": 904
+    },
+    {
+      "name": "4D eigenmodes: the FODO cell of validation/lattice_cells.jl against its Courant-Snyder rule (benchmark 12.2-1)",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "4D eigenmodes: clusters land diag(2, 1/2, R(1.2)) in :unstable_spectrum, equal pairs in :cluster_unresolved, R(a) (+) R(-a) in :indefinite_cluster",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "4D eigenmodes: scaling invariance through _reciprocal_scaling and _unscale_twiss on three scalings",
+      "Pass": 1361,
+      "Total": 1361
+    },
+    {
+      "name": "Mais-Ripken: (M1)-(M8) on 200 manufactured normalizers, zero projections, loud input",
+      "Pass": 8018,
+      "Total": 8018
+    },
+    {
+      "name": "Mais-Ripken: the (M7) rephasing is the frame's one phase convention, floor included (F-193)",
+      "Pass": 87,
+      "Total": 87
+    },
+    {
+      "name": "Mais-Ripken covariance: (M9)-(M16) agree, close under the map, and refuse a zero projection",
+      "Pass": 1208,
+      "Total": 1208
+    },
+    {
+      "name": "Edwards-Teng: normalizer (B10), map (T9) and direct (B11) routes agree on 200 maps; every reconstruction returns M; the 7.5 round trips",
+      "Pass": 33862,
+      "Total": 33862
+    },
+    {
+      "name": "LinearOptics: the shared optics object feeds every consumer by one flattening rule",
+      "Pass": 114,
+      "Total": 114
+    },
+    {
+      "name": "Owner items 1, 4, 5 (2026-11-21, design D11-D13): form 2 through the point, the untyped LumpedRadSpec promotes, :auto is form 1",
+      "Pass": 49,
+      "Total": 49
+    },
+    {
+      "name": "Edwards-Teng: the coupled construction of benchmark 12.2-2 (Linear6DSpec optics form conjugated by XYCouplingSpec)",
+      "Pass": 451,
+      "Total": 451
+    },
+    {
+      "name": "Edwards-Teng: the uncoupled FODO has R = 0 and lambda = 1, zero projections and inadmissible forms carry their reasons, the map-route guards fire",
+      "Pass": 101,
+      "Total": 101
+    },
+    {
+      "name": "Edwards-Teng: the Sagan-Rubin identities (T12) on the (T9) branch, and scaling invariance of R, lambda, det R, u, beta/alpha/gamma",
+      "Pass": 1969,
+      "Total": 1969
+    },
+    {
+      "name": "Mode clusters: pinned vocabulary and documented structs",
+      "Pass": 91,
+      "Total": 91
+    },
+    {
+      "name": "Mode clusters: rolled equal-tune FODO (13.10) and its detuned controls",
+      "Pass": 71,
+      "Total": 71
+    },
+    {
+      "name": "Mode clusters: resolution_chord = Inf forces the exact FODO, explicit partition",
+      "Pass": 48,
+      "Total": 48
+    },
+    {
+      "name": "Mode clusters: 200 + 200 manufactured stable maps are resolved singletons",
+      "Pass": 11406,
+      "Total": 11406
+    },
+    {
+      "name": "Mode clusters: definite m = 2 and m = 3 6D fixtures (N4, N5, N6/N7, N21, N19)",
+      "Pass": 725,
+      "Total": 725
+    },
+    {
+      "name": "Mode clusters: indefinite fixture, near collision, R(a) (+) R(-a)",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Mode clusters: defective spectator is unresolved with the minimal-polynomial sub-reason",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Mode clusters: unstable and unit-eigenvalue fixtures (D4, D5)",
+      "Pass": 77,
+      "Total": 77
+    },
+    {
+      "name": "Mode clusters: the chord and rho_M0 are READ (D11) on R(0.9) (+) R(0.9 + 1e-7)",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Mode clusters: the crab ladder k = k_c (1 - eps) is stable for eps > 0 (D5 with kappa_c)",
+      "Pass": 98,
+      "Total": 98
+    },
+    {
+      "name": "Mode clusters: scaling invariance of classification, tunes, P_c, G_c; q reported per scaling",
+      "Pass": 46,
+      "Total": 46
+    },
+    {
+      "name": "Mode clusters: argument errors and the receipt lists every candidate",
+      "Pass": 34,
+      "Total": 34
+    },
+    {
+      "name": "real-class floor (F-193): accepted extreme",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "Mode clusters: the real-class floor's window is measured from the tree: rotated Jordan pairs stay real-class, the smallest complex pair stays complex (F-193)",
+      "Pass": 195,
+      "Total": 195
+    },
+    {
+      "name": "Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195)",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "Ambiguity set: pins on diag(R(0.73), R(1.41), R(0.73))",
+      "Pass": 145,
+      "Total": 145
+    },
+    {
+      "name": "Ambiguity set: 30 conjugated copies (N12 surface, N14 endpoints, affine readout)",
+      "Pass": 5431,
+      "Total": 5431
+    },
+    {
+      "name": "Ambiguity set: three coincident modes (N13) and the (D12) convention on resolved maps",
+      "Pass": 1685,
+      "Total": 1685
+    },
+    {
+      "name": "Ambiguity set: refusals name their reason before any set is built",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Ambiguity set: exact-set versus envelope kind on the FODO gaps",
+      "Pass": 46,
+      "Total": 46
+    },
+    {
+      "name": "Ambiguity set: the trial-015 isospectral family",
+      "Pass": 419,
+      "Total": 419
+    },
+    {
+      "name": "Ambiguity set: N15 indefinite family and the N16/N17 negative controls of 13.7",
+      "Pass": 88,
+      "Total": 88
+    },
+    {
+      "name": "Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels)",
+      "Pass": 11805,
+      "Total": 11805
+    },
+    {
+      "name": "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
+      "Pass": 169,
+      "Total": 169
+    },
+    {
+      "name": "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
+      "Pass": 124,
+      "Total": 124
+    },
+    {
+      "name": "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Stage 9 audit: conditions beyond Float64, non-finite graphs and scaling quotients",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Stage 9 audit U4a-2-2: the indefinite cluster's signed basis pairs each column with its own eigenvalue",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Stage 9 audit: the constructor rejects Bool stand-ins and repeated cluster indices with ArgumentErrors",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Stage 9 audit: a non-finite external-reference difference is an infinite worst ratio, not a NaN one",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Dispersion routes: coasting maps, the weak cavity, and the DBA cell at delta = +-1e-4",
+      "Pass": 61,
+      "Total": 61
+    },
+    {
+      "name": "Dispersion routes: singular projection, isotropic graph, degeneracy rejection (theory 13.7, E9)",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Dispersion routes: non-definite longitudinal clusters (E9): indefinite, unit-eigenvalue, hyperbolic",
+      "Pass": 44,
+      "Total": 44
+    },
+    {
+      "name": "Dispersion routes: the trial-011 crab map against its analytic eta_+",
+      "Pass": 78,
+      "Total": 78
+    },
+    {
+      "name": "Dispersion routes: linear-map line versus matrix, and the DBA cell with RF and a thin crab cavity",
+      "Pass": 32,
+      "Total": 32
+    },
+    {
+      "name": "Dispersion routes: route selection, newton_max_iterations READ, rho_M1 READ, scaling (E13)",
+      "Pass": 52,
+      "Total": 52
+    },
+    {
+      "name": "Dispersion routes: an unconverged iterate is :not_invariant whatever the (I1) floor says (M1, 2026-09-13)",
+      "Pass": 68,
+      "Total": 68
+    },
+    {
+      "name": "Dispersion routes: argument errors, label ties, and the kernels' loud inputs",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "Dispersion routes: a coasting map refuses a bad longitudinal index before its early return (F-178)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Canonical separation: (D3) block form, (K2) inverse and (K1) for every h",
+      "Pass": 262,
+      "Total": 262
+    },
+    {
+      "name": "Canonical separation: dense maps (K4), (K5), (K7), (K8), raw defect",
+      "Pass": 2800,
+      "Total": 2800
+    },
+    {
+      "name": "Canonical separation: prescribed-h maps, (K8) on every symplectic map, h = 0",
+      "Pass": 275,
+      "Total": 275
+    },
+    {
+      "name": "Canonical separation: 4D pipeline on Mbar_beta and the longitudinal normalizer",
+      "Pass": 57,
+      "Total": 57
+    },
+    {
+      "name": "Canonical separation: (K9) U_6 symplectic, reconstructs the rotations, equals W up to phase",
+      "Pass": 440,
+      "Total": 440
+    },
+    {
+      "name": "Canonical separation: the (K12) 3x3 array, (M5) and (K13)",
+      "Pass": 199,
+      "Total": 199
+    },
+    {
+      "name": "Canonical separation: matched covariance (K10), (K12), (K14), bunch length",
+      "Pass": 231,
+      "Total": 231
+    },
+    {
+      "name": "Canonical separation: Ohmi factorization (O2)-(O5), h < 0 and h = 0",
+      "Pass": 251,
+      "Total": 251
+    },
+    {
+      "name": "Canonical separation: scaling back-transformation (E13) for U_6, Sigma, P_j, G_j",
+      "Pass": 45,
+      "Total": 45
+    },
+    {
+      "name": "Canonical separation: a perturbed triple is :not_invariant, an inconsistent triple throws",
+      "Pass": 31,
+      "Total": 31
+    },
+    {
+      "name": "Stage 4a chain: _canonical_separation(M, routes) and _transverse_optics_6d on dense, repeated-betatron and coasting maps (E1, E12a)",
+      "Pass": 584,
+      "Total": 584
+    },
+    {
+      "name": "Dispersion routes and canonical separation: pinned vocabulary, documented structs, functions and consts, PROVISIONAL constants",
+      "Pass": 162,
+      "Total": 162
+    },
+    {
+      "name": "Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2)",
+      "Pass": 128,
+      "Total": 128
+    },
+    {
+      "name": "TwissDispersionAnalysis: _with_longitudinal_mode carries every other option",
+      "Pass": 29,
+      "Total": 29
+    },
+    {
+      "name": "validation/twiss_dispersion_identities.jl: the reporting code on a fake result (dry run)",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Dense 6D map: the default path is :degraded by the uncertified heuristic, certified it :passed (F3, F4, dossier row 1)",
+      "Pass": 88,
+      "Total": 88
+    },
+    {
+      "name": "Dense 4x4 map: no longitudinal notions, two normal modes, the 4D matched covariance, the presented form (F3 step 8, F7)",
+      "Pass": 60,
+      "Total": 60
+    },
+    {
+      "name": "Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13)",
+      "Pass": 116,
+      "Total": 116
+    },
+    {
+      "name": "Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5)",
+      "Pass": 34,
+      "Total": 34
+    },
+    {
+      "name": "Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6)",
+      "Pass": 71,
+      "Total": 71
+    },
+    {
+      "name": "Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13)",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Verdict and strictness: the near-non-symplectic map fails, strict throws the same result, :flag degrades, :error throws (F4, row 11)",
+      "Pass": 43,
+      "Total": 43
+    },
+    {
+      "name": "Receipts: one probe per option, the requested value under the option's own name, absent where inactive (F5)",
+      "Pass": 68,
+      "Total": 68
+    },
+    {
+      "name": "Configuration report: the statuses per option on the four input forms, never :inactive (F6)",
+      "Pass": 148,
+      "Total": 148
+    },
+    {
+      "name": "Explicit partitions promise the grouping only; a forced resolution is a degradation (F3 steps 6-8, row 14)",
+      "Pass": 33,
+      "Total": 33
+    },
+    {
+      "name": "Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177)",
+      "Pass": 40,
+      "Total": 40
+    },
+    {
+      "name": "Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199)",
+      "Pass": 104,
+      "Total": 104
+    },
+    {
+      "name": "4b-B validator block and AbstractAnalysis tree guard",
+      "Pass": 69,
+      "Total": 69
+    },
+    {
+      "name": "4b-B probe tables: valid non-default alternatives, F6 inactive pairs, F8 tripwire",
+      "Pass": 110,
+      "Total": 110
+    },
+    {
+      "name": "4b-B probe fixtures: forms, determinism, coasting structure, exact provenance",
+      "Pass": 32,
+      "Total": 32
+    },
+    {
+      "name": "4b-B receipt matcher and probe helpers",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "4b-B contract plumbing through an injected run: metrics count, every negative is red",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "4b-B registry, description, snapshot lines, the real validate",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Non-symplectic Lorentz method classification",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Linear6D rejects non-symplectic matrices",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Counter RNG smoke tests",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "TrackingTask smoke test",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "The fused route carries luminosity through every wrapper",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "luminosity_tracking selects the route and both give the same number",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "A wrapped strong beam cannot silently lose its luminosity",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "TrackingTask records per-turn timings on BOTH of its turn loops",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "TrackingTask absolute turns survive chunked execution",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Turn modulation: effectiveness at the kernel boundary, chunking and repositioning",
+      "Pass": 57,
+      "Total": 57
+    },
+    {
+      "name": "Lumped radiation method and flag semantics",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "The deprecated CUDA LumpedRad route draws from the counter RNG",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104)",
+      "Pass": 11,
+      "Broken": 1,
+      "Total": 12
+    },
+    {
+      "name": "Physical and unsafe weak-strong virtual drifts",
+      "Pass": 27,
+      "Total": 27
+    },
+    {
+      "name": "Round Gaussian near-axis stability",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Near-round Gaussian transition",
+      "Pass": 133,
+      "Total": 133
+    },
+    {
+      "name": "Near-round precision support and tracking consumers",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "Weak-strong coupled covariance and longitudinal limits",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Virtual drifts: the named three are symplectic, the unsafe two are not",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "The chromatic composite kicks at the collision point's own S and is symplectic to the dual-Jacobian floor (F-119)",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "The exact drift's forward form is cancellation-free: its BigFloat reference and its round trip within the round class (F-120)",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "A ForwardDiff dual passes through gaussian_strong_beam_covariance and the dispersion graph (F-121)",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "hvoffset keys are validated by name and the Float32 Gaussian with hvoffset compiles in Float32 (F-122, F-123)",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "The strong beam's inert longitudinal components and a degenerate transverse covariance are refused by name (F-124, F-125)",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Conditional 6D Gaussian strong-beam slicing",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Strong beam element stage 1 (docs/design/strong_beam_element.md S1-S6): the self-contained GaussianStrongBeamSpec",
+      "Pass": 61,
+      "Total": 61
+    },
+    {
+      "name": "Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean",
+      "Pass": 51,
+      "Broken": 1,
+      "Total": 52
+    },
+    {
+      "name": "Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Gaussian longitudinal slicing rules",
+      "Pass": 470,
+      "Total": 470
+    },
+    {
+      "name": "Lattice magnets",
+      "Pass": 83,
+      "Total": 83
+    },
+    {
+      "name": "Named magnet strength keywords",
+      "Pass": 58,
+      "Total": 58
+    },
+    {
+      "name": "PTC fringe and wedge conventions",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Misalignment maps",
+      "Pass": 26,
+      "Broken": 2,
+      "Total": 28
+    },
+    {
+      "name": "Aperture ids thread through the frame wrappers and kept-whole lines",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "The bend map is cancellation-free as b0 goes to zero",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid",
+      "Pass": 1463,
+      "Total": 1463
+    },
+    {
+      "name": "Series helpers hold full precision across their crossovers",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "ref_tilt rolls the design orbit",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "Turn modulation: rules, wrapper and the pure hook",
+      "Pass": 582,
+      "Total": 582
+    },
+    {
+      "name": "Elements and scripts follow-ups: the crab cavity's realize and update at forty harmonics, the drift's z update, the catalogue in the snapshot, the harness's readbacks and device, the derived default seed, the ownership tripwire by forwarding",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "Turn modulation: slot bounds and labels at the wrap",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Spectral turn table: exact spectrum, rms, phases and refusals",
+      "Pass": 382,
+      "Total": 382
+    },
+    {
+      "name": "Spectral turn table: the producer through the consumer and the recorder",
+      "Pass": 79,
+      "Broken": 2,
+      "Total": 81
+    },
+    {
+      "name": "A turn-modulation provenance entry carries the rule's sigma and octaves",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Turn modulation: white and pink spectra",
+      "Pass": 45,
+      "Total": 45
+    },
+    {
+      "name": "Turn modulation: the RF cavity by the same wrap",
+      "Pass": 141,
+      "Broken": 1,
+      "Total": 142
+    },
+    {
+      "name": "Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam",
+      "Pass": 61,
+      "Broken": 2,
+      "Total": 63
+    },
+    {
+      "name": "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form",
+      "Pass": 553,
+      "Broken": 2,
+      "Total": 555
+    },
+    {
+      "name": "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule",
+      "Pass": 133,
+      "Broken": 2,
+      "Total": 135
+    },
+    {
+      "name": "A raw spec with only its required keys compiles with the schema's declared defaults (F-93)",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94)",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99)",
+      "Pass": 49,
+      "Total": 49
+    },
+    {
+      "name": "The thin kinds refuse a key their shared runtime reads but they do not declare (F-92)",
+      "Pass": 56,
+      "Total": 56
+    },
+    {
+      "name": "The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96)",
+      "Pass": 41,
+      "Total": 41
+    },
+    {
+      "name": "Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165)",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "The curved solenoid's gauge function and its derivative are one consistent pair (F-166)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "The bend's design excess is cancellation-free at b0 = 2h as well (F-161)",
+      "Pass": 110,
+      "Total": 110
+    },
+    {
+      "name": "bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160)",
+      "Pass": 29,
+      "Total": 29
+    },
+    {
+      "name": "The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164)",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Thin elements, markers and RBEND",
+      "Pass": 114,
+      "Total": 114
+    },
+    {
+      "name": "Element parameter effectiveness",
+      "Pass": 80,
+      "Total": 80
+    },
+    {
+      "name": "Lattice-magnet body schemas are complete (U9-2)",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Curved magnets against straight magnets and coordinate changes",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "PTC coverage cannot narrow silently",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "PTC rows cannot be lost silently: one dropped row, one malformed row (F-115)",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "MAD-X survey consistency",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Integrated Green kernel on the axes",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "The luminosity tree reduction's power-of-two guard is enforced",
+      "Pass": 14,
+      "Broken": 1,
+      "Total": 15
+    },
+    {
+      "name": "A launch config a bare collide! cannot apply is not discarded silently",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "Solver option effectiveness",
+      "Pass": 7,
+      "Broken": 2,
+      "Total": 9
+    },
+    {
+      "name": "Solver option effectiveness: baseline-equal alternatives, NaN slots and the configuration dump (F-109, F-110, F-113)",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Element parameters carry their own number type",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "RF cavity closes the longitudinal plane",
+      "Pass": 38,
+      "Total": 38
+    },
+    {
+      "name": "RF velocity slip closes the full slip factor (F16)",
+      "Pass": 40,
+      "Total": 40
+    },
+    {
+      "name": "Accelerating cavity changes the reference exactly (Scope B)",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Reference particle: the cavities take the reference in place of beta0 and gamma0",
+      "Pass": 59,
+      "Total": 59
+    },
+    {
+      "name": "Cavity chain composition, single-pass refusal, harmon resolution",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "knob_report over a container reports the wiring",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "CUDA surveyed cavity matches CPU within its derived rounding class",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "Longitudinal conventions convert exactly",
+      "Pass": 220,
+      "Total": 220
+    },
+    {
+      "name": "script mode picks up the ForwardDiff rules",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "a torn coordinate record is reported, not mis-framed",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "write_beam_coordinates refuses npart beyond the count; a record past the end and mixed coordinate arrays are refused by name",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "the Example core object answers with real scripts",
+      "Pass": 84,
+      "Total": 84
+    },
+    {
+      "name": "CUDA and CPU PIC cache keys cannot drift apart",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "linear-map friendly constructors promote their element type",
+      "Pass": 21,
+      "Total": 21
+    },
+    {
+      "name": "random Beam refuses non-AbstractFloat on BOTH entry points",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Beam refuses sigma with emit and a second spelling of the coupling coefficients, by name",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "A refused Beam has drawn nothing: every keyword is checked before the stream is taken",
+      "Pass": 36,
+      "Total": 36
+    },
+    {
+      "name": "BeamParams keyword defaults are typed: any keyword may be omitted, in the typed and the untyped form",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Reference particle: Beam takes the reference in place of charge, mc2 and E0",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "A CUDA beam is the CPU beam of the same seed and stream, bit for bit",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Uniform Beam samples the requested box without Gaussian normalization",
+      "Pass": 209,
+      "Total": 209
+    },
+    {
+      "name": "Grid Beam derives its population and ordered Cartesian product from its axes",
+      "Pass": 78,
+      "Total": 78
+    },
+    {
+      "name": "Bounded Beam refuses invalid or inactive requests before policy and RNG effects",
+      "Pass": 273,
+      "Total": 273
+    },
+    {
+      "name": "Bounded Beam preserves backend and policy semantics and the Gaussian default",
+      "Pass": 14,
+      "Broken": 4,
+      "Total": 18
+    },
+    {
+      "name": "Uniform and grid beams track through a sliced weak-strong collision on CPU and CUDA",
+      "Pass": 4,
+      "Broken": 2,
+      "Total": 6
+    },
+    {
+      "name": "Beam initialization metadata and effectiveness checks detect injected drift",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Uniform Beam validates its explicit RNG before activating the policy",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "ForwardDiff differentiates the lattice",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "BeamLine composes, addresses and tracks",
+      "Pass": 43,
+      "Total": 43
+    },
+    {
+      "name": "Machine description: ReferenceParticle builds from E0 or p0c and refuses by name",
+      "Pass": 21,
+      "Total": 21
+    },
+    {
+      "name": "Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name",
+      "Pass": 90,
+      "Total": 90
+    },
+    {
+      "name": "Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name",
+      "Pass": 27,
+      "Total": 27
+    },
+    {
+      "name": "Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "Machine description: a collision marker in a single-beam line is inert, counted, never an error",
+      "Pass": 21,
+      "Total": 21
+    },
+    {
+      "name": "Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength",
+      "Pass": 135,
+      "Total": 135
+    },
+    {
+      "name": "Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name",
+      "Pass": 23,
+      "Total": 23
+    },
+    {
+      "name": "Machine description: a Lattice wraps a line and is accepted where the line is",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Machine description: the knob-root tripwire refuses a dependency outside the declared roots",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Machine description: the numeric-type tripwire follows the compile rule",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Machine description: lattice equality is structural and the record prints",
+      "Pass": 24,
+      "Total": 24
+    },
+    {
+      "name": "Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Machine description: the shipped DBA lattice module builds an equal lattice when included twice",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic",
+      "Pass": 47,
+      "Total": 47
+    },
+    {
+      "name": "Machine description: every registered element kind round-trips through the snapshot or is refused by name",
+      "Pass": 226,
+      "Total": 226
+    },
+    {
+      "name": "Machine description: every knob operator round-trips through the snapshot",
+      "Pass": 162,
+      "Total": 162
+    },
+    {
+      "name": "Machine description: the snapshot reader refuses by name",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name",
+      "Pass": 91,
+      "Total": 91
+    },
+    {
+      "name": "Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Machine description: the run artifact embeds the machine snapshot and reads it back",
+      "Pass": 78,
+      "Total": 78
+    },
+    {
+      "name": "Machine description: the task records the machine it was given, by spelling",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Machine description: with_overrides derives a lattice without touching the source",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "Machine description: with_overrides refuses by name",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "Machine description: the derived lattice's snapshot shows the overrides as placement data",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Machine description audit: a placement override on a hook or marker placement is refused by name on every route",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Machine description audit: every tracking method and enum of the module is a registered snapshot object type",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Machine description audit: a lattice whose observers have run is still equal to its pristine twin",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Particle tunes: independent dense maps, runtime variants and backend precision",
+      "Pass": 69,
+      "Broken": 1,
+      "Total": 70
+    },
+    {
+      "name": "Particle tunes: all plane subsets, entrance sources and preparation errors",
+      "Pass": 173,
+      "Total": 173
+    },
+    {
+      "name": "Particle tunes: distributions, histogram masses and keyed preparation",
+      "Pass": 51,
+      "Total": 51
+    },
+    {
+      "name": "Particle tunes: persistent ownership, coordinate resets and refusal recovery",
+      "Pass": 91,
+      "Total": 91
+    },
+    {
+      "name": "Particle tunes: fixed-label symplecticity and analytic phase-mixing response",
+      "Pass": 81,
+      "Total": 81
+    },
+    {
+      "name": "Particle tunes: shared stochastic source-band warnings",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Particle tunes: clearing and disabling preserves an admitted failed run",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Particle tunes: concurrent admission is atomic and releases its guard",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Particle tunes: immutable coordinate views retain identity across GC",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Phase-space reset: independent one-turn oracle on CPU and CUDA",
+      "Pass": 130,
+      "Broken": 1,
+      "Total": 131
+    },
+    {
+      "name": "Phase-space reset: lifecycle, ownership, exact restoration and refusals",
+      "Pass": 186,
+      "Total": 186
+    },
+    {
+      "name": "Phase-space reset: trial output, replay, recapture and failures",
+      "Pass": 47,
+      "Total": 47
+    },
+    {
+      "name": "Phase-space reset: refused reuse preserves active and prior trials",
+      "Pass": 40,
+      "Total": 40
+    },
+    {
+      "name": "Phase-space reset: refused window preserves resolved spectral noise",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "Loss accounting reports itself",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Every walker over the line agrees on what a container is",
+      "Pass": 36,
+      "Total": 36
+    },
+    {
+      "name": "ParamMeta alternatives derive Symbol perturbations",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "Slicing degenerate conventions and the spectral charge tripwire",
+      "Pass": 8,
+      "Broken": 1,
+      "Total": 9
+    },
+    {
+      "name": "Curved frame x transverse field: every routing is a gradient",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "Straight solenoids differentiate, and curved=false means straight",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "CPU solver stack is thread-count invariant",
+      "Pass": 118,
+      "Total": 118
+    },
+    {
+      "name": "CPU strong-strong collide allocation does not scale with the pair count",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "CUDA equal_area histogram matches the CPU membership rule",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Spectral solve/eval split is exact",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Machine description: @elements expands kind calls onto the friendly constructors",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "Machine description: the @elements block builds the hand-written lattice",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Machine description: every registered kind expands through @elements, derived from the registry",
+      "Pass": 159,
+      "Broken": 1,
+      "Total": 160
+    },
+    {
+      "name": "Machine description: @elements refuses a kind without a friendly constructor by name",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Machine description: the @elements block builds tuple and vector children and names a nameless line",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Every example script runs against the current interface",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "The harnesses refuse the retired OCTOPUS_MP spelling",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "No committed script constructs a retired observer or task spelling",
+      "Pass": 41,
+      "Total": 41
+    },
+    {
+      "name": "The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies",
+      "Pass": 590,
+      "Total": 590
+    },
+    {
+      "name": "The configuration validator's tree walks reach concrete types at any depth",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "perturbs_timing is declared consistently across schemas",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "A perturbs_timing disagreement fails the validator",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "A solver hidden under an abstract intermediate fails the validator",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does",
+      "Pass": 46,
+      "Broken": 1,
+      "Total": 47
+    },
+    {
+      "name": "Turn modulation at execute!: the global-seed drift warning for resolved spectral tables and the equal-digest check over the resolved line",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "One rng_id policy: zero assigns a fresh stream everywhere, ids are UInt64, the registry warns on an explicit claim of an auto-assigned id and on cross-class sharing",
+      "Pass": 43,
+      "Total": 43
+    },
+    {
+      "name": "Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds",
+      "Pass": 129,
+      "Broken": 1,
+      "Total": 130
+    },
+    {
+      "name": "The strong-strong physics line and observer tuples are cached per compilation and cost nothing per execute!",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "TM-PROBE backend=cpu label=H1 harmonics=[1] phase=[:pink] strength=[:white] seed=0x4b475bf0fe4a2bba x0=-8.300504e-04 px0=-7.775496e-06 y0=6.262527e-04 py0=6.676420e-06 z0=-3.101754e-03 pz0=-8.010894e-05 shards=[1]",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "TM-PROBE backend=cpu label=H2 harmonics=[2] phase=[:white] strength=[:pink] seed=0x60368548f3e98070 x0=5.372254e-04 px0=-7.126429e-06 y0=2.659519e-04 py0=6.163995e-06 z0=-6.491405e-02 pz0=-1.259249e-04 shards=[1]",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "TM-PROBE backend=cpu label=H3 harmonics=[3] phase=[:pink] strength=[:white] seed=0x7dcc707df2025d2b x0=7.859034e-05 px0=-9.609415e-06 y0=-4.462651e-04 py0=-9.698959e-06 z0=1.948604e-02 pz0=-4.749203e-04 shards=[1]",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "TM-PROBE backend=cpu label=ALL harmonics=[1, 2, 3] phase=[:white, :pink, :pink] strength=[:pink, :white, :pink] seed=0x362ef5ddc19d9e87 x0=-9.831412e-04 px0=-9.908409e-06 y0=9.802523e-04 py0=3.343521e-06 z0=5.135046e-02 pz0=3.762744e-04 shards=[1]",
+      "Pass": null,
+      "Total": null
+    },
+    {
+      "name": "Turn modulation: the one-particle probe verifies the loop per harmonic",
+      "Pass": 169,
+      "Broken": 2,
+      "Total": 171
+    },
+    {
+      "name": "Turn modulation: the strong-strong window and receipt",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Solver equality is by configuration",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Nested lines have length, reflection keeps state, folded sugar is rejected everywhere",
+      "Pass": 48,
+      "Total": 48
+    },
+    {
+      "name": "Floor plan: ref_tilt from the merged placement, on a patch and on the top-level line (fix batch 3, F-127, F-128, F-129, F-232)",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Floor plan: the patch convention normalises once and the arc sagitta is cancellation-free (fix batch 3, F-133, F-134)",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Line placements refuse structural overrides at assignment, and the keyword form copies its placements (fix batch 3, F-131, F-132, F-138)",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "A dual alignment parameter on a line differentiates like the element's (fix batch 3, F-126)",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "knob_report sees a line's own knob parameters and a placement's knob override (fix batch 3, F-130)",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "find_entries by friendly type, the design note's mutation recipe, and the in-line hook refusal (fix batch 3, F-240)",
+      "Pass": 79,
+      "Total": 79
+    },
+    {
+      "name": "Patch: the exact inverse restores the transverse state, and z shifts by the two reference paths (fix batch 3, F-135)",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Floor-plan documentation and dead code (fix batch 3, F-136, F-137)",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Unknown spec keys warn, placement keys bind, set_param! bumps the epoch",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Every register-heavy kick launch goes through the thread cap",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Every kernel launched through the thread cap is grid-strided (F-42)",
+      "Pass": 35,
+      "Total": 35
+    },
+    {
+      "name": "Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling",
+      "Pass": 65,
+      "Broken": 1,
+      "Total": 66
+    },
+    {
+      "name": "The Linear6D symplecticity validator accepts every numeric type it advertises",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "The standalone theory script's constants match the framework's",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "The near-round Gauss-Legendre reference has not drifted from its twin",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "The Runtime Objects section is complete",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The placeholder and deprecated policies actually run",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "The multi-process policy composes the CPU policy, and its seam is the identity at one rank",
+      "Pass": 47,
+      "Total": 47
+    },
+    {
+      "name": "The rank shard is a whole number of reduction chunks",
+      "Pass": 226,
+      "Total": 226
+    },
+    {
+      "name": "A balanced shard accepts any rank count and is the aligned rule where that divides the chunks",
+      "Pass": 484,
+      "Total": 484
+    },
+    {
+      "name": "The reduction chunk grid follows the alignment in force",
+      "Pass": 14,
+      "Total": 14
+    },
+    {
+      "name": "A sharded run keys its random streams on the global particle index",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "A beam built under the multi-process policy is the beam it composes",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "A strong-strong task under the multi-process policy is the task it composes",
+      "Pass": 37,
+      "Total": 37
+    },
+    {
+      "name": "A spawned worker on the driver's own thread is still refused",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "A PIC task under the multi-process policy is the task it composes",
+      "Pass": 106,
+      "Total": 106
+    },
+    {
+      "name": "The pair migration allocates nothing proportional to the particle count (F-32)",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "The reduced record is read through its accessors, not slot literals (F-43)",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "The hybrid's inert PIC options are one table its refusals and its report both read (F-44)",
+      "Pass": 78,
+      "Broken": 1,
+      "Total": 79
+    },
+    {
+      "name": "The sliced pair's non-finite verdict is joint across its two directions",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "Gaussian-PIC profile buffers fit every legal grid",
+      "Pass": 21,
+      "Total": 21
+    },
+    {
+      "name": "A Gaussian-PIC task under the multi-process policy is the task it composes",
+      "Pass": 48,
+      "Total": 48
+    },
+    {
+      "name": "The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34)",
+      "Pass": 5,
+      "Broken": 1,
+      "Total": 6
+    },
+    {
+      "name": "The spectral mesh width says when it makes the DST slow",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "A spectral task under the multi-process policy is the task it composes",
+      "Pass": 68,
+      "Total": 68
+    },
+    {
+      "name": "Scalar diagnostics reduce the whole beam, and a lost particle still counts for nothing",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Per-particle output carries the global particle id and gathers to one file",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "Strong-strong slicing reduces the whole beam",
+      "Pass": 16,
+      "Total": 16
+    },
+    {
+      "name": "The pool-of-one inline worker path agrees with the spawning one",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "The multi-process policy rejects what it cannot honour",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "Every collective the MPI extension implements is clocked under its receipt kind",
+      "Pass": 36,
+      "Total": 36
+    },
+    {
+      "name": "The multi-process seam runs under an MPI launcher",
+      "Pass": 10,
+      "Broken": 1,
+      "Total": 11
+    },
+    {
+      "name": "The developer harnesses run divided under an MPI launcher",
+      "Pass": 7,
+      "Broken": 3,
+      "Total": 10
+    },
+    {
+      "name": "Slice moments are a function of the beam, not of the launch geometry",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A launch the device accepts but the kernel cannot run",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The wavefront bounds reduction is exact at every block size, warp multiple or not",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Offset beams see the same CUDA PIC kick at field_threads=100 and 128",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A lost particle is a comparison, not a poison pill",
+      "Pass": 14,
+      "Total": 14
+    },
+    {
+      "name": "Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts",
+      "Pass": 111,
+      "Broken": 2,
+      "Total": 113
+    },
+    {
+      "name": "The elliptical strong-beam kick differentiates",
+      "Pass": 1,
+      "Total": 1
+    },
+    {
+      "name": "The moment reader detects format by content, not filename",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Philox4x32-10 matches the Random123 known-answer vectors",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Wrapped stochastic elements keep their context, shared streams warn, unbound apertures cannot corrupt",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "A task re-run on the other backend reallocates its loss record",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "PTC consistency",
+      "Pass": 50,
+      "Total": 50
+    },
+    {
+      "name": "Lattice cells track and stay symplectic",
+      "Pass": 41,
+      "Broken": 3,
+      "Total": 44
+    },
+    {
+      "name": "one_turn_matrix reproduces the inline complex step bit for bit",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "one_turn_matrix: finite difference is order step^2 and declares it",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "one_turn_matrix: the ForwardDiff route and the core fallback",
+      "Pass": 32,
+      "Total": 32
+    },
+    {
+      "name": "one_turn_matrix: the relabelling guard, the argument errors, the fixed point",
+      "Pass": 56,
+      "Total": 56
+    },
+    {
+      "name": "Configuration rejection",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Phase-space and element boundary validation",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "Equal-count slicing permits empty slices",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "StrongStrongTask chunking preserves stochastic physics",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Zero-width PIC slice remains finite",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "CUDA :equal_count is equal-count even when z has ties",
+      "Pass": 3,
+      "Broken": 1,
+      "Total": 4
+    },
+    {
+      "name": "The CUDA spectral Dirichlet box honours allow_lost_particles",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The non-finite reporter does not assert what its own scan disproved",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Non-finite coordinates fail fast at solver chokepoints",
+      "Pass": 36,
+      "Total": 36
+    },
+    {
+      "name": "allow_lost_particles is off by default and scoped",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Lost particles are excluded from every reduction",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Masked statistics are the unmasked statistics of the survivors, bit for bit, at any size and for any values",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Lost particles cannot influence a strong-strong collision",
+      "Pass": 21,
+      "Total": 21
+    },
+    {
+      "name": "Lost-particle charge semantics are pinned per solver family",
+      "Pass": 15,
+      "Total": 15
+    },
+    {
+      "name": "Lost particles are dropped from every slicing method",
+      "Pass": 71,
+      "Total": 71
+    },
+    {
+      "name": "Longitudinal slicing methods come from one table",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Specified slicing positions are finite at construction, and the clamp is documented (F-72)",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Lost-particle masking agrees between CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Gathered CUDA PIC routes carry pz; :node refuses silent degradation",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA last_luminosity is the final turn's value, as on CPU",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA luminosity reduces on the device and honors the live mask",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Fused CUDA moment row matches the CPU fold on every liveness path",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The CPU moment row is one fused fold: no beam copy, bitwise the serial fold it replaces",
+      "Pass": 62,
+      "Total": 62
+    },
+    {
+      "name": "Aperture kills what is outside and nothing else",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "An aperture that kills nothing changes nothing",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Aperture loss record, counter and output",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Aperture reconciliation exposes unattributed deaths",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "The straight drift's radicand is the source's fusion on both backends (fix batch 3b)",
+      "Pass": 6,
+      "Broken": 1,
+      "Total": 7
+    },
+    {
+      "name": "Aperture losses are identical on CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Turn modulation: CPU/CUDA identity and the device conversion",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "Curvature is resolved before tracking, not inside the kernel",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "Patch: deliberate change of reference frame",
+      "Pass": 31,
+      "Total": 31
+    },
+    {
+      "name": "Exact solenoid map",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Solenoid with superimposed multipoles",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "Solenoid in a curved frame",
+      "Pass": 38,
+      "Total": 38
+    },
+    {
+      "name": "Solenoid agrees on CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "TrackingTask owns the loss record",
+      "Pass": 20,
+      "Total": 20
+    },
+    {
+      "name": "A Float32 beam with an artifact reuses its loss record across execute! calls",
+      "Pass": 20,
+      "Broken": 1,
+      "Total": 21
+    },
+    {
+      "name": "PIC kbb override uses physical units",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "GaussianPIC hybrid accepts non-Float64 beams",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Strong-strong shifted moments preserve small spreads",
+      "Pass": 96,
+      "Total": 96
+    },
+    {
+      "name": "The gpic cross-plane gate skips work without moving a bit",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "GaussianPIC solver construction and metadata",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "Zero-width GaussianPIC slice remains finite",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Rank-deficient GaussianPIC reference falls back to PIC",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "GaussianPIC beats PIC toward the soft-Gaussian kick",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "Spectral solver reproduces soft-Gaussian kick",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Spectral CPU workspaces are reentrant",
+      "Pass": 42,
+      "Total": 42
+    },
+    {
+      "name": "PIC field_derivative flag",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "PIC slice_interpolation flag",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "PIC interaction_grid flag",
+      "Pass": 30059,
+      "Total": 30059
+    },
+    {
+      "name": "PIC grid_extent, grid_quantize and out-of-range deposition",
+      "Pass": 39,
+      "Total": 39
+    },
+    {
+      "name": "PIC luminosity overlap sums the full deposit extent",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "The CPU PIC workspace sizes its luminosity buffers from the luminosity grid",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Strong-strong solver stack: one source per convention, no dead twin",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Spectral field absolute normalization is derived, not fitted",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "CUDA GaussianPIC coupled subtraction matches CPU",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "GaussianPIC coupled (rotated) subtraction",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "domain_factor is finite at construction and an overflowed box names it (F-38)",
+      "Pass": 13,
+      "Broken": 1,
+      "Total": 14
+    },
+    {
+      "name": "Dropped spectral charge is recorded in a receipt, not only in a warning (F-36)",
+      "Pass": 9,
+      "Broken": 1,
+      "Total": 10
+    },
+    {
+      "name": "A grid_free field point past the Dirichlet wall gets no mirrored field (F-35)",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Spectral 6D Dirichlet box contains the drifted source",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Spectral luminosity_schedule reaches its runtime consumer",
+      "Pass": 33,
+      "Total": 33
+    },
+    {
+      "name": "The gaussian solver takes the luminosity schedule (reporting-only)",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "Spectral synchro-beam longitudinal map is finite",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Soft-Gaussian synchro-beam longitudinal map",
+      "Pass": 9,
+      "Total": 9
+    },
+    {
+      "name": "Soft-Gaussian weak-strong map equivalence and coupling",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "The CPU soft-Gaussian reads batch_mode and the two schedules agree",
+      "Pass": 18,
+      "Total": 18
+    },
+    {
+      "name": "batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU",
+      "Pass": 76,
+      "Total": 76
+    },
+    {
+      "name": "Every solver's pair-schedule receipt has one shape",
+      "Pass": 65,
+      "Total": 65
+    },
+    {
+      "name": "CUDA routes record the pair schedule for every solver",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "The spectral pair-schedule receipt has one shape on every route and backend (F-39)",
+      "Pass": 9,
+      "Broken": 1,
+      "Total": 10
+    },
+    {
+      "name": "Zero-width soft-Gaussian slice remains finite",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Physical transverse scale controls",
+      "Pass": 54,
+      "Total": 54
+    },
+    {
+      "name": "Finite-difference 6D symplecticity validation",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "High-energy weak-strong strong-strong limit",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "CUDA GPU-only block",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "Machine description: the friendly constructors accept knob expressions (D10)",
+      "Pass": 126,
+      "Total": 126
+    },
+    {
+      "name": "Machine description: the effectiveness contract's expression arm",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Reference ramp: every misplacement and mismatch is refused by name",
+      "Pass": 30,
+      "Total": 30
+    },
+    {
+      "name": "Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions",
+      "Pass": 26,
+      "Total": 26
+    },
+    {
+      "name": "Reference ramp: the synchronous particle is the fixed point of the ramped ring, and the device map is the host's bit for bit (target 3a, backends)",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Knob control",
+      "Pass": 158,
+      "Total": 158
+    },
+    {
+      "name": "Knob registry atomicity and round-trip totality",
+      "Pass": 50,
+      "Total": 50
+    },
+    {
+      "name": "Knob edges: the derivative path, the namespace views, the constant right-hand side and the receipt epoch",
+      "Pass": 63,
+      "Total": 63
+    },
+    {
+      "name": "Physics contracts",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "High-energy weak-strong limit: the PIC electron is judged and a failure names its arm (F-114)",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Strong-strong physical parameter validation",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "CODATA 2022 constants",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "CUDA GaussianPIC honours green_cache=:slice_pair",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA GaussianPIC emits PIC phase timing records",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA PIC parity across every execution route",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "PIC :standard alignment tie is resolved by rule, not by rounding noise",
+      "Pass": 40,
+      "Broken": 1,
+      "Total": 41
+    },
+    {
+      "name": "PIC green_type=:lattice",
+      "Pass": 10,
+      "Broken": 1,
+      "Total": 11
+    },
+    {
+      "name": "The lattice Green box is sized in physical units, not index units",
+      "Pass": 14,
+      "Total": 14
+    },
+    {
+      "name": "Source and field grids keep equal extent, which the field derivative assumes",
+      "Pass": 341,
+      "Total": 341
+    },
+    {
+      "name": "Green-cache expansion preserves the grid alignment its kernels require",
+      "Pass": 19,
+      "Total": 19
+    },
+    {
+      "name": "grid_extent is rejected, not ignored, where no estimator runs",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "Dropped PIC charge reaches a reader",
+      "Pass": 18,
+      "Broken": 1,
+      "Total": 19
+    },
+    {
+      "name": "Slice moments choose the solver's working precision on both backends",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29)",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "PIC-family luminosity returns Float64 on every backend and precision",
+      "Pass": 8,
+      "Broken": 1,
+      "Total": 9
+    },
+    {
+      "name": "Flipping gaussian_when_luminosity moves luminosity and nothing else",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "Weak-strong luminosity is thread-count invariant",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "CPU weak-strong strong-beam tracking allocation does not scale with the particle count",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "The spectral rms and Dirichlet box are bit-identical across backends",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "The gpic direct collide! stamps real turns on CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Slice geometry is bit-identical across backends",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "CUDA-requiring validation scripts run in the gate's CUDA arm",
+      "Pass": 176,
+      "Broken": 1,
+      "Total": 177
+    },
+    {
+      "name": "Observer finalizers, BPM noise keys, and the schedule planner",
+      "Pass": 2013,
+      "Broken": 1,
+      "Total": 2014
+    },
+    {
+      "name": "A scheduled hook that cannot fire warns, for every hook kind at every placement",
+      "Pass": 33,
+      "Total": 33
+    },
+    {
+      "name": "A strong-strong line's scheduled hook that cannot fire warns, as the tracking task's does",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "A crashed execute! still delivers its loss artifacts",
+      "Pass": 11,
+      "Total": 11
+    },
+    {
+      "name": "The output tail: a failure after the last turn keeps the stored turn and closes the artifact, a refusal leaves no output receipt, a crash reconciles once",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "BPMObserver artifact mode buffers by the artifact capacity",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "The run artifact carries the strong-strong luminosity channel",
+      "Pass": 93,
+      "Total": 93
+    },
+    {
+      "name": "The run artifact's row cursor: a mid-row exception leaves no garbage row, a fill-row torn tail is truncated, readers apply the cursor, a missing cursor is refused",
+      "Pass": 60,
+      "Total": 60
+    },
+    {
+      "name": "The run artifact records turn-modulation provenance",
+      "Pass": 127,
+      "Total": 127
+    },
+    {
+      "name": "Neighbour audit 2026-10-16: the ledger stamps at every flush, a prepare refusal closes the artifact, the seed keyword refuses, radiation streams span both strong-strong lines",
+      "Pass": 38,
+      "Total": 38
+    },
+    {
+      "name": "The run artifact records the realised turn modulation",
+      "Pass": 259,
+      "Broken": 1,
+      "Total": 260
+    },
+    {
+      "name": "The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched",
+      "Pass": 90,
+      "Total": 90
+    },
+    {
+      "name": "Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns",
+      "Pass": 60,
+      "Total": 60
+    },
+    {
+      "name": "Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader",
+      "Pass": 221,
+      "Total": 221
+    },
+    {
+      "name": "Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart",
+      "Pass": 78,
+      "Total": 78
+    },
+    {
+      "name": "The path registry warns for a writer still open, not for a finished writer's path continued",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "BPM reads a device number, not the truth",
+      "Pass": 28,
+      "Total": 28
+    },
+    {
+      "name": "A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does",
+      "Pass": 5,
+      "Broken": 1,
+      "Total": 6
+    },
+    {
+      "name": "One observer placed twice in a line is refused by name in artifact mode and still read twice in memory mode",
+      "Pass": 12,
+      "Total": 12
+    },
+    {
+      "name": "The BPM device model is on record: the :bpm_reading receipt and the /bpm attributes",
+      "Pass": 99,
+      "Total": 99
+    },
+    {
+      "name": "BPM memory arrays and the /bpm group agree under append=true and diverge by design under append=false",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "MomentObserver task reuse",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The coordinate snapshot copies npart particles, not the beam",
+      "Pass": 7,
+      "Broken": 1,
+      "Total": 8
+    },
+    {
+      "name": "A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before",
+      "Pass": 14,
+      "Total": 14
+    },
+    {
+      "name": "A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute!",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "with_overrides reaches npart and charge on the physics form, and the derived scales follow",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels",
+      "Pass": 13,
+      "Total": 13
+    },
+    {
+      "name": "A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "The weak-strong examples and the machine snapshot spell the strong beam in its physics form",
+      "Pass": 8,
+      "Total": 8
+    },
+    {
+      "name": "Machine composition: expansion is explicit and the default preserves legacy construction",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Machine composition: recursive inspection and overrides isolate one shared-cell occurrence",
+      "Pass": 25,
+      "Total": 25
+    },
+    {
+      "name": "Machine composition: saved records preserve BigFloat precision and registered containers",
+      "Pass": 27,
+      "Total": 27
+    },
+    {
+      "name": "Machine composition: saved container shapes are strict and unsaved cyclic data stays reflexive",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Machine composition: selected data preserves types independently of physics validity",
+      "Pass": 22,
+      "Total": 22
+    },
+    {
+      "name": "Machine composition: includes resolve forward references and report definition sources",
+      "Pass": 17,
+      "Total": 17
+    },
+    {
+      "name": "Machine composition: bulk saved data and split bundles retain the same values",
+      "Pass": 14,
+      "Total": 14
+    },
+    {
+      "name": "Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Machine composition: saved weak-strong initialization preserves the original beam",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Machine composition: structural nesting reaches unchanged CPU tracking consumers",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Machine composition: saved-data mutations reach each artifact window",
+      "Pass": 5,
+      "Total": 5
+    },
+    {
+      "name": "Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds",
+      "Pass": 6,
+      "Total": 6
+    },
+    {
+      "name": "Machine composition: reflection and knob reports follow full retained occurrences",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Machine composition: admitted nested placements observe source override mutations",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "Machine composition: retained collision cells preserve strong-strong coordinates",
+      "Pass": 3,
+      "Total": 3
+    },
+    {
+      "name": "Machine composition: structural nesting preserves available CUDA consumers",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Machine composition: differences and option effectiveness observe real output",
+      "Pass": 7,
+      "Total": 7
+    },
+    {
+      "name": "Machine composition: file differences fold aliases without installing knobs and errors retain sources",
+      "Pass": 10,
+      "Total": 10
+    },
+    {
+      "name": "Machine composition: complete-file data definitions compare their saved representation",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Machine composition: saved BigFloat values survive ambient arithmetic contexts",
+      "Pass": 4,
+      "Total": 4
+    },
+    {
+      "name": "Machine composition: concurrent saved optics keep task-local arithmetic settings",
+      "Pass": 2,
+      "Total": 2
+    },
+    {
+      "name": "The run left every package image this process mapped in place",
+      "Pass": 2,
+      "Total": 2
+    }
+  ],
+  "broken_or_skipped_rows": [
+    {
+      "name": "CUDA coverage status",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "The deprecated CUDA LumpedRad route draws from the counter RNG",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104)",
+      "Pass": 11,
+      "Broken": 1,
+      "Total": 12
+    },
+    {
+      "name": "Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean",
+      "Pass": 51,
+      "Broken": 1,
+      "Total": 52
+    },
+    {
+      "name": "Misalignment maps",
+      "Pass": 26,
+      "Broken": 2,
+      "Total": 28
+    },
+    {
+      "name": "Aperture ids thread through the frame wrappers and kept-whole lines",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "Spectral turn table: the producer through the consumer and the recorder",
+      "Pass": 79,
+      "Broken": 2,
+      "Total": 81
+    },
+    {
+      "name": "Turn modulation: the RF cavity by the same wrap",
+      "Pass": 141,
+      "Broken": 1,
+      "Total": 142
+    },
+    {
+      "name": "Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam",
+      "Pass": 61,
+      "Broken": 2,
+      "Total": 63
+    },
+    {
+      "name": "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form",
+      "Pass": 553,
+      "Broken": 2,
+      "Total": 555
+    },
+    {
+      "name": "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule",
+      "Pass": 133,
+      "Broken": 2,
+      "Total": 135
+    },
+    {
+      "name": "The luminosity tree reduction's power-of-two guard is enforced",
+      "Pass": 14,
+      "Broken": 1,
+      "Total": 15
+    },
+    {
+      "name": "A launch config a bare collide! cannot apply is not discarded silently",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "Solver option effectiveness",
+      "Pass": 7,
+      "Broken": 2,
+      "Total": 9
+    },
+    {
+      "name": "CUDA surveyed cavity matches CPU within its derived rounding class",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class",
+      "Pass": 30,
+      "Broken": 1,
+      "Total": 31
+    },
+    {
+      "name": "A CUDA beam is the CPU beam of the same seed and stream, bit for bit",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Bounded Beam preserves backend and policy semantics and the Gaussian default",
+      "Pass": 14,
+      "Broken": 4,
+      "Total": 18
+    },
+    {
+      "name": "Uniform and grid beams track through a sliced weak-strong collision on CPU and CUDA",
+      "Pass": 4,
+      "Broken": 2,
+      "Total": 6
+    },
+    {
+      "name": "Particle tunes: independent dense maps, runtime variants and backend precision",
+      "Pass": 69,
+      "Broken": 1,
+      "Total": 70
+    },
+    {
+      "name": "Phase-space reset: independent one-turn oracle on CPU and CUDA",
+      "Pass": 130,
+      "Broken": 1,
+      "Total": 131
+    },
+    {
+      "name": "Slicing degenerate conventions and the spectral charge tripwire",
+      "Pass": 8,
+      "Broken": 1,
+      "Total": 9
+    },
+    {
+      "name": "CUDA equal_area histogram matches the CPU membership rule",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Machine description: every registered kind expands through @elements, derived from the registry",
+      "Pass": 159,
+      "Broken": 1,
+      "Total": 160
+    },
+    {
+      "name": "Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does",
+      "Pass": 46,
+      "Broken": 1,
+      "Total": 47
+    },
+    {
+      "name": "Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds",
+      "Pass": 129,
+      "Broken": 1,
+      "Total": 130
+    },
+    {
+      "name": "Turn modulation: the one-particle probe verifies the loop per harmonic",
+      "Pass": 169,
+      "Broken": 2,
+      "Total": 171
+    },
+    {
+      "name": "Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling",
+      "Pass": 65,
+      "Broken": 1,
+      "Total": 66
+    },
+    {
+      "name": "The hybrid's inert PIC options are one table its refusals and its report both read (F-44)",
+      "Pass": 78,
+      "Broken": 1,
+      "Total": 79
+    },
+    {
+      "name": "The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34)",
+      "Pass": 5,
+      "Broken": 1,
+      "Total": 6
+    },
+    {
+      "name": "The multi-process seam runs under an MPI launcher",
+      "Pass": 10,
+      "Broken": 1,
+      "Total": 11
+    },
+    {
+      "name": "The developer harnesses run divided under an MPI launcher",
+      "Pass": 7,
+      "Broken": 3,
+      "Total": 10
+    },
+    {
+      "name": "Slice moments are a function of the beam, not of the launch geometry",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A launch the device accepts but the kernel cannot run",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The wavefront bounds reduction is exact at every block size, warp multiple or not",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Offset beams see the same CUDA PIC kick at field_threads=100 and 128",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts",
+      "Pass": 111,
+      "Broken": 2,
+      "Total": 113
+    },
+    {
+      "name": "A task re-run on the other backend reallocates its loss record",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Lattice cells track and stay symplectic",
+      "Pass": 41,
+      "Broken": 3,
+      "Total": 44
+    },
+    {
+      "name": "CUDA :equal_count is equal-count even when z has ties",
+      "Pass": 3,
+      "Broken": 1,
+      "Total": 4
+    },
+    {
+      "name": "The CUDA spectral Dirichlet box honours allow_lost_particles",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Lost-particle masking agrees between CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Gathered CUDA PIC routes carry pz; :node refuses silent degradation",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA last_luminosity is the final turn's value, as on CPU",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA luminosity reduces on the device and honors the live mask",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Fused CUDA moment row matches the CPU fold on every liveness path",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The straight drift's radicand is the source's fusion on both backends (fix batch 3b)",
+      "Pass": 6,
+      "Broken": 1,
+      "Total": 7
+    },
+    {
+      "name": "Aperture losses are identical on CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Turn modulation: CPU/CUDA identity and the device conversion",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "Solenoid agrees on CPU and CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "A Float32 beam with an artifact reuses its loss record across execute! calls",
+      "Pass": 20,
+      "Broken": 1,
+      "Total": 21
+    },
+    {
+      "name": "CUDA GaussianPIC coupled subtraction matches CPU",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "domain_factor is finite at construction and an overflowed box names it (F-38)",
+      "Pass": 13,
+      "Broken": 1,
+      "Total": 14
+    },
+    {
+      "name": "Dropped spectral charge is recorded in a receipt, not only in a warning (F-36)",
+      "Pass": 9,
+      "Broken": 1,
+      "Total": 10
+    },
+    {
+      "name": "The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA routes record the pair schedule for every solver",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "The spectral pair-schedule receipt has one shape on every route and backend (F-39)",
+      "Pass": 9,
+      "Broken": 1,
+      "Total": 10
+    },
+    {
+      "name": "CUDA GPU-only block",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "CUDA GaussianPIC honours green_cache=:slice_pair",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA GaussianPIC emits PIC phase timing records",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "CUDA PIC parity across every execution route",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "PIC :standard alignment tie is resolved by rule, not by rounding noise",
+      "Pass": 40,
+      "Broken": 1,
+      "Total": 41
+    },
+    {
+      "name": "PIC green_type=:lattice",
+      "Pass": 10,
+      "Broken": 1,
+      "Total": 11
+    },
+    {
+      "name": "Dropped PIC charge reaches a reader",
+      "Pass": 18,
+      "Broken": 1,
+      "Total": 19
+    },
+    {
+      "name": "Slice moments choose the solver's working precision on both backends",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29)",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "PIC-family luminosity returns Float64 on every backend and precision",
+      "Pass": 8,
+      "Broken": 1,
+      "Total": 9
+    },
+    {
+      "name": "Flipping gaussian_when_luminosity moves luminosity and nothing else",
+      "Pass": 4,
+      "Broken": 1,
+      "Total": 5
+    },
+    {
+      "name": "The spectral rms and Dirichlet box are bit-identical across backends",
+      "Pass": 1,
+      "Broken": 1,
+      "Total": 2
+    },
+    {
+      "name": "The gpic direct collide! stamps real turns on CUDA",
+      "Broken": 1,
+      "Total": 1
+    },
+    {
+      "name": "Slice geometry is bit-identical across backends",
+      "Pass": 2,
+      "Broken": 1,
+      "Total": 3
+    },
+    {
+      "name": "CUDA-requiring validation scripts run in the gate's CUDA arm",
+      "Pass": 176,
+      "Broken": 1,
+      "Total": 177
+    },
+    {
+      "name": "Observer finalizers, BPM noise keys, and the schedule planner",
+      "Pass": 2013,
+      "Broken": 1,
+      "Total": 2014
+    },
+    {
+      "name": "The run artifact records the realised turn modulation",
+      "Pass": 259,
+      "Broken": 1,
+      "Total": 260
+    },
+    {
+      "name": "A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does",
+      "Pass": 5,
+      "Broken": 1,
+      "Total": 6
+    },
+    {
+      "name": "The coordinate snapshot copies npart particles, not the beam",
+      "Pass": 7,
+      "Broken": 1,
+      "Total": 8
+    },
+    {
+      "name": "Machine composition: structural nesting preserves available CUDA consumers",
+      "Broken": 1,
+      "Total": 1
+    }
+  ],
+  "recorded_skip_announcements": [
+    "\u250c Info: NO CUDA DEVICE: the GPU half of this suite did NOT run.",
+    "\u2502 Every CUDA-gated testset was skipped, including all CPU/CUDA parity",
+    "\u2502 checks; each reports itself as Broken/skipped in the summary below.",
+    "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  4.9s",
+    "\u250c Info: the MPI launcher could not run the probe child; the probe's MPI arm was NOT exercised",
+    "\u250c Info: the MPI child could not run; the MPI seam was NOT exercised",
+    "\u250c Info: the MPI launcher could not run a harness child; the harness MPI branch was NOT exercised",
+    "\u250c Info: the MPI launcher could not run a harness child; the harness MPI branch was NOT exercised",
+    "\u250c Info: the MPI launcher could not run a harness child; the harness MPI branch was NOT exercised",
+    "\u2502   rp.status = :skipped",
+    "\u2502   rp.message = \"CPU configuration checks passed; CUDA effectiveness was skipped: CUDA backend requested, but no functional CUDA device is visible to Julia.\"",
+    "    NO CUDA DEVICE: the gate's CUDA arm did not run these CUDA-requiring scripts:",
+    "[ Info: CUDA SKIP: machine-description tracking and strong-strong nesting parity require a visible CUDA device"
+  ],
+  "package_test_success_message": true
+}

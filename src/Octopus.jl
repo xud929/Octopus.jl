@@ -100,8 +100,12 @@ include("elements/Elements.jl")
 # one-turn-matrix helper and the tasks, which accept them.
 include("lattice/Lattice.jl")
 include("lattice/Machine.jl")
+include("lattice/composition.jl")
 include("lattice/overrides.jl")
 include("lattice/toml.jl")
+include("lattice/saved_data.jl")
+include("lattice/files.jl")
+include("lattice/tools.jl")
 include("lattice/elements_macro.jl")
 
 # Particle/beam representations and backend tracking kernels.

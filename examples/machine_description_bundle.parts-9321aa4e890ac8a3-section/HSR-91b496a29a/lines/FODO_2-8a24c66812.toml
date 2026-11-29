@@ -1,0 +1,8 @@
+[lattices.HSR.lines."FODO#2"]
+members = [
+  { ref = "QF", path = "FODO/QF", tags = ["arc_cell"], overrides = { kn = [0.0, 1.05] } },
+  { ref = "D", path = "FODO/D", tags = ["arc_cell"] },
+  { ref = "QD", path = "FODO/QD", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D[2]", tags = ["arc_cell"] },
+]
+name = "FODO"

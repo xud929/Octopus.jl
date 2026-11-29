@@ -1,0 +1,11 @@
+solver=pic rank=0 ranks=1 n_ele=8192 n_pro=4096 local_ele=8192 slices=3 grid=16 julia_threads=4
+  rank 0 collide 0.0724 s   gc 0.0000 s (0.0%)   cpu 0.1 s   util 27.6%   alloc 0.005 GiB
+  rank 0 collide 0.0060 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 41.4%   alloc 0.001 GiB
+  rank 0 collide 0.0056 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 44.3%   alloc 0.001 GiB
+  rank 0 collide 0.0055 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 0.0%   alloc 0.001 GiB
+  rank 0 collide 0.0055 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 45.5%   alloc 0.001 GiB
+  rank 0 collide 0.0060 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 41.8%   alloc 0.001 GiB
+  rank 0 collide 0.0051 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 0.0%   alloc 0.001 GiB
+MEDIAN 0.0056 s   min 0.0051   max 0.0724
+luminosity = 9.7958382424002555e+29
+DIGEST 0x68977ad298cffa12   (repeats agree: true)

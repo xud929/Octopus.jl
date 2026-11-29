@@ -1,0 +1,8 @@
+[lattices.HSR.lines.CRYO]
+members = [
+  { ref = "QF", path = "CRYO/QF", tags = ["cryostat"] },
+  { ref = "D", path = "CRYO/D", tags = ["cryostat"] },
+  { ref = "QD", path = "CRYO/QD", tags = ["cryostat"] },
+  { ref = "D", path = "CRYO/D[2]", tags = ["cryostat"] },
+]
+x_offset = 0.0001

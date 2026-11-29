@@ -1,0 +1,95 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 0 failed, 2 errored, 0 broken.
+in expression starting at /tmp/machine_description_neighbour_controls.jl:3
+Literal labels and generated suffixes coexist: Error During Test at /tmp/machine_description_neighbour_controls.jl:8
+  Test threw exception
+  Expression: parse_machine(machine_toml(machine)) == machine
+  ArgumentError: machine snapshot: the text is not valid TOML: TOML Parser error:
+  none:24:-1 error: key already defined
+    [lattices.RING.elements."QF#2"]
+                                  ^ 
+  Stacktrace:
+   [1] _toml_parse_document(text::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1871
+   [2] parse_machine(text::String; tables::Nothing, receipt::Bool)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:346
+   [3] parse_machine(text::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:345
+   [4] top-level scope
+     @ /tmp/machine_description_neighbour_controls.jl:4
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [6] macro expansion
+     @ /tmp/machine_description_neighbour_controls.jl:5 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [8] macro expansion
+     @ /tmp/machine_description_neighbour_controls.jl:8 [inlined]
+   [9] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+  
+  caused by: TOML Parser error:
+  none:24:-1 error: key already defined
+    [lattices.RING.elements."QF#2"]
+                                  ^ 
+  Stacktrace:
+    [1] parse
+      @ ./toml_parser.jl:445 [inlined]
+    [2] parse
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/TOML/src/TOML.jl:86 [inlined]
+    [3] _toml_parse_document(text::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1868
+    [4] parse_machine(text::String; tables::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:346
+    [5] parse_machine(text::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:345
+    [6] top-level scope
+      @ /tmp/machine_description_neighbour_controls.jl:4
+    [7] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [8] macro expansion
+      @ /tmp/machine_description_neighbour_controls.jl:5 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [10] macro expansion
+      @ /tmp/machine_description_neighbour_controls.jl:8 [inlined]
+   [11] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Mixed saved-data versions assemble with source receipts: Error During Test at /tmp/machine_description_neighbour_controls.jl:10
+  Got exception outside of a @test
+  ArgumentError: Collection has multiple elements, must contain exactly 1 element
+  Stacktrace:
+    [1] _only
+      @ ./iterators.jl:1554 [inlined]
+    [2] only
+      @ ./iterators.jl:1545 [inlined]
+    [3] read_machine(::String, ::String; name::String, knob_root::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:332
+    [4] read_machine
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:308 [inlined]
+    [5] (::var"#2#3"{Lattice, Lattice})(dir::String)
+      @ Main /tmp/machine_description_neighbour_controls.jl:17
+    [6] mktempdir(fn::var"#2#3"{Lattice, Lattice}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+    [7] mktempdir(fn::Function, parent::String)
+      @ Base.Filesystem ./file.jl:932
+    [8] top-level scope
+      @ /tmp/machine_description_neighbour_controls.jl:4
+    [9] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [10] macro expansion
+      @ /tmp/machine_description_neighbour_controls.jl:11 [inlined]
+   [11] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [12] macro expansion
+      @ /tmp/machine_description_neighbour_controls.jl:13 [inlined]
+   [13] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [14] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [15] _start()
+      @ Base ./client.jl:550
+Test Summary:                                             | Error  Total   Time
+Machine description neighbour controls                    |     2      2  10.7s
+  Literal labels and generated suffixes coexist           |     1      1   6.1s
+  Mixed saved-data versions assemble with source receipts |     1      1   4.6s
+RNG of the outermost testset: Random.Xoshiro(0x2b7100476f380fed, 0x61ca42be338c4762, 0x984a2d4fff8cd465, 0x01bed577826b68e6, 0x567a8156988cea56)

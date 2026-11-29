@@ -1,0 +1,3 @@
+[ Info: CUDA SKIP: machine-description tracking and strong-strong nesting parity require a visible CUDA device
+Test Summary:                | Pass  Broken  Total   Time
+machine description targeted |  100       1    101  56.5s

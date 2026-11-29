@@ -1,0 +1,6 @@
+[lattices.ESR.lines.ESR]
+members = [
+  { ref = "FODO", path = "ESR/FODO" },
+  { ref = "FODO", path = "ESR/FODO[2]" },
+  { ref = "FODO", path = "ESR/FODO[3]" },
+]

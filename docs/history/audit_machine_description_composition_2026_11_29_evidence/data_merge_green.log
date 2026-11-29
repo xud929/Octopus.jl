@@ -1,0 +1,5 @@
+Precompiling packages...
+  26405.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+Test Summary:                                                                          | Pass  Total   Time
+Machine composition: complete-file data definitions compare their saved representation |    4      4  13.0s

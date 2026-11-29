@@ -1,0 +1,15 @@
+MEASURE final tracking: `taskset -c 0-3 /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native -J/cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so -g1 --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/profiling/benchmark_track_cpu.jl`
+tracking digest=0x941f6b6d13adb299 median_seconds=0.0284
+MEASURE final spectral: `taskset -c 0-3 /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native -J/cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so -g1 --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/profiling/benchmark_collide_cpu.jl`
+spectral digest=0x9955e12595615340 median_seconds=0.1633
+MEASURE final gaussian: `taskset -c 0-3 /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native -J/cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so -g1 --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/profiling/benchmark_collide_cpu.jl`
+gaussian digest=0xbc6256df63c5c4aa median_seconds=0.0156
+MEASURE final gaussian_pic: `taskset -c 0-3 /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native -J/cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so -g1 --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/profiling/benchmark_collide_cpu.jl`
+gaussian_pic digest=0x2f714dc00fe2421c median_seconds=0.0304
+MEASURE final pic: `taskset -c 0-3 /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native -J/cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so -g1 --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/profiling/benchmark_collide_cpu.jl`
+pic digest=0x68977ad298cffa12 median_seconds=0.0073
+PARITY gaussian exact; median ratio=1.04
+PARITY gaussian_pic exact; median ratio=1.037542662116041
+PARITY pic exact; median ratio=1.3035714285714286
+PARITY spectral exact; median ratio=1.0624593363695511
+PARITY tracking exact; median ratio=1.0035335689045937

@@ -1,0 +1,11 @@
+machine description parity: case=ws backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=3 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine
+initial coordinates (per beam, every run of every route): 36837a39fa81a7c7a628a7972c1178f2e21321bdaea7db6cf6686779a369e863
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) |
+|---|---|---|---|---|
+| tuple | 0.002497 | 0.002478 | 36888 | 7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815 |
+| control | 0.002423 | 0.002276 | 36888 | 7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815 |
+| lattice | 0.002676 | 0.002290 | 36904 | 7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815 |
+| machine | 0.002729 | 0.002354 | 36904 | 7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815 |
+
+PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine runs=3 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS

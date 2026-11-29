@@ -2885,6 +2885,58 @@ gdb prints the faulting frame once when it loads a core and the script took
 that line for the backtrace (fixed in `5a13035`). A failure-path instrument is
 read on a real failure, each line against the claim it makes, before it ships.
 
+## Saved data has a persistence consumer of its own
+
+The owner reopened the machine-description restrictions on 2026-11-29 after
+the weak-strong example had to reconstruct its IP point from flattened map
+fields. The new requirement is broader than an optics field: users choose
+named data to save, including beam initialization keywords, calculations
+that no longer match the lattice and other future structured values. Writing
+and reading are legitimate consumers; attached data need not be tracking
+configuration. Keep it separate from element parameters, preserve its type
+and content, and never interpret saving as a claim of physical validity.
+The implementation keeps these values in `Machine.data`; the weak-strong
+example now reads its saved optics and ordinary beam keyword tuple directly.
+Its initialization regression reproduces the original beam arrays exactly.
+The design is `design/machine_description_composition.md`; the controls,
+measurements and limits are in
+[`history/audit_machine_description_composition_2026_11_29.md`](history/audit_machine_description_composition_2026_11_29.md).
+
+Preserving a numeric field is different from reconstructing a record at the
+reader's arithmetic precision. A valid 256-bit coupled-optics record failed
+to load in a 128-bit scope because its normalization check rounded a small
+nonzero determinant to zero. The scalar decoder also inherited the reader's
+rounding mode. The saved-data boundary now parses with explicit nearest
+rounding and reconstructs optics in task-local scopes at saved precision,
+retaining the original fields. Controls failed on both mechanisms before
+the fixes; concurrent-read tests check each task's settings afterward.
+
+Retained structure introduces a second lifetime: the authored hierarchy can
+change after a task has admitted its leaf tuple. Keeping leaf override
+dictionaries live preserves ordinary magnet edits, but adding parent
+assembly state or replacing a retained line's entries cannot change that
+tuple's shape. Controls showed the old and rebuilt tasks tracking different
+maps. The existing task now refuses those changes on a compile-cache miss
+and asks for a rebuild. The check stays outside warm tracking; physical
+assemblies that were already present keep their existing recompile route.
+
+Seven PIC timing repeats initially suggested a 30% regression in this
+campaign, although the coordinates and luminosity were unchanged. Balanced
+old/new/new/old source runs with 21 repeats each gave pooled medians of
+6.85/6.48 ms and did not reproduce a consistent slowdown. The original
+5.6/7.3 ms medians remain in the record beside the follow-up controls. Keep
+the reference source, unchanged driver and raw repeats with a performance
+claim; overlapping ranges alone do not explain a suspicious median.
+
+An example that runs can still overstate its catalogue. This campaign's
+first full gate caught three name/declaration mismatches after both scripts
+had run successfully. The existing catalogue tripwire was the regression
+control: remove an unsupported type claim, show an artifact constructor
+explicitly, and name the saved optics type where the script explains its
+input. The correction and replacement gate live in
+[`history/audit_machine_description_composition_gate_followup_2026_11_29.md`](history/audit_machine_description_composition_gate_followup_2026_11_29.md);
+the first failed gate remains intact.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
@@ -2911,19 +2963,23 @@ Closed with reasons; reopen only if the stated condition changes.
   the Measured Lessons, and `docs/history/`; procedures live in
   `docs/guides/`, one guide per routing row. A fact that will age does not
   go in the entry point; a tripwire test replaces any hand-maintained count.
-- **Beam definitions and machine-level reference particles on the
+- **Automatic beam definitions and machine-level reference particles on the
   `Machine`** (owner decision 2026-11-26, R1 of
   `design/machine_description_followups.md`). The machine holds lattices
   and shared knob roots; a beam is a run object built on a
   `ReferenceParticle`, and each lattice carries its entrance reference.
   Reopen when a consumer needs a beam described by the machine; the beam
   receipt in the run artifact comes with it (the deferred row of
-  `todo.md`, 2026-11-27).
-- **Include directives, element templates and element libraries inside the
-  TOML snapshot** (owner decision 2026-11-26). The snapshot is the flat data
-  form (D2 and D13 of the machine description: pure data cannot abstract,
-  stored parameters only); abstraction lives in the Julia module, through
-  `include`, `using` a library module and the class form on the friendly
-  constructors (`design/machine_description_followups.md`, R10 to R12).
-  Reopen only if a hand-authored TOML workflow appears that the D17
-  translators do not cover.
+  `todo.md`, 2026-11-27). Superseded in part on 2026-11-29: user-selected
+  saved data, including beam keyword definitions, is authorised by
+  `design/machine_description_composition.md`. Tracking still constructs
+  the live beam, and the reference remains the lattice's.
+- **Element templates and libraries inside TOML** remain Julia abstractions,
+  through `include`, `using` a library module and the class form on friendly
+  constructors (`design/machine_description_followups.md`, R10 to R12,
+  owner decision 2026-11-26). That decision's separate prohibition on source
+  includes was reopened by the owner on 2026-11-29 for hand-authored files:
+  source includes and split export are implemented under
+  `design/machine_description_composition.md`. Resolved run snapshots stay
+  self-contained and preserve the selected line hierarchy; the TOML stores
+  explicit definitions and references, without a template language.

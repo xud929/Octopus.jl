@@ -1,0 +1,41 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /tmp/machine_description_format_control.jl:2
+Snapshot versions require integer tokens: Test Failed at /tmp/machine_description_format_control.jl:5
+  Expression: parse_machine(replace(text, "format = 1" => "format = " * token))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] macro expansion
+   @ /tmp/machine_description_format_control.jl:5 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] top-level scope
+   @ /tmp/machine_description_format_control.jl:3
+Snapshot versions require integer tokens: Test Failed at /tmp/machine_description_format_control.jl:5
+  Expression: parse_machine(replace(text, "format = 1" => "format = " * token))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] macro expansion
+   @ /tmp/machine_description_format_control.jl:5 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] top-level scope
+   @ /tmp/machine_description_format_control.jl:3
+Snapshot versions require integer tokens: Test Failed at /tmp/machine_description_format_control.jl:5
+  Expression: parse_machine(replace(text, "format = 1" => "format = " * token))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] macro expansion
+   @ /tmp/machine_description_format_control.jl:5 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] top-level scope
+   @ /tmp/machine_description_format_control.jl:3
+Test Summary:                            | Fail  Total  Time
+Snapshot versions require integer tokens |    3      3  4.4s
+RNG of the outermost testset: Random.Xoshiro(0xbb6145e57f92776f, 0x8679b53705f78ffd, 0x9db100c3da3cc7f1, 0x24eead1d02032b72, 0x65ca2528e2bf3f39)

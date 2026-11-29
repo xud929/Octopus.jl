@@ -1,0 +1,4 @@
+=== extracted: the Example core object answers with real scripts (legacy.jl) ===
+Test Summary:                                     | Pass  Total  Time
+the Example core object answers with real scripts |   84     84  0.5s
+=== extracted run finished; failed blocks: 0 ===

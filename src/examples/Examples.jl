@@ -70,6 +70,15 @@ demonstrates, and what it is a precedent FOR. Resolve an entry's script with
 function example_catalog()
     return AbstractExample[
         ReferenceExample(
+            "examples/machine_description.jl",
+            "Complete machine-description workflow: retained cells and physical assemblies, " *
+            "shared knobs and two lattices, generic saved optics/beam keywords/results, " *
+            "registered data codecs, include bundles and definition sources, recursive " *
+            "inspection and occurrence overrides, model comparison, CPU tracking and " *
+            "the self-contained machine embedded in the artifact. The companion TOML " *
+            "shows the complete output and its split source form.",
+            Type[Machine, Lattice, LinearOptics, ReferenceParticle, Beam, TrackingTask, RunArtifact]),
+        ReferenceExample(
             "examples/strong_strong_tracking.jl",
             "Crab-crossing electron-proton collision with two live beams through a " *
             "Poisson solver, the two rings declared as the lattices of one " *
@@ -123,20 +132,20 @@ function example_catalog()
             "examples/weak_strong_machine_description.jl",
             "The weak-strong crab-crossing case with its beam line and its " *
             "ReferenceParticle read from a TOML machine snapshot " *
-            "(examples/weak_strong_machine_description.toml, read_lattice), a " *
+            "(examples/weak_strong_machine_description.toml, read_machine), a " *
             "module that derives the run's Lattice from the file through " *
             "with_overrides -- a WhiteNoise rule on every active harmonic of " *
             "both crab cavities, each slot its own stream -- the strong beam " *
             "in its physics form (charge, npart), its kick and luminosity scales " *
             "derived at compile from the run's Beam and read back from the " *
             ":strong_beam_scale receipt, the weak Beam built from the file's " *
-            "reference and the IP LinearOptics point read off the one-turn " *
-            "map's stored parameters, and the TrackingTask run on the derived " *
+            "reference, saved IP LinearOptics and ordinary Beam keywords from Machine.data, " *
+            "and the TrackingTask run on the derived " *
             "lattice with a RunArtifact. The precedent for a lattice whose " *
             "definition of record is a file, for the module as the authoring " *
             "layer that derives what a run changes, and for checking that the " *
-            "artifact embeds the lattice that ran (read_machine(out) equal to " *
-            "the derived lattice); it offers the weak-strong example's four " *
+            "artifact embeds the derived machine and selected saved data " *
+            "(read_machine(out) equal to that machine); it offers the weak-strong example's four " *
             "execution modes, :multiprocess included. Its " *
             "noise-free reference run is the same file with both rms at zero.",
             Type[TrackingTask, Lattice, ReferenceParticle, LinearOptics, Beam,

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "catalogue_followup",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "test/run_extracted_testsets.jl",
+      "the Example core object answers with real scripts"
+    ],
+    "started_utc": "2026-11-29T20:43:16.438034+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-29T20:43:24.287128+00:00"
+  },
+  {
+    "name": "comprehensive_example_followup",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "examples/machine_description.jl"
+    ],
+    "started_utc": "2026-11-29T20:43:24.288510+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-29T20:44:41.955208+00:00"
+  }
+]

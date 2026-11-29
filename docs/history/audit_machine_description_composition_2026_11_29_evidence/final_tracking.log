@@ -1,0 +1,8 @@
+WS-BENCH rank=0 ranks=1 n_macro=32768 local_n=32768 turns/window=4 windows=5 julia_threads=4
+  rank 0 window 1: 0.0401 s/turn   gc 0.0%   util 74.8%   alloc 0.001 GiB/turn
+  rank 0 window 2: 0.0284 s/turn   gc 0.0%   util 92.5%   alloc 0.000 GiB/turn
+  rank 0 window 3: 0.0315 s/turn   gc 0.0%   util 85.3%   alloc 0.000 GiB/turn
+  rank 0 window 4: 0.0280 s/turn   gc 0.0%   util 91.6%   alloc 0.000 GiB/turn
+  rank 0 window 5: 0.0280 s/turn   gc 0.0%   util 93.7%   alloc 0.000 GiB/turn
+WS-RESULT rank=0 ranks=1 threads=4 n_macro=32768 s_per_turn_median=0.0284 min=0.0280 max=0.0401
+WS-DIGEST rank=0 0x941f6b6d13adb299  (after 22 total turns)

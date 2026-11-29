@@ -3,8 +3,8 @@ export write_machine, read_machine, read_lattice, machine_toml, parse_machine
 using InteractiveUtils: subtypes
 
 """
-    write_machine(path, machine::Machine) -> path
-    write_machine(path, lattice::Lattice) -> path
+    write_machine(path, machine::Machine; split=:none) -> path
+    write_machine(path, lattice::Lattice; split=:none) -> path
 
 Write the machine's snapshot, the data form of the machine description
 (design note `docs/design/machine_description.md`, decision D13), as a TOML
@@ -13,7 +13,34 @@ written as the implicit one-lattice machine (`Machine(lattice)`). The text is
 `machine_toml(machine)`; [`read_machine`](@ref) reads it back into an equal
 machine, and the registry-derived round trip is pinned per kind by the suite.
 
+`split=:none` writes a complete standalone snapshot. `split=:lattice` writes
+one fragment per lattice; `split=:section` separates its context, elements,
+hooks/markers and lines. Both use a format-2 entry manifest with relative
+includes. All content is encoded before publishing, each file is replaced
+individually, and the manifest is published last. Source include files are
+never edited implicitly.
+
 # The format
+
+Format 1 remains readable and is emitted for standalone machines without
+saved data. Format 2 adds a typed `[data]` table and the Octopus directive
+`include = ["magnets.toml", "cells.toml"]`. Includes can nest, resolve relative
+to the declaring file, and gather definitions before references and knobs
+are resolved. A canonical file loads once; missing files, cycles and
+conflicting definitions are refused with their sources. Identical definitions
+may be shared. Include order gives no overwrite priority; `members` gives
+placement order and `[machine].lattices` gives lattice order.
+
+`Machine.data` saves values the user selects: typed scalars, arrays, tuples,
+named tuples, dictionaries, `nothing`, `LinearOptics` records and registered
+structured types (`register_machine_data_type!`). It makes no freshness or
+physics-validity claim and does not configure a Beam implicitly. Ordinary
+dictionary keys such as `type` and `kind` round-trip unambiguously. Unknown
+types, functions and cycles are refused with a data path. Bulk floating
+arrays use the same verified sidecar as turn tables. A custom type's ordinary
+Julia equality/hash controls whole-machine equality; `machine_diff` compares
+the saved representation. This data codec is separate from the element rules
+below, which remain compatible with format 1.
 
 The file states what it is, never infers it from how a number is spelled:
 
@@ -196,21 +223,18 @@ since a number next to a formula is a stale hand copy), an exchange format
 for other codes (D17 reads those through tables of their own), or a Julia
 program. The run artifact embeds the text (D14): see `read(out, :machine)`.
 """
-function write_machine(path::AbstractString, machine::Machine)
-    tables = Dict{String,Any}()
-    text = machine_toml(machine, tables)
-    write(String(path), text)
-    isempty(tables) || _toml_write_tables(_toml_tables_path(path), tables)
-    return path
+function write_machine(path::AbstractString, machine::Machine; split::Symbol=:none)
+    return _write_machine_files(path, machine, split)
 end
-write_machine(path::AbstractString, lattice::Lattice) = write_machine(path, Machine(lattice))
+write_machine(path::AbstractString, lattice::Lattice; split::Symbol=:none) =
+    write_machine(path, Machine(lattice); split=split)
 
 """
     machine_toml(machine::Machine) -> String
     machine_toml(machine::Machine, tables::AbstractDict) -> String
 
 The snapshot text of [`write_machine`](@ref) without writing a file: the
-deterministic TOML document, byte-identical for equal machines. With the
+deterministic TOML document, byte-identical for the same stored representation. With the
 `tables` dictionary given, every bulk table the machine holds is stored in it
 under its SHA-256 hex digest (the writer's sidecar and the run artifact's
 `/machine_tables` group both read from such a dictionary), so a caller that
@@ -224,8 +248,8 @@ end
     read_machine(path; receipt=false) -> Machine
     read_machine(path; receipt=true) -> (machine, receipt)
 
-Read a snapshot written by [`write_machine`](@ref): the file at `path` and
-its sidecar of bulk tables when the text references one. The knobs the file
+Read a snapshot written by [`write_machine`](@ref): the file at `path`, its
+relative includes and their sidecars of bulk tables. The knobs the file
 declares are installed in the process's knob registry before the lattices are
 built (independent knobs first, then dependents in dependency order), under
 the rules of the format: a path already present with the same definition is
@@ -234,15 +258,12 @@ reference to a knob the file does not define is refused by name. With
 `receipt = true` the second value is a `NamedTuple` recording what was done:
 `format`, `declared` (the knob paths this call installed), `existing` (the
 paths already present with the same definition), `tables` (the digests
-loaded) and `lattices` (the names built). Every refusal names the table, the
-key and the remedy.
+loaded) and `lattices` (the names built), plus `files`, `source_hashes` and
+`sources`. Use `source_location(receipt, "lattices.HSR.elements.QF")` to locate
+a definition. Every refusal names its context and remedy.
 """
 function read_machine(path::AbstractString; receipt::Bool=false)
-    isfile(path) || throw(ArgumentError("machine snapshot: no file at $(repr(String(path)))"))
-    text = read(String(path), String)
-    digests = _toml_referenced_digests(_toml_parse_document(text))
-    tables = isempty(digests) ? nothing : _toml_read_tables(_toml_tables_path(path), digests)
-    return parse_machine(text; tables=tables, receipt=receipt)
+    return _read_machine_file(path; receipt=receipt)
 end
 
 """
@@ -252,10 +273,9 @@ end
 The one lattice of a one-lattice snapshot (`write_machine(path, lattice)`
 writes one): [`read_machine`](@ref) on the file, under its knob rules and
 refusals, then the lattice it holds. A file holding several lattices is
-refused by name, listing them, with `read_machine(path)[:NAME]` as the remedy
-(R10 of `docs/design/machine_description_followups.md`, 2026-11-26: the
-multi-file description is a Julia module reading one one-lattice snapshot
-per file and assembling the `Machine` itself).
+refused by name, listing them, with `read_machine(path)[:NAME]` as the remedy.
+Machine-level saved data is retrieved through `read_machine`, not this
+lattice-only return value. Includes follow the file reader's normal rules.
 """
 function read_lattice(path::AbstractString; receipt::Bool=false)
     machine, rcpt = read_machine(path; receipt=true)
@@ -280,8 +300,11 @@ gathered in `Machine(name; lattices, knob_root)` -- `name` required (the files
 each name their own machine; the facility's is yours to give), `knob_root`
 the shared roots as on `Machine`, a lattice name appearing twice refused by
 name as `Machine` refuses it. With `receipt = true` the second value is the
-union of the files' receipts: `format`, `declared`, `existing`, `tables`,
-`lattices` and `files`. The probe of R10 (the follow-ups note, section 4): the
+union of the files' receipts: `format` (the highest version), `formats` (one
+per input), `declared`, `existing`, `tables`, `lattices`, canonical `files`,
+`sources` and `source_hashes`. Saved data keys merge only when their values
+have identical saved representations, including types and precision; the
+first definition is retained and conflicts name both files. The probe of R10 (the follow-ups note, section 4): the
 shipped strong-strong machine written as two one-lattice files and read back
 this way is `==` to the original and its `machine_toml` byte-identical.
 """
@@ -292,19 +315,42 @@ function read_machine(path1::AbstractString, path2::AbstractString, paths::Abstr
         "read_machine(paths...): the machine assembled from several snapshot files needs a " *
         "`name` (each file names its own machine; give the facility's: read_machine(paths...; " *
         "name = \"EIC\"))"))
-    files = String[String(path1), String(path2), String.(paths)...]
+    inputs = String[String(path1), String(path2), String.(paths)...]
+    files = String[]
+    sources = Dict{String,NamedTuple}()
+    source_hashes = Dict{String,String}()
     lattices = Lattice[]
+    data = Dict{Symbol,Any}()
+    data_origins = Dict{Symbol,String}()
     declared, existing, tables, lattice_names, formats = Symbol[], Symbol[], String[], String[], Int[]
-    for file in files
+    for file in inputs
         machine, r = read_machine(file; receipt=true)
+        for (key, value) in machine.data
+            if haskey(data, key)
+                _machine_saved_value_text(data[key], key) == _machine_saved_value_text(value, key) ||
+                    throw(ArgumentError("read_machine(paths...): conflicting saved data key $(repr(key)) " *
+                        "in $(repr(data_origins[key])) and $(repr(file))"))
+            else
+                data[key] = value
+                data_origins[key] = file
+            end
+        end
         append!(lattices, collect(machine))
         append!(declared, r.declared); append!(existing, r.existing); append!(tables, r.tables)
         append!(lattice_names, r.lattices); push!(formats, r.format)
+        append!(files, r.files)
+        merge!(source_hashes, r.source_hashes)
+        for (path, location) in r.sources
+            if !haskey(sources, path) || location.file < sources[path].file
+                sources[path] = location
+            end
+        end
     end
-    machine = Machine(String(name); lattices=Tuple(lattices), knob_root=knob_root)
+    machine = Machine(String(name); lattices=Tuple(lattices), knob_root=knob_root, data=data)
     receipt || return machine
-    return machine, (format=only(unique(formats)), declared=declared, existing=existing,
-                     tables=unique(tables), lattices=lattice_names, files=files)
+    return machine, (format=maximum(formats), formats=formats, declared=declared, existing=existing,
+                     tables=unique(tables), lattices=lattice_names, files=unique(files),
+                     sources=sources, source_hashes=source_hashes)
 end
 
 """
@@ -318,14 +364,23 @@ this (`read_machine(::TaskOutput)`).
 """
 function parse_machine(text::AbstractString; tables=nothing, receipt::Bool=false)
     doc = _toml_parse_document(text)
+    haskey(doc, "include") && throw(ArgumentError(
+        "machine snapshot: parse_machine reads self-contained text; use read_machine(path) to resolve includes relative to its file"))
+    return _parse_machine_document(doc; tables=tables, receipt=receipt)
+end
+
+_supported_machine_format(value) = value isa Integer && !(value isa Bool) && value in (1, 2)
+
+function _parse_machine_document(doc; tables=nothing, receipt::Bool=false)
     top = _TomlContext(Float64, tables, String[])
     for key in sort!(collect(String, keys(doc)))
-        key in ("format", "machine", "knobs", "lattices") || _toml_refuse(top,
-            "unknown top-level key $(repr(key)); a snapshot holds format, [machine], [knobs.*] and [lattices.*]")
+        key in ("format", "machine", "knobs", "lattices", "data") || _toml_refuse(top,
+            "unknown top-level key $(repr(key)); a snapshot holds format, [machine], [knobs.*], [lattices.*] and optional [data]")
     end
-    haskey(doc, "format") || _toml_refuse(top, "the snapshot states no `format`; this reader reads format = 1")
+    haskey(doc, "format") || _toml_refuse(top, "the snapshot states no `format`; this reader reads format = 1 or 2")
     fmt = doc["format"]
-    fmt == 1 || _toml_refuse(top, "unknown snapshot format $(repr(fmt)); this reader reads format = 1")
+    _supported_machine_format(fmt) || _toml_refuse(top, "unknown snapshot format $(repr(fmt)); this reader reads integer format = 1 or 2")
+    haskey(doc, "data") && fmt != 2 && _toml_refuse(top, "saved [data] requires format = 2")
     haskey(doc, "machine") || _toml_refuse(top, "the snapshot has no [machine] table")
     mt = doc["machine"]
     mctx = _toml_at(top, "machine")
@@ -359,7 +414,8 @@ function parse_machine(text::AbstractString; tables=nothing, receipt::Bool=false
         push!(lattices, _toml_decode_lattice(name, t, lctx))
     end
     machine = Machine(String(mt["name"]); lattices=Tuple(lattices),
-                      knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots))
+                      knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots),
+                      data=_decode_machine_data(doc, tables))
     receipt || return machine
     return machine, (format=Int(fmt), declared=declared, existing=existing,
                      tables=_toml_referenced_digests(doc), lattices=String[String(n) for n in names])
@@ -391,6 +447,8 @@ end
 _TomlContext(; numeric_type::Type=Float64, tables=Dict{String,Any}()) =
     _TomlContext(numeric_type, tables, String[])
 
+const _MACHINE_INPUT_SOURCES = Base.ScopedValues.ScopedValue{Union{Nothing,Dict{String,NamedTuple}}}(nothing)
+
 """
     _toml_at(ctx::_TomlContext, segment::AbstractString) -> _TomlContext
 
@@ -406,9 +464,21 @@ _toml_at(ctx::_TomlContext, segment::AbstractString) =
 Throw the codec's `ArgumentError`: `machine snapshot: at <where>: <message>`,
 every refusal through one door so the messages share their form.
 """
-_toml_refuse(ctx::_TomlContext, message::AbstractString) =
+function _toml_refuse(ctx::_TomlContext, message::AbstractString)
+    sources = _MACHINE_INPUT_SOURCES[]
+    suffix = ""
+    if sources !== nothing
+        for n in length(ctx.where):-1:1
+            key = _source_key(ctx.where[1:n])
+            haskey(sources, key) || continue
+            origin = sources[key]
+            suffix = "\nSource: $(origin.file) [$(origin.table)]"
+            break
+        end
+    end
     throw(ArgumentError("machine snapshot: at " * (isempty(ctx.where) ? "the top level" : join(ctx.where, ".")) *
-                        ": " * String(message)))
+                        ": " * String(message) * suffix))
+end
 
 """
     _toml_store_table!(ctx::_TomlContext, offsets::AbstractVector) -> String
@@ -1046,10 +1116,22 @@ names exactly one object.
 function _toml_ids(lattice::Lattice)
     ids = IdDict{Any,String}()
     counts = Dict{String,Int}()
-    for obj in _toml_placed_objects(getfield(lattice, :line))
+    objects = _toml_placed_objects(getfield(lattice, :line))
+    labels = Set(_entry_label(obj) for obj in objects)
+    used = Set{String}()
+    for obj in objects
         label = _entry_label(obj)
-        n = _next_ordinal!(counts, label)
-        ids[obj] = n == 1 ? label : "$(label)#$(n)"
+        n = get(counts, label, 0) + 1
+        candidate = n == 1 ? label : "$(label)#$(n)"
+        # Reserve literal labels before assigning generated suffixes. Otherwise
+        # two objects named QF and a literal QF#2 emit the same TOML table.
+        while candidate in used || (n > 1 && candidate in labels)
+            n += 1
+            candidate = "$(label)#$(n)"
+        end
+        counts[label] = n
+        ids[obj] = candidate
+        push!(used, candidate)
     end
     return ids
 end
@@ -1762,8 +1844,10 @@ function _toml_document(machine::Machine, tables)
     machine_tbl = _TomlBlock("name" => getfield(machine, :name),
                              "knob_roots" => Any[String(r) for r in getfield(machine, :knob_roots)],
                              "lattices" => Any[getfield(l, :name) for l in getfield(machine, :lattices)])
-    return _TomlBlock("format" => 1, "machine" => machine_tbl, "knobs" => _toml_knobs_table(roots),
-                      "lattices" => lattices)
+    document = _TomlBlock("format" => (isempty(machine.data) ? 1 : 2), "machine" => machine_tbl,
+                         "knobs" => _toml_knobs_table(roots), "lattices" => lattices)
+    isempty(machine.data) || push!(document.pairs, "data" => _encode_machine_data(machine, tables))
+    return document
 end
 
 """
@@ -1803,7 +1887,16 @@ function _toml_read_tables(path::AbstractString, digests::AbstractVector)
 end
 function _toml_referenced_digests(doc)
     out = String[]
-    _toml_collect_digests!(out, doc)
+    for (key, value) in doc
+        # [data] is the user's namespace, not an encoded object: a top-level
+        # data.sha256 is ordinary text. Each value beneath it is unambiguous
+        # tagged data, so actual bulk arrays still use the shared collector.
+        if key == "data" && value isa AbstractDict
+            foreach(v -> _toml_collect_digests!(out, v), values(value))
+        else
+            _toml_collect_digests!(out, value)
+        end
+    end
     return sort!(unique!(out))
 end
 function _toml_collect_digests!(out, x)

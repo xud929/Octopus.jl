@@ -1,0 +1,22 @@
+{
+  "lane": "full",
+  "threads": 4,
+  "exit_code": 0,
+  "test_summary_rows": 544,
+  "passed_assertions": 159206,
+  "broken_or_skipped_markers": 94,
+  "source_doc_inputs_unchanged": true,
+  "machine_composition": {
+    "testsets": 21,
+    "passed": 192,
+    "cuda_skipped": 1
+  },
+  "cuda": "not verified: no visible device",
+  "mpi": "real multi-rank execution not verified: child launcher socket creation denied",
+  "excluded_profilers": [
+    "profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)",
+    "profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks"
+  ],
+  "expected_broken": "Two pre-existing assertions in Misalignment maps; remaining markers documented in full_gate_skips.md",
+  "gate_input_manifest_sha256": "f10cefab70a5008f0d29a61d075f06f1d7ccef56ec4dfc07271cf7558634ba95"
+}

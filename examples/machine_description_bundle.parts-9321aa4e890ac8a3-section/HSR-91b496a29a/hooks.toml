@@ -1,0 +1,4 @@
+[lattices.HSR.hooks.SCHEDULEDOBSERVER]
+type = "ScheduledObserver"
+observer = { type = "MomentObserver", moments = ["m100000", "m010000", "m001000", "m000100", "m000010", "m000001", "m200000", "m110000", "m101000", "m100100", "m100010", "m100001", "m020000", "m011000", "m010100", "m010010", "m010001", "m002000", "m001100", "m001010", "m001001", "m000200", "m000110", "m000101", "m000020", "m000011", "m000002"], name = "proton" }
+schedule = { type = "AlwaysSchedule" }

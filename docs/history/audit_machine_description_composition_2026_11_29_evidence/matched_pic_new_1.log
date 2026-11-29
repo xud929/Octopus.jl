@@ -1,0 +1,32 @@
+solver=pic rank=0 ranks=1 n_ele=8192 n_pro=4096 local_ele=8192 slices=3 grid=16 julia_threads=4
+  rank 0 collide 0.1010 s   gc 0.0000 s (0.0%)   cpu 0.1 s   util 24.8%   alloc 0.005 GiB
+  rank 0 collide 0.0087 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 28.6%   alloc 0.001 GiB
+  rank 0 collide 0.0072 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 34.8%   alloc 0.001 GiB
+  rank 0 collide 0.0070 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 35.6%   alloc 0.001 GiB
+  rank 0 collide 0.0080 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 62.3%   alloc 0.001 GiB
+  rank 0 collide 0.0071 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 35.2%   alloc 0.001 GiB
+  rank 0 collide 0.0069 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 72.9%   alloc 0.001 GiB
+  rank 0 collide 0.0064 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 38.9%   alloc 0.001 GiB
+  rank 0 collide 0.0065 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 38.3%   alloc 0.001 GiB
+  rank 0 collide 0.0068 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 36.9%   alloc 0.001 GiB
+  rank 0 collide 0.0064 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 39.3%   alloc 0.001 GiB
+  rank 0 collide 0.0067 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 37.1%   alloc 0.001 GiB
+  rank 0 collide 0.0065 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 38.7%   alloc 0.001 GiB
+  rank 0 collide 0.0067 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 37.3%   alloc 0.001 GiB
+  rank 0 collide 0.0063 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 39.6%   alloc 0.001 GiB
+  rank 0 collide 0.0064 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 78.7%   alloc 0.001 GiB
+  rank 0 collide 0.0063 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 39.8%   alloc 0.001 GiB
+  rank 0 collide 0.0062 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 0.0%   alloc 0.001 GiB
+  rank 0 collide 0.0063 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 39.6%   alloc 0.001 GiB
+  rank 0 collide 0.0061 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 40.7%   alloc 0.001 GiB
+  rank 0 collide 0.0065 s   gc 0.0000 s (0.0%)   cpu 0.0 s   util 76.8%   alloc 0.001 GiB
+MEDIAN 0.0065 s   min 0.0061   max 0.1010
+luminosity = 9.7958382424002555e+29
+DIGEST 0x68977ad298cffa12   (repeats agree: true)
+PIC-CONTROL-RAW-TOML-BEGIN
+allocated_bytes = [5239896, 1464752, 1464592, 1464816, 1464752, 1464624, 1464848, 1464464, 1464592, 1464816, 1465040, 1464624, 1464720, 1464912, 1464976, 1464688, 1464656, 1464560, 1464912, 1464976, 1465488]
+digests = ["68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12", "68977ad298cffa12"]
+gc_seconds = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+luminosities = [9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29, 9.795838242400256e29]
+seconds = [0.100962127, 0.008738771, 0.007185404, 0.007029514, 0.008020241, 0.007093406, 0.006861799, 0.006423659, 0.006531802, 0.006773149, 0.006360282, 0.006732065, 0.006460248, 0.006710156, 0.006316578, 0.006355808, 0.006285512, 0.006170697, 0.006319678, 0.00614374, 0.006510322]
+PIC-CONTROL-RAW-TOML-END

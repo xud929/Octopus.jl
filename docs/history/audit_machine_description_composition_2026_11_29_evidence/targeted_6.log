@@ -1,0 +1,10 @@
+Precompiling packages...
+  29329.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 33 seconds. 156 already precompiled.
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (0), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+[ Info: CUDA SKIP: machine-description tracking and strong-strong nesting parity require a visible CUDA device
+Test Summary:                | Pass  Broken  Total   Time
+machine description targeted |  109       1    110  58.5s

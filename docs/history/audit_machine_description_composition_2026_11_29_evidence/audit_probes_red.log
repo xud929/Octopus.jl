@@ -1,0 +1,366 @@
+AUDIT PROBE U1_probes.jl
+U1-1 existing_task=([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]) fresh_task=([8.000000640000075e-5], [0.0004], [0.0], [0.0], [-1.6000001920000254e-8], [0.0])
+U1-1 equal=false
+U1-2 inplace=ArgumentError: element kind :line has no parameter expand; valid parameters: L, entries, misalign_convention, name, numeric_type, ref_tilt, tilt, x_offset, x_pitch, y_offset, y_pitch, z_offset. A placement override lands on a declared parameter or a placement key (x_offset, y_offset, z_offset, x_pitch, y_pitch, tilt, misalign_convention, ref_tilt), the keys the spec route (spec.expand = ...) takes too; for out-of-schema metadata use set_param!(spec, :expand, value) on the spec, which every placement reads.
+U1-2 derived=ACCEPTED; stored expand=false
+U1-3 expanded children=2 kinds=[:line, :line] leaves=4
+U1-4 placement paths=["R/CELL/Q", "R/CELL[2]/Q"]
+U1-4 knob report:
+Knob-driven parameters (2 site(s); registry view: knob_report()):
+
+By knob:
+  mdc_audit_u1.k1 = 1.0
+    CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)
+    CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)
+
+By site:
+  CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)  [knobs: mdc_audit_u1.k1]
+  CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)  [knobs: mdc_audit_u1.k1]
+U1-5 flat order=["D", "Q", "D", "Q"]
+U1-5 nested order=["Q", "D", "Q", "D"]
+U1-5 flat=([3.2479999939673704e-5], [-5.759999998208e-5], [0.0], [0.0], [-1.451776001963127e-9], [0.0]) nested=([-2.5120000137957784e-5], [-5.759999998208e-5], [0.0], [0.0], [-3.1106560050587596e-9], [0.0]) equal=false
+AUDIT PROBE U2_probe.jl
+U2_BIGFLOAT_SAME numeric_type=LinearOptics{BigFloat} beta_fields_equal=true machine_equal=false machine_diff_count=0
+BigFloat optics preserve content and per-value precision: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:33
+  Expression: model == same_precision
+   Evaluated: Machine("RING": 1 lattice RING (1 placement), no shared knob roots) == Machine("RING": 1 lattice RING (1 placement), no shared knob roots)
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+U2_BIGFLOAT_NARROW original_precision=256 decoded_precision=128 numeric_fields_equal=false machine_diff_count=32
+BigFloat optics preserve content and per-value precision: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:43
+  Expression: precision(decoded.twiss.beta[1]) == precision(original.twiss.beta[1])
+   Evaluated: 128 == 256
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:43 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+BigFloat optics preserve content and per-value precision: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:44
+  Expression: isequal(decoded.twiss.beta, original.twiss.beta)
+   Evaluated: isequal((1.234567890123456789012345678901234567889, 2.234567890123456789012345678901234567889, 3.234567890123456789012345678901234567889), (1.234567890123456789012345678901234567890123456789012345678899999999999999999992, 2.234567890123456789012345678901234567890123456789012345678899999999999999999992, 3.234567890123456789012345678901234567890123456789012345678899999999999999999992))
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:44 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+BigFloat optics preserve content and per-value precision: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:45
+  Expression: isequal(decoded.mu, original.mu)
+   Evaluated: isequal((1.234567890123456789012345678901234567889, 0.6172839450617283945061728394506172839446, 0.4115226300411522630041152263004115226302), (1.234567890123456789012345678901234567890123456789012345678899999999999999999992, 0.6172839450617283945061728394506172839450617283945061728394499999999999999999959, 0.4115226300411522630041152263004115226300411522630041152262999999999999999999987))
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:45 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+BigFloat optics preserve content and per-value precision: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:46
+  Expression: isequal(decoded.s, original.s)
+   Evaluated: isequal(1.234567890123456789012345678901234567889, 1.234567890123456789012345678901234567890123456789012345678899999999999999999992)
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:46 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Tagged payloads refuse unknown entry keys and wrong Char types: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:52
+  Expression: parse_machine(u2_text(dict_bad))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:49 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:52 [inlined]
+U2_BAD_CHAR decoded_type=Int64 decoded_value=7
+Tagged payloads refuse unknown entry keys and wrong Char types: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:58
+  Expression: parse_machine(u2_text(char_bad))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:49 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:58 [inlined]
+U2_CUSTOM_VECTOR encode_calls=0 restored_type=Vector{Float64}
+Exact custom-container registrations are effective: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:73
+  Expression: encoded[] == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:61 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:73 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Exact custom-container registrations are effective: Test Failed at /tmp/octopus_mdc_audit/U2_probe.jl:74
+  Expression: restored.data[:custom] isa U2AuditVector
+   Evaluated: [1.0, 2.0] isa U2AuditVector
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:61 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_probe.jl:74 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                    | Pass  Fail  Total  Time
+U2 saved-data audit probes                                       |    4     9     13  9.3s
+  BigFloat optics preserve content and per-value precision       |    3     5      8  8.2s
+  Tagged payloads refuse unknown entry keys and wrong Char types |          2      2  0.8s
+  Exact custom-container registrations are effective             |    1     2      3  0.3s
+RNG of the outermost testset: Random.Xoshiro(0xd9dfb1c2beca02b3, 0x1535aaf408497f51, 0xa98782f0a413e0cf, 0x4eeda40440843cfe, 0x91a5bd6fcfa78fa3)
+PROBE ERROR U2_probe.jl: LoadError: Some tests did not pass: 4 passed, 9 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U2_probe.jl:13
+AUDIT PROBE U3_probes.jl
+U3-1_EQUAL_READ_MODELS true
+U3-1_DIFF_COUNT 3
+(path = "lattices.RING.elements.QF.k1", change = :added, before = nothing, after = 1.0)
+(path = "lattices.RING.elements.QF.kn[1]", change = :removed, before = 0.0, after = nothing)
+(path = "lattices.RING.elements.QF.kn[2]", change = :removed, before = 1.0, after = nothing)
+accepted strength aliases do not become model differences: Test Failed at /tmp/octopus_mdc_audit/U3_probes.jl:28
+  Expression: isempty(changes)
+   Evaluated: isempty(NamedTuple[(path = "lattices.RING.elements.QF.k1", change = :added, before = nothing, after = 1.0), (path = "lattices.RING.elements.QF.kn[1]", change = :removed, before = 0.0, after = nothing), (path = "lattices.RING.elements.QF.kn[2]", change = :removed, before = 1.0, after = nothing)])
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#24#25"{Machine})(dir::String)
+   @ Main /tmp/octopus_mdc_audit/U3_probes.jl:28
+ [3] mktempdir(fn::var"#24#25"{Machine}, parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:10
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:11 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [9] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:13 [inlined]
+accepted strength aliases do not become model differences: Test Failed at /tmp/octopus_mdc_audit/U3_probes.jl:29
+  Expression: isempty(machine_diff(authoring, b))
+   Evaluated: isempty(NamedTuple[(path = "lattices.RING.elements.QF.k1", change = :removed, before = 1.0, after = nothing), (path = "lattices.RING.elements.QF.kn[1]", change = :added, before = nothing, after = 0.0), (path = "lattices.RING.elements.QF.kn[2]", change = :added, before = nothing, after = 1.0)])
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#24#25"{Machine})(dir::String)
+   @ Main /tmp/octopus_mdc_audit/U3_probes.jl:29
+ [3] mktempdir(fn::var"#24#25"{Machine}, parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:10
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:11 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [9] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:13 [inlined]
+U3-2_ERROR ArgumentError: machine snapshot: at lattices.RING.elements.Z.BAD.L: a bare string "bad length" where the kind declares Real; write the number as a TOML number (0.6, not "0.6"), or a knob expression as { expr = "..." }
+Source: /tmp/jl_P3noZX/a.toml [lattices.RING.elements]
+dotted definition errors name their actual source fragment: Test Failed at /tmp/octopus_mdc_audit/U3_probes.jl:56
+  Expression: startswith(source.captures[1], realpath(file_b))
+   Evaluated: startswith("/tmp/jl_P3noZX/a.toml [lattices.RING.elements]", "/tmp/jl_P3noZX/b.toml")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#26#27"{Dict{String, Any}, Dict{String, Any}})(dir::String)
+   @ Main /tmp/octopus_mdc_audit/U3_probes.jl:56
+ [3] mktempdir(fn::var"#26#27"{Dict{String, Any}, Dict{String, Any}}, parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:10
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:33 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [9] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_probes.jl:40 [inlined]
+Test Summary:                                                | Pass  Fail  Total  Time
+U3 file composition leads                                    |    3     3      6  4.2s
+  accepted strength aliases do not become model differences  |    1     2      3  2.9s
+  dotted definition errors name their actual source fragment |    2     1      3  1.3s
+RNG of the outermost testset: Random.Xoshiro(0xd9dfb1c2beca02b3, 0x1535aaf408497f51, 0xa98782f0a413e0cf, 0x4eeda40440843cfe, 0x91a5bd6fcfa78fa3)
+PROBE ERROR U3_probes.jl: LoadError: Some tests did not pass: 3 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U3_probes.jl:9
+AUDIT PROBE U3_sha_key_probe.jl
+U3-3_REFERENCED_DIGESTS ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+U3 ordinary top-level saved sha256 is not a bulk reference: Test Failed at /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:11
+  Expression: isempty(references)
+   Evaluated: isempty(["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"])
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:11 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+U3 ordinary top-level saved sha256 is not a bulk reference: Error During Test at /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:3
+  Got exception outside of a @test
+  KeyError: key "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" not found
+  Stacktrace:
+    [1] getindex(h::Dict{String, Any}, key::String)
+      @ Base ./dict.jl:477
+    [2] (::Octopus.var"#_publish_machine_file##0#_publish_machine_file##1"{Dict{String, Any}})(d::String)
+      @ Octopus ./none:-1
+    [3] iterate
+      @ ./generator.jl:48 [inlined]
+    [4] grow_to!(dest::Dict{Any, Any}, itr::Base.Generator{Vector{String}, Octopus.var"#_publish_machine_file##0#_publish_machine_file##1"{Dict{String, Any}}})
+      @ Base ./abstractdict.jl:595
+    [5] dict_with_eltype
+      @ ./abstractdict.jl:649 [inlined]
+    [6] Dict
+      @ ./dict.jl:117 [inlined]
+    [7] _publish_machine_file(path::String, text::String, tables::Dict{String, Any})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/files.jl:161
+    [8] _write_machine_files(path::String, machine::Machine, split::Symbol)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/files.jl:186
+    [9] #write_machine#1322
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:227 [inlined]
+   [10] write_machine
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:226 [inlined]
+   [11] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:929 [inlined]
+   [12] (::var"#29#30"{Machine, String})(dir::String)
+      @ Main /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:15
+   [13] mktempdir(fn::var"#29#30"{Machine, String}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+   [14] mktempdir(fn::Function, parent::String)
+      @ Base.Filesystem ./file.jl:932
+   [15] top-level scope
+      @ /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:4
+   [16] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [17] macro expansion
+      @ /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:12 [inlined]
+   [18] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [19] top-level scope
+      @ /tmp/octopus_mdc_audit/run_probes.jl:6
+   [20] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [21] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [22] _start()
+      @ Base ./client.jl:550
+Test Summary:                                              | Pass  Fail  Error  Total  Time
+U3 ordinary top-level saved sha256 is not a bulk reference |    1     1      1      3  0.9s
+RNG of the outermost testset: Random.Xoshiro(0xd9dfb1c2beca02b3, 0x1535aaf408497f51, 0xa98782f0a413e0cf, 0x4eeda40440843cfe, 0x91a5bd6fcfa78fa3)
+PROBE ERROR U3_sha_key_probe.jl: LoadError: Some tests did not pass: 1 passed, 1 failed, 1 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U3_sha_key_probe.jl:3
+AUDIT PROBE U3_syntax_source_probe.jl
+U3-4_ERROR ArgumentError: machine snapshot: the text is not valid TOML: TOML Parser error:
+none:2:0 error: invalid bare key character: '\n'
+  [unterminated
+               ^
+U3 malformed included TOML names its source: Test Failed at /tmp/octopus_mdc_audit/U3_syntax_source_probe.jl:16
+  Expression: occursin(basename(broken), message)
+   Evaluated: occursin("broken_fragment.toml", "ArgumentError: machine snapshot: the text is not valid TOML: TOML Parser error:\nnone:2:0 error: invalid bare key character: '\\n'\n  [unterminated\n               ^")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#32#33")(dir::String)
+   @ Main /tmp/octopus_mdc_audit/U3_syntax_source_probe.jl:16
+ [3] mktempdir(fn::var"#32#33", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_syntax_source_probe.jl:4
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_syntax_source_probe.jl:4 [inlined]
+Test Summary:                               | Pass  Fail  Total  Time
+U3 malformed included TOML names its source |    1     1      2  0.1s
+RNG of the outermost testset: Random.Xoshiro(0xd9dfb1c2beca02b3, 0x1535aaf408497f51, 0xa98782f0a413e0cf, 0x4eeda40440843cfe, 0x91a5bd6fcfa78fa3)
+PROBE ERROR U3_syntax_source_probe.jl: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U3_syntax_source_probe.jl:3

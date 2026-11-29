@@ -1,0 +1,155 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 1 errored, 0 broken.
+in expression starting at /tmp/machine_description_bigfloat_context_probe.jl:3
+Coupled record validation uses saved precision: Error During Test at /tmp/machine_description_bigfloat_context_probe.jl:10
+  Got exception outside of a @test
+  ArgumentError: machine snapshot: at data.point.LinearOptics.[1]: invalid saved value: ArgumentError: EdwardsTengTwiss: 1 + det R must be positive for a real normaliser lambda = 1/sqrt(1 + det R) (theory note (T3)); got det R = -1.0 from R = (1.0, 0.0, 0.0, -0.9999999999999999999999999999999999999999999999999999999999993776984722138858293)
+  Stacktrace:
+    [1] _toml_refuse(ctx::Octopus._TomlContext, message::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:479
+    [2] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:145
+    [3] (::Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext})(::Tuple{Int64, Dict{String, Any}})
+      @ Octopus ./none:-1
+    [4] iterate
+      @ ./generator.jl:48 [inlined]
+    [5] collect(itr::Base.Generator{Base.Iterators.Enumerate{Vector{Any}}, Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext}})
+      @ Base ./array.jl:790
+    [6] _totuple
+      @ ./tuple.jl:488 [inlined]
+    [7] Tuple(itr::Base.Generator{Base.Iterators.Enumerate{Vector{Any}}, Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext}})
+      @ Base ./tuple.jl:454
+    [8] _decode_saved_value_impl(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:182
+    [9] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:141
+   [10] _decode_saved_value_impl(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:217
+   [11] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:141
+   [12] (::Octopus.var"#_decode_machine_data##0#_decode_machine_data##1"{Octopus._TomlContext})(::Pair{String, Any})
+      @ Octopus ./none:-1
+   [13] iterate
+      @ ./generator.jl:48 [inlined]
+   [14] Dict{Symbol, Any}(kv::Base.Generator{Dict{String, Any}, Octopus.var"#_decode_machine_data##0#_decode_machine_data##1"{Octopus._TomlContext}})
+      @ Base ./dict.jl:93
+   [15] _decode_machine_data(doc::Dict{String, Any}, tables::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:238
+   [16] _parse_machine_document(doc::Dict{String, Any}; tables::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:416
+   [17] _parse_machine_document
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:374 [inlined]
+   [18] parse_machine(text::String; tables::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:369
+   [19] parse_machine
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:365 [inlined]
+   [20] (::var"#6#7"{String})()
+      @ Main /tmp/machine_description_bigfloat_context_probe.jl:13
+   [21] setprecision(f::var"#6#7"{String}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+   [22] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+   [23] top-level scope
+      @ /tmp/machine_description_bigfloat_context_probe.jl:4
+   [24] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [25] macro expansion
+      @ /tmp/machine_description_bigfloat_context_probe.jl:11 [inlined]
+   [26] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [27] macro expansion
+      @ /tmp/machine_description_bigfloat_context_probe.jl:12 [inlined]
+   [28] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [29] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [30] _start()
+      @ Base ./client.jl:550
+  
+  caused by: ArgumentError: EdwardsTengTwiss: 1 + det R must be positive for a real normaliser lambda = 1/sqrt(1 + det R) (theory note (T3)); got det R = -1.0 from R = (1.0, 0.0, 0.0, -0.9999999999999999999999999999999999999999999999999999999999993776984722138858293)
+  Stacktrace:
+    [1] EdwardsTengTwiss{BigFloat}(beta::Tuple{BigFloat, BigFloat, BigFloat}, alpha::Tuple{BigFloat, BigFloat, BigFloat}, R::NTuple{4, BigFloat}, form::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/LinearOptics.jl:138
+    [2] (::Octopus.var"#1400#1401")(d::@NamedTuple{numeric_type::DataType, beta::Tuple{BigFloat, BigFloat, BigFloat}, alpha::Tuple{BigFloat, BigFloat, BigFloat}, R::NTuple{4, BigFloat}, form::Int64})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:243
+    [3] _decode_saved_value_impl(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:218
+    [4] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:141
+    [5] (::Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext})(::Tuple{Int64, Dict{String, Any}})
+      @ Octopus ./none:-1
+    [6] iterate
+      @ ./generator.jl:48 [inlined]
+    [7] collect(itr::Base.Generator{Base.Iterators.Enumerate{Vector{Any}}, Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext}})
+      @ Base ./array.jl:790
+    [8] _totuple
+      @ ./tuple.jl:488 [inlined]
+    [9] Tuple(itr::Base.Generator{Base.Iterators.Enumerate{Vector{Any}}, Octopus.var"#_decode_saved_value_impl##2#_decode_saved_value_impl##3"{Octopus._TomlContext}})
+      @ Base ./tuple.jl:454
+   [10] _decode_saved_value_impl(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:182
+   [11] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:141
+   [12] _decode_saved_value_impl(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:217
+   [13] _decode_saved_value(value::Dict{String, Any}, ctx::Octopus._TomlContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:141
+   [14] (::Octopus.var"#_decode_machine_data##0#_decode_machine_data##1"{Octopus._TomlContext})(::Pair{String, Any})
+      @ Octopus ./none:-1
+   [15] iterate
+      @ ./generator.jl:48 [inlined]
+   [16] Dict{Symbol, Any}(kv::Base.Generator{Dict{String, Any}, Octopus.var"#_decode_machine_data##0#_decode_machine_data##1"{Octopus._TomlContext}})
+      @ Base ./dict.jl:93
+   [17] _decode_machine_data(doc::Dict{String, Any}, tables::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/saved_data.jl:238
+   [18] _parse_machine_document(doc::Dict{String, Any}; tables::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:416
+   [19] _parse_machine_document
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:374 [inlined]
+   [20] parse_machine(text::String; tables::Nothing, receipt::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:369
+   [21] parse_machine
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:365 [inlined]
+   [22] (::var"#6#7"{String})()
+      @ Main /tmp/machine_description_bigfloat_context_probe.jl:13
+   [23] setprecision(f::var"#6#7"{String}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+   [24] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+   [25] top-level scope
+      @ /tmp/machine_description_bigfloat_context_probe.jl:4
+   [26] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [27] macro expansion
+      @ /tmp/machine_description_bigfloat_context_probe.jl:11 [inlined]
+   [28] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [29] macro expansion
+      @ /tmp/machine_description_bigfloat_context_probe.jl:12 [inlined]
+   [30] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [31] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [32] _start()
+      @ Base ./client.jl:550
+Saved scalar parsing uses nearest rounding: Test Failed at /tmp/machine_description_bigfloat_context_probe.jl:26
+  Expression: isequal(loaded.data[:values], values)
+   Evaluated: isequal(BigFloat[3.141592653589793238462643383279502884197169399375105820974944592307816406286163, 2.718281828459045235360287471352662497757247093699959574966967627724076630353555, 1.099999999999999999999999999999999999999999999999999999999999999999999999999986, 0.3333333333333333333333333333333333333333333333333333333333333333333333333333348], BigFloat[3.141592653589793238462643383279502884197169399375105820974944592307816406286198, 2.718281828459045235360287471352662497757247093699959574966967627724076630353555, 1.100000000000000000000000000000000000000000000000000000000000000000000000000003, 0.3333333333333333333333333333333333333333333333333333333333333333333333333333348])
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/machine_description_bigfloat_context_probe.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/machine_description_bigfloat_context_probe.jl:20 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/machine_description_bigfloat_context_probe.jl:26 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                  | Pass  Fail  Error  Total   Time
+Machine composition: saved BigFloat values survive ambient arithmetic contexts |    1     1      1      3  13.1s
+  Coupled record validation uses saved precision                               |                 1      1   9.8s
+  Saved scalar parsing uses nearest rounding                                   |    1     1             2   1.7s
+RNG of the outermost testset: Random.Xoshiro(0xac47e7dcb77c1c45, 0x6ac06dd687704f5f, 0x5c57c7220cd7b325, 0x47909e765377d101, 0xaf346a46d64a4122)

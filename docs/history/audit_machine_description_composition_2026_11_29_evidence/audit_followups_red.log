@@ -1,0 +1,200 @@
+AUDIT FOLLOWUP U1_probes.jl
+PROBE ERROR u1_late_alignment: ArgumentError: retained structural line "R/CELL" gained assembly state after task construction; rebuild the task to apply its new assembly boundary
+Stacktrace:
+  [1] _check_description_boundaries(boundaries::Vector{Tuple{LineEntry, String}})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/composition.jl:60
+  [2] _runtime_entries(task::TrackingTask, rep::Phase6DRep{Vector{Float64}})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2178
+  [3] _execute_tracking_window!(task::TrackingTask, rep::Phase6DRep{Vector{Float64}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1213
+  [4] _execute_tracking_window!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1200 [inlined]
+  [5] _execute_tracking_with_cleanup!(task::TrackingTask, rep::Phase6DRep{Vector{Float64}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1179
+  [6] _execute_tracking_with_cleanup!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1165 [inlined]
+  [7] execute!(task::TrackingTask, rep::Phase6DRep{Vector{Float64}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1153
+  [8] execute!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1149 [inlined]
+  [9] u1_late_alignment()
+    @ Main /tmp/octopus_mdc_audit/U1_probes.jl:13
+ [10] top-level scope
+    @ /tmp/octopus_mdc_audit/U1_probes.jl:89
+ [11] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base ./Base.jl:307
+ [12] top-level scope
+    @ /tmp/octopus_mdc_audit/run_followups.jl:6
+ [13] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [14] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [15] _start()
+    @ Base ./client.jl:550
+U1-2 inplace=ArgumentError: element kind :line has no parameter expand; valid parameters: L, entries, misalign_convention, name, numeric_type, ref_tilt, tilt, x_offset, x_pitch, y_offset, y_pitch, z_offset. A placement override lands on a declared parameter or a placement key (x_offset, y_offset, z_offset, x_pitch, y_pitch, tilt, misalign_convention, ref_tilt), the keys the spec route (spec.expand = ...) takes too; for out-of-schema metadata use set_param!(spec, :expand, value) on the spec, which every placement reads.
+U1-2 derived=ArgumentError: with_overrides("R"): placement R/CELL: element kind :line has no parameter expand; valid parameters: L, entries, misalign_convention, name, numeric_type, ref_tilt, tilt, x_offset, x_pitch, y_offset, y_pitch, z_offset. A placement override lands on a declared parameter or a placement key (x_offset, y_offset, z_offset, x_pitch, y_pitch, tilt, misalign_convention, ref_tilt), the keys the spec route (spec.expand = ...) takes too; for out-of-schema metadata use set_param!(spec, :expand, value) on the spec, which every placement reads.
+U1-3 expanded children=2 kinds=[:line, :line] leaves=4
+U1-4 placement paths=["R/CELL/Q", "R/CELL[2]/Q"]
+U1-4 knob report:
+Knob-driven parameters (2 site(s); registry view: knob_report()):
+
+By knob:
+  mdc_audit_u1.k1 = 1.0
+    R/CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)
+    R/CELL[2]/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)
+
+By site:
+  R/CELL/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)  [knobs: mdc_audit_u1.k1]
+  R/CELL[2]/Q :: kn[2] = mdc_audit_u1.k1  (= 1.0)  [knobs: mdc_audit_u1.k1]
+U1-5 flat order=["D", "Q", "D", "Q"]
+U1-5 nested order=["D", "Q", "D", "Q"]
+U1-5 flat=([3.2479999939673704e-5], [-5.759999998208e-5], [0.0], [0.0], [-1.451776001963127e-9], [0.0]) nested=([3.2479999939673704e-5], [-5.759999998208e-5], [0.0], [0.0], [-1.451776001963127e-9], [0.0]) equal=true
+U1-6 original_task=([0.00010000000050000002], [0.0001], [0.0], [0.0], [-5.000000037500001e-9], [0.0]) rebuilt_task=([0.00020000000100000003], [0.0001], [0.0], [0.0], [-1.0000000075000001e-8], [0.0]) equal=false
+AUDIT FOLLOWUP U2_equality_followup_probe.jl
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Warning: detected a stack overflow; program state may be corrupted, so further execution might be unreliable.
+Custom container equality retains user meaning: Test Failed at /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:23
+  Expression: ma != mb
+   Evaluated: Machine("RING": 1 lattice RING (1 placement), no shared knob roots) != Machine("RING": 1 lattice RING (1 placement), no shared knob roots)
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:16 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:23 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Identity is reflexive for data refused only at persistence: Error During Test at /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:30
+  Test threw exception
+  Expression: m == m
+  StackOverflowError:
+  Stacktrace:
+       [1] getindex(h::Dict{String, Any}, key::String)
+         @ Base ./dict.jl:475
+       [2] (::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}})(k::String)
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:291
+       [3] _all(f::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}}, itr::Base.KeySet{String, Dict{String, Any}}, ::Colon)
+         @ Base ./anyall.jl:197
+       [4] all
+         @ ./anyall.jl:188 [inlined]
+       [5] _machine_data_equal(a::Dict{String, Any}, b::Dict{String, Any})
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:290
+  --- the above 4 lines are repeated 19994 more times ---
+   [79982] (::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}})(k::String)
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:291
+   [79983] _all(f::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}}, itr::Base.KeySet{String, Dict{String, Any}}, ::Colon)
+         @ Base ./anyall.jl:197
+   [79984] all
+         @ ./anyall.jl:188 [inlined]
+Identity is reflexive for data refused only at persistence: Error During Test at /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:31
+  Test threw exception
+  Expression: m == copy
+  StackOverflowError:
+  Stacktrace:
+       [1] getindex(h::Dict{String, Any}, key::String)
+         @ Base ./dict.jl:475
+       [2] (::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}})(k::String)
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:291
+       [3] _all(f::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}}, itr::Base.KeySet{String, Dict{String, Any}}, ::Colon)
+         @ Base ./anyall.jl:197
+       [4] all
+         @ ./anyall.jl:188 [inlined]
+       [5] _machine_data_equal(a::Dict{String, Any}, b::Dict{String, Any})
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:290
+  --- the above 4 lines are repeated 19994 more times ---
+   [79982] (::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}})(k::String)
+         @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:291
+   [79983] _all(f::Octopus.var"#_machine_data_equal##0#_machine_data_equal##1"{Dict{String, Any}, Dict{String, Any}}, itr::Base.KeySet{String, Dict{String, Any}}, ::Colon)
+         @ Base ./anyall.jl:197
+   [79984] all
+         @ ./anyall.jl:188 [inlined]
+Test Summary:                                                | Pass  Fail  Error  Total  Time
+U2 localized data equality neighbours                        |    4     1      2      7  6.3s
+  Custom container equality retains user meaning             |    2     1             3  3.9s
+  Identity is reflexive for data refused only at persistence |    2            2      4  2.4s
+RNG of the outermost testset: Random.Xoshiro(0x5cd7555c6b3079b4, 0xd120ea73fc0b6157, 0x0155fbcf5d8f67d1, 0x0438dd6bb76a0d0a, 0xf4760db737060014)
+PROBE ERROR U2_equality_followup_probe.jl: LoadError: Some tests did not pass: 4 passed, 1 failed, 2 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U2_equality_followup_probe.jl:13
+AUDIT FOLLOWUP U2_primitive_registration_probe.jl
+Test Summary:                                             | Pass  Total  Time
+U2 primitive registration guard covers every early branch |    6      6  0.0s
+AUDIT FOLLOWUP U2_container_shape_probe.jl
+U2 saved container payloads require TOML arrays: Test Failed at /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10
+  Expression: parse_machine(text)
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10 [inlined]
+U2 saved container payloads require TOML arrays: Test Failed at /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10
+  Expression: parse_machine(text)
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10 [inlined]
+U2 saved container payloads require TOML arrays: Test Failed at /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10
+  Expression: parse_machine(text)
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:10 [inlined]
+Test Summary:                                   | Fail  Total  Time
+U2 saved container payloads require TOML arrays |    3      3  3.0s
+RNG of the outermost testset: Random.Xoshiro(0x5cd7555c6b3079b4, 0xd120ea73fc0b6157, 0x0155fbcf5d8f67d1, 0x0438dd6bb76a0d0a, 0xf4760db737060014)
+PROBE ERROR U2_container_shape_probe.jl: LoadError: Some tests did not pass: 0 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U2_container_shape_probe.jl:2
+AUDIT FOLLOWUP U3_typed_fold_probe.jl
+U3-5_READER_H 0.099999994
+U3-5_DIFF_COUNT 2
+(path = "lattices.R.elements.B.b0", change = :changed, before = 0.10000000149011612, after = 0.09999999403953552)
+(path = "lattices.R.elements.B.h", change = :changed, before = 0.10000000149011612, after = 0.09999999403953552)
+U3 typed bend aliases use reader numeric context: Test Failed at /tmp/octopus_mdc_audit/U3_typed_fold_probe.jl:36
+  Expression: isempty(changes)
+   Evaluated: isempty(NamedTuple[(path = "lattices.R.elements.B.b0", change = :changed, before = 0.10000000149011612, after = 0.09999999403953552), (path = "lattices.R.elements.B.h", change = :changed, before = 0.10000000149011612, after = 0.09999999403953552)])
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#15#16"{String})(dir::String)
+   @ Main /tmp/octopus_mdc_audit/U3_typed_fold_probe.jl:36
+ [3] mktempdir(fn::var"#15#16"{String}, parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /tmp/octopus_mdc_audit/U3_typed_fold_probe.jl:6
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /tmp/octopus_mdc_audit/U3_typed_fold_probe.jl:26 [inlined]
+Test Summary:                                    | Pass  Fail  Total  Time
+U3 typed bend aliases use reader numeric context |    1     1      2  2.5s
+RNG of the outermost testset: Random.Xoshiro(0x5cd7555c6b3079b4, 0xd120ea73fc0b6157, 0x0155fbcf5d8f67d1, 0x0438dd6bb76a0d0a, 0xf4760db737060014)
+PROBE ERROR U3_typed_fold_probe.jl: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus_mdc_audit/U3_typed_fold_probe.jl:3
+Precompiling packages...
+  28970.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 31 seconds. 156 already precompiled.

@@ -1,0 +1,11 @@
+solver=spectral rank=0 ranks=1 n_ele=8192 n_pro=4096 local_ele=8192 slices=3 grid=16 julia_threads=4
+  rank 0 collide 0.3858 s   gc 0.0902 s (23.4%)   cpu 0.6 s   util 40.8%   alloc 0.012 GiB
+  rank 0 collide 0.1211 s   gc 0.0000 s (0.0%)   cpu 0.2 s   util 43.4%   alloc 0.008 GiB
+  rank 0 collide 0.1289 s   gc 0.0000 s (0.0%)   cpu 0.2 s   util 40.7%   alloc 0.008 GiB
+  rank 0 collide 0.1380 s   gc 0.0000 s (0.0%)   cpu 0.2 s   util 39.9%   alloc 0.008 GiB
+  rank 0 collide 0.1537 s   gc 0.0000 s (0.0%)   cpu 0.2 s   util 40.7%   alloc 0.008 GiB
+  rank 0 collide 0.2830 s   gc 0.1658 s (58.6%)   cpu 0.8 s   util 73.3%   alloc 0.008 GiB
+  rank 0 collide 0.1759 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 38.4%   alloc 0.008 GiB
+MEDIAN 0.1537 s   min 0.1211   max 0.3858
+luminosity = 1.0323377532417792e+30
+DIGEST 0x9955e12595615340   (repeats agree: true)

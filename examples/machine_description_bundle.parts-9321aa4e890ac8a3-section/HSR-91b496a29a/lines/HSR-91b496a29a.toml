@@ -1,0 +1,7 @@
+[lattices.HSR.lines.HSR]
+members = [
+  { ref = "FODO", path = "HSR/FODO" },
+  { ref = "FODO#2", path = "HSR/FODO[2]" },
+  { ref = "CRYO", path = "HSR/CRYO" },
+  { ref = "SCHEDULEDOBSERVER", path = "HSR/SCHEDULEDOBSERVER" },
+]

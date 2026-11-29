@@ -1,0 +1,20 @@
+{
+  "standalone_matches_script_output": true,
+  "bundle_combined_document_equals_standalone": true,
+  "fragment_count": 11,
+  "files": {
+    "examples/machine_description.toml": "9321aa4e890ac8a3a0cee20c970566aa6f9842bd5c7ef2f9d241a132d501b99d",
+    "examples/machine_description_bundle.toml": "297ab11ead2ed7834a89ab1b958ca91e0a124866e0f778a80c696e5db6d3a137",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lattice.toml": "337100740055d30fb5ecace9a29f5f8f895ec4a174201d2690182600b95f63a0",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/elements.toml": "5bf89b2e14d6d5d82f916e7901e524d2e15eee3fbecb367b4f2fbfba84413526",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/hooks.toml": "ba487bc6329f33006ddc12349f5420d92a7001f27c1f56fb0d754607c780a608",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/HSR-91b496a29a.toml": "2434ef223877049e455f0998cf18b3d4f5f1504938953696665c889b3581db85",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/FODO-7897777fb0.toml": "abc8f85f667d291c81dd36d3ede682acc703b49d94748902993a15f6ebbb7978",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/FODO_2-8a24c66812.toml": "37aac1ead3d9d60b00f2f3d75207182c0db7ae41950c6c2bfc9187c457cba3ed",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/CRYO-e49a382e97.toml": "7de8799e9275c1d59b9393a1449cbfca7cb29d77feacbb58517566c60dd9a881",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lattice.toml": "a827cbe5c9ca94c887a377b274534d1b48f69b9981ff49c9b2494e934f2fd32e",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/elements.toml": "8c6552fdea386ca2717c4432531f9b7a42ad1ce51eaa8223ce750bf9f0ff3d44",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lines/ESR-5848ebc3eb.toml": "46e1243b6897dc6cc6d53d5a26ed3c460842453568714d9885809725a1c881e4",
+    "examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lines/FODO-7897777fb0.toml": "ff221cc48df735eb6f605b5f1d8da24445ea5d6b6b469386455c6c328b34088e"
+  }
+}

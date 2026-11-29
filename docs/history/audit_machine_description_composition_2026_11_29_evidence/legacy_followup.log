@@ -1,0 +1,59 @@
+PAUSED: waiting for the root codec check before starting Julia
+SELECTED 15 machine-description and neighbour testsets
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+=== extracted: BeamLine composes, addresses and tracks (legacy.jl) ===
+Test Summary:                           | Pass  Total     Time
+BeamLine composes, addresses and tracks |   43     43  1m54.5s
+=== extracted: Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files (legacy.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files |   13     13  8.5s
+=== extracted: Machine description: a Lattice wraps a line and is accepted where the line is (legacy.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Machine description: a Lattice wraps a line and is accepted where the line is |   42     42  36.3s
+=== extracted: Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name (legacy.jl) ===
+Test Summary:                                                                                                      | Pass  Total  Time
+Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name |   11     11  2.0s
+=== extracted: Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles (legacy.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles |   19     19  14.6s
+=== extracted: Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic (legacy.jl) ===
+Test Summary:                                                                                          | Pass  Total  Time
+Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic |   47     47  1.6s
+=== extracted: Machine description: every registered element kind round-trips through the snapshot or is refused by name (legacy.jl) ===
+Test Summary:                                                                                             | Pass  Total  Time
+Machine description: every registered element kind round-trips through the snapshot or is refused by name |  226    226  5.0s
+=== extracted: Machine description: the run artifact embeds the machine snapshot and reads it back (legacy.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Machine description: the run artifact embeds the machine snapshot and reads it back |   78     78  19.1s
+=== extracted: Machine description: with_overrides derives a lattice without touching the source (legacy.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Machine description: with_overrides derives a lattice without touching the source |   28     28  2.4s
+=== extracted: Machine description: with_overrides refuses by name (legacy.jl) ===
+Test Summary:                                       | Pass  Total  Time
+Machine description: with_overrides refuses by name |   22     22  1.7s
+=== extracted: Machine description: the derived lattice's snapshot shows the overrides as placement data (legacy.jl) ===
+Test Summary:                                                                             | Pass  Total  Time
+Machine description: the derived lattice's snapshot shows the overrides as placement data |   10     10  0.6s
+=== extracted: Every walker over the line agrees on what a container is (legacy.jl) ===
+loss summary: 2 of 4 particles lost (2 live)
+  TOP                     1
+  NESTED                  1
+loss summary: 1 of 2 particles lost (1 live)
+  C                       1
+Test Summary:                                            | Pass  Total  Time
+Every walker over the line agrees on what a container is |   36     36  6.8s
+=== extracted: Line placements refuse structural overrides at assignment, and the keyword form copies its placements (fix batch 3, F-131, F-132, F-138) (legacy.jl) ===
+Test Summary:                                                                                                                            | Pass  Total  Time
+Line placements refuse structural overrides at assignment, and the keyword form copies its placements (fix batch 3, F-131, F-132, F-138) |   19     19  0.1s
+=== extracted: find_entries by friendly type, the design note's mutation recipe, and the in-line hook refusal (fix batch 3, F-240) (legacy.jl) ===
+Test Summary:                                                                                                       | Pass  Total  Time
+find_entries by friendly type, the design note's mutation recipe, and the in-line hook refusal (fix batch 3, F-240) |   79     79  7.3s
+=== extracted: Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions (legacy.jl) ===
+Test Summary:                                                                                            | Pass  Total  Time
+Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions |   26     26  9.7s
+=== extracted run finished; failed blocks: 0 ===

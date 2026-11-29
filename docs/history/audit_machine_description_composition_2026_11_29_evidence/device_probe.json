@@ -1,0 +1,8 @@
+{
+  "checked_utc": "2026-11-29T20:05:53.591992+00:00",
+  "authorization": "Owner explicitly authorized GPU access; device visibility is measured independently.",
+  "device_nodes": [],
+  "cuInit_return_code": 100,
+  "nvidia_smi_exit_code": 9,
+  "nvidia_smi_output": "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running."
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "targeted_suite_3",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "-e",
+      "using Pkg; Pkg.test(test_args=[\"only=machine_composition\"], julia_args=[\"--threads=4\"])"
+    ],
+    "started": "2026-11-29T19:35:56.350757+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T19:41:00.432143+00:00"
+  },
+  {
+    "name": "metadata_backend_2",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "/tmp/machine_description_validation.jl"
+    ],
+    "started": "2026-11-29T19:41:00.434157+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T19:44:45.158693+00:00"
+  },
+  {
+    "name": "legacy_followup",
+    "command": [
+      "python3",
+      "/tmp/run_machine_description_followup_legacy.py"
+    ],
+    "started": "2026-11-29T19:44:45.160079+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T20:02:48.166212+00:00"
+  },
+  {
+    "name": "example_script",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "examples/machine_description.jl"
+    ],
+    "started": "2026-11-29T20:02:48.167739+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T20:04:06.177600+00:00"
+  },
+  {
+    "name": "weak_strong_script",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "examples/weak_strong_machine_description.jl"
+    ],
+    "started": "2026-11-29T20:04:06.179182+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T20:05:31.163893+00:00"
+  },
+  {
+    "name": "final_benchmark",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "profiling/benchmark_machine_description.jl",
+      "final"
+    ],
+    "started": "2026-11-29T20:05:31.164874+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T20:10:55.877866+00:00"
+  }
+]

@@ -1,0 +1,67 @@
+Precompiling packages...
+  26744.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 30 seconds. 156 already precompiled.
+ERROR: Some tests did not pass: 93 passed, 4 failed, 0 errored, 0 broken.
+Machine composition: selected data preserves types independently of physics validity: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:111
+  Expression: isequal(restored.data, data)
+   Evaluated: isequal(Dict{Symbol, Any}(:result => _MDCSavedResult("old calculation", [1.0, 2.0]), :numbers => (-2, 0xffffffffffffffff, Float16(0.5), 0.25f0, 1267650600228229401496703205376, 1.25, 1.0f0 + 2.0f0im, 'q'), :beam => (distribution = :gaussian, npart = 6.881e10, sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0), :dictionary => Dict{String, Any}("kind" => :anything, "sha256" => "not-a-table-digest", "type" => "ordinary user key"), :nothing => nothing, :empty => Float32[], :ip => LinearOptics(EdwardsTengTwiss(beta=(1.0, 2.0, 3.0), alpha=(0.10000000149011612, 0.20000000298023224, 0.30000001192092896), R=(0.009999999776482582, 0.019999999552965164, -0.009999999776482582, 0.029999999329447746), form=1), CanonicalDispersion(zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0)), mu=(0.0, 0.0, 0.0), frame=:stored), :matrix => Float32[1.0 4.0 7.0 10.0; 2.0 5.0 8.0 11.0; 3.0 6.0 9.0 12.0]), Dict{Symbol, Any}(:result => _MDCSavedResult("old calculation", [1.0, 2.0]), :numbers => (-2, 0xffffffffffffffff, Float16(0.5), 0.25f0, 1267650600228229401496703205376, 1.25, 1.0f0 + 2.0f0im, 'q'), :beam => (distribution = :gaussian, npart = 6.881e10, sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0), :dictionary => Dict{String, Any}("kind" => :anything, "sha256" => "not-a-table-digest", "type" => "ordinary user key"), :nothing => nothing, :empty => Float32[], :ip => LinearOptics(EdwardsTengTwiss(beta=(1.0f0, 2.0f0, 3.0f0), alpha=(0.1f0, 0.2f0, 0.3f0), R=(0.01f0, 0.02f0, -0.01f0, 0.03f0), form=1), CanonicalDispersion(zeta=(0.0f0, 0.0f0, 0.0f0, 0.0f0), eta=(0.0f0, 0.0f0, 0.0f0, 0.0f0)), mu=(0.0f0, 0.0f0, 0.0f0), frame=:stored), :matrix => Float32[1.0 4.0 7.0 10.0; 2.0 5.0 8.0 11.0; 3.0 6.0 9.0 12.0]))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:94
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:111 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Machine composition: selected data preserves types independently of physics validity: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:112
+  Expression: restored.data[:ip] isa LinearOptics{Float32}
+   Evaluated: LinearOptics(EdwardsTengTwiss(beta=(1.0, 2.0, 3.0), alpha=(0.10000000149011612, 0.20000000298023224, 0.30000001192092896), R=(0.009999999776482582, 0.019999999552965164, -0.009999999776482582, 0.029999999329447746), form=1), CanonicalDispersion(zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0)), mu=(0.0, 0.0, 0.0), frame=:stored) isa LinearOptics{Float32}
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:94
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:112 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Machine composition: selected data preserves types independently of physics validity: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:119
+  Expression: isequal(restored.data[:ip], ip)
+   Evaluated: isequal(LinearOptics(EdwardsTengTwiss(beta=(1.0, 2.0, 3.0), alpha=(0.10000000149011612, 0.20000000298023224, 0.30000001192092896), R=(0.009999999776482582, 0.019999999552965164, -0.009999999776482582, 0.029999999329447746), form=1), CanonicalDispersion(zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0)), mu=(0.0, 0.0, 0.0), frame=:stored), LinearOptics(EdwardsTengTwiss(beta=(1.0f0, 2.0f0, 3.0f0), alpha=(0.1f0, 0.2f0, 0.3f0), R=(0.01f0, 0.02f0, -0.01f0, 0.03f0), form=1), CanonicalDispersion(zeta=(0.0f0, 0.0f0, 0.0f0, 0.0f0), eta=(0.0f0, 0.0f0, 0.0f0, 0.0f0)), mu=(0.0f0, 0.0f0, 0.0f0), frame=:stored))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:94
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:119 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Machine composition: selected data preserves types independently of physics validity: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:120
+  Expression: hash(restored) == hash(f.machine)
+   Evaluated: 0x928dd6b41c65e262 == 0x6e57ed7dca607a3c
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:94
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:120 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                | Pass  Fail  Total   Time
+machine description targeted                                                                 |   93     4     97  40.2s
+  Machine composition: expansion is explicit and the default preserves legacy construction   |   15           15   3.5s
+  Machine composition: recursive inspection and overrides isolate one shared-cell occurrence |   24           24   2.2s
+  Machine composition: selected data preserves types independently of physics validity       |   14     4     18  11.7s
+  Machine composition: includes resolve forward references and report definition sources     |   17           17   3.9s
+  Machine composition: bulk saved data and split bundles retain the same values              |    9            9   1.0s
+  Machine composition: structural nesting reaches unchanged CPU tracking consumers           |    4            4  13.3s
+  Machine composition: saved-data mutations reach each artifact window                       |    3            3   2.9s
+  Machine composition: differences and option effectiveness observe real output              |    7            7   1.2s
+RNG of the outermost testset: Random.Xoshiro(0xf4712b6f9dd27418, 0x64af654b41f57bca, 0xbf0a6b3ce08a30a4, 0xe1dcc0967337ea6e, 0x0abcb79eeced43ac)

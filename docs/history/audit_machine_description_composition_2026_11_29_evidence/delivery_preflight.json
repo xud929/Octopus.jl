@@ -1,0 +1,30 @@
+[
+  {
+    "transport": "ssh",
+    "command": [
+      "git",
+      "--git-dir=/tmp/octopus-mdc-delivery-20261129.git",
+      "ls-remote",
+      "origin",
+      "refs/heads/main"
+    ],
+    "checked_utc": "2026-11-29T20:08:29.811461+00:00",
+    "exit_code": 128,
+    "output": "No user exists for uid 320114\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
+  },
+  {
+    "transport": "https",
+    "command": [
+      "git",
+      "--git-dir=/tmp/octopus-mdc-delivery-20261129.git",
+      "-c",
+      "url.https://github.com/.insteadOf=git@github-dxu:",
+      "ls-remote",
+      "origin",
+      "refs/heads/main"
+    ],
+    "checked_utc": "2026-11-29T20:08:29.831355+00:00",
+    "exit_code": 128,
+    "output": "fatal: unable to access 'https://github.com/xud929/Octopus.jl.git/': Could not resolve host: github.com"
+  }
+]

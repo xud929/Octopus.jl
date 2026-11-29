@@ -1,0 +1,167 @@
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 101, claimed explicitly by a lumped_radiation consumer, is already held in this process by a beam consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (6), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000065
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+PUBLIC CONFIGURATION: CPU configuration checks passed; CUDA effectiveness was skipped: CUDA backend requested, but no functional CUDA device is visible to Julia.
+PUBLIC CONFIGURATION METRICS: Dict{Symbol, Any}(:invalid_cpu_threads_rejected => true, :output_receipt_gaps => String[], :derived_kbb_refusal_rejected => true, :multi_process_nranks => 1, :cpu_workers_tested => [1, 2, 4], :machine_description => Dict{Symbol, Any}(:checked => 4, :errors => String[]), :inactive_configuration_reported => true, :cuda_status => :skipped, :solver_mismatch_unchanged => true, :cpu_worker_coordinate_max_abs_error => 0.0, :multi_process_resolved_by => :serial_passthrough, :cpu_worker_effective => true, :output_receipt_pairs_checked => 54, :beam_initialization_cpu => Dict{Symbol, Any}(:receipts_checked => 7, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step], :cases_checked => 7, :backend => CPUThreadsBackend, :errors => String[]), :particle_tunes_cpu => Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f4247, 0x00000000000f4248), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.001581641121218905, :backend => CPUThreadsBackend, :subsets_checked => 7), :output_receipt_resolution => (storage_resolved = true, memory_continued = true, memory_on_disk_only_when_saved = true, memory_rows_equal_saved = true, append_resolved = true, recording_resolved = true, capacity_carried = true, execution_rows = true, task_kinds = true, tracking_output = true, strong_strong_output = true), :derived_kbb_refusal_unchanged => true, :solver_equal_config_accepted => true, :solver_mismatch_rejected => true, :schedule_and_capacity_effective => true, :cpu_worker_receipts => Dict(4 => 2, 2 => 2, 1 => 2), :multi_process_coordinate_max_abs_error => 0.0, :unknown_beam_keyword_rejected => true, :inherited_configuration_reported => true, :multi_process_receipts => 1, :output_receipt_pairs_by_task => (tracking = 12, strong_strong = 6))
+Test Summary:                                  | Pass  Broken  Total     Time
+Machine description metadata and effectiveness |    7       1      8  2m49.4s
+CPU/CPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU tracking backend consistency
+  status = skipped
+  message = CUDA check not requested and CUDA is not visible to Julia.
+CPU/CPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/CPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+CPU/CPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 19650
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 40350
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 40350 of 60000 coordinate slots, compared 19650
+
+Per-kind cross-backend rounding classes (CrossBackendRounding, src/track/Track.jl)
+  per coordinate: measured B (bitwise) or ulps of the coordinate's scale / declared u (ulp), b (bitwise), - (untouched)
+  linear6d                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  linear6d (particle tunes)           CPU/CPU bitwise; CPU/GPU not run (declared bbbbbb)
+  crab_dispersion                     CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  momentum_dispersion                 CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  xy_coupling                         CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  lorentz_boost                       CPU/CPU bitwise; CPU/GPU not run (declared uuubuu)
+  thin_crab_cavity                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  rev_lorentz_boost                   CPU/CPU bitwise; CPU/GPU not run (declared uuubuu)
+  chromaticity_kick                   CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_strong_beam                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  gaussian_strong_beam                CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_strong_beam (misaligned)       CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  lumped_radiation                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  drift                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  quadrupole (misaligned)             CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  sextupole (misaligned)              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  octupole                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  multipole (misaligned)              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  sbend                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  solenoid                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_rf_cavity                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_crab_cavity (modulated)        CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_rf_cavity (modulated)          CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  patch                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  marker                              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_multipole                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_dipole                         CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  thin_quadrupole                     CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  thin_sextupole                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  hkicker                             CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  vkicker                             CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  kicker                              CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  aperture                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_accelerating_cavity (single pass)CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  phase_space_reset (mutate/restore)  CPU/CPU bitwise; CPU/GPU not run (declared bbbbbb)
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+  aperture (killing)                  CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  per-kind cross-backend rounding classes: 36 instances within their declared classes on CPU/CPU (CPU/GPU not run)
+tracking backend consistency validation complete

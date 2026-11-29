@@ -1,0 +1,125 @@
+Precompiling packages...
+  25682.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+ERROR: Some tests did not pass: 75 passed, 1 failed, 4 errored, 0 broken.
+Machine composition: selected data preserves types independently of physics validity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:93
+  Got exception outside of a @test
+  ArgumentError: machine snapshot: the emitter was handed a value of type Matrix{Any} (Any[Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "1.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "4.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "7.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "10.0"]); Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "2.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "5.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "8.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "11.0"]); Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "3.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "6.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "9.0"]) Octopus._TomlTable(Pair{String, Any}["type" => "Scalar", "scalar_type" => "Float32", "value" => "12.0"])]); every value must go through _toml_encode_value first
+  Stacktrace:
+    [1] _toml_emit_value(io::IOBuffer, v::Matrix{Any})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1742
+    [2] _toml_emit_value(io::IOBuffer, v::Octopus._TomlTable)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1718
+    [3] _toml_emit_block(io::IOBuffer, path::Vector{String}, blk::Octopus._TomlBlock, first::Base.RefValue{Bool})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1664
+    [4] _toml_emit_block(io::IOBuffer, path::Vector{String}, blk::Octopus._TomlBlock, first::Base.RefValue{Bool})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1668
+    [5] _toml_emit
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1649 [inlined]
+    [6] sprint(f::typeof(Octopus._toml_emit), args::Octopus._TomlBlock; context::Nothing, sizehint::Int64)
+      @ Base ./strings/io.jl:117
+    [7] sprint
+      @ ./strings/io.jl:110 [inlined]
+    [8] machine_toml
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:217 [inlined]
+    [9] machine_toml(machine::Machine)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:217
+   [10] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:94
+   [11] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [12] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:108 [inlined]
+   [13] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [14] top-level scope
+      @ none:1
+   [15] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [16] macro expansion
+      @ none:1 [inlined]
+   [17] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [18] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:283
+   [19] _start()
+      @ Base ./client.jl:550
+Machine composition: saved-data mutations reach each artifact window: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:231
+  Test threw exception
+  Expression: (read_machine(out; slot = 1)).data[:note] == "initial"
+  KeyError: key :note not found
+  Stacktrace:
+   [1] getindex(h::Dict{Symbol, Any}, key::Symbol)
+     @ Base ./dict.jl:477
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [3] (::var"#35#36"{@NamedTuple{QF::ElementSpec{:quadrupole}, QD::ElementSpec{:quadrupole}, D::ElementSpec{:drift}, cell::ElementSpec{:line}, ring::ElementSpec{:line}, lattice::Lattice, machine::Machine}})(dir::String)
+     @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:231
+Machine composition: saved-data mutations reach each artifact window: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:232
+  Test threw exception
+  Expression: (read_machine(out; slot = 2)).data[:note] == "changed"
+  ArgumentError: /tmp/jl_4crwGI/windows.h5: slot 2 is not a row of the /execution ledger, which has 1 row (1:1)
+  Stacktrace:
+   [1] _ra_machine_text(f::HDF5.File, ex::HDF5.Group, slot::Int64, path::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3296
+   [2] #1742
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3365 [inlined]
+   [3] _ra_open(f::Octopus.var"#1742#1743"{Int64, TaskOutput}, path::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:2706
+   [4] _ra_open
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:2785 [inlined]
+   [5] read_machine(out::TaskOutput; slot::Int64, receipt::Bool)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3364
+   [6] read_machine
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3363 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [8] (::var"#35#36"{@NamedTuple{QF::ElementSpec{:quadrupole}, QD::ElementSpec{:quadrupole}, D::ElementSpec{:drift}, cell::ElementSpec{:line}, ring::ElementSpec{:line}, lattice::Lattice, machine::Machine}})(dir::String)
+     @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:232
+Machine composition: saved-data mutations reach each artifact window: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:233
+  Test threw exception
+  Expression: isempty((read_machine(out; slot = 3)).data)
+  ArgumentError: /tmp/jl_4crwGI/windows.h5: slot 3 is not a row of the /execution ledger, which has 1 row (1:1)
+  Stacktrace:
+   [1] _ra_machine_text(f::HDF5.File, ex::HDF5.Group, slot::Int64, path::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3296
+   [2] #1742
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3365 [inlined]
+   [3] _ra_open(f::Octopus.var"#1742#1743"{Int64, TaskOutput}, path::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:2706
+   [4] _ra_open
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:2785 [inlined]
+   [5] read_machine(out::TaskOutput; slot::Int64, receipt::Bool)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3364
+   [6] read_machine
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:3363 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [8] (::var"#35#36"{@NamedTuple{QF::ElementSpec{:quadrupole}, QD::ElementSpec{:quadrupole}, D::ElementSpec{:drift}, cell::ElementSpec{:line}, ring::ElementSpec{:line}, lattice::Lattice, machine::Machine}})(dir::String)
+     @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:233
+Machine composition: differences and option effectiveness observe real output: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:243
+  Expression: any((c->begin
+            #= /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:243 =#
+            occursin("overrides", c.path)
+        end), changes)
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:238
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:243 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                | Pass  Fail  Error  Total   Time
+machine description targeted                                                                 |   75     1      4     80  43.5s
+  Machine composition: expansion is explicit and the default preserves legacy construction   |   15                  15   3.8s
+  Machine composition: recursive inspection and overrides isolate one shared-cell occurrence |   24                  24   2.3s
+  Machine composition: selected data preserves types independently of physics validity       |                 1      1   7.2s
+  Machine composition: includes resolve forward references and report definition sources     |   17                  17   6.9s
+  Machine composition: bulk saved data and split bundles retain the same values              |    9                   9   1.4s
+  Machine composition: structural nesting reaches unchanged CPU tracking consumers           |    4                   4  14.5s
+  Machine composition: saved-data mutations reach each artifact window                       |                 3      3   3.8s
+  Machine composition: differences and option effectiveness observe real output              |    6     1             7   2.9s
+RNG of the outermost testset: Random.Xoshiro(0x01c563b51fd0d3c3, 0xde05bb80eee9c4d1, 0xce892a1fead0173c, 0x1c3c03053cef99b2, 0x6a287dfc2d2bca40)

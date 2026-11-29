@@ -1,5 +1,12 @@
 # Beam Lines: Composition, Expansion, and Search
 
+Current extension (2026-11-29):
+[`machine_description_composition.md`](../design/machine_description_composition.md) supersedes the earlier
+no-saved-data/no-include decisions and the unconditional construction expansion.
+`BeamLine(...; expand=false)` retains nesting, `Machine.data` stores selected
+objects, and format 2 supports include bundles. The earlier design below
+records the decisions at its date.
+
 Octopus tracks a bare `Tuple` of specs. That has carried the element work, but
 it cannot answer *which entry is the third CQS module in ARC1*, it has no notion
 of `s`, and it gives Twiss nowhere to live — the one-turn machinery already

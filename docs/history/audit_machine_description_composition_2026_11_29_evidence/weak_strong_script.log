@@ -1,0 +1,28 @@
+source lattice:  Lattice("HSR": 13 placements, 0.0 m, Float64, reference ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.75e11 eV), no knob roots)
+derived lattice: Lattice("HSR_RUN": 13 placements, 0.0 m, Float64, reference ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.75e11 eV), no knob roots)
+reference: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.75e11 eV)
+execution policy = CPUThreadsExecutionPolicy  (auto: no CUDA device, running on CPU threads)
+turns = 2, n_macro = 10000
+artifact = /cfs/ad/dxu/Library/Julia/Octopus/result/123456789/weak_strong_machine_description.h5
+machine snapshot = /cfs/ad/dxu/Library/Julia/Octopus/result/123456789/weak_strong_machine_description.machine.toml
+turn_modulation receipt: first_turn = 0, turns = 2, backend = CPUThreadsBackend
+  [TCCB] ThinCrabCavity: phase_noise[1] white, phase_noise[2] white, strength_noise[1] white, strength_noise[2] white
+  [TCCA] ThinCrabCavity: phase_noise[1] white, phase_noise[2] white, strength_noise[1] white, strength_noise[2] white
+turn_modulation provenance, /execution row 1 (realised rms / requested rms: 1 +- 0.5 at one sigma)
+  TCCB phase_noise[1]     white  rng_id =  11  length = 2  realised rms = 5.73746e-5  requested = 0.0001  ratio = 0.573746
+  TCCB phase_noise[2]     white  rng_id =  12  length = 2  realised rms = 8.4244e-5  requested = 0.0001  ratio = 0.84244
+  TCCB strength_noise[1]  white  rng_id =  14  length = 2  realised rms = 2.06965e-5  requested = 0.0001  ratio = 0.206965
+  TCCB strength_noise[2]  white  rng_id =  15  length = 2  realised rms = 6.31129e-5  requested = 0.0001  ratio = 0.631129
+  TCCA phase_noise[1]     white  rng_id =  21  length = 2  realised rms = 7.76125e-5  requested = 0.0001  ratio = 0.776125
+  TCCA phase_noise[2]     white  rng_id =  22  length = 2  realised rms = 5.3841e-5  requested = 0.0001  ratio = 0.53841
+  TCCA strength_noise[1]  white  rng_id =  24  length = 2  realised rms = 6.86106e-5  requested = 0.0001  ratio = 0.686106
+  TCCA strength_noise[2]  white  rng_id =  25  length = 2  realised rms = 7.47903e-5  requested = 0.0001  ratio = 0.747903
+strong beam scale receipt: GSB (physics form): kbb = -9.00789458182559e-10, klum = 1.18373843e18 from the bunch's charge -1.0 and npart 1.7203e11 and the beam's npart 6.881e10 over n_macro 10000
+luminosity mean over 2 turns = 1.0798501019714585e30 (per-turn values in /luminosity/strong_beam_1, scaled by the recorded klum)
+weak beam rms emittances from the central second moments of /moments/weak_beam
+  saved beam definition: eps_x = 1.128125e-8, eps_y = 1.0034722222222222e-9
+  eps_x: first recorded (turn 0) = 1.128880297732162e-8, last recorded (turn 1) = 1.1291158858242383e-8
+  eps_y: first recorded (turn 0) = 1.005629018427239e-9, last recorded (turn 1) = 1.0054842239959227e-9
+  the first-to-last growth is a measurement only for long runs (raise config.turns)
+the artifact's embedded machine equals the derived lattice and saved data: true
+the source file still reads as the source lattice: true (the derived lattice differs from it by the two cavities' overrides alone)

@@ -958,19 +958,22 @@ a `String` took the generic byte path at about 3 microseconds per byte (4.56 s
 for a 1.47 MB snapshot against 6.5 ms for the same bytes as a vector; R9 of
 docs/design/machine_description_followups.md, table 1). `cache`, a `Ref` the
 task owns (`machine_snapshot_cache`), keeps the rendered text, its digest and
-its tables keyed on the knob and spec epochs -- the keys the runtime cache is
-invalidated by -- so the machine is rendered and digested once per distinct
-machine state rather than once per `execute!`; a refused machine is not
-cached, so its warning fires at every `execute!` as before.
+its tables keyed on the knob and spec epochs for machines with empty data.
+Selected data values can mutate without either epoch, so a machine carrying
+data is rendered once per execution window. Neither route renders per turn.
+A refused machine is not cached, so its warning fires at every `execute!`
+as before.
 """
 function _ra_machine_snapshot(machine::Union{Nothing,Machine}, path::AbstractString,
                               cache::Union{Nothing,Base.RefValue{Any}}=nothing)
     tables = Dict{String,Any}()
     machine === nothing && return ("", "", tables)
     kepoch, sepoch = knob_epoch(), _spec_epoch()
-    if cache !== nothing
+    # Attached data can change without either epoch. Render it per execution
+    # window; legacy empty-data machines keep the existing cache fast path.
+    if cache !== nothing && isempty(machine.data)
         hit = cache[]
-        if hit !== nothing && hit.kepoch == kepoch && hit.sepoch == sepoch
+        if hit !== nothing && get(hit, :data_empty, true) && hit.kepoch == kepoch && hit.sepoch == sepoch
             return (hit.text, hit.digest, hit.tables)
         end
     end
@@ -986,7 +989,8 @@ function _ra_machine_snapshot(machine::Union{Nothing,Machine}, path::AbstractStr
     end
     digest = _ra_text_digest(text)
     cache === nothing ||
-        (cache[] = (kepoch=kepoch, sepoch=sepoch, text=text, digest=digest, tables=tables))
+        (cache[] = (kepoch=kepoch, sepoch=sepoch, text=text, digest=digest, tables=tables,
+                    data_empty=isempty(machine.data)))
     return (text, digest, tables)
 end
 

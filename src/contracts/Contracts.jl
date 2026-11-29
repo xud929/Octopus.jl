@@ -908,6 +908,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     end
 
     initialization_cpu = _beam_initialization_effectiveness(CPUThreadsBackend)
+    description_check = _machine_description_effectiveness()
+    metrics[:machine_description] = description_check.metrics
+    description_check.passed || return ContractResult(false,
+        "Machine-description effectiveness failed: $(description_check.message)"; metrics=metrics)
     metrics[:beam_initialization_cpu] = initialization_cpu.metrics
     initialization_cpu.passed || return ContractResult(false,
         "CPU Beam initialization effectiveness failed: $(initialization_cpu.message)"; metrics=metrics)

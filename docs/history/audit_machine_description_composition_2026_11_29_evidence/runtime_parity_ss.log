@@ -1,0 +1,10 @@
+machine description parity: case=ss backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=3 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine
+initial coordinates (per beam, every run of every route): cb0848264ced58ab09048225b184f700e68b676ac7b3ea94cb463d7517f72791 7a64e5d6fef0dc6c80a0d936c156dbcc00c17342e33b65ab2dd101363f652e72
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) | SHA-256 beam 2 (last run) |
+|---|---|---|---|---|---|
+| tuples | 0.885835 | 0.855458 | 56459112 | 687c0eae60ef1dbcee7d0b27efe637a9fdb0d58ad8bb3c55bb950d60a14380d0 | 5c3d0ff66aefd1acb67594345650d2d1758f581e0e9d100f0514906ef8acc96c |
+| control | 0.879634 | 0.826563 | 56459080 | 687c0eae60ef1dbcee7d0b27efe637a9fdb0d58ad8bb3c55bb950d60a14380d0 | 5c3d0ff66aefd1acb67594345650d2d1758f581e0e9d100f0514906ef8acc96c |
+| machine | 0.875899 | 0.858838 | 56457824 | 687c0eae60ef1dbcee7d0b27efe637a9fdb0d58ad8bb3c55bb950d60a14380d0 | 5c3d0ff66aefd1acb67594345650d2d1758f581e0e9d100f0514906ef8acc96c |
+
+PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine runs=3 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS

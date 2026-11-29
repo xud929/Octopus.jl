@@ -1,0 +1,36 @@
+Precompiling packages...
+  26224.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+ERROR: LoadError: Some tests did not pass: 5 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /tmp/machine_description_validation.jl:3
+PUBLIC CONFIGURATION: CPU configuration checks passed; CUDA effectiveness was skipped: CUDA backend requested, but no functional CUDA device is visible to Julia.
+PUBLIC CONFIGURATION METRICS: Dict{Symbol, Any}(:invalid_cpu_threads_rejected => true, :output_receipt_gaps => String[], :derived_kbb_refusal_rejected => true, :multi_process_nranks => 1, :cpu_workers_tested => [1, 2, 4], :machine_description => Dict{Symbol, Any}(:checked => 4, :errors => String[]), :inactive_configuration_reported => true, :cuda_status => :skipped, :solver_mismatch_unchanged => true, :cpu_worker_coordinate_max_abs_error => 0.0, :multi_process_resolved_by => :serial_passthrough, :cpu_worker_effective => true, :output_receipt_pairs_checked => 54, :beam_initialization_cpu => Dict{Symbol, Any}(:receipts_checked => 7, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step], :cases_checked => 7, :backend => CPUThreadsBackend, :errors => String[]), :particle_tunes_cpu => Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f4247, 0x00000000000f4248), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.001581641121218905, :backend => CPUThreadsBackend, :subsets_checked => 7), :output_receipt_resolution => (storage_resolved = true, memory_continued = true, memory_on_disk_only_when_saved = true, memory_rows_equal_saved = true, append_resolved = true, recording_resolved = true, capacity_carried = true, execution_rows = true, task_kinds = true, tracking_output = true, strong_strong_output = true), :derived_kbb_refusal_unchanged => true, :solver_equal_config_accepted => true, :solver_mismatch_rejected => true, :schedule_and_capacity_effective => true, :cpu_worker_receipts => Dict(4 => 2, 2 => 2, 1 => 2), :multi_process_coordinate_max_abs_error => 0.0, :unknown_beam_keyword_rejected => true, :inherited_configuration_reported => true, :multi_process_receipts => 1, :output_receipt_pairs_by_task => (tracking = 12, strong_strong = 6))
+Machine description metadata and effectiveness: Test Failed at /tmp/machine_description_validation.jl:13
+  Expression: result.passed
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/machine_description_validation.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/machine_description_validation.jl:13 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                  | Pass  Fail  Total     Time
+Machine description metadata and effectiveness |    5     1      6  2m50.7s
+RNG of the outermost testset: Random.Xoshiro(0x0b6a79eed7f12dec, 0x63bcdfa28ebd9da6, 0xd9dbb6ad5b68fe1d, 0x5454dff914e3a083, 0xc63dca08df706104)

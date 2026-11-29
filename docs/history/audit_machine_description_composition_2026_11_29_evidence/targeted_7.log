@@ -1,0 +1,65 @@
+Precompiling packages...
+  25979.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+┌ Warning: Beam rng_id is ignored because an explicit rng was provided.
+│   rng_id = 1901
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:159
+┌ Warning: Beam rng_id is ignored because an explicit rng was provided.
+│   rng_id = 1901
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:159
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (0), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+[ Info: CUDA SKIP: machine-description tracking and strong-strong nesting parity require a visible CUDA device
+ERROR: Some tests did not pass: 150 passed, 1 failed, 1 errored, 1 broken.
+Machine composition: expansion is explicit and the default preserves legacy construction: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:65
+  Expression: [r.path for r = placement_table(reversed)] == entry_path.(line_entries(reverse(flat)))
+   Evaluated: ["RING/FODO[2]/D[2]", "RING/FODO[2]/QD", "RING/FODO[2]/D", "RING/FODO[2]/QF", "RING/FODO/D[2]", "RING/FODO/QD", "RING/FODO/D", "RING/FODO/QF"] == ("RING/FODO[2]/D[2]", "RING/FODO[2]/QD", "RING/FODO[2]/D", "RING/FODO[2]/QF", "RING/FODO/D[2]", "RING/FODO/QD", "RING/FODO/D", "RING/FODO/QF")
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:44
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:65 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Machine composition: file differences fold aliases without installing knobs and errors retain sources: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:493
+  Test threw exception
+  Expression: isempty(list_knobs(; prefix = "mdc_saved_diff"))
+  MethodError: no method matching list_knobs(; prefix::String)
+  This method does not support all of the given keyword arguments (and may not support any).
+  
+  Closest candidates are:
+    list_knobs() got unsupported keyword argument "prefix"
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:907
+    list_knobs(!Matched::AbstractString) got unsupported keyword argument "prefix"
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:907
+  
+  Stacktrace:
+   [1] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [2] (::var"#83#84"{Machine})(dir::String)
+     @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/machine_composition.jl:493
+Test Summary:                                                                                           | Pass  Fail  Error  Broken  Total     Time
+machine description targeted                                                                            |  150     1      1       1    153  1m12.6s
+  Machine composition: expansion is explicit and the default preserves legacy construction              |   16     1                    17     4.7s
+  Machine composition: recursive inspection and overrides isolate one shared-cell occurrence            |   25                          25     2.2s
+  Machine composition: saved records preserve BigFloat precision and registered containers              |   10                          10    10.5s
+  Machine composition: selected data preserves types independently of physics validity                  |   22                          22     4.1s
+  Machine composition: includes resolve forward references and report definition sources                |   17                          17     3.8s
+  Machine composition: bulk saved data and split bundles retain the same values                         |   14                          14    16.6s
+  Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources      |    5                           5     0.4s
+  Machine composition: saved weak-strong initialization preserves the original beam                     |    4                           4     4.4s
+  Machine composition: structural nesting reaches unchanged CPU tracking consumers                      |    4                           4     0.2s
+  Machine composition: saved-data mutations reach each artifact window                                  |    5                           5     0.5s
+  Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds          |    5                           5     3.1s
+  Machine composition: reflection and knob reports follow full retained occurrences                     |    4                           4     2.1s
+  Machine composition: admitted nested placements observe source override mutations                     |    2                           2     0.8s
+  Machine composition: retained collision cells preserve strong-strong coordinates                      |    3                           3    14.1s
+  Machine composition: structural nesting preserves available CUDA consumers                            |                         1      1     0.0s
+  Machine composition: differences and option effectiveness observe real output                         |    7                           7     1.2s
+  Machine composition: file differences fold aliases without installing knobs and errors retain sources |    7            1              8     3.0s
+RNG of the outermost testset: Xoshiro(0x9a2b2e3438eed300, 0xdfcf4905bdf4b33a, 0x8029aaa0ad72b10e, 0xb820c2608b9335a5, 0xc34eaf0ca710d977)

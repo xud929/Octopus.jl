@@ -1,0 +1,135 @@
+format = 2
+
+[machine]
+name = "EXAMPLE"
+knob_roots = ["machine_demo"]
+lattices = ["HSR", "ESR"]
+
+[knobs.machine_demo]
+k1 = 1.0
+
+[lattices.HSR]
+eltype = "Float64"
+knob_roots = ["machine_demo"]
+reference = { charge = 1.0, mc2 = 9.3827208943e8, E0 = 2.75e11 }
+line = "HSR"
+
+[lattices.HSR.elements.QF]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "machine_demo.k1" }]
+name = "QF"
+numeric_type = "Float64"
+
+[lattices.HSR.elements.D]
+kind = "drift"
+L = 1.0
+name = "D"
+numeric_type = "Float64"
+
+[lattices.HSR.elements.QD]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "-machine_demo.k1" }]
+name = "QD"
+numeric_type = "Float64"
+
+[lattices.HSR.hooks.SCHEDULEDOBSERVER]
+type = "ScheduledObserver"
+observer = { type = "MomentObserver", moments = ["m100000", "m010000", "m001000", "m000100", "m000010", "m000001", "m200000", "m110000", "m101000", "m100100", "m100010", "m100001", "m020000", "m011000", "m010100", "m010010", "m010001", "m002000", "m001100", "m001010", "m001001", "m000200", "m000110", "m000101", "m000020", "m000011", "m000002"], name = "proton" }
+schedule = { type = "AlwaysSchedule" }
+
+[lattices.HSR.lines.HSR]
+members = [
+  { ref = "FODO", path = "HSR/FODO" },
+  { ref = "FODO#2", path = "HSR/FODO[2]" },
+  { ref = "CRYO", path = "HSR/CRYO" },
+  { ref = "SCHEDULEDOBSERVER", path = "HSR/SCHEDULEDOBSERVER" },
+]
+
+[lattices.HSR.lines.FODO]
+members = [
+  { ref = "QF", path = "FODO/QF", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D", tags = ["arc_cell"] },
+  { ref = "QD", path = "FODO/QD", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D[2]", tags = ["arc_cell"] },
+]
+
+[lattices.HSR.lines."FODO#2"]
+members = [
+  { ref = "QF", path = "FODO/QF", tags = ["arc_cell"], overrides = { kn = [0.0, 1.05] } },
+  { ref = "D", path = "FODO/D", tags = ["arc_cell"] },
+  { ref = "QD", path = "FODO/QD", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D[2]", tags = ["arc_cell"] },
+]
+name = "FODO"
+
+[lattices.HSR.lines.CRYO]
+members = [
+  { ref = "QF", path = "CRYO/QF", tags = ["cryostat"] },
+  { ref = "D", path = "CRYO/D", tags = ["cryostat"] },
+  { ref = "QD", path = "CRYO/QD", tags = ["cryostat"] },
+  { ref = "D", path = "CRYO/D[2]", tags = ["cryostat"] },
+]
+x_offset = 0.0001
+
+[lattices.ESR]
+eltype = "Float64"
+knob_roots = ["machine_demo"]
+reference = { charge = -1.0, mc2 = 510998.95069, E0 = 1.0e10 }
+line = "ESR"
+
+[lattices.ESR.elements.QF]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "machine_demo.k1" }]
+name = "QF"
+numeric_type = "Float64"
+
+[lattices.ESR.elements.D]
+kind = "drift"
+L = 1.0
+name = "D"
+numeric_type = "Float64"
+
+[lattices.ESR.elements.QD]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "-machine_demo.k1" }]
+name = "QD"
+numeric_type = "Float64"
+
+[lattices.ESR.lines.ESR]
+members = [
+  { ref = "FODO", path = "ESR/FODO" },
+  { ref = "FODO", path = "ESR/FODO[2]" },
+  { ref = "FODO", path = "ESR/FODO[3]" },
+]
+
+[lattices.ESR.lines.FODO]
+members = [
+  { ref = "QF", path = "FODO/QF", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D", tags = ["arc_cell"] },
+  { ref = "QD", path = "FODO/QD", tags = ["arc_cell"] },
+  { ref = "D", path = "FODO/D[2]", tags = ["arc_cell"] },
+]
+
+[data]
+analysis_snapshot = { type = "NamedTuple", names = ["label", "beta_estimate", "valid_for_current_lattice"], values = ["historical calculation", { type = "Array", element_type = "Float64", size = [2], values = [4.0, 5.0] }, false] }
+ip_optics = { type = "LinearOptics", value = { type = "NamedTuple", names = ["twiss", "dispersion", "mu", "s", "frame"], values = [
+  { type = "EdwardsTengTwiss", value = { type = "NamedTuple", names = ["numeric_type", "beta", "alpha", "R", "form"], values = [{ type = "Type", value = "Float64" }, { type = "Tuple", values = [2.0, 3.0, 3.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] }, 1] } },
+  { type = "CanonicalDispersion", value = { type = "NamedTuple", names = ["numeric_type", "eta", "zeta"], values = [
+  { type = "Type", value = "Float64" },
+  { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] },
+  { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] },
+] } },
+  { type = "Tuple", values = [0.0, 0.0, 0.0] },
+  { type = "Nothing" },
+  { type = "Symbol", value = "example_ip" },
+] } }
+notes = "Two rings share definitions; saved values are chosen by the user."
+user_dictionary = { type = "Dict", key_type = "String", value_type = "Any", entries = [
+  { key = "kind", value = { type = "Symbol", value = "diagnostic" } },
+  { key = "type", value = "ordinary user key" },
+] }
+weak_beam = { type = "NamedTuple", names = ["distribution", "npart", "sigma", "cutoff"], values = [{ type = "Symbol", value = "gaussian" }, 6.881e10, { type = "Tuple", values = [9.5e-5, 8.5e-6, 0.06] }, 5.0] }

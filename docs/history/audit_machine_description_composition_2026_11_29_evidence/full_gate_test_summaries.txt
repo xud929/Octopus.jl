@@ -1,0 +1,635 @@
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    6      6  3.4s
+
+Test Summary:        | Pass  Broken  Total  Time
+CUDA coverage status |    2       1      3  1.1s
+
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   50     50  2m11.9s
+
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   20     20  0.1s
+
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.0s
+
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  30.0s
+
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   23     23  4.0s
+
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    8      8  0.6s
+
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.2s
+
+Test Summary:                                        | Pass  Total  Time
+TSC weights are bit-identical across backends (U2-3) |    2      2  0.1s
+
+Test Summary:                                              | Pass  Total  Time
+Symplectic kernel: form, inverse, adjugate, rotation block |  247    247  4.9s
+
+Test Summary:                                                                        | Pass  Total  Time
+Symplectic defect is at roundoff on 200 manufactured maps and catches a perturbation |  623    623  0.2s
+
+Test Summary:                                               | Pass  Total  Time
+Reciprocal canonical scaling: modes, wrong length, C'SC = S |   35     35  2.3s
+
+Test Summary:                                                          | Pass  Total  Time
+Back-transformation rows are scaling-invariant on manufactured 6D maps |  547    547  3.8s
+
+Test Summary:                                                           | Pass  Total  Time
+Invariance residual (I1): eigenmode and graph forms, normalized and raw |   24     24  0.9s
+
+Test Summary:                                         | Pass  Total  Time
+First perturbation scale rho_M0 takes the largest arm |   17     17  0.1s
+
+Test Summary:                                           | Pass  Total  Time
+Manufactured symplectic maps: seed, symmetry, stability |   13     13  0.7s
+
+Test Summary:                                           | Pass  Total  Time
+Availability vocabularies are pinned against the source |   15     15  0.3s
+
+Test Summary:                              | Pass  Total  Time
+Determined accessors throw with the reason |   37     37  0.2s
+
+Test Summary:                                                                                        | Pass  Total  Time
+AmbiguitySet refuses multiplicity one and a bad kind; the interval reads a'center +- sqrt(a'shape a) |   26     26  0.3s
+
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Stage 5 declares the analysis: the placeholder and TwissDispersionAnalysis are the analyses, analyze exists, and the declared kind set is the derived set plus :line |  128    128  0.8s
+
+Test Summary:                                                                                                    | Pass  Total   Time
+Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason |   64     64  39.1s
+
+Test Summary:                                                                                                                     | Pass  Total  Time
+Stage 6 registers TwissDispersionIdentityContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection |    9      9  1.2s
+
+Test Summary:                                                                                | Pass  Total  Time
+Stage 6: _identity_contract_record! fails a row by name when its kappa is not finite (F-141) |   16     16  0.1s
+
+Test Summary:                                                                                                                                  | Pass  Total  Time
+Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  5.2s
+
+Test Summary:                                                                 | Pass  Total  Time
+Stage 8: the MAD-X dispersion rows assert their coasting precondition (F-143) |    5      5  2.6s
+
+Test Summary:                                                                                                                                                | Pass  Total  Time
+Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144) |   17     17  2.8s
+
+Test Summary:                                                                                                                                                | Pass  Total  Time
+stage 6 identity pins: ratio at the frozen c | c | argmax fixture (host sapphirerapids, cpu_target native, OPENBLAS_CORETYPE auto; rows above the re-open threshold 0.25: 0)
+
+Test Summary:                                                                                    | Pass  Total     Time
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red |  179    179  1m03.5s
+
+Test Summary:                                                                                                                                                                            | Pass  Total  Time
+Stage 6: the Layer 3 rows judge the physical tunes, Twiss functions and the covariance accessor against independent references, and the V1 re-derivation sees a doctored verdict (F-142) |   16     16  1.3s
+
+Test Summary:                                                                                        | Pass  Total  Time
+4D eigenmodes: R(2pi 0.7) (+) R(2pi 0.31) gives tunes 0.7 and 0.31 with the orientation Im(v'Sv) < 0 |   39     39  0.4s
+
+Test Summary:                                                                         |  Pass  Total  Time
+4D eigenmodes: (E7), (E8), projectors, signed areas and (M5) on 200 manufactured maps | 12602  12602  0.2s
+
+Test Summary:                                                                                | Pass  Total  Time
+4D eigenmodes: closed-form (E10)-(E14) agrees with the eigenvector route and its guards fire | 6891   6891  2.6s
+
+Test Summary:                                                                            | Pass  Total  Time
+4D eigenmodes: normal coordinates and actions (E9) agree and are invariant under the map |  904    904  0.2s
+
+Test Summary:                                                                                                  | Pass  Total  Time
+4D eigenmodes: the FODO cell of validation/lattice_cells.jl against its Courant-Snyder rule (benchmark 12.2-1) |   28     28  0.1s
+
+Test Summary:                                                                                                                                      | Pass  Total  Time
+4D eigenmodes: clusters land diag(2, 1/2, R(1.2)) in :unstable_spectrum, equal pairs in :cluster_unresolved, R(a) (+) R(-a) in :indefinite_cluster |   93     93  0.3s
+
+Test Summary:                                                                                      | Pass  Total  Time
+4D eigenmodes: scaling invariance through _reciprocal_scaling and _unscale_twiss on three scalings | 1361   1361  0.0s
+
+Test Summary:                                                                        | Pass  Total  Time
+Mais-Ripken: (M1)-(M8) on 200 manufactured normalizers, zero projections, loud input | 8018   8018  1.3s
+
+Test Summary:                                                                               | Pass  Total  Time
+Mais-Ripken: the (M7) rephasing is the frame's one phase convention, floor included (F-193) |   87     87  0.1s
+
+Test Summary:                                                                               | Pass  Total  Time
+Mais-Ripken covariance: (M9)-(M16) agree, close under the map, and refuse a zero projection | 1208   1208  0.8s
+
+Test Summary:                                                                                                                           |  Pass  Total  Time
+Edwards-Teng: normalizer (B10), map (T9) and direct (B11) routes agree on 200 maps; every reconstruction returns M; the 7.5 round trips | 33862  33862  1.5s
+
+Test Summary:                                                                      | Pass  Total   Time
+LinearOptics: the shared optics object feeds every consumer by one flattening rule |  114    114  14.9s
+
+Test Summary:                                                                                                                   | Pass  Total  Time
+Owner items 1, 4, 5 (2026-11-21, design D11-D13): form 2 through the point, the untyped LumpedRadSpec promotes, :auto is form 1 |   49     49  2.2s
+
+Test Summary:                                                                                                      | Pass  Total  Time
+Edwards-Teng: the coupled construction of benchmark 12.2-2 (Linear6DSpec optics form conjugated by XYCouplingSpec) |  451    451  0.8s
+
+Test Summary:                                                                                                                                     | Pass  Total  Time
+Edwards-Teng: the uncoupled FODO has R = 0 and lambda = 1, zero projections and inadmissible forms carry their reasons, the map-route guards fire |  101    101  1.5s
+
+Test Summary:                                                                                                                      | Pass  Total  Time
+Edwards-Teng: the Sagan-Rubin identities (T12) on the (T9) branch, and scaling invariance of R, lambda, det R, u, beta/alpha/gamma | 1969   1969  0.1s
+
+Test Summary:                                           | Pass  Total  Time
+Mode clusters: pinned vocabulary and documented structs |   91     91  0.2s
+
+Test Summary:                                                          | Pass  Total  Time
+Mode clusters: rolled equal-tune FODO (13.10) and its detuned controls |   71     71  0.9s
+
+Test Summary:                                                                   | Pass  Total  Time
+Mode clusters: resolution_chord = Inf forces the exact FODO, explicit partition |   48     48  2.0s
+
+Test Summary:                                                             |  Pass  Total  Time
+Mode clusters: 200 + 200 manufactured stable maps are resolved singletons | 11406  11406  1.1s
+
+Test Summary:                                                                 | Pass  Total  Time
+Mode clusters: definite m = 2 and m = 3 6D fixtures (N4, N5, N6/N7, N21, N19) |  725    725  0.6s
+
+Test Summary:                                                     | Pass  Total  Time
+Mode clusters: indefinite fixture, near collision, R(a) (+) R(-a) |   30     30  0.5s
+
+Test Summary:                                                                           | Pass  Total  Time
+Mode clusters: defective spectator is unresolved with the minimal-polynomial sub-reason |   16     16  0.3s
+
+Test Summary:                                                 | Pass  Total  Time
+Mode clusters: unstable and unit-eigenvalue fixtures (D4, D5) |   77     77  1.2s
+
+Test Summary:                                                                  | Pass  Total  Time
+Mode clusters: the chord and rho_M0 are READ (D11) on R(0.9) (+) R(0.9 + 1e-7) |   11     11  0.0s
+
+Test Summary:                                                                            | Pass  Total  Time
+Mode clusters: the crab ladder k = k_c (1 - eps) is stable for eps > 0 (D5 with kappa_c) |   98     98  0.5s
+
+Test Summary:                                                                                | Pass  Total  Time
+Mode clusters: scaling invariance of classification, tunes, P_c, G_c; q reported per scaling |   46     46  0.4s
+
+Test Summary:                                                        | Pass  Total  Time
+Mode clusters: argument errors and the receipt lists every candidate |   34     34  0.6s
+
+Test Summary:                                                        | Pass  Total  Time
+real-class floor (F-193): accepted extreme |Im rho| / tau_real = 0.295 at L = 10.0, strength = 3.0, seed = 1, ||M||_2 = 24.6 over 96 rotated Jordan pairs; rejected extreme 33.6 on R(1e-6) (+) R(1.2); at multiplier 1 the one-tenth / ten window is [2.95, 3.36] (c_real = 1.0)
+
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Mode clusters: the real-class floor's window is measured from the tree: rotated Jordan pairs stay real-class, the smallest complex pair stays complex (F-193) |  195    195  0.4s
+
+Test Summary:                                                                                                                                 | Pass  Total  Time
+Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195) |   22     22  0.5s
+
+Test Summary:                                          | Pass  Total  Time
+Ambiguity set: pins on diag(R(0.73), R(1.41), R(0.73)) |  145    145  2.2s
+
+Test Summary:                                                                    | Pass  Total  Time
+Ambiguity set: 30 conjugated copies (N12 surface, N14 endpoints, affine readout) | 5431   5431  1.1s
+
+Test Summary:                                                                         | Pass  Total  Time
+Ambiguity set: three coincident modes (N13) and the (D12) convention on resolved maps | 1685   1685  0.4s
+
+Test Summary:                                                     | Pass  Total  Time
+Ambiguity set: refusals name their reason before any set is built |   42     42  0.7s
+
+Test Summary:                                                  | Pass  Total  Time
+Ambiguity set: exact-set versus envelope kind on the FODO gaps |   46     46  0.4s
+
+Test Summary:                                   | Pass  Total  Time
+Ambiguity set: the trial-015 isospectral family |  419    419  0.8s
+
+Test Summary:                                                                  | Pass  Total  Time
+Ambiguity set: N15 indefinite family and the N16/N17 negative controls of 13.7 |   88     88  0.5s
+
+Test Summary:                                                                                                   |  Pass  Total  Time
+Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels) | 11805  11805  3.0s
+
+Test Summary:                                                                                         | Pass  Total  Time
+Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included) |  169    169  0.5s
+
+Test Summary:                                                                                             | Pass  Total  Time
+Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique) |  124    124  0.1s
+
+Test Summary:                                                                                                                       | Pass  Total  Time
+Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3) |    5      5  0.1s
+
+Test Summary:                                                                     | Pass  Total  Time
+Stage 9 audit: conditions beyond Float64, non-finite graphs and scaling quotients |   16     16  0.3s
+
+Test Summary:                                                                                          | Pass  Total  Time
+Stage 9 audit U4a-2-2: the indefinite cluster's signed basis pairs each column with its own eigenvalue |   18     18  0.1s
+
+Test Summary:                                                                                          | Pass  Total  Time
+Stage 9 audit: the constructor rejects Bool stand-ins and repeated cluster indices with ArgumentErrors |   11     11  1.5s
+
+Test Summary:                                                                                       | Pass  Total  Time
+Stage 9 audit: a non-finite external-reference difference is an infinite worst ratio, not a NaN one |    4      4  0.0s
+
+Test Summary:                                                                         | Pass  Total  Time
+Dispersion routes: coasting maps, the weak cavity, and the DBA cell at delta = +-1e-4 |   61     61  0.2s
+
+Test Summary:                                                                                   | Pass  Total  Time
+Dispersion routes: singular projection, isotropic graph, degeneracy rejection (theory 13.7, E9) |   42     42  0.2s
+
+Test Summary:                                                                                       | Pass  Total  Time
+Dispersion routes: non-definite longitudinal clusters (E9): indefinite, unit-eigenvalue, hyperbolic |   44     44  0.6s
+
+Test Summary:                                                        | Pass  Total  Time
+Dispersion routes: the trial-011 crab map against its analytic eta_+ |   78     78  0.0s
+
+Test Summary:                                                                                     | Pass  Total  Time
+Dispersion routes: linear-map line versus matrix, and the DBA cell with RF and a thin crab cavity |   32     32  0.4s
+
+Test Summary:                                                                              | Pass  Total  Time
+Dispersion routes: route selection, newton_max_iterations READ, rho_M1 READ, scaling (E13) |   52     52  2.0s
+
+Test Summary:                                                                                             | Pass  Total  Time
+Dispersion routes: an unconverged iterate is :not_invariant whatever the (I1) floor says (M1, 2026-09-13) |   68     68  0.6s
+
+Test Summary:                                                                | Pass  Total  Time
+Dispersion routes: argument errors, label ties, and the kernels' loud inputs |   37     37  0.4s
+
+Test Summary:                                                                                      | Pass  Total  Time
+Dispersion routes: a coasting map refuses a bad longitudinal index before its early return (F-178) |   26     26  0.1s
+
+Test Summary:                                                            | Pass  Total  Time
+Canonical separation: (D3) block form, (K2) inverse and (K1) for every h |  262    262  0.1s
+
+Test Summary:                                                       | Pass  Total  Time
+Canonical separation: dense maps (K4), (K5), (K7), (K8), raw defect | 2800   2800  0.0s
+
+Test Summary:                                                                | Pass  Total  Time
+Canonical separation: prescribed-h maps, (K8) on every symplectic map, h = 0 |  275    275  0.0s
+
+Test Summary:                                                                  | Pass  Total  Time
+Canonical separation: 4D pipeline on Mbar_beta and the longitudinal normalizer |   57     57  0.0s
+
+Test Summary:                                                                               | Pass  Total  Time
+Canonical separation: (K9) U_6 symplectic, reconstructs the rotations, equals W up to phase |  440    440  0.5s
+
+Test Summary:                                             | Pass  Total  Time
+Canonical separation: the (K12) 3x3 array, (M5) and (K13) |  199    199  0.7s
+
+Test Summary:                                                              | Pass  Total  Time
+Canonical separation: matched covariance (K10), (K12), (K14), bunch length |  231    231  0.1s
+
+Test Summary:                                                       | Pass  Total  Time
+Canonical separation: Ohmi factorization (O2)-(O5), h < 0 and h = 0 |  251    251  0.4s
+
+Test Summary:                                                                    | Pass  Total  Time
+Canonical separation: scaling back-transformation (E13) for U_6, Sigma, P_j, G_j |   45     45  0.2s
+
+Test Summary:                                                                             | Pass  Total  Time
+Canonical separation: a perturbed triple is :not_invariant, an inconsistent triple throws |   31     31  0.2s
+
+Test Summary:                                                                                                                       | Pass  Total  Time
+Stage 4a chain: _canonical_separation(M, routes) and _transverse_optics_6d on dense, repeated-betatron and coasting maps (E1, E12a) |  584    584  0.7s
+
+Test Summary:                                                                                                                  | Pass  Total  Time
+Dispersion routes and canonical separation: pinned vocabulary, documented structs, functions and consts, PROVISIONAL constants |  162    162  0.2s
+
+Test Summary:                                                                              | Pass  Total  Time
+Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2) |  128    128  0.9s
+
+Test Summary:                                                               | Pass  Total  Time
+TwissDispersionAnalysis: _with_longitudinal_mode carries every other option |   29     29  0.2s
+
+Test Summary:                                                                            | Pass  Total  Time
+validation/twiss_dispersion_identities.jl: the reporting code on a fake result (dry run) |   19     19  3.0s
+
+Test Summary:                                                                                                          | Pass  Total  Time
+Dense 6D map: the default path is :degraded by the uncertified heuristic, certified it :passed (F3, F4, dossier row 1) |   88     88  0.6s
+
+Test Summary:                                                                                                           | Pass  Total  Time
+Dense 4x4 map: no longitudinal notions, two normal modes, the 4D matched covariance, the presented form (F3 step 8, F7) |   60     60  0.4s
+
+Test Summary:                                                                                              | Pass  Total  Time
+Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13) |  116    116  1.4s
+
+Test Summary:                                                                                                                        | Pass  Total  Time
+Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5) |   34     34  1.2s
+
+Test Summary:                                                                                                                        | Pass  Total  Time
+Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6) |   71     71  0.2s
+
+Test Summary:                                                                                                                             | Pass  Total  Time
+Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7) |   26     26  0.6s
+
+Test Summary:                                                                                                                      | Pass  Total  Time
+Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics |   39     39  0.2s
+
+Test Summary:                                                                                                                                              | Pass  Total  Time
+Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13) |   35     35  2.3s
+
+Test Summary:                                                                                                                        | Pass  Total  Time
+Verdict and strictness: the near-non-symplectic map fails, strict throws the same result, :flag degrades, :error throws (F4, row 11) |   43     43  0.7s
+
+Test Summary:                                                                                               | Pass  Total  Time
+Receipts: one probe per option, the requested value under the option's own name, absent where inactive (F5) |   68     68  3.0s
+
+Test Summary:                                                                               | Pass  Total  Time
+Configuration report: the statuses per option on the four input forms, never :inactive (F6) |  148    148  5.7s
+
+Test Summary:                                                                                              | Pass  Total  Time
+Explicit partitions promise the grouping only; a forced resolution is a degradation (F3 steps 6-8, row 14) |   33     33  0.5s
+
+Test Summary:                                                                                                                                                                                                                               | Pass  Total  Time
+Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177) |   40     40  0.3s
+
+Test Summary:                                                                                                                                                                                                                                                                                                                         | Pass  Total  Time
+Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199) |  104    104  3.3s
+
+Test Summary:                                        | Pass  Total  Time
+4b-B validator block and AbstractAnalysis tree guard |   69     69  0.8s
+
+Test Summary:                                                                     | Pass  Total  Time
+4b-B probe tables: valid non-default alternatives, F6 inactive pairs, F8 tripwire |  110    110  0.6s
+
+Test Summary:                                                                 | Pass  Total  Time
+4b-B probe fixtures: forms, determinism, coasting structure, exact provenance |   32     32  0.9s
+
+Test Summary:                          | Pass  Total  Time
+4b-B receipt matcher and probe helpers |   22     22  0.5s
+
+Test Summary:                                                                        | Pass  Total  Time
+4b-B contract plumbing through an injected run: metrics count, every negative is red |   23     23  7.4s
+
+Test Summary:                                                 | Pass  Total  Time
+4b-B registry, description, snapshot lines, the real validate |   17     17  4.2s
+
+Test Summary:                                | Pass  Total  Time
+Non-symplectic Lorentz method classification |   13     13  0.1s
+
+Test Summary:                            | Pass  Total  Time
+Linear6D rejects non-symplectic matrices |   17     17  0.9s
+
+Test Summary:           | Pass  Total  Time
+Counter RNG smoke tests |    9      9  0.3s
+
+Test Summary:           | Pass  Total  Time
+TrackingTask smoke test |    2      2  2.5s
+
+Test Summary:                                            | Pass  Total   Time
+The fused route carries luminosity through every wrapper |   20     20  16.3s
+
+Test Summary:                                                       | Pass  Total  Time
+luminosity_tracking selects the route and both give the same number |   22     22  1.0s
+
+Test Summary:                                             | Pass  Total  Time
+A wrapped strong beam cannot silently lose its luminosity |   11     11  1.5s
+
+Test Summary:                                                   | Pass  Total  Time
+TrackingTask records per-turn timings on BOTH of its turn loops |   19     19  3.1s
+
+Test Summary:                                         | Pass  Total  Time
+TrackingTask absolute turns survive chunked execution |   12     12  2.5s
+
+Test Summary:                                                                     | Pass  Total   Time
+Turn modulation: effectiveness at the kernel boundary, chunking and repositioning |   57     57  10.6s
+
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  1.0s
+
+Test Summary:                                                  | Broken  Total  Time
+The deprecated CUDA LumpedRad route draws from the counter RNG |      1      1  0.0s
+
+Test Summary:                                                                                                              | Pass  Broken  Total  Time
+The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104) |   11       1     12  0.2s
+
+Test Summary:                                  | Pass  Total  Time
+Physical and unsafe weak-strong virtual drifts |   27     27  1.4s
+
+Test Summary:                      | Pass  Total  Time
+Round Gaussian near-axis stability |   20     20  0.7s
+
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  133    133  1.3s
+
+Test Summary:                                       | Pass  Total  Time
+Near-round precision support and tracking consumers |   28     28  2.0s
+
+Test Summary:                                          | Pass  Total  Time
+Weak-strong coupled covariance and longitudinal limits |   19     19  0.6s
+
+Test Summary:                                                          | Pass  Total  Time
+Virtual drifts: the named three are symplectic, the unsafe two are not |   10     10  1.2s
+
+Test Summary:                                                                                                     | Pass  Total   Time
+The chromatic composite kicks at the collision point's own S and is symplectic to the dual-Jacobian floor (F-119) |   10     10  22.0s
+
+Test Summary:                                                                                                                 | Pass  Total  Time
+The exact drift's forward form is cancellation-free: its BigFloat reference and its round trip within the round class (F-120) |    3      3  0.4s
+
+Test Summary:                                                                                      | Pass  Total  Time
+A ForwardDiff dual passes through gaussian_strong_beam_covariance and the dispersion graph (F-121) |    6      6  5.2s
+
+Test Summary:                                                                                                 | Pass  Total  Time
+hvoffset keys are validated by name and the Float32 Gaussian with hvoffset compiles in Float32 (F-122, F-123) |   12     12  3.4s
+
+Test Summary:                                                                                                             | Pass  Total  Time
+The strong beam's inert longitudinal components and a degenerate transverse covariance are refused by name (F-124, F-125) |   15     15  0.8s
+
+Test Summary:                               | Pass  Total  Time
+Conditional 6D Gaussian strong-beam slicing |   13     13  1.3s
+
+Test Summary:                                                                                                     | Pass  Total  Time
+Strong beam element stage 1 (docs/design/strong_beam_element.md S1-S6): the self-contained GaussianStrongBeamSpec |   61     61  3.5s
+
+Test Summary:                                                                                                                                               | Pass  Broken  Total  Time
+Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean |   51       1     52  6.1s
+
+Test Summary:                                                                                                                  | Pass  Total  Time
+Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3 |   24     24  2.8s
+
+Test Summary:                                                                                                                       | Pass  Total  Time
+The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis |   19     19  0.5s
+
+Test Summary:                       | Pass  Total  Time
+Gaussian longitudinal slicing rules |  470    470  0.9s
+
+Test Summary:   | Pass  Total   Time
+Lattice magnets |   83     83  15.2s
+
+Test Summary:                  | Pass  Total  Time
+Named magnet strength keywords |   58     58  7.2s
+
+Test Summary:                    | Pass  Total  Time
+PTC fringe and wedge conventions |   25     25  1.4s
+
+Test Summary:     | Pass  Broken  Total  Time
+Misalignment maps |   26       2     28  5.0s
+
+Test Summary:                                                       | Pass  Broken  Total   Time
+Aperture ids thread through the frame wrappers and kept-whole lines |   30       1     31  16.8s
+
+Test Summary:                                        | Pass  Total  Time
+The bend map is cancellation-free as b0 goes to zero |   26     26  0.3s
+
+Test Summary:                                                                          | Pass  Total  Time
+Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid | 1463   1463  1.2s
+
+Test Summary:                                              | Pass  Total  Time
+Series helpers hold full precision across their crossovers |   26     26  0.3s
+
+Test Summary:                   | Pass  Total  Time
+ref_tilt rolls the design orbit |   23     23  5.0s
+
+Test Summary:                                     | Pass  Total   Time
+Turn modulation: rules, wrapper and the pure hook |  582    582  22.0s
+
+Test Summary:                                                                                                                                                                                                                                     | Pass  Total   Time
+Elements and scripts follow-ups: the crab cavity's realize and update at forty harmonics, the drift's z update, the catalogue in the snapshot, the harness's readbacks and device, the derived default seed, the ownership tripwire by forwarding |   93     93  12.6s
+
+Test Summary:                                       | Pass  Total  Time
+Turn modulation: slot bounds and labels at the wrap |   26     26  5.1s
+
+Test Summary:                                                 | Pass  Total   Time
+Spectral turn table: exact spectrum, rms, phases and refusals |  382    382  36.0s
+
+Test Summary:                                                           | Pass  Broken  Total  Time
+Spectral turn table: the producer through the consumer and the recorder |   79       2     81  5.7s
+
+Test Summary:                                                           | Pass  Total  Time
+A turn-modulation provenance entry carries the rule's sigma and octaves |   11     11  2.5s
+
+Test Summary:                           | Pass  Total  Time
+Turn modulation: white and pink spectra |   45     45  2.4s
+
+Test Summary:                                   | Pass  Broken  Total     Time
+Turn modulation: the RF cavity by the same wrap |  141       1    142  1m36.5s
+
+Test Summary:                                                                                                                        | Pass  Broken  Total   Time
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   61       2     63  10.4s
+
+Test Summary:                                                                                                                                         | Pass  Broken  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  553       2    555  1m16.6s
+
+Test Summary:                                                                                                                | Pass  Broken  Total   Time
+Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule |  133       2    135  10.0s
+
+Test Summary:                                                                              | Pass  Total  Time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93) |   17     17  3.3s
+
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  0.6s
+
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99) |   49     49  2.0s
+
+Test Summary:                                                                         | Pass  Total  Time
+The thin kinds refuse a key their shared runtime reads but they do not declare (F-92) |   56     56  0.7s
+
+Test Summary:                                                                                                          | Pass  Total  Time
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96) |   41     41  0.6s
+
+Test Summary:                                                                                                                         | Pass  Total  Time
+Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165) |   13     13  0.4s
+
+Test Summary:                                                                           | Pass  Total  Time
+The curved solenoid's gauge function and its derivative are one consistent pair (F-166) |    5      5  1.2s
+
+Test Summary:                                                                                                              | Pass  Total  Time
+An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167) |   26     26  0.7s
+
+Test Summary:                                                            | Pass  Total  Time
+The bend's design excess is cancellation-free at b0 = 2h as well (F-161) |  110    110  0.6s
+
+Test Summary:                                                                                                                                          | Pass  Total  Time
+bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160) |   29     29  3.0s
+
+Test Summary:                                                           | Pass  Total  Time
+The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164) |    9      9  0.0s
+
+Test Summary:                    | Pass  Total  Time
+Thin elements, markers and RBEND |  114    114  6.2s
+
+Test Summary:                   | Pass  Total  Time
+Element parameter effectiveness |   80     80  5.4s
+
+Test Summary:                                   | Pass  Total  Time
+Lattice-magnet body schemas are complete (U9-2) |   13     13  1.4s
+
+Test Summary:                                                  | Pass  Total  Time
+Curved magnets against straight magnets and coordinate changes |   13     13  0.9s
+
+Test Summary:                       | Pass  Total   Time
+PTC coverage cannot narrow silently |    4      4  10.4s
+
+Test Summary:                                                                | Pass  Total  Time
+PTC rows cannot be lost silently: one dropped row, one malformed row (F-115) |   11     11  0.2s
+
+Test Summary:            | Pass  Total  Time
+MAD-X survey consistency |   20     20  2.3s
+
+Test Summary:                       | Pass  Total  Time
+Integrated Green kernel on the axes |    8      8  0.0s
+
+Test Summary:                                                  | Pass  Broken  Total  Time
+The luminosity tree reduction's power-of-two guard is enforced |   14       1     15  0.1s
+
+Test Summary:                                                          | Pass  Broken  Total  Time
+A launch config a bare collide! cannot apply is not discarded silently |    4       1      5  0.3s
+
+Test Summary:               | Pass  Broken  Total   Time
+Solver option effectiveness |    7       2      9  50.9s
+
+Test Summary:                                                                                                        | Pass  Total  Time
+Solver option effectiveness: baseline-equal alternatives, NaN slots and the configuration dump (F-109, F-110, F-113) |   25     25  1.5s
+
+Test Summary:                                  | Pass  Total   Time
+Element parameters carry their own number type |   30     30  10.0s
+
+Test Summary:                           | Pass  Total  Time
+RF cavity closes the longitudinal plane |   38     38  1.2s
+
+Test Summary:                                      | Pass  Total  Time
+RF velocity slip closes the full slip factor (F16) |   40     40  5.4s
+
+Test Summary:                                               | Pass  Total  Time
+Accelerating cavity changes the reference exactly (Scope B) |   16     16  1.7s
+
+Test Summary:                                                                    | Pass  Total  Time
+Reference particle: the cavities take the reference in place of beta0 and gamma0 |   59     59  2.3s
+
+Test Summary:                                                    | Pass  Total  Time
+Cavity chain composition, single-pass refusal, harmon resolution |    9      9  2.4s
+
+Test Summary:                                   | Pass  Total  Time
+knob_report over a container reports the wiring |   12     12  1.2s
+
+Test Summary:                                                      | Broken  Total  Time
+CUDA surveyed cavity matches CPU within its derived rounding class |      1      1  0.0s
+
+Test Summary:                                                                                    | Pass  Broken  Total  Time
+CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class |   30       1     31  0.2s
+
+Test Summary:                            | Pass  Total  Time
+Longitudinal conventions convert exactly |  220    220  0.5s
+
+Test Summary:                              | Pass  Total     Time
+script mode picks up the ForwardDiff rules |    2      2  2m55.3s
+
+Test Summary:                                        | Pass  Total  Time
+a torn coordinate record is reported, not mis-framed |    6      6  0.2s
+
+Test Summary:                                                                                                                | Pass  Total  Time
+write_beam_coordinates refuses npart beyond the count; a record past the end and mixed coordinate arrays are refused by name |   13     13  0.2s
+
+Test Summary:                                     | Pass  Fail  Total  Time
+the Example core object answers with real scripts |   82     3     85  1.3s

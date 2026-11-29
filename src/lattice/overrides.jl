@@ -35,9 +35,9 @@ name, with the selector and the lattice's paths, and so is a call with no
 pair at all (loud beats silent: a variant that changed nothing is a study
 that measured nothing). Later pairs win over earlier ones on the same
 placement and key, and an override the source placement already carries is
-replaced by the new value. Placements inside a nested line kept whole are not
-addressed (the kept-whole line is one placement of the top line): derive that
-line's lattice first and rebuild.
+replaced by the new value. Selectors also address nested occurrences by their full paths. Only the
+changed branch is rebuilt, so an override inside the second placement of a
+shared cell leaves the first cell and the source unchanged.
 
 The machine form replaces the named lattice by its variant (the lattice keeps
 its name, the machine's key) and returns a new `Machine` with the machine's
@@ -78,7 +78,7 @@ function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, p
     variant = with_overrides(source, pairs...)      # keeps its name, the machine's key
     lattices = Tuple(Lattice[l === source ? variant : l for l in getfield(machine, :lattices)])
     roots = getfield(machine, :knob_roots)
-    return Machine(String(name); lattices, knob_root=isempty(roots) ? nothing : roots)
+    return Machine(String(name); lattices, knob_root=isempty(roots) ? nothing : roots, data=machine.data)
 end
 
 """
@@ -93,32 +93,60 @@ and written into the copy's `overrides`; the line's own parameters (its
 `BeamLine(; name, entries, kwargs...)`, which keeps the provenance paths.
 """
 function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString)
-    source = line_entries(line)
-    copies = LineEntry[_copy_line_entry(e) for e in source]
+    rows = placement_table(line; leaves=false)
+    changes = Dict{Tuple,Dict{Symbol,Any}}()
+    branches = Set{Tuple}()
     for pair in pairs
-        pair isa Pair || throw(ArgumentError(
-            "$(where): every argument after the lattice is a `selector => overrides` pair; got " *
-            "$(repr(pair)) of type $(typeof(pair))"))
+        pair isa Pair || throw(ArgumentError("$(where): expected selector => overrides; got $(repr(pair))"))
         selector, rhs = pair
         table = _overrides_table(rhs, where)
-        matched = find_entries(line, selector)
+        matched = _outermost_override_matches(filter(row -> _entry_matches(row.entry, selector), rows))
         isempty(matched) && throw(ArgumentError(
-            "$(where): the selector $(repr(selector)) matches no placement of line " *
-            "$(repr(line_name(line))), so the variant would change nothing. The line's " *
-            "placements are: " * join(map(entry_path, source), ", ") * ". Address one of " *
-            "those paths (sel\"...\", a Regex), a tag (Symbol), a spec type or a predicate"))
-        for i in matched
-            target = copies[i]
+            "$(where): the selector $(repr(selector)) matches no placement of line $(repr(line_name(line))). " *
+            "The line's placements are: " * join((row.path for row in rows), ", ")))
+        for row in matched
+            target = row.entry
+            id = Tuple(row.indices)
+            table_at_path = get!(changes, id, Dict{Symbol,Any}())
             for (key, value) in table
                 _overrides_check_key(target, key, where)
-                getfield(target, :overrides)[key] = value
-                # An `rng_id` override claims the stream under the spec's class (R8b).
-                _claim_override_stream!(getfield(target, :spec), key, value)
+                table_at_path[key] = value
+            end
+            for n in 1:(length(row.indices) - 1)
+                push!(branches, Tuple(row.indices[1:n]))
             end
         end
     end
-    # The line's own parameters (`numeric_type`, offsets) as they are; `name`
-    # and `entries` are the keyword form's own arguments.
+    return _copy_override_branch(line, (), changes, branches)
+end
+
+function _outermost_override_matches(rows)
+    selected = NamedTuple[]
+    enclosing = Set{Tuple}()
+    for row in rows
+        indices = row.indices
+        any(n -> Tuple(indices[1:n]) in enclosing, 1:(length(indices) - 1)) && continue
+        push!(selected, row)
+        row.entry.spec isa ElementSpec{:line} && push!(enclosing, Tuple(indices))
+    end
+    return selected
+end
+
+function _copy_override_branch(line, prefix, changes, branches)
+    copies = LineEntry[]
+    for (i, entry) in enumerate(line_entries(line))
+        id = (prefix..., i)
+        spec = entry.spec
+        if id in branches && spec isa ElementSpec{:line}
+            spec = _copy_override_branch(spec, id, changes, branches)
+        end
+        overrides = copy(entry.overrides)
+        for (key, value) in get(changes, id, Dict{Symbol,Any}())
+            overrides[key] = value
+            _claim_override_stream!(spec, key, value)
+        end
+        push!(copies, LineEntry(spec, copy(entry.path), copy(entry.tags), overrides))
+    end
     own = Dict{Symbol,Any}(k => v for (k, v) in getfield(line, :params) if k !== :name && k !== :entries)
     return BeamLine(; name=line_name(line), entries=copies, own...)
 end
@@ -138,8 +166,8 @@ of a kind's keys (`_toml_declared_keys`: the registry's parameters, the
 placement keys, `name`, `numeric_type`), so `L` on a marker (an
 `ElementSpec{:marker}` with no physics parameter) or a misspelled key is
 refused with the kind's declared keys instead of being stored and read by
-nothing. A line placement's keys are its own state and are not checked
-against the registry; its structure and length are the second guard's.
+nothing. A line placement's own state also passes the declared-key guard; its
+structure and length are refused before that check.
 """
 function _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractString)
     spec = getfield(entry, :spec)
@@ -159,6 +187,7 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractStri
     try
         _reject_folded_override(spec, key)
         _reject_line_placement_override(spec, key)
+        spec isa ElementSpec{:line} && _reject_undeclared_override(spec, key)
     catch err
         err isa ArgumentError || rethrow()
         throw(ArgumentError("$(where): placement $(path): " * err.msg))
@@ -168,8 +197,8 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractStri
     # snapshot's writer and reader (`_toml_declared_keys`, the codec's one table
     # of a kind's keys: its parameters, the placement keys, `name`,
     # `numeric_type`): refused here, where the message can name the kind's keys.
-    # A line placement's keys are its own state (offsets, `numeric_type`),
-    # guarded above; the registry declares no parameter list for it.
+    # Line keys passed the in-place declared-key guard above; its registry
+    # includes the allowed assembly state as well as guarded structure.
     if !(spec isa ElementSpec{:line})
         meta = _element_meta_or_nothing(kind(spec))
         if meta !== nothing

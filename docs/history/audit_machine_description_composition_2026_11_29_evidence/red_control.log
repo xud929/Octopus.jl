@@ -1,0 +1,36 @@
+┌ Warning: ElementSpec{:line}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :line
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :expand
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:184
+ERROR: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+CUDA.functional=false
+nested construction red control: Test Failed at none:1
+  Expression: length(ring) == 2
+   Evaluated: 4 == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ none:1
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:1 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+nested construction red control: Test Failed at none:1
+  Expression: !(hasparam(ring, :expand))
+
+Stacktrace:
+ [1] top-level scope
+   @ none:1
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:1 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                   | Fail  Total  Time
+nested construction red control |    2      2  2.2s
+RNG of the outermost testset: Random.Xoshiro(0x248e6c449d78a94a, 0xb98cfb03d8edace8, 0x2452c802056554da, 0xbee542118ed467a6, 0x3f1813d52b0b2dce)

@@ -1,0 +1,5 @@
+[lattices.HSR]
+eltype = "Float64"
+knob_roots = ["machine_demo"]
+reference = { charge = 1.0, mc2 = 9.3827208943e8, E0 = 2.75e11 }
+line = "HSR"

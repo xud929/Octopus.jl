@@ -692,12 +692,11 @@ binding name as each element's `name`, the header type as each element's
 `numeric_type` (`Float64` when omitted), and `line(...)` as `BeamLine`; the
 shipped DBA example declares its ring this way in a module, and
 `examples/weak_strong_machine_description.jl` is the shipped shape of a
-lattice whose definition of record is a FILE (R10 of
-`docs/design/machine_description_followups.md`): a one-lattice snapshot read
-with `read_lattice`, the run's variant derived in a module through
-`with_overrides` (noise rules on the crab cavities), the weak beam built on the file's
-reference and on the IP point read off the one-turn map's stored parameters,
-and the artifact's embedded machine checked equal to the derived lattice. The MAD-X class
+lattice whose definition of record is a file: `read_machine` retrieves its
+lattice, saved IP optics and ordinary Beam initialization keywords. The
+module derives the run's variant through `with_overrides` (noise rules on
+the crab cavities), explicitly carries its saved data into the run machine,
+and checks that the artifact embeds that machine. The MAD-X class
 form (R11 of `docs/design/machine_description_followups.md`, 2026-11-26) is
 one method on every kind's friendly constructor, `QuadrupoleSpec(Q; name =
 "QF", k1 = 1.0)` -- in the block, `QF = quadrupole(RHIC.Q; k1 = 1.0)` -- a
@@ -707,7 +706,7 @@ resets `h` and `b0`, the RBEND alias (`RBendSpec(template; ...)`) reads its
 template as an RBEND and refolds the faces at the new angle; chains and knob
 expressions are accepted; a wrong kind, a mixed `numeric_type` and a missing
 `name` are refused by name; the template is never mutated and the snapshot
-stays flat. Use Julia help:
+stores the resulting definition. Use Julia help:
 
 ```julia
 ?Lattice
@@ -721,6 +720,13 @@ stays flat. Use Julia help:
 ?machine_toml
 ?parse_machine
 ?with_overrides
+?placement_table
+?find_placements
+?line_tree
+?source_location
+?machine_diff
+?register_machine_data_type!
+?machine_description_option_schema
 ```
 
 ```julia
@@ -796,10 +802,12 @@ entry that is not a `Lattice`, an unknown name in `machine[:X]` (the message
 lists the names held) and a machine of several lattices handed where one
 line is wanted (`machine[:NAME]`, or the pairing form, is the remedy).
 `keys`, `haskey`, `length` and iteration read it; `==` and `hash` are
-structural; `show` is one line. The machine stores lattices and shared roots
-only: beam definitions and machine-level reference particles are deferred
-until a consumer reads them (the record), the TOML form is stage 4 and
-the derived lattice `with_overrides` stage 5 (both below).
+structural; `show` is one line. Optional `data` holds user-selected saved
+objects, with keys normalized to symbols. The outer mapping is copied and
+values remain the user's objects. Saving data does not recalculate it, check
+its physics validity or configure tracking. Use `read_machine(path).data`
+to retrieve it; `read_lattice(path)` returns the lattice alone. The entrance
+reference still belongs to each lattice.
 
 ```julia
 esr = Lattice("ESR"; line = ESR_LINE, reference = electron, knob_root = (:esr, :ip))
@@ -841,14 +849,23 @@ value the format does not cover (a function-valued parameter: a
 at read: an unknown format, key or kind, a bare string where a number
 belongs, an undefined or conflicting knob, a member referencing nothing, a
 sidecar digest that does not match (`?write_machine` is the format's one
-source). The multi-file description is a Julia module, not an include
-directive (R10 of `design/machine_description_followups.md`, 2026-11-26; TOML
-has none and the snapshot stays one self-contained file per machine): one
-one-lattice snapshot per file, `write_machine(path, lattice)`, read back by
-`read_lattice(path)` (a file of several lattices is refused by name) or
-assembled at once by `read_machine(path1, path2, ...; name, knob_root)`, the
-lattices in argument order under the same-definition knob rule across the
-files; the module declares the shared roots and derives what differs. A run embeds the same text (design D14): a `TrackingTask` built from
+source). Format 1 remains readable and is still emitted for standalone
+machines without saved data. Format 2 adds typed `[data]` and an Octopus
+`include = ["magnets.toml", "cells.toml"]` directive. Includes resolve relative
+to the declaring file, can nest, and collect all definitions before resolving
+references and knobs. Repeated canonical files load once; missing files,
+cycles and conflicting definitions fail with their source paths. Include
+order gives no overwrite priority. Placement order is `members`; lattice
+order is `[machine].lattices`. `parse_machine(text)` requires self-contained
+text; use `read_machine(path)` for includes. `read_machine(path; receipt=true)`
+records files, digests and definition sources;
+`source_location(receipt, "lattices.HSR.elements.QF")` locates a definition.
+`write_machine(path, machine; split=:lattice)` or `split=:section` writes a
+relative include bundle; the default `split=:none` writes a complete snapshot.
+The older `read_machine(path1, path2, ...; name, knob_root)` still collects
+complete machines' lattices in argument order. Shared data keys compare their
+saved representations, including type and precision; conflicts name both
+files and identical repetitions retain the first loaded object. A run embeds the same text (design D14): a `TrackingTask` built from
 a `Lattice` or a `Machine`, and a `StrongStrongTask` built from two lattices
 or a machine, write `machine_toml(machine)` into their run artifact once per
 distinct text under `/machine_snapshots/<sha256>`, with the digest (taken
@@ -899,11 +916,15 @@ are refused by name with the remedy, as are a selector matching no
 placement (with the selector and the lattice's paths), a call with no pair
 at all and an empty table (a variant that changed nothing is a study that
 measured nothing); the derived route bumps no spec epoch, since nothing
-shared is mutated. Placements inside a nested line kept whole are not
-addressed (derive that line's lattice first and rebuild). The machine form
+shared is mutated. Selection follows full paths inside retained lines and
+copies only changed branches, so changing `RING/FODO[2]/QF` leaves the first
+cell and its shared definition intact. A selector matching an enclosing
+line applies there once; it does not also apply to that line's descendants.
+The machine form
 `with_overrides(machine, :ESR, pairs...)` replaces the named lattice by its
 variant (the lattice keeps its name, the machine's key) and returns a new
-`Machine` with the other lattices as they are and the shared roots kept;
+`Machine` with the other lattices as they are, the shared roots kept and
+an outer copy of saved data;
 an unknown name is refused listing the keys. Since the stage-5 neighbour
 audit (`docs/history/audit_machine_description_2026_11_25.md`) the
 in-place route refuses the same two classes the derived route refuses (a
@@ -918,6 +939,72 @@ eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; r
 lattice == dba_trim                                  # false; the source lattice and its line are untouched
 write_machine("result/dba_trim.machine.toml", dba_trim)   # the QF[2] member carries `overrides = { kn = [0.0, 1.52] }`
 ```
+
+Optional nesting and saved data (design
+[`machine_description_composition.md`](design/machine_description_composition.md)):
+
+```julia
+@elements begin
+    QF = quadrupole(L=0.2, k1=1.0)
+    QD = quadrupole(L=0.2, k1=-1.0)
+    D = drift(L=1.0)
+    FODO = line(QF, D, QD, D)
+    RING = line(FODO, FODO; expand=false)
+end
+lattice = Lattice("RING"; line=RING, reference=ref)
+model = Machine(lattice; data=(
+    ip_optics=LinearOptics(; beta=(0.8, 0.072, 90.9)),
+    weak_beam=(npart=6.881e10, emit=(1e-8, 1e-9, 4e-5), cutoff=5.0),
+    calculation=(label="user-selected old result", values=[1.0, 2.0]),
+))
+write_machine("result/ring.toml", model)
+loaded = read_machine("result/ring.toml")
+beam = Beam(N, policy; reference=loaded[:RING].reference,
+    optics=loaded.data[:ip_optics], loaded.data[:weak_beam]..., rng_id=1)
+println(line_tree(loaded))
+placement_table(loaded)             # leaf paths, nested indices, s, L, tags, overrides
+find_placements(loaded, QuadrupoleSpec)
+variant = with_overrides(loaded, :RING, "RING/FODO[2]/QF" => (kn=(0.0, 1.05),))
+machine_diff(loaded, variant)        # ordered changes; path inputs compare saved knobs
+```
+
+`expand=true` remains the default. `expand=false` retains and shares child
+line definitions, including in `@elements` and `repeat(cell, n; expand=false)`.
+Tasks expand state-free structure when admitted; assemblies with physical
+state retain their composite map. Retained nesting adds no particle-kernel
+work. A task fixes its assembly boundaries at admission: adding assembly
+state to a formerly structural retained occurrence requires a new task and
+is refused by the existing task. Replacing retained line entries also
+requires rebuilding; raw container edits and concurrent mutation are outside
+the admission contract. Leaf overrides and existing physical
+assemblies keep their normal epoch-driven recompilation. `reverse` follows
+structural children recursively and keeps physical assemblies as units.
+Construction expansion acts at one insertion level, respecting explicitly
+retained definitions inside a child; tasks resolve all structural levels.
+`find_entries` keeps its existing direct-index API; use
+`find_placements` for recursive full occurrence paths.
+
+Saved values support typed scalars, symbols, tuples, named tuples, arrays,
+dictionaries (including ordinary keys called `type` or `kind`), `nothing`,
+and `LinearOptics` records. Bulk floating arrays use the verified sidecar.
+Register other types with
+`register_machine_data_type!(T; name="StableNameV1", encode, decode)` before
+reading them. Registrations cannot override built-in primitive handling.
+Registered custom containers take precedence over the generic array/dictionary
+codec. Generic containers save their contents and declared item types; a
+custom codec also retains its wrapper type and additional fields. The
+callbacks exchange supported saved values; decoding never
+evaluates Julia code. Unknown types, unsupported functions and reference
+cycles are refused with a data path. Define ordinary Julia equality/hash for
+a custom type when whole-machine equality is wanted. Built-in optics compare
+by saved fields, including BigFloat values; `machine_diff` compares
+its saved representation. Changes to data are captured at each artifact
+execution window, including when the collection becomes empty.
+
+The complete runnable precedent is
+[`examples/machine_description.jl`](../examples/machine_description.jl), with
+its [standalone output](../examples/machine_description.toml) and
+[split manifest](../examples/machine_description_bundle.toml).
 
 ## Fixed Particle Tunes
 

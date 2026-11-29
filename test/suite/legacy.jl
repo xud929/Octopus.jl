@@ -22044,8 +22044,9 @@ end
     edit(from, to) = (@test occursin(from, base); replace(base, from => to))
     # Not TOML; an unknown format; a missing [machine]; an unknown top-level key.
     @test occursin("not valid TOML", msg(() -> parse_machine("format = \n")))
-    let m = msg(() -> parse_machine(edit("format = 1", "format = 2")))
-        @test occursin("unknown snapshot format 2", m) && occursin("format = 1", m)
+    @test parse_machine(edit("format = 1", "format = 2")) == parse_machine(base)
+    let m = msg(() -> parse_machine(edit("format = 1", "format = 99")))
+        @test occursin("unknown snapshot format 99", m) && occursin("format = 1", m)
     end
     @test occursin("no `format`", msg(() -> parse_machine(edit("format = 1\n", ""))))
     @test occursin("no [machine] table", msg(() -> parse_machine(edit("[machine]\nname = \"K\"\nknob_roots = []\nlattices = [\"K\"]\n", ""))))

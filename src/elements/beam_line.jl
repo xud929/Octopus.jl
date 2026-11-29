@@ -11,9 +11,9 @@ export BeamLine, LineEntry, Selector, @sel_str, line_entries, line_name,
 #   1. A line is an ElementSpec, not a new core object, so it inherits
 #      metadata, misalignment and knob resolution for free. AGENTS.md lists
 #      categories, not instances.
-#   2. Nesting, reflection and repetition are CONSTRUCTION syntax. A line that
-#      carries nothing of its own dissolves at construction; one that carries a
-#      misalignment survives as a single entry, which is what a cryostat is.
+#   2. Structural children expand at construction by default; expand=false
+#      retains shared definitions, expanded at task admission. A line with
+#      physical state remains composite, which is what a cryostat is.
 #   3. A line holds PLACEMENTS, not specs -- `[qf, d, qf]` shares one object,
 #      and the two occurrences differ in s, provenance and alignment.
 #   4. A parameter may live on the spec or the placement; placement wins.
@@ -305,10 +305,13 @@ end
 abstract type BeamLine end
 
 """
-    BeamLine(name, children...; tags=(), kwargs...)
+    BeamLine(name, children...; tags=(), expand=true, kwargs...)
 
-A sequence of elements, expanded flat at construction with provenance recorded
-on each placement.
+A sequence of placements, expanded at construction by default, with provenance
+recorded on each placement. `expand=false` preserves child lines as nested
+placements and generates their occurrence paths. The construction flag is not
+stored as a physics parameter. Tasks expand structural nesting once before
+execution; physical assemblies stay composite in either form.
 
 ```julia
 cqs = BeamLine("CQS", corrector, quadrupole, sextupole)
@@ -320,8 +323,8 @@ arc = BeamLine("ARC1", cqs, dipole, cqs, dipole)
 or vectors and tuples of those; `reverse` reflects and `repeat` repeats, both
 being ordinary Julia.
 
-**Nesting is construction syntax and does not survive**, matching every code
-this was read against — with one exception that is the point of the design.
+**By default nesting is construction syntax and does not survive.** Opt in to
+a retained description with `BeamLine("RING", cell, cell; expand=false)`.
 A line carrying parameters of its own does not dissolve; it stays a single
 placement whose spec is the line. So a cryostat is one entry:
 
@@ -336,12 +339,12 @@ already pinned against PTC.
 Reflection reverses **order only** — `reverse` does not swap `e1`/`e2` — which
 is what MAD-X and Bmad both mean by it.
 """
-function BeamLine(name::AbstractString, children...; tags=(), kwargs...)
+function BeamLine(name::AbstractString, children...; tags=(), expand::Bool=true, kwargs...)
     entries = LineEntry[]
     counts = Dict{String,Int}()
     tagset = Set{Symbol}(Symbol(t) for t in tags)
     for child in children
-        _append_line_child!(entries, counts, child, tagset)
+        _append_line_child!(entries, counts, child, tagset, expand)
     end
     myname = String(name)
     for e in entries
@@ -354,11 +357,11 @@ function BeamLine(name::AbstractString, children...; tags=(), kwargs...)
     return ElementSpec{:line}(params)
 end
 
-_append_line_child!(entries, counts, child::Union{Tuple,AbstractVector}, tags) =
-    (foreach(c -> _append_line_child!(entries, counts, c, tags), child); entries)
+_append_line_child!(entries, counts, child::Union{Tuple,AbstractVector}, tags, expand) =
+    (foreach(c -> _append_line_child!(entries, counts, c, tags, expand), child); entries)
 
-function _append_line_child!(entries, counts, child, tags)
-    if child isa ElementSpec{:line} && !_line_has_own_state(child)
+function _append_line_child!(entries, counts, child, tags, expand)
+    if expand && child isa ElementSpec{:line} && !_line_has_own_state(child)
         # Dissolves. Its entries keep their internal provenance; only the
         # ordinal of its own leading segment is fixed by this parent, since a
         # line reused twice is two assemblies.
@@ -384,7 +387,7 @@ end
 # ordinary slicing produce -- is re-placed on its spec. It gets a fresh path in
 # the new line rather than keeping the old one, because it is genuinely a new
 # occurrence; its tags and overrides travel with it.
-function _append_line_child!(entries, counts, child::LineEntry, tags)
+function _append_line_child!(entries, counts, child::LineEntry, tags, expand)
     spec = getfield(child, :spec)
     label = _entry_label(spec)
     occ = _next_ordinal!(counts, label)
@@ -403,12 +406,19 @@ asymmetric bends still enters through the faces it entered before. Going
 backwards *through* elements is a separate feature and is not implemented.
 """
 function Base.reverse(spec::ElementSpec{:line})
+    return _reverse_description_line(spec, IdDict{Any,Any}(), IdDict{Any,Bool}())
+end
+
+function _reverse_description_line(spec, reversed, active)
+    haskey(active, spec) && throw(ArgumentError("cannot reverse a cyclic beam line"))
+    haskey(reversed, spec) && return reversed[spec]
+    active[spec] = true
     # Rebuild through the params Dict, not the positional constructor: the
     # positional rebuild dropped every OWN parameter (x_offset, tilt,
     # misalign_convention, ...), so a reflected cryostat silently lost its
     # rigidity and dissolved (2026-08-05 audit, U11-2). Reflection is order
-    # only, over this line's placements; a kept-whole sub-line placement is
-    # one unit and its interior order is its own.
+    # only. Structural children reverse recursively, so retaining their
+    # definitions does not change reflection. Physical assemblies stay units.
     p = copy(getfield(spec, :params))
     # Each placement is COPIED, not re-listed. Reusing the `LineEntry` objects
     # made the reflected line share their `overrides` Dict and `path` Vector
@@ -420,8 +430,16 @@ function Base.reverse(spec::ElementSpec{:line})
     # misalignment. Two occurrences with a common x_offset would be a fiction."
     # `_append_line_child!` copies for this same reason; the U11-2 fix replaced
     # a positional rebuild that went through it with a direct re-listing.
-    p[:entries] = Tuple(_copy_line_entry(e) for e in reverse(collect(line_entries(spec))))
-    return ElementSpec{:line}(p)
+    entries = LineEntry[]
+    for entry in reverse(collect(line_entries(spec)))
+        child = _structural_line_entry(entry) ? _reverse_description_line(entry.spec, reversed, active) : entry.spec
+        push!(entries, LineEntry(child, copy(entry.path), copy(entry.tags), copy(entry.overrides)))
+    end
+    p[:entries] = Tuple(entries)
+    result = ElementSpec{:line}(p)
+    reversed[spec] = result
+    delete!(active, spec)
+    return result
 end
 
 """A placement copy that shares no mutable state with its original."""
@@ -432,10 +450,10 @@ _copy_line_entry(e::LineEntry) = LineEntry(
     copy(getfield(e, :overrides)),
 )
 
-"""Repetition: `repeat(cell, 8)` is eight placements of the cell's contents."""
-Base.repeat(spec::ElementSpec{:line}, n::Integer) =
+"""Repetition: `repeat(cell, 8; expand=true)` expands by default; false retains eight cell placements."""
+Base.repeat(spec::ElementSpec{:line}, n::Integer; expand::Bool=true) =
     (n >= 1 || throw(ArgumentError("repeat count must be positive, got $n"));
-     BeamLine(line_name(spec), ntuple(_ -> spec, n)...))
+     BeamLine(line_name(spec), ntuple(_ -> spec, n)...; expand=expand))
 
 """
 Whether a line carries anything of its own, and therefore stays a single
@@ -444,6 +462,10 @@ are structure; anything else — a misalignment, a tracking method — is state.
 """
 _line_has_own_state(spec::ElementSpec{:line}) =
     any(k -> k !== :name && k !== :entries, keys(getfield(spec, :params)))
+
+_structural_line_entry(e::LineEntry) =
+    e.spec isa ElementSpec{:line} && !_line_has_own_state(e.spec) && isempty(e.overrides)
+_join_placement_path(prefix, path) = isempty(prefix) ? copy(path) : vcat(prefix, path[2:end])
 
 """
 Path segment for a child: its `name` parameter when it has one, otherwise its
@@ -479,6 +501,8 @@ positional form `BeamLine("HEAD", arc[1:5]...)` deliberately does NOT keep (it
 re-roots).
 """
 function BeamLine(; name::AbstractString="", entries=LineEntry[], kwargs...)
+    haskey(kwargs, :expand) && throw(ArgumentError(
+        "BeamLine(; entries) preserves ready-made placements; use BeamLine(name, children...; expand=...) to choose expansion"))
     params = Dict{Symbol,Any}(kwargs)
     _reject_line_length(params)
     params[:name] = String(name)
@@ -943,14 +967,14 @@ end
     kind = :line
     spec_type = ElementSpec{:line}
     friendly_constructor = BeamLine
-    description = "A sequence of elements, expanded flat with per-placement provenance."
+    description = "A sequence of placements, optionally retaining nested lines, with per-placement provenance."
     keywords = [:beam_line, :thick_element]
     tracking_methods = DataType[]
     contracts = DataType[]
     analyses = [TwissDispersionAnalysis]
     parameters = (
         name=ParamMeta(type=AbstractString, default="", meaning="line name; becomes the leading path segment of every placement it contains"),
-        entries=ParamMeta(type=Union{Tuple,AbstractVector}, default=(), meaning="the expanded placements. Built by BeamLine(name, children...) from nested children; the keyword form takes them ready-made, which is how a slice becomes a line"),
+        entries=ParamMeta(type=Union{Tuple,AbstractVector}, default=(), meaning="the stored placements. BeamLine(name, children...; expand=true) expands structural children by default; expand=false retains child lines. The keyword form takes placements ready-made"),
         # The placement entries are the ONE table's (`_PLACEMENT_PARAMS`: unit,
         # default, alternatives) with the line's meanings; they were hand-copied
         # `ParamMeta`s without units (2026-10-18 comprehensive audit, F-171).
@@ -981,7 +1005,7 @@ end
         ref_tilt=_PLACEMENT_PARAMS.ref_tilt,
     )
     example = BeamLine("CELL", QuadrupoleSpec(L=0.4, k1=1.7, nst=2))
-    construction_help = "Friendly constructor: BeamLine(name, children...; tags=(), kwargs...); children may be element specs, other lines, in-line hooks, or vectors/tuples of those. Nesting, reverse (reflection -- ORDER ONLY, it does not swap e1/e2) and repeat are construction syntax and expand away, with provenance kept per placement so ARC1/CQS[3] stays addressable. A line given a misalignment does NOT dissolve: it stays one placement and moves its contents rigidly, which is how a cryostat or girder is expressed. Select with find_entries(line, sel\"ARC1/CQS[3]\"), which also takes a Regex, a tag Symbol, a Type (a kind's friendly constructor such as QuadrupoleSpec, or a spec type) or a predicate. Keyword form BeamLine(; name, entries) rebuilds a line from existing placements. The misalignment keywords x_offset, y_offset, z_offset, x_pitch, y_pitch and tilt displace the WHOLE line rigidly and are what make it a girder, with misalign_convention choosing the reference point and rotation order exactly as it does for a single magnet. A line's arc length L is COMPUTED from its entries and is not a keyword: setting it is rejected, because the walkers that read a stored L and the ones that re-sum the entries would then disagree (2026-08-05_b audit, U15-6). Design: docs/theory/beam_line_composition.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type: the number type a kept-whole line (one carrying state of its own) compiles its composite in, read by the misalignment wrap; unset, the composite takes its members' type (the promotion of both when the line's own parameters are wider than the Float64 floor); BeamLine(...; numeric_type = Float32) is the Float32 girder and what a Float32 Lattice's remedy names; a dissolving line has no type of its own."
+    construction_help = "Friendly constructor: BeamLine(name, children...; tags=(), expand=true, kwargs...); children may be element specs, other lines, in-line hooks, or vectors/tuples of those. expand=true expands structural children with provenance kept per placement so ARC1/CQS[3] stays addressable; expand=false retains shared child-line definitions. The construction keyword is never a physical line parameter. reverse reflects ORDER ONLY (it does not swap e1/e2); repeat(line, n; expand=false) can retain repeated cells. Tasks expand purely structural nesting at admission, while physical boundaries remain composite. A line given a misalignment does NOT dissolve: it stays one placement and moves its contents rigidly, which is how a cryostat or girder is expressed. Select with find_entries(line, sel\"ARC1/CQS[3]\"), which also takes a Regex, a tag Symbol, a Type (a kind's friendly constructor such as QuadrupoleSpec, or a spec type) or a predicate. Keyword form BeamLine(; name, entries) rebuilds a line from existing placements and rejects expand. Recursive inspection uses placement_table, find_placements and line_tree; with_overrides can derive one nested occurrence without editing the shared cell. The misalignment keywords x_offset, y_offset, z_offset, x_pitch, y_pitch and tilt displace the WHOLE line rigidly and are what make it a girder, with misalign_convention choosing the reference point and rotation order exactly as it does for a single magnet. A line's arc length L is COMPUTED from its entries and is not a keyword: setting it is rejected, because the walkers that read a stored L and the ones that re-sum the entries would then disagree (2026-08-05_b audit, U15-6). Design: docs/theory/beam_line_composition.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type: the number type a kept-whole line (one carrying state of its own) compiles its composite in, read by the misalignment wrap; unset, the composite takes its members' type (the promotion of both when the line's own parameters are wider than the Float64 floor); BeamLine(...; numeric_type = Float32) is the Float32 girder and what a Float32 Lattice's remedy names; a dissolving line has no type of its own."
 end
 
 # ---------------------------------------------------------------------------
@@ -1106,7 +1130,12 @@ function _knob_binding_sites!(out, entry::LineEntry, ordinal)
     spec = getfield(entry, :spec)
     if spec isa ElementSpec{:line}
         _knob_param_sites!(out, entry_path(entry), _merged_params(entry))
-        return _knob_binding_sites!(out, line_entries(spec), ordinal)
+        for child in line_entries(spec)
+            placed = LineEntry(child.spec, _join_placement_path(entry.path, child.path),
+                               child.tags, child.overrides)
+            _knob_binding_sites!(out, placed, ordinal)
+        end
+        return out
     end
     # A hook placed in the line (a ReferenceRamp carries knob references of its
     # own; docs/theory/reference_ramp.md) walks by its own method; any other

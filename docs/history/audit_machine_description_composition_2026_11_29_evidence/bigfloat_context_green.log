@@ -1,0 +1,5 @@
+Precompiling packages...
+  26301.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 28 seconds. 156 already precompiled.
+Test Summary:                                                                  | Pass  Total  Time
+Machine composition: saved BigFloat values survive ambient arithmetic contexts |    4      4  9.9s

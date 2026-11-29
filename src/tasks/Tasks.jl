@@ -140,6 +140,7 @@ struct TrackingTask <: AbstractTask
     # The tracking itself never reads it (`_element_tuple` fixed the
     # placements), so the field changes no result and no kernel.
     machine::Union{Nothing,Machine}
+    description_boundaries::Union{Nothing,Vector{Tuple{LineEntry,String,Any}}}
     # The rendered snapshot of `machine` -- its text, digest and bulk tables
     # keyed on the knob and spec epochs -- kept by `_ra_machine_snapshot` so
     # the artifact renders and digests the machine once per distinct machine
@@ -334,7 +335,7 @@ function TrackingTask(elements;
                         loss_report, Ref{Any}(nothing), art, Ref{Any}(WeakRef(nothing)),
                         record_turn_times, Float64[], luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
-                        _task_machine(elements), Ref{Any}(nothing),
+                        _task_machine(elements), _description_boundaries(elements), Ref{Any}(nothing),
                         _has_accelerating_cavity(element_tuple))
 end
 
@@ -947,7 +948,7 @@ _element_tuple(element::AbstractElementSpec) = (element,)
 # misaligned cryostat -- stays whole, because the wrap has to enclose it; a
 # hook inside it is refused by name here, at construction (F-81).
 function _element_tuple(line::ElementSpec{:line})
-    _line_has_own_state(line) || return Tuple(line_entries(line))
+    _line_has_own_state(line) || return _task_description_entries(line)
     _refuse_hooks_in_whole_line(line)
     return (line,)
 end
@@ -2174,6 +2175,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
          crecord === record && (!scale_dependent || isequal(cfactors, factors))) &&
             return _checked_beam_eltype(entries, rep)
     end
+    _check_description_boundaries(task.description_boundaries)
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
     # Every strong beam compiled under this scope appends the scale it

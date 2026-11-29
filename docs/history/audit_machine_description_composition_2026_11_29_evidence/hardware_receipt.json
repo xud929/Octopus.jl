@@ -1,0 +1,12 @@
+{
+  "recorded_utc": "2026-11-29T20:14:28.674245+00:00",
+  "julia_version": "julia version 1.12.4",
+  "system": "Linux",
+  "kernel": "5.14.0-570.21.1.el9_6.x86_64",
+  "architecture": "x86_64",
+  "cpu_models": [
+    "Intel(R) Xeon(R) Gold 6430"
+  ],
+  "benchmark_affinity": "taskset -c 0-3",
+  "benchmark_julia_threads": 4
+}

@@ -1,0 +1,31 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /tmp/machine_description_mutation_control.jl:3
+Retained task placements read current overrides: Test Failed at /tmp/machine_description_mutation_control.jl:10
+  Expression: getparam(only(task.elements), :L) == 2.0
+   Evaluated: 1.0 == 2.0
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/machine_description_mutation_control.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/machine_description_mutation_control.jl:10 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Retained task placements read current overrides: Test Failed at /tmp/machine_description_mutation_control.jl:15
+  Expression: coordinate_arrays(original) == coordinate_arrays(control)
+   Evaluated: ([0.00010000000050000002], [0.0001], [0.0], [0.0], [-5.000000037500001e-9], [0.0]) == ([0.00020000000100000003], [0.0001], [0.0], [0.0], [-1.0000000075000001e-8], [0.0])
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/machine_description_mutation_control.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/machine_description_mutation_control.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                   | Fail  Total   Time
+Retained task placements read current overrides |    2      2  19.7s
+RNG of the outermost testset: Random.Xoshiro(0x2c9ec074c58122bf, 0x26cf62d3ed01cc15, 0x3cc4d21e1d35a5ad, 0x9ce3d9dc0b205283, 0x1b1ff88b6c7504f4)

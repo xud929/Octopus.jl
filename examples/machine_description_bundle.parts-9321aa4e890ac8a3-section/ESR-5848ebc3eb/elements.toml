@@ -1,0 +1,19 @@
+[lattices.ESR.elements.QF]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "machine_demo.k1" }]
+name = "QF"
+numeric_type = "Float64"
+
+[lattices.ESR.elements.D]
+kind = "drift"
+L = 1.0
+name = "D"
+numeric_type = "Float64"
+
+[lattices.ESR.elements.QD]
+kind = "quadrupole"
+L = 0.2
+kn = [0.0, { expr = "-machine_demo.k1" }]
+name = "QD"
+numeric_type = "Float64"

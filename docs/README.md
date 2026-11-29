@@ -226,6 +226,19 @@ Procedures, one per task class, routed from the Task Routing table in
   [`history/audit_linear_optics_2026_11_21_unit_reports/U1.md`](history/audit_linear_optics_2026_11_21_unit_reports/U1.md)
   and the U1-1 reproduction
   [`history/audit_linear_optics_2026_11_21_U1_1_repro.jl`](history/audit_linear_optics_2026_11_21_U1_1_repro.jl).
+- [`machine_description_composition.md`](design/machine_description_composition.md) —
+  the 2026-11-29 design for optional nested construction, generic saved user
+  data, include bundles, recursive occurrence overrides, inspection, split
+  export and model comparison. Implementation, controls, CPU parity and
+  measurements, the scoped neighbour audit, and the remaining device/delivery
+  limits are recorded in
+  [`audit_machine_description_composition_2026_11_29.md`](history/audit_machine_description_composition_2026_11_29.md).
+  The first full gate's catalogue finding, its correction and the replacement
+  full gate are recorded in
+  [`audit_machine_description_composition_gate_followup_2026_11_29.md`](history/audit_machine_description_composition_gate_followup_2026_11_29.md).
+  The runnable [`example`](../examples/machine_description.jl) has a
+  [`standalone TOML`](../examples/machine_description.toml) and an
+  [`include bundle`](../examples/machine_description_bundle.toml).
 - [`machine_description.md`](design/machine_description.md) — the machine
   description designed 2026-11-24; its stage 2 (`Lattice`, `ReferenceParticle`,
   the `@elements` block, the friendly constructors accepting knob expressions,
@@ -275,7 +288,9 @@ Procedures, one per task class, routed from the Task Routing table in
 - [`machine_description_followups.md`](design/machine_description_followups.md)
   — the owner's rulings of 2026-11-26 on the items the machine-description
   records carried and on the data form's questions, with reasoning,
-  acceptance and prices: no beam definitions on the machine; the collision
+  acceptance and prices (the saved-data and include decisions were revised
+  by `machine_description_composition.md` on 2026-11-29): no beam definitions
+  on the machine at that stage; the collision
   marker inert and counted outside a strong-strong task; `r0` derived from
   a richer, immutable `ReferenceParticle` (required inputs, one of four
   energy spellings, species presets, derived fields computed once,
@@ -846,6 +861,9 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/comprehensive_audit_2026_10_18_unit_reports -->
 <!-- indexed-wholesale: history/audit_machine_description_2026_11_25_unit_reports -->
 <!-- indexed-wholesale: history/audit_machine_description_compile_path1_2026_11_26_unit_reports -->
+<!-- indexed-wholesale: history/audit_machine_description_composition_2026_11_29_unit_reports -->
+<!-- indexed-wholesale: history/audit_machine_description_composition_2026_11_29_evidence -->
+<!-- indexed-wholesale: history/audit_machine_description_composition_gate_followup_2026_11_29_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.

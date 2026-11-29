@@ -1,7 +1,7 @@
 # The weak-strong crab-crossing line of examples/weak_strong_tracking.jl as a
 # one-lattice machine snapshot (docs/design/machine_description.md, D13; the
 # format is `?write_machine`'s), the definition of record of the lattice
-# examples/weak_strong_machine_description.jl reads with `read_lattice`.
+# examples/weak_strong_machine_description.jl reads with `read_machine`.
 #
 # Written 2026-11-27 by `write_machine` from the weak-strong example's
 # objects (and rewritten the same day when the strong beam moved to its
@@ -22,12 +22,16 @@
 # charge and npart; docs/design/strong_beam_element.md, S8): its kick
 # coefficient and its luminosity scale are derived when the example's task
 # compiles the line for the beam it tracks and are recorded in that run's
-# :strong_beam_scale receipt, so the file carries the machine and no run
-# quantity. Hand edits are the normal way to change the machine from here on;
+# :strong_beam_scale receipt, so the strong-beam element carries no
+# run-derived kick or luminosity scale. Hand edits are the normal way to change the machine from here on;
 # the reader refuses an unknown key or kind, a value outside its declared
 # type, and a bare string where a number belongs, by name.
 
-format = 1
+# Updated 2026-11-29: format 2 also saves the user-selected IP optics and
+# ordinary Beam initialization keywords in [data]. These are the original
+# example's exact values; saving them makes no validity/freshness claim.
+
+format = 2
 
 [machine]
 name = "HSR"
@@ -236,3 +240,17 @@ members = [
   { ref = "RAD", path = "HSR/RAD" },
   { ref = "SCHEDULEDOBSERVER", path = "HSR/SCHEDULEDOBSERVER" },
 ]
+
+[data]
+ip_optics = { type = "LinearOptics", value = { type = "NamedTuple", names = ["twiss", "dispersion", "mu", "s", "frame"], values = [
+  { type = "EdwardsTengTwiss", value = { type = "NamedTuple", names = ["numeric_type", "beta", "alpha", "R", "form"], values = [{ type = "Type", value = "Float64" }, { type = "Tuple", values = [0.8, 0.072, 90.9090909090909] }, { type = "Tuple", values = [0.0, 0.0, 0.0] }, { type = "Tuple", values = [0.0, -0.0, -0.0, 0.0] }, 1] } },
+  { type = "CanonicalDispersion", value = { type = "NamedTuple", names = ["numeric_type", "eta", "zeta"], values = [
+  { type = "Type", value = "Float64" },
+  { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] },
+  { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] },
+] } },
+  { type = "Nothing" },
+  { type = "Nothing" },
+  { type = "Nothing" },
+] } }
+weak_beam = { type = "NamedTuple", names = ["npart", "emit", "cutoff"], values = [6.881e10, { type = "Tuple", values = [1.128125e-8, 1.0034722222222222e-9, 3.96e-5] }, 5.0] }

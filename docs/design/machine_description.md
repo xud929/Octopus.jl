@@ -1,5 +1,12 @@
 # The machine description: `Lattice`, `Machine`, the element block and the TOML snapshot
 
+Current extension (2026-11-29):
+[`machine_description_composition.md`](machine_description_composition.md) supersedes the earlier
+no-saved-data/no-include decisions and the unconditional construction expansion.
+`BeamLine(...; expand=false)` retains nesting, `Machine.data` stores selected
+objects, and format 2 supports include bundles. The earlier design below
+records the decisions at its date.
+
 > **Status: designed 2026-11-24 in owner discussion; the owner authorised this
 > note and the staging of section 3 the same day ("Ok. Do it now."). Stage 2
 > landed 2026-11-25, record

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "runtime_parity_ws",
+    "command": [
+      "taskset",
+      "-c",
+      "0-3",
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "profiling/machine_description_parity.jl"
+    ],
+    "configuration": {
+      "JULIA_THREAD_SLEEP_THRESHOLD": "0",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OCTOPUS_PARITY_CASE": "ws",
+      "OCTOPUS_PARITY_N_MACRO": "2000",
+      "OCTOPUS_PARITY_TURNS": "2",
+      "OCTOPUS_PARITY_REPEATS": "3",
+      "OCTOPUS_CPU_THREADS": "4"
+    },
+    "started_utc": "2026-11-29T20:10:56.575506+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-29T20:12:16.649686+00:00"
+  },
+  {
+    "name": "runtime_parity_ss",
+    "command": [
+      "taskset",
+      "-c",
+      "0-3",
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "profiling/machine_description_parity.jl"
+    ],
+    "configuration": {
+      "JULIA_THREAD_SLEEP_THRESHOLD": "0",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OCTOPUS_PARITY_CASE": "ss",
+      "OCTOPUS_PARITY_N_MACRO": "2000",
+      "OCTOPUS_PARITY_TURNS": "2",
+      "OCTOPUS_PARITY_REPEATS": "3",
+      "OCTOPUS_CPU_THREADS": "4"
+    },
+    "started_utc": "2026-11-29T20:12:16.652073+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-11-29T20:14:27.017486+00:00"
+  }
+]

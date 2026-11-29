@@ -1,0 +1,5 @@
+START catalogue_followup 2026-11-29T20:43:16.438034+00:00
+FINISH catalogue_followup 0
+START comprehensive_example_followup 2026-11-29T20:43:24.288510+00:00
+FINISH comprehensive_example_followup 0
+Committed TOML remains byte-identical to the rerun output

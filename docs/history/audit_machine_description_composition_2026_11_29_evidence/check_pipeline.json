@@ -1,0 +1,27 @@
+[
+  {
+    "name": "targeted_suite_2",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "-e",
+      "using Pkg; Pkg.test(test_args=[\"only=machine_composition\"], julia_args=[\"--threads=4\"])"
+    ],
+    "started": "2026-11-29T19:18:17.677443+00:00",
+    "exit_code": 0,
+    "finished": "2026-11-29T19:23:11.440930+00:00"
+  },
+  {
+    "name": "metadata_backend",
+    "command": [
+      "julia",
+      "--project=.",
+      "--threads=4",
+      "/tmp/machine_description_validation.jl"
+    ],
+    "started": "2026-11-29T19:23:11.442465+00:00",
+    "exit_code": 1,
+    "finished": "2026-11-29T19:26:35.485505+00:00"
+  }
+]

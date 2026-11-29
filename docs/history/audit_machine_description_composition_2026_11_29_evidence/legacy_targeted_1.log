@@ -1,0 +1,204 @@
+SELECTED 50 machine-description and neighbour testsets
+Precompiling packages...
+  25534.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 27 seconds. 156 already precompiled.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (26), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (26), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 3, claimed explicitly by a lumped_radiation consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (26), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: `ThinStrongBeamSpec` is a deprecated spelling of the strong beam, kept for existing scripts; prefer GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element (one slice needs no sigz) (docs/design/strong_beam_element.md, stage 2; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/strong_beam.jl:238
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+=== extracted: BeamLine composes, addresses and tracks (legacy.jl) ===
+Test Summary:                           | Pass  Total     Time
+BeamLine composes, addresses and tracks |   43     43  1m53.5s
+=== extracted: Machine description: ReferenceParticle builds from E0 or p0c and refuses by name (legacy.jl) ===
+Test Summary:                                                                    | Pass  Total  Time
+Machine description: ReferenceParticle builds from E0 or p0c and refuses by name |   21     21  1.1s
+=== extracted: Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name (legacy.jl) ===
+Test Summary:                                                                                                                         | Pass  Total  Time
+Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name |   90     90  7.4s
+=== extracted: Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name (legacy.jl) ===
+Test Summary:                                                                                                                                                     | Pass  Total   Time
+Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name |   27     27  14.8s
+=== extracted: Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32 (legacy.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32 |   23     23  2.7s
+=== extracted: Machine description: a collision marker in a single-beam line is inert, counted, never an error (legacy.jl) ===
+Test Summary:                                                                                   | Pass  Total   Time
+Machine description: a collision marker in a single-beam line is inert, counted, never an error |   21     21  35.7s
+=== extracted: Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name (legacy.jl) ===
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name |   15     15  3.4s
+=== extracted: Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently (legacy.jl) ===
+Test Summary:                                                                                                                                | Pass  Total  Time
+Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently |   24     24  0.9s
+=== extracted: Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files (legacy.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files |   13     13  2.7s
+=== extracted: Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength (legacy.jl) ===
+Test Summary:                                                                                                                                              | Pass  Total  Time
+Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength |  135    135  6.6s
+=== extracted: Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it (legacy.jl) ===
+Test Summary:                                                                                                                          | Pass  Total  Time
+Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it |   37     37  8.3s
+=== extracted: Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name (legacy.jl) ===
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name |   23     23  1.4s
+=== extracted: Machine description: a Lattice wraps a line and is accepted where the line is (legacy.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+Machine description: a Lattice wraps a line and is accepted where the line is |   42     42  7.9s
+=== extracted: Machine description: the knob-root tripwire refuses a dependency outside the declared roots (legacy.jl) ===
+Test Summary:                                                                               | Pass  Total  Time
+Machine description: the knob-root tripwire refuses a dependency outside the declared roots |   13     13  0.5s
+=== extracted: Machine description: the numeric-type tripwire follows the compile rule (legacy.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Machine description: the numeric-type tripwire follows the compile rule |   30     30  5.8s
+=== extracted: Machine description: lattice equality is structural and the record prints (legacy.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Machine description: lattice equality is structural and the record prints |   24     24  0.6s
+=== extracted: Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple (legacy.jl) ===
+Test Summary:                                                                                                   | Pass  Total  Time
+Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple |   10     10  1.5s
+=== extracted: Machine description: the shipped DBA lattice module builds an equal lattice when included twice (legacy.jl) ===
+Test Summary:                                                                                   | Pass  Total  Time
+Machine description: the shipped DBA lattice module builds an equal lattice when included twice |   13     13  5.8s
+=== extracted: Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one (legacy.jl) ===
+Test Summary:                                                                                                      | Pass  Total  Time
+Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one |   35     35  0.9s
+=== extracted: Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots (legacy.jl) ===
+Test Summary:                                                                                                     | Pass  Total  Time
+Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots |   12     12  0.2s
+=== extracted: Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name (legacy.jl) ===
+Test Summary:                                                                                                      | Pass  Total  Time
+Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name |   11     11  1.3s
+=== extracted: Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles (legacy.jl) ===
+Test Summary:                                                                                              | Pass  Total  Time
+Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles |   19     19  6.8s
+=== extracted: Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds (legacy.jl) ===
+Test Summary:                                                                                                             | Pass  Total   Time
+Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds |   15     15  25.8s
+=== extracted: Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic (legacy.jl) ===
+Test Summary:                                                                                          | Pass  Total  Time
+Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic |   47     47  0.7s
+=== extracted: Machine description: every registered element kind round-trips through the snapshot or is refused by name (legacy.jl) ===
+Test Summary:                                                                                             | Pass  Total  Time
+Machine description: every registered element kind round-trips through the snapshot or is refused by name |  226    226  3.8s
+=== extracted: Machine description: every knob operator round-trips through the snapshot (legacy.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Machine description: every knob operator round-trips through the snapshot |  162    162  0.8s
+=== extracted: Machine description: the snapshot reader refuses by name (legacy.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Machine description: the snapshot reader refuses by name |   93     93  0.5s
+=== extracted: Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name (legacy.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name |   91     91  6.9s
+=== extracted: Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime (legacy.jl) ===
+Test Summary:                                                                                                                    | Pass  Total  Time
+Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime |   18     18  4.2s
+=== extracted: Machine description: the run artifact embeds the machine snapshot and reads it back (legacy.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Machine description: the run artifact embeds the machine snapshot and reads it back |   78     78  10.4s
+=== extracted: Machine description: the task records the machine it was given, by spelling (legacy.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Machine description: the task records the machine it was given, by spelling |   20     20  0.7s
+=== extracted: Machine description: with_overrides derives a lattice without touching the source (legacy.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Machine description: with_overrides derives a lattice without touching the source |   28     28  1.4s
+=== extracted: Machine description: with_overrides refuses by name (legacy.jl) ===
+Test Summary:                                       | Pass  Total  Time
+Machine description: with_overrides refuses by name |   22     22  1.3s
+=== extracted: Machine description: the derived lattice's snapshot shows the overrides as placement data (legacy.jl) ===
+Test Summary:                                                                             | Pass  Total  Time
+Machine description: the derived lattice's snapshot shows the overrides as placement data |   10     10  0.5s
+=== extracted: Machine description audit: a placement override on a hook or marker placement is refused by name on every route (legacy.jl) ===
+Test Summary:                                                                                                   | Pass  Total  Time
+Machine description audit: a placement override on a hook or marker placement is refused by name on every route |   11     11  0.1s
+=== extracted: Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms (legacy.jl) ===
+Test Summary:                                                                                                        | Pass  Total  Time
+Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms |   12     12  0.2s
+=== extracted: Machine description audit: every tracking method and enum of the module is a registered snapshot object type (legacy.jl) ===
+Test Summary:                                                                                                | Pass  Total  Time
+Machine description audit: every tracking method and enum of the module is a registered snapshot object type |    3      3  0.2s
+=== extracted: Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written (legacy.jl) ===
+Test Summary:                                                                                                                           | Pass  Total  Time
+Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written |    8      8  0.2s
+=== extracted: Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair (legacy.jl) ===
+Test Summary:                                                                                                         | Pass  Total  Time
+Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair |    9      9  0.7s
+=== extracted: Machine description audit: a lattice whose observers have run is still equal to its pristine twin (legacy.jl) ===
+Test Summary:                                                                                     | Pass  Total  Time
+Machine description audit: a lattice whose observers have run is still equal to its pristine twin |    6      6  4.0s
+=== extracted: Every walker over the line agrees on what a container is (legacy.jl) ===
+loss summary: 2 of 4 particles lost (2 live)
+  TOP                     1
+  NESTED                  1
+loss summary: 1 of 2 particles lost (1 live)
+  C                       1
+Test Summary:                                            | Pass  Total  Time
+Every walker over the line agrees on what a container is |   36     36  6.0s
+=== extracted: Machine description: @elements expands kind calls onto the friendly constructors (legacy.jl) ===
+Test Summary:                                                                    | Pass  Total  Time
+Machine description: @elements expands kind calls onto the friendly constructors |   42     42  0.5s
+=== extracted: Machine description: the @elements block builds the hand-written lattice (legacy.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Machine description: the @elements block builds the hand-written lattice |   26     26  0.3s
+=== extracted: Machine description: every registered kind expands through @elements, derived from the registry (legacy.jl) ===
+Test Summary:                                                                                   | Pass  Broken  Total  Time
+Machine description: every registered kind expands through @elements, derived from the registry |  159       1    160  1.8s
+=== extracted: Machine description: @elements refuses a kind without a friendly constructor by name (legacy.jl) ===
+Test Summary:                                                                        | Pass  Total  Time
+Machine description: @elements refuses a kind without a friendly constructor by name |    6      6  0.0s
+=== extracted: Machine description: the @elements block builds tuple and vector children and names a nameless line (legacy.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+Machine description: the @elements block builds tuple and vector children and names a nameless line |    5      5  0.1s
+=== extracted: Line placements refuse structural overrides at assignment, and the keyword form copies its placements (fix batch 3, F-131, F-132, F-138) (legacy.jl) ===
+Test Summary:                                                                                                                            | Pass  Total  Time
+Line placements refuse structural overrides at assignment, and the keyword form copies its placements (fix batch 3, F-131, F-132, F-138) |   19     19  0.1s
+=== extracted: find_entries by friendly type, the design note's mutation recipe, and the in-line hook refusal (fix batch 3, F-240) (legacy.jl) ===
+Test Summary:                                                                                                       | Pass  Total  Time
+find_entries by friendly type, the design note's mutation recipe, and the in-line hook refusal (fix batch 3, F-240) |   79     79  6.3s
+=== extracted: Machine description: the friendly constructors accept knob expressions (D10) (legacy.jl) ===
+Test Summary:                                                                | Pass  Total  Time
+Machine description: the friendly constructors accept knob expressions (D10) |  126    126  8.8s
+=== extracted: Machine description: the effectiveness contract's expression arm (legacy.jl) ===
+Test Summary:                                                    | Pass  Total     Time
+Machine description: the effectiveness contract's expression arm |   30     30  1m20.5s
+=== extracted run finished; failed blocks: 0 ===

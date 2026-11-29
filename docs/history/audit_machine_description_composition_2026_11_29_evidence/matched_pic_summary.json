@@ -1,0 +1,8 @@
+{
+  "pooled_old_median_seconds": 0.0068549249999999996,
+  "pooled_new_median_seconds": 0.006483791500000001,
+  "new_over_old_ratio": 0.9458588533061997,
+  "observations_per_source": 42,
+  "allocation_note": "Per-process medians differ by at most 656 bytes/collision; exact equality not claimed.",
+  "original_pic_seven_repeat_median_change_percent": 30.35714285714286
+}
