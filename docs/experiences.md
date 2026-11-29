@@ -2877,6 +2877,14 @@ CI runner's case) survives a crash while stdout to a file is block-buffered
 and lost, and an allocation-free watchdog was needed beside the suite's
 `@allocated` pins, which read a process-wide counter.
 
+The CI core report the capture left behind (`.github/ci_core_report.sh`) runs
+only after a failed test step, so no green run executes it. Its first test on
+a farm core counted three annotations of plausible size; read line by line on
+both cores before the push, the fault annotation held frame #0 alone, because
+gdb prints the faulting frame once when it loads a core and the script took
+that line for the backtrace (fixed in `5a13035`). A failure-path instrument is
+read on a real failure, each line against the claim it makes, before it ships.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

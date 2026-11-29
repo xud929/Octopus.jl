@@ -246,3 +246,46 @@ If the rebuilt `.eh_frame` happens to sit where the loaded one did, nothing chan
 `compilecache` line again until it moves (E1: usually the first time). Adding the fixed probe's
 `addenv(..., "JULIA_DEPOT_PATH" => join([mktempdir(); DEPOT_PATH], ':'))` to the command leaves
 the results identical.
+
+## 7. The gates (addendum, 2026-11-29)
+
+**The fix commit's full gate.** `77c4fcd` (tree `56b58cc`, the working tree clean), at CI settings
+(`Pkg.test(julia_args=["--threads=4"])`, the full lane) on this host, native arm, Julia 1.12.4,
+CUDA active (the RTX 4500 Ada: "CUDA coverage status" 3 of 3, and the CUDA testsets ran, e.g.
+"CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class"
+96 of 96), cores armed: 2026-11-28 23:25:12 to 2026-11-29 01:07:34 EST (102 min 22 s), exit 0.
+531 testsets, 163,783 assertions passed, none failed or errored, 3 broken (the standing three:
+"Misalignment maps" 2, "Machine description: every registered kind expands through @elements,
+derived from the registry" 1), no lane skip, no core file under the checkout or `/tmp`, no kernel
+line. Against the loss-convention batch's gate on `8ae87e0` (530 testsets, 163,779 assertions)
+the differences are this batch's own: the class pin's testset, the run's last (2 of 2), and the
+probe's two new pins (its testset 5 of 5, 28.2 s). Log `result/gates/segv/full_gate_77c4fcd.log`
+(untracked).
+
+**The core report, read on a real core before the push.** The committed
+`.github/ci_core_report.sh`, run on the farm's two cores, gave a fault annotation holding frame
+#0 alone: it took the faulting thread's frames from the first `#0` line of gdb's output, which is
+the frame gdb prints when it loads a core, not the `bt 30` that follows (its first test, before
+the commit, counted three annotations of plausible size without reading the frames). `5a13035`
+fences that backtrace with markers, drops each frame's address, argument values and directories
+(a package image keeps its package's name) so the top twenty frames fit, groups the thread list
+by top frame, ends an annotation at its last whole line under 850 bytes, and strips colour codes
+from a log captured on a terminal. On both cores it now gives three annotations (400, 931 or 954,
+and 258 bytes) whose fault annotation runs from `dwarf_readu32` through `jl_unw_step`,
+`rec_backtrace` and `ijl_throw` to the throwing frame (#16); on run 504's downloaded log it names
+section 1's death site (the Edwards-Teng summary, then the signal-11 line) and warns that no core
+was written. Its outputs on the cores are kept untracked in `result/ci504_segv/`.
+
+**The batch's full gate.** `5a13035` (tree `42ee68e`, the working tree clean), at the same
+settings, CUDA active (the same CUDA testsets ran, 96 of 96 and 278 of 278 among them): 2026-11-29
+01:17:51 to 03:02:42 EST (104 min 51 s), exit 0. 531 testsets, 163,783 assertions passed, none
+failed or errored, the same 3 broken, no lane skip, no core file, no kernel line; the probe 5 of 5
+(28.9 s), the class pin 2 of 2. Log `result/gates/segv/full_gate_5a13035.log` (untracked). The
+record commit on top of it changes this file and `docs/experiences.md` only; its gate is the fast
+lane on its tree (the matrix's markdown row).
+
+**Not run.** The AVX2 parity arm: the batch changes no numerics, and the CI run on the push (Julia
+1.12.7 on its runner) covers the CPU testsets there. The CI workflow's new steps execute only on a
+runner: "Arm core dumps" runs on every CI run and warns by annotation if it cannot set
+`kernel.core_pattern` or the core limit; the report steps run only after a failed test step, so a
+green CI run leaves them unexercised, and the cores above are their only test.
