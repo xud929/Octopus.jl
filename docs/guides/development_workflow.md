@@ -134,6 +134,16 @@ a pseudo-terminal (`script -q -e -c "julia ..." <log>`) so the block-buffered
 testset summaries survive the crash and the site prints; and run it with
 `ulimit -c unlimited`, so the next death leaves `core.<pid>` in
 `<worktree>/test/` for `gdb -batch -ex "thread apply all bt" julia core.<pid>`.
+Read the core for more than the faulting frame: `p $_siginfo` (a genuine fault
+or a forced kill), `eu-readelf -n core.<pid>` (the faulting thread's `sighold`;
+a thread holding every signal faulted where Julia's handler could not run,
+which is why there was no banner), and gdb's warnings (a mapped file
+`(deleted)` or not "at the expected address" was replaced on disk under the
+process). That reading named the 2026-11-28 cause: the suite's own precompile
+probe replaced the test process's package image, and libunwind walked the old
+image at the new build's offset (`../history/ci_segfault_root_cause_2026_11_28.md`;
+the driver's last testset now pins every mapped image in place, and CI posts a
+crashed run's core as annotations through `.github/ci_core_report.sh`).
 Never run two suites at once on one machine, in any two worktrees: a gate, a
 launcher child and a rank scan get the depot to themselves
 (`../experiences.md`, "Nothing that recompiles may run while a gate or a

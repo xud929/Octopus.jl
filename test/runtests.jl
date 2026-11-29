@@ -81,6 +81,23 @@ using MPICH_jll
 include(joinpath(@__DIR__, "suite_structure.jl"))
 include(joinpath(@__DIR__, "suite", "common.jl"))
 
+# Every package image this process has mapped, by file (2026-11-28; record
+# docs/history/ci_segfault_root_cause_2026_11_28.md, the closed "CI segfault" row).
+# Julia's package images carry no .eh_frame_hdr, so libunwind re-opens an
+# image's FILE for every unwind lookup into it: an image replaced on disk while
+# this process runs is unwound against the new build's layout, which garbles
+# every backtrace through it and, when the walk meets unmapped memory, kills the
+# process with every signal blocked (signal 11 and no Julia banner). The last
+# testset of the run requires every one still in place; the precompile probe in
+# core.jl was the replacer until it got a depot of its own. A file is known by
+# inode and size, not mtime: loading a cache `touch`es its .ji (loading.jl, "so
+# that it is the first to be tried"), while a rewrite lands under a new inode.
+_package_image_files() = Dict(path => (stat(path).inode, stat(path).size)
+    for origin in values(Base.pkgorigins) if origin.cachepath !== nothing
+    for path in (origin.cachepath, splitext(origin.cachepath)[1] * "." * Base.Libc.Libdl.dlext)
+    if isfile(path))
+const _PACKAGE_IMAGES_AT_START = _package_image_files()
+
 # The files this run includes: every one, or `core.jl` plus the selection.
 const _SELECTED_FILES = if _ONLY_FILES === nothing
     copy(_SUITE_FILES)
@@ -122,6 +139,18 @@ end
 
 for f in _SELECTED_FILES
     include(joinpath(_suite_dir(), f))
+end
+
+# The class pin of the package-image snapshot taken above: nothing this run did
+# -- a testset, a probe, a child process -- may replace or remove, on disk, an
+# image this process has mapped. Runs in every lane and every selection.
+@testset "The run left every package image this process mapped in place" begin
+    @test any(p -> occursin(joinpath("compiled", "v$(VERSION.major).$(VERSION.minor)", "Octopus"), p),
+              keys(_PACKAGE_IMAGES_AT_START))                     # the snapshot holds Octopus's own image
+    now_images = _package_image_files()
+    moved = sort!([p for (p, s) in _PACKAGE_IMAGES_AT_START if get(now_images, p, nothing) != s])
+    isempty(moved) || @info "package images replaced or removed on disk while the suite ran" moved
+    @test isempty(moved)
 end
 
 # Lane and selection accounting (docs/design/testing_lanes.md, section 4): a

@@ -456,6 +456,16 @@ Procedures, one per task class, routed from the Task Routing table in
   corrections and the revision they caused, the consistency study (CPU
   threads, CUDA and two MPI ranks, both load modes, against the weak-strong
   and crab-noise examples), the checks and the gate.
+- [`ci_segfault_root_cause_2026_11_28.md`](history/ci_segfault_root_cause_2026_11_28.md)
+  — the intermittent signal 11 (CI run 504, the "CI segfault" row, F-244)
+  named: the suite's precompile probe replaced the test process's own
+  Octopus package image on disk, and libunwind, which re-reads a package
+  image's `.eh_frame` location from the file under a full signal mask, then
+  walked the old image at the new offset; the silent signature, the
+  reproduction farm and its two cores, the libunwind and Julia facts, the
+  E1/E4 measurements and reproduction probe, the fix (the probe's own depot)
+  with its regression pin and the driver's class pin, each shown red and
+  green.
 - [`strong_strong_loss_convention_2026_11_28.md`](history/strong_strong_loss_convention_2026_11_28.md)
   — one meaning of a lost macroparticle: the owner's ruling that the
   weak-strong convention (a dead macroparticle takes its share of the bunch

@@ -450,15 +450,40 @@ end
     # precompile (`Base.compilecache` is unconditional); and the driver can
     # exit 0 even when the worker reports the collision, so the assertion is
     # on the message, not the exit code. Costs one full precompile (~1 min).
+    #
+    # The probe compiles into a depot of its own (2026-11-28; record
+    # docs/history/ci_segfault_root_cause_2026_11_28.md, the closed "CI segfault" row).
+    # `Base.compilecache` writes into DEPOT_PATH[1] under a name keyed by the
+    # project, the julia binary, the flags and the preferences -- the name this
+    # process loaded its own Octopus image from -- so the probe REPLACED, on
+    # disk, the package image this process has mapped. Julia's package images
+    # carry no .eh_frame_hdr, so libunwind re-opens the image FILE for every
+    # lookup into it and takes `.eh_frame`'s address from the new build: every
+    # later backtrace through Octopus code walked the old build's bytes at the
+    # new build's offset, and a walk that met unmapped memory killed the test
+    # process with every signal blocked -- signal 11 and no Julia banner, the
+    # intermittent CI death of run 504 and the local F-244. The pins after the
+    # probe are the regression check: it compiled, into its own depot, and no
+    # Octopus cache file in this process's depots changed (by inode and size:
+    # a rewrite lands under a new inode; loading `touch`es a .ji's mtime).
+    caches(dirs) = Set((path, stat(path).inode, stat(path).size)
+                       for dir in dirs if isdir(dir) for path in joinpath.(dir, readdir(dir)))
+    cachedir(depot) = joinpath(depot, "compiled", "v$(VERSION.major).$(VERSION.minor)", "Octopus")
+    probe_depot = mktempdir()
+    before = caches(cachedir.(DEPOT_PATH))
     prog = "Base.compilecache(Base.identify_package(\"Octopus\"))"
     err = IOBuffer()
-    p = run(pipeline(`$(Base.julia_cmd()) --startup-file=no --project=$(pkgdir(Octopus)) -e $prog`,
-                     stderr=err, stdout=devnull); wait=false)
+    cmd = addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(pkgdir(Octopus)) -e $prog`,
+                 "JULIA_DEPOT_PATH" => join([probe_depot; DEPOT_PATH], Sys.iswindows() ? ';' : ':'))
+    p = run(pipeline(cmd, stderr=err, stdout=devnull); wait=false)
     wait(p)
     text = String(take!(err))
     @test success(p)
     @test !occursin("Method overwriting is not permitted", text)
     @test !occursin(r"Method definition .* overwritten", text)
+    @test any(c -> endswith(c[1], ".ji"), caches([cachedir(probe_depot)]))   # it compiled, into its own depot
+    @test symdiff(caches(cachedir.(DEPOT_PATH)), before) == Set()          # and left this process's images alone
+    rm(probe_depot; recursive=true, force=true)
 end
 @testset "Metadata queries and the validator check declarations, not themselves" begin
     # Audit part 7, K2/K3/K5/K6/K8.

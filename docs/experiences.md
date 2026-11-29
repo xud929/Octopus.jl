@@ -967,7 +967,9 @@ outstanding that a rerun cannot reproduce. Before believing either, check
 whether anything else was writing `~/.julia/compiled` at the time. The rule is
 simply that a gate, a launcher child and a rank scan get the depot to
 themselves -- `ps` for `Pkg.test`, `runtests.jl` and `mpiexec` before starting
-one, and no `julia --project=.` probe of your own until it is done.
+one, and no `julia --project=.` probe of your own until it is done. (A third
+consequence, measured 2026-11-28: a recompile that rewrites a package image a
+running process has mapped breaks that process's unwinder, below.)
 
 ## Benchmark the entry the RUN uses, not the one that is convenient
 
@@ -1924,6 +1926,8 @@ day and, for an intermittent fault, proved nothing. The cheap instrument is a
 core: `ulimit -c unlimited` in the gate script, the core lands in the test
 process's cwd (`<worktree>/test/`), and `gdb -batch -ex "thread apply all bt"`
 names the library. Arm it first; bisect only with a backtrace in hand.
+(2026-11-28: the first core captured named the cause at once, the lesson
+"A package image replaced under a running process" below.)
 
 ## Two fixes that are each green alone can leave a seam between them
 
@@ -2817,6 +2821,61 @@ example writes any file beside its artifact, declare it on the line the
 testset reads (`machine snapshot = <path>` since this fix); and when a
 tripwire passes locally and fails on CI, ask first what state the local tree
 carried that CI's did not.
+
+## A package image replaced under a running process breaks its unwinder, silently
+
+The intermittent signal 11 of CI and of F-244 (record
+`history/ci_segfault_root_cause_2026_11_28.md`) was the suite's own
+precompile probe: `Base.compilecache(Octopus)` in a child with the test
+process's binary, flags and project wrote the cache file name the test process
+had loaded its image from, and renamed a new build over it. Julia 1.12's
+package images carry no `.eh_frame_hdr` and only JIT code is registered with
+libunwind, so libunwind 1.8.1 looks up a package image's `.eh_frame` by
+re-opening the image FILE by path, on every lookup, with every signal
+blocked. Two builds of one source are not laid out alike, so every later
+backtrace through Octopus code walked the old image's bytes at the new
+build's offset: 398 of 400 lookups right before the rebuild, 0 after. Most
+walks returned garbage; one that met unmapped memory could not be delivered to
+Julia's handler, and the kernel killed the process with no banner, at whatever
+testset threw next. Open from August to November across three Julia
+versions, it was suspected of HDF5 finalizers, a runtime regression, GPU
+state, compiled caches and leftover files, because nothing about it printed.
+
+**Why:** a process's compiled code is not only in its memory; its unwinder
+reads it back from the disk by name, so a file a running process loaded is
+part of that process's state, and a process that rewrites it, a child or a
+neighbour, corrupts the parent without touching it.
+
+**How to apply:** a probe or child that compiles (`Base.compilecache`,
+`Pkg.precompile`, a load that finds its cache stale) gets a `DEPOT_PATH[1]`
+of its own (the probe's fix: a `mktempdir()` ahead of the parent's depots);
+the driver's last testset pins every image the test process mapped by inode
+and size, not mtime, since loading `touch`es a `.ji`; and a death that prints
+no Julia banner is read from the core before it is re-run: `p $_siginfo`, the
+faulting thread's `sighold` (`eu-readelf -n`), and gdb's `(deleted)` and
+"not at the expected address" warnings, which named this one in its first
+capture.
+
+## A rare fault is reproduced by many isolated copies, each with a depot of its own
+
+The 2026-11-28 capture ran 20 CI-like full suites at once on the 128-thread
+box, each pinned to two cores, and caught the 1-in-160 death twice about two
+hours in. Four traps cost time first, two of them a relaunch. An empty entry in
+`JULIA_DEPOT_PATH` expands to the bundled depots WITHOUT the user depot, so
+`"<slot>:"` installed 143 packages and a registry per slot: write
+`"<slot>:$HOME/.julia:"`. Worktrees at different paths all contend for one
+cache-file name per package, so twenty slots recompiled over one another,
+exactly the hazard the rule above forbids: give each slot its own first depot.
+`Pkg.test` hands `julia_args` such as a `-L` preload to its precompile
+workers, where defining a module in `Main` fails incremental compilation:
+guard the preload with `ccall(:jl_generating_output, Cint, ()) == 0`. And
+`pkill -f <pattern>` matches the shell that runs it, so a stop command that
+names its own pattern kills itself halfway (exit 144): put it in a script, or
+write the pattern so it cannot match itself (`farm_dead[l]ine`). Two
+measurement facts made the capture readable: child stdout through a pipe (the
+CI runner's case) survives a crash while stdout to a file is block-buffered
+and lost, and an allocation-free watchdog was needed beside the suite's
+`@allocated` pins, which read a process-wide counter.
 
 ## Standing decisions, deliberately not being done
 

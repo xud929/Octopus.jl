@@ -25,16 +25,27 @@ jobs:
           # ~0.6%-per-run visible flake. A flaky red is loud and re-runnable;
           # a write-barrier miss is neither.
           #
-          # Operational note: a signal-11 red right after a testset summary,
-          # passing everything printed, is the known flake — re-run it, and
-          # tally the occurrence on the docs/todo.md "CI segfault" row (CI
-          # statistics are the diagnosis instrument now; the crash has never
-          # reproduced off CI, including 4 fresh-depot local 1.12.6 suites,
-          # three of them pinned to 4 CPUs).
+          # Operational note: the signal-11 deaths this workflow saw (two by
+          # 2026-08-12, run 504 on 2026-11-28) were the suite's precompile
+          # probe replacing the test process's own package image on disk,
+          # under libunwind's by-path read of the image; the probe now has a
+          # depot of its own and the driver's last testset pins every mapped
+          # image (docs/history/ci_segfault_root_cause_2026_11_28.md). A
+          # signal 11 is therefore no longer a known flake: such a death
+          # prints NO Julia banner, so the steps after the test step keep the
+          # core and post its fault as annotations (the public check-run API
+          # serves them without a token). Read them before re-running.
           version: '1.12'
       - uses: julia-actions/cache@v2
       - name: Instantiate project
         run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
+      # Cores for a death that prints no Julia banner. Ubuntu pipes cores to
+      # apport, which drops them for a binary outside a package, so write them
+      # to a file.
+      - name: Arm core dumps
+        run: |
+          { sudo mkdir -p /tmp/cores && sudo chmod 1777 /tmp/cores && sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%e.%p; } ||
+            echo "::warning title=Core dumps not armed::could not set kernel.core_pattern"
       # Threaded, deliberately. `CPUThreadsExecutionPolicy` fans particles out
       # over `Threads.@spawn`, and `_run_logical_workers` takes a single-worker
       # fast path that never spawns -- so a single-threaded run exercises the
@@ -43,4 +54,23 @@ jobs:
       # already asserted and already passing, because CI only ever ran it with
       # one worker. Anything shared between workers needs more than one.
       - name: Run the full test lane (CPU, 4 threads; CUDA testsets skip without a GPU)
-        run: julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
+        shell: bash
+        run: |
+          ulimit -c unlimited || echo "::warning title=Core dumps not armed::ulimit -c unlimited was refused"
+          julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])' 2>&1 | tee "$RUNNER_TEMP/test.log"
+      # Only after a failed test step: name a crash from its core and keep the
+      # full report beside the log (.github/ci_core_report.sh says what it emits).
+      - name: Name a crash from its core
+        if: failure()
+        shell: bash
+        run: cd "$RUNNER_TEMP" && bash "$GITHUB_WORKSPACE/.github/ci_core_report.sh" test.log /tmp/cores
+      - name: Keep the crash report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crash-report
+          path: |
+            ${{ runner.temp }}/test.log
+            ${{ runner.temp }}/gdb_*.txt
+          if-no-files-found: ignore
+          retention-days: 14
