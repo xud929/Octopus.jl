@@ -3054,6 +3054,26 @@ area-only checkpoints and a passing core do not execute them. U9 preserves
 the red exception and scoped green evidence; the combined full gate retains
 its separate authority.
 
+## Removing duplicate storage can remove a precision boundary
+
+The 2026-11-30 API design review found that `Beam` stores both a Float64
+numeric `ReferenceParticle` and `BeamParams{T}` converted to the coordinate
+type. Replacing a read of the latter with the former changes more than
+ownership: Float32 rounds 275e9 to 275000000512.0 before the existing solver
+arithmetic. Preserve each consumer's conversion and association when removing
+the duplicate; a precision-policy change needs its own evidence. The first
+probe at 1e10 showed no difference because that value is exactly representable.
+The [review](history/audit_api_reference_and_task_design_2026_11_30.md) records
+that control and the nonrepresentable witness. Implementation remains pending.
+
+The same review separated two meanings of reference update. Eliminating
+per-turn knob recompilation can preserve the existing flat-turn model;
+moving its coordinate scaling to an RF location generally changes downstream
+maps and timing. An API campaign must establish equivalence before treating
+the latter as a refactor. The
+[staged design](design/api_reference_and_task_interfaces.md) preserves that
+boundary and requires numerical and performance baselines before code changes.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
@@ -3090,7 +3110,12 @@ Closed with reasons; reopen only if the stated condition changes.
   `todo.md`, 2026-11-27). Superseded in part on 2026-11-29: user-selected
   saved data, including beam keyword definitions, is authorised by
   `design/machine_description_composition.md`. Tracking still constructs
-  the live beam, and the reference remains the lattice's.
+  the live beam, and the reference remains the lattice's. Planned revision
+  agreed 2026-11-30: [the API design](design/api_reference_and_task_interfaces.md)
+  moves the authoritative live reference to Beam and adds an optional live
+  lattice beam attachment, with explicit analysis/export context. This is not
+  implemented; the current lattice reference remains until that migration's
+  stages land.
 - **Element templates and libraries inside TOML** remain Julia abstractions,
   through `include`, `using` a library module and the class form on friendly
   constructors (`design/machine_description_followups.md`, R10 to R12,

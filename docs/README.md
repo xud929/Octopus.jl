@@ -35,6 +35,13 @@ cites the theory it builds on and the alternatives it rejected; it does not
 duplicate derivations. (`knob_control.md` above is also a design note; it
 predates this folder and stays top-level because `AGENTS.md` links it.)
 
+- [`api_reference_and_task_interfaces.md`](design/api_reference_and_task_interfaces.md) —
+  agreed 2026-11-30, implementation pending: keyword constructors, composition
+  placeholders, lattice identity, emittance inputs, one live beam reference,
+  attached default beams, explicit task selection and reuse of `TurnModulated`.
+  Staged numerical/performance preservation checks distinguish the existing
+  flat-turn ramp from a future cavity-local reference model. Investigation:
+  [design review](history/audit_api_reference_and_task_design_2026_11_30.md).
 - [`particle_tunes.md`](design/particle_tunes.md) — persistent particle tune
   labels in the existing `Linear6DSpec`, entrance-coordinate functions,
   distributions and supplied arrays, and the reviewed CPU/CUDA/MPI lifecycle.
@@ -906,6 +913,9 @@ and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`audit_api_reference_and_task_design_2026_11_30.md`](history/audit_api_reference_and_task_design_2026_11_30.md) —
+  scoped design investigation, constructor/radiation probes and staged API
+  migration constraints; implementation remains future work.
 - [`audit_madx_observer_integration_2026_11_30.md`](history/audit_madx_observer_integration_2026_11_30.md) —
   nominal hook-entry discovery versus indefinite tuple aliases, executing
   observer/scale/composition checkpoint and final gate_04 authority; unit
