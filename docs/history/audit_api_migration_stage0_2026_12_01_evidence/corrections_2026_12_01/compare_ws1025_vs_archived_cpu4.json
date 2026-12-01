@@ -1,0 +1,422 @@
+{
+  "cases": [
+    {
+      "case": "ws_derived_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "1cd2dbb2aa51cc9e02b3278029c68385df3fa07d5a1d3742d8d564a557a26898",
+        "old_sha256": null,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "ws_derived_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "ws_derived_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_artifact_rank0.toml": {
+          "new": "9f64d44d09a2c4a2e5f8973cb48f7a63618173cb95bedfaf2f8d6fe7fd881c78",
+          "old": "8bf06096350546bdb2b4deffafb655774c2b526ffa2e49ef95c8c1470ff8461c"
+        },
+        "ws_derived_Float64_artifact_rank0_compiled.txt": {
+          "new": "1cd2dbb2aa51cc9e02b3278029c68385df3fa07d5a1d3742d8d564a557a26898",
+          "old": null
+        },
+        "ws_derived_Float64_artifact_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_derived_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "a4ec4504161a98d45da1f6252d8779048da0d7f5faf609d3f69a0c2112cfbf4b",
+        "old_sha256": null,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "consumers_compared": 6,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_bare_rank0.toml": {
+          "new": "8fd5f5d8ad137644e6ffea7877b88dbe16b86229c3a9ee9acd402b3eaf0b1f26",
+          "old": "5ac8d60bc7ed936b2f9656ae758f8cab2db39b0c0235d226a3fa146467a6e894"
+        },
+        "ws_derived_Float64_bare_rank0_compiled.txt": {
+          "new": "a4ec4504161a98d45da1f6252d8779048da0d7f5faf609d3f69a0c2112cfbf4b",
+          "old": null
+        },
+        "ws_derived_Float64_bare_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": false
+    }
+  ],
+  "compiled_absent_on_both": 0,
+  "configuration_differences_allowed": false,
+  "configuration_status": "different",
+  "empty": false,
+  "exit_code": 1,
+  "extra": [],
+  "missing": [],
+  "new_timings": {},
+  "old_timings": {},
+  "physics_status": "different",
+  "provenance": {
+    "new": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "ws_derived",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "/tmp/claude-320114/api_migration/s0corr/final/ws1025",
+            "placement": "inherited",
+            "precision": "64",
+            "ranks": "2",
+            "repeats": "3",
+            "sample_windows": "1",
+            "shard": "chunk_aligned",
+            "threads": "4",
+            "turns": "3",
+            "warmup_seconds": "0"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "becbba6cbac8423c68d91e7500bd7d4a4002fdf4ca3f67871e36c28fb162f49a",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": {
+            "default_threads": 4,
+            "initial_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ],
+            "interactive_threads": 1,
+            "mode": "inherited"
+          },
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "60a16e791e2ede427b5fa43cb58d6b76e5297fed1954819b1571036b6d494e4c",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/final/ws1025"
+    },
+    "non_physics_outputs": [
+      "execution",
+      "machine"
+    ],
+    "old": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu4",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "4",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "84fb4522ef8942ab1d4637732cee289dc3daaccfdcb3eb4a83e948096490627a",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/oldws"
+    },
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare.py",
+      "sha256": "a69773d2b7cb78f336806db67240ec974305e02c109441d12b1b41ec6adc51b4"
+    },
+    "volatile_receipt_fields": [
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "scans",
+        "reason": "number of progress-loop scans, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_calls",
+        "reason": "number of blocking waits, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_ns",
+        "reason": "nanoseconds spent waiting, a clock; set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "run_artifact_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "strong_strong_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "tracking_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      }
+    ]
+  },
+  "records_compared": 2,
+  "report_only": false,
+  "status": "different"
+}

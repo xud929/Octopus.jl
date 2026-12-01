@@ -1,0 +1,78 @@
+== recompare_cpu1_vs_cpu1pool1.json: exit_code 0, status different, physics exact, configuration different, relaxation recorded True
+   roots: old /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1  new /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1pool1
+   old environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 1
+   new environment_rank0.toml: driver 93a4223d, manifest 8041d345, process threads 1, requested threads 1
+   records 40, missing [], extra []; coordinate arrays 144, exact 144, largest difference 0.0; physical values equal in 40
+   compiled projections: {'absent_on_both': 40}
+   configuration: cpu_logical_workers differs in 40 of 40 records
+      {"pool_threads": 1, "workers": 1}: only in old 0, only in new 576
+      {"pool_threads": 1, "workers": 2}: only in old 0, only in new 48
+      {"pool_threads": 1, "workers": 4}: only in old 0, only in new 48
+      {"pool_threads": 1, "workers": 64}: only in old 0, only in new 12
+      {"pool_threads": 1, "workers": 6}: only in old 0, only in new 24
+      {"pool_threads": 4, "workers": 1}: only in old 576, only in new 0
+      {"pool_threads": 4, "workers": 2}: only in old 48, only in new 0
+      {"pool_threads": 4, "workers": 4}: only in old 48, only in new 0
+      {"pool_threads": 4, "workers": 64}: only in old 12, only in new 0
+      {"pool_threads": 4, "workers": 6}: only in old 24, only in new 0
+== recompare_cpu1_vs_cpu4.json: exit_code 0, status different, physics exact, configuration different, relaxation recorded True
+   roots: old /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1  new /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4
+   old environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 1
+   new environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 4
+   records 40, missing [], extra []; coordinate arrays 144, exact 144, largest difference 0.0; physical values equal in 40
+   compiled projections: {'absent_on_both': 40}
+   configuration: cpu_logical_workers differs in 40 of 40 records
+      {"pool_threads": 4, "workers": 1}: only in old 432, only in new 0
+      {"pool_threads": 4, "workers": 2}: only in old 0, only in new 144
+      {"pool_threads": 4, "workers": 3}: only in old 0, only in new 72
+      {"pool_threads": 4, "workers": 4}: only in old 0, only in new 600
+   configuration: pic_pair_schedule differs in 16 of 40 records
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 0, only in new 24
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 0, only in new 24
+== recompare_cpu1_vs_cpu4_default.json: exit_code 1, status different, physics exact, configuration different, relaxation recorded False
+   roots: old /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1  new /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4
+   old environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 1
+   new environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 4
+   records 40, missing [], extra []; coordinate arrays 144, exact 144, largest difference 0.0; physical values equal in 40
+   compiled projections: {'absent_on_both': 40}
+   configuration: cpu_logical_workers differs in 40 of 40 records
+      {"pool_threads": 4, "workers": 1}: only in old 432, only in new 0
+      {"pool_threads": 4, "workers": 2}: only in old 0, only in new 144
+      {"pool_threads": 4, "workers": 3}: only in old 0, only in new 72
+      {"pool_threads": 4, "workers": 4}: only in old 0, only in new 600
+   configuration: pic_pair_schedule differs in 16 of 40 records
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 0, only in new 24
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 0, only in new 24
+== recompare_cpu1pool1_vs_cpu4.json: exit_code 0, status different, physics exact, configuration different, relaxation recorded True
+   roots: old /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1pool1  new /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4
+   old environment_rank0.toml: driver 93a4223d, manifest 8041d345, process threads 1, requested threads 1
+   new environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 4
+   records 40, missing [], extra []; coordinate arrays 144, exact 144, largest difference 0.0; physical values equal in 40
+   compiled projections: {'absent_on_both': 40}
+   configuration: cpu_logical_workers differs in 40 of 40 records
+      {"pool_threads": 1, "workers": 1}: only in old 576, only in new 0
+      {"pool_threads": 1, "workers": 2}: only in old 48, only in new 0
+      {"pool_threads": 1, "workers": 4}: only in old 48, only in new 0
+      {"pool_threads": 1, "workers": 64}: only in old 12, only in new 0
+      {"pool_threads": 1, "workers": 6}: only in old 24, only in new 0
+      {"pool_threads": 4, "workers": 1}: only in old 0, only in new 144
+      {"pool_threads": 4, "workers": 2}: only in old 0, only in new 192
+      {"pool_threads": 4, "workers": 3}: only in old 0, only in new 72
+      {"pool_threads": 4, "workers": 4}: only in old 0, only in new 648
+      {"pool_threads": 4, "workers": 64}: only in old 0, only in new 12
+      {"pool_threads": 4, "workers": 6}: only in old 0, only in new 24
+   configuration: pic_pair_schedule differs in 16 of 40 records
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 1, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 24, only in new 0
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "schedule": "none", "widest_batch": 3}: only in old 0, only in new 24
+      {"batch_mode": "wavefront", "batches": 5, "exchange": "none", "inner_workers": 1, "pair_workers": 3, "pairs": 9, "ranks": 1, "requested": "wavefront", "widest_batch": 3}: only in old 0, only in new 24
+== recompare_cpu4_vs_itself.json: exit_code 0, status exact, physics exact, configuration exact, relaxation recorded False
+   roots: old /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4  new /tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4
+   old environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 4
+   new environment_rank0.toml: driver 2593bb2d, manifest 8041d345, process threads 4, requested threads 4
+   records 40, missing [], extra []; coordinate arrays 144, exact 144, largest difference 0.0; physical values equal in 40
+   compiled projections: {'absent_on_both': 40}

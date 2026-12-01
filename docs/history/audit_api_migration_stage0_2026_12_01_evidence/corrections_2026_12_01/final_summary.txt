@@ -1,0 +1,23 @@
+instrument sha256 becbba6cbac8423c68d91e7500bd7d4a4002fdf4ca3f67871e36c28fb162f49a
+ws_fresh: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:01:26Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 precision=64 case=ws_derived n=257 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/ws
+ws_fresh: exit=0 end 2026-12-01T21:02:41Z wall=74.58 s
+ws_rerun_refused: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:02:41Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 precision=64 case=ws_derived n=257 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/ws
+ws_rerun_refused: exit=1 end 2026-12-01T21:03:06Z wall=25.07 s
+all_t4: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:03:06Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 precision=64 case=all n=257 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/all_t4
+all_t4: exit=0 end 2026-12-01T21:09:36Z wall=390.21 s
+all_t1: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:09:36Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=1 precision=64 case=all n=257 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/all_t1
+all_t1: exit=0 end 2026-12-01T21:15:39Z wall=363.11 s
+gs32_n1025: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:15:39Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=numerics precision=32 case=GaussianPoissonSolver n=1025 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/gs32
+gs32_n1025: exit=0 end 2026-12-01T21:17:49Z wall=129.44 s
+t1pool1_ws_explicit: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:17:49Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=1 validation/api_migration_preservation.jl backend=cpu threads=1 mode=numerics precision=64 case=ws_explicit n=1025 turns=3 repeats=1 out=/tmp/claude-320114/api_migration/s0corr/final/t1pool1
+t1pool1_ws_explicit: exit=0 end 2026-12-01T21:19:10Z wall=80.58 s
+ws_n1025_r3: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:19:10Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=numerics precision=64 case=ws_derived n=1025 turns=3 repeats=3 out=/tmp/claude-320114/api_migration/s0corr/final/ws1025
+ws_n1025_r3: exit=0 end 2026-12-01T21:20:31Z wall=81.00 s
+perf_line8: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:20:31Z; command: julia --startup-file=no --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=64 case=line_8 n=257 turns=3 repeats=2 out=/tmp/claude-320114/api_migration/s0corr/final/perf
+perf_line8: exit=0 end 2026-12-01T21:21:14Z wall=43.11 s
+ALL DONE 2026-12-01T21:21:14Z
+compilation_ws: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:21:31Z
+compilation_ws: exit=0 end 2026-12-01T21:22:20Z wall=49.06 s
+policy_constructor: live julia/mpiexec processes before launch: 0; start 2026-12-01T21:22:20Z
+policy_constructor: exit=0 end 2026-12-01T21:22:25Z wall=4.85 s
+POST DONE 2026-12-01T21:22:25Z

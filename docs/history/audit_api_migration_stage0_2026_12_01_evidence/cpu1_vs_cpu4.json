@@ -1,0 +1,1152 @@
+{
+  "cases": [
+    {
+      "case": "GaussianPICPoissonSolver_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_derived_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_derived_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_derived_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_derived_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_explicit_Float32_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_explicit_Float32_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_explicit_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_explicit_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    }
+  ],
+  "new_timings": {},
+  "old_timings": {},
+  "report_only": false,
+  "status": "exact"
+}

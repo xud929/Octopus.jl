@@ -1,0 +1,1291 @@
+{
+  "perf_cpu1_a": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26707
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26699
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        664846
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        53622
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        664782
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        54110
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20845
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26005
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26101
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        64533
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44107
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44091
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1305142
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90118
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1305046
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90638
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        37633
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46513
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46665
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        112817
+      ]
+    }
+  ],
+  "perf_cpu1_b": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26707
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26699
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        664846
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        53622
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        664782
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        54110
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20845
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26005
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26101
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        64533
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44107
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44091
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1305142
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90118
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1305046
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90638
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        37633
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46513
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46665
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        112817
+      ]
+    }
+  ],
+  "perf_cpu4_a": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26715
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26707
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1211190
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        53630
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1211126
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        54118
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20853
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26013
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26109
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        64541
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44115
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44099
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        2393742
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90126
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        2393646
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90646
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        37641
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46521
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46673
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        112825
+      ]
+    }
+  ],
+  "perf_cpu4_b": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26715
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26707
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1211190
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        53630
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        1211126
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        54118
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20853
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26013
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        26109
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        64541
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44115
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        44099
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        2393742
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90126
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        2393646
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        90646
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        37641
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46521
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        46673
+      ]
+    },
+    {
+      "name": "performance_line_1024_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        112825
+      ]
+    }
+  ],
+  "perf_cpu_smoke": [],
+  "perf_cpu_smoke2": [
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 2,
+      "warm_samples": 2,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        6921
+      ]
+    }
+  ],
+  "perf_cuda_a": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10575
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10567
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37910
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20782
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37846
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        20878
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        4713
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9873
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9969
+      ]
+    }
+  ],
+  "perf_cuda_a_complete": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10575
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10567
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37910
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20782
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37846
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        20878
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        4713
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9873
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9969
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        11587
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        11571
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        42118
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        23990
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        42022
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        24118
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        5113
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        13993
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        14145
+      ]
+    }
+  ],
+  "perf_cuda_b": [
+    {
+      "name": "performance_ws_derived_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10575
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        10567
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37910
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        20782
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        37846
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        20878
+      ]
+    },
+    {
+      "name": "performance_line_8_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        4713
+      ]
+    },
+    {
+      "name": "performance_line_128_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9873
+      ]
+    },
+    {
+      "name": "performance_line_129_Float32_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        9969
+      ]
+    },
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        11587
+      ]
+    },
+    {
+      "name": "performance_ws_explicit_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        11571
+      ]
+    },
+    {
+      "name": "performance_GaussianPICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        42118
+      ]
+    },
+    {
+      "name": "performance_GaussianPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        23990
+      ]
+    },
+    {
+      "name": "performance_PICPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        42022
+      ]
+    },
+    {
+      "name": "performance_SpectralPoissonSolver_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 21,
+      "fresh_digest_count": 21,
+      "cache_bytes": [
+        24118
+      ]
+    },
+    {
+      "name": "performance_line_8_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        5113
+      ]
+    },
+    {
+      "name": "performance_line_128_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        13993
+      ]
+    },
+    {
+      "name": "performance_line_129_Float64_rank0.toml",
+      "fresh_samples": 21,
+      "warm_samples": 21,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        14145
+      ]
+    }
+  ],
+  "perf_cuda_smoke": [
+    {
+      "name": "performance_ws_derived_Float64_rank0.toml",
+      "fresh_samples": 2,
+      "warm_samples": 2,
+      "warm_digest_count": 1,
+      "fresh_digest_count": 1,
+      "cache_bytes": [
+        11587
+      ]
+    }
+  ]
+}

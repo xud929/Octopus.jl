@@ -1,0 +1,26 @@
+blas_threads = 2
+cuda = true
+device = "NVIDIA RTX 4500 Ada Generation"
+driver_sha256 = "066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455"
+fftw_threads = 1
+julia = "1.12.4"
+manifest_sha256 = "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29"
+project = "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml"
+rank = 0
+ranks = 1
+solvers = ["GaussianPICPoissonSolver", "GaussianPoissonSolver", "PICPoissonSolver", "SpectralPoissonSolver"]
+source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+threads = 4
+
+[config]
+backend = "cuda"
+case = "ws_derived"
+mode = "performance"
+n = "257"
+out = "result/api_migration_2026_12_01/perf_cuda_smoke"
+precision = "64"
+ranks = "2"
+repeats = "2"
+shard = "chunk_aligned"
+threads = "4"
+turns = "2"

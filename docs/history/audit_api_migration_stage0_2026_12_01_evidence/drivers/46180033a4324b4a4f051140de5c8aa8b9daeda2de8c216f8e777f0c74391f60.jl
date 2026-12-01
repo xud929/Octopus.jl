@@ -1,0 +1,92 @@
+#=
+Frozen API-migration reference-program controls (initial source 7e0b74a).
+Run: julia --project=. --threads=4 validation/api_migration_ramp_preservation.jl backend=cpu out=result/api-ramp
+Arguments: backend=cpu|cuda, precision=32|64|both, turns=6, n=257, out=result/api-ramp.
+Records every continued window's coordinates, actual boundary energy, saved
+beam reference/typed parameters, compiled weak-beam factors and recompiles.
+The whole-window and split-window endpoints must match bitwise on each backend.
+The inferred live-energy weak-strong correction is measured beside the legacy
+construction-energy scale; it is NOT activated. The existing RF-local and
+strong-strong ramp restrictions remain unchanged. Constant and changing programs,
+two RF cavities, phase noise, and a 162-operation host line have separate arms.
+GATE-CUDA-ARM: args backend=cuda precision=both turns=3 n=17 out=@TMP@ ; verdict "API-RAMP-PRESERVATION COMPLETE"
+=#
+using Octopus, SHA, TOML, LinearAlgebra
+import CUDA
+const SETTINGS=Dict("backend"=>"cpu","precision"=>"both","turns"=>"6","n"=>"257","out"=>"result/api-ramp")
+for arg in ARGS
+    pair=split(arg,'=';limit=2)
+    length(pair)==2 && haskey(SETTINGS,pair[1]) || error("unknown argument $(arg)")
+    SETTINGS[pair[1]]=pair[2]
+end
+SETTINGS["backend"] in ("cpu","cuda") || error("invalid backend")
+SETTINGS["precision"] in ("32","64","both") || error("invalid precision")
+const DEVICE=SETTINGS["backend"]=="cuda"
+DEVICE && (CUDA.functional() || error("CUDA requested but unavailable"))
+const EXECUTION=DEVICE ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=1)
+const NTURNS=parse(Int,SETTINGS["turns"])
+const NM=parse(Int,SETTINGS["n"])
+NTURNS>1 && NM>0 || error("turns must exceed one, n must be positive")
+const DEST=abspath(SETTINGS["out"])
+mkpath(DEST)
+@knob api_migration_ramp.E0=2.5e9
+const REF=ReferenceParticle(:proton;E0=@knob_expr(api_migration_ramp.E0))
+arrays(b)=map(a->Array(a),coordinate_arrays(b))
+function digest(state)
+    io=IOBuffer();foreach(a->write(io,reinterpret(UInt8,a)),state);bytes2hex(sha256(take!(io)))
+end
+function setup(T,case,flat)
+    set_knob!("api_migration_ramp.E0",2.5e9)
+    set_global_rng!(seed=123456789,method=:philox)
+    b=Beam(NM,EXECUTION,T;reference=REF,npart=6.881e10,sigma=(1e-4,5e-5,1e-2),rng_id=87100)
+    program=[2.5e9+(flat ? 0.0 : 1e5*i) for i in 0:NTURNS]
+    ramp=ReferenceRamp(program;reference=REF,name="preservation")
+    M=Matrix{T}(I,6,6);M[5,6]=-20.0
+    kick=case=="weak_derived" ?
+        (GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.0,1.0),sigma=(1e-3,1e-3),ns=1,sigz=1e-2),) : ()
+    phase=flat ? 0.0 : asin(case=="two_noise" ? 0.25 : 0.5)
+    noise=case=="two_noise" ? WhiteNoise(T(1e-5);rng_id=87200) : nothing
+    rf=ThinRFCavitySpec{T}(;harmon=1,voltage=2e5,phase,reference=REF,phase_noise=noise)
+    second=case=="two_noise" ? (ThinRFCavitySpec{T}(;harmon=2,voltage=2e5,phase,reference=REF,
+                   phase_noise=WhiteNoise(T(2e-5);rng_id=87201)),) : ()
+    body=case=="large" ? ntuple(i->isodd(i) ? DriftSpec{T}(L=0.625) : ThinQuadrupoleSpec{T}(k1l=1e-5),160) : (DriftSpec{T}(L=100.0),)
+    elems=case=="boundary" ? (Linear6DSpec{T}(matrix=M),ramp) : (body...,Linear6DSpec{T}(matrix=M),kick...,rf,second...,ramp)
+    task=TrackingTask(elems;policy=EXECUTION,loss_report=false)
+    task,b,ramp,kick
+end
+function run(T,case,flat,split)
+    task,b,ramp,kick=setup(T,case,flat)
+    initial=arrays(b); rows=Any[]; audit=ExecutionAudit()
+    measure=@timed with_execution_audit(audit) do
+        for count in (split ? fill(1,NTURNS) : [NTURNS])
+            entrance=knob_value(ramp.knob)
+            factors=Octopus._strong_beam_factors(b)
+            scale=isempty(kick) ? 0.0 : Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>factors) do
+                compile_runtime(only(kick)).thin.kbb
+            end
+            execute!(task,b;turns=count)
+            DEVICE && CUDA.synchronize()
+            state=arrays(b)
+            push!(rows,Dict("next_turn"=>task.next_turn[],"entrance_E0"=>entrance,"exit_E0"=>knob_value(ramp.knob),
+                "beam_reference_E0"=>b.reference.E0,"typed_E0"=>b.params.E0,"compiled_kbb"=>scale,
+                "counterfactual_live_kbb"=>scale*Float64(b.params.E0)/entrance,
+                "coordinates"=>collect(state),"digest"=>digest(state)))
+        end
+    end
+    receipts=[Dict("consumer"=>String(r.consumer),"backend"=>string(r.backend),"values"=>repr(r.values;context=:limit=>false)) for r in execution_receipts(audit)]
+    record=Dict("case"=>case,"precision"=>string(T),"flat"=>flat,"split"=>split,"initial"=>collect(initial),"initial_digest"=>digest(initial),
+        "rows"=>rows,"receipts"=>receipts,"seconds"=>measure.time,"bytes"=>measure.bytes)
+    open(io->TOML.print(io,record;sorted=true),joinpath(DEST,"$(case)_$(T)_flat$(flat)_split$(split).toml"),"w")
+    arrays(b)
+end
+open(io->TOML.print(io,Dict("settings"=>SETTINGS,"source"=>pathof(Octopus),"julia"=>string(VERSION),
+    "cuda"=>CUDA.functional(),"device"=>DEVICE ? CUDA.name(CUDA.device()) : "inactive",
+    "driver_sha256"=>bytes2hex(sha256(read(@__FILE__))));sorted=true),joinpath(DEST,"environment.toml"),"w")
+types=SETTINGS["precision"]=="both" ? (Float32,Float64) : SETTINGS["precision"]=="32" ? (Float32,) : (Float64,)
+for T in types,case in ("boundary","ring","weak_derived","two_noise","large"),flat in (true,false)
+    whole=run(T,case,flat,false);split=run(T,case,flat,true)
+    @assert all(isequal(a,b) for (a,b) in zip(whole,split))
+    println("API-RAMP case=$(case) type=$(T) flat=$(flat) split_exact=true digest=$(digest(whole))")
+    flush(stdout)
+end
+println("API-RAMP-PRESERVATION COMPLETE")

@@ -1,0 +1,1362 @@
+{
+  "bootstrap_resamples": 10000,
+  "control_arms": [
+    "result/api_migration_2026_12_01/perf_cuda_a_complete",
+    "result/api_migration_2026_12_01/perf_cuda_b"
+  ],
+  "metrics": {
+    "performance_GaussianPICPoissonSolver_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.0172573677425192,
+        "log_interval": [
+          -0.10672037735347649,
+          0.0771254631008069
+        ],
+        "log_resolution": 0.10672037735347649,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9971534554154095,
+        "log_interval": [
+          -0.11091221806576598,
+          0.06626064039315757
+        ],
+        "log_resolution": 0.11091221806576598,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0237503432979367,
+        "log_interval": [
+          -0.037583279553632234,
+          0.11040669581550226
+        ],
+        "log_resolution": 0.11040669581550226,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0441889928682766,
+        "log_interval": [
+          0.0324896336375718,
+          0.06430455309319609
+        ],
+        "log_resolution": 0.06430455309319609,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_GaussianPICPoissonSolver_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9865001167983937,
+        "log_interval": [
+          -0.2634575414854718,
+          0.22789232746147775
+        ],
+        "log_resolution": 0.2634575414854718,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9986412360979945,
+        "log_interval": [
+          -0.29979468468125864,
+          0.2615436346300337
+        ],
+        "log_resolution": 0.29979468468125864,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0225403652944243,
+        "log_interval": [
+          -0.14633292543668758,
+          0.20490674616006038
+        ],
+        "log_resolution": 0.20490674616006038,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9239187774900425,
+        "log_interval": [
+          -0.10291711602762556,
+          0.03957570077066062
+        ],
+        "log_resolution": 0.10291711602762556,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_GaussianPoissonSolver_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.0748822777310008,
+        "log_interval": [
+          -0.021132906801361515,
+          0.4799685948388244
+        ],
+        "log_resolution": 0.4799685948388244,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.0700281671548453,
+        "log_interval": [
+          0.004330772101734194,
+          0.44332428560919207
+        ],
+        "log_resolution": 0.44332428560919207,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.1130780178515745,
+        "log_interval": [
+          0.015945992443499694,
+          0.5607442406929898
+        ],
+        "log_resolution": 0.5607442406929898,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0446971999111618,
+        "log_interval": [
+          0.0030213592458166387,
+          0.06703123286569414
+        ],
+        "log_resolution": 0.06703123286569414,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_GaussianPoissonSolver_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9635227487560689,
+        "log_interval": [
+          -0.08608992597285225,
+          0.004297053543737961
+        ],
+        "log_resolution": 0.08608992597285225,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9894382465526833,
+        "log_interval": [
+          -0.08577896702071114,
+          0.03149329919755117
+        ],
+        "log_resolution": 0.08577896702071114,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.013152387543357,
+        "log_interval": [
+          -0.01196525700335997,
+          0.051057408511835996
+        ],
+        "log_resolution": 0.051057408511835996,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0163021014122076,
+        "log_interval": [
+          -0.028938210317506943,
+          0.08177683294053678
+        ],
+        "log_resolution": 0.08177683294053678,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_PICPoissonSolver_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9978811627003564,
+        "log_interval": [
+          -0.2286015565099646,
+          0.29084111820137903
+        ],
+        "log_resolution": 0.29084111820137903,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9991913124461534,
+        "log_interval": [
+          -0.34264700079379695,
+          0.31378435931459536
+        ],
+        "log_resolution": 0.34264700079379695,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0083640373585339,
+        "log_interval": [
+          -0.1943713989782793,
+          0.2342837313676759
+        ],
+        "log_resolution": 0.2342837313676759,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0315275066410168,
+        "log_interval": [
+          0.010686875705709345,
+          0.057689409780737645
+        ],
+        "log_resolution": 0.057689409780737645,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_PICPoissonSolver_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9719831762722725,
+        "log_interval": [
+          -0.08835402740398643,
+          -0.0030254002436313045
+        ],
+        "log_resolution": 0.08835402740398643,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.988836367062457,
+        "log_interval": [
+          -0.06039514707882847,
+          0.020248960103775006
+        ],
+        "log_resolution": 0.06039514707882847,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0257767339633963,
+        "log_interval": [
+          -0.01677775052992416,
+          0.06586231386477173
+        ],
+        "log_resolution": 0.06586231386477173,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0269601937287924,
+        "log_interval": [
+          -0.014617643161104536,
+          0.33040374097929864
+        ],
+        "log_resolution": 0.33040374097929864,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_SpectralPoissonSolver_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.3529808545135105,
+        "log_interval": [
+          0.2879220337235188,
+          0.3161067401611445
+        ],
+        "log_resolution": 0.3161067401611445,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.4184437680449322,
+        "log_interval": [
+          0.3369557107753632,
+          0.3652996332763065
+        ],
+        "log_resolution": 0.3652996332763065,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.3592713218115768,
+        "log_interval": [
+          0.30030774204480415,
+          0.3329167993705637
+        ],
+        "log_resolution": 0.3329167993705637,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 1.0076706684991765,
+        "log_interval": [
+          -0.01156395010429575,
+          0.039709207908129644
+        ],
+        "log_resolution": 0.039709207908129644,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_SpectralPoissonSolver_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9525172510950559,
+        "log_interval": [
+          -0.31253009275427407,
+          -0.012373630410772574
+        ],
+        "log_resolution": 0.31253009275427407,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.8926832474162024,
+        "log_interval": [
+          -0.3421546398130162,
+          -0.004089023480967022
+        ],
+        "log_resolution": 0.3421546398130162,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.9161314917309054,
+        "log_interval": [
+          -0.30372053865307186,
+          -0.0039046632420716943
+        ],
+        "log_resolution": 0.30372053865307186,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.998840474754282,
+        "log_interval": [
+          -0.035305931845009325,
+          0.02678383863726881
+        ],
+        "log_resolution": 0.035305931845009325,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_128_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.0044322173580142,
+        "log_interval": [
+          -0.1976322142301466,
+          0.2699592137189745
+        ],
+        "log_resolution": 0.2699592137189745,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.0010422632386562,
+        "log_interval": [
+          -0.26283003856069015,
+          0.22138917372068848
+        ],
+        "log_resolution": 0.26283003856069015,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.9955985793328587,
+        "log_interval": [
+          -0.09218726111397774,
+          0.09390591562361457
+        ],
+        "log_resolution": 0.09390591562361457,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9891109127794558,
+        "log_interval": [
+          -0.7488363905900439,
+          0.7562452214012727
+        ],
+        "log_resolution": 0.7562452214012727,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_128_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9936220831394298,
+        "log_interval": [
+          -0.05412640271918167,
+          0.03293013511472854
+        ],
+        "log_resolution": 0.05412640271918167,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9607530157465175,
+        "log_interval": [
+          -0.08058318303150747,
+          0.01529653145792194
+        ],
+        "log_resolution": 0.08058318303150747,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.9962779553371053,
+        "log_interval": [
+          -0.026330825579897306,
+          0.025662851489045437
+        ],
+        "log_resolution": 0.026330825579897306,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9100396041051036,
+        "log_interval": [
+          -1.0790657966773172,
+          0.953616427447811
+        ],
+        "log_resolution": 1.0790657966773172,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_129_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.7448285835607413,
+        "log_interval": [
+          -0.30590866909743497,
+          -0.014748413893193537
+        ],
+        "log_resolution": 0.30590866909743497,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.7261109822097909,
+        "log_interval": [
+          -0.34369639097045596,
+          -0.013358261101812333
+        ],
+        "log_resolution": 0.34369639097045596,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.8329200163748902,
+        "log_interval": [
+          -0.1987133266968049,
+          -0.00598663681801713
+        ],
+        "log_resolution": 0.1987133266968049,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9722055770350366,
+        "log_interval": [
+          -0.07261907575562755,
+          -0.007020982153673155
+        ],
+        "log_resolution": 0.07261907575562755,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_129_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.7729723272730344,
+        "log_interval": [
+          -0.286570215086933,
+          -0.0216565126979482
+        ],
+        "log_resolution": 0.286570215086933,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.7421983932254848,
+        "log_interval": [
+          -0.32063955320811177,
+          -0.011979984266531896
+        ],
+        "log_resolution": 0.32063955320811177,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.8791408123069496,
+        "log_interval": [
+          -0.14019839601833928,
+          -0.03866220223294955
+        ],
+        "log_resolution": 0.14019839601833928,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.979152250694718,
+        "log_interval": [
+          -0.6729781547237402,
+          0.030846069266561797
+        ],
+        "log_resolution": 0.6729781547237402,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_8_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9828053306606951,
+        "log_interval": [
+          -0.038018692639214466,
+          0.004070849704645126
+        ],
+        "log_resolution": 0.038018692639214466,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9878644708423326,
+        "log_interval": [
+          -0.039657389334963,
+          0.005161376024811504
+        ],
+        "log_resolution": 0.039657389334963,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0109363397016136,
+        "log_interval": [
+          -0.029833794240857355,
+          0.039399393105976524
+        ],
+        "log_resolution": 0.039399393105976524,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9825744722276306,
+        "log_interval": [
+          -0.06504998774487422,
+          0.00806630732259878
+        ],
+        "log_resolution": 0.06504998774487422,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_8_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.1171206271971827,
+        "log_interval": [
+          -0.03913362483546633,
+          0.15922769798942502
+        ],
+        "log_resolution": 0.15922769798942502,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.3735513106774648,
+        "log_interval": [
+          -0.03481127033535583,
+          0.3330735718966603
+        ],
+        "log_resolution": 0.3330735718966603,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.1390200179265013,
+        "log_interval": [
+          -0.022856741952409724,
+          0.18594388165966094
+        ],
+        "log_resolution": 0.18594388165966094,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9907408867927504,
+        "log_interval": [
+          -0.031213180107702063,
+          0.014836109321935579
+        ],
+        "log_resolution": 0.031213180107702063,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_ws_derived_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9956099455664592,
+        "log_interval": [
+          -0.01583463248742884,
+          0.005851338055767402
+        ],
+        "log_resolution": 0.01583463248742884,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.010048207448207,
+        "log_interval": [
+          0.0017352210607775277,
+          0.0176074682274954
+        ],
+        "log_resolution": 0.0176074682274954,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0317948517661457,
+        "log_interval": [
+          0.014628456889730591,
+          0.05837078793035617
+        ],
+        "log_resolution": 0.05837078793035617,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.7793920808153693,
+        "log_interval": [
+          -0.32923361479530117,
+          -0.19441970975134584
+        ],
+        "log_resolution": 0.32923361479530117,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_ws_derived_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.2348838444488488,
+        "log_interval": [
+          -0.055616134392327175,
+          0.24742809914987987
+        ],
+        "log_resolution": 0.24742809914987987,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.3597806685669862,
+        "log_interval": [
+          0.007230677181605353,
+          0.32102660011756495
+        ],
+        "log_resolution": 0.32102660011756495,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.1548015797278053,
+        "log_interval": [
+          0.019238822284579068,
+          0.16754317247170333
+        ],
+        "log_resolution": 0.16754317247170333,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9970162307020332,
+        "log_interval": [
+          -0.009334647857460888,
+          0.007509517901834341
+        ],
+        "log_resolution": 0.009334647857460888,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_ws_explicit_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9797264134056276,
+        "log_interval": [
+          -0.06624897150490894,
+          0.019307990616884898
+        ],
+        "log_resolution": 0.06624897150490894,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9992881349744763,
+        "log_interval": [
+          -0.02551881508702719,
+          0.0687550734673402
+        ],
+        "log_resolution": 0.0687550734673402,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0143537379884138,
+        "log_interval": [
+          -0.01658273581108531,
+          0.05159474440620749
+        ],
+        "log_resolution": 0.05159474440620749,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9531761835634969,
+        "log_interval": [
+          -0.07758734919381824,
+          -0.005948241310608711
+        ],
+        "log_resolution": 0.07758734919381824,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_ws_explicit_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 0.9806772208946464,
+        "log_interval": [
+          -0.04952809275853183,
+          0.0019029851102353738
+        ],
+        "log_resolution": 0.04952809275853183,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9885016775754462,
+        "log_interval": [
+          -0.054503077996991,
+          0.015327023665347944
+        ],
+        "log_resolution": 0.054503077996991,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0064280526661042,
+        "log_interval": [
+          -0.013133289894391706,
+          0.0367786827069942
+        ],
+        "log_resolution": 0.0367786827069942,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9933422050205958,
+        "log_interval": [
+          -0.01498706567056544,
+          0.0029973591202705507
+        ],
+        "log_resolution": 0.01498706567056544,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    }
+  },
+  "seed": 20261201,
+  "settings": {
+    "performance_GaussianPICPoissonSolver_Float32_rank0.toml": {
+      "fixture": {
+        "case": "GaussianPICPoissonSolver",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_GaussianPICPoissonSolver_Float64_rank0.toml": {
+      "fixture": {
+        "case": "GaussianPICPoissonSolver",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_GaussianPoissonSolver_Float32_rank0.toml": {
+      "fixture": {
+        "case": "GaussianPoissonSolver",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_GaussianPoissonSolver_Float64_rank0.toml": {
+      "fixture": {
+        "case": "GaussianPoissonSolver",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_PICPoissonSolver_Float32_rank0.toml": {
+      "fixture": {
+        "case": "PICPoissonSolver",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_PICPoissonSolver_Float64_rank0.toml": {
+      "fixture": {
+        "case": "PICPoissonSolver",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_SpectralPoissonSolver_Float32_rank0.toml": {
+      "fixture": {
+        "case": "SpectralPoissonSolver",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_SpectralPoissonSolver_Float64_rank0.toml": {
+      "fixture": {
+        "case": "SpectralPoissonSolver",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_128_Float32_rank0.toml": {
+      "fixture": {
+        "case": "line_128",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_128_Float64_rank0.toml": {
+      "fixture": {
+        "case": "line_128",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_129_Float32_rank0.toml": {
+      "fixture": {
+        "case": "line_129",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_129_Float64_rank0.toml": {
+      "fixture": {
+        "case": "line_129",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_8_Float32_rank0.toml": {
+      "fixture": {
+        "case": "line_8",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_8_Float64_rank0.toml": {
+      "fixture": {
+        "case": "line_8",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_ws_derived_Float32_rank0.toml": {
+      "fixture": {
+        "case": "ws_derived",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_ws_derived_Float64_rank0.toml": {
+      "fixture": {
+        "case": "ws_derived",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_ws_explicit_Float32_rank0.toml": {
+      "fixture": {
+        "case": "ws_explicit",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_ws_explicit_Float64_rank0.toml": {
+      "fixture": {
+        "case": "ws_explicit",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cuda",
+        "placement": null,
+        "ranks": "2",
+        "sample_windows": null,
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": null
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": null,
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    }
+  }
+}

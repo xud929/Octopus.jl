@@ -1,0 +1,217 @@
+{
+  "stage": 0,
+  "starting_revision": "7e0b74a7ae34df7b37de01f72410b231a8fd0009",
+  "runtime_changed": false,
+  "commits": [],
+  "active": null,
+  "completed": [
+    {
+      "label": "CPU4 numerical, 40 records",
+      "exit": 0,
+      "log": "baseline_cpu4.log"
+    },
+    {
+      "label": "CPU one-worker/four-thread control, 40 records",
+      "exit": 0,
+      "log": "baseline_cpu1.log"
+    },
+    {
+      "label": "CPU true one-thread numerical, 40 records",
+      "exit": 0,
+      "log": "baseline_cpu1pool1.log"
+    },
+    {
+      "label": "CUDA numerical, 40 records",
+      "exit": 0,
+      "log": "baseline_cuda.log"
+    },
+    {
+      "label": "MPI2 chunk-aligned, 80 per-rank records",
+      "exit": 0,
+      "log": "baseline_mpi2_resolved.log"
+    },
+    {
+      "label": "MPI3 balanced, 120 per-rank records",
+      "exit": 0,
+      "log": "baseline_mpi3.log"
+    },
+    {
+      "label": "CPU ramp: 16 accepted comparisons and 4 explicit refusals",
+      "exit": 0,
+      "log": "ramp_cpu_complete.log"
+    },
+    {
+      "label": "CUDA ramp: 16 accepted comparisons and 4 explicit refusals",
+      "exit": 0,
+      "log": "ramp_cuda.log"
+    },
+    {
+      "session": 98813,
+      "label": "CPU compiled-operation capture",
+      "log": "compiled_cpu.log",
+      "command": "numactl --physcpubind=0 --membind=0 julia --startup-file=no --project=. --threads=1 validation/api_migration_preservation.jl backend=cpu threads=1 mode=compilation precision=both n=1025 out=result/api_migration_2026_12_01/compiled_cpu > result/api_migration_2026_12_01/compiled_cpu.log 2>&1",
+      "exit": 0
+    },
+    {
+      "session": 1168,
+      "label": "Acceleration/beam-beam compatibility witness",
+      "log": "acceleration.log",
+      "command": "numactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_acceleration_baseline.jl result/api_migration_2026_12_01/acceleration > result/api_migration_2026_12_01/acceleration.log 2>&1",
+      "exit": 0
+    },
+    {
+      "session": 91550,
+      "label": "CUDA compiled-operation capture",
+      "log": "compiled_cuda.log",
+      "command": "numactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cuda mode=compilation precision=both n=1025 out=result/api_migration_2026_12_01/compiled_cuda > result/api_migration_2026_12_01/compiled_cuda.log 2>&1",
+      "exit": 0
+    },
+    {
+      "session": 98431,
+      "label": "CPU timing-path smoke (not acceptance timing)",
+      "log": "perf_cpu_smoke.log",
+      "command": "numactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=64 n=257 turns=2 repeats=2 case=line_8 out=result/api_migration_2026_12_01/perf_cpu_smoke > result/api_migration_2026_12_01/perf_cpu_smoke.log 2>&1",
+      "exit": 1
+    },
+    {
+      "session": 82990,
+      "label": "CPU timing-path smoke retry",
+      "log": "perf_cpu_smoke2.log",
+      "command": "numactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=64 n=257 turns=2 repeats=2 case=line_8 out=result/api_migration_2026_12_01/perf_cpu_smoke2 > result/api_migration_2026_12_01/perf_cpu_smoke2.log 2>&1",
+      "exit": 0
+    },
+    {
+      "session": 95836,
+      "label": "CUDA timing/CUPTI smoke (not acceptance timing)",
+      "log": "perf_cuda_smoke.log",
+      "command": "numactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cuda mode=performance precision=64 n=257 turns=2 repeats=2 case=ws_derived out=result/api_migration_2026_12_01/perf_cuda_smoke > result/api_migration_2026_12_01/perf_cuda_smoke.log 2>&1",
+      "exit": 0
+    },
+    {
+      "session": 85523,
+      "label": "CPU1 unchanged timing arm A (21 fresh + 21 warm samples)",
+      "log": "perf_cpu1_a.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0 --membind=0 julia --startup-file=no --project=. --threads=1 validation/api_migration_preservation.jl backend=cpu threads=1 mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cpu1_a 2>&1 | tee result/api_migration_2026_12_01/perf_cpu1_a.log",
+      "exit": 0
+    },
+    {
+      "session": 14531,
+      "label": "CPU1 unchanged timing arm B (21 fresh + 21 warm samples)",
+      "log": "perf_cpu1_b.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0 --membind=0 julia --startup-file=no --project=. --threads=1 validation/api_migration_preservation.jl backend=cpu threads=1 mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cpu1_b 2>&1 | tee result/api_migration_2026_12_01/perf_cpu1_b.log",
+      "exit": 0
+    },
+    {
+      "session": 27497,
+      "label": "CPU4 unchanged timing arm A (21 fresh + 21 warm samples)",
+      "log": "perf_cpu4_a.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cpu4_a 2>&1 | tee result/api_migration_2026_12_01/perf_cpu4_a.log",
+      "exit": 0
+    },
+    {
+      "session": 73703,
+      "label": "CPU4 unchanged timing arm B (21 fresh + 21 warm samples)",
+      "log": "perf_cpu4_b.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cpu4_b 2>&1 | tee result/api_migration_2026_12_01/perf_cpu4_b.log",
+      "exit": 0
+    },
+    {
+      "session": 45999,
+      "label": "CUDA unchanged timing arm A (21 fresh + 21 warm samples, CUPTI)",
+      "log": "perf_cuda_a.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cuda mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cuda_a 2>&1 | tee result/api_migration_2026_12_01/perf_cuda_a.log",
+      "exit": 1
+    },
+    {
+      "session": 55638,
+      "label": "CUDA timing arm A with explicit unsupported-route inventory",
+      "log": "perf_cuda_a_complete.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cuda mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cuda_a_complete 2>&1 | tee result/api_migration_2026_12_01/perf_cuda_a_complete.log",
+      "exit": 0
+    },
+    {
+      "session": 43165,
+      "label": "CUDA unchanged timing arm B with explicit unsupported-route inventory",
+      "log": "perf_cuda_b.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-3 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cuda mode=performance precision=both n=4097 turns=7 repeats=21 out=result/api_migration_2026_12_01/perf_cuda_b 2>&1 | tee result/api_migration_2026_12_01/perf_cuda_b.log",
+      "exit": 0
+    },
+    {
+      "session": 25746,
+      "label": "Pinned CPU4 short-line control A",
+      "log": "pinned_cpu4_line8_a.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 case=line_8 placement=pinned warmup_seconds=1 out=result/api_migration_2026_12_01/pinned_cpu4_line8_a 2>&1 | tee result/api_migration_2026_12_01/pinned_cpu4_line8_a.log",
+      "exit": 0
+    },
+    {
+      "session": 39281,
+      "label": "Pinned CPU4 short-line control B",
+      "log": "pinned_cpu4_line8_b.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 case=line_8 placement=pinned warmup_seconds=1 out=result/api_migration_2026_12_01/pinned_cpu4_line8_b 2>&1 | tee result/api_migration_2026_12_01/pinned_cpu4_line8_b.log",
+      "exit": 0
+    },
+    {
+      "session": 78564,
+      "label": "Repeated-window CPU4 short-line control A",
+      "log": "batched_cpu4_line8_a.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 case=line_8 placement=pinned warmup_seconds=1 sample_windows=32 out=result/api_migration_2026_12_01/batched_cpu4_line8_a 2>&1 | tee result/api_migration_2026_12_01/batched_cpu4_line8_a.log",
+      "exit": 0
+    },
+    {
+      "session": 94052,
+      "label": "Repeated-window CPU4 short-line control B",
+      "log": "batched_cpu4_line8_b.log",
+      "command": "set -o pipefail\nnumactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 mode=performance precision=both n=4097 turns=7 repeats=21 case=line_8 placement=pinned warmup_seconds=1 sample_windows=32 out=result/api_migration_2026_12_01/batched_cpu4_line8_b 2>&1 | tee result/api_migration_2026_12_01/batched_cpu4_line8_b.log",
+      "exit": 0
+    },
+    {
+      "session": 19748,
+      "label": "Existing weak-strong machine/tuple parity driver",
+      "log": "existing_parity_ws.log",
+      "command": "set -o pipefail\nOCTOPUS_PARITY_CASE=ws OCTOPUS_PARITY_N_MACRO=8192 OCTOPUS_PARITY_TURNS=3 OCTOPUS_PARITY_REPEATS=7 OCTOPUS_CPU_THREADS=4 OCTOPUS_USE_GPU=0 numactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/machine_description_parity.jl result/api_migration_2026_12_01/existing_parity_ws 2>&1 | tee result/api_migration_2026_12_01/existing_parity_ws.log",
+      "exit": 0
+    },
+    {
+      "session": 86794,
+      "label": "Existing strong-strong machine/tuple parity driver",
+      "log": "existing_parity_ss.log",
+      "command": "set -o pipefail\nOCTOPUS_PARITY_CASE=ss OCTOPUS_PARITY_N_MACRO=8192 OCTOPUS_PARITY_TURNS=3 OCTOPUS_PARITY_REPEATS=7 OCTOPUS_CPU_THREADS=4 OCTOPUS_USE_GPU=0 numactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/machine_description_parity.jl result/api_migration_2026_12_01/existing_parity_ss 2>&1 | tee result/api_migration_2026_12_01/existing_parity_ss.log",
+      "exit": 0
+    },
+    {
+      "session": 71271,
+      "label": "Existing weak-strong artifact/turn-series benchmark",
+      "log": "existing_track_artifact.log",
+      "command": "set -o pipefail\nOCTOPUS_BENCH_N_MACRO=32768 OCTOPUS_BENCH_TURNS=7 OCTOPUS_BENCH_WINDOWS=7 OCTOPUS_BENCH_ARTIFACT=1 OCTOPUS_BENCH_TURN_SERIES=1 numactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_track_cpu.jl result/api_migration_2026_12_01/existing_track_artifact 2>&1 | tee result/api_migration_2026_12_01/existing_track_artifact.log",
+      "exit": 0
+    },
+    {
+      "session": 69008,
+      "label": "Existing weak-strong output-free benchmark",
+      "log": "existing_track_bare.log",
+      "command": "set -o pipefail\nOCTOPUS_BENCH_N_MACRO=32768 OCTOPUS_BENCH_TURNS=7 OCTOPUS_BENCH_WINDOWS=7 OCTOPUS_BENCH_ARTIFACT=0 OCTOPUS_BENCH_TURN_SERIES=1 numactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_track_cpu.jl result/api_migration_2026_12_01/existing_track_bare 2>&1 | tee result/api_migration_2026_12_01/existing_track_bare.log",
+      "exit": 0
+    },
+    {
+      "session": 88136,
+      "label": "Existing collision-driver solver sweep (serial Julia children)",
+      "log": "existing_collide_*.log",
+      "command": "set -euo pipefail\nreadarray -t api_solvers < <(python3 - <<'PY'\nimport re\nfrom pathlib import Path\ns=Path('profiling/benchmark_collide_cpu.jl').read_text()\nprint('\\n'.join(dict.fromkeys(re.findall(r'SOLVER == \"([a-z_]+)\"',s))))\nPY\n)\nfor api_solver in \"${api_solvers[@]}\"; do\n  OCTOPUS_BENCH_SOLVER=\"$api_solver\" OCTOPUS_BENCH_N_ELE=16384 OCTOPUS_BENCH_N_PRO=8192 OCTOPUS_BENCH_SLICES=5 OCTOPUS_BENCH_GRID=64 OCTOPUS_BENCH_REPEATS=7 numactl --physcpubind=0-4 --membind=0 julia --startup-file=no --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_collide_cpu.jl \"result/api_migration_2026_12_01/existing_collide_${api_solver}\" 2>&1 | tee \"result/api_migration_2026_12_01/existing_collide_${api_solver}.log\"\ndone",
+      "exit": 0
+    },
+    {
+      "session": 96035,
+      "label": "Existing reference-ramp numerical validator",
+      "log": "existing_reference_ramp.log",
+      "command": "set -o pipefail\nOCTOPUS_RESULT_DIR=result/api_migration_2026_12_01/existing_reference_ramp numactl --physcpubind=0 --membind=0 julia --startup-file=no --project=. --threads=1 validation/api_migration_existing_driver.jl validation/reference_ramp.jl result/api_migration_2026_12_01/existing_reference_ramp 2>&1 | tee result/api_migration_2026_12_01/existing_reference_ramp.log",
+      "exit": 0
+    }
+  ],
+  "remaining": [
+    "stage-0 fast lane",
+    "independent Astra max neighbour audit",
+    "corrections/rechecks and stage-0 commit"
+  ],
+  "updated": "2026-12-01T09:28:27.685162+00:00",
+  "timing_started": true
+}

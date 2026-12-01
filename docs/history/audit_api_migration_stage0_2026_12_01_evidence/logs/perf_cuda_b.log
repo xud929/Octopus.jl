@@ -1,0 +1,21 @@
+API-PERFORMANCE ws_derived Float32 median_s=0.000432056 median_bytes=117600.0
+API-PERFORMANCE ws_explicit Float32 median_s=0.000501649 median_bytes=117040.0
+API-PERFORMANCE GaussianPICPoissonSolver Float32 median_s=0.065345603 median_bytes=1.9739232e7
+API-PERFORMANCE GaussianPoissonSolver Float32 median_s=0.01351411 median_bytes=2.985376e6
+API-PERFORMANCE PICPoissonSolver Float32 median_s=0.045238136 median_bytes=1.518352e7
+API-PERFORMANCE SpectralPoissonSolver Float32 median_s=0.072618611 median_bytes=1.19656e7
+API-PERFORMANCE line_8 Float32 median_s=7.0653e-5 median_bytes=24336.0
+API-PERFORMANCE line_128 Float32 median_s=0.006988668 median_bytes=1.7432272e7
+API-PERFORMANCE line_129 Float32 median_s=0.002967431 median_bytes=1.4142448e7
+API-PERFORMANCE UNSUPPORTED case=line_1024 type=Float32 reason=cuda_parameter_limit coordinates_and_turn_unchanged=true
+API-PERFORMANCE ws_derived Float64 median_s=0.000994086 median_bytes=150560.0
+API-PERFORMANCE ws_explicit Float64 median_s=0.000986062 median_bytes=150448.0
+API-PERFORMANCE GaussianPICPoissonSolver Float64 median_s=0.089838485 median_bytes=2.3794304e7
+API-PERFORMANCE GaussianPoissonSolver Float64 median_s=0.014241108 median_bytes=4.219472e6
+API-PERFORMANCE PICPoissonSolver Float64 median_s=0.056458407 median_bytes=1.685608e7
+API-PERFORMANCE SpectralPoissonSolver Float64 median_s=0.075725879 median_bytes=1.4689296e7
+API-PERFORMANCE line_8 Float64 median_s=0.00012562 median_bytes=29136.0
+API-PERFORMANCE line_128 Float64 median_s=0.004732175 median_bytes=3.2279536e7
+API-PERFORMANCE line_129 Float64 median_s=0.004181408 median_bytes=2.5892224e7
+API-PERFORMANCE UNSUPPORTED case=line_1024 type=Float64 reason=cuda_parameter_limit coordinates_and_turn_unchanged=true
+API-PRESERVATION COMPLETE backend=cuda rank=0

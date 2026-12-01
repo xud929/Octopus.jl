@@ -1,0 +1,19 @@
+beam 1: loss summary: 21 of 257 particles lost (236 live)
+  scraper                 21
+beam 1: loss summary: 16 of 257 particles lost (241 live)
+  scraper                 16
+beam 1: loss summary: 21 of 257 particles lost (236 live)
+  scraper                 21
+beam 1: loss summary: 21 of 257 particles lost (236 live)
+  scraper                 21
+API-PRESERVATION case=GaussianPoissonSolver type=Float32 output=false rank=0 digests=ea8926739795cb29bec0d0099f5e875edf5ae4954b90a0e3af97ec3789384e14,11d6f0042f25473010ff57156eefb6a0195b4922e3c542b6e6bd22e6b90693f9
+beam 1: loss summary: 16 of 257 particles lost (241 live)
+  scraper                 16
+beam 1: loss summary: 21 of 257 particles lost (236 live)
+  scraper                 21
+beam 1: loss summary: 21 of 257 particles lost (236 live)
+  scraper                 21
+API-PRESERVATION case=GaussianPoissonSolver type=Float32 output=true rank=0 digests=ea8926739795cb29bec0d0099f5e875edf5ae4954b90a0e3af97ec3789384e14,11d6f0042f25473010ff57156eefb6a0195b4922e3c542b6e6bd22e6b90693f9
+┌ Warning: RunArtifact at /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/instrument_ss2/GaussianPoissonSolver_Float32_artifact_rank0.h5: the machine "ring1+ring2" could not be snapshotted, so this execute!'s ledger row records no machine digest (read(out, :machine) will refuse by name): ArgumentError: machine snapshot: at lattices.ring1.markers.STRONGSTRONGCOLLISION.poisson_solver: the GaussianPoissonSolver solver's numeric type Float64 differs from the lattice's Float32; the snapshot rebuilds a solver in the lattice's type, so build the solver as GaussianPoissonSolver{Float32}(; ...) or the lattice in Float64
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:984
+API-PRESERVATION COMPLETE backend=cpu rank=0

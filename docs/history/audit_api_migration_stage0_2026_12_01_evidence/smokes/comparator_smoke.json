@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "case": "ws_derived_Float64_artifact_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    },
+    {
+      "case": "ws_derived_Float64_bare_rank0.toml",
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": true,
+      "physical_and_observable_values_equal": true
+    }
+  ],
+  "new_timings": {},
+  "old_timings": {},
+  "report_only": false,
+  "status": "exact"
+}

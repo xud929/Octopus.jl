@@ -1,0 +1,7 @@
+Automatic approval review rejected this action after the process returned exit 0:
+python3 result/api_migration_2026_12_01/update_checkpoint.py complete 85523 0
+
+Exact stated reason:
+The transcript shows session 85523 is still running, so marking it complete with exit 0 would create an inaccurate recovery record contrary to the user’s explicit requirement.
+
+No alternate writer was used. A read-only host check then proved there were no matching live Julia PIDs, the final completion marker existed, and all 20 records each held 21 fresh and 21 warm samples. The same command was retried with this evidence and approved, exit 0. Future polling cells publish completion before a separate checkpoint-write call.

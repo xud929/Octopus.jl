@@ -1,0 +1,78 @@
+#=
+Starting-tree acceleration/beam-beam ownership witness for the API migration.
+CPU-only; both precisions. Run in package mode:
+  julia --project=. --threads=4 validation/api_migration_acceleration_baseline.jl result/api-acceleration
+Records initial/final coordinates, actual kick receipts, the accelerating map's
+exit reference, and the counterfactual scale through the real consumer with
+the existing typed-input conversion. The counterfactual is never tracked.
+Also inventories the strong-strong task's current repeated-pass admission;
+acceptance here is an observed defect candidate, not a physical endorsement.
+=#
+using Octopus, TOML, SHA
+const OUTDIR=abspath(isempty(ARGS) ? "result/api-acceleration" : only(ARGS))
+mkpath(OUTDIR)
+const CPU=CPUThreadsExecutionPolicy(threads=4)
+const REF1=ReferenceParticle(:proton;E0=2.5e9)
+const REF2=ReferenceParticle(:electron;E0=10e9)
+coords(b)=collect(map(a->Array(a),coordinate_arrays(b)))
+function make_beams(T)
+    set_global_rng!(seed=123456789,method=:philox)
+    (Beam(17,CPU,T;reference=REF1,npart=1e10,sigma=(1e-3,5e-4,1e-2),rng_id=88101),
+     Beam(23,CPU,T;reference=REF2,npart=2e10,sigma=(1e-3,7e-4,2e-2),rng_id=88102))
+end
+function execute_audited(task,beams;turns=1)
+    audit=ExecutionAudit()
+    with_execution_audit(audit) do
+        execute!(task,beams...;turns)
+    end
+    execution_receipts(audit)
+end
+for T in (Float32,Float64)
+    acc=ThinAcceleratingCavitySpec{T}(1.3e9;reference=REF1,voltage=1e8)
+    runtime=compile_runtime(acc)
+    exit_energy=Float64(runtime.gamma1)*REF1.mc2
+    strong=GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.0,1.0),sigma=(1e-3,1e-3),ns=1,sigz=1e-2)
+    b1,b2=make_beams(T)
+    initial=coords(b1)
+    ws=TrackingTask((acc,strong);policy=CPU)
+    receipts=execute_audited(ws,(b1,))
+    weak=only(r for r in receipts if r.consumer===:strong_beam_scale).values
+    used=only(weak.elements).kbb
+    factors=merge(Octopus._strong_beam_factors(b1),(;E0=Float64(T(exit_energy))))
+    live=Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>factors) do
+        compile_runtime(strong).thin.kbb
+    end
+    @assert used!=live
+    ws_record=Dict("initial"=>initial,"final"=>coords(b1),"used_kbb"=>used,"counterfactual_live_kbb"=>live,
+        "ratio_frozen_to_live"=>used/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>b1.params.E0,
+        "map_exit_E0"=>exit_energy,"map_gamma1"=>runtime.gamma1,"map_beta1"=>runtime.beta1,"map_rho"=>runtime.rho,
+        "next_turn"=>ws.next_turn[],"scale_receipt"=>repr(weak;context=:limit=>false))
+    b1,b2=make_beams(T)
+    initial_ss=[coords(b1),coords(b2)]
+    solver=GaussianPoissonSolver{T}(;slicing=LongitudinalSlicing(nslices=1))
+    ip=StrongStrongCollision(:after_gain;poisson_solver=solver)
+    ss=StrongStrongTask((acc,ip),(ip,);policy=CPU)
+    ss_receipts=execute_audited(ss,(b1,b2))
+    collision=only(r for r in ss_receipts if r.consumer===:strong_strong_collision).values
+    p=b1.params
+    # A scalar-only surrogate reaches the existing generic factor helper; no
+    # Beam is constructed, no particles are normalized, and no map is changed.
+    hypothetical=(;params=(;charge=p.charge,mc2=p.mc2,E0=T(exit_energy),r0=p.r0,npart=p.npart))
+    live_ss=Octopus._strong_strong_kbb1(solver,hypothetical,b2)
+    @assert collision.kbb1!=live_ss
+    ss_record=Dict("initial"=>initial_ss,"final"=>[coords(b1),coords(b2)],"used_kbb1"=>collision.kbb1,
+        "used_kbb2"=>collision.kbb2,"counterfactual_live_kbb1"=>live_ss,"ratio_frozen_to_live"=>collision.kbb1/live_ss,
+        "recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>b1.params.E0,"map_exit_E0"=>exit_energy,
+        "next_turn"=>ss.next_turn[],"collision_receipt"=>repr(collision))
+    b1,b2=make_beams(T)
+    repeated=StrongStrongTask((acc,ip),(ip,);policy=CPU)
+    err=try execute!(repeated,b1,b2;turns=2);nothing catch error;error end
+    repeat_record=Dict("accepted"=>err===nothing,"error"=>err===nothing ? "none" : sprint(showerror,err),
+        "next_turn"=>repeated.next_turn[],"final"=>[coords(b1),coords(b2)],"reference_E0"=>b1.reference.E0)
+    record=Dict("precision"=>string(T),"source"=>pathof(Octopus),"julia"=>string(VERSION),
+        "driver_sha256"=>bytes2hex(sha256(read(@__FILE__))),"weak_strong"=>ws_record,"strong_strong"=>ss_record,
+        "repeated_strong_strong"=>repeat_record)
+    open(io->TOML.print(io,record;sorted=true),joinpath(OUTDIR,"acceleration_$(T).toml"),"w")
+    println("ACCELERATION-BASELINE type=$(T) ws_ratio=$(used/live) ss_ratio=$(collision.kbb1/live_ss) repeated_ss_accepted=$(err===nothing)")
+end
+println("ACCELERATION-BASELINE COMPLETE")

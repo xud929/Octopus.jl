@@ -1,0 +1,31 @@
+ERROR: LoadError: MethodError: no method matching (GaussianPoissonSolver{Float64})(; slicing::LongitudinalSlicing, allow_lost_particles::Bool, longitudinal_kick::Bool)
+This method does not support all of the given keyword arguments (and may not support any).
+
+Closest candidates are:
+  (GaussianPoissonSolver{T})(; kbb1, kbb2, luminosity_scale, slicing, slicing1, slicing2, min_sigma, gaussian_when_luminosity, ignore_centroid1, ignore_centroid2, longitudinal_kick, virtual_drift, include_sigma_xy, batch_mode, luminosity_schedule) where T<:Real got unsupported keyword argument "allow_lost_particles"
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:1066
+
+Stacktrace:
+  [1] kwerr(kw::@NamedTuple{slicing::LongitudinalSlicing, allow_lost_particles::Bool, longitudinal_kick::Bool}, args::Type)
+    @ Base ./error.jl:175
+  [2] GaussianPoissonSolver(; kwargs::@Kwargs{slicing::LongitudinalSlicing, allow_lost_particles::Bool, longitudinal_kick::Bool})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:1111
+  [3] (::var"#12#13")(kw::@NamedTuple{slicing::LongitudinalSlicing, allow_lost_particles::Bool, longitudinal_kick::Bool})
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:112
+  [4] fixture(T::Type, case::String, output::Bool, label::String; n::Int64)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:164
+  [5] fixture
+    @ /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:147 [inlined]
+  [6] numerical(T::Type, case::String, output::Bool)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:214
+  [7] main()
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:304
+  [8] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:311
+  [9] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [10] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [11] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:311

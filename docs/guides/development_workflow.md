@@ -156,6 +156,15 @@ per-launch receipt directory (F-223).
 
 - `result/` is git-ignored scratch for run output (summary tables, per-run
   provenance). Avoid dense per-case data by default for large sweeps.
+- Bulk measurement data (run archives of coordinate bytes, HDF5 artifacts,
+  large logs) is not committed: it lives in `result/evidence_store/<record>/`
+  of the checkout, named after the record that cites it, verified by a
+  committed per-member SHA-256 manifest beside that record, and regenerable
+  from the frozen revision with the committed drivers. The repository keeps
+  the record, the manifest, the summaries and the small receipts (owner
+  decision 2026-12-01, at the API migration's stage 0: 41 MB of archives left
+  the commit, 4.4 MB of receipts stayed; `../experiences.md`, "Bulk evidence
+  is regenerable; the repository keeps the manifest").
 - Anything a claim rests on is committed with the claim: dated records under
   `../history/` (a dated note for a one-off study, the campaign's existing
   `*_history.md` for an ongoing one), reference tables under

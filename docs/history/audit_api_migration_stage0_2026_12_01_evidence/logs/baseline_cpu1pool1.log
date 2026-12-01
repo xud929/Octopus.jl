@@ -1,0 +1,585 @@
+API-PRESERVATION case=ws_derived type=Float32 output=false rank=0 digests=53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730
+API-PRESERVATION case=ws_derived type=Float32 output=true rank=0 digests=53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730
+API-PRESERVATION case=ws_explicit type=Float32 output=false rank=0 digests=1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8
+API-PRESERVATION case=ws_explicit type=Float32 output=true rank=0 digests=1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPICPoissonSolver type=Float32 output=false rank=0 digests=caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24,a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPICPoissonSolver type=Float32 output=true rank=0 digests=caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24,a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPoissonSolver type=Float32 output=false rank=0 digests=08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826,e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPoissonSolver type=Float32 output=true rank=0 digests=08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826,e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=PICPoissonSolver type=Float32 output=false rank=0 digests=edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112,0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=PICPoissonSolver type=Float32 output=true rank=0 digests=edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112,0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=SpectralPoissonSolver type=Float32 output=false rank=0 digests=33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046,51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=SpectralPoissonSolver type=Float32 output=true rank=0 digests=33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046,51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPICPoissonSolver_explicit type=Float32 output=false rank=0 digests=aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a,0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPICPoissonSolver_explicit type=Float32 output=true rank=0 digests=aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a,0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPoissonSolver_explicit type=Float32 output=false rank=0 digests=d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb,f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPoissonSolver_explicit type=Float32 output=true rank=0 digests=d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb,f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=PICPoissonSolver_explicit type=Float32 output=false rank=0 digests=73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13,6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=PICPoissonSolver_explicit type=Float32 output=true rank=0 digests=73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13,6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=SpectralPoissonSolver_explicit type=Float32 output=false rank=0 digests=f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83,25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=SpectralPoissonSolver_explicit type=Float32 output=true rank=0 digests=f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83,25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec
+API-PRESERVATION case=ws_derived type=Float64 output=false rank=0 digests=441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f
+API-PRESERVATION case=ws_derived type=Float64 output=true rank=0 digests=441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f
+API-PRESERVATION case=ws_explicit type=Float64 output=false rank=0 digests=34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5
+API-PRESERVATION case=ws_explicit type=Float64 output=true rank=0 digests=34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPICPoissonSolver type=Float64 output=false rank=0 digests=a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba,a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPICPoissonSolver type=Float64 output=true rank=0 digests=a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba,a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPoissonSolver type=Float64 output=false rank=0 digests=0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf,6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=GaussianPoissonSolver type=Float64 output=true rank=0 digests=0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf,6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=PICPoissonSolver type=Float64 output=false rank=0 digests=7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07,dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=PICPoissonSolver type=Float64 output=true rank=0 digests=7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07,dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=SpectralPoissonSolver type=Float64 output=false rank=0 digests=4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa,c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 75 of 1025 particles lost (950 live)
+  scraper                 75
+API-PRESERVATION case=SpectralPoissonSolver type=Float64 output=true rank=0 digests=4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa,c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPICPoissonSolver_explicit type=Float64 output=false rank=0 digests=246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c,0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPICPoissonSolver_explicit type=Float64 output=true rank=0 digests=246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c,0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPoissonSolver_explicit type=Float64 output=false rank=0 digests=2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09,027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=GaussianPoissonSolver_explicit type=Float64 output=true rank=0 digests=2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09,027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=PICPoissonSolver_explicit type=Float64 output=false rank=0 digests=1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187,4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+PIC slice-pair Green cache: entries=18, hits=0, misses=18, rebuilds=0, reuse_rate=0.0, initial_fill_rate=1.0, rebuild_rate=0.0
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+PIC slice-pair Green cache: entries=18, hits=18, misses=18, rebuilds=0, reuse_rate=0.5, initial_fill_rate=0.5, rebuild_rate=0.0
+PIC slice-pair Green cache: entries=18, hits=36, misses=18, rebuilds=0, reuse_rate=0.6666666666666666, initial_fill_rate=0.3333333333333333, rebuild_rate=0.0
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=PICPoissonSolver_explicit type=Float64 output=true rank=0 digests=1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187,4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=SpectralPoissonSolver_explicit type=Float64 output=false rank=0 digests=3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b,e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+beam 1: loss summary: 73 of 1025 particles lost (952 live)
+  scraper                 73
+API-PRESERVATION case=SpectralPoissonSolver_explicit type=Float64 output=true rank=0 digests=3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b,e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041
+API-PRESERVATION COMPLETE backend=cpu rank=0

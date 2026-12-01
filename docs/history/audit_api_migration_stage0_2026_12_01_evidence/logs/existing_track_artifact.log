@@ -1,0 +1,61 @@
+WS-BENCH rank=0 ranks=1 n_macro=32768 local_n=32768 turns/window=7 windows=7 julia_threads=4
+  rank 0 window 1: 0.0356 s/turn   gc 0.0%   util 87.3%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 2: 0.0270 s/turn   gc 0.0%   util 94.0%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 3: 0.0267 s/turn   gc 0.0%   util 95.0%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 4: 0.0268 s/turn   gc 0.0%   util 92.1%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 5: 0.0265 s/turn   gc 0.0%   util 92.8%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 6: 0.0268 s/turn   gc 0.0%   util 93.2%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+  rank 0 window 7: 0.0266 s/turn   gc 0.0%   util 95.3%   alloc 0.000 GiB/turn   (idle threads spinning: util inflated)
+WS-TURN-SERIES rank=0 turns=49 first_quarter_mean=0.0295 last_quarter_mean=0.0259 drift=0.880x
+WS-TURN rank=0 turn=1 seconds=0.047912
+WS-TURN rank=0 turn=2 seconds=0.037778
+WS-TURN rank=0 turn=3 seconds=0.029307
+WS-TURN rank=0 turn=4 seconds=0.026868
+WS-TURN rank=0 turn=5 seconds=0.026033
+WS-TURN rank=0 turn=6 seconds=0.025801
+WS-TURN rank=0 turn=7 seconds=0.025919
+WS-TURN rank=0 turn=8 seconds=0.027461
+WS-TURN rank=0 turn=9 seconds=0.028249
+WS-TURN rank=0 turn=10 seconds=0.026547
+WS-TURN rank=0 turn=11 seconds=0.025987
+WS-TURN rank=0 turn=12 seconds=0.025712
+WS-TURN rank=0 turn=13 seconds=0.026251
+WS-TURN rank=0 turn=14 seconds=0.025458
+WS-TURN rank=0 turn=15 seconds=0.026607
+WS-TURN rank=0 turn=16 seconds=0.024772
+WS-TURN rank=0 turn=17 seconds=0.026061
+WS-TURN rank=0 turn=18 seconds=0.026472
+WS-TURN rank=0 turn=19 seconds=0.025474
+WS-TURN rank=0 turn=20 seconds=0.025816
+WS-TURN rank=0 turn=21 seconds=0.026413
+WS-TURN rank=0 turn=22 seconds=0.026723
+WS-TURN rank=0 turn=23 seconds=0.026177
+WS-TURN rank=0 turn=24 seconds=0.025806
+WS-TURN rank=0 turn=25 seconds=0.026113
+WS-TURN rank=0 turn=26 seconds=0.026200
+WS-TURN rank=0 turn=27 seconds=0.025924
+WS-TURN rank=0 turn=28 seconds=0.025672
+WS-TURN rank=0 turn=29 seconds=0.026622
+WS-TURN rank=0 turn=30 seconds=0.025915
+WS-TURN rank=0 turn=31 seconds=0.025960
+WS-TURN rank=0 turn=32 seconds=0.025135
+WS-TURN rank=0 turn=33 seconds=0.025912
+WS-TURN rank=0 turn=34 seconds=0.026261
+WS-TURN rank=0 turn=35 seconds=0.025037
+WS-TURN rank=0 turn=36 seconds=0.026171
+WS-TURN rank=0 turn=37 seconds=0.026168
+WS-TURN rank=0 turn=38 seconds=0.025838
+WS-TURN rank=0 turn=39 seconds=0.025005
+WS-TURN rank=0 turn=40 seconds=0.026362
+WS-TURN rank=0 turn=41 seconds=0.025953
+WS-TURN rank=0 turn=42 seconds=0.026313
+WS-TURN rank=0 turn=43 seconds=0.026640
+WS-TURN rank=0 turn=44 seconds=0.026544
+WS-TURN rank=0 turn=45 seconds=0.025588
+WS-TURN rank=0 turn=46 seconds=0.025220
+WS-TURN rank=0 turn=47 seconds=0.025111
+WS-TURN rank=0 turn=48 seconds=0.026438
+WS-TURN rank=0 turn=49 seconds=0.025968
+WS-RESULT rank=0 ranks=1 threads=4 n_macro=32768 s_per_turn_median=0.0268 min=0.0265 max=0.0356
+WS-DIGEST rank=0 0x31079bf790a8b6d4  (after 51 total turns)
+API-EXISTING-DRIVER COMPLETE profiling/benchmark_track_cpu.jl

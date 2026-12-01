@@ -1,0 +1,5 @@
+Threads.nthreads(:default) = 4
+CPUThreadsExecutionPolicy(threads=3): accepted, threads = 3
+CPUThreadsExecutionPolicy(threads=4): accepted, threads = 4
+CPUThreadsExecutionPolicy(threads=5): refused: ArgumentError: CPU threads must be in 1:4; got 5.
+wall=4.85 s

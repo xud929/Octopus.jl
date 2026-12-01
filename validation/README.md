@@ -65,6 +65,8 @@ whole arm:
 
 | script | reduced size (the header's `env`) | wall |
 |---|---|---|
+| `api_migration_preservation.jl` | `backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics` (the header's `args`) | 90.2 s (2026-12-01, the extracted run of this testset on the committed instrument after the stage-0 corrections batch, 24 scripts 4 at a time; the run before the batch gave 90.0 s with the same `args`) |
+| `api_migration_ramp_preservation.jl` | `backend=cuda precision=both turns=3 n=17` (the header's `args`) | 202.9 s (the same 2026-12-01 run; 202.0 s before the batch) |
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
 | `high_energy_weakstrong_limit.jl` | 4000 particles, 3 slices, grid 48, spectral (63,255), CUDA spectral leg | 73.7 s |
@@ -91,7 +93,10 @@ whole arm:
 The two benchmarks' timings at these sizes are run receipts, not performance
 records. The arm's total above is the 2026-10-20 measurement of 18 scripts;
 the nineteenth, the effectiveness script, adds its own time and has not been
-re-measured under the arm.
+re-measured under the arm. The 2026-12-01 extracted run behind the two
+API-migration rows ran 24 scripts in 555.9 s (their own times sum to
+2008.0 s), every one exit 0 (`cuda_arm_extracted_corrections.txt` in the
+stage-0 evidence; the run before the corrections batch took 563.9 s).
 
 ## Particle-Tune Consistency
 
@@ -410,6 +415,51 @@ Optionally write a CSV summary:
 OCTOPUS_RNG_VALIDATION_WRITE_CSV=true \
 julia --project=. validation/counter_rng_validation.jl
 ```
+
+## API Migration Preservation Baselines
+
+`api_migration_preservation.jl` records task-level numerical and performance
+baselines for the staged API migration. It checks the solver roster against
+the registry, records full coordinate bytes and actual consumer receipts,
+and executes repeated/split-window controls in both precisions on CPU, CUDA
+or MPI (chunk-aligned or balanced shards). Its header owns all arguments and
+the CUDA gate command.
+For example: `julia --project=. --threads=4 validation/api_migration_preservation.jl backend=cpu threads=4 out=result/api-preservation`.
+The [stage-0 record](../docs/history/audit_api_migration_stage0_2026_12_01.md)
+states the measurement scope, controls and acceptance limits. Since its
+corrections of 2026-12-01 the instrument shows the CPU/MPI worker policy
+consumed by running each record's fixture again at an adjacent worker count
+(the worker counts that move must equal the request; a one-thread pool admits
+no other count, and the run prints and records that control as inert), asserts
+every control's initial digests equal to the run's, and refuses an `out=`
+directory that already holds a file of a record it would write.
+
+`api_migration_ramp_preservation.jl` keeps the flat-turn reference boundary
+and construction-energy weak-strong scale visible in constant/changing,
+single/two-cavity and large-line fixtures, with exact continued-window controls
+in both precisions. Run `julia --project=. --threads=4 validation/api_migration_ramp_preservation.jl backend=cpu`;
+its header also declares the CUDA arm. `api_migration_compare.py OLD NEW`
+independently checks, per record, the preserved coordinate bytes, physical
+state, losses, artifact observables, kick-scale records and the
+compiled-operation projection byte for byte, and every execution receipt as
+configuration after a declared list of volatile fields; its output records
+both roots, their environment identities and the SHA-256 of every file it
+compared and of itself. Changed or missing data exits nonzero, and so does a
+configuration difference unless `--allow-configuration-differences` (for a
+deliberate cross-thread comparison) records the relaxation; its report-only
+mode is explicitly not a preservation pass.
+
+`api_migration_acceleration_baseline.jl` records accepted single-pass
+acceleration followed by weak-strong/strong-strong kicks and inventories the
+starting strong-strong repeated-pass admission. It quantifies the frozen-scale
+compatibility boundary without applying a correction. The CPU command is
+`julia --project=. --threads=4 validation/api_migration_acceleration_baseline.jl`.
+`api_migration_timing.py` calibrates timing resolution from two unchanged
+process arms and compares balanced old/new arms using the rule in its header.
+`api_migration_existing_driver.jl` runs an unchanged repository driver in
+package mode and preserves its raw repetitions, source hash, configuration
+globals and final coordinate fingerprints; pass the driver path and an output
+directory as its two arguments.
 
 ## Reference Ramp
 

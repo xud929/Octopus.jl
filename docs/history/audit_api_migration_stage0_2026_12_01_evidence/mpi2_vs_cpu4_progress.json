@@ -1,0 +1,847 @@
+[
+  {
+    "case": "GaussianPICPoissonSolver_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 3.2526065174565133e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.336808689942018e-19
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 3.2526065174565133e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.336808689942018e-19
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_explicit_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.473825588822365e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_explicit_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.473825588822365e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_explicit_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 3.469446951953614e-18
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.734723475976807e-18
+      }
+    ]
+  },
+  {
+    "case": "GaussianPICPoissonSolver_explicit_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 3.469446951953614e-18
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.734723475976807e-18
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.336808689942018e-19
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.336808689942018e-19
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_explicit_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.656612873077393e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_explicit_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.656612873077393e-10
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_explicit_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.734723475976807e-18
+      }
+    ]
+  },
+  {
+    "case": "GaussianPoissonSolver_explicit_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.734723475976807e-18
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.168404344971009e-19
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.168404344971009e-19
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_explicit_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.5497789718210697e-09
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_explicit_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.5497789718210697e-09
+      }
+    ]
+  },
+  {
+    "case": "PICPoissonSolver_explicit_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 8.673617379884035e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 8.673617379884035e-19
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 1.1641532182693481e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 1.1641532182693481e-10
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.710505431213761e-19
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 4.336808689942018e-19
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 2.710505431213761e-19
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_explicit_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.656612873077393e-10
+      }
+    ]
+  },
+  {
+    "case": "SpectralPoissonSolver_explicit_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "initial",
+        "beam": 2,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 2.3283064365386963e-10
+      },
+      {
+        "stage": "final",
+        "beam": 2,
+        "max_abs_difference": 4.656612873077393e-10
+      }
+    ]
+  },
+  {
+    "case": "ws_derived_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_derived_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_derived_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_derived_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_explicit_Float32_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_explicit_Float32_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_explicit_Float64_artifact",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  },
+  {
+    "case": "ws_explicit_Float64_bare",
+    "differences": [
+      {
+        "stage": "initial",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      },
+      {
+        "stage": "final",
+        "beam": 1,
+        "max_abs_difference": 0.0
+      }
+    ]
+  }
+]

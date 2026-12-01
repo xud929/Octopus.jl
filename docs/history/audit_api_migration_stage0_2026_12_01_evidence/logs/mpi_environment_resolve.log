@@ -1,0 +1,11 @@
+   Resolving package versions...
+     Project No packages added to or removed from `/tmp/octopus_api_mpi_env/Project.toml`
+    Manifest No packages added to or removed from `/tmp/octopus_api_mpi_env/Manifest.toml`
+Precompiling packages...
+  28678.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 30 seconds. 163 already precompiled.
+Precompiling packages...
+   5950.2 ms  ✓ MPI → CUDAExt
+   5628.6 ms  ✓ Octopus → OctopusMPIExt
+  2 dependencies successfully precompiled in 8 seconds. 168 already precompiled.
+(source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl", julia = v"1.12.4", threads = 4, mpi_extension = true, cuda = true)

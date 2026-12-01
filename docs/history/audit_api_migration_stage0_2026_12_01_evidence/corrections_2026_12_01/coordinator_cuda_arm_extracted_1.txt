@@ -1,0 +1,65 @@
+start 2026-12-01T19:47:25Z HEAD=7e0b74a7ae34df7b37de01f72410b231a8fd0009 dirty=15 load=1.06 1.69 1.86 purpose=targeted-check-P8-before-fix
+┌ Info: TRIPWIRE: validation/README.md's CUDA-arm section does not name a derived script
+└   script = "validation/api_migration_preservation.jl"
+┌ Info: TRIPWIRE: validation/README.md's CUDA-arm section does not name a derived script
+└   script = "validation/api_migration_ramp_preservation.jl"
+=== extracted: CUDA-requiring validation scripts run in the gate's CUDA arm (legacy.jl) ===
+    profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)
+    profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks
+CUDA-requiring validation scripts run in the gate's CUDA arm: Test Failed at legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:141
+  Expression: named
+
+Stacktrace:
+ [1] top-level scope
+   @ legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:45
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:141 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CUDA-requiring validation scripts run in the gate's CUDA arm: Test Failed at legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:141
+  Expression: named
+
+Stacktrace:
+ [1] top-level scope
+   @ legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:45
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ legacy.jl[CUDA-requiring validation scripts run in the gate's CUDA arm]:141 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+    CUDA arm: 24 scripts, 4 at a time
+    profiling/machine_description_parity.jl: exit 0, 56.1 s
+    validation/api_migration_preservation.jl: exit 0, 90.0 s
+    validation/beam_optics_interface_consistency.jl: exit 0, 14.9 s
+    profiling/crab_cavity_noise_backends.jl: exit 0, 114.8 s
+    profiling/benchmark_strong_strong_pic.jl: exit 0, 116.1 s
+    validation/high_energy_weakstrong_limit.jl: exit 0, 64.5 s
+    validation/eic_emittance_benchmark.jl: exit 0, 81.4 s
+    validation/moment_observer_backend_consistency.jl: exit 0, 15.8 s
+    validation/lattice_cells.jl: exit 0, 113.5 s
+    validation/particle_tunes_consistency.jl: exit 0, 55.2 s
+    validation/near_round_gaussian_transition.jl: exit 0, 66.6 s
+    validation/api_migration_ramp_preservation.jl: exit 0, 202.0 s
+    validation/soft_gaussian_pic_comparison.jl: exit 0, 57.1 s
+    validation/pic_option_consistency.jl: exit 0, 79.8 s
+    validation/phase_space_reset_consistency.jl: exit 0, 103.6 s
+    validation/strong_strong_observer_plan_consistency.jl: exit 0, 45.5 s
+    validation/strong_strong_gaussian_backend_consistency.jl: exit 0, 64.6 s
+    validation/strong_strong_diagnostics_benchmark.jl: exit 0, 82.9 s
+    validation/public_configuration_effectiveness.jl: exit 0, 152.7 s
+    validation/strong_strong_pic_cache_backend_consistency.jl: exit 0, 78.7 s
+    validation/strong_strong_pic_extreme_benchmark.jl: exit 0, 78.7 s
+    validation/strong_strong_spectral_comparison.jl: exit 0, 87.8 s
+    validation/tracking_context_policy_consistency.jl: exit 0, 45.3 s
+    validation/tracking_backend_consistency.jl: exit 0, 157.5 s
+    CUDA arm wall time: 563.9 s for 24 scripts (4 at a time; their own times sum to 2025.1 s)
+Test Summary:                                                | Pass  Fail  Total     Time
+CUDA-requiring validation scripts run in the gate's CUDA arm |  245     2    247  9m26.5s
+RNG of the outermost testset: Xoshiro(0xf8c2a9da42ededef, 0xb7b6712482d67091, 0x9da7a521fdb5359e, 0x8f46365e6dba575f, 0x1f17b386c013af51)
+!!! block failed: CUDA-requiring validation scripts run in the gate's CUDA arm -- Some tests did not pass: 245 passed, 2 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: CUDA-requiring validation scripts run in the gate's CUDA arm
+exit=1 end 2026-12-01T19:57:04Z

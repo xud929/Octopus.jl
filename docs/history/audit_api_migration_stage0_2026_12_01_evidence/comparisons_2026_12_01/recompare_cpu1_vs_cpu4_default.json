@@ -1,0 +1,4943 @@
+{
+  "cases": [
+    {
+      "case": "GaussianPICPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "772c32166a9386fef579a321997e51cd609d563e5ac8f1db81d089076f88493a",
+          "old": "1d0196a1fbf257ad13cd4c9b101e0809af31ccf8f04f003e51212ac3828c7c85"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24",
+          "old": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5",
+          "old": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "583eb2ce554473073b41da13c990402c7fa1370e661a566d15a58193d2790e85",
+          "old": "ba96747bcd5dd84a282dd01ac67fa7ffd37f8abb3443e672c565c49a4318270a"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24",
+          "old": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5",
+          "old": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "7b8728d514579103b163772b5158f7815fb48f2c718eebba335fe58040fa4173",
+          "old": "3132df41bd2cfdee83d2116c6af11bda7231e848891a84c3fcdbf39d00a8165f"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba",
+          "old": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb",
+          "old": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "009b92c89cefc76dd2bcadaf188d74d6fe66bdb55c2b6518c6ef4cd1e6c87a0f",
+          "old": "b6b39b7c9b7580f5752700d5691bb08c6c1bd03a495fe603ee8554eef5a449c7"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba",
+          "old": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb",
+          "old": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "3476cdd1161e172b3e0d90f93be65420ec24611a0ad0fb6f00b444e763f1ee17",
+          "old": "87e0a4f892a8fd7ced5cb5d263c84743b9776dee28f2e2b6487e2a618aef877f"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a",
+          "old": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963",
+          "old": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "54b34640f1038ccd1190c99df168050eaf3781a5ec9d8e5e558f286bc85b1150",
+          "old": "003f0baef124b892787dfa7f94e830f40535d6737ee84f037f80975317d13ece"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a",
+          "old": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963",
+          "old": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "b93f655e79095d3e26efd8ba64ff099eb7bf09794abac35ccb12ae7feab542b5",
+          "old": "f168543e3e2f69f30c4b527e0d9b110b690e40824dc38250affe24b6dc8ae249"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c",
+          "old": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a",
+          "old": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "schedule": "none",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "1eaf231116e2ac3ecf1a96576bb9128a088b580843b8d808bfad99e761e16dca",
+          "old": "12cd01556a15c2f34f2eecd7d5102c47d23c9ec46e61b9136d3c0c95fcabb185"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c",
+          "old": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a",
+          "old": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "e2bf771c79ae9d270d899962c8c06337c2fe2a529fc5796d388d96ce978297a2",
+          "old": "8487db0d32872e4e63e38d02b71a3d4a2c9af2a363d6f1b43ff96f3abfc51351"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826",
+          "old": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be",
+          "old": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "70a81e44353bd7f5bb1ed94601fe9ceba6e6987c47fcfc89d1eb6bba11a73e82",
+          "old": "574bc278aacf4c58d1b298f71dbe2a10d9765c5d33210d28a0c9c8275f1e289c"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826",
+          "old": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be",
+          "old": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "addc47f4b66df5c90479687c03dfca0d296f41ea855b58f683fe3507d0bd1177",
+          "old": "2c3bc450e392f1f2a73b7a6e8b7fcea3d78dd89419abde71926168cfc96dae70"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf",
+          "old": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3",
+          "old": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "174189ec5789a19323b5b516b11437a76240f232b3e2c837c06b7124e4d1eef3",
+          "old": "46ebb6bbb6044ffe0237c2d2bf12d39916f6321c85ad7570bf0bd72eaaea1505"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf",
+          "old": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3",
+          "old": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "9aeb15767994d5e0144b8289bb9c352e20b3cba88ef621343eb16bf67405a1c0",
+          "old": "23f57bfaf8e5cfc86fb0a01f69af4bf2de5311f9423fb0268b7cfc77a2e1662f"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb",
+          "old": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70",
+          "old": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "3d18d5de3827f239f0c76307df86b91579dd97e8a485e6b55e4ebb50f1ed420a",
+          "old": "17e7f8d452a1f8095558ffe8018a82d80891b4762973e888e72aedda7f6c9ba6"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb",
+          "old": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70",
+          "old": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "70366a978d774f13bcd493760a692ccd29913bfe9cc1ffbfe21faddb4a3e9b94",
+          "old": "e84b371d7e8a3ecf1818003bd7b5605e669b0b64c3d0f89b2461028effec8c5f"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09",
+          "old": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05",
+          "old": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 18,
+            "only_in_old": 6
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "2802a18c97a72f112644b8be63754c60a58e724b00e4e986d3efc22fbd1b6e4d",
+          "old": "0c1083e0425f4da7104431bd04aecfe11ac978044f1ffb9a31ec3c6f0ac4776c"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09",
+          "old": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05",
+          "old": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "1225c3fbd85eed5d693c04e20d95f3efbb0cbc57fe3959262037e4fd45cf0d29",
+          "old": "070f15b66ac2210d6d93df789af714b0fc3e35419599a00307248ff4524b2268"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112",
+          "old": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974",
+          "old": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "46b7af3833f034c65eb3db623631acc6d485e2ce560ff490671790dd4c0f519f",
+          "old": "611ad7144227a396dd2490e72fec95bef080c727d038a6c88dea8e15dcda2553"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112",
+          "old": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974",
+          "old": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "eb322181d61d9d73f297ac7dc69067e8bb93d092da20c83da2a733b4a3e1d72a",
+          "old": "8f0eca0e17470453e8d3ec49c044b8f7ac2ed437b5c4220ccc3dcbc7e4246a46"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07",
+          "old": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31",
+          "old": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "fb0650a26cd3ef2115d3dd510c8e48c6c52ac6974e7e6e44f6a49bab52501f92",
+          "old": "d3bb4e395227b55477d43716e5406265e11a7f4e33d6e07dfa6ae46b58507908"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07",
+          "old": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31",
+          "old": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "a410dea454fcc65e54a89d6ebf0b859110114a4f62e893d84c6f93e54c28a390",
+          "old": "cb4f607f5219296e0c230663ca20913e925b5b2e1e6013cbccba81774d0e13e9"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13",
+          "old": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa",
+          "old": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "19a49512510d7d577411f2ab1b75713a9831375474b48f868fdcdd606db77fc2",
+          "old": "d71c705ca4c9c1a1e99446438360e1d923fc88155ff15898f920612d3f1bb356"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13",
+          "old": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa",
+          "old": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "1ad4d1033ef62ad508851e1e0bd59fedf1c700e2c40214b91b5637d39afcd7a0",
+          "old": "f949618b6594458b2579bf12cadc73711891c625e1749a591479faf019038049"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187",
+          "old": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98",
+          "old": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          },
+          {
+            "consumer": "pic_pair_schedule",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 3,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "batch_mode": "wavefront",
+                  "batches": 5,
+                  "exchange": "none",
+                  "inner_workers": 1,
+                  "pair_workers": 1,
+                  "pairs": 9,
+                  "ranks": 1,
+                  "requested": "wavefront",
+                  "widest_batch": 3
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "1171e3b337ba847b7789ebab71fc73ba6fbcc0cdd4f75accc15915dacc68988a",
+          "old": "c673c6b4bfde5f30a72c1bc4fba0dd9b18400a9eb8c6b2c8cca3bd029a9973a7"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187",
+          "old": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98",
+          "old": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "8cc636dd39c6ee726956bca55f4a2acb446377512376b179f89a3ff469418170",
+          "old": "335a4b671f4382609006924b816bbdb4a9bb6f57318108a9e16e4009a86c0a07"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046",
+          "old": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660",
+          "old": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "9b2efbb446a6ab306252dfe3cdf0f8c27c6ebe46ef4c7f3ceb2e49898be051f2",
+          "old": "00a2ae2c087e342bcbdbbc12ed554e2ddc02160c72f5dcf9ddfb4595c7d631bd"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046",
+          "old": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660",
+          "old": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "93173a0ad477d4b87c49c1689853b396bf2658b38db2f247a7f9510c8b253def",
+          "old": "74c34c05671ba9207633a8e3602212af7c16ea70988a11c5b417b5da46739232"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa",
+          "old": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480",
+          "old": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "16426d554d9e15f8f78baa36218778a5bdea5063dc39d5bae1a7154fc10d36c0",
+          "old": "f02526788f2ec00e1b5f3cf06781f0c2f737c1761da4d8422cc4039d4f797b65"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa",
+          "old": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480",
+          "old": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "2e18ea71a40aaee61108dc269e2f61445bd187ef4c9a7dee7535a54bcdd84c1d",
+          "old": "8ca1e53ed1d0dd7535b6113a73d30c719dc3ed5838ee7e2899597ccda34e638c"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83",
+          "old": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec",
+          "old": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "03299ff460fcbca4f51c460e1658c23b24fbe300ce3e90ee38843ea247c288bc",
+          "old": "77789cf6b30bfa34774ea3d9c43c7423b4f686d04a1524376c7a0bde68aa0c2b"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83",
+          "old": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec",
+          "old": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 55
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "3d101ad2f681c9fb9db8f90eb565f332d68cc2e4aac6994c637b0324e6f0daf1",
+          "old": "48de7b5de7f2f572acc22974a53dacb1038ae8fc2ff2318e2ad1ef55aca68e18"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b",
+          "old": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041",
+          "old": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 9,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 6,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 2
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 3
+                }
+              },
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 18,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 15,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 33,
+            "old_receipts": 21,
+            "only_in_new": 27,
+            "only_in_old": 15
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 50,
+          "old": 38
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "5c39067cea1dc9376e8d4249e765e4a07e0c0a0a80a15de1479125c5985b705d",
+          "old": "18d87931924955ff1c46ed198c6ec95ae675b6d920baeedfdfde091d29f4f49f"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b",
+          "old": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041",
+          "old": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_derived_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 6,
+            "old_receipts": 6,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float32_artifact_rank0.toml": {
+          "new": "12d370de2d21bab8caaadc62c14a06591cc9018d76916bfaa55d12bb319e4849",
+          "old": "7b5cc33c27156a0d31cb69c6200dc743f44f765e456e73e0e0d20931ed49652d"
+        },
+        "ws_derived_Float32_artifact_rank0_final_1.bin": {
+          "new": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730",
+          "old": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730"
+        },
+        "ws_derived_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_derived_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 6,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float32_bare_rank0.toml": {
+          "new": "801402e39b6798c68c7ffa5c2bf056ce347a58bfb196d386a8650c79cba5b417",
+          "old": "328ad0f5a9a52909bba08e390fe92bb3f0f08ca6a2f275bcf44632cb383e9351"
+        },
+        "ws_derived_Float32_bare_rank0_final_1.bin": {
+          "new": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730",
+          "old": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730"
+        },
+        "ws_derived_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_derived_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 6,
+            "old_receipts": 6,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_artifact_rank0.toml": {
+          "new": "8bf06096350546bdb2b4deffafb655774c2b526ffa2e49ef95c8c1470ff8461c",
+          "old": "576478c35ffc2bcfab1b2eae55cbd2831f12d25f8f4d0098008ec4fe5f1760cd"
+        },
+        "ws_derived_Float64_artifact_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_derived_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 6,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_bare_rank0.toml": {
+          "new": "5ac8d60bc7ed936b2f9656ae758f8cab2db39b0c0235d226a3fa146467a6e894",
+          "old": "cfe7ef9474df30087b8d3ad8611ec93c093aa1435f863e7f80d274e830daaa2a"
+        },
+        "ws_derived_Float64_bare_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 6,
+            "old_receipts": 6,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float32_artifact_rank0.toml": {
+          "new": "55417e1e77eecf59943ff0b3139f71832903b5d428abce1134dbe81f41ce096e",
+          "old": "38ce155668e8f64d21510080e30c4c7bc122c27c869b866c538f3d2f673e01a0"
+        },
+        "ws_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8",
+          "old": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8"
+        },
+        "ws_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 6,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float32_bare_rank0.toml": {
+          "new": "bfd3e2bf1feae94b7f9f35ea4763d937d4652a7599e212f270506cbdddf863a8",
+          "old": "5e594e0c50738442c815d06159a1874cba2096291a0c2c89460013aa0e749b2b"
+        },
+        "ws_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8",
+          "old": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8"
+        },
+        "ws_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 6,
+            "old_receipts": 6,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float64_artifact_rank0.toml": {
+          "new": "e88b328d0d8c10119466c50e6d83a7ebfbe7a2f1e5208eece0320c44b5c9b1ce",
+          "old": "f5a9bbeb5899cadaa27bc74757d8ee1d27c6046b378329eb80b4c68bc497ad32"
+        },
+        "ws_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5",
+          "old": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5"
+        },
+        "ws_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    },
+    {
+      "case": "ws_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": true,
+        "new_sha256": null,
+        "old_sha256": null,
+        "status": "absent_on_both"
+      },
+      "configuration": {
+        "consumers_compared": 6,
+        "differences": [
+          {
+            "consumer": "cpu_logical_workers",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 4
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 3,
+                "values": {
+                  "pool_threads": 4,
+                  "workers": 1
+                }
+              }
+            ],
+            "new_receipts": 3,
+            "old_receipts": 3,
+            "only_in_new": 3,
+            "only_in_old": 3
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float64_bare_rank0.toml": {
+          "new": "8bc57975f8a865c45056a4fcbd07894fecafe110ab07fe8a4ed1dd90d3d6d377",
+          "old": "d37e5cd9eef451d278bdf1919f2d2f0a721ee95abab580b15df4dfce48d3cb13"
+        },
+        "ws_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5",
+          "old": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5"
+        },
+        "ws_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_differences": [],
+      "physics_exact": true
+    }
+  ],
+  "compiled_absent_on_both": 40,
+  "configuration_differences_allowed": false,
+  "configuration_status": "different",
+  "empty": false,
+  "exit_code": 1,
+  "extra": [],
+  "missing": [],
+  "new_timings": {},
+  "old_timings": {},
+  "physics_status": "exact",
+  "provenance": {
+    "new": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu4",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "4",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "84fb4522ef8942ab1d4637732cee289dc3daaccfdcb3eb4a83e948096490627a",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu4"
+    },
+    "non_physics_outputs": [
+      "execution",
+      "machine"
+    ],
+    "old": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu1",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "1",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "5952de8465498a676a0ba063e9be9370632d8d3c927dbba431c330d99a96c246",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/cmpwork/x/baseline_cpu1"
+    },
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare.py",
+      "sha256": "a69773d2b7cb78f336806db67240ec974305e02c109441d12b1b41ec6adc51b4"
+    },
+    "volatile_receipt_fields": [
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "scans",
+        "reason": "number of progress-loop scans, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_calls",
+        "reason": "number of blocking waits, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_ns",
+        "reason": "nanoseconds spent waiting, a clock; set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "run_artifact_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "strong_strong_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "tracking_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      }
+    ]
+  },
+  "records_compared": 40,
+  "report_only": false,
+  "status": "different"
+}

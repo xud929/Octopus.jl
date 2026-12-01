@@ -1,0 +1,169 @@
+case = "ws_derived"
+final_hashes = ["65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364"]
+initial_hashes = ["459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4"]
+next_turn = 3
+output = false
+outputs = "nothing"
+precision = "Float64"
+turns = 3
+
+[[controls]]
+differences = [0.0]
+digests = ["65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364"]
+next_turn = 3
+repeat = 1
+split = true
+
+[[final_state]]
+E0 = 2.75e11
+charge = 1.0
+coordinate_type = "Float64"
+global_n = 257
+local_n = 257
+mc2 = 9.3827208943e8
+npart = 6.881e10
+npart_given = true
+r0 = 1.5346982640795809e-18
+
+    [final_state.reference]
+    E0 = 2.75e11
+    beta0 = 0.9999941794573495
+    charge = 1.0
+    gamma0 = 293.091953920384
+    mc2 = 9.3827208943e8
+    p0c = 2.749983993507711e11
+
+[[initial_state]]
+E0 = 2.75e11
+charge = 1.0
+coordinate_type = "Float64"
+global_n = 257
+local_n = 257
+mc2 = 9.3827208943e8
+npart = 6.881e10
+npart_given = true
+r0 = 1.5346982640795809e-18
+
+    [initial_state.reference]
+    E0 = 2.75e11
+    beta0 = 0.9999941794573495
+    charge = 1.0
+    gamma0 = 293.091953920384
+    mc2 = 9.3827208943e8
+    p0c = 2.749983993507711e11
+
+[[losses]]
+by_aperture = [21]
+dead = 21
+live = 236
+logged = 21
+names = ["scraper"]
+particles = 257
+unattributed = 0
+
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_output"
+
+    [receipts.values]
+    artifact = "nothing"
+    channels = "nothing"
+    loss_report = false
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_turn_timing"
+
+    [receipts.values]
+    fast_path = true
+    record_turn_times = false
+    turns = 3
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "turn_modulation"
+
+    [receipts.values]
+    first_turn = 0
+    turns = 3
+
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinCrabCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014051
+            sigma = 0.0001
+            slot = "phase_noise[1]"
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinRFCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014439
+            sigma = 0.0001
+            slot = "phase_noise"
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_line_binding"
+
+    [receipts.values]
+    accelerating_cavities = 0
+    apertures = 1
+    circumference = 0.125
+    collision_markers = 0
+    loss_record = true
+    loss_rows = false
+    rf_cavities = 1
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "strong_beam_scale"
+
+    [receipts.values]
+    n_macro = 257
+
+        [[receipts.values.elements]]
+        charge = -1.0
+        element = "ip"
+        form = "physics"
+        kbb = -9.00789458182559e-10
+        kind = "gaussian_strong_beam"
+        klum = 4.605986108949416e19
+        npart = 1.7203e11
+
+        [receipts.values.weak]
+        E0 = 2.75e11
+        charge = 1.0
+        mc2 = 9.3827208943e8
+        npart = 6.881e10
+        npart_given = true
+        r0 = 1.5346982640795809e-18
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4

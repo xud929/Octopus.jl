@@ -1,0 +1,24 @@
+[
+  {
+    "precision": "Float32",
+    "ws_frozen": -5.75985814599278e-10,
+    "ws_live_counterfactual": -5.538325353882101e-10,
+    "ws_ratio": 1.0399999599076273,
+    "ss_frozen": -1.151971584789635e-08,
+    "ss_live_counterfactual": -1.1076649819585782e-08,
+    "ss_ratio": 1.0400000032073902,
+    "repeated_ss_accepted": true,
+    "next_turn": 2
+  },
+  {
+    "precision": "Float64",
+    "ws_frozen": -5.759858187530168e-10,
+    "ws_live_counterfactual": -5.53832518031747e-10,
+    "ws_ratio": 1.04,
+    "ss_frozen": -1.1519716375060338e-08,
+    "ss_live_counterfactual": -1.1076650360634941e-08,
+    "ss_ratio": 1.04,
+    "repeated_ss_accepted": true,
+    "next_turn": 2
+  }
+]

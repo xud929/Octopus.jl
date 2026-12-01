@@ -1,0 +1,1 @@
+(default_threads = 1, interactive_threads = 0, initial_cpus = [0, 1], main = (julia_thread = 1, os_thread = 2171585, cpus = [0]), workers = Any[(julia_thread = 1, os_thread = 2171585, cpus = [0])], final_main = [0])

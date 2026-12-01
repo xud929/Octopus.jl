@@ -1,0 +1,2 @@
+compare_green_t1_vs_t4 (--allow-configuration-differences): exit=0 status=different physics=exact configuration=different records=20 compiled=['exact']
+compare_ws1025_vs_archived_cpu4 (default): exit=1 status=different physics=different configuration=different records=2 compiled=['missing_on_one_side']

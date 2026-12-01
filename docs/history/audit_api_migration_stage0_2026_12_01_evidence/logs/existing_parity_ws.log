@@ -1,0 +1,12 @@
+machine description parity: case=ws backend=cpu policy=CPUThreadsExecutionPolicy n_macro=8192 turns=3 repeats=7 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine
+initial coordinates (per beam, every run of every route): 7a8d725ebb855d6bd0115cdb903e888a684812761c16e805b805b3e71f7c5413
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) |
+|---|---|---|---|---|
+| tuple | 0.013123 | 0.008317 | 28133 | 7e106f64c40ed48308360f49be2f0df16ddd39483c205cc2301549949dc3c54d |
+| control | 0.013246 | 0.009233 | 28133 | 7e106f64c40ed48308360f49be2f0df16ddd39483c205cc2301549949dc3c54d |
+| lattice | 0.013787 | 0.009809 | 28144 | 7e106f64c40ed48308360f49be2f0df16ddd39483c205cc2301549949dc3c54d |
+| machine | 0.013362 | 0.011420 | 28144 | 7e106f64c40ed48308360f49be2f0df16ddd39483c205cc2301549949dc3c54d |
+
+PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine runs=7 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+API-EXISTING-DRIVER COMPLETE profiling/machine_description_parity.jl

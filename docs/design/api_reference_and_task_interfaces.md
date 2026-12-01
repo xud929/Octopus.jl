@@ -605,3 +605,39 @@ only after the implementation batch's final full gate is green. The present
 design-note-only delivery follows the markdown-only fast-lane gate in
 `AGENTS.md`; the implementation workflow above does not require a full gate
 for this documentation batch.
+
+### Owner ruling of 2026-12-01: the closing cadence after stage 0
+
+Taken during the stage-0 closure, on the coordinator's assessment that the
+numerical baseline is the part of stage 0 worth its cost while the timing
+apparatus and a review-plus-two-lanes cycle for every one of seven stages
+are not, and adopted by the owner in the same session:
+
+1. Stages close in pairs that share one fast lane and one correction cycle:
+   1 with 2, 3 with 4, 5 with 6; stage 7 closes alone. The pairs follow the
+   dependency order above (stage 5 needs stage 4's include reordering, so 3
+   and 5 cannot pair). Each stage of a pair keeps its own focused checks and
+   its own independent reviewer at full scope, the two reviewers running in
+   parallel after the pair's fast lane, so stages 4 and 6 lose nothing of
+   their review. A stage may still carry its own local commit inside the
+   pair; the pair's corrected tree gets the fresh fast lane.
+2. Stage 7's performance comparison is one interleaved old/new run of the
+   production fixtures (the frozen `benchmark_track_cpu.jl` and
+   `benchmark_collide_cpu.jl` points through the existing-driver wrapper),
+   old/new/new/old on one NUMA binding, judged for gross change: a median
+   shift above 10% on any fixture blocks acceptance until diagnosed; a shift
+   between the fixture's own interleaved spread and 10% is reported beside
+   the numbers and does not block. The threshold sits above every
+   same-source control band stage 0 measured (5.9% and 9.3% on its noisiest
+   short-line point). The micro-fixture timing matrix (the 8/128/129/1024-
+   operation lines) is no longer an acceptance input; its archived arms
+   remain as records, and the calibrated-verdict procedure of
+   `validation/api_migration_timing.py` is kept as a tool, not required.
+3. Stage 0 closes with the corrections that bear on the stage-7 verdict (the
+   instrument's policy assertion, the comparator's coverage and provenance,
+   the CUDA-arm table, the stale statements); the review's remaining
+   instrument items (a committed generator for the summary files, a derived
+   symbol list in the existing-driver wrapper) become a `todo.md` row.
+
+The numerical preservation checks of stages 0 and 7 are unchanged by this
+ruling.

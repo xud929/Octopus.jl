@@ -1,0 +1,3 @@
+API-PERFORMANCE line_8 Float32 median_s=0.002461847 median_bytes=38736.0
+API-PERFORMANCE line_8 Float64 median_s=0.002266432 median_bytes=51152.0
+API-PRESERVATION COMPLETE backend=cpu rank=0

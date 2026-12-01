@@ -1,0 +1,248 @@
+{
+  "bootstrap_resamples": 10000,
+  "control_arms": [
+    "result/api_migration_2026_12_01/batched_cpu4_line8_a",
+    "result/api_migration_2026_12_01/batched_cpu4_line8_b"
+  ],
+  "metrics": {
+    "performance_line_8_Float32_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.0014223694521094,
+        "log_interval": [
+          -0.0528555700541119,
+          0.02956073125575072
+        ],
+        "log_resolution": 0.0528555700541119,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 0.9936149473859287,
+        "log_interval": [
+          -0.036778175167201756,
+          0.05850025349126654
+        ],
+        "log_resolution": 0.05850025349126654,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 0.9907863504523411,
+        "log_interval": [
+          -0.04328642109382816,
+          0.030268205130850226
+        ],
+        "log_resolution": 0.04328642109382816,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9555494532962187,
+        "log_interval": [
+          -0.05732615696825393,
+          -0.03284714945901705
+        ],
+        "log_resolution": 0.05732615696825393,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    },
+    "performance_line_8_Float64_rank0.toml": {
+      "compile_and_bind": {
+        "control_median_ratio": 1.004365125213021,
+        "log_interval": [
+          -0.040136648498839016,
+          0.035737533786899985
+        ],
+        "log_resolution": 0.040136648498839016,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "construction": {
+        "control_median_ratio": 1.0248322862024357,
+        "log_interval": [
+          -0.022698847622648,
+          0.06262441846045914
+        ],
+        "log_resolution": 0.06262441846045914,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "first_execution_after_bind": {
+        "control_median_ratio": 1.0249577508065755,
+        "log_interval": [
+          -0.0815052684451142,
+          0.11745898421881372
+        ],
+        "log_resolution": 0.11745898421881372,
+        "samples": [
+          21,
+          21
+        ]
+      },
+      "warm": {
+        "control_median_ratio": 0.9228828261948139,
+        "log_interval": [
+          -0.08922368458381234,
+          -0.06629961188870444
+        ],
+        "log_resolution": 0.08922368458381234,
+        "samples": [
+          21,
+          21
+        ]
+      }
+    }
+  },
+  "seed": 20261201,
+  "settings": {
+    "performance_line_8_Float32_rank0.toml": {
+      "fixture": {
+        "case": "line_8",
+        "n": 4097,
+        "precision": "Float32",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cpu",
+        "placement": "pinned",
+        "ranks": "2",
+        "sample_windows": "32",
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": "1"
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": {
+          "default_threads": 4,
+          "initial_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "interactive_threads": 1,
+          "main": {
+            "cpus": [
+              0
+            ],
+            "julia_thread": 1
+          },
+          "mode": "pinned",
+          "workers": [
+            {
+              "cpus": [
+                1
+              ],
+              "julia_thread": 2
+            },
+            {
+              "cpus": [
+                2
+              ],
+              "julia_thread": 3
+            },
+            {
+              "cpus": [
+                3
+              ],
+              "julia_thread": 4
+            },
+            {
+              "cpus": [
+                4
+              ],
+              "julia_thread": 5
+            }
+          ]
+        },
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    },
+    "performance_line_8_Float64_rank0.toml": {
+      "fixture": {
+        "case": "line_8",
+        "n": 4097,
+        "precision": "Float64",
+        "turns": 7
+      },
+      "requested": {
+        "backend": "cpu",
+        "placement": "pinned",
+        "ranks": "2",
+        "sample_windows": "32",
+        "shard": "chunk_aligned",
+        "threads": "4",
+        "warmup_seconds": "1"
+      },
+      "runtime": {
+        "blas_threads": 2,
+        "fftw_threads": 1,
+        "placement": {
+          "default_threads": 4,
+          "initial_cpus": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "interactive_threads": 1,
+          "main": {
+            "cpus": [
+              0
+            ],
+            "julia_thread": 1
+          },
+          "mode": "pinned",
+          "workers": [
+            {
+              "cpus": [
+                1
+              ],
+              "julia_thread": 2
+            },
+            {
+              "cpus": [
+                2
+              ],
+              "julia_thread": 3
+            },
+            {
+              "cpus": [
+                3
+              ],
+              "julia_thread": 4
+            },
+            {
+              "cpus": [
+                4
+              ],
+              "julia_thread": 5
+            }
+          ]
+        },
+        "rank": 0,
+        "ranks": 1,
+        "threads": 4
+      }
+    }
+  }
+}

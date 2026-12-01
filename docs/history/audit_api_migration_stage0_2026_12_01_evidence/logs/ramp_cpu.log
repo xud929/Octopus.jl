@@ -1,0 +1,97 @@
+API-RAMP case=boundary type=Float32 flat=true split_exact=true digest=831d8a064685fcccaef922a7df897b912a0c9314fb7ef39f32bb1616ee6d6670
+API-RAMP case=boundary type=Float32 flat=false split_exact=true digest=888d748c48f3ab24967c98d6da82a20b9bc6eae241b9db38f126f11c75f48297
+API-RAMP case=ring type=Float32 flat=true split_exact=true digest=a3a9ff3c3ed2877266d662d87617852285ba36bbe1cfc2c277c7ebc299d610e8
+API-RAMP case=ring type=Float32 flat=false split_exact=true digest=2856fbc269263ea9cbde7f0c7fb7cefb890cedd2d513cda4f74ba343b8ce4162
+API-RAMP case=weak_derived type=Float32 flat=true split_exact=true digest=fe2e1f889be1c2ef7e67923da930046f93a3cebbd118e1d19037bcb64884d49f
+API-RAMP case=weak_derived type=Float32 flat=false split_exact=true digest=c25ddc26cefe56ade78a2d0fbdd385a60b86520a11bfe7b05295d8f2a34ae23e
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+ERROR: LoadError: ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+Stacktrace:
+  [1] Float64(::KnobCall)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+  [2] _validate_reference_chain(elements::Tuple{ElementSpec{:drift}, ElementSpec{:linear6d}, ElementSpec{:thin_rf_cavity}, ElementSpec{:thin_rf_cavity}, ReferenceRamp})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2703
+  [3] _bind_line_entries(entries::Tuple{Octopus.PhysicsEntry{LatticeMagnet{Symplectic6DMap, Float32, 0, 2, 0, 0, 0, false}}, Octopus.PhysicsEntry{Linear6D{Symplectic6DMap, Float32}}, Octopus.PhysicsEntry{TurnModulated{ThinRFCavity{Symplectic6DMap, Float32}, Octopus.RFCavityNoise{WhiteNoise{Float32}, Nothing}}}, Octopus.PhysicsEntry{TurnModulated{ThinRFCavity{Symplectic6DMap, Float32}, Octopus.RFCavityNoise{WhiteNoise{Float32}, Nothing}}}, Octopus.LineActionEntry{ScheduledAction{ReferenceRamp, AlwaysSchedule}}}, elements::Tuple{ElementSpec{:drift}, ElementSpec{:linear6d}, ElementSpec{:thin_rf_cavity}, ElementSpec{:thin_rf_cavity}, ReferenceRamp}, record::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2468
+  [4] _runtime_entries(task::TrackingTask, rep::Phase6DRep{Vector{Float32}})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2240
+  [5] _execute_tracking_window!(task::TrackingTask, rep::Phase6DRep{Vector{Float32}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1220
+  [6] _execute_tracking_window!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1207 [inlined]
+  [7] _execute_tracking_with_cleanup!(task::TrackingTask, rep::Phase6DRep{Vector{Float32}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1186
+  [8] _execute_tracking_with_cleanup!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1172 [inlined]
+  [9] execute!(task::TrackingTask, rep::Phase6DRep{Vector{Float32}}; turns::Int64, start_turn::Nothing)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1160
+ [10] execute!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1156 [inlined]
+ [11] #1893
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1136 [inlined]
+ [12] with(::Octopus.var"#1893#1894"{Int64, Nothing, TrackingTask, Beam{CPUThreadsBackend, BeamParams{Float32}, Phase6DRep{Vector{Float32}}}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, @NamedTuple{charge::Float64, r0::Float64, mc2::Float64, E0::Float64, npart::Float64, npart_given::Bool, has_reference::Bool, n_macro::Int64, backend::DataType}})
+    @ Base.ScopedValues ./scopedvalues.jl:269
+ [13] execute!
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1134 [inlined]
+ [14] (::var"#run##0#run##1"{Bool, Vector{Any}, Tuple{}, ReferenceRamp, Beam{CPUThreadsBackend, BeamParams{Float32}, Phase6DRep{Vector{Float32}}}, TrackingTask})()
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_ramp_preservation.jl:67
+ [15] #with_execution_audit##0
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:183 [inlined]
+ [16] with(::Octopus.var"#with_execution_audit##0#with_execution_audit##1"{var"#run##0#run##1"{Bool, Vector{Any}, Tuple{}, ReferenceRamp, Beam{CPUThreadsBackend, BeamParams{Float32}, Phase6DRep{Vector{Float32}}}, TrackingTask}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, ExecutionAudit})
+    @ Base.ScopedValues ./scopedvalues.jl:269
+ [17] with_execution_audit(f::var"#run##0#run##1"{Bool, Vector{Any}, Tuple{}, ReferenceRamp, Beam{CPUThreadsBackend, BeamParams{Float32}, Phase6DRep{Vector{Float32}}}, TrackingTask}, audit::ExecutionAudit)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182
+ [18] macro expansion
+    @ ./timing.jl:689 [inlined]
+ [19] run(T::Type, case::String, flat::Bool, split::Bool)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_ramp_preservation.jl:60
+ [20] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_ramp_preservation.jl:87
+ [21] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [22] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [23] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_ramp_preservation.jl:86

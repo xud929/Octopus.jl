@@ -1,0 +1,17 @@
+tool sha256 a69773d2b7cb78f336806db67240ec974305e02c109441d12b1b41ec6adc51b4
+control_identity: exit=0 expected=0 status=exact physics=exact configuration=exact records=40 compiled_absent_on_both=40 missing=[]
+control_compiled_missing_on_one_side: exit=1 expected=1 status=different physics=different configuration=exact records=40 compiled_absent_on_both=39 missing=[]
+control_compiled_tampered_mpi2: exit=1 expected=1 status=different physics=different configuration=exact records=80 compiled_absent_on_both=0 missing=[]
+control_workers_4_to_2: exit=1 expected=1 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]
+control_workers_4_to_2_allowed: exit=0 expected=0 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]
+coordinate defect: x[0] 0.0009191393818190128 -> 0.0019191393818190129; the record's final hash recomputed 441e495cad7b -> d106374b8750
+turn defect: the record's top-level next_turn 3 -> 4 (controls unchanged)
+defect_coordinate: exit=1 expected=1 status=different physics=different configuration=exact records=1 compiled_absent_on_both=1 missing=[]
+defect_turn: exit=1 expected=1 status=different physics=different configuration=exact records=1 compiled_absent_on_both=1 missing=[]
+defect_missing_case: exit=1 expected=1 status=different physics=different configuration=exact records=0 compiled_absent_on_both=0 missing=['ws_derived_Float64_bare_rank0.toml']
+defect_coordinate_report_only: exit=0 expected=0 status=different physics=different configuration=exact records=1 compiled_absent_on_both=1 missing=[]
+recompare_cpu1pool1_vs_cpu4: exit=0 expected=0 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]
+recompare_cpu1_vs_cpu4: exit=0 expected=0 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]
+recompare_cpu4_vs_itself: exit=0 expected=0 status=exact physics=exact configuration=exact records=40 compiled_absent_on_both=40 missing=[]
+recompare_cpu1_vs_cpu4_default: exit=1 expected=1 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]
+recompare_cpu1_vs_cpu1pool1: exit=0 expected=0 status=different physics=exact configuration=different records=40 compiled_absent_on_both=40 missing=[]

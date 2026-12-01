@@ -3074,6 +3074,37 @@ the latter as a refactor. The
 [staged design](design/api_reference_and_task_interfaces.md) preserves that
 boundary and requires numerical and performance baselines before code changes.
 
+## A typed beam does not make a typed solver
+
+The API migration's stage-0 instrument (2026-12-01) initially labelled a
+fixture Float32 because its Beam and line were Float32, while its untyped
+Gaussian solver remained Float64. Tracking and repeated/split controls passed;
+the artifact refused to snapshot the mixed solver/lattice description and
+warned that its machine digest was absent. The fixture now chooses the solver's
+type explicitly and records actual runtime receipts. A precision claim names
+every arithmetic consumer, not only the input arrays. The mixed-precision
+smoke remains recorded as such rather than being relabelled or discarded;
+the [stage-0 record](history/audit_api_migration_stage0_2026_12_01.md) carries
+the instrument corrections and resulting measurements.
+
+## Bulk evidence is regenerable; the repository keeps the manifest
+
+Stage 0 of the API migration (2026-12-01) first committed 212 evidence files,
+41 MB of them binary run archives of coordinate bytes, because the rule "the
+numbers behind a claim land with the claim" was applied without a size
+judgement; the largest earlier evidence directory was 8 MB, and a binary
+archive stays in the history forever. The owner's ruling the same day: the
+archives are campaign data, not Octopus. The frozen revision plus the
+committed drivers regenerate them (the review's phase 2 reproduced the
+archived digests bit for bit), so they live in the git-ignored
+`result/evidence_store/`, verified by the committed per-member manifest, and
+the repository keeps the record, the manifest, the summaries and the small
+receipts. **How to apply:** before committing an evidence directory, list its
+size by group; anything large and regenerable goes to the store with a
+manifest beside the record; a reader verifies the store against the manifest
+before trusting an archive, and a record that cites an archive says where it
+lives.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

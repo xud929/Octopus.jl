@@ -1,0 +1,3 @@
+ACCELERATION-BASELINE type=Float32 ws_ratio=1.04 ss_ratio=1.04 repeated_ss_accepted=true
+ACCELERATION-BASELINE type=Float64 ws_ratio=1.04 ss_ratio=1.04 repeated_ss_accepted=true
+ACCELERATION-BASELINE COMPLETE

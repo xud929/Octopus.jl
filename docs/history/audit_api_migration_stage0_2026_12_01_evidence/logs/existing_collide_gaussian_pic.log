@@ -1,0 +1,12 @@
+solver=gaussian_pic rank=0 ranks=1 n_ele=16384 n_pro=8192 local_ele=16384 slices=5 grid=64 julia_threads=4
+  rank 0 collide 0.1937 s   gc 0.0000 s (0.0%)   cpu 0.4 s   util 49.0%   alloc 0.006 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1162 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 64.5%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1228 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 57.0%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1292 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 54.2%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1240 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 58.5%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1209 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 60.0%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+  rank 0 collide 0.1239 s   gc 0.0000 s (0.0%)   cpu 0.3 s   util 54.5%   alloc 0.003 GiB   (idle threads spinning: util inflated)
+MEDIAN 0.1239 s   min 0.1162   max 0.1937
+luminosity = 1.0269442944604615e+30
+DIGEST 0x571c45e37e8a9f14   (repeats agree: true)
+API-EXISTING-DRIVER COMPLETE profiling/benchmark_collide_cpu.jl

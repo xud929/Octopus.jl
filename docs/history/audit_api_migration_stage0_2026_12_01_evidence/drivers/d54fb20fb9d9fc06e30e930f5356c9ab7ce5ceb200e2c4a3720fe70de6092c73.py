@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Calibrate timing resolution on two unchanged process arms, then compare.
+
+calibrate CONTROL_A CONTROL_B OUTPUT_JSON
+compare CALIBRATION OLD_A OLD_B NEW_A NEW_B OUTPUT_JSON
+self-test
+
+Every arm has at least 21 restored warm samples and 21 fresh preparation
+samples, after the first JIT-inclusive observation. The unchanged A/B arms
+define each metric's resolution: the larger absolute endpoint of the central
+99% empirical bootstrap interval of log(median(B)/median(A)), using 10,000
+resamples and a fixed seed. This is a measured timing resolution, never a
+physics tolerance. A new/old comparison is resolved as non-regressing only
+when its 99% upper endpoint is inside that pre-established resolution band.
+An unresolved result requires investigation/additional balanced process arms;
+overlapping observed ranges alone do not pass it. Raw samples and initial
+JIT/allocations remain in the Julia records, including failed comparisons.
+
+Run final OLD/NEW processes in balanced ABBA order with identical placement
+and consumed settings. This script cannot certify the machine was quiet or
+explain a shifted median; the campaign record and independent review do so.
+"""
+import json
+import math
+from pathlib import Path
+import random
+import statistics
+import sys
+import tomllib
+
+REPEATS = 10000
+SEED = 20261201
+METRICS = ("warm", "construction", "compile_and_bind", "first_execution_after_bind")
+
+
+def load(root):
+    found = {}
+    for path in Path(root).glob("performance_*.toml"):
+        data = tomllib.loads(path.read_text())
+        assert len(data["rows"]) >= 21 and len(data["fresh_rows"]) >= 21, path
+        values = {"warm": [r["seconds"] / data["turns"] for r in data["rows"]]}
+        for metric in METRICS[1:]:
+            values[metric] = [r["measurement"][metric]["seconds"] for r in data["fresh_rows"]]
+        found[path.name] = (data, values)
+    assert found, f"no timing records in {root}"
+    return found
+
+
+def interval(a, b, seed=SEED):
+    assert a and b and min(a) > 0 and min(b) > 0
+    rng = random.Random(seed)
+    ratios = sorted(math.log(statistics.median(rng.choices(b, k=len(b))) /
+                             statistics.median(rng.choices(a, k=len(a)))) for _ in range(REPEATS))
+    return ratios[int(0.005 * REPEATS)], ratios[int(0.995 * REPEATS)]
+
+
+def matching(arms):
+    keys = arms[0].keys()
+    assert all(arm.keys() == keys for arm in arms), "timed fixture sets differ"
+    for key in keys:
+        for field in ("case", "precision", "n", "turns"):
+            assert all(arm[key][0][field] == arms[0][key][0][field] for arm in arms), (key, field)
+    return sorted(keys)
+
+
+def calibrate(a_root, b_root):
+    a, b = load(a_root), load(b_root)
+    results = {}
+    for case in matching([a, b]):
+        results[case] = {}
+        for metric in METRICS:
+            x, y = a[case][1][metric], b[case][1][metric]
+            low, high = interval(x, y)
+            results[case][metric] = {"control_median_ratio": statistics.median(y) / statistics.median(x),
+                "log_interval": [low, high], "log_resolution": max(abs(low), abs(high)),
+                "samples": [len(x), len(y)]}
+    return {"bootstrap_resamples": REPEATS, "seed": SEED, "control_arms": [a_root, b_root], "metrics": results}
+
+
+def compare(calibration, old_a, old_b, new_a, new_b):
+    arms = [load(root) for root in (old_a, old_b, new_a, new_b)]
+    results = {}
+    for case in matching(arms):
+        results[case] = {}
+        for metric in METRICS:
+            old = arms[0][case][1][metric] + arms[1][case][1][metric]
+            new = arms[2][case][1][metric] + arms[3][case][1][metric]
+            low, high = interval(old, new)
+            resolution = calibration["metrics"][case][metric]["log_resolution"]
+            results[case][metric] = {"median_ratio": statistics.median(new) / statistics.median(old),
+                "ratio_interval": [math.exp(low), math.exp(high)], "control_resolution_ratio": math.exp(resolution),
+                "status": "within_control_resolution" if high <= resolution else "unresolved"}
+    return {"metrics": results, "status": "within_control_resolution" if
+        all(v["status"] == "within_control_resolution" for row in results.values() for v in row.values()) else "unresolved"}
+
+
+def main(args):
+    if args == ["self-test"]:
+        assert interval([1.0] * 21, [1.0] * 21) == (0.0, 0.0)
+        low, high = interval([1.0] * 21, [1.2] * 21)
+        assert low > 0.0 and high > 0.0
+        print("TIMING-CONTROLS exact identity accepted; injected 20 percent slowdown unresolved")
+        return 0
+    if len(args) == 4 and args[0] == "calibrate":
+        report = calibrate(args[1], args[2])
+    elif len(args) == 7 and args[0] == "compare":
+        report = compare(json.loads(Path(args[1]).read_text()), *args[2:6])
+    else:
+        raise SystemExit(__doc__)
+    Path(args[-1]).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(report.get("status", "calibration recorded"))
+    return 1 if report.get("status") == "unresolved" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -1,0 +1,4 @@
+API-PRESERVATION case=ws_derived type=Float64 output=false rank=0 digests=65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364
+API-PRESERVATION case=ws_derived type=Float64 output=true rank=0 digests=65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364
+API-PRESERVATION COMPLETE backend=cpu rank=0
+wall=84.12 s

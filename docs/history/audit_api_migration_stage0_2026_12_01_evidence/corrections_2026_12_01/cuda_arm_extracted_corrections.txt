@@ -1,0 +1,34 @@
+start 2026-12-01T21:22:51Z HEAD=7e0b74a7ae34df7b37de01f72410b231a8fd0009 instrument=becbba6cbac8423c readme=d09f6c01fbd8a15f live-before=0
+=== extracted: CUDA-requiring validation scripts run in the gate's CUDA arm (legacy.jl) ===
+    profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)
+    profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks
+    CUDA arm: 24 scripts, 4 at a time
+    profiling/machine_description_parity.jl: exit 0, 50.9 s
+    validation/api_migration_preservation.jl: exit 0, 90.2 s
+    validation/beam_optics_interface_consistency.jl: exit 0, 14.1 s
+    profiling/crab_cavity_noise_backends.jl: exit 0, 108.9 s
+    profiling/benchmark_strong_strong_pic.jl: exit 0, 111.4 s
+    validation/high_energy_weakstrong_limit.jl: exit 0, 62.6 s
+    validation/moment_observer_backend_consistency.jl: exit 0, 13.5 s
+    validation/eic_emittance_benchmark.jl: exit 0, 80.9 s
+    validation/lattice_cells.jl: exit 0, 112.7 s
+    validation/particle_tunes_consistency.jl: exit 0, 54.3 s
+    validation/api_migration_ramp_preservation.jl: exit 0, 202.9 s
+    validation/near_round_gaussian_transition.jl: exit 0, 72.2 s
+    validation/pic_option_consistency.jl: exit 0, 79.6 s
+    validation/soft_gaussian_pic_comparison.jl: exit 0, 62.3 s
+    validation/phase_space_reset_consistency.jl: exit 0, 104.2 s
+    validation/strong_strong_observer_plan_consistency.jl: exit 0, 41.5 s
+    validation/strong_strong_gaussian_backend_consistency.jl: exit 0, 69.6 s
+    validation/public_configuration_effectiveness.jl: exit 0, 145.4 s
+    validation/strong_strong_diagnostics_benchmark.jl: exit 0, 82.5 s
+    validation/strong_strong_pic_cache_backend_consistency.jl: exit 0, 79.8 s
+    validation/strong_strong_pic_extreme_benchmark.jl: exit 0, 86.1 s
+    validation/strong_strong_spectral_comparison.jl: exit 0, 84.0 s
+    validation/tracking_context_policy_consistency.jl: exit 0, 45.0 s
+    validation/tracking_backend_consistency.jl: exit 0, 153.3 s
+    CUDA arm wall time: 555.9 s for 24 scripts (4 at a time; their own times sum to 2008.0 s)
+Test Summary:                                                | Pass  Total     Time
+CUDA-requiring validation scripts run in the gate's CUDA arm |  247    247  9m16.7s
+=== extracted run finished; failed blocks: 0 ===
+exit=0 end 2026-12-01T21:32:17Z

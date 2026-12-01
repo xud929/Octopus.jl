@@ -1,0 +1,128 @@
+{
+  "cases": [],
+  "compiled_absent_on_both": 0,
+  "configuration_differences_allowed": false,
+  "configuration_status": "exact",
+  "empty": false,
+  "exit_code": 1,
+  "extra": [],
+  "missing": [
+    "ws_derived_Float64_bare_rank0.toml"
+  ],
+  "new_timings": {},
+  "old_timings": {},
+  "physics_status": "different",
+  "provenance": {
+    "new": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu4",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "4",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "84fb4522ef8942ab1d4637732cee289dc3daaccfdcb3eb4a83e948096490627a",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/cmpwork/c/missing"
+    },
+    "non_physics_outputs": [
+      "execution",
+      "machine"
+    ],
+    "old": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu4",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "4",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "84fb4522ef8942ab1d4637732cee289dc3daaccfdcb3eb4a83e948096490627a",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/s0corr/cmpwork/c/one"
+    },
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare.py",
+      "sha256": "a69773d2b7cb78f336806db67240ec974305e02c109441d12b1b41ec6adc51b4"
+    },
+    "volatile_receipt_fields": [
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "scans",
+        "reason": "number of progress-loop scans, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_calls",
+        "reason": "number of blocking waits, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_ns",
+        "reason": "nanoseconds spent waiting, a clock; set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "run_artifact_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "strong_strong_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "tracking_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      }
+    ]
+  },
+  "records_compared": 0,
+  "report_only": false,
+  "status": "different"
+}

@@ -1,0 +1,32 @@
+{
+  "baseline_cpu4": {
+    "records": 40,
+    "controls": 120,
+    "max_control_floor": 0.0
+  },
+  "baseline_cpu1": {
+    "records": 40,
+    "controls": 120,
+    "max_control_floor": 0.0
+  },
+  "baseline_cpu1pool1": {
+    "records": 40,
+    "controls": 120,
+    "max_control_floor": 0.0
+  },
+  "baseline_cuda": {
+    "records": 40,
+    "controls": 280,
+    "max_control_floor": 1.862645149230957e-09
+  },
+  "baseline_mpi2_resolved": {
+    "records": 80,
+    "controls": 240,
+    "max_control_floor": 0.0
+  },
+  "baseline_mpi3": {
+    "records": 120,
+    "controls": 360,
+    "max_control_floor": 0.0
+  }
+}

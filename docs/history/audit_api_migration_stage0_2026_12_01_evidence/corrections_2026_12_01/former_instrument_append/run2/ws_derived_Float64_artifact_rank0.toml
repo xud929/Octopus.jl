@@ -1,0 +1,457 @@
+case = "ws_derived"
+final_hashes = ["65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364"]
+initial_hashes = ["459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4"]
+next_turn = 3
+output = true
+precision = "Float64"
+turns = 3
+
+[[controls]]
+differences = [0.0]
+digests = ["65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364"]
+next_turn = 3
+repeat = 1
+split = true
+
+[[final_state]]
+E0 = 2.75e11
+charge = 1.0
+coordinate_type = "Float64"
+global_n = 257
+local_n = 257
+mc2 = 9.3827208943e8
+npart = 6.881e10
+npart_given = true
+r0 = 1.5346982640795809e-18
+
+    [final_state.reference]
+    E0 = 2.75e11
+    beta0 = 0.9999941794573495
+    charge = 1.0
+    gamma0 = 293.091953920384
+    mc2 = 9.3827208943e8
+    p0c = 2.749983993507711e11
+
+[[initial_state]]
+E0 = 2.75e11
+charge = 1.0
+coordinate_type = "Float64"
+global_n = 257
+local_n = 257
+mc2 = 9.3827208943e8
+npart = 6.881e10
+npart_given = true
+r0 = 1.5346982640795809e-18
+
+    [initial_state.reference]
+    E0 = 2.75e11
+    beta0 = 0.9999941794573495
+    charge = 1.0
+    gamma0 = 293.091953920384
+    mc2 = 9.3827208943e8
+    p0c = 2.749983993507711e11
+
+[[losses]]
+by_aperture = [21]
+dead = 21
+live = 236
+logged = 21
+names = ["scraper"]
+particles = 257
+unattributed = 0
+
+[outputs.execution]
+current_turn = [2, 2]
+elapsed = [2.782595616, 3.179252684]
+machine_sha256 = ["3e5546a44a92dcb8fa27372e55be674a534b0ed7c31046189afe20d95c2c1a9d", "3e5546a44a92dcb8fa27372e55be674a534b0ed7c31046189afe20d95c2c1a9d"]
+rng_method = ["philox", "philox"]
+rng_seed = [0x075bcd15, 0x075bcd15]
+start_turn = [0, 0]
+turns = [3, 3]
+
+[outputs.losses]
+aperture_counts = [21]
+aperture_names = ["scraper"]
+aperture_s = [0.125]
+element_id = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+particle_id = [7.0, 18.0, 21.0, 35.0, 42.0, 51.0, 55.0, 61.0, 93.0, 96.0, 112.0, 134.0, 140.0, 142.0, 151.0, 162.0, 188.0, 219.0, 221.0, 237.0, 249.0]
+px = [0.0002925373009497842, 6.303091131148518e-5, -0.0010075843881930946, 0.0006875233400187917, -0.00021073827200205087, -0.0004632638700873601, 0.0001885844068934858, -5.318116695511148e-5, -2.5321465713367725e-5, 0.00034593309489205047, 0.00051522304498539, 0.0004701763920608544, -0.0005349891726109767, 8.646276174911681e-5, 0.0006770179941260746, -0.0005765073530116985, -5.2845130779368956e-5, 0.0010078076796511824, -8.263519798017372e-5, 0.0009057776538451822, -0.0012480250857009605]
+py = [-5.880600476362479e-5, -7.725507737548582e-5, 0.00028098003702919634, 1.447277845863115e-5, -3.276657872380339e-5, 0.0001792135634774018, -0.00015212866927565992, 3.7486893376946964e-5, -3.661322500412699e-5, 0.00015740858949572908, -1.7574986155218664e-5, 0.00019472658643872619, -0.00021796011765384536, 6.843905481611931e-5, -0.0002524130221284575, 0.0003842347703465703, 0.00017675414830537104, 0.00014969606462172263, 3.758859866299206e-5, -0.00015331477471654576, 9.083346165485711e-5]
+pz = [0.0014488231345117489, 0.0008271925898603309, 8.964040398067803e-6, -0.0014974045056251547, 0.0005176060978738532, -0.00013243429379588813, -0.0036428182841863567, 0.00011925930108256818, -0.000706260000008908, -0.0007295965250093372, 0.0003318502056636839, 0.003945687680164168, 0.0030312162632095247, -0.0008258950127572646, -0.00015263334674107135, -0.004799607950082846, -0.0007461323664357555, -0.0018549211572161666, 0.0035931470687979193, -0.0019087568113800794, -0.0006351344941111282]
+summary = "nothing"
+turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 2.0, 0.0, 2.0, 0.0]
+x = [-0.0026169532723286713, -0.0024335322002866757, -0.0020066653052703202, 0.002221363228106222, 0.0020933936273681525, 0.0021281896957219093, -0.0020054569527832035, -0.00208911941517677, -0.0025827238330935766, -0.0024669067840040757, 0.002104465938151251, 0.0025330004395302842, 0.0024947025916725006, -0.002006265331850159, -0.0022750465005621167, -0.002009305427005961, 0.0022247048356794827, 0.00211866102643046, 0.0004485187824061234, 0.002383533378325565, 0.00206523842940996]
+y = [-0.000546827933696031, -0.0001335832339279522, 0.00026092477276535984, 0.000539769940627949, -0.00036565570659282987, 0.0004420746972609413, 0.000518814714644128, 1.976966269244599e-5, 0.00041593579749628774, 0.000619386783163366, -0.0013846545585437802, 0.0002072161256806116, -0.0003632549258107297, -0.00018594048325433642, -0.00023220808187112194, 0.0007112357603934183, -0.0003923516487243429, 0.0007169194429395957, -0.001962950674544496, 0.00013029764977280314, -0.0008764680817242545]
+z = [-0.003160835251642155, 0.01769491230871503, -0.0083584831114897, -0.00023792179785723128, -0.00042502439794196007, 0.014248908483990736, -0.0023719968003322353, -0.011839597794526455, 0.0019085117323151253, -0.013735665948494518, 0.0033165858545992958, 0.00801614791524471, 0.017868391358892604, -0.029267281111146196, 0.001561253183261671, 0.000448979769293901, -0.0013806804220703346, -0.03282176931856996, -0.0006012279958928551, -0.016267765046290752, -0.020055000090310783]
+
+[outputs.luminosity.strong_beam_1]
+turn = [0, 1, 2]
+value = [1.8893339282702876e27, 1.8196152631602416e27, 1.7424320221899012e27]
+
+[outputs.moments.beam1]
+m000001 = [-2.3126158458522743e-5, -2.8022215446030134e-5, 3.942573461045549e-6]
+m000002 = [3.813656196572515e-6, 3.845804962242168e-6, 3.8036842018537633e-6]
+m000010 = [-5.259343354377113e-5, 0.0001037826340597738, 0.00036677305466383664]
+m000011 = [-1.8629088843536604e-6, -1.9309232005672405e-6, -2.4689969298773743e-6]
+m000020 = [0.0002516727633639379, 0.00024990906770892, 0.0002485025063388054]
+m000100 = [-8.4088702639492e-7, -1.7475105174419398e-6, -4.084510665721485e-6]
+m000101 = [-5.185042184058605e-9, -2.5080978002996745e-9, 7.795989018094686e-9]
+m000110 = [2.574038318811111e-7, 2.52575902786666e-7, 2.4959914724122767e-7]
+m000200 = [1.620692422518759e-8, 1.610104829357096e-8, 1.52232109276906e-8]
+m001000 = [1.3920366518061424e-5, 1.2507647345720379e-5, 3.750462401191359e-6]
+m001001 = [-5.4480464679998643e-8, -5.9268743551047025e-8, -3.8487943175982085e-8]
+m001010 = [5.178105397745988e-7, 7.199008304995959e-7, 1.0168463219622618e-6]
+m001100 = [1.3080941546356774e-8, 1.525505218201602e-8, 1.585118164237394e-8]
+m002000 = [2.188266926412606e-7, 2.2360015008906928e-7, 2.3034880547093184e-7]
+m010000 = [7.887794605630643e-7, -1.659404183894384e-7, -5.708982982693172e-6]
+m010001 = [-9.977238619858269e-8, -9.172644832349908e-8, -7.994866700113147e-8]
+m010010 = [-1.351876624271401e-6, -1.3846434432493474e-6, -1.2077029913425016e-6]
+m010100 = [-1.5799420914659607e-8, -1.3750048985171032e-8, -1.0739629805002828e-8]
+m011000 = [-2.210713850667073e-8, -2.5529266454667326e-8, -2.8866706756459355e-8]
+m020000 = [2.282401625380746e-7, 2.1478684103208188e-7, 1.9067057154701349e-7]
+m100000 = [-7.2934897966907905e-6, 2.7582498042196225e-6, 1.3941838704062318e-6]
+m100001 = [-8.89988909380138e-8, -1.325401583358212e-7, -1.7829890558739414e-7]
+m100010 = [1.491736175559132e-6, 9.190492868149113e-7, 9.092126215520072e-7]
+m100100 = [4.017144129950916e-9, 1.5540183937480042e-9, 3.702659054803001e-9]
+m101000 = [1.0854101704828114e-8, -1.1876054909941617e-9, -1.4791564629254383e-8]
+m110000 = [1.5709825555146883e-8, 5.148951761576955e-8, 5.615105361347798e-8]
+m200000 = [7.279560450516041e-7, 7.744391578257969e-7, 7.96401964156812e-7]
+s = 0.125
+turn = [0.0, 1.0, 2.0]
+
+    [outputs.moments.beam1.attrs]
+
+[[outputs.turn_modulation]]
+execution = 1
+state = "nothing"
+
+    [[outputs.turn_modulation.elements]]
+    beam = 1
+    element = "ThinCrabCavity"
+    first_turn = 0
+    turns = 3
+
+        [[outputs.turn_modulation.elements.slots]]
+        digest = 0x00
+        kind = "white"
+        length = 0
+        name = ""
+        octaves = 0
+        rng_id = 0x014051
+        series = [5.866323821089338e-5, -5.7121012394814624e-5, 4.873164059298326e-5]
+        sigma = 0.0001
+        slot = "phase_noise[1]"
+
+            [outputs.turn_modulation.elements.slots.nominal]
+            phase = 0.1
+            strengthX = 2.0e-5
+            strengthY = 0.0
+    [[outputs.turn_modulation.elements]]
+    beam = 1
+    element = "ThinRFCavity"
+    first_turn = 0
+    turns = 3
+
+        [[outputs.turn_modulation.elements.slots]]
+        digest = 0x00
+        kind = "white"
+        length = 0
+        name = ""
+        octaves = 0
+        rng_id = 0x014439
+        series = [-0.00012034052460775398, 6.308711416005932e-6, 0.00010396916014011146]
+        sigma = 0.0001
+        slot = "phase_noise"
+
+            [outputs.turn_modulation.elements.slots.nominal]
+            phase = 0.02
+            strength = 2.0e-7
+[[outputs.turn_modulation]]
+execution = 2
+state = "nothing"
+
+    [[outputs.turn_modulation.elements]]
+    beam = 1
+    element = "ThinCrabCavity"
+    first_turn = 0
+    turns = 3
+
+        [[outputs.turn_modulation.elements.slots]]
+        digest = 0x00
+        kind = "white"
+        length = 0
+        name = ""
+        octaves = 0
+        rng_id = 0x014051
+        series = [5.866323821089338e-5, -5.7121012394814624e-5, 4.873164059298326e-5]
+        sigma = 0.0001
+        slot = "phase_noise[1]"
+
+            [outputs.turn_modulation.elements.slots.nominal]
+            phase = 0.1
+            strengthX = 2.0e-5
+            strengthY = 0.0
+    [[outputs.turn_modulation.elements]]
+    beam = 1
+    element = "ThinRFCavity"
+    first_turn = 0
+    turns = 3
+
+        [[outputs.turn_modulation.elements.slots]]
+        digest = 0x00
+        kind = "white"
+        length = 0
+        name = ""
+        octaves = 0
+        rng_id = 0x014439
+        series = [-0.00012034052460775398, 6.308711416005932e-6, 0.00010396916014011146]
+        sigma = 0.0001
+        slot = "phase_noise"
+
+            [outputs.turn_modulation.elements.slots.nominal]
+            phase = 0.02
+            strength = 2.0e-7
+
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "run_artifact_output"
+
+    [receipts.values]
+    append = true
+    artifact = "/tmp/claude-320114/api_migration/s0corr/r13_unfixed/ws_derived_Float64_artifact_rank0.h5"
+    capacity = 64
+    continued = true
+    execution = 2
+    machine_recorded = "snapshot"
+    machine_snapshot = true
+    record_turn_modulation = true
+    recording = true
+    storage = "file"
+    task = "TrackingTask"
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_output"
+
+    [receipts.values]
+    artifact = "/tmp/claude-320114/api_migration/s0corr/r13_unfixed/ws_derived_Float64_artifact_rank0.h5"
+    channels = ["strong_beam_1"]
+    loss_report = false
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_turn_timing"
+
+    [receipts.values]
+    fast_path = false
+    record_turn_times = false
+    turns = 3
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "turn_modulation"
+
+    [receipts.values]
+    first_turn = 0
+    turns = 3
+
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinCrabCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014051
+            sigma = 0.0001
+            slot = "phase_noise[1]"
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinRFCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014439
+            sigma = 0.0001
+            slot = "phase_noise"
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_line_binding"
+
+    [receipts.values]
+    accelerating_cavities = 0
+    apertures = 1
+    circumference = 0.125
+    collision_markers = 0
+    loss_record = true
+    loss_rows = true
+    rf_cavities = 1
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "strong_beam_scale"
+
+    [receipts.values]
+    n_macro = 257
+
+        [[receipts.values.elements]]
+        charge = -1.0
+        element = "ip"
+        form = "physics"
+        kbb = -9.00789458182559e-10
+        kind = "gaussian_strong_beam"
+        klum = 4.605986108949416e19
+        npart = 1.7203e11
+
+        [receipts.values.weak]
+        E0 = 2.75e11
+        charge = 1.0
+        mc2 = 9.3827208943e8
+        npart = 6.881e10
+        npart_given = true
+        r0 = 1.5346982640795809e-18
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "tracking_luminosity_route"
+
+    [receipts.values]
+    beams = 1
+    luminosity_tracking = "isolated"
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "isolated_tracking"
+
+    [receipts.values]
+    element = "GaussianStrongBeam"
+    stream = "default"
+    turn = 0
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 64
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "hook_schedule"
+
+    [receipts.values]
+    active = true
+    kind = "observer"
+    observer = "MomentObserver"
+    schedule = "AlwaysSchedule"
+    turn = 0
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "observer_output"
+
+    [receipts.values]
+    capacity = 64
+    moments = 27
+    name = "beam1"
+    observer = "MomentObserver"
+    turn = 0
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "isolated_tracking"
+
+    [receipts.values]
+    element = "GaussianStrongBeam"
+    stream = "default"
+    turn = 1
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 64
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "hook_schedule"
+
+    [receipts.values]
+    active = true
+    kind = "observer"
+    observer = "MomentObserver"
+    schedule = "AlwaysSchedule"
+    turn = 1
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "observer_output"
+
+    [receipts.values]
+    capacity = 64
+    moments = 27
+    name = "beam1"
+    observer = "MomentObserver"
+    turn = 1
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 4
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "isolated_tracking"
+
+    [receipts.values]
+    element = "GaussianStrongBeam"
+    stream = "default"
+    turn = 2
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "cpu_logical_workers"
+
+    [receipts.values]
+    pool_threads = 4
+    workers = 64
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "hook_schedule"
+
+    [receipts.values]
+    active = true
+    kind = "observer"
+    observer = "MomentObserver"
+    schedule = "AlwaysSchedule"
+    turn = 2
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "observer_output"
+
+    [receipts.values]
+    capacity = 64
+    moments = 27
+    name = "beam1"
+    observer = "MomentObserver"
+    turn = 2
+[[receipts]]
+backend = "CPUThreadsBackend"
+consumer = "multi_process_collective"
+
+    [receipts.values]
+    bytes = 1512
+    count = 189
+    kind = "gather_rows"
+    nranks = 1

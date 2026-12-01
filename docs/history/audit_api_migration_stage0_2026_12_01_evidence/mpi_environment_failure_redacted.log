@@ -1,0 +1,202 @@
+PrecompilingPrecompiling packages...
+ packages...
+    CUDACore Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/CUDACore/mcKyc_OmnzV.ji.pidfile)
+  45977.1 ms  ✓ CUDACore
+   3906.9 ms  ✓ CUDACore → SpecialFunctionsExt
+  55496.6 ms  ✓ CUDACore
+    CUDACoreExt Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/CUDACoreExt/9UhIc_OmnzV.ji.pidfile)
+  14514.3 ms  ✓ AcceleratedKernels → CUDACoreExt
+   5331.2 ms  ✓ CUDACore → SpecialFunctionsExt
+   5325.3 ms  ✓ cuFFT
+  11065.9 ms  ✓ AcceleratedKernels → CUDACoreExt
+    cuRAND Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/cuRAND/VLzXk_OmnzV.ji.pidfile)
+    CUPTI Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/CUPTI/OuEGu_OmnzV.ji.pidfile)
+    NVML Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/NVML/P9TkG_OmnzV.ji.pidfile)
+    cuSPARSE Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/cuSPARSE/Dbmja_OmnzV.ji.pidfile)
+    cuBLAS Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/cuBLAS/EI0St_OmnzV.ji.pidfile)
+   6235.5 ms  ✓ cuRAND
+   6943.1 ms  ✓ NVML
+   8273.8 ms  ✓ CUPTI
+   9599.2 ms  ✓ cuSPARSE
+   5473.2 ms  ✓ cuFFT
+  11829.4 ms  ✓ cuBLAS
+  11372.6 ms  ✓ cuSPARSE
+  11376.1 ms  ✓ NVML
+  11380.2 ms  ✓ CUPTI
+  11420.3 ms  ✓ cuRAND
+    CUDATools Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/CUDATools/v1A2g_OmnzV.ji.pidfile)
+  14761.6 ms  ✓ cuBLAS
+    cuSOLVER Being precompiled by another process (pid: 2133783, pidfile: /home/cfsd/dxu/.julia/compiled/v1.12/cuSOLVER/oYUMB_OmnzV.ji.pidfile)
+  10169.7 ms  ✓ cuSOLVER
+  22838.3 ms  ✓ CUDATools
+  12047.0 ms  ✓ cuSOLVER
+   6749.3 ms  ✓ CUDA
+  21992.7 ms  ✓ CUDATools
+Info Given Octopus was explicitly requested, output will be shown live 
+ERROR: LoadError: ArgumentError: Package Octopus does not have TOML in its dependencies:
+- You may have a partially installed environment. Try `Pkg.instantiate()`
+  to ensure all packages in the environment are installed.
+- Or, if you have Octopus checked out for development and have
+  added TOML as a dependency but haven't updated your primary
+  environment's manifest file, try `Pkg.resolve()`.
+- Otherwise you may need to report an issue with Octopus
+Stacktrace:
+  [1] macro expansion
+    @ ./loading.jl:2406 [inlined]
+  [2] macro expansion
+    @ ./lock.jl:376 [inlined]
+  [3] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2386
+  [4] require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2362
+  [5] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:9
+  [6] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [7] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing)
+    @ Base ./loading.jl:3024
+  [8] top-level scope
+    @ stdin:5
+  [9] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [10] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+ [11] include_string
+    @ ./loading.jl:2880 [inlined]
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:315
+ [13] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:1
+in expression starting at stdin:5
+              ✗ Octopus
+  12 dependencies successfully precompiled in 106 seconds. 151 already precompiled.
+
+ERROR: LoadError: The following 1 direct dependency failed to precompile:
+
+Octopus 
+
+Failed to precompile Octopus [badbaa64-7004-4ad4-8ce5-525483dccda7] to "/home/cfsd/dxu/.julia/compiled/v1.12/Octopus/jl_8fjbpy".
+ERROR: LoadError: ArgumentError: Package Octopus does not have TOML in its dependencies:
+- You may have a partially installed environment. Try `Pkg.instantiate()`
+  to ensure all packages in the environment are installed.
+- Or, if you have Octopus checked out for development and have
+  added TOML as a dependency but haven't updated your primary
+  environment's manifest file, try `Pkg.resolve()`.
+- Otherwise you may need to report an issue with Octopus
+Stacktrace:
+  [1] macro expansion
+    @ ./loading.jl:2406 [inlined]
+  [2] macro expansion
+    @ ./lock.jl:376 [inlined]
+  [3] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2386
+  [4] require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2362
+  [5] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:9
+  [6] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [7] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing)
+    @ Base ./loading.jl:3024
+  [8] top-level scope
+    @ stdin:5
+  [9] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [10] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+ [11] include_string
+    @ ./loading.jl:2880 [inlined]
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:315
+ [13] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:1
+in expression starting at stdin:
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:25
+   6638.7 ms  ✓ CUDA
+Info Given Octopus was explicitly requested, output will be shown live 
+ERROR: LoadError: ArgumentError: Package Octopus does not have TOML in its dependencies:
+- You may have a partially installed environment. Try `Pkg.instantiate()`
+  to ensure all packages in the environment are installed.
+- Or, if you have Octopus checked out for development and have
+  added TOML as a dependency but haven't updated your primary
+  environment's manifest file, try `Pkg.resolve()`.
+- Otherwise you may need to report an issue with Octopus
+Stacktrace:
+  [1] macro expansion
+    @ ./loading.jl:2406 [inlined]
+  [2] macro expansion
+    @ ./lock.jl:376 [inlined]
+  [3] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2386
+  [4] require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2362
+  [5] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:9
+  [6] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [7] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing)
+    @ Base ./loading.jl:3024
+  [8] top-level scope
+    @ stdin:5
+  [9] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [10] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+ [11] include_string
+    @ ./loading.jl:2880 [inlined]
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:315
+ [13] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:1
+in expression starting at stdin:5
+              ✗ Octopus
+  12 dependencies successfully precompiled in 114 seconds. 151 already precompiled.
+
+ERROR: LoadError: The following 1 direct dependency failed to precompile:
+
+Octopus 
+
+Failed to precompile Octopus [badbaa64-7004-4ad4-8ce5-525483dccda7] to "/home/cfsd/dxu/.julia/compiled/v1.12/Octopus/jl_J8NdUE".
+ERROR: LoadError: ArgumentError: Package Octopus does not have TOML in its dependencies:
+- You may have a partially installed environment. Try `Pkg.instantiate()`
+  to ensure all packages in the environment are installed.
+- Or, if you have Octopus checked out for development and have
+  added TOML as a dependency but haven't updated your primary
+  environment's manifest file, try `Pkg.resolve()`.
+- Otherwise you may need to report an issue with Octopus
+Stacktrace:
+  [1] macro expansion
+    @ ./loading.jl:2406 [inlined]
+  [2] macro expansion
+    @ ./lock.jl:376 [inlined]
+  [3] __require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2386
+  [4] require(into::Module, mod::Symbol)
+    @ Base ./loading.jl:2362
+  [5] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:9
+  [6] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [7] include_package_for_output(pkg::Base.PkgId, input::String, depot_path::Vector{String}, dl_load_path::Vector{String}, load_path::Vector{String}, concrete_deps::Vector{Pair{Base.PkgId, UInt128}}, source::Nothing)
+    @ Base ./loading.jl:3024
+  [8] top-level scope
+    @ stdin:5
+  [9] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+ [10] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+ [11] include_string
+    @ ./loading.jl:2880 [inlined]
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:315
+ [13] _start()
+    @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl:1
+in expression starting at stdin:
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_preservation.jl:25
+┌ Error: The MPI process failed
+[launcher process/environment dump redacted; nonzero process exit preserved above]
+└ @ Main none:7

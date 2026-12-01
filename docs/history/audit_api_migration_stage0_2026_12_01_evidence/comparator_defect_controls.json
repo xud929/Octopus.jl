@@ -1,0 +1,14 @@
+{
+  "coordinate_defect": {
+    "exit_code": 1,
+    "status": "different"
+  },
+  "turn_defect": {
+    "exit_code": 1,
+    "status": "different"
+  },
+  "missing_case_defect": {
+    "exit_code": 1,
+    "status": "different"
+  }
+}

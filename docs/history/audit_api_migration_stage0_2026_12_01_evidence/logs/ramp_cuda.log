@@ -1,0 +1,133 @@
+API-RAMP case=boundary type=Float32 flat=true split_exact=true digest=049f7552d0a9ce6a0e31399cd166c97c0609060f9fa5e5c0636460b31bd38ec7
+API-RAMP case=boundary type=Float32 flat=false split_exact=true digest=885c23f1e8b107352ddc2e8910db5854c2b8e3d09c8254bc4f393d885180edf3
+API-RAMP case=ring type=Float32 flat=true split_exact=true digest=ee05c208cbfb04b68229ffda1148933f7654829ffef4e8acded79a181d435d0c
+API-RAMP case=ring type=Float32 flat=false split_exact=true digest=67fbc103722725572de8209dfe3daa6c3798f30b9cf9d175ed21173023c1c1d7
+API-RAMP case=weak_derived type=Float32 flat=true split_exact=true digest=724ea3fd862f1d69da9294c52765125b12acdb5350e47899e70d5817b40a666b
+API-RAMP case=weak_derived type=Float32 flat=false split_exact=true digest=6630b0b211ba2e7ed30ac73b0a617c4061a941190243938be6b080ec630213ed
+API-RAMP case=two_noise type=Float32 flat=true starting_tree_refusal=true before_mutation=true
+API-RAMP case=two_noise type=Float32 flat=false starting_tree_refusal=true before_mutation=true
+API-RAMP case=large type=Float32 flat=true split_exact=true digest=4eee1ff3cf5c7aab106833cee4172b89e7b0bb1c821a7b0c79a3de53f265a3bf
+API-RAMP case=large type=Float32 flat=false split_exact=true digest=066a16b5d0660b431b3846de094bdedbbf1026689d3541abb82317599c7ccf03
+API-RAMP case=boundary type=Float64 flat=true split_exact=true digest=5ea0074008b0d21dc0a008e1807c4b8aa93dbc08b4272a2704d88933695bec9f
+API-RAMP case=boundary type=Float64 flat=false split_exact=true digest=572e775b77827d4527dec2eb289c654b3480222677802cec5dc7478df082254d
+API-RAMP case=ring type=Float64 flat=true split_exact=true digest=7a5d6c707be9698c4c8db1193daabd4a339f0f7d5193d4643dd91b51e9f77ce1
+API-RAMP case=ring type=Float64 flat=false split_exact=true digest=8dff53f79cb8c8dabdebe8416d4e1b5a9f25a958f35aa8bf9fc47907642c081e
+API-RAMP case=weak_derived type=Float64 flat=true split_exact=true digest=0527ea81899983510138663affd51c611dfbdb3dafd9ef874d1c62f66d7d7dc4
+API-RAMP case=weak_derived type=Float64 flat=false split_exact=true digest=1d87633a7dc3b889c8b1e44b2aa5fe7866d69c42a8556ba5726c1cd6cb17ed4c
+API-RAMP case=two_noise type=Float64 flat=true starting_tree_refusal=true before_mutation=true
+API-RAMP case=two_noise type=Float64 flat=false starting_tree_refusal=true before_mutation=true
+API-RAMP case=large type=Float64 flat=true split_exact=true digest=3898f8d3272fc45a7c2461302f092930062f93c9024b4ab394a7bed2cf616a88
+API-RAMP case=large type=Float64 flat=false split_exact=true digest=f017285d0220ea97b4e5839472af05c0362a901ea796b168983c9fdc43e9825e
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program (turns 0 to 6); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+API-RAMP-PRESERVATION COMPLETE

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_timing.py", line 178, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ^^^^^^^^^^^^^^^^^^
+  File "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_timing.py", line 163, in main
+    assert result.returncode!=0, "control arms with different actual placement were accepted"
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: control arms with different actual placement were accepted

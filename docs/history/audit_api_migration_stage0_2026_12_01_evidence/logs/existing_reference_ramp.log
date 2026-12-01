@@ -1,0 +1,41 @@
+┌ Warning: the ReferenceRamp "validation" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 10000); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "validation" steps nothing in this window: turns 0 to 1999 reach no change of its program (turns 0 to 10000); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "fodo" steps nothing in this window: turns 0 to 0 reach no change of its program (turns 0 to 10000); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+┌ Warning: the ReferenceRamp "fodo" steps nothing in this window: turns 0 to 1999 reach no change of its program (turns 0 to 10000); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:469
+reference ramp validation (docs/theory/reference_ramp.md, section 4): F16 ring, C = 100.0 m, alpha_c = 0.2, h = 1, V = 200000.0 V, dE = 100000.0 eV per turn, 10000 turns, windows of 2000
+
+target 2: nu_s per window against the linearised map at the window's mid-turn energy (phi = phi_s = 0.5235987755982989 rad)
+| window (turns) | E0 mid [GeV] | eta mid | nu_s measured | nu_s predicted | ratio |
+|---|---|---|---|---|---|
+| 0-1999 | 2.6000 | 0.0698 | 9.191396e-04 | 9.222243e-04 | 0.99666 |
+| 2000-3999 | 2.8000 | 0.0877 | 9.794190e-04 | 9.862813e-04 | 0.99304 |
+| 4000-5999 | 3.0000 | 0.1022 | 1.018387e-03 | 1.020169e-03 | 0.99825 |
+| 6000-7999 | 3.2000 | 0.1140 | 1.038478e-03 | 1.036673e-03 | 1.00174 |
+| 8000-9999 | 3.4000 | 0.1238 | 1.046288e-03 | 1.042536e-03 | 1.00360 |
+worst |ratio - 1| = 6.96e-03 (tolerance 1e-2); knob at the end 3.500000e+09 eV (program's last entry 3.500000e+09)
+
+target 3a: the synchronous particle over the full ramp: max |z| = 4.165e-12 m, final |delta| = 1.064e-15 (tolerance 1e-9 each)
+
+target 3b: phi = 0 held; the bucket centre z1 = C asin(dE/qV)/(2 pi h) = 8.333333333333334 m; a particle launched at z1 + 0.5 m
+| window (turns) | mean z [m] | mean z / z1 | z range [m] |
+|---|---|---|---|
+| 0-1999 | 8.29909 | 0.99589 | 7.8119 .. 8.8511 |
+| 2000-3999 | 8.33301 | 0.99996 | 7.7951 .. 8.8716 |
+| 4000-5999 | 8.34107 | 1.00093 | 7.7861 .. 8.8823 |
+| 6000-7999 | 8.35020 | 1.00202 | 7.7812 .. 8.8881 |
+| 8000-9999 | 8.35759 | 1.00291 | 7.7790 .. 8.8917 |
+worst |mean z / z1 - 1| = 4.11e-03 (tolerance 1e-2)
+
+the per-turn recompile (one particle, one thread, 2,000 turns, the program stepping every turn against a flat program):
+| line | s/turn, stepping | s/turn, flat | overhead per step [s] |
+|---|---|---|---|
+| F16 ring (4 entries) | 6.369e-05 | 2.589e-06 | 6.110e-05 |
+| 40-cell FODO + cavity (162 entries) | 5.048e-03 | 4.714e-04 | 4.577e-03 |
+
+reference ramp validation passed
+written: result/api_migration_2026_12_01/existing_reference_ramp/reference_ramp_validation.txt
+API-EXISTING-DRIVER COMPLETE validation/reference_ramp.jl

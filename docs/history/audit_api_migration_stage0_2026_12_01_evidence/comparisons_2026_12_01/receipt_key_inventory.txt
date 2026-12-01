@@ -1,0 +1,222 @@
+360 main-run records over 6 arms: baseline_cpu4, baseline_cpu1, baseline_cpu1pool1, baseline_cuda, baseline_mpi2_resolved, baseline_mpi3
+cpu_logical_workers: 7392 receipts
+    pool_threads: 2 distinct; 1, 4
+    workers: 7 distinct; 1, 2, 3, 32
+cuda_device: 40 receipts
+    device: 1 distinct; 0
+cuda_fused_launch: 216 receipts
+    blocks: 2 distinct; 10, 9
+    particles: 2 distinct; 1025, 1153
+    requested_blocks: 1 distinct; 'auto'
+    stream: 2 distinct; 'default', 'explicit'
+    threads: 1 distinct; 128
+cuda_gaussian_algorithm: 24 receipts
+    batch_mode: 1 distinct; 'wavefront'
+    include_sigma_xy: 1 distinct; False
+    virtual_drift: 1 distinct; 'HirataParaxialDrift'
+cuda_gaussian_moment_launch: 1464 receipts
+    blocks: 2 distinct; 1, 2
+    items: 19 distinct; 1, 306, 308, 314
+    resolved_by: 1 distinct; 'fixed_for_reproducibility'
+    threads: 1 distinct; 256
+cuda_pic_algorithm: 48 receipts
+    batch_mode: 1 distinct; 'wavefront'
+    cuda_async: 1 distinct; True
+    cuda_batch_fft: 1 distinct; True
+    cuda_indexed_wavefront: 1 distinct; True
+    cuda_wavefront_fft: 1 distinct; True
+    detailed_timing: 1 distinct; False
+cuda_pic_launch: 3048 receipts
+    family: 7 distinct; 'deposition', 'field', 'gather_scatter', 'green'
+    threads: 1 distinct; 128
+cuda_strong_strong_launch: 480 receipts
+    blocks: 3 distinct; 1, 3, 4
+    items: 10 distinct; 2, 28, 384, 390
+    requested_blocks: 1 distinct; 'auto'
+    resolved_by: 1 distinct; 'particle_coverage'
+    threads: 1 distinct; 128
+cuda_weak_strong_launch: 24 receipts
+    blocks: 1 distinct; 9
+    element: 1 distinct; 'gaussian'
+    requested_blocks: 1 distinct; 'auto'
+    resolved_by: 1 distinct; 'particle_coverage'
+    stream: 1 distinct; 'default'
+    threads: 1 distinct; 128
+gaussian_pair_schedule: 216 receipts
+    batch_mode: 1 distinct; 'wavefront'
+    batches: 1 distinct; 5
+    pairs: 1 distinct; 9
+    requested: 1 distinct; 'wavefront'
+    widest_batch: 1 distinct; 3
+hook_schedule: 972 receipts
+    active: 1 distinct; True
+    kind: 1 distinct; 'observer'
+    observer: 1 distinct; 'MomentObserver'
+    schedule: 1 distinct; 'AlwaysSchedule'
+    turn: 3 distinct; 0, 1, 2
+isolated_tracking: 108 receipts
+    element: 1 distinct; 'GaussianStrongBeam'
+    stream: 1 distinct; 'default'
+    turn: 3 distinct; 0, 1, 2
+multi_process_collective: 79604 receipts
+    bytes: 114 distinct; 0, 11656, 12, 120
+    count: 74 distinct; 0, 1, 10, 12
+    kind: 17 distinct; 'allmax', 'allminmax', 'allsum', 'exchange_columns'
+    nranks: 3 distinct; 1, 2, 3
+multi_process_communicator: 200 receipts
+    chunk_aligned: 2 distinct; False, True
+    nranks: 2 distinct; 2, 3
+    rank: 3 distinct; 0, 1, 2
+    requested_ranks: 2 distinct; 2, 3
+    resolved_by: 1 distinct; 'mpi_communicator'
+    shard: 2 distinct; 'balanced', 'chunk_aligned'
+    threads: 1 distinct; 4
+observer_output: 972 receipts
+    capacity: 1 distinct; 64
+    moments: 1 distinct; 27
+    name: 2 distinct; 'beam1', 'beam2'
+    observer: 1 distinct; 'MomentObserver'
+    turn: 3 distinct; 0, 1, 2
+pic_luminosity_schedule: 972 receipts
+    evaluated: 1 distinct; True
+    schedule: 1 distinct; 'every_turn'
+    turn: 3 distinct; 0, 1, 2
+pic_pair_schedule: 432 receipts
+    batch_mode: 1 distinct; 'wavefront'
+    batches: 1 distinct; 5
+    exchange: 2 distinct; 'none', 'sliced'
+    inner_workers: 2 distinct; 1, 4
+    pair_workers: 2 distinct; 1, 3
+    pairs: 1 distinct; 9
+    ranks: 3 distinct; 1, 2, 3
+    requested: 1 distinct; 'wavefront'
+    schedule: 2 distinct; 'batched', 'none'
+    widest_batch: 1 distinct; 3
+pic_slice_exchange: 240 receipts
+    batches_in_flight_max: 1 distinct; 1
+    cross_batch_starts: 1 distinct; 0
+    high_planes: 1 distinct; 0
+    lum_received: 2 distinct; 12, 6
+    lum_sent: 2 distinct; 6, 9
+    max_in_flight: 1 distinct; 3
+    messages: 5 distinct; 30, 33, 36, 42
+    pairs_coordinated: 2 distinct; 3, 6
+    partials_received: 4 distinct; 12, 16, 18, 8
+    partials_sent: 2 distinct; 12, 18
+    planes_solved: 4 distinct; 12, 16, 18, 8
+    potentials_received: 2 distinct; 12, 18
+    potentials_sent: 4 distinct; 12, 16, 18, 8
+    ranks: 2 distinct; 2, 3
+    scans: 1 distinct; 0
+    schedule: 1 distinct; 'batched'
+    wait_calls: 1 distinct; 0
+    wait_ns: 1 distinct; 0
+pic_slice_layout: 480 receipts
+    beam: 2 distinct; 1, 2
+    groups: 1 distinct; [1, 1, 1]
+    migrated_in: 23 distinct; 306, 308, 314, 317
+    migrated_out: 22 distinct; 313, 314, 315, 316
+    ranks: 2 distinct; 2, 3
+run_artifact_output: 180 receipts
+    append: 1 distinct; True
+    artifact: 180 distinct; '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2...
+    capacity: 1 distinct; 64
+    continued: 2 distinct; 'nothing', False
+    execution: 2 distinct; 'nothing', 1
+    machine_recorded: 2 distinct; 'nothing', 'snapshot'
+    machine_snapshot: 1 distinct; True
+    record_turn_modulation: 1 distinct; True
+    recording: 1 distinct; True
+    storage: 1 distinct; 'file'
+    task: 2 distinct; 'StrongStrongTask', 'TrackingTask'
+solver_runtime: 864 receipts
+    configuration: 12 distinct; {'backend_configurations': [], 'batch_mode': 'wavefront',..., {'backend_configurations': [], 'batch_mode': 'wavefront',..., {'backend_configurations': [], 'batch_mode': 'wavefront',..., {'backend_configurations': [], 'batch_mode': 'wavefront',...
+    solver: 4 distinct; 'GaussianPICPoissonSolver', 'GaussianPoissonSolver', 'PICPoissonSolver', 'SpectralPoissonSolver'
+spectral_box_coverage: 462 receipts
+    box: 10 distinct; [0.00683238310739398, 0.00683238310739398], [0.006832384038716555, 0.006832384038716555], [0.006895576603710651, 0.006895576603710651], [0.006895577535033226, 0.006895577535033226]
+    dropped_fraction: 218 distinct; 1.0168117592762307e-08, 1.0221091068890921e-07, 1.0296432586765554e-08, 1.0477378964424133e-08
+    event: 1 distinct; 'clipped_charge'
+    nsource: 18 distinct; 306, 308, 314, 317
+    scope: 1 distinct; 'per_solve'
+spectral_luminosity_schedule: 324 receipts
+    evaluated: 1 distinct; True
+    schedule: 1 distinct; 'every_turn'
+    turn: 3 distinct; 0, 1, 2
+spectral_pair_schedule: 216 receipts
+    batch_mode: 2 distinct; 'sequential', 'wavefront'
+    batches: 2 distinct; 0, 5
+    exchange: 2 distinct; 'none', 'sliced'
+    pairs: 1 distinct; 9
+    ranks: 3 distinct; 1, 2, 3
+    requested: 1 distinct; 'wavefront'
+    schedule: 2 distinct; 'batched', 'none'
+    widest_batch: 2 distinct; 0, 3
+spectral_slice_exchange: 120 receipts
+    lum_received: 2 distinct; 12, 6
+    lum_sent: 2 distinct; 6, 9
+    messages: 3 distinct; 11, 13, 19
+    pairs_coordinated: 2 distinct; 3, 6
+    partials_received: 2 distinct; 12, 18
+    partials_sent: 2 distinct; 12, 18
+    payloads_received: 2 distinct; 12, 18
+    payloads_sent: 2 distinct; 12, 18
+    planes_solved: 2 distinct; 12, 18
+    ranks: 2 distinct; 2, 3
+    schedule: 1 distinct; 'batched'
+spectral_slice_layout: 240 receipts
+    beam: 2 distinct; 1, 2
+    groups: 1 distinct; [1, 1, 1]
+    migrated_in: 23 distinct; 306, 308, 314, 317
+    migrated_out: 22 distinct; 313, 314, 315, 316
+    ranks: 2 distinct; 2, 3
+strong_beam_scale: 72 receipts
+    elements: 4 distinct; [{'charge': 'nothing', 'element': 'ip', 'form': 'explicit..., [{'charge': 'nothing', 'element': 'ip', 'form': 'explicit..., [{'charge': -1.0, 'element': 'ip', 'form': 'physics', 'kb..., [{'charge': -1.0, 'element': 'ip', 'form': 'physics', 'kb...
+    n_macro: 1 distinct; 1025
+    weak: 2 distinct; {'E0': 275000000000.0, 'charge': 1.0, 'mc2': 938272089.43..., {'E0': 275000000512.0, 'charge': 1.0, 'mc2': 938272064.0,...
+strong_strong_collision: 864 receipts
+    kbb1: 5 distinct; 'nothing', -1e-08, -9.007894430368424e-10, -9.00789458182559e-10
+    kbb2: 5 distinct; 'nothing', -2.0000000233721948e-07, -2e-07, -9.788003296762326e-09
+    solver: 4 distinct; 'GaussianPICPoissonSolver', 'GaussianPoissonSolver', 'PICPoissonSolver', 'SpectralPoissonSolver'
+    turn: 3 distinct; 0, 1, 2
+strong_strong_diagnostics: 288 receipts
+    cache_stats: 1 distinct; True
+    memory_log_every: 1 distinct; 0
+    nvtx: 1 distinct; False
+    pic_timing: 1 distinct; False
+    pic_timing_detail: 1 distinct; False
+    record_turn_times: 1 distinct; False
+strong_strong_line_binding: 576 receipts
+    accelerating_cavities: 1 distinct; 0
+    apertures: 2 distinct; 0, 1
+    beam: 2 distinct; 1, 2
+    circumference: 1 distinct; 0.125
+    collision_markers: 1 distinct; 1
+    loss_record: 2 distinct; False, True
+    loss_rows: 2 distinct; False, True
+    rf_cavities: 1 distinct; 1
+strong_strong_output: 288 receipts
+    artifact: 145 distinct; '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2...
+    channels: 2 distinct; 'nothing', ['ip']
+tracking_line_binding: 72 receipts
+    accelerating_cavities: 1 distinct; 0
+    apertures: 1 distinct; 1
+    circumference: 1 distinct; 0.125
+    collision_markers: 1 distinct; 0
+    loss_record: 1 distinct; True
+    loss_rows: 2 distinct; False, True
+    rf_cavities: 1 distinct; 1
+tracking_luminosity_route: 36 receipts
+    beams: 1 distinct; 1
+    luminosity_tracking: 1 distinct; 'isolated'
+tracking_output: 72 receipts
+    artifact: 37 distinct; '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2..., '/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2...
+    channels: 2 distinct; 'nothing', ['strong_beam_1']
+    loss_report: 1 distinct; False
+tracking_turn_timing: 72 receipts
+    fast_path: 2 distinct; False, True
+    record_turn_times: 1 distinct; False
+    turns: 1 distinct; 3
+turn_modulation: 360 receipts
+    elements: 4 distinct; [{'beam': 1, 'element': 'ThinCrabCavity', 'slots': [{'dig..., [{'beam': 1, 'element': 'ThinCrabCavity', 'slots': [{'dig..., [{'beam': 1, 'element': 'ThinCrabCavity', 'slots': [{'dig..., [{'beam': 1, 'element': 'ThinCrabCavity', 'slots': [{'dig...
+    first_turn: 1 distinct; 0
+    turns: 1 distinct; 3

@@ -36,7 +36,8 @@ duplicate derivations. (`knob_control.md` above is also a design note; it
 predates this folder and stays top-level because `AGENTS.md` links it.)
 
 - [`api_reference_and_task_interfaces.md`](design/api_reference_and_task_interfaces.md) —
-  agreed 2026-11-30, implementation pending: keyword constructors, composition
+  agreed 2026-11-30; implementation authorized 2026-12-01, stage 0 in
+  [its record](history/audit_api_migration_stage0_2026_12_01.md): keyword constructors, composition
   placeholders, lattice identity, emittance inputs, one live beam reference,
   attached default beams, explicit task selection and reuse of `TurnModulated`.
   Staged numerical/performance preservation checks distinguish the existing
@@ -907,15 +908,39 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/audit_madx_translation_2026_11_29_unit_reports -->
 <!-- indexed-wholesale: history/audit_madx_translation_2026_11_29_evidence -->
 <!-- indexed-wholesale: history/audit_madx_runtime_2026_11_30_unit_reports -->
+<!-- indexed-wholesale: history/audit_api_migration_stage0_2026_12_01_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`audit_api_migration_stage0_2026_12_01.md`](history/audit_api_migration_stage0_2026_12_01.md) —
+  stage 0 of the API migration: the implementation-start source, the
+  preservation, ramp, acceleration, existing-driver and timing instruments,
+  the environment, the executed baselines with their controls and limits,
+  the two confirmed starting-tree defects assigned to stage 6, and the
+  review's corrections of 2026-12-01 (the instrument's policy rule, controls'
+  initial state and fresh records; the comparator's compiled, receipt and
+  provenance coverage, with the archived arms re-judged and re-compared);
+  [evidence inventory and reproduction](history/audit_api_migration_stage0_2026_12_01_evidence/README.md).
+- [`audit_api_migration_stage0_review_2026_12_01.md`](history/audit_api_migration_stage0_review_2026_12_01.md) —
+  the independent neighbour review of stage 0 that the design's stage
+  acceptance requires, by a separate Claude Fable 5.1 agent: thirteen leads
+  (five Moderate, eight Minor, none Critical or Major), its phase-2 Julia
+  reproductions (R1-1 narrowed, R1-3 reproduced with corrected specifics) and
+  the coordinator's dispositions: ten fixed or documented by the stage-0
+  corrections batch, the evidence's forced add checked by the closing commit's
+  tracked count, two deferred to a `todo.md` row by the owner ruling of
+  2026-12-01.
+- [`api_migration_handoff_2026_12_01.md`](history/api_migration_handoff_2026_12_01.md) —
+  the saved restart status after the Codex session stopped during stage 0:
+  the completed baselines, the failed stage-0 fast lane (unindexed evidence),
+  the open findings, the owner's Claude model roles and the resume sequence;
+  it owns the campaign status that the evidence's state files predate.
 - [`audit_api_reference_and_task_design_2026_11_30.md`](history/audit_api_reference_and_task_design_2026_11_30.md) —
   scoped design investigation, constructor/radiation probes and staged API
-  migration constraints; implementation remains future work.
+  migration constraints; implementation began 2026-12-01 (the stage-0 entries above).
 - [`audit_madx_observer_integration_2026_11_30.md`](history/audit_madx_observer_integration_2026_11_30.md) —
   nominal hook-entry discovery versus indefinite tuple aliases, executing
   observer/scale/composition checkpoint and final gate_04 authority; unit

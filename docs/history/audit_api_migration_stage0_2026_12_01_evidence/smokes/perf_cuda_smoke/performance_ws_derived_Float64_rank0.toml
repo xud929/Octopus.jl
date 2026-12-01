@@ -1,0 +1,232 @@
+case = "ws_derived"
+n = 257
+precision = "Float64"
+turns = 2
+
+[compile_and_bind]
+bytes = 1133807512
+compile_seconds = 6.783540623
+seconds = 6.787762413
+
+[construction]
+bytes = 1037225176
+compile_seconds = 11.178132127
+seconds = 11.735894347
+
+[device_profile]
+kernel_launches = 6
+memcpy_bytes = 216
+memcpy_events = 11
+
+    [device_profile.events]
+    block = ["missing", "CUDACore.CuDim3(0x00000080, 0x00000001, 0x00000001)", "missing", "missing", "missing", "missing", "CUDACore.CuDim3(0x00000080, 0x00000001, 0x00000001)", "CUDACore.CuDim3(0x00000120, 0x00000001, 0x00000001)", "missing", "CUDACore.CuDim3(0x00000080, 0x00000001, 0x00000001)", "missing", "missing", "missing", "missing", "CUDACore.CuDim3(0x00000080, 0x00000001, 0x00000001)", "CUDACore.CuDim3(0x00000120, 0x00000001, 0x00000001)", "missing"]
+    context = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    details = ["missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing", "missing"]
+    device = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    grid = ["missing", "CUDACore.CuDim3(0x00000003, 0x00000001, 0x00000001)", "missing", "missing", "missing", "missing", "CUDACore.CuDim3(0x00000003, 0x00000001, 0x00000001)", "CUDACore.CuDim3(0x00000001, 0x00000001, 0x00000001)", "missing", "CUDACore.CuDim3(0x00000003, 0x00000001, 0x00000001)", "missing", "missing", "missing", "missing", "CUDACore.CuDim3(0x00000003, 0x00000001, 0x00000001)", "CUDACore.CuDim3(0x00000001, 0x00000001, 0x00000001)", "missing"]
+    id = [14, 49, 53, 57, 61, 65, 69, 80, 168, 183, 187, 191, 195, 199, 203, 214, 390]
+    local_mem = ["missing", {thread = 0, total = 159252480}, "missing", "missing", "missing", "missing", {thread = 0, total = 76677120}, {thread = 0, total = 76677120}, "missing", {thread = 0, total = 159252480}, "missing", "missing", "missing", "missing", {thread = 0, total = 76677120}, {thread = 0, total = 76677120}, "missing"]
+    name = ["[copy pageable to device memory]", "cuda_track_kernel_(Phase6DRep<CuDeviceArray<Float64, 1, 1>>, Tuple<LatticeMagnet<Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false>, ThinCrabCavity<2, Symplectic6DMap, Float64>, ThinRFCavity<Symplectic6DMap, Float64>, Linear6D<Symplectic6DMap, Float64>, LumpedRad<Radiation6DMap, Float64>>, Int64, TrackingContext)", "[copy pageable to device memory]", "[copy pageable to device memory]", "[copy pageable to device memory]", "[copy pageable to device memory]", "cuda_track_gaussian_strong_beam_kernel_(Phase6DRep<CuDeviceArray<Float64, 1, 1>>, CuDeviceArray<Float64, 1, 1>, Int64, Int64, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, void, void, Val<false>, StrongTransverseMoments<Float64, false>, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, HirataParaxialDrift)", "partial_mapreduce_grid(identity, add_sum, Float64, CartesianIndices<1, Tuple<OneTo<Int64>>>, CartesianIndices<1, Tuple<OneTo<Int64>>>, Val<true>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>)", "[copy device to pageable memory]", "cuda_track_kernel_(Phase6DRep<CuDeviceArray<Float64, 1, 1>>, Tuple<LatticeMagnet<Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false>, ThinCrabCavity<2, Symplectic6DMap, Float64>, ThinRFCavity<Symplectic6DMap, Float64>, Linear6D<Symplectic6DMap, Float64>, LumpedRad<Radiation6DMap, Float64>>, Int64, TrackingContext)", "[copy pageable to device memory]", "[copy pageable to device memory]", "[copy pageable to device memory]", "[copy pageable to device memory]", "cuda_track_gaussian_strong_beam_kernel_(Phase6DRep<CuDeviceArray<Float64, 1, 1>>, CuDeviceArray<Float64, 1, 1>, Int64, Int64, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>, void, void, Val<false>, StrongTransverseMoments<Float64, false>, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, Float64, HirataParaxialDrift)", "partial_mapreduce_grid(identity, add_sum, Float64, CartesianIndices<1, Tuple<OneTo<Int64>>>, CartesianIndices<1, Tuple<OneTo<Int64>>>, Val<true>, CuDeviceArray<Float64, 1, 1>, CuDeviceArray<Float64, 1, 1>)", "[copy device to pageable memory]"]
+    registers = ["missing", 216, "missing", "missing", "missing", "missing", 166, 38, "missing", 216, "missing", "missing", "missing", "missing", 166, 38, "missing"]
+    shared_mem = ["missing", {dynamic = 0, static = 0}, "missing", "missing", "missing", "missing", {dynamic = 0, static = 0}, {dynamic = 0, static = 256}, "missing", {dynamic = 0, static = 0}, "missing", "missing", "missing", "missing", {dynamic = 0, static = 0}, {dynamic = 0, static = 256}, "missing"]
+    size = [8, "missing", 24, 24, 24, 24, "missing", "missing", 8, "missing", 24, 24, 24, 24, "missing", "missing", 8]
+    start = [1.7961097304703884e9, 1.796109730492805e9, 1.7961097304928405e9, 1.7961097304928453e9, 1.79610973049285e9, 1.796109730492854e9, 1.7961097304928734e9, 1.7961097304929397e9, 1.7961097304929569e9, 1.796109730492984e9, 1.7961097304930196e9, 1.7961097304930208e9, 1.796109730493022e9, 1.7961097304930232e9, 1.7961097304930246e9, 1.7961097304930909e9, 1.7961097304931004e9]
+    stop = [1.7961097304703887e9, 1.7961097304928393e9, 1.7961097304928408e9, 1.7961097304928455e9, 1.7961097304928505e9, 1.7961097304928544e9, 1.7961097304929392e9, 1.7961097304929419e9, 1.796109730492958e9, 1.7961097304930186e9, 1.7961097304930198e9, 1.7961097304930212e9, 1.7961097304930222e9, 1.7961097304930234e9, 1.7961097304930904e9, 1.7961097304930928e9, 1.7961097304931014e9]
+    stream = [13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]
+
+[first_execution_after_bind]
+bytes = 1588722568
+compile_seconds = 13.542022372
+seconds = 17.133907763
+
+[[fresh_rows]]
+repeat = 1
+
+    [fresh_rows.measurement]
+    digests = ["6677ee6a12a5803fe38bac886741890547026f53cad6a60006ef0157d4b26643"]
+
+        [fresh_rows.measurement.compile_and_bind]
+        bytes = 166824
+        compile_seconds = 0.0
+        seconds = 0.000716061
+
+        [fresh_rows.measurement.construction]
+        bytes = 118288
+        compile_seconds = 0.0
+        seconds = 0.000865806
+
+        [fresh_rows.measurement.first_execution_after_bind]
+        bytes = 50336
+        compile_seconds = 0.0
+        seconds = 0.000287147
+[[fresh_rows]]
+repeat = 2
+
+    [fresh_rows.measurement]
+    digests = ["6677ee6a12a5803fe38bac886741890547026f53cad6a60006ef0157d4b26643"]
+
+        [fresh_rows.measurement.compile_and_bind]
+        bytes = 166824
+        compile_seconds = 0.0
+        seconds = 0.00077833
+
+        [fresh_rows.measurement.construction]
+        bytes = 118288
+        compile_seconds = 0.0
+        seconds = 0.00093648
+
+        [fresh_rows.measurement.first_execution_after_bind]
+        bytes = 50336
+        compile_seconds = 0.0
+        seconds = 0.000302386
+
+[[receipts]]
+backend = "CUDABackend"
+consumer = "cuda_device"
+
+    [receipts.values]
+    device = 0
+[[receipts]]
+backend = "CUDABackend"
+consumer = "tracking_output"
+
+    [receipts.values]
+    artifact = "nothing"
+    channels = "nothing"
+    loss_report = false
+[[receipts]]
+backend = "CUDABackend"
+consumer = "tracking_turn_timing"
+
+    [receipts.values]
+    fast_path = true
+    record_turn_times = false
+    turns = 2
+[[receipts]]
+backend = "CUDABackend"
+consumer = "turn_modulation"
+
+    [receipts.values]
+    first_turn = 0
+    turns = 2
+
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinCrabCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014051
+            sigma = 0.0001
+            slot = "phase_noise[1]"
+        [[receipts.values.elements]]
+        beam = 1
+        element = "ThinRFCavity"
+
+            [[receipts.values.elements.slots]]
+            digest = 0x00
+            kind = "white"
+            length = 0
+            name = ""
+            octaves = 0
+            rng_id = 0x014439
+            sigma = 0.0001
+            slot = "phase_noise"
+[[receipts]]
+backend = "CUDABackend"
+consumer = "tracking_line_binding"
+
+    [receipts.values]
+    accelerating_cavities = 0
+    apertures = 0
+    circumference = 0.125
+    collision_markers = 0
+    loss_record = false
+    loss_rows = false
+    rf_cavities = 1
+[[receipts]]
+backend = "CUDABackend"
+consumer = "strong_beam_scale"
+
+    [receipts.values]
+    n_macro = 257
+
+        [[receipts.values.elements]]
+        charge = -1.0
+        element = "ip"
+        form = "physics"
+        kbb = -9.00789458182559e-10
+        kind = "gaussian_strong_beam"
+        klum = 4.605986108949416e19
+        npart = 1.7203e11
+
+        [receipts.values.weak]
+        E0 = 2.75e11
+        charge = 1.0
+        mc2 = 9.3827208943e8
+        npart = 6.881e10
+        npart_given = true
+        r0 = 1.5346982640795809e-18
+[[receipts]]
+backend = "CUDABackend"
+consumer = "cuda_fused_launch"
+
+    [receipts.values]
+    blocks = 3
+    particles = 257
+    requested_blocks = "auto"
+    stream = "default"
+    threads = 128
+[[receipts]]
+backend = "CUDABackend"
+consumer = "cuda_weak_strong_launch"
+
+    [receipts.values]
+    blocks = 3
+    element = "gaussian"
+    requested_blocks = "auto"
+    resolved_by = "particle_coverage"
+    stream = "default"
+    threads = 128
+[[receipts]]
+backend = "CUDABackend"
+consumer = "cuda_fused_launch"
+
+    [receipts.values]
+    blocks = 3
+    particles = 257
+    requested_blocks = "auto"
+    stream = "default"
+    threads = 128
+[[receipts]]
+backend = "CUDABackend"
+consumer = "cuda_weak_strong_launch"
+
+    [receipts.values]
+    blocks = 3
+    element = "gaussian"
+    requested_blocks = "auto"
+    resolved_by = "particle_coverage"
+    stream = "default"
+    threads = 128
+
+[[rows]]
+bytes = 62416
+cache_bytes = 11587
+compile_seconds = 0.0
+digests = ["1e8d32aebe40a98b671f2ff5d9f9581010a2fc027e90f10907829b6dc963a26e"]
+gctime = 0.0
+repeat = 1
+seconds = 0.000290011
+[[rows]]
+bytes = 62416
+cache_bytes = 11587
+compile_seconds = 0.0
+digests = ["1e8d32aebe40a98b671f2ff5d9f9581010a2fc027e90f10907829b6dc963a26e"]
+gctime = 0.0
+repeat = 2
+seconds = 0.000386663

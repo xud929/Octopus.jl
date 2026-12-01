@@ -1,0 +1,45 @@
+judge sha256 9a7dad2ccb59e88fd4e8d23f7ca1daaa2a761ef2c59d6ec2f17aadc652e3545f
+baseline_cpu4: 40 records, requested threads 4, process threads 4, driver 2593bb2d; (workers, pool_threads): count {(1, 4): 144, (2, 4): 192, (3, 4): 72, (4, 4): 648, (6, 4): 24, (64, 4): 12}
+baseline_cpu1: 40 records, requested threads 1, process threads 4, driver 2593bb2d; (workers, pool_threads): count {(1, 4): 576, (2, 4): 48, (4, 4): 48, (6, 4): 24, (64, 4): 12}
+baseline_cpu1pool1: 40 records, requested threads 1, process threads 1, driver 93a4223d; (workers, pool_threads): count {(1, 1): 576, (2, 1): 48, (4, 1): 48, (6, 1): 24, (64, 1): 12}
+
+== baseline_cpu4 judged under threads=4, counterfactual baseline_cpu1 as q=1: honest request; counterfactual consumed 1
+   new rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+   old rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+
+== baseline_cpu4 judged under threads=4, counterfactual baseline_cpu1pool1 as q=1: honest request; counterfactual consumed 1 in a one-thread pool
+   new rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+   old rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+
+== baseline_cpu1 judged under threads=1, counterfactual baseline_cpu4 as q=4: honest request; counterfactual consumed 4
+   new rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+   old rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+
+== baseline_cpu1pool1 judged under threads=1, counterfactual baseline_cpu4 as q=4: honest request; counterfactual consumed 4
+   new rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+   old rule: pass 40/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 8/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 8/8)
+
+== baseline_cpu4 judged under threads=1, counterfactual baseline_cpu4 as q=2: wrong request, policy ignored: counterfactual (q = p + 1 = 2) consumed 4 as well
+   new rule: pass 0/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 0/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   old rule: pass 24/40 (GaussianPICPoissonSolver 8/8, GaussianPoissonSolver 0/8, PICPoissonSolver 8/8, SpectralPoissonSolver 8/8, weak-strong 0/8)
+   new-rule refusals: 40 x no receipt moved with the policy: no consumer read it
+
+== baseline_cpu1 judged under threads=4, counterfactual baseline_cpu1pool1 as q=3: wrong request, policy ignored: counterfactual (q = 3) consumed 1, an independent arm
+   new rule: pass 0/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 0/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   old rule: pass 8/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 8/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   new-rule refusals: 40 x no receipt moved with the policy: no consumer read it
+
+== baseline_cpu1 judged under threads=4, counterfactual baseline_cpu1 as q=3: wrong request, policy ignored: counterfactual (q = 3) consumed 1, the arm itself
+   new rule: pass 0/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 0/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   old rule: pass 8/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 8/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   new-rule refusals: 40 x no receipt moved with the policy: no consumer read it
+
+== baseline_cpu1pool1 judged under threads=4, counterfactual baseline_cpu1 as q=3: wrong request, policy ignored: counterfactual (q = 3) consumed 1, an independent arm
+   new rule: pass 0/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 0/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   old rule: pass 8/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 8/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   new-rule refusals: 40 x no receipt moved with the policy: no consumer read it
+
+== baseline_cpu1pool1 judged under threads=4, counterfactual baseline_cpu1pool1 as q=3: wrong request, policy ignored: counterfactual (q = 3) consumed 1, the arm itself
+   new rule: pass 0/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 0/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   old rule: pass 8/40 (GaussianPICPoissonSolver 0/8, GaussianPoissonSolver 8/8, PICPoissonSolver 0/8, SpectralPoissonSolver 0/8, weak-strong 0/8)
+   new-rule refusals: 40 x no receipt moved with the policy: no consumer read it

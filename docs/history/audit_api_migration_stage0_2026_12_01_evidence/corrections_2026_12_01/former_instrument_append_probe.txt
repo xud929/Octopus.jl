@@ -1,0 +1,11 @@
+bare: final digests run1 ['65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364'] run2 ['65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364']; records identical True
+artifact: final digests run1 ['65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364'] run2 ['65695f290fec2039e3fe79ca9c086a6facd10fa23f76a559043122808199d364']; records identical False
+   outputs.execution.current_turn: run1 [2] run2 [2, 2]
+   outputs.execution.start_turn: run1 [0] run2 [0, 0]
+   outputs.execution.turns: run1 [3] run2 [3, 3]
+   outputs.turn_modulation entries: run1 1 run2 2
+   outputs.losses equal: True
+   outputs.luminosity equal: True
+   outputs.moments equal: True
+   run1 run_artifact_output receipt: append True, continued False, execution 1
+   run2 run_artifact_output receipt: append True, continued True, execution 2
