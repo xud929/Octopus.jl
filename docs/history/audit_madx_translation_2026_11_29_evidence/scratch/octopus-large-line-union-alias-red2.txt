@@ -1,0 +1,43 @@
+ERROR: Some tests did not pass: 8 passed, 3 failed, 0 errored, 0 broken.
+Large host plans preserve value-based eligibility and aliased storage: Test Failed at none:233
+  Expression: rep.x == [sum(1:n), sum(n + 1:2n)]
+   Evaluated: [16384.0, 16512.0] == [8256, 24640]
+
+Stacktrace:
+ [1] top-level scope
+   @ none:217
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:233 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large host plans preserve value-based eligibility and aliased storage: Test Failed at none:242
+  Expression: shared == [0.01]
+   Evaluated: [0.0] == [0.01]
+
+Stacktrace:
+ [1] top-level scope
+   @ none:217
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:242 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large host plans preserve value-based eligibility and aliased storage: Test Failed at none:255
+  Expression: (only(plans)).values.strategy === :scalar_host
+   Evaluated: elementwise === scalar_host
+
+Stacktrace:
+ [1] top-level scope
+   @ none:217
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:255 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                         | Pass  Fail  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |    8     3     11  5.9s
+RNG of the outermost testset: Random.Xoshiro(0x8fcc6e5352ba86ca, 0x02d4c8130b12a678, 0x5b5420402c866938, 0xf5c7074b6df4d295, 0x19609add54444a5d)

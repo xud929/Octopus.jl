@@ -1,0 +1,14 @@
+input	status	native_placements	source_files	survey_rows	circumference_m	diagnostics	message
+/cfs/ad/dxu/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq	PASS	5446	1	5446	3834.0041609160494	709	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/au-inj/hsr.madx	PASS	4705	19	4705	3833.8442061481564	970	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-inj/hsr.madx	PASS	4705	19	4705	3833.8442061481564	968	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.madx	PASS	4469	19	4469	3833.7878443298437	929	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/au-inj/hsr.madx	PASS	4469	19	4469	3833.7878443298437	924	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/p-inj/hsr.madx	PASS	4469	19	4469	3833.7878443298437	923	
+/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx	EXPECTED SOURCE ERROR	0	0	0	0	0	/tmp/octopus-madx-hsr-20261129/EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx:1:1: undefined LINE or element ir12_lo

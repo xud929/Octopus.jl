@@ -436,6 +436,8 @@ over the element tuple, so it costs the hot path nothing.
 """
 _requires_tracking_context(elem) = false
 _requires_tracking_context(elems::Tuple) = any(_requires_tracking_context, elems)
+Base.@nospecializeinfer _requires_tracking_context(@nospecialize(elems::_LongHostTuple)) =
+    _any_host_bounded(_requires_tracking_context, elems)
 _requires_tracking_context(::Aperture{F,M,<:LossRecord}) where {F,M} = true
 # The wrappers forward ctx to their inner op (F13), so the requirement must
 # look through them too: without these, a recording aperture — or a

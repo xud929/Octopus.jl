@@ -1,0 +1,22 @@
+ERROR: LoadError: ArgumentError: function sinpi is not in the knob operator whitelist
+Stacktrace:
+ [1] _lower_knob(ex::Expr)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:252
+ [2] _lower_knob(ex::Expr)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:263
+ [3] (::Octopus.var"#from#_activate_symbolics_adapter!##3"{Module})(x::Expr)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/symbolic.jl:365
+ [4] (::Octopus.var"#from#_activate_symbolics_adapter!##3"{Module})(x::Num)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/symbolic.jl:363
+ [5] knob_from_symbolic(x::Num)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/symbolic.jl:343
+ [6] top-level scope
+   @ /tmp/octopus-madx-symbolic-probe.jl:7
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/octopus-madx-symbolic-probe.jl:3
+SYMBOLIC sinc sinpi(var"mdx_symbolic.x") / (π*var"mdx_symbolic.x")

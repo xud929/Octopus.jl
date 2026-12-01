@@ -107,6 +107,10 @@ include("lattice/saved_data.jl")
 include("lattice/files.jl")
 include("lattice/tools.jl")
 include("lattice/elements_macro.jl")
+# Standalone MAD-X source translation: parser and semantic/physics converter,
+# followed by native Julia emission; no external accelerator-code dependency.
+include("lattice/madx_parser.jl")
+include("lattice/madx_translate.jl")
 
 # Particle/beam representations and backend tracking kernels.
 include("beam/Beam.jl")

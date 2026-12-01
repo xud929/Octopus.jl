@@ -1,0 +1,6 @@
+CURRENT admitted (seconds = 0.000660505, bytes = 3040000, bytes_per_call = 1520.0, seconds_per_call = 3.302525e-7)
+CURRENT track (seconds = 0.0022767, bytes = 3520000, bytes_per_call = 1760.0, seconds_per_call = 1.13835e-6)
+CURRENT execute (seconds = 0.017215963, bytes = 46560512, bytes_per_call = 23280.256, seconds_per_call = 8.6079815e-6)
+BASELINE admitted (seconds = 0.000286461, bytes = 0, bytes_per_call = 0.0, seconds_per_call = 1.432305e-7)
+BASELINE track (seconds = 0.001875911, bytes = 480000, bytes_per_call = 240.0, seconds_per_call = 9.379555e-7)
+BASELINE execute (seconds = 0.015569208, bytes = 36784256, bytes_per_call = 18392.128, seconds_per_call = 7.784604e-6)

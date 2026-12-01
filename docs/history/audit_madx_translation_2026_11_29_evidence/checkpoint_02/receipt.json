@@ -1,0 +1,40 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(test_args=[\"lane=fast\", \"only=madx_ptc,large_lattice_execution\"], julia_args=[\"--threads=4\"])"
+  ],
+  "completed": true,
+  "elapsed_seconds": 283.3178583830595,
+  "exit_code": 0,
+  "finished_utc": "2026-11-30T07:02:10.613001+00:00",
+  "gate": false,
+  "lane": "fast",
+  "observations": [
+    "LANE SKIP [fast]: MAD-X source and emitted Julia agree with stored PTC tracking, survey and Twiss",
+    "=== FAST LANE: 1 heavyweight sections SKIPPED ===",
+    "  skipped: MAD-X source and emitted Julia agree with stored PTC tracking, survey and Twiss",
+    "=== ONLY madx_ptc,large_lattice_execution: 9 suite files NOT RUN ===",
+    "  not run: legacy.jl",
+    "  not run: artifact_observers.jl",
+    "  not run: strong_beam_scales.jl",
+    "  not run: machine_composition.jl",
+    "  not run: madx_geometry.jl",
+    "  not run: madx_expressions.jl",
+    "  not run: ptc_elements.jl",
+    "  not run: madx_translator.jl",
+    "  not run: madx_reference.jl"
+  ],
+  "passed": true,
+  "selected_files_banner_present": true,
+  "selection": [
+    "core",
+    "madx_ptc",
+    "large_lattice_execution"
+  ],
+  "skip_banner_present": true,
+  "started_utc": "2026-11-30T06:57:27.293890+00:00",
+  "threads": 4
+}

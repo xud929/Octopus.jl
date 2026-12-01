@@ -2040,6 +2040,7 @@ concrete solver/observer defined in Octopus is covered. Throws an
 function validate_configuration_metadata()
     errors = String[]
     append!(errors, _machine_description_metadata_errors())
+    append!(errors, _madx_translation_metadata_errors())
     append!(errors, _beam_initialization_metadata_errors())
     # Completeness by TYPE TREE, not hand list. The U3-4 repair totalized the
     # solver and observer loops this way and stopped at them: policies and

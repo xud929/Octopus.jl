@@ -1,0 +1,4 @@
+"\n" comment_terminated=true
+"\r" comment_terminated=false
+"\u2028" comment_terminated=false
+"\u2029" comment_terminated=false

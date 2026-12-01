@@ -1,0 +1,41 @@
+PUBLIC_PROBE_BEGIN
+  9.435152 seconds (20.43 M allocations: 1004.016 MiB, 3.56% gc time, 98.75% compilation time)
+PUBLIC_TRANSLATED 5446
+  2.322258 seconds (7.07 M allocations: 343.969 MiB, 1.04% gc time, 99.44% compilation time)
+PUBLIC_TASK_BUILT
+STAGE entries
+ 53.739189 seconds (21.77 M allocations: 7.837 GiB, 0.85% gc time, 98.42% compilation time)
+STAGE physics
+  0.000529 seconds (9 allocations: 653.859 KiB)
+STAGE window
+  0.013606 seconds (19.58 k allocations: 1.958 MiB, 93.55% compilation time)
+STAGE provenance
+  0.056122 seconds (41.34 k allocations: 2.881 MiB, 98.27% compilation time)
+STAGE tunes
+  0.570687 seconds (1.23 M allocations: 61.271 MiB, 99.81% compilation time)
+STAGE reset
+  0.139397 seconds (366.67 k allocations: 21.345 MiB, 99.30% compilation time)
+STAGE execute
+ 11.610700 seconds (34.92 M allocations: 5.074 GiB, 5.97% gc time, 99.74% compilation time)
+STAGE matrix
+  4.150545 seconds (6.95 M allocations: 10.469 GiB, 11.23% gc time, 72.04% compilation time)
+STAGE analyzed
+ERROR: LoadError: ArgumentError: analyze: the scaled matrix is not symplectic: rule :row_ratio measured 38.15532014451811 above the tolerance 1.0 (Frobenius defect 1.6895395734023388e-13, row ratio 38.15532014451811); pass nonsymplectic = :flag to continue with a :degraded result
+Stacktrace:
+ [1] _analysis_symplectic_check(analysis::TwissDispersionAnalysis, Ms::Matrix{Float64}, input::@NamedTuple{form::Symbol, dimension::Int64, provenance::Union{Nothing, LinearizationProvenance}})
+   @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:982
+ [2] _analyze_matrix(analysis::TwissDispersionAnalysis, M::Matrix{Float64}, input::@NamedTuple{form::Symbol, dimension::Int64, provenance::Union{Nothing, LinearizationProvenance}})
+   @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:1698
+ [3] analyze(analysis::TwissDispersionAnalysis, lm::LinearizedMap)
+   @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:1797
+ [4] macro expansion
+   @ ./timing.jl:689 [inlined]
+ [5] top-level scope
+   @ /tmp/octopus-madx-public-large-stage-probe.jl:353
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/octopus-madx-public-large-stage-probe.jl:27

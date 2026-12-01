@@ -1,0 +1,9 @@
+configuration_metadata_passed = true
+cuda_active = true
+device = "CUDACore.CuDevice(0)"
+element_metadata_passed = true
+julia_version = "1.12.4"
+madx_effectiveness_metrics = "Dict{Symbol, Any}(:checked => 5, :errors => String[])"
+public_configuration_passed = true
+registry_sha256 = "3cdea11c1e5e942cd6d5879e0b71023bf4ee1713599f7f6c1456bcf2d26b0922"
+threads = 4

@@ -1,0 +1,33 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:1
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:1
+  Got exception outside of a @test
+  ArgumentError: operator sinc is not in the knob whitelist (*, +, -, /, ^, abs, acos, asin, atan, cbrt, cos, cosh, exp, inv, log, log10, max, min, sign, sin, sinh, sqrt, tan, tanh). Knob expressions are data, not programs; register a named pure function in the whitelist if a new operation is genuinely needed.
+  Stacktrace:
+    [1] _lower_knob(ex::Expr)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:253
+    [2] _lower_knob(ex::Expr)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:258
+    [3] _knob_expression_build(rhs::Expr)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:562
+    [4] knob_expression(text::String)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:886
+    [5] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [6] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [7] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:6 [inlined]
+    [8] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+    [9] top-level scope
+      @ none:1
+   [10] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [11] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:283
+   [12] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                              | Error  Total  Time
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity |     1      1  1.6s
+RNG of the outermost testset: Random.Xoshiro(0x33160db5ce0341f4, 0x9ae394c0093e508f, 0xdb7bc623540c2d1b, 0xcd684b8994d750d1, 0xeb05bb699fde4adf)

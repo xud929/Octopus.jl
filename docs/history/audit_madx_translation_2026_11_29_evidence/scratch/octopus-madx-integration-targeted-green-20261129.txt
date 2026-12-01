@@ -1,0 +1,52 @@
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+=== extracted: MAD-X source: emitted comments and constructor labels stay data (madx_translator.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+MAD-X source: emitted comments and constructor labels stay data |   21     21  10.9s
+=== extracted: MAD-X source: emitted Julia preserves a momentum-given reference (madx_translator.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+MAD-X source: emitted Julia preserves a momentum-given reference |    3      3  0.3s
+=== extracted: MAD-X source: emitted Julia preserves gamma and rigidity references (madx_translator.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: emitted Julia preserves gamma and rigidity references |    6      6  0.6s
+=== extracted: Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule (legacy.jl) ===
+cross-backend rounding classes of the registry examples (u ulp, b bitwise, - untouched):
+    aperture                  ------  bound=0
+    chromaticity_kick         uuuuu-  bound=8
+    corrector                 uuuuu-  bound=64
+    crab_cavity               uuuuuu  bound=128
+    crab_dispersion           u----u  bound=8
+    drift                     u-u-u-  bound=8
+    gaussian_strong_beam      uuuu-u  bound=64
+    hkicker                   -b-b--  bound=0
+    kicker                    -b-b--  bound=0
+    line                      uuuuu-  bound=32
+    linear6d                  ------  bound=0
+    lorentz_boost             uuubuu  bound=16384
+    lumped_radiation          bbbbbb  bound=0
+    marker                    ------  bound=0
+    momentum_dispersion       u---u-  bound=8
+    multipole                 uuuuu-  bound=32
+    octupole                  uuuuu-  bound=32
+    patch                     uuuuu-  bound=8
+    phase_space_reset         bbbbbb  bound=0
+    quadrupole                uuuuu-  bound=32
+    rev_lorentz_boost         uuubuu  bound=16384
+    rf_cavity                 u-u-uu  bound=64
+    sbend                     uuuuu-  bound=64
+    sextupole                 uuuuu-  bound=32
+    solenoid                  uuuuu-  bound=128
+    thin_accelerating_cavity  -b-buu  bound=128
+    thin_crab_cavity          -u-u-u  bound=8
+    thin_dipole               -b-b--  bound=0
+    thin_multipole            -u-u--  bound=4
+    thin_quadrupole           -b-b--  bound=0
+    thin_rf_cavity            ----uu  bound=8
+    thin_sextupole            -u-u--  bound=4
+    thin_strong_beam          uuuu-u  bound=8
+    vkicker                   -b-b--  bound=0
+    xy_coupling               uuuu--  bound=4
+Test Summary:                                                                                                                | Pass  Broken  Total   Time
+Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule |  139       2    141  42.5s
+=== extracted run finished; failed blocks: 0 ===

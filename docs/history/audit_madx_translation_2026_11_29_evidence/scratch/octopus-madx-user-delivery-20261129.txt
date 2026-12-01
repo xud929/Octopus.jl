@@ -1,0 +1,14 @@
+DELIVERY PASS esr.jl placements=5446
+DELIVERY PASS hsr/hi-2s/au-inj.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hiacc-100-10.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hiacc-275-10.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hidiv-100-05.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hidiv-100-10.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hidiv-275-10.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-hidiv-275-18.jl placements=4705
+DELIVERY PASS hsr/hi-2s/p-inj.jl placements=4705
+DELIVERY PASS hsr/hi-8s-2c/275-10-collision.jl placements=4469
+DELIVERY PASS hsr/hi-8s-2c/au-inj.jl placements=4469
+DELIVERY PASS hsr/hi-8s-2c/p-inj.jl placements=4469
+DELIVERY EXPECTED SOURCE ERROR EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx
+DELIVERY COMPLETE /cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129 translated=12 source_errors=1

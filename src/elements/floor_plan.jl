@@ -40,6 +40,11 @@ const _FP_IDENTITY = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
 @inline _fp_ry(a) = (cos(a), 0.0, sin(a), 0.0, 1.0, 0.0, -sin(a), 0.0, cos(a))
 @inline _fp_rz(a) = (cos(a), -sin(a), 0.0, sin(a), cos(a), 0.0, 0.0, 0.0, 1.0)
 
+# Survey reads descriptions before runtime compilation. Resolve each merged
+# geometry value at the boundary, as _placement_length already does for L.
+# Keep the Float64 conversion: floor frames deliberately do not carry duals.
+_floor_param(entry, key::Symbol) = Float64(_resolve_knob_param(getparam(entry, key, 0.0)))
+
 """
     _floor_step(entry) -> (d, R)
 
@@ -66,12 +71,12 @@ function _floor_step(entry)
     spec = entry isa LineEntry ? getfield(entry, :spec) : entry
     L = _placement_length(entry)
     if spec isa ElementSpec{:patch}
-        dx = Float64(getparam(entry, :dx, 0.0))
-        dy = Float64(getparam(entry, :dy, 0.0))
-        dz = Float64(getparam(entry, :dz, 0.0))
-        ax = Float64(getparam(entry, :angle_x, 0.0))
-        ay = Float64(getparam(entry, :angle_y, 0.0))
-        as = Float64(getparam(entry, :angle_s, 0.0))
+        dx = _floor_param(entry, :dx)
+        dy = _floor_param(entry, :dy)
+        dz = _floor_param(entry, :dz)
+        ax = _floor_param(entry, :angle_x)
+        ay = _floor_param(entry, :angle_y)
+        as = _floor_param(entry, :angle_s)
         R = _fp_transpose(_patch_rotation(Float64, ax, ay, as, _patch_madx(entry)))
         return _floor_roll(entry, (dx, dy, dz), R)
     end
@@ -89,7 +94,7 @@ end
 # drift, and a misaligned girder holding it tracked 1.0e-4 away from the one
 # holding the equivalent `angle_x=-0.1`).
 function _floor_roll(entry, d, R)
-    t = Float64(getparam(entry, :ref_tilt, 0.0))
+    t = _floor_param(entry, :ref_tilt)
     iszero(t) && return d, R
     rt = _fp_rz(t)
     return _fp_apply(rt, d), _fp_mul(rt, _fp_mul(R, _fp_transpose(rt)))
@@ -101,7 +106,7 @@ end
 # (arc length L/2 of the assembly) falls inside a member. Patches never
 # take the partial form: they are zero-length, so no interior point exists.
 function _floor_arc_step(entry, ell::Float64)
-    h = Float64(getparam(entry, :h, 0.0))
+    h = _floor_param(entry, :h)
     if !iszero(h) && !iszero(ell)
         # The arc's origin through the same cancellation-free helpers
         # `_survey_frame` and the drift use (lattice_magnets.jl), so a single
@@ -120,8 +125,9 @@ end
 
 The floor plan: global position and orientation at every element exit, from
 the initial frame `V = 0`, `W = I` (local `s` along global `+Z`), in MAD-X
-`SURVEY` conventions. Accepts a line spec, a `BeamLine`, or a tuple of
-specs/placements. A line spec goes through the same walk as a placed line,
+`SURVEY` conventions. Accepts a `Lattice`, a one-lattice `Machine`, a line
+spec, a `BeamLine`, or a tuple of specs/placements. Geometry knobs are read
+at each call. A line spec goes through the same walk as a placed line,
 so its own `ref_tilt` rolls the plan exactly as `compile_runtime` rolls its
 tracking map (until the 2026-10-18 audit `survey(line)` handed the entries
 to the walk and dropped the roll, F-127: exit positions 0.288 m apart from
@@ -167,7 +173,7 @@ function _survey_walk!(out, entry, V, W, s)
         # F-128, F-232). Misalignments and `tilt` on the sub-line stay
         # excluded: those are errors about the design frame this walk
         # computes.
-        psi = Float64(getparam(entry, :ref_tilt, 0.0))
+        psi = _floor_param(entry, :ref_tilt)
         iszero(psi) && return _survey_walk!(out, line_entries(spec), V, W, s)
         rt = _fp_rz(psi)
         V, W = _survey_walk!(out, line_entries(spec), V, _fp_mul(W, rt), s)
@@ -202,7 +208,7 @@ function _girder_flat_entries!(out, entries, Q=_FP_IDENTITY)
     for e in entries
         spec = e isa LineEntry ? getfield(e, :spec) : e
         if spec isa ElementSpec{:line}
-            psi = Float64(getparam(e, :ref_tilt, 0.0))
+            psi = _floor_param(e, :ref_tilt)
             Qs = iszero(psi) ? Q : _fp_mul(Q, _fp_rz(psi))
             _girder_flat_entries!(out, line_entries(spec), Qs)
         elseif spec isa AbstractElementSpec

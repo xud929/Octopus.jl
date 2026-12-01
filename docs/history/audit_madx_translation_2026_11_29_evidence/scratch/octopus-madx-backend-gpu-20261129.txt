@@ -1,0 +1,244 @@
+CPU/CPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 1.899140772666575e-14
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 1.9637069748057456e-15
+  max_allowed_ratio = 1.852497418002428e-5
+  max_component_rel_error = 6.129231630591673e-11
+  max_component_rel_scale = 5.8194450732521635e-6
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/CPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/GPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 3.5778626021578277e-16
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 3.577867169202165e-18
+  max_allowed_ratio = 3.575551240343254e-8
+  max_component_rel_error = 1.0985288251086833e-11
+  max_component_rel_scale = 3.098605789723402e-7
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/CPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+CPU/CPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 3780
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 8220
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 8220 of 12000 coordinate slots, compared 3780
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+CPU/GPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 3780
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 8220
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 8220 of 12000 coordinate slots, compared 3780
+
+Per-kind cross-backend rounding classes (CrossBackendRounding, src/track/Track.jl)
+  per coordinate: measured B (bitwise) or ulps of the coordinate's scale / declared u (ulp), b (bitwise), - (untouched)
+  linear6d                            x=2.0/u px=1.0/u y=1.0/u py=2.0/u z=1.0/u pz=2.0/u  bound=8
+  linear6d (particle tunes)           x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+  crab_dispersion                     x=1.0/u px=1.0/u y=1.0/u py=2.0/u z=B/- pz=1.0/u  bound=8
+  momentum_dispersion                 x=1.0/u px=2.0/u y=1.0/u py=2.0/u z=0.0/u pz=B/-  bound=8
+  xy_coupling                         x=1.0/u px=1.0/u y=1.0/u py=1.0/u z=B/- pz=B/-  bound=4
+  lorentz_boost                       x=1.0/u px=1312.0/u y=B/u py=B/b z=B/u pz=1.0/u  bound=16384
+  thin_crab_cavity                    x=B/- px=2.0/u y=B/- py=B/u z=B/- pz=B/u  bound=8
+  rev_lorentz_boost                   x=1.0/u px=1311.0/u y=B/u py=B/b z=B/u pz=1.0/u  bound=16384
+  chromaticity_kick                   x=2.0/u px=4.0/u y=1.0/u py=2.0/u z=B/u pz=0.5/u  bound=8
+  thin_strong_beam                    x=1.0/u px=411.5/u y=2.0/u py=324.44/u z=B/- pz=0.5/u  bound=2048
+  gaussian_strong_beam                x=3.0/u px=312.38/u y=3.0/u py=232.88/u z=B/- pz=0.5/u  bound=2048
+  thin_strong_beam (misaligned)       x=2.0/u px=366.0/u y=1.0/u py=162.5/u z=B/- pz=0.5/u  bound=2048
+  lumped_radiation                    x=1.0/u px=0.5/u y=1.0/u py=1.0/u z=1.0/u pz=0.5/u  bound=8
+  drift                               x=3.0/u px=1.0/u y=1.0/u py=B/u z=1.0/u pz=B/-  bound=64
+  quadrupole (misaligned)             x=8.0/u px=3.0/u y=4.0/u py=3.0/u z=B/u pz=B/-  bound=32
+  sextupole (misaligned)              x=4.0/u px=3.0/u y=2.0/u py=2.0/u z=B/u pz=B/-  bound=1024
+  octupole                            x=B/u px=B/u y=B/u py=B/u z=B/u pz=B/-  bound=32
+  multipole (misaligned)              x=2.0/u px=2.0/u y=4.0/u py=1.0/u z=B/u pz=B/-  bound=32
+  sbend                               x=1050.0/u px=1407.44/u y=53.0/u py=139.0/u z=3.0/u pz=B/-  bound=8192
+  solenoid                            x=2.0/u px=5.0/u y=3.0/u py=4.0/u z=B/u pz=B/-  bound=128
+  thin_rf_cavity                      x=B/- px=B/- y=B/- py=B/- z=1.0/u pz=2.0/u  bound=8
+  thin_crab_cavity (modulated)        x=B/- px=1.0/u y=B/- py=1.0/u z=B/- pz=B/u  bound=8
+  thin_rf_cavity (modulated)          x=B/- px=B/- y=B/- py=B/- z=1.0/u pz=1.0/u  bound=8
+  patch                               x=2.0/u px=2.0/u y=1.0/u py=2.0/u z=B/u pz=B/-  bound=8
+  marker                              x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+  thin_multipole                      x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+  thin_dipole                         x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+  thin_quadrupole                     x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+  thin_sextupole                      x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+  hkicker                             x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+  vkicker                             x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+  kicker                              x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+  corrector                           x=2.0/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=64
+  rf_cavity                           x=3.0/u px=B/- y=2.0/u py=B/- z=B/u pz=1.0/u  bound=64
+  crab_cavity                         x=2.0/u px=2.0/u y=2.0/u py=1.0/u z=B/u pz=B/u  bound=128
+  aperture                            x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+  thin_accelerating_cavity (single pass)x=B/- px=B/b y=B/- py=B/b z=1.0/u pz=16.5/u  bound=128
+  phase_space_reset (mutate/restore)  x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+  aperture (killing)                  x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+  per-kind cross-backend rounding classes: 39 instances within their declared classes on CPU/CPU and CPU/GPU
+tracking backend consistency validation complete

@@ -912,6 +912,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     metrics[:machine_description] = description_check.metrics
     description_check.passed || return ContractResult(false,
         "Machine-description effectiveness failed: $(description_check.message)"; metrics=metrics)
+    translation_check = _madx_translation_effectiveness()
+    metrics[:madx_translation] = translation_check.metrics
+    translation_check.passed || return ContractResult(false,
+        "MAD-X translation effectiveness failed: $(translation_check.message)"; metrics=metrics)
     metrics[:beam_initialization_cpu] = initialization_cpu.metrics
     initialization_cpu.passed || return ContractResult(false,
         "CPU Beam initialization effectiveness failed: $(initialization_cpu.message)"; metrics=metrics)
@@ -2736,6 +2740,21 @@ function _symplecticity_contract_cases()
         (name=:Kicker,
          element=compile_runtime(KickerSpec(hkick=1.0e-4, vkick=-5.0e-5)),
          q0=q0, tolerance=1.0e-11),
+        # New distributed maps, 2026-11-29 native CPU measurement:
+        # residuals 7.23e-13 / 1.20e-12 / 4.21e-13; bounds about 100x.
+        (name=:Corrector,
+         element=compile_runtime(CorrectorSpec(L=0.6, hkick=0.002,
+                                               vkick=-0.001, nst=3)),
+         q0=q0, tolerance=1.0e-10),
+        (name=:RFCavity,
+         element=compile_runtime(RFCavitySpec(L=0.6, frequency=197.0e6,
+             strength=0.003, phase=0.2, beta0=0.95, nst=3)),
+         q0=q0, tolerance=2.0e-10),
+        (name=:CrabCavity,
+         element=compile_runtime(CrabCavitySpec(L=0.6, frequency=197.0e6,
+             strengthX=0.002, strengthY=-0.001, phase=0.2,
+             beta0=0.95, nst=3)),
+         q0=q0, tolerance=5.0e-11),
         # Structurally trivial -- the identity is symplectic by inspection --
         # but the obligation is derived, and an exemption here would be a
         # hand-maintained hole of exactly the kind this tripwire exists to close.
@@ -3879,6 +3898,17 @@ const DEFAULT_ELEMENT_PARAM_PROBES = Dict{Symbol,Any}(
     :hkicker => (hkick=1.0e-4, x_offset=1.0e-3),
     :vkicker => (vkick=1.0e-4, x_offset=1.0e-3),
     :kicker => (hkick=1.0e-4, vkick=-5.0e-5, x_offset=1.0e-3),
+    :corrector => (L=0.6, hkick=0.002, vkick=-0.001, nst=2,
+                   x_offset=1.0e-3),
+    # In the default :bmad placement a pure body roll commutes with this
+    # axisymmetric map. In :madx's rotation order a roll also turns the
+    # nonzero pitch axes, so the complete placement makes tilt observable.
+    :rf_cavity => (L=0.6, frequency=197.0e6, strength=0.003,
+                   phase=0.2, beta0=0.95, nst=2, x_offset=1.0e-3,
+                   misalign_convention=:madx),
+    :crab_cavity => (L=0.6, frequency=197.0e6, strengthX=0.002,
+                     strengthY=-0.001, phase=0.2, beta0=0.95,
+                     nst=2, x_offset=1.0e-3),
     # The SURVIVABLE corner probe (U4-1, 2026-08-16). The old probe killed the
     # particle, which was this contract's blind spot, not its cleverness: the
     # baseline was six NaNs, `NaN <= atol` is false, and every aperture
@@ -4268,6 +4298,12 @@ end
 # the map -- which is the strongest true statement available here, and strictly
 # more than an exemption would say. Returns `nothing` for the ordinary case.
 function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
+    # A speed bounded by c needs an inward perturbation: both generic
+    # candidates (+0.13, ×1.37) are superluminal at a 0.95 baseline. These
+    # distributed TIME=false maps store beta0 only (no independent gamma0).
+    if kind in (:rf_cavity, :crab_cavity) && key === :beta0
+        return [Dict{Symbol,Any}(:beta0 => 0.87 * Float64(get(probe, :beta0, 1.0)))]
+    end
     # The thin strong beam's `angle` and `curvature` are 3-tuples whose third
     # component (the strong beam's own pz offset, resp. its slope along s) is
     # read by no kick and refused by name when non-zero (2026-10-18 audit,

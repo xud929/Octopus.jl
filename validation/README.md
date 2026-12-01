@@ -1541,6 +1541,80 @@ deficit per rule/ns/direction), `gaussian_slicing_tail_split.tsv`.
 Derivation: `../docs/theory/gaussian_longitudinal_slicing.md`. Recorded run and
 conclusions: `../docs/history/gaussian_slicing_convergence_2026_07_31.md`.
 
+## MAD-X Source Translation Against PTC
+
+`madx_translation_reference.py` optionally drives cpymad/MAD-X 5.09.03 to
+generate independent source-lattice references. It records the engine and
+source hashes, actual random samples, integration configuration, survey,
+tracking endpoints and periodic Taylor/Twiss output. MATCH and analysis
+workflows are suppressed on the oracle side; the Julia translator must
+recognize and report the original commands without executing them.
+
+`madx_translation_ptc.jl` compares actual translations and their emitted
+native Julia against the stored reference. Portable fixtures need no MAD-X,
+Python or Downloads directory at test time. Full ESR/HSR comparisons require
+the owner's unchanged input files, checked by hash. Metrics and separate
+geometry, tracking, finite-difference, Taylor-map and optics tolerances are
+declared in the comparator. Failed, missing and unstable reference outputs
+remain visible; they cannot become passing comparisons by being dropped.
+
+```bash
+# Stored portable cases, no external accelerator executable:
+julia --project=. --threads=4 validation/madx_translation_ptc.jl
+# Include the full supplied inputs (adjust their locations if needed):
+julia --project=. --threads=4 validation/madx_translation_ptc.jl kinds=portable,esr,hsr esr="$HOME/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq" hsr="$HOME/Downloads/261129/EIC-HSR-main.zip"
+# Independent regeneration, optional cpymad development environment:
+python3 validation/madx_translation_reference.py --output validation/reference/madx_translation_ptc_5.09.03.toml --cases 32 --full-cases 8 --seed 261129 --method 4 --nst 8 --all-hsr --refine-hsr-orbits --source-root /path/to/MAD-X --esr "$HOME/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq" --hsr-zip "$HOME/Downloads/261129/EIC-HSR-main.zip"
+```
+
+The defect modes `defect=sextupole_factorial`, `defect=crab_sign` and
+`defect=rf_voltage` deliberately corrupt active portable source settings and
+must fail. The derivations and acceptance boundaries are in
+`../docs/theory/madx_field_conventions.md`,
+`../docs/theory/ptc_finite_length_elements.md` and
+`../docs/design/madx_ptc_validation.md`. Current 5.09.03 PTC tracking uses
+`T=z`; this does not change the historical 5.03.06 references below.
+
+`large_lattice_public_api.jl` exercises the actual full-machine public
+`TrackingTask`, `one_turn_matrix` and `analyze` routes for ESR, independently
+loaded emitted ESR Julia, and one stable HSR driver. It checks the PTC
+particles and Taylor/optics values with the comparator's existing tolerances,
+and asserts the workers and execution strategy recorded by the consumer.
+Cold/warm time, allocations, actual analysis options and degraded coasting
+status are retained in `result/large_lattice_public_api/receipt.toml`.
+Run on a quiet host for timing; this is CPU execution and requires the
+hash-verified original inputs, with no MAD-X/Python dependency.
+
+```bash
+julia --compiled-modules=existing --project=. --threads=4 validation/large_lattice_public_api.jl esr="$HOME/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq" hsr="$HOME/Downloads/261129/EIC-HSR-main.zip"
+```
+
+`ptc_finite_length_device_ir.jl` compiles the new distributed element family
+offline for an explicit sm_80/PTX 8.0 target with GPUCompiler device-IR
+validation enabled. Runtime fields keep the zero/finite-length, method-2/4
+and cavity-phase-clock branches reachable. It derives its fixtures from
+registered body-kick runtimes and compiles both Float32 and Float64. It
+requires the project's compiler toolchain and does not request a CUDA
+context or execute on a GPU. Nonempty validated PTX and the consumed
+configuration/hashes are written under `result/ptc_finite_length_device_ir/`.
+
+```bash
+julia --project=. validation/ptc_finite_length_device_ir.jl
+```
+
+This checks compilation only. It supplements the active-device backend
+consistency check; it cannot certify numerical CPU/GPU agreement.
+
+`generate_madx_expression_reference.py` independently records scalar language
+constants and expression results from MAD-X 5.09.03. It derives the builtin
+inventory from official source and uses no Julia importer. The stored
+`reference/madx_expression_5.09.03.toml` pins angle constants, power grouping
+and native field/knob effects in ordinary tests.
+
+```bash
+python3 validation/generate_madx_expression_reference.py --source-root /path/to/MAD-X --output validation/reference/madx_expression_5.09.03.toml
+```
+
 ## PTC Reference and Lattice Cells
 
 `generate_ptc_reference.jl` drives MAD-X/PTC to produce the table that

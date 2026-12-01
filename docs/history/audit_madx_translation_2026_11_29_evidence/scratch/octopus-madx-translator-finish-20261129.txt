@@ -1,0 +1,47 @@
+Test Summary:                                                                  | Pass  Total   Time
+MAD-X source: immediate and deferred definitions, inheritance and native Julia |   20     20  17.5s
+Test Summary:                                                         | Pass  Total  Time
+MAD-X source: MATCH and macro bodies are indicated and never executed |    8      8  0.6s
+Test Summary:                                                                                     | Pass  Total  Time
+MAD-X source: implicit zero is loud, immediate values freeze and computed outputs stay unresolved |    8      8  0.3s
+Test Summary:                                                     | Pass  Total  Time
+MAD-X source: virtual include directory, line structure and range |    4      4  0.3s
+Test Summary:                                                           | Pass  Total  Time
+MAD-X source: LINE namespace takes precedence over a same-named element |    3      3  0.2s
+Test Summary:                                                    | Pass  Total  Time
+MAD-X source: emitted Julia preserves a momentum-given reference |    3      3  0.3s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: SEQUENCE positions, refer conventions and RBEND chord |    6      6  0.9s
+Test Summary:                                                        | Pass  Total  Time
+MAD-X source: failures are located and no arbitrary program executes |   28     28  0.4s
+Test Summary:                                                      | Pass  Total  Time
+MAD-X source: bare real attributes keep source dictionary defaults |    3      3  0.4s
+Test Summary:                                                            | Pass  Total  Time
+MAD-X source: source-field conversion reaches finite-length constructors |   11     11  0.9s
+Test Summary:                                                                   | Pass  Total  Time
+MAD-X source: the authoritative family table has executable conversion coverage |   79     79  4.7s
+Test Summary:                                                              | Pass  Total  Time
+MAD-X source: current PTC dipole fields and additive normalized multipoles |   11     11  0.8s
+Test Summary:                                                                   | Pass  Total  Time
+MAD-X source: live geometry and source fallback sentinels reach their consumers |   13     13  1.1s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: current PTC patch angles and longitudinal translation |    8      8  0.2s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: unsupported thin dipole reference geometry is refused |   11     11  0.5s
+Test Summary:                                                                 | Pass  Total  Time
+MAD-X source: failed conversion and conflicting imports preserve caller knobs |    7      7  0.3s
+check = ContractResult(true, :passed, "MAD-X translation options reached source selection, native knob construction, compiled integration and Julia output.", nothing, Dict{Symbol, Any}(:checked => 5, :errors => String[]))
+SOURCE PASS /cfs/ad/dxu/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq 5446 3834.0041609160494
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/au-inj/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-2s/p-inj/hsr.madx 4705 3833.8442061481564
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.madx 4469 3833.7878443298437
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/au-inj/hsr.madx 4469 3833.7878443298437
+SOURCE PASS /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/hi-8s-2c/p-inj/hsr.madx 4469 3833.7878443298437
+SOURCE EXPECTED ERROR /tmp/octopus-madx-hsr-20261129/EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx:1:1: undefined LINE or element ir12_lo
+FINISH SOURCE AND UNIT CHECKS PASS

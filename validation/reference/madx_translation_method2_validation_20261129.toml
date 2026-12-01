@@ -1,0 +1,739 @@
+reference_sha256 = "0f03d89bebcb960c982d6d8ec1f5885872f5c039401b645da65b31c71f6ee50a"
+passed = true
+periodic_reference_unavailable = []
+not_verified = [ "CUDA execution", "radiation and stochastic effects", "global/RF fringe and radial Bessel models", "unbounded or universally quantified random configurations",]
+reference = "/cfs/ad/dxu/Library/Julia/Octopus/validation/reference/madx_translation_ptc_method2_5.09.03.toml"
+seed = 261129
+defect = "none"
+[[cases]]
+tracked_particles = 15
+survey_occurrences = 14
+emitted_source_independence = true
+emitted_survey_occurrences = 14
+diagnostic_count = 4
+kind = "portable"
+passed = true
+id = "portable_000"
+diagnostics = [ "/tmp/octopus-madx-comparison-qMq212/input.madx:17:1: warning [untranslated_command] MATCH is not executed or translated; supplied pre-match settings are retained", "/tmp/octopus-madx-comparison-qMq212/input.madx:18:1: warning [untranslated_command] SURVEY is recognized but not executed or translated", "/tmp/octopus-madx-comparison-qMq212/input.madx:19:1: warning [untranslated_command] TWISS is recognized but not executed or translated", "/tmp/octopus-madx-comparison-qMq212/input.madx:14:65: warning [ptc_inert_attribute] MAD-X PTC 5.09.03 ignores CRABCAVITY.TILT on cc; it is not applied as a native rotation",]
+periodic_reference_available = true
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.697233658384463e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 4.806403755899802e-16
+quantity = "nonlinear source tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0007893304813185646
+rtol = 1e-6
+count = 36
+atol = 3e-7
+max_abs = 1.026129625714134e-9
+quantity = "origin finite-difference map"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.992007221626409e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 1.7763568394002505e-14
+quantity = "Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.0380915838549625e-7
+rtol = 1e-11
+count = 5
+atol = 3e-12
+max_abs = 2.6495190590114515e-18
+quantity = "PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.0732155904709847e-7
+rtol = 0.0
+count = 2
+atol = 3e-8
+max_abs = 3.219646771412954e-15
+quantity = "periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.561791198570058e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 3.552713678800501e-15
+quantity = "periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.1456319031046106e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 1.887379141862766e-15
+quantity = "periodic physical alpha"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.2204460492503134e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 1.3322676295501878e-15
+quantity = "periodic physical dispersion"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.697233658384463e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 4.806403755899802e-16
+quantity = "emitted Julia tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "emitted Julia survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "emitted Julia survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.992007221626409e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 1.7763568394002505e-14
+quantity = "emitted Julia Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.0380915838549625e-7
+rtol = 1e-11
+count = 5
+atol = 3e-12
+max_abs = 2.6495190590114515e-18
+quantity = "emitted Julia PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.0732155904709847e-7
+rtol = 0.0
+count = 2
+atol = 3e-8
+max_abs = 3.219646771412954e-15
+quantity = "emitted Julia periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.561791198570058e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 3.552713678800501e-15
+quantity = "emitted Julia periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.1456319031046106e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 1.887379141862766e-15
+quantity = "emitted Julia periodic physical alpha"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.2204460492503134e-8
+rtol = 3e-8
+count = 4
+atol = 3e-8
+max_abs = 1.3322676295501878e-15
+quantity = "emitted Julia periodic physical dispersion"
+
+
+[cases.periodic]
+fixed_point_residual = 7.548898273504043e-5
+status = "degraded"
+mode_permutation = [ 1, 2,]
+degradations = [ "closed_orbit = :warn: the fixed-point residual 7.548898273504043e-5 exceeds closed_orbit_atol 1.4210854715202004e-14; the linearization is not about a closed orbit",]
+failures = []
+[cases.emitted_periodic]
+fixed_point_residual = 7.548898273504043e-5
+status = "degraded"
+mode_permutation = [ 1, 2,]
+degradations = [ "closed_orbit = :warn: the fixed-point residual 7.548898273504043e-5 exceeds closed_orbit_atol 1.4210854715202004e-14; the linearization is not about a closed orbit",]
+failures = []
+[[cases]]
+tracked_particles = 15
+survey_occurrences = 14
+emitted_source_independence = true
+emitted_survey_occurrences = 14
+diagnostic_count = 4
+kind = "portable"
+passed = true
+id = "portable_001"
+diagnostics = [ "/tmp/octopus-madx-comparison-NT1SmW/input.madx:17:1: warning [untranslated_command] MATCH is not executed or translated; supplied pre-match settings are retained", "/tmp/octopus-madx-comparison-NT1SmW/input.madx:18:1: warning [untranslated_command] SURVEY is recognized but not executed or translated", "/tmp/octopus-madx-comparison-NT1SmW/input.madx:19:1: warning [untranslated_command] TWISS is recognized but not executed or translated", "/tmp/octopus-madx-comparison-NT1SmW/input.madx:14:66: warning [ptc_inert_attribute] MAD-X PTC 5.09.03 ignores CRABCAVITY.TILT on cc; it is not applied as a native rotation",]
+periodic_reference_available = true
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.8087091279908136e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 3.6513218663880576e-16
+quantity = "nonlinear source tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0004906536074869359
+rtol = 1e-6
+count = 36
+atol = 3e-7
+max_abs = 6.378496897330166e-10
+quantity = "origin finite-difference map"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.6082248300317588e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 7.105427357601002e-15
+quantity = "Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.2192784469107133e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 2.8850619809839273e-16
+quantity = "PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.4802973661668756e-7
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 4.440892098500626e-15
+quantity = "periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.00016468161828935598
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 4.38419078818697e-10
+quantity = "periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.2678684700378677e-6
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 1.9607210820227206e-13
+quantity = "periodic physical alpha"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.8087091279908136e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 3.6513218663880576e-16
+quantity = "emitted Julia tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "emitted Julia survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "emitted Julia survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.6082248300317588e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 7.105427357601002e-15
+quantity = "emitted Julia Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.2192784469107133e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 2.8850619809839273e-16
+quantity = "emitted Julia PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.4802973661668756e-7
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 4.440892098500626e-15
+quantity = "emitted Julia periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.00016468161828935598
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 4.38419078818697e-10
+quantity = "emitted Julia periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.2678684700378677e-6
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 1.9607210820227206e-13
+quantity = "emitted Julia periodic physical alpha"
+
+
+[cases.periodic]
+fixed_point_residual = 3.7730235602495554e-17
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+[cases.emitted_periodic]
+fixed_point_residual = 3.7730235602495554e-17
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+[[cases]]
+tracked_particles = 15
+survey_occurrences = 14
+emitted_source_independence = true
+emitted_survey_occurrences = 14
+diagnostic_count = 4
+kind = "portable"
+passed = true
+id = "portable_002"
+diagnostics = [ "/tmp/octopus-madx-comparison-ZH8vrF/input.madx:17:1: warning [untranslated_command] MATCH is not executed or translated; supplied pre-match settings are retained", "/tmp/octopus-madx-comparison-ZH8vrF/input.madx:18:1: warning [untranslated_command] SURVEY is recognized but not executed or translated", "/tmp/octopus-madx-comparison-ZH8vrF/input.madx:19:1: warning [untranslated_command] TWISS is recognized but not executed or translated", "/tmp/octopus-madx-comparison-ZH8vrF/input.madx:14:65: warning [ptc_inert_attribute] MAD-X PTC 5.09.03 ignores CRABCAVITY.TILT on cc; it is not applied as a native rotation",]
+periodic_reference_available = true
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.5368565794982025e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 1.9979135533476633e-16
+quantity = "nonlinear source tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.000950240654058209
+rtol = 1e-6
+count = 36
+atol = 3e-7
+max_abs = 1.2353128502756716e-9
+quantity = "origin finite-difference map"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.7755575615628914e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 1.1102230246251565e-15
+quantity = "Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.095814203281686e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 4.0245584642661925e-16
+quantity = "PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 7.956598343146956e-8
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 2.3869795029440866e-15
+quantity = "periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.005943040100282641
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 3.217004973521398e-8
+quantity = "periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.9343795770905562e-5
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 1.1606277462543335e-12
+quantity = "periodic physical alpha"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.5368565794982025e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 1.9979135533476633e-16
+quantity = "emitted Julia tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "emitted Julia survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "emitted Julia survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 2.7755575615628914e-6
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 1.1102230246251565e-15
+quantity = "emitted Julia Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 3.095814203281686e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 4.0245584642661925e-16
+quantity = "emitted Julia PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 7.956598343146956e-8
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 2.3869795029440866e-15
+quantity = "emitted Julia periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.005943040100282641
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 3.217004973521398e-8
+quantity = "emitted Julia periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.9343795770905562e-5
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 1.1606277462543335e-12
+quantity = "emitted Julia periodic physical alpha"
+
+
+[cases.periodic]
+fixed_point_residual = 5.689893001203927e-16
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+[cases.emitted_periodic]
+fixed_point_residual = 5.689893001203927e-16
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+[[cases]]
+tracked_particles = 15
+survey_occurrences = 14
+emitted_source_independence = true
+emitted_survey_occurrences = 14
+diagnostic_count = 4
+kind = "portable"
+passed = true
+id = "portable_003"
+diagnostics = [ "/tmp/octopus-madx-comparison-bS4Cu0/input.madx:17:1: warning [untranslated_command] MATCH is not executed or translated; supplied pre-match settings are retained", "/tmp/octopus-madx-comparison-bS4Cu0/input.madx:18:1: warning [untranslated_command] SURVEY is recognized but not executed or translated", "/tmp/octopus-madx-comparison-bS4Cu0/input.madx:19:1: warning [untranslated_command] TWISS is recognized but not executed or translated", "/tmp/octopus-madx-comparison-bS4Cu0/input.madx:14:65: warning [ptc_inert_attribute] MAD-X PTC 5.09.03 ignores CRABCAVITY.TILT on cc; it is not applied as a native rotation",]
+periodic_reference_available = true
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.2513235186498915e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 5.526720574244859e-16
+quantity = "nonlinear source tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.001208051436663027
+rtol = 1e-6
+count = 36
+atol = 3e-7
+max_abs = 1.5704668676619349e-9
+quantity = "origin finite-difference map"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.9570209820402064e-5
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 8.43769498715119e-15
+quantity = "Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.4945309946877107e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 1.942890293094024e-16
+quantity = "PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.0708177569589075e-8
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 1.2212453270876722e-15
+quantity = "periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0010162862617404858
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 3.880927579302806e-9
+quantity = "periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.309923638320714e-6
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 2.585954182992428e-13
+quantity = "periodic physical alpha"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.2513235186498915e-5
+rtol = 1e-11
+count = 90
+atol = 3e-12
+max_abs = 5.526720574244859e-16
+quantity = "emitted Julia tracking"
+
+[[cases.checks]]
+passed = true
+max_ratio = 9.25185853854297e-9
+rtol = 0.0
+count = 56
+atol = 3e-9
+max_abs = 2.7755575615628914e-17
+quantity = "emitted Julia survey positions and arc"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0
+rtol = 0.0
+count = 126
+atol = 3e-12
+max_abs = 0.0
+quantity = "emitted Julia survey orientation frames"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.9570209820402064e-5
+rtol = 2e-10
+count = 36
+atol = 2e-10
+max_abs = 8.43769498715119e-15
+quantity = "emitted Julia Taylor map at PTC periodic orbit"
+
+[[cases.checks]]
+passed = true
+max_ratio = 1.4945309946877107e-5
+rtol = 1e-11
+count = 6
+atol = 3e-12
+max_abs = 1.942890293094024e-16
+quantity = "emitted Julia PTC optics expansion trajectory"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.0708177569589075e-8
+rtol = 0.0
+count = 3
+atol = 3e-8
+max_abs = 1.2212453270876722e-15
+quantity = "emitted Julia periodic tune cosines"
+
+[[cases.checks]]
+passed = true
+max_ratio = 0.0010162862617404858
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 3.880927579302806e-9
+quantity = "emitted Julia periodic physical beta"
+
+[[cases.checks]]
+passed = true
+max_ratio = 4.309923638320714e-6
+rtol = 3e-8
+count = 9
+atol = 3e-8
+max_abs = 2.585954182992428e-13
+quantity = "emitted Julia periodic physical alpha"
+
+
+[cases.periodic]
+fixed_point_residual = 2.8449465006019636e-16
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+[cases.emitted_periodic]
+fixed_point_residual = 2.8449465006019636e-16
+status = "passed"
+mode_permutation = [ 1, 2, 3,]
+degradations = []
+failures = []
+
+[live_field_sweep]
+configurations = 4
+particles = 60
+fields = 5
+max_abs = 5.526720574244859e-16

@@ -1,0 +1,38 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(test_args=[\"only=artifact_observers,strong_beam_scales,machine_composition\"], julia_args=[\"--threads=4\"])"
+  ],
+  "completed": true,
+  "elapsed_seconds": 577.9552621841431,
+  "exit_code": 0,
+  "finished_utc": "2026-11-30T10:17:04.250112+00:00",
+  "gate": false,
+  "lane": "full",
+  "lane_skip_present": false,
+  "observations": [
+    "=== ONLY artifact_observers,strong_beam_scales,machine_composition: 8 suite files NOT RUN ===",
+    "  not run: legacy.jl",
+    "  not run: madx_geometry.jl",
+    "  not run: madx_expressions.jl",
+    "  not run: ptc_elements.jl",
+    "  not run: madx_translator.jl",
+    "  not run: madx_reference.jl",
+    "  not run: madx_ptc.jl",
+    "  not run: large_lattice_execution.jl"
+  ],
+  "passed": true,
+  "selected_files_banner_present": true,
+  "selection": [
+    "core",
+    "artifact_observers",
+    "strong_beam_scales",
+    "machine_composition"
+  ],
+  "selection_source": "remaining three suite files after gate_03 stopped in artifact_observers",
+  "started_utc": "2026-11-30T10:07:26.293500+00:00",
+  "threads": 4
+}

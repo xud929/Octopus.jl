@@ -1,0 +1,127 @@
+Precompiling packages...
+  28678.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 31 seconds. 156 already precompiled.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: ApertureSpec: `alive` replaces the built-in geometry, so the shape/limit parameters given here are stored and reported but NEVER consulted -- the predicate alone decides who survives. Drop them, or drop `alive`.
+│   ignored =
+│    3-element Vector{Symbol}:
+│     :shape
+│     :x_limit
+│     :y_limit
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/aperture.jl:540
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+=== extracted: Element parameter effectiveness (legacy.jl) ===
+Element parameter effectiveness: Test Failed at legacy.jl[Element parameter effectiveness]:112
+  Expression: r.metrics[:unperturbable] <= 35
+   Evaluated: 38 <= 35
+
+Stacktrace:
+ [1] top-level scope
+   @ legacy.jl[Element parameter effectiveness]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ legacy.jl[Element parameter effectiveness]:112 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                   | Pass  Fail  Total     Time
+Element parameter effectiveness |   79     1     80  2m19.0s
+RNG of the outermost testset: Xoshiro(0xc47ad16a1d720c68, 0x693a3dc5477362fd, 0xab8b742155609cb0, 0x4169a9e9f527539a, 0x23c674c652c28e05)
+!!! block failed: Element parameter effectiveness -- Some tests did not pass: 79 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Element parameters carry their own number type (legacy.jl) ===
+Element parameters carry their own number type: Test Failed at legacy.jl[Element parameters carry their own number type]:152
+  Expression: length(verified) == 29
+   Evaluated: 43 == 29
+
+Stacktrace:
+ [1] top-level scope
+   @ legacy.jl[Element parameters carry their own number type]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ legacy.jl[Element parameters carry their own number type]:152 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                  | Pass  Fail  Total   Time
+Element parameters carry their own number type |   29     1     30  12.0s
+RNG of the outermost testset: Xoshiro(0xc47ad16a1d720c68, 0x693a3dc5477362fd, 0xab8b742155609cb0, 0x4169a9e9f527539a, 0x23c674c652c28e05)
+!!! block failed: Element parameters carry their own number type -- Some tests did not pass: 29 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Element parameter effectiveness
+  FAILED: Element parameters carry their own number type

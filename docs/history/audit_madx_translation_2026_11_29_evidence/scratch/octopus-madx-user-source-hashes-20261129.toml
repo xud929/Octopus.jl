@@ -1,0 +1,1415 @@
+format_version = 1
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+
+[[sources]]
+entry = "EIC-HSR-main/bmad-to-madx-str.py"
+sha256 = "10747b6503b26899621c352f46c716b07e3d2cd00250f69d3989433679182c4a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/hsr-init.tao"
+sha256 = "323b1bbddf38120b01471441cb713a0e910f1d1311fddb0c1cf53291791b9408"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/hsr.bmad"
+sha256 = "ba996d739459c13c2193534fe5158e749edc995c62c445d8b82d10ebfab308b4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir10.bmad"
+sha256 = "ee22a40a806e363160def08c0091b719d93f78175eca4e9fb3342d414dbc6644"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir12.bmad"
+sha256 = "ed3850d9b41a9196b8db1c255789aac005ac96f980a77b2d47af608866133968"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir2.bmad"
+sha256 = "9fea44738c7c3cff872c81c7120ea779101c67609bcdf2fd08a90cde7826b4bb"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir4.bmad"
+sha256 = "0be966acb7221c6c8db7585f8fbada20a5423f69eecb2b12dcee131ecf092b09"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir6.bmad"
+sha256 = "49d21d111737f45d0daf3f7fb53fc9a4257949f5860f2184b33f3ee382cd7ea1"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/ir8.bmad"
+sha256 = "fbb8f619ab64fe5da059a0e74f6c8363d787127e850b77500533c94a8ceb2140"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/rhic.bmad"
+sha256 = "6cac1e45b5980aad90c31eae65391e8d646b7db84602111ddb315d06820eb60d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-110-10-coll/tao.init"
+sha256 = "564780c37b04593d2b1c9402515c19a2e143e948ff99b25bdbd00e8bb4d204d7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/hsr-init.tao"
+sha256 = "f4b504b3c2c549abc11eb96229dab0918c9b1ad65cda6e25d9b1da22d1bc1033"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/hsr.bmad"
+sha256 = "010425c7c73660b8909e4cb347e0ba677d276a7d09fd35b5ed113104a046af84"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/hsr.madx"
+sha256 = "fb05ef9f69c2b0daeebd57143e21a441bfcf5699a354c816d192e2a23324f933"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir10.bmad"
+sha256 = "736be4932ebe00b2c7bebec959817024a09f09462cb5bae051aaa2d03514dbb5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir10.madx"
+sha256 = "696fbb650f2540659f61152d449cb55f04f2c58feaa1469170caf9fa05daa52b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir12.bmad"
+sha256 = "19330b1468a983ea10574d03ab950494bb878ce0d92bef753c3ac28d9831b616"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir12.madx"
+sha256 = "afee7edbe1693b9620dea4741824162d56f89dedc995d7c8f1b42b14d7859d70"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir2.bmad"
+sha256 = "fd03da5699dcf93effe39fe7f2906779169a36b2658648eb58b5bf8339f266f5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir2.madx"
+sha256 = "6904b970796e973a728aaa9640f7e2f4e55a23e0a7bc3dd2e3361093c6ee4158"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir4.bmad"
+sha256 = "19ab566786ad9ac5d7b9aa55754fb7e5d58cd05ab8426143e08f6d8f60871cfa"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir4.madx"
+sha256 = "d4cdcf17c20c11ab1c2abb8fa28fdc18bf4c338e63d1efb865ed28ed392f28f6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir6.bmad"
+sha256 = "5ba56500c8653147fa0324e16e2cb6b2c08ba1d1ab696884ff7c5ca15fe5e286"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir6.madx"
+sha256 = "0b119359d825c367d7f8ff15e2daf5914cbc2e3477b36541867436c28a9e603a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir8.bmad"
+sha256 = "e3a49f48fe3b7e4270e214c03c409141cbb548b746639bd00e360b042c6d4c95"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/ir8.madx"
+sha256 = "e215a73dde35332c57ca19d428ab2c958222a5bad8dca39e247ef982a737b509"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/rhic.bmad"
+sha256 = "fc238327a5ebefc8cc8b8465a59482d12f3a526319fdab4550aa68cae2e1a375"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/rhic.madx"
+sha256 = "b0abf140995484d9e11b23b53aed7bc7943eed231358136d1609b16d3efce665"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-inj/tao.init"
+sha256 = "c4ad3dc83459e82df2d9289ae5215cecdb62b8a18704540d5a0ae7587fdf2500"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/hsr-init.tao"
+sha256 = "d16446382b1b513e67ac1fb09a0302b20be2ed273eac4f94d58072945b0437d5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/hsr.bmad"
+sha256 = "8c8112021b1732867ed19e2b3a0f6a532c465eab26a8ab6c04dde42d05cee5d2"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir10.bmad"
+sha256 = "ed003476936ebfb3183cad6bc6e3d73d39e820939832380cb4050b82511aee7c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir12.bmad"
+sha256 = "8f682eda4dd9e624ccf315a19edabbaf08174b141617189e2cf840053d8c04c5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir2.bmad"
+sha256 = "feb690122b7ad9a81d6ee117fce60e8540fef984cba27497f50b56abdb45710b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir4.bmad"
+sha256 = "873ebdfcdf57ddbda57e1aea3a6fc4399474752544b6d545f52f991879147d17"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir6.bmad"
+sha256 = "b0bf8e6071f6a76ca93e5fda89b2ff52052eac42984670a7797c994b709b0943"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/ir8.bmad"
+sha256 = "7a11adc9526f5cf50cbd5b5f8024c60b663129a29a5836df0d09c981f7c03fa3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/match.py"
+sha256 = "a001659075553ae01bacc0a1085696c63f172a9c9dc7a3090516d4748a81a7e2"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/rhic.bmad"
+sha256 = "f974c228032dd58ab23392a20d8d31c8b24697abaafcb8b767cbc1c88cd095db"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/au-trans/tao.init"
+sha256 = "1ad95d878850beedfe9a1467410e2e721a73c8a2eb97ff9fbc09dbff41c39427"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/hsr-ovl.bmad"
+sha256 = "6ba7f5fe89133e754f5d8ee6f168967116b6df80c6b14db5d7d126ceb917a97d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr-init.tao"
+sha256 = "a8d70dd99c70b26414c510da8e8f85f1792e0289c3551bb9f06908d571df6041"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.bmad"
+sha256 = "fc9c39a3c49c77f1d31b1de750448fbe1daffc9a4d2e844fe16544b4d06d8b26"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.madx"
+sha256 = "9c620eb5d30ed66e4f7ea14de5e19275a8f2013f4213800bf38fc692755eddc8"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir10.bmad"
+sha256 = "d86de16791109454c334b242147974001ab46555b0476791edae5cbc5a71a05a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir10.madx"
+sha256 = "736f095da0a3158d13dd9a95ec35ee261aa24f3a9b204d0fba434f38bd753c42"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir12.bmad"
+sha256 = "84d535596f3cb13516f6b3147a11d274cd9cc17be9c80cf12cc29fa30bc56b18"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir12.madx"
+sha256 = "08616cc57be2696ffcf5cd3092588d33450477c2d42d93863dc0222a17c3bf72"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir2.bmad"
+sha256 = "ffabfd2610701cd94bd99af9f9916fd915bb8fdca40856468015c0f6d31767c6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir2.madx"
+sha256 = "ec07354f2fa8c3ec413959ffe774dd6e5f1972f2891468379737651f6750836b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir4.bmad"
+sha256 = "447f13362de1def0ce52a886cc1f184f2107212953aa31c03bbae90cfbf786cc"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir4.madx"
+sha256 = "65f5214974d31d70ffd886114d95ae114b7f5b124eaf4cc4cbe2e959ae4542e7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir6.bmad"
+sha256 = "499aafb349426d2ac275f7e037976bf5bd4a444a0029cdb082e6464debae9bf7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir6.madx"
+sha256 = "f8b596ff708e5d45bfa8e72db6a28942cc34ef4aec22a2c3c87e9229e81bf281"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir8.bmad"
+sha256 = "16cc6c744b6e7011b6c16717c50801e5d67e6e5fdb08750d8f08c30011dc338b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/ir8.madx"
+sha256 = "fc630b66ef5fba206ea4d8657f303c94b64cdc6ff61125228362d10ffee29d8a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/rhic.bmad"
+sha256 = "96d337ffe0fbaaa770325a13bf60fa1375a645b0bcd397a3136037d3c21832b4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/rhic.madx"
+sha256 = "54ec82e22039956ef7a0df9d075ff69da7ef8493e23186a2239062981fb272f8"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-100-10/tao.init"
+sha256 = "fac70ba3b77d87c16867edcd5054c51bbcb930fa7c6b7559dff5567e74f4cbc0"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr-init.tao"
+sha256 = "3ab808c9629435de2d338ebc938ad0ac14dde8feb41dcf75cd5434a9b3ba4681"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.bmad"
+sha256 = "b6431e0c00ec05ce8c67796902c9df645cdf3924a2d6839459b02bd26ba77292"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.madx"
+sha256 = "faef74193246b09cf95179ccfe6cdc16dd087928cfca50e20423495f04b1526e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir10.bmad"
+sha256 = "f36e15411931cf12459ef6fed9dc531486f270325c9aeae4826ce8129d0d151f"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir10.madx"
+sha256 = "68c977b6a3e94fc5415baf58f8afc31b27bc33e828d3b984195f6b6cfaab6785"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir12.bmad"
+sha256 = "59b747f65dbe2849a080c42462417a21d675c9c78fce87421516915ad817fa87"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir12.madx"
+sha256 = "cb7b3f3e86fb1d5df3e1b82e90ea37c11f5d6c288feba003032e1781b5c8c272"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir2.bmad"
+sha256 = "6a0ea2d106a3686fdda3f493ddae7105b89f81f50bae910058056112fd8f02e9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir2.madx"
+sha256 = "318e9876304c41b055e4b0b28da5b0e0b9a4bbf675caa2e4ca6eeae220da27f9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir4.bmad"
+sha256 = "c41f9b6bade717bfba87dbfe3596aec33bea56f318b4466d98714d29e42203b6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir4.madx"
+sha256 = "8b75767b4ec7f98767b84e1a012b5fef7b305aa0b2aa081766b3b2ffeb92d209"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir6.bmad"
+sha256 = "11cdf230338e9d4c5d918765d6fe46a81bd220a7ed78f83d5bfdafef5c6f910a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir6.madx"
+sha256 = "558ad714b873229b8e42391ebb2cb89469dba4d7ad5ea31bd00dcef86f8da0a6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir8.bmad"
+sha256 = "ad166e5e9681d1b35deb5b8862489b6879e292ba4857114a6fabbb353deb74d1"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/ir8.madx"
+sha256 = "bd50140d78f3dcef010b2c9440aeb7cf59ed3c9f79aeb62a7212707af3f1158d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/rhic.bmad"
+sha256 = "2579548166edbcac4a00a78f939dd121f5e7711153310bf0f98eac5a81bac34e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/rhic.madx"
+sha256 = "27e99fcd1cfde103e93c809ddad0df70d4d50bf537169e24298805e14e565244"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hiacc-275-10/tao.init"
+sha256 = "7ea6b76aedaa17776728237780fa61fd81ff7140be1abfeb32171fb1a6f32e7c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr-init.tao"
+sha256 = "934e76358eedfe80fa04d6c6516fdd0e3d6bb29dc321339f53d86c0adc91bf3e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.bmad"
+sha256 = "fc9c39a3c49c77f1d31b1de750448fbe1daffc9a4d2e844fe16544b4d06d8b26"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.madx"
+sha256 = "588519a4bd353e9a35fe5cd661d733b85498ce1ed45df843ce2225fde4bafb59"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir10.bmad"
+sha256 = "3b5337c892bcf7bba464df296dbe0062d7cd27f94c3817455dd5a3c6b97dfc92"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir10.madx"
+sha256 = "811b8800c6417066bb2b8c7c2b5abf9b528f27f96d441d78f69943250c2a293c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir12.bmad"
+sha256 = "3051f19366ea3a7047288444b55791e2fa805ee67200e19b8ab375fd4e3a2604"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir12.madx"
+sha256 = "09dc5011fc10be57b21fd74b4c251a1cccff3963e1faa6171e231f1b79df651e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir2.bmad"
+sha256 = "6ac1f52ad7f2fede543c42c4788c33ee9e0adc92f60bb4d2bfbec6ef8b306272"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir2.madx"
+sha256 = "776d244f8f63d97aca3c2e7c4a6234a39b6e95bb4652fa2f34936f4b3fa4e132"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir4.bmad"
+sha256 = "ef62ed4d85dc0d05f09c2ebe7afd1ac07776120593d590ec12eb0c0a24678b21"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir4.madx"
+sha256 = "5c995e24d1ec435523fdf8fd318377ac35c08c1eb25dce84487f80f513c2c7db"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir6.bmad"
+sha256 = "010fdb8b0162b3b8b9be120c007f05cedd8a33b0ff4474ee6ff0678050120be5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir6.madx"
+sha256 = "86983ff35e5b474ebe753d6824f3b405483917133168561b61cf9af95c7c4363"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir8.bmad"
+sha256 = "940eb1e9d3d76692c672c8edd29e999a1256ca8f4bbd3c3fd316095ee621e533"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/ir8.madx"
+sha256 = "3ee8cb9a5ecf23172d95b96623bfad49278c77901c1f215c37887cdc926a82b6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/rhic.bmad"
+sha256 = "1c5be6c50b11b95ed202dc97e3519b81e503ccfa495cebe2d12b9528945fa4a9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/rhic.madx"
+sha256 = "8213dfab9249ff3c1b743e61face7bfa9a0329287b389e6b787bb7a1ccb1b32c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-05/tao.init"
+sha256 = "2d3dd5b7c15213cc9d382d4d4e18f05a59bf37276093e966b87478b93e87cca8"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr-init.tao"
+sha256 = "99747fffc6f960cc79a40e9f7784a15a515365e6193a6eaa5c00faa5dc04b7e2"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.bmad"
+sha256 = "fc9c39a3c49c77f1d31b1de750448fbe1daffc9a4d2e844fe16544b4d06d8b26"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.madx"
+sha256 = "c7a493cce5b2260b8e39cec4c1fa30d69ea247524e8514369c77030e32ee6928"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir10.bmad"
+sha256 = "615a5d0809df9cb5fcdcae0526aa8b5405bf0804f52487faf26824bd6d4a1d36"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir10.madx"
+sha256 = "d38e269d4aac114f2872fb0157a5f8b29da0da5704094e07a30bdd80a668a9da"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir12.bmad"
+sha256 = "e252704b9bda465476e618faa5eb5d1148e3e64b1bd9b55da84d47dbcc02e8ff"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir12.madx"
+sha256 = "da85367400e188a19c95a20ef24f480694449de0136579670cbbc378468d18bc"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir2.bmad"
+sha256 = "3de071650714f521f7c16b2ebb69a19525c10b327c9001ec15766f0fc60ddb3b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir2.madx"
+sha256 = "aac3c708d4df7dd357b52ad747a6bacb8799e422473ed39442b2df7f9f17ad01"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir4.bmad"
+sha256 = "ddd0fcf2f2e70f4b876f095c70b76e2e354e63a6866d39be65a8ee72ca90760a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir4.madx"
+sha256 = "72e85e49366f66c8a1fb899a3b959e00a4524be214877cd080b1cc89308c9e1b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir6.bmad"
+sha256 = "d53a09a5ae06d041d9a7e2dcd91d914cf4e35244c3386595beb1ddd50d97bab7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir6.madx"
+sha256 = "e7016d4f4654135ff47b63fd08cab6b5e07b2e3cf92064739f26048120e3a95d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir8.bmad"
+sha256 = "6b9596806aba65e9c865d19172b5f3da770d4f32b548e6021e981dd03c34016d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/ir8.madx"
+sha256 = "40ce087c83bc5b99a2131b50c9daea034030236b6c392b2f387cdecaac9d0ec9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/rhic.bmad"
+sha256 = "154fe5fac417f5d557ef6695ec07872697a2a1e5d8ab88487543a21dcaa2d627"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/rhic.madx"
+sha256 = "0241050aa7cd6571e1c6fa914f30b3f52ee5e68629b6a0c14ca54edf06f071b2"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-100-10/tao.init"
+sha256 = "2d3dd5b7c15213cc9d382d4d4e18f05a59bf37276093e966b87478b93e87cca8"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr-init.tao"
+sha256 = "d0d686162da54bd21a8152c6959eb3d9e53656fe6a65a0249a6f0add1cb30386"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.bmad"
+sha256 = "b6431e0c00ec05ce8c67796902c9df645cdf3924a2d6839459b02bd26ba77292"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.madx"
+sha256 = "79de39179921f341bf1f388e74077580f621e74de5f6bb1e61436e0bc503b578"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir10.bmad"
+sha256 = "18a90bb9322ed0c7096d427f19e5f8e5e43354a864d1ff21169f602ea8c6ad8f"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir10.madx"
+sha256 = "d9fb3407fa87f491a999f55dc29e04305f9c97482253ad471fbf3469d021f268"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir12.bmad"
+sha256 = "b5338c9868d2e36057319c280d443af990d8ee941dedc80b4d05d273657a7589"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir12.madx"
+sha256 = "fd68ff427b12ae6334b4890546dd412593e658bbfb8eb4a24bd1962fba339437"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir2.bmad"
+sha256 = "011db5f4a83204ad0d87a92663abdf8ef09acab871a8ef877618d4ebb1052a17"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir2.madx"
+sha256 = "4048f61e0606de52558ca6fc62c49e99c02906210e7521db2d2bffc93e754520"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir4.bmad"
+sha256 = "6512422365876e9b56a5bc885bcb64cb019474d5a02b6029a22f2768b3f27377"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir4.madx"
+sha256 = "3bd7df9b3c8cbf2cc5223d3330c004bb2f957f86b8c6ad86abd2f70b011ec6b8"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir6.bmad"
+sha256 = "eaef2c7dd614c194be5018a468a56744485433cf22e84449bacaed2df7baca75"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir6.madx"
+sha256 = "387053d035fdd71ba8651d756eb873c49e3abdaa330484fb60474337635d3589"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir8.bmad"
+sha256 = "4a410d8fc49a626bb746434b56671fdba1d8ecae6b690be26358c18279cd7a89"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/ir8.madx"
+sha256 = "b1a22330a98a2e8daaf3e1446f61c75c96f8a8593e3fab255eb1b0db5656663a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/rhic.bmad"
+sha256 = "7b4439c1efc53cf67a278f8e74984382dcbd63448dee3b3c6e8ef5982eaed86a"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/rhic.madx"
+sha256 = "3d8fcb7cf441ed63933f0f1d8908d172b67e8a6bfb61616a83521903c316f940"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-10/tao.init"
+sha256 = "ae14c0ed7afbba6f99d9dd502390394556a65d0aaf7c5b8f3f6831cd22c65c82"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr-init.tao"
+sha256 = "695a17797f4ccf1d7d7808b0ccb8f60d59a265d1237d540b611cd6602eba9cf5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.bmad"
+sha256 = "b6431e0c00ec05ce8c67796902c9df645cdf3924a2d6839459b02bd26ba77292"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.madx"
+sha256 = "bee6a79bca998ebb238648e07acca29238f4be7d2bbe6b717f30947ae0a1ea03"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir10.bmad"
+sha256 = "6ed8904dbb766b1655a22b78cce2ebe63c13674ad76cd47a73e39972ae265215"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir10.madx"
+sha256 = "19d094d51a877f8abe27e34a870d716aacf860db318402424fe93b279fd38770"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir12.bmad"
+sha256 = "6ea1e70b1eeed59af31938db8d8ca8e9a3e7a0f0b80701dc51dd503daac2aa05"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir12.madx"
+sha256 = "b8c9c27959a2a0d94796e3d0c6c12a468761e440e4bcc61775c3b5b24f5dfa03"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir2.bmad"
+sha256 = "e052275ba71bc2d38c70fc7c48720136e4177c1c3b749b709212575e2817fd78"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir2.madx"
+sha256 = "02e78de8549554638c997fd823e11d8910ea85edaf51ee6158792263023efd87"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir4.bmad"
+sha256 = "c317aaed8e464ebafc3b1b1511b5a8f1099b3d99184a23d10d7252ffb7ce5d10"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir4.madx"
+sha256 = "822ca94c770fffea4532aab03b2b972d5bac201a91f1b7c901c54bc6f0659871"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir6.bmad"
+sha256 = "1c71ecdd7cac383f2eed13f2a85eb2ca8a0b83f915641294cf4f4e95f9a37e4e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir6.madx"
+sha256 = "b022902b61279cf1c67e0c70fd60920da7e36dce70effe2984df1f26fa60efe3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir8.bmad"
+sha256 = "d58f6344081b06d01885d4d2cd959071cc7b1dc175eb591550cbf592468a45b9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/ir8.madx"
+sha256 = "89bea8011d8f6267b9c6d05ab17aec268ba37410c3b556ea869d017918969903"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/rhic.bmad"
+sha256 = "ee4aa338a9b5a0a16f1edf47ed7bd8fb9fa9b0188e030105a195956cb844f809"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/rhic.madx"
+sha256 = "654d1611484992addbc70be590ca3042dbeb955b8350d8bf6c7b973754ccf6c7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-hidiv-275-18/tao.init"
+sha256 = "ae14c0ed7afbba6f99d9dd502390394556a65d0aaf7c5b8f3f6831cd22c65c82"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/hsr-init.tao"
+sha256 = "077de50314e8cd85b5d008dc5cd9fb86e5868b4b6c3f18c3b056f60be4add6a9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/hsr.bmad"
+sha256 = "84f2ba1e7e29110bb91461753f99b667afacc45c762304ff73490e6dc097c716"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/hsr.madx"
+sha256 = "c2566953c5f1ecd00d1cc74ef10492c88e0126ee2a3364d1bd64f2c25d3ea94d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir10.bmad"
+sha256 = "3999261098962c21c9d3b1e4f368c73a953b13a0bcc6f0897a49b832b5917d79"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir10.madx"
+sha256 = "a13f359fcdbb7ff9e2877f20ef360f304f9084c524f6e5ca5e2647d418ebba44"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir12.bmad"
+sha256 = "675529724a2271db87d111b7249c300b370b91a29fcb47eb7b4e7d13bcd7cb41"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir12.madx"
+sha256 = "909d2a3222e61fe1bf8e00959054f13ee91e7bf8355c12845c1ed548d7aec1f9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir2.bmad"
+sha256 = "83b30ccbcc3d2eb79b10a6ebbc00060eafd7bce2f6ee1427d993a5f3a3d9e9fe"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir2.madx"
+sha256 = "1c26561a4220fe7b361af07bc446dde9b760958b25cadda75a4daeebe78334c5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir4.bmad"
+sha256 = "693caf20386cbd727b2929fd51c0f247a21438a181d8c9d8af4a61855f4791aa"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir4.madx"
+sha256 = "4a7830e2f03127a87a20c6091cbff11d8281331dc22f90f73448dc7e9cfa2dfb"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir6.bmad"
+sha256 = "f2e76747a18f0c03b71635d3611953ec2454d75a289fe9c1e920e2d954290406"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir6.madx"
+sha256 = "2eb334af5a0ad1ebe19f46ff21e041481a8bb41ceab64de3d88112d9aac383bd"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir8.bmad"
+sha256 = "2ac3d23a39079b1a1d56d65d800719d888ef4e8bd8c28e880026ce7d73b748c5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/ir8.madx"
+sha256 = "ef4a3b591cd4e6666260a8333dd659fb65d09c0f37a86200a68efdf4f4fb17dc"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/rhic.bmad"
+sha256 = "fb3f6bde340fefb94e5617fcf6499c090ec67eb0885b5db0b3b9fb4697c15420"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/rhic.madx"
+sha256 = "b2158b7293f80d5cbe5771606c9368fa57e859badea3c8d423054223774d2d90"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-2s/p-inj/tao.init"
+sha256 = "1f53d80232ce205e87a24cc04843337aae3214f84ec1612d0552b8f33ff10abb"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/hsr-init.tao"
+sha256 = "41f614a6b550bdd7f6c85dcab94eed3531401274e15957db30947bf3b4411def"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/hsr.bmad"
+sha256 = "370b60767cd7f4f82b56fa1e03cc6081678d5963e86b90b61dcdda26fc0c6422"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir10.bmad"
+sha256 = "e11e32151f46f4ed9567c04e80712df42551cc89987a1d5ee233d9d7756586d4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir12.bmad"
+sha256 = "df7de7b6022a8717670c6e24fac4175ccc7da9710eddd428d73d9a1f329af2f1"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir2.bmad"
+sha256 = "5b77fb76e10caa3886cfc3d8bf40e8a48dcf7617781e452692150b68a2641b15"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir4.bmad"
+sha256 = "195c79211553dc6a68206af5db1cd5c186dd77f4d4a16d285835247673dffca6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir6.bmad"
+sha256 = "0be8f25ca0950b906de4c08039c38f595fcda2829d91315c1c287e593e384972"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/ir8n.bmad"
+sha256 = "854e42a0c88b628a793f2835041a7ccecb338fb0d6f14f3053649ab41cc7a93d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/rhic.bmad"
+sha256 = "dfedb64fc3f3fafcefe93e1b67ac274b990aa52357403e0a225798af78b00aa4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-05-collision/tao.init"
+sha256 = "e70edd49096a88f099c9b8ad2de95687b946c79999001ab20cfeaae9bc3b7e58"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/hsr-init.tao"
+sha256 = "f45de3b688abb45764a19c304067d16007e3f30d7eda48c4fea2f5b9e31f127b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/hsr.bmad"
+sha256 = "370b60767cd7f4f82b56fa1e03cc6081678d5963e86b90b61dcdda26fc0c6422"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir10.bmad"
+sha256 = "e11e32151f46f4ed9567c04e80712df42551cc89987a1d5ee233d9d7756586d4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir12.bmad"
+sha256 = "df7de7b6022a8717670c6e24fac4175ccc7da9710eddd428d73d9a1f329af2f1"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir2.bmad"
+sha256 = "5b77fb76e10caa3886cfc3d8bf40e8a48dcf7617781e452692150b68a2641b15"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir4.bmad"
+sha256 = "195c79211553dc6a68206af5db1cd5c186dd77f4d4a16d285835247673dffca6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir6.bmad"
+sha256 = "1c7c5771d223008ed40a62854cbaf4315916d5a2dd24a262af24332e924eaaf4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/ir8n.bmad"
+sha256 = "854e42a0c88b628a793f2835041a7ccecb338fb0d6f14f3053649ab41cc7a93d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/rhic.bmad"
+sha256 = "dfedb64fc3f3fafcefe93e1b67ac274b990aa52357403e0a225798af78b00aa4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/100-10-collision/tao.init"
+sha256 = "33f7a08f932f08aac22df2e749380863df4ba35f16541f668acbf8c91bd3e8e2"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/hsr-init.tao"
+sha256 = "4e4bd3bed685387d88b09e6662e08f43735d9dec825c0400050721815038c3dd"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.bmad"
+sha256 = "17a85479b7e349679e6ea2f5177c7fc82d6a2a0f46716f70a6348b9a425ea915"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.madx"
+sha256 = "2f9cfe9742b6b9caf01064c393911eaf4e027fcd5edd5c1feababafb439b9543"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir10.bmad"
+sha256 = "4edf6ef5d95e07d43df02e3099f5bc310975ccaa3d1f043ab367006f3439e83c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir10.madx"
+sha256 = "7ff915c7605dc793f2c7780a9f79c5b2ca083756ae48671d35184badc446e7a1"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir12.bmad"
+sha256 = "c58047cdaea12c517ee7c0c73f97bb453df1e7391aca477ae1a1ef10ebc27759"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir12.madx"
+sha256 = "1862197ea6345fd59be65a391c3cb9497b550cc0ff576252d8534513c38ac140"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir2.bmad"
+sha256 = "0573094ae0281557103b99b3dd5760a1e7b1e76ef785bdfae272b7524d38520d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir2.madx"
+sha256 = "f59009c253740eb7caee9b449cbaa2055fa2c245c20fd93c4e0d7fb4c34495c9"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir4.bmad"
+sha256 = "5f24dc363c6bf2873a0098102b02a9cf14b07ffd19ad67b081a1ddb929e2fbde"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir4.madx"
+sha256 = "4ce62afee34fc8e8f44c5c0d8f42a11b1ab928c9c4da07bc1947582f0789ff5d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir6.bmad"
+sha256 = "cc8328dbf8b13aaac9dab4962e6cf07734de78db4f19003e8b351b781bbbcc01"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir6.madx"
+sha256 = "6ac1d01389e4255068dd7a2922f888d5f66e7ca732b237f692da96acee45e5a7"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir8n.bmad"
+sha256 = "82c0c45f452f43a32756614ebc3b0ee2697939823bdc30b02d6372a6af214496"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/ir8n.madx"
+sha256 = "032a705b32c071c6f0b9941601dc4112deb490d2d694d7f94694e30b46f6da8d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/match.py"
+sha256 = "8e6dd953fe7fd15f3b90323dd02c765f695aded2e10513ad7528393fde4e75c5"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/rhic.bmad"
+sha256 = "4c4be6405158aee762f1d467ea303d39c3803ca07fe0fac64ed1f355108f2ebf"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/rhic.madx"
+sha256 = "a922fb9efd5d94cfd565f34f811cc2fe949f1880fd32ec41bd0208ae94cf234c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-10-collision/tao.init"
+sha256 = "8c63b742c4ff860f4ac9e826ce4c8416931c07892f5c2abfab4d2eda148f6194"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/hsr-init.tao"
+sha256 = "c30491904c0c4a3a1293e1b38f9229991944665ca570f7a2d77a25b366c0371f"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/hsr.bmad"
+sha256 = "17a85479b7e349679e6ea2f5177c7fc82d6a2a0f46716f70a6348b9a425ea915"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir10.bmad"
+sha256 = "4edf6ef5d95e07d43df02e3099f5bc310975ccaa3d1f043ab367006f3439e83c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir12.bmad"
+sha256 = "c58047cdaea12c517ee7c0c73f97bb453df1e7391aca477ae1a1ef10ebc27759"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir2.bmad"
+sha256 = "0573094ae0281557103b99b3dd5760a1e7b1e76ef785bdfae272b7524d38520d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir4.bmad"
+sha256 = "5f24dc363c6bf2873a0098102b02a9cf14b07ffd19ad67b081a1ddb929e2fbde"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir6.bmad"
+sha256 = "f7ed14c36f5107de8ab2f56dab8002450ba3244fc9fc8b60045183eeb5e8cc77"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/ir8n.bmad"
+sha256 = "82c0c45f452f43a32756614ebc3b0ee2697939823bdc30b02d6372a6af214496"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/rhic.bmad"
+sha256 = "4c4be6405158aee762f1d467ea303d39c3803ca07fe0fac64ed1f355108f2ebf"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/275-18-collision/tao.init"
+sha256 = "8c63b742c4ff860f4ac9e826ce4c8416931c07892f5c2abfab4d2eda148f6194"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/hsr-init.tao"
+sha256 = "323b1bbddf38120b01471441cb713a0e910f1d1311fddb0c1cf53291791b9408"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/hsr.bmad"
+sha256 = "8a38bf504215ef6a168098f19137953ad6d914cded2a98b58d7b7b3d907a8bb3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir10.bmad"
+sha256 = "1829f35638d2f4812d73ed9cfb4c04dc1cfd5e10bf556f07c4413a5c3a59cc25"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir12.bmad"
+sha256 = "7b9e0cc92b23508b6ca7476f0be467cf38c14338a9e03ae33c9346a39893d795"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir2.bmad"
+sha256 = "3c58bbb330a972b0bc6eec3b3d418e36ce64cff71e65e9c071eb8c5cd40a8174"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir4.bmad"
+sha256 = "edbe95d3ce7631de351108c34fc939ec870889e1044607cf5adaccb4411a4827"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir6.bmad"
+sha256 = "8bd592e0c0f1884625bc85db4a7cbd5c29ea5cac5e94cbbdbd406946e8d16804"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/ir8.bmad"
+sha256 = "12dcd47f30d4596bcf079b7e6f95224ebbe71430cd27fdb5f5a9208157ece556"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/match.py"
+sha256 = "4cf4d7a76e5dbe2d232dcf15f2f9afe0f9ae256d731a2397eab826b8369417c4"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/rhic.bmad"
+sha256 = "222f40ec4b93a7d76755eddda5bdded05fd92814bc6b115dcd9220f88acffd59"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-110-10-coll/tao.init"
+sha256 = "48b46b0e23838ebf81a8a185f6f009ee094d3a356243d37bfe33010bd167fe0c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/hsr-init.tao"
+sha256 = "4deed8367296e999a6536ca93327458a14cfd62a927aec83505cb73544029f09"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/hsr.bmad"
+sha256 = "6e3533519a726a7afa675710258fa6792ed6d614b4e825439f4fd6358cdc0300"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/hsr.madx"
+sha256 = "8f61e9a79bc293fa895a0436cddf22b60e06b42d0120aeb8a7ef1d1e22acb553"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir10.bmad"
+sha256 = "2d9c3fcc711ad01b01999c8d5f71f71890d179c3ab1b0762cf511aeaa6c1d8de"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir10.madx"
+sha256 = "b9db2f83de04e45dd5212ce33c21be5d9246fb1d83ee79c18262b8a13b0b5018"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir12.bmad"
+sha256 = "0dca1c21a0817f18e3d94c829e254caa64242fc2338a4fd530013cdfb2e264fa"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir12.madx"
+sha256 = "d01a57f26c04624441b65442948d29040642e4eac0ec5a73c1b3cd83ae8a2638"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir2.bmad"
+sha256 = "625a8961dc1acd8d7a853ee4a969f1dce07ec5a36cea79efaf32731a0e7b4ff0"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir2.madx"
+sha256 = "f185ba941e9fd5260fcd1767669792e6c0399c9003879c516a12220c0d45b279"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir4.bmad"
+sha256 = "bd0ba262f4dbefa8f8a3a8ce143a4853a5b1e17654b7d4643fe801685a4b17e0"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir4.madx"
+sha256 = "c35392dbe91904f10cab2c32cde92ef10388665c2f41a6c80dbf4a8dcf136801"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir6.bmad"
+sha256 = "69398c5cc38c96579726b2f29cce4a9729f516f79cd55e252c24ac6b4170a317"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir6.madx"
+sha256 = "54a5743185c78bfe13a9ad07bd156cc88a0dd1c4e3d236e4ce179906a2ade715"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir8n.bmad"
+sha256 = "e07b06939ce2a2fe25a042816ba01f359626afdfafb9805e1aab37314a7b0bdf"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/ir8n.madx"
+sha256 = "8278c0d653bb561d8bb67254ea5d140d069ebdcd9f353088564e08dcc69f719b"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/rhic.bmad"
+sha256 = "d1254a24b8efaa9c90535378cdae2c7a9e0b7bf0981ddb744551da52f556464f"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/rhic.madx"
+sha256 = "5eaf981f6a82d9129ed31bceced13456abc05d0459ffc7de01bf5afbc40e650f"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/set-match.tao"
+sha256 = "1fcb45c751970cfa2ec9e2db3833556908944b54e0362fc135a55dcead1575c3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/au-inj/tao.init"
+sha256 = "6a3938e91b51ce12197d5653c777e8d0ffd6c707ecf58a696ee1ccca30e5dbeb"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/hsr-all4-ovl.bmad"
+sha256 = "4e62c36219501a8e7f7aba37f2f6f18e589b265cf2df14dd3cb877431b7edf67"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/hsr-ovl.bmad"
+sha256 = "b70d318d295e50f936afceaf32e931c33e8191e81026da25ac8acdf0d9044923"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/hsr-init.tao"
+sha256 = "6a3de215bab372a85140871ca9c084d6cf25f6b0fbef3887a5120bcd92a8138c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/hsr.bmad"
+sha256 = "a210f2fa3ce4f84347056a7ef1688e9c5ff99473c1adaa26d999eece946b1dc0"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/hsr.madx"
+sha256 = "9e9043d5d1b5889fa823a650cc1546b4977f9a971960023197e1e5df2c61b21c"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir10.bmad"
+sha256 = "8673c8085234a3bb101eb260d149a32b3938e99aacc9037339615b831d87b179"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir10.madx"
+sha256 = "ee6f746344785534b4823834331b9bed0a80afc6373f7dde27d93cc0420872b6"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir12.bmad"
+sha256 = "88db0fe44bcb02a055b2486a1c36aa01ad9e42251e3997dfc175f3b6235de87d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir12.madx"
+sha256 = "02d0483cdd17fe44be09c4d8a9ef459aafcd25805fe3c5eb385c8c215ce81608"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir2.bmad"
+sha256 = "f739446eba034c5ab73854b623c9f809566cb9a70b9eb977ed07c458e3d4e4cf"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir2.madx"
+sha256 = "00c74923d9eb736929639d8436ac01e0b57948f8fdee1d2ba78bb3a2cdd5d85e"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir4.bmad"
+sha256 = "99a8472bfa862d10fdd1f609697f83224f2160073f80121507ca1a602e063535"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir4.madx"
+sha256 = "78f66650e47a8f6cc32b3d41ba82a2e6f8541b20acbbde551b3a3ea568902a2d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir6.bmad"
+sha256 = "73db6ab9aae4be5507be55971fc74c81bc31924b0521228476ca71a6e5e0ec1d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir6.madx"
+sha256 = "613adecb14657a52966014f0801babd4e12dcbd3c213d35cc9258035f0bf795d"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir8n.bmad"
+sha256 = "0227d2143cdc4f5ba70291ac8def80845027135b8c67ec1398f8804aa6c68e74"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/ir8n.madx"
+sha256 = "831ffaa8f76742018ec7ba3345a5e5cc73cdf5d5d25f0f2513ff890f9160ae97"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/rhic.bmad"
+sha256 = "4902947bbbe6c6671fd6feee4f47cd947c92a68f8cf50a8c00c12e355fc84e46"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/rhic.madx"
+sha256 = "dc80887fd1f73e14e3f4846c536494c813897fcc1c3ab931df69e6a4f096e688"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/set-match.tao"
+sha256 = "a117864c30d81a715fb23d2c39397f87975f0f5165fb52613cc7e462f1473ce3"
+
+[[sources]]
+entry = "EIC-HSR-main/hi-8s-2c/p-inj/tao.init"
+sha256 = "33b3706e82bfd38912deb9effefa2911ee5efa23d16b57ca3cea286c0191fa73"
+
+[[sources]]
+entry = "EIC-HSR-main/hsr-plot.tao"
+sha256 = "e2d62cd0f6e7539d6351f19de7220bbb7e906f4eaad374bd0bf11366a4ca29df"
+
+[[sources]]
+entry = "EIC-HSR-main/hsr.bmad"
+sha256 = "16d484a49014ba57e3fd4f8038a76b819555854d7194cdd5d6fe938c8d37bd7d"
+
+[[sources]]
+entry = "EIC-HSR-main/hsr.madx"
+sha256 = "76847872dff72519133bcaa4b7a61fd3dc3a7a7fccc03d478ae0fb609e6e5341"
+
+[[sources]]
+entry = "EIC-HSR-main/ir10-lat.bmad"
+sha256 = "efe386ec2793fd98aae03757e85a48145a7842762e05e6b6a1a1a17106cb37bd"
+
+[[sources]]
+entry = "EIC-HSR-main/ir10-lat.madx"
+sha256 = "4eed806cfaabd95e4a0db54b55ec229e81e31c724c9c5e97a3d4645b77c00a14"
+
+[[sources]]
+entry = "EIC-HSR-main/ir12-lat.bmad"
+sha256 = "a950072fb22d20e8d4febb36c63b7202ad32cbc375d0addd9659e0791c6c6979"
+
+[[sources]]
+entry = "EIC-HSR-main/ir12-lat.madx"
+sha256 = "89ad8aa29a6adc1192da5400477d45b1ada131fedfd3d062c5de4ea285f7e391"
+
+[[sources]]
+entry = "EIC-HSR-main/ir2c-lat.bmad"
+sha256 = "e63976d178d07ac639c8d2cbcddf1eb2f295292d61cf68450c0a154254c4c50e"
+
+[[sources]]
+entry = "EIC-HSR-main/ir2c-lat.madx"
+sha256 = "7a7fecaed4357dc1dbc420ba59086d3431c26ab7fb3be0eba4546478a7e482e5"
+
+[[sources]]
+entry = "EIC-HSR-main/ir2s-lat.bmad"
+sha256 = "381b0014165b641429a7efd25b8699e61cf339fca46f86636b8e2da500f19806"
+
+[[sources]]
+entry = "EIC-HSR-main/ir2s-lat.madx"
+sha256 = "8d6323e546803796d603776e72c4cb11d8f8f2cf3715f83b0fdfa9db9407d6f5"
+
+[[sources]]
+entry = "EIC-HSR-main/ir4-lat.bmad"
+sha256 = "187483b575dbaea6fe06b4a2ba12f37625dc337ee1194be088c550529c9f9cf8"
+
+[[sources]]
+entry = "EIC-HSR-main/ir4-lat.madx"
+sha256 = "2522bf0884c7fca59f6e0d78fd4398bca3c085c2d103abda25c8c33545f15923"
+
+[[sources]]
+entry = "EIC-HSR-main/ir4-ovl.bmad"
+sha256 = "d1083420728c01ef486580342fba280688e8d051ccca26677f8c2d5687d84be6"
+
+[[sources]]
+entry = "EIC-HSR-main/ir6-lat.bmad"
+sha256 = "f9b3d8b3606ee0fedc2b58fae05937a502f596123d2a03721c5755bcebf1ab54"
+
+[[sources]]
+entry = "EIC-HSR-main/ir6-lat.madx"
+sha256 = "aad24de0e290b644880f4c5594e271a7c0e3f9ca6d4440bbdb00810ff4c2506c"
+
+[[sources]]
+entry = "EIC-HSR-main/ir6d-ovl.bmad"
+sha256 = "c1ee2b419b6e63b4891846b6e4ccd75b1e61f7e4a3b65d15f66b30e706dadc4b"
+
+[[sources]]
+entry = "EIC-HSR-main/ir8c-lat.bmad"
+sha256 = "d6357d82d65a0ea1bb7e3fbd1fd44f2ae5f06206d265f059e34004a82219a7fa"
+
+[[sources]]
+entry = "EIC-HSR-main/ir8c-lat.madx"
+sha256 = "342d82140c26b83511e2489970e35fb1450a92657e3467e1c2484b1919ae4a71"
+
+[[sources]]
+entry = "EIC-HSR-main/ir8n-lat.bmad"
+sha256 = "c1db74fcda577576b355466cfd45c2cb2a7d9fd2bed67930964afb04343d40f9"
+
+[[sources]]
+entry = "EIC-HSR-main/ir8n-lat.madx"
+sha256 = "3d0f8e1af8d1c2bb584bd3f1c621f6e661c7bb21be2778724f54da7aa0c44f33"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr-init.tao"
+sha256 = "2ed075e04133889b69283cdf5d6cc09fe10c8d897daabbb48a1e1addadd11f3c"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.bmad"
+sha256 = "de44bebed69c9b6ead23df4085411fb16f6c721691b23b8201a3048462c25dea"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+sha256 = "e1c6ddbfd0887aef523065ce4dae12460055c665faf39af23f0d86563e9728f6"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.tao"
+sha256 = "d6b4b7320ce50de53668e6e2f67f0b4de03017a417343839f39c85b69057788e"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir10.bmad"
+sha256 = "369956f107c9b79e50fabc2daebf65d2bd000fe23fcc40ddf70a5f557a81d874"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir10.madx"
+sha256 = "b42e6f9b5aa73011b54b400e92a25423f908a0a45779bfc04127aff3f83ce4ae"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir12.bmad"
+sha256 = "e914143809b921a6e292f29bf20f5aced5df554ac1c484f2ad01cb11345a9d90"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir12.madx"
+sha256 = "ce29ddade272cbf6c95b0009b849963e86e3417ee952f728f9aa647a8ce6aa6a"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir2.bmad"
+sha256 = "bcbbd97fb770c2df8094782b040d4dceeb748d42311f7eac617918497568ce8a"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir2.madx"
+sha256 = "63af6c2da1bd8b4836b4d8943605dc9504b9c931ec775d40fa487e8f9da4c1b7"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir4.bmad"
+sha256 = "a2973b52b5222c3d2665486e6de8be63aa142e0d72254800cea773143e2bd92b"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir4.madx"
+sha256 = "4ca6b6d960d4548cc810e9f3d00fca72d18f186c088959bc0ab2f6e74b1496db"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir6.bmad"
+sha256 = "8ae7563b9246d88449a058ad8ef92f3693233757cdf4a376c8fe3e546f8fedbf"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir6.madx"
+sha256 = "0ad66cdcedda83325900237ee9afd5a6db9a090cdc236ab5e4822928037b5a43"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir8n.bmad"
+sha256 = "f24e7f4d61f795b1ee346a022421dfe68d9cb70018a6d0f096f7582d9b8f4f84"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir8n.madx"
+sha256 = "9ff11ab00b5b6c4a6ae0584ca79e3cf254bcb420504d474851e03658f9f81994"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/rhic.bmad"
+sha256 = "b7db2af98bc78659c790801e3095436b3a035d7cf6a03614348286635020d141"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/rhic.madx"
+sha256 = "6d39ad65e970314967b4e6b7659ffb18d4cfe4712322f40c63d73d68ba95a50e"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/set-match.tao"
+sha256 = "69eca8baa1138e78a0ef0f9bf9711cf2916c9d7923472605e1d139de498627ad"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/041-05-collision/tao.init"
+sha256 = "c78abc4ed1c384c9f90eefcb93e7b5302f642a2019f54924107d1021bd2d86b3"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/hsr-ovl.bmad"
+sha256 = "c3c01eb5bc663c4a26212b811029e5f3c01e4be212a6d783f901459dc5ae51d1"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/lo-2s-ovl.bmad"
+sha256 = "8317a02f5c7a9cf9873244edfabe12c3e2de34d17d76331a763eadff26fbc8d0"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/lo-2s-ps.bmad"
+sha256 = "9f7bfafad927b06f2e13bade3216bc664f6c90cda00d862ed984c1fa78efc471"
+
+[[sources]]
+entry = "EIC-HSR-main/lo-8s-2s/lo-2s-ps.madx"
+sha256 = "5bf072c617cd7cc29e859769a249ca242f6e80fb09e7f30bedce1674dee244c2"
+
+[[sources]]
+entry = "EIC-HSR-main/new_cq.py"
+sha256 = "6a656e69f22b430e1982df10086de7c53e00d48ea4195e6e23896261084b7cad"
+
+[[sources]]
+entry = "EIC-HSR-main/rhic-lat.bmad"
+sha256 = "6ffdab6d4de482c861181bf62e0620d981f9666c4660e30bcfd9018e3f19e96a"
+
+[[sources]]
+entry = "EIC-HSR-main/rhic-lat.madx"
+sha256 = "c26ef65bd14bbf9d807ce26fd21f02cfb8175251030534692dbf07d5dc74e965"
+
+[[sources]]
+entry = "EIC-HSR-main/rhic-ps.bmad"
+sha256 = "34bd35dce4e4688e122e12a39b70a05857bbaa3e3a00ef41ffa75fd6b70fd06b"
+
+[[sources]]
+entry = "EIC-HSR-main/rhic-ps.madx"
+sha256 = "b4513347991fc2cf0cd71e9dae3bc8cbf9f52d06f41bbdc8a84334635b7106ab"
+
+[[sources]]
+entry = "EIC-HSR-main/rhicdb.py"
+sha256 = "8b592f7e86c2c9dca048b37b782438e5be16540c1d7866b50c2821a3b0d57d7b"
+
+[[sources]]
+entry = "EIC-HSR-main/table.nml"
+sha256 = "03b7d8d5fe953fc01951648f93ffc0ef94af7fe7c579486532617ca0614fe258"
+
+[[sources]]
+entry = "EIC-HSR-main/tao-plot.init"
+sha256 = "7a60806cbb00cd34e15b19756f32cb8f20b2a087b2d2413b603f415cd9fd4ad7"
+
+[[sources]]
+entry = "EIC-HSR-main/wd-geom.py"
+sha256 = "27aad0f2ed284cec29a139b862b1f6cbe04c116e7105152da079cba65b253000"

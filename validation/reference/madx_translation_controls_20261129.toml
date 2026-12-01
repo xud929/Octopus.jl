@@ -1,0 +1,31 @@
+julia_version = "1.12.4"
+threads = 1
+
+[[defects]]
+zero_passed = true
+active_rejected = true
+active_tracking_max_ratio = 2.319357671304792e6
+active_tracking_max_abs = 3.01516497269623e-5
+defect = "sextupole_factorial"
+[[defects]]
+zero_passed = true
+active_rejected = true
+active_tracking_max_ratio = 33668.18230109975
+active_tracking_max_abs = 4.3768636991429674e-7
+defect = "crab_sign"
+[[defects]]
+zero_passed = true
+active_rejected = true
+active_tracking_max_ratio = 239.48829512225333
+active_tracking_max_abs = 3.1133478365892933e-9
+defect = "rf_voltage"
+
+[method2_live_fields]
+configurations = 4
+particles = 60
+max_abs = 5.526720574244859e-16
+
+[method4_live_fields]
+configurations = 32
+particles = 480
+max_abs = 7.516142622296298e-16

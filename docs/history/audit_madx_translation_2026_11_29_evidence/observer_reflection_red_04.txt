@@ -1,0 +1,31 @@
+=== extracted: A scheduled hook that cannot fire warns, for every hook kind at every placement (artifact_observers.jl) ===
+A scheduled hook that cannot fire warns, for every hook kind at every placement: Error During Test at artifact_observers.jl[A scheduled hook that cannot fire warns, for every hook kind at every placement]:1
+  Got exception outside of a @test
+  ArgumentError: type does not have a definite number of fields
+  Stacktrace:
+    [1] fieldcount
+      @ ./runtime_internals.jl:1163 [inlined]
+    [2] fieldnames(t::Type{Tuple{Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Vararg{Any}}})
+      @ Base ./runtime_internals.jl:341
+    [3] top-level scope
+      @ artifact_observers.jl[A scheduled hook that cannot fire warns, for every hook kind at every placement]:12
+    [4] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [5] macro expansion
+      @ artifact_observers.jl[A scheduled hook that cannot fire warns, for every hook kind at every placement]:21 [inlined]
+    [6] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:90
+    [8] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+    [9] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [10] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                   | Pass  Error  Total  Time
+A scheduled hook that cannot fire warns, for every hook kind at every placement |    1      1      2  1.2s
+RNG of the outermost testset: Xoshiro(0xd1c236b124836fe5, 0xee0f45dd60cdf5a0, 0x24824a2e11430d75, 0x4101951b865c33b4, 0x19868ef049c1fdfa)
+!!! block failed: A scheduled hook that cannot fire warns, for every hook kind at every placement -- Some tests did not pass: 1 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: A scheduled hook that cannot fire warns, for every hook kind at every placement

@@ -168,6 +168,8 @@ an independent symbol (the partial derivative), `path` itself may be a
 dependent knob, and no reference is looked up. Non-smooth operators (`abs` at
 0 aside, `sign`, `min`, `max`) and the two-argument `log`/`atan` raise an
 error rather than returning a wrong branch.
+Normalized `sinc` has the stable first derivative `cosc`, including at zero.
+A further derivative of `cosc` currently raises an unsupported-rule error.
 """
 function knob_derivative(x, path_like; through_registry::Bool=true)
     path = _knob_path(path_like)
@@ -279,6 +281,8 @@ function _kderiv(n::KnobCall, path::Symbol, through::Bool, active::Set{Symbol})
         return _kdiv(d(a[1]), _kmul(_kconst(log(10.0)), a[1]))
     elseif op === :sin
         return _kmul(_kcall(:cos, a[1]), d(a[1]))
+    elseif op === :sinc
+        return _kmul(_kcall(:cosc, a[1]), d(a[1]))
     elseif op === :cos
         return _kneg(_kmul(_kcall(:sin, a[1]), d(a[1])))
     elseif op === :tan
@@ -300,7 +304,7 @@ function _kderiv(n::KnobCall, path::Symbol, through::Bool, active::Set{Symbol})
     end
     throw(ArgumentError(
         "knob_derivative is not implemented for operator $(op) with " *
-        "$(length(a)) argument(s) (non-smooth or multi-branch)"))
+        "$(length(a)) argument(s) (no native derivative rule)"))
 end
 
 # ---------------------------------------------------------------------------
@@ -350,10 +354,20 @@ Symbolics types, so both routes share one implementation and neither can
 overwrite a method defined here (audit part 6 §8.7).
 """
 function _activate_symbolics_adapter!(S::Module)
-    to(n) = n isa KnobConst ? n.value :
-            n isa KnobRef ? S.variable(n.path) :
-            n isa KnobCall ? _KNOB_OPERATORS[n.op][1]((to(a) for a in n.args)...) :
-            throw(ArgumentError("unexpected knob expression node $(typeof(n))"))
+    function to(n)
+        n isa KnobConst && return n.value
+        n isa KnobRef && return S.variable(n.path)
+        n isa KnobCall || throw(ArgumentError("unexpected knob expression node $(typeof(n))"))
+        f = _KNOB_OPERATORS[n.op][1]
+        args = map(to, n.args)
+        if n.op === :sinc || n.op === :cosc
+            # Tracing Base.sinc into Symbolics expands it to sinpi(x)/(pi*x):
+            # that loses the removable zero limit and leaves our closed
+            # operator vocabulary. Keep these named pure functions opaque.
+            return S.Num(S.SymbolicUtils.term(f, (S.unwrap(a) for a in args)...; type=Real))
+        end
+        return f(args...)
+    end
     function from(x)
         # Symbolics.Num is <: Real, so unwrap it before the literal branch.
         x isa S.Num && return from(S.toexpr(x))

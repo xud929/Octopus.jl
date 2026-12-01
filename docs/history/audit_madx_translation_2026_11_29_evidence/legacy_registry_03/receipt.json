@@ -1,0 +1,46 @@
+{
+  "blocks_started": 10,
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Octopus, ForwardDiff, Symbolics; include(\"test/run_extracted_testsets.jl\")",
+    "Element parameter effectiveness",
+    "Element parameters carry their own number type",
+    "Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength",
+    "Machine description: every registered element kind round-trips through the snapshot or is refused by name",
+    "Machine description: every knob operator round-trips through the snapshot",
+    "Machine description: every registered kind expands through @elements, derived from the registry",
+    "The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies",
+    "Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts",
+    "Machine description: the friendly constructors accept knob expressions (D10)",
+    "Machine description: the effectiveness contract's expression arm"
+  ],
+  "completed": true,
+  "elapsed_seconds": 764.2738465853035,
+  "environment_overrides": {
+    "JULIA_LOAD_PATH": "/cfs/ad/dxu/Library/Julia/Octopus:/tmp/jl_GEvf9x:@stdlib",
+    "OCTOPUS_REQUIRE_GPU_CONTRACT": "1"
+  },
+  "exit_code": 0,
+  "finished_utc": "2026-11-30T08:02:17.372842+00:00",
+  "gate": false,
+  "kind": "extracted full-lane blocks",
+  "no_failed_blocks": true,
+  "passed": true,
+  "selection": [
+    "Element parameter effectiveness",
+    "Element parameters carry their own number type",
+    "Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength",
+    "Machine description: every registered element kind round-trips through the snapshot or is refused by name",
+    "Machine description: every knob operator round-trips through the snapshot",
+    "Machine description: every registered kind expands through @elements, derived from the registry",
+    "The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies",
+    "Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts",
+    "Machine description: the friendly constructors accept knob expressions (D10)",
+    "Machine description: the effectiveness contract's expression arm"
+  ],
+  "started_utc": "2026-11-30T07:49:33.096127+00:00",
+  "threads": 4
+}

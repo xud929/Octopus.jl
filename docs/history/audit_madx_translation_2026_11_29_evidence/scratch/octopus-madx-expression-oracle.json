@@ -1,0 +1,71 @@
+{
+  "constants": {
+    "pi": 3.141592653589793,
+    "twopi": 6.283185307179586,
+    "degrad": 57.29577951308232,
+    "raddeg": 0.017453292519943295,
+    "e": 2.718281828459045,
+    "amu0": 1.2566370614359173e-06,
+    "emass": 0.00051099895,
+    "mumass": 0.1056583755,
+    "nmass": 0.93956542052,
+    "umass": 0.93149410242,
+    "pmass": 0.93827208816,
+    "clight": 299792458.0,
+    "qelect": 1.602176634e-19,
+    "hbar": 6.582119569e-25,
+    "erad": 2.8179403262e-15,
+    "prad": 1.5346982671888944e-18
+  },
+  "functions": {
+    "min(1,2)": {
+      "error": "Traceback (most recent call last):\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 83, in _dispatch\n    response = handler(*args)\n               ^^^^^^^^^^^^^^\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 101, in _dispatch_function_call\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/cpymad/libmadx.pyx\", line 954, in cpymad.libmadx.eval\n  File \"src/cpymad/libmadx.pyx\", line 1009, in cpymad.libmadx._polish_expr\nValueError: Invalid expression: 'min(1,2)'\n"
+    },
+    "max(1,2)": {
+      "error": "Traceback (most recent call last):\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 83, in _dispatch\n    response = handler(*args)\n               ^^^^^^^^^^^^^^\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 101, in _dispatch_function_call\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/cpymad/libmadx.pyx\", line 954, in cpymad.libmadx.eval\n  File \"src/cpymad/libmadx.pyx\", line 1009, in cpymad.libmadx._polish_expr\nValueError: Invalid expression: 'max(1,2)'\n"
+    },
+    "atan2(1,2)": {
+      "error": "Traceback (most recent call last):\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 83, in _dispatch\n    response = handler(*args)\n               ^^^^^^^^^^^^^^\n  File \"/opt/anaconda3_2024_02/lib/python3.11/site-packages/minrpc/service.py\", line 101, in _dispatch_function_call\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/cpymad/libmadx.pyx\", line 954, in cpymad.libmadx.eval\n  File \"src/cpymad/libmadx.pyx\", line 1009, in cpymad.libmadx._polish_expr\nValueError: Invalid expression: 'atan2(1,2)'\n"
+    },
+    "2^3^2": {
+      "value": 64.0
+    },
+    "-2^2": {
+      "value": -4.0
+    },
+    "sinc(0)": {
+      "value": 1.0
+    },
+    "2^-3^2": {
+      "error": "ValueError: Invalid expression: '2^-3^2'"
+    },
+    "-2^3^2": {
+      "value": -64.0
+    },
+    "2^(-3)^2": {
+      "value": 0.015625
+    },
+    "2^(3^2)": {
+      "value": 512.0
+    },
+    "2**3": {
+      "error": "ValueError: Invalid expression: '2**3'"
+    },
+    "atan(1,2)": {
+      "value": 1.0
+    },
+    "log(2,8)": {
+      "value": 2.0
+    },
+    "sin(1,2)": {
+      "value": 1.0
+    },
+    "round(.5)": {
+      "value": 0.0
+    },
+    "frac(-1.2)": {
+      "value": -0.19999999999999996
+    }
+  },
+  "version": "MAD-X 5.09.03 (2024.04.25)"
+}

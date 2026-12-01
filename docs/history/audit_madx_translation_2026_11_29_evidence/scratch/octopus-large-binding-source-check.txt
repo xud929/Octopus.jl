@@ -1,0 +1,122 @@
+ERROR: LoadError: Some tests did not pass: 19 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus-large-binding-source-check.jl:35
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:392
+  Expression: b.aperture <= 2.5 * max(a.aperture, 1)
+   Evaluated: 23888664 <= 1.511078e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:392 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:393
+  Expression: b.survey <= 2.5 * max(a.survey, 1)
+   Evaluated: 28396728 <= 1.812494e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:393 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:406
+  Expression: Octopus._bind_apertures(big.entries, empty_record)
+    Expected: ErrorException
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:406 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:392
+  Expression: b.aperture <= 2.5 * max(a.aperture, 1)
+   Evaluated: 23974184 <= 1.545166e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:392 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:393
+  Expression: b.survey <= 2.5 * max(a.survey, 1)
+   Evaluated: 24325880 <= 1.56611e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:393 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:406
+  Expression: Octopus._bind_apertures(big.entries, empty_record)
+    Expected: ErrorException
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:406 [inlined]
+Test Summary:                                                               | Pass  Fail  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   16     6     22  9.2s
+RNG of the outermost testset: Random.Xoshiro(0xfd927030c7575ded, 0x9696cb0bb7c4d79c, 0x7f4062a97387ce57, 0xb5aba59d428e3916, 0x354a45f002307c0e)
+FORMER BASE.MAP BINDING CONTROL FAILED AS EXPECTED
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:393
+  Expression: b.survey <= 2.5 * max(a.survey, 1)
+   Evaluated: 4692024 <= 3.2395e6
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:393 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:406
+  Expression: Octopus._bind_apertures(big.entries, empty_record)
+    Expected: ErrorException
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:406 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:406
+  Expression: Octopus._bind_apertures(big.entries, empty_record)
+    Expected: ErrorException
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:406 [inlined]
+Test Summary:                                                               | Pass  Fail  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   19     3     22  1.1s
+RNG of the outermost testset: Random.Xoshiro(0xfd927030c7575ded, 0x9696cb0bb7c4d79c, 0x7f4062a97387ce57, 0xb5aba59d428e3916, 0x354a45f002307c0e)

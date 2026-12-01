@@ -779,6 +779,10 @@ _entry_matches(e::LineEntry, s) = Bool(s(e))
 # pinned against PTC, and it is the reason `ElementSpec` was the right base.
 # ---------------------------------------------------------------------------
 
+@inline _line_has_nested_tuple(ops::Tuple) = any(op -> op isa Tuple, ops)
+Base.@nospecializeinfer _line_has_nested_tuple(@nospecialize(ops::_LongHostTuple)) =
+    _any_host_bounded(op -> op isa Tuple, ops)
+
 """
     CompositeLine(ops::Tuple)
 
@@ -800,7 +804,7 @@ beams and cavities unseen.
 struct CompositeLine{T<:Tuple} <: AbstractTrackOp
     ops::T
     function CompositeLine{T}(ops::T) where {T<:Tuple}
-        any(o -> o isa Tuple, ops) && throw(ArgumentError(
+        _line_has_nested_tuple(ops) && throw(ArgumentError(
             "CompositeLine ops must be a flat tuple of runtime elements; got a nested " *
             "Tuple member in $(typeof(ops)). Splat the sub-line's ops into the parent " *
             "tuple, or wrap it in its own CompositeLine"))
@@ -814,10 +818,23 @@ CompositeLine(ops::T) where {T<:Tuple} = CompositeLine{T}(ops)
 # changes are built in it (`_wrap_numeric_type`); `nothing` when no member has
 # one or the members disagree -- the task's walk (`_check_beam_eltype`) then
 # descends and refuses the odd member out by name.
-function _required_beam_eltype(elem::CompositeLine)
+@inline _required_beam_eltype(elem::CompositeLine) = _required_line_beam_eltype(elem.ops)
+
+function _required_line_beam_eltype(ops::Tuple)
     T = nothing
-    for op in elem.ops
+    for op in ops
         t = _required_beam_eltype(op)
+        t === nothing && continue
+        T === nothing && (T = t; continue)
+        t === T || return nothing
+    end
+    return T
+end
+
+Base.@nospecializeinfer function _required_line_beam_eltype(@nospecialize(ops::_LongHostTuple))
+    T = nothing
+    for i in 1:length(ops)
+        t = _required_beam_eltype(getfield(ops, i))
         t === nothing && continue
         T === nothing && (T = t; continue)
         t === T || return nothing

@@ -1,0 +1,14 @@
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  1.7s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.4s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    2      2  2.8s
+Test Summary:                                                   | Pass  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  15.2s
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    6      6  1.0s
+Test Summary:                                              | Pass  Total   Time
+Large public tracking and optics use the same ordered maps |    8      8  32.1s
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  0.6s

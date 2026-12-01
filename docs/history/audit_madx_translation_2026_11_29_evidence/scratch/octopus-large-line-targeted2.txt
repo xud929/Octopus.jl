@@ -1,0 +1,22 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:70
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  1.8s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.3s
+Large stochastic lines are thread-count invariant: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:80
+  Expression: a.px != (_large_line_rep()).px
+   Evaluated: [2.0e-5, -1.0e-5, 3.0e-5] != [2.0e-5, -1.0e-5, 3.0e-5]
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:71
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:80 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                     | Pass  Fail  Total  Time
+Large stochastic lines are thread-count invariant |    1     1      2  3.8s
+RNG of the outermost testset: Random.Xoshiro(0x87439afbc5939b2e, 0x992fe0e6972999cb, 0x75a156b2d37dd0d7, 0x41cde94c6279d9ee, 0x6b9b50445dda7244)

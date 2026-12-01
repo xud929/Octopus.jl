@@ -1,0 +1,148 @@
+CPU/CPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 6000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 1000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU tracking backend consistency
+  status = skipped
+  message = CUDA check not requested and CUDA is not visible to Julia.
+CPU/CPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 6000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 1000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/CPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 6000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 1000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+loss summary: 675 of 1000 particles lost (325 live)
+  aperture_1              675
+loss summary: 675 of 1000 particles lost (325 live)
+  aperture_1              675
+CPU/CPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 1950
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 4050
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 1000
+  passed_tolerance = true
+  rng_method = philox
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 4050 of 6000 coordinate slots, compared 1950
+
+Per-kind cross-backend rounding classes (CrossBackendRounding, src/track/Track.jl)
+  per coordinate: measured B (bitwise) or ulps of the coordinate's scale / declared u (ulp), b (bitwise), - (untouched)
+  linear6d                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  linear6d (particle tunes)           CPU/CPU bitwise; CPU/GPU not run (declared bbbbbb)
+  crab_dispersion                     CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  momentum_dispersion                 CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  xy_coupling                         CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  lorentz_boost                       CPU/CPU bitwise; CPU/GPU not run (declared uuubuu)
+  thin_crab_cavity                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  rev_lorentz_boost                   CPU/CPU bitwise; CPU/GPU not run (declared uuubuu)
+  chromaticity_kick                   CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_strong_beam                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  gaussian_strong_beam                CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_strong_beam (misaligned)       CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  lumped_radiation                    CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  drift                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  quadrupole (misaligned)             CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  sextupole (misaligned)              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  octupole                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  multipole (misaligned)              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  sbend                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  solenoid                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_rf_cavity                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_crab_cavity (modulated)        CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_rf_cavity (modulated)          CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  patch                               CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  marker                              CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_multipole                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_dipole                         CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  thin_quadrupole                     CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  thin_sextupole                      CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  hkicker                             CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  vkicker                             CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  kicker                              CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  corrector                           CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  rf_cavity                           CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  crab_cavity                         CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  aperture                            CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  thin_accelerating_cavity (single pass)CPU/CPU bitwise; CPU/GPU not run (declared ububuu)
+  phase_space_reset (mutate/restore)  CPU/CPU bitwise; CPU/GPU not run (declared bbbbbb)
+loss summary: 675 of 1000 particles lost (325 live)
+  aperture_1              675
+loss summary: 675 of 1000 particles lost (325 live)
+  aperture_1              675
+  aperture (killing)                  CPU/CPU bitwise; CPU/GPU not run (declared uuuuuu)
+  per-kind cross-backend rounding classes: 39 instances within their declared classes on CPU/CPU (CPU/GPU not run)
+tracking backend consistency validation complete

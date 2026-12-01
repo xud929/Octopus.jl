@@ -1,0 +1,22 @@
+{
+  "base_commit": "c59aed6efee17ad802fd991a6beb0df6f8accb8a",
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(julia_args=[\"--threads=4\"])"
+  ],
+  "completed": false,
+  "driver_sha256": "78a704b812c045431f76c8985a479f74b5ac65e68c05c87764b2521ac60a349d",
+  "environment_overrides": {
+    "OCTOPUS_REQUIRE_GPU_CONTRACT": "1"
+  },
+  "input_sha256": "8a1ec104ff4920060bf12273a6f53b73076f34a70a45d7d82ebc6b9645aea2fb",
+  "lane": "full",
+  "passed": false,
+  "started_utc": "2026-11-30T07:04:26.256786+00:00",
+  "status": "running",
+  "threads": 4,
+  "working_directory": "/cfs/ad/dxu/Library/Julia/Octopus"
+}

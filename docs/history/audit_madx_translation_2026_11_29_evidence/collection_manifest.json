@@ -1,0 +1,701 @@
+{
+  "description": "Original paths map to retained campaign receipts; failed and rejected controls are preserved.",
+  "files": [
+    {
+      "archived": "large_lattice/receipt.toml",
+      "bytes": 356207,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/large_lattice_public_api/receipt.toml",
+      "sha256": "44d4a76ba1a3dce7dfac4873c1b901915545c5d75f67a264be08266857dc41b8"
+    },
+    {
+      "archived": "delivery/esr.toml",
+      "bytes": 213970,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/esr.toml",
+      "sha256": "52acdaf4d29d94f7c45e897b5e9eb902f335e6eece7f1d30abf61ff509213470"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/au-inj.toml",
+      "bytes": 331337,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/au-inj.toml",
+      "sha256": "bbe65017c9ab7278d01ef86d125f56c0071961d50fdb51f5ba36d9d7cf2bad37"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hiacc-100-10.toml",
+      "bytes": 330958,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hiacc-100-10.toml",
+      "sha256": "775a3dd365cc65e0b2b936574ca02b9c356bc13e3598df8ceb87114ed0d48be9"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hiacc-275-10.toml",
+      "bytes": 330960,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hiacc-275-10.toml",
+      "sha256": "a947409d2b72285f328092a2ec3a2ab9fde411deccd08be7cc3ea366dd45ee25"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hidiv-100-05.toml",
+      "bytes": 329377,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hidiv-100-05.toml",
+      "sha256": "e929382a5c3b19a81891059ed0a0a125b06893af08bc18e54f732682f23e340a"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hidiv-100-10.toml",
+      "bytes": 330958,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hidiv-100-10.toml",
+      "sha256": "8ffb44dd1af227f0e77dd4c583c54a8a4b9c9b45858abf642a0c772ac435718b"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hidiv-275-10.toml",
+      "bytes": 330960,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hidiv-275-10.toml",
+      "sha256": "9f7f65c2b2568738eda816a2b0a82551f8ac39299bb7e56e2a59775a85b26f3f"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-hidiv-275-18.toml",
+      "bytes": 330960,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-hidiv-275-18.toml",
+      "sha256": "52d67d91038c1a0044fb85e1b3f723cb6f7ab0655ac8a67207f264d0e0a5e26f"
+    },
+    {
+      "archived": "delivery/hsr/hi-2s/p-inj.toml",
+      "bytes": 330817,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-2s/p-inj.toml",
+      "sha256": "9658f92afb33b37073fbc84e4b750f0e608d1463b0f0f07810dd174da9cd3842"
+    },
+    {
+      "archived": "delivery/hsr/hi-8s-2c/275-10-collision.toml",
+      "bytes": 317840,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-8s-2c/275-10-collision.toml",
+      "sha256": "ea6c40630103c6758a666b7fc7797a60bdfc36f9d2f40d5e18afe4d20079cd35"
+    },
+    {
+      "archived": "delivery/hsr/hi-8s-2c/au-inj.toml",
+      "bytes": 316594,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-8s-2c/au-inj.toml",
+      "sha256": "d42ccf46f6cf16a8ef4c5531e13818850898f20ff56ddd1b204e5c7ee80623f1"
+    },
+    {
+      "archived": "delivery/hsr/hi-8s-2c/p-inj.toml",
+      "bytes": 316392,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/hsr/hi-8s-2c/p-inj.toml",
+      "sha256": "f7e2d89ff3d9fcab4571fa27b9d37651dcef87258eda53ce858207a290b82c64"
+    },
+    {
+      "archived": "delivery/invalid/hsr_lo-8s-2s_041-05-collision.toml",
+      "bytes": 11398,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/invalid/hsr_lo-8s-2s_041-05-collision.toml",
+      "sha256": "6435708ab4e3c3b6b664f6eb6ea5868eca34633d6ce92296cfc114d4e43f4794"
+    },
+    {
+      "archived": "delivery/manifest.toml",
+      "bytes": 6389,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/manifest.toml",
+      "sha256": "e4e149fdc167ccaa3fbb9916582074f6f6bb2f27fff2eae7e40b02fb3e09204e"
+    },
+    {
+      "archived": "device_ir/receipt.toml",
+      "bytes": 1320,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/ptc_finite_length_device_ir/receipt.toml",
+      "sha256": "3f1730a816f13a4fdb186d3d082f4c450ad8db5e7c291c6d7df9920e52ee3b8f"
+    },
+    {
+      "archived": "scratch/octopus-julia-comment-separators-corrected-20261129.txt",
+      "bytes": 127,
+      "original": "/tmp/octopus-julia-comment-separators-corrected-20261129.log",
+      "sha256": "f3a702f11100f5412aa21cd70e7944e8f3ec48034c683197e46c9f7495f9808d"
+    },
+    {
+      "archived": "scratch/octopus-large-binding-control.jl",
+      "bytes": 2530,
+      "original": "/tmp/octopus-large-binding-control.jl",
+      "sha256": "d9b40fc9ba8f419b9025d953fec217a6064308d7f3ea4a3148bddf38324f18f0"
+    },
+    {
+      "archived": "scratch/octopus-large-binding-control.txt",
+      "bytes": 9011,
+      "original": "/tmp/octopus-large-binding-control.log",
+      "sha256": "47c6823f47532e9027a624c4ef7950344e47cb4bba65f0fd069e116db3810b54"
+    },
+    {
+      "archived": "scratch/octopus-large-binding-source-check.jl",
+      "bytes": 2181,
+      "original": "/tmp/octopus-large-binding-source-check.jl",
+      "sha256": "739cc3d061b1e738ac09bdb817df74810e7e40806f565aae4a2354cf97fa49f0"
+    },
+    {
+      "archived": "scratch/octopus-large-binding-source-check.txt",
+      "bytes": 5281,
+      "original": "/tmp/octopus-large-binding-source-check.log",
+      "sha256": "3a0494d952925097731b9b375f5a25dc8526204ae4de607a16c859bdb57d1442"
+    },
+    {
+      "archived": "scratch/octopus-large-binding-source-check2.txt",
+      "bytes": 3168,
+      "original": "/tmp/octopus-large-binding-source-check2.log",
+      "sha256": "e3b902d2ffdcf4dbea9919ad596e855f944fc712cf0f3038b6431a5a9206d444"
+    },
+    {
+      "archived": "scratch/octopus-large-lattice-public-api-20261130-bound-final.txt",
+      "bytes": 6051,
+      "original": "/tmp/octopus-large-lattice-public-api-20261130-bound-final.log",
+      "sha256": "d6c390dca883fd2197b0fa7b20164e407e95bf86315626c60e427cf0770b9a26"
+    },
+    {
+      "archived": "scratch/octopus-large-lattice-public-api-20261130-final.txt",
+      "bytes": 5847,
+      "original": "/tmp/octopus-large-lattice-public-api-20261130-final.log",
+      "sha256": "a962ab145bb5f9dd1b9d38350d70bc4fb7b5359ad1dcfa551650d4e6589a3aa5"
+    },
+    {
+      "archived": "scratch/octopus-large-lattice-public-api-final.txt",
+      "bytes": 4679,
+      "original": "/tmp/octopus-large-lattice-public-api-final.log",
+      "sha256": "c511a1c55d4767cf1b038205442c544a1c80ec9e12d649fab74ff98a03b731cb"
+    },
+    {
+      "archived": "scratch/octopus-large-lattice-public-api-prebind-receipt.toml",
+      "bytes": 356207,
+      "original": "/tmp/octopus-large-lattice-public-api-prebind-receipt.toml",
+      "sha256": "36ef1d249edb3bc161737f9fc3a73c9f0487440db686ffcfb86f7a6156717dfe"
+    },
+    {
+      "archived": "scratch/octopus-large-lattice-public-api-prefinal-receipt.toml",
+      "bytes": 334649,
+      "original": "/tmp/octopus-large-lattice-public-api-prefinal-receipt.toml",
+      "sha256": "d464ae8189847a8c6db41040d1e0a7b0df47520de55b2612de4289448ab29764"
+    },
+    {
+      "archived": "scratch/octopus-large-line-allocation-regression-red.jl",
+      "bytes": 863,
+      "original": "/tmp/octopus-large-line-allocation-regression-red.jl",
+      "sha256": "93e09f766be3680bf6df6b7fae7ea52031083b3cbc3b2957cc1491919073bbd5"
+    },
+    {
+      "archived": "scratch/octopus-large-line-bounded-final-check.jl",
+      "bytes": 3775,
+      "original": "/tmp/octopus-large-line-bounded-final-check.jl",
+      "sha256": "a089269414f49de9c02468a7c3dbeee3eb16f136964280e5a5d6991f67f2cae7"
+    },
+    {
+      "archived": "scratch/octopus-large-line-bounded-final-check.txt",
+      "bytes": 15756,
+      "original": "/tmp/octopus-large-line-bounded-final-check.log",
+      "sha256": "2985f831cdf0b19fab224e853f56bd34357f7ab1b333ff667d44e88274110d28"
+    },
+    {
+      "archived": "scratch/octopus-large-line-final-source-check.jl",
+      "bytes": 1682,
+      "original": "/tmp/octopus-large-line-final-source-check.jl",
+      "sha256": "ed8b28badcba9e4826bc5b39e0691502f2b16ebf60be88405a9adc65b53bd34f"
+    },
+    {
+      "archived": "scratch/octopus-large-line-final-source-check.txt",
+      "bytes": 3468,
+      "original": "/tmp/octopus-large-line-final-source-check.log",
+      "sha256": "c38e82c149ab4b56659dd7dc505e0e02d954b5c2a163191b890505e8b1c9acd7"
+    },
+    {
+      "archived": "scratch/octopus-large-line-heterogeneous.jl",
+      "bytes": 2465,
+      "original": "/tmp/octopus-large-line-heterogeneous.jl",
+      "sha256": "001563900090621931811b06634ff3bb5c8338409199b1db588e01f7a0d2cab1"
+    },
+    {
+      "archived": "scratch/octopus-large-line-inspect.jl",
+      "bytes": 640,
+      "original": "/tmp/octopus-large-line-inspect.jl",
+      "sha256": "99ef80c5d6c8dc168ccdd2aeac5e6cbf23b85131a523de0168e8c2bbb133f2bb"
+    },
+    {
+      "archived": "scratch/octopus-large-line-localize.jl",
+      "bytes": 2490,
+      "original": "/tmp/octopus-large-line-localize.jl",
+      "sha256": "b2284cf4f655e02e5cce9e1b15402a39e2e15a3ff566f65686147d5b40a16d13"
+    },
+    {
+      "archived": "scratch/octopus-large-line-localize.txt",
+      "bytes": 200276,
+      "original": "/tmp/octopus-large-line-localize.log",
+      "sha256": "0e0e17372c93e0e37cbec80ea9987754b620b41daf76b5d1b73e8894bf973a44"
+    },
+    {
+      "archived": "scratch/octopus-large-line-neighbour-red-green.jl",
+      "bytes": 2238,
+      "original": "/tmp/octopus-large-line-neighbour-red-green.jl",
+      "sha256": "1dd9fade16ac98ba111d2d441f83e05f91b2320854dd87f6d859879c35ee86d4"
+    },
+    {
+      "archived": "scratch/octopus-large-line-neighbour-red-green.txt",
+      "bytes": 2947,
+      "original": "/tmp/octopus-large-line-neighbour-red-green.log",
+      "sha256": "5c7a26c5aed65b3480aba033b0b757cdb0961562b835809a5bf209431bda5fa4"
+    },
+    {
+      "archived": "scratch/octopus-large-line-nested-profile.jl",
+      "bytes": 1159,
+      "original": "/tmp/octopus-large-line-nested-profile.jl",
+      "sha256": "2e079302d0eeb8dd1fe9cd8020bfeb094847c8fa2feaa9e01fcc473686254299"
+    },
+    {
+      "archived": "scratch/octopus-large-line-reload.jl",
+      "bytes": 1131,
+      "original": "/tmp/octopus-large-line-reload.jl",
+      "sha256": "cafe6d4aa51d9925552aedd5379db5810130f6eaf9a98930091ff8c5d4b39358"
+    },
+    {
+      "archived": "scratch/octopus-large-line-smoke.txt",
+      "bytes": 6749,
+      "original": "/tmp/octopus-large-line-smoke.log",
+      "sha256": "b5bc8efea00a179c818e13ee78887f6f0704a6fbbb579baf4e73054383e1ec45"
+    },
+    {
+      "archived": "scratch/octopus-large-line-storage-red-and-perf.jl",
+      "bytes": 915,
+      "original": "/tmp/octopus-large-line-storage-red-and-perf.jl",
+      "sha256": "c5ff4a63d30b6ae6392479b18a96bb60f86ebfa6b7d4f435610e3230c66dde1b"
+    },
+    {
+      "archived": "scratch/octopus-large-line-storage-red-and-perf.txt",
+      "bytes": 2116,
+      "original": "/tmp/octopus-large-line-storage-red-and-perf.log",
+      "sha256": "a2b25ff21ed8c36fe131116d2ce803780a9d6d19c31bb45aef01f5e1b07e483d"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted-final.txt",
+      "bytes": 1290,
+      "original": "/tmp/octopus-large-line-targeted-final.log",
+      "sha256": "248f1cbac35d69c32fd0ff3182e024fecf0aad4f073c6af11acae742b386a3ff"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted-green-final.txt",
+      "bytes": 1792,
+      "original": "/tmp/octopus-large-line-targeted-green-final.log",
+      "sha256": "08476bc8e290ceb75361b176f768a7334abc26499ac509e74b00b592cea73e61"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted-source-final.txt",
+      "bytes": 1383,
+      "original": "/tmp/octopus-large-line-targeted-source-final.log",
+      "sha256": "9e1044e37033a76791aa324fdd9d8c660de159611efcd79202b6f78325c5f2db"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted-source-final2.txt",
+      "bytes": 1612,
+      "original": "/tmp/octopus-large-line-targeted-source-final2.log",
+      "sha256": "2face0dc93d01a3977f2838c534df3a9090d273f36f6bfd4acbb8217f2010c30"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted.txt",
+      "bytes": 2090,
+      "original": "/tmp/octopus-large-line-targeted.log",
+      "sha256": "945dc6160f59815e80d7afd04828ec9d6f46ec12ba8bd2f11692901d1e326aa0"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted2.txt",
+      "bytes": 1577,
+      "original": "/tmp/octopus-large-line-targeted2.log",
+      "sha256": "46a19be5ef6b9e9b0b4250b69eab26290fd6c3dafde25aba48af435c7d94d31d"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted3.txt",
+      "bytes": 1871,
+      "original": "/tmp/octopus-large-line-targeted3.log",
+      "sha256": "b292be63b4387263e084bc92a3e9b9fa34168b8459c0b291ddb54b9cf4440630"
+    },
+    {
+      "archived": "scratch/octopus-large-line-targeted4.txt",
+      "bytes": 1136,
+      "original": "/tmp/octopus-large-line-targeted4.log",
+      "sha256": "e6cbf1debe0b53a1f941c3c997ac12b1d4bf7bdf7c50d54c4611064e067f7b8b"
+    },
+    {
+      "archived": "scratch/octopus-large-line-union-alias-red.txt",
+      "bytes": 2104,
+      "original": "/tmp/octopus-large-line-union-alias-red.log",
+      "sha256": "8068478ef1ff401f03f9859656d0608f8dde1bb8259077e7b57abe6e4be2944e"
+    },
+    {
+      "archived": "scratch/octopus-large-line-union-alias-red2.txt",
+      "bytes": 1978,
+      "original": "/tmp/octopus-large-line-union-alias-red2.log",
+      "sha256": "3efcd675f7700e22c65774f4876a2dc09c8fc1268cbd3bea1bbcbb5f0f6a6dbb"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-beam-green2.txt",
+      "bytes": 489,
+      "original": "/tmp/octopus-madx-U4-beam-green2.log",
+      "sha256": "3404eea97af3e3bdd45900cf4d83db94ad7617c0ef01805617fdfced8166cf3a"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-beam-red.txt",
+      "bytes": 2523,
+      "original": "/tmp/octopus-madx-U4-beam-red.log",
+      "sha256": "b380571c3cde950040415b36b35f37bd81a3608b77dd48319be5d324a6a4007e"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-beam-red2.txt",
+      "bytes": 17405,
+      "original": "/tmp/octopus-madx-U4-beam-red2.log",
+      "sha256": "0a9175e39ecbb1adf3357116a0178310e77c043e60a94c368e7c6dcc04a586b2"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-final-probes.jl",
+      "bytes": 2694,
+      "original": "/tmp/octopus-madx-U4-final-probes.jl",
+      "sha256": "0316e1b3b1a15ccbc724302bf7a02e93bd0225e3391843ca437231128902789f"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-final-probes.txt",
+      "bytes": 1839,
+      "original": "/tmp/octopus-madx-U4-final-probes.log",
+      "sha256": "8dfdc57f4479d827583e4c2cffffa64a78115b5bd8ac3f111cb781deeca8a404"
+    },
+    {
+      "archived": "scratch/octopus-madx-U4-probes2.txt",
+      "bytes": 257,
+      "original": "/tmp/octopus-madx-U4-probes2.log",
+      "sha256": "0f4e85e7799946645ad68f8aec999b14d92fedd0704b83cfa2297d9b14d21c02"
+    },
+    {
+      "archived": "scratch/octopus-madx-backend-cpu-20261129.txt",
+      "bytes": 6598,
+      "original": "/tmp/octopus-madx-backend-cpu-20261129.log",
+      "sha256": "56f71b04ca1bea9469abde55152d6177e7d811de0bf49d3d0ccd3373a41dea09"
+    },
+    {
+      "archived": "scratch/octopus-madx-backend-gpu-20261129.txt",
+      "bytes": 9341,
+      "original": "/tmp/octopus-madx-backend-gpu-20261129.log",
+      "sha256": "22353199f2d2d2076a8c309c8d0d6fdf07c6c77b59f78ee1625081bf75da55a2"
+    },
+    {
+      "archived": "scratch/octopus-madx-collect-evidence.py",
+      "bytes": 5911,
+      "original": "/tmp/octopus-madx-collect-evidence.py",
+      "sha256": "7ee73bb531f3110ff977705bb3b1634637e0741b232056405b87231a88a5d794"
+    },
+    {
+      "archived": "scratch/octopus-madx-expression-oracle.json",
+      "bytes": 3141,
+      "original": "/tmp/octopus-madx-expression-oracle.json",
+      "sha256": "ac1510eb4bf30ae0ebcf1eb614f17564c237a52cc59910f222045655860ace0f"
+    },
+    {
+      "archived": "scratch/octopus-madx-expressions-green-20261129.txt",
+      "bytes": 364,
+      "original": "/tmp/octopus-madx-expressions-green-20261129.log",
+      "sha256": "5bd40c58074494ee886c9d8fec648caab023a9edb1a5aa6048df8812af342b56"
+    },
+    {
+      "archived": "scratch/octopus-madx-expressions-green-final-20261129.txt",
+      "bytes": 2837,
+      "original": "/tmp/octopus-madx-expressions-green-final-20261129.log",
+      "sha256": "f4d916a98058c47ddafff1a261d05960baec90712c864dc6dd6d9c1fbc9d7c4e"
+    },
+    {
+      "archived": "scratch/octopus-madx-expressions-green-final2-20261129.txt",
+      "bytes": 366,
+      "original": "/tmp/octopus-madx-expressions-green-final2-20261129.log",
+      "sha256": "8c8137c518f52c08ec4c4281045503b12701c5f0ca6a979cd6a7801ba73bfe08"
+    },
+    {
+      "archived": "scratch/octopus-madx-expressions-red-20261129.txt",
+      "bytes": 17757,
+      "original": "/tmp/octopus-madx-expressions-red-20261129.log",
+      "sha256": "3eead2e032fe1753102b40af655f1a83bf123a198f5f2970366c43fe4289cd80"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-after.tsv",
+      "bytes": 8822,
+      "original": "/tmp/octopus-madx-geometry-after.tsv",
+      "sha256": "63083c9aafaf156b2543b18f5bab64f6f9730bc169792c3785f6eef575f2a114"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-baseline.txt",
+      "bytes": 235,
+      "original": "/tmp/octopus-madx-geometry-baseline.log",
+      "sha256": "f2242862652d058757091898aaeee702b731dc306c48205a67842577d943a19c"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-baseline.tsv",
+      "bytes": 8822,
+      "original": "/tmp/octopus-madx-geometry-baseline.tsv",
+      "sha256": "63083c9aafaf156b2543b18f5bab64f6f9730bc169792c3785f6eef575f2a114"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-fingerprint.jl",
+      "bytes": 515,
+      "original": "/tmp/octopus-madx-geometry-fingerprint.jl",
+      "sha256": "0bbe3e09e52282ca72557ac246872a6f753e1a3203b4062bb84967a18560e897"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-green-neighbours-20261129.txt",
+      "bytes": 425,
+      "original": "/tmp/octopus-madx-geometry-green-neighbours-20261129.log",
+      "sha256": "4361fb79e4fabd54d7e41a7b58adaa1ad5e65c3d767ce807af2a818f9618ec6a"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-red-20261129.txt",
+      "bytes": 2123,
+      "original": "/tmp/octopus-madx-geometry-red-20261129.log",
+      "sha256": "da75027728afd4475ad7510942ca8c729948674d208ceee05694c0b37ce1ad8e"
+    },
+    {
+      "archived": "scratch/octopus-madx-geometry-red-neighbours-20261129.txt",
+      "bytes": 11756,
+      "original": "/tmp/octopus-madx-geometry-red-neighbours-20261129.log",
+      "sha256": "3a632ef5d9f249d45690abc9fd2b894fec9f125070a81deb8af973a19c70729e"
+    },
+    {
+      "archived": "scratch/octopus-madx-gpu-targeted-core-20261129.txt",
+      "bytes": 561,
+      "original": "/tmp/octopus-madx-gpu-targeted-core-20261129.log",
+      "sha256": "090a8758e1bb0fb78d40cb91d17c63bfa794fa7b9a7f87267b10e877d277761b"
+    },
+    {
+      "archived": "scratch/octopus-madx-gpu-targeted-core2-20261129.txt",
+      "bytes": 14656,
+      "original": "/tmp/octopus-madx-gpu-targeted-core2-20261129.log",
+      "sha256": "1bb645a5fb9c2f3befc317697380f3d7aa40a217bd4bc4913965e89cedce784f"
+    },
+    {
+      "archived": "scratch/octopus-madx-hyperbolic-classifier-root-20261129.txt",
+      "bytes": 1005,
+      "original": "/tmp/octopus-madx-hyperbolic-classifier-root-20261129.log",
+      "sha256": "c14bfed7518fbb8244b7f8d947f9da7c7eacc7ef7bcd633a1c795ce726ecc5b9"
+    },
+    {
+      "archived": "scratch/octopus-madx-hyperbolic-repro.jl",
+      "bytes": 593,
+      "original": "/tmp/octopus-madx-hyperbolic-repro.jl",
+      "sha256": "c33da5d863c736673f2dedb5d8f871380851c533c0920dfb6646b16fe66e5986"
+    },
+    {
+      "archived": "scratch/octopus-madx-integration-red-comment-20261129.txt",
+      "bytes": 5510,
+      "original": "/tmp/octopus-madx-integration-red-comment-20261129.log",
+      "sha256": "af7a6763e0bc8c6bc0b3c392f76c575282411d22d1ac833c995eebd3860be73a"
+    },
+    {
+      "archived": "scratch/octopus-madx-integration-targeted-green-20261129.txt",
+      "bytes": 3305,
+      "original": "/tmp/octopus-madx-integration-targeted-green-20261129.log",
+      "sha256": "54e750786b53a7b12f1d574140fe72394c868185a23fb62e81292881f6698b11"
+    },
+    {
+      "archived": "scratch/octopus-madx-lattice-survey-red-20261129.txt",
+      "bytes": 836,
+      "original": "/tmp/octopus-madx-lattice-survey-red-20261129.log",
+      "sha256": "4ab87031f9faed9cc1b6387cb1350933fa5448b989da112de4b96e4a5d214f1e"
+    },
+    {
+      "archived": "scratch/octopus-madx-public-large-stage-probe.jl",
+      "bytes": 1342,
+      "original": "/tmp/octopus-madx-public-large-stage-probe.jl",
+      "sha256": "1dae222305b07ccbc5131fd476fbfff0fe2b7fc47a4c6643c48b0d0a8b8d8cd1"
+    },
+    {
+      "archived": "scratch/octopus-madx-public-large-stage-probe.txt",
+      "bytes": 2411,
+      "original": "/tmp/octopus-madx-public-large-stage-probe.log",
+      "sha256": "9f7c270cf7472646a5cf558e2c170f47f44cf2183ed499782a16635852d2a9c9"
+    },
+    {
+      "archived": "scratch/octopus-madx-public-lattice-probe.jl",
+      "bytes": 783,
+      "original": "/tmp/octopus-madx-public-lattice-probe.jl",
+      "sha256": "227f82122e2603d6280fdd13a688a116fb1d431aee07adfab7d573adc6e9d127"
+    },
+    {
+      "archived": "scratch/octopus-madx-public-lattice-probe.txt",
+      "bytes": 9837,
+      "original": "/tmp/octopus-madx-public-lattice-probe.log",
+      "sha256": "dcb448ee9e8d4e5a10178139102f18f99452a5a9e91f046135e7d301b80279ba"
+    },
+    {
+      "archived": "scratch/octopus-madx-root-configuration-final.jl",
+      "bytes": 1565,
+      "original": "/tmp/octopus-madx-root-configuration-final.jl",
+      "sha256": "09e4719be042e053dbeec2cc77df92cf832b358eccd7b855e9133e24c21d198d"
+    },
+    {
+      "archived": "scratch/octopus-madx-root-configuration-final.txt",
+      "bytes": 5781,
+      "original": "/tmp/octopus-madx-root-configuration-final.log",
+      "sha256": "bac794334c20f75725d90ffeffdec88cccd9abca6a8448bf816540a64c68cd81"
+    },
+    {
+      "archived": "scratch/octopus-madx-root-gpu-targeted-final.txt",
+      "bytes": 9946,
+      "original": "/tmp/octopus-madx-root-gpu-targeted-final.log",
+      "sha256": "c2cffa267bf62781c16c76528d9606cbc10b7372ed794429f5f6c2ae1b365ee9"
+    },
+    {
+      "archived": "scratch/octopus-madx-symbolic-probe-green.txt",
+      "bytes": 104,
+      "original": "/tmp/octopus-madx-symbolic-probe-green.log",
+      "sha256": "45e35cd9fc422ced8360b8fc7b8cbb2dfd008164956015c6337b70eafe6234c6"
+    },
+    {
+      "archived": "scratch/octopus-madx-symbolic-probe.jl",
+      "bytes": 333,
+      "original": "/tmp/octopus-madx-symbolic-probe.jl",
+      "sha256": "53a4b1071792d337c9408c057175f7aafe2f6fbe5430c90bd3e184828ab89331"
+    },
+    {
+      "archived": "scratch/octopus-madx-symbolic-probe.txt",
+      "bytes": 1063,
+      "original": "/tmp/octopus-madx-symbolic-probe.log",
+      "sha256": "02f7b14233f7b65549cd9e4a9f33b61ac2497bb6f50d32b1faeb797f16cd728b"
+    },
+    {
+      "archived": "scratch/octopus-madx-translator-final-unit-20261129.txt",
+      "bytes": 3556,
+      "original": "/tmp/octopus-madx-translator-final-unit-20261129.log",
+      "sha256": "c36ed1420b193e78abe0247a6a490b4d2ccce210378d592812a33fa2ebda76cb"
+    },
+    {
+      "archived": "scratch/octopus-madx-translator-finish-20261129.txt",
+      "bytes": 4673,
+      "original": "/tmp/octopus-madx-translator-finish-20261129.log",
+      "sha256": "dab0b97b2a61ff8262a8de9336592147c8ce98b1d441102c9f3b46f3c9e67d2f"
+    },
+    {
+      "archived": "scratch/octopus-madx-translator-source-coverage-20261129.tsv",
+      "bytes": 1674,
+      "original": "/tmp/octopus-madx-translator-source-coverage-20261129.tsv",
+      "sha256": "75dda9a5c3d969adec155ac22c8bbdd0464e47d38f99fbcaac3018eb5fd4c3ab"
+    },
+    {
+      "archived": "scratch/octopus-madx-user-delivery-20261129.txt",
+      "bytes": 846,
+      "original": "/tmp/octopus-madx-user-delivery-20261129.log",
+      "sha256": "6dcc292b154cd59604111c4a46b3397ad17ade048142648ff36c5564d9985d04"
+    },
+    {
+      "archived": "scratch/octopus-madx-user-delivery-verification-20261129.json",
+      "bytes": 631,
+      "original": "/tmp/octopus-madx-user-delivery-verification-20261129.json",
+      "sha256": "c0dbd10e1845e8570d3ccabb4fb5a24be53930164df3ae1067814358828aa09c"
+    },
+    {
+      "archived": "scratch/octopus-madx-user-source-hashes-20261129.toml",
+      "bytes": 49750,
+      "original": "/tmp/octopus-madx-user-source-hashes-20261129.toml",
+      "sha256": "2a32e1c0447c40f7ce2c09ce4548d7d1e2d31195def16a5ed1392ab20ba3adc4"
+    },
+    {
+      "archived": "scratch/octopus-madx-validation-controls.jl",
+      "bytes": 2195,
+      "original": "/tmp/octopus-madx-validation-controls.jl",
+      "sha256": "24535edcbffb63892176a028a5925c8f8bb2f9d0d6ef6a680f1b8967188d3ae2"
+    },
+    {
+      "archived": "scratch/octopus-madx-write-U3.py",
+      "bytes": 15859,
+      "original": "/tmp/octopus-madx-write-U3.py",
+      "sha256": "b8b9d118944e209c9abf41730dd309e512480a99d65fa23000ccd32406963f08"
+    },
+    {
+      "archived": "scratch/octopus-small-line-perf-probe-fixed.txt",
+      "bytes": 667,
+      "original": "/tmp/octopus-small-line-perf-probe-fixed.log",
+      "sha256": "01db773052294662d688843306aa60bbd375b1a007ef1f633f01a2a863246420"
+    },
+    {
+      "archived": "scratch/octopus-small-line-perf-probe-long.jl",
+      "bytes": 2169,
+      "original": "/tmp/octopus-small-line-perf-probe-long.jl",
+      "sha256": "fcd8bdbdb67e76a659fc21ef3d632416893d2f4bb61867f68b9b3dcb4bf44bc5"
+    },
+    {
+      "archived": "scratch/octopus-small-line-perf-probe.jl",
+      "bytes": 2163,
+      "original": "/tmp/octopus-small-line-perf-probe.jl",
+      "sha256": "48d7a9fbe630ba6c35da5035cf31cd53ab335cb82ca527d356463c80fd7f7224"
+    },
+    {
+      "archived": "scratch/octopus-small-line-perf-probe.txt",
+      "bytes": 680,
+      "original": "/tmp/octopus-small-line-perf-probe.log",
+      "sha256": "cc189b1b6244757adf6cdbda5ef26efc5616e82dfe143c374dd7e4669b7a62cf"
+    },
+    {
+      "archived": "scratch/octopus_julia_comment_separators_20261129.jl",
+      "bytes": 382,
+      "original": "/tmp/octopus_julia_comment_separators_20261129.jl",
+      "sha256": "c1533f753f492aac75f1ce73a97703a19e55a269e27a3c2f1af6714682309a31"
+    },
+    {
+      "archived": "scratch/octopus_madx_source_hashes_20261129.py",
+      "bytes": 1361,
+      "original": "/tmp/octopus_madx_source_hashes_20261129.py",
+      "sha256": "066d027b783d30120927d19a306272abb11cb2147f83e57925386c4b6316e439"
+    },
+    {
+      "archived": "scratch/octopus_madx_user_delivery_20261129.jl",
+      "bytes": 8357,
+      "original": "/tmp/octopus_madx_user_delivery_20261129.jl",
+      "sha256": "a258a16e7abbd0d5be6763f4f119bcab2cd4e4d0e297f5a0076a6ae040baa870"
+    },
+    {
+      "archived": "scratch/octopus_madx_user_delivery_package_20261129.py",
+      "bytes": 2161,
+      "original": "/tmp/octopus_madx_user_delivery_package_20261129.py",
+      "sha256": "d968fde93786a8f49fdb246506e739664930ea89c59856c40e265dc44bbf25ae"
+    },
+    {
+      "archived": "scratch/octopus_madx_user_delivery_verify_20261129.py",
+      "bytes": 2004,
+      "original": "/tmp/octopus_madx_user_delivery_verify_20261129.py",
+      "sha256": "ed93ea62c113747d55bf78c8532db76bad1e4494276a3e75984356d92fe8680b"
+    },
+    {
+      "archived": "scratch/octopus_ptc_elements_device_ir_20261129.txt",
+      "bytes": 407,
+      "original": "/tmp/octopus_ptc_elements_device_ir_20261129.log",
+      "sha256": "a0ced688d8361ca6e8c6d5852086ba5b17f2ea417d6f6975d2f9a426c4288643"
+    },
+    {
+      "archived": "scratch/octopus_ptc_elements_final_targeted_20261129.txt",
+      "bytes": 6159,
+      "original": "/tmp/octopus_ptc_elements_final_targeted_20261129.log",
+      "sha256": "7705e671256bd7b4f9c065010d01e0736d1400d47eed814a57c30e3902029670"
+    },
+    {
+      "archived": "scratch/octopus_ptc_elements_metadata_final_20261129.txt",
+      "bytes": 1995,
+      "original": "/tmp/octopus_ptc_elements_metadata_final_20261129.log",
+      "sha256": "71b21677dba5c54a1c945f8d1f686f3bfed5fd2ab5565f3e57ea53eca526fbf8"
+    },
+    {
+      "archived": "scratch/octopus_ptc_elements_red_cached_20261129.txt",
+      "bytes": 2311,
+      "original": "/tmp/octopus_ptc_elements_red_cached_20261129.log",
+      "sha256": "23a2f17c9c45402418f2dd9dd89f3bd054f90bea3a2ca0b2e691ec266c490fcc"
+    },
+    {
+      "archived": "historical_controls.zip!octopus-madx-all51-classifier-red.toml",
+      "bytes": 3368454,
+      "original": "/tmp/octopus-madx-all51-classifier-red.toml",
+      "sha256": "35c7cdf0aab709ba60b62173287522492e1fdb5baa1c69eb8c1f3334d87b1b48"
+    },
+    {
+      "archived": "historical_controls.zip!octopus-madx-finite-length-study-20261129.zip",
+      "bytes": 49241,
+      "original": "/tmp/octopus-madx-finite-length-study-20261129.zip",
+      "sha256": "6c4de16057df30099dfa5062ce274aa9950c2d4fb3a7f9c731c8a430dfcf7c7c"
+    },
+    {
+      "archived": "public_lattices.zip!esr_000_translated.jl",
+      "bytes": 666934,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/large_lattice_public_api/esr_000_translated.jl",
+      "sha256": "a877f0a59cb8b9592332b9e9a3e81a454b5a24963fe5dd70546c30697800d0a1"
+    },
+    {
+      "archived": "public_lattices.zip!hsr_02_translated.jl",
+      "bytes": 766252,
+      "original": "/cfs/ad/dxu/Library/Julia/Octopus/result/large_lattice_public_api/hsr_02_translated.jl",
+      "sha256": "ad0d47cc8b88e1e2c53ae2ab53f45f28951e916630166993a8b085e3e035192b"
+    }
+  ]
+}

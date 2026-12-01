@@ -1,0 +1,27 @@
+Test Summary:                                | Pass  Total  Time
+PTC finite-length element constructors exist |    3      3  0.1s
+Test Summary:                                                            | Pass  Total  Time
+Distributed corrector uses integrated kicks and the exact magnetic drift |   14     14  2.6s
+Test Summary:                                                  | Pass  Total  Time
+Distributed RF and crab zero-length kicks have canonical signs |    7      7  0.8s
+Test Summary:                                                           | Pass  Total  Time
+Distributed finite-length field maps retain geometry and are symplectic |   27     27  1.5s
+Test Summary:                                         | Pass  Total  Time
+Distributed element numerical controls reach tracking |    8      8  0.1s
+Test Summary:                                                 | Pass  Total  Time
+Distributed RF roll controls respect the placement convention |    3      3  0.3s
+Test Summary:                                                             | Pass  Total  Time
+Distributed element compile validates requests and preserves numeric type |   48     48  1.8s
+metadata passed=true errors=String[] defaults=666/666
+help CorrectorSpec bytes=4767
+help RFCavitySpec bytes=5545
+help CrabCavitySpec bytes=5835
+help corrector bytes=4807
+help rf_cavity bytes=5589
+help crab_cavity bytes=5879
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300

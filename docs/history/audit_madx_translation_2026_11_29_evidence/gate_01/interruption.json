@@ -1,0 +1,17 @@
+{
+  "recorded_utc": "2026-11-30T07:14:50.835554+00:00",
+  "exec_session": 83364,
+  "observed_exec_exit_code": 143,
+  "completed_gate": false,
+  "passed": false,
+  "original_receipt_left_unchanged": true,
+  "all_fingerprinted_inputs_still_match": true,
+  "last_output_utc": "2026-11-30T07:09:22.167097+00:00",
+  "last_output_after_start_seconds": 295.910311,
+  "observed_test_failure": false,
+  "interruption_cause": "SIGTERM; approximately 300-second attached-tool process lifetime inferred, not directly reported",
+  "final_output": [
+    "Test Summary:                                                                                                                                                | Pass  Total  Time",
+    "Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144) |   17     17  3.0s"
+  ]
+}

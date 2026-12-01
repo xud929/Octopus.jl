@@ -1,0 +1,37 @@
+{
+  "base_commit": "c59aed6efee17ad802fd991a6beb0df6f8accb8a",
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(julia_args=[\"--threads=4\"])"
+  ],
+  "completed": true,
+  "cuda_arm_executed": true,
+  "cuda_arm_skipped": false,
+  "cuda_preflight_exit_code": 0,
+  "driver_sha256": "78a704b812c045431f76c8985a479f74b5ac65e68c05c87764b2521ac60a349d",
+  "driver_unchanged": true,
+  "elapsed_seconds": 6612.667146746069,
+  "environment_overrides": {
+    "OCTOPUS_REQUIRE_GPU_CONTRACT": "1"
+  },
+  "exit_code": 1,
+  "final_input_sha256": "a3b8f5bcd8afd0299f5eb08d0bfa5cf24405498568414d9da28ecfaf212e9237",
+  "finished_utc": "2026-11-30T10:01:07.493049+00:00",
+  "input_sha256": "a3b8f5bcd8afd0299f5eb08d0bfa5cf24405498568414d9da28ecfaf212e9237",
+  "inputs_unchanged": true,
+  "lane": "full",
+  "passed": false,
+  "pkg_test_reported_pass": false,
+  "skip_observations": [
+    "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  5.1s",
+    "A launch the device accepts but the kernel cannot run |    6      6  3.8s",
+    "A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal |   10     10  0.6s"
+  ],
+  "started_utc": "2026-11-30T08:10:54.817793+00:00",
+  "status": "failed",
+  "threads": 4,
+  "working_directory": "/cfs/ad/dxu/Library/Julia/Octopus"
+}

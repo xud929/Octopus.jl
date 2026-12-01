@@ -1,0 +1,122 @@
+┌ Warning: `ThinStrongBeamSpec` is a deprecated spelling of the strong beam, kept for existing scripts; prefer GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element (one slice needs no sigz) (docs/design/strong_beam_element.md, stage 2; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/strong_beam.jl:238
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.0s
+=== extracted: One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form (legacy.jl) ===
+one precision rule: Float32 cell vs Float64 twin, max |gap| / scale: transverse and pz 5.965925920815829e-7, z 1.937651619130559e-6
+one precision rule: Float32 cell CPU/CUDA, max |gap| / scale: transverse and pz 3.3007856732792133e-7, z 6.253283494802075e-7
+Test Summary:                                                                                                                                         | Pass  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  709    709  2m44.5s
+=== extracted: Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule (legacy.jl) ===
+cross-backend rounding classes of the registry examples (u ulp, b bitwise, - untouched):
+    aperture                  ------  bound=0
+    chromaticity_kick         uuuuu-  bound=8
+    corrector                 uuuuu-  bound=64
+    crab_cavity               uuuuuu  bound=128
+    crab_dispersion           u----u  bound=8
+    drift                     u-u-u-  bound=8
+    gaussian_strong_beam      uuuu-u  bound=64
+    hkicker                   -b-b--  bound=0
+    kicker                    -b-b--  bound=0
+    line                      uuuuu-  bound=32
+    linear6d                  ------  bound=0
+    lorentz_boost             uuubuu  bound=16384
+    lumped_radiation          bbbbbb  bound=0
+    marker                    ------  bound=0
+    momentum_dispersion       u---u-  bound=8
+    multipole                 uuuuu-  bound=32
+    octupole                  uuuuu-  bound=32
+    patch                     uuuuu-  bound=8
+    phase_space_reset         bbbbbb  bound=0
+    quadrupole                uuuuu-  bound=32
+    rev_lorentz_boost         uuubuu  bound=16384
+    rf_cavity                 u-u-uu  bound=64
+    sbend                     uuuuu-  bound=64
+    sextupole                 uuuuu-  bound=32
+    solenoid                  uuuuu-  bound=128
+    thin_accelerating_cavity  -b-buu  bound=128
+    thin_crab_cavity          -u-u-u  bound=8
+    thin_dipole               -b-b--  bound=0
+    thin_multipole            -u-u--  bound=4
+    thin_quadrupole           -b-b--  bound=0
+    thin_rf_cavity            ----uu  bound=8
+    thin_sextupole            -u-u--  bound=4
+    thin_strong_beam          uuuu-u  bound=8
+    vkicker                   -b-b--  bound=0
+    xy_coupling               uuuu--  bound=4
+cross-backend measurement, 400 particles, CPU against CUDA (measured B or ulps of scale / declared):
+    aperture                  turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    chromaticity_kick         turns=3 x=B/u px=3.0/u y=1.0/u py=1.5/u z=B/u pz=B/-  bound=8
+    corrector                 turns=3 x=2.0/u px=B/u y=2.0/u py=B/u z=B/u pz=B/-  bound=64
+    crab_cavity               turns=3 x=5.0/u px=3.0/u y=4.0/u py=4.0/u z=B/u pz=2.0/u  bound=128
+    crab_dispersion           turns=3 x=2.0/u px=B/- y=B/- py=B/- z=B/- pz=0.5/u  bound=8
+    drift                     turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    gaussian_strong_beam      turns=3 x=5.0/u px=6.0/u y=11.0/u py=4.0/u z=B/- pz=3.5/u  bound=64
+    hkicker                   turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    kicker                    turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    line                      turns=3 x=7.0/u px=2.0/u y=3.0/u py=2.0/u z=B/u pz=B/-  bound=32
+    linear6d                  turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    lorentz_boost             turns=3 x=1.0/u px=3937.0/u y=B/u py=B/b z=0.5/u pz=6.0/u  bound=16384
+    lumped_radiation          turns=3 x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+    marker                    turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    momentum_dispersion       turns=3 x=2.0/u px=B/- y=B/- py=B/- z=B/u pz=B/-  bound=8
+    multipole                 turns=3 x=1.0/u px=2.0/u y=1.0/u py=1.0/u z=B/u pz=B/-  bound=32
+    octupole                  turns=3 x=B/u px=B/u y=B/u py=B/u z=B/u pz=B/-  bound=32
+    patch                     turns=3 x=B/u px=B/u y=1.0/u py=2.0/u z=B/u pz=B/-  bound=8
+    phase_space_reset         turns=3 x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+    quadrupole                turns=3 x=2.0/u px=1.0/u y=2.0/u py=2.0/u z=B/u pz=B/-  bound=32
+    rev_lorentz_boost         turns=3 x=1.0/u px=3929.0/u y=B/u py=B/b z=B/u pz=5.5/u  bound=16384
+    rf_cavity                 turns=3 x=2.0/u px=B/- y=3.0/u py=B/- z=B/u pz=2.5/u  bound=64
+    sbend                     turns=3 x=2.0/u px=2.0/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=64
+    sextupole                 turns=3 x=B/u px=0.03/u y=B/u py=1.0/u z=B/u pz=B/-  bound=32
+    solenoid                  turns=3 x=2.25/u px=6.0/u y=4.0/u py=19.44/u z=B/u pz=B/-  bound=128
+    thin_accelerating_cavity  turns=1 x=B/- px=B/b y=B/- py=B/b z=1.0/u pz=16.0/u  bound=128
+    thin_crab_cavity          turns=3 x=B/- px=2.0/u y=B/- py=2.0/u z=B/- pz=2.0/u  bound=8
+    thin_dipole               turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    thin_multipole            turns=3 x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+    thin_quadrupole           turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    thin_rf_cavity            turns=3 x=B/- px=B/- y=B/- py=B/- z=B/u pz=1.0/u  bound=8
+    thin_sextupole            turns=3 x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+    thin_strong_beam          turns=3 x=2.0/u px=2.0/u y=2.0/u py=2.0/u z=B/- pz=2.0/u  bound=8
+    vkicker                   turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    xy_coupling               turns=3 x=B/u px=0.5/u y=B/u py=B/u z=B/- pz=B/-  bound=4
+    drift L=0.35              turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    drift L=100               turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    drift curved              turns=3 x=3.0/u px=1.0/u y=1.0/u py=B/u z=1.0/u pz=B/-  bound=64
+    quad fringe+offset        turns=3 x=8.0/u px=3.0/u y=3.0/u py=5.0/u z=B/u pz=B/-  bound=32
+    sext tilt                 turns=3 x=5.0/u px=3.0/u y=1.0/u py=1.0/u z=B/u pz=B/-  bound=1024
+    sbend fringe ref_tilt     turns=3 x=1154.5/u px=923.0/u y=58.0/u py=47.0/u z=3.0/u pz=B/-  bound=8192
+    solenoid kn               turns=3 x=3.0/u px=3.5/u y=4.0/u py=5.0/u z=B/u pz=B/-  bound=128
+    thin skew+normal quad     turns=3 x=B/- px=2.0/u y=B/- py=1.5/u z=B/- pz=B/-  bound=4
+    rf thick                  turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=1.0/u  bound=8
+    rf modulated              turns=3 x=B/- px=B/- y=B/- py=B/- z=B/u pz=0.5/u  bound=8
+    crab modulated            turns=3 x=B/- px=1.0/u y=B/- py=B/u z=B/- pz=B/u  bound=8
+    radiation exciting        turns=3 x=1.0/u px=0.5/u y=1.0/u py=1.0/u z=1.0/u pz=1.0/u  bound=8
+    strong beam chromatic     turns=3 x=4.0/u px=3.0/u y=2.0/u py=2.0/u z=B/u pz=1.5/u  bound=8
+    strong beam exact         turns=3 x=4.0/u px=4.0/u y=4.0/u py=3.0/u z=0.25/u pz=2.0/u  bound=8
+    strong beam elliptic      turns=3 x=1.5/u px=605.5/u y=1.59/u py=200.39/u z=B/- pz=0.25/u  bound=2048
+    chromaticity kick with zetaturns=3 x=2.0/u px=4.0/u y=1.0/u py=1.5/u z=B/u pz=0.0/u  bound=8
+    linear6d z-pz row         turns=3 x=B/- px=B/- y=B/- py=B/- z=2.0/u pz=B/-  bound=8
+    patch                     turns=3 x=1.0/u px=3.0/u y=1.0/u py=2.0/u z=B/u pz=B/-  bound=8
+    marker x_offset           turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    marker z_offset           turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    marker x_pitch            turns=3 x=B/u px=223.5/u y=B/u py=B/u z=B/u pz=B/-  bound=1024
+    marker ref_tilt           turns=3 x=6.0/u px=6.0/u y=6.0/u py=6.0/u z=B/- pz=B/-  bound=32
+    line misaligned           turns=3 x=2.0/u px=2.0/u y=4.0/u py=3.0/u z=B/u pz=B/-  bound=32
+    line markers              turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+    aperture killing          turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+    aperture killing (anti-vacuity)turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    rf surveyed, zero voltage, thin   turns=3 x=B/- px=B/- y=B/- py=B/- z=2.0/u pz=B/-  bound=8
+    rf surveyed, zero voltage, thick  turns=3 x=B/u px=B/- y=B/u py=B/- z=3.0/u pz=B/-  bound=16
+Test Summary:                                                                                                                | Pass  Total     Time
+Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule |  213    213  1m52.7s
+=== extracted run finished; failed blocks: 0 ===

@@ -1,0 +1,160 @@
+ERROR: LoadError: Some tests did not pass: 13 passed, 0 failed, 6 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:1
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23
+  Test threw exception
+  Expression: ((survey((bend,)))[end]).s == expected
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _floor_arc_step(entry::ElementSpec{:sbend}, ell::Float64)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:104
+    [3] _floor_step(entry::ElementSpec{:sbend})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:78
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:sbend}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:177
+    [5] _survey_walk!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149 [inlined]
+    [6] survey(elements::Tuple{ElementSpec{:sbend}})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23 [inlined]
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23
+  Test threw exception
+  Expression: ((survey((bend,)))[end]).s == expected
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _floor_arc_step(entry::ElementSpec{:sbend}, ell::Float64)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:104
+    [3] _floor_step(entry::ElementSpec{:sbend})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:78
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:sbend}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:177
+    [5] _survey_walk!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149 [inlined]
+    [6] survey(elements::Tuple{ElementSpec{:sbend}})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23 [inlined]
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23
+  Test threw exception
+  Expression: ((survey((bend,)))[end]).s == expected
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _floor_arc_step(entry::ElementSpec{:sbend}, ell::Float64)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:104
+    [3] _floor_step(entry::ElementSpec{:sbend})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:78
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:sbend}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:177
+    [5] _survey_walk!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149 [inlined]
+    [6] survey(elements::Tuple{ElementSpec{:sbend}})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23 [inlined]
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23
+  Test threw exception
+  Expression: ((survey((bend,)))[end]).s == expected
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _floor_arc_step(entry::ElementSpec{:sbend}, ell::Float64)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:104
+    [3] _floor_step(entry::ElementSpec{:sbend})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:78
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:sbend}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:177
+    [5] _survey_walk!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149 [inlined]
+    [6] survey(elements::Tuple{ElementSpec{:sbend}})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:23 [inlined]
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:34
+  Test threw exception
+  Expression: ((survey((bend,)))[end]).s == 0.83 / sinc(0.23 / (2pi))
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _floor_arc_step(entry::ElementSpec{:sbend}, ell::Float64)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:104
+    [3] _floor_step(entry::ElementSpec{:sbend})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:78
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:sbend}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:177
+    [5] _survey_walk!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149 [inlined]
+    [6] survey(elements::Tuple{ElementSpec{:sbend}})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:34 [inlined]
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:1
+  Got exception outside of a @test
+  ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+  Stacktrace:
+    [1] Float64(::KnobCall)
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1117
+    [2] _survey_walk!(out::Vector{FloorFrame}, entry::LineEntry, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:170
+    [3] _survey_walk!(out::Vector{FloorFrame}, elements::Vector{LineEntry}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:149
+    [4] _survey_walk!(out::Vector{FloorFrame}, entry::ElementSpec{:line}, V::Tuple{Float64, Float64, Float64}, W::NTuple{9, Float64}, s::Base.RefValue{Float64})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:171
+    [5] survey(elements::ElementSpec{:line})
+      @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/floor_plan.jl:143
+    [6] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:2
+    [7] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [8] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_geometry.jl:51 [inlined]
+    [9] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [10] top-level scope
+      @ none:1
+   [11] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [12] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:283
+   [13] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                              | Pass  Error  Total  Time
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity |   13      6     19  4.5s
+RNG of the outermost testset: Random.Xoshiro(0x6d0a25da5b172108, 0x38dd8986f62a6992, 0xbda714ba7ffaf503, 0xe8991e1c40ff4741, 0x2815fcd984781994)

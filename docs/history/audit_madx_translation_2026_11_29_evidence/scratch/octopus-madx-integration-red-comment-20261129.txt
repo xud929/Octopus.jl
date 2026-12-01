@@ -1,0 +1,46 @@
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.0s
+=== extracted: MAD-X source: emitted comments and constructor labels stay data (madx_translator.jl) ===
+MAD-X source: emitted comments and constructor labels stay data: Test Failed at madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+  Expression: !(occursin(separator, t.julia))
+   Evaluated: !(occursin('\r', "# Generated native Octopus lattice; review diagnostics below.\n# PTC model=1, time=false, exact=true; nst=8, integrator_order=2.\nusing Octopus\n\n# /tmp/jl_vO6Keg/source\r__madx_injected__=true#.madx:1:60: warning [untranslated_command] SURVEY is recognized but not executed or translated\n\n\nreference = ReferenceParticle(charge=1.0, mc2=9.3827208816e8, E0=3.0e9)\n\n# MAD-X d\nelement_1 = ElementSpec{:drift}(; L=1.0, name=\"d\")\n\nplacements = [\n    element_1,\n]\nline = BeamLine(\"ring\", placements)\nlattice = Lattice(\"ring\"; line=line, reference=reference, knob_root=nothing)\nmachine = Machine(lattice)\nmachine\n"))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#44#45")(dir::String)
+   @ Main ./madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+MAD-X source: emitted comments and constructor labels stay data: Test Failed at madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+  Expression: !(occursin(separator, t.julia))
+   Evaluated: !(occursin('\u2028', "# Generated native Octopus lattice; review diagnostics below.\n# PTC model=1, time=false, exact=true; nst=8, integrator_order=2.\nusing Octopus\n\n# /tmp/jl_vO6Keg/source\u2028__madx_injected__=true#.madx:1:60: warning [untranslated_command] SURVEY is recognized but not executed or translated\n\n\nreference = ReferenceParticle(charge=1.0, mc2=9.3827208816e8, E0=3.0e9)\n\n# MAD-X d\nelement_1 = ElementSpec{:drift}(; L=1.0, name=\"d\")\n\nplacements = [\n    element_1,\n]\nline = BeamLine(\"ring\", placements)\nlattice = Lattice(\"ring\"; line=line, reference=reference, knob_root=nothing)\nmachine = Machine(lattice)\nmachine\n"))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#44#45")(dir::String)
+   @ Main ./madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+MAD-X source: emitted comments and constructor labels stay data: Test Failed at madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+  Expression: !(occursin(separator, t.julia))
+   Evaluated: !(occursin('\u2029', "# Generated native Octopus lattice; review diagnostics below.\n# PTC model=1, time=false, exact=true; nst=8, integrator_order=2.\nusing Octopus\n\n# /tmp/jl_vO6Keg/source\u2029__madx_injected__=true#.madx:1:60: warning [untranslated_command] SURVEY is recognized but not executed or translated\n\n\nreference = ReferenceParticle(charge=1.0, mc2=9.3827208816e8, E0=3.0e9)\n\n# MAD-X d\nelement_1 = ElementSpec{:drift}(; L=1.0, name=\"d\")\n\nplacements = [\n    element_1,\n]\nline = BeamLine(\"ring\", placements)\nlattice = Lattice(\"ring\"; line=line, reference=reference, knob_root=nothing)\nmachine = Machine(lattice)\nmachine\n"))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#44#45")(dir::String)
+   @ Main ./madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:19
+MAD-X source: emitted comments and constructor labels stay data: Test Failed at madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:35
+  Expression: !(occursin('\r', t.julia))
+   Evaluated: !(occursin('\r', "# Generated native Octopus lattice; review diagnostics below.\n# PTC model=1, time=false, exact=true; nst=8, integrator_order=2.\nusing Octopus\n\n\n\nreference = ReferenceParticle(charge=1.0, mc2=9.3827208816e8, E0=3.0e9)\n\n# MAD-X part\r__madx_injected__=true#\"\\\$(__madx_injected__=true)\nelement_1 = ElementSpec{:drift}(; L=1.0, name=\"part\\r__madx_injected__=true#\\\"\\\\\\\$(__madx_injected__=true)\")\n\nplacements = [\n    element_1,\n]\nline = BeamLine(\"ring\", placements)\nlattice = Lattice(\"ring\"; line=line, reference=reference, knob_root=nothing)\nmachine = Machine(lattice)\nmachine\n"))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#44#45")(dir::String)
+   @ Main ./madx_translator.jl[MAD-X source: emitted comments and constructor labels stay data]:35
+Test Summary:                                                   | Pass  Fail  Total   Time
+MAD-X source: emitted comments and constructor labels stay data |   17     4     21  12.4s
+RNG of the outermost testset: Xoshiro(0xdef4602f1aa27343, 0xb085aa85f60a01a4, 0x18ca4c2569d97eda, 0xfccf10afa13d934e, 0x5622514976aef993)
+!!! block failed: MAD-X source: emitted comments and constructor labels stay data -- Some tests did not pass: 17 passed, 4 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: MAD-X source: emitted comments and constructor labels stay data

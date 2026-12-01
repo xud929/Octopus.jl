@@ -1,0 +1,45 @@
+ERROR: LoadError: Some tests did not pass: 9 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:333
+in expression starting at /tmp/octopus-large-line-final-source-check.jl:2
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  2.4s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  1.5s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.3s
+Test Summary:                                                    | Pass  Total  Time
+Large serial user callables preserve particle-major side effects |    4      4  0.6s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.9s
+Test Summary:                                                   | Pass  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  15.1s
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  1.0s
+Test Summary:                                              | Pass  Total   Time
+Large public tracking and optics use the same ordered maps |    9      9  36.4s
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  0.9s
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  2.4s
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  0.5s
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.3s
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.2s
+Large heterogeneous admission and composite walks allocate linearly: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:337
+  Expression: getproperty(big, name) <= 2.5 * max(getproperty(small, name), 1)
+   Evaluated: 23724096 <= 1.49096e7
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:337 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:334
+Test Summary:                                                       | Pass  Fail  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |    9     1     10  3.1s
+RNG of the outermost testset: Random.Xoshiro(0xaa45e76da9912d17, 0x2e5fceb27310482a, 0xb18749c4874ed123, 0x82c258d31822e333, 0x405a3221504051a9)

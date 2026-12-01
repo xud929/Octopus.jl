@@ -1,0 +1,21 @@
+Test Summary:                                         | Pass  Total  Time
+MAD-X reference: defaults and current energy spelling |   14     14  8.4s
+Test Summary:                                     | Pass  Total  Time
+MAD-X reference: source species and signed charge |   26     26  1.0s
+Test Summary:                                                 | Pass  Total  Time
+MAD-X reference: source snapshots, native output and refusals |   15     15  1.6s
+ZERO_GAP_BEFORE [("__madx_gap_1", 0.0), ("d", 1.0), ("__madx_gap_2", 1.0), ("m", 1.0), ("__madx_gap_end", 2.0)]
+ZERO_GAP_AFTER [("__madx_gap_1", 0.0), ("d", 0.5), ("__madx_gap_2", 1.0), ("m", 1.0), ("__madx_gap_end", 2.0)]
+FREQ_BEFORE 5.213781802626294e8
+FREQ_AFTER 1.23e8 EXPECT=123000000.0
+FINTX_BEFORE 0.5
+FINTX_AFTER 0.2 EXPECT=0.2
+Test Summary:                                       | Pass  Total  Time
+U4 explicit survey row and nonfinite oracle control |    3      3  1.0s
+Test Summary:                                | Pass  Total  Time
+U4 generated-knob isolation negative control |    2      2  0.7s
+U4_HARDLINK_REFUSED ArgumentError: MAD-X output cannot overwrite an input source
+U4_MULTIPOLE_DIP_REFUSED /tmp/jl_8qVwxU/multi.madx:1:28: MULTIPOLE KNL[1] has PTC reference-orbit/dipole-geometry semantics that a native thin field kick does not represent; nonzero or live first coefficients are unsupported
+U4_MULTIPOLE_DIP_REFUSED /tmp/jl_VASgWT/multi.madx:1:28: MULTIPOLE KSL[1] has PTC reference-orbit/dipole-geometry semantics that a native thin field kick does not represent; nonzero or live first coefficients are unsupported
+U4_MULTIPOLE_DIP_REFUSED /tmp/jl_RgH3Qy/multi.madx:1:35: MULTIPOLE KNL[1] has PTC reference-orbit/dipole-geometry semantics that a native thin field kick does not represent; nonzero or live first coefficients are unsupported
+U4_FINAL_PROBES_DONE

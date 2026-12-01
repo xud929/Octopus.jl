@@ -1,0 +1,1088 @@
+     Testing Octopus
+      Status `/tmp/jl_gmNPny/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [276daf66] SpecialFunctions v2.9.0
+  [0c5d862f] Symbolics v7.50.1
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [de0858da] Printf v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [fa267f1f] TOML v1.0.3
+  [8dfed614] Test v1.11.0
+      Status `/tmp/jl_gmNPny/Manifest.toml`
+  [47edcb42] ADTypes v1.24.0
+  [621f4979] AbstractFFTs v1.5.0
+  [6e696c72] AbstractPlutoDingetjes v1.4.1
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.7.0
+  [ec485272] ArnoldiMethod v0.4.0
+  [4fba245c] ArrayInterface v7.30.2
+⌃ [a9b6321e] Atomix v1.1.3
+⌃ [ab4f0b2a] BFloat16s v0.6.1
+  [e2ed5e7c] Bijections v0.2.2
+⌅ [fa961155] CEnum v0.5.0
+⌃ [052768ef] CUDA v6.3.1
+⌅ [bd0ed864] CUDACore v6.3.1
+⌅ [9ec180c6] CUDATools v6.3.1
+⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
+⌅ [9e67e8f6] CUPTI v6.3.1
+  [0b6fb165] ChunkCodecCore v1.0.2
+  [4c0bbee4] ChunkCodecLibZlib v1.1.0
+  [55437552] ChunkCodecLibZstd v1.0.0
+⌅ [861a8166] Combinatorics v1.0.2
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+⌅ [9db33cc3] CompilerCaching v0.5.0
+  [b152e2b5] CompositeTypes v0.1.4
+  [a33af91c] CompositionsBase v0.1.2
+  [187b0558] ConstructionBase v1.6.1
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.0
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [5b8099bc] DomainSets v0.8.3
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [55351af7] ExproniconLite v0.10.16
+  [7a1cc6ca] FFTW v1.10.0
+  [5789e2e9] FileIO v1.20.0
+  [f6369f11] ForwardDiff v1.5.0
+  [a85aefff] FunctionMaps v0.1.2
+⌅ [0c68f7d7] GPUArrays v11.5.14
+⌅ [46192b85] GPUArraysCore v0.2.0
+⌃ [61eb1bfa] GPUCompiler v2.5.3
+⌃ [096a3bc2] GPUToolbox v3.0.0
+  [86223c79] Graphs v1.15.0
+⌃ [f67ccb44] HDF5 v0.17.3
+  [076d061b] HashArrayMappedTries v0.2.0
+  [d25df0c9] Inflate v0.1.5
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+⌃ [92d709cd] IrrationalConstants v0.2.6
+  [82899510] IteratorInterfaceExtensions v1.0.0
+⌃ [033835bb] JLD2 v0.6.6
+  [692b3bcd] JLLWrappers v1.8.0
+  [ae98c720] Jieko v0.2.1
+⌅ [63c18a36] KernelAbstractions v0.9.42
+⌅ [929cbde3] LLVM v9.13.1
+  [8b046642] LLVMLoopInfo v1.0.0
+  [11f193de] LMDB v3.0.1
+  [b964fa9f] LaTeXStrings v1.4.1
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
+  [1914dd2f] MacroTools v0.5.16
+  [2e0e35c7] Moshi v0.3.13
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [d8a4904e] MutableArithmetics v1.9.5
+⌅ [611af6d1] NVML v6.3.1
+  [5da4648a] NVTX v1.0.3
+  [77ba4419] NaNMath v1.1.5
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [bac558e1] OrderedCollections v2.0.1
+  [eebad327] PkgVersion v0.3.3
+⌃ [aea7be01] PrecompileTools v1.3.4
+⌃ [21216c6a] Preferences v1.5.2
+⌃ [08abe8d2] PrettyTables v3.4.8
+  [27ebfcd6] Primes v0.5.7
+  [74087812] Random123 v1.7.1
+  [e6cf234a] RandomNumbers v1.6.0
+  [988b38a3] ReadOnlyArrays v0.2.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [189a3867] Reexport v1.2.2
+  [ae029012] Requires v1.3.1
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [431bcebd] SciMLPublic v1.3.0
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [efcf1570] Setfield v1.2.0
+  [699a6c99] SimpleTraits v0.9.6
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌅ [0c0c59c1] StarAlgebras v0.3.1
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
+  [10745b16] Statistics v1.11.5
+⌅ [892a3eda] StringManipulation v0.5.0
+  [2efcf032] SymbolicIndexingInterface v0.3.56
+  [19f23fe9] SymbolicLimits v1.2.2
+  [d1185830] SymbolicUtils v4.56.4
+  [0c5d862f] Symbolics v7.50.1
+  [3783bdb8] TableTraits v1.0.1
+  [bd369af6] Tables v1.14.0
+  [ed4db957] TaskLocalValues v0.1.3
+  [8ea1fca8] TermInterface v2.0.1
+  [e689c965] Tracy v0.1.6
+⌅ [013be700] UnsafeAtomics v0.3.2
+  [d30d5f5c] WeakCacheSets v0.1.0
+⌅ [182d3088] cuBLAS v6.3.1
+⌅ [533571aa] cuFFT v6.3.1
+⌅ [20fd9a0b] cuRAND v6.3.1
+⌅ [887afef0] cuSOLVER v6.3.1
+⌅ [b26da814] cuSPARSE v6.3.1
+⌃ [d1e2174e] CUDA_Compiler_jll v0.6.2+0
+⌃ [4ee394cb] CUDA_Driver_jll v13.3.4+0
+⌅ [76a88914] CUDA_Runtime_jll v0.24.4+2
+  [f5851436] FFTW_jll v3.3.12+0
+⌅ [0234f1f7] HDF5_jll v2.1.2+0
+⌃ [e33a78d0] Hwloc_jll v2.14.0+0
+  [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+⌃ [6206cf0b] LMDB_jll v1.0.0+0
+  [ad6e5548] LibTracyClient_jll v0.13.1+0
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+  [856f044c] MKL_jll v2025.2.0+0
+⌅ [b5ada748] MPIABI_jll v0.1.5+0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+⌃ [f1f71cc9] MPItrampoline_jll v5.5.6+0
+⌃ [9237b28f] MicrosoftMPI_jll v10.1.4+3
+⌅ [ef6e0fe3] NVPTX_LLVM_Backend_jll v22.1.7+1
+  [e98f9f5b] NVTX_jll v3.2.2+0
+⌃ [fe0851c0] OpenMPI_jll v5.0.11+0
+  [efe28fd5] OpenSpecFun_jll v0.5.6+0
+⌅ [02c8fc9c] XML2_jll v2.13.9+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
+⌅ [2b3700d1] aws_c_auth_jll v0.9.6+0
+⌅ [70f11efc] aws_c_cal_jll v0.9.13+0
+⌅ [73048d1d] aws_c_common_jll v0.12.6+0
+⌅ [73a04cd5] aws_c_compression_jll v0.3.2+0
+⌅ [3254fc65] aws_c_http_jll v0.10.15+0
+⌅ [13c41daa] aws_c_io_jll v0.26.3+0
+⌅ [bd1f34fb] aws_c_s3_jll v0.11.5+0
+⌅ [1282aa60] aws_c_sdkutils_jll v0.2.4+1
+⌅ [b2a88e68] aws_checksums_jll v0.2.10+0
+  [1e29f10c] demumble_jll v1.3.0+0
+⌃ [c4b69c83] dlfcn_win32_jll v1.4.2+0
+⌃ [477f73a3] libaec_jll v1.1.7+0
+⌅ [9aeb927a] mpif_jll v0.1.7+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [cddc5d3d] s2n_tls_jll v1.7.8+0
+  [8b5cbfcf] tree_sitter_gcn_jll v0.1.0+0
+  [44208993] tree_sitter_llvm_jll v1.1.0+0
+  [71e3f6e6] tree_sitter_ptx_jll v0.1.0+0
+  [f0e86581] tree_sitter_spirv_jll v0.1.0+0
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
+  [b27032c2] LibCURL v0.6.4
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
+  [fa267f1f] TOML v1.0.3
+  [a4e569a6] Tar v1.10.0
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
+        Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading.
+     Testing Running tests...
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    6      6  3.4s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.5s
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   50     50  2m15.9s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/BPMObserver.jl:501 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:438.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  2.9s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  30.8s
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   23     23  4.2s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    8      8  0.6s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.1s
+Test Summary:                                        | Pass  Total  Time
+TSC weights are bit-identical across backends (U2-3) |    2      2  0.1s
+Test Summary:                                              | Pass  Total  Time
+Symplectic kernel: form, inverse, adjugate, rotation block |  247    247  4.9s
+Test Summary:                                                                        | Pass  Total  Time
+Symplectic defect is at roundoff on 200 manufactured maps and catches a perturbation |  623    623  0.2s
+Test Summary:                                               | Pass  Total  Time
+Reciprocal canonical scaling: modes, wrong length, C'SC = S |   35     35  2.3s
+Test Summary:                                                          | Pass  Total  Time
+Back-transformation rows are scaling-invariant on manufactured 6D maps |  547    547  3.7s
+Test Summary:                                                           | Pass  Total  Time
+Invariance residual (I1): eigenmode and graph forms, normalized and raw |   24     24  0.9s
+Test Summary:                                         | Pass  Total  Time
+First perturbation scale rho_M0 takes the largest arm |   17     17  0.1s
+Test Summary:                                           | Pass  Total  Time
+Manufactured symplectic maps: seed, symmetry, stability |   13     13  0.7s
+Test Summary:                                           | Pass  Total  Time
+Availability vocabularies are pinned against the source |   15     15  0.2s
+Test Summary:                              | Pass  Total  Time
+Determined accessors throw with the reason |   37     37  0.2s
+Test Summary:                                                                                        | Pass  Total  Time
+AmbiguitySet refuses multiplicity one and a bad kind; the interval reads a'center +- sqrt(a'shape a) |   26     26  0.3s
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Stage 5 declares the analysis: the placeholder and TwissDispersionAnalysis are the analyses, analyze exists, and the declared kind set is the derived set plus :line |  134    134  0.8s
+Test Summary:                                                                                                    | Pass  Total   Time
+Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason |   79     79  39.1s
+Test Summary:                                                                                                                     | Pass  Total  Time
+Stage 6 registers TwissDispersionIdentityContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection |    9      9  1.1s
+Test Summary:                                                                                | Pass  Total  Time
+Stage 6: _identity_contract_record! fails a row by name when its kappa is not finite (F-141) |   16     16  0.1s
+Test Summary:                                                                                                                                  | Pass  Total  Time
+Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  4.9s
+Test Summary:                                                                 | Pass  Total  Time
+Stage 8: the MAD-X dispersion rows assert their coasting precondition (F-143) |    5      5  2.4s
+Test Summary:                                                                                                                                                | Pass  Total  Time
+Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144) |   17     17  2.8s
+stage 6 identity pins: ratio at the frozen c | c | argmax fixture (host sapphirerapids, cpu_target native, OPENBLAS_CORETYPE auto; rows above the re-open threshold 0.25: 0)
+  k_longitudinal_block_symplecticity           0.1317    c=16    F4 DBA + RF
+  c_d8_round_trip                              0.125     c=8     F5 DBA + RF + crab
+  c_m1_twiss_from_normalizer                   0.09624   c=8     F3 detuned FODO
+  k_trace_cubic                                0.09068   c=512   F6a dense 6x6 map 11
+  k_k8_residual                                0.08308   c=8     F6a dense 6x6 map 11
+  c_normal_mode_tunes                          0.08295   c=16    F6a dense 6x6 map 19
+  c_tune_consistency                           0.08238   c=16    F6a dense 6x6 map 19
+  c_d14_graph_invariance                       0.08069   c=16    F6a dense 6x6 map 2
+  c_projector_sum                              0.07983   c=64    F6b dense 4x4 map 4
+  r_separation_off_diagonal_k5                 0.0794    c=128   F6a dense 6x6 map 17
+  c_projector_idempotence                      0.07888   c=8     F6b dense 4x4 map 4
+  c_covariance_closure_caller                  0.07794   c=64    F6a dense 6x6 map 19
+  k_frame_u_difference                         0.07592   c=8     F6a dense 6x6 map 20
+  c_scaling_invariance                         0.07467   c=8     F6b dense 4x4 map 1
+  k_k13_residual                               0.07128   c=32    F6a dense 6x6 map 19
+  r_frame_reconstruction_i1                    0.0692    c=64    F8 coasting map
+  k_ohmi_chart_change_block_symplecticity      0.06683   c=8     F6a dense 6x6 map 12
+  k_k7_difference                              0.06346   c=64    F6a dense 6x6 map 17
+  c_covariance_symmetry_caller                 0.06146   c=8     F8 coasting map
+  k_transverse_block_symplecticity             0.06095   c=16    F6a dense 6x6 map 10
+  c_e8_reconstruction_caller                   0.06088   c=32    F6a dense 6x6 map 19
+  k_ohmi_graph_difference                      0.05918   c=8     F6a dense 6x6 map 2
+  r_primary_route_invariance_i1                0.05887   c=32    F6a dense 6x6 map 2
+  r_covariance_closure                         0.05642   c=8     F6a dense 6x6 map 19
+  r_u6_symplecticity                           0.05635   c=32    F6a dense 6x6 map 16
+  k_ohmi_symplecticity                         0.05621   c=8     F6a dense 6x6 map 6
+  k_ohmi_separated_off_diagonal                0.05613   c=512   F6a dense 6x6 map 17
+  r_frame_symplecticity_e7                     0.05448   c=64    F6b dense 4x4 map 4
+  k_u6_column_sums                             0.05356   c=8     F6a dense 6x6 map 16
+  c_physical_normalizer_symplecticity          0.05166   c=64    F6b dense 4x4 map 4
+  c_k4_block_diagonality                       0.05164   c=512   F6a dense 6x6 map 17
+  c_caller_symplecticity                       0.05047   c=8     F6b dense 4x4 map 5
+  k_covariance_decomposition                   0.04564   c=16    F6a dense 6x6 map 3
+  k_frame_normalization                        0.04132   c=16    F6a dense 6x6 map 18
+  k_frame_row_sums                             0.04131   c=8     F6a dense 6x6 map 18
+  k_route_agreement                            0.03964   c=8     F6a dense 6x6 map 9
+  r_u6_reconstruction                          0.03864   c=64    F6a dense 6x6 map 12
+  k_frame_column_sums                          0.0378    c=16    F6a dense 6x6 map 20
+  k_u6_row_sums                                0.02919   c=8     F6a dense 6x6 map 18
+  k_separation_inverse                         0.02761   c=8     F6a dense 6x6 map 17
+  c_d3_symplecticity                           0.02757   c=8     F6a dense 6x6 map 20
+  k_separation_symplecticity                   0.02698   c=8     F6a dense 6x6 map 20
+  k_ohmi_chart_change_off_diagonal             0.02207   c=8     F6a dense 6x6 map 15
+  k_m5_residual_6d                             0.01467   c=8     F6a dense 6x6 map 12
+  c_x2_graph_readout                           0.014     c=8     F6a dense 6x6 map 14
+  c_d24_coasting_caller                        0.01292   c=8     F8 coasting map
+  c_normal_mode_kappa                          0.01209   c=8     F8 coasting map
+  k_kappa_sz_minus_h                           0.01006   c=8     F5 DBA + RF + crab
+  r_triple_consistency_k7                      0.006812  c=8     F6a dense 6x6 map 17
+  k_coasting_symplectic_consistency            0.00629   c=8     F1 DBA cell (tuple)
+  c_matched_covariance_accessor                0.004373  c=8     F6a dense 6x6 map 20
+  k_coasting_solve_residual                    0.003986  c=8     F1 DBA cell (tuple)
+  k_mais_ripken_m5                             0.003295  c=8     F6b dense 4x4 map 5
+  r_k14_zz_identity                            0.003257  c=8     F6a dense 6x6 map 14
+  c_d3_determinant                             0.0004403 c=8     F6a dense 6x6 map 14
+  k_covariance_psd                             0.0       c=8     F4 DBA + RF
+  c_line_equals_matrix                         0.0       c=8     F2 DBA cell (BeamLine)
+  k_covariance_symmetry                        0.0       c=8     F4 DBA + RF
+Test Summary:                                                                                    | Pass  Total     Time
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red |  179    179  1m06.2s
+Test Summary:                                                                                                                                                                            | Pass  Total  Time
+Stage 6: the Layer 3 rows judge the physical tunes, Twiss functions and the covariance accessor against independent references, and the V1 re-derivation sees a doctored verdict (F-142) |   16     16  1.3s
+Test Summary:                                                                                        | Pass  Total  Time
+4D eigenmodes: R(2pi 0.7) (+) R(2pi 0.31) gives tunes 0.7 and 0.31 with the orientation Im(v'Sv) < 0 |   39     39  0.4s
+Test Summary:                                                                         |  Pass  Total  Time
+4D eigenmodes: (E7), (E8), projectors, signed areas and (M5) on 200 manufactured maps | 12602  12602  0.3s
+Test Summary:                                                                                | Pass  Total  Time
+4D eigenmodes: closed-form (E10)-(E14) agrees with the eigenvector route and its guards fire | 6891   6891  2.5s
+Test Summary:                                                                            | Pass  Total  Time
+4D eigenmodes: normal coordinates and actions (E9) agree and are invariant under the map |  904    904  0.2s
+Test Summary:                                                                                                  | Pass  Total  Time
+4D eigenmodes: the FODO cell of validation/lattice_cells.jl against its Courant-Snyder rule (benchmark 12.2-1) |   28     28  0.1s
+Test Summary:                                                                                                                                      | Pass  Total  Time
+4D eigenmodes: clusters land diag(2, 1/2, R(1.2)) in :unstable_spectrum, equal pairs in :cluster_unresolved, R(a) (+) R(-a) in :indefinite_cluster |   93     93  0.3s
+Test Summary:                                                                                      | Pass  Total  Time
+4D eigenmodes: scaling invariance through _reciprocal_scaling and _unscale_twiss on three scalings | 1361   1361  0.0s
+Test Summary:                                                                        | Pass  Total  Time
+Mais-Ripken: (M1)-(M8) on 200 manufactured normalizers, zero projections, loud input | 8018   8018  1.3s
+Test Summary:                                                                               | Pass  Total  Time
+Mais-Ripken: the (M7) rephasing is the frame's one phase convention, floor included (F-193) |   87     87  0.1s
+Test Summary:                                                                               | Pass  Total  Time
+Mais-Ripken covariance: (M9)-(M16) agree, close under the map, and refuse a zero projection | 1208   1208  0.7s
+Test Summary:                                                                                                                           |  Pass  Total  Time
+Edwards-Teng: normalizer (B10), map (T9) and direct (B11) routes agree on 200 maps; every reconstruction returns M; the 7.5 round trips | 33862  33862  1.2s
+┌ Warning: rng_id 1023, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (21), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x00000000000003ff
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()
+│   caller = _apply_initial_maps!(rep::Phase6DRep{Vector{Float64}}, backend::Type{CPUThreadsBackend}, ::Type{Float64}; coupling::NTuple{4, Float64}, eta::NTuple{4, Float64}, zeta::NTuple{4, Float64}, mode::XYCouplingMode, policy::Nothing) at Beam.jl:1388
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:1388
+┌ Warning: backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()
+│   caller = _apply_initial_maps!(rep::Phase6DRep{Vector{Float64}}, backend::Type{CPUThreadsBackend}, ::Type{Float64}; coupling::NTuple{4, Float64}, eta::NTuple{4, Float64}, zeta::NTuple{4, Float64}, mode::XYCouplingMode, policy::Nothing) at Beam.jl:1393
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:1393
+┌ Warning: backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()
+│   caller = _apply_initial_maps!(rep::Phase6DRep{Vector{Float64}}, backend::Type{CPUThreadsBackend}, ::Type{Float64}; coupling::NTuple{4, Float64}, eta::NTuple{4, Float64}, zeta::NTuple{4, Float64}, mode::XYCouplingMode, policy::Nothing) at Beam.jl:1398
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:1398
+Test Summary:                                                                      | Pass  Total   Time
+LinearOptics: the shared optics object feeds every consumer by one flattening rule |  114    114  14.4s
+Test Summary:                                                                                                                   | Pass  Total  Time
+Owner items 1, 4, 5 (2026-11-21, design D11-D13): form 2 through the point, the untyped LumpedRadSpec promotes, :auto is form 1 |   49     49  2.2s
+Test Summary:                                                                                                      | Pass  Total  Time
+Edwards-Teng: the coupled construction of benchmark 12.2-2 (Linear6DSpec optics form conjugated by XYCouplingSpec) |  451    451  0.8s
+Test Summary:                                                                                                                                     | Pass  Total  Time
+Edwards-Teng: the uncoupled FODO has R = 0 and lambda = 1, zero projections and inadmissible forms carry their reasons, the map-route guards fire |  101    101  1.5s
+Test Summary:                                                                                                                      | Pass  Total  Time
+Edwards-Teng: the Sagan-Rubin identities (T12) on the (T9) branch, and scaling invariance of R, lambda, det R, u, beta/alpha/gamma | 1969   1969  0.2s
+Test Summary:                                           | Pass  Total  Time
+Mode clusters: pinned vocabulary and documented structs |   91     91  0.2s
+Test Summary:                                                          | Pass  Total  Time
+Mode clusters: rolled equal-tune FODO (13.10) and its detuned controls |   71     71  0.9s
+Test Summary:                                                                   | Pass  Total  Time
+Mode clusters: resolution_chord = Inf forces the exact FODO, explicit partition |   48     48  1.9s
+┌ Info: Mode clusters: manufactured-map worst ratios residual/(eps kappa)
+│   worst =
+│    Dict{Symbol, Float64} with 8 entries:
+│      :unit   => 1.77878
+│      :kappa  => 23.8848
+│      :norm   => 1.98628
+│      :pn5    => 0.475763
+│      :psum   => 0.460816
+│      :closes => 6.31802
+│      :iso    => 0.345553
+└      :n5sum  => 10.7401
+Test Summary:                                                             |  Pass  Total  Time
+Mode clusters: 200 + 200 manufactured stable maps are resolved singletons | 11406  11406  1.1s
+Test Summary:                                                                 | Pass  Total  Time
+Mode clusters: definite m = 2 and m = 3 6D fixtures (N4, N5, N6/N7, N21, N19) |  725    725  0.5s
+Test Summary:                                                     | Pass  Total  Time
+Mode clusters: indefinite fixture, near collision, R(a) (+) R(-a) |   30     30  0.5s
+Test Summary:                                                                           | Pass  Total  Time
+Mode clusters: defective spectator is unresolved with the minimal-polynomial sub-reason |   16     16  0.3s
+Test Summary:                                                 | Pass  Total  Time
+Mode clusters: unstable and unit-eigenvalue fixtures (D4, D5) |   77     77  1.1s
+Test Summary:                                                                  | Pass  Total  Time
+Mode clusters: the chord and rho_M0 are READ (D11) on R(0.9) (+) R(0.9 + 1e-7) |   11     11  0.0s
+Test Summary:                                                                            | Pass  Total  Time
+Mode clusters: the crab ladder k = k_c (1 - eps) is stable for eps > 0 (D5 with kappa_c) |   98     98  0.5s
+Test Summary:                                                                                | Pass  Total  Time
+Mode clusters: scaling invariance of classification, tunes, P_c, G_c; q reported per scaling |   46     46  0.5s
+Test Summary:                                                        | Pass  Total  Time
+Mode clusters: argument errors and the receipt lists every candidate |   34     34  0.6s
+real-class floor (F-193): accepted extreme |Im rho| / tau_real = 0.295 at L = 10.0, strength = 3.0, seed = 1, ||M||_2 = 24.6 over 96 rotated Jordan pairs; rejected extreme 33.6 on R(1e-6) (+) R(1.2); at multiplier 1 the one-tenth / ten window is [2.95, 3.36] (c_real = 1.0)
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Mode clusters: the real-class floor's window is measured from the tree: rotated Jordan pairs stay real-class, the smallest complex pair stays complex (F-193) |  195    195  0.3s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195) |   22     22  0.5s
+Test Summary:                                          | Pass  Total  Time
+Ambiguity set: pins on diag(R(0.73), R(1.41), R(0.73)) |  145    145  2.1s
+Test Summary:                                                                    | Pass  Total  Time
+Ambiguity set: 30 conjugated copies (N12 surface, N14 endpoints, affine readout) | 5431   5431  1.1s
+Test Summary:                                                                         | Pass  Total  Time
+Ambiguity set: three coincident modes (N13) and the (D12) convention on resolved maps | 1685   1685  0.4s
+Test Summary:                                                     | Pass  Total  Time
+Ambiguity set: refusals name their reason before any set is built |   42     42  0.7s
+Test Summary:                                                  | Pass  Total  Time
+Ambiguity set: exact-set versus envelope kind on the FODO gaps |   46     46  0.3s
+Test Summary:                                   | Pass  Total  Time
+Ambiguity set: the trial-015 isospectral family |  419    419  0.8s
+Test Summary:                                                                  | Pass  Total  Time
+Ambiguity set: N15 indefinite family and the N16/N17 negative controls of 13.7 |   88     88  0.5s
+Test Summary:                                                                                                   |  Pass  Total  Time
+Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels) | 11805  11805  2.9s
+Test Summary:                                                                                         | Pass  Total  Time
+Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included) |  169    169  0.5s
+Test Summary:                                                                                             | Pass  Total  Time
+Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique) |  124    124  0.1s
+Test Summary:                                                                                                                       | Pass  Total  Time
+Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3) |    5      5  0.1s
+Test Summary:                                                                     | Pass  Total  Time
+Stage 9 audit: conditions beyond Float64, non-finite graphs and scaling quotients |   16     16  0.3s
+Test Summary:                                                                                          | Pass  Total  Time
+Stage 9 audit U4a-2-2: the indefinite cluster's signed basis pairs each column with its own eigenvalue |   18     18  0.1s
+Test Summary:                                                                                          | Pass  Total  Time
+Stage 9 audit: the constructor rejects Bool stand-ins and repeated cluster indices with ArgumentErrors |   11     11  1.4s
+Test Summary:                                                                                       | Pass  Total  Time
+Stage 9 audit: a non-finite external-reference difference is an infinite worst ratio, not a NaN one |    4      4  0.0s
+Test Summary:                                                                         | Pass  Total  Time
+Dispersion routes: coasting maps, the weak cavity, and the DBA cell at delta = +-1e-4 |   61     61  0.2s
+Test Summary:                                                                                   | Pass  Total  Time
+Dispersion routes: singular projection, isotropic graph, degeneracy rejection (theory 13.7, E9) |   42     42  0.2s
+Test Summary:                                                                                       | Pass  Total  Time
+Dispersion routes: non-definite longitudinal clusters (E9): indefinite, unit-eigenvalue, hyperbolic |   44     44  0.6s
+Test Summary:                                                        | Pass  Total  Time
+Dispersion routes: the trial-011 crab map against its analytic eta_+ |   78     78  0.0s
+Test Summary:                                                                                     | Pass  Total  Time
+Dispersion routes: linear-map line versus matrix, and the DBA cell with RF and a thin crab cavity |   32     32  0.4s
+Test Summary:                                                                              | Pass  Total  Time
+Dispersion routes: route selection, newton_max_iterations READ, rho_M1 READ, scaling (E13) |   52     52  2.0s
+Test Summary:                                                                                             | Pass  Total  Time
+Dispersion routes: an unconverged iterate is :not_invariant whatever the (I1) floor says (M1, 2026-09-13) |   68     68  0.7s
+Test Summary:                                                                | Pass  Total  Time
+Dispersion routes: argument errors, label ties, and the kernels' loud inputs |   37     37  0.4s
+Test Summary:                                                                                      | Pass  Total  Time
+Dispersion routes: a coasting map refuses a bad longitudinal index before its early return (F-178) |   26     26  0.1s
+Test Summary:                                                            | Pass  Total  Time
+Canonical separation: (D3) block form, (K2) inverse and (K1) for every h |  262    262  0.1s
+[ Info: dense separation multipliers (worst over 200): off/(eps kappa_sep)=0.14329533222787363 k7=0.22170474389250389 k8=1.4634373123268258
+Test Summary:                                                       | Pass  Total  Time
+Canonical separation: dense maps (K4), (K5), (K7), (K8), raw defect | 2800   2800  0.0s
+Test Summary:                                                                | Pass  Total  Time
+Canonical separation: prescribed-h maps, (K8) on every symplectic map, h = 0 |  275    275  0.0s
+Test Summary:                                                                  | Pass  Total  Time
+Canonical separation: 4D pipeline on Mbar_beta and the longitudinal normalizer |   57     57  0.0s
+[ Info: U_6 multipliers: symplecticity=1.6241485828702011 reconstruction=1.8293897070403862 G_j vs W=8.320936093897853
+Test Summary:                                                                               | Pass  Total  Time
+Canonical separation: (K9) U_6 symplectic, reconstructs the rotations, equals W up to phase |  440    440  0.5s
+[ Info: (K12)/(K13) multipliers: sums=0.39976811924712197 kappa_sz-h=0.08114607086786423 m5=0.04729330087321246 k13=0.4163786512473762
+Test Summary:                                             | Pass  Total  Time
+Canonical separation: the (K12) 3x3 array, (M5) and (K13) |  199    199  0.6s
+[ Info: covariance multipliers: closure=0.5246600703047806 k14=0.00980078029589115
+Test Summary:                                                              | Pass  Total  Time
+Canonical separation: matched covariance (K10), (K12), (K14), bunch length |  231    231  0.1s
+[ Info: Ohmi multipliers (inverse, symplecticity, O1, O5 off, O5 sym): [0.3378078054789896, 0.3378078054789896, 0.07363309226048734, 0.035808068177099896, 0.7359339997747751]
+Test Summary:                                                       | Pass  Total  Time
+Canonical separation: Ohmi factorization (O2)-(O5), h < 0 and h = 0 |  251    251  0.4s
+Test Summary:                                                                    | Pass  Total  Time
+Canonical separation: scaling back-transformation (E13) for U_6, Sigma, P_j, G_j |   45     45  0.2s
+Test Summary:                                                                             | Pass  Total  Time
+Canonical separation: a perturbed triple is :not_invariant, an inconsistent triple throws |   31     31  0.2s
+Test Summary:                                                                                                                       | Pass  Total  Time
+Stage 4a chain: _canonical_separation(M, routes) and _transverse_optics_6d on dense, repeated-betatron and coasting maps (E1, E12a) |  584    584  0.7s
+Test Summary:                                                                                                                  | Pass  Total  Time
+Dispersion routes and canonical separation: pinned vocabulary, documented structs, functions and consts, PROVISIONAL constants |  162    162  0.2s
+Test Summary:                                                                              | Pass  Total  Time
+Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2) |  128    128  0.8s
+Test Summary:                                                               | Pass  Total  Time
+TwissDispersionAnalysis: _with_longitudinal_mode carries every other option |   29     29  0.2s
+Test Summary:                                                                            | Pass  Total  Time
+validation/twiss_dispersion_identities.jl: the reporting code on a fake result (dry run) |   19     19  2.9s
+Test Summary:                                                                                                          | Pass  Total  Time
+Dense 6D map: the default path is :degraded by the uncertified heuristic, certified it :passed (F3, F4, dossier row 1) |   88     88  0.6s
+Test Summary:                                                                                                           | Pass  Total  Time
+Dense 4x4 map: no longitudinal notions, two normal modes, the 4D matched covariance, the presented form (F3 step 8, F7) |   60     60  0.4s
+┌ Info: stage 4b Part A scaling invariance: worst row ratio (c eps kappa units)
+└   worst[] = (109.16371345479718, :beta)
+Test Summary:                                                                                              | Pass  Total  Time
+Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13) |  116    116  1.4s
+Test Summary:                                                                                                                        | Pass  Total  Time
+Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5) |   34     34  1.3s
+Test Summary:                                                                                                                        | Pass  Total  Time
+Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6) |   71     71  0.2s
+Test Summary:                                                                                                                             | Pass  Total  Time
+Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7) |   26     26  0.5s
+Test Summary:                                                                                                                      | Pass  Total  Time
+Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics |   39     39  0.2s
+Test Summary:                                                                                                                                              | Pass  Total  Time
+Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13) |   35     35  2.2s
+Test Summary:                                                                                                                        | Pass  Total  Time
+Verdict and strictness: the near-non-symplectic map fails, strict throws the same result, :flag degrades, :error throws (F4, row 11) |   43     43  0.7s
+Test Summary:                                                                                               | Pass  Total  Time
+Receipts: one probe per option, the requested value under the option's own name, absent where inactive (F5) |   68     68  2.9s
+Test Summary:                                                                               | Pass  Total  Time
+Configuration report: the statuses per option on the four input forms, never :inactive (F6) |  148    148  5.5s
+Test Summary:                                                                                              | Pass  Total  Time
+Explicit partitions promise the grouping only; a forced resolution is a degradation (F3 steps 6-8, row 14) |   33     33  0.5s
+Test Summary:                                                                                                                                                                                                                               | Pass  Total  Time
+Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177) |   40     40  0.3s
+Test Summary:                                                                                                                                                                                                                                                                                                                         | Pass  Total  Time
+Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199) |  104    104  3.3s
+Test Summary:                                        | Pass  Total  Time
+4b-B validator block and AbstractAnalysis tree guard |   69     69  0.7s
+Test Summary:                                                                     | Pass  Total  Time
+4b-B probe tables: valid non-default alternatives, F6 inactive pairs, F8 tripwire |  110    110  0.6s
+Test Summary:                                                                 | Pass  Total  Time
+4b-B probe fixtures: forms, determinism, coasting structure, exact provenance |   32     32  0.8s
+Test Summary:                          | Pass  Total  Time
+4b-B receipt matcher and probe helpers |   22     22  0.4s
+Test Summary:                                                                        | Pass  Total  Time
+4b-B contract plumbing through an injected run: metrics count, every negative is red |   23     23  7.2s
+Test Summary:                                                 | Pass  Total  Time
+4b-B registry, description, snapshot lines, the real validate |   17     17  4.1s
+Test Summary:                                | Pass  Total  Time
+Non-symplectic Lorentz method classification |   13     13  0.1s
+Test Summary:                            | Pass  Total  Time
+Linear6D rejects non-symplectic matrices |   17     17  0.9s
+Test Summary:           | Pass  Total  Time
+Counter RNG smoke tests |    9      9  0.3s
+Test Summary:           | Pass  Total  Time
+TrackingTask smoke test |    2      2  2.6s
+Test Summary:                                            | Pass  Total   Time
+The fused route carries luminosity through every wrapper |   20     20  16.3s
+Test Summary:                                                       | Pass  Total  Time
+luminosity_tracking selects the route and both give the same number |   22     22  1.0s
+Test Summary:                                             | Pass  Total  Time
+A wrapped strong beam cannot silently lose its luminosity |   11     11  1.5s
+┌ Warning: rng_id 2, claimed explicitly by a lumped_radiation consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (25), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                   | Pass  Total  Time
+TrackingTask records per-turn timings on BOTH of its turn loops |   19     19  3.2s
+Test Summary:                                         | Pass  Total  Time
+TrackingTask absolute turns survive chunked execution |   12     12  2.6s
+┌ Warning: rng_id 7, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (25), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000007
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 9, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (26), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000009
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                                     | Pass  Total   Time
+Turn modulation: effectiveness at the kernel boundary, chunking and repositioning |   57     57  10.8s
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but Damping6DMap does not permit it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Damping6DMap
+│   is_damping = false
+│   is_excitation = true
+│   sigma_enables_excitation = true
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = false
+│   sigma_enables_excitation = true
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  1.0s
+┌ Warning: backend-tag/CUDA-keyword track! is deprecated; pass policy=CUDAExecutionPolicy(...) instead
+│   caller = top-level scope at legacy.jl:9279
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:9279
+┌ Warning: backend-tag/CUDA-keyword track! is deprecated; pass policy=CUDAExecutionPolicy(...) instead
+│   caller = top-level scope at legacy.jl:9279
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:9279
+┌ Warning: backend-tag/CUDA-keyword track! is deprecated; pass policy=CUDAExecutionPolicy(...) instead
+│   caller = top-level scope at legacy.jl:9279
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:9279
+Test Summary:                                                  | Pass  Total   Time
+The deprecated CUDA LumpedRad route draws from the counter RNG |   13     13  10.3s
+┌ Warning: backend-tag/CUDA-keyword track! is deprecated; pass policy=CUDAExecutionPolicy(...) instead
+│   caller = #1641 at legacy.jl:9412 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:9412
+Test Summary:                                                                                                              | Pass  Total  Time
+The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104) |   18     18  7.4s
+Test Summary:                                  | Pass  Total  Time
+Physical and unsafe weak-strong virtual drifts |   27     27  1.5s
+Test Summary:                      | Pass  Total  Time
+Round Gaussian near-axis stability |   20     20  0.7s
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  133    133  1.3s
+Test Summary:                                       | Pass  Total  Time
+Near-round precision support and tracking consumers |   28     28  2.0s
+Test Summary:                                          | Pass  Total  Time
+Weak-strong coupled covariance and longitudinal limits |   19     19  0.6s
+Test Summary:                                                          | Pass  Total  Time
+Virtual drifts: the named three are symplectic, the unsafe two are not |   10     10  1.1s
+Test Summary:                                                                                                     | Pass  Total   Time
+The chromatic composite kicks at the collision point's own S and is symplectic to the dual-Jacobian floor (F-119) |   10     10  21.4s
+Test Summary:                                                                                                                 | Pass  Total  Time
+The exact drift's forward form is cancellation-free: its BigFloat reference and its round trip within the round class (F-120) |    3      3  0.4s
+Test Summary:                                                                                      | Pass  Total  Time
+A ForwardDiff dual passes through gaussian_strong_beam_covariance and the dispersion graph (F-121) |    6      6  5.3s
+Test Summary:                                                                                                 | Pass  Total  Time
+hvoffset keys are validated by name and the Float32 Gaussian with hvoffset compiles in Float32 (F-122, F-123) |   12     12  3.6s
+Test Summary:                                                                                                             | Pass  Total  Time
+The strong beam's inert longitudinal components and a degenerate transverse covariance are refused by name (F-124, F-125) |   15     15  0.8s
+Test Summary:                               | Pass  Total  Time
+Conditional 6D Gaussian strong-beam slicing |   13     13  1.3s
+Test Summary:                                                                                                     | Pass  Total  Time
+Strong beam element stage 1 (docs/design/strong_beam_element.md S1-S6): the self-contained GaussianStrongBeamSpec |   61     61  3.5s
+Test Summary:                                                                                                                                               | Pass  Total   Time
+Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean |   52     52  15.5s
+┌ Warning: backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()
+│   caller = top-level scope at legacy.jl:10550
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:10550
+┌ Warning: backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()
+│   caller = top-level scope at legacy.jl:10550
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:10550
+Test Summary:                                                                                                                  | Pass  Total  Time
+Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3 |   24     24  2.7s
+Test Summary:                                                                                                                       | Pass  Total  Time
+The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis |   19     19  0.5s
+Test Summary:                       | Pass  Total  Time
+Gaussian longitudinal slicing rules |  470    470  0.9s
+Test Summary:   | Pass  Total   Time
+Lattice magnets |   83     83  14.0s
+Test Summary:                  | Pass  Total  Time
+Named magnet strength keywords |   58     58  6.8s
+Test Summary:                    | Pass  Total  Time
+PTC fringe and wedge conventions |   25     25  1.4s
+Test Summary:     | Pass  Broken  Total  Time
+Misalignment maps |   26       2     28  5.1s
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+loss summary: 129 of 200 particles lost (71 live)
+  A                       129
+Test Summary:                                                       | Pass  Total   Time
+Aperture ids thread through the frame wrappers and kept-whole lines |   49     49  26.3s
+Test Summary:                                        | Pass  Total  Time
+The bend map is cancellation-free as b0 goes to zero |   26     26  0.3s
+Test Summary:                                                                          | Pass  Total  Time
+Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid | 1463   1463  1.2s
+Test Summary:                                              | Pass  Total  Time
+Series helpers hold full precision across their crossovers |   26     26  0.3s
+Test Summary:                   | Pass  Total  Time
+ref_tilt rolls the design orbit |   23     23  4.9s
+┌ Warning: rng_id 8, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (33), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000008
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 32, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (33), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000020
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 31, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (33), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000001f
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 3, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (45), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 1, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (48), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                     | Pass  Total   Time
+Turn modulation: rules, wrapper and the pure hook |  582    582  21.8s
+Test Summary:                                                                                                                                                                                                                                     | Pass  Total   Time
+Elements and scripts follow-ups: the crab cavity's realize and update at forty harmonics, the drift's z update, the catalogue in the snapshot, the harness's readbacks and device, the derived default seed, the ownership tripwire by forwarding |   93     93  12.5s
+Test Summary:                                       | Pass  Total  Time
+Turn modulation: slot bounds and labels at the wrap |   26     26  5.0s
+spectral kurtosis: rayleigh flat wide 0.030004416273990753  fixed flat wide 0.02160493891230919  rayleigh pink wide (printed, not pinned) 0.012515378797627097  fixed two bins -0.7500000000000004
+Test Summary:                                                 | Pass  Total   Time
+Spectral turn table: exact spectrum, rms, phases and refusals |  382    382  35.2s
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit), a turn_rule consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (269), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                           | Pass  Total  Time
+Spectral turn table: the producer through the consumer and the recorder |  100    100  7.3s
+Test Summary:                                                           | Pass  Total  Time
+A turn-modulation provenance entry carries the rule's sigma and octaves |   11     11  2.5s
+Test Summary:                           | Pass  Total  Time
+Turn modulation: white and pink spectra |   45     45  2.4s
+┌ Warning: rng_id 21, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (277), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000015
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 22, claimed explicitly by a turn_rule consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (277), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000016
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 23, claimed explicitly by a turn_rule consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (277), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000017
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+Test Summary:                                   | Pass  Total     Time
+Turn modulation: the RF cavity by the same wrap |  147    147  1m41.5s
+precision policy: Float64 crab CPU digest 0x492c1c30b5967ac6
+precision policy: Float64 rf CPU digest 0xfc038cb162323105
+precision policy: Float64 rad CPU digest 0x09802b6943e3e9c6
+precision policy: Float32 crab cavity CPU/CUDA max ulps32 = 2.0 max |gap| = 5.820766091346741e-11
+Test Summary:                                                                                                                        | Pass  Total   Time
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   68     68  13.2s
+┌ Warning: `ThinStrongBeamSpec` is a deprecated spelling of the strong beam, kept for existing scripts; prefer GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element (one slice needs no sigz) (docs/design/strong_beam_element.md, stage 2; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/strong_beam.jl:238
+one precision rule: Float32 cell vs Float64 twin, max |gap| / scale: transverse and pz 5.965925920815829e-7, z 1.937651619130559e-6
+one precision rule: Float32 cell CPU/CUDA, max |gap| / scale: transverse and pz 3.3007856732792133e-7, z 6.253283494802075e-7
+Test Summary:                                                                                                                                         | Pass  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  709    709  2m13.8s
+cross-backend rounding classes of the registry examples (u ulp, b bitwise, - untouched):
+    aperture                  ------  bound=0
+    chromaticity_kick         uuuuu-  bound=8
+    corrector                 uuuuu-  bound=64
+    crab_cavity               uuuuuu  bound=128
+    crab_dispersion           u----u  bound=8
+    drift                     u-u-u-  bound=8
+    gaussian_strong_beam      uuuu-u  bound=64
+    hkicker                   -b-b--  bound=0
+    kicker                    -b-b--  bound=0
+    line                      uuuuu-  bound=32
+    linear6d                  ------  bound=0
+    lorentz_boost             uuubuu  bound=16384
+    lumped_radiation          bbbbbb  bound=0
+    marker                    ------  bound=0
+    momentum_dispersion       u---u-  bound=8
+    multipole                 uuuuu-  bound=32
+    octupole                  uuuuu-  bound=32
+    patch                     uuuuu-  bound=8
+    phase_space_reset         bbbbbb  bound=0
+    quadrupole                uuuuu-  bound=32
+    rev_lorentz_boost         uuubuu  bound=16384
+    rf_cavity                 u-u-uu  bound=64
+    sbend                     uuuuu-  bound=64
+    sextupole                 uuuuu-  bound=32
+    solenoid                  uuuuu-  bound=128
+    thin_accelerating_cavity  -b-buu  bound=128
+    thin_crab_cavity          -u-u-u  bound=8
+    thin_dipole               -b-b--  bound=0
+    thin_multipole            -u-u--  bound=4
+    thin_quadrupole           -b-b--  bound=0
+    thin_rf_cavity            ----uu  bound=8
+    thin_sextupole            -u-u--  bound=4
+    thin_strong_beam          uuuu-u  bound=8
+    vkicker                   -b-b--  bound=0
+    xy_coupling               uuuu--  bound=4
+cross-backend measurement, 400 particles, CPU against CUDA (measured B or ulps of scale / declared):
+    aperture                  turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    chromaticity_kick         turns=3 x=B/u px=3.0/u y=1.0/u py=1.5/u z=B/u pz=B/-  bound=8
+    corrector                 turns=3 x=2.0/u px=B/u y=2.0/u py=B/u z=B/u pz=B/-  bound=64
+    crab_cavity               turns=3 x=5.0/u px=3.0/u y=4.0/u py=4.0/u z=B/u pz=2.0/u  bound=128
+    crab_dispersion           turns=3 x=2.0/u px=B/- y=B/- py=B/- z=B/- pz=0.5/u  bound=8
+    drift                     turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    gaussian_strong_beam      turns=3 x=5.0/u px=6.0/u y=11.0/u py=4.0/u z=B/- pz=3.5/u  bound=64
+    hkicker                   turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    kicker                    turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    line                      turns=3 x=7.0/u px=2.0/u y=3.0/u py=2.0/u z=B/u pz=B/-  bound=32
+    linear6d                  turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    lorentz_boost             turns=3 x=1.0/u px=3937.0/u y=B/u py=B/b z=0.5/u pz=6.0/u  bound=16384
+    lumped_radiation          turns=3 x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+    marker                    turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    momentum_dispersion       turns=3 x=2.0/u px=B/- y=B/- py=B/- z=B/u pz=B/-  bound=8
+    multipole                 turns=3 x=1.0/u px=2.0/u y=1.0/u py=1.0/u z=B/u pz=B/-  bound=32
+    octupole                  turns=3 x=B/u px=B/u y=B/u py=B/u z=B/u pz=B/-  bound=32
+    patch                     turns=3 x=B/u px=B/u y=1.0/u py=2.0/u z=B/u pz=B/-  bound=8
+    phase_space_reset         turns=3 x=B/b px=B/b y=B/b py=B/b z=B/b pz=B/b  bound=0
+    quadrupole                turns=3 x=2.0/u px=1.0/u y=2.0/u py=2.0/u z=B/u pz=B/-  bound=32
+    rev_lorentz_boost         turns=3 x=1.0/u px=3929.0/u y=B/u py=B/b z=B/u pz=5.5/u  bound=16384
+    rf_cavity                 turns=3 x=2.0/u px=B/- y=3.0/u py=B/- z=B/u pz=2.5/u  bound=64
+    sbend                     turns=3 x=2.0/u px=2.0/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=64
+    sextupole                 turns=3 x=B/u px=0.03/u y=B/u py=1.0/u z=B/u pz=B/-  bound=32
+    solenoid                  turns=3 x=2.25/u px=6.0/u y=4.0/u py=19.44/u z=B/u pz=B/-  bound=128
+    thin_accelerating_cavity  turns=1 x=B/- px=B/b y=B/- py=B/b z=1.0/u pz=16.0/u  bound=128
+    thin_crab_cavity          turns=3 x=B/- px=2.0/u y=B/- py=2.0/u z=B/- pz=2.0/u  bound=8
+    thin_dipole               turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    thin_multipole            turns=3 x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+    thin_quadrupole           turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    thin_rf_cavity            turns=3 x=B/- px=B/- y=B/- py=B/- z=B/u pz=1.0/u  bound=8
+    thin_sextupole            turns=3 x=B/- px=B/u y=B/- py=B/u z=B/- pz=B/-  bound=4
+    thin_strong_beam          turns=3 x=2.0/u px=2.0/u y=2.0/u py=2.0/u z=B/- pz=2.0/u  bound=8
+    vkicker                   turns=3 x=B/- px=B/b y=B/- py=B/b z=B/- pz=B/-  bound=0
+    xy_coupling               turns=3 x=B/u px=0.5/u y=B/u py=B/u z=B/- pz=B/-  bound=4
+    drift L=0.35              turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    drift L=100               turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    drift curved              turns=3 x=3.0/u px=1.0/u y=1.0/u py=B/u z=1.0/u pz=B/-  bound=64
+    quad fringe+offset        turns=3 x=8.0/u px=3.0/u y=3.0/u py=5.0/u z=B/u pz=B/-  bound=32
+    sext tilt                 turns=3 x=5.0/u px=3.0/u y=1.0/u py=1.0/u z=B/u pz=B/-  bound=1024
+    sbend fringe ref_tilt     turns=3 x=1154.5/u px=923.0/u y=58.0/u py=47.0/u z=3.0/u pz=B/-  bound=8192
+    solenoid kn               turns=3 x=3.0/u px=3.5/u y=4.0/u py=5.0/u z=B/u pz=B/-  bound=128
+    thin skew+normal quad     turns=3 x=B/- px=2.0/u y=B/- py=1.5/u z=B/- pz=B/-  bound=4
+    rf thick                  turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=1.0/u  bound=8
+    rf modulated              turns=3 x=B/- px=B/- y=B/- py=B/- z=B/u pz=1.0/u  bound=8
+    crab modulated            turns=3 x=B/- px=1.0/u y=B/- py=0.12/u z=B/- pz=B/u  bound=8
+    radiation exciting        turns=3 x=1.0/u px=1.0/u y=1.5/u py=0.5/u z=1.0/u pz=0.5/u  bound=8
+    strong beam chromatic     turns=3 x=4.0/u px=3.0/u y=2.0/u py=2.0/u z=B/u pz=1.5/u  bound=8
+    strong beam exact         turns=3 x=4.0/u px=4.0/u y=4.0/u py=3.0/u z=0.25/u pz=2.0/u  bound=8
+    strong beam elliptic      turns=3 x=1.5/u px=605.5/u y=1.59/u py=200.39/u z=B/- pz=0.25/u  bound=2048
+    chromaticity kick with zetaturns=3 x=2.0/u px=4.0/u y=1.0/u py=1.5/u z=B/u pz=0.0/u  bound=8
+    linear6d z-pz row         turns=3 x=B/- px=B/- y=B/- py=B/- z=2.0/u pz=B/-  bound=8
+    patch                     turns=3 x=1.0/u px=3.0/u y=1.0/u py=2.0/u z=B/u pz=B/-  bound=8
+    marker x_offset           turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    marker z_offset           turns=3 x=B/u px=B/- y=B/u py=B/- z=B/u pz=B/-  bound=8
+    marker x_pitch            turns=3 x=B/u px=223.5/u y=B/u py=B/u z=B/u pz=B/-  bound=1024
+    marker ref_tilt           turns=3 x=6.0/u px=6.0/u y=6.0/u py=6.0/u z=B/- pz=B/-  bound=32
+    line misaligned           turns=3 x=2.0/u px=2.0/u y=4.0/u py=3.0/u z=B/u pz=B/-  bound=32
+    line markers              turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+    aperture killing          turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+    aperture killing (anti-vacuity)turns=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0
+    rf surveyed, zero voltage, thin   turns=3 x=B/- px=B/- y=B/- py=B/- z=2.0/u pz=B/-  bound=8
+    rf surveyed, zero voltage, thick  turns=3 x=B/u px=B/- y=B/u py=B/- z=3.0/u pz=B/-  bound=16
+Test Summary:                                                                                                                | Pass  Total     Time
+Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule |  213    213  1m48.9s
+Test Summary:                                                                              | Pass  Total  Time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93) |   17     17  3.3s
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  0.6s
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99) |   49     49  2.2s
+Test Summary:                                                                         | Pass  Total  Time
+The thin kinds refuse a key their shared runtime reads but they do not declare (F-92) |   56     56  0.7s
+Test Summary:                                                                                                          | Pass  Total  Time
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96) |   42     42  0.5s
+Test Summary:                                                                                                                         | Pass  Total  Time
+Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165) |   13     13  0.5s
+Test Summary:                                                                           | Pass  Total  Time
+The curved solenoid's gauge function and its derivative are one consistent pair (F-166) |    5      5  1.2s
+loss summary: 1 of 2 particles lost (1 live)
+  (unattributed)          1
+Test Summary:                                                                                                              | Pass  Total  Time
+An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167) |   26     26  0.6s
+Test Summary:                                                            | Pass  Total  Time
+The bend's design excess is cancellation-free at b0 = 2h as well (F-161) |  110    110  0.7s
+Test Summary:                                                                                                                                          | Pass  Total  Time
+bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160) |   29     29  3.0s
+Test Summary:                                                           | Pass  Total  Time
+The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164) |    9      9  0.0s
+Test Summary:                    | Pass  Total  Time
+Thin elements, markers and RBEND |  114    114  6.1s
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+Element parameter effectiveness: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:16625
+  Expression: r.metrics[:unperturbable] <= 35
+   Evaluated: 38 <= 35
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:16520
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:16625 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+┌ Warning: rng_id 3, claimed explicitly by a lumped_radiation consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction), a turn_rule consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (287), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: ApertureSpec: `alive` replaces the built-in geometry, so the shape/limit parameters given here are stored and reported but NEVER consulted -- the predicate alone decides who survives. Drop them, or drop `alive`.
+│   ignored =
+│    3-element Vector{Symbol}:
+│     :shape
+│     :x_limit
+│     :y_limit
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/aperture.jl:540
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+Test Summary:                   | Pass  Fail  Total  Time
+Element parameter effectiveness |   79     1     80  7.8s
+RNG of the outermost testset: Xoshiro(0xd3733cd87709e1b5, 0x9c2d75daf20b0777, 0xe22daf869409b867, 0x2c66ea92f702f8c0, 0x49b0760ef2705f5d)
+ERROR: LoadError: Some tests did not pass: 79 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/legacy.jl:16514
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/runtests.jl:140
+ERROR: Package Octopus errored during testing
+Stacktrace:
+  [1] pkgerror(msg::String)
+    @ Pkg.Types /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Types.jl:68
+  [2] test(ctx::Pkg.Types.Context, pkgs::Vector{PackageSpec}; coverage::Bool, julia_args::Cmd, test_args::Cmd, test_fn::Nothing, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool)
+    @ Pkg.Operations /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Operations.jl:2535
+  [3] test
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Operations.jl:2384 [inlined]
+  [4] test(ctx::Pkg.Types.Context, pkgs::Vector{PackageSpec}; coverage::Bool, test_fn::Nothing, julia_args::Vector{String}, test_args::Cmd, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool, kwargs::@Kwargs{io::IOContext{IO}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:538
+  [5] test(pkgs::Vector{PackageSpec}; io::IOContext{IO}, kwargs::@Kwargs{julia_args::Vector{String}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:169
+  [6] test(; name::Nothing, uuid::Nothing, version::Nothing, url::Nothing, rev::Nothing, path::Nothing, mode::PackageMode, subdir::Nothing, kwargs::@Kwargs{julia_args::Vector{String}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:186
+  [7] top-level scope
+    @ none:1
+  [8] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:283
+ [10] _start()
+    @ Base ./client.jl:550

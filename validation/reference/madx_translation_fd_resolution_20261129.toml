@@ -1,0 +1,25 @@
+source_sha256 = "0c984b69d3b74c390d76cdccd0c92afe0ee2a10a7b4408e19e5c2d4a9ac285f3"
+source_append = "ch01_7->kick=7.0502474249272001e-07;\ncv01_7->kick=-4.1926374086569433e-07;\nksf01_7=-4.1496759198559925;\nvolt_rf=-0.0049730519460939133;\nrf0->lag=0.0066471782099589878;\nrf_crab->volt=-0.00036065669021860053;\nrf_crab->lag=0.22483024199761226;\n"
+model = "MAD-X5.09.03 PTC MODEL1 method4 nst8 TIMEfalse"
+seed = 261130
+case = "esr_001"
+unchanged_fd_atol = 3e-7
+unchanged_fd_rtol = 1e-6
+independent_taylor_max_difference = 2.6073365688716876e-11
+nonlinear_tracking_max_difference = 1.9807116016790083e-13
+reproduce = "python3 validation/madx_translation_reference.py --cases 0 --esr <original-esr-file> --full-cases 2 --nst 8 --full-difference-step <step> --output <reference.toml>; julia --project=. validation/madx_translation_ptc.jl reference=<reference.toml> kinds=esr output=<comparison.toml>"
+[[measured_points]]
+step = 2e-8
+max_jacobian_difference = 1.8662766381474197e-6
+max_ratio = 1.4355974139595538
+
+[[measured_points]]
+step = 2e-7
+max_jacobian_difference = 2.4597233912564674e-7
+max_ratio = 0.1892094916351129
+
+[[measured_points]]
+step = 2e-6
+max_jacobian_difference = 2.8190055512133938e-8
+max_ratio = 0.02168465808625688
+

@@ -1,0 +1,293 @@
+column = 1
+error_type = "MADXTranslationError"
+explanation = "The supplied low-energy line references ir12_lo and ir02s_lo, which are not defined in the archive; no replacement geometry was invented."
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+format_version = 1
+generated_at_utc = "2026-11-30T02:47:55Z"
+input = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 1
+message = "undefined LINE or element ir12_lo"
+native_julia_written = false
+status = "source_error"
+
+[[diagnostics]]
+code = "implicit_zero"
+column = 1
+command = "variable"
+file = "EIC-HSR-main/ir8n-lat.madx"
+line = 56
+message = "MAD-X initializes undefined scalar lrotcwt to zero; retained as an independent native input"
+severity = "warning"
+[[diagnostics]]
+code = "implicit_zero"
+column = 1
+command = "variable"
+file = "EIC-HSR-main/ir8n-lat.madx"
+line = 56
+message = "MAD-X initializes undefined scalar lbel4rot to zero; retained as an independent native input"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "set"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 22
+message = "SET is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 23
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "survey"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 24
+message = "SURVEY is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 29
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 31
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "twiss"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 32
+message = "TWISS is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "unresolved_immediate"
+column = 1
+command = "assignment"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 36
+message = "unresolved immediate definition retained as an error if used: untranslated MAD-X computation TABLE(twiss,o_crab_ip6f,alfx) is required by this definition"
+severity = "warning"
+[[diagnostics]]
+code = "unresolved_immediate"
+column = 1
+command = "assignment"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 37
+message = "unresolved immediate definition retained as an error if used: untranslated MAD-X computation TABLE(twiss,o_crab_ip6f,alfx) is required by this definition"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "option"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 41
+message = "presentation OPTION twiss_print is not translated"
+severity = "info"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "match"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 42
+message = "MATCH is not executed or translated; supplied pre-match settings are retained"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 61
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "savebeta"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 63
+message = "SAVEBETA is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "twiss"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 64
+message = "TWISS is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 66
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "match"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 67
+message = "MATCH is not executed or translated; supplied pre-match settings are retained"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 87
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "select"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 89
+message = "SELECT is recognized but not executed or translated"
+severity = "warning"
+[[diagnostics]]
+code = "untranslated_command"
+column = 1
+command = "twiss"
+file = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+line = 90
+message = "TWISS is recognized but not executed or translated"
+severity = "warning"
+
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+sha256 = "e1c6ddbfd0887aef523065ce4dae12460055c665faf39af23f0d86563e9728f6"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/hsr.madx"
+sha256 = "76847872dff72519133bcaa4b7a61fd3dc3a7a7fccc03d478ae0fb609e6e5341"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/rhic-lat.madx"
+sha256 = "c26ef65bd14bbf9d807ce26fd21f02cfb8175251030534692dbf07d5dc74e965"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir2c-lat.madx"
+sha256 = "7a7fecaed4357dc1dbc420ba59086d3431c26ab7fb3be0eba4546478a7e482e5"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir2s-lat.madx"
+sha256 = "8d6323e546803796d603776e72c4cb11d8f8f2cf3715f83b0fdfa9db9407d6f5"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir4-lat.madx"
+sha256 = "2522bf0884c7fca59f6e0d78fd4398bca3c085c2d103abda25c8c33545f15923"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir6-lat.madx"
+sha256 = "aad24de0e290b644880f4c5594e271a7c0e3f9ca6d4440bbdb00810ff4c2506c"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir8c-lat.madx"
+sha256 = "342d82140c26b83511e2489970e35fb1450a92657e3467e1c2484b1919ae4a71"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir8n-lat.madx"
+sha256 = "3d0f8e1af8d1c2bb584bd3f1c621f6e661c7bb21be2778724f54da7aa0c44f33"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir10-lat.madx"
+sha256 = "4eed806cfaabd95e4a0db54b55ec229e81e31c724c9c5e97a3d4645b77c00a14"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/ir12-lat.madx"
+sha256 = "89ad8aa29a6adc1192da5400477d45b1ada131fedfd3d062c5de4ea285f7e391"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/rhic-ps.madx"
+sha256 = "b4513347991fc2cf0cd71e9dae3bc8cbf9f52d06f41bbdc8a84334635b7106ab"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/lo-2s-ps.madx"
+sha256 = "5bf072c617cd7cc29e859769a249ca242f6e80fb09e7f30bedce1674dee244c2"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/rhic.madx"
+sha256 = "6d39ad65e970314967b4e6b7659ffb18d4cfe4712322f40c63d73d68ba95a50e"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir2.madx"
+sha256 = "63af6c2da1bd8b4836b4d8943605dc9504b9c931ec775d40fa487e8f9da4c1b7"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir4.madx"
+sha256 = "4ca6b6d960d4548cc810e9f3d00fca72d18f186c088959bc0ab2f6e74b1496db"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir6.madx"
+sha256 = "0ad66cdcedda83325900237ee9afd5a6db9a090cdc236ab5e4822928037b5a43"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir8n.madx"
+sha256 = "9ff11ab00b5b6c4a6ae0584ca79e3cf254bcb420504d474851e03658f9f81994"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir10.madx"
+sha256 = "b42e6f9b5aa73011b54b400e92a25423f908a0a45779bfc04127aff3f83ce4ae"
+[[sources]]
+archive_path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+archive_sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+kind = "archive_member"
+path = "EIC-HSR-main/lo-8s-2s/041-05-collision/ir12.madx"
+sha256 = "ce29ddade272cbf6c95b0009b849963e86e3417ee952f728f9aa647a8ce6aa6a"

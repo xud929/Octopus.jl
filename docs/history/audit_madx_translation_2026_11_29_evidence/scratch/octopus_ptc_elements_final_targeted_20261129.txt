@@ -1,0 +1,64 @@
+Test Summary:                                | Pass  Total  Time
+PTC finite-length element constructors exist |    3      3  0.1s
+Test Summary:                                                            | Pass  Total  Time
+Distributed corrector uses integrated kicks and the exact magnetic drift |   14     14  2.5s
+Test Summary:                                                  | Pass  Total  Time
+Distributed RF and crab zero-length kicks have canonical signs |    7      7  0.8s
+Test Summary:                                                           | Pass  Total  Time
+Distributed finite-length field maps retain geometry and are symplectic |   27     27  1.4s
+Test Summary:                                         | Pass  Total  Time
+Distributed element numerical controls reach tracking |    8      8  0.1s
+Test Summary:                                                             | Pass  Total  Time
+Distributed element compile validates requests and preserves numeric type |   48     48  1.7s
+SymplecticityContract passed=true All 6D runtime maps are finite-difference symplectic within tolerance; the Lorentz crossing pair is exact-inverse quasi-symplectic.
+Corrector_residual=7.227311007113803e-13
+RFCavity_residual=1.2039258479035198e-12
+CrabCavity_residual=4.208251087570791e-13
+ElementParameterEffectivenessContract passed=true every parameter this contract could decide reached the map (608 checked, 0 kinds without a probe); undecided and NOT verified: 38 with no formable perturbation (33 tracking_method declarations; 2 Symbol parameters with undeclared alternatives: gaussian_strong_beam.slice_method, thin_strong_beam.virtual_drift; 3 values of a type the sweep cannot vary: gaussian_strong_beam.thin, line.entries, thin_strong_beam.covariance), 32 whose every candidate was refused (24 by the constructor; 8 accepted at construction and failing at compile or in the map: phase_space_reset.misalign_convention, phase_space_reset.ref_tilt, phase_space_reset.tilt, phase_space_reset.x_offset, phase_space_reset.x_pitch, phase_space_reset.y_offset, phase_space_reset.y_pitch, phase_space_reset.z_offset); 11 checked on weak evidence (largest movement below 1.0e-12): aperture.misalign_convention, aperture.x_pitch, aperture.y_pitch, aperture.z_offset, multipole.curved_order, multipole.k5, multipole.k5s, rf_cavity.ref_tilt, thin_multipole.k5l, thin_multipole.k5sl, thin_rf_cavity.misalign_convention; expression arm: 379 parameters built with a knob expression compile equal to their numeric twin and move with the knob, 0 refused by the constructor (0 without the name and the remedy)
+checked=608
+expression_checked=379
+ignored=0
+weak_evidence_count=11
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+ERROR: metadata failed
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] top-level scope
+   @ none:1
+ [3] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:283
+ [5] _start()
+   @ Base ./client.jl:550
+metadata=(passed = false, errors = ["ElementMeta corrector has unapproved physics keyword corrector", "ElementMeta rf_cavity has unapproved physics keyword rf_cavity", "ElementMeta rf_cavity has unapproved physics keyword distributed_field", "ElementMeta crab_cavity has unapproved physics keyword distributed_field"], default_pairs = 666, defaults_checked = 666, runtime_variant_pairs = 37, runtime_variants_checked = 37, defaults_on_required_base = [(:quadrupole, :k1), (:sextupole, :k2), (:octupole, :k3), (:multipole, :k1), (:multipole, :k2), (:sbend, :angle), (:thin_multipole, :k1l), (:thin_multipole, :k2l), (:thin_dipole, :k0l), (:thin_quadrupole, :k1l), (:thin_sextupole, :k2l)])

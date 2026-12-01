@@ -1,0 +1,1 @@
+ContractResult(true, :passed, "survey matches MAD-X 5.03.06 across 9 fixture lines, worst deviation 7.11e-15", 7.105427357601002e-15, Dict{Symbol, Any}(:max_deviation => 7.105427357601002e-15, :cases => 9, :madx_version => "5.03.06"))

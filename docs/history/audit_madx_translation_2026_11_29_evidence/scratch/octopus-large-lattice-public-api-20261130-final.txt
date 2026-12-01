@@ -1,0 +1,69 @@
+LARGE-PUBLIC esr_000 source translation seconds=9.861233959 bytes=566484304
+LARGE-PUBLIC esr_000 source task construction seconds=1.768127917 bytes=113305624
+LARGE-PUBLIC esr_000 source execute first call seconds=64.242984199 bytes=8779095112
+LARGE-PUBLIC esr_000 source execute warm seconds=0.137093728 bytes=55056936
+LARGE-PUBLIC esr_000 source one_turn_matrix first call seconds=3.006831586 bytes=266795416
+LARGE-PUBLIC esr_000 source one_turn_matrix warm seconds=0.134995639 bytes=39660720
+LARGE-PUBLIC esr_000 source analyze first call seconds=5.932677539 bytes=231298984
+LARGE-PUBLIC esr_000 source analyze warm seconds=0.000870586 bytes=464544
+LARGE-PUBLIC esr_000 source analyze lattice seconds=0.135222149 bytes=40125232
+LARGE-PUBLIC esr_000 emitted Julia task construction seconds=0.010347277 bytes=4853880
+LARGE-PUBLIC esr_000 emitted Julia execute first call seconds=1.080681235 bytes=7370401104
+LARGE-PUBLIC esr_000 emitted Julia execute warm seconds=0.088935685 bytes=54722936
+LARGE-PUBLIC esr_000 emitted Julia one_turn_matrix first call seconds=0.135790625 bytes=39660688
+LARGE-PUBLIC esr_000 emitted Julia one_turn_matrix warm seconds=0.159666988 bytes=39660720
+LARGE-PUBLIC esr_000 emitted Julia analyze first call seconds=0.00128476 bytes=464544
+LARGE-PUBLIC esr_000 emitted Julia analyze warm seconds=0.000405552 bytes=464544
+LARGE-PUBLIC esr_000 emitted Julia analyze lattice seconds=0.133518534 bytes=40125232
+LARGE-PUBLIC CASE PASS esr_000
+LARGE-PUBLIC hsr_02 source translation seconds=3.153736057 bytes=706850136
+LARGE-PUBLIC hsr_02 source task construction seconds=0.264611547 bytes=27631112
+LARGE-PUBLIC hsr_02 source execute first call seconds=50.474489883 bytes=6074075392
+LARGE-PUBLIC hsr_02 source execute warm seconds=0.110012213 bytes=48752920
+LARGE-PUBLIC hsr_02 source one_turn_matrix first call seconds=1.94625148 bytes=140773600
+LARGE-PUBLIC hsr_02 source one_turn_matrix warm seconds=0.094866129 bytes=29648832
+LARGE-PUBLIC hsr_02 source analyze first call seconds=0.001368917 bytes=479168
+LARGE-PUBLIC hsr_02 source analyze warm seconds=0.000414271 bytes=479168
+LARGE-PUBLIC hsr_02 source analyze lattice seconds=0.162594134 bytes=30127968
+LARGE-PUBLIC CASE PASS hsr_02
+LARGE-PUBLIC PASS cases=2 emitted_esr=true gpu_execution=false
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  0.9s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  0.5s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.4s
+Test Summary:                                                    | Pass  Total  Time
+Large serial user callables preserve particle-major side effects |    4      4  0.6s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.7s
+Test Summary:                                                   | Pass  Total  Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  3.4s
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  1.0s
+Test Summary:                                              | Pass  Total  Time
+Large public tracking and optics use the same ordered maps |    9      9  9.1s
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  0.9s
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  2.3s
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  0.6s
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.3s
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.2s
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  1.1s
+Test Summary:                                      | Pass  Total  Time
+Owned large lines bound both task closure captures |    4      4  0.0s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  1.8s
+CURRENT admitted (seconds = 0.028854874, bytes = 0, bytes_per_call = 0.0, seconds_per_call = 1.4427437e-7)
+CURRENT track (seconds = 0.198231196, bytes = 48000000, bytes_per_call = 240.0, seconds_per_call = 9.9115598e-7)
+CURRENT execute (seconds = 3.059723044, bytes = 3679984256, bytes_per_call = 18399.92128, seconds_per_call = 1.529861522e-5)
+BASELINE admitted (seconds = 0.029069476, bytes = 0, bytes_per_call = 0.0, seconds_per_call = 1.4534738e-7)
+BASELINE track (seconds = 0.197118052, bytes = 48000000, bytes_per_call = 240.0, seconds_per_call = 9.8559026e-7)
+BASELINE execute (seconds = 2.981590012, bytes = 3679984256, bytes_per_call = 18399.92128, seconds_per_call = 1.4907950059999999e-5)
+┌ Warning: analyze: the expansion point is not a fixed point of the map (max-norm residual 1.0604785870128686e-9 above closed_orbit_atol 1.4210854715202004e-14); the result is :degraded
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:1037

@@ -1,0 +1,463 @@
+     Testing Octopus
+      Status `/tmp/jl_4LlsY9/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [276daf66] SpecialFunctions v2.9.0
+  [0c5d862f] Symbolics v7.50.1
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [de0858da] Printf v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [fa267f1f] TOML v1.0.3
+  [8dfed614] Test v1.11.0
+      Status `/tmp/jl_4LlsY9/Manifest.toml`
+  [47edcb42] ADTypes v1.24.0
+  [621f4979] AbstractFFTs v1.5.0
+  [6e696c72] AbstractPlutoDingetjes v1.4.1
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.7.0
+  [ec485272] ArnoldiMethod v0.4.0
+  [4fba245c] ArrayInterface v7.30.2
+⌃ [a9b6321e] Atomix v1.1.3
+⌃ [ab4f0b2a] BFloat16s v0.6.1
+  [e2ed5e7c] Bijections v0.2.2
+⌅ [fa961155] CEnum v0.5.0
+⌃ [052768ef] CUDA v6.3.1
+⌅ [bd0ed864] CUDACore v6.3.1
+⌅ [9ec180c6] CUDATools v6.3.1
+⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
+⌅ [9e67e8f6] CUPTI v6.3.1
+  [0b6fb165] ChunkCodecCore v1.0.2
+  [4c0bbee4] ChunkCodecLibZlib v1.1.0
+  [55437552] ChunkCodecLibZstd v1.0.0
+⌅ [861a8166] Combinatorics v1.0.2
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+⌅ [9db33cc3] CompilerCaching v0.5.0
+  [b152e2b5] CompositeTypes v0.1.4
+  [a33af91c] CompositionsBase v0.1.2
+  [187b0558] ConstructionBase v1.6.1
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.0
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [5b8099bc] DomainSets v0.8.3
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [55351af7] ExproniconLite v0.10.16
+  [7a1cc6ca] FFTW v1.10.0
+  [5789e2e9] FileIO v1.20.0
+  [f6369f11] ForwardDiff v1.5.0
+  [a85aefff] FunctionMaps v0.1.2
+⌅ [0c68f7d7] GPUArrays v11.5.14
+⌅ [46192b85] GPUArraysCore v0.2.0
+⌃ [61eb1bfa] GPUCompiler v2.5.3
+⌃ [096a3bc2] GPUToolbox v3.0.0
+  [86223c79] Graphs v1.15.0
+⌃ [f67ccb44] HDF5 v0.17.3
+  [076d061b] HashArrayMappedTries v0.2.0
+  [d25df0c9] Inflate v0.1.5
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+⌃ [92d709cd] IrrationalConstants v0.2.6
+  [82899510] IteratorInterfaceExtensions v1.0.0
+⌃ [033835bb] JLD2 v0.6.6
+  [692b3bcd] JLLWrappers v1.8.0
+  [ae98c720] Jieko v0.2.1
+⌅ [63c18a36] KernelAbstractions v0.9.42
+⌅ [929cbde3] LLVM v9.13.1
+  [8b046642] LLVMLoopInfo v1.0.0
+  [11f193de] LMDB v3.0.1
+  [b964fa9f] LaTeXStrings v1.4.1
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
+⌃ [1914dd2f] MacroTools v0.5.16
+  [2e0e35c7] Moshi v0.3.13
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [d8a4904e] MutableArithmetics v1.9.5
+⌅ [611af6d1] NVML v6.3.1
+  [5da4648a] NVTX v1.0.3
+  [77ba4419] NaNMath v1.1.5
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [bac558e1] OrderedCollections v2.0.1
+  [eebad327] PkgVersion v0.3.3
+⌃ [aea7be01] PrecompileTools v1.3.4
+⌃ [21216c6a] Preferences v1.5.2
+⌃ [08abe8d2] PrettyTables v3.4.8
+  [27ebfcd6] Primes v0.5.7
+  [74087812] Random123 v1.7.1
+  [e6cf234a] RandomNumbers v1.6.0
+  [988b38a3] ReadOnlyArrays v0.2.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [189a3867] Reexport v1.2.2
+  [ae029012] Requires v1.3.1
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [431bcebd] SciMLPublic v1.3.0
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [efcf1570] Setfield v1.2.0
+  [699a6c99] SimpleTraits v0.9.6
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌅ [0c0c59c1] StarAlgebras v0.3.1
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
+  [10745b16] Statistics v1.11.5
+⌅ [892a3eda] StringManipulation v0.5.0
+  [2efcf032] SymbolicIndexingInterface v0.3.56
+  [19f23fe9] SymbolicLimits v1.2.2
+  [d1185830] SymbolicUtils v4.56.4
+  [0c5d862f] Symbolics v7.50.1
+  [3783bdb8] TableTraits v1.0.1
+  [bd369af6] Tables v1.14.0
+  [ed4db957] TaskLocalValues v0.1.3
+  [8ea1fca8] TermInterface v2.0.1
+  [e689c965] Tracy v0.1.6
+⌅ [013be700] UnsafeAtomics v0.3.2
+  [d30d5f5c] WeakCacheSets v0.1.0
+⌅ [182d3088] cuBLAS v6.3.1
+⌅ [533571aa] cuFFT v6.3.1
+⌅ [20fd9a0b] cuRAND v6.3.1
+⌅ [887afef0] cuSOLVER v6.3.1
+⌅ [b26da814] cuSPARSE v6.3.1
+⌃ [d1e2174e] CUDA_Compiler_jll v0.6.2+0
+⌃ [4ee394cb] CUDA_Driver_jll v13.3.4+0
+⌅ [76a88914] CUDA_Runtime_jll v0.24.4+2
+  [f5851436] FFTW_jll v3.3.12+0
+⌅ [0234f1f7] HDF5_jll v2.1.2+0
+⌃ [e33a78d0] Hwloc_jll v2.14.0+0
+  [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+⌃ [6206cf0b] LMDB_jll v1.0.0+0
+  [ad6e5548] LibTracyClient_jll v0.13.1+0
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+  [856f044c] MKL_jll v2025.2.0+0
+⌅ [b5ada748] MPIABI_jll v0.1.5+0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+⌃ [f1f71cc9] MPItrampoline_jll v5.5.6+0
+⌃ [9237b28f] MicrosoftMPI_jll v10.1.4+3
+⌅ [ef6e0fe3] NVPTX_LLVM_Backend_jll v22.1.7+1
+  [e98f9f5b] NVTX_jll v3.2.2+0
+⌃ [fe0851c0] OpenMPI_jll v5.0.11+0
+  [efe28fd5] OpenSpecFun_jll v0.5.6+0
+⌅ [02c8fc9c] XML2_jll v2.13.9+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
+⌅ [2b3700d1] aws_c_auth_jll v0.9.6+0
+⌅ [70f11efc] aws_c_cal_jll v0.9.13+0
+⌅ [73048d1d] aws_c_common_jll v0.12.6+0
+⌅ [73a04cd5] aws_c_compression_jll v0.3.2+0
+⌅ [3254fc65] aws_c_http_jll v0.10.15+0
+⌅ [13c41daa] aws_c_io_jll v0.26.3+0
+⌅ [bd1f34fb] aws_c_s3_jll v0.11.5+0
+⌅ [1282aa60] aws_c_sdkutils_jll v0.2.4+1
+⌅ [b2a88e68] aws_checksums_jll v0.2.10+0
+  [1e29f10c] demumble_jll v1.3.0+0
+⌃ [c4b69c83] dlfcn_win32_jll v1.4.2+0
+⌃ [477f73a3] libaec_jll v1.1.7+0
+⌅ [9aeb927a] mpif_jll v0.1.7+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [cddc5d3d] s2n_tls_jll v1.7.8+0
+  [8b5cbfcf] tree_sitter_gcn_jll v0.1.0+0
+  [44208993] tree_sitter_llvm_jll v1.1.0+0
+  [71e3f6e6] tree_sitter_ptx_jll v0.1.0+0
+  [f0e86581] tree_sitter_spirv_jll v0.1.0+0
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
+  [b27032c2] LibCURL v0.6.4
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
+  [fa267f1f] TOML v1.0.3
+  [a4e569a6] Tar v1.10.0
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
+        Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading.
+     Testing Running tests...
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    6      6  3.4s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.5s
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   50     50  2m17.7s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/BPMObserver.jl:501 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:438.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.1s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  32.2s
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   23     23  4.2s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    8      8  0.6s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.1s
+Test Summary:                                                 | Pass  Total   Time
+Observer finalizers, BPM noise keys, and the schedule planner | 2015   2015  14.4s
+Test Summary:                                                                   | Pass  Total  Time
+A scheduled hook that cannot fire warns, for every hook kind at every placement |   41     41  5.4s
+Test Summary:                                                                             | Pass  Total   Time
+A strong-strong line's scheduled hook that cannot fire warns, as the tracking task's does |    5      5  14.3s
+Test Summary:                                        | Pass  Total  Time
+A crashed execute! still delivers its loss artifacts |   11     11  8.0s
+Test Summary:                                                                                                                                             | Pass  Total  Time
+The output tail: a failure after the last turn keeps the stored turn and closes the artifact, a refusal leaves no output receipt, a crash reconciles once |   17     17  3.4s
+Test Summary:                                              | Pass  Total  Time
+BPMObserver artifact mode buffers by the artifact capacity |    5      5  3.3s
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (39), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (39), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                 | Pass  Total   Time
+The run artifact carries the strong-strong luminosity channel |   93     93  35.5s
+Test Summary:                                                                                                                                                      | Pass  Total  Time
+The run artifact's row cursor: a mid-row exception leaves no garbage row, a fill-row torn tail is truncated, readers apply the cursor, a missing cursor is refused |   60     60  7.0s
+┌ Warning: rng_id 7, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (41), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000007
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 11, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (41), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000000b
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 12, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (41), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000000c
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                       | Pass  Total  Time
+The run artifact records turn-modulation provenance |  127    127  7.9s
+┌ Warning: rng_id 13, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000000d
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+loss summary: 1 of 2 particles lost (1 live)
+  tight                   1
+loss summary: 2 of 2 particles lost (0 live)
+  tight                   2
+┌ Warning: rng_id 5, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000005
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                                                                                                                                  | Pass  Total   Time
+Neighbour audit 2026-10-16: the ledger stamps at every flush, a prepare refusal closes the artifact, the seed keyword refuses, radiation streams span both strong-strong lines |   38     38  19.9s
+┌ Warning: rng_id 8, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000008
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 9, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000009
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 21, claimed explicitly by a turn_rule consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (43), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000015
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                         | Pass  Total   Time
+The run artifact records the realised turn modulation |  271    271  22.1s
+Test Summary:                                                                                                                        | Pass  Total   Time
+The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched |   90     90  10.0s
+Test Summary:                                                                                              | Pass  Total   Time
+Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns |   60     60  36.1s
+Test Summary:                                                                                                                                                           | Pass  Total   Time
+Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader |  221    221  41.9s
+Test Summary:                                                                                                                               | Pass  Total  Time
+Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart |   78     78  5.1s
+Test Summary:                                                                               | Pass  Total  Time
+The path registry warns for a writer still open, not for a finished writer's path continued |    8      8  0.2s
+┌ Warning: rng_id 42, claimed explicitly by a bpm_observer consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (82), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000002a
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 5, claimed explicitly by a bpm_observer consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction), a turn_rule consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (82), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000005
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 6, claimed explicitly by a bpm_observer consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (82), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000006
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                            | Pass  Total  Time
+BPM reads a device number, not the truth |   28     28  2.5s
+Test Summary:                                                                     | Pass  Total  Time
+A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does |    7      7  2.6s
+Test Summary:                                                                                               | Pass  Total  Time
+One observer placed twice in a line is refused by name in artifact mode and still read twice in memory mode |   12     12  1.7s
+Test Summary:                                                                       | Pass  Total  Time
+The BPM device model is on record: the :bpm_reading receipt and the /bpm attributes |   99     99  4.4s
+Test Summary:                                                                                         | Pass  Total  Time
+BPM memory arrays and the /bpm group agree under append=true and diverge by design under append=false |    6      6  0.1s
+Test Summary:             | Pass  Total  Time
+MomentObserver task reuse |    4      4  1.0s
+Test Summary:                                                | Pass  Total  Time
+The coordinate snapshot copies npart particles, not the beam |    9      9  0.8s
+Test Summary:                                                                                               | Pass  Total  Time
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once |    3      3  2.1s
+Test Summary:                                                                                                                    | Pass  Total  Time
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before |   14     14  6.4s
+Test Summary:                                                                                                 | Pass  Total   Time
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity |    6      6  10.3s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam |    4      4  0.1s
+Test Summary:                                                                                                 | Pass  Total  Time
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute! |    7      7  1.5s
+Test Summary:                                                                              | Pass  Total  Time
+with_overrides reaches npart and charge on the physics form, and the derived scales follow |    3      3  1.0s
+Test Summary:                                                                                                                                  | Pass  Total  Time
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels |   13     13  1.0s
+Test Summary:                                                                              | Pass  Total  Time
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale |    4      4  0.1s
+Test Summary:                                                                               | Pass  Total  Time
+The weak-strong examples and the machine snapshot spell the strong beam in its physics form |    8      8  0.0s
+Test Summary:                                                                            | Pass  Total  Time
+Machine composition: expansion is explicit and the default preserves legacy construction |   17     17  1.1s
+Test Summary:                                                                              | Pass  Total  Time
+Machine composition: recursive inspection and overrides isolate one shared-cell occurrence |   25     25  1.7s
+Test Summary:                                                                            | Pass  Total  Time
+Machine composition: saved records preserve BigFloat precision and registered containers |   27     27  6.3s
+Test Summary:                                                                                  | Pass  Total  Time
+Machine composition: saved container shapes are strict and unsaved cyclic data stays reflexive |   10     10  1.1s
+Test Summary:                                                                        | Pass  Total  Time
+Machine composition: selected data preserves types independently of physics validity |   22     22  4.8s
+Test Summary:                                                                          | Pass  Total  Time
+Machine composition: includes resolve forward references and report definition sources |   17     17  2.6s
+Test Summary:                                                                 | Pass  Total  Time
+Machine composition: bulk saved data and split bundles retain the same values |   14     14  3.1s
+Test Summary:                                                                                    | Pass  Total  Time
+Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources |    5      5  0.5s
+┌ Warning: rng_id 2, claimed explicitly by a lumped_radiation consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction), a beam consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (92), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+Test Summary:                                                                     | Pass  Total  Time
+Machine composition: saved weak-strong initialization preserves the original beam |    4      4  1.6s
+Test Summary:                                                                    | Pass  Total  Time
+Machine composition: structural nesting reaches unchanged CPU tracking consumers |    4      4  0.1s
+Test Summary:                                                        | Pass  Total  Time
+Machine composition: saved-data mutations reach each artifact window |    5      5  0.7s
+Test Summary:                                                                                | Pass  Total  Time
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds |    6      6  3.1s
+Test Summary:                                                                     | Pass  Total  Time
+Machine composition: reflection and knob reports follow full retained occurrences |    4      4  2.3s
+Test Summary:                                                                     | Pass  Total  Time
+Machine composition: admitted nested placements observe source override mutations |    2      2  0.1s
+Test Summary:                                                                    | Pass  Total  Time
+Machine composition: retained collision cells preserve strong-strong coordinates |    3      3  6.3s
+Test Summary:                                                              | Pass  Total   Time
+Machine composition: structural nesting preserves available CUDA consumers |    3      3  36.0s
+Test Summary:                                                                 | Pass  Total  Time
+Machine composition: differences and option effectiveness observe real output |    7      7  1.3s
+Test Summary:                                                                                         | Pass  Total  Time
+Machine composition: file differences fold aliases without installing knobs and errors retain sources |   10     10  2.8s
+Test Summary:                                                                          | Pass  Total  Time
+Machine composition: complete-file data definitions compare their saved representation |    4      4  0.7s
+Test Summary:                                                                  | Pass  Total  Time
+Machine composition: saved BigFloat values survive ambient arithmetic contexts |    4      4  0.4s
+Test Summary:                                                                    | Pass  Total  Time
+Machine composition: concurrent saved optics keep task-local arithmetic settings |    2      2  0.3s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.3s
+
+=== ONLY artifact_observers,strong_beam_scales,machine_composition: 8 suite files NOT RUN ===
+  not run: legacy.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed 

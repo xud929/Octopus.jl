@@ -1,0 +1,13 @@
+using Octopus
+println("PUBLIC_PROBE_BEGIN");flush(stdout)
+t=@time translate_madx("/cfs/ad/dxu/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq";namespace=:public_esr_probe,nst=8,integrator_order=4)
+println("PUBLIC_TRANSLATED ",length(t.lattice.line));flush(stdout)
+rep=Phase6DRep([1e-5],[2e-6],[-2e-5],[1e-6],[1e-4],[1e-5])
+task=@time TrackingTask(t.lattice;policy=CPUThreadsExecutionPolicy(threads=4),loss_report=false)
+println("PUBLIC_TASK_BUILT");flush(stdout)
+@time execute!(task,rep;turns=1)
+println("PUBLIC_TRACKED ",[a[1] for a in coordinate_arrays(rep)]);flush(stdout)
+@time lm=one_turn_matrix(t.lattice)
+println("PUBLIC_LINEARIZED ",maximum(abs,lm.matrix));flush(stdout)
+result=@time analyze(TwissDispersionAnalysis(strict=false),lm)
+println("PUBLIC_ANALYZED ",result.status)

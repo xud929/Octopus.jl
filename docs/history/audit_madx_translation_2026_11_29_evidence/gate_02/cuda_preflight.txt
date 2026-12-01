@@ -1,0 +1,36 @@
+GATE_CUDA_FUNCTIONAL=true
+GATE_CUDA_DEVICE=CuDevice(0)
+CUDA toolchain: 
+- runtime 13.0.0, artifact installation
+- driver 580.119.2 for 13.3
+- compiler 13.0.88, artifact installation
+
+CUDA libraries: 
+- cuBLAS: 13.1.0
+- cuSPARSE: 12.6.3
+- cuSOLVER: 12.0.4
+- cuFFT: 12.0.0
+- cuRAND: 10.4.0
+- CUPTI: 2025.3.1 (API 13.0.1)
+- NVML: 13.0.0+580.119.2
+
+Julia packages: 
+- CUDACore: 6.3.1
+- GPUArrays: 11.5.14
+- GPUCompiler: 2.5.3
+- KernelAbstractions: 0.9.42
+- CUDA_Driver_jll: 13.3.4+0
+- CUDA_Compiler_jll: 0.6.2+0
+- CUDA_Runtime_jll: 0.24.4+2
+- NVPTX_LLVM_Backend_jll: 22.1.7+1
+
+Toolchain:
+- Julia: 1.12.4
+- LLVM: 18.1.7
+
+Preferences:
+- CUDA_Runtime_jll.version: 13.0
+
+1 device:
+  0: NVIDIA RTX 4500 Ada Generation (sm_89, 23.312 GiB / 23.994 GiB available)
+     compiles to sm_89 / PTX 9.0

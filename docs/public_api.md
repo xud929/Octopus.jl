@@ -679,6 +679,47 @@ coordinates of each kind agree bitwise between the CPU and CUDA kernels and
 which agree to a stated number of ulps (`_cross_backend_rounding`, checked by
 measurement in the suite and by `validation/tracking_backend_consistency.jl`).
 
+## Translate A MAD-X Lattice
+
+`translate_madx` reads MAD-X source using a standalone Julia parser and
+returns native `machine` and `lattice` records, editable Julia code, and
+source-located `diagnostics`. MAD-X and Python are optional validation tools;
+the importer and emitted script need neither. The generated authoring format
+is Julia; TOML remains the machine snapshot/exchange format.
+
+```julia
+translation = translate_madx("machine.seq"; output="machine.jl",
+                             nst=8, integrator_order=4)
+foreach(println, translation.diagnostics)
+frames = survey(translation.lattice)
+machine = include("machine.jl")            # native constructors and knobs
+```
+
+`MATCH`, `TWISS`, `SURVEY` and supported related computation commands are
+recognized and reported without executing or translating their workflows.
+Skipping a match retains supplied settings. Missing dependencies and
+unsupported construction effects are errors. The source definitions, beam
+reference and versioned field/sign/phase conversions determine the native
+numbers; filenames do not. See the public help for the accepted source
+subset, options and source-interface normalization:
+
+```julia
+?translate_madx
+?write_madx_julia
+?MADXTranslation
+?madx_translation_option_schema
+?CorrectorSpec
+?RFCavitySpec
+?CrabCavitySpec
+```
+
+The three distributed element kinds have tracking derivations in
+[`ptc_finite_length_elements.md`](theory/ptc_finite_length_elements.md).
+Their PTC model and coordinate convention are explicit; the existing thin
+cavity kinds retain their own models. Survey accepts a `Lattice` or a
+one-lattice `Machine`, reads current geometry knobs, and rejects an
+ambiguous machine rather than returning an empty table.
+
 ## Describe A Lattice
 
 The machine description (design note `docs/design/machine_description.md`,

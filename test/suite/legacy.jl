@@ -15522,6 +15522,12 @@ end
         @test mark(table[:hkicker]) == "-b-b--" && mark(table[:vkicker]) == "-b-b--" && mark(table[:kicker]) == "-b-b--"
         @test mark(table[:thin_sextupole]) == "-u-u--" && mark(table[:thin_multipole]) == "-u-u--"
         @test mark(table[:thin_rf_cavity]) == "----uu" && mark(table[:thin_crab_cavity]) == "-u-u-u"
+        # PTC finite-length registry examples, measured at the same three
+        # turns as part (d): the gate records the CPU/CUDA residuals. These
+        # pins close the registry coverage tripwire without widening bounds.
+        @test mark(table[:corrector]) == "uuuuu-" && table[:corrector].ulp_bound == 64
+        @test mark(table[:rf_cavity]) == "u-u-uu" && table[:rf_cavity].ulp_bound == 64
+        @test mark(table[:crab_cavity]) == "uuuuuu" && table[:crab_cavity].ulp_bound == 128
         @test mark(table[:thin_accelerating_cavity]) == "-b-buu" && table[:thin_accelerating_cavity].ulp_bound == 128
         @test mark(table[:linear6d]) == "------"                     # the identity example: unit rows return as they came
         @test mark(table[:lumped_radiation]) == "bbbbbb"             # damping only: one multiply per coordinate
@@ -16581,7 +16587,9 @@ if _lane_gate("Element parameter effectiveness")
     # kinds are measured effective through the coupled physics-form move of
     # _perturb_coupled_overrides, compiled under the probes' fixed tracked-beam factors
     # (_STRONG_BEAM_PROBE_FACTORS); rejected stays at its bound.
-    @test r.metrics[:checked] >= 553
+    # 608 measured on 2026-11-29: the distributed corrector/RF/crab kinds,
+    # including legal beta0 perturbations and runtime integration controls.
+    @test r.metrics[:checked] >= 608
 
     # What the contract does NOT decide has to be visible, and bounded
     # (2026-08-05_b audit, U4-2). 112 of 501 declared parameters used to be
@@ -16614,7 +16622,51 @@ if _lane_gate("Element parameter effectiveness")
           Set(["phase_space_reset.tracking_method"])
     @test Set(filter(startswith("phase_space_reset."), r.metrics[:rejected_names])) ==
           Set("phase_space_reset.$key" for key in Octopus._PLACEMENT_PARAM_KEYS)
-    @test r.metrics[:unperturbable] <= 35
+    # A new kind adds its method declaration, not headroom for a lost numeric
+    # check. Derive those rows by NAME; keep the old nonmethod holes explicit.
+    # The distributed family adds corrector/rf_cavity/crab_cavity tracking_method
+    # (35 -> 38 total, 30 -> 33 method declarations), with no new numeric hole.
+    declared_method_rows = Dict("$(m.kind).tracking_method" => :tracking_method
+        for T in registered_element_specs()
+        for m in (Octopus._element_meta_or_nothing(T),)
+        if m !== nothing && haskey(parameter_schema(T), :tracking_method) &&
+           !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (m.kind, :tracking_method)))
+    nonmethod_rows = Dict(
+        "gaussian_strong_beam.slice_method" => :undeclared_alternatives,
+        "thin_strong_beam.virtual_drift" => :undeclared_alternatives,
+        "gaussian_strong_beam.thin" => :no_candidate_for_type,
+        "line.entries" => :no_candidate_for_type,
+        "thin_strong_beam.covariance" => :no_candidate_for_type)
+    expected_unperturbable = merge(declared_method_rows, nonmethod_rows)
+    @test r.metrics[:unperturbable_reasons] == expected_unperturbable
+    @test r.metrics[:unperturbable] == length(expected_unperturbable)
+
+    # The new single-method declarations have no numeric neighbourhood. Their
+    # selection still reaches the runtime and call dispatch, and a stored
+    # unsupported method must be refused rather than silently defaulted. The
+    # body-kick owners derive this family's membership (also used by device IR).
+    ptc_method_owners = Set(Base.unwrap_unionall(m.sig).parameters[2]
+        for m in methods(Octopus._ptc_body_kick))
+    ptc_method_specs = [T for T in registered_element_specs()
+        if runtime_type(T, Symplectic6DMap) in ptc_method_owners]
+    @test Set(runtime_type(T, Symplectic6DMap) for T in ptc_method_specs) == ptc_method_owners
+    method_probe = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
+    for T in ptc_method_specs
+        m = Octopus.element_meta(T)
+        spec = example_spec(T)
+        @test supported_tracking_methods(T) == [Symplectic6DMap]
+        @test r.metrics[:unperturbable_reasons]["$(m.kind).tracking_method"] === :tracking_method
+        @test tracking_method(spec) isa Symplectic6DMap
+        op = compile_runtime(spec)
+        explicit = compile_runtime(spec, Symplectic6DMap())
+        @test op.method isa Symplectic6DMap
+        @test op(method_probe...) == Octopus.track_particle(Symplectic6DMap(), op, method_probe...)
+        @test explicit(method_probe...) == op(method_probe...)
+        @test op(method_probe...) != method_probe
+        unsupported = m.friendly_constructor(; merge(copy(params(spec)),
+            Dict{Symbol,Any}(:tracking_method => NonSymplectic6DMap()))...)
+        @test_throws MethodError compile_runtime(unsupported)
+    end
     # 23 -> 24 on 2026-11-22 (strong-beam stage-2 neighbour audit, U1-1): `thin_strong_beam.alpha` moved from an
     # inactive exemption to rejected, since a nonzero alpha beside the probe's covariance is now refused by name.
     @test r.metrics[:rejected] <= 24 + length(Octopus._PLACEMENT_PARAM_KEYS)
@@ -16769,11 +16821,8 @@ if _lane_gate("Element parameter effectiveness")
               values(r0.metrics[:unperturbable_reasons]))
     # the tracking-method declarations, DERIVED: every kind whose schema
     # carries one and whose row is not exempt (the marker's is)
-    @test count(==(:tracking_method), values(r0.metrics[:unperturbable_reasons])) ==
-          count(T -> (m = Octopus._element_meta_or_nothing(T); m !== nothing &&
-                      haskey(Octopus.parameter_schema(T), :tracking_method) &&
-                      !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (m.kind, :tracking_method))),
-                Octopus.registered_element_specs())
+    @test Set(name for (name, why) in r0.metrics[:unperturbable_reasons] if why === :tracking_method) ==
+          Set(keys(declared_method_rows))
     # the audit's blind spot BY NAME: two Symbol parameters whose `meaning`
     # lists their legal values and whose ParamMeta declares no `alternatives`,
     # so the sweep has no road to them. Each leaves this list the day its
@@ -17478,6 +17527,18 @@ end
     # where the type should be carried shows up here as a lost element rather
     # than as a silently non-differentiable one.
     let H = 1e-30, verified = String[], disagreed = String[], caught = String[]
+        # The expected population comes from registry examples, independently
+        # of which names the differentiation loop below actually visits.
+        # Exact membership catches a dropped old name even when a new kind
+        # contributes enough successful derivatives to keep a count unchanged.
+        candidate_names = Set("$(kind(ex)).$(key)"
+            for T in Octopus.registered_element_specs()
+            for ex in (example_spec(T),) if ex isa ElementSpec
+            for (key, value) in params(ex)
+            if value isa Real && !(value isa Union{Bool,Integer}) && !iszero(value))
+        expected_caught = ["aperture.x_limit", "aperture.y_limit", "gaussian_strong_beam.sigz",
+                           "thin_strong_beam.kbb", "thin_strong_beam.klum"]
+        expected_verified = sort!(collect(setdiff(candidate_names, Set(expected_caught))))
         seed(spec, key, v) = (p = copy(getfield(spec, :params)); p[key] = v;
                               ElementSpec{kind(spec)}(p))
         for T in sort(collect(Octopus.registered_element_specs()); by=string)
@@ -17525,30 +17586,21 @@ end
             end
         end
         @test isempty(disagreed)
-        # EQUALITY, not `>=`. The count is exact today (25), so `>= 25` is a
-        # perfect tripwire right now and a decaying one: the first time a new
-        # differentiable parameter is registered without this number being
-        # raised, one gained plus one lost still passes, and the comment's
-        # claim -- "silently losing even ONE element fails" -- quietly stops
-        # being true (2026-08-05_b audit, U17b-7). Equality fails on the
-        # ADDITION too, which is exactly when the number should be revisited.
-        #
-        # If this fails after registering a parameter: check the new name is in
-        # `verified` and raise the number. If it fails otherwise, something
-        # stopped differentiating and the `caught` bucket below says what.
-        # The caught bucket holds aperture.x/y_limit, gaussian_strong_beam.sigz
-        # and thin_strong_beam.kbb/klum -- five, by construction of the two
-        # exception types the catch admits.
-        # 25 -> 29 on 2026-08-14: thin_accelerating_cavity registered with 4
-        # complex-steppable parameter derivatives (of its 6 real example
-        # params; the other two land in the documented exception buckets).
-        @test length(verified) == 29
+        # The former exact count was 29. The distributed examples add fourteen
+        # scalar fields (3 corrector, 5 RF, 6 crab), measured 43 on 2026-11-30.
+        # Derive the full name set rather than replacing one stale number.
+        coverage_ok(names) = sort(names) == expected_verified
+        @test coverage_ok(verified)
+        @test !isempty(expected_verified)
+        @test !coverage_ok(verified[2:end])
+        same_size_wrong_name = copy(verified)
+        same_size_wrong_name[1] = "coverage_control.not_a_declared_parameter"
+        @test !coverage_ok(same_size_wrong_name)
         # The caught bucket, BY NAME (2026-10-18 audit F-213/U32-12: the comment
         # above described a bucket that did not exist, so a parameter swallowed
         # from its first day was counted nowhere). A sixth name here is a new
         # parameter the sweep cannot differentiate, to be argued or fixed.
-        @test sort(caught) == ["aperture.x_limit", "aperture.y_limit", "gaussian_strong_beam.sigz",
-                               "thin_strong_beam.kbb", "thin_strong_beam.klum"]
+        @test sort(caught) == expected_caught
         # the kinds that must stay differentiable
         for k in ("quadrupole", "sextupole", "octupole", "multipole", "sbend",
                   "drift", "patch", "kicker", "thin_crab_cavity",
@@ -40440,7 +40492,8 @@ if _lane_gate("Machine description: the effectiveness contract's expression arm"
     # The ratchet: today's count, measured 2026-11-24 on the probes the numeric
     # sweep uses (347 floating-point scalars and tuples across 30 kinds). Raise
     # it when a probe or a kind grows; never lower it.
-    @testset let expression_checked_floor = 347
+    # The distributed family adds 32 expression-consumer checks (2026-11-29).
+    @testset let expression_checked_floor = 379
         @test r.metrics[:expression_checked] >= expression_checked_floor
     end
     @test r.metrics[:expression_checked] == length(r.metrics[:expression_checked_names])

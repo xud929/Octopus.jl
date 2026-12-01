@@ -255,6 +255,8 @@ function _machine_only_lattice(machine::Machine, consumer::AbstractString)
 end
 
 # The readers: the lattice names are the keys, in declaration order.
+survey(machine::Machine) = survey(_machine_only_lattice(machine, "survey"))
+
 function Base.getindex(machine::Machine, name::Union{Symbol,AbstractString})
     key = String(name)
     for l in getfield(machine, :lattices)

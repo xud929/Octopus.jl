@@ -175,6 +175,13 @@ Base.length(::LinearizedMap) = 2
 _describe_map(map) = string(nameof(typeof(map)))
 _describe_map(maps::Tuple) = "tuple of $(length(maps)) runtime maps (" *
     join((string(nameof(typeof(m))) for m in maps), ", ") * ")"
+Base.@nospecializeinfer function _describe_map(@nospecialize(maps::_LongHostTuple))
+    labels = String[]
+    for i in 1:length(maps)
+        push!(labels, string(nameof(typeof(getfield(maps, i)))))
+    end
+    return "tuple of $(length(maps)) runtime maps (" * join(labels, ", ") * ")"
+end
 function _describe_map(spec::AbstractElementSpec)
     name = getparam(spec, :name, nothing)
     return string(typeof(spec)) * (name === nothing || name == "" ? "" : " \"$(name)\"")
@@ -203,8 +210,8 @@ _source_kind(machine::Machine) = _source_kind(_machine_only_lattice(machine, "on
 # (`foldl((c, e) -> e(c...), cell; init=u)`), which is what keeps the
 # complex-step Jacobian bit-identical to the witnesses; that script takes
 # its Jacobian from this helper.
-_linearizable(map) = map
-_linearizable(spec::AbstractElementSpec) = compile_runtime(spec)
+_linearizable(map) = _bounded_host_map(map)
+_linearizable(spec::AbstractElementSpec) = _bounded_host_map(compile_runtime(spec))
 # A lattice linearizes as its line (design D15): `analyze(analysis, lattice)`
 # and `one_turn_matrix(lattice)` compile the same runtime line the bare
 # `BeamLine` gives.
@@ -218,7 +225,28 @@ function _linearizable(maps::Tuple)
             "entry $(i) of the tuple is an element spec ($(typeof(m))), not a compiled " *
             "runtime map. Compile each entry with compile_runtime, or pass one BeamLine spec."))
     end
+    if _host_line_weight(maps, _HOST_FUSION_LIMIT) > _HOST_FUSION_LIMIT
+        return _linearizable_host_tuple(maps)
+    end
     return (coords...) -> foldl((c, e) -> e(c...), maps; init=coords)
+end
+
+Base.@nospecializeinfer function _linearizable(@nospecialize(maps::_LongHostTuple))
+    return _linearizable_host_tuple(maps)
+end
+
+Base.@nospecializeinfer function _linearizable_host_tuple(@nospecialize(maps::Tuple))
+    ops = Any[]
+    for i in 1:length(maps)
+        m = getfield(maps, i)
+        m isa AbstractElementSpec && throw(ArgumentError(
+            "entry $(i) of the tuple is an element spec ($(typeof(m))), not a compiled " *
+            "runtime map. Compile each entry with compile_runtime, or pass one BeamLine spec."))
+        # A raw nested tuple was not a callable in the old fold. Preserve its
+        # MethodError rather than silently broadening the analysis input API.
+        m isa Tuple ? push!(ops, m) : _append_host_line_plan!(ops, m)
+    end
+    return _HostLineMap(ops)
 end
 
 function _linearization_point(point)

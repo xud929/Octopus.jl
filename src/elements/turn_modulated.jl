@@ -1563,7 +1563,23 @@ recorder meet the modulated elements in line order.
 # turn on a 40-element line (2026-10-16 neighbour audit, finding U1-1; the
 # suite's two-type fixture sat below the threshold). Each entry here is a
 # statically typed call, so the tuple is concrete for any mix of types.
+Base.@nospecializeinfer function _update_line_host(@nospecialize(line::Tuple), ctx::TrackingContext, sink)
+    values = Vector{Any}(undef, length(line))
+    for i in 1:length(line)
+        values[i] = _update_entry(getfield(line, i), ctx, sink)
+    end
+    return Tuple(values)
+end
+
+# Dispatch BEFORE entering a generated method: even a one-call generated
+# body otherwise gets inferred with a machine-sized tuple argument.
+Base.@nospecializeinfer update_line(@nospecialize(line::_LongHostTuple), ctx::TrackingContext) =
+    _update_line_host(line, ctx, nothing)
+Base.@nospecializeinfer update_line(@nospecialize(line::_LongHostTuple), ctx::TrackingContext, sink) =
+    _update_line_host(line, ctx, sink)
+
 @inline @generated function _update_line_unrolled(line::Tuple, ctx::TrackingContext, sink)
+    length(line.parameters) > _HOST_FUSION_LIMIT && return :(_update_line_host(line, ctx, sink))
     entries = [:(_update_entry(line[$i], ctx, sink)) for i in 1:length(line.parameters)]
     return :(($(entries...),))
 end
@@ -1592,9 +1608,20 @@ a vector it pushes into; it must not rebind a captured variable (the suite's
 `Core.Box` sweep).
 """
 @generated function _foreach_unrolled(f, entries::Tuple)
+    length(entries.parameters) > _HOST_FUSION_LIMIT && return :(_foreach_host_bounded(f, entries))
     calls = [:(f(entries[$i])) for i in 1:length(entries.parameters)]
     return Expr(:block, calls..., :(return nothing))
 end
+
+Base.@nospecializeinfer function _foreach_host_bounded(f, @nospecialize(entries::Tuple))
+    for i in 1:length(entries)
+        f(getfield(entries, i))
+    end
+    return nothing
+end
+
+Base.@nospecializeinfer _foreach_unrolled(f, @nospecialize(entries::_LongHostTuple)) =
+    _foreach_host_bounded(f, entries)
 
 # ---------------------------------------------------------------------------
 # The walks a wrapper joins. The window check and the stream collector are

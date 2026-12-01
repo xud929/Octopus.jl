@@ -1,0 +1,56 @@
+# Independent MAD-X scalar oracle; generated without the Julia importer.
+version = "MAD-X 5.09.03 (2024.04.25)"
+source_tag = "3865cb633e66fb4cf53d2f37b00c919dbd6ab495"
+source_functions = ["abs", "sqrt", "exp", "log", "log10", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "ranf", "gauss", "tgauss", "table", "exist", "floor", "ceil", "round", "frac", "erf", "erfc", "sinc"]
+"src_mad_dict_c_sha256" = "de2de003da4c1853fa9ddc9795b94f509301b724753a5e27dbff9dc7b0e56fae"
+"src_mad_gcst_c_sha256" = "bb9b8da4c86be71fbd97398ea71a0c6e5702ccf9af9d00268c22aad986bfd1cc"
+
+[constants]
+version = 50902.0
+pi = 3.141592653589793
+twopi = 6.283185307179586
+degrad = 57.29577951308232
+raddeg = 0.017453292519943295
+e = 2.718281828459045
+amu0 = 1.2566370614359173e-06
+emass = 0.00051099895
+mumass = 0.1056583755
+nmass = 0.93956542052
+umass = 0.93149410242
+pmass = 0.93827208816
+clight = 299792458.0
+qelect = 1.602176634e-19
+hbar = 6.582119569e-25
+erad = 2.8179403262e-15
+prad = 1.5346982671888944e-18
+
+[expressions]
+"2^3^2" = 64.0
+"-2^2" = -4.0
+"-2^3^2" = -64.0
+"2^(-3)^2" = 0.015625
+"2^(3^2)" = 512.0
+"sinc(0)" = 1.0
+
+[pure_functions_at_0_3]
+abs = 0.3
+sqrt = 0.5477225575051661
+exp = 1.3498588075760032
+log = -1.2039728043259361
+log10 = -0.5228787452803376
+sin = 0.29552020666133955
+cos = 0.955336489125606
+tan = 0.30933624960962325
+asin = 0.3046926540153975
+acos = 1.2661036727794992
+atan = 0.2914567944778671
+sinh = 0.3045202934471426
+cosh = 1.0453385141288605
+tanh = 0.2913126124515909
+floor = 0.0
+ceil = 1.0
+round = 0.0
+frac = 0.3
+erf = 0.3286267594591274
+erfc = 0.6713732405408726
+sinc = 0.9850673555377986

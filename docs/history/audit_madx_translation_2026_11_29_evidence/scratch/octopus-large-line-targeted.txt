@@ -1,0 +1,38 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:23
+Large host lines preserve particle contexts and logical worker requests: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:23
+  Got exception outside of a @test
+  MethodError: no method matching iterate(::ExecutionAudit)
+  The function `iterate` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    iterate(!Matched::MutableArithmetics.Zero)
+     @ MutableArithmetics ~/.julia/packages/MutableArithmetics/xwKH0/src/rewrite.jl:133
+    iterate(!Matched::MutableArithmetics.Zero, !Matched::Nothing)
+     @ MutableArithmetics ~/.julia/packages/MutableArithmetics/xwKH0/src/rewrite.jl:134
+    iterate(!Matched::DataStructures.SparseIntSet, Any...)
+     @ DataStructures ~/.julia/packages/DataStructures/qUuAY/src/sparse_int_set.jl:147
+    ...
+  
+  Stacktrace:
+   [1] indexed_iterate(I::ExecutionAudit, i::Int64)
+     @ Base ./tuple.jl:165
+   [2] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:24
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:32 [inlined]
+   [5] include(mapexpr::Function, mod::Module, _path::String)
+     @ Base ./Base.jl:307
+   [6] top-level scope
+     @ none:1
+   [7] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:283
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                           | Error  Total  Time
+Large host lines preserve particle contexts and logical worker requests |     1      1  2.8s
+RNG of the outermost testset: Random.Xoshiro(0x441a41b0110d0107, 0x6501606e72c19a34, 0x9b07708af614cb77, 0xf42e8882482778e8, 0x2789514230ce174e)

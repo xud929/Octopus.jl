@@ -1,0 +1,114 @@
+RED owned-line entries retain the same capture bound as physics: Test Failed at /tmp/octopus-large-line-bounded-final-check.jl:14
+  Expression: Octopus._capture_tracking_runtime(entries) isa Base.RefValue{Any}
+   Evaluated: (Octopus.PhysicsEntry{Octopus.CompositeLine{NTuple{129, Marker{Symplectic6DMap, Float64}}}}(Octopus.CompositeLine{NTuple{129, Marker{Symplectic6DMap, Float64}}}((Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), Marker{Symplectic6DMap, Float64}(Symplectic6DMap())))),) isa Base.RefValue{Any}
+
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/octopus-large-line-bounded-final-check.jl:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /tmp/octopus-large-line-bounded-final-check.jl:14 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                   | Pass  Fail  Total  Time
+RED owned-line entries retain the same capture bound as physics |    1     1      2  1.5s
+RNG of the outermost testset: Random.Xoshiro(0xb4aa3df38311da72, 0xf087d02532a13676, 0x4a4b8df3e82e2b75, 0x210ce0a47d27eb5c, 0xe11598a60ff3c6a1)
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  3.5s
+CAPTURE RED AND NOINLINE ALLOCATION CONTROLS COMPLETE; awaiting final capture source
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  0.7s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  1.6s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.4s
+Test Summary:                                                    | Pass  Total  Time
+Large serial user callables preserve particle-major side effects |    4      4  0.6s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.9s
+Test Summary:                                                   | Pass  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  16.8s
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  1.0s
+Test Summary:                                              | Pass  Total   Time
+Large public tracking and optics use the same ordered maps |    9      9  39.0s
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  1.0s
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  2.0s
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  0.6s
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.3s
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.3s
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  0.1s
+Test Summary:                                      | Pass  Total  Time
+Owned large lines bound both task closure captures |    4      4  0.0s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  1.9s
+Test Summary:                                            | Pass  Total  Time
+Public benchmark records consumed analysis configuration |    2      2  1.5s
+ALLOC-SCALE n=256 operation=hetero_update_line bytes=86728 seconds=0.00010009
+ALLOC-SCALE n=256 operation=hetero_host_plan bytes=55192 seconds=6.2918e-5
+ALLOC-SCALE n=256 operation=hetero_runtime_entries bytes=304976 seconds=0.000251543
+ALLOC-SCALE n=256 operation=hetero_physics_line bytes=0 seconds=2.56e-7
+ALLOC-SCALE n=256 operation=hetero_line_hooks bytes=0 seconds=5.65e-7
+ALLOC-SCALE n=256 operation=hetero_line_actions bytes=0 seconds=4.9e-7
+ALLOC-SCALE n=256 operation=hetero_requires_task bytes=49216 seconds=9.6615e-5
+ALLOC-SCALE n=256 operation=hetero_required_type bytes=49216 seconds=7.0815e-5
+ALLOC-SCALE n=256 operation=hetero_constructor bytes=49216 seconds=5.1306e-5
+ALLOC-SCALE n=256 operation=hetero_compile bytes=636232 seconds=0.002751238
+ALLOC-SCALE n=256 operation=hetero_knobs bytes=32 seconds=6.7188e-5
+ALLOC-SCALE n=256 operation=hetero_check_window bytes=57408 seconds=8.4886e-5
+ALLOC-SCALE n=256 operation=hetero_provenance bytes=53392 seconds=8.1879e-5
+ALLOC-SCALE n=256 operation=hetero_linearizable_runtime bytes=55192 seconds=6.2007e-5
+ALLOC-SCALE n=256 operation=hetero_linearizable_spec bytes=737648 seconds=0.002976792
+ALLOC-SCALE n=256 operation=hetero_describe_spec bytes=22496 seconds=0.000887673
+ALLOC-SCALE n=256 operation=hetero_admitted bytes=328440 seconds=0.000706941
+ALLOC-SCALE n=256 operation=hetero_execute bytes=1432944 seconds=0.001404601
+ALLOC-SCALE n=256 operation=hetero_matrix_runtime bytes=648720 seconds=0.000723384
+ALLOC-SCALE n=256 operation=hetero_matrix_spec bytes=1274240 seconds=0.004118749
+ALLOC-SCALE n=512 operation=hetero_update_line bytes=177480 seconds=0.000132673
+ALLOC-SCALE n=512 operation=hetero_host_plan bytes=104344 seconds=6.7264e-5
+ALLOC-SCALE n=512 operation=hetero_runtime_entries bytes=607568 seconds=0.000378101
+ALLOC-SCALE n=512 operation=hetero_physics_line bytes=0 seconds=3.53e-7
+ALLOC-SCALE n=512 operation=hetero_line_hooks bytes=0 seconds=3.76e-7
+ALLOC-SCALE n=512 operation=hetero_line_actions bytes=0 seconds=3.84e-7
+ALLOC-SCALE n=512 operation=hetero_requires_task bytes=98368 seconds=0.000155875
+ALLOC-SCALE n=512 operation=hetero_required_type bytes=98368 seconds=9.9819e-5
+ALLOC-SCALE n=512 operation=hetero_constructor bytes=98368 seconds=5.3971e-5
+ALLOC-SCALE n=512 operation=hetero_compile bytes=1267176 seconds=0.007629024
+ALLOC-SCALE n=512 operation=hetero_knobs bytes=32 seconds=7.8451e-5
+ALLOC-SCALE n=512 operation=hetero_check_window bytes=114752 seconds=0.000233782
+ALLOC-SCALE n=512 operation=hetero_provenance bytes=106640 seconds=9.2124e-5
+ALLOC-SCALE n=512 operation=hetero_linearizable_runtime bytes=104344 seconds=6.7833e-5
+ALLOC-SCALE n=512 operation=hetero_linearizable_spec bytes=1463824 seconds=0.006181306
+ALLOC-SCALE n=512 operation=hetero_describe_spec bytes=22496 seconds=0.000904888
+ALLOC-SCALE n=512 operation=hetero_admitted bytes=650488 seconds=0.001113095
+ALLOC-SCALE n=512 operation=hetero_execute bytes=2853360 seconds=0.002227926
+ALLOC-SCALE n=512 operation=hetero_matrix_runtime bytes=1266352 seconds=0.001270035
+ALLOC-SCALE n=512 operation=hetero_matrix_spec bytes=2508320 seconds=0.00687983
+ALLOC-SCALE n=1024 operation=hetero_update_line bytes=354632 seconds=0.000225023
+ALLOC-SCALE n=1024 operation=hetero_host_plan bytes=213632 seconds=0.000128116
+ALLOC-SCALE n=1024 operation=hetero_runtime_entries bytes=1212752 seconds=0.000544946
+ALLOC-SCALE n=1024 operation=hetero_physics_line bytes=0 seconds=3.03e-7
+ALLOC-SCALE n=1024 operation=hetero_line_hooks bytes=0 seconds=4.09e-7
+ALLOC-SCALE n=1024 operation=hetero_line_actions bytes=0 seconds=5.09e-7
+ALLOC-SCALE n=1024 operation=hetero_requires_task bytes=196672 seconds=0.000232252
+ALLOC-SCALE n=1024 operation=hetero_required_type bytes=196672 seconds=0.000150286
+ALLOC-SCALE n=1024 operation=hetero_constructor bytes=196672 seconds=9.1655e-5
+ALLOC-SCALE n=1024 operation=hetero_compile bytes=2543824 seconds=0.009806432
+ALLOC-SCALE n=1024 operation=hetero_knobs bytes=32 seconds=0.000151415
+ALLOC-SCALE n=1024 operation=hetero_check_window bytes=229440 seconds=0.000168506
+ALLOC-SCALE n=1024 operation=hetero_provenance bytes=213136 seconds=0.000175153
+ALLOC-SCALE n=1024 operation=hetero_linearizable_runtime bytes=213632 seconds=0.000130806
+ALLOC-SCALE n=1024 operation=hetero_linearizable_spec bytes=2941920 seconds=0.011116165
+ALLOC-SCALE n=1024 operation=hetero_describe_spec bytes=22496 seconds=0.000795935
+ALLOC-SCALE n=1024 operation=hetero_admitted bytes=1305568 seconds=0.002269516
+ALLOC-SCALE n=1024 operation=hetero_execute bytes=5700824 seconds=0.004171356
+ALLOC-SCALE n=1024 operation=hetero_matrix_runtime bytes=2537248 seconds=0.002702723
+ALLOC-SCALE n=1024 operation=hetero_matrix_spec bytes=5002224 seconds=0.012388173
+FINAL SOURCE CHECK PASS

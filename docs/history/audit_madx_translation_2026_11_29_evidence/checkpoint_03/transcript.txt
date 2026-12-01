@@ -1,0 +1,463 @@
+     Testing Octopus
+      Status `/tmp/jl_mo0DNP/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [276daf66] SpecialFunctions v2.9.0
+  [0c5d862f] Symbolics v7.50.1
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [de0858da] Printf v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [fa267f1f] TOML v1.0.3
+  [8dfed614] Test v1.11.0
+      Status `/tmp/jl_mo0DNP/Manifest.toml`
+  [47edcb42] ADTypes v1.24.0
+  [621f4979] AbstractFFTs v1.5.0
+  [6e696c72] AbstractPlutoDingetjes v1.4.1
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.7.0
+  [ec485272] ArnoldiMethod v0.4.0
+  [4fba245c] ArrayInterface v7.30.2
+⌃ [a9b6321e] Atomix v1.1.3
+⌃ [ab4f0b2a] BFloat16s v0.6.1
+  [e2ed5e7c] Bijections v0.2.2
+⌅ [fa961155] CEnum v0.5.0
+⌃ [052768ef] CUDA v6.3.1
+⌅ [bd0ed864] CUDACore v6.3.1
+⌅ [9ec180c6] CUDATools v6.3.1
+⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
+⌅ [9e67e8f6] CUPTI v6.3.1
+  [0b6fb165] ChunkCodecCore v1.0.2
+  [4c0bbee4] ChunkCodecLibZlib v1.1.0
+  [55437552] ChunkCodecLibZstd v1.0.0
+⌅ [861a8166] Combinatorics v1.0.2
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+⌅ [9db33cc3] CompilerCaching v0.5.0
+  [b152e2b5] CompositeTypes v0.1.4
+  [a33af91c] CompositionsBase v0.1.2
+  [187b0558] ConstructionBase v1.6.1
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.0
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [5b8099bc] DomainSets v0.8.3
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [55351af7] ExproniconLite v0.10.16
+  [7a1cc6ca] FFTW v1.10.0
+  [5789e2e9] FileIO v1.20.0
+  [f6369f11] ForwardDiff v1.5.0
+  [a85aefff] FunctionMaps v0.1.2
+⌅ [0c68f7d7] GPUArrays v11.5.14
+⌅ [46192b85] GPUArraysCore v0.2.0
+⌃ [61eb1bfa] GPUCompiler v2.5.3
+⌃ [096a3bc2] GPUToolbox v3.0.0
+  [86223c79] Graphs v1.15.0
+⌃ [f67ccb44] HDF5 v0.17.3
+  [076d061b] HashArrayMappedTries v0.2.0
+  [d25df0c9] Inflate v0.1.5
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+⌃ [92d709cd] IrrationalConstants v0.2.6
+  [82899510] IteratorInterfaceExtensions v1.0.0
+⌃ [033835bb] JLD2 v0.6.6
+  [692b3bcd] JLLWrappers v1.8.0
+  [ae98c720] Jieko v0.2.1
+⌅ [63c18a36] KernelAbstractions v0.9.42
+⌅ [929cbde3] LLVM v9.13.1
+  [8b046642] LLVMLoopInfo v1.0.0
+  [11f193de] LMDB v3.0.1
+  [b964fa9f] LaTeXStrings v1.4.1
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
+  [1914dd2f] MacroTools v0.5.16
+  [2e0e35c7] Moshi v0.3.13
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [d8a4904e] MutableArithmetics v1.9.5
+⌅ [611af6d1] NVML v6.3.1
+  [5da4648a] NVTX v1.0.3
+  [77ba4419] NaNMath v1.1.5
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus`
+⌃ [bac558e1] OrderedCollections v2.0.1
+  [eebad327] PkgVersion v0.3.3
+⌃ [aea7be01] PrecompileTools v1.3.4
+⌃ [21216c6a] Preferences v1.5.2
+⌃ [08abe8d2] PrettyTables v3.4.8
+  [27ebfcd6] Primes v0.5.7
+  [74087812] Random123 v1.7.1
+  [e6cf234a] RandomNumbers v1.6.0
+  [988b38a3] ReadOnlyArrays v0.2.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [189a3867] Reexport v1.2.2
+  [ae029012] Requires v1.3.1
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [431bcebd] SciMLPublic v1.3.0
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [efcf1570] Setfield v1.2.0
+  [699a6c99] SimpleTraits v0.9.6
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌅ [0c0c59c1] StarAlgebras v0.3.1
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
+  [10745b16] Statistics v1.11.5
+⌅ [892a3eda] StringManipulation v0.5.0
+  [2efcf032] SymbolicIndexingInterface v0.3.56
+  [19f23fe9] SymbolicLimits v1.2.2
+  [d1185830] SymbolicUtils v4.56.4
+  [0c5d862f] Symbolics v7.50.1
+  [3783bdb8] TableTraits v1.0.1
+  [bd369af6] Tables v1.14.0
+  [ed4db957] TaskLocalValues v0.1.3
+  [8ea1fca8] TermInterface v2.0.1
+  [e689c965] Tracy v0.1.6
+⌅ [013be700] UnsafeAtomics v0.3.2
+  [d30d5f5c] WeakCacheSets v0.1.0
+⌅ [182d3088] cuBLAS v6.3.1
+⌅ [533571aa] cuFFT v6.3.1
+⌅ [20fd9a0b] cuRAND v6.3.1
+⌅ [887afef0] cuSOLVER v6.3.1
+⌅ [b26da814] cuSPARSE v6.3.1
+⌃ [d1e2174e] CUDA_Compiler_jll v0.6.2+0
+⌃ [4ee394cb] CUDA_Driver_jll v13.3.4+0
+⌅ [76a88914] CUDA_Runtime_jll v0.24.4+2
+  [f5851436] FFTW_jll v3.3.12+0
+⌅ [0234f1f7] HDF5_jll v2.1.2+0
+⌃ [e33a78d0] Hwloc_jll v2.14.0+0
+  [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+⌃ [6206cf0b] LMDB_jll v1.0.0+0
+  [ad6e5548] LibTracyClient_jll v0.13.1+0
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+  [856f044c] MKL_jll v2025.2.0+0
+⌅ [b5ada748] MPIABI_jll v0.1.5+0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+⌃ [f1f71cc9] MPItrampoline_jll v5.5.6+0
+⌃ [9237b28f] MicrosoftMPI_jll v10.1.4+3
+⌅ [ef6e0fe3] NVPTX_LLVM_Backend_jll v22.1.7+1
+  [e98f9f5b] NVTX_jll v3.2.2+0
+⌃ [fe0851c0] OpenMPI_jll v5.0.11+0
+  [efe28fd5] OpenSpecFun_jll v0.5.6+0
+⌅ [02c8fc9c] XML2_jll v2.13.9+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
+⌅ [2b3700d1] aws_c_auth_jll v0.9.6+0
+⌅ [70f11efc] aws_c_cal_jll v0.9.13+0
+⌅ [73048d1d] aws_c_common_jll v0.12.6+0
+⌅ [73a04cd5] aws_c_compression_jll v0.3.2+0
+⌅ [3254fc65] aws_c_http_jll v0.10.15+0
+⌅ [13c41daa] aws_c_io_jll v0.26.3+0
+⌅ [bd1f34fb] aws_c_s3_jll v0.11.5+0
+⌅ [1282aa60] aws_c_sdkutils_jll v0.2.4+1
+⌅ [b2a88e68] aws_checksums_jll v0.2.10+0
+  [1e29f10c] demumble_jll v1.3.0+0
+⌃ [c4b69c83] dlfcn_win32_jll v1.4.2+0
+⌃ [477f73a3] libaec_jll v1.1.7+0
+⌅ [9aeb927a] mpif_jll v0.1.7+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [cddc5d3d] s2n_tls_jll v1.7.8+0
+  [8b5cbfcf] tree_sitter_gcn_jll v0.1.0+0
+  [44208993] tree_sitter_llvm_jll v1.1.0+0
+  [71e3f6e6] tree_sitter_ptx_jll v0.1.0+0
+  [f0e86581] tree_sitter_spirv_jll v0.1.0+0
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
+  [b27032c2] LibCURL v0.6.4
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
+  [fa267f1f] TOML v1.0.3
+  [a4e569a6] Tar v1.10.0
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
+        Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading.
+     Testing Running tests...
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    6      6  3.4s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.5s
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation is requested but sigma is negative, which disables it). Use Radiation6DMap() for both components, give sigma >= 0 in all three planes for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   sigma_enables_excitation = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:300
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   50     50  2m16.7s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/BPMObserver.jl:501 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:426 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:438.
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.0s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  30.4s
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition (::Type{Octopus.DriftSpec{T} where T})(Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+WARNING: Method definition kwcall(NamedTuple{names, T} where T<:Tuple where names, Type{Octopus.DriftSpec{T} where T}, Octopus.ElementSpec{K}) where {K} in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:679 overwritten on the same line (check for duplicate calls to `include`).
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   23     23  4.9s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+┌ Warning: GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.
+│   caller = #GPUExecutionPolicy#146 at Policies.jl:423 [inlined]
+└ @ Core /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:423
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    8      8  0.6s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.1s
+Test Summary:                                                              | Pass  Total  Time
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity |   31     31  4.7s
+Test Summary:                                                    | Pass  Total  Time
+MAD-X live geometry keeps its zero-angle limit through Symbolics |   15     15  7.1s
+Test Summary:                                                             | Pass  Total  Time
+MAD-X expression constants and powers match the independent source oracle |   49     49  1.5s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X scalar conventions reach numeric fields and live native knobs |    9      9  9.7s
+Test Summary:                                | Pass  Total  Time
+PTC finite-length element constructors exist |    3      3  0.0s
+Test Summary:                                                            | Pass  Total  Time
+Distributed corrector uses integrated kicks and the exact magnetic drift |   14     14  0.9s
+Test Summary:                                                  | Pass  Total  Time
+Distributed RF and crab zero-length kicks have canonical signs |    7      7  0.4s
+Test Summary:                                                           | Pass  Total  Time
+Distributed finite-length field maps retain geometry and are symplectic |   27     27  1.3s
+Test Summary:                                         | Pass  Total  Time
+Distributed element numerical controls reach tracking |    8      8  0.1s
+Test Summary:                                                 | Pass  Total  Time
+Distributed RF roll controls respect the placement convention |    3      3  0.2s
+Test Summary:                                                             | Pass  Total  Time
+Distributed element compile validates requests and preserves numeric type |   48     48  1.6s
+Test Summary:                                                                  | Pass  Total  Time
+MAD-X source: immediate and deferred definitions, inheritance and native Julia |   20     20  1.5s
+Test Summary:                                                         | Pass  Total  Time
+MAD-X source: MATCH and macro bodies are indicated and never executed |    8      8  0.4s
+Test Summary:                                                                                     | Pass  Total  Time
+MAD-X source: implicit zero is loud, immediate values freeze and computed outputs stay unresolved |    8      8  0.2s
+Test Summary:                                                     | Pass  Total  Time
+MAD-X source: virtual include directory, line structure and range |    4      4  0.2s
+Test Summary:                                                           | Pass  Total  Time
+MAD-X source: LINE namespace takes precedence over a same-named element |    3      3  0.2s
+Test Summary:                                                    | Pass  Total  Time
+MAD-X source: emitted Julia preserves a momentum-given reference |    3      3  0.3s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: emitted Julia preserves gamma and rigidity references |    6      6  0.5s
+Test Summary:                                                   | Pass  Total  Time
+MAD-X source: emitted comments and constructor labels stay data |   21     21  0.3s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: SEQUENCE positions, refer conventions and RBEND chord |    6      6  0.6s
+Test Summary:                                                        | Pass  Total  Time
+MAD-X source: failures are located and no arbitrary program executes |   28     28  0.5s
+Test Summary:                                                      | Pass  Total  Time
+MAD-X source: bare real attributes keep source dictionary defaults |    3      3  0.3s
+Test Summary:                                                            | Pass  Total  Time
+MAD-X source: source-field conversion reaches finite-length constructors |   11     11  0.7s
+Test Summary:                                                                   | Pass  Total  Time
+MAD-X source: the authoritative family table has executable conversion coverage |   79     79  1.6s
+Test Summary:                                                              | Pass  Total  Time
+MAD-X source: current PTC dipole fields and additive normalized multipoles |   11     11  0.7s
+Test Summary:                                                                   | Pass  Total  Time
+MAD-X source: live geometry and source fallback sentinels reach their consumers |   13     13  0.6s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: current PTC patch angles and longitudinal translation |    8      8  0.2s
+Test Summary:                                                       | Pass  Total  Time
+MAD-X source: unsupported thin dipole reference geometry is refused |   11     11  0.5s
+Test Summary:                                                                 | Pass  Total  Time
+MAD-X source: failed conversion and conflicting imports preserve caller knobs |    7      7  0.3s
+Test Summary:                                         | Pass  Total  Time
+MAD-X reference: defaults and current energy spelling |   14     14  0.5s
+Test Summary:                                     | Pass  Total  Time
+MAD-X reference: source species and signed charge |   26     26  0.9s
+Test Summary:                                                 | Pass  Total  Time
+MAD-X reference: source snapshots, native output and refusals |   15     15  0.6s
+Test Summary:                                                                      | Pass  Total  Time
+MAD-X PTC references contain active seeded fields and both supplied input families |  109    109  0.4s
+MADX-PTC BEGIN selected=32 defect=none
+┌ Warning: analyze: the expansion point is not a fixed point of the map (max-norm residual 9.834893815950757e-8 above closed_orbit_atol 1.4210854715202004e-14); the result is :degraded
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:1037
+MADX-PTC portable_000 PASS worst_ratio=0.0023082695904247815 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 PASS worst_ratio=0.002156049837680641 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_002 PASS worst_ratio=0.013285404729714371 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_003 PASS worst_ratio=0.001718025255658354 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_004 PASS worst_ratio=0.0018555173648846894 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_005 PASS worst_ratio=0.004692721910338705 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_006 PASS worst_ratio=0.008909386738708242 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_007 PASS worst_ratio=0.004432261593332398 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_008 PASS worst_ratio=0.0013337217655071335 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_009 PASS worst_ratio=0.0012007747870388763 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_010 PASS worst_ratio=0.006051736949436427 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_011 PASS worst_ratio=0.0011569720761117326 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_012 PASS worst_ratio=0.00141235243542274 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_013 PASS worst_ratio=0.0016608485689571868 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_014 PASS worst_ratio=0.004631739844065704 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_015 PASS worst_ratio=0.0014244699437098848 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_016 PASS worst_ratio=0.0015814366987898535 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_017 PASS worst_ratio=0.0022331830085334497 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_018 PASS worst_ratio=0.004048031572303282 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_019 PASS worst_ratio=0.0015548992008481617 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_020 PASS worst_ratio=0.001903778203458619 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_021 PASS worst_ratio=0.0010868312233087026 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_022 PASS worst_ratio=0.0018295129513909653 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_023 PASS worst_ratio=0.004839968138813574 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_024 PASS worst_ratio=0.0012421818725796058 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_025 PASS worst_ratio=0.001502336716568537 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_026 PASS worst_ratio=0.0009530326049651203 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_027 PASS worst_ratio=0.004889922556970411 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_028 PASS worst_ratio=0.0007368706112805798 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_029 PASS worst_ratio=0.0026121697967067367 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_030 PASS worst_ratio=0.0011401974399533356 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_031 PASS worst_ratio=0.005301244695362807 optics=passed surveyed=14 tracked=15
+MADX-PTC DIGEST cases=32 failures=0 periodic_agreement=32 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+Test Summary:                                                                   | Pass  Total   Time
+MAD-X source and emitted Julia agree with stored PTC tracking, survey and Twiss |    5      5  57.6s
+MADX-PTC BEGIN selected=2 defect=sextupole_factorial
+MADX-PTC portable_000 PASS worst_ratio=0.0023082695904247815 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=2.319357671304792e6 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC BEGIN selected=2 defect=crab_sign
+MADX-PTC portable_000 PASS worst_ratio=0.0023082695904247815 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=33668.18230109975 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC BEGIN selected=2 defect=rf_voltage
+MADX-PTC portable_000 PASS worst_ratio=0.0023082695904247815 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=856198.6977880922 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+Test Summary:                                                                  | Pass  Total  Time
+MAD-X PTC comparison detects sextupole, crab sign and RF normalization defects |    6      6  1.3s
+Test Summary:                                                                      | Pass  Total  Time
+MAD-X survey coverage includes explicitly named drift_1 and rejects nonfinite rows |    6      6  0.3s
+Test Summary:                                                | Pass  Total  Time
+MAD-X emitted Julia recreates knobs without translator state |    3      3  0.4s
+Test Summary:                                                      | Pass  Total  Time
+MAD-X current PTC frame-change signs and longitudinal path offsets |    9      9  0.4s
+MADX-PTC LIVE fields=5 configurations=32 particles=480 max_abs=7.516142622296298e-16
+Test Summary:                                                            | Pass  Total  Time
+MAD-X translated field knobs vary against every seeded PTC configuration |    3      3  0.3s
+MADX-PTC BEGIN selected=4 defect=none
+MADX-PTC portable_000 PASS worst_ratio=0.0007893304813185646 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 PASS worst_ratio=0.0004906536074869359 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_002 PASS worst_ratio=0.005943040100282641 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_003 PASS worst_ratio=0.001208051436663027 optics=passed surveyed=14 tracked=15
+MADX-PTC DIGEST cases=4 failures=0 periodic_agreement=4 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC LIVE fields=5 configurations=4 particles=60 max_abs=5.526720574244859e-16
+Test Summary:                                                                 | Pass  Total  Time
+MAD-X default second-order integration agrees with independent PTC references |    6      6  1.5s
+Test Summary:                                                                  | Pass  Total  Time
+MAD-X PTC optics classifier rejects printed beta at hyperbolic periodic points |   14     14  1.6s
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  0.7s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  0.7s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.4s
+Test Summary:                                                    | Pass  Total  Time
+Large serial user callables preserve particle-major side effects |    4      4  0.7s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.5s
+Test Summary:                                                   | Pass  Total  Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  4.5s
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  0.9s
+Test Summary:                                              | Pass  Total  Time
+Large public tracking and optics use the same ordered maps |    9      9  8.5s
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  0.8s
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  2.1s
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  0.6s
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.4s
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.3s
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  1.2s
+Test Summary:                                      | Pass  Total  Time
+Owned large lines bound both task closure captures |    4      4  0.0s
+Test Summary:                                                               | Pass  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   22     22  4.8s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.3s
+
+=== ONLY large_lattice_execution,madx_expressions,madx_geometry,madx_ptc,madx_reference,madx_translator,ptc_elements: 4 suite files NOT RUN ===
+  not run: legacy.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed 

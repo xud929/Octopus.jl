@@ -1,0 +1,7 @@
+Test Summary:                                         | Pass  Total  Time
+MAD-X reference: defaults and current energy spelling |   14     14  7.9s
+Test Summary:                                     | Pass  Total  Time
+MAD-X reference: source species and signed charge |   14     14  0.7s
+Test Summary:                                                 | Pass  Total  Time
+MAD-X reference: source snapshots, native output and refusals |   13     13  1.3s
+NEGATIVE_REFERENCE 10.00692285594456

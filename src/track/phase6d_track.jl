@@ -57,6 +57,19 @@ end
 # particle-tune runtime. Public tracking keeps its lifecycle guard.
 function _track_admitted!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
 						 ctx::TrackingContext; stream=nothing)
+	if _host_fusion_large(typeof(elems))
+		return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, ctx)
+	end
+	return _track_cpu_fused_admitted!(rep, elems, turns, policy, ctx)
+end
+
+Base.@nospecializeinfer function _track_admitted!(rep, @nospecialize(elems::_LongHostTuple), turns,
+		policy::ResolvedCPUExecutionPolicy, ctx::TrackingContext; stream=nothing)
+	return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, ctx)
+end
+
+function _track_cpu_fused_admitted!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
+								 ctx::TrackingContext)
 	for turn in 1:turns
 		turn_ctx = with_turn(ctx, ctx.turn + Int64(turn - 1))
 		_run_logical_workers(policy.threads) do worker, nworkers
@@ -73,6 +86,20 @@ end
 function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
 	_reject_task_only_tracking(elems)
 	_reject_contextless_tracking(elems)
+	if _host_fusion_large(typeof(elems))
+		return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, nothing)
+	end
+	return _track_cpu_fused_contextless!(rep, elems, turns, policy)
+end
+
+Base.@nospecializeinfer function track!(rep, @nospecialize(elems::_LongHostTuple), turns,
+		policy::ResolvedCPUExecutionPolicy)
+	_reject_task_only_tracking(elems)
+	_reject_contextless_tracking(elems)
+	return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, nothing)
+end
+
+function _track_cpu_fused_contextless!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
 	for turn in 1:turns
 		_run_logical_workers(policy.threads) do worker, nworkers
 			for index in worker:nworkers:length(rep)
@@ -81,6 +108,224 @@ function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
 		end
 	end
 	return nothing
+end
+
+# Bound compiler work by an element count, not by one generated expression for
+# an entire machine. These are host execution helpers, not new element kinds.
+# Design: docs/design/large_lattice_execution.md.
+function _host_line_type_weight(T::Type, cap::Int)
+	# An opaque physical-wrapper field may hide an arbitrarily large line.
+	# Do not treat Any, abstract types or a finite Union as one known leaf.
+	isconcretetype(T) || return cap + 1
+	if T <: Tuple
+		length(T.parameters) > cap && return cap + 1
+		count = 0
+		for parameter in T.parameters
+			parameter isa Type || return cap + 1
+			count += _host_line_type_weight(parameter, cap - count)
+			count > cap && return count
+		end
+		return count
+	elseif T <: CompositeLine
+		return _host_line_type_weight(fieldtype(T, :ops), cap)
+	elseif T <: Union{MisalignedElement,RefTilted,TurnModulated}
+		return _host_line_type_weight(fieldtype(T, :inner), cap)
+	end
+	return 1
+end
+
+# Select the small route at inference time: erasing even a four-element tuple
+# adds boxing to every turn. The separate long-tuple methods above also stop
+# specialization before a whole-machine tuple enters this generated helper.
+@generated function _host_fusion_large(::Type{T}) where {T}
+	return _host_line_type_weight(T, _HOST_FUSION_LIMIT) > _HOST_FUSION_LIMIT
+end
+
+Base.@nospecializeinfer function _host_line_weight(@nospecialize(elem), cap::Int)
+	if elem isa Tuple
+		length(elem) > cap && return cap + 1
+		count = 0
+		for i in 1:length(elem)
+			count += _host_line_weight(getfield(elem, i), cap - count)
+			count > cap && return count
+		end
+		return count
+	elseif elem isa CompositeLine
+		return _host_line_weight(getfield(elem, :ops), cap)
+	elseif elem isa Union{MisalignedElement,RefTilted,TurnModulated}
+		return _host_line_weight(getfield(elem, :inner), cap)
+	end
+	return 1
+end
+
+struct _HostFrameStep{T}
+	q::NTuple{9,T}
+	o::NTuple{3,T}
+end
+@inline (f::_HostFrameStep)(x, px, y, py, z, pz) =
+	_frame_change(f.q, f.o, x, px, y, py, z, pz)
+@inline (f::_HostFrameStep)(::TrackingContext, id, x, px, y, py, z, pz) =
+	f(x, px, y, py, z, pz)
+
+struct _HostRollStep{T}
+	c::T
+	s::T
+end
+@inline function (f::_HostRollStep)(x, px, y, py, z, pz)
+	x, px, y, py = _s_rotate(f.c, f.s, x, px, y, py)
+	return x, px, y, py, z, pz
+end
+@inline (f::_HostRollStep)(::TrackingContext, id, x, px, y, py, z, pz) =
+	f(x, px, y, py, z, pz)
+
+Base.@nospecializeinfer function _append_host_line_plan!(out::Vector{Any}, @nospecialize(elem))
+	if elem isa Tuple
+		for i in 1:length(elem)
+			_append_host_line_plan!(out, getfield(elem, i))
+		end
+	elseif _host_line_weight(elem, _HOST_FUSION_LIMIT) <= _HOST_FUSION_LIMIT
+		push!(out, elem)
+	elseif elem isa CompositeLine
+		_append_host_line_plan!(out, getfield(elem, :ops))
+	elseif elem isa MisalignedElement
+		push!(out, _HostFrameStep(getfield(elem, :qin), getfield(elem, :oin)))
+		_append_host_line_plan!(out, getfield(elem, :inner))
+		push!(out, _HostFrameStep(getfield(elem, :qout), getfield(elem, :oout)))
+	elseif elem isa RefTilted
+		c, s = getfield(elem, :c), getfield(elem, :s)
+		push!(out, _HostRollStep(c, s))
+		_append_host_line_plan!(out, getfield(elem, :inner))
+		push!(out, _HostRollStep(c, -s))
+	elseif elem isa TurnModulated
+		_append_host_line_plan!(out, getfield(elem, :inner))
+	else
+		push!(out, elem)
+	end
+	return out
+end
+
+Base.@nospecializeinfer _host_line_plan(@nospecialize(elems)) =
+	_append_host_line_plan!(Any[], elems)
+
+function _track_cpu_one_batch!(rep, elem, policy, ctx::TrackingContext)
+	_run_logical_workers(policy.threads) do worker, nworkers
+		for index in worker:nworkers:length(rep)
+			@inbounds rep[index] = fusedTrack(ctx, elem, ctx.index_offset + index, rep[index]...)
+		end
+	end
+	return nothing
+end
+
+function _track_cpu_one_batch!(rep, elem, policy, ::Nothing)
+	_run_logical_workers(policy.threads) do worker, nworkers
+		for index in worker:nworkers:length(rep)
+			@inbounds rep[index] = fusedTrack(elem, rep[index]...)
+		end
+	end
+	return nothing
+end
+
+function _track_cpu_host_plan!(rep, ops::Vector{Any}, turns, policy, ctx)
+	# Storing between elements must not introduce intermediate narrowing. Bare
+	# track! also accepts arbitrary callables, whose output can widen the input
+	# coordinates. In that case retain the tuple between calls and store only
+	# after the full line, just as fusedTrack does.
+	arrays = applicable(coordinate_arrays, rep) ? coordinate_arrays(rep) : nothing
+	T = arrays === nothing ? nothing : eltype(first(arrays))
+	if T === nothing || !_host_coordinate_arrays_independent(arrays) ||
+	   !_host_batches_preserve_type(ops, T, ctx)
+		return _track_cpu_host_scalar!(rep, _HostLineMap(ops), turns, policy, ctx)
+	end
+	_record_execution!(:cpu_tracking_plan, CPUThreadsBackend,
+		(strategy=:elementwise, operations=length(ops), workers=policy.threads))
+	for turn in 1:turns
+		turn_ctx = ctx === nothing ? nothing : with_turn(ctx, ctx.turn + Int64(turn - 1))
+		for op in ops
+			_track_cpu_one_batch!(rep, op, policy, turn_ctx)
+		end
+	end
+	return nothing
+end
+
+function _host_coordinate_arrays_independent(arrays)
+	# Pairwise alias checks do not detect repeated gather indices within one
+	# coordinate array. An injective strided vector supplies the missing proof;
+	# unknown storage keeps the original per-particle load/final-store route.
+	for array in arrays
+		array isa StridedVector || return false
+		length(array) > 1 && iszero(stride(array, 1)) && return false
+	end
+	for j in 2:length(arrays), i in 1:(j-1)
+		Base.mightalias(arrays[i], arrays[j]) && return false
+	end
+	return true
+end
+
+# Native registered element maps guarantee independent particle state, apart
+# from their supported records. Arbitrary callables may have shared state:
+# workers=1 must keep their original particle-major side-effect order. Derive
+# native membership from metadata and check through every physical wrapper.
+_host_batchable(::Any) = false
+function _host_batchable(op::AbstractTrackOp)
+	parentmodule(typeof(op)) === (@__MODULE__) || return false
+	for meta in values(ELEMENT_META_BY_KIND), variants in values(meta.runtime_variants), runtime in variants
+		op isa runtime && return true
+	end
+	return false
+end
+_host_batchable(op::Union{_HostFrameStep,_HostRollStep}) = true
+_host_batchable(op::Union{MisalignedElement,RefTilted,TurnModulated}) = _host_batchable(op.inner)
+_host_batchable(op::CompositeLine) = all(_host_batchable, op.ops)
+
+function _host_batches_preserve_type(ops::Vector{Any}, T::Type, ctx)
+	coordinate_types = ntuple(_ -> T, 6)
+	argtypes = ctx === nothing ? Tuple{coordinate_types...} :
+		Tuple{TrackingContext,Int64,coordinate_types...}
+	checked = Dict{Type,Bool}()
+	for op in ops
+		_host_batchable(op) || return false
+		safe = get!(checked, typeof(op)) do
+			out = Core.Compiler.return_type(op, argtypes)
+			out !== Union{} && out <: NTuple{6,T}
+		end
+		safe || return false
+	end
+	return true
+end
+
+function _track_cpu_host_scalar!(rep, map, turns, policy, ctx)
+	_record_execution!(:cpu_tracking_plan, CPUThreadsBackend,
+		(strategy=:scalar_host, operations=length(map.ops), workers=policy.threads))
+	for turn in 1:turns
+		turn_ctx = ctx === nothing ? nothing : with_turn(ctx, ctx.turn + Int64(turn - 1))
+		_track_cpu_one_batch!(rep, map, policy, turn_ctx)
+	end
+	return nothing
+end
+
+struct _HostLineMap
+	ops::Vector{Any}
+end
+
+function (map::_HostLineMap)(coords...)
+	u = coords
+	for op in map.ops
+		u = op(u...)
+	end
+	return u
+end
+
+function (map::_HostLineMap)(ctx::TrackingContext, id, coords...)
+	u = coords
+	for op in map.ops
+		u = op(ctx, id, u...)
+	end
+	return u
+end
+
+Base.@nospecializeinfer function _bounded_host_map(@nospecialize(map))
+	_host_line_weight(map, _HOST_FUSION_LIMIT) > _HOST_FUSION_LIMIT || return map
+	return _HostLineMap(_host_line_plan(map))
 end
 
 # The host preflight applies even to context-aware tracking: a TrackingContext

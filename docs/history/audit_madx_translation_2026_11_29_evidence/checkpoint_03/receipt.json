@@ -1,0 +1,38 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(test_args=[\"only=large_lattice_execution,madx_expressions,madx_geometry,madx_ptc,madx_reference,madx_translator,ptc_elements\"], julia_args=[\"--threads=4\"])"
+  ],
+  "completed": true,
+  "elapsed_seconds": 348.03398904949427,
+  "exit_code": 0,
+  "finished_utc": "2026-11-30T08:08:05.479921+00:00",
+  "gate": false,
+  "lane": "full",
+  "lane_skip_present": false,
+  "observations": [
+    "=== ONLY large_lattice_execution,madx_expressions,madx_geometry,madx_ptc,madx_reference,madx_translator,ptc_elements: 4 suite files NOT RUN ===",
+    "  not run: legacy.jl",
+    "  not run: artifact_observers.jl",
+    "  not run: strong_beam_scales.jl",
+    "  not run: machine_composition.jl"
+  ],
+  "passed": true,
+  "selected_files_banner_present": true,
+  "selection": [
+    "core",
+    "large_lattice_execution",
+    "madx_expressions",
+    "madx_geometry",
+    "madx_ptc",
+    "madx_reference",
+    "madx_translator",
+    "ptc_elements"
+  ],
+  "selection_source": "untracked test/suite/*.jl on campaign tree",
+  "started_utc": "2026-11-30T08:02:17.444911+00:00",
+  "threads": 4
+}

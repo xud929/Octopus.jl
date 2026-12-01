@@ -1,0 +1,46 @@
+cuda_core_version = "6.3.1"
+device_ir_validation = true
+element_source_sha256 = "f97b72d7ebb06364364be9299716efe8ef4360898747441c4dfbc857251ad0e7"
+gpu_execution = false
+gpucompiler_version = "2.5.3"
+julia_version = "1.12.4"
+offline = true
+ptx = "8.0"
+target = "sm_80"
+
+[[rows]]
+bytes = 8763
+file = "corrector_Float32.ptx"
+kind = "corrector"
+numeric_type = "Float32"
+sha256 = "4ee60c7f863846b2460103678e1866a3654c81e84a923985a619a9ae5d0f6ffd"
+[[rows]]
+bytes = 11000
+file = "corrector_Float64.ptx"
+kind = "corrector"
+numeric_type = "Float64"
+sha256 = "0b91abd35fc25d3be2c38a3284bf772e5766f815fe196cd2a970bf2f79eadb0d"
+[[rows]]
+bytes = 28815
+file = "rf_cavity_Float32.ptx"
+kind = "rf_cavity"
+numeric_type = "Float32"
+sha256 = "aea0d251f35fd1f29325db30e699907b6edd44c0724bd7b8a643d5e8c0009aec"
+[[rows]]
+bytes = 30419
+file = "rf_cavity_Float64.ptx"
+kind = "rf_cavity"
+numeric_type = "Float64"
+sha256 = "ebbaaada860a83eb1f2b53454660978a112e1ae2aec5fbf7889f0594837c87eb"
+[[rows]]
+bytes = 31361
+file = "crab_cavity_Float32.ptx"
+kind = "crab_cavity"
+numeric_type = "Float32"
+sha256 = "bbc60673330a065e24f680d48814fb2d224fbc1248458a31643ce92be29ef134"
+[[rows]]
+bytes = 35268
+file = "crab_cavity_Float64.ptx"
+kind = "crab_cavity"
+numeric_type = "Float64"
+sha256 = "641befb518ab785ead0b54643be0125573e9283da93adde1b7b1ff7850ac4724"

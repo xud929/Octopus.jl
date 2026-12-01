@@ -1,0 +1,25 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:83
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  1.8s
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.4s
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    2      2  2.7s
+Large physical assemblies preserve their entrance and exit maps: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:97
+  Test threw exception
+  Expression: total_length(line) ≈ total_length(equivalent)
+  UndefVarError: `total_length` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:84
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [3] macro expansion
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/large_lattice_execution.jl:97 [inlined]
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Test Summary:                                                   | Pass  Error  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    1      1      2  16.7s
+RNG of the outermost testset: Random.Xoshiro(0x5c3c9544ba3844b1, 0xf4810af728e72523, 0xf3ecf75c946081b6, 0x0510d40eb12e17e1, 0x20d6575ff312e3cf)

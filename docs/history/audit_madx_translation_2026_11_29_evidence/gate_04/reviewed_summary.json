@@ -1,0 +1,160 @@
+{
+  "broken_or_explicit_skip_summaries": [
+    {
+      "Broken": 2,
+      "Pass": 26,
+      "Total": 28,
+      "title": "Misalignment maps"
+    },
+    {
+      "Broken": 1,
+      "Pass": 174,
+      "Total": 175,
+      "title": "Machine description: every registered kind expands through @elements, derived from the registry"
+    }
+  ],
+  "cuda_arm_executed": true,
+  "cuda_exclusions": [
+    "profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)",
+    "profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks"
+  ],
+  "cuda_parallelism": 4,
+  "cuda_scripts": [
+    {
+      "exit_code": 0,
+      "path": "validation/beam_optics_interface_consistency.jl",
+      "seconds": 17.6
+    },
+    {
+      "exit_code": 0,
+      "path": "profiling/machine_description_parity.jl",
+      "seconds": 58.3
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/eic_emittance_benchmark.jl",
+      "seconds": 90.1
+    },
+    {
+      "exit_code": 0,
+      "path": "profiling/crab_cavity_noise_backends.jl",
+      "seconds": 110.7
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/moment_observer_backend_consistency.jl",
+      "seconds": 13.2
+    },
+    {
+      "exit_code": 0,
+      "path": "profiling/benchmark_strong_strong_pic.jl",
+      "seconds": 135.4
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/high_energy_weakstrong_limit.jl",
+      "seconds": 82.6
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/near_round_gaussian_transition.jl",
+      "seconds": 68.7
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/particle_tunes_consistency.jl",
+      "seconds": 61.3
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/lattice_cells.jl",
+      "seconds": 118.2
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/phase_space_reset_consistency.jl",
+      "seconds": 118.1
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/pic_option_consistency.jl",
+      "seconds": 89.7
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/soft_gaussian_pic_comparison.jl",
+      "seconds": 68.5
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_observer_plan_consistency.jl",
+      "seconds": 45.9
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_diagnostics_benchmark.jl",
+      "seconds": 92.2
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_gaussian_backend_consistency.jl",
+      "seconds": 79.6
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/public_configuration_effectiveness.jl",
+      "seconds": 168.0
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_pic_cache_backend_consistency.jl",
+      "seconds": 92.8
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_pic_extreme_benchmark.jl",
+      "seconds": 85.2
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/strong_strong_spectral_comparison.jl",
+      "seconds": 101.3
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/tracking_context_policy_consistency.jl",
+      "seconds": 48.7
+    },
+    {
+      "exit_code": 0,
+      "path": "validation/tracking_backend_consistency.jl",
+      "seconds": 167.5
+    }
+  ],
+  "elapsed_seconds": 6487.274320960045,
+  "existing_broken_and_skip_explanation": {
+    "Machine description: every registered kind expands through @elements, derived from the registry": "one pre-existing @test_skip: line example built by the separate lattice testset, not example params",
+    "Misalignment maps": "two pre-existing @test_broken inactive misalign_convention refusal checks"
+  },
+  "gate_passed": true,
+  "inputs_unchanged": true,
+  "lane": "full",
+  "observed_summary_rows": 609,
+  "raw_skip_observations": [
+    "Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path |   11     11  5.0s",
+    "    profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)",
+    "    profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks"
+  ],
+  "recorded_utc": "2026-12-01T00:49:18.329609+00:00",
+  "threads": 4,
+  "transcript_sha256": "a7c3c9ead2325e2ab607c0aa31408edebf6fd47508c819923b0d1213d1fb8d56",
+  "unverified_campaign_domains": [
+    "full-machine CUDA/MPI acceptance",
+    "unbounded arbitrary field configurations",
+    "PTC models/flags beyond the pinned reference configuration",
+    "cavity fringe/radial Bessel extensions and new-map reference-energy changes",
+    "new radiation/stochastic physics and other-code translators",
+    "native cosc second differentiation and non-Float64 survey",
+    "attribution/removal of the measured residual initial ESR preparation allocation"
+  ]
+}

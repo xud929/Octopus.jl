@@ -1,0 +1,22 @@
+{
+  "recorded_utc": "2026-11-30T10:08:12.855125+00:00",
+  "exec_session": 40969,
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "test/run_extracted_testsets.jl",
+    "A scheduled hook that cannot fire warns, for every hook kind at every placement"
+  ],
+  "exit_code": 1,
+  "gate": false,
+  "unmodified_at_execution": true,
+  "source_artifact_observers_sha256": "afa302dd2c37908d2473a52ff4c69936aa259fc646688b5d61e9d22077db972d",
+  "error": "ArgumentError: type does not have a definite number of fields",
+  "cause": "fieldnames called on private indefinite Tuple alias during all-module binding reflection",
+  "passed_assertions": 1,
+  "errored_testsets": 1,
+  "full_gate_03_completed": true,
+  "full_gate_03_passed": false,
+  "full_gate_03_cuda_arm_executed": true
+}

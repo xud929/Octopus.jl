@@ -165,6 +165,16 @@ phase-space storage. A supplied policy selects execution for that storage; it
 does not migrate arrays. Storage/backend and CUDA-device mismatches are rejected
 before tracking mutates the beam.
 
+CPU tracking uses a bounded fusion plan for large lines. An ordered host
+plan dispatches concrete element batches while retaining particle contexts,
+logical workers, intermediate numeric precision, stochastic streams and
+physical assembly entrance/exit maps. Small lines keep the fused route.
+Host linearization uses the same ordered operations through a private
+callable. The internal fusion bound is an execution detail, with no new
+public policy option; see
+[`large_lattice_execution.md`](design/large_lattice_execution.md) for the
+decision and verification scope.
+
 Precision: ONE rule for every element kind (owner decision 2026-10-16; fix H
 of the crab-cavity noise neighbour audit). Every runtime compiles in
 `numeric_type(spec)`: the untyped friendly constructor stores its inputs as

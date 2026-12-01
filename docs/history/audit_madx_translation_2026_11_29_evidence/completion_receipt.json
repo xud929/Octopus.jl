@@ -1,0 +1,39 @@
+{
+  "recorded_utc": "2026-12-01T00:50:36.435553+00:00",
+  "status": "software and scientific verification complete; local commit pending",
+  "gate": "gate_04/receipt.json",
+  "review": "gate_04/reviewed_summary.json",
+  "full_lane": true,
+  "threads": 4,
+  "cuda_active": true,
+  "elapsed_seconds": 6487.274320960045,
+  "source_inputs_unchanged": true,
+  "source_input_sha256": "85242819b81481ecc35e113603dcd5411989e160b43dd8b4e70c63024e079b3f",
+  "scientific_cases": 51,
+  "survey_rows_per_source_or_emitted_route": 80351,
+  "tracked_particles_per_source_or_emitted_route": 765,
+  "finite_sampled_agreement": true,
+  "unbounded_fields_proven": false,
+  "source_inputs": "original owner-provided ESR and HSR files, hashes retained in source reports",
+  "delivered_julia_scripts": 12,
+  "invalid_original_hsr_drivers": 1,
+  "delivery": {
+    "path": "result/madx_translation_20261129.zip",
+    "bytes": 1048160,
+    "sha256": "a481a9409ed46d3c04ec1a7f918f912aaee7726b62f0a3dc68d89daa9b8b54aa"
+  },
+  "max_survey_position_difference_m": 3.63797881e-11,
+  "max_tracking_difference": 3.4444532e-13,
+  "max_taylor_difference": 2.10409468e-11,
+  "prior_failed_and_interrupted_gates_retained": true,
+  "unverified_domains": [
+    "full-machine CUDA/MPI acceptance",
+    "unbounded arbitrary field configurations",
+    "PTC models/flags beyond the pinned reference configuration",
+    "cavity fringe/radial Bessel extensions and new-map reference-energy changes",
+    "new radiation/stochastic physics and other-code translators",
+    "native cosc second differentiation and non-Float64 survey",
+    "attribution/removal of the measured residual initial ESR preparation allocation"
+  ],
+  "pushed": false
+}

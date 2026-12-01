@@ -1,0 +1,26 @@
+{
+  "command": [
+    "julia",
+    "--project=.",
+    "--threads=4",
+    "-e",
+    "using Pkg; Pkg.test(test_args=[\"lane=fast\", \"only=madx_ptc,large_lattice_execution\"], julia_args=[\"--threads=4\"])"
+  ],
+  "completed": true,
+  "elapsed_seconds": 79.7117226459086,
+  "exit_code": 1,
+  "finished_utc": "2026-11-30T06:54:07.271106+00:00",
+  "gate": false,
+  "lane": "fast",
+  "observations": [],
+  "passed": false,
+  "selected_files_banner_present": false,
+  "selection": [
+    "core",
+    "madx_ptc",
+    "large_lattice_execution"
+  ],
+  "skip_banner_present": false,
+  "started_utc": "2026-11-30T06:52:47.558155+00:00",
+  "threads": 4
+}

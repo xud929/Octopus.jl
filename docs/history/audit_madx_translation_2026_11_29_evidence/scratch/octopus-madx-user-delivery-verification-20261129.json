@@ -1,0 +1,15 @@
+{
+  "translated": 12,
+  "source_errors": 1,
+  "native_julia_roundtrips": 12,
+  "original_input_hashes_unchanged": true,
+  "translator_source_hashes_current": true,
+  "all_manifest_hashes_valid": true,
+  "bundle_crc_pass": true,
+  "manifest": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129/manifest.toml",
+  "manifest_sha256": "e4e149fdc167ccaa3fbb9916582074f6f6bb2f27fff2eae7e40b02fb3e09204e",
+  "bundle": "/cfs/ad/dxu/Library/Julia/Octopus/result/madx_translation_20261129.zip",
+  "bundle_sha256": "a481a9409ed46d3c04ec1a7f918f912aaee7726b62f0a3dc68d89daa9b8b54aa",
+  "bundle_bytes": 1048160,
+  "files": 28
+}

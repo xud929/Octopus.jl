@@ -1,0 +1,45 @@
+ERROR: LoadError: Some tests did not pass: 7 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:25
+Test Summary:                                                             | Pass  Total  Time
+MAD-X expression constants and powers match the independent source oracle |   49     49  1.5s
+MAD-X scalar conventions reach numeric fields and live native knobs: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:49
+  Expression: (getparam(resolve_knobs((line_entries((restored.lattices[1]).line))[3]), :kn))[3] == 64.0
+   Evaluated: 0.0 + (madx_98fe78eb0e0ddac0.a ^ 3.0) ^ 2.0 == 64.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(dir::String)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:49
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:26
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:26 [inlined]
+MAD-X scalar conventions reach numeric fields and live native knobs: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:52
+  Expression: (getparam(resolve_knobs((line_entries((restored.lattices[1]).line))[3]), :kn))[3] == 729.0
+   Evaluated: 0.0 + (madx_98fe78eb0e0ddac0.a ^ 3.0) ^ 2.0 == 729.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(dir::String)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:52
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:26
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_expressions.jl:26 [inlined]
+Test Summary:                                                       | Pass  Fail  Total   Time
+MAD-X scalar conventions reach numeric fields and live native knobs |    7     2      9  15.2s
+RNG of the outermost testset: Random.Xoshiro(0x4347692f48b6d0fa, 0xe66786891ff03c6a, 0xe09e8b163e54fab2, 0x1f74161d349c5253, 0x35c34f065076abf7)

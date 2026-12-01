@@ -189,12 +189,27 @@ end
     @test Set(k.kind for k in kinds) == Set([:observer, :action])
     # Every in-line hook entry type of the module (the structs carrying a
     # `hook_index`) is a row of the table: a new entry kind cannot stay out.
+    # Structural Tuple/NamedTuple aliases are not nominal entry declarations;
+    # a variable-length Tuple has no finite fieldnames to enumerate. Retain
+    # parametric nominal structs, whose declared fields are already definite.
+    function nominal_hook_entry(T)
+        U = T isa UnionAll ? Base.unwrap_unionall(T) : T
+        return U isa DataType && isstructtype(U) &&
+               !(U <: Tuple || U <: NamedTuple) && hasfield(U, :hook_index)
+    end
+    for T in (Tuple, Octopus._LongHostTuple, NamedTuple,
+              NamedTuple{(:hook_index,)}, NamedTuple{(:hook_index,),Tuple{Int}})
+        @test !nominal_hook_entry(T)
+    end
+    parametric_entries = Any[k.entry for k in kinds if k.entry isa UnionAll]
+    @test !isempty(parametric_entries)
+    @test all(T -> !isconcretetype(T) && nominal_hook_entry(T), parametric_entries)
+    @test all(k -> nominal_hook_entry(k.entry), kinds)
     entry_types = Set{Any}()
     for n in names(Octopus; all=true)
         isdefined(Octopus, n) || continue
         T = getfield(Octopus, n)
-        U = T isa UnionAll ? Base.unwrap_unionall(T) : T      # the entries are parametric
-        U isa DataType && isstructtype(U) && :hook_index in fieldnames(U) && push!(entry_types, T)
+        nominal_hook_entry(T) && push!(entry_types, T)
     end
     @test Set(Any[k.entry for k in kinds]) == entry_types
     never = AtTurns([500])

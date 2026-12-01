@@ -1,0 +1,65 @@
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:392
+  Expression: b.aperture <= 2.5 * max(a.aperture, 1)
+   Evaluated: 23888664 <= 1.511078e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:392 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:393
+  Expression: b.survey <= 2.5 * max(a.survey, 1)
+   Evaluated: 24055512 <= 1.532054e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:393 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:392
+  Expression: b.aperture <= 2.5 * max(a.aperture, 1)
+   Evaluated: 23974184 <= 1.545166e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:392 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large flat and owned binding preserves callback order and linear allocation: Test Failed at none:393
+  Expression: b.survey <= 2.5 * max(a.survey, 1)
+   Evaluated: 24325880 <= 1.56611e7
+
+Stacktrace:
+ [1] top-level scope
+   @ none:388
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:393 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                               | Pass  Fail  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   18     4     22  8.5s
+RNG of the outermost testset: Random.Xoshiro(0x49c165f47121faa7, 0x1cd128f00c9bed54, 0x41cd19873c9a2b04, 0x2be9f142edb733a6, 0x1c9bf93d45fb0341)
+FORMER BASE.MAP BINDING CONTROL FAILED AS EXPECTED
+Test Summary:                                                               | Pass  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   22     22  1.0s
+BIND-AFTER n=256 owned=false bytes=(aperture = 113304, survey = 174040)
+BIND-AFTER n=512 owned=false bytes=(aperture = 230168, survey = 350808)
+BIND-AFTER n=256 owned=true bytes=(aperture = 253800, survey = 341624)
+BIND-AFTER n=512 owned=true bytes=(aperture = 323928, survey = 683768)
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  1.8s
+BIND SOURCE CHECK PASS

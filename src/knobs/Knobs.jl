@@ -89,6 +89,11 @@ const _KNOB_OPERATORS = Dict{Symbol,Tuple{Function,UnitRange{Int}}}(
     :log => (log, 1:2),
     :log10 => (log10, 1:1),
     :sin => (sin, 1:1),
+    # Julia's normalized sinc and its stable first derivative. MAD-X
+    # RBEND chord-to-arc conversion needs the removable zero-angle limit;
+    # spelling sin(x)/x would lose it in a live geometry expression.
+    :sinc => (sinc, 1:1),
+    :cosc => (cosc, 1:1),
     :cos => (cos, 1:1),
     :tan => (tan, 1:1),
     :asin => (asin, 1:1),

@@ -1,0 +1,35 @@
+Large gather views preserve repeated-index particle stores: Test Failed at none:270
+  Expression: all((isequal(x, y) for (x, y) = zip(coordinate_arrays(rep), coordinate_arrays(reference))))
+
+Stacktrace:
+ [1] top-level scope
+   @ none:259
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:270 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large gather views preserve repeated-index particle stores: Test Failed at none:272
+  Expression: (only(plans)).values.strategy === :scalar_host
+   Evaluated: elementwise === scalar_host
+
+Stacktrace:
+ [1] top-level scope
+   @ none:259
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ none:272 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                              | Fail  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  5.0s
+RNG of the outermost testset: Random.Xoshiro(0x0d1abeda0a13e477, 0xe50794eda846a5f8, 0x7d2e9ad5fdb9b87a, 0x59e80b1f72b83d90, 0xa372d1ad1a921fb1)
+REPEATED-INDEX RED CONTROL FAILED AS EXPECTED
+CURRENT admitted (seconds = 0.029010402, bytes = 0, bytes_per_call = 0.0, seconds_per_call = 1.4505201e-7)
+CURRENT track (seconds = 0.18838889, bytes = 48000000, bytes_per_call = 240.0, seconds_per_call = 9.4194445e-7)
+CURRENT execute (seconds = 2.482768977, bytes = 3679984256, bytes_per_call = 18399.92128, seconds_per_call = 1.2413844885e-5)
+BASELINE admitted (seconds = 0.028653387, bytes = 0, bytes_per_call = 0.0, seconds_per_call = 1.4326693499999998e-7)
+BASELINE track (seconds = 0.188454631, bytes = 48000000, bytes_per_call = 240.0, seconds_per_call = 9.422731550000001e-7)
+BASELINE execute (seconds = 2.390025316, bytes = 3679984256, bytes_per_call = 18399.92128, seconds_per_call = 1.195012658e-5)

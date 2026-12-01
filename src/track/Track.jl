@@ -1,5 +1,32 @@
 export AbstractTrackOp, TrackingContext, with_turn, with_index_offset, track_particle
 
+# A private compiler-work bound shared by host bookkeeping, tracking and
+# analysis. Small lines retain their unrolled/fused implementations; a full
+# machine uses bounded host kernels. See docs/design/large_lattice_execution.md.
+const _HOST_FUSION_LIMIT = 128
+const _LongHostTuple = Tuple{ntuple(_ -> Any, _HOST_FUSION_LIMIT + 1)...,Vararg{Any}}
+
+# Ordinary iteration boxes a heterogeneous isbits tuple at every step. This
+# host-only short-circuit walk keeps large admission/constructor scans linear.
+Base.@nospecializeinfer function _any_host_bounded(predicate, @nospecialize(entries::Tuple))
+	Base.@noinline
+	for i in 1:length(entries)
+		predicate(getfield(entries, i)) && return true
+	end
+	return false
+end
+
+@inline _map_tuple_bounded(mapper::F, entries::Tuple) where {F} = map(mapper, entries)
+Base.@nospecializeinfer function _map_tuple_bounded(mapper::F,
+		@nospecialize(entries::_LongHostTuple)) where {F}
+	Base.@noinline
+	mapped = Vector{Any}(undef, length(entries))
+	for i in 1:length(entries)
+		mapped[i] = mapper(getfield(entries, i))
+	end
+	return Tuple(mapped)
+end
+
 """
     TrackingContext(; turn=0, seed=global_rng_seed(),
                     rng_method=global_rng_method_code(), index_offset=0)
@@ -64,6 +91,8 @@ abstract type AbstractTrackOp end
 _requires_tracking_task(::Any) = false
 _requires_tracking_task(spec::AbstractElementSpec) = _requires_tracking_task(typeof(spec))
 _requires_tracking_task(elems::Tuple) = any(_requires_tracking_task, elems)
+Base.@nospecializeinfer _requires_tracking_task(@nospecialize(elems::_LongHostTuple)) =
+	_any_host_bounded(_requires_tracking_task, elems)
 
 """
     _required_beam_eltype(op) -> Union{Nothing,Type}

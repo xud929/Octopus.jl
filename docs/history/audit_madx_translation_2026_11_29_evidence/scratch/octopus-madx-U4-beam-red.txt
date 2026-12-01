@@ -1,0 +1,41 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:19
+MAD-X reference: defaults and current energy spelling: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:19
+  Got exception outside of a @test
+  /tmp/jl_iOHrNW/beam.madx:1:1: BEAM is required; the reference particle is never inferred from a filename
+  Stacktrace:
+    [1] _madx_error(p::MADXSourceLocation, message::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:35
+    [2] _madx_reference(p::Octopus._MADXProgram)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:41
+    [3] translate_madx(path::String; output::Nothing, sequence::Nothing, namespace::Nothing, nst::Int64, integrator_order::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:657
+    [4] translate_madx
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:630 [inlined]
+    [5] (::var"#_madxref_case##0#_madxref_case##1"{var"#8#9", String})(dir::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:8
+    [6] mktempdir(fn::var"#_madxref_case##0#_madxref_case##1"{var"#8#9", String}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+    [7] mktempdir (repeats 2 times)
+      @ ./file.jl:932 [inlined]
+    [8] _madxref_case(action::var"#8#9", source::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5
+    [9] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:20
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [11] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:20 [inlined]
+   [12] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [13] top-level scope
+      @ none:1
+   [14] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [15] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:283
+   [16] _start()
+      @ Base ./client.jl:550
+Test Summary:                                         | Error  Total  Time
+MAD-X reference: defaults and current energy spelling |     1      1  5.6s
+RNG of the outermost testset: Random.Xoshiro(0xdc9a618d83d6c282, 0xc5a8d0533a6b09fb, 0x7b503c044bf22936, 0xb887d5c760e62e50, 0xa1dcd710551df2b1)

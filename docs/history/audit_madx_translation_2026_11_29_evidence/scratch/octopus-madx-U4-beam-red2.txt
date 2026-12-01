@@ -1,0 +1,313 @@
+ERROR: LoadError: Some tests did not pass: 3 passed, 6 failed, 3 errored, 0 broken.
+in expression starting at /tmp/octopus-madx-U4-beam-old.jl:25
+MAD-X reference: defaults and current energy spelling: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:19
+  Got exception outside of a @test
+  /tmp/jl_2xaONZ/beam.madx:1:1: BEAM is required; the reference particle is never inferred from a filename
+  Stacktrace:
+    [1] _madx_error(p::MADXSourceLocation, message::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:35
+    [2] _madx_reference(p::Octopus._MADXProgram)
+      @ Octopus /tmp/octopus-madx-U4-beam-old.jl:6
+    [3] translate_madx(path::String; output::Nothing, sequence::Nothing, namespace::Nothing, nst::Int64, integrator_order::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:765
+    [4] translate_madx
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:738 [inlined]
+    [5] (::var"#3#4"{String, var"#11#12", String})(dir::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:8
+    [6] mktempdir(fn::var"#3#4"{String, var"#11#12", String}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+    [7] mktempdir(fn::Function, parent::String)
+      @ Base.Filesystem ./file.jl:932
+    [8] mktempdir
+      @ ./file.jl:932 [inlined]
+    [9] #_madxref_case#1
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+   [10] _madxref_case(action::Function, source::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+   [11] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:20
+   [12] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [13] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:20 [inlined]
+   [14] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [15] top-level scope
+      @ /tmp/octopus-madx-U4-beam-old.jl:26
+   [16] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [17] macro expansion
+      @ /tmp/octopus-madx-U4-beam-old.jl:26 [inlined]
+   [18] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [19] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [20] _start()
+      @ Base ./client.jl:550
+MAD-X reference: source species and signed charge: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:48
+  Expression: t.lattice.reference.mc2 == 9.3827208816e8
+   Evaluated: 2.0e9 == 9.3827208816e8
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#35#36")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:48
+  [3] (::var"#3#4"{String, var"#35#36", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#35#36", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47 [inlined]
+MAD-X reference: source species and signed charge: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:49
+  Expression: t.lattice.reference.charge == 1
+   Evaluated: 2.0 == 1
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#35#36")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:49
+  [3] (::var"#3#4"{String, var"#35#36", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#35#36", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47 [inlined]
+MAD-X reference: source species and signed charge: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:50
+  Expression: count((d->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:50 =#
+                d.code == :ignored_beam_attribute
+            end), t.diagnostics) == 2
+   Evaluated: 0 == 2
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#35#36")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:50
+  [3] (::var"#3#4"{String, var"#35#36", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#35#36", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47 [inlined]
+MAD-X reference: source species and signed charge: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:55
+  Expression: ≈(t.lattice.reference.E0, 3.1433031211482177e9, rtol = 2.0e-16)
+   Evaluated: 3.0000000435199876e9 ≈ 3.1433031211482177e9 (rtol=2.0e-16)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#39#40")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:55
+  [3] (::var"#3#4"{String, var"#39#40", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#39#40", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:52 [inlined]
+MAD-X reference: source species and signed charge: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:46
+  Got exception outside of a @test
+  /tmp/jl_YUmECA/beam.madx:1:23: BEAM requires energy, pc, or gamma
+  Stacktrace:
+    [1] _madx_error(p::MADXSourceLocation, message::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:35
+    [2] _madx_reference(p::Octopus._MADXProgram)
+      @ Octopus /tmp/octopus-madx-U4-beam-old.jl:22
+    [3] translate_madx(path::String; output::Nothing, sequence::Nothing, namespace::Nothing, nst::Int64, integrator_order::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:765
+    [4] translate_madx
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:738 [inlined]
+    [5] (::var"#3#4"{String, var"#41#42", String})(dir::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:8
+    [6] mktempdir(fn::var"#3#4"{String, var"#41#42", String}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+    [7] mktempdir(fn::Function, parent::String)
+      @ Base.Filesystem ./file.jl:932
+    [8] mktempdir
+      @ ./file.jl:932 [inlined]
+    [9] #_madxref_case#1
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+   [10] _madxref_case(action::Function, source::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+   [11] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:47
+   [12] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [13] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:57 [inlined]
+   [14] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [15] top-level scope
+      @ /tmp/octopus-madx-U4-beam-old.jl:26
+   [16] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [17] macro expansion
+      @ /tmp/octopus-madx-U4-beam-old.jl:26 [inlined]
+   [18] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [19] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [20] _start()
+      @ Base ./client.jl:550
+MAD-X reference: source snapshots, native output and refusals: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:97
+  Expression: t.lattice.reference.E0 == 3.0e9
+   Evaluated: 4.0e9 == 3.0e9
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#68#69")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:97
+  [3] (::var"#3#4"{String, var"#68#69", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#68#69", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:96
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:96 [inlined]
+MAD-X reference: source snapshots, native output and refusals: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:98
+  Expression: any((d->begin
+            #= /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:98 =#
+            d.code == :frozen_beam_reference
+        end), t.diagnostics)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#68#69")(t::MADXTranslation)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:98
+  [3] (::var"#3#4"{String, var"#68#69", String})(dir::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:10
+  [4] mktempdir(fn::var"#3#4"{String, var"#68#69", String}, parent::String; prefix::String)
+    @ Base.Filesystem ./file.jl:936
+  [5] mktempdir(fn::Function, parent::String)
+    @ Base.Filesystem ./file.jl:932
+  [6] mktempdir
+    @ ./file.jl:932 [inlined]
+  [7] #_madxref_case#1
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+  [8] _madxref_case(action::Function, source::String)
+    @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:4
+  [9] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:96
+ [10] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [11] macro expansion
+    @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:96 [inlined]
+MAD-X reference: source snapshots, native output and refusals: Error During Test at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:95
+  Got exception outside of a @test
+  /tmp/jl_4TLdNz/beam.madx:1:28: undefined MAD-X attribute beam->energy
+  Stacktrace:
+    [1] _madx_error(p::MADXSourceLocation, message::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:35
+    [2] _madx_value(p::Octopus._MADXProgram, x::Octopus._MADXAttribute, loc::MADXSourceLocation, stack::Vector{String})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:332
+    [3] _madx_value
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:304 [inlined]
+    [4] _madx_binding(p::Octopus._MADXProgram, tokens::Vector{Octopus._MADXToken}, deferred::Bool, loc::MADXSourceLocation)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:351
+    [5] _madx_statement!(p::Octopus._MADXProgram, ts::Vector{Octopus._MADXToken})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:512
+    [6] _madx_read!(p::Octopus._MADXProgram, path::String, loc::MADXSourceLocation)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_parser.jl:579
+    [7] translate_madx(path::String; output::Nothing, sequence::Nothing, namespace::Nothing, nst::Int64, integrator_order::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:744
+    [8] translate_madx
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/madx_translate.jl:738 [inlined]
+    [9] (::var"#3#4"{String, var"#72#73", String})(dir::String)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:8
+   [10] mktempdir(fn::var"#3#4"{String, var"#72#73", String}, parent::String; prefix::String)
+      @ Base.Filesystem ./file.jl:936
+   [11] mktempdir(fn::Function, parent::String)
+      @ Base.Filesystem ./file.jl:932
+   [12] mktempdir
+      @ ./file.jl:932 [inlined]
+   [13] #_madxref_case#1
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:5 [inlined]
+   [14] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:96
+   [15] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [16] macro expansion
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/madx_reference.jl:102 [inlined]
+   [17] include(mapexpr::Function, mod::Module, _path::String)
+      @ Base ./Base.jl:307
+   [18] top-level scope
+      @ /tmp/octopus-madx-U4-beam-old.jl:26
+   [19] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [20] macro expansion
+      @ /tmp/octopus-madx-U4-beam-old.jl:26 [inlined]
+   [21] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [22] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [23] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                   | Pass  Fail  Error  Total  Time
+U4 historical BEAM regression                                   |    3     6      3     12  9.8s
+  MAD-X reference: defaults and current energy spelling         |                 1      1  6.2s
+  MAD-X reference: source species and signed charge             |    2     4      1      7  2.8s
+  MAD-X reference: source snapshots, native output and refusals |    1     2      1      4  0.5s
+RNG of the outermost testset: Random.Xoshiro(0x4739082df216c9f2, 0x3fa71bd8a7a061d0, 0x625260a8917beab5, 0xfef9a57a3b2a4a40, 0xea9dc55a5e8b8cab)

@@ -1,0 +1,11 @@
+hsr_09 physical_tunes=Float64[] transverse_reason=none
+members=[1, 2] eigen=ComplexF64[1.0 + 0.0im, 1.0 + 0.0im] class=unit_eigenvalue reason=unit_eigenvalue
+members=[3, 6] eigen=ComplexF64[0.7676048248081707 + 0.6409234220491945im] class=definite reason=none
+members=[4] eigen=ComplexF64[-0.0854725345486986 + 0.0im] class=unstable reason=unstable_spectrum
+members=[5] eigen=ComplexF64[-11.69966475522973 + 0.0im] class=unstable reason=unstable_spectrum
+hsr_10 physical_tunes=Float64[] transverse_reason=none
+members=[1] eigen=ComplexF64[0.30504242894054223 + 0.0im] class=unstable reason=unstable_spectrum
+members=[2, 3] eigen=ComplexF64[1.0 + 0.0im, 1.0 + 0.0im] class=unit_eigenvalue reason=unit_eigenvalue
+members=[4] eigen=ComplexF64[3.2782324854717624 + 0.0im] class=unstable reason=unstable_spectrum
+members=[5] eigen=ComplexF64[-0.09796310759535057 + 0.0im] class=unstable reason=unstable_spectrum
+members=[6] eigen=ComplexF64[-10.207924437543054 + 0.0im] class=unstable reason=unstable_spectrum

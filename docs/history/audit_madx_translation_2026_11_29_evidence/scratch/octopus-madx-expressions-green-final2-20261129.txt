@@ -1,0 +1,4 @@
+Test Summary:                                                             | Pass  Total  Time
+MAD-X expression constants and powers match the independent source oracle |   49     49  1.5s
+Test Summary:                                                       | Pass  Total   Time
+MAD-X scalar conventions reach numeric fields and live native knobs |    9      9  11.8s

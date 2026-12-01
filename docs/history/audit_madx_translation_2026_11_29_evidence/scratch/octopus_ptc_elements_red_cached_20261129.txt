@@ -1,0 +1,41 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:1
+PTC finite-length element constructors exist: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:2
+  Expression: isdefined(Octopus, :CorrectorSpec)
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:2 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+PTC finite-length element constructors exist: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:3
+  Expression: isdefined(Octopus, :RFCavitySpec)
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:3 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+PTC finite-length element constructors exist: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:4
+  Expression: isdefined(Octopus, :CrabCavitySpec)
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/ptc_elements.jl:4 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                | Fail  Total  Time
+PTC finite-length element constructors exist |    3      3  1.3s
+RNG of the outermost testset: Random.Xoshiro(0xa2dd0ee127ed486a, 0xbdc4045262e45749, 0x97cfde0eb1ca9f6c, 0xcf105f974886a4ce, 0x7cab0f44c53ded03)

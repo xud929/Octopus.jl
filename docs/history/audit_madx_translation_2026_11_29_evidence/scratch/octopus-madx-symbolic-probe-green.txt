@@ -1,0 +1,3 @@
+SYMBOLIC sinc sinc(var"mdx_symbolic.x")
+SYMBOLIC cosc cosc(var"mdx_symbolic.x")
+MADX_SINC_SYMBOLIC_PASS

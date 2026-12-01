@@ -1,0 +1,11 @@
+{
+  "started_utc": "2026-11-30T10:19:43.294133+00:00",
+  "pid": 1876384,
+  "command": [
+    "/opt/anaconda3_2024_02/bin/python3",
+    "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/audit_madx_translation_2026_11_29_evidence/run_full_gate.py",
+    "gate_04"
+  ],
+  "detached_session": true,
+  "purpose": "allow the full gate to exceed the attached tool process lifetime"
+}

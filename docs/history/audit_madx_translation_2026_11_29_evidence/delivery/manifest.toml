@@ -1,0 +1,141 @@
+description = "Editable native Octopus Julia lattices and source-located translation diagnostics. MATCH, SURVEY and TWISS workflows were not executed or translated."
+format_version = 1
+generated_at_utc = "2026-11-30T02:47:55Z"
+rejected_source_count = 1
+translated_count = 12
+usage = "julia --project=/path/to/Octopus -e 'machine = include(\"esr.jl\"); lattice = only(machine.lattices)'"
+
+[[original_inputs]]
+path = "/cfs/ad/dxu/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq"
+sha256 = "0c984b69d3b74c390d76cdccd0c92afe0ee2a10a7b4408e19e5c2d4a9ac285f3"
+[[original_inputs]]
+path = "/cfs/ad/dxu/Downloads/261129/EIC-HSR-main.zip"
+sha256 = "4de73a899c65c6ce72cd51012567c14f4da013b98121e345cc75ddf7eb88fb08"
+
+[[outputs]]
+circumference_m = 3834.0041609160494
+diagnostics_file = "esr.toml"
+diagnostics_sha256 = "52acdaf4d29d94f7c45e897b5e9eb902f335e6eece7f1d30abf61ff509213470"
+input = "/cfs/ad/dxu/Downloads/261129/esr-main-10GeV-HSR275-1IP.seq"
+julia_file = "esr.jl"
+julia_sha256 = "fd917d01f92deba395acbb55d79a9af624b1e40289570b7b94a8d9b6b35cbc2d"
+native_placements = 5446
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/au-inj.toml"
+diagnostics_sha256 = "bbe65017c9ab7278d01ef86d125f56c0071961d50fdb51f5ba36d9d7cf2bad37"
+input = "EIC-HSR-main/hi-2s/au-inj/hsr.madx"
+julia_file = "hsr/hi-2s/au-inj.jl"
+julia_sha256 = "be34ec9db5133f02e6495d3474d7c9204f91257142ee6591a56284cc3a7c83c2"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hiacc-100-10.toml"
+diagnostics_sha256 = "775a3dd365cc65e0b2b936574ca02b9c356bc13e3598df8ceb87114ed0d48be9"
+input = "EIC-HSR-main/hi-2s/p-hiacc-100-10/hsr.madx"
+julia_file = "hsr/hi-2s/p-hiacc-100-10.jl"
+julia_sha256 = "c8b432439e8467ea4c78c2fb4e224d7b3127fcaa5207572bb84f3ba5dae8c9c3"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hiacc-275-10.toml"
+diagnostics_sha256 = "a947409d2b72285f328092a2ec3a2ab9fde411deccd08be7cc3ea366dd45ee25"
+input = "EIC-HSR-main/hi-2s/p-hiacc-275-10/hsr.madx"
+julia_file = "hsr/hi-2s/p-hiacc-275-10.jl"
+julia_sha256 = "dd698c9fa41522b02b2ddf5c98abd720e403f3b82b03ac414a7ba491c999ff4a"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hidiv-100-05.toml"
+diagnostics_sha256 = "e929382a5c3b19a81891059ed0a0a125b06893af08bc18e54f732682f23e340a"
+input = "EIC-HSR-main/hi-2s/p-hidiv-100-05/hsr.madx"
+julia_file = "hsr/hi-2s/p-hidiv-100-05.jl"
+julia_sha256 = "1fd0347a3aa35431e0e7f74d79e7c0d3c4e0644787c87411e2aeefa88f72428e"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hidiv-100-10.toml"
+diagnostics_sha256 = "8ffb44dd1af227f0e77dd4c583c54a8a4b9c9b45858abf642a0c772ac435718b"
+input = "EIC-HSR-main/hi-2s/p-hidiv-100-10/hsr.madx"
+julia_file = "hsr/hi-2s/p-hidiv-100-10.jl"
+julia_sha256 = "99f74b5c0fb00dbc2978c64b70e235119dd39b8612ca449570ae23e0fad93d5a"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hidiv-275-10.toml"
+diagnostics_sha256 = "9f7f65c2b2568738eda816a2b0a82551f8ac39299bb7e56e2a59775a85b26f3f"
+input = "EIC-HSR-main/hi-2s/p-hidiv-275-10/hsr.madx"
+julia_file = "hsr/hi-2s/p-hidiv-275-10.jl"
+julia_sha256 = "5ff8658c5ec9dc0a8b254407997105e1c7c509320f68659e3858444386449dfc"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-hidiv-275-18.toml"
+diagnostics_sha256 = "52d67d91038c1a0044fb85e1b3f723cb6f7ab0655ac8a67207f264d0e0a5e26f"
+input = "EIC-HSR-main/hi-2s/p-hidiv-275-18/hsr.madx"
+julia_file = "hsr/hi-2s/p-hidiv-275-18.jl"
+julia_sha256 = "42b944af61050c32cf76cea8742ffd254da95191173f247ed55c669a7753671e"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.8442061481564
+diagnostics_file = "hsr/hi-2s/p-inj.toml"
+diagnostics_sha256 = "9658f92afb33b37073fbc84e4b750f0e608d1463b0f0f07810dd174da9cd3842"
+input = "EIC-HSR-main/hi-2s/p-inj/hsr.madx"
+julia_file = "hsr/hi-2s/p-inj.jl"
+julia_sha256 = "38b03b0640bf1d6683536ea246c2b7cd39e457f0e192247dea8db79942aeb264"
+native_placements = 4705
+status = "translated"
+[[outputs]]
+circumference_m = 3833.7878443298437
+diagnostics_file = "hsr/hi-8s-2c/275-10-collision.toml"
+diagnostics_sha256 = "ea6c40630103c6758a666b7fc7797a60bdfc36f9d2f40d5e18afe4d20079cd35"
+input = "EIC-HSR-main/hi-8s-2c/275-10-collision/hsr.madx"
+julia_file = "hsr/hi-8s-2c/275-10-collision.jl"
+julia_sha256 = "a8d0b7876e7ade0f46f8b4737d091280b2756875cc8c0bcbbfb99ebd7c7dc15e"
+native_placements = 4469
+status = "translated"
+[[outputs]]
+circumference_m = 3833.7878443298437
+diagnostics_file = "hsr/hi-8s-2c/au-inj.toml"
+diagnostics_sha256 = "d42ccf46f6cf16a8ef4c5531e13818850898f20ff56ddd1b204e5c7ee80623f1"
+input = "EIC-HSR-main/hi-8s-2c/au-inj/hsr.madx"
+julia_file = "hsr/hi-8s-2c/au-inj.jl"
+julia_sha256 = "6dbe50059ba2dd04afc3b8e59c8b5db79cb7e1bcba2bdd4b9f40c326c204e01b"
+native_placements = 4469
+status = "translated"
+[[outputs]]
+circumference_m = 3833.7878443298437
+diagnostics_file = "hsr/hi-8s-2c/p-inj.toml"
+diagnostics_sha256 = "f7e2d89ff3d9fcab4571fa27b9d37651dcef87258eda53ce858207a290b82c64"
+input = "EIC-HSR-main/hi-8s-2c/p-inj/hsr.madx"
+julia_file = "hsr/hi-8s-2c/p-inj.jl"
+julia_sha256 = "8c017ba2997bf8a9ef833ff19438351963c52e2ee6156d9066c4799e49188389"
+native_placements = 4469
+status = "translated"
+[[outputs]]
+error_receipt = "invalid/hsr_lo-8s-2s_041-05-collision.toml"
+error_receipt_sha256 = "6435708ab4e3c3b6b664f6eb6ea5868eca34633d6ce92296cfc114d4e43f4794"
+input = "EIC-HSR-main/lo-8s-2s/041-05-collision/hsr.madx"
+status = "source_error"
+
+[ptc_reference_table]
+path = "validation/reference/madx_translation_ptc_5.09.03.toml"
+sha256 = "41fa8bf8a5f8b81128a6a36e6792833d73eb2b9a0264c221303e8da836fc100c"
+
+[[translator_sources]]
+path = "src/lattice/madx_parser.jl"
+sha256 = "fced3ef7ad7eebbb5d7bdd2048a49c008e06613836fb18f7661910c7353bff26"
+[[translator_sources]]
+path = "src/lattice/madx_translate.jl"
+sha256 = "ee8b45d01fcf383ebf4e218dbddd3411ee25e83d6c17bf50c6dd5fe8218bbf02"
+[[translator_sources]]
+path = "src/elements/ptc_finite_length.jl"
+sha256 = "f97b72d7ebb06364364be9299716efe8ef4360898747441c4dfbc857251ad0e7"

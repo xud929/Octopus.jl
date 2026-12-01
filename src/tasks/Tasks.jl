@@ -871,6 +871,13 @@ end
 # elements.
 _collect_spec_s!(out, elements::Tuple, s, K::Val) =
     (foreach(e -> _collect_spec_s!(out, e, s, K), elements); out)
+Base.@nospecializeinfer function _collect_spec_s!(out, @nospecialize(elements::_LongHostTuple), s, K::Val)
+    Base.@noinline
+    for i in 1:length(elements)
+        _collect_spec_s!(out, getfield(elements, i), s, K)
+    end
+    return out
+end
 _collect_spec_s!(out, elements::AbstractVector, s, K::Val) =
     (foreach(e -> _collect_spec_s!(out, e, s, K), elements); out)
 _collect_spec_s!(out, element::ElementSpec{:line}, s, K::Val) =
@@ -1233,6 +1240,11 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
         empty!(task.turn_times)
         sizehint!(task.turn_times, nturns)
     end
+    # Capturing a whole machine tuple in the policy/shard closures makes their
+    # types machine-sized and defeats the tracking kernel's own host barrier.
+    # Small lines keep the original capture and allocation path.
+    captured_elems = _capture_tracking_runtime(runtime_elems)
+    captured_entries = _capture_tracking_entries(runtime_entries, captured_elems)
     result = try
         _with_resolved_policy(active) do
             # The divided-run refusal FIRST, before either receipt: it reads
@@ -1241,7 +1253,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             # receipts, inside `_execute_tracking_task!`, before; 2026-10-13
             # neighbour audit, U1-5). Every rank reads the same data and throws
             # alike, ahead of the shard collective below.
-            _reject_unsharded_tracking_features(task, runtime_entries)
+            _reject_unsharded_tracking_features(task, _read_tracking_runtime(captured_entries))
             # The turn-modulation entries of the compiled line: one walk, two
             # consumers, the artifact's /turn_modulation group and the
             # `:turn_modulation` receipt (docs/design/turn_modulation.md D7,
@@ -1252,18 +1264,18 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             # (`_record_tracking_receipts!`; they sat here, ahead of all but
             # the divided-run refusal, until the 2026-10-16 neighbour audit,
             # U3-6).
-            prov = _turn_modulation_entries(runtime_elems, 1)
+            prov = _turn_modulation_entries(_read_tracking_runtime(captured_elems), 1)
             # Once per call, inside the policy scope: deriving the shard is a
             # collective, and every fold inside the run reads it from here
             # instead of paying for its own.
             _with_shard(rep, _mp_resolve_shard(length(rep))) do
-                tune_state = _prepare_particle_tunes!(task, rep, runtime_entries)
-                reset_state = _prepare_phase_space_reset!(task, rep, runtime_entries; turns=nturns)
+                tune_state = _prepare_particle_tunes!(task, rep, _read_tracking_runtime(captured_entries))
+                reset_state = _prepare_phase_space_reset!(task, rep, _read_tracking_runtime(captured_entries); turns=nturns)
                 reset_state === nothing || (reset_state.running = true)
                 tune_state === nothing || (tune_state.running = true)
                 try
                     _execute_tracking_task!(
-                        task, rep, runtime_entries, runtime_elems, nturns, first_turn, policy;
+                        task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
                         turn_modulation=prov)
                 finally
                     reset_state === nothing || (reset_state.running = false)
@@ -1652,6 +1664,10 @@ end
 function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                                  turns::Int, first_turn::Int64, policy;
                                  turn_modulation::AbstractVector=Any[])
+    # Large captures enter as Ref{Any}; reading here bounds this function's
+    # specialization while small tuples retain their original concrete route.
+    runtime_entries = _read_tracking_runtime(runtime_entries)
+    runtime_elems = _read_tracking_runtime(runtime_elems)
     # `_reject_unsharded_tracking_features` ran in `execute!` (U1-5); the fast
     # loop has no refusal of its own, so the receipts come right before it.
     if _fast_tracking_path(task, runtime_entries)
@@ -2059,6 +2075,10 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
                                        base_ctx::TrackingContext,
                                        record::Bool, times::Vector{Float64},
                                        backend)
+    if length(runtime_elems) > _HOST_FUSION_LIMIT
+        return _execute_large_tracking_turns!(rep, runtime_elems, turns,
+            first_turn, policy, base_ctx, record, times, backend)
+    end
     _open_turn_boundary(record, backend)
     for offset in 0:(turns - 1)
         turn = first_turn + offset
@@ -2070,6 +2090,32 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
         # plain hook, never the recording one: this loop is taken only without
         # an artifact (see the predicate in `_execute_tracking_task!`), so there
         # is no series to record here and the general loop owns the recorder.
+        runtime_elems = update_line(runtime_elems, ctx)
+        track!(rep, runtime_elems, 1, policy, ctx)
+        _stamp_turn!(record, times, t0, backend)
+    end
+    return nothing
+end
+
+@inline function _capture_tracking_runtime(entries)
+    return _host_fusion_large(typeof(entries)) ? _capture_large_tracking_runtime(entries) : entries
+end
+Base.@nospecializeinfer _capture_tracking_runtime(@nospecialize(entries::_LongHostTuple)) = Ref{Any}(entries)
+Base.@nospecializeinfer _capture_large_tracking_runtime(@nospecialize(entries)) = Ref{Any}(entries)
+@inline _capture_tracking_entries(entries, captured_elems) = _capture_tracking_runtime(entries)
+Base.@nospecializeinfer _capture_tracking_entries(@nospecialize(entries), ::Base.RefValue{Any}) =
+    _capture_large_tracking_runtime(entries)
+_read_tracking_runtime(entries) = entries
+_read_tracking_runtime(entries::Base.RefValue{Any}) = entries[]
+
+Base.@nospecializeinfer function _execute_large_tracking_turns!(rep, @nospecialize(runtime_elems),
+        turns::Int, first_turn::Int64, policy, base_ctx::TrackingContext,
+        record::Bool, times::Vector{Float64}, backend)
+    _open_turn_boundary(record, backend)
+    for offset in 0:(turns - 1)
+        turn = first_turn + offset
+        t0 = record ? time_ns() : UInt64(0)
+        ctx = with_turn(base_ctx, turn)
         runtime_elems = update_line(runtime_elems, ctx)
         track!(rep, runtime_elems, 1, policy, ctx)
         _stamp_turn!(record, times, t0, backend)
@@ -2450,7 +2496,7 @@ _bind_apertures(entries::Tuple, ::Nothing) = entries
 
 function _bind_apertures(entries::Tuple, record)
     id = Ref(0)
-    bound = map(entry -> _bind_aperture_entry(entry, record, id), entries)
+    bound = _map_tuple_bounded(entry -> _bind_aperture_entry(entry, record, id), entries)
     # `counts` was sized by `_aperture_specs` over the user's element structure;
     # the ids were just assigned over the compiled runtime line. If the two
     # walkers ever disagree again on what a container is, fail here on the
@@ -2492,7 +2538,7 @@ _bind_aperture_entry(entry, record, id) = entry
 _aperture_rebind(op, record, id) = op
 _aperture_rebind(op::Aperture, record, id) = _attach_loss_record(op, record, id[] += 1)
 _aperture_rebind(op::CompositeLine, record, id) =
-    CompositeLine(map(o -> _aperture_rebind(o, record, id), op.ops))
+    CompositeLine(_map_tuple_bounded(o -> _aperture_rebind(o, record, id), op.ops))
 _aperture_rebind(op::MisalignedElement, record, id) =
     MisalignedElement(_aperture_rebind(op.inner, record, id), op.qin, op.oin, op.qout, op.oout)
 _aperture_rebind(op::RefTilted, record, id) =
@@ -2515,8 +2561,8 @@ The spec-side walk (`_collect_spec_s!`, the same traversal the aperture arc
 positions use) yields each cavity's kick position `s_entry + L/2` and the
 line's total arc length; the difference form `ds_turn` — arc from the
 previous kick, wrapping the turn — is what the slip-corrected kick consumes,
-so no `turn·C`-sized number is ever formed. Lines without a cavity return
-untouched, so no other task pays anything.
+so no `turn·C`-sized number is ever formed. The runtime side is always visited
+to detect runtime-only cavities, including when the source-side count is zero.
 
 The count check mirrors `_bind_apertures`. Both sides descend a line that
 compiles whole (the spec walk since 2026-10-18, U2-5; until then it stopped
@@ -2547,7 +2593,7 @@ function _bind_survey(entries::Tuple, elements)
     _collect_spec_s!(accs, elements, Ref(0.0), Val(:thin_accelerating_cavity))
     id = Ref(0)
     acc_id = Ref(0)
-    bound = map(entry -> _bind_survey_entry(entry, kicks, ds, ents, total, id,
+    bound = _map_tuple_bounded(entry -> _bind_survey_entry(entry, kicks, ds, ents, total, id,
                                             acc_id),
                 entries)
     id[] == n || error(
@@ -2602,7 +2648,7 @@ function _survey_rebind(op::ThinRFCavity, kicks, ds, ents, total, id, acc_id)
     return _attach_survey(op, ds[i], k)
 end
 _survey_rebind(op::CompositeLine, kicks, ds, ents, total, id, acc_id) =
-    CompositeLine(map(o -> _survey_rebind(o, kicks, ds, ents, total, id, acc_id),
+    CompositeLine(_map_tuple_bounded(o -> _survey_rebind(o, kicks, ds, ents, total, id, acc_id),
                       op.ops))
 _survey_rebind(op::MisalignedElement, kicks, ds, ents, total, id, acc_id) =
     MisalignedElement(_survey_rebind(op.inner, kicks, ds, ents, total, id, acc_id),

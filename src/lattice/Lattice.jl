@@ -778,6 +778,7 @@ end
 Base.eltype(lattice::Lattice) = getfield(lattice, :eltype)
 line_entries(lattice::Lattice) = line_entries(getfield(lattice, :line))
 s_positions(lattice::Lattice) = s_positions(getfield(lattice, :line))
+survey(lattice::Lattice) = survey(getfield(lattice, :line))
 find_entries(lattice::Lattice, sel) = find_entries(getfield(lattice, :line), sel)
 knob_report(lattice::Lattice; kwargs...) = knob_report(getfield(lattice, :line); kwargs...)
 

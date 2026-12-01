@@ -1,0 +1,7 @@
+PTC-DEVICE-IR corrector Float32 validated bytes=8763
+PTC-DEVICE-IR corrector Float64 validated bytes=11000
+PTC-DEVICE-IR rf_cavity Float32 validated bytes=28815
+PTC-DEVICE-IR rf_cavity Float64 validated bytes=30419
+PTC-DEVICE-IR crab_cavity Float32 validated bytes=31361
+PTC-DEVICE-IR crab_cavity Float64 validated bytes=35268
+PTC-DEVICE-IR PASS jobs=6 offline=true gpu_execution=false target=sm_80 ptx=8.0

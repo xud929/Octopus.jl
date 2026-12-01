@@ -246,6 +246,13 @@ line = (
     HKickerSpec(hkick=1.0e-4),
     VKickerSpec(vkick=1.0e-4),
     KickerSpec(hkick=1.0e-4, vkick=-5.0e-5),
+    # Distributed field maps: finite length and active fields make their
+    # integration stages and the coupled crab longitudinal kick observable.
+    CorrectorSpec(L=0.23, hkick=1.0e-4, vkick=-5.0e-5, nst=2),
+    RFCavitySpec(L=0.31, frequency=197.0e6, strength=1.0e-4,
+                 beta0=0.999, phase=0.17, nst=2),
+    CrabCavitySpec(L=0.29, frequency=197.0e6, strengthX=1.0e-5,
+                   strengthY=-3.0e-6, beta0=0.999, phase=-0.13, nst=2),
     ApertureSpec(shape=:ellipse, x_limit=1.0, y_limit=1.0),
 )
 

@@ -285,6 +285,30 @@ Procedures, one per task class, routed from the Task Routing table in
   embedding in the run artifact, the additive compatibility rule, the
   staging, the measurements behind it, and what is deliberately not now
   (filling patterns, collision-owned boosts, translators).
+- [`madx_translation_campaign.md`](design/madx_translation_campaign.md) —
+  the standalone MAD-X importer campaign: native Julia output, PTC-consistent
+  finite-length fields, explicit untranslated command diagnostics, seeded
+  convention validation and the integration acceptance criteria.
+- [`madx_translation.md`](design/madx_translation.md) — safe standalone
+  parsing and dependency resolution, physical parameter conversion, live
+  knobs and native Julia emission, with source-located diagnostics for
+  recognized computations that are not translated.
+- [`madx_ptc_validation.md`](design/madx_ptc_validation.md) — independent
+  version-pinned PTC oracle, original ESR/HSR and seeded active-field cases,
+  survey/tracking/Twiss comparison layers and deliberate conversion defects.
+- [`madx_reference_translation.md`](design/madx_reference_translation.md) —
+  source-backed BEAM defaults, reference-key precedence, species presets,
+  positive rigidity and execution-time snapshots, with explicit unsupported
+  sequence-qualified and run-distribution behavior.
+- [`madx_expression_semantics.md`](design/madx_expression_semantics.md) —
+  source-verified scalar constants, left-associated MAD-X powers and safe
+  function forms, with an independently regenerated expression reference.
+- [`madx_translation_review.md`](design/madx_translation_review.md) —
+  the independent integration and neighbour-review scope for source semantics,
+  live parameter conversions, reference handling and validation instruments.
+- [`large_lattice_execution.md`](design/large_lattice_execution.md) —
+  bounded compiler work for large lattice execution and linearization,
+  preserving element order, policy/context semantics and small-line fusion.
 - [`machine_description_followups.md`](design/machine_description_followups.md)
   — the owner's rulings of 2026-11-26 on the items the machine-description
   records carried and on the data form's questions, with reasoning,
@@ -660,6 +684,15 @@ reference material, not API docs; the implementing code links back to them.
   the `:drift`/`:quadrupole`/`:sextupole`/`:octupole`/`:multipole`/`:sbend`
   elements and checked by `PTCConsistencyContract` against a committed MAD-X
   reference table.
+- [`ptc_finite_length_elements.md`](theory/ptc_finite_length_elements.md) —
+  tracking derivations for `CorrectorSpec`, `RFCavitySpec` and `CrabCavitySpec`:
+  distributed canonical kicks, PTC-compatible integration and reference phase,
+  crab longitudinal coupling, zero-length limits and source-interface
+  normalization boundaries.
+- [`madx_field_conventions.md`](theory/madx_field_conventions.md) — source
+  field units and factorials, signed steering, RF/crab voltage and phase
+  conversion, and the measured PTC version boundaries for coordinates,
+  reference mass, frequency and charge handling.
 - [`solenoid.md`](theory/solenoid.md) — the exact solenoid map plus superimposed multipoles, derived before
   implementation. The first Octopus element whose **transverse canonical momenta
   stop being the physical ones inside the magnet**, because a longitudinal field
@@ -864,12 +897,48 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/audit_machine_description_composition_2026_11_29_unit_reports -->
 <!-- indexed-wholesale: history/audit_machine_description_composition_2026_11_29_evidence -->
 <!-- indexed-wholesale: history/audit_machine_description_composition_gate_followup_2026_11_29_evidence -->
+<!-- indexed-wholesale: history/audit_madx_translation_2026_11_29_unit_reports -->
+<!-- indexed-wholesale: history/audit_madx_translation_2026_11_29_evidence -->
+<!-- indexed-wholesale: history/audit_madx_runtime_2026_11_30_unit_reports -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`audit_madx_observer_integration_2026_11_30.md`](history/audit_madx_observer_integration_2026_11_30.md) —
+  nominal hook-entry discovery versus indefinite tuple aliases, executing
+  observer/scale/composition checkpoint and final gate_04 authority; unit
+  [U9 hook reflection](history/audit_madx_runtime_2026_11_30_unit_reports/U9_hook_reflection.md).
+- [`audit_madx_registry_integration_2026_11_30.md`](history/audit_madx_registry_integration_2026_11_30.md) —
+  registry-derived effectiveness/derivative coverage, executing regressions,
+  all-new-files package checkpoint and gate_03 phase authority; unit
+  [U8 registry tripwires](history/audit_madx_runtime_2026_11_30_unit_reports/U8_registry_tripwires.md).
+- [`audit_madx_gate_runner_2026_11_30.md`](history/audit_madx_gate_runner_2026_11_30.md) —
+  interrupted attached run, preserved evidence and replacement long-running
+  gate authority; the numerical and checkpoint records below retain their scope.
+- [`audit_madx_gate_integration_2026_11_30.md`](history/audit_madx_gate_integration_2026_11_30.md) —
+  final package integration, the receiver-name layout correction, executing
+  checkpoint and final-tree gate authority; source/physics and runtime
+  reports below retain their scope and remaining limits.
+- [`audit_madx_runtime_2026_11_30.md`](history/audit_madx_runtime_2026_11_30.md) —
+  large-machine runtime integration and completion of the MAD-X campaign,
+  public source/emitted ESR and HSR API acceptance, measured compiler and
+  allocation fixes, final independent runtime review and combined full
+  CUDA-active gate. Units:
+  [large lattices](history/audit_madx_runtime_2026_11_30_unit_reports/U5_large_lattice.md)
+  and [runtime review](history/audit_madx_runtime_2026_11_30_unit_reports/U7_large_review.md).
+- [`audit_madx_translation_2026_11_29.md`](history/audit_madx_translation_2026_11_29.md) —
+  standalone MAD-X translation, native finite-length corrector/RF/crab maps,
+  independent PTC survey/tracking/Twiss and seeded-field comparisons, and the
+  targeted source/physics neighbour audit; final runtime and software
+  acceptance are in the completion record above. Archived units:
+  [translator](history/audit_madx_translation_2026_11_29_unit_reports/U1_translator.md),
+  [finite elements](history/audit_madx_translation_2026_11_29_unit_reports/U2_elements.md),
+  [external validation](history/audit_madx_translation_2026_11_29_unit_reports/U3_validation.md),
+  [integration review](history/audit_madx_translation_2026_11_29_unit_reports/U4_integration.md),
+  [geometry and expressions](history/audit_madx_translation_2026_11_29_unit_reports/U6_geometry_expressions.md);
+  [reproduction and evidence](history/audit_madx_translation_2026_11_29_evidence/README.md).
 - [`turn_modulation_stage1_2026_10_12.md`](history/turn_modulation_stage1_2026_10_12.md) —
   stages 1 and 2 of turn-by-turn lattice modulation
   (`design/turn_modulation.md`): what landed per file (the pure
