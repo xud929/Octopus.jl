@@ -1757,7 +1757,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             "artifact if you do not need the luminosity channel."))
     end
     # The ramp's run checks (docs/theory/reference_ramp.md, section 3): the
-    # lattice's reference, the cavities' normalisation and the knob's value
+    # machine's saved design references (amendment 26 of the API migration
+    # design note), the cavities' normalisation and the knob's value
     # refused by name BEFORE the artifact opens, commits or records anything,
     # and the companion knobs set for the first turn before the machine
     # snapshot below is rendered, so the snapshot's knob values are the

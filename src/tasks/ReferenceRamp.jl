@@ -21,7 +21,9 @@ each knob-dependent element renormalises before the next turn
 `program` is the TOTAL reference energy in eV per turn, entry `i` being the
 energy of turn `start_turn + i - 1`; the first entry holds for every turn
 before `start_turn` and the last for every turn after the program ends (the
-flat top). `reference` is the lattice's `ReferenceParticle`, whose energy
+flat top). `reference` is the `ReferenceParticle` the line's cavities are built on (the
+machine's saved design reference, `data[:design_references]`, when it saves
+one; a lattice carries none since API migration stage 4C), whose energy
 must be a bare knob reference (`E0 = @knob_expr(ramp.E0)`; `p0c`, `gamma0`
 or `brho` the same way): the action assigns THAT knob, in the reference's
 own spelling, converted from the program's energy through the reference's
@@ -61,17 +63,19 @@ entry of the top-level line, two ramps, a ramp on a schedule other than
 at the START of a turn), a ramp beside a `PhaseSpaceReset` or particle tunes,
 or in a `StrongStrongTask`; at `execute!`, before any turn, a ring cavity
 whose `beta0` or `strength` is a plain number (it would keep the
-normalisation of one energy), a lattice reference that is not the ramp's,
-and a knob whose value is not the program's energy for the window's first
-turn. A window that reaches no step of any program warns once. A run divided
+normalisation of one energy), a design reference the task's machine saves
+that is not the ramp's, and a knob whose value is not the program's energy
+for the window's first turn. A window that reaches no step of any program warns once. A run divided
 across MPI ranks refuses line actions, the ramp included
 (`_reject_unsharded_tracking_features`). The `:reference_ramp` receipt per
 `execute!` names the program's digest, the window, the energies at its ends
 and the steps it holds; `:reference_ramp_recompiles` after the window counts
 the recompiles the steps caused.
 
-The `Beam`'s `params.E0` is the energy the beam was BUILT at and does not
-follow the ramp; the reference during a run is the knob's value. The
+The `Beam`'s `reference` is the reference the beam was BUILT at (a resolved
+numeric copy) and does not follow the ramp; the reference during a run is the
+knob's value (stage 6 of the API migration moves the beam's reference with
+the executor). The
 snapshot writes the action under the line's hooks with its program as a bulk
 table (`{ sha256, length }`; the sidecar and the artifact's `/machine_tables`
 hold it) and `read_machine` rebuilds it.
@@ -82,7 +86,8 @@ ref  = ReferenceParticle(:proton; E0 = @knob_expr(ramp.E0))
 E0   = collect(range(2.5e9, 3.5e9; length = 10_001))      # 100 keV per turn
 cav  = ThinRFCavitySpec(; harmon = 1, voltage = 2.0e5, phase = asin(0.5), reference = ref)
 line = BeamLine("ring", cells..., cav, ReferenceRamp(E0; reference = ref, name = "ramp"))
-lat  = Lattice(line; reference = ref, knob_root = :ramp)     # adopts the line "ring"
+lat  = Lattice(line; knob_root = :ramp)                      # adopts the line "ring"
+machine = Machine(lat; data = Dict(:design_references => Dict(:ring => ref)))   # the check compares it with the ramp's
 ```
 """
 struct ReferenceRamp <: AbstractBeamAction
@@ -385,9 +390,16 @@ _ramp_describe(ref::ReferenceParticle) =
     _check_reference_ramp_run(ramp, task, first_turn) -> nothing
 
 Before any turn of a window runs (and before the artifact commits and the
-receipts are recorded): the lattice's reference, when the task was built
-from one, is the ramp's (`==`, the structural equality of
-`ReferenceParticle`); every ring cavity of the line declares its `beta0` and
+receipts are recorded): every design reference the task's machine saves
+(`data[:design_references]`, by lattice name) is the ramp's (`==`, the
+structural equality of `ReferenceParticle`: a numeric saved reference against
+the knob-built ramp's is unequal and refused), a machine that saves none
+skipping the check (API migration stage 4C, amendment 26 of the design note:
+the check guards the line against the ramp, and its subject moved with the
+reference's home from the lattice to the saved data; the beam is never
+compared, it stores a resolved copy of the reference it was built on, and
+saved data does not move with the program, so a continued window passes);
+every ring cavity of the line declares its `beta0` and
 `strength` as knob expressions (a plain number would keep the normalisation
 of one energy while the reference moves); and the ramp's knob holds the
 program's value for `first_turn` (the beam about to be tracked was built at
@@ -397,15 +409,15 @@ its value for `first_turn`, before the artifact's snapshot is rendered.
 """
 function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, first_turn::Integer)
     machine = task.machine
-    if machine !== nothing
-        for lat in machine.lattices
-            ref = lat.reference
-            ref === nothing && continue
+    if machine !== nothing && haskey(machine.data, :design_references)
+        saved = machine.data[:design_references]
+        for (name, ref) in (saved isa Union{AbstractDict,NamedTuple} ? pairs(saved) : (:design_references => saved,))
             ref == ramp.reference || throw(ArgumentError(
-                "the ReferenceRamp's reference is not the lattice $(repr(lat.name))'s: the ramp " *
-                "assigns $(_ramp_describe(ramp.reference)), the lattice declares " *
-                "$(_ramp_describe(ref)). Build the ramp with reference = the lattice's " *
-                "ReferenceParticle, so one knob is the reference of both."))
+                "the ReferenceRamp's reference is not the design reference saved for lattice " *
+                "$(repr(String(Symbol(name)))): the ramp assigns $(_ramp_describe(ramp.reference)), the " *
+                "machine saves " * (ref isa ReferenceParticle ? _ramp_describe(ref) : "a $(typeof(ref))") *
+                " (data[:design_references][$(repr(Symbol(name)))]). Build the ramp with reference = the design " *
+                "reference saved for lattice $(Symbol(name)), so one knob is the reference of both."))
         end
     end
     events = Tuple{Float64,Float64,Any}[]

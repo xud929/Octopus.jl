@@ -2,11 +2,14 @@ export Lattice
 
 # ---------------------------------------------------------------------------
 # The machine description, stage 2 (design note docs/design/machine_description.md:
-# D3 the record, D7 the knob roots, D12 the reference particle, D15 the
-# additive task acceptance, D16 where it lives). `Lattice` is a small record
-# around a top-level `BeamLine`: the line, the entrance `ReferenceParticle`,
-# the knob roots the line's expressions must live under, the numeric type
-# every element must share, and a name for provenance. It is NOT a parameter
+# D3 the record, D7 the knob roots, D15 the additive task acceptance, D16
+# where it lives). `Lattice` is a small record around a top-level `BeamLine`:
+# the line, the knob roots the line's expressions must live under and the
+# numeric type every element must share (its name is the top line's). It
+# carried the entrance `ReferenceParticle` (D12) until API migration stage 4C
+# (docs/design/api_reference_and_task_interfaces.md, ruling 13): the beam
+# carries the live reference, and a design reference is saved machine data,
+# `data[:design_references][:NAME]`. It is NOT a parameter
 # set on the line (a line carrying parameters of its own stops dissolving when
 # nested, beam_line_composition.md section 10) and NOT a Core Object: a
 # record, like `LinearOptics`, with no abstract root and no registry category.
@@ -16,63 +19,28 @@ export Lattice
 # src/analysis/one_turn_matrix.jl).
 # ---------------------------------------------------------------------------
 
-"""
-    _lattice_check_reference_knob_roots(reference, roots) -> nothing
-
-The D7 tripwire for the reference particle (R4, 2026-11-26): a knob-given
-energy must read knobs under one of the lattice's declared roots, transitively,
-exactly as the line's expressions must (`_lattice_check_knob_roots`); refused
-by name with the key, the expression text, the knob path and the roots. A
-numeric reference, or none, has nothing to check.
-"""
-function _lattice_check_reference_knob_roots(reference, roots::Tuple{Vararg{Symbol}})
-    reference === nothing && return nothing
-    value = reference_energy(reference)
-    value isa AbstractKnobExpression || return nothing
-    prefixes = map(string, roots)
-    key = reference.energy_key
-    for d in _site_knobs(value)
-        deps = _lattice_knob_declared(d) ? knob_dependencies(d; transitive=true) : Symbol[]
-        for p in (d, deps...)
-            any(r -> _knob_under_prefix(p, r), prefixes) && continue
-            via = p === d ? "" : " (a dependency of knob $(d))"
-            isempty(roots) && throw(ArgumentError(
-                "Lattice: the reference particle reads knob $(p)$(via) in its $(key) = " *
-                "$(string(value)), but the lattice declares no knob root. Name the knob " *
-                "namespace(s) the lattice's expressions live under: knob_root=:" *
-                "$(first(split(string(p), '.')))"))
-            throw(ArgumentError(
-                "Lattice: knob $(p)$(via), read by the reference particle's $(key) = " *
-                "$(string(value)), lies outside the declared knob root(s) " *
-                "$(join(prefixes, ", ")): every knob the lattice depends on must sit under " *
-                "a declared root. Add its namespace to knob_root, or move the knob under a " *
-                "declared root."))
-        end
-    end
-    return nothing
-end
-
 # The private token behind the only `new`: every public spelling runs through
 # the builder below, so no construction skips the identity rule or the checks.
 struct _LatticeBuilt end
 
 """
-    Lattice(line; reference=nothing, knob_root=nothing, eltype=Float64)
-    Lattice(name, children...; reference=nothing, knob_root=nothing, eltype=Float64, expand=true, tags=())
+    Lattice(line; knob_root=nothing, eltype=Float64)
+    Lattice(name, children...; knob_root=nothing, eltype=Float64, expand=true, tags=())
 
 A beam's lattice: a top-level [`BeamLine`](@ref) with the context the line does
 not carry (design D3). THE TOP LINE OWNS THE NAME (API migration stage 2,
 `docs/design/api_reference_and_task_interfaces.md`): a `Lattice` stores no name,
 and `lattice.name` and `Octopus.name(lattice)` read `line_name(lattice.line)`,
 so a renamed top line renames its lattice (a `Machine` re-reads and re-checks
-its keys at every use). `reference` is the entrance
-[`ReferenceParticle`](@ref) (D12), carried and not yet consumed by the
-elements; `knob_root` names the knob namespace(s) every knob expression in the
+its keys at every use). A lattice carries no reference particle (API
+migration stage 4C, ruling 13): the beam does (`Beam(...; reference = ref)`),
+and a design reference is saved data of the machine
+(`Machine(lattice; data = Dict(:design_references => Dict(:NAME => ref)))`,
+written in snapshot format 3). `knob_root` names the knob namespace(s) every knob expression in the
 line must live under (one root, or a tuple of roots when the lattice also reads
 a shared namespace such as `ip`), as a `Symbol` or `String`; `eltype` is the
 numeric type every element must share. The record is immutable; it is read as
-`lattice.line`, `lattice.reference`, `lattice.knob_roots`, `lattice.name` and
-`eltype(lattice)`.
+`lattice.line`, `lattice.knob_roots`, `lattice.name` and `eltype(lattice)`.
 
 One builder serves every spelling of the design's input-form table:
 
@@ -89,10 +57,12 @@ Children may be element specs, lines, in-line hooks, placements and tuples or
 vectors of them; a `nothing` anywhere among them is a hole, omitted before any
 counter, path or id is assigned ([`BeamLine`](@ref)). An explicit name composes
 and never touches an input line. Every spelling takes the lattice options
-`reference`, `knob_root` and `eltype`; the composing spellings also take the
+`knob_root` and `eltype`; the composing spellings also take the
 construction keywords `expand` and `tags`, which they hand to `BeamLine`.
 
-Refused by name, each with its remedy: no name and anything but one `BeamLine`
+Refused by name, each with its remedy: `reference`, a lattice option until API
+migration stage 4C, with both remedies (put the reference on the beam; keep a
+design reference as saved data); no name and anything but one `BeamLine`
 (no input, a raw element, a collection, `nothing`, several inputs); two explicit
 names, even equal; positional children together with `line =`; another
 `Lattice` or a `Machine` as an input or a child (use `.line`); a construction
@@ -120,9 +90,11 @@ Two tripwires run at construction, so a convention becomes a check (D7):
   line's expressions depend on, transitively and through placement overrides,
   must sit under one of the declared roots; a dependency outside them, or any
   dependency when no root is declared, is refused by name with the element's
-  provenance path, the parameter, the knob path and the declared roots. A
-  reference particle whose energy is a knob expression (R4, 2026-11-26) is
-  checked by the same rule, with the energy key in place of the path.
+  provenance path, the parameter, the knob path and the declared roots. (A
+  saved design reference whose energy is a knob expression is checked by the
+  same rule against the machine's and its lattices' roots when the snapshot is
+  written and read, the root provenance it records; the lattice applied it to
+  its own reference until stage 4C.)
 - **Numeric type.** The compile's own answer, re-read against `eltype`. An
   element built by a kind's typed form (`Spec{T}` or `numeric_type=T`) must
   store exactly `eltype`; an element built by an untyped friendly constructor
@@ -146,7 +118,7 @@ The two tripwires run at construction only: a knob redefined or declared
 afterwards is not re-checked (a derived lattice, stage 5, runs them again).
 
 Two lattices are `==` when their names (their top lines' names), numeric types,
-roots, references and lines agree structurally: the same placements in order, each with the same
+roots and lines agree structurally: the same placements in order, each with the same
 spec kind and parameters (knob expressions compared as trees), the same
 provenance path, tags and overrides. Equality is structural over the stored
 values, so a function-valued parameter (a `TuneFunction`) compares by identity
@@ -164,18 +136,16 @@ the line.
 """
 struct Lattice
     line::ElementSpec{:line}
-    reference::Union{Nothing,ReferenceParticle}
     knob_roots::Tuple{Vararg{Symbol}}
     eltype::DataType
-    Lattice(::_LatticeBuilt, line::ElementSpec{:line}, reference, roots, eltype) =
-        new(line, reference, roots, eltype)
+    Lattice(::_LatticeBuilt, line::ElementSpec{:line}, roots, eltype) = new(line, roots, eltype)
 end
 
 # The top line owns the name (API migration stage 2): read from the line at
 # every use, never stored, so a renamed top line renames its lattice.
 Base.getproperty(lattice::Lattice, key::Symbol) =
     key === :name ? line_name(getfield(lattice, :line)) : getfield(lattice, key)
-Base.propertynames(::Lattice, private::Bool=false) = (:name, :line, :reference, :knob_roots, :eltype)
+Base.propertynames(::Lattice, private::Bool=false) = (:name, :line, :knob_roots, :eltype)
 _lattice_name(lattice::Lattice) = line_name(getfield(lattice, :line))
 name(lattice::Lattice) = _lattice_name(lattice)
 
@@ -189,7 +159,9 @@ _refuse_record_child(lattice::Lattice, who::AbstractString) = throw(ArgumentErro
 
 # The lattice options every spelling takes, and the construction keywords of
 # `BeamLine` the composing spellings forward (stage 5 adds `beam` to the first).
-const _LATTICE_OPTIONS = (:reference, :knob_root, :eltype)
+# `reference` was an option until API migration stage 4C: refused by name with
+# both remedies in `_lattice_build_options`.
+const _LATTICE_OPTIONS = (:knob_root, :eltype)
 const _LATTICE_BUILD_OPTIONS = (:expand, :tags)
 # The line parameters a composition computes from its children, which no
 # spelling sets: `L` (derived; `BeamLine` refuses a supplied one,
@@ -200,8 +172,7 @@ const _LATTICE_COMPUTED_LINE_PARAMS = (:L, :entries)
 struct _LatticeUnset end
 const _LATTICE_UNSET = _LatticeUnset()
 
-function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET,
-                 reference::Union{Nothing,ReferenceParticle}=nothing, knob_root=nothing,
+function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET, knob_root=nothing,
                  eltype::Type=Float64, kwargs...)
     # 1. The explicit name: a leading positional String, or `name =`; never both.
     if !isempty(args) && first(args) isa Symbol
@@ -252,14 +223,19 @@ function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET,
     roots = _lattice_knob_roots(knob_root)
     _lattice_check_eltype(top, eltype)
     _lattice_check_knob_roots(top, roots)
-    _lattice_check_reference_knob_roots(reference, roots)
-    return Lattice(_LatticeBuilt(), top, reference, roots, eltype)
+    return Lattice(_LatticeBuilt(), top, roots, eltype)
 end
 
 function _lattice_build_options(kwargs, who::AbstractString)
     build = Pair{Symbol,Any}[]
     for (key, value) in pairs(kwargs)
-        if key in _LATTICE_BUILD_OPTIONS
+        if key === :reference
+            throw(ArgumentError(
+                "$(who): `reference` is no longer a lattice option (API migration stage 4C): a lattice " *
+                "carries no reference particle. Put the reference on the beam, Beam(...; reference = ref); " *
+                "keep a design reference as saved data of the machine, Machine(lattice; data = " *
+                "Dict(:design_references => Dict(:NAME => ref)))"))
+        elseif key in _LATTICE_BUILD_OPTIONS
             push!(build, key => value)
         elseif key in _LATTICE_COMPUTED_LINE_PARAMS
             throw(ArgumentError(
@@ -697,9 +673,8 @@ Base.:(==)(a::Lattice, b::Lattice) =
     _lattice_name(a) == _lattice_name(b) &&
     getfield(a, :eltype) === getfield(b, :eltype) &&
     getfield(a, :knob_roots) == getfield(b, :knob_roots) &&
-    getfield(a, :reference) == getfield(b, :reference) &&
     _lattice_structurally_equal(getfield(a, :line), getfield(b, :line))
-# Consistent with `==`: the name, the numeric type, the roots, the reference,
+# Consistent with `==`: the name, the numeric type, the roots,
 # then the placement count and every placement's spec kind and provenance
 # path, all of which equal lattices share; parameter values stay out of the
 # hash so NaN pins and `isequal` numbers never split a pair `==` joins.
@@ -707,8 +682,6 @@ function Base.hash(a::Lattice, h::UInt)
     h = hash(_lattice_name(a), h)
     h = hash(getfield(a, :eltype), h)
     h = hash(getfield(a, :knob_roots), h)
-    ref = getfield(a, :reference)
-    h = ref === nothing ? hash(nothing, h) : hash((ref.charge, ref.mc2, ref.E0), h)
     entries = line_entries(getfield(a, :line))
     h = hash(length(entries), h)
     for entry in entries
@@ -787,10 +760,9 @@ find_entries(lattice::Lattice, sel) = find_entries(getfield(lattice, :line), sel
 knob_report(lattice::Lattice; kwargs...) = knob_report(getfield(lattice, :line); kwargs...)
 
 function Base.show(io::IO, lattice::Lattice)
-    # One line: Lattice("DBA_RING": 10 placements, 5.2 m, Float64, reference ..., knob roots (ring,))
+    # One line: Lattice("DBA_RING": 10 placements, 5.2 m, Float64, knob roots (ring,))
     line = getfield(lattice, :line)
     n = length(line_entries(line))
-    ref = getfield(lattice, :reference)
     roots = getfield(lattice, :knob_roots)
     # A knob-valued length (`DriftSpec(L=@knob_expr(ring.len))`, design D10)
     # evaluates its knob here; a knob declared and not yet assigned is a legal
@@ -802,8 +774,7 @@ function Base.show(io::IO, lattice::Lattice)
         string("length pending (", err.msg, ")")
     end
     print(io, "Lattice(", repr(_lattice_name(lattice)), ": ", n, " placement",
-          n == 1 ? "" : "s", ", ", length_text, ", ", getfield(lattice, :eltype), ", ")
-    ref === nothing ? print(io, "no reference") : print(io, "reference ", ref)
+          n == 1 ? "" : "s", ", ", length_text, ", ", getfield(lattice, :eltype))
     if isempty(roots)
         print(io, ", no knob roots)")
     else

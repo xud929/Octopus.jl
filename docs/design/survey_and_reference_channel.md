@@ -17,6 +17,15 @@
 > this note deliberately does not repeat them. It records *which* design was
 > chosen among several that achieve similar physics, and why.
 
+Superseded in part by API migration stage 4 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 4): `BeamParams` is no longer the beam's record. A beam's physics is its
+numeric `reference` (a `ReferenceParticle`) and its population `npart`; `BeamParams`
+is a deprecated view derived from them, and every consumer reads the derived
+scalars in the coordinate type as before (`_beam_scalars`). Where the text below
+says `BeamParams.E0`, read the beam's reference energy; a lattice carries no
+reference (a design reference is saved machine data, `data[:design_references]`).
+
 ## 1. The two consumers, and why they are one channel
 
 **F16.** `_rf_kick` (`src/elements/rf_cavity.jl`) converts between the tracked

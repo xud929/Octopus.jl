@@ -275,16 +275,18 @@ end
     q, d = QuadrupoleSpec(; name="Q", L=0.2, k1=1.0), DriftSpec(; name="D", L=0.5)
     ring = BeamLine("LI_RING", q, d)
     ring_entries = line_entries(ring)
-    ref = ReferenceParticle(:proton; E0=275.0e9)
-    # Rows A1, A2: adoption keeps the line itself, its name and its paths.
-    a1 = Lattice(ring; reference=ref, knob_root=:li_root, eltype=Float64)
-    a2 = Lattice(; line=ring, reference=ref, knob_root=:li_root)
+    # Rows A1, A2: adoption keeps the line itself, its name and its paths. (A
+    # lattice reference was one of the options until API migration stage 4C: a
+    # reference is the beam's, and a design reference is saved data.)
+    a1 = Lattice(ring; knob_root=:li_root, eltype=Float64)
+    a2 = Lattice(; line=ring, knob_root=:li_root)
     for l in (a1, a2)
         @test l.line === ring && l.name == "LI_RING" && Octopus.name(l) == "LI_RING"
-        @test l.reference === ref && l.knob_roots == (:li_root,) && eltype(l) === Float64
+        @test l.knob_roots == (:li_root,) && eltype(l) === Float64
     end
     @test a1 == a2 && hash(a1) == hash(a2)
-    @test propertynames(a1) == (:name, :line, :reference, :knob_roots, :eltype) && !(:name in fieldnames(Lattice))
+    @test propertynames(a1) == (:name, :line, :knob_roots, :eltype) && !(:name in fieldnames(Lattice)) &&
+          !(:reference in fieldnames(Lattice))     # no reference since API migration stage 4C (the beam's)
     @test startswith(sprint(show, a1), "Lattice(\"LI_RING\": 2 placements")
     # Rows C1-C10: an explicit name composes a new top line, never touching an input.
     rows = Dict{String,Any}(
@@ -314,8 +316,8 @@ end
     # An own-state line stays whole inside a composition, as BeamLine keeps it.
     @test _li_paths(Lattice("R", BeamLine("LI_G", q; x_offset=1.0e-5)).line) == ["R/LI_G"]
     @test line_entries(ring) === ring_entries && line_name(ring) == "LI_RING" && _li_paths(ring) == ["LI_RING/Q", "LI_RING/D"]
-    f32 = Lattice("R32", DriftSpec{Float32}(L=0.5f0); eltype=Float32, reference=ref, knob_root=(:li_a, :li_b))
-    @test eltype(f32) === Float32 && f32.reference === ref && f32.knob_roots == (:li_a, :li_b)
+    f32 = Lattice("R32", DriftSpec{Float32}(L=0.5f0); eltype=Float32, knob_root=(:li_a, :li_b))
+    @test eltype(f32) === Float32 && f32.knob_roots == (:li_a, :li_b)
 end
 
 # "" when `f()` throws an ArgumentError whose text holds every fragment, else
@@ -335,7 +337,7 @@ end
     cases = Any[
         # X1-X5: without an explicit name only a single BeamLine supplies identity.
         (() -> Lattice(), ("no name and no input", "Lattice(line)")),
-        (() -> Lattice(; reference=ref), ("no name and no input",)),
+        (() -> Lattice(; knob_root=:li_root), ("no name and no input",)),
         (() -> Lattice(q), ("only a single BeamLine", "bare ElementSpec{:quadrupole}", "Lattice(\"NAME\"")),
         (() -> Lattice(; line=q), ("only a single BeamLine", "bare ElementSpec{:quadrupole}")),
         (() -> Lattice((q, d)), ("only a single BeamLine", "Tuple of 2")),
@@ -359,7 +361,12 @@ end
         # X9, X10, D8: build options on adoption; unknown options; line parameters.
         (() -> Lattice(ring; expand=false), ("adoption", "`expand`", "Lattice(\"NAME\", line; expand")),
         (() -> Lattice(; line=ring, tags=(:a,)), ("adoption", "`tags`")),
-        (() -> Lattice(ring; foo=1), ("unknown option `foo`", "reference, knob_root, eltype")),
+        (() -> Lattice(ring; foo=1), ("unknown option `foo`", "a lattice takes knob_root, eltype,")),
+        # API migration stage 4C (ruling 13): the former option, refused by name with both remedies on every spelling.
+        (() -> Lattice(ring; reference=ref), ("`reference` is no longer a lattice option", "Beam(...; reference = ref)",
+                                              "Machine(lattice; data = Dict(:design_references")),
+        (() -> Lattice("R", q; reference=ref), ("Lattice(\"R\"): `reference` is no longer a lattice option",)),
+        (() -> Lattice(; line=ring, reference=nothing), ("`reference` is no longer a lattice option",)),
         (() -> Lattice("R", q; foo=1), ("unknown option `foo`",)),
         (() -> Lattice("R", q; knob_roots=:x), ("unknown option `knob_roots`", "knob_root")),
         (() -> Lattice("R", q; x_offset=1.0e-3), ("`x_offset` is a parameter of the top line", "Lattice(BeamLine(")),
@@ -598,15 +605,18 @@ end
         end
     end
     # A snapshot written before stage 2 could key a lattice apart from its root
-    # line; the reader refuses it in formats 1 and 2, renaming nothing.
+    # line; the reader refuses it in formats 1 and 2, renaming nothing, and
+    # format 3 (API migration stage 4C, what the writer writes) by the same rule.
     text = machine_toml(Machine(Lattice(ring)))
-    old1 = replace(text, "lattices.LI_DBA" => "lattices.T", "lattices = [\"LI_DBA\"]" => "lattices = [\"T\"]")
-    @test occursin("line = \"LI_DBA\"", old1) && occursin("[lattices.T.lines.LI_DBA]", old1)
+    new3 = replace(text, "lattices.LI_DBA" => "lattices.T", "lattices = [\"LI_DBA\"]" => "lattices = [\"T\"]")
+    old1 = replace(new3, "format = 3\n" => "format = 1\n")
+    @test occursin("line = \"LI_DBA\"", old1) && occursin("[lattices.T.lines.LI_DBA]", old1) && startswith(old1, "format = 1\n")
     remedies = ("[lattices.T]", "top-level line", "LI_DBA", "name = \"T\"", "[lattices.T.lines.LI_DBA]",
                 "[machine].lattices", "Nothing is renamed")
     @test _li_misses(() -> parse_machine(old1), remedies) == ""
+    @test _li_misses(() -> parse_machine(new3), remedies) == ""
     old2 = replace(machine_toml(Machine(Lattice(ring); data=(li_note="saved",))),
-                   "lattices.LI_DBA" => "lattices.T", "lattices = [\"LI_DBA\"]" => "lattices = [\"T\"]")
+                   "lattices.LI_DBA" => "lattices.T", "lattices = [\"LI_DBA\"]" => "lattices = [\"T\"]", "format = 3\n" => "format = 2\n")
     @test occursin("format = 2", old2)
     @test _li_misses(() -> parse_machine(old2), remedies) == ""
     # Remedy 1 keeps the lattice's name and the written paths; remedy 2 takes the line's name.

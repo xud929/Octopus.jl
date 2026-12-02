@@ -25,9 +25,10 @@ The pattern this example follows:
    Gaussian-subtracted-PIC alternatives are shown commented below and share the
    same interface (see `?AbstractPoissonSolver`).
 5. Declare each ring as a `BeamLine` holding the same `StrongStrongCollision`
-   marker, give each its `Lattice` with its entrance `ReferenceParticle`, and
-   gather the two lattices in one `Machine` (the machine description,
-   docs/design/machine_description.md); write the machine's TOML snapshot
+   marker, give each its `Lattice`, and gather the two lattices in one
+   `Machine` (the machine description, docs/design/machine_description.md)
+   with each ring's design `ReferenceParticle` as saved data
+   (`data[:design_references]`); write the machine's TOML snapshot
    beside the artifact.
 6. Build a `StrongStrongTask` from the machine's two lattices by name and
    `execute!` it.
@@ -384,9 +385,10 @@ proton_observer = ScheduledObserver(
 # The machine description (docs/design/machine_description.md). Each ring is a
 # `BeamLine` of the elements above in tracking order, its moment probe placed
 # in-line where it reads; a `Lattice` adds the context the line does not carry
-# (its name and its entrance `ReferenceParticle`, the one its beam was built
-# from); the `Machine` is the facility's namespace of lattices by name, which
-# the task pairs below. The task sees exactly the placements the bare tuples
+# (its name, its knob roots and its numeric type); the `Machine` is the
+# facility's namespace of lattices by name, which the task pairs below, and
+# keeps each ring's design `ReferenceParticle` as saved data (the beams carry
+# the live ones). The task sees exactly the placements the bare tuples
 # gave, so this layer changes neither the physics nor the runtime (the suite
 # pins both).
 # ---------------------------------------------------------------------------
@@ -400,9 +402,13 @@ line_pro = BeamLine("HSR",
     proton_ip2tcca, proton_tcca, proton_ip2tcca_inv,
     proton_one_turn, proton_chrom, proton_observer,
 )
-esr = Lattice(line_ele; reference = ele_ref)
-hsr = Lattice(line_pro; reference = pro_ref)
-machine = Machine("EIC"; lattices = (esr, hsr))
+esr = Lattice(line_ele)
+hsr = Lattice(line_pro)
+# Each ring's design reference, the one its beam is built on above, is saved
+# data of the machine (API migration stage 4C: a lattice carries no reference;
+# the beam does, and the snapshot keeps the physics context as data).
+machine = Machine("EIC"; lattices = (esr, hsr),
+                  data = Dict(:design_references => Dict{Symbol,Any}(:ESR => ele_ref, :HSR => pro_ref)))
 println("Machine: ", machine)
 # The machine's snapshot beside the artifact (docs/design/machine_description.md,
 # D13): the description above as data, which `read_machine(snapshot_path)`

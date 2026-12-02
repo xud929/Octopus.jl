@@ -1,5 +1,5 @@
-format = 2
-include = ["machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lattice.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/elements.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/hooks.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/HSR-91b496a29a.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/FODO-7897777fb0.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/FODO_2-8a24c66812.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lines/CRYO-e49a382e97.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lattice.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/elements.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lines/ESR-5848ebc3eb.toml", "machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lines/FODO-7897777fb0.toml"]
+format = 3
+include = ["machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/lattice.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/elements.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/hooks.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/lines/HSR-91b496a29a.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/lines/FODO-7897777fb0.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/lines/FODO_2-8a24c66812.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/HSR-91b496a29a/lines/CRYO-e49a382e97.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/ESR-5848ebc3eb/lattice.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/ESR-5848ebc3eb/elements.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/ESR-5848ebc3eb/lines/ESR-5848ebc3eb.toml", "machine_description_bundle.parts-2103e4a2f476d5a3-section/ESR-5848ebc3eb/lines/FODO-7897777fb0.toml"]
 
 [machine]
 name = "EXAMPLE"
@@ -11,6 +11,10 @@ k1 = 1.0
 
 [data]
 analysis_snapshot = { type = "NamedTuple", names = ["label", "beta_estimate", "valid_for_current_lattice"], values = ["historical calculation", { type = "Array", element_type = "Float64", size = [2], values = [4.0, 5.0] }, false] }
+design_references = { type = "Dict", key_type = "Symbol", value_type = "Any", entries = [
+  { key = { type = "Symbol", value = "ESR" }, value = { type = "ReferenceParticle", charge = -1.0, mc2 = 510998.95069, energy_key = "E0", energy = 1.0e10, knob_roots = [] } },
+  { key = { type = "Symbol", value = "HSR" }, value = { type = "ReferenceParticle", charge = 1.0, mc2 = 9.3827208943e8, energy_key = "E0", energy = 2.75e11, knob_roots = [] } },
+] }
 ip_optics = { type = "LinearOptics", value = { type = "NamedTuple", names = ["twiss", "dispersion", "mu", "s", "frame"], values = [
   { type = "EdwardsTengTwiss", value = { type = "NamedTuple", names = ["numeric_type", "beta", "alpha", "R", "form"], values = [{ type = "Type", value = "Float64" }, { type = "Tuple", values = [2.0, 3.0, 3.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] }, 1] } },
   { type = "CanonicalDispersion", value = { type = "NamedTuple", names = ["numeric_type", "eta", "zeta"], values = [

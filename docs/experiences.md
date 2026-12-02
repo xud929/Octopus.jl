@@ -3204,7 +3204,14 @@ Closed with reasons; reopen only if the stated condition changes.
   moves the authoritative live reference to Beam and adds an optional live
   lattice beam attachment, with explicit analysis/export context. This is not
   implemented; the current lattice reference remains until that migration's
-  stages land.
+  stages land. Landed in part 2026-12-02 (stage 4 of that design): the beam
+  carries the live reference as its one physical record and a `Lattice`
+  carries none (`Lattice(...; reference = ...)` is refused by name with both
+  remedies); a design reference is saved data of the machine,
+  `data[:design_references][:NAME]`, and the snapshot is written in format 3,
+  an older file's lattice reference reading only through
+  `migrate_references = true`. The optional live lattice beam attachment and
+  the explicit analysis context remain stages 5 and 6.
 - **Element templates and libraries inside TOML** remain Julia abstractions,
   through `include`, `using` a library module and the class form on friendly
   constructors (`design/machine_description_followups.md`, R10 to R12,

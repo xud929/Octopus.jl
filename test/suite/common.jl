@@ -61,3 +61,44 @@ _suite_text() = join(_suite_lines(), "\n")
 # red run's summary says nothing about them: fix the first failure and rerun
 # before drawing any physics conclusion from what did pass.
 const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
+
+# Two `ReferenceParticle`s describing one physical reference whatever key each
+# was typed with (API migration ruling 17, design D4-14): TEST SUPPORT ONLY, no
+# runtime path calls it (stage 6 is its first runtime consumer). The structural
+# `==` stays the record's identity (typed key and value), so `E0 = x` and the
+# `p0c` derived from it are two records; this compares the resolved physics.
+#
+# The bound, derived from the rounding count of the four-key conversions of
+# `_reference_derive` (src/beam/reference.jl), u = eps(Float64)/2, to first
+# order. A reference typed with E0 stores it exactly. Its derived fields carry
+# their forward roundings: gamma0 = E0/mc2 one (u); p0c = sqrt((E0 - mc2) *
+# (E0 + mc2)) the two sums of exact inputs (u each) and the product (u), halved
+# by the square root, plus its own (2.5u); brho = p0c / c_q, c_q = CLIGHT *
+# |charge| (u when |charge| is not a power of two), and the division (u):
+# 4.5u. A second reference typed with that field rebuilds E0 with relative
+# error at most: from gamma0, the product gamma0 * mc2 (u + u = 2u); from p0c,
+# sqrt(p0c^2 + mc2^2), where the input's error enters weighted by beta0^2 <= 1
+# and the two squares, the sum and the root add 2u (2.5u + 2u = 4.5u); from
+# brho, p = brho * c_q first (4.5u + u + u = 6.5u), then the p0c rule (6.5u +
+# 2u = 8.5u). Two spellings of one reference, each at most 8.5u from the E0
+# they share, therefore differ by at most 17u: that is the default `rtol`,
+# derived, not fitted (second-order terms are below 1e2 u^2, 30 orders down).
+# Its measurement on the round trips is the testset "Beam reference: one
+# reference spelled through the four keys ..." in beam_reference.jl.
+const _SAME_REFERENCE_RTOL = 17 * eps(Float64) / 2
+
+"""
+    _same_reference(a, b; rtol = _SAME_REFERENCE_RTOL) -> Bool
+
+`true` when `a` and `b` are numeric `ReferenceParticle`s of one physics: the
+same `charge` and `mc2`, exactly, and total energies `E0` within `rtol`
+relative (`abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)`). The default bound is
+derived above from the rounding count of the four-key conversions. A
+knob-given reference is refused (resolve it first): its energy is an
+expression, not a value to compare.
+"""
+function _same_reference(a::ReferenceParticle, b::ReferenceParticle; rtol::Real=_SAME_REFERENCE_RTOL)
+    (a isa ReferenceParticle{Float64} && b isa ReferenceParticle{Float64}) || throw(ArgumentError(
+        "_same_reference compares numeric references; resolve a knob-given one first"))
+    return a.charge == b.charge && a.mc2 == b.mc2 && abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)
+end

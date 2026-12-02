@@ -400,3 +400,212 @@ end
     # a codec cannot replace the built-in record
     @test occursin("built-in", msg(() -> register_machine_data_type!(ReferenceParticle; name="MyRef", encode=r -> (;), decode=d -> nothing)))
 end
+
+# API migration stage 4C-4 (plan 2.9; ruling 13, D4-7 to D4-10): a lattice carries no reference, so a lattice
+# table has none and the writer writes format 3 only; a design reference is saved data,
+# `data[:design_references][:NAME]`. A format-1 or -2 file whose lattice table carries a `reference` is refused
+# unless read with `migrate_references = true`, which moves each reference unchanged into the saved design
+# references. Unfixed (4C-3's tree) the writer emitted format 1 or 2 and no reader took `migrate_references`.
+_br_ctx() = Octopus._TomlContext(Float64, Dict{String,Any}(), String[])
+# The lattice codec's own line for a reference (`_toml_reference_table`, which the ramp's hook codec still
+# writes): what a writer of format 1 or 2 put in a lattice table.
+_br_old_reference_line(r) = strip(sprint(Octopus._toml_emit,
+    Octopus._TomlBlock("reference" => Octopus._toml_reference_table(r, _br_ctx()))))
+_br_inject_reference(text, name, r) = replace(text, "[lattices.$(name)]\n" => "[lattices.$(name)]\n$(_br_old_reference_line(r))\n")
+
+@testset "Beam reference: a snapshot is written in format 3, its lattice tables carry no reference, and design references round-trip as saved data, standalone and in both split bundles" begin
+    @knob br4d.E0 = 18.0e9
+    hsr = Lattice(BeamLine("HSR", QuadrupoleSpec(; name="Q", L=0.2, k1=0.5), DriftSpec(; name="D", L=1.0)); knob_root=:br4d)
+    esr = Lattice(BeamLine("ESR", DriftSpec(; name="D", L=2.0)))
+    design = Dict{Symbol,Any}(:HSR => ReferenceParticle(:proton; p0c=274.99e9),
+                              :ESR => ReferenceParticle(:electron; E0=@knob_expr(br4d.E0)))
+    m = Machine("BR4D"; lattices=(hsr, esr), data=Dict(:design_references => design))
+    text = machine_toml(m)
+    @test startswith(text, "format = 3\n") && !occursin(r"^reference = "m, text) && occursin("design_references", text)
+    @test startswith(machine_toml(Machine(esr)), "format = 3\n")      # no data: still format 3 (D4-10)
+    back = parse_machine(text)
+    @test back == m && isempty(machine_diff(m, back))
+    @test back.data[:design_references][:HSR] == design[:HSR] && back.data[:design_references][:HSR].p0c === 274.99e9
+    @test string(reference_energy(back.data[:design_references][:ESR])) == "br4d.E0"
+    mktempdir() do dir
+        for split in (:none, :lattice, :section)
+            @testset let split = split
+                path = joinpath(dir, "br4d_$(split).toml")
+                write_machine(path, m; split=split)
+                @test startswith(read(path, String), "format = 3\n")
+                loaded, r = read_machine(path; receipt=true)
+                @test loaded == m && isempty(machine_diff(m, loaded)) && r.format == 3 && r.migrated_references == String[]
+                @test split === :none || length(r.files) > 1
+                @test all(f -> !occursin(r"^reference = "m, read(f, String)), r.files)
+            end
+        end
+        # a run artifact embeds the same format-3 text (a one-lattice machine: a task tracks one); its
+        # reader takes the keyword too
+        one = Machine(hsr; data=Dict(:design_references => Dict{Symbol,Any}(:HSR => design[:HSR])))
+        art = joinpath(dir, "br4d.h5")
+        execute!(TrackingTask(one; artifact=RunArtifact(art)), _br_rep(8); turns=1)
+        out = TaskOutput(art)
+        @test startswith(read(out, :machine), "format = 3\n")
+        @test read_machine(out) == one && read_machine(out; migrate_references=true) == one
+    end
+end
+
+@testset "Beam reference: a format-1 or -2 snapshot whose lattice carries a reference is refused unless read with migrate_references = true, which moves it unchanged into data[:design_references]; format 3 refuses one by its own rule" begin
+    @knob br4e.E0 = 250.0e9
+    @knob br4e_out.E0 = 250.0e9
+    hsr = Lattice(BeamLine("HSR", DriftSpec(; name="D", L=1.0)); knob_root=:br4e)
+    esr = Lattice(BeamLine("ESR", DriftSpec(; name="D", L=2.0)))
+    hsr_ref = ReferenceParticle(:proton; E0=@knob_expr(br4e.E0))
+    esr_ref = ReferenceParticle(:electron; p0c=9.99e9)
+    @test _br_old_reference_line(esr_ref) == "reference = { charge = -1.0, mc2 = $(EMASS_EV), p0c = 9.99e9 }"
+    old3 = _br_inject_reference(_br_inject_reference(machine_toml(Machine("BR4E"; lattices=(hsr, esr))), "HSR", hsr_ref), "ESR", esr_ref)
+    old1 = replace(old3, "format = 3\n" => "format = 1\n")
+    with_note = machine_toml(Machine("BR4E"; lattices=(hsr, esr), data=Dict(:note => "kept")))
+    old2 = replace(_br_inject_reference(_br_inject_reference(with_note, "HSR", hsr_ref), "ESR", esr_ref), "format = 3\n" => "format = 2\n")
+    migrated = Machine("BR4E"; lattices=(hsr, esr), data=Dict(:design_references => Dict{Symbol,Any}(:HSR => hsr_ref, :ESR => esr_ref)))
+    for (fmt, old) in ((1, old1), (2, old2))
+        @testset let fmt = fmt
+            m = _br_msg(() -> parse_machine(old))
+            @test occursin("migrate_references = true", m) && occursin("[lattices.HSR]", m) && occursin("(format $(fmt))", m) &&
+                  occursin("data[:design_references][:HSR]", m) && occursin("Nothing is migrated silently", m)
+            back, r = parse_machine(old; migrate_references=true, receipt=true)
+            @test r.migrated_references == ["HSR", "ESR"] && r.format == fmt
+            refs = back.data[:design_references]
+            @test refs isa Dict{Symbol,Any} && Set(keys(refs)) == Set([:HSR, :ESR])
+            @test refs[:HSR] == hsr_ref && string(reference_energy(refs[:HSR])) == "br4e.E0"        # the tree under its key
+            @test refs[:ESR] == esr_ref && refs[:ESR].energy_key === :p0c && refs[:ESR].p0c === 9.99e9 # the typed key, every bit
+            @test back[:HSR] == hsr && back[:ESR] == esr
+            if fmt == 1
+                @test back == migrated
+            else
+                @test back.data[:note] == "kept" && length(back.data) == 2
+            end
+            again = machine_toml(back)                       # written back: format 3, the references in [data]
+            @test startswith(again, "format = 3\n") && !occursin(r"^reference = "m, again)
+            @test parse_machine(again) == back && isempty(machine_diff(back, parse_machine(again)))
+        end
+    end
+    # format 3 refuses a lattice reference by its own rule, the keyword given or not
+    for kw in ((;), (; migrate_references=true))
+        m = _br_msg(() -> parse_machine(old3; kw...))
+        @test occursin("format 3", m) && occursin("[data] design_references", m) && occursin("lattices.HSR.reference", m)
+    end
+    # a file that already saves design references is refused rather than merged
+    clash = replace(_br_inject_reference(machine_toml(Machine("BR4E"; lattices=(hsr, esr),
+        data=Dict(:design_references => Dict{Symbol,Any}(:ESR => esr_ref)))), "HSR", hsr_ref), "format = 3\n" => "format = 2\n")
+    let m = _br_msg(() -> parse_machine(clash; migrate_references=true))
+        @test occursin("refused rather than merged", m) && occursin("HSR", m)
+    end
+    # a migrated knob energy outside its lattice's roots is refused by name: the rule the lattice applied
+    stray = replace(_br_inject_reference(machine_toml(Machine("BR4E_OUT"; lattices=(hsr, esr), knob_root=:br4e_out)),
+                                         "ESR", ReferenceParticle(:proton; E0=@knob_expr(br4e_out.E0))), "format = 3\n" => "format = 1\n")
+    let m = _br_msg(() -> parse_machine(stray; migrate_references=true))
+        @test occursin("br4e_out.E0", m) && occursin("outside the lattice's knob roots (none)", m) && occursin("lattices.ESR.reference", m)
+    end
+    # the old codec's own refusals still run on a migrated reference (an energy at rest, two energy keys)
+    let m = _br_msg(() -> parse_machine(replace(old1, "p0c = 9.99e9" => "p0c = 0.0"); migrate_references=true))
+        @test occursin("lattices.ESR.reference", m) && occursin("ReferenceParticle", m)
+    end
+    let m = _br_msg(() -> parse_machine(replace(old1, "p0c = 9.99e9" => "p0c = 9.99e9, E0 = 1.0e10"); migrate_references=true))
+        @test occursin("exactly one of", m) && occursin("lattices.ESR.reference", m)
+    end
+    mktempdir() do dir
+        # a format-2 split bundle whose fragments carry the references migrates the same way: the include
+        # walker merges the fragments into one document for the one parser
+        entry = joinpath(dir, "br4e.toml")
+        write_machine(entry, Machine("BR4E"; lattices=(hsr, esr)); split=:section)
+        write(entry, replace(read(entry, String), "format = 3\n" => "format = 2\n"))
+        hits = 0
+        for (root, _, files) in walkdir(dir), f in files
+            f == "lattice.toml" || continue
+            p = joinpath(root, f)
+            txt = read(p, String)
+            name = occursin("[lattices.HSR]", txt) ? "HSR" : "ESR"
+            write(p, _br_inject_reference(txt, name, name == "HSR" ? hsr_ref : esr_ref))
+            hits += 1
+        end
+        @test hits == 2
+        let m = _br_msg(() -> read_machine(entry))
+            @test occursin("migrate_references = true", m) && occursin("(format 2)", m)
+        end
+        back, r = read_machine(entry; migrate_references=true, receipt=true)
+        @test r.migrated_references == ["HSR", "ESR"] && length(r.files) > 2 && back == migrated
+        # two one-lattice files, each saving its own lattice's design reference, assemble with both
+        pa, pb = joinpath(dir, "a.toml"), joinpath(dir, "b.toml")
+        write_machine(pa, Machine(hsr; data=Dict(:design_references => Dict{Symbol,Any}(:HSR => hsr_ref))))
+        write_machine(pb, Machine(esr; data=Dict(:design_references => Dict{Symbol,Any}(:ESR => esr_ref))))
+        both = read_machine(pa, pb; name="BR4E")
+        @test both.data[:design_references] == Dict{Symbol,Any}(:HSR => hsr_ref, :ESR => esr_ref)
+        write_machine(pb, Machine(esr; data=Dict(:design_references => Dict{Symbol,Any}(:HSR => esr_ref))))
+        @test occursin("conflicting design reference :HSR", _br_msg(() -> read_machine(pa, pb; name="BR4E")))
+    end
+end
+
+# Ruling 17 (D4-14): `_same_reference` (test support, `common.jl`) compares the resolved physics of two references
+# spelled through different keys; its bound, 17u, is derived beside it from the rounding count of the four-key
+# conversions. Measured here on the round trips: a reference typed with E0, the same physics typed with each
+# derived field, over species with unit, non-unit and non-power-of-two charge and energies from just above rest
+# to gamma 2e4.
+@testset "Beam reference: one reference spelled through the four keys is one record per key to ==, and one physics to _same_reference within its derived bound" begin
+    u = eps(Float64) / 2
+    worst = Dict(:p0c => 0.0, :gamma0 => 0.0, :brho => 0.0)
+    pair_worst = 0.0
+    for (charge, mc2) in ((1.0, PMASS_EV), (-1.0, EMASS_EV), (79.0, 183.47e9), (-2.0, 2.0e9)),
+        g in (1.0000001, 1.001, 1.3, 7.0, 293.1, 2.0e4)
+        a = ReferenceParticle(; charge, mc2, E0=g * mc2)
+        spelled = [k => ReferenceParticle(; charge, mc2, (k => getproperty(a, k),)...) for k in (:p0c, :gamma0, :brho)]
+        for (k, b) in spelled
+            worst[k] = max(worst[k], abs(b.E0 - a.E0) / (u * a.E0))
+            @test _same_reference(a, b) && _same_reference(b, a) && a != b && b.energy_key === k
+        end
+        for (_, b1) in spelled, (_, b2) in spelled
+            pair_worst = max(pair_worst, abs(b1.E0 - b2.E0) / (u * max(b1.E0, b2.E0)))
+            @test _same_reference(b1, b2)
+        end
+    end
+    # The measured worst round trips in units of u, against the derived single-trip bounds (gamma0 2u, p0c
+    # 4.5u, brho 8.5u) and the pair bound 17u that `_SAME_REFERENCE_RTOL` states.
+    println("same-reference round trips, worst |dE0|/(u E0): ", sort!(collect(worst); by=first), "; worst pair ", pair_worst)
+    @test worst[:gamma0] <= 2 && worst[:p0c] <= 4.5 && worst[:brho] <= 8.5 && pair_worst <= 17
+    @test _SAME_REFERENCE_RTOL == 17u
+    # The controls: an energy two bounds away, another charge, another mass are not one physics; half a bound is.
+    a = ReferenceParticle(:proton; E0=275.0e9)
+    @test !_same_reference(a, ReferenceParticle(:proton; E0=275.0e9 * (1 + 2 * _SAME_REFERENCE_RTOL)))
+    @test _same_reference(a, ReferenceParticle(:proton; E0=275.0e9 * (1 + _SAME_REFERENCE_RTOL / 2)))
+    @test !_same_reference(a, ReferenceParticle(; charge=2.0, mc2=PMASS_EV, E0=275.0e9))
+    @test !_same_reference(a, ReferenceParticle(; charge=1.0, mc2=nextfloat(PMASS_EV), E0=275.0e9))
+    @knob br4f.E0 = 275.0e9
+    @test occursin("numeric references", _br_msg(() -> _same_reference(a, ReferenceParticle(:proton; E0=@knob_expr(br4f.E0)))))
+end
+
+# API migration stage 4C-5 (plan 2.8; ruling 13, D4-7): the lattice's reference field and option are gone, every
+# consumer having moved (the beam carries the live reference; a design reference is saved data, the ramp's run
+# check reads the saved one, amendment 26). Unfixed (4C-4's tree) `Lattice(...; reference = ref)` was accepted and
+# stored, and `lattice.reference` read it.
+@testset "Beam reference: a Lattice carries no reference: the former option is refused by name with both remedies on every spelling, and the record, its derived copy, equality, hash and show hold none" begin
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    line = BeamLine("BR4G", DriftSpec(; name="D", L=1.0))
+    spellings = ("adopt" => () -> Lattice(line; reference=ref),
+                 "keyword line" => () -> Lattice(; line=line, reference=ref),
+                 "compose" => () -> Lattice("BR4G2", DriftSpec(; L=1.0); reference=ref),
+                 "nothing" => () -> Lattice(line; reference=nothing),
+                 "beside the options" => () -> Lattice(line; reference=ref, knob_root=:br4g, eltype=Float64))
+    for (label, f) in spellings
+        @testset let label = label
+            m = _br_msg(f)
+            @test startswith(m, "ArgumentError: Lattice") && occursin("`reference` is no longer a lattice option", m) &&
+                  occursin("Beam(...; reference = ref)", m) &&
+                  occursin("Machine(lattice; data = Dict(:design_references => Dict(:NAME => ref)))", m)
+        end
+    end
+    lat = Lattice(line; knob_root=:br4g)
+    @test !(:reference in fieldnames(Lattice)) && !(:reference in propertynames(lat))
+    @test occursin("reference", _br_msg(() -> lat.reference))        # no such field: refused, naming it
+    @test !occursin("reference", sprint(show, lat))
+    variant = with_overrides(lat, "BR4G/D" => (L=2.0,))
+    @test propertynames(variant) == propertynames(lat) && variant != lat
+    @test Lattice(line; knob_root=:br4g) == lat && hash(Lattice(line; knob_root=:br4g)) == hash(lat)
+    # The design reference lives in the machine's saved data and round-trips there.
+    m = Machine(lat; data=Dict(:design_references => Dict{Symbol,Any}(:BR4G => ref)))
+    @test parse_machine(machine_toml(m)) == m && parse_machine(machine_toml(m)).data[:design_references][:BR4G] == ref
+end

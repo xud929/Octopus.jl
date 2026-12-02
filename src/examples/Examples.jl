@@ -86,8 +86,9 @@ function example_catalog()
             "simulation: how to build the two beams (each from its species and " *
             "energy as one ReferenceParticle), the collision element, the " *
             "solver and its slicing, what to observe, and how to declare each " *
-            "ring as a BeamLine with its Lattice (name, entrance reference) and " *
-            "gather both in a Machine the task pairs by name " *
+            "ring as a BeamLine with its Lattice (its name) and gather both in a " *
+            "Machine, which saves each ring's design reference as data " *
+            "(data[:design_references]), the task pairing them by name " *
             "(StrongStrongTask(machine, :ESR, :HSR)), and how the machine's " *
             "TOML snapshot is written beside the run artifact (write_machine; " *
             "the artifact embeds the same text, read(out, :machine)). Its configurable " *

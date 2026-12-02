@@ -33,8 +33,8 @@ end
         target=joinpath(dir,"native.jl")
         t=translate_madx(path;output=target,nst=3,integrator_order=4)
         try
-            @test t.lattice.reference.charge==-1
-            @test t.lattice.reference.E0==275e9
+            @test t.reference.charge==-1
+            @test t.reference.E0==275e9
             @test t.options.nst==3 && t.options.integrator_order==4
             @test _madxtest_native_parameter(t,"child",:kn)[2]==3
             @test _madxtest_native_parameter(t,"parent",:kn)[2]==8
@@ -50,7 +50,10 @@ end
             generated=Module(gensym(:MADXGenerated))
             restored=Base.include(generated,target)
             @test restored isa Machine
-            @test Base.invokelatest(getfield,generated,:lattice).reference==t.lattice.reference
+            # The BEAM reference is the script's `reference`, saved as the machine's design reference
+            # (API migration stage 4C: the lattice carries none).
+            @test Base.invokelatest(getfield,generated,:reference)==t.reference
+            @test restored.data[:design_references][Symbol(t.lattice.name)]==t.reference
             @test isempty(machine_diff(t.machine,restored))
             set_knob!(t.variables["a"],7)
             @test _madxtest_native_parameter(t,"child",:kn)[2]==7
@@ -185,10 +188,10 @@ end
         path=_madxtest_file(dir,"beam,mass=183.432828540740275,charge=-79,pc=2044.07; d:drift,l=1; ring:line=(d);")
         t=translate_madx(path)
         try
-            @test t.lattice.reference.energy_key==:p0c
+            @test t.reference.energy_key==:p0c
             generated=Module(gensym(:MADXMomentumGenerated))
             restored=Base.include_string(generated,t.julia)
-            @test restored.lattices[1].reference==t.lattice.reference
+            @test restored.data[:design_references][Symbol(t.lattice.name)]==t.reference
             @test isempty(machine_diff(t.machine,restored))
         finally
             _madxtest_cleanup(t)
@@ -202,10 +205,10 @@ end
             path=_madxtest_file(dir,"beam,particle=proton,$(attribute)=$(value); d:drift,l=1; ring:line=(d);";name=attribute*".madx")
             t=translate_madx(path)
             try
-                @test t.lattice.reference.energy_key==key
+                @test t.reference.energy_key==key
                 generated=Module(gensym(:MADXSavedReference))
                 restored=Base.include_string(generated,t.julia)
-                @test restored.lattices[1].reference==t.lattice.reference
+                @test restored.data[:design_references][Symbol(t.lattice.name)]==t.reference
                 @test isempty(machine_diff(t.machine,restored))
             finally
                 _madxtest_cleanup(t)
@@ -345,7 +348,7 @@ end
             """)
         t=translate_madx(path)
         try
-            p0=t.lattice.reference.p0c
+            p0=t.reference.p0c
             @test _madxtest_native_parameter(t,"h",:hkick)==.003
             @test _madxtest_native_parameter(t,"v",:vkick)==-.005
             @test _madxtest_native_parameter(t,"s",:kn)[3]==12
@@ -356,7 +359,7 @@ end
             @test _madxtest_native_parameter(t,"cc",:phase)==-2pi*(-.17)
             @test !hasparam(t.elements["cc"],:ref_tilt)
             @test any(d->d.code==:ptc_inert_attribute && d.command=="tilt",t.diagnostics)
-            @test t.lattice.reference.charge==-1 # no extra sign reversal in PTC default NOCHARGE
+            @test t.reference.charge==-1 # no extra sign reversal in PTC default NOCHARGE
         finally
             _madxtest_cleanup(t)
         end
@@ -430,7 +433,7 @@ end
             """)
         t=translate_madx(path)
         try
-            initial_frequency=4*t.lattice.reference.beta0*CLIGHT/4
+            initial_frequency=4*t.reference.beta0*CLIGHT/4
             @test isapprox(_madxtest_native_parameter(t,"rf",:frequency),initial_frequency;rtol=1e-15)
             set_knob!(t.variables["f"],123)
             @test _madxtest_native_parameter(t,"rf",:frequency)==123e6

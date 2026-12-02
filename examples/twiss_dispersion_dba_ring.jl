@@ -63,7 +63,7 @@ using .Octopus
 using LinearAlgebra
 
 config = (
-    energy_ev = 3.0e9,                     # proton reference energy: the ReferenceParticle the cavity and the Lattice take
+    energy_ev = 3.0e9,                     # proton reference energy: the ReferenceParticle the cavity takes
     rf_frequency = 400.0e6,                # Hz
     rf_strength = 0.02,                    # the thin cavity's strength (see ?ThinRFCavitySpec); keep it nonzero and of this sign: at 0.0 the ring is coasting (no synchrotron mode), at -0.02 the longitudinal cluster is unstable, and run 2 has nothing to certify either way
     crab_strength = 0.0,                   # 0.0: no crab cavity; 0.05 adds ThinCrabCavitySpec{1} with strengthX = (-k,)
@@ -98,7 +98,9 @@ const CRAB = config.crab_strength != 0 ? (ThinCrabCavitySpec{1}(config.rf_freque
     RF = thin_rf_cavity(config.rf_frequency; strength = config.rf_strength, reference = reference)
     DBA_RING = line(QD, D, BEND, D, QF, D, BEND, D, QD, RF, CRAB)    # a tuple child appends its elements; () appends nothing
 end
-const lattice = Lattice(DBA_RING; reference = reference, knob_root = :ring)
+# The lattice carries no reference (API migration stage 4C): the reference is
+# the beam's, and the cavity above is built on this module's own `reference`.
+const lattice = Lattice(DBA_RING; knob_root = :ring)
 end # module DBARing
 lattice = DBARing.lattice
 

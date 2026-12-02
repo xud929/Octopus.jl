@@ -45,8 +45,10 @@ and their product determines the macroparticle count. See the
 [initialization design](design/beam_initialization.md) for the decisions behind
 the API; `?Beam` owns the endpoint and inactive-option rules.
 
-The beam's species and energy come from the lattice's reference particle as
-one object, the recommended spelling since the reference batch (design D12,
+The beam's species and energy come from a reference particle as one object
+(a lattice carries none since API migration stage 4C: the beam does, and a
+design reference is saved machine data, "Snapshot A Machine" below), the
+recommended spelling since the reference batch (design D12,
 record `docs/history/machine_description_reference_2026_11_25.md`). Since API
 migration stage 4 (`design/api_reference_and_task_interfaces.md`) that
 reference is the beam's one physical record: the flat `charge`, `mc2`, `E0`,
@@ -234,8 +236,8 @@ S2); the deprecated `ThinStrongBeamSpec`, kept for existing scripts and
 warning once per process, is transverse and refuses one.
 
 
-The two cavities take the lattice's reference particle in place of their flat
-reference keywords, on either route and in the typed and `harmon` forms, the
+The two cavities take a reference particle (the one the beam is built on) in
+place of their flat reference keywords, on either route and in the typed and `harmon` forms, the
 recommended spelling since the reference batch (design D12; record
 `docs/history/machine_description_reference_2026_11_25.md`); the flat keywords
 remain accepted on their own and store the same numbers bit for bit:
@@ -750,7 +752,10 @@ measurement in the suite and by `validation/tracking_backend_consistency.jl`).
 ## Translate A MAD-X Lattice
 
 `translate_madx` reads MAD-X source using a standalone Julia parser and
-returns native `machine` and `lattice` records, editable Julia code, and
+returns native `machine` and `lattice` records, the BEAM command's
+`reference` (an explicit export result: the lattice carries none since API
+migration stage 4C, and `machine` saves it as
+`data[:design_references][:NAME]`), editable Julia code, and
 source-located `diagnostics`. MAD-X and Python are optional validation tools;
 the importer and emitted script need neither. The generated authoring format
 is Julia; TOML remains the machine snapshot/exchange format.
@@ -760,7 +765,8 @@ translation = translate_madx("machine.seq"; output="machine.jl",
                              nst=8, integrator_order=4)
 foreach(println, translation.diagnostics)
 frames = survey(translation.lattice)
-machine = include("machine.jl")            # native constructors and knobs
+beam = Beam(N, policy; reference = translation.reference, ...)   # the BEAM reference, on the beam
+machine = include("machine.jl")            # native constructors and knobs; also binds `reference`
 ```
 
 `MATCH`, `TWISS`, `SURVEY` and supported related computation commands are
@@ -851,7 +857,7 @@ ref = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 3.0e9)   # spelled on
     DBA_RING = line(QF, D, B, D, QD, D, B, D, QF, RF)
 end
 
-lattice = Lattice(DBA_RING; reference = ref, knob_root = :ring)   # adopts the line: name "DBA_RING"
+lattice = Lattice(DBA_RING; knob_root = :ring)   # adopts the line: name "DBA_RING"; no reference (the beam's)
 beam    = Beam(N, policy; reference = ref, ...)       # the same object, spelled once
 task   = TrackingTask(lattice)                        # the placements the bare line gives
 result = analyze(TwissDispersionAnalysis(), lattice)  # one_turn_matrix(lattice) likewise
@@ -871,7 +877,7 @@ this stage (design D10; `docs/knob_control.md`, section 2): a number is
 converted, an expression is kept, and the folds build expression nodes, so
 `k1 = @knob_expr(ring.qf_k1)` above stores the expression in `kn`; a
 derivation the tree cannot express still refuses by name with the
-flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle`, `curvature` and `mean`, the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The lattice's
+flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle`, `curvature` and `mean`, the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The
 `ReferenceParticle` is the object the beam and the cavities take: `Beam(N,
 policy; reference = ref)` in place of `charge`, `mc2`, `E0`, and
 `thin_rf_cavity(f; voltage = V, reference = ref)` in place of `e0`, `mc2`,
@@ -883,7 +889,12 @@ takes a species preset and any of four energy spellings with the typed key
 kept, and the beam's `r0` comes from it, R3 and R4 of
 `design/machine_description_followups.md`); no task yet
 compares the beam's reference with a cavity's stored pair at compile, the
-compile-path half of D12 (`todo.md`). `Lattice` forwards `line_entries`, `s_positions`,
+compile-path half of D12 (`todo.md`). A lattice carries no reference since
+API migration stage 4C (2026-12-02; `docs/design/api_reference_and_task_interfaces.md`,
+ruling 13): the beam carries the live one, a design reference is saved data of
+the machine (`Machine(lattice; data = Dict(:design_references =>
+Dict(:NAME => ref)))`), and `Lattice(...; reference = ...)` is refused by name
+with both remedies. `Lattice` forwards `line_entries`, `s_positions`,
 `find_entries` and `knob_report` to its line, and `eltype(lattice)` is its
 numeric type. `StrongStrongTask` takes two lattices as it takes two lines,
 one per beam, and a `Machine` since stage 3 (below).
@@ -903,7 +914,8 @@ lookup, export and task admission. One builder serves every spelling:
 | `Lattice("R")`, `Lattice("R", ())`, `Lattice("R", nothing)`, `Lattice(; name = "R")` | the named empty lattice |
 | `Lattice(children...; name = "R")`, `Lattice(; name = "R", line = input)`, `Lattice("R"; line = input)` | the keyword-name and forwarding counterparts of the composition |
 
-`opts` are the lattice options `reference`, `knob_root` and `eltype`; the
+`opts` are the lattice options `knob_root` and `eltype` (`reference` was one
+until API migration stage 4C and is refused by name since); the
 composing spellings also take `expand` and `tags`, handed to `BeamLine`.
 Refused by name with the remedy: no name and anything but one `BeamLine`;
 two explicit names, even equal; positional children together with `line =`;
@@ -965,13 +977,17 @@ structural; `show` is one line. Optional `data` holds user-selected saved
 objects, with keys normalized to symbols. The outer mapping is copied and
 values remain the user's objects. Saving data does not recalculate it, check
 its physics validity or configure tracking. Use `read_machine(path).data`
-to retrieve it; `read_lattice(path)` returns the lattice alone. The entrance
-reference still belongs to each lattice.
+to retrieve it; `read_lattice(path)` returns the lattice alone. A lattice
+carries no reference since API migration stage 4C: each beam carries its live
+one, and the machine saves the design references as data,
+`data[:design_references][:NAME]` (a `Dict{Symbol,Any}` by lattice name, the
+convention the snapshot migration and `translate_madx` use).
 
 ```julia
-esr = Lattice(ESR; reference = electron, knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)
-hsr = Lattice(HSR; reference = proton,   knob_root = (:hsr, :ip))   # HSR = BeamLine("HSR", ...)
-eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip)   # `ip`: the root both rings read
+esr = Lattice(ESR; knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)
+hsr = Lattice(HSR; knob_root = (:hsr, :ip))   # HSR = BeamLine("HSR", ...)
+eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip,   # `ip`: the root both rings read
+              data = Dict(:design_references => Dict{Symbol,Any}(:ESR => electron, :HSR => proton)))
 task = StrongStrongTask(eic, :ESR, :HSR; policy = policy, ...)  # beam 1 tracks ESR
 keys(eic)                     # ("ESR", "HSR"), declaration order
 eic[:HSR] === hsr             # true; eic["HSR"] likewise
@@ -1008,9 +1024,18 @@ value the format does not cover (a function-valued parameter: a
 at read: an unknown format, key or kind, a bare string where a number
 belongs, an undefined or conflicting knob, a member referencing nothing, a
 sidecar digest that does not match (`?write_machine` is the format's one
-source). Format 1 remains readable and is still emitted for standalone
-machines without saved data. Format 2 adds typed `[data]` and an Octopus
-`include = ["magnets.toml", "cells.toml"]` directive. Includes resolve relative
+source). The writer writes format 3 (API migration stage 4C, ruling 13): a
+lattice table holds no `reference`, a design reference being a saved
+`ReferenceParticle` in `[data] design_references`. Formats 1 and 2 stay
+readable; a format-1 or -2 file whose lattice table carries a `reference` is
+refused by name unless read with `migrate_references = true`
+(`read_machine(path; ...)`, `parse_machine(text; ...)`, `read_machine(out; ...)`
+for a run artifact), which moves each reference unchanged (its typed energy key
+and value, a knob expression as a tree) into
+`machine.data[:design_references][:NAME]` and names the lattices in the
+receipt's `migrated_references`; writing the machine back writes format 3.
+Format 2 added typed `[data]` and an Octopus
+`include = ["magnets.toml", "cells.toml"]` directive, which format 3 keeps. Includes resolve relative
 to the declaring file, can nest, and collect all definitions before resolving
 references and knobs. Repeated canonical files load once; missing files,
 cycles and conflicting definitions fail with their source paths. Include
@@ -1055,7 +1080,7 @@ third variation route beside knobs (numbers that move) and placement
 overrides written in place (`entry.k = v`): it copies the source lattice's
 placements, as `BeamLine(; entries)` copies them, applies every pair's
 overrides to every placement its selector matches, and returns a NEW
-`Lattice` with the source's reference, knob roots and numeric type, both
+`Lattice` with the source's knob roots and numeric type, both
 construction tripwires run again; the source lattice, its line and its
 module are untouched, so the pristine lattice and the variant coexist in
 one process, and the variant's snapshot shows the overrides as placement
@@ -1110,15 +1135,16 @@ Optional nesting and saved data (design
     FODO = line(QF, D, QD, D)
     RING = line(FODO, FODO; expand=false)
 end
-lattice = Lattice(RING; reference=ref)
+lattice = Lattice(RING)
 model = Machine(lattice; data=(
+    design_references=Dict{Symbol,Any}(:RING => ref),   # the design reference, saved data (stage 4C)
     ip_optics=LinearOptics(; beta=(0.8, 0.072, 90.9)),
     weak_beam=(npart=6.881e10, emit=(1e-8, 1e-9, 4e-5), cutoff=5.0),
     calculation=(label="user-selected old result", values=[1.0, 2.0]),
 ))
 write_machine("result/ring.toml", model)
 loaded = read_machine("result/ring.toml")
-beam = Beam(N, policy; reference=loaded[:RING].reference,
+beam = Beam(N, policy; reference=loaded.data[:design_references][:RING],
     optics=loaded.data[:ip_optics], loaded.data[:weak_beam]..., rng_id=1)
 println(line_tree(loaded))
 placement_table(loaded)             # leaf paths, nested indices, s, L, tags, overrides

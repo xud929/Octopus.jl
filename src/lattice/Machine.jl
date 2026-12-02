@@ -72,16 +72,20 @@ spellings.
 
 User data may include beam initialization keywords, optics or analysis results;
 saving them makes no physics-validity claim. A live beam remains tracking
-state and a `Lattice` carries its entrance reference. The owner's revision is
+state and carries the live reference; a `Lattice` carries none since API
+migration stage 4C, and a design reference is saved data of the machine,
+`data[:design_references][:NAME]` (a `Dict{Symbol,Any}` by lattice name, the
+convention the snapshot migration and `translate_madx` use). The owner's revision is
 `docs/design/machine_description_composition.md`. The
 TOML form, `write_machine` and `read_machine` (stage 4, D13); `with_overrides`
 (stage 5, D11). Not a Core Object (D16): a record over the lattice layer, like
 `Lattice` and `LinearOptics`.
 
 ```julia
-esr = Lattice(esr_line; reference = electron, knob_root = (:esr, :ip))   # esr_line = BeamLine("ESR", ...)
-hsr = Lattice(hsr_line; reference = proton, knob_root = (:hsr, :ip))     # hsr_line = BeamLine("HSR", ...)
-eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip)
+esr = Lattice(esr_line; knob_root = (:esr, :ip))   # esr_line = BeamLine("ESR", ...)
+hsr = Lattice(hsr_line; knob_root = (:hsr, :ip))   # hsr_line = BeamLine("HSR", ...)
+eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip,
+              data = Dict(:design_references => Dict{Symbol,Any}(:ESR => electron, :HSR => proton)))
 task = StrongStrongTask(eic, :ESR, :HSR; policy = policy)
 keys(eic)                      # ("ESR", "HSR")
 eic[:HSR] === hsr              # true

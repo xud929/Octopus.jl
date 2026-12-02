@@ -20130,6 +20130,7 @@ end
             @test isapprox(getfield(other, f), getfield(p, f); rtol=4.0e-16)
         end
         @test other.r0 == p.r0 && other != p && hash(other) != hash(p)
+        @test _same_reference(other, p)     # one physics across keys (ruling 17, test support in common.jl)
     end
     @test occursin("p0c = ", sprint(show, pe)) && endswith(sprint(show, pe), " eV)")
     @test occursin("gamma0 = ", sprint(show, pg)) && !occursin("eV)", sprint(show, pg))
@@ -20146,7 +20147,9 @@ end
     @test occursin("`mc2`", msg(() -> ReferenceParticle(; charge=1, mc2=nothing, E0=1.0e12)))
     # (e) A knob expression as the energy: the derived fields are expression
     # trees over it (design D10) that resolve to the numeric reference's
-    # values and follow the knob; the lattice's knob-root tripwire covers it.
+    # values and follow the knob; the knob-root rule covers it where it is
+    # saved (the machine's design references; the lattice's own tripwire until
+    # API migration stage 4C, when a lattice stopped carrying a reference).
     @knob md6_ref.E0 = 275.0e9
     kp = ReferenceParticle(:proton; E0=@knob_expr(md6_ref.E0))
     @test kp isa ReferenceParticle{AbstractKnobExpression} && !isbits(kp) && kp.energy_key === :E0
@@ -20160,40 +20163,48 @@ end
     set_knob!("md6_ref.E0", 100.0e9)
     @test Octopus._resolve_knob_param(kp.gamma0) == 100.0e9 / PMASS_EV
     set_knob!("md6_ref.E0", 275.0e9)
-    let m = msg(() -> Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp))
-        @test occursin("reference particle reads knob md6_ref.E0", m) && occursin("declares no knob root", m)
+    saved_k(lat) = Machine(lat; data=Dict(:design_references => Dict{Symbol,Any}(:md6_REF => kp)))
+    let m = msg(() -> machine_toml(saved_k(Lattice(BeamLine("md6_REF", DriftSpec(L=1.0))))))
+        @test occursin("reads knob md6_ref.E0", m) && occursin("under none of the knob roots", m) && occursin("(none)", m)
     end
-    let m = msg(() -> Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp, knob_root=:other))
-        @test occursin("knob md6_ref.E0", m) && occursin("reference particle's E0", m) && occursin("outside the declared knob root", m)
+    let m = msg(() -> machine_toml(saved_k(Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); knob_root=:other))))
+        @test occursin("knob md6_ref.E0", m) && occursin("saved ReferenceParticle's E0", m) && occursin("(other)", m)
     end
-    lat_k = Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp, knob_root=:md6_ref)
-    @test lat_k.reference === kp
+    @test parse_machine(machine_toml(saved_k(Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); knob_root=:md6_ref)))).data[:design_references][:md6_REF] == kp
+    @test occursin("no longer a lattice option", msg(() -> Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp, knob_root=:md6_ref)))
     # A cavity built from the expression reference stores expression trees and
     # compiles to the numeric reference's cavity bit for bit once resolved.
     rf_num = ThinRFCavitySpec(400.0e6; strength=0.01, reference=p)
     rf_kn = ThinRFCavitySpec(400.0e6; strength=0.01, reference=kp)
     @test param(rf_kn, :beta0) isa KnobCall && param(rf_kn, :gamma0) isa KnobCall
     @test compile_runtime(rf_kn).beta0 === compile_runtime(rf_num).beta0 === p.beta0
-    # (f) The snapshot writes the energy under the typed key and reads it back
-    # exact, for every key and for the expression; the reader refuses two
-    # keys, none, an unknown key and an energy at rest, by name.
+    # (f) Since API migration stage 4C a design reference is saved data (format 3,
+    # `data[:design_references]`): the energy under the typed key, read back
+    # exact, for every key and for the expression (beam_reference.jl pins the
+    # saved table). A lattice reference of a format-1 or -2 file reads only
+    # through `migrate_references = true`, by the lattice codec's rules, which
+    # still refuse two keys, none, an unknown key and an energy at rest, by name.
+    snap = Lattice(BeamLine("md6_SNAP", DriftSpec(L=1.0)))
     for ref in (p, pe, pg, pb)
-        lat = Lattice(BeamLine("md6_SNAP", DriftSpec(L=1.0)); reference=ref)
-        text = machine_toml(Machine(lat))
-        refline = only(filter(l -> occursin("reference = {", l), split(text, "\n")))
-        @test occursin("$(ref.energy_key) = ", refline) && count(k -> occursin(" $(k) = ", refline), ("E0", "p0c", "gamma0", "brho")) == 1
-        back = parse_machine(text)[:md6_SNAP]
-        @test back.reference == ref && reference_energy(back.reference) === reference_energy(ref)
+        text = machine_toml(Machine(snap; data=Dict(:design_references => Dict{Symbol,Any}(:md6_SNAP => ref))))
+        @test occursin("energy_key = \"$(ref.energy_key)\"", text)
+        back = parse_machine(text).data[:design_references][:md6_SNAP]
+        @test back == ref && back.energy_key === ref.energy_key && reference_energy(back) === reference_energy(ref)
     end
-    let text = machine_toml(Machine(lat_k))
+    let text = machine_toml(Machine(Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); knob_root=:md6_ref);
+                                    data=Dict(:design_references => Dict{Symbol,Any}(:md6_REF => kp))))
         @test occursin("md6_ref.E0", text) && occursin("expr", text)
-        @test parse_machine(text)[:md6_REF].reference == kp
+        @test parse_machine(text).data[:design_references][:md6_REF] == kp
     end
-    base = machine_toml(Machine(Lattice(BeamLine("md6_SNAP", DriftSpec(L=1.0)); reference=p)))
-    refline = only(filter(l -> occursin("reference = {", l), split(base, "\n")))
+    # The lattice codec's own line, as a writer of format 1 or 2 put it in the lattice table.
+    refline = strip(sprint(Octopus._toml_emit, Octopus._TomlBlock("reference" =>
+        Octopus._toml_reference_table(p, Octopus._TomlContext(Float64, Dict{String,Any}(), String[])))))
+    base = replace(replace(machine_toml(Machine(snap)), "format = 3\n" => "format = 1\n"),
+                   "[lattices.md6_SNAP]\n" => "[lattices.md6_SNAP]\n" * refline * "\n")
+    @test parse_machine(base; migrate_references=true).data[:design_references][:md6_SNAP] == p
     e0text = match(r"E0 = [0-9.eE+-]+", refline).match
     edited(repl) = replace(base, refline => replace(refline, e0text => repl))
-    bad(text) = msg(() -> parse_machine(text))
+    bad(text) = msg(() -> parse_machine(text; migrate_references=true))
     @test occursin("exactly one of E0, p0c, gamma0, brho", bad(edited(e0text * ", brho = 900.0"))) && occursin("got E0, brho", bad(edited(e0text * ", brho = 900.0")))
     @test occursin("exactly one of E0, p0c, gamma0, brho", bad(replace(base, refline => replace(refline, ", " * e0text => ""))))
     @test occursin("unknown key \"beta0\"", bad(edited("beta0 = 0.99")))
@@ -20589,8 +20600,8 @@ end
     QA = QuadrupoleSpec(; name="QA", numeric_type=Float64, L=0.3, k1=@knob_expr(md10a.k1))
     QB = QuadrupoleSpec(; name="QB", numeric_type=Float64, L=0.3, k1=@knob_expr(md10b.k1))
     D = DriftSpec(; name="D", numeric_type=Float64, L=1.0)
-    a = Lattice(BeamLine("A", QA, D, QS, D); reference=ReferenceParticle(:proton; E0=275.0e9), knob_root=(:md10a, :md10s))
-    b = Lattice(BeamLine("B", QB, D, QS, D); reference=ReferenceParticle(:electron; E0=10.0e9), knob_root=(:md10b, :md10s))
+    a = Lattice(BeamLine("A", QA, D, QS, D); knob_root=(:md10a, :md10s))    # a lattice reference until API migration stage 4C
+    b = Lattice(BeamLine("B", QB, D, QS, D); knob_root=(:md10b, :md10s))
     m = Machine("md10_M"; lattices=(a, b), knob_root=:md10s)
     dir = mktempdir()
     pa, pb, pm = joinpath(dir, "a.toml"), joinpath(dir, "b.toml"), joinpath(dir, "m.toml")
@@ -20601,7 +20612,7 @@ end
     la = read_lattice(pa)
     @test la == a && la !== a
     lb, r = read_lattice(pb; receipt=true)
-    @test lb == b && r.lattices == ["B"] && r.format == 1
+    @test lb == b && r.lattices == ["B"] && r.format == 3
     e = msg(() -> read_lattice(pm))
     @test occursin("holds 2 lattices (A, B)", e) && occursin("read_machine(path)[:A]", e)
     # read_machine over the files: equal to the original, its snapshot
@@ -20610,7 +20621,7 @@ end
     @test m2 == m && m2 !== m && machine_toml(m2) == machine_toml(m) == read(pm, String)
     @test m2[:A] == a && m2[:B] == b && collect(keys(m2)) == ["A", "B"]
     m3, r3 = read_machine(pa, pb; name="md10_M", knob_root=:md10s, receipt=true)
-    @test m3 == m && r3.files == [pa, pb] && r3.lattices == ["A", "B"] && r3.format == 1
+    @test m3 == m && r3.files == [pa, pb] && r3.lattices == ["A", "B"] && r3.format == 3
     @test count(x -> occursin("md10s", string(x)), r3.existing) == 2        # the shared knob, present in both files, kept twice
     @test knob_value("md10s.k1") == 0.4
     # The one-file reader is unchanged: the file's own implicit machine.
@@ -20913,9 +20924,8 @@ end
     bend = SBendSpec(L=1.0, h=0.2, b0=0.2, nst=4, integrator_order=4)
     rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
     ring = BeamLine("DBA", qd, d, bend, d, qf, d, bend, d, qd, rf)
-    proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice(ring; reference=proton, knob_root=:md2a_dba)
-    @test lattice.name == "DBA" && lattice.line === ring && lattice.reference == proton
+    lattice = Lattice(ring; knob_root=:md2a_dba)    # a lattice reference until API migration stage 4C
+    @test lattice.name == "DBA" && lattice.line === ring
     @test lattice.knob_roots === (:md2a_dba,) && eltype(lattice) === Float64
 
     # The task sees exactly the placements the bare line gives (D15): the same
@@ -21220,21 +21230,21 @@ end
     mkline(; name="A", L=0.6, tags=(), swap=false) = swap ?
         BeamLine(name, DriftSpec(L=L; name="D1"), quad(); tags=tags) :
         BeamLine(name, quad(), DriftSpec(L=L; name="D1"); tags=tags)
-    a = Lattice(mkline(); reference=proton, knob_root=:md2a_eq)
-    b = Lattice(mkline(); reference=proton, knob_root=:md2a_eq)
+    # A lattice carries no reference since API migration stage 4C (the beam's; a design
+    # reference is saved machine data), so the reference is no ingredient of `==` any more.
+    a = Lattice(mkline(); knob_root=:md2a_eq)
+    b = Lattice(mkline(); knob_root=:md2a_eq)
     @test a.line !== b.line                   # independently built ...
     @test a == b && hash(a) == hash(b)        # ... yet equal, with equal hashes
     # Each ingredient changes the verdict.
-    @test a != Lattice(mkline(name="B"); reference=proton, knob_root=:md2a_eq)                  # the name
-    @test a != Lattice(mkline(); reference=nothing, knob_root=:md2a_eq)               # the reference
-    @test a != Lattice(mkline(); knob_root=:md2a_eq, reference=ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=4.0e9))
-    @test a != Lattice(mkline(); reference=proton, knob_root=(:md2a_eq, :md2a_ip))    # the roots
-    @test a != Lattice(mkline(L=0.7); reference=proton, knob_root=:md2a_eq)           # an element parameter
-    @test a != Lattice(mkline(tags=(:md2a_t,)); reference=proton, knob_root=:md2a_eq) # a tag
-    @test a != Lattice(mkline(swap=true); reference=proton, knob_root=:md2a_eq)       # the order
+    @test a != Lattice(mkline(name="B"); knob_root=:md2a_eq)                  # the name
+    @test a != Lattice(mkline(); knob_root=(:md2a_eq, :md2a_ip))    # the roots
+    @test a != Lattice(mkline(L=0.7); knob_root=:md2a_eq)           # an element parameter
+    @test a != Lattice(mkline(tags=(:md2a_t,)); knob_root=:md2a_eq) # a tag
+    @test a != Lattice(mkline(swap=true); knob_root=:md2a_eq)       # the order
     let line = mkline()
         line[2].x_offset = 1.0e-4
-        @test a != Lattice(line; reference=proton, knob_root=:md2a_eq)                 # a placement override
+        @test a != Lattice(line; knob_root=:md2a_eq)                 # a placement override
     end
     # One line, two numeric types: eltype alone decides. The empty line is the
     # one line both types accept (an element is typed by exactly one of them,
@@ -21261,11 +21271,11 @@ end
     end
     # The record prints on one line with the name and the placement count.
     let s = sprint(show, a)
-        @test occursin("Lattice(\"A\": 2 placements, 0.85 m, Float64", s) && occursin("knob roots (md2a_eq,)", s) &&
-              occursin("reference ReferenceParticle(charge = 1.0", s) && !occursin('\n', s)
+        @test occursin("Lattice(\"A\": 2 placements, 0.85 m, Float64, knob roots (md2a_eq,))", s) &&
+              !occursin("reference", s) && !occursin('\n', s)
     end
     let s = sprint(show, Lattice(BeamLine("M", MarkerSpec())))
-        @test occursin("1 placement, 0.0 m", s) && occursin("no reference, no knob roots)", s)
+        @test occursin("1 placement, 0.0 m, Float64, no knob roots)", s) && !occursin("reference", s)
     end
     # A knob-valued length whose knob is declared and not yet assigned is a
     # legal lattice (design D10); its display prints the length as pending with
@@ -21411,7 +21421,10 @@ end
     @test l1 !== l2
     @test l1.line !== l2.line
     @test l1.knob_roots == (:ring,)
-    @test l1.reference == ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 3.0e9)
+    # The module's reference is its own value (the cavity's and the analysis's); the lattice carries none
+    # (API migration stage 4C: the reference is the beam's, a design reference is saved data).
+    ref1 = Core.eval(m1, :(DBARing.reference))
+    @test ref1 == ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 3.0e9)
     # The top-level `lattice` the script's two `analyze` calls read is the record.
     @test Core.eval(m1, :lattice) === l1
     # The focusing strength is the knob expression, not its number: kn[2] of the
@@ -21424,12 +21437,12 @@ end
     # Anti-vacuity: the same declarations by hand are equal to the shipped
     # lattice with QF's k1 as the knob expression and NOT equal with k1 = 1.6,
     # so the equality above compares the parameters, trees included.
-    beta0, gamma0 = reference_beta_gamma(l1.reference)
+    beta0, gamma0 = reference_beta_gamma(ref1)
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    by_hand(qf) = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); reference = l1.reference, knob_root = :ring)
+    by_hand(qf) = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); knob_root = :ring)
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = @knob_expr(ring.qf_k1),
                                  nst = 4, integrator_order = 4)) == l1
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = 1.6,
@@ -21599,7 +21612,7 @@ end
     rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
     specs = (qd, d, bend, d, qf, d, bend, d, qd, rf)
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice(BeamLine("md3a_DBA", specs...); reference=proton)
+    lattice = Lattice(BeamLine("md3a_DBA", specs...))    # a lattice reference until API migration stage 4C; the beam's is `proton`
     machine = Machine(lattice)
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
 
@@ -21638,7 +21651,7 @@ end
     # A machine of two lattices handed where one line is wanted: refused by
     # name in all three consumers, with the machine, its count and names, the
     # consumer, and the remedies.
-    two = Machine("md3a_TWO"; lattices=(lattice, Lattice(BeamLine("md3a_DBA2", specs...); reference=proton)))
+    two = Machine("md3a_TWO"; lattices=(lattice, Lattice(BeamLine("md3a_DBA2", specs...))))
     let m = msg(() -> TrackingTask(two))
         @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("TrackingTask", m) &&
               occursin("holds 2 lattices (\"md3a_DBA\", \"md3a_DBA2\")", m) &&
@@ -21790,8 +21803,9 @@ end
 
 @testset "Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds" begin
     # examples/strong_strong_tracking.jl declares each ring as a BeamLine of its
-    # elements (the moment probe placed in-line), gives each its Lattice with
-    # its entrance ReferenceParticle, gathers both in Machine("EIC") and builds
+    # elements (the moment probe placed in-line), gives each its Lattice, saves
+    # each ring's design ReferenceParticle as machine data (`data[:design_references]`,
+    # API migration stage 4C), gathers both in Machine("EIC") and builds
     # the task through StrongStrongTask(machine, :ESR, :HSR) (design D5, D15;
     # stage 3). Included here into a fresh sandbox module at its default size
     # (200 + 200 macro-particles, 2 turns), writing its artifact under
@@ -21828,8 +21842,12 @@ end
     @test machine isa Machine
     @test keys(machine) == ("ESR", "HSR")
     esr, hsr = machine[:ESR], machine[:HSR]
-    @test esr.reference isa ReferenceParticle && hsr.reference isa ReferenceParticle
-    @test esr.reference != hsr.reference    # the electron's and the proton's: two references, not one copied
+    # The design references are the machine's saved data, each the one its ring's beam was built on
+    # (a lattice carried them until API migration stage 4C).
+    refs = machine.data[:design_references]
+    @test refs[:ESR] isa ReferenceParticle && refs[:HSR] isa ReferenceParticle
+    @test refs[:ESR] != refs[:HSR]    # the electron's and the proton's: two references, not one copied
+    @test Core.eval(m, :beam_ele).reference == refs[:ESR] && Core.eval(m, :beam_pro).reference == refs[:HSR]
     # The task holds exactly the placements the two lattices' lines give (D15):
     # the same placed objects in order, as many as the former tuples held (13
     # electron-side, 12 proton-side: the electron line has the radiation
@@ -21878,7 +21896,7 @@ end
         cell = BeamLine("CELL", D, BEND, D; x_offset = 1.0e-4)          # own state: kept whole
         ring = BeamLine("DBA_RING", QD, cell, BeamLine("QFT", QF; tags = (:cryostat,)), cell, QD, RF)
         ring[3].L = qf_L_override                                           # a placement override on QF
-        Machine(Lattice(ring; reference = ref, knob_root = :md4a_dba))
+        Machine(Lattice(ring; knob_root = :md4a_dba))    # a lattice reference until API migration stage 4C (format 3)
     end
     m = build(0.36)
     entries = line_entries(m[:DBA_RING].line)
@@ -21890,9 +21908,9 @@ end
     # by path with the dependent one as its expression, members with path, tags
     # and overrides, the kept-whole cell as its own line with its offset.
     text = machine_toml(m)
-    for needle in ("format = 1\n\n[machine]\nname = \"DBA_RING\"\nknob_roots = []\nlattices = [\"DBA_RING\"]\n",
+    for needle in ("format = 3\n\n[machine]\nname = \"DBA_RING\"\nknob_roots = []\nlattices = [\"DBA_RING\"]\n",
                    "[knobs.md4a_dba]\nqd_k1 = { expr = \"(-md4a_dba.qf_k1) * 0.8\" }\nqf_k1 = 1.5\n",
-                   "[lattices.DBA_RING]\neltype = \"Float64\"\nknob_roots = [\"md4a_dba\"]\nreference = { charge = 1.0, mc2 = $(PMASS_EV), E0 = 3.0e9 }\nline = \"DBA_RING\"\n",
+                   "[lattices.DBA_RING]\neltype = \"Float64\"\nknob_roots = [\"md4a_dba\"]\nline = \"DBA_RING\"\n",
                    "[lattices.DBA_RING.elements.QF]\nkind = \"quadrupole\"\nL = 0.35\nintegrator_order = 4\nkn = [0.0, { expr = \"md4a_dba.qf_k1\" }]\nname = \"QF\"\nnst = 4\nnumeric_type = \"Float64\"\n",
                    "  { ref = \"QF\", path = \"DBA_RING/QFT/QF\", tags = [\"cryostat\"], overrides = { L = 0.36 } },\n",
                    "  { ref = \"CELL\", path = \"DBA_RING/CELL\" },\n", "  { ref = \"CELL\", path = \"DBA_RING/CELL[2]\" },\n",
@@ -21925,7 +21943,7 @@ end
     # the lines structurally equal, the shared objects are shared again, the
     # paths verbatim, and the reloaded machine renders byte-identically.
     m2, rc = read_machine(path; receipt = true)
-    @test rc.format == 1 && rc.declared == Symbol[] && rc.tables == String[] && rc.lattices == ["DBA_RING"]
+    @test rc.format == 3 && rc.declared == Symbol[] && rc.tables == String[] && rc.lattices == ["DBA_RING"]
     @test rc.existing == [Symbol("md4a_dba.qd_k1"), Symbol("md4a_dba.qf_k1")]
     @test m2 == m && m2[:DBA_RING] == m[:DBA_RING] && m2 !== m
     @test Octopus._lattice_structurally_equal(m2[:DBA_RING].line, m[:DBA_RING].line)
@@ -22099,11 +22117,12 @@ end
     edit(from, to) = (@test occursin(from, base); replace(base, from => to))
     # Not TOML; an unknown format; a missing [machine]; an unknown top-level key.
     @test occursin("not valid TOML", msg(() -> parse_machine("format = \n")))
-    @test parse_machine(edit("format = 1", "format = 2")) == parse_machine(base)
-    let m = msg(() -> parse_machine(edit("format = 1", "format = 99")))
-        @test occursin("unknown snapshot format 99", m) && occursin("format = 1", m)
+    # The writer writes format 3 (API migration stage 4C); formats 1 and 2 without a lattice reference read as before.
+    @test parse_machine(edit("format = 3", "format = 2")) == parse_machine(base) == parse_machine(edit("format = 3", "format = 1"))
+    let m = msg(() -> parse_machine(edit("format = 3", "format = 99")))
+        @test occursin("unknown snapshot format 99", m) && occursin("format = 1, 2 or 3", m)
     end
-    @test occursin("no `format`", msg(() -> parse_machine(edit("format = 1\n", ""))))
+    @test occursin("no `format`", msg(() -> parse_machine(edit("format = 3\n", ""))))
     @test occursin("no [machine] table", msg(() -> parse_machine(edit("[machine]\nname = \"K\"\nknob_roots = []\nlattices = [\"K\"]\n", ""))))
     @test occursin("unknown top-level key \"extra\"", msg(() -> parse_machine(base * "\n[extra]\nx = 1\n")))
     @test occursin("[machine].lattices names \"Q\" but there is no [lattices.Q] table", msg(() -> parse_machine(edit("lattices = [\"K\"]", "lattices = [\"K\", \"Q\"]"))))
@@ -22401,9 +22420,11 @@ end
                       e_one_turn, e_chrom, e_rad, e_obs)
     line_p = BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb, p_ip2tcca, p_tcca, p_ip2tcca_inv,
                       p_one_turn, p_chrom, p_obs)
-    esr = Lattice(line_e; reference=ele_ref)
-    hsr = Lattice(line_p; reference=pro_ref)
-    machine = Machine("md4b_EIC"; lattices=(esr, hsr))
+    # The design references are saved data (a lattice carried them until API migration stage 4C).
+    esr = Lattice(line_e)
+    hsr = Lattice(line_p)
+    design = Dict{Symbol,Any}(:ESR => ele_ref, :HSR => pro_ref)
+    machine = Machine("md4b_EIC"; lattices=(esr, hsr), data=Dict(:design_references => design))
 
     # Written and read back: the text is the deterministic machine_toml, the
     # sidecar exists beside it and holds the table under the digest the text
@@ -22424,8 +22445,10 @@ end
     end
     reloaded = read_machine(path)
     @test reloaded == machine && reloaded !== machine
+    @test reloaded.data[:design_references] == design
     @test reloaded != Machine("md4b_EIC"; lattices=(esr, Lattice(BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb,
-                                                                           p_ip2tcca, p_tcca, p_ip2tcca_inv, p_one_turn, p_chrom); reference=pro_ref)))
+                                                                           p_ip2tcca, p_tcca, p_ip2tcca_inv, p_one_turn, p_chrom))),
+                                          data=Dict(:design_references => design))
     let entries = O.line_entries(reloaded[:ESR])
         crab = getfield(entries[2], :spec)
         rl_table = O.getparam(crab, :phase_noise)[1]
@@ -22525,14 +22548,13 @@ end
     qd   = QuadrupoleSpec(L=0.25, kn=(0.0, -1.1), nst=4, integrator_order=4)
     qf   = ElementSpec{:quadrupole}(; L=0.35, kn=(0.0, @knob_expr(md4c_art.kf)), nst=4, integrator_order=4)
     d    = DriftSpec(L=0.6)
-    proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice(BeamLine("md4c_ART", qd, d, qf, d); reference=proton, knob_root=:md4c_art)
+    lattice = Lattice(BeamLine("md4c_ART", qd, d, qf, d); knob_root=:md4c_art)    # a lattice reference until API migration stage 4C
     rep() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 1.0e-5], [1.0e-4, 0.0], [0.0, 0.0], [0.0, 1.0e-3], [0.0, 0.0])
     want = machine_toml(Machine(lattice))
     digest = bytes2hex(Octopus.SHA.sha256(Vector{UInt8}(codeunits(want))))
     # Anti-vacuity: the text is this lattice's (its knob, its table), and it is not another lattice's.
     @test occursin("md4c_art.kf", want) && occursin("md4c_ART", want)
-    @test want != machine_toml(Machine(Lattice(BeamLine("md4c_ART2", qd, d, qf, d); reference=proton, knob_root=:md4c_art)))
+    @test want != machine_toml(Machine(Lattice(BeamLine("md4c_ART2", qd, d, qf, d); knob_root=:md4c_art)))
     # The byte path and the string path agree on the VALUE (the byte path is the fast one; R9, table 1).
     @test Octopus._ra_text_digest(want) == digest == bytes2hex(Octopus.SHA.sha256(want))
     function audited(f)
@@ -22730,7 +22752,7 @@ end
     offsets = collect(0.001:0.001:0.012)
     table = TurnTable(offsets; name="md4c_amp")
     rf = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0, phase_noise=table)
-    lat_t = Lattice(BeamLine("md4c_TAB", qd, d, rf); reference=proton)
+    lat_t = Lattice(BeamLine("md4c_TAB", qd, d, rf))
     ptab = joinpath(dir, "table.h5")
     task_t = TrackingTask(lat_t; artifact=RunArtifact(ptab; append=true))
     execute!(task_t, rep(); turns=2)
@@ -22758,7 +22780,7 @@ end
     # records "", the receipt says :refused and the reader refuses by name.
     pw = joinpath(dir, "warned.h5")
     lat_w = Lattice(BeamLine("md4c_WARN", qd, d,
-                    ScheduledObserver(MomentObserver(; name="md4c_m"), PredicateSchedule(ctx -> true))); reference=proton)
+                    ScheduledObserver(MomentObserver(; name="md4c_m"), PredicateSchedule(ctx -> true))))
     rsw = Ref{Any}(nothing)
     @test_logs (:warn, r"md4c_WARN.*could not be snapshotted.*PredicateSchedule") match_mode=:any begin
         rsw[] = audited(() -> execute!(TrackingTask(lat_w; artifact=pw), rep(); turns=1))
@@ -22883,7 +22905,7 @@ end
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    build() = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF); reference = ref, knob_root = :md5a_ring)
+    build() = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF); knob_root = :md5a_ring)
     source = build()
     s_entries = line_entries(source.line)
     @test length(s_entries) == 10 && entry_path(s_entries[5]) == "DBA_RING/QFT/QF" && entry_path(s_entries[9]) == "DBA_RING/QD[2]"
@@ -22919,7 +22941,8 @@ end
     @test map(entry_path, v_entries) == map(entry_path, s_entries) && entry_tags(v_entries[5]) == Set([:cryostat])
     @test variant.line !== source.line && line_name(variant.line) == "DBA_RING"
     # The record's other fields come from the source; the name is the source's unless given.
-    @test variant.name == "DBA_RING" && variant.reference == ref && variant.knob_roots == (:md5a_ring,) && eltype(variant) === Float64
+    @test variant.name == "DBA_RING" && variant.knob_roots == (:md5a_ring,) && eltype(variant) === Float64 &&
+          propertynames(variant) == propertynames(source)     # the copy carries what the record holds (no reference since stage 4C)
     @test with_overrides(source, pairs[1]; name = "DBA_trim").name == "DBA_trim"
     # Structural equality: the variant differs from the source by its overrides
     # and equals a second identical derivation (anti-vacuity: a derivation with
@@ -22964,7 +22987,6 @@ end
     # kept-whole cell (own state: an offset), a hook placement and a marker;
     # an untyped quadrupole in a second lattice for the eltype tripwire.
     @knob md5a_ring.qf_k1 = 1.5
-    ref = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 3.0e9)
     QF = QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = @knob_expr(md5a_ring.qf_k1), nst = 4, integrator_order = 4)
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
@@ -22973,7 +22995,7 @@ end
     cell = BeamLine("CELL", D, BEND, D; x_offset = 1.0e-4)
     hook = ScheduledObserver(MomentObserver(; name = "md5a_mom"), EveryNSteps(step = 2))
     children = (IP, QD, cell, QF, hook, cell, QD)
-    source = Lattice(BeamLine("DBA_RING", children...); reference = ref, knob_root = :md5a_ring)
+    source = Lattice(BeamLine("DBA_RING", children...); knob_root = :md5a_ring)    # a lattice reference until API migration stage 4C
     paths = map(entry_path, line_entries(source.line))
     @test paths == ["DBA_RING/IP", "DBA_RING/QD", "DBA_RING/CELL", "DBA_RING/QF", "DBA_RING/SCHEDULEDOBSERVER", "DBA_RING/CELL[2]", "DBA_RING/QD[2]"]
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
@@ -23041,7 +23063,7 @@ end
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    source = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF); reference = ref, knob_root = :md5a_ring)
+    source = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF); knob_root = :md5a_ring)    # a lattice reference until API migration stage 4C
     moved = sel"DBA_RING/QD[2]" => (kn = (0.0, -1.2), nst = 8)
     variant = with_overrides(source, moved)
     # The text: the overrides as placement data on the selected member only, by
@@ -23281,12 +23303,12 @@ end
     # longer `==` the same description built again. The walker compares an observer
     # with an option schema by its configuration view, the schema's values (what the
     # snapshot writes for it, design D6), and an observer without one by its fields.
-    proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
+    # (The lattices carried a reference until API migration stage 4C; nothing here read it.)
     rep() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 1.0e-5], [1.0e-4, 0.0], [0.0, 0.0], [0.0, 1.0e-3], [0.0, 0.0])
     mk(; name="md5c_eq", moments=("m100000", "m001000")) = Lattice(BeamLine("EQ", DriftSpec(L=1.0),
         ScheduledObserver(MomentObserver(; name=name, moments=moments), EveryNSteps()),
         ScheduledObserver(BPMObserver("md5c_eqbpm"; rng_id=0x6d35c0002), EveryNSteps()),
-        ScheduledObserver(CoordinateSnapshotObserver(; name="md5c_eqsnap"), AtTurns([0]))); reference=proton)
+        ScheduledObserver(CoordinateSnapshotObserver(; name="md5c_eqsnap"), AtTurns([0]))))
     la, lb = mk(), mk()
     @test la == lb && hash(la) == hash(lb)
     task = TrackingTask(la; artifact=RunArtifact(; storage=:memory))
@@ -23300,7 +23322,7 @@ end
     # An observer type without an option schema (a user's) keeps the field walk, run
     # state included: the suite's TestTurnObserver records the turns it saw.
     ta, tb = TestTurnObserver(Int[]), TestTurnObserver(Int[])
-    mkt(o) = Lattice(BeamLine("EQT", DriftSpec(L=1.0), ScheduledObserver(o, EveryNSteps())); reference=proton)
+    mkt(o) = Lattice(BeamLine("EQT", DriftSpec(L=1.0), ScheduledObserver(o, EveryNSteps())))
     @test mkt(ta) == mkt(tb)
     execute!(TrackingTask(mkt(ta)), rep(); turns=1)
     @test ta.turns == [0] && mkt(ta) != mkt(tb)
@@ -30196,9 +30218,12 @@ end
     # default, so no arm passes by running the default twice. (More than one
     # rank is measured under a launcher.)
     L6(dmu) = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
+    # sigma = (1.0e-4, 1.0e-5, 1.0e-3) until API migration stage 3: the deprecated spelling's warning would meet
+    # this testset's strict warning counts (found by the stage-4C close's only= run). The emit route's sizes
+    # sqrt(beta * emit) equal these sigmas bit for bit (measured).
     rad(id) = LumpedRadSpec{Float64}(damping_turns=(4000.0, 4000.0, 2000.0),
                                      beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-                                     sigma=(1.0e-4, 1.0e-5, 1.0e-3),
+                                     emit=(1.0e-4, 1.0e-5, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0),
                                      is_damping=true, is_excitation=true, rng_id=id)
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     pic(; kw...) = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
@@ -40539,7 +40564,10 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     # the turns between steps are a control (the identity on epsilon P0).
     program = [2.5e9 + 1.0e7 * floor(n / 10) for n in 0:99]
     ramp = ReferenceRamp(program; reference=ref, name="mdc1")
-    lat = Lattice(BeamLine("mdc1", ring, ramp); reference=ref, knob_root=:mdc1)
+    # The design reference is the machine's saved data (a lattice carried it until API migration stage 4C;
+    # amendment 26): the ramp's run check compares it with the ramp's reference, structurally.
+    lat = Machine(Lattice(BeamLine("mdc1", ring, ramp); knob_root=:mdc1);
+                  data=Dict(:design_references => Dict{Symbol,Any}(:mdc1 => ref)))
     N = 10_000
     function fresh(seed)
         rng = Random.MersenneTwister(seed)
@@ -40605,8 +40633,9 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     # moves no epoch, and says so once.
     set_knob!("mdc1.E0", 2.5e9)
     flat = ReferenceRamp(fill(2.5e9, 100); reference=ref, name="flat")
-    latf = Lattice(BeamLine("mdc1f", ring, flat); reference=ref, knob_root=:mdc1)
-    lat0 = Lattice(BeamLine("mdc1z", ring); reference=ref, knob_root=:mdc1)
+    latf = Machine(Lattice(BeamLine("mdc1f", ring, flat); knob_root=:mdc1);
+                   data=Dict(:design_references => Dict{Symbol,Any}(:mdc1f => ref)))
+    lat0 = Lattice(BeamLine("mdc1z", ring); knob_root=:mdc1)
     rf, r0 = fresh(20261127), fresh(20261127)
     epoch0 = knob_epoch()
     logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf; policy=cpu), rf; turns=100))
@@ -40667,13 +40696,38 @@ end
     set_knob!("mdc2.E0", 2.6e9)
     @test occursin("but knob mdc2.E0 holds 2.6e9", msg(() -> run((D, ring, cav, ramp))))
     set_knob!("mdc2.E0", 2.5e9)
+    # The design reference the task's machine saves must be the ramp's (amendment 26 of the API migration design
+    # note: the check's subject moved with the reference's home, from the lattice to the saved data; the beam is
+    # never compared). Another knob under the same species, refused by name with the remedy:
     other = ReferenceParticle(:proton; E0=@knob_expr(mdc2other.E0))
-    latm = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp); reference=other, knob_root=(:mdc2, :mdc2other))
-    @test occursin("is not the lattice \"mdc2m\"'s", msg(() -> run(latm)))
+    linem = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp); knob_root=(:mdc2, :mdc2other))
+    saved(r) = Machine(linem; data=Dict(:design_references => Dict{Symbol,Any}(:mdc2m => r)))
+    let m = msg(() -> run(saved(other)))
+        @test occursin("is not the design reference saved for lattice \"mdc2m\"", m) && occursin("mdc2other.E0", m) &&
+              occursin("Build the ramp with reference = the design reference saved for lattice mdc2m, so one knob is the reference of both", m)
+    end
+    # A numeric saved reference against the knob-built ramp's is unequal and refused, as a numeric lattice reference was.
+    let m = msg(() -> run(saved(ReferenceParticle(:proton; E0=2.5e9))))
+        @test occursin("is not the design reference saved for lattice \"mdc2m\"", m) && occursin("E0 = 2.5e9", m)
+    end
+    # A machine that saves no design reference skips the check, as a lattice without a declared reference did: the
+    # cavity on another knob then runs (the stronger guard, every ring cavity on the ramp's knob, is a stage-6 row).
+    set_knob!("mdc2.E0", 2.5e9)      # the program's value for turn 0, whatever ran before
+    @test msg(() -> run(Machine(linem))) == "ACCEPTED"
+    set_knob!("mdc2.E0", 2.5e9)
+    # The continuation control: the matching saved reference passes, and a second window passes as well (the knob
+    # now on the program's value for turn 1): the check compares records, never a program position.
+    let task = TrackingTask(Machine(Lattice(BeamLine("mdc2c", D, ring, cav, ramp); knob_root=:mdc2);
+                                    data=Dict(:design_references => Dict{Symbol,Any}(:mdc2c => ref))); policy=cpu), r = one()
+        @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"
+        @test knob_value("mdc2.E0") == program[2] && task.next_turn[] == 1
+        @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"
+    end
+    set_knob!("mdc2.E0", 2.5e9)
     # The lattice's knob roots: a companion's knob outside them is refused by the Lattice (D7).
     rc = ReferenceRamp(program; reference=ref, companions=("mdc2out.phi" => [0.1, 0.2, 0.3],))
-    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); reference=ref, knob_root=:mdc2)))
-    @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); reference=ref, knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
+    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=:mdc2)))
+    @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
     # The strong-strong task, at its compile.
     mkb(id) = Beam(32, cpu; rng_id=id, sigma=(1.0e-4, 1.0e-4, 1.0e-2), reference=ReferenceParticle(:proton; E0=2.5e9), npart=1.0e11)
     ip() = StrongStrongCollision(:mdc2_ip; poisson_solver=GaussianPoissonSolver())
@@ -40683,7 +40737,8 @@ end
     # The controls: the well-formed line runs in both spellings.
     @test msg(() -> run((D, ring, cav, ramp))) == "ACCEPTED"
     set_knob!("mdc2.E0", 2.5e9)
-    @test msg(() -> run(Lattice(BeamLine("mdc2ok", D, ring, cav, ramp); reference=ref, knob_root=:mdc2))) == "ACCEPTED"
+    @test msg(() -> run(Machine(Lattice(BeamLine("mdc2ok", D, ring, cav, ramp); knob_root=:mdc2);
+                                data=Dict(:design_references => Dict{Symbol,Any}(:mdc2ok => ref))))) == "ACCEPTED"
     set_knob!("mdc2.E0", 2.5e9)
 end
 
@@ -40701,7 +40756,7 @@ end
     program = collect(range(2.5e9, 2.6e9; length=11))
     phis = synchronous_phase_program(program, 2.0e7)
     ramp = ReferenceRamp(program; reference=ref, start_turn=5, name="mdc3", companions=("mdc3.phi" => phis,))
-    lat = Lattice(BeamLine("mdc3", DriftSpec(L=C), ring, cav, ramp); reference=ref, knob_root=:mdc3)
+    lat = Lattice(BeamLine("mdc3", DriftSpec(L=C), ring, cav, ramp); knob_root=:mdc3)    # no reference (API migration stage 4C)
     tables = Dict{String,Any}()
     text = machine_toml(Machine(lat), tables)
     @test occursin("type = \"ReferenceRamp\"", text) && occursin("start_turn = 5", text) && occursin("name = \"mdc3\"", text)
@@ -42188,13 +42243,19 @@ end
     # claims hid the coupling. Computed once, so every `mk()` builds the same beams.
     dropped_id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
     dropped_id2 = Octopus._unheld_rng_id(dropped_id + 1)
+    # sigma = (106.0e-6, 9.5e-6, 7.0e-3) and (95.0e-6, 8.5e-6, 6.0e-2) until API migration
+    # stage 3: the deprecated spelling's warning would break the `@test_logs run()` silence
+    # pins below (found by the stage-4C close's only= run). The emit route's sizes sqrt(beta * emit) equal
+    # these sigmas bit for bit (measured).
     mk() = begin
         set_global_rng!(seed=91, method=:philox)
         e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0),
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=dropped_id, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0),
+            emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
             rng_id=dropped_id2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end

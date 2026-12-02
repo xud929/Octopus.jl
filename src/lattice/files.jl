@@ -91,8 +91,8 @@ function _load_machine_fragment!(document, tables, sources, files, hashes, activ
     includes = get(raw, "include", String[])
     includes isa AbstractVector && all(x -> x isa AbstractString && !isempty(x), includes) ||
         throw(ArgumentError("machine snapshot: include in $(repr(file)) must be an array of nonempty file names"))
-    isempty(includes) || format == 2 || throw(ArgumentError(
-        "machine snapshot: includes require format = 2 in the entry file $(repr(first(active)))"))
+    isempty(includes) || format in (2, 3) || throw(ArgumentError(
+        "machine snapshot: includes require format = 2 or 3 in the entry file $(repr(first(active)))"))
     for child in includes
         _load_machine_fragment!(document, tables, sources, files, hashes, active, loaded,
                                normpath(joinpath(dirname(file), child)), format)
@@ -134,11 +134,13 @@ function source_location(receipt, table_path::AbstractString)
     return receipt.sources[argmax(length, candidates)]
 end
 
-function _read_machine_file(path; receipt::Bool=false)
+function _read_machine_file(path; receipt::Bool=false, migrate_references::Bool=false)
     bundle = _load_machine_document(path)
     result = try
         Base.ScopedValues.with(_MACHINE_INPUT_SOURCES => bundle.sources) do
-            _parse_machine_document(bundle.document; tables=bundle.tables, receipt=true)
+            # The fragments merge into one document, so the request reaches every included lattice.
+            _parse_machine_document(bundle.document; tables=bundle.tables, receipt=true,
+                                    migrate_references=migrate_references)
         end
     catch err
         err isa ArgumentError || rethrow()
@@ -221,7 +223,7 @@ function _write_machine_files(path, machine, split)
     # fragment directories preserve earlier fragments while replacements publish.
     rendered = [file => sprint(_toml_emit, block) for (file, block) in fragments]
     includes = Any[parts_name * "/" * file for (file, _) in fragments]
-    main_pairs = Pair{String,Any}["format" => 2, "include" => includes]
+    main_pairs = Pair{String,Any}["format" => 3, "include" => includes]
     append!(main_pairs, (p for p in document.pairs if !(p.first in ("format", "lattices"))))
     main = _TomlBlock(main_pairs)
     main_text = sprint(_toml_emit, main)

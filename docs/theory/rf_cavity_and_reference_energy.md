@@ -13,6 +13,14 @@
 > (2026-08-05_b audit, U26-13). Scope B's closure block sits at the end of
 > §6a's Scope B list.
 
+Superseded in part by API migration stage 4 (2026-12-02;
+[`../design/api_reference_and_task_interfaces.md`](../design/api_reference_and_task_interfaces.md),
+stage 4): the beam's physical record is its numeric `reference` (a
+`ReferenceParticle`) and its population, and `BeamParams` a deprecated view
+derived from them; where the text below says `BeamParams` or `BeamParams.E0`,
+read the beam's reference and its energy, each consumer's conversion to the
+coordinate type unchanged.
+
 Octopus has no RF cavity. `thin_crab_cavity` is transverse only, so there is
 nothing that closes the longitudinal plane — no synchrotron motion, no bucket,
 no longitudinal Twiss. That blocks the optics work, which is why this note

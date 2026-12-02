@@ -822,3 +822,22 @@ Amendments after stage 3's implementation (2026-12-02, coordinator):
     beam, unreachable once every constructible beam has a complete reference or none, stays
     as a defensive branch (no guard removed), the source beam's zero-charge check being the
     one that still executes.
+26. Ruling 14 corrected at 4C-5, on the worker's finding. The ramp's run check guards the
+    LINE against the ramp: the lattice's declared reference is the knob the line's cavities
+    are expressed over, and the check refused a ramp driving another knob ("one knob is the
+    reference of both"). A beam cannot be that check's subject: it stores a resolved numeric
+    copy of the reference it was built on (`_numeric_reference`), while the ramp's is
+    knob-built, so the structural equality ruling 14 named is false for every beam on a ramp,
+    the ramp instrument's included; and comparing against the knob's current value would be a
+    program position, which the design forbids. The guard's subject therefore moves with the
+    reference's new home, not to the beam: for every design reference the task's machine
+    saved under `data[:design_references]`, `saved == ramp.reference` (the structural equality
+    the check uses today, numeric against knob-built unequal as today) or the refusal with
+    the remedy "build the ramp with reference = the design reference saved for lattice NAME,
+    so one knob is the reference of both"; a machine with no saved design reference skips the
+    check, as a lattice without a declared reference skipped it; the beam is never compared,
+    so a continued window passes (the control stays pinned); the existing probe (another knob
+    under the same species) is rewritten to the saved-data form. A stronger guard, that every
+    ring cavity's `beta0` and `strength` expressions depend on the ramp's knob, is the
+    coupling the check approximates; it is a `docs/todo.md` row for stage 6, which reworks
+    the ramp's normalization, not a stage-4 change of acceptance.

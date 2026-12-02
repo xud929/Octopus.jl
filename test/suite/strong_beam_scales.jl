@@ -61,8 +61,9 @@ function _sbs_refusal(f)
     end
 end
 
+# The beam carries `_SBS_REF`; the lattice carried it too until API migration stage 4C (nothing read it).
 _sbs_lattice(spec; name="GSB") =
-    Lattice(BeamLine("L", [GaussianStrongBeamSpec(spec; name=name)]); reference=_SBS_REF)
+    Lattice(BeamLine("L", [GaussianStrongBeamSpec(spec; name=name)]))
 
 @testset "A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once" begin
     # First in the file: the warning prints once per process (`maxlog=1`), so

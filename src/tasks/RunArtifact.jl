@@ -3345,8 +3345,8 @@ function _ra_machine_tables(file)
 end
 
 """
-    read_machine(out::TaskOutput; slot=nothing, receipt=false) -> Machine
-    read_machine(out::TaskOutput; slot=nothing, receipt=true) -> (machine, receipt)
+    read_machine(out::TaskOutput; slot=nothing, receipt=false, migrate_references=false) -> Machine
+    read_machine(out::TaskOutput; slot=nothing, receipt=true, migrate_references=false) -> (machine, receipt)
 
 The machine the run was built from, rebuilt from the snapshot embedded in the
 run artifact (the machine description, design D14): the snapshot text the
@@ -3359,14 +3359,18 @@ name, as `read(out, :machine)` is: a row whose digest is empty (the task was
 built from tuples, a vector or a bare line; spell it as a `Lattice` or a
 `Machine`), a row written with `machine_snapshot = false`, a `slot` outside
 the ledger, a file written before the column existed. Reading a file another
-process is writing follows the readers' lock rule (`TaskOutput`).
+process is writing follows the readers' lock rule (`TaskOutput`). A snapshot
+embedded before API migration stage 4C may carry lattice references (format 1
+or 2): refused by name unless `migrate_references = true`, which moves them to
+the machine's `data[:design_references]` as `parse_machine` does.
 """
-function read_machine(out::TaskOutput; slot::Union{Nothing,Integer}=nothing, receipt::Bool=false)
+function read_machine(out::TaskOutput; slot::Union{Nothing,Integer}=nothing, receipt::Bool=false,
+                      migrate_references::Bool=false)
     text, tables = _ra_open(out) do f
         (_ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path),
          _ra_machine_tables(f))
     end
-    return parse_machine(text; tables=tables, receipt=receipt)
+    return parse_machine(text; tables=tables, receipt=receipt, migrate_references=migrate_references)
 end
 
 """

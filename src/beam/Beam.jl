@@ -797,92 +797,26 @@ end
          reference=nothing, npart=N,    # or the flat charge, mc2 and E0, all three
          sigma=nothing)    # deprecated: emit = sigma .^ 2 ./ beta
 
-Construct a beam with randomized six-dimensional coordinates on either the CPU
-threaded backend or CUDA backend. The default `distribution=:gaussian` follows
-the established construction:
+Construct a beam of `N` macroparticles with randomized six-dimensional
+coordinates on the CPU threaded backend or the CUDA backend. The keywords fall
+in four parts, documented in this order: the reference and population (the
+beam's physics), the distribution (how the coordinates are drawn), the optics
+and emittance (the size and shape of a Gaussian beam), and the policy (where
+the beam lives and which random stream it draws); the compatibility spellings
+are listed apart, at the end. Every keyword is validated before anything is
+drawn, activated or claimed, so a refused construction leaves the stream
+registry and the policy as they were (2026-10-18 audit, F-187: a refusal used
+to have consumed a stream id).
 
-1. generate standardized Gaussian coordinates,
-2. normalize by the Twiss parameters and the mode emittances,
-3. apply optional `XYCoupling`, `MomentumDispersion`, and `CrabDispersion`,
-4. apply an optional six-coordinate `initial_offset`.
-
-With `distribution=:uniform`, supply six-component `lower` and `upper` bounds
-in physical `(x, px, y, py, z, pz)` order. Coordinates are independent uniform
-draws, mapped directly into those bounds, without sample standardization.
-Equal bounds fix that coordinate. Float32 and Float64 are supported; bounds
-and spans must remain finite and distinct bounds must remain distinct after
-conversion. Rounding can reach an endpoint, so containment is inclusive.
-Non-default Gaussian optics, maps, offsets, and cutoff are refused by name.
-The same physical beam parameters and random-stream options apply. Counter
-uniform coordinates are formed on the host and copied to CUDA exactly.
-An explicit RNG draws on its own storage before host affine mapping.
-
-`:grid` uses the no-count `Beam(policy_or_backend, FloatT; ...)` overload
-documented below. `grid_size`/`grid_step` are refused by the random forms,
-and bounds are refused by the Gaussian form. See
-[`beam_initialization_option_schema`](@ref) for the distribution metadata.
-
-`N` must be positive. Construct `Phase6DRep` directly when an empty
-representation is needed.
-
-`beta=(βx,βy,βz)` and `alpha=(αx,αy,αz)` use the same three-plane Twiss
-convention as `Linear6DSpec` and `LumpedRadSpec`. The beam size is given once,
-as `emit = (eps1, eps2, eps3)`: the geometric rms emittances of the decoupled
-modes of the beam's optics, in the point's mode order, the convention stated
-on [`LinearOptics`](@ref) -- the decoupled position variance of mode `i` is
-`beta[i] * emit[i]`, neither a normalized emittance nor a projected
-laboratory-plane size; `eps1`, `eps2` in m rad, `eps3` in m (the rms area of
-the decoupled `(z, delta = dP/P0)` pair, `eps3 * beta0 * E0 / c` in eV s).
-Each entry must be a finite, nonnegative real number, as given and in
-`FloatT`; a negative, non-finite, `Bool` or non-numeric entry is refused by
-name before the policy is activated or a stream is taken (API migration
-stage 3; until then a negative entry raised a `DomainError` after both, and
-`NaN` or `Inf` built non-finite coordinates in silence). Zero is a zero-size
-plane. With neither `emit` nor `sigma` the decoupled position sizes are 1;
-`emit = 1 ./ beta` builds the same beam to rounding, not bit for bit: the scale
-`sqrt(beta * emit)` misses 1 for 13.9 % of log-uniform betas in Float64, and in
-Float32 for 22.2 % when `1 ./ beta` is formed in Float64 (13.9 % when formed in
-Float32); among the suite's 17 literal betas, 2 miss in Float64 (stage-3
-record). The
-decoupled longitudinal covariance is `cov(z,pz) = -αz*σz^2/βz` with
-`σz = sqrt(βz εz)`. A legacy two-component `alpha=(αx,αy)` is accepted
-temporarily and interpreted as `(αx,αy,0)`.
-
-Compatibility: `sigma=(σx,σy,σz)`, the decoupled rms sizes `sqrt(β ε)`, is the
-deprecated spelling of the size (API migration stage 3). It builds exactly the
-beam it always built and warns once per process, naming its replacement
-`emit = sigma .^ 2 ./ beta` (with `optics = o`, `./ o.twiss.beta`), which
-builds the same beam to rounding; giving it beside `emit` is refused by name
-(until the 2026-10-18 audit, F-185, `emit` silently won).
-
-`coupling`, `R` and `C` are three names for the same four x-y coupling
-coefficients `(r1, r2, r3, r4)` of [`XYCoupling`](@ref): the Edwards-Teng
-matrix R of `docs/theory/twiss_dispersion.md` (T2), the spelling `R` of
-`ChromaticityKickSpec` and `LumpedRadSpec` (`coupling` is the original name,
-`C` is accepted for scripts that use it) -- NOT the coupling block `R1`/`R2`
-of `Linear6DSpec`, which stores `adj(R)/sqrt(1 + det R)`. Give at most one;
-two are refused by name. `mode` selects the coupling branch (`XY_MODEA` =
-form 1, `XY_MODEB` = form 2) and acts only when the coefficients are nonzero.
-`eta=(η1..η4)` is the canonical momentum dispersion of
-[`MomentumDispersion`](@ref), `zeta=(ζ1..ζ4)` the canonical crab dispersion of
-[`CrabDispersion`](@ref); each map is applied only when nonzero.
-
-`optics = o`, the recommended spelling (design `docs/design/linear_optics.md`,
-D15), takes `beta`, `alpha`, the coupling coefficients, `mode`, `eta` and
-`zeta` from a [`LinearOptics`](@ref) point at once, so the beam is matched to
-that point and cannot disagree with the lattice built from the same point; `emit`
-is still given here. Any of those keywords given beside `optics`,
-whatever its value, is refused by name, and the beam equals the one the
-flat keywords build, bit for bit under one seed. The bounded distributions
-refuse `optics` as they refuse every other optics keyword. `cutoff` truncates the standard normals at that many
-standard deviations before they are standardized (`Inf` disables it; it must be
-positive).
+# Reference and population
 
 The beam's physics is one record (API migration stage 4; the [`Beam`](@ref)
 type's own docstring lists its fields). `reference = ref`, a
 [`ReferenceParticle`](@ref) (design `docs/design/machine_description.md`,
-D12), gives the species and the energy at once, so the beam's are the
-lattice's and cannot disagree with them; the flat `charge`, `mc2` and `E0`,
+D12), gives the species and the energy at once: the beam and every cavity
+built on the same `ref` share one record and cannot disagree (a lattice
+carries none since API migration stage 4C; a design reference is saved data of
+the machine, `data[:design_references][:NAME]`); the flat `charge`, `mc2` and `E0`,
 ALL THREE, are the other spelling of the same thing: they build the
 reference, `ReferenceParticle(; charge, mc2, E0)`, and the beam keeps it
 (`beam.reference`, with `beam.reference_spelling` `:reference` or `:flat`).
@@ -926,9 +860,84 @@ beam-parameter keyword, so it is documented here and not in
 [`beam_initialization_option_schema`](@ref), which enumerates the
 distribution and bounds options only.
 
-Every keyword is validated before anything is drawn, activated or claimed, so a
-refused construction leaves the stream registry and the policy as they were
-(2026-10-18 audit, F-187: a refusal used to have consumed a stream id).
+# Distribution
+
+The default `distribution=:gaussian` follows the established construction:
+
+1. generate standardized Gaussian coordinates,
+2. normalize by the Twiss parameters and the mode emittances,
+3. apply optional `XYCoupling`, `MomentumDispersion`, and `CrabDispersion`,
+4. apply an optional six-coordinate `initial_offset`.
+
+`cutoff` truncates the standard normals at that many
+standard deviations before they are standardized (`Inf` disables it; it must be
+positive).
+
+With `distribution=:uniform`, supply six-component `lower` and `upper` bounds
+in physical `(x, px, y, py, z, pz)` order. Coordinates are independent uniform
+draws, mapped directly into those bounds, without sample standardization.
+Equal bounds fix that coordinate. Float32 and Float64 are supported; bounds
+and spans must remain finite and distinct bounds must remain distinct after
+conversion. Rounding can reach an endpoint, so containment is inclusive.
+Non-default Gaussian optics, maps, offsets, and cutoff are refused by name.
+The same physical beam parameters and random-stream options apply. Counter
+uniform coordinates are formed on the host and copied to CUDA exactly.
+An explicit RNG draws on its own storage before host affine mapping.
+
+`:grid` uses the no-count `Beam(policy_or_backend, FloatT; ...)` overload
+documented below. `grid_size`/`grid_step` are refused by the random forms,
+and bounds are refused by the Gaussian form. See
+[`beam_initialization_option_schema`](@ref) for the distribution metadata.
+
+`N` must be positive. Construct `Phase6DRep` directly when an empty
+representation is needed.
+
+# Optics and emittance
+
+`beta=(βx,βy,βz)` and `alpha=(αx,αy,αz)` use the same three-plane Twiss
+convention as `Linear6DSpec` and `LumpedRadSpec`. The beam size is given once,
+as `emit = (eps1, eps2, eps3)`: the geometric rms emittances of the decoupled
+modes of the beam's optics, in the point's mode order, the convention stated
+on [`LinearOptics`](@ref) -- the decoupled position variance of mode `i` is
+`beta[i] * emit[i]`, neither a normalized emittance nor a projected
+laboratory-plane size; `eps1`, `eps2` in m rad, `eps3` in m (the rms area of
+the decoupled `(z, delta = dP/P0)` pair, `eps3 * beta0 * E0 / c` in eV s).
+Each entry must be a finite, nonnegative real number, as given and in
+`FloatT`; a negative, non-finite, `Bool` or non-numeric entry is refused by
+name before the policy is activated or a stream is taken (API migration
+stage 3; until then a negative entry raised a `DomainError` after both, and
+`NaN` or `Inf` built non-finite coordinates in silence). Zero is a zero-size
+plane. With neither `emit` nor `sigma` the decoupled position sizes are 1;
+`emit = 1 ./ beta` builds the same beam to rounding, not bit for bit: the scale
+`sqrt(beta * emit)` misses 1 for 13.9 % of log-uniform betas in Float64, and in
+Float32 for 22.2 % when `1 ./ beta` is formed in Float64 (13.9 % when formed in
+Float32); among the suite's 17 literal betas, 2 miss in Float64 (stage-3
+record). The
+decoupled longitudinal covariance is `cov(z,pz) = -αz*σz^2/βz` with
+`σz = sqrt(βz εz)`.
+
+`coupling`, `R` and `C` are three names for the same four x-y coupling
+coefficients `(r1, r2, r3, r4)` of [`XYCoupling`](@ref): the Edwards-Teng
+matrix R of `docs/theory/twiss_dispersion.md` (T2), the spelling `R` of
+`ChromaticityKickSpec` and `LumpedRadSpec` (`coupling` is the original name,
+`C` is accepted for scripts that use it) -- NOT the coupling block `R1`/`R2`
+of `Linear6DSpec`, which stores `adj(R)/sqrt(1 + det R)`. Give at most one;
+two are refused by name. `mode` selects the coupling branch (`XY_MODEA` =
+form 1, `XY_MODEB` = form 2) and acts only when the coefficients are nonzero.
+`eta=(η1..η4)` is the canonical momentum dispersion of
+[`MomentumDispersion`](@ref), `zeta=(ζ1..ζ4)` the canonical crab dispersion of
+[`CrabDispersion`](@ref); each map is applied only when nonzero.
+
+`optics = o`, the recommended spelling (design `docs/design/linear_optics.md`,
+D15), takes `beta`, `alpha`, the coupling coefficients, `mode`, `eta` and
+`zeta` from a [`LinearOptics`](@ref) point at once, so the beam is matched to
+that point and cannot disagree with the lattice built from the same point; `emit`
+is still given here. Any of those keywords given beside `optics`,
+whatever its value, is refused by name, and the beam equals the one the
+flat keywords build, bit for bit under one seed. The bounded distributions
+refuse `optics` as they refuse every other optics keyword.
+
+# Policy
 
 `policy_or_backend` may be `CPUThreadsExecutionPolicy()`,
 `CUDAExecutionPolicy()`, a deprecated `GPUExecutionPolicy()`,
@@ -949,6 +958,20 @@ seed and `rng_id` bit for bit before the initial maps (2026-10-18 audit,
 F-189). Passing an explicit `rng` uses that RNG as a convenience override and
 ignores `rng_id`; that path draws where the RNG lives and makes no
 cross-backend claim.
+
+# Compatibility
+
+`sigma=(σx,σy,σz)`, the decoupled rms sizes `sqrt(β ε)`, is the
+deprecated spelling of the size (API migration stage 3). It builds exactly the
+beam it always built and warns once per process, naming its replacement
+`emit = sigma .^ 2 ./ beta` (with `optics = o`, `./ o.twiss.beta`), which
+builds the same beam to rounding; giving it beside `emit` is refused by name
+(until the 2026-10-18 audit, F-185, `emit` silently won).
+A legacy two-component `alpha=(αx,αy)` is accepted
+temporarily and interpreted as `(αx,αy,0)`. `beam.params` is a deprecated view
+([`BeamParams`](@ref)) of the reference and the population in the coordinate
+type (API migration stage 4), warned once per process; `GPUExecutionPolicy()`
+and `seed` are the deprecated spellings named under the policy.
 """
 function Beam(N::Integer, policy::AbstractExecutionPolicy, FloatT::Type{RT}=Float64; kwargs...) where {RT<:Real}
     # Checked here as well as in the backend-tag method below, so the refusal

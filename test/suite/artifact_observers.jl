@@ -511,12 +511,15 @@ end
     # group; label mismatch refused. (The text observer originally ran
     # alongside as a mirror and was pinned to agree exactly where both wrote;
     # it retired in step 4, so the pins below carry the values directly.)
+    # sigma = (106.0e-6, 9.5e-6, 7.0e-3) until API migration stage 3: the deprecated spelling's
+    # warning would meet the torn-tail capture's silence pin below (found by the stage-4C close).
+    # The emit route's sizes sqrt(beta * emit) equal these sigmas bit for bit (measured).
     mkb(rng_id, charge, mc2, E0) = begin
         set_global_rng!(seed=5, method=:philox)
         Beam(300, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
-            charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+            rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     beams() = (mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9))
     L6s(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),

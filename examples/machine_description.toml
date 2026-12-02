@@ -1,4 +1,4 @@
-format = 2
+format = 3
 
 [machine]
 name = "EXAMPLE"
@@ -11,7 +11,6 @@ k1 = 1.0
 [lattices.HSR]
 eltype = "Float64"
 knob_roots = ["machine_demo"]
-reference = { charge = 1.0, mc2 = 9.3827208943e8, E0 = 2.75e11 }
 line = "HSR"
 
 [lattices.HSR.elements.QF]
@@ -76,7 +75,6 @@ x_offset = 0.0001
 [lattices.ESR]
 eltype = "Float64"
 knob_roots = ["machine_demo"]
-reference = { charge = -1.0, mc2 = 510998.95069, E0 = 1.0e10 }
 line = "ESR"
 
 [lattices.ESR.elements.QF]
@@ -116,6 +114,10 @@ members = [
 
 [data]
 analysis_snapshot = { type = "NamedTuple", names = ["label", "beta_estimate", "valid_for_current_lattice"], values = ["historical calculation", { type = "Array", element_type = "Float64", size = [2], values = [4.0, 5.0] }, false] }
+design_references = { type = "Dict", key_type = "Symbol", value_type = "Any", entries = [
+  { key = { type = "Symbol", value = "ESR" }, value = { type = "ReferenceParticle", charge = -1.0, mc2 = 510998.95069, energy_key = "E0", energy = 1.0e10, knob_roots = [] } },
+  { key = { type = "Symbol", value = "HSR" }, value = { type = "ReferenceParticle", charge = 1.0, mc2 = 9.3827208943e8, energy_key = "E0", energy = 2.75e11, knob_roots = [] } },
+] }
 ip_optics = { type = "LinearOptics", value = { type = "NamedTuple", names = ["twiss", "dispersion", "mu", "s", "frame"], values = [
   { type = "EdwardsTengTwiss", value = { type = "NamedTuple", names = ["numeric_type", "beta", "alpha", "R", "form"], values = [{ type = "Type", value = "Float64" }, { type = "Tuple", values = [2.0, 3.0, 3.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0] }, { type = "Tuple", values = [0.0, 0.0, 0.0, 0.0] }, 1] } },
   { type = "CanonicalDispersion", value = { type = "NamedTuple", names = ["numeric_type", "eta", "zeta"], values = [

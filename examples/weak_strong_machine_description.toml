@@ -31,7 +31,18 @@
 # ordinary Beam initialization keywords in [data]. These are the original
 # example's exact values; saving them makes no validity/freshness claim.
 
-format = 2
+# Updated 2026-12-02 (API migration stage 4C, format 3): a lattice carries no
+# reference; the beam does. The HSR design reference moved, unchanged (its
+# typed key and value), from the lattice table to `[data] design_references`
+# by `read_machine(path; migrate_references = true)` of the format-2 file and
+# `write_machine`, the rest of the text unchanged. The recipe above spells the
+# reference on the lattice, which `Lattice` refuses since; its form today is
+#   Machine(Lattice(BeamLine("HSR", named...));
+#           data = Dict(:design_references => Dict{Symbol,Any}(:HSR => wb_ref),
+#                       :ip_optics => ..., :weak_beam => ...))
+# and the example reads `machine.data[:design_references][:HSR]`.
+
+format = 3
 
 [machine]
 name = "HSR"
@@ -41,7 +52,6 @@ lattices = ["HSR"]
 [lattices.HSR]
 eltype = "Float64"
 knob_roots = []
-reference = { charge = 1.0, mc2 = 9.3827208943e8, E0 = 2.75e11 }
 line = "HSR"
 
 [lattices.HSR.elements.TCCB2IP_INV]
@@ -208,6 +218,7 @@ R = [0.0, 0.0, 0.0, 0.0]
 alpha = [0.0, 0.0, 0.0]
 beta = [0.8, 0.072, 90.9090909090909]
 damping_turns = [1.0e100, 1.0e100, 1.0e100]
+emit = [1.128125e-8, 1.0034722222222222e-9, 3.96e-5]
 eta = [0.0, 0.0, 0.0, 0.0]
 form = 1
 is_damping = false
@@ -215,7 +226,6 @@ is_excitation = true
 name = "RAD"
 numeric_type = "Float64"
 rng_id = 2
-emit = [1.128125e-8, 1.0034722222222222e-9, 3.96e-5]
 tracking_method = { type = "Radiation6DMap" }
 zeta = [0.0, 0.0, 0.0, 0.0]
 
@@ -242,6 +252,9 @@ members = [
 ]
 
 [data]
+design_references = { type = "Dict", key_type = "Symbol", value_type = "Any", entries = [
+  { key = { type = "Symbol", value = "HSR" }, value = { type = "ReferenceParticle", charge = 1.0, mc2 = 9.3827208943e8, energy_key = "E0", energy = 2.75e11, knob_roots = [] } },
+] }
 ip_optics = { type = "LinearOptics", value = { type = "NamedTuple", names = ["twiss", "dispersion", "mu", "s", "frame"], values = [
   { type = "EdwardsTengTwiss", value = { type = "NamedTuple", names = ["numeric_type", "beta", "alpha", "R", "form"], values = [{ type = "Type", value = "Float64" }, { type = "Tuple", values = [0.8, 0.072, 90.9090909090909] }, { type = "Tuple", values = [0.0, 0.0, 0.0] }, { type = "Tuple", values = [0.0, -0.0, -0.0, 0.0] }, 1] } },
   { type = "CanonicalDispersion", value = { type = "NamedTuple", names = ["numeric_type", "eta", "zeta"], values = [

@@ -10,7 +10,7 @@ overrides written in place (`entry.k = v`). It copies the source lattice's
 placements, as `BeamLine(; entries)` copies them, so the variant shares no
 mutable state with the source; applies every pair's overrides to every
 placement its selector matches; and returns a NEW `Lattice` with the source's
-reference, knob roots and numeric type, both construction tripwires run again
+knob roots and numeric type, both construction tripwires run again
 on the result. The variant adopts its private top line; `name` renames that
 private line only (a lattice's name is its top line's, API migration stage 2),
 and the placements keep the source's paths, so the source's selectors, the
@@ -67,8 +67,7 @@ function with_overrides(lattice::Lattice, pairs::Pair...; name::AbstractString=_
     # variant compiles it fresh; a task built from the source has nothing to
     # recompile.
     roots = getfield(lattice, :knob_roots)
-    return Lattice(line; reference=getfield(lattice, :reference),
-                   knob_root=isempty(roots) ? nothing : roots, eltype=getfield(lattice, :eltype))
+    return Lattice(line; knob_root=isempty(roots) ? nothing : roots, eltype=getfield(lattice, :eltype))
 end
 function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, pairs::Pair...;
                         name::AbstractString=getfield(machine, :name))

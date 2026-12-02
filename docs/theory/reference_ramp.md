@@ -26,6 +26,16 @@
 > (convention #3), [`../knob_control.md`](../knob_control.md) (knobs,
 > epochs, the recompile).
 
+Superseded in part by API migration stage 4 (2026-12-02;
+[`../design/api_reference_and_task_interfaces.md`](../design/api_reference_and_task_interfaces.md),
+stage 4, amendment 26): a lattice carries no reference. The run check of
+section 3 compares each design reference the task's machine saves
+(`data[:design_references]`) with the ramp's, structurally, and a machine that
+saves none skips it, as a lattice without a declared reference did; the beam is
+never compared (it stores a resolved copy of the reference it was built on). The
+beam's `reference` is its construction reference during a ramp (`params.E0` in
+the text below); stage 6 moves it with the executor.
+
 ## 1. The model: a flat profile within the turn, a step at the boundary
 
 A ring at reference momentum $P_0$ holds every element at a normalised

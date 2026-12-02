@@ -265,7 +265,8 @@ function _encode_saved_reference(ref::ReferenceParticle, ctx)
 end
 
 # Every knob a knob-given energy reads, with the knob that pulled it in (itself, or a derived knob it
-# depends on), as the lattice's knob-root rule walks them (`_lattice_check_reference_knob_roots`).
+# depends on), as the lattice's knob-root rule walks a line's expressions (`_lattice_check_knob_roots`);
+# the lattice applied the same walk to its own reference until API migration stage 4C.
 function _saved_reference_knobs(energy)
     found = Tuple{Symbol,Symbol}[]
     for d in _site_knobs(energy)

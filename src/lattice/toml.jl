@@ -15,16 +15,29 @@ machine, and the registry-derived round trip is pinned per kind by the suite.
 
 `split=:none` writes a complete standalone snapshot. `split=:lattice` writes
 one fragment per lattice; `split=:section` separates its context, elements,
-hooks/markers and lines. Both use a format-2 entry manifest with relative
+hooks/markers and lines. Both use a format-3 entry manifest with relative
 includes. All content is encoded before publishing, each file is replaced
 individually, and the manifest is published last. Source include files are
 never edited implicitly.
 
 # The format
 
-Format 1 remains readable and is emitted for standalone machines without
-saved data. Format 2 adds a typed `[data]` table and the Octopus directive
-`include = ["magnets.toml", "cells.toml"]`. Includes can nest, resolve relative
+The writer emits format 3 (API migration stage 4C, coordinator ruling 13 of
+`docs/design/api_reference_and_task_interfaces.md`); formats 1 and 2 stay
+readable. Format 2 added a typed `[data]` table and the Octopus directive
+`include = ["magnets.toml", "cells.toml"]`; format 3 keeps both and differs in
+one rule: a lattice table has no `reference`. A lattice no longer carries a
+reference particle (the beam does); a design reference is saved data,
+`[data] design_references`, a table of `ReferenceParticle` records by lattice
+name (`machine.data[:design_references][:NAME]`, its typed energy key and
+value, a knob expression with its recorded knob roots). A format-1 or -2 file
+whose lattice table carries a `reference` is refused by name unless it is read
+with `migrate_references = true` ([`read_machine`](@ref), [`parse_machine`](@ref)),
+which moves each such reference unchanged to `machine.data[:design_references][:NAME]`
+(its knobs checked under the lattice's roots, as when the lattice carried it)
+and names the migrated lattices in the receipt's `migrated_references`; a file
+that already saves `design_references` is refused rather than merged, and
+nothing is migrated silently. Writing the migrated machine back writes format 3. Includes can nest, resolve relative
 to the declaring file, and gather definitions before references and knobs
 are resolved. A canonical file loads once; missing files, cycles and
 conflicting definitions are refused with their sources. Identical definitions
@@ -45,7 +58,7 @@ below, which remain compatible with format 1.
 The file states what it is, never infers it from how a number is spelled:
 
 ```toml
-format = 1
+format = 3
 
 [machine]
 name = "EIC"
@@ -61,9 +74,7 @@ pending = { type = "Float64", unset = true }          # declared and not yet ass
 
 [lattices.ESR]
 eltype = "Float64"
-knob_roots = ["esr", "ip"]
-reference = { charge = -1.0, mc2 = 510998.95, E0 = 1.0e10 }   # absent when the lattice has none; the energy under the key
-                                                               # typed at construction (E0, p0c, gamma0 or brho), a number or { expr = "..." }
+knob_roots = ["esr", "ip"]                # no `reference` (format 3): a design reference is saved data, [data] design_references
 line = "ESR"                              # the top-level line, one of [lattices.ESR.lines.*]
 
 [lattices.ESR.elements.QF]                # one table per DISTINCT spec object placed, first-placement order
@@ -212,7 +223,8 @@ disagree:
   when the machine holds a table and holds one dataset per table under its
   digest.
 - **Refused by name** at write: a value class the rules above do not cover;
-  at read: an unknown `format`, a missing `[machine]` or lattice table, an
+  at read: an unknown `format`, a lattice `reference` (in format 3; in
+  formats 1 and 2 without `migrate_references = true`), a missing `[machine]` or lattice table, an
   unknown key in any table (the kind's or the type's declared keys listed),
   an unknown kind or type, a bare string where a number belongs, an undefined
   or conflicting knob, a member `ref` that names nothing, a sidecar digest
@@ -245,8 +257,8 @@ function machine_toml(machine::Machine, tables::AbstractDict=Dict{String,Any}())
 end
 
 """
-    read_machine(path; receipt=false) -> Machine
-    read_machine(path; receipt=true) -> (machine, receipt)
+    read_machine(path; receipt=false, migrate_references=false) -> Machine
+    read_machine(path; receipt=true, migrate_references=false) -> (machine, receipt)
 
 Read a snapshot written by [`write_machine`](@ref): the file at `path`, its
 relative includes and their sidecars of bulk tables. The knobs the file
@@ -259,11 +271,18 @@ reference to a knob the file does not define is refused by name. With
 `format`, `declared` (the knob paths this call installed), `existing` (the
 paths already present with the same definition), `tables` (the digests
 loaded) and `lattices` (the names built), plus `files`, `source_hashes` and
-`sources`. Use `source_location(receipt, "lattices.HSR.elements.QF")` to locate
+`sources`, and `migrated_references` (the lattices whose reference was
+migrated). Use `source_location(receipt, "lattices.HSR.elements.QF")` to locate
 a definition. Every refusal names its context and remedy.
+
+A file of format 1 or 2 whose lattice table carries a `reference` (written
+before API migration stage 4C) is refused by name unless
+`migrate_references = true`, which moves each lattice's reference, unchanged,
+to `machine.data[:design_references][:NAME]` (see "The format" in
+[`write_machine`](@ref)); includes carry the request to every fragment.
 """
-function read_machine(path::AbstractString; receipt::Bool=false)
-    return _read_machine_file(path; receipt=receipt)
+function read_machine(path::AbstractString; receipt::Bool=false, migrate_references::Bool=false)
+    return _read_machine_file(path; receipt=receipt, migrate_references=migrate_references)
 end
 
 """
@@ -275,7 +294,10 @@ writes one): [`read_machine`](@ref) on the file, under its knob rules and
 refusals, then the lattice it holds. A file holding several lattices is
 refused by name, listing them, with `read_machine(path)[:NAME]` as the remedy.
 Machine-level saved data is retrieved through `read_machine`, not this
-lattice-only return value. Includes follow the file reader's normal rules.
+lattice-only return value, so a file whose lattice carries a `reference`
+(format 1 or 2, before API migration stage 4C) is refused here as by
+`read_machine`, and read with `read_machine(path; migrate_references = true)`,
+whose data keeps the reference. Includes follow the file reader's normal rules.
 """
 function read_lattice(path::AbstractString; receipt::Bool=false)
     machine, rcpt = read_machine(path; receipt=true)
@@ -289,7 +311,7 @@ function read_lattice(path::AbstractString; receipt::Bool=false)
 end
 
 """
-    read_machine(path1, path2, paths...; name, knob_root=nothing, receipt=false) -> Machine
+    read_machine(path1, path2, paths...; name, knob_root=nothing, receipt=false, migrate_references=false) -> Machine
 
 A machine assembled from several snapshot files, each read as
 [`read_machine`](@ref)`(path)` reads it (its knobs declared under the format's
@@ -302,15 +324,18 @@ the shared roots as on `Machine`, a lattice name appearing twice refused by
 name as `Machine` refuses it. With `receipt = true` the second value is the
 union of the files' receipts: `format` (the highest version), `formats` (one
 per input), `declared`, `existing`, `tables`, `lattices`, canonical `files`,
-`sources` and `source_hashes`. Saved data keys merge only when their values
-have identical saved representations, including types and precision; the
-first definition is retained and conflicts name both files. The probe of R10 (the follow-ups note, section 4): the
+`sources`, `source_hashes` and `migrated_references`. Saved data keys merge
+only when their values have identical saved representations, including types
+and precision; the first definition is retained and conflicts name both files.
+The design references (`data[:design_references]`, a dictionary by lattice
+name) merge entry by entry under the same rule, since each file saves its own
+lattices'. `migrate_references` reaches every file. The probe of R10 (the follow-ups note, section 4): the
 shipped strong-strong machine written as two one-lattice files and read back
 this way is `==` to the original and its `machine_toml` byte-identical.
 """
 function read_machine(path1::AbstractString, path2::AbstractString, paths::AbstractString...;
                       name::Union{Nothing,AbstractString}=nothing, knob_root=nothing,
-                      receipt::Bool=false)
+                      receipt::Bool=false, migrate_references::Bool=false)
     name === nothing && throw(ArgumentError(
         "read_machine(paths...): the machine assembled from several snapshot files needs a " *
         "`name` (each file names its own machine; give the facility's: read_machine(paths...; " *
@@ -323,16 +348,42 @@ function read_machine(path1::AbstractString, path2::AbstractString, paths::Abstr
     data = Dict{Symbol,Any}()
     data_origins = Dict{Symbol,String}()
     declared, existing, tables, lattice_names, formats = Symbol[], Symbol[], String[], String[], Int[]
+    migrated = String[]
+    design_origins = Dict{Symbol,String}()
     for file in inputs
-        machine, r = read_machine(file; receipt=true)
+        machine, r = read_machine(file; receipt=true, migrate_references=migrate_references)
+        append!(migrated, r.migrated_references)
         for (key, value) in machine.data
-            if haskey(data, key)
+            if key === :design_references && value isa AbstractDict && haskey(data, key) && data[key] isa AbstractDict
+                # Each file saves its own lattices' design references (keyed by lattice name, the D4-8
+                # convention): merged entry by entry into a new dictionary, a name saved twice compared
+                # by its saved representation.
+                merged = Dict{Symbol,Any}()
+                for (from, d) in ((nothing, data[key]), (file, value)), (lname, ref) in d
+                    lname isa Symbol || throw(ArgumentError("read_machine(paths...): data[:design_references] " *
+                        "is keyed by lattice name as a Symbol; got the key $(repr(lname))"))
+                    if haskey(merged, lname)
+                        _machine_saved_value_text(merged[lname], key) == _machine_saved_value_text(ref, key) ||
+                            throw(ArgumentError("read_machine(paths...): conflicting design reference " *
+                                "$(repr(lname)) under data[:design_references] in $(repr(design_origins[lname])) and $(repr(file))"))
+                    else
+                        merged[lname] = ref
+                        from === nothing || (design_origins[lname] = from)
+                    end
+                end
+                data[key] = merged
+            elseif haskey(data, key)
                 _machine_saved_value_text(data[key], key) == _machine_saved_value_text(value, key) ||
                     throw(ArgumentError("read_machine(paths...): conflicting saved data key $(repr(key)) " *
                         "in $(repr(data_origins[key])) and $(repr(file))"))
             else
                 data[key] = value
                 data_origins[key] = file
+                if key === :design_references && value isa AbstractDict
+                    for lname in keys(value)
+                        design_origins[Symbol(lname)] = file
+                    end
+                end
             end
         end
         append!(lattices, collect(machine))
@@ -350,11 +401,11 @@ function read_machine(path1::AbstractString, path2::AbstractString, paths::Abstr
     receipt || return machine
     return machine, (format=maximum(formats), formats=formats, declared=declared, existing=existing,
                      tables=unique(tables), lattices=lattice_names, files=unique(files),
-                     sources=sources, source_hashes=source_hashes)
+                     sources=sources, source_hashes=source_hashes, migrated_references=migrated)
 end
 
 """
-    parse_machine(text::AbstractString; tables=nothing, receipt=false) -> Machine
+    parse_machine(text::AbstractString; tables=nothing, receipt=false, migrate_references=false) -> Machine
 
 [`read_machine`](@ref) for a snapshot held in memory: the TOML text, and the
 bulk tables as a dictionary from SHA-256 hex digest to offsets vector when
@@ -362,25 +413,25 @@ the text references any (`nothing` otherwise; a reference with no table to
 read is refused by name). The run artifact's embedded snapshot reads through
 this (`read_machine(::TaskOutput)`).
 """
-function parse_machine(text::AbstractString; tables=nothing, receipt::Bool=false)
+function parse_machine(text::AbstractString; tables=nothing, receipt::Bool=false, migrate_references::Bool=false)
     doc = _toml_parse_document(text)
     haskey(doc, "include") && throw(ArgumentError(
         "machine snapshot: parse_machine reads self-contained text; use read_machine(path) to resolve includes relative to its file"))
-    return _parse_machine_document(doc; tables=tables, receipt=receipt)
+    return _parse_machine_document(doc; tables=tables, receipt=receipt, migrate_references=migrate_references)
 end
 
-_supported_machine_format(value) = value isa Integer && !(value isa Bool) && value in (1, 2)
+_supported_machine_format(value) = value isa Integer && !(value isa Bool) && value in (1, 2, 3)
 
-function _parse_machine_document(doc; tables=nothing, receipt::Bool=false)
+function _parse_machine_document(doc; tables=nothing, receipt::Bool=false, migrate_references::Bool=false)
     top = _TomlContext(Float64, tables, String[])
     for key in sort!(collect(String, keys(doc)))
         key in ("format", "machine", "knobs", "lattices", "data") || _toml_refuse(top,
             "unknown top-level key $(repr(key)); a snapshot holds format, [machine], [knobs.*], [lattices.*] and optional [data]")
     end
-    haskey(doc, "format") || _toml_refuse(top, "the snapshot states no `format`; this reader reads format = 1 or 2")
+    haskey(doc, "format") || _toml_refuse(top, "the snapshot states no `format`; this reader reads format = 1, 2 or 3")
     fmt = doc["format"]
-    _supported_machine_format(fmt) || _toml_refuse(top, "unknown snapshot format $(repr(fmt)); this reader reads integer format = 1 or 2")
-    haskey(doc, "data") && fmt != 2 && _toml_refuse(top, "saved [data] requires format = 2")
+    _supported_machine_format(fmt) || _toml_refuse(top, "unknown snapshot format $(repr(fmt)); this reader reads integer format = 1, 2 or 3")
+    haskey(doc, "data") && fmt == 1 && _toml_refuse(top, "saved [data] requires format = 2 or 3")
     haskey(doc, "machine") || _toml_refuse(top, "the snapshot has no [machine] table")
     mt = doc["machine"]
     mctx = _toml_at(top, "machine")
@@ -405,20 +456,41 @@ function _parse_machine_document(doc; tables=nothing, receipt::Bool=false)
             "the lattice table $(repr(key)) is not listed in [machine].lattices ($(join(names, ", ")))")
     end
     lattices = Lattice[]
+    migrated = Pair{String,ReferenceParticle}[]
     for name in names
         haskey(lattice_tables, name) || _toml_refuse(_toml_at(top, "lattices"),
             "[machine].lattices names $(repr(String(name))) but there is no [lattices.$(name)] table")
         lctx = _toml_at(_toml_at(top, "lattices"), name)
         t = lattice_tables[name]
         t isa AbstractDict || _toml_refuse(lctx, "a lattice table must be a table; got $(repr(t))")
-        push!(lattices, _toml_decode_lattice(name, t, lctx))
+        if haskey(t, "reference")
+            # A lattice carries no reference since API migration stage 4C (ruling 13): refused by name,
+            # or, on request, migrated unchanged into the machine's saved design references.
+            ref = _toml_lattice_reference(String(name), t, lctx, Int(fmt), migrate_references)
+            t = Dict{String,Any}(k => v for (k, v) in t if k != "reference")
+            lattice = _toml_decode_lattice(name, t, lctx)
+            _toml_migrated_reference_roots(ref, getfield(lattice, :knob_roots), _toml_at(lctx, "reference"))
+            push!(migrated, String(name) => ref)
+            push!(lattices, lattice)
+        else
+            push!(lattices, _toml_decode_lattice(name, t, lctx))
+        end
+    end
+    data = _decode_machine_data(doc, tables, _machine_declared_roots(roots, lattices))
+    if !isempty(migrated)
+        haskey(data, :design_references) && _toml_refuse(_toml_at(top, "data"),
+            "migrate_references = true would move the references of the lattice table(s) " *
+            "$(join(first.(migrated), ", ")) to data[:design_references], which the file already saves: " *
+            "refused rather than merged. Move each lattice's `reference` into [data] design_references by " *
+            "hand, or delete the one you do not want, then read the file again")
+        data[:design_references] = Dict{Symbol,Any}(Symbol(n) => r for (n, r) in migrated)
     end
     machine = Machine(String(mt["name"]); lattices=Tuple(lattices),
-                      knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots),
-                      data=_decode_machine_data(doc, tables, _machine_declared_roots(roots, lattices)))
+                      knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots), data=data)
     receipt || return machine
     return machine, (format=Int(fmt), declared=declared, existing=existing,
-                     tables=_toml_referenced_digests(doc), lattices=String[String(n) for n in names])
+                     tables=_toml_referenced_digests(doc), lattices=String[String(n) for n in names],
+                     migrated_references=String[n for (n, _) in migrated])
 end
 
 # ---------------------------------------------------------------------------
@@ -1580,11 +1652,65 @@ function _toml_decode_reference(tbl::AbstractDict, ctx::_TomlContext)
 end
 
 """
+    _toml_lattice_reference(name, tbl, ctx, format, migrate) -> ReferenceParticle
+    _toml_migrated_reference_roots(ref, roots, ctx) -> nothing
+
+A lattice table's `reference`, which no snapshot of format 3 holds (API migration
+stage 4C, ruling 13: the beam carries the reference, a design reference is saved
+data). In format 3 it is refused by name, pointing at `[data] design_references`;
+in formats 1 and 2 it is refused by name unless the caller asked for the explicit
+migration (`migrate_references = true`), the refusal naming the keyword and what
+the migration moves where. Migrated, it is decoded by the lattice codec's own
+rules (`_toml_decode_reference`: the typed key and value, a knob expression as a
+tree, every refusal of the record), and its knobs are checked under the roots of
+the lattice that carried it, the rule the lattice applied while it carried one
+(the knobs a knob-given energy reads, transitively, each under one of the
+lattice's knob roots).
+"""
+function _toml_lattice_reference(name::String, tbl::AbstractDict, ctx::_TomlContext, format::Int, migrate::Bool)
+    rctx = _toml_at(ctx, "reference")
+    format == 3 && _toml_refuse(rctx,
+        "a lattice table carries no `reference` in format 3: a lattice no longer carries a reference " *
+        "(API migration stage 4C); the beam does, and a design reference is saved data, " *
+        "[data] design_references, a table of ReferenceParticle records by lattice name " *
+        "(machine.data[:design_references][:$(name)]). Move it there; a file written before format 3 " *
+        "states its own format (1 or 2) and is read with migrate_references = true")
+    migrate || _toml_refuse(rctx,
+        "the lattice table [lattices.$(_toml_key(name))] carries a `reference`, written before API migration " *
+        "stage 4C (format $(format)): a lattice no longer carries a reference; the beam does, and a design " *
+        "reference is saved data. Read the file with `migrate_references = true` (read_machine(path; " *
+        "migrate_references = true), parse_machine(text; migrate_references = true), or " *
+        "read_machine(out::TaskOutput; migrate_references = true) for a run artifact): it moves each " *
+        "lattice's reference, unchanged (its typed energy key and value, a knob expression as a tree), to " *
+        "machine.data[:design_references][:$(name)], and write_machine then writes format 3 with it in " *
+        "[data]. Nothing is migrated silently")
+    r = tbl["reference"]
+    r isa AbstractDict || _toml_refuse(rctx,
+        "`reference` must be an inline table { charge, mc2, E0 | p0c | gamma0 | brho }; got $(repr(r))")
+    return _toml_decode_reference(r, rctx)
+end
+function _toml_migrated_reference_roots(ref::ReferenceParticle, roots::Tuple{Vararg{Symbol}}, ctx::_TomlContext)
+    energy = reference_energy(ref)
+    energy isa AbstractKnobExpression || return nothing
+    for (p, d) in _saved_reference_knobs(energy)
+        any(r -> _knob_under_prefix(p, string(r)), roots) || _toml_refuse(ctx,
+            "the lattice reference being migrated reads knob $(p)" * (p === d ? "" : " (a dependency of knob $(d))") *
+            " in its $(ref.energy_key) = $(string(energy)), outside the lattice's knob roots (" *
+            (isempty(roots) ? "none" : join(roots, ", ")) * "): the file is inconsistent with the rule the " *
+            "lattice applied while it carried the reference. Add the knob's namespace to the lattice's " *
+            "knob_roots in the file, or move the knob under a declared root, then migrate")
+    end
+    return nothing
+end
+
+"""
     _toml_lattice_tables(lattice::Lattice, ctx) -> _TomlBlock
     _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx) -> Lattice
 
-The lattice rules of the format. Writing: `eltype`, `knob_roots`, `reference`
-(absent when the lattice has none), `line` (the top-level line's id), then the
+The lattice rules of the format. Writing: `eltype`, `knob_roots` (no
+`reference` since format 3: a design reference is saved data, refused or
+migrated by `_toml_lattice_reference` before this decoder reads the table),
+`line` (the top-level line's id), then the
 `elements`, `hooks`, `markers` and `lines` blocks, one table per distinct
 object in first-placement order (`_toml_ids`), elements by the element rules,
 hooks and markers by `_toml_encode_object`, lines by the line rules. Reading:
@@ -1601,8 +1727,6 @@ function _toml_lattice_tables(lattice::Lattice, ctx::_TomlContext)
     objects = _toml_placed_objects(getfield(lattice, :line))
     pairs = Pair{String,Any}["eltype" => _toml_type_name(getfield(lattice, :eltype), _toml_at(ctx, "eltype"))]
     push!(pairs, "knob_roots" => Any[String(r) for r in getfield(lattice, :knob_roots)])
-    ref = getfield(lattice, :reference)
-    ref === nothing || push!(pairs, "reference" => _toml_reference_table(ref, _toml_at(ctx, "reference")))
     push!(pairs, "line" => ids[getfield(lattice, :line)])
     groups = Dict{String,_TomlBlock}(g => _TomlBlock() for g in ("elements", "hooks", "markers", "lines"))
     for obj in objects
@@ -1637,7 +1761,9 @@ function _toml_object_pairs(d::AbstractDict, ctx::_TomlContext)
 end
 _toml_object_pairs(t::_TomlTable, ctx::_TomlContext) = t
 
-const _TOML_LATTICE_KEYS = ("eltype", "knob_roots", "reference", "line", "elements", "hooks", "markers", "lines")
+# No `reference` since format 3 (API migration stage 4C): `_parse_machine_document` refuses or
+# migrates a lattice table's `reference` before this decoder sees the table.
+const _TOML_LATTICE_KEYS = ("eltype", "knob_roots", "line", "elements", "hooks", "markers", "lines")
 
 function _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx::_TomlContext)
     for key in sort!(collect(String, keys(tbl)))
@@ -1650,12 +1776,6 @@ function _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx::_Tom
     roots = get(tbl, "knob_roots", Any[])
     (roots isa AbstractVector && all(r -> r isa AbstractString, roots)) || _toml_refuse(_toml_at(ctx, "knob_roots"),
         "`knob_roots` must be an array of strings; got $(repr(roots))")
-    reference = haskey(tbl, "reference") ? begin
-        r = tbl["reference"]
-        r isa AbstractDict || _toml_refuse(_toml_at(ctx, "reference"),
-            "`reference` must be an inline table { charge, mc2, E0 | p0c | gamma0 | brho }; got $(repr(r))")
-        _toml_decode_reference(r, _toml_at(ctx, "reference"))
-    end : nothing
     objects = Dict{String,Any}()
     for group in ("elements", "hooks", "markers")
         block = get(tbl, group, Dict{String,Any}())
@@ -1703,8 +1823,7 @@ function _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx::_Tom
         "[lattices.$(_toml_key(name))] and its entry in [machine].lattices to $(repr(rootname)) (the lattice " *
         "takes the line's name). Nothing is renamed on read; a run artifact's snapshot text, " *
         "read(out, :machine), takes the same edit before parse_machine")
-    return Lattice(objects[top]; reference=reference,
-                   knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots), eltype=T)
+    return Lattice(objects[top]; knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots), eltype=T)
 end
 
 function _toml_decode_line_by_id!(objects, lines, id, decoding, ctx::_TomlContext)
@@ -1843,7 +1962,7 @@ end
 """
     _toml_document(machine::Machine, tables) -> _TomlBlock
 
-The snapshot document of a machine: `format = 1`, the `[machine]` table
+The snapshot document of a machine: `format = 3`, the `[machine]` table
 (`name`, `knob_roots`, `lattices` in declaration order), the knobs of every
 root of the machine (`_toml_knobs_table`), and one lattice block per lattice
 (`_toml_lattice_tables`), every value going through the value rules with the
@@ -1866,7 +1985,7 @@ function _toml_document(machine::Machine, tables)
     machine_tbl = _TomlBlock("name" => getfield(machine, :name),
                              "knob_roots" => Any[String(r) for r in getfield(machine, :knob_roots)],
                              "lattices" => Any[n for n in names])
-    document = _TomlBlock("format" => (isempty(machine.data) ? 1 : 2), "machine" => machine_tbl,
+    document = _TomlBlock("format" => 3, "machine" => machine_tbl,
                          "knobs" => _toml_knobs_table(roots), "lattices" => lattices)
     isempty(machine.data) || push!(document.pairs, "data" => _encode_machine_data(machine, tables))
     return document

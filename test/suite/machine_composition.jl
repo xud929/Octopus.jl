@@ -34,8 +34,7 @@ function _mdc_fixture(; data=Dict{Symbol,Any}())
         FODO = line(QF, D, QD, D)
         RING = line(FODO, FODO; expand=false)
     end
-    reference = ReferenceParticle(:proton; E0=275.0e9)
-    lattice = Lattice(RING; reference=reference)
+    lattice = Lattice(RING)    # a lattice reference until API migration stage 4C; nothing here read it
     return (QF=QF, QD=QD, D=D, cell=FODO, ring=RING, lattice=lattice,
             machine=Machine(lattice; data=data))
 end
@@ -198,7 +197,7 @@ end
         :result => _MDCSavedResult("old calculation", [1.0, 2.0]))
     f = _mdc_fixture(data=data)
     text = machine_toml(f.machine)
-    @test startswith(text, "format = 2")
+    @test startswith(text, "format = 3")
     restored = parse_machine(text)
     @test isequal(restored.data, data)
     @test restored.data[:ip] isa LinearOptics{Float32}
@@ -217,11 +216,12 @@ end
     loop["self"] = loop
     @test_throws ArgumentError machine_toml(Machine(f.lattice; data=(loop=loop,)))
     @test_throws ArgumentError parse_machine(replace(text, "type = \"LinearOptics\"" => "type = \"UnknownOptics\""))
-    @test_throws ArgumentError parse_machine(replace(text, "format = 2" => "format = 1"))
-    @test startswith(machine_toml(_mdc_fixture().machine), "format = 1")
+    @test_throws ArgumentError parse_machine(replace(text, "format = 3" => "format = 1"))
+    @test isequal(parse_machine(replace(text, "format = 3" => "format = 2")).data, data)   # format 2 with [data] reads as before
+    @test startswith(machine_toml(_mdc_fixture().machine), "format = 3")   # one current format (API migration stage 4C)
     plain = machine_toml(_mdc_fixture().machine)
     for token in ("true", "1.0", "2.0", "99")
-        @test_throws ArgumentError parse_machine(replace(plain, "format = 1" => "format = " * token))
+        @test_throws ArgumentError parse_machine(replace(plain, "format = 3" => "format = " * token))
     end
 end
 
@@ -311,10 +311,13 @@ end
     mktempdir() do dir
         one, two = joinpath(dir, "one.toml"), joinpath(dir, "two.toml")
         write_machine(one, a)
+        # The writer writes format 3 (API migration stage 4C); `one` restated as format 1 keeps the
+        # mixed versions this testset reads.
+        write(one, replace(read(one, String), "format = 3\n" => "format = 1\n"))
         write_machine(two, Machine(b; data=(note="saved",)); split=:section)
         model, receipt = read_machine(one, two; name="M", receipt=true)
         @test model.data[:note] == "saved"
-        @test receipt.format == 2 && receipt.formats == [1, 2]
+        @test receipt.format == 3 && receipt.formats == [1, 3]
         @test source_location(receipt, "lattices.A.elements.DRIFT").file == realpath(one)
         @test endswith(source_location(receipt, "lattices.B.elements.DRIFT").file, "elements.toml")
     end
@@ -333,9 +336,11 @@ end
     @test isequal(model.data[:ip_optics], original_point)
     @test isequal(model.data[:weak_beam], original_keywords)
     policy = CPUThreadsExecutionPolicy(threads=1)
-    original = Beam(128, policy; reference=lattice.reference, optics=original_point,
+    # The design reference is the snapshot's saved data (format 3; a lattice carried it until API migration stage 4C).
+    reference = model.data[:design_references][:HSR]
+    original = Beam(128, policy; reference=reference, optics=original_point,
                     original_keywords..., rng=Random.Xoshiro(1234))
-    saved = Beam(128, policy; reference=lattice.reference, optics=model.data[:ip_optics],
+    saved = Beam(128, policy; reference=reference, optics=model.data[:ip_optics],
                  model.data[:weak_beam]..., rng=Random.Xoshiro(1234))
     @test coordinate_arrays(original) == coordinate_arrays(saved)
     @test Octopus._beam_scalars(original) === Octopus._beam_scalars(saved) && original.reference == saved.reference &&
@@ -344,7 +349,7 @@ end
 
 @testset "Machine composition: structural nesting reaches unchanged CPU tracking consumers" begin
     f = _mdc_fixture()
-    flat = Lattice(BeamLine("RING", f.cell, f.cell); reference=f.lattice.reference)
+    flat = Lattice(BeamLine("RING", f.cell, f.cell))
     policy = CPUThreadsExecutionPolicy(threads=Threads.nthreads(:default))
     a, b = _mdc_rep(), _mdc_rep()
     ta, tb = TrackingTask(flat; policy=policy), TrackingTask(f.lattice; policy=policy)

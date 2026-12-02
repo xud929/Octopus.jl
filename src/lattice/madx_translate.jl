@@ -619,8 +619,15 @@ end
     MADXTranslation
 
 Result of [`translate_madx`](@ref). `machine` and `lattice` are native
-Octopus records; `diagnostics` reports every recognized untranslated command
-with a source location. `sources` lists files actually read. `elements` maps
+Octopus records. `reference` is the BEAM command's reference particle, the
+snapshot MAD-X takes when BEAM executes: an explicit export result for the
+caller, who builds the beam on it (`Beam(...; reference = t.reference)`). A
+lattice carries no reference (API migration stage 4C,
+`docs/design/api_reference_and_task_interfaces.md`, ruling 16): `machine`
+saves it as the design reference `data[:design_references][:NAME]`, `NAME`
+the lattice's, so a written snapshot keeps the physics context (a design
+snapshot, not a current beam reference). `diagnostics` reports every
+recognized untranslated command with a source location. `sources` lists files actually read. `elements` maps
 source labels to native specs; `variables` maps reachable source scalar names
 to native knob paths under `knob_root`. `options` records the integration
 settings actually assigned to the generated elements. `julia` is a complete
@@ -629,6 +636,7 @@ editable Julia script, also written when `output` was supplied.
 struct MADXTranslation
     machine::Machine
     lattice::Lattice
+    reference::ReferenceParticle{Float64}
     diagnostics::Vector{MADXDiagnostic}
     sources::Vector{String}
     elements::Dict{String,ElementSpec}
@@ -710,8 +718,9 @@ function _madx_emit_julia(c::_MADXConversion,lattice::Lattice)
     println(io,"]")
     println(io,"line = BeamLine(",repr(lattice.name),", placements)")
     roots = isempty(c.knob_definitions) ? "nothing" : repr(c.root)
-    println(io,"lattice = Lattice(line; reference=reference, knob_root=",roots,")")
-    println(io,"machine = Machine(lattice)")
+    println(io,"lattice = Lattice(line; knob_root=",roots,")")
+    println(io,"machine = Machine(lattice; data=Dict(:design_references => Dict{Symbol,Any}(",
+            repr(Symbol(lattice.name))," => reference)))")
     println(io,"machine")
     return String(take!(io))
 end
@@ -736,8 +745,11 @@ generated comments. Supplied pre-match values are retained. MAD-X's implicit
 zero for an ordinary undefined scalar is reported and kept as an independent
 input. Missing outputs of skipped computations, unknown commands and unsupported physics attributes throw
 `MADXTranslationError`; they are not dropped. A present `output` writes native
-Julia, not TOML. The script exposes `machine` and `lattice` and returns the
-Machine as its last expression. Input sources cannot be overwritten.
+Julia, not TOML. The script exposes `reference`, `lattice` and `machine` and
+returns the Machine as its last expression. Input sources cannot be
+overwritten. The BEAM reference is the result's `reference` and the machine's
+saved design reference `data[:design_references][:NAME]`; the lattice carries
+none (API migration stage 4C).
 
 The physics reference is MAD-X PTC model=1, exact=true, time=false, default
 NOCHARGE (source normalized magnetic fields and cavity voltage are not
@@ -795,10 +807,12 @@ function translate_madx(path::AbstractString;output=nothing,sequence=nothing,nam
     roots = isempty(c.knob_definitions) ? nothing : root
     declared=_madx_install_knobs!(c)
     try
-        lattice = Lattice(line;reference,knob_root=roots)
-        machine = Machine(lattice)
+        # The BEAM reference is an explicit export result and the machine's saved
+        # design reference; a lattice carries none (API migration stage 4C, ruling 16).
+        lattice = Lattice(line;knob_root=roots)
+        machine = Machine(lattice;data=Dict(:design_references=>Dict{Symbol,Any}(Symbol(lattice.name)=>reference)))
         julia = _madx_emit_julia(c,lattice)
-        result = MADXTranslation(machine,lattice,copy(p.diagnostics),copy(p.sources),c.native_elements,c.variable_paths,root,
+        result = MADXTranslation(machine,lattice,reference,copy(p.diagnostics),copy(p.sources),c.native_elements,c.variable_paths,root,
             (nst=Int(nst),integrator_order=Int(integrator_order),sequence=selected,namespace=root,
              ptc_reference=(version="5.09.03",model=1,time=false,exact=true,nocharge=true,totalpath=0)),julia)
         output!==nothing && write_madx_julia(output,result)

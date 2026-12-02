@@ -5,10 +5,11 @@ export ReferenceParticle, reference_energy
 # API migration stage 4, ruling 18 of docs/design/api_reference_and_task_interfaces.md):
 # the record of a beam's reference -- species, charge, rest energy and the
 # energy under its typed key, with every derived quantity -- defined before
-# `Beam` and `Lattice`, which both hold one, so the include order reads
+# `Beam` and `Lattice` (both held one until 4C), so the include order reads
 # reference, Beam, Lattice. Moved verbatim from src/lattice/Lattice.jl in
-# sub-batch 4A; `_lattice_check_reference_knob_roots` stays with its caller
-# there until 4C moves it to the saved-data codec.
+# sub-batch 4A. Since 4C a lattice holds none (a design reference is saved
+# machine data, whose codec checks a knob energy's roots), so `Beam` is the
+# one record holding a live reference.
 # ---------------------------------------------------------------------------
 
 """
@@ -18,7 +19,7 @@ export ReferenceParticle, reference_energy
     ReferenceParticle(; charge, mc2, brho)      # or the magnetic rigidity B rho in T m
     ReferenceParticle(:proton; E0 = 275e9)      # a species preset: :proton, :electron, :positron
 
-The reference particle of a lattice (design D12; the richer, immutable record
+The reference particle of a beam (design D12; the richer, immutable record
 of R4, `docs/design/machine_description_followups.md`, 2026-11-26): the
 species as the charge in units of e and the rest energy `mc2` in eV, both
 required numbers (a species preset supplies them from the named constants of
@@ -67,8 +68,10 @@ presets; `charge` or `mc2` given beside a species. A knob-given energy is
 checked only when it resolves (the bare `DomainError` of the derived tree's
 `sqrt`, the open row of `todo.md`).
 
-Consumers: [`Lattice`](@ref) carries it (a knob-given energy must read knobs
-under the lattice's declared roots, like every expression of the line);
+Consumers: a machine saves one as design data, `data[:design_references][:NAME]`
+(a knob-given energy must read knobs under the machine's or its lattices'
+declared roots, checked when the snapshot is written and read; a [`Lattice`](@ref)
+carried it until API migration stage 4C);
 `Beam(N, policy; reference = ref)` takes `charge`, `mc2`, `E0` and `r0` from
 it (resolving a knob-given energy at construction); the cavities take `beta0`
 and `gamma0` (`thin_rf_cavity(f; voltage = V, reference = ref)`).

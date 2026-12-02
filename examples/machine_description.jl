@@ -51,8 +51,10 @@ end
 
 proton = ReferenceParticle(:proton; E0=275.0e9)
 electron = ReferenceParticle(:electron; E0=10.0e9)
-hsr = Lattice(HSR; reference=proton, knob_root=:machine_demo)
-esr = Lattice(ESR; reference=electron, knob_root=:machine_demo)
+# A lattice carries no reference (API migration stage 4C): the beam does. Each
+# ring's design reference is saved data, `data[:design_references][:NAME]`.
+hsr = Lattice(HSR; knob_root=:machine_demo)
+esr = Lattice(ESR; knob_root=:machine_demo)
 
 ip = LinearOptics(; beta=(2.0, 3.0, 3.0), alpha=(0, 0, 0),
                     mu=(0.0, 0.0, 0.0), frame=:example_ip)
@@ -67,6 +69,7 @@ beam_definition = (
 model = Machine("EXAMPLE";
     lattices=(hsr, esr), knob_root=:machine_demo,
     data=Dict(
+        :design_references => Dict{Symbol,Any}(:HSR => proton, :ESR => electron),
         :ip_optics => ip,
         :weak_beam => beam_definition,
         :notes => "Two rings share definitions; saved values are chosen by the user.",
@@ -139,7 +142,7 @@ loaded = read_machine(snapshot_path)
 run_model = Machine("HSR_RUN"; lattices=(loaded[:HSR],), knob_root=:machine_demo, data=loaded.data)
 policy = CPUThreadsExecutionPolicy(threads=config.threads)
 beam = Beam(config.n_macro, policy;
-    reference=run_model[:HSR].reference,
+    reference=run_model.data[:design_references][:HSR],
     optics=run_model.data[:ip_optics],
     run_model.data[:weak_beam]...,
     rng_id=config.rng_id)

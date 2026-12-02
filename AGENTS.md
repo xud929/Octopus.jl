@@ -81,9 +81,11 @@ submodules. Every directory under `src/` has a bullet below; the suite checks.
   `BeamParams`, `Phase6DRep`, `Beam`, accessors, statistics.
 - `src/knobs/`: the knob system; design note `docs/knob_control.md`.
 - `src/lattice/`: the machine description's records over the line layer:
-  `Lattice` (a top-level `BeamLine` with its entrance `ReferenceParticle`,
-  knob roots and numeric type), `Machine` (the facility's lattices by name
-  and their shared knob roots), the derived lattice (`with_overrides`), the
+  `Lattice` (a top-level `BeamLine` with its knob roots and numeric type; the
+  beam carries the reference since API migration stage 4, a design reference
+  being named saved data under `data[:design_references]`), `Machine` (the
+  facility's lattices by name, their shared knob roots and saved data), the
+  derived lattice (`with_overrides`), the
   TOML snapshot (`write_machine`, `read_machine`) and the `@elements` block
   macro; design note
   `docs/design/machine_description.md`. Records, not Core Objects.

@@ -136,11 +136,13 @@ module HSRMachine
 using ..Octopus                      # the parent module holds Octopus: Main in a run, the suite's sandbox in the test
 const config = parentmodule(@__MODULE__).config
 
-# 1. The source `Lattice` and its reference, read from the file. Nothing about
-#    the machine is typed in this file: the reference below is the file's.
+# 1. The source `Lattice` and its design reference, read from the file. Nothing
+#    about the machine is typed in this file: the reference below is the file's,
+#    saved data of the machine (`data[:design_references]`; a lattice carries no
+#    reference since API migration stage 4C, the beam does).
 const machine = read_machine(config.snapshot)
 const source = machine[:HSR]
-const reference = source.reference
+const reference = machine.data[:design_references][:HSR]
 
 "The spec placed at `path` (`<line>/<name>`, the names the file gives its elements)."
 spec_at(lattice, path) = line_entries(lattice)[only(find_entries(lattice, path))].spec

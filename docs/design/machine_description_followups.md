@@ -16,6 +16,19 @@ of its own, its name is its top line's (`lattice.name` reads
 when `L` is itself named `R`: adopt it with `Lattice(L)`). The `Lattice(name;
 line, ...)` spellings below record the design at its date.
 
+Superseded in part by API migration stage 4 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 4 and the coordinator rulings 10 to 20 and amendments 21 to 26 at its
+end): a `Lattice` carries no reference particle (R1's "each `Lattice` carries
+its entrance `ReferenceParticle`" records the design at its date). The beam
+carries the live reference as its one physical record; a design reference is
+saved data of the machine, `data[:design_references][:NAME]`, written in
+snapshot format 3 (R4's snapshot rule now applies to the saved table); the
+record lives in `src/beam/reference.jl` (R4's "Lands in"); and the kick-scale
+derivation of R5 reads the beam's record. `Lattice(...; reference = ...)` is
+refused by name with both remedies, and a format-1 or -2 file carrying a
+lattice reference reads only with `migrate_references = true`.
+
 > **Status: agreed 2026-11-26 in owner discussion, the day after the staging
 > of [`machine_description.md`](machine_description.md) completed (stage 5
 > pushed as `f877ac1`; CI run 493 green). Nothing in this note is
@@ -78,6 +91,11 @@ owner's, each with a default the implementer takes if no answer arrives.
   "machine-level reference particles" D5 lists are struck; each `Lattice`
   carries its entrance `ReferenceParticle` (D3). The D5 question the stage-3
   and stage-4 records carried is closed.
+  *(Superseded in part 2026-12-02 by API migration stage 4: a `Lattice`
+  carries no reference; the beam carries the live one, and the machine saves a
+  design reference as user-selected data, `data[:design_references]`, under
+  the composition note's saved data, which already superseded "nothing else"
+  on 2026-11-29.)*
 - **Why.** A machine describes the facility; a beam describes a run.
   Emittances, bunch length, intensity and the macro-particle count are what
   a study scans, like `turns`, and belong to the script and the task. A
@@ -238,6 +256,7 @@ owner's, each with a default the implementer takes if no answer arrives.
   expression input agree after `resolve_knobs`; the fingerprints unchanged.
   **Price:** with R3 and R5, about three hours plus the gate.
 - **Status 2026-11-26 (batch A, U2):** landed as decided: `ReferenceParticle(:proton | :electron | :positron; <one energy>)` and `ReferenceParticle(; charge, mc2, <one energy>)` with exactly one of `E0`, `p0c`, `gamma0`, `brho` (a number or a knob expression), the other quantities and `r0` derived once and stored (`beta0` included), the typed key kept (`energy_key`, `reference_energy`) and written by the snapshot under the key the user typed (the owner's choice, section 5 item 2); structural `==` and `hash`, so a reference built from `E0` and one from the equivalent `p0c` are physically equal and structurally distinct; the knob-root check at `Lattice`.
+  *(Superseded in part 2026-12-02: "Lands in: `src/lattice/Lattice.jl`" above records the design at its date; the record moved to `src/beam/reference.jl` in API migration stage 4A, and the knob-root check at `Lattice` moved with the reference into the saved-data codec in stage 4C, where a saved reference records the roots its energy reads and the reader re-checks them.)*
 
 ### R5 The derived kick scale: zero factors refused, the value reported, `npart` loud
 
@@ -273,6 +292,7 @@ owner's, each with a default the implementer takes if no answer arrives.
 - **Class:** public configuration (`validate_configuration_metadata()`, the
   effectiveness contract) and acceptance (every probing test found first).
 - **Status 2026-11-26 (batch A, U2):** landed. `_preflight_solver_kbb` refuses a zero `mc2`, `r0` or `charge` of either beam by name (`_check_derived_kick`), the derived `kbb1`/`kbb2` are in the solver report (status `:inherited`) and the `:strong_strong_collision` receipt; `npart` per the owner's choice (section 5 item 1): a beam built from a `reference` without `npart` is refused by name, a flat-keyword beam without it warns once per task.
+  *(Superseded in part 2026-12-02 by API migration stage 4: the derivation reads the beam's one physical record, its numeric `reference` and `npart`, through `_beam_scalars` in the coordinate type, each consumer's conversion preserved; `BeamParams` is a deprecated view derived from it, and the flat `charge`, `mc2`, `E0` build the reference, spelled `:flat` so the missing-population rule stays a warning. See the opening paragraphs.)*
 
 ### R6 Wider than `Float64` is refused; `Float64` to `Float32` stays
 

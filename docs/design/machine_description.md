@@ -16,6 +16,20 @@ of its own, its name is its top line's (`lattice.name` reads
 when `L` is itself named `R`: adopt it with `Lattice(L)`). The `Lattice(name;
 line, ...)` spellings below record the design at its date.
 
+Superseded in part by API migration stage 4 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 4 and the coordinator rulings 13 to 17 and amendment 26 at its end): a
+`Lattice` carries no reference particle. The beam does (`Beam(...; reference
+= ref)`), and a design reference is saved data of the machine,
+`data[:design_references][:NAME]`; `Lattice(...; reference = ...)` is refused
+by name with both remedies. The snapshot is written in format 3, whose lattice
+tables hold no `reference`; a format-1 or -2 file whose lattice carries one is
+refused unless read with `migrate_references = true`, which moves it unchanged
+into `[data] design_references`. `ReferenceParticle` is defined in
+`src/beam/reference.jl`. D3's `reference`, D12's "the lattice carries the
+entrance reference" and the lattice reference of D13's format below record the
+design at its date.
+
 > **Status: designed 2026-11-24 in owner discussion; the owner authorised this
 > note and the staging of section 3 the same day ("Ok. Do it now."). Stage 2
 > landed 2026-11-25, record
@@ -165,6 +179,9 @@ left out is in section 2's last decision.
   *(Superseded 2026-12-02 by API migration stage 2: the record keeps no name
   of its own; the top line's name is the lattice's, `Lattice(line)` adopts and
   `Lattice("R", children...)` composes. See the note's opening paragraphs.)*
+  *(Superseded in part 2026-12-02 by API migration stage 4: the record carries
+  no entrance reference; the beam carries the live one and the machine saves a
+  design reference as data. See the note's opening paragraphs.)*
 
 - **D4 No closure flag.** Whether a sequence is treated as a ring or as a
   transfer line is a boundary condition of the problem posed on it, as in
@@ -379,6 +396,10 @@ left out is in section 2's last decision.
   a derived kick scale and a reference-built beam without `npart`, warns once
   per task for a flat one, and the derived scales are reported. The chain gap
   above stays open.
+  *(Superseded in part 2026-12-02 by API migration stage 4: the lattice no
+  longer carries the entrance reference; the beam's `reference` is its one
+  physical record, `BeamParams` a deprecated view derived from it, and a
+  design reference is saved machine data. See the note's opening paragraphs.)*
 
 - **D13 TOML is the data form, and these rules make it one.** The file
   states its `format` version and the lattice `eltype` explicitly, never
@@ -453,6 +474,10 @@ left out is in section 2's last decision.
   tuples print as plain arrays, a value outside the class is refused by
   name on both sides -- and the marker forms stay for the keys declared
   `Any` and for files written before the types; the format stays 1.
+  *(Superseded in part 2026-12-02 by API migration stage 4: the writer writes
+  format 3, a lattice table holds no `reference`, and a design reference is a
+  saved `ReferenceParticle` in `[data] design_references`; see `?write_machine`
+  and the note's opening paragraphs.)*
 
 - **D14 The run artifact embeds the snapshot.** A run records the machine it
   ran as the TOML text, so it can be reproduced from the artifact alone and
