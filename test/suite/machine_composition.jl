@@ -156,7 +156,10 @@ end
 end
 
 @testset "Machine composition: saved container shapes are strict and unsaved cyclic data stays reflexive" begin
-    model = _mdc_fixture(data=(tuple=(), named=(a=1,), dictionary=Dict{String,Any}(), array=[7])).machine
+    # A saved `ReferenceParticle` (API migration stage 4C) is a tag with a sequence field (`knob_roots`): the
+    # coverage tripwire below derives the expected set from `_MACHINE_DATA_FIELDS`, so the model holds one.
+    model = _mdc_fixture(data=(tuple=(), named=(a=1,), dictionary=Dict{String,Any}(), array=[7],
+                               reference=ReferenceParticle(:proton; E0=275.0e9))).machine
     doc = TOML.parse(machine_toml(model))
     covered = Set{Tuple{String,String}}()
     for (key, payload) in doc["data"]

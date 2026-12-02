@@ -14,8 +14,20 @@ const _MACHINE_DATA_FIELDS = Dict(
     "Tuple" => (("type", "values"), (), ("values",)),
     "NamedTuple" => (("type", "names", "values"), (), ("names", "values")),
     "Array" => (("type", "element_type", "size"), ("values", "sha256"), ("size", "values")),
-    "Dict" => (("type", "key_type", "value_type", "entries"), (), ("entries",)))
+    "Dict" => (("type", "key_type", "value_type", "entries"), (), ("entries",)),
+    "ReferenceParticle" => (("type", "charge", "mc2", "energy_key", "energy", "knob_roots"), (), ("knob_roots",)))
 const _MACHINE_DATA_TAGS = Set(keys(_MACHINE_DATA_FIELDS))
+# The reference record's two concrete types, named literally (`string(T)` of a package type may carry the
+# module, depending on what `Main` sees), so a container of references names its element type (API
+# migration stage 4C, plan 2.7: one `Dict{Symbol,Any}` holds a numeric and a knob-given reference).
+const _MACHINE_DATA_RECORD_TYPES = IdDict{Any,String}(ReferenceParticle{Float64} => "ReferenceParticle{Float64}",
+    ReferenceParticle{AbstractKnobExpression} => "ReferenceParticle{AbstractKnobExpression}")
+for (T, name) in _MACHINE_DATA_RECORD_TYPES
+    _MACHINE_DATA_TYPES[name] = T
+end
+# The knob roots the machine being written or read declares (its own and its lattices'), for a saved
+# reference's root provenance; `nothing` outside a machine (`_machine_saved_value_text`).
+const _SAVED_DATA_KNOB_ROOTS = Base.ScopedValues.ScopedValue{Union{Nothing,Tuple{Vararg{Symbol}}}}(nothing)
 
 """
     register_machine_data_type!(T; name, encode, decode)
@@ -27,14 +39,19 @@ Both callbacks must be registered before reading such a file. Decoding never
 evaluates Julia source. Duplicate names/types and reserved built-in names are
 refused. Register a new name when changing a payload incompatibly.
 
-Standard scalars/containers and the three `LinearOptics` records have built-in
-support. Generic containers save their contents, dimensions and declared
+Standard scalars/containers, `ReferenceParticle` (its charge, rest energy,
+typed energy key and value -- a number or a knob expression -- and the knob
+roots that expression reads, re-checked on reading) and the three
+`LinearOptics` records have built-in support. Generic containers save their contents, dimensions and declared
 element/key/value types; register a custom container to retain its wrapper
 type or additional fields. Primitive built-in handling cannot be replaced. This extension concerns persistence, not physics validation: stored
 optics are not compared with a lattice and are not recalculated.
 """
 function register_machine_data_type!(T; name::AbstractString, encode, decode)
     T isa Type || throw(ArgumentError("machine data codec requires a type; got $(repr(T))"))
+    T !== Union{} && T !== Any && typeintersect(T, ReferenceParticle) !== Union{} && throw(ArgumentError(
+        "machine data codec cannot replace the built-in ReferenceParticle record, which is saved with its " *
+        "typed energy key, its knob expression and the knob roots that expression reads"))
     intrinsic = Union{Nothing,AbstractString,Type,Complex,Symbol,Char,Function}
     (typeintersect(T, intrinsic) !== Union{} ||
      any(B -> B !== Any && typeintersect(T, B) !== Union{}, values(_MACHINE_DATA_TYPES))) &&
@@ -54,6 +71,7 @@ function register_machine_data_type!(T; name::AbstractString, encode, decode)
 end
 
 function _saved_type_name(T, ctx)
+    haskey(_MACHINE_DATA_RECORD_TYPES, T) && return _MACHINE_DATA_RECORD_TYPES[T]
     name = string(T)
     get(_MACHINE_DATA_TYPES, name, nothing) === T && return name
     for (key, codec) in _MACHINE_DATA_CODECS
@@ -91,6 +109,7 @@ function _encode_saved_value(value, ctx, active)
         value isa BigFloat && push!(parts, "precision" => precision(value))
         return _saved_table("Scalar", parts...)
     end
+    value isa ReferenceParticle && return _encode_saved_reference(value, ctx)
     haskey(active, value) && _toml_refuse(ctx, "saved data contains a reference cycle")
     active[value] = true
     result = try
@@ -166,6 +185,7 @@ function _decode_saved_value_impl(value, ctx)
         return only(value["value"])
     end
     tag == "Type" && return _saved_type(value["value"], ctx)
+    tag == "ReferenceParticle" && return _decode_saved_reference(value, ctx)
     if tag == "Scalar"
         T = _saved_type(value["scalar_type"], ctx)
         T <: Real || _toml_refuse(ctx, "saved scalar type must be Real")
@@ -220,22 +240,133 @@ function _decode_saved_value_impl(value, ctx)
     return result
 end
 
+"""
+    _encode_saved_reference(ref, ctx) -> _TomlTable
+    _decode_saved_reference(table, ctx) -> ReferenceParticle
+
+A `ReferenceParticle` as built-in saved machine data (API migration stage 4C, plan 2.7; rulings 13 and
+16): `charge` and `mc2` as floats, the typed `energy_key` (`E0`, `p0c`, `gamma0` or `brho`) and its
+`energy` -- a number, or a knob expression `{ expr = "..." }` by the lattice codec's value rules -- and
+`knob_roots`, the root provenance: the roots, among those the machine and its lattices declare, that the
+energy's knobs (transitively) sit under, none for a number. Writing refuses by name a knob under none of
+the declared roots (the lattice's own rule for its expressions). Reading rebuilds the record through
+`ReferenceParticle(; charge, mc2, <key> = energy)`, so every refusal of the record runs, after the file's
+knobs are declared, and refuses by name a recorded root for a number, a knob outside the recorded roots,
+and a recorded root the machine being read does not declare. `==` stays the structural equality (typed
+key and value, a knob energy as its tree), so a round trip compares equal.
+"""
+function _encode_saved_reference(ref::ReferenceParticle, ctx)
+    key = String(ref.energy_key)
+    energy = reference_energy(ref)
+    roots = _saved_reference_roots(energy, key, ctx)
+    return _saved_table("ReferenceParticle", "charge" => Float64(ref.charge), "mc2" => Float64(ref.mc2),
+                        "energy_key" => key, "energy" => _toml_encode_value(energy, nothing, _toml_at(ctx, "energy")),
+                        "knob_roots" => Any[String(r) for r in roots])
+end
+
+# Every knob a knob-given energy reads, with the knob that pulled it in (itself, or a derived knob it
+# depends on), as the lattice's knob-root rule walks them (`_lattice_check_reference_knob_roots`).
+function _saved_reference_knobs(energy)
+    found = Tuple{Symbol,Symbol}[]
+    for d in _site_knobs(energy)
+        push!(found, (d, d))
+        _lattice_knob_declared(d) && append!(found, ((p, d) for p in knob_dependencies(d; transitive=true)))
+    end
+    return found
+end
+
+function _saved_reference_roots(energy, key, ctx)
+    energy isa AbstractKnobExpression || return Symbol[]
+    declared = _SAVED_DATA_KNOB_ROOTS[]
+    roots = Symbol[]
+    for (p, d) in _saved_reference_knobs(energy)
+        if declared === nothing   # no machine in scope: the knob's own namespace
+            push!(roots, Symbol(first(split(string(p), '.'))))
+            continue
+        end
+        under = [r for r in declared if _knob_under_prefix(p, string(r))]
+        isempty(under) && _toml_refuse(_toml_at(ctx, "energy"),
+            "the saved ReferenceParticle's $(key) = $(string(energy)) reads knob $(p)" *
+            (p === d ? "" : " (a dependency of knob $(d))") * ", which lies under none of the knob roots the " *
+            "machine and its lattices declare (" * (isempty(declared) ? "none" : join(declared, ", ")) *
+            "): a saved reference's knobs must sit under a declared knob root, as every lattice " *
+            "expression's must. Add its namespace to a knob_root, or move the knob under a declared root")
+        append!(roots, under)
+    end
+    return sort!(unique!(roots); by=string)
+end
+
+function _decode_saved_reference(t, ctx)
+    for k in ("charge", "mc2")
+        _toml_is_number(t[k]) || _toml_refuse(_toml_at(ctx, k), "`$(k)` must be a number; got $(repr(t[k]))")
+    end
+    keys4 = String.(_REFERENCE_ENERGY_KEYS)
+    key = t["energy_key"]
+    key isa AbstractString && key in keys4 || _toml_refuse(_toml_at(ctx, "energy_key"),
+        "`energy_key` must be one of $(join(keys4, ", ")), the key the reference was typed with; got $(repr(key))")
+    raw = t["energy"]
+    energy = _toml_is_number(raw) ? Float64(raw) :
+             raw isa AbstractDict ? _toml_decode_value(raw, nothing, _toml_at(ctx, "energy")) : nothing
+    energy isa Union{Float64,AbstractKnobExpression} || _toml_refuse(_toml_at(ctx, "energy"),
+        "`energy` must be a number or a knob expression { expr = \"...\" }; got $(repr(raw))")
+    all(r -> r isa AbstractString, t["knob_roots"]) || _toml_refuse(_toml_at(ctx, "knob_roots"),
+        "`knob_roots` must be an array of strings; got $(repr(t["knob_roots"]))")
+    recorded = Symbol[Symbol(r) for r in t["knob_roots"]]
+    _check_saved_reference_roots(energy, recorded, key, ctx)
+    return _toml_construct(ctx, :ReferenceParticle) do
+        ReferenceParticle(; charge=Float64(t["charge"]), mc2=Float64(t["mc2"]), (Symbol(key) => energy,)...)
+    end
+end
+
+function _check_saved_reference_roots(energy, recorded, key, ctx)
+    rctx = _toml_at(ctx, "knob_roots")
+    if !(energy isa AbstractKnobExpression)
+        isempty(recorded) || _toml_refuse(rctx, "`knob_roots` must be empty for a numeric $(key) (a number " *
+            "reads no knob); got $(join(recorded, ", "))")
+        return nothing
+    end
+    for (p, d) in _saved_reference_knobs(energy)
+        any(r -> _knob_under_prefix(p, string(r)), recorded) || _toml_refuse(rctx,
+            "the saved ReferenceParticle's $(key) = $(string(energy)) reads knob $(p)" *
+            (p === d ? "" : " (a dependency of knob $(d))") * ", outside its recorded knob roots (" *
+            (isempty(recorded) ? "none" : join(recorded, ", ")) * "): the snapshot's root provenance " *
+            "disagrees with its expression")
+    end
+    declared = _SAVED_DATA_KNOB_ROOTS[]
+    declared === nothing && return nothing
+    for r in recorded
+        r in declared || _toml_refuse(rctx, "the saved ReferenceParticle records knob root $(r), which the " *
+            "machine does not declare (its and its lattices' roots: " *
+            (isempty(declared) ? "none" : join(declared, ", ")) * "): its knobs must sit under a root the " *
+            "machine being read declares")
+    end
+    return nothing
+end
+
 function _machine_saved_value_text(value, key)
     ctx = _TomlContext(Float64, Dict{String,Any}(), ["data", String(key)])
     encoded = _encode_saved_value(value, ctx)
     return sprint(_toml_emit, _TomlBlock("value" => encoded))
 end
 
+_machine_declared_roots(machine_roots, lattices) =
+    Tuple(unique!(Symbol[Symbol.(machine_roots)..., (r for l in lattices for r in getfield(l, :knob_roots))...]))
+
 function _encode_machine_data(machine, tables)
     ctx = _TomlContext(Float64, tables, ["data"])
-    return _TomlBlock(Pair{String,Any}[string(k) => _encode_saved_value(machine.data[k], _toml_at(ctx, string(k)))
-        for k in sort!(collect(keys(machine.data)); by=string)])
+    roots = _machine_declared_roots(getfield(machine, :knob_roots), getfield(machine, :lattices))
+    return Base.ScopedValues.with(_SAVED_DATA_KNOB_ROOTS => roots) do
+        _TomlBlock(Pair{String,Any}[string(k) => _encode_saved_value(machine.data[k], _toml_at(ctx, string(k)))
+            for k in sort!(collect(keys(machine.data)); by=string)])
+    end
 end
-function _decode_machine_data(doc, tables)
+function _decode_machine_data(doc, tables, roots::Tuple{Vararg{Symbol}})
     data = get(doc, "data", Dict{String,Any}())
     data isa AbstractDict || throw(ArgumentError("machine snapshot: [data] must be a table"))
     ctx = _TomlContext(Float64, tables, ["data"])
-    return Dict{Symbol,Any}(Symbol(k) => _decode_saved_value(v, _toml_at(ctx, String(k))) for (k, v) in data)
+    return Base.ScopedValues.with(_SAVED_DATA_KNOB_ROOTS => roots) do
+        Dict{Symbol,Any}(Symbol(k) => _decode_saved_value(v, _toml_at(ctx, String(k))) for (k, v) in data)
+    end
 end
 
 function _decode_saved_twiss(d)

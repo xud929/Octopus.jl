@@ -415,7 +415,7 @@ function _parse_machine_document(doc; tables=nothing, receipt::Bool=false)
     end
     machine = Machine(String(mt["name"]); lattices=Tuple(lattices),
                       knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots),
-                      data=_decode_machine_data(doc, tables))
+                      data=_decode_machine_data(doc, tables, _machine_declared_roots(roots, lattices)))
     receipt || return machine
     return machine, (format=Int(fmt), declared=declared, existing=existing,
                      tables=_toml_referenced_digests(doc), lattices=String[String(n) for n in names])

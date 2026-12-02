@@ -301,3 +301,102 @@ end
         end
     end
 end
+
+# API migration stage 4C-1 (plan 2.7; rulings 13 and 16, D4-15): a `ReferenceParticle` is built-in saved
+# machine data, so a design reference can live in `Machine.data` before the lattice stops carrying one. The
+# saved table holds `charge`, `mc2`, the typed `energy_key` and its `energy` (a number or a knob expression,
+# by the lattice codec's rules) and `knob_roots`, the declared roots the energy's knobs sit under (the root
+# provenance), re-checked on reading. Unfixed (ad539e9) `machine_toml` refused every such value: "needs a
+# registered machine-data codec".
+_br_saved_refs(x) = x isa AbstractDict ? (get(x, "type", nothing) == "ReferenceParticle" ? Any[x] :
+                                         reduce(vcat, (_br_saved_refs(v) for v in values(x)); init=Any[])) :
+                    x isa AbstractVector ? reduce(vcat, (_br_saved_refs(v) for v in x); init=Any[]) : Any[]
+
+@testset "Beam reference: a ReferenceParticle is saved machine data, its typed key and value, a knob energy as a tree and its knob roots round-tripping through every reader" begin
+    @knob br4c.E0 = 275.0e9
+    @knob br4c.half = 137.5e9
+    refs = Dict{Symbol,Any}(:E0 => ReferenceParticle(:proton; E0=275.0e9),
+                            :p0c => ReferenceParticle(:proton; p0c=274.99e9),
+                            :gamma0 => ReferenceParticle(:electron; gamma0=19569.5),
+                            :brho => ReferenceParticle(; charge=79.0, mc2=183.47e9, brho=831.0),
+                            :knob => ReferenceParticle(:proton; E0=@knob_expr(br4c.E0)),
+                            :compound => ReferenceParticle(:proton; E0=@knob_expr(2 * br4c.half)))
+    lat = Lattice(BeamLine("BR4C", DriftSpec(L=1.0)); knob_root=:br4c)
+    data = Dict(:design_references => refs, :pair => (refs[:E0], refs[:knob]),
+                :named => (design=refs[:p0c], ramp=refs[:compound]),
+                :typed => Dict(:A => refs[:E0], :B => refs[:p0c]))
+    m = Machine("BR4C_M"; lattices=(lat,), data=data)
+    text = machine_toml(m)
+    back = parse_machine(text)
+    @test back == m && isempty(machine_diff(m, back))
+    got = back.data[:design_references]
+    for k in sort!(collect(keys(refs)))
+        @testset let key = k
+            a, b = refs[k], got[k]
+            @test a == b && typeof(a) === typeof(b) && a.energy_key === b.energy_key
+            if a isa ReferenceParticle{Float64}
+                @test all(f -> getfield(a, f) === getfield(b, f), fieldnames(ReferenceParticle))   # every bit
+            else
+                @test string(reference_energy(a)) == string(reference_energy(b))                    # the same tree
+                @test all(f -> Octopus._resolve_knob_param(getfield(a, f)) === Octopus._resolve_knob_param(getfield(b, f)),
+                          (:E0, :p0c, :gamma0, :beta0, :brho))
+            end
+        end
+    end
+    @test got[:p0c].energy_key === :p0c && got[:p0c].p0c === 274.99e9
+    @test back.data[:typed] isa Dict{Symbol,ReferenceParticle{Float64}} && back.data[:typed] == data[:typed]
+    @test back.data[:pair] == data[:pair] && back.data[:named] == data[:named]
+    # the root provenance: the declared roots a knob energy reads, none for a number
+    saved = _br_saved_refs(Octopus.TOML.parse(text)["data"])
+    @test length(saved) == 12
+    @test sort!([(s["energy_key"], s["knob_roots"]) for s in saved if s["energy"] isa AbstractDict]) ==
+          [("E0", ["br4c"]), ("E0", ["br4c"]), ("E0", ["br4c"]), ("E0", ["br4c"])]
+    @test all(s -> s["knob_roots"] == String[] || s["energy"] isa AbstractDict, saved)
+    # the files: a whole snapshot, and a split bundle (its entry file includes the lattice fragments)
+    mktempdir() do dir
+        whole, parts = joinpath(dir, "br4c.toml"), joinpath(dir, "br4c_split.toml")
+        write_machine(whole, m)
+        write_machine(parts, m; split=:lattice)
+        @test read_machine(whole) == m && read_machine(parts) == m
+        @test haskey(Octopus.TOML.parsefile(parts), "include")
+    end
+    # the knob still drives the read-back reference
+    set_knob!("br4c.E0", 100.0e9)
+    @test Octopus._resolve_knob_param(got[:knob].E0) === 100.0e9
+    set_knob!("br4c.E0", 275.0e9)
+end
+
+@testset "Beam reference: a saved ReferenceParticle is refused by name: a knob under no declared root on writing, a knob outside its recorded roots or a recorded root the machine does not declare on reading, a missing, unknown or second energy key" begin
+    @knob br4c_k.E0 = 100.0e9
+    @knob br4c_o.E0 = 100.0e9
+    lat = Lattice(BeamLine("BR4CK", DriftSpec(L=1.0)); knob_root=:br4c_k)
+    ref = ReferenceParticle(:proton; E0=@knob_expr(br4c_k.E0))
+    msg(f) = try f(); "ACCEPTED" catch e; sprint(showerror, e) end
+    text = machine_toml(Machine("BR4CK_M"; lattices=(lat,), data=Dict(:r => ref, :n => ReferenceParticle(:proton; E0=250.0e9))))
+    @test parse_machine(text).data[:r] == ref
+    # writing: the energy reads a knob under none of the machine's or its lattices' roots (the lattice's D7 rule)
+    w = msg(() -> machine_toml(Machine("BR4CK_M"; lattices=(lat,), data=Dict(:r => ReferenceParticle(:proton; E0=@knob_expr(br4c_o.E0))))))
+    @test occursin("br4c_o.E0", w) && occursin("br4c_k", w) && occursin("knob root", w) && occursin("data", w)
+    # reading: an edited saved table
+    edited(f) = (doc = Octopus.TOML.parse(text); f(doc["data"]["r"]); msg(() -> parse_machine(sprint(Octopus.TOML.print, doc))))
+    @test edited(t -> nothing) == "ACCEPTED"                    # the control: re-printed unedited, it reads
+    m1 = edited(t -> (t["knob_roots"] = String[]))
+    @test occursin("br4c_k.E0", m1) && occursin("recorded", m1) && occursin("data.r", m1)
+    m2 = edited(t -> push!(t["knob_roots"], "br4c_nowhere"))
+    @test occursin("br4c_nowhere", m2) && occursin("declare", m2) && occursin("data.r", m2)
+    m3 = edited(t -> delete!(t, "energy_key"))
+    @test occursin("energy_key", m3) && occursin("data.r", m3) && m3 != "ACCEPTED"
+    m4 = edited(t -> (t["E0"] = 1.0e11))
+    @test occursin("unknown", m4) && occursin("E0", m4)
+    m5 = edited(t -> (t["comment"] = "x"))
+    @test occursin("unknown", m5) && occursin("comment", m5)
+    m6 = edited(t -> (t["energy_key"] = "Ek"))
+    @test occursin("Ek", m6) && occursin("E0, p0c, gamma0", m6)
+    numeric(f) = (doc = Octopus.TOML.parse(text); f(doc["data"]["n"]); msg(() -> parse_machine(sprint(Octopus.TOML.print, doc))))
+    m7 = numeric(t -> (t["energy"] = 1.0))                        # an energy at rest: the record's own refusal, with the path
+    @test occursin("ReferenceParticle", m7) && occursin("data.n", m7) && occursin("E0", m7)
+    m8 = numeric(t -> (t["knob_roots"] = ["br4c_k"]))              # a number reads no knob: a recorded root is refused
+    @test occursin("knob_roots", m8) && occursin("data.n", m8)
+    # a codec cannot replace the built-in record
+    @test occursin("built-in", msg(() -> register_machine_data_type!(ReferenceParticle; name="MyRef", encode=r -> (;), decode=d -> nothing)))
+end
