@@ -981,7 +981,13 @@ to retrieve it; `read_lattice(path)` returns the lattice alone. A lattice
 carries no reference since API migration stage 4C: each beam carries its live
 one, and the machine saves the design references as data,
 `data[:design_references][:NAME]` (a `Dict{Symbol,Any}` by lattice name, the
-convention the snapshot migration and `translate_madx` use).
+convention the snapshot migration and `translate_madx` use). A selected
+lattice, `machine[:NAME]` or `read_lattice(path)`, comes without that data,
+so a `TrackingTask` with a `ReferenceRamp` built on it skips the ramp's
+design-reference check and warns once per process; keep the data with the
+selection, `TrackingTask(Machine(machine[:NAME]; data = machine.data))`, and
+the check compares the reference saved for that lattice (amendment 27 of the
+design note).
 
 ```julia
 esr = Lattice(ESR; knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)

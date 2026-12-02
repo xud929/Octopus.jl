@@ -1,0 +1,27 @@
+{
+ "store": "result/evidence_store/api_migration_stages3_4_2026_12_02/",
+ "policy": "docs/guides/development_workflow.md, Where output goes: bulk regenerable measurement output lives outside git with a committed manifest",
+ "members": [
+  {
+   "file": "census_sigma.log",
+   "bytes": 242614,
+   "sha256": "24f11068b0da3644580d935aa465870ca88f4139e98e257a642240d91a8f2bce",
+   "origin": "stage34_inventory/census_sigma.log",
+   "regenerate": "the script of the same stem in stage34_inventory/ (bare Julia; see README)"
+  },
+  {
+   "file": "census_sigma_partA.log",
+   "bytes": 212947,
+   "sha256": "b0798d14205b67e91868e01c522f50a095fd08f6d2831c068e077ad9d3826984",
+   "origin": "stage34_inventory/census_sigma_partA.log",
+   "regenerate": "the script of the same stem in stage34_inventory/ (bare Julia; see README)"
+  },
+  {
+   "file": "census_stage4.log",
+   "bytes": 177681,
+   "sha256": "e1f03a631f6a2c70bac33996d0fbf9bf90a92add5a176a57ab53db867d91dabf",
+   "origin": "stage34_inventory/census_stage4.log",
+   "regenerate": "the script of the same stem in stage34_inventory/ (bare Julia; see README)"
+  }
+ ]
+}

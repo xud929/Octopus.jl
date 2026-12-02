@@ -1,0 +1,25 @@
+paths: old 234, new 245; unchanged 227
+REMOVED lattices.ESR.reference.E0 = 1.0e10
+REMOVED lattices.ESR.reference.charge = -1.0
+REMOVED lattices.ESR.reference.mc2 = 510998.95069
+REMOVED lattices.HSR.reference.E0 = 2.75e11
+REMOVED lattices.HSR.reference.charge = 1.0
+REMOVED lattices.HSR.reference.mc2 = 9.3827208943e8
+ADDED   data.design_references.entries[1].key.type = "Symbol"
+ADDED   data.design_references.entries[1].key.value = "ESR"
+ADDED   data.design_references.entries[1].value.charge = -1.0
+ADDED   data.design_references.entries[1].value.energy = 1.0e10
+ADDED   data.design_references.entries[1].value.energy_key = "E0"
+ADDED   data.design_references.entries[1].value.mc2 = 510998.95069
+ADDED   data.design_references.entries[1].value.type = "ReferenceParticle"
+ADDED   data.design_references.entries[2].key.type = "Symbol"
+ADDED   data.design_references.entries[2].key.value = "HSR"
+ADDED   data.design_references.entries[2].value.charge = 1.0
+ADDED   data.design_references.entries[2].value.energy = 2.75e11
+ADDED   data.design_references.entries[2].value.energy_key = "E0"
+ADDED   data.design_references.entries[2].value.mc2 = 9.3827208943e8
+ADDED   data.design_references.entries[2].value.type = "ReferenceParticle"
+ADDED   data.design_references.key_type = "Symbol"
+ADDED   data.design_references.type = "Dict"
+ADDED   data.design_references.value_type = "Any"
+CHANGED format: 2 -> 3

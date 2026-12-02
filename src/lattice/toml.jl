@@ -294,7 +294,12 @@ writes one): [`read_machine`](@ref) on the file, under its knob rules and
 refusals, then the lattice it holds. A file holding several lattices is
 refused by name, listing them, with `read_machine(path)[:NAME]` as the remedy.
 Machine-level saved data is retrieved through `read_machine`, not this
-lattice-only return value, so a file whose lattice carries a `reference`
+lattice-only return value: the lattice comes without the file's saved data,
+its design references included, so a `TrackingTask` built on it runs a
+`ReferenceRamp` without the design-reference check and warns once per
+process; for a ramp task read the machine and keep its data with the
+lattice, `m = read_machine(path); TrackingTask(Machine(m[:NAME]; data = m.data))`
+(API migration stage 4, amendment 27). A file whose lattice carries a `reference`
 (format 1 or 2, before API migration stage 4C) is refused here as by
 `read_machine`, and read with `read_machine(path; migrate_references = true)`,
 whose data keeps the reference. Includes follow the file reader's normal rules.

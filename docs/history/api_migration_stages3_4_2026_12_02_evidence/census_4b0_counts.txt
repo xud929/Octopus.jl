@@ -1,0 +1,101 @@
+1 | beam_params | T=Float32 | flat-complete | charge+mc2+E0 | charge::Int64,mc2::Float64,E0::Float64 | accepted | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+5 | beam_params | T=Float32 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: a Beam refuses an invalid emit by name before any stream, claim or policy effect]:6
+2 | beam_params | T=Float32 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: the unit default and the emit path build the unchanged source's beams, in silence]:6
+2 | beam_params | T=Float32 | flat-none | - |  | - | two-roundings-differ=none | src/Test.jl:1708
+5 | beam_params | T=Float32 | flat-none | - |  | - | two-roundings-differ=none | src/knowledge/Knowledge.jl:1836
+3 | beam_params | T=Float32 | flat-none | - |  | - | two-roundings-differ=none | src/logging.jl:126
+1 | beam_params | T=Float32 | reference | - |  | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | flat-PARTIAL | charge+E0 | charge::Float64,E0::Float64 | - | two-roundings-differ=none | legacy.jl[BeamParams keyword defaults are typed: any keyword may be omitted, in the typed and the untyped form]:8
+1 | beam_params | T=Float64 | flat-PARTIAL | charge+E0 | charge::Float64,E0::Float64,npart::Float64 | - | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+1 | beam_params | T=Float64 | flat-PARTIAL | mc2+E0 | mc2::Float64,E0::Float64,npart::Float64 | - | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+2 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64 | accepted | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+1 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64 | accepted | two-roundings-differ=none | strong_beam_scales.jl[A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once]:4
+4 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | legacy.jl[Spectral synchro-beam longitudinal map is finite]:2
+2 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | src/contracts/Contracts.jl:2090
+2 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | src/contracts/Contracts.jl:2094
+2 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | src/logging.jl:126
+1 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | validation/high_energy_weakstrong_limit.jl:112
+1 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Float64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | validation/high_energy_weakstrong_limit.jl:116
+1 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Int64,mc2::Float64,E0::Float64 | accepted | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+3 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Int64,mc2::Float64,E0::Float64 | accepted | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Int64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+2 | beam_params | T=Float64 | flat-complete | charge+mc2+E0 | charge::Int64,mc2::Float64,E0::Float64,npart::Float64 | accepted | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: Beam sigma is the deprecated spelling, builds the unchanged source's beam and warns once]:5
+24 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: a Beam refuses an invalid emit by name before any stream, claim or policy effect]:6
+1 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: the longitudinal emittance is an rms area in (z, delta), eps3 * beta0 * E0 / c in eV s]:11
+2 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | emittance_interface.jl[Emittance interface: the unit default and the emit path build the unchanged source's beams, in silence]:6
+4 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+1 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+2 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | src/Test.jl:1708
+6 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | src/knowledge/Knowledge.jl:1836
+6 | beam_params | T=Float64 | flat-none | - |  | - | two-roundings-differ=none | src/logging.jl:126
+1 | beam_params | T=Float64 | flat-none | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels]:2
+4 | beam_params | T=Float64 | reference | - |  | - | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+6 | beam_params | T=Float64 | reference | - |  | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | reference | - |  | - | two-roundings-differ=none | strong_beam_scales.jl[The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels]:2
+6 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+3 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+2 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | machine_composition.jl[Machine composition: saved weak-strong initialization preserves the original beam]:2
+2 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | src/policies/Policies.jl:183
+1 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale]:2
+1 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity]:2
+1 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute!]:2
+1 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam]:2
+3 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels]:2
+1 | beam_params | T=Float64 | reference | - | npart::Float64 | - | two-roundings-differ=none | strong_beam_scales.jl[with_overrides reaches npart and charge on the physics form, and the derived scales follow]:2
+2 | beam_params | T=Float64 | reference | E0 | E0::Float64 | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | reference | charge | charge::Int64 | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | beam_params | T=Float64 | reference | charge+E0 | charge::Int64,E0::Float64 | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+2 | beam_params | T=Float64 | reference | mc2 | mc2::Float64 | - | two-roundings-differ=none | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+1 | params-read | legacy.jl[BeamParams keyword defaults are typed: any keyword may be omitted, in the typed and the untyped form]:8
+11 | params-read | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+18 | params-read | legacy.jl[Reference particle: Beam takes the reference in place of charge, mc2 and E0]:9
+16 | params-read | legacy.jl[Spectral synchro-beam longitudinal map is finite]:2
+2 | params-read | machine_composition.jl[Machine composition: saved weak-strong initialization preserves the original beam]:2
+2 | params-read | src/beam/Beam.jl:860
+32 | params-read | src/contracts/Contracts.jl:2120
+65 | params-read | src/tasks/Tasks.jl:1166
+73 | params-read | src/tasks/strongstrong/interface.jl:3523
+7 | params-read | src/tasks/strongstrong/interface.jl:3532
+12 | params-read | src/tasks/strongstrong/pic_cpu.jl:979
+108 | params-read | src/tasks/strongstrong/slicing.jl:127
+100 | params-read | src/tasks/strongstrong/slicing.jl:135
+34 | params-read | src/tasks/strongstrong/slicing.jl:163
+18 | params-read | src/tasks/strongstrong/spectral.jl:323
+1 | params-read | strong_beam_scales.jl[A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once]:4
+2 | params-read | strong_beam_scales.jl[A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale]:2
+28 | params-read | validation/high_energy_weakstrong_limit.jl:125
+56 | positional-2 | CPUThreadsBackend | legacy.jl[CPU solver stack is thread-count invariant]:30
+16 | positional-2 | CPUThreadsBackend | legacy.jl[CPU strong-strong collide allocation does not scale with the pair count]:36
+16 | positional-2 | CPUThreadsBackend | legacy.jl[Every solver's pair-schedule receipt has one shape]:7
+4 | positional-2 | CPUThreadsBackend | legacy.jl[GaussianPIC hybrid accepts non-Float64 beams]:10
+32 | positional-2 | CPUThreadsBackend | legacy.jl[Lost-particle charge semantics are pinned per solver family]:28
+1 | positional-2 | CPUThreadsBackend | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+8 | positional-2 | CPUThreadsBackend | legacy.jl[Spectral synchro-beam longitudinal map is finite]:2
+3 | positional-2 | CPUThreadsBackend | legacy.jl[Strong-strong physical parameter validation]:2
+14 | positional-2 | CPUThreadsBackend | legacy.jl[The hybrid's inert PIC options are one table its refusals and its report both read (F-44)]:13
+8 | positional-2 | CPUThreadsBackend | legacy.jl[The spectral pair-schedule receipt has one shape on every route and backend (F-39)]:10
+32 | positional-2 | CPUThreadsBackend | legacy.jl[batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU]:17
+4 | positional-2 | CPUThreadsBackend | src/logging.jl:126
+16 | positional-2 | CPUThreadsBackend | src/policies/Policies.jl:183
+1 | positional-2 | CPUThreadsBackend | strong_beam_scales.jl[A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale]:2
+14 | positional-2 | CPUThreadsBackend | validation/high_energy_weakstrong_limit.jl:125
+16 | positional-2 | CUDABackend | legacy.jl[The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)]:16
+16 | positional-2 | CUDABackend | src/contracts/Contracts.jl:2120
+56 | positional-4 | CPUThreadsBackend | legacy.jl[CPU solver stack is thread-count invariant]:30
+16 | positional-4 | CPUThreadsBackend | legacy.jl[CPU strong-strong collide allocation does not scale with the pair count]:36
+16 | positional-4 | CPUThreadsBackend | legacy.jl[Every solver's pair-schedule receipt has one shape]:7
+4 | positional-4 | CPUThreadsBackend | legacy.jl[GaussianPIC hybrid accepts non-Float64 beams]:10
+24 | positional-4 | CPUThreadsBackend | legacy.jl[Lost-particle charge semantics are pinned per solver family]:28
+1 | positional-4 | CPUThreadsBackend | legacy.jl[Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name]:4
+8 | positional-4 | CPUThreadsBackend | legacy.jl[Spectral synchro-beam longitudinal map is finite]:2
+3 | positional-4 | CPUThreadsBackend | legacy.jl[Strong-strong physical parameter validation]:2
+14 | positional-4 | CPUThreadsBackend | legacy.jl[The hybrid's inert PIC options are one table its refusals and its report both read (F-44)]:13
+8 | positional-4 | CPUThreadsBackend | legacy.jl[The spectral pair-schedule receipt has one shape on every route and backend (F-39)]:10
+32 | positional-4 | CPUThreadsBackend | legacy.jl[batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU]:17
+4 | positional-4 | CPUThreadsBackend | src/logging.jl:126
+16 | positional-4 | CPUThreadsBackend | src/policies/Policies.jl:183
+1 | positional-4 | CPUThreadsBackend | strong_beam_scales.jl[A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale]:2
+14 | positional-4 | CPUThreadsBackend | validation/high_energy_weakstrong_limit.jl:125
+16 | positional-4 | CUDABackend | legacy.jl[The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)]:16
+16 | positional-4 | CUDABackend | src/contracts/Contracts.jl:2120

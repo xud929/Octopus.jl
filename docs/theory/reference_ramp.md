@@ -28,13 +28,18 @@
 
 Superseded in part by API migration stage 4 (2026-12-02;
 [`../design/api_reference_and_task_interfaces.md`](../design/api_reference_and_task_interfaces.md),
-stage 4, amendment 26): a lattice carries no reference. The run check of
-section 3 compares each design reference the task's machine saves
-(`data[:design_references]`) with the ramp's, structurally, and a machine that
-saves none skips it, as a lattice without a declared reference did; the beam is
-never compared (it stores a resolved copy of the reference it was built on). The
-beam's `reference` is its construction reference during a ramp (`params.E0` in
-the text below); stage 6 moves it with the executor.
+stage 4, amendments 26 and 27): a lattice carries no reference. The run check of
+section 3 compares the design reference the task's machine saves for the
+lattice the task tracks (`data[:design_references][:NAME]`) with the ramp's,
+structurally; entries saved for other lattices are not compared. A task given
+a lattice with none saved for it skips the check and warns once per process,
+naming the route that keeps a machine's saved data with a selected lattice,
+`Machine(machine[:NAME]; data = machine.data)` (`machine[:NAME]` and
+`read_lattice` return the lattice alone); a task given a tuple of elements has
+no lattice and no such check. The beam is never compared (it stores a resolved
+copy of the reference it was built on). The beam's `reference` is its
+construction reference during a ramp (`params.E0` in the text below); stage 6
+moves it with the executor.
 
 ## 1. The model: a flat profile within the turn, a step at the boundary
 

@@ -1162,8 +1162,10 @@ coordinate type's values), whether `npart` was given and the beam's reference
 spelling (the R5 refusals: `:reference` refuses a defaulted `npart`, `:flat`
 warns), `n_macro`, the
 WHOLE beam's macroparticle count (`Beam.n_global`, every rank's under a
-multi-process policy), and the backend type. An isbits named tuple, so the
-compile cache compares it with `isequal`.
+multi-process policy), and the backend type. A small immutable named tuple
+of plain values, not an isbits one (`reference_spelling` is a `Symbol` and
+`backend` a type, so `isbits` is `false`, measured by the stage-4 review's
+phase 2), which the compile cache compares with `isequal`.
 """
 function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
     p = _beam_scalars(beam)
@@ -1757,8 +1759,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             "artifact if you do not need the luminosity channel."))
     end
     # The ramp's run checks (docs/theory/reference_ramp.md, section 3): the
-    # machine's saved design references (amendment 26 of the API migration
-    # design note), the cavities' normalisation and the knob's value
+    # design reference the machine saves for the tracked lattice (amendments
+    # 26 and 27 of the API migration design note; none saved for a lattice
+    # task warns once in `_start_reference_ramp!`, after the last refusal),
+    # the cavities' normalisation and the knob's value
     # refused by name BEFORE the artifact opens, commits or records anything,
     # and the companion knobs set for the first turn before the machine
     # snapshot below is rendered, so the snapshot's knob values are the
@@ -1855,7 +1859,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     _record_execution!(:tracking_output, backend_type(policy),
                        _ra_task_output_receipt(art, labels; loss_report=task.loss_report))
     _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation)
-    ramp === nothing || _start_reference_ramp!(ramp, policy, first_turn, turns)
+    ramp === nothing || _start_reference_ramp!(ramp, task, policy, first_turn, turns)
     if artifact_diagnostics
         # The route that ACTUALLY ran, not the one requested: a receipt naming
         # the request would pass while the run took the other path.

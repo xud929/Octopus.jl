@@ -40711,7 +40711,9 @@ end
         @test occursin("is not the design reference saved for lattice \"mdc2m\"", m) && occursin("E0 = 2.5e9", m)
     end
     # A machine that saves no design reference skips the check, as a lattice without a declared reference did: the
-    # cavity on another knob then runs (the stronger guard, every ring cavity on the ramp's knob, is a stage-6 row).
+    # cavity on another knob then runs (the stronger guard, every ring cavity on the ramp's knob, is a stage-6 row),
+    # and since the 3+4 pair's correction batch (amendment 27) it warns once per process that the check was skipped
+    # (pinned in beam_reference.jl's ramp testset; this `msg` captures no log).
     set_knob!("mdc2.E0", 2.5e9)      # the program's value for turn 0, whatever ran before
     @test msg(() -> run(Machine(linem))) == "ACCEPTED"
     set_knob!("mdc2.E0", 2.5e9)
@@ -40794,7 +40796,11 @@ end
     art = RunArtifact(; storage=:memory)
     logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(lat; policy=cpu, artifact=art),
                                                     Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=2))
-    @test length(logs) == 1 && occursin("steps nothing", logs[1].message)      # start_turn = 5: the window holds
+    # start_turn = 5: the window holds, and says so; `lat` is a lattice whose (implicit) machine saves no design
+    # reference, so the ramp's design-reference check is skipped and says so too (amendment 27, the 3+4 pair's
+    # correction batch; before it, the one record here was the window's).
+    @test length(logs) == 2 && count(l -> occursin("steps nothing", l.message), logs) == 1 &&
+          count(l -> occursin("runs without its design-reference check", l.message), logs) == 1
     @test knob_value("mdc3.phi") == phis[1]                                     # the companion set to the first turn's value
     out = TaskOutput(art)
     @test occursin("ReferenceRamp", read(out, :machine)) && occursin("phi = $(phis[1])", read(out, :machine))   # set BEFORE the snapshot

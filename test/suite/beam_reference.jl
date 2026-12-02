@@ -609,3 +609,97 @@ end
     m = Machine(lat; data=Dict(:design_references => Dict{Symbol,Any}(:BR4G => ref)))
     @test parse_machine(machine_toml(m)) == m && parse_machine(machine_toml(m)).data[:design_references][:BR4G] == ref
 end
+
+# The pair's correction batch (2026-12-02; S4-1 of the stage-4 review, amendment 27 of the design note): the
+# ramp's run check compares the design reference the task's machine saves FOR THE LATTICE THE TASK TRACKS (the
+# entry of `data[:design_references]` under the lattice's name), and a task with a lattice but no such entry
+# warns once per process, naming the skipped check and the data-preserving route
+# `Machine(machine[:NAME]; data = machine.data)`; a tuple task, which never had the check, stays silent.
+# Unfixed (b3d8aa5) a lattice selected from a saved machine (`machine[:NAME]`, `read_lattice`) ran a ramp whose
+# line is built on another knob in silence (the review's phase-2 Q2: "ACCEPTED", the knob stepped), and the
+# check compared every entry the machine saved, so the data-preserving route of a machine saving one reference
+# per lattice was refused on the OTHER lattice's entry.
+@testset "Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent" begin
+    skipped(logs) = filter(l -> l.level == Base.CoreLogging.Warn &&
+                                occursin("runs without its design-reference check", string(l.message)), logs)
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    @knob br4r.E0 = 2.5e9
+    @knob br4r_o.E0 = 2.5e9
+    ref = ReferenceParticle(:proton; E0=@knob_expr(br4r.E0))
+    other = ReferenceParticle(:proton; E0=@knob_expr(br4r_o.E0))
+    C = 100.0
+    ring = Linear6DSpec(matrix=[1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
+                                0 0 0 0 1.0 -0.2 * C; 0 0 0 0 0 1.0])
+    D = DriftSpec(L=C)                                 # the harmon cavities resolve their frequency against it
+    program = [2.5e9, 2.6e9, 2.7e9]
+    ramp = ReferenceRamp(program; reference=ref)
+    one() = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
+    # One window from turn 0 (the knob on the program's first value), its logs and its outcome.
+    window(task) = (set_knob!("br4r.E0", 2.5e9); Test.collect_test_logs(() -> _br_msg(() -> execute!(task, one(); turns=1))))
+    refused_for(m, name) = occursin("is not the design reference saved for lattice \"$(name)\"", m)
+    # The review's scenario: the line's cavity on the OTHER knob, the machine saving that knob's reference.
+    cav_o = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=other)
+    m1 = Machine(Lattice(BeamLine("BR4R", D, ring, cav_o, ramp); knob_root=(:br4r, :br4r_o));
+                 data=Dict(:design_references => Dict{Symbol,Any}(:BR4R => other)))
+    # A, the control: the machine itself refuses, naming the entry and the knob it saves.
+    logs, m = window(TrackingTask(m1; policy=cpu))
+    @test refused_for(m, "BR4R") && occursin("br4r_o.E0", m) && occursin("data[:design_references][:BR4R]", m)
+    @test isempty(skipped(logs))
+    # B and C: the lattice selected by name, or read back alone, runs without the check and says so, once, naming
+    # the lattice and the route that keeps the machine's data.
+    logs, m = window(TrackingTask(m1[:BR4R]; policy=cpu))
+    w = skipped(logs)
+    @test m == "ACCEPTED" && length(w) == 1
+    @test !isempty(w) && occursin("lattice \"BR4R\"", string(w[1].message)) &&
+          occursin("Machine(machine[:BR4R]; data = machine.data)", string(w[1].message)) &&
+          occursin("read_lattice", string(w[1].message)) && occursin("once per process", string(w[1].message))
+    mktempdir() do dir
+        path = joinpath(dir, "br4r.toml")
+        write_machine(path, m1)
+        logs, m = window(TrackingTask(read_lattice(path); policy=cpu))
+        @test m == "ACCEPTED" && length(skipped(logs)) == 1
+        # The data-preserving route from the file keeps the saved entry, and the check refuses the other knob.
+        back = read_machine(path)
+        logs, m = window(TrackingTask(Machine(back[:BR4R]; data=back.data); policy=cpu))
+        @test refused_for(m, "BR4R") && isempty(skipped(logs))
+    end
+    # Once per process: two windows in one capture leave one record (Test's logger counts maxlog per logger).
+    logs, _ = Test.collect_test_logs() do
+        for _ in 1:2
+            set_knob!("br4r.E0", 2.5e9)
+            _br_msg(() -> execute!(TrackingTask(m1[:BR4R]; policy=cpu), one(); turns=1))
+        end
+    end
+    @test length(skipped(logs)) == 1
+    # The data-preserving route: the wrong knob refused, the right one passes in silence, and a continued
+    # window passes too (the check compares records, never a program position).
+    logs, m = window(TrackingTask(Machine(m1[:BR4R]; data=m1.data); policy=cpu))
+    @test refused_for(m, "BR4R") && isempty(skipped(logs))
+    cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
+    good = Machine(Lattice(BeamLine("BR4R_GOOD", D, ring, cav, ramp); knob_root=:br4r);
+                   data=Dict(:design_references => Dict{Symbol,Any}(:BR4R_GOOD => ref)))
+    task = TrackingTask(Machine(good[:BR4R_GOOD]; data=good.data); policy=cpu)
+    logs, m = window(task)
+    @test m == "ACCEPTED" && isempty(skipped(logs)) && knob_value("br4r.E0") == program[2]
+    logs, m = Test.collect_test_logs(() -> _br_msg(() -> execute!(task, one(); turns=1)))
+    @test m == "ACCEPTED" && isempty(skipped(logs)) && task.next_turn[] == 2
+    # A tuple task never had the check: it runs the review's line in silence, as before stage 4C.
+    logs, m = window(TrackingTask((D, ring, cav_o, ramp); policy=cpu))
+    @test m == "ACCEPTED" && isempty(skipped(logs))
+    # Two lattices, one saved reference each (the Machine docstring's EIC shape, electron and proton): the proton
+    # ramp on the HSR selection compares HSR's entry and runs; on the ESR selection it compares ESR's own entry and
+    # is refused naming it. Unfixed, the HSR selection was refused on ESR's entry.
+    electron = ReferenceParticle(:electron; E0=10.0e9)
+    eic = Machine("BR4R_EIC"; lattices=(Lattice(BeamLine("BR4R_ESR", D, ring, ramp); knob_root=:br4r),
+                                         Lattice(BeamLine("BR4R_HSR", D, ring, cav, ramp); knob_root=:br4r)),
+                  knob_root=:br4r, data=Dict(:design_references => Dict{Symbol,Any}(:BR4R_ESR => electron, :BR4R_HSR => ref)))
+    logs, m = window(TrackingTask(Machine(eic[:BR4R_HSR]; data=eic.data); policy=cpu))
+    @test m == "ACCEPTED" && isempty(skipped(logs))
+    logs, m = window(TrackingTask(Machine(eic[:BR4R_ESR]; data=eic.data); policy=cpu))
+    @test refused_for(m, "BR4R_ESR") && occursin("charge -1.0", m) && !occursin("BR4R_HSR", m)
+    # The two-lattice refusal names the data-preserving route beside the selection.
+    m = _br_msg(() -> TrackingTask(eic; policy=cpu))
+    @test occursin("machine[:BR4R_ESR]", m) && occursin("Machine(machine[:BR4R_ESR]; data = machine.data)", m) &&
+          occursin("StrongStrongTask(machine, :BR4R_ESR, :BR4R_HSR)", m)
+    set_knob!("br4r.E0", 2.5e9)
+end

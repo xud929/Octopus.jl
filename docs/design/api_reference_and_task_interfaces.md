@@ -841,3 +841,14 @@ Amendments after stage 3's implementation (2026-12-02, coordinator):
     ring cavity's `beta0` and `strength` expressions depend on the ramp's knob, is the
     coupling the check approximates; it is a `docs/todo.md` row for stage 6, which reworks
     the ramp's normalization, not a stage-4 change of acceptance.
+27. Amendment 26 refined at the pair's correction batch, on the worker's finding: the
+    pre-4C check walked the TASK's lattices and compared each one's own reference, so its
+    translation compares the design reference saved FOR THE LATTICE THE TASK TRACKS (the
+    entry of `data[:design_references]` keyed by the task machine's lattice name; a bare
+    `ReferenceParticle` saved under that key applies to every lattice), not every entry the
+    machine saved: a two-lattice machine saving one reference per lattice (the EIC example,
+    electron and proton) must not refuse a proton ramp on the electron ring's entry. The
+    S4-1 warning fires when the task has a lattice and no entry for it (none saved at all, or
+    the saved table has no entry under its name); the data-preserving remedy
+    `Machine(m[:NAME]; data = m.data)` therefore holds for every machine; a continued window
+    still passes; the two-reference case is pinned.

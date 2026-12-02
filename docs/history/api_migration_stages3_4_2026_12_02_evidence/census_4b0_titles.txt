@@ -1,0 +1,62 @@
+BeamParams keyword defaults are typed: any keyword may be omitted, in the typed and the untyped form
+Reference particle: Beam takes the reference in place of charge, mc2 and E0
+Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name
+Slicing degenerate conventions and the spectral charge tripwire
+CPU solver stack is thread-count invariant
+CPU strong-strong collide allocation does not scale with the pair count
+The hybrid's inert PIC options are one table its refusals and its report both read (F-44)
+Equal-count slicing permits empty slices
+Lost-particle charge semantics are pinned per solver family
+GaussianPIC hybrid accepts non-Float64 beams
+Dropped spectral charge is recorded in a receipt, not only in a warning (F-36)
+The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)
+Spectral synchro-beam longitudinal map is finite
+batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU
+Every solver's pair-schedule receipt has one shape
+The spectral pair-schedule receipt has one shape on every route and backend (F-39)
+High-energy weak-strong strong-strong limit
+Strong-strong physical parameter validation
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute!
+with_overrides reaches npart and charge on the physics form, and the derived scales follow
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale
+The weak-strong examples and the machine snapshot spell the strong beam in its physics form
+Emittance interface: a Gaussian Beam's emit is the geometric rms emittance of the point's decoupled modes, in its mode order, in both forms
+Emittance interface: a Beam refuses an invalid emit by name before any stream, claim or policy effect
+Emittance interface: the unit default and the emit path build the unchanged source's beams, in silence
+Emittance interface: Beam sigma is the deprecated spelling, builds the unchanged source's beam and warns once
+Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement
+Emittance interface: an emit radiation element tracks to the matched equilibrium beta * emit, and its disabled components stay disabled
+Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed
+Emittance interface: the legacy sigma route compiles the unchanged source's radiation elements, and old snapshots read as before
+Emittance interface: emit and the deprecated sigma are one exclusive pair on every route, and the class form replaces one with the other
+Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks inside its rounding class
+Emittance interface: the radiation element's metadata and help name emit, its convention and the deprecated sigma
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope
+Emittance interface: the longitudinal emittance is an rms area in (z, delta), eps3 * beta0 * E0 / c in eV s
+Emittance interface: emit reaches the element through @elements and with_overrides, and a derived lattice leaves its source alone
+Machine composition: expansion is explicit and the default preserves legacy construction
+Machine composition: recursive inspection and overrides isolate one shared-cell occurrence
+Machine composition: saved records preserve BigFloat precision and registered containers
+Machine composition: saved container shapes are strict and unsaved cyclic data stays reflexive
+Machine composition: selected data preserves types independently of physics validity
+Machine composition: includes resolve forward references and report definition sources
+Machine composition: bulk saved data and split bundles retain the same values
+Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources
+Machine composition: saved weak-strong initialization preserves the original beam
+Machine composition: structural nesting reaches unchanged CPU tracking consumers
+Machine composition: saved-data mutations reach each artifact window
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds
+Machine composition: reflection and knob reports follow full retained occurrences
+Machine composition: admitted nested placements observe source override mutations
+Machine composition: retained collision cells preserve strong-strong coordinates
+Machine composition: structural nesting preserves available CUDA consumers
+Machine composition: differences and option effectiveness observe real output
+Machine composition: file differences fold aliases without installing knobs and errors retain sources
+Machine composition: complete-file data definitions compare their saved representation
+Machine composition: saved BigFloat values survive ambient arithmetic contexts
+Machine composition: concurrent saved optics keep task-local arithmetic settings

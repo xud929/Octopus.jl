@@ -1,0 +1,330 @@
+HEAD ae2c764 dirty=0
+
+== G1 BeamParams by name
+   grep -rnE 'BeamParams' src ext test validation profiling examples docs (docs/history excluded below)
+     35 test/suite/legacy.jl
+     20 src/beam/Beam.jl
+      6 docs/design/api_reference_and_task_interfaces.md
+      5 src/elements/rf_cavity.jl
+      3 src/tasks/strongstrong/interface.jl
+      3 docs/design/survey_and_reference_channel.md
+      2 src/registry/Registry.jl
+      2 docs/theory/rf_cavity_and_reference_energy.md
+      2 docs/registry_snapshot.md
+      2 docs/design/machine_description.md
+      1 docs/todo.md
+      1 docs/public_api.md
+      1 docs/experiences.md
+      1 docs/design/beam_initialization.md
+   total(non-history): 84   docs/history lines: 79
+
+== G2 beam .params reads (any receiver named *beam*, b1/b2, whole)
+   grep -rnE '(beam[A-Za-z0-9_]*|b1|b2|whole|weak|strong)\.params\b' src ext test validation profiling examples docs (docs/history excluded below)
+      4 src/contracts/Contracts.jl
+      3 validation/api_migration_acceleration_baseline.jl
+      3 src/tasks/strongstrong/slicing.jl
+      2 validation/strong_strong_spectral_comparison.jl
+      2 validation/high_energy_weakstrong_limit.jl
+      2 src/tasks/Tasks.jl
+      2 profiling/profile_soft_gaussian.jl
+      2 profiling/benchmark_strong_strong_pic.jl
+      1 validation/soft_gaussian_pic_comparison.jl
+      1 test/suite/strong_beam_scales.jl
+      1 src/tasks/strongstrong/spectral.jl
+      1 src/tasks/strongstrong/pic_cpu.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/beam/Beam.jl
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 27   docs/history lines: 9
+
+== G3 .params.<physical field>
+   grep -rnE 'params\.(charge|mc2|E0|r0|npart)\b' src ext test validation profiling examples docs (docs/history excluded below)
+     10 test/suite/legacy.jl
+      2 validation/api_migration_acceleration_baseline.jl
+      2 src/tasks/Tasks.jl
+      1 validation/api_migration_ramp_preservation.jl
+      1 test/suite/strong_beam_scales.jl
+      1 test/mpi_seam_check.jl
+      1 src/tasks/strongstrong/spectral.jl
+      1 src/tasks/strongstrong/pic_cpu.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/tasks/ReferenceRamp.jl
+      1 src/contracts/Contracts.jl
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 23   docs/history lines: 10
+
+== G4 positional Beam{...}(...) construction
+   grep -rnE 'Beam\{[^}]*\}\(' src ext test validation profiling examples docs (docs/history excluded below)
+     25 test/suite/legacy.jl
+      8 src/beam/Beam.jl
+      3 src/contracts/Contracts.jl
+      2 validation/strong_strong_spectral_comparison.jl
+      2 validation/high_energy_weakstrong_limit.jl
+      2 profiling/profile_soft_gaussian.jl
+      2 profiling/benchmark_strong_strong_pic.jl
+      1 validation/soft_gaussian_pic_comparison.jl
+      1 test/suite/strong_beam_scales.jl
+      1 src/tasks/strongstrong/pic_cpu_sliced.jl
+   total(non-history): 47   docs/history lines: 53
+
+== G5 BeamParams constructions
+   grep -rnE 'BeamParams(\{[^}]*\})?\(' src ext test validation profiling examples docs (docs/history excluded below)
+     30 test/suite/legacy.jl
+      9 src/beam/Beam.jl
+   total(non-history): 39   docs/history lines: 44
+
+== G6 npart_given / n_global
+   grep -rnE '\b(npart_given|n_global)\b' src ext test validation profiling examples docs (docs/history excluded below)
+     19 src/beam/Beam.jl
+      6 test/suite/strong_beam_scales.jl
+      5 src/tasks/Tasks.jl
+      3 test/suite/legacy.jl
+      1 validation/api_migration_preservation.jl
+      1 validation/api_migration_existing_driver.jl
+      1 src/tasks/strongstrong/slicing.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/policies/Policies.jl
+      1 src/elements/strong_beam.jl
+      1 docs/todo.md
+      1 docs/README.md
+      1 docs/design/strong_beam_element.md
+   total(non-history): 42   docs/history lines: 47
+
+== G7 .reference reads
+   grep -rnE '\.reference\b' src ext test validation profiling examples docs (docs/history excluded below)
+     39 test/suite/madx_reference.jl
+     14 test/suite/legacy.jl
+     12 src/tasks/ReferenceRamp.jl
+     10 test/suite/madx_translator.jl
+      8 validation/api_migration_preservation.jl
+      4 src/lattice/madx_translate.jl
+      3 validation/api_migration_acceleration_baseline.jl
+      3 test/suite/machine_composition.jl
+      3 examples/weak_strong_machine_description.jl
+      3 docs/design/api_reference_and_task_interfaces.md
+      2 test/suite/lattice_identity.jl
+      2 src/beam/Beam.jl
+      1 validation/api_migration_ramp_preservation.jl
+      1 validation/api_migration_existing_driver.jl
+      1 src/tasks/Tasks.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/lattice/toml_hooks.jl
+      1 src/lattice/Lattice.jl
+      1 examples/machine_description.jl
+      1 docs/todo.md
+      1 docs/public_api.md
+      1 docs/design/machine_description_followups.md
+   total(non-history): 113   docs/history lines: 175
+
+== G8 Lattice(...) with a reference keyword
+   grep -rnE 'Lattice\(.*reference *=' src ext test validation profiling examples docs (docs/history excluded below)
+     39 test/suite/legacy.jl
+      4 test/suite/lattice_identity.jl
+      4 docs/public_api.md
+      3 profiling/machine_description_parity.jl
+      3 docs/design/machine_description_followups.md
+      2 test/suite/machine_composition.jl
+      2 src/lattice/Machine.jl
+      2 src/lattice/Lattice.jl
+      2 examples/strong_strong_tracking.jl
+      2 examples/machine_description.jl
+      1 test/suite/strong_beam_scales.jl
+      1 src/tasks/ReferenceRamp.jl
+      1 src/lattice/toml.jl
+      1 src/lattice/overrides.jl
+      1 src/lattice/madx_translate.jl
+      1 examples/weak_strong_machine_description.toml
+      1 examples/twiss_dispersion_dba_ring.jl
+   total(non-history): 70   docs/history lines: 64
+
+== G9 Beam(...) with a reference keyword
+   grep -rnE 'Beam\(.*reference *=' src ext test validation profiling examples docs (docs/history excluded below)
+     17 test/suite/legacy.jl
+      3 docs/public_api.md
+      2 validation/api_migration_acceleration_baseline.jl
+      2 test/suite/machine_composition.jl
+      1 validation/api_migration_ramp_preservation.jl
+      1 validation/api_migration_preservation.jl
+      1 src/lattice/Lattice.jl
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 28   docs/history lines: 30
+
+== G10 ReferenceParticle constructions
+   grep -rnE 'ReferenceParticle\(' src ext test validation profiling examples docs (docs/history excluded below)
+     73 test/suite/legacy.jl
+     14 src/elements/rf_cavity.jl
+     13 src/lattice/Lattice.jl
+     11 src/lattice/madx_translate.jl
+      6 docs/design/machine_description_followups.md
+      3 docs/public_api.md
+      2 validation/api_migration_acceleration_baseline.jl
+      2 test/suite/lattice_identity.jl
+      2 src/tasks/strongstrong/interface.jl
+      2 src/tasks/ReferenceRamp.jl
+      2 src/beam/Beam.jl
+      2 profiling/machine_description_parity.jl
+      2 examples/strong_strong_tracking.jl
+      2 examples/machine_description.jl
+      1 validation/reference_ramp.jl
+      1 validation/api_migration_ramp_preservation.jl
+      1 validation/api_migration_preservation.jl
+      1 test/suite/strong_beam_scales.jl
+      1 test/suite/machine_composition.jl
+      1 src/lattice/toml.jl
+      1 src/elements/strong_beam.jl
+      1 examples/weak_strong_tracking.jl
+      1 examples/twiss_dispersion_dba_ring.jl
+      1 examples/knob_control.jl
+      1 examples/crab_cavity_noise.jl
+      1 docs/todo.md
+      1 docs/theory/reference_ramp.md
+   total(non-history): 149   docs/history lines: 44
+
+== G11 ReferenceRamp
+   grep -rnE 'ReferenceRamp' src ext test validation profiling examples docs (docs/history excluded below)
+     46 src/tasks/ReferenceRamp.jl
+     30 test/suite/legacy.jl
+     15 src/lattice/toml_hooks.jl
+      7 src/tasks/strongstrong/interface.jl
+      4 docs/theory/reference_ramp.md
+      3 validation/reference_ramp.jl
+      2 src/tasks/Tasks.jl
+      2 docs/design/machine_description_followups.md
+      1 validation/README.md
+      1 validation/api_migration_ramp_preservation.jl
+      1 src/Octopus.jl
+      1 src/lattice/toml.jl
+      1 src/elements/beam_line.jl
+      1 docs/registry_snapshot.md
+      1 docs/README.md
+      1 docs/public_api.md
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 118   docs/history lines: 320
+
+== G12 TOML lattice reference tables / reference keys
+   grep -rnE '^reference *= *\{|\[lattices\.[^]]*\.reference\]' src ext test validation profiling examples docs (docs/history excluded below)
+      2 examples/machine_description.toml
+      1 src/lattice/toml.jl
+      1 examples/weak_strong_machine_description.toml
+      1 examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/HSR-91b496a29a/lattice.toml
+      1 examples/machine_description_bundle.parts-9321aa4e890ac8a3-section/ESR-5848ebc3eb/lattice.toml
+   total(non-history): 6   docs/history lines: 0
+
+== G13 snapshot format pins
+   grep -rnE 'format *= *[123]\b|\"format\"|format=Int|_supported_machine_format' src ext test validation profiling examples docs (docs/history excluded below)
+     10 src/lattice/toml.jl
+      8 src/lattice/files.jl
+      7 test/suite/machine_composition.jl
+      5 test/suite/legacy.jl
+      2 src/lattice/tools.jl
+      1 test/suite/lattice_identity.jl
+      1 examples/weak_strong_machine_description.toml
+      1 examples/machine_description.toml
+      1 examples/machine_description_bundle.toml
+      1 docs/design/machine_description_followups.md
+      1 docs/design/machine_description_composition.md
+   total(non-history): 38   docs/history lines: 9
+
+== G14 _strong_beam_factors / _STRONG_BEAM_FACTORS
+   grep -rnE '_strong_beam_factors|_STRONG_BEAM_FACTORS' src ext test validation profiling examples docs (docs/history excluded below)
+      6 src/tasks/Tasks.jl
+      5 src/elements/strong_beam.jl
+      3 validation/api_migration_ramp_preservation.jl
+      2 validation/api_migration_acceleration_baseline.jl
+      1 validation/api_migration_preservation.jl
+      1 test/suite/strong_beam_scales.jl
+      1 docs/design/strong_beam_element.md
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 20   docs/history lines: 30
+
+== G15 kick and luminosity scale formulas reading E0/mc2/r0/npart
+   grep -rnE '(\.E0|\.mc2|\.r0|\.npart|\.p0c|\.gamma0)\b' src ext test validation profiling examples docs (docs/history excluded below)
+     85 test/suite/legacy.jl
+     22 test/suite/madx_reference.jl
+     12 src/tasks/ReferenceRamp.jl
+     12 src/elements/rf_cavity.jl
+     11 src/lattice/Lattice.jl
+     10 validation/generate_madx_twiss_reference.jl
+      8 validation/reference_ramp.jl
+      8 test/suite/strong_beam_scales.jl
+      8 src/tasks/strongstrong/slicing.jl
+      7 src/tasks/strongstrong/interface.jl
+      6 src/lattice/madx_translate.jl
+      5 validation/twiss_xsuite_benchmark.jl
+      5 validation/twiss_madx_benchmark.jl
+      5 validation/api_migration_acceleration_baseline.jl
+      4 validation/twiss_ptc_benchmark.jl
+      4 validation/slice_interpolation_emittance_growth.jl
+      4 validation/api_migration_ramp_preservation.jl
+      4 src/tasks/BeamObservers.jl
+      4 src/elements/strong_beam.jl
+      3 validation/gaussian_slicing_convergence.jl
+      3 validation/api_migration_preservation.jl
+      3 src/tasks/Tasks.jl
+      2 validation/pic_grid_extent_stability.jl
+      2 validation/gaussian_pic_zscan.jl
+      2 test/suite/madx_translator.jl
+      2 test/suite/artifact_observers.jl
+      2 src/lattice/madx_parser.jl
+      2 src/contracts/twiss_external_reference.jl
+      2 src/beam/Beam.jl
+      2 examples/weak_strong_machine_description.jl
+      2 docs/todo.md
+      2 docs/theory/reference_ramp.md
+      2 docs/design/survey_and_reference_channel.md
+      2 docs/design/machine_description.md
+      2 docs/design/api_reference_and_task_interfaces.md
+      1 validation/pic_option_consistency.jl
+      1 test/mpi_seam_check.jl
+      1 src/tasks/strongstrong/spectral.jl
+      1 src/tasks/strongstrong/pic_cpu.jl
+      1 src/lattice/toml.jl
+      1 src/contracts/Contracts.jl
+      1 docs/theory/rf_cavity_and_reference_energy.md
+      1 docs/design/machine_description_followups.md
+   total(non-history): 267   docs/history lines: 101
+
+== G16 beam_initialization receipts
+   grep -rnE ':beam_initialization' src ext test validation profiling examples docs (docs/history excluded below)
+      9 src/beam/Beam.jl
+      4 test/suite/legacy.jl
+      4 src/contracts/Contracts.jl
+      3 src/tasks/strongstrong/interface.jl
+      1 test/mpi_seam_check.jl
+      1 docs/design/beam_initialization.md
+   total(non-history): 22   docs/history lines: 6
+
+== G17 Machine.data / machine data codec
+   grep -rnE 'register_machine_data_type!|\.data\[|data *= *Dict' src ext test validation profiling examples docs (docs/history excluded below)
+     41 test/suite/machine_composition.jl
+      7 src/lattice/saved_data.jl
+      6 examples/machine_description.jl
+      4 src/lattice/Machine.jl
+      3 docs/public_api.md
+      2 test/suite/artifact_observers.jl
+      2 test/particle_tunes_probe.jl
+      2 src/lattice/toml.jl
+      2 examples/weak_strong_machine_description.jl
+      1 test/suite/legacy.jl
+      1 docs/registry_snapshot.md
+   total(non-history): 71   docs/history lines: 30
+
+== G18 reference_energy / reference_beta / reference_gamma accessors
+   grep -rnE 'reference_(energy|beta|gamma|beta_gamma)\(' src ext test validation profiling examples docs (docs/history excluded below)
+     52 test/suite/legacy.jl
+     10 src/lattice/Lattice.jl
+      9 src/elements/rf_cavity.jl
+      8 src/track/longitudinal.jl
+      6 validation/tracking_backend_consistency.jl
+      3 validation/twiss_benchmark_cells.jl
+      3 src/tasks/ReferenceRamp.jl
+      2 validation/reference_ramp.jl
+      2 src/contracts/twiss_external_reference.jl
+      2 src/contracts/twiss_dispersion_identity.jl
+      2 docs/public_api.md
+      1 validation/bbscl_comparison/octopus_lattice_bbscl.jl
+      1 src/lattice/toml.jl
+      1 src/beam/Beam.jl
+      1 docs/theory/rf_cavity_and_reference_energy.md
+      1 docs/design/machine_description.md
+   total(non-history): 104   docs/history lines: 41

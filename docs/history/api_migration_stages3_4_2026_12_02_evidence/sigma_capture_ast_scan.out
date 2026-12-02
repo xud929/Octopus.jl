@@ -1,0 +1,29 @@
+# legacy.jl: file-level helpers reaching deprecated sigma: [:aperture_beam]
+legacy.jl:10415 depth=0 | direct | Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, construct
+legacy.jl:15942 depth=0 | direct | The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96)
+legacy.jl:17236 depth=0 | direct | A launch config a bare collide! cannot apply is not discarded silently
+legacy.jl:20215 depth=0 | direct | Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuse
+legacy.jl:20398 depth=0 | direct | Machine description: a collision marker in a single-beam line is inert, counted, never an error
+legacy.jl:21670 depth=0 | direct | Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles
+legacy.jl:22532 depth=0 | direct | Machine description: the run artifact embeds the machine snapshot and reads it back
+legacy.jl:27034 depth=0 | direct | Turn modulation at execute!: the global-seed drift warning for resolved spectral tables and the equal-digest check over
+legacy.jl:27388 depth=0 | direct | Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line,
+legacy.jl:33436 depth=0 | direct | Wrapped stochastic elements keep their context, shared streams warn, unbound apertures cannot corrupt
+legacy.jl:42227 depth=0 | direct | Dropped PIC charge reaches a reader
+# beam_reference.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# lattice_identity.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# machine_composition.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# strong_beam_scales.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# madx_reference.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# madx_translator.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# madx_geometry.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# madx_ptc.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# madx_expressions.jl: file-level helpers reaching deprecated sigma: Symbol[]
+# artifact_observers.jl: file-level helpers reaching deprecated sigma: Symbol[]
+artifact_observers.jl:272 depth=0 | direct | A strong-strong line's scheduled hook that cannot fire warns, as the tracking task's does
+artifact_observers.jl:506 depth=0 | direct | The run artifact carries the strong-strong luminosity channel
+artifact_observers.jl:1157 depth=0 | direct | The run artifact records turn-modulation provenance
+artifact_observers.jl:1368 depth=0 | direct | Neighbour audit 2026-10-16: the ledger stamps at every flush, a prepare refusal closes the artifact, the seed keyword re
+artifact_observers.jl:1602 depth=0 | direct | The run artifact records the realised turn modulation
+artifact_observers.jl:2418 depth=0 | direct | Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns
+artifact_observers.jl:2667 depth=0 | direct | Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append

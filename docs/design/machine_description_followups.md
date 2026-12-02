@@ -157,6 +157,13 @@ owner's, each with a default the implementer takes if no answer arrives.
   spelling that keeps the paths names the line instead: `BeamLine(; name =
   line_name(lattice.line) * "_NOIP", entries)` adopted by `Lattice(line; ...)`.)*
 
+  *(Superseded in part by API migration stage 4, 2026-12-02: a `Lattice`
+  carries no reference, so `reference = lattice.reference` above is refused
+  by name (`Lattice(...; reference = ...)`) and `lattice.reference` reads no
+  field; the derived lattice is `Lattice(line; knob_root =
+  lattice.knob_roots)`, and a design reference is the machine's saved data
+  under a lattice's name, `data[:design_references][:NAME]`.)*
+
   A `without_entries(lattice, selector)` sibling of `with_overrides` (about
   twenty lines) is not added until a second use appears.
 - **Lands in:** the single-beam compile walk in `src/tasks/Tasks.jl` (a

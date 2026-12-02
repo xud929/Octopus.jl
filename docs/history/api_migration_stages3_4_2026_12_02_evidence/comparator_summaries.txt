@@ -1,0 +1,40 @@
+== api_migration_2026_12_01/stage3/compare_cpu.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=result/api_migration_2026_12_01/stage3/pres_before backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   new: out=result/api_migration_2026_12_01/stage3/pres_after backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40
+== api_migration_2026_12_01/stage3/compare_cuda.json
+   status: different  physics: different  configuration: different  records_compared: 40  missing: 0  extra: 0  exit_code: 1
+   old: out=result/api_migration_2026_12_01/baseline_cuda backend=cuda precision=both mode=numerics threads=4 device=NVIDIA RTX 4500 Ada Generation julia=1.12.4 driver_sha256=53ed09f3b15246af manifest_sha256=8041d3458298d678
+   new: out=result/api_migration_2026_12_01/stage3/pres_cuda_after backend=cuda precision=both mode=numerics threads=4 device=NVIDIA RTX 4500 Ada Generation julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   cases not exact, physics differs: 40
+== api_migration_2026_12_01/stage3/compare_stage0cpu_vs_head.json
+   status: different  physics: different  configuration: different  records_compared: 40  missing: 0  extra: 0  exit_code: 1
+   old: out=result/api_migration_2026_12_01/baseline_cpu4 backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=2593bb2d0efd8046 manifest_sha256=8041d3458298d678
+   new: out=result/api_migration_2026_12_01/stage3/pres_before backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   cases not exact, physics differs: 40
+== api_migration_2026_12_01/stage4/compare_4a_vs_stage3.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=result/api_migration_2026_12_01/stage3/pres_after backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   new: out=result/api_migration_2026_12_01/stage4/pres_4a backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40
+== api_migration_2026_12_01/stage4/compare_4b1_vs_4a.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=result/api_migration_2026_12_01/stage4/pres_4a backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   new: out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage4/pres_4b1 backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6fe6480c0c4ea576 manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40
+== api_migration_2026_12_01/stage4/compare_4b2_vs_4a.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=result/api_migration_2026_12_01/stage4/pres_4a backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   new: out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage4/pres_4b2 backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6fe6480c0c4ea576 manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40
+== api_migration_2026_12_01/stage4/compare_4b3_vs_4a.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=result/api_migration_2026_12_01/stage4/pres_4a backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6f9ef32acf11bacb manifest_sha256=8041d3458298d678
+   new: out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage4/pres_4b3 backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6fe6480c0c4ea576 manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40
+== api_migration_2026_12_01/stage4/compare_4c_vs_4b3.json
+   status: exact  physics: exact  configuration: exact  records_compared: 40  missing: 0  extra: 0  exit_code: 0
+   old: out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage4/pres_4b3 backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6fe6480c0c4ea576 manifest_sha256=8041d3458298d678
+   new: out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage4/pres_4c backend=cpu precision=both mode=numerics threads=4 device=inactive julia=1.12.4 driver_sha256=6fe6480c0c4ea576 manifest_sha256=8041d3458298d678
+   cases exact, physics exact: 40

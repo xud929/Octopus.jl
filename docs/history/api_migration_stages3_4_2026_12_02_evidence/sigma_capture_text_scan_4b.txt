@@ -1,0 +1,114 @@
+== test/examples/crab_cavity_noise.jl: sigma keyword occurrences 10; capture regions 0; wrappers []; unclosed frames 0
+== test/examples/strong_strong_tracking.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/examples/weak_strong_tracking.jl: sigma keyword occurrences 2; capture regions 0; wrappers []; unclosed frames 0
+== test/move_testsets.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/mpi_seam_check_fixture.jl: sigma keyword occurrences 3; capture regions 3; wrappers ['_mpi_check_pic_big_line', '_mpi_check_pic_collide_line']; unclosed frames 0
+== test/mpi_seam_check.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/particle_tunes_probe.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/phase_space_reset_probe.jl: sigma keyword occurrences 1; capture regions 0; wrappers []; unclosed frames 0
+== test/run_extracted_testsets.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/runtests.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/artifact_observers.jl: sigma keyword occurrences 12; capture regions 73; wrappers ['quiet', 'run!']; unclosed frames 0
+== test/suite/beam_reference.jl: sigma keyword occurrences 3; capture regions 12; wrappers ['ss', 'ws']; unclosed frames 0
+== test/suite/common.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/core.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/element_constructors.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/emittance_interface.jl: sigma keyword occurrences 28; capture regions 14; wrappers []; unclosed frames 0
+  HIT test/suite/emittance_interface.jl:269 [func:_ei_head_beam; sigma at line 83] in collect_test_logs at line 269 (collect_test_logs (reads its logs; deprecation named nearby: False))
+      testset: let
+      capture: Test.collect_test_logs(() -> _ei_head_beam(label))
+  HIT test/suite/emittance_interface.jl:290 [func:_ei_head_beam; sigma at line 83] in collect_test_logs at line 290 (collect_test_logs (reads its logs; deprecation named nearby: True))
+      testset: Emittance interface: Beam sigma is the deprecated spelling, builds the unchanged source's beam and warns once
+      capture: Test.collect_test_logs(() -> (_ei_head_beam("sigma_f64"); _ei_head_beam("sigma_f32")))
+  HIT test/suite/emittance_interface.jl:297 [func:_ei_head_beam; sigma at line 83] in collect_test_logs at line 297 (collect_test_logs (reads its logs; deprecation named nearby: True))
+      testset: let
+      capture: Test.collect_test_logs(() -> Octopus._silence_deprecations(() -> _ei_head_beam(label)))
+  HIT test/suite/emittance_interface.jl:508 [direct; LumpedRadSpec] in collect_test_logs at line 508 (collect_test_logs (reads its logs; deprecation named nearby: True))
+      testset: Emittance interface: emit and the deprecated sigma are one exclusive pair on every route, and the class form replaces one with the other
+      capture: Test.collect_test_logs(() -> LumpedRadSpec(e_spec; name="EI_DS", sigma=_EI_SIGMA, rng_id=_EI_ID0 + 54))
+  VALUE test/suite/emittance_interface.jl:505 `s_spec` (built at line 492 via LumpedRadSpec) referenced in collect_test_logs at line 505 (collect_test_logs (reads its logs; deprecation named nearby: True))
+  VALUE test/suite/emittance_interface.jl:511 `s_spec` (built at line 492 via LumpedRadSpec) referenced in collect_test_logs at line 511 (collect_test_logs (reads its logs; deprecation named nearby: True))
+== test/suite/large_lattice_execution.jl: sigma keyword occurrences 1; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/lattice_identity.jl: sigma keyword occurrences 0; capture regions 1; wrappers []; unclosed frames 0
+== test/suite/legacy.jl: sigma keyword occurrences 307; capture regions 222; wrappers ['msgs', 'quietly', 'rng_warns', 'warnings', 'warns']; unclosed frames 0
+  HIT test/suite/legacy.jl:10440 [direct-other; ThinStrongBeamSpec] in quietly at line 10440 (quietly (reads its logs; deprecation named nearby: True))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang, virtual_drift=:chromatic))
+  HIT test/suite/legacy.jl:10445 [direct-other; ThinStrongBeamSpec] in quietly at line 10445 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> ThinStrongBeamSpec(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang, virtual_drift=:chromatic))
+  HIT test/suite/legacy.jl:10452 [direct-other; ThinStrongBeamSpec] in quietly at line 10452 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, optics=o, sigma=σ))
+  HIT test/suite/legacy.jl:10456 [direct-other; ThinStrongBeamSpec] in quietly at line 10456 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, optics=od, sigma=σ))
+  HIT test/suite/legacy.jl:10482 [direct-other; GaussianStrongBeamSpec] in quietly at line 10482 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3, hvoffset=hv))
+  HIT test/suite/legacy.jl:10490 [direct-other; GaussianStrongBeamSpec] in quietly at line 10490 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
+  HIT test/suite/legacy.jl:10498 [direct-other; GaussianStrongBeamSpec] in quietly at line 10498 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3, mean=m6))
+  HIT test/suite/legacy.jl:10504 [direct-other; GaussianStrongBeamSpec] in quietly at line 10504 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6, mean=m6))
+  HIT test/suite/legacy.jl:10511 [direct-other; GaussianStrongBeamSpec] in quietly at line 10511 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6,
+  HIT test/suite/legacy.jl:10516 [direct-other; GaussianStrongBeamSpec] in quietly at line 10516 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6, mean=(1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0)))
+  HIT test/suite/legacy.jl:10517 [direct-other; GaussianStrongBeamSpec] in quietly at line 10517 (quietly (reads its logs; deprecation named nearby: True))
+      testset: Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset,
+      capture: quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, sigma=σ, center=(1e-6, 0.0, 0.0), mean=m6, ns=3, sigz=7.0e-3))
+  HIT test/suite/legacy.jl:10562 [direct-other; GaussianStrongBeamSpec] in collect_test_logs at line 10561 (collect_test_logs (reads its logs; deprecation named nearby: True))
+      testset: Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3
+      capture: Test.collect_test_logs(() -> try
+  HIT test/suite/legacy.jl:10576 [direct-other; GaussianStrongBeamSpec] in quietly at line 10576 (quietly (reads its logs; deprecation named nearby: False))
+      testset: Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3
+      capture: quietly(() -> GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01, hvoffset=(1.0e-6, -2.0e-6)))
+  HIT test/suite/legacy.jl:20293 [func:good; sigma at line 20244] in collect_test_logs at line 20293 (collect_test_logs (reads its logs; deprecation named nearby: False))
+      testset: Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick fac
+      capture: Test.collect_test_logs(() -> execute!(task(), good(rid; charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11), good(rid2; charge=1.0, mc2=PMASS_EV, E0=2
+  HIT test/suite/legacy.jl:41579 [direct; Beam] in @test_logs at line 41388 (match_mode=:any)
+      testset: CUDA GaussianPIC honours green_cache=:slice_pair
+      capture: @test_logs (:warn, r"BrokenWeakDep.*failed to load") match_mode=:any gate(
+  HIT test/suite/legacy.jl:41582 [direct; Beam] in @test_logs at line 41388 (match_mode=:any)
+      testset: CUDA GaussianPIC honours green_cache=:slice_pair
+      capture: @test_logs (:warn, r"BrokenWeakDep.*failed to load") match_mode=:any gate(
+  HIT test/suite/legacy.jl:41640 [direct; Beam] in @test_logs at line 41388 (match_mode=:any)
+      testset: CUDA GaussianPIC emits PIC phase timing records
+      capture: @test_logs (:warn, r"BrokenWeakDep.*failed to load") match_mode=:any gate(
+  HIT test/suite/legacy.jl:41643 [direct; Beam] in @test_logs at line 41388 (match_mode=:any)
+      testset: CUDA GaussianPIC emits PIC phase timing records
+      capture: @test_logs (:warn, r"BrokenWeakDep.*failed to load") match_mode=:any gate(
+  VALUE test/suite/legacy.jl:15964 `live` (built at line 15963 via LumpedRadSpec) referenced in @test_logs at line 15964 (strict, min_level=Base.CoreLogging.Warn)
+  VALUE test/suite/legacy.jl:33443 `plain` (built at line 33440 via LumpedRadSpec) referenced in @test_logs at line 33442 (match_mode=:any)
+  VALUE test/suite/legacy.jl:33443 `plain` (built at line 33440 via LumpedRadSpec) referenced in @test_logs at line 33442 (match_mode=:any)
+  VALUE test/suite/legacy.jl:33444 `plain` (built at line 33440 via LumpedRadSpec) referenced in @test_logs at line 33444 (strict)
+  VALUE test/suite/legacy.jl:33454 `rad_a` (built at line 33451 via LumpedRadSpec) referenced in @test_logs at line 33454 (strict)
+  VALUE test/suite/legacy.jl:33454 `rad_b` (built at line 33453 via LumpedRadSpec) referenced in @test_logs at line 33454 (strict)
+  VALUE test/suite/legacy.jl:42572 `e` (built at line 42194 via Beam) referenced in collect_test_logs at line 42571 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:42572 `p` (built at line 42197 via Beam) referenced in collect_test_logs at line 42571 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:42572 `e` (built at line 42557 via Beam) referenced in collect_test_logs at line 42571 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:42572 `p` (built at line 42560 via Beam) referenced in collect_test_logs at line 42571 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20288 `f1` (built at line 20285 via good (sigma at line 20244)) referenced in collect_test_logs at line 20288 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20288 `f1` (built at line 20285 via good (sigma at line 20244)) referenced in collect_test_logs at line 20288 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20291 `f1` (built at line 20285 via good (sigma at line 20244)) referenced in collect_test_logs at line 20291 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20288 `f2` (built at line 20286 via good (sigma at line 20244)) referenced in collect_test_logs at line 20288 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20288 `f2` (built at line 20286 via good (sigma at line 20244)) referenced in collect_test_logs at line 20288 (collect_test_logs (reads its logs; deprecation named nearby: False))
+  VALUE test/suite/legacy.jl:20291 `f2` (built at line 20286 via good (sigma at line 20244)) referenced in collect_test_logs at line 20291 (collect_test_logs (reads its logs; deprecation named nearby: False))
+== test/suite/machine_composition.jl: sigma keyword occurrences 1; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/madx_expressions.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/madx_geometry.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/madx_ptc.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/madx_reference.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/madx_translator.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/ptc_elements.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/suite/strong_beam_scales.jl: sigma keyword occurrences 5; capture regions 1; wrappers []; unclosed frames 0
+== test/suite_structure.jl: sigma keyword occurrences 0; capture regions 0; wrappers []; unclosed frames 0
+== test/turn_modulation_probe.jl: sigma keyword occurrences 1; capture regions 0; wrappers []; unclosed frames 0
+TOTAL HITS 22

@@ -22,8 +22,8 @@ each knob-dependent element renormalises before the next turn
 energy of turn `start_turn + i - 1`; the first entry holds for every turn
 before `start_turn` and the last for every turn after the program ends (the
 flat top). `reference` is the `ReferenceParticle` the line's cavities are built on (the
-machine's saved design reference, `data[:design_references]`, when it saves
-one; a lattice carries none since API migration stage 4C), whose energy
+machine's saved design reference for the lattice, `data[:design_references][:NAME]`,
+when it saves one; a lattice carries none since API migration stage 4C), whose energy
 must be a bare knob reference (`E0 = @knob_expr(ramp.E0)`; `p0c`, `gamma0`
 or `brho` the same way): the action assigns THAT knob, in the reference's
 own spelling, converted from the program's energy through the reference's
@@ -64,8 +64,15 @@ at the START of a turn), a ramp beside a `PhaseSpaceReset` or particle tunes,
 or in a `StrongStrongTask`; at `execute!`, before any turn, a ring cavity
 whose `beta0` or `strength` is a plain number (it would keep the
 normalisation of one energy), a design reference the task's machine saves
-that is not the ramp's, and a knob whose value is not the program's energy
-for the window's first turn. A window that reaches no step of any program warns once. A run divided
+for the lattice the task tracks that is not the ramp's (the entry under the
+lattice's name; references saved for other lattices are not compared), and
+a knob whose value is not the program's energy for the window's first turn.
+A task given a lattice whose machine saves no design reference for it runs
+without that comparison and warns once per process: a lattice selected from
+a saved machine, `machine[:NAME]` or `read_lattice(path)`, leaves the
+machine's data behind, and `TrackingTask(Machine(machine[:NAME]; data =
+machine.data))` keeps it (a task given a tuple of elements has no lattice
+and no such check). A window that reaches no step of any program warns once. A run divided
 across MPI ranks refuses line actions, the ramp included
 (`_reject_unsharded_tracking_features`). The `:reference_ramp` receipt per
 `execute!` names the program's digest, the window, the energies at its ends
@@ -387,37 +394,80 @@ _ramp_describe(ref::ReferenceParticle) =
     "(charge $(ref.charge), mc2 $(ref.mc2) eV)"
 
 """
+    _ramp_design_references(task::TrackingTask) -> Union{Nothing,Vector{Tuple{String,String,Any}}}
+
+The design references the ramp's run check compares, as `(lattice, path,
+saved)`: the entries of the task machine's `data[:design_references]` saved
+FOR THE LATTICE THE TASK TRACKS (amendment 27 of the API migration design
+note, refining 26: the check before stage 4C walked the task's lattices and
+compared each one's own reference). A table (a `Dict` or `NamedTuple` by
+lattice name, the convention `Dict{Symbol,Any}`) contributes the entries
+whose key, as a string, is the lattice's name; entries saved for other
+lattices are not this task's line and are not compared, so a lattice
+selected from a machine saving one reference per lattice and given the
+machine's data, `Machine(machine[:NAME]; data = machine.data)`, compares its
+own. A value under `:design_references` that is not a table (a bare
+`ReferenceParticle`) applies to every lattice. `nothing` for a task with no
+lattice (a tuple, a vector or a bare line: `task.machine` is `nothing`),
+which never had the check; an empty vector for a task with a lattice and
+nothing saved for it, whose check is skipped and which
+`_start_reference_ramp!` warns about once per process.
+"""
+function _ramp_design_references(task::TrackingTask)
+    machine = task.machine
+    machine === nothing && return nothing
+    found = Tuple{String,String,Any}[]
+    data = machine.data
+    haskey(data, :design_references) || return found
+    saved = data[:design_references]
+    for lattice in keys(machine)
+        if saved isa Union{AbstractDict,NamedTuple}
+            for (key, ref) in pairs(saved)
+                string(key) == lattice && push!(found, (lattice, "data[:design_references][$(repr(key))]", ref))
+            end
+        else
+            push!(found, (lattice, "data[:design_references]", saved))
+        end
+    end
+    return found
+end
+
+"""
     _check_reference_ramp_run(ramp, task, first_turn) -> nothing
 
 Before any turn of a window runs (and before the artifact commits and the
-receipts are recorded): every design reference the task's machine saves
-(`data[:design_references]`, by lattice name) is the ramp's (`==`, the
-structural equality of `ReferenceParticle`: a numeric saved reference against
-the knob-built ramp's is unequal and refused), a machine that saves none
-skipping the check (API migration stage 4C, amendment 26 of the design note:
-the check guards the line against the ramp, and its subject moved with the
-reference's home from the lattice to the saved data; the beam is never
-compared, it stores a resolved copy of the reference it was built on, and
-saved data does not move with the program, so a continued window passes);
-every ring cavity of the line declares its `beta0` and
-`strength` as knob expressions (a plain number would keep the normalisation
-of one energy while the reference moves); and the ramp's knob holds the
-program's value for `first_turn` (the beam about to be tracked was built at
-one reference, and the program must name the same one). Each refused by name
-with the remedy; then, the refusals passed, every companion knob is set to
-its value for `first_turn`, before the artifact's snapshot is rendered.
+receipts are recorded): the design reference the task's machine saves for
+the lattice the task tracks (`_ramp_design_references`: the entry of
+`data[:design_references]` under the lattice's name) is the ramp's (`==`,
+the structural equality of `ReferenceParticle`: a numeric saved reference
+against the knob-built ramp's is unequal and refused); a task with a lattice
+and none saved for it skips the check and warns once per process after the
+window's last refusal (`_start_reference_ramp!`), naming the route that
+keeps a machine's data with a selected lattice; a task with no lattice (a
+tuple of elements) never had the check and stays silent (API migration stage
+4C, amendments 26 and 27 of the design note: the check guards the line
+against the ramp, and its subject moved with the reference's home from the
+lattice to the saved data; the beam is never compared, it stores a resolved
+copy of the reference it was built on, and saved data does not move with
+the program, so a continued window passes); every ring cavity of the line
+declares its `beta0` and `strength` as knob expressions (a plain number would
+keep the normalisation of one energy while the reference moves); and the
+ramp's knob holds the program's value for `first_turn` (the beam about to be
+tracked was built at one reference, and the program must name the same
+one). Each refused by name with the remedy; then, the refusals passed, every
+companion knob is set to its value for `first_turn`, before the artifact's
+snapshot is rendered.
 """
 function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, first_turn::Integer)
-    machine = task.machine
-    if machine !== nothing && haskey(machine.data, :design_references)
-        saved = machine.data[:design_references]
-        for (name, ref) in (saved isa Union{AbstractDict,NamedTuple} ? pairs(saved) : (:design_references => saved,))
+    refs = _ramp_design_references(task)
+    if refs !== nothing
+        for (lattice, path, ref) in refs
             ref == ramp.reference || throw(ArgumentError(
                 "the ReferenceRamp's reference is not the design reference saved for lattice " *
-                "$(repr(String(Symbol(name)))): the ramp assigns $(_ramp_describe(ramp.reference)), the " *
+                "$(repr(lattice)): the ramp assigns $(_ramp_describe(ramp.reference)), the " *
                 "machine saves " * (ref isa ReferenceParticle ? _ramp_describe(ref) : "a $(typeof(ref))") *
-                " (data[:design_references][$(repr(Symbol(name)))]). Build the ramp with reference = the design " *
-                "reference saved for lattice $(Symbol(name)), so one knob is the reference of both."))
+                " ($(path)). Build the ramp with reference = the design " *
+                "reference saved for lattice $(lattice), so one knob is the reference of both."))
         end
     end
     events = Tuple{Float64,Float64,Any}[]
@@ -452,7 +502,7 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
 end
 
 """
-    _start_reference_ramp!(ramp, policy, first_turn, turns) -> nothing
+    _start_reference_ramp!(ramp, task, policy, first_turn, turns) -> nothing
 
 After the last refusal of `_execute_tracking_task!`, beside the per-run
 receipts: the window's steps are counted (the turn boundaries inside the
@@ -460,10 +510,28 @@ window where the energy program or a companion changes value; the
 boundary after the window's last turn included, whose recompile falls to
 the next window), a window that reaches none warns once by name, and the
 `:reference_ramp` receipt records the program's digest, the window and the
-energies at its ends. The companions were set for the first turn by
+energies at its ends. A task with a lattice (a `Lattice` or `Machine` input)
+whose machine saves no design reference for it ran without the design
+reference check (`_ramp_design_references` empty): that warns once per
+process, naming the check and the route that keeps a machine's saved data
+with a selected lattice (amendment 27 of the API migration design note; here
+rather than in the check, so a run refused later in the admission prints the
+refusal alone). The companions were set for the first turn by
 `_check_reference_ramp_run`, before the artifact's snapshot.
 """
-function _start_reference_ramp!(ramp::ReferenceRamp, policy, first_turn::Integer, turns::Integer)
+function _start_reference_ramp!(ramp::ReferenceRamp, task::TrackingTask, policy, first_turn::Integer, turns::Integer)
+    refs = _ramp_design_references(task)
+    if refs !== nothing && isempty(refs)
+        lattice = first(keys(task.machine))
+        @warn("the ReferenceRamp $(repr(ramp.name)) runs without its design-reference check: the task's machine " *
+              "saves no design reference for lattice $(repr(lattice)) (data[:design_references][:$(lattice)]), so " *
+              "nothing compares the reference the line's cavities are built on with the ramp's. A lattice " *
+              "selected from a saved machine (machine[:NAME], read_lattice(path)) leaves the machine's saved data " *
+              "behind: keep it with the selection, TrackingTask(Machine(machine[:$(lattice)]; data = machine.data)), " *
+              "or save the reference, Machine(lattice; data = Dict(:design_references => Dict(:$(lattice) => ref))). " *
+              "A task built from a tuple of elements has no lattice and no such check (this message prints once " *
+              "per process)", maxlog=1, _id=:reference_ramp_design_check_skipped)
+    end
     i0 = _ramp_index(ramp, first_turn)
     # The boundaries n -> n+1 of the window whose program index moves are
     # exactly the index pairs (k, k+1) for k from the first turn's index to

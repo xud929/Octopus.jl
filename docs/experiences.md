@@ -2641,6 +2641,19 @@ in-place route, the derived route and the snapshot's writer and reader alike);
 a guard the new route needs is a guard the old route needed all along, and
 the new route's tests are the cheapest place to discover it.
 
+A remedy is a route too, and it is read against the guards on the route it sends
+the user into. API migration stage 4C moved the reference ramp's run check from the
+lattice's reference to the machine's saved design references; the two-lattice
+refusal kept steering users to `machine[:NAME]`, which returns a bare lattice and
+so a task with no saved data, where the moved check skipped in silence (stage-4
+review lead S4-1, measured: the knob stepped with no warning). The first remedy
+written for it, "keep the machine's data", would have sent a two-ring machine's
+proton ramp into a refusal on the electron ring's entry, because the check as
+first translated compared every saved reference instead of the one the task's
+lattice owns (amendment 27). Before a remedy is printed, build what it says to
+build and run it through the check that printed it; and when a check loses its
+subject, let the route that lost it say so once rather than pass.
+
 ## A claim at a choke point must know the holder's own id
 
 The compile-path batch of the machine description (2026-11-26, record

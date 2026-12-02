@@ -38,7 +38,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
 - [`api_reference_and_task_interfaces.md`](design/api_reference_and_task_interfaces.md) —
   agreed 2026-11-30; implementation authorized 2026-12-01, stage 0 in
   [its record](history/audit_api_migration_stage0_2026_12_01.md), stages 1 and 2 in
-  [theirs](history/api_migration_stages1_2_2026_12_02.md): keyword constructors, composition
+  [theirs](history/api_migration_stages1_2_2026_12_02.md), stages 3 and 4 in
+  [theirs](history/api_migration_stages3_4_2026_12_02.md): keyword constructors, composition
   placeholders, lattice identity, emittance inputs, one live beam reference,
   attached default beams, explicit task selection and reuse of `TurnModulated`.
   Staged numerical/performance preservation checks distinguish the existing
@@ -911,6 +912,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/audit_madx_runtime_2026_11_30_unit_reports -->
 <!-- indexed-wholesale: history/audit_api_migration_stage0_2026_12_01_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages1_2_2026_12_02_evidence -->
+<!-- indexed-wholesale: history/api_migration_stages3_4_2026_12_02_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
@@ -947,6 +949,34 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   two lane attempts, the two reviews' leads with their dispositions, the
   correction batch (each fix red, then green) and what each stage did not
   verify; [the stage-2 census and sweep data](history/api_migration_stages1_2_2026_12_02_evidence/README.md).
+- [`api_migration_stages3_4_2026_12_02.md`](history/api_migration_stages3_4_2026_12_02.md) —
+  stages 3 and 4 of the API migration, closed as a pair: `emit` with optics on
+  the beam and the radiation element, `sigma` deprecated (`893ec87`); the
+  reference record before `Beam` and `Lattice`, one mutable beam record with its
+  reference and population, the reference particle as saved machine data, and
+  the lattice reference retired into `data[:design_references]` with snapshot
+  format 3 (`40f3ed7`, `ad539e9`, `3091107`, `b3d8aa5`); the pair's lane, the two
+  reviews' leads with their dispositions, the correction batch (each fix red,
+  then green; amendment 27 of the design note), the corrections to earlier
+  records and what each stage did not verify;
+  [the inventories, snapshot comparisons and scans](history/api_migration_stages3_4_2026_12_02_evidence/README.md).
+- [`audit_api_migration_stage3_review_2026_12_02.md`](history/audit_api_migration_stage3_review_2026_12_02.md) —
+  the independent neighbour review of API migration stage 3 (emittance with
+  optics, `893ec87`), by a separate Claude Fable 5.1 agent: four Minor leads
+  (S3-1 the stage-7 list of legacy `sigma` sites incomplete, S3-2 the radiation
+  constructor's shape refusals after its stream claim, S3-3 the pair refusal's
+  remedy, S3-4 a fixture comment), measured in phase 2 on `b3d8aa5` together
+  with the form-2 radiation equilibrium, with the coordinator's dispositions;
+  every lead fixed by the pair's correction batch (the pair's record above).
+- [`audit_api_migration_stage4_review_2026_12_02.md`](history/audit_api_migration_stage4_review_2026_12_02.md) —
+  the independent neighbour review of API migration stage 4 (one authoritative
+  beam reference, `40f3ed7`, `ad539e9`, `3091107`, `b3d8aa5`), by a separate
+  Claude Fable 5.1 agent: four leads (S4-1 Moderate, the ramp's design-reference
+  check skipped in silence for a lattice selected from a saved machine; S4-2 to
+  S4-4 Minor), measured in phase 2 on `b3d8aa5` together with the migration of
+  two real pre-4C run artifacts and the two-rank seam check, with the
+  coordinator's dispositions; every lead fixed by the pair's correction batch,
+  S4-1 under amendment 27 (the pair's record above).
 - [`audit_api_migration_stage1_review_2026_12_02.md`](history/audit_api_migration_stage1_review_2026_12_02.md) —
   the independent neighbour review of API migration stage 1 (constructor
   normalization, `8944351`), by a separate Claude Fable 5.1 agent: two leads

@@ -1,0 +1,40 @@
+census (AST: Beam/LumpedRadSpec calls with a literal sigma keyword, SIGMA or BOTH, qualified heads included) against the stage-3 review's multi-line regex scan, per file
+census total 242  scan total 241
+ 147  147  test/suite/legacy.jl
+  20   20  test/suite/emittance_interface.jl
+   8    8  test/suite/artifact_observers.jl
+   4    4  profiling/machine_description_parity.jl
+   3    3  profiling/cuda_device_profile.jl
+   3    3  validation/api_migration_acceleration_baseline.jl
+   3    3  validation/bbscl_comparison/octopus_strong_strong_bbscl.jl
+   3    3  validation/eic_emittance_benchmark.jl
+   3    3  validation/pic_option_consistency.jl
+   2    2  profiling/benchmark_collide_cpu.jl
+   2    2  profiling/benchmark_strong_strong_pic.jl
+   2    2  profiling/mpi_collide_prototype.jl
+   2    1  src/elements/radiation.jl   <- differs
+   2    2  test/mpi_seam_check_fixture.jl
+   2    2  validation/api_migration_preservation.jl
+   2    2  validation/coherent_beam_beam_modes.jl
+   2    2  validation/coherent_mode_eic_comparison.jl
+   2    2  validation/coherent_mode_scans.jl
+   2    2  validation/crossing_luminosity_anchor.jl
+   2    2  validation/emit_xcode.jl
+   2    2  validation/gaussian_pic_zscan.jl
+   2    2  validation/high_energy_weakstrong_limit.jl
+   2    2  validation/lambda_flat_converged.jl
+   2    2  validation/multi_process_memory/repro_exchange_leak.jl
+   2    2  validation/pic_grid_extent_stability.jl
+   2    2  validation/pic_slice_boundary_jitter.jl
+   2    2  validation/slice_interpolation_emittance_growth.jl
+   2    2  validation/slice_longitudinal_zscan.jl
+   2    2  validation/strong_strong_spectral_comparison.jl
+   1    1  profiling/benchmark_track_cpu.jl
+   0    1  src/beam/Beam.jl   <- differs
+   1    1  test/phase_space_reset_probe.jl
+   1    1  test/suite/beam_reference.jl
+   1    1  test/suite/large_lattice_execution.jl
+   1    1  validation/api_migration_ramp_preservation.jl
+   1    0  validation/beam_optics_interface_consistency.jl   <- differs
+   1    1  validation/tracking_backend_consistency.jl
+   1    1  validation/tracking_context_policy_consistency.jl

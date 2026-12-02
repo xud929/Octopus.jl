@@ -1,0 +1,7 @@
+# The _same_reference bound (ruling 17): the worst measured ratios |dE0| / (u E0), u = eps(Float64)/2, of one reference spelled
+# through each derived key against its E0 spelling, printed by the suite testset "Beam reference: one reference spelled
+# through the four keys is one record per key to ==, and one physics to _same_reference within its derived bound"
+# (test/suite/beam_reference.jl), as extracted at 4C-4 (result/api_migration_2026_12_01/stage4/green_4c4.log, the lines quoted
+# verbatim below). Derived bounds: gamma0 2u, p0c 4.5u, brho 8.5u, a pair 17u (_SAME_REFERENCE_RTOL, test/suite/common.jl).
+13:same-reference round trips, worst |dE0|/(u E0): [:brho => 1.8756595492596384, :gamma0 => 0.0, :p0c => 1.8756595492596384]; worst pair 1.8756595492596384
+Beam reference: one reference spelled through the four keys is one record per key to ==, and one physics to _same_reference within its derived bound | 295 295 1.3s

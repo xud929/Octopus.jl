@@ -8,7 +8,8 @@
 # spelling of both: it keeps its legacy path and arithmetic, warns once per process, and is
 # refused beside `emit`. The radiation element stores `emit` and derives its excitation
 # amplitudes at compile; an omitted `is_excitation` follows the emittance. One table holds
-# every deprecated spelling of the campaign, and the last testset here is its one tripwire.
+# every deprecated spelling of the campaign, and the testset "every deprecated spelling of the
+# campaign warns once ..." here is its one tripwire.
 # Every helper carries the `_ei_` prefix.
 
 # Pins computed on the unchanged source (ae2c764, Julia 1.12.4) by
@@ -64,8 +65,11 @@ function _ei_with_rng(f)
     end
 end
 
-# The pins' fixtures. `_EI_EMIT` is `_EI_SIGMA .^ 2 ./ _EI_BETA` written out (1.128125e-8 =
-# 9.5e-5^2 / 0.8); `_ei_point(form)` is a coupled, dispersive point.
+# The pins' fixtures. `_EI_EMIT` is `_EI_SIGMA .^ 2 ./ _EI_BETA` in its first entry only
+# (1.128125e-8 = 9.5e-5^2 / 0.8); the other two are rounded literals (8.5e-6^2 / 0.072 =
+# 1.0034722222222222e-9 and 0.06^2 / 90.9 = 3.96039603960396e-5), so the two fixtures are not one
+# beam in two spellings, and no assertion relies on the identity (every joint use is a pair refusal
+# or a separate arm). `_ei_point(form)` is a coupled, dispersive point.
 const _EI_SIGMA = (9.5e-5, 8.5e-6, 0.06)
 const _EI_EMIT = (1.128125e-8, 1.0e-9, 4.0e-5)
 const _EI_BETA = (0.8, 0.072, 90.9)
@@ -449,6 +453,51 @@ end
     @test compile_runtime(k_spec).is_excitation
 end
 
+@testset "Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms" begin
+    # The pair's correction batch (2026-12-02; S3-2 of the stage-3 review, pre-existing): unfixed (b3d8aa5) the
+    # tuples of damping_turns, beta, alpha, zeta, eta, R and the legacy sigma were converted after the stream was
+    # assigned or claimed, so a construction refused for `damping_turns = (1.0, 2.0)` had consumed an automatic
+    # stream or held an explicit one, and its refusal named no keyword ("expected 3 values, got 2"; the review's
+    # phase-2 Q1a, Q1c, Q1d). The same defect in emit was refused first already (Q1b): it is the loop's control.
+    base = (; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0))
+    bad = ((; damping_turns=(1.0, 2.0)) => "damping_turns", (; beta=(1.0, 2.0)) => "beta",
+           (; alpha=(0.1, 0.2, 0.3, 0.4)) => "alpha", (; zeta=(0.0, 0.0, 0.0)) => "zeta",
+           (; eta=(0.0, 0.0)) => "eta", (; R=(0.0, 0.0, 0.0, 0.0, 0.0)) => "R",
+           (; sigma=(1.0e-4, 1.0e-5)) => "sigma", (; emit=(1.0e-8, 1.0e-9)) => "emit")
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
+    for (kw, name) in bad
+        @testset let keyword = name
+            logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(; base..., kw...)))
+            @test startswith(msg, "ArgumentError: LumpedRadSpec: $(name) expects ")      # refused, naming the keyword
+            @test isempty(_ei_deprecations(logs))                                       # the refusal alone is printed
+        end
+    end
+    @test Octopus.next_rng_id!() == would_be                                            # no automatic stream taken
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    for (kw, name) in bad
+        @testset let keyword = name
+            msg = _ei_refusal(() -> LumpedRadSpec{Float32}(; base..., kw..., rng_id=rid))
+            @test startswith(msg, "ArgumentError: LumpedRadSpec: $(name) expects ")
+            @test !Octopus._rng_id_held(rid)                                            # no explicit one claimed
+        end
+    end
+    # The class form rebuilds through the same constructor: a derivation given a malformed tuple and a fresh
+    # stream (rng_id = 0) is refused before the stream as well; the template keeps its own.
+    template = LumpedRadSpec(; base..., emit=_EI_EMIT, name="EI_TPL", rng_id=_EI_ID0 + 56)
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
+    msg = _ei_refusal(() -> LumpedRadSpec(template; name="EI_TPL_BAD", rng_id=0, beta=(1.0, 2.0)))
+    @test startswith(msg, "ArgumentError: LumpedRadSpec: beta expects ") && occursin("got 2", msg)
+    @test Octopus.next_rng_id!() == would_be
+    @test Octopus.params(template)[:rng_id] == _EI_ID0 + 56
+    # The neighbours of the same class, refused after the stream on the unfixed tree as well: the typed form's
+    # unequal numeric_type (stage 1's refusal) and a flag that converts to no Bool (`Bool(2)`, an InexactError).
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
+    @test occursin("numeric_type = Float64", _ei_refusal(() -> LumpedRadSpec{Float32}(; base..., numeric_type=Float64)))
+    @test occursin("InexactError", _ei_refusal(() -> LumpedRadSpec(; base..., is_damping=2)))
+    @test occursin("InexactError", _ei_refusal(() -> LumpedRadSpec(; base..., emit=_EI_EMIT, is_excitation=2)))
+    @test Octopus.next_rng_id!() == would_be
+end
+
 @testset "Emittance interface: the legacy sigma route compiles the unchanged source's radiation elements, and old snapshots read as before" begin
     # Pinned on ae2c764 (head_pins.jl): the legacy spellings -- flat and optics (form 2), untyped and Float32,
     # the sentinel, zeros, positive sizes, Diffusion6DMap -- compile to the same fields, stream included.
@@ -510,6 +559,31 @@ end
     @test length(_ei_deprecations(logs)) == 1
     logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(s_spec; name="EI_DK", rng_id=_EI_ID0 + 55))
     @test Octopus.params(derived)[:sigma] == _EI_SIGMA && isempty(_ei_deprecations(logs))
+end
+
+@testset "Emittance interface: the pair refusal's remedy names the class form, the route that replaces a stored sigma, and reads the stored sentinel as excitation off" begin
+    # The pair's correction batch (2026-12-02; S3-3 of the stage-3 review): unfixed (b3d8aa5) the refusal's only
+    # remedy was "give emit alone, emit = sigma .^ 2 ./ beta", which a placement override or with_overrides cannot
+    # apply (neither removes a stored key), and which on the sentinel sigma = (-1, -1, -1), stored by every
+    # radiation element of a snapshot written before stage 3, gives 1 ./ beta, a unit excitation where the
+    # sentinel meant off (the review's phase-2 Q2, on the E8 spec below with an emit override).
+    old = ElementSpec{:lumped_radiation}(; name="EI_OLD_S33", damping_turns=(1000.0, 1000.0, 500.0), beta=(1.0, 1.0, 1.0),
+                                         alpha=(0.0, 0.0, 0.0), sigma=(-1.0, -1.0, -1.0), zeta=(0.0, 0.0, 0.0, 0.0),
+                                         eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0), form=1, is_damping=true,
+                                         is_excitation=true, tracking_method=Radiation6DMap(), rng_id=_EI_ID0 + 57)
+    e = (1.0e-8, 1.0e-9, 4.0e-5)
+    rad(l) = only(filter(x -> x.spec isa ElementSpec{:lumped_radiation}, collect(line_entries(l.line))))
+    variant = with_overrides(Lattice(BeamLine("EI_S33", DriftSpec(; name="D", L=1.0), old)),
+                             ElementSpec{:lumped_radiation} => (emit=e,))
+    msg = _ei_refusal(() -> compile_runtime(rad(variant)))
+    @test startswith(msg, "ArgumentError: lumped_radiation: emit and sigma were both given")      # the refusal stands
+    @test occursin("LumpedRadSpec(spec; name = ..., emit = ...)", msg)    # the route that replaces the stored sigma
+    @test occursin("sigma = (-1, -1, -1)", msg) && occursin("meant excitation off", msg) && occursin("omit emit", msg)
+    # The route it names works: the class form drops the stored sigma and compiles the excitation, while the old
+    # spec, the sentinel, compiles to damping only.
+    derived = LumpedRadSpec(old; name="EI_S33_NEW", emit=e)
+    @test !haskey(Octopus.params(derived), :sigma) && compile_runtime(derived).is_excitation
+    @test !compile_runtime(old).is_excitation
 end
 
 @testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks inside its rounding class" begin

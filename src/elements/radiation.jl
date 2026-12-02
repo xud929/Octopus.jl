@@ -73,7 +73,11 @@ device compile.
 at construction, with `next_rng_id!`; an explicit id is claimed with
 `claim_rng_id!`, which warns when an auto-assigned consumer or another
 consumer class already holds it (one policy for every stochastic consumer,
-owner decision 2026-10-16). The assignment is deliberately not deferred to
+owner decision 2026-10-16). Every keyword is checked first, the tuples'
+lengths (a wrong one refused naming its keyword), the flags and the numeric
+type included, so a refused construction takes no stream and holds no id
+(the API migration's 3+4 pair correction batch, 2026-12-02; before it the
+size alone was checked first). The assignment is deliberately not deferred to
 `compile_runtime`: a knob change recompiles the line, and a stream assigned at
 compile would move mid-run. A spec that reaches compile with `rng_id` 0 -- a
 raw `ElementSpec{:lumped_radiation}` built without the key, or a placement
@@ -117,28 +121,42 @@ function (::Type{LumpedRadSpec{T}})(;
                                  require_beta=false)
     # The size, likewise before any stream effect (API migration stage 3): the
     # emittance or the deprecated sigma, never both, and an explicit excitation
-    # request needs one of them. The deprecated spelling warns after the
-    # refusals, so a refused call prints the refusal alone.
+    # request needs one of them.
     _check_lumped_rad_size("LumpedRadSpec", emit, sigma, is_excitation, T)
+    # Every tuple in its length and its element type, the two flags and the
+    # numeric type, likewise before the stream: a refused construction takes
+    # no automatic stream and holds no explicit one (the F-187 property, which
+    # stage 3 gave the size alone; the 3+4 pair's correction batch, S3-2 of
+    # the stage-3 review), and a tuple's refusal names its keyword. Stored as
+    # given: `emit` (or the legacy `sigma`) only when given, and
+    # `is_excitation` only when given (absent: follow the emittance).
+    turns_t = _fixed_tuple(damping_turns, 3, T; who="LumpedRadSpec", keyword=:damping_turns)
+    beta_t = _fixed_tuple(o.beta, 3, T; who="LumpedRadSpec", keyword=:beta)
+    alpha_t = _fixed_tuple(o.alpha, 3, T; who="LumpedRadSpec", keyword=:alpha)
+    zeta_t = _fixed_tuple(o.zeta, 4, T; who="LumpedRadSpec", keyword=:zeta)
+    eta_t = _fixed_tuple(o.eta, 4, T; who="LumpedRadSpec", keyword=:eta)
+    R_t = _fixed_tuple(o.R, 4, T; who="LumpedRadSpec", keyword=:R)
+    size = emit !== nothing ? (; emit=_fixed_tuple(emit, 3, T; who="LumpedRadSpec", keyword=:emit)) :
+           sigma !== nothing ? (; sigma=_fixed_tuple(sigma, 3, T; who="LumpedRadSpec", keyword=:sigma)) : (;)
+    damping = Bool(is_damping)
+    flag = is_excitation === nothing ? (;) : (; is_excitation=Bool(is_excitation))
+    _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))
+    # The deprecated spelling warns after the refusals, so a refused call
+    # prints the refusal alone.
     sigma === nothing || _deprecated(:LumpedRadSpec_sigma)
     stream_id = rng_id == 0 ? next_rng_id!(consumer=:lumped_radiation) :
                               claim_rng_id!(rng_id; consumer=:lumped_radiation)
-    # Stored as given: `emit` (or the legacy `sigma`) only when given, and
-    # `is_excitation` only when given (absent: follow the emittance).
-    size = emit !== nothing ? (; emit=_fixed_tuple(emit, 3, T)) :
-           sigma !== nothing ? (; sigma=_fixed_tuple(sigma, 3, T)) : (;)
-    flag = is_excitation === nothing ? (;) : (; is_excitation=Bool(is_excitation))
     return ElementSpec{:lumped_radiation}(_stamp_numeric_type!(
         _spec_params(;
-            damping_turns=_fixed_tuple(damping_turns, 3, T),
-            beta=_fixed_tuple(o.beta, 3, T),
-            alpha=_fixed_tuple(o.alpha, 3, T),
+            damping_turns=turns_t,
+            beta=beta_t,
+            alpha=alpha_t,
             size...,
-            zeta=_fixed_tuple(o.zeta, 4, T),
-            eta=_fixed_tuple(o.eta, 4, T),
-            R=_fixed_tuple(o.R, 4, T),
+            zeta=zeta_t,
+            eta=eta_t,
+            R=R_t,
             form=o.form,
-            is_damping=Bool(is_damping),
+            is_damping=damping,
             flag...,
             tracking_method=tracking_method,
             rng_id=stream_id,
@@ -152,11 +170,18 @@ end
 # quantity, `sigma = sqrt(beta * emit)`), an explicit `is_excitation = true`
 # with neither, and a malformed `emit`. `who` names the route: the friendly
 # constructor before its stream effect, the compile for a raw spec, a
-# placement override or a snapshot table.
+# placement override or a snapshot table. The pair's remedy names the class
+# form too, since an override cannot remove a stored `sigma`, and reads the
+# sentinel every pre-stage-3 snapshot stores as what it meant, excitation off
+# (the 3+4 pair's correction batch, S3-3 of the stage-3 review).
 function _check_lumped_rad_size(who, emit, sigma, is_excitation, ::Type{T}) where {T}
     emit !== nothing && sigma !== nothing && throw(ArgumentError(
         "$(who): emit and sigma were both given, two spellings of one quantity (sigma = sqrt(beta * emit), " *
-        "sigma the deprecated one); give emit alone, emit = sigma .^ 2 ./ beta"))
+        "sigma the deprecated one); give emit alone, emit = sigma .^ 2 ./ beta. A spec that stores sigma " *
+        "keeps it under a placement override or with_overrides, which cannot remove a stored key: derive a " *
+        "new spec with the class form, LumpedRadSpec(spec; name = ..., emit = ...), which replaces the stored " *
+        "sigma. A stored sigma = (-1, -1, -1), the sentinel every radiation element of a snapshot written " *
+        "before API migration stage 3 holds, meant excitation off: omit emit to keep it off"))
     is_excitation !== nothing && is_excitation == true && emit === nothing && sigma === nothing &&
         throw(ArgumentError(
             "$(who): is_excitation = true is an explicit request for excitation, which needs an emittance: " *
@@ -534,9 +559,13 @@ end
 
 # A number converts to `T`, a knob expression is kept (`_as_number_or_expression`,
 # design D10): the constructor stores the tuple, the compile sees the resolved
-# numbers through the same coercion.
-function _fixed_tuple(values, n::Int, ::Type{T}) where {T}
-    length(values) == n || throw(ArgumentError("expected $n values, got $(length(values))"))
+# numbers through the same coercion. The friendly constructor names its route
+# and the keyword (`who`, `keyword`), as `Beam`'s `_tuple_typed` does (F-187);
+# the compile's calls keep the bare message.
+function _fixed_tuple(values, n::Int, ::Type{T}; who=nothing, keyword=nothing) where {T}
+    length(values) == n || throw(ArgumentError(keyword === nothing ?
+        "expected $n values, got $(length(values))" :
+        "$(who): $(keyword) expects $(n) values, got $(length(values)): $(repr(values))"))
     return ntuple(i -> _as_number_or_expression(T, values[i]), n)
 end
 

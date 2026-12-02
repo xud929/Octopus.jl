@@ -1,0 +1,45 @@
+EQUAL lines=0/0 kinds={} :: (prelude)
+EQUAL lines=8/8 kinds={'kbb1': 2, 'kbb2': 2, 'speclum': 2, 'collide': 2} :: Slicing degenerate conventions and the spectral charge tripwire
+EQUAL lines=145/145 kinds={'pickbb1': 35, 'pickbb2': 35, 'piclum': 18, 'collide': 27, 'kbb1': 10, 'kbb2': 10, 'speclum': 10} :: CPU solver stack is thread-count invariant
+EQUAL lines=48/48 kinds={'pickbb1': 16, 'pickbb2': 16, 'piclum': 8, 'collide': 8} :: CPU strong-strong collide allocation does not scale with the pair count
+EQUAL lines=12/12 kinds={'pickbb1': 5, 'pickbb2': 5, 'piclum': 1, 'collide': 1} :: The hybrid's inert PIC options are one table its refusals and its report both read (F-44)
+EQUAL lines=81/81 kinds={'kbb1': 27, 'kbb2': 27, 'lumscales': 12, 'collide': 12, 'execute': 3} :: StrongStrongTask chunking preserves stochastic physics
+EQUAL lines=6/6 kinds={'pickbb1': 2, 'pickbb2': 2, 'piclum': 1, 'collide': 1} :: Zero-width PIC slice remains finite
+EQUAL lines=204/204 kinds={'pickbb1': 31, 'pickbb2': 31, 'piclum': 15, 'kbb1': 50, 'kbb2': 50, 'lumscales': 8, 'speclum': 5, 'execute': 7, 'collide': 7} :: Non-finite coordinates fail fast at solver chokepoints
+EQUAL lines=99/99 kinds={'pickbb1': 24, 'pickbb2': 24, 'piclum': 12, 'collide': 15, 'kbb1': 8, 'kbb2': 8, 'lumscales': 4, 'speclum': 4} :: Lost particles cannot influence a strong-strong collision
+EQUAL lines=80/80 kinds={'kbb1': 8, 'kbb2': 8, 'lumscales': 4, 'collide': 16, 'pickbb1': 16, 'pickbb2': 16, 'piclum': 8, 'speclum': 4} :: Lost-particle charge semantics are pinned per solver family
+EQUAL lines=12/12 kinds={'pickbb1': 4, 'pickbb2': 4, 'piclum': 2, 'collide': 2} :: GaussianPIC hybrid accepts non-Float64 beams
+EQUAL lines=6/6 kinds={'pickbb1': 2, 'pickbb2': 2, 'piclum': 1, 'collide': 1} :: Zero-width GaussianPIC slice remains finite
+EQUAL lines=12/12 kinds={'pickbb1': 4, 'pickbb2': 4, 'piclum': 2, 'collide': 2} :: Rank-deficient GaussianPIC reference falls back to PIC
+EQUAL lines=16/16 kinds={'kbb1': 4, 'kbb2': 4, 'speclum': 4, 'collide': 4} :: Spectral CPU workspaces are reentrant
+DIFFERENT lines=32/32 kinds={'kbb1': 8, 'kbb2': 8, 'speclum': 8, 'collide': 8} :: Dropped spectral charge is recorded in a receipt, not only in a warning (F-36)
+   only BEFORE: PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912678e13 | 5fffe545bcdb48f4 | 00a8ace6b829a981
+   only BEFORE: PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912672e13 | b5a96f2d2b22ac4e | 191a1529649351f4
+   only BEFORE: PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912668e13 | fd4888c1a187cbcc | dffcae6313af5a1d
+   only AFTER:  PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912668e13 | 09ba15f561e47347 | e38b0577ae584e8a
+   only AFTER:  PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912678e13 | 5fffe545bcdb48f4 | 833eb777a2e773ea
+   only AFTER:  PROBE4B2 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.1943861430912668e13 | fd4888c1a187cbcc | 5c850a6276278356
+DIFFERENT lines=32/32 kinds={'kbb1': 8, 'kbb2': 8, 'speclum': 8, 'collide': 8} :: The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)
+   only BEFORE: PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.722745996507367e15 | ed0217087c7ec0b6 | 5cb422323cb56783
+   only BEFORE: PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.722745996507367e15 | f25b1fe08e5ab1a9 | 9415129730d332c7
+   only BEFORE: PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.67156428480561e14 | 37b49e12b3d3e49c | b7c3af9b1cc887cb
+   only BEFORE: PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.67156428480561e14 | eb80817b58245538 | ed84a662dc97db0e
+   only BEFORE: PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.508210995885199e14 | 7eddee96978d19f2 | 6be7939bef1ea8c3
+   only AFTER:  PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.722745996507367e15 | cdabdd9cc4c0d8a6 | 502cc639732f56c3
+   only AFTER:  PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.722745996507367e15 | c290a02dbef17be9 | f465f0fe8dbf63ff
+   only AFTER:  PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.67156428480561e14 | 2d80524e196dec02 | db8f8ff1fbb5b4f3
+   only AFTER:  PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.67156428480561e14 | be2f1401ddd82d46 | 39645256c3108c69
+   only AFTER:  PROBE4B2 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) | collide | SpectralPoissonSolver | CUDABackend | Float64:2.508210995885199e14 | bb8958d33c8c1ed1 | 3f75bfefa6254ea4
+EQUAL lines=22/22 kinds={'kbb1': 5, 'kbb2': 5, 'speclum': 3, 'collide': 4, 'pickbb1': 2, 'pickbb2': 2, 'piclum': 1} :: Spectral synchro-beam longitudinal map is finite
+EQUAL lines=16/16 kinds={'kbb1': 4, 'kbb2': 4, 'lumscales': 4, 'collide': 4} :: The CPU soft-Gaussian reads batch_mode and the two schedules agree
+EQUAL lines=86/86 kinds={'pickbb1': 22, 'pickbb2': 22, 'piclum': 11, 'collide': 16, 'kbb1': 5, 'kbb2': 5, 'speclum': 5} :: batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU
+EQUAL lines=40/40 kinds={'pickbb1': 8, 'pickbb2': 8, 'piclum': 4, 'collide': 8, 'kbb1': 4, 'kbb2': 4, 'lumscales': 2, 'speclum': 2} :: Every solver's pair-schedule receipt has one shape
+DIFFERENT lines=16/16 kinds={'kbb1': 4, 'kbb2': 4, 'speclum': 4, 'collide': 4} :: The spectral pair-schedule receipt has one shape on every route and backend (F-39)
+   only BEFORE: PROBE4B2 | The spectral pair-schedule receipt has one shape on every route and backend (F-39) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.3394369974193488e15 | 10d05e5b9b502684 | 4764b585c2c3e6ab
+   only BEFORE: PROBE4B2 | The spectral pair-schedule receipt has one shape on every route and backend (F-39) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.8936614494536038e15 | abed92fdbde7f3e9 | 7bf3f2169fab3786
+   only AFTER:  PROBE4B2 | The spectral pair-schedule receipt has one shape on every route and backend (F-39) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.3394369974193485e15 | 0582751b86d7ac26 | 9d9cab603b43e969
+   only AFTER:  PROBE4B2 | The spectral pair-schedule receipt has one shape on every route and backend (F-39) | collide | SpectralPoissonSolver | CUDABackend | Float64:1.8936614494536038e15 | eda48ae05a2272ee | 749ed677dbc2b35d
+EQUAL lines=4/4 kinds={'kbb1': 1, 'kbb2': 1, 'lumscales': 1, 'collide': 1} :: Zero-width soft-Gaussian slice remains finite
+EQUAL lines=28/28 kinds={'kbb2': 8, 'lumscales': 2, 'kbb1': 5, 'collide': 4, 'pickbb1': 2, 'pickbb2': 2, 'piclum': 1, 'speclum': 4} :: High-energy weak-strong strong-strong limit
+EQUAL lines=4/4 kinds={'kbb1': 1, 'kbb2': 1, 'lumscales': 1, 'collide': 1} :: Strong-strong physical parameter validation
+blocks compared 24, different 3

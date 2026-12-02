@@ -35,7 +35,9 @@ documented on each solver's docstring and discoverable with `solver_help(T)`.
 Shared by **all** solvers:
 
 - `kbb1`, `kbb2`: optional physical beam-1/beam-2 kick-scale overrides (same
-  convention as `ThinStrongBeam`). `nothing` derives them from `BeamParams`.
+  convention as `ThinStrongBeam`). `nothing` derives them from each beam's
+  reference and population (`beam.reference`, `beam.npart`, read in the
+  coordinate type; API migration stage 4).
 - `luminosity_scale`: optional luminosity-normalization override.
 - `slicing::LongitudinalSlicing` (and `slicing1` / `slicing2` per-beam
   overrides): longitudinal slicing configuration.
@@ -989,8 +991,9 @@ luminosity by position in the collision order and keeps each kick's own
 chunk-ordered accumulator, so it re-associates nothing.
 
 `kbb1` scales the kick applied to beam 1 by beam 2. `kbb2` scales the kick
-applied to beam 2 by beam 1. If either is `nothing`, it is derived from
-`BeamParams` as:
+applied to beam 2 by beam 1. If either is `nothing`, it is derived from each
+beam's reference (`charge`, `r0`, `mc2`, `E0`) and population (`npart`),
+read in the coordinate type (API migration stage 4), as:
 
 ```julia
 kbb1 = beam1.charge * beam2.charge * beam1.r0 * beam2.npart * beam1.mc2 / beam1.E0
@@ -1435,7 +1438,8 @@ kbb1 = beam1.charge * beam2.charge * beam1.r0 * beam2.npart * beam1.mc2 / beam1.
 kbb2 = beam1.charge * beam2.charge * beam2.r0 * beam1.npart * beam2.mc2 / beam2.E0
 ```
 
-If either is `nothing` it is derived from `BeamParams`. Because PIC builds the
+If either is `nothing` it is derived from each beam's reference and population
+(`beam.reference`, `beam.npart`, in the coordinate type). Because PIC builds the
 field by depositing the source beam's macroparticles, the physical scale is
 divided internally by the source macroparticle count; a user-supplied override
 therefore means the same physical quantity as it does for `GaussianPoissonSolver`.

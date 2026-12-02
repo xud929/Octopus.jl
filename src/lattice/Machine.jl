@@ -38,11 +38,17 @@ the root, the lattices declaring it and the remedy (declare the root shared on
 the machine when the sharing is intended, or give each lattice a root of its
 own). Nothing else is checked here: each lattice checked its own knob
 dependencies and numeric type when it was built, and a machine may hold
-lattices of different numeric types and references, since no consumer reads
-two of them as one.
+lattices of different numeric types (and the beams tracked through them
+different references; a lattice carries none since API migration stage 4C),
+since no consumer reads two of them as one.
 
 Reading the machine: `machine[:ESR]` or `machine["ESR"]` is the lattice of
-that name (an unknown name is refused listing the names the machine holds),
+that name, alone (an unknown name is refused listing the names the machine
+holds): the machine's saved data, its design references included, stays
+with the machine, so a `TrackingTask` built on the selection runs a
+`ReferenceRamp` without its design-reference check (it warns once per
+process); `Machine(machine[:ESR]; data = machine.data)` keeps the data with
+the lattice (API migration stage 4, amendment 27),
 `keys(machine)` the names in declaration order, `haskey(machine, :ESR)`,
 `length(machine)` the lattice count, and iteration yields the lattices in
 order; `machine.name`, `machine.lattices`, `machine.knob_roots` and `machine.data`
@@ -253,7 +259,11 @@ The one lattice of a one-lattice machine, for the consumers that take one line
 (`_element_tuple`, the one-turn-matrix helpers). A machine of several lattices
 is refused by name: the machine, its lattice count and names, the `consumer`
 asking, and the remedy (`machine[:NAME]` for one lattice, `StrongStrongTask(
-machine, :A, :B)` for a pair).
+machine, :A, :B)` for a pair). The selection is the lattice alone, without
+the machine's saved data, so the remedy names the form that keeps the data
+with it, `Machine(machine[:NAME]; data = machine.data)`, which a task with a
+`ReferenceRamp` needs for its design-reference check (amendment 27 of the
+API migration design note, the pair 3+4 correction batch).
 """
 function _machine_only_lattice(machine::Machine, consumer::AbstractString)
     lattices = getfield(machine, :lattices)
@@ -263,8 +273,9 @@ function _machine_only_lattice(machine::Machine, consumer::AbstractString)
     throw(ArgumentError(
         "Machine($(repr(getfield(machine, :name)))): $(consumer) takes one line, but the " *
         "machine holds $(length(lattices)) lattices ($(names)). Name the lattice meant: " *
-        "machine[:$(keys_now[1])] (one lattice), or pair two of them with " *
-        "StrongStrongTask(machine, :$(keys_now[1]), :$(keys_now[2]))"))
+        "machine[:$(keys_now[1])] (one lattice, without the machine's saved data; a task with a ReferenceRamp " *
+        "keeps its design-reference check with Machine(machine[:$(keys_now[1])]; data = machine.data)), or pair " *
+        "two of them with StrongStrongTask(machine, :$(keys_now[1]), :$(keys_now[2]))"))
 end
 
 """
@@ -305,6 +316,18 @@ _refuse_record_child(machine::Machine, who::AbstractString) = throw(ArgumentErro
 # The readers: the lattice names are the keys, in declaration order.
 survey(machine::Machine) = survey(_machine_only_lattice(machine, "survey"))
 
+"""
+    getindex(machine::Machine, name::Union{Symbol,AbstractString}) -> Lattice
+
+`machine[:NAME]` (or `machine["NAME"]`): the lattice of that name, alone. The
+machine's saved data (`machine.data`, its design references
+`data[:design_references]` included) stays with the machine, so a task built
+on the selection has none: a `TrackingTask` with a `ReferenceRamp` then runs
+without the ramp's design-reference check and warns once per process. Keep
+the data with the lattice, `Machine(machine[:NAME]; data = machine.data)`
+(API migration stage 4, amendment 27 of the design note). An unknown name is
+refused by name, listing the names the machine holds.
+"""
 function Base.getindex(machine::Machine, name::Union{Symbol,AbstractString})
     key = String(name)
     names = _machine_names(machine)
