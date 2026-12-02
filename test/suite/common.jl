@@ -18,7 +18,7 @@
 # single-file suite as it stood on 2026-11-27, in its original order,
 # regrouped into area files one peel at a time. The driver's tripwire holds
 # this list equal to the directory's contents.
-const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl"]
+const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl"]
 _suite_dir() = joinpath(pkgdir(Octopus), "test", "suite")
 # Every file of the suite by its package path -- the driver, this file, then
 # `_SUITE_FILES` in order -- and the suite's text as one vector of lines: what

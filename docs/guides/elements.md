@@ -36,6 +36,20 @@ docstrings of public objects.
    `example_spec`, `construction_help`, `physics_keywords`, `runtime_type`)
    derive from that one `ElementMeta`; do not scatter metadata across
    methods.
+   - The canonical surface is the all-keyword form `MyElementSpec(; ...)`,
+     and the kind's own builder behind it keeps its exclusivity, units,
+     required parameters and inference (stage 1 of
+     `../design/api_reference_and_task_interfaces.md`; no universal
+     keyword-to-`Dict` constructor). A positional convenience
+     `MyElementSpec(x; ...)` forwards to that builder as the keyword of
+     `x`'s name and refuses the same keyword beside it
+     (`_refuse_positional_duplicate`); an exclusivity of the keyword form
+     holds on the positional route too; a typed form refuses an unequal
+     `numeric_type` keyword (`_typed_spec_params`, `_stamp_numeric_type!`).
+     The suite's "Element constructors: every friendly constructor's
+     keyword, typed, positional and template spellings ..." testset derives
+     the positional conveniences from the methods and pins their set by name,
+     so a new one fails there until it is covered.
    - A second friendly constructor that builds an already-registered kind
      (`RBendSpec` builds `:sbend`) is not covered by the block. Call
      `register_friendly_alias!(T, :kind)` after it, or `element_help(T)`,

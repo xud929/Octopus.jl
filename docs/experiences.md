@@ -205,6 +205,20 @@ liability.
 - A constrained pair is one degree of freedom: `beta0`/`gamma0` are perturbed
   JOINTLY on the physical manifold, after the generic sweep "checked" beta0
   at 1.12 — faster than light (U14-4).
+- A positional convenience is a second spelling of a keyword. Stage 1 of the
+  API migration (2026-12-01) found all five positional families (the two
+  Lorentz boosts' angle, the thin RF, accelerating and crab cavities'
+  frequency) letting a keyword of the same name beside the positional argument
+  win silently, the crab cavity's copy skipping the frequency check and the
+  conversion to the element type (`ThinCrabCavitySpec{1}(4e8; frequency =
+  -1.0)` stored -1.0), and the typed forms resolving an unequal `numeric_type`
+  keyword in opposite directions (the RF cavity took the keyword, the other
+  33 kinds the parameter). The reconciliation is a test, not a convention:
+  `test/suite/element_constructors.jl` derives every positional convenience
+  from the constructors' methods (one positional argument named as a declared
+  parameter), refuses the duplicate on each and the unequal type on every
+  typed form, and pins the derived set by name, so the next convenience fails
+  there until it is covered.
 
 ## External codes: measure their conventions, never read them
 

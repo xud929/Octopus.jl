@@ -373,6 +373,10 @@ then a knob frequency of -1 and a knob `beta0 = 0.5` beside `gamma0 = 293`
 compiled and tracked). `harmon` is refused as an expression, by name.
 """
 function ThinRFCavitySpec(frequency; numeric_type=nothing, kwargs...)
+    # A positional convenience (stage 1): `frequency` given twice, or beside
+    # `harmon`, is refused by name, as the keyword form refuses the pair.
+    _refuse_positional_duplicate("ThinRFCavitySpec", :frequency, kwargs)
+    _refuse_rf_harmon_beside_frequency("ThinRFCavitySpec", kwargs)
     numeric_type === nothing || return ThinRFCavitySpec{numeric_type}(frequency; kwargs...)
     return ElementSpec{:thin_rf_cavity}(_spec_params(; _rf_cavity_params(frequency; kwargs...)...))
 end
@@ -380,8 +384,11 @@ end
 # The typed form: the same derivation, then `numeric_type = T` stored and the
 # floating-point parameters as `T` (`_typed_spec_params`), so the cavity
 # compiles in `T`.
-(::Type{ThinRFCavitySpec{T}})(frequency; kwargs...) where {T} =
-    ElementSpec{:thin_rf_cavity}(_typed_spec_params(T; _rf_cavity_params(frequency; kwargs...)...))
+function (::Type{ThinRFCavitySpec{T}})(frequency; kwargs...) where {T}
+    _refuse_positional_duplicate("ThinRFCavitySpec{$(T)}", :frequency, kwargs)
+    _refuse_rf_harmon_beside_frequency("ThinRFCavitySpec{$(T)}", kwargs)
+    return ElementSpec{:thin_rf_cavity}(_typed_spec_params(T; _rf_cavity_params(frequency; kwargs...)...))
+end
 
 """
     _cavity_eltype(values...)
@@ -616,10 +623,7 @@ given.
 """
 function ThinRFCavitySpec(; frequency=nothing, harmon=nothing, kwargs...)
     if harmon !== nothing
-        frequency === nothing || throw(ArgumentError(
-            "give either `frequency` (Hz) or `harmon` (harmonic number, " *
-            "resolved against the line's circumference at task compile), " *
-            "not both"))
+        frequency === nothing || throw(ArgumentError(_RF_FREQUENCY_OR_HARMON))
         harmon isa AbstractKnobExpression && throw(ArgumentError(
             "ThinRFCavitySpec: harmon cannot be a knob expression (it is resolved against the line's " *
             "circumference at task compile); put the knob on frequency instead, " *
@@ -640,9 +644,25 @@ function ThinRFCavitySpec(; frequency=nothing, harmon=nothing, kwargs...)
     return ThinRFCavitySpec(frequency; kwargs...)
 end
 
+# The frequency/harmon exclusivity, one sentence for the keyword form above and
+# the positional route (stage 1 of docs/design/api_reference_and_task_interfaces.md:
+# until then `ThinRFCavitySpec(f; harmon = h)` stored both and compiled).
+const _RF_FREQUENCY_OR_HARMON = "give either `frequency` (Hz) or `harmon` (harmonic number, " *
+    "resolved against the line's circumference at task compile), not both"
+function _refuse_rf_harmon_beside_frequency(who::AbstractString, kwargs)
+    get(kwargs, :harmon, nothing) === nothing || throw(ArgumentError("$(who): " * _RF_FREQUENCY_OR_HARMON))
+    return nothing
+end
+
 # The typed keyword form, `ThinRFCavitySpec{T}(; frequency, ...)` or
-# `{T}(; harmon, ...)`: the keyword route above with `numeric_type = T`.
-(::Type{ThinRFCavitySpec{T}})(; kwargs...) where {T} = ThinRFCavitySpec(; numeric_type=T, kwargs...)
+# `{T}(; harmon, ...)`: the keyword route above with `numeric_type = T`. An
+# unequal `numeric_type` keyword beside `T` is refused by name (stage 1); until
+# then this forward let the keyword win, while every other kind's typed form
+# kept `T`.
+function (::Type{ThinRFCavitySpec{T}})(; kwargs...) where {T}
+    _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))
+    return ThinRFCavitySpec(; kwargs..., numeric_type=T)
+end
 
 # A mismatched beam is refused at compile by name (`_required_beam_eltype`,
 # src/track/Track.jl, derived from the `T` parameter below; the check in
@@ -1060,14 +1080,18 @@ default_method(::Type{ElementSpec{:thin_accelerating_cavity}}) = NonSymplectic6D
 # constructor: the metadata registry keys them by type (the recorded
 # BeamLine lesson).
 function ThinAcceleratingCavitySpec(frequency; numeric_type=nothing, kwargs...)
+    # A positional convenience: `frequency` given twice is refused by name (stage 1).
+    _refuse_positional_duplicate("ThinAcceleratingCavitySpec", :frequency, kwargs)
     numeric_type === nothing ||
         return ThinAcceleratingCavitySpec{numeric_type}(frequency; kwargs...)
     return ElementSpec{:thin_accelerating_cavity}(
         _spec_params(; _accelerating_cavity_params(frequency; kwargs...)...))
 end
-(::Type{ThinAcceleratingCavitySpec{T}})(frequency; kwargs...) where {T} =
-    ElementSpec{:thin_accelerating_cavity}(
+function (::Type{ThinAcceleratingCavitySpec{T}})(frequency; kwargs...) where {T}
+    _refuse_positional_duplicate("ThinAcceleratingCavitySpec{$(T)}", :frequency, kwargs)
+    return ElementSpec{:thin_accelerating_cavity}(
         _typed_spec_params(T; _accelerating_cavity_params(frequency; kwargs...)...))
+end
 
 # The stored parameters of both forms (the RF cavity's `_rf_cavity_params`
 # twin): the derivation and every refusal, shared.

@@ -27,12 +27,16 @@ refused by name when a task compiles the line. `angle` may be a knob expression
 (design D10): it is stored as given and resolves at compile.
 """
 function LorentzBoostSpec(angle::Union{Number,AbstractKnobExpression}; numeric_type=nothing, tracking_method=NonSymplectic6DMap(), kwargs...)
+    # A positional convenience: `angle` given twice is refused by name (stage 1).
+    _refuse_positional_duplicate("LorentzBoostSpec", :angle, kwargs)
     numeric_type === nothing ||
         return LorentzBoostSpec{numeric_type}(angle; tracking_method=tracking_method, kwargs...)
     return ElementSpec{:lorentz_boost}(_spec_params(; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
 end
-(::Type{LorentzBoostSpec{T}})(angle::Union{Number,AbstractKnobExpression}; tracking_method=NonSymplectic6DMap(), kwargs...) where {T} =
-    ElementSpec{:lorentz_boost}(_typed_spec_params(T; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
+function (::Type{LorentzBoostSpec{T}})(angle::Union{Number,AbstractKnobExpression}; tracking_method=NonSymplectic6DMap(), kwargs...) where {T}
+    _refuse_positional_duplicate("LorentzBoostSpec{$(T)}", :angle, kwargs)
+    return ElementSpec{:lorentz_boost}(_typed_spec_params(T; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
+end
 
 # Keyword form: reflection builds every kind by keyword alone, and a spec
 # rebuilt from `parameter_schema` must round trip — this kind's probe
@@ -52,12 +56,16 @@ the untyped form compiles in `numeric_type(spec)` (a `Float64` floor),
 `RevLorentzBoostSpec{Float32}` is the Float32 boost.
 """
 function RevLorentzBoostSpec(angle::Union{Number,AbstractKnobExpression}; numeric_type=nothing, tracking_method=NonSymplectic6DMap(), kwargs...)
+    # A positional convenience: `angle` given twice is refused by name (stage 1).
+    _refuse_positional_duplicate("RevLorentzBoostSpec", :angle, kwargs)
     numeric_type === nothing ||
         return RevLorentzBoostSpec{numeric_type}(angle; tracking_method=tracking_method, kwargs...)
     return ElementSpec{:rev_lorentz_boost}(_spec_params(; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
 end
-(::Type{RevLorentzBoostSpec{T}})(angle::Union{Number,AbstractKnobExpression}; tracking_method=NonSymplectic6DMap(), kwargs...) where {T} =
-    ElementSpec{:rev_lorentz_boost}(_typed_spec_params(T; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
+function (::Type{RevLorentzBoostSpec{T}})(angle::Union{Number,AbstractKnobExpression}; tracking_method=NonSymplectic6DMap(), kwargs...) where {T}
+    _refuse_positional_duplicate("RevLorentzBoostSpec{$(T)}", :angle, kwargs)
+    return ElementSpec{:rev_lorentz_boost}(_typed_spec_params(T; angle=_float_or_expression(angle), tracking_method=tracking_method, kwargs...))
+end
 
 # Keyword form — same round-trip rule as LorentzBoostSpec above.
 RevLorentzBoostSpec(; angle, kwargs...) = RevLorentzBoostSpec(angle; kwargs...)

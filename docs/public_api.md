@@ -135,6 +135,36 @@ construction_help(ThinCrabCavitySpec)
 supported_tracking_methods(ThinCrabCavitySpec)
 ```
 
+Every friendly constructor has one canonical spelling, all keywords:
+`QuadrupoleSpec(; L=0.5, k1=0.3)`. The other spellings are conveniences that
+reach the same builder and its checks: a positional argument means the
+keyword of that name (`ThinRFCavitySpec(f; ...)` is `ThinRFCavitySpec(;
+frequency=f, ...)`, `LorentzBoostSpec(angle)` is `LorentzBoostSpec(;
+angle)`), and a typed form `Spec{T}(...)` means `Spec(...; numeric_type=T)`.
+A value given twice is refused by name, never resolved silently: a keyword of
+the same name beside the positional argument, a `numeric_type` keyword unequal
+to `T` beside `Spec{T}`, `harmon` beside the RF cavity's positional frequency
+(stage 1 of the API migration, `design/api_reference_and_task_interfaces.md`).
+
+The crab cavity infers its harmonic count `N` from the nonempty `strengthX`,
+`strengthY`, `phase`, `phase_noise` and `strength_noise` collections it is
+given; their lengths must agree, and agree with `N` when `N` is given, and
+the spec stores `N`. Omitted or empty collections are zero-filled
+(strengths, phases) or inactive (noise); when no collection determines the
+count, give `N` (`N = 0` is the identity cavity). `N` is a non-negative
+integer, never a `Bool` or a float. These spellings build one spec:
+
+```julia
+ThinCrabCavitySpec(; frequency=394.0e6, strengthX=(2.0e-3, 1.0e-3))       # canonical, N = 2 inferred
+ThinCrabCavitySpec(394.0e6; strengthX=(2.0e-3, 1.0e-3))                   # positional frequency
+ThinCrabCavitySpec{2}(; frequency=394.0e6, strengthX=(2.0e-3, 1.0e-3))    # N as the type parameter
+ThinCrabCavitySpec(; frequency=394.0e6, N=2, strengthX=(2.0e-3, 1.0e-3))  # N given and checked
+```
+
+`ThinCrabCavitySpec{2,Float32}(...)` or `numeric_type=Float32` is the
+`Float32` cavity. The flexible form `ElementSpec{:thin_crab_cavity}(; ...)`
+never infers: `N` is required there.
+
 The linear-optics consumers take a `LinearOptics` point in place of their
 flat `beta, alpha, zeta, eta, R` keywords, the recommended spelling (design
 D15); one form or the other, never both:
@@ -669,7 +699,8 @@ kind has a typed form, `Spec{Float32}(; ...)` or `Spec(; numeric_type=Float32,
 ...)` by keyword (`QuadrupoleSpec{Float32}(L=0.5, k1=0.3)`,
 `ThinRFCavitySpec{Float32}(frequency; ...)`, `ThinCrabCavitySpec{N,Float32}`,
 `LumpedRadSpec{Float32}`; `element_help(kind)` lists `numeric_type` for each),
-which stores `numeric_type = Float32` and compiles the `Float32` element. A
+which stores `numeric_type = Float32` and compiles the `Float32` element (a
+`numeric_type` keyword unequal to the type parameter is refused by name). A
 beam whose element type differs from an element's is refused when the task
 compiles the line, by name, on both backends and in either direction, with the
 remedy naming the kind's typed form; the marker included (`MarkerSpec{Float32}`

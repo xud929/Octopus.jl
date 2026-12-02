@@ -670,7 +670,8 @@ end
 # kind's friendly constructor routes to its typed form (the `@elements` macro's
 # own route) and which holds for a kind whose typed form has more parameters
 # than `Spec{T}` (`ThinCrabCavitySpec{N,T}`: `ThinCrabCavitySpec{Float32}(f)`
-# binds N and dies), the `@elements T` header for a block of them, and for a
+# reads Float32 as the harmonic count and is refused by name), the `@elements T`
+# header for a block of them, and for a
 # line the same keyword on `BeamLine`, stored as the line's own type.
 function _lattice_typed_form(k::Symbol, ::Type{T}) where {T}
     k === :line && return "BeamLine(...; numeric_type = $(T))"

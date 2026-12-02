@@ -1,17 +1,48 @@
 export ThinCrabCavitySpec, ThinCrabCavity
 
 """
-    ThinCrabCavitySpec{N}(frequency; strengthX=(), strengthY=(), phase=(),
-                          phase_noise=(), strength_noise=(),
-                          tracking_method=Symplectic6DMap(), kwargs...)
+    ThinCrabCavitySpec(; frequency, strengthX=(), strengthY=(), phase=(),
+                       phase_noise=(), strength_noise=(), N=nothing,
+                       numeric_type=nothing, tracking_method=Symplectic6DMap(), kwargs...)
+    ThinCrabCavitySpec(frequency; kwargs...)
+    ThinCrabCavitySpec{N}(frequency; kwargs...)
+    ThinCrabCavitySpec{N}(; frequency, kwargs...)
     ThinCrabCavitySpec{N,T}(frequency; kwargs...)
-    ThinCrabCavitySpec(; frequency, N, kwargs...)
+    ThinCrabCavitySpec{N,T}(; frequency, kwargs...)
 
 Friendly constructor for `ElementSpec{:thin_crab_cavity}`: a zero-length
 two-dimensional crab cavity with `N` harmonics, each carrying a horizontal
 strength, a vertical strength, and a phase. `frequency` is in Hz and must be
 finite and nonzero. Extra keyword arguments are stored as descriptive spec
 metadata. See `element_help(:thin_crab_cavity)` for the parameter schema.
+
+The all-keyword form is the canonical one (stage 1 of
+`docs/design/api_reference_and_task_interfaces.md`); the others are
+conveniences reaching the same builder and its checks: a positional
+`frequency` means `frequency = ...`, `{N}` means `N = N`, and `{N,T}` adds
+`numeric_type = T`. A value given twice -- `frequency` positionally and by
+keyword, an `N` keyword unequal to the `{N}` parameter, a `numeric_type`
+keyword unequal to `T` -- is refused by name.
+
+The harmonic count. When `N` is omitted it is INFERRED from every nonempty
+`strengthX`, `strengthY`, `phase`, `phase_noise` and `strength_noise`
+collection given (a tuple or vector); their lengths must agree, and agree with
+`N` when `N` is given. Omitted or empty collections keep their fill: zeros for
+the strengths and phases, `nothing` (inactive) for the noise. When no
+collection determines a length, `N` is required: a scalar frequency never
+determines it, and `N = 0` is the identity cavity. `N` is a non-negative
+integer, an `Integer` other than `Bool` (`Int32(2)` is the count 2; `2.0`,
+`true` and a type are refused by name), and every route stores it as the `Int`
+of that value. The flexible form `ElementSpec{:thin_crab_cavity}(; ...)` never
+infers: there `N` is required by the schema and refused by name at compile when
+absent.
+
+```julia
+ThinCrabCavitySpec(; frequency = 394.0e6, strengthX = (2.0e-3, 1.0e-3))         # N = 2, inferred
+ThinCrabCavitySpec(394.0e6; strengthX = (2.0e-3, 1.0e-3), phase = (0.0, 0.1))   # the same builder
+ThinCrabCavitySpec{2,Float32}(; frequency = 394.0e6, strengthX = (2.0e-3, 1.0e-3))  # the Float32 cavity
+ThinCrabCavitySpec(; frequency = 394.0e6, N = 2, numeric_type = Float32)       # N given, zero strengths
+```
 
 Numeric type: without the explicit `T`, the element type is the promotion of
 `frequency`, `strengthX`, `strengthY` and `phase` over a `Float64` FLOOR
@@ -23,13 +54,13 @@ strengths and phases silently and a complex strength was refused (fix D of
 the crab-cavity noise neighbour audit). The type is stored as `numeric_type`,
 which `compile_runtime` builds in (`numeric_type(spec)`, the one rule of every
 kind). Narrowing stays behind the explicit `ThinCrabCavitySpec{N,Float32}`
-form, which stores and compiles `Float32`: the Float32 crab cavity, where a
-`Float64` `TurnTable` is refused rather than promoted (the RF twin's
-`ThinRFCavitySpec{Float32}` behaves the same). A beam whose element type
-differs from the cavity's is refused BY NAME when a task compiles the line
-(`_required_beam_eltype`, `src/track/Track.jl`), as for every kind: track a
-`Float32` beam through `ThinCrabCavitySpec{N,Float32}` and a `Float64` beam
-through the untyped form.
+form (or `numeric_type = Float32` by keyword), which stores and compiles
+`Float32`: the Float32 crab cavity, where a `Float64` `TurnTable` is refused
+rather than promoted (the RF twin's `ThinRFCavitySpec{Float32}` behaves the
+same). A beam whose element type differs from the cavity's is refused BY NAME
+when a task compiles the line (`_required_beam_eltype`, `src/track/Track.jl`),
+as for every kind: track a `Float32` beam through `ThinCrabCavitySpec{N,Float32}`
+and a `Float64` beam through the untyped form.
 
 `phase_noise` and `strength_noise` declare turn-by-turn modulation, one entry
 per harmonic: each entry is `nothing` (inactive, the default for every
@@ -63,40 +94,179 @@ neighbour audit, U6-1; the suite's docstring sweep guards the shape).
 be knob expressions (design D10, `docs/design/machine_description.md`): a
 number is converted as before, an expression is stored and resolves at
 compile. The finite-and-nonzero check of a frequency given as an expression
-runs at compile on the resolved value, not at construction.
+runs at compile on the resolved value, not at construction. A tuple holding an
+expression determines `N` by its length; a scalar expression determines nothing.
 """
 abstract type ThinCrabCavitySpec{N,T} end
 
-# Keyword form: reflection builds every kind by keyword alone (the N harmonic
-# count arrives as an ordinary keyword there), and a spec rebuilt from
-# `parameter_schema` must round trip (2026-08-05 audit, U3-7).
-ThinCrabCavitySpec(; frequency, N, numeric_type=nothing, kwargs...) =
-    numeric_type === nothing ? ThinCrabCavitySpec{Int(N)}(frequency; kwargs...) :
-                               ThinCrabCavitySpec{Int(N),numeric_type}(frequency; kwargs...)
+# The crab cavity's harmonic collections: the five keywords whose lengths
+# determine the harmonic count N (stage 1).
+const _CRAB_HARMONIC_KEYS = (:strengthX, :strengthY, :phase, :phase_noise, :strength_noise)
 
-# Documented on the abstract type above (U6-1): no docstring here on purpose.
-# The UNTYPED form: `T` is the promotion of the named numeric parameters over a
-# Float64 floor (`_linear_map_eltype`, src/elements/linear_maps.jl; the
-# U9-6 rule of the linear maps), never `typeof(float(frequency))` alone, which
-# narrowed Float64 strengths to a Float32 frequency (fix D, 2026-10-16). The
-# typed method below stores it.
+"""
+    _crab_count(who, N) -> Int
+
+The harmonic count's class (stage 1 of
+`docs/design/api_reference_and_task_interfaces.md`), the one predicate every
+route applies -- the friendly forms' `N` keyword and type parameter, the
+flexible form at compile, the turn-rule walk and the spec's indexing: an
+`Integer` other than `Bool` with `0 <= N <= typemax(Int)`, returned as the `Int`
+of the same value. Anything else is refused by name, the spelling `who` first: a
+`Bool` (until stage 1 `N = true` built a one-harmonic cavity and `N = false` the
+identity), a float, an integral one included (the schema declares `Integer` and
+the snapshot codec refuses a float; owner ruling R2 of 2026-12-01), a negative
+or oversized integer, a type (`ThinCrabCavitySpec{Float32}` reads `Float32` as
+the count; the message names the two right spellings), a symbol or a knob
+expression. `N = 0` is the identity cavity.
+"""
+function _crab_count(who::AbstractString, N)
+    N isa Integer && !(N isa Bool) && 0 <= N <= typemax(Int) && return Int(N)
+    hint = N isa Type ?
+        " The first parameter of ThinCrabCavitySpec{N,T} is the harmonic count: give the numeric type as " *
+        "the second, ThinCrabCavitySpec{N,$(N)}(...), or by keyword, numeric_type = $(N)." :
+        N isa AbstractFloat && isinteger(N) ? " Give the count as an integer, N = $(BigInt(N))." : ""
+    throw(ArgumentError(
+        "$(who): the harmonic count N must be a non-negative integer (an Integer other than Bool, at most " *
+        "typemax(Int)); got $(repr(N))::$(typeof(N)).$(hint)"))
+end
+
+"""
+    _crab_harmonic_count(who, N, collections) -> Int
+
+The harmonic count of a crab-cavity construction (stage 1): every nonempty
+`strengthX`, `strengthY`, `phase`, `phase_noise` and `strength_noise` among
+`collections` (a tuple or vector, the containers `_rule_tuple` accepts)
+determines a length; the lengths must agree with each other and with `N` when
+it is given (checked by `_crab_count` first). Omitted and empty collections
+determine nothing and keep their fill; a non-collection (a scalar strength, a
+knob expression, a bare `nothing`) determines nothing and is left to the per-key
+coercion as before (`_harmonic_tuple` still reads a scalar strength as one
+harmonic beside `N = 1`, `_rule_tuple` still refuses a non-collection noise
+value by name). When nothing determines a length, `N` is returned if given;
+otherwise a non-collection noise keyword is refused first with `_rule_tuple`'s
+own sentence (so the bare-`nothing` rule reads the same on every route), then
+the missing count. Every refusal names `who`, the spelling used.
+"""
+function _crab_harmonic_count(who::AbstractString, N, collections)
+    given = N === nothing ? nothing : _crab_count(who, N)
+    n = -1
+    agree = true
+    for key in _CRAB_HARMONIC_KEYS
+        haskey(collections, key) || continue
+        v = collections[key]
+        (v isa Union{Tuple,AbstractVector} && !isempty(v)) || continue
+        if n < 0
+            n = length(v)
+        elseif length(v) != n
+            agree = false
+        end
+    end
+    agree || throw(ArgumentError(
+        "$(who): the harmonic collections disagree in length ($(_crab_lengths_text(collections))" *
+        (given === nothing ? "" : "; N = $(given) was given") * "); every nonempty strengthX, strengthY, " *
+        "phase, phase_noise and strength_noise holds one entry per harmonic"))
+    if n < 0
+        given === nothing || return given
+        for key in (:phase_noise, :strength_noise)
+            haskey(collections, key) && !(collections[key] isa Union{Tuple,AbstractVector}) &&
+                throw(ArgumentError(_rule_collection_refusal(key, "a tuple or vector of one entry per harmonic",
+                                                             collections[key])))
+        end
+        throw(ArgumentError(
+            "$(who): the harmonic count N cannot be inferred: no nonempty strengthX, strengthY, phase, " *
+            "phase_noise or strength_noise collection was given (a scalar frequency never determines it); " *
+            "give N, N = 0 for the identity cavity"))
+    end
+    (given === nothing || given == n) || throw(ArgumentError(
+        "$(who): N = $(given) disagrees with the harmonic collections ($(_crab_lengths_text(collections))); " *
+        "give N equal to their length, or omit N to infer it"))
+    return n
+end
+
+# The determining collections and their lengths, for the refusals above.
+function _crab_lengths_text(collections)
+    parts = String[]
+    for key in _CRAB_HARMONIC_KEYS
+        haskey(collections, key) || continue
+        v = collections[key]
+        (v isa Union{Tuple,AbstractVector} && !isempty(v)) || continue
+        push!(parts, "$(key) has $(length(v)) $(length(v) == 1 ? "entry" : "entries")")
+    end
+    return join(parts, ", ")
+end
+
+# The `{N}` parameter of the parametric spellings, checked as a count, against an
+# `N` keyword: an equal one is accepted (a stored spec's parameters, `N`
+# included, splat back into its `{N}` and `{N,T}` forms), an unequal one refused
+# (until stage 1 the keyword overrode the parameter: `ThinCrabCavitySpec{2}(f;
+# N = 3)` stored N = 3 beside two-entry tuples).
+function _crab_parameter_count(who::AbstractString, N, kwargs)
+    n = _crab_count(who, N)
+    if haskey(kwargs, :N)
+        k = _crab_count(who, kwargs[:N])
+        k == n || throw(ArgumentError(
+            "$(who): the keyword N = $(repr(kwargs[:N])) disagrees with the type parameter N = $(n); give the " *
+            "harmonic count once"))
+    end
+    return n
+end
+_crab_without_N(kwargs) = (k => v for (k, v) in pairs(kwargs) if k !== :N)
+
+# The count a stored spec carries, read through the schema (a raw spec without
+# `N` is refused by name) and held to `_crab_count`: the compile constructor, the
+# turn-rule walk and the spec's indexing read it here, never with a bare `param`.
+_crab_spec_count(spec::ElementSpec{:thin_crab_cavity}) =
+    _crab_count("ElementSpec{:thin_crab_cavity}", _declared_param(spec, :N))
+
+# The canonical keyword form (stage 1): `N` is inferred when omitted, and checked
+# against the collections when given. Reflection builds every kind by keyword
+# alone, and a spec rebuilt from `parameter_schema` must round trip (2026-08-05
+# audit, U3-7). Documented on the abstract type above (U6-1), as every method
+# below.
+function ThinCrabCavitySpec(; frequency, N=nothing, numeric_type=nothing, kwargs...)
+    n = _crab_harmonic_count("ThinCrabCavitySpec", N, kwargs)
+    return numeric_type === nothing ? ThinCrabCavitySpec{n}(frequency; kwargs...) :
+                                      ThinCrabCavitySpec{n,numeric_type}(frequency; kwargs...)
+end
+
+# The untyped positional convenience: `frequency` positionally means
+# `frequency = ...` in the canonical form; given twice it is refused by name.
+function ThinCrabCavitySpec(frequency::Union{Real,AbstractKnobExpression}; kwargs...)
+    _refuse_positional_duplicate("ThinCrabCavitySpec", :frequency, kwargs)
+    return ThinCrabCavitySpec(; frequency=frequency, kwargs...)
+end
+
+# The UNTYPED parametric form: `T` is the promotion of the named numeric
+# parameters over a Float64 floor (`_linear_map_eltype`, src/elements/linear_maps.jl;
+# the U9-6 rule of the linear maps), never `typeof(float(frequency))` alone, which
+# narrowed Float64 strengths to a Float32 frequency (fix D, 2026-10-16). The typed
+# method below stores it. The count is checked first (stage 1), and a count
+# spelled as another integer type is re-dispatched as the Int, so `Val(N)` and
+# the stored `N` are one value and one type on every route.
 function (::Type{ThinCrabCavitySpec{N}})(frequency::Union{Real,AbstractKnobExpression};
                                          strengthX=(),
                                          strengthY=(),
                                          phase=(),
                                          numeric_type=nothing,
                                          kwargs...) where {N}
+    who = "ThinCrabCavitySpec{$(repr(N))}"
+    _refuse_positional_duplicate(who, :frequency, kwargs)
+    n = _crab_harmonic_count(who, _crab_parameter_count(who, N, kwargs), (; strengthX, strengthY, phase, kwargs...))
+    n === N || return ThinCrabCavitySpec{n}(frequency; strengthX=strengthX, strengthY=strengthY, phase=phase,
+                                            numeric_type=numeric_type, _crab_without_N(kwargs)...)
     T = something(numeric_type, _linear_map_eltype(frequency, strengthX, strengthY, phase))
     # The untyped form stores no `numeric_type` (`_floor_form`): its promotion
     # is re-derived from the stored values at every compile, so a complex or
     # dual strength placed later still widens the cavity.
     return _floor_form(ThinCrabCavitySpec{N,T}(frequency; strengthX=strengthX, strengthY=strengthY,
-                                               phase=phase, kwargs...), numeric_type)
+                                               phase=phase, _crab_without_N(kwargs)...), numeric_type)
 end
 
-# The TYPED form (no docstring here either, U6-1): `T` as given, so
+# The TYPED form, the builder every spelling reaches: `T` as given, so
 # `ThinCrabCavitySpec{N,Float32}` is the deliberate Float32 cavity, as
-# `LumpedRadSpec{Float32}` and `XYCouplingSpec{Float32}` are for their kinds.
+# `LumpedRadSpec{Float32}` and `XYCouplingSpec{Float32}` are for their kinds. A
+# `numeric_type` keyword that reached it is checked against `T` by
+# `_stamp_numeric_type!` (stage 1).
 function (::Type{ThinCrabCavitySpec{N,T}})(frequency::Union{Real,AbstractKnobExpression};
                                            strengthX=(),
                                            strengthY=(),
@@ -105,6 +275,13 @@ function (::Type{ThinCrabCavitySpec{N,T}})(frequency::Union{Real,AbstractKnobExp
                                            strength_noise=(),
                                            tracking_method=Symplectic6DMap(),
                                            kwargs...) where {N,T}
+    who = "ThinCrabCavitySpec{$(repr(N)),$(T)}"
+    _refuse_positional_duplicate(who, :frequency, kwargs)
+    n = _crab_harmonic_count(who, _crab_parameter_count(who, N, kwargs),
+                             (; strengthX, strengthY, phase, phase_noise, strength_noise))
+    n === N || return ThinCrabCavitySpec{n,T}(frequency; strengthX=strengthX, strengthY=strengthY, phase=phase,
+                                              phase_noise=phase_noise, strength_noise=strength_noise,
+                                              tracking_method=tracking_method, _crab_without_N(kwargs)...)
     # A knob expression for the frequency is validated at compile, when it
     # resolves: `ThinCrabCavity(spec, ...)` runs `_validate_crab_frequency`
     # on the resolved value (design D10).
@@ -119,10 +296,14 @@ function (::Type{ThinCrabCavitySpec{N,T}})(frequency::Union{Real,AbstractKnobExp
             phase_noise=_rule_tuple(Val(N), phase_noise, :phase_noise),
             strength_noise=_rule_tuple(Val(N), strength_noise, :strength_noise),
             tracking_method=tracking_method,
-            kwargs...,
+            _crab_without_N(kwargs)...,
         ), T),
     )
 end
+
+# The keyword-frequency parametric spellings (stage 1): `frequency` by keyword.
+(::Type{ThinCrabCavitySpec{N}})(; frequency, kwargs...) where {N} = ThinCrabCavitySpec{N}(frequency; kwargs...)
+(::Type{ThinCrabCavitySpec{N,T}})(; frequency, kwargs...) where {N,T} = ThinCrabCavitySpec{N,T}(frequency; kwargs...)
 
 # `T<:Number` rather than `T<:AbstractFloat`: a dual number is `<:Real` and a
 # truncated power series is `<:Number`, so the tighter bound refuses a parameter
@@ -185,11 +366,17 @@ function ThinCrabCavity{N}(frequency::Real;
 end
 
 function ThinCrabCavity(spec::ElementSpec{:thin_crab_cavity}, method::AbstractTrackingMethod=tracking_method(spec))
-    N = param(spec, :N)
-    frequency = param(spec, :frequency)
-    strengthX = param(spec, :strengthX)
-    strengthY = param(spec, :strengthY)
-    phase = param(spec, :phase)
+    # Every key through the schema (stage 1; F-93's rule of `_declared_param`):
+    # the flexible form never infers, so a raw spec without `N` or `frequency` is
+    # refused by name (it died with `KeyError` until then), its count is held to
+    # the friendly forms' own predicate (`_crab_count`), and an omitted harmonic
+    # tuple takes its declared default `()`, the zero fill below, as the noise
+    # keys already did (`_turn_modulation_wrap`).
+    N = _crab_spec_count(spec)
+    frequency = _declared_param(spec, :frequency)
+    strengthX = _declared_param(spec, :strengthX)
+    strengthY = _declared_param(spec, :strengthY)
+    phase = _declared_param(spec, :phase)
     # `numeric_type(spec)`, the one rule of every kind: the stored type of the
     # typed form (the untyped friendly form stores its Float64-floor promotion
     # too), else the Float64-floor promotion of a raw spec's parameters, so a
@@ -270,6 +457,13 @@ function _harmonic_tuple(::Val{N}, values, ::Type{T}) where {N,T}
     return ntuple(i -> _as_number_or_expression(T, values[i]), N)
 end
 
+# The refusal of a noise keyword that is not a collection (the bare `nothing`
+# among them), one sentence for `_rule_tuple`, where the count is known, and for
+# `_crab_harmonic_count`, where nothing determined it ("a tuple or vector of one
+# entry per harmonic"); the rule catalogue is derived (`_turn_rule_names()`).
+_rule_collection_refusal(parameter::Symbol, count_text::AbstractString, values) =
+    "$(parameter) must be $(count_text), each nothing or a rule ($(_turn_rule_names())); got a $(typeof(values))"
+
 # Defined here, above the `@element_spec` block, for the same reason
 # `_harmonic_tuple` is: the block constructs the example at include time
 # through the friendly constructor, which calls both.
@@ -291,8 +485,7 @@ at compile. The rule machinery itself lives in
 """
 function _rule_tuple(::Val{N}, values, parameter::Symbol) where {N}
     values isa Union{Tuple,AbstractVector} || throw(ArgumentError(
-        "$(parameter) must be a tuple of $(N) entries, each nothing or a rule " *
-        "($(_turn_rule_names())); got a $(typeof(values))"))
+        _rule_collection_refusal(parameter, "a tuple of $(N) entries", values)))
     if length(values) == 0
         return ntuple(_ -> nothing, N)
     end
@@ -323,7 +516,7 @@ _is_turn_rule(entry) = entry === nothing || entry isa AbstractTurnRule
     contracts = [ElementTrackingBackendConsistencyContract]
     analyses = [TwissDispersionAnalysis]
     parameters = (
-        N=ParamMeta(type=Integer, required=true, meaning="maximum harmonic count encoded by ThinCrabCavitySpec{N} (and by the explicitly typed ThinCrabCavitySpec{N,T})"),
+        N=ParamMeta(type=Integer, required=true, meaning="harmonic count, a non-negative Integer other than Bool, stored as an Int by every friendly form: inferred from the lengths of the nonempty strengthX, strengthY, phase, phase_noise and strength_noise collections when not given, or given as N = n or as the parameter of ThinCrabCavitySpec{N} and ThinCrabCavitySpec{N,T}; required on the flexible ElementSpec{:thin_crab_cavity} form, which never infers it; N = 0 is the identity cavity"),
         frequency=ParamMeta(type=Real, required=true, unit="Hz", meaning="RF frequency"),
         strengthX=ParamMeta(type=Tuple{Vararg{Real}}, default=(), meaning="horizontal kick strength tuple of length N"),
         strengthY=ParamMeta(type=Tuple{Vararg{Real}}, default=(), meaning="vertical kick strength tuple of length N"),
@@ -333,8 +526,8 @@ _is_turn_rule(entry) = entry === nothing || entry isa AbstractTurnRule
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=Symplectic6DMap(), meaning="per-element tracking method"),
         _PLACEMENT_PARAMS...,
     )
-    example = ThinCrabCavitySpec{2}(1.0e8; strengthX=(1.0, 0.5), strengthY=(0.25, 0.125), phase=(0.0, 0.1))
-    construction_help = "Friendly constructor: ThinCrabCavitySpec{N}(frequency; strengthX, strengthY, phase, phase_noise, strength_noise, tracking_method=Symplectic6DMap(), kwargs...), or ThinCrabCavitySpec{N,T}(frequency; ...) with an explicit element type T. Equivalent flexible form: ElementSpec{:thin_crab_cavity}(; N=N, frequency=frequency, strengthX=strengthX, strengthY=strengthY, phase=phase, phase_noise=phase_noise, strength_noise=strength_noise, tracking_method=tracking_method, kwargs...). Harmonic tuples must have length N; omitted tuples are filled with zeros. Numeric type: without T the element type is the promotion of frequency, strengthX, strengthY and phase over a Float64 floor (integers and Float32 land on Float64, a dual or complex parameter widens the cavity, nothing is narrowed), stored as numeric_type and compiled as numeric_type(spec), the one rule of every kind; ThinCrabCavitySpec{N,Float32}(frequency; ...) (or numeric_type=Float32 by keyword) is the Float32 cavity; a beam whose element type differs from the cavity's is refused by name when a task compiles the line (build the cavity in the beam's type or the beam in the cavity's). Turn-by-turn modulation: phase_noise and strength_noise are per-harmonic tuples of length N whose entries are nothing (inactive, the default when the keyword is omitted or ()) or a rule, WhiteNoise(sigma; rng_id), PinkNoise(sigma; rng_id, octaves), TurnTable(offsets; name) or SpectralNoise(sigma, band, spectrum; rng_id, turns), which resolves to a TurnTable when the line compiles; the rule's realised per-turn value is applied once per turn by the TurnModulated wrap that compile_runtime builds, never by the kernel: an offset in rad added to the phase for phase_noise; for strength_noise a dimensionless relative factor d scaling both planes of its harmonic, strengthX[i] (1 + d) and strengthY[i] (1 + d) -- one voltage driver per cavity, so a WhiteNoise sigma is the relative rms itself and a TurnTable holds relative factors (relative, 2026-10-15). The whole keyword must be a tuple or vector of N entries or (): a bare nothing (the RF cavity's scalar spelling of inactive) is refused at construction and at compile, not read as all-inactive; a PinkNoise on a cavity with more than 32 harmonics is refused at compile (the pink stride of the counter-RNG keying). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel."
+    example = ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(1.0, 0.5), strengthY=(0.25, 0.125), phase=(0.0, 0.1))
+    construction_help = "Friendly constructor, canonical form: ThinCrabCavitySpec(; frequency, strengthX, strengthY, phase, phase_noise, strength_noise, tracking_method=Symplectic6DMap(), N, numeric_type, kwargs...). The harmonic count N is inferred from every nonempty strengthX, strengthY, phase, phase_noise and strength_noise collection (tuple or vector) given; their lengths must agree, and agree with N when N is given; omitted or empty collections are filled with zeros (strengths, phases) or nothing (noise); when no collection determines the count N is required (a scalar frequency never determines it; N = 0 is the identity cavity); N is a non-negative integer, not a Bool or a float, stored as an Int. Conveniences reaching the same builder: ThinCrabCavitySpec(frequency; ...), ThinCrabCavitySpec{N}(frequency; ...) or ThinCrabCavitySpec{N}(; frequency, ...), and ThinCrabCavitySpec{N,T}(frequency; ...) or ThinCrabCavitySpec{N,T}(; frequency, ...) with an explicit element type T; a frequency given positionally and by keyword, an N keyword unequal to the {N} parameter and a numeric_type keyword unequal to T are refused by name. Equivalent flexible form: ElementSpec{:thin_crab_cavity}(; N=N, frequency=frequency, strengthX=strengthX, strengthY=strengthY, phase=phase, phase_noise=phase_noise, strength_noise=strength_noise, tracking_method=tracking_method, kwargs...), which never infers: N and frequency are required there (refused by name at compile when absent) and an omitted harmonic tuple takes its declared default () and the zero fill. Numeric type: without T the element type is the promotion of frequency, strengthX, strengthY and phase over a Float64 floor (integers and Float32 land on Float64, a dual or complex parameter widens the cavity, nothing is narrowed), stored as numeric_type and compiled as numeric_type(spec), the one rule of every kind; ThinCrabCavitySpec{N,Float32}(frequency; ...) (or numeric_type=Float32 by keyword) is the Float32 cavity; a beam whose element type differs from the cavity's is refused by name when a task compiles the line (build the cavity in the beam's type or the beam in the cavity's). Turn-by-turn modulation: phase_noise and strength_noise are per-harmonic tuples of length N whose entries are nothing (inactive, the default when the keyword is omitted or ()) or a rule, WhiteNoise(sigma; rng_id), PinkNoise(sigma; rng_id, octaves), TurnTable(offsets; name) or SpectralNoise(sigma, band, spectrum; rng_id, turns), which resolves to a TurnTable when the line compiles; the rule's realised per-turn value is applied once per turn by the TurnModulated wrap that compile_runtime builds, never by the kernel: an offset in rad added to the phase for phase_noise; for strength_noise a dimensionless relative factor d scaling both planes of its harmonic, strengthX[i] (1 + d) and strengthY[i] (1 + d) -- one voltage driver per cavity, so a WhiteNoise sigma is the relative rms itself and a TurnTable holds relative factors (relative, 2026-10-15). The whole keyword must be a tuple or vector of N entries or (): a bare nothing (the RF cavity's scalar spelling of inactive) is refused at construction and at compile, not read as all-inactive; a PinkNoise on a cavity with more than 32 harmonics is refused at compile (the pink stride of the counter-RNG keying). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel."
 end
 
 @inline function _cavity_get(cavity, row::Integer, harmonic::Integer)
@@ -352,7 +545,7 @@ end
 end
 
 @inline function _spec_cavity_get(spec::ElementSpec{:thin_crab_cavity}, row::Integer, harmonic::Integer)
-    N = param(spec, :N)
+    N = _crab_spec_count(spec)
     (1 <= harmonic <= N) || throw(BoundsError(spec, (row, harmonic)))
     if row == 1
         return param(spec, :strengthX)[harmonic]
@@ -543,7 +736,7 @@ one id shared by every entry of one cavity is reported once (the slots keep
 the draws independent) and does not warn; the same id on two cavities does.
 """
 function _turn_rule_values(spec::ElementSpec{:thin_crab_cavity})
-    N = Int(param(spec, :N))
+    N = _crab_spec_count(spec)
     values = Any[]
     for key in (:phase_noise, :strength_noise)
         append!(values, _rule_tuple(Val(N), getparam(spec, key, ()), key))

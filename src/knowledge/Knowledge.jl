@@ -800,6 +800,7 @@ Validation checklist:
 - declare every parameter's value class, `ParamMeta(; type=Real, ...)` (R8d, batch B, 2026-11-26): `Real` for a number that may be a knob expression, `Integer` for a count, `Bool`, `Symbol` for an enum, `AbstractString`, `Type`, `AbstractTrackingMethod`, `Tuple{Vararg{Real}}` for a strength or optics tuple, `Union{Nothing, T}` where the stored value may be `nothing`, an object type for a rule or a record, `Any` only for a deliberately polymorphic parameter; the validator refuses an undeclared one and holds the default, the alternatives and the example's stored value to the declaration, the snapshot codec coerces by it, and `element_help` prints it;
 - declare `rng_consumer = :class` on a kind whose schema declares `rng_id`, and only on such a kind (`validate_element_metadata` holds the equivalence): the flexible form `ElementSpec{kind}(params)` -- the snapshot reader's, the knob resolve's and the override routes' way in -- claims an explicit id under that class in the process registry, as the friendly constructor's `claim_rng_id!` does (R8b, 2026-11-26); the kind's own stored id (auto-assigned for `rng_id = 0`) passes every rebuild silently;
 - the class form `MyElementSpec(template; name, kwargs...)` is installed by the registration itself on a type `friendly_constructor` (R11, 2026-11-26; `_install_class_form!`, `_derive_spec`): keep the all-keyword form accepting every key the kind stores, which the suite's registry-derived tripwire (a no-change derivation of the `example` equals it up to the name) checks for every kind;
+- the canonical surface is the all-keyword form `MyElementSpec(; all physics keywords...)` (stage 1 of `docs/design/api_reference_and_task_interfaces.md`): a positional convenience `MyElementSpec(x; ...)` forwards to the same builder as the keyword `name_of_x = x` and refuses a keyword of the same name beside it (`_refuse_positional_duplicate`), an exclusivity the keyword form enforces holds on the positional route too, and the typed form `MyElementSpec{T}(...)` refuses an unequal `numeric_type` keyword (`_typed_spec_params` and `_stamp_numeric_type!` do it); the suite's "Element constructors: every friendly constructor's keyword, typed, positional and template spellings ..." testset derives the positional conveniences from the methods and checks every kind;
 - run `validate_element_metadata()`;
 - run `element_help(MyElementSpec)` and `element_help(:my_element)`;
 - smoke-test execution through `TrackingTask`.
@@ -957,12 +958,55 @@ constructor builds in. Integers, Bools, Symbols, strings, rule objects and knob
 expressions are stored untouched (an integer count stays a count; `L = 1`
 compiles to `T(1)`); a dual or complex value is stored as given and converts
 at compile only when `T` can hold it, so the typed form is the precision the
-caller spelled, never a promotion.
+caller spelled, never a promotion. A `numeric_type` keyword that reached the
+typed form must be `T` itself (`_refuse_numeric_type_conflict`): the type
+parameter and the keyword are two spellings of one request, and an unequal pair
+is refused by name instead of letting either win silently.
 """
 function _typed_spec_params(::Type{T}; kwargs...) where {T}
+    _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))
     params = Dict{Symbol,Any}(Symbol(k) => _as_numeric_type(T, v, Symbol(k)) for (k, v) in pairs(kwargs))
     params[:numeric_type] = T
     return params
+end
+
+"""
+    _refuse_numeric_type_conflict(T, given)
+
+A typed friendly form `Spec{T}(...)` means `Spec(...; numeric_type = T)` (stage 1
+of `docs/design/api_reference_and_task_interfaces.md`): a `numeric_type` keyword
+beside the type parameter is accepted when it is `T` itself (splatting a typed
+spec's stored parameters back into its typed form round trips) or `nothing` (not
+given), and refused by name otherwise. Until stage 1 the pair was resolved
+silently and in opposite directions: `ThinRFCavitySpec{Float32}(; ...,
+numeric_type = Float64)` built a Float64 cavity while every other kind's typed
+form kept `T`. Called by the two entries every typed form stores through,
+`_typed_spec_params` and `_stamp_numeric_type!`.
+"""
+function _refuse_numeric_type_conflict(::Type{T}, given) where {T}
+    (given === nothing || given === T) && return nothing
+    throw(ArgumentError(
+        "numeric_type = $(given) was given to a typed form whose type parameter is $(T): give the type " *
+        "once, as the parameter (Spec{$(T)}(...)) or as the keyword (Spec(...; numeric_type = $(given))), " *
+        "not both"))
+end
+
+"""
+    _refuse_positional_duplicate(who, key, kwargs)
+
+A positional convenience `F(x; kwargs...)` means `F(; key = x, kwargs...)`
+(stage 1 of `docs/design/api_reference_and_task_interfaces.md`): a keyword of the
+same name beside the positional argument is a second spelling of one value,
+refused by name, the constructor's spelling `who` and the key named. Until stage
+1 the keyword silently won on every positional family (the Lorentz boosts' angle,
+the thin RF, accelerating and crab cavities' frequency), and on the crab cavity
+it skipped the frequency's validation and its conversion to the element type.
+"""
+function _refuse_positional_duplicate(who::AbstractString, key::Symbol, kwargs)
+    haskey(kwargs, key) && throw(ArgumentError(
+        "$(who): $(key) was given positionally and as a keyword; give it once, positionally or as " *
+        "`$(key) = ...`"))
+    return nothing
 end
 
 """
@@ -1077,11 +1121,15 @@ _float_or_expression(x) = x isa AbstractKnobExpression ? x : float(x)
 `numeric_type = T` written into the stored parameters of a typed form that
 converted its values to `T` by hand (the linear maps, `Linear6DSpec`, the
 chromaticity kick, the strong beams, the radiation element, the crab cavity):
-the same stored type `_typed_spec_params` writes, over any `numeric_type`
-keyword that reached the typed form.
+the same stored type `_typed_spec_params` writes. A `numeric_type` keyword that
+reached the typed form and was stored among `params` must be `T` itself
+(`_refuse_numeric_type_conflict`); until stage 1 it was overwritten silently.
 """
-_stamp_numeric_type!(params::Dict{Symbol,Any}, ::Type{T}) where {T} =
-    (params[:numeric_type] = T; params)
+function _stamp_numeric_type!(params::Dict{Symbol,Any}, ::Type{T}) where {T}
+    _refuse_numeric_type_conflict(T, get(params, :numeric_type, nothing))
+    params[:numeric_type] = T
+    return params
+end
 
 """
     _floor_form(spec, requested) -> spec

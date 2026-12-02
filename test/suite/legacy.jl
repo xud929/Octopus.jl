@@ -21122,7 +21122,8 @@ end
     @test Octopus._lattice_params_numeric_type(Dict{Symbol,Any}(:L => big"0.5")) === BigFloat
     @test Octopus._lattice_params_numeric_type(Octopus.params(DriftSpec(L=0.5))) === Octopus.numeric_type(DriftSpec(L=0.5))
     # The remedy is the keyword route every kind accepts, never `Name{T}(...)`:
-    # `ThinCrabCavitySpec{Float32}(f)` binds the harmonic count N and dies.
+    # `ThinCrabCavitySpec{Float32}(f)` reads Float32 as the harmonic count N and
+    # is refused by name (stage 1 of the API migration).
     let m = msg(() -> Lattice("C"; line=BeamLine("C", Octopus.element_meta(:thin_crab_cavity).example), eltype=Float32))
         @test occursin("(thin_crab_cavity) compiles in Float64", m) && occursin("ThinCrabCavitySpec(...; numeric_type = Float32)", m) &&
               !occursin("ThinCrabCavitySpec{Float32}", m)
