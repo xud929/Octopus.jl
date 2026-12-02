@@ -478,7 +478,7 @@ reference itself is stored: the element keeps the flat `beta0`/`gamma0` (and
 the derived `strength`), so nothing downstream changes. On the pass-through,
 `e0`, `mc2` or `charge` given without `voltage` is refused by name
 (`_check_voltage_route_keywords`) rather than ignored. `ReferenceParticle`
-lives in `src/lattice/Lattice.jl`, included after the elements, hence the `isa`
+lives in `src/beam/reference.jl`, included after the elements, hence the `isa`
 here rather than a dispatch.
 """
 function _fold_reference(source::AbstractString, reference, voltage;

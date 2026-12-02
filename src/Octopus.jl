@@ -92,11 +92,19 @@ include("track/longitudinal.jl")
 # Element specs, runtime maps, and element-local tracking implementations.
 include("elements/Elements.jl")
 
+# The reference particle, then the beam that holds one (API migration stage 4,
+# ruling 18 of docs/design/api_reference_and_task_interfaces.md): the order
+# reads reference, Beam, Lattice, the lattice records holding a reference too
+# and naming `Beam` in no signature.
+include("beam/reference.jl")
+# Particle/beam representations and backend tracking kernels.
+include("beam/Beam.jl")
+
 # The machine description (design note docs/design/machine_description.md):
 # the `Lattice` record with its `ReferenceParticle`, the `Machine` namespace
 # of lattices, the derived lattice (`with_overrides`), the TOML snapshot's
 # writer and reader, and the `@elements` block macro. Records over the line layer,
-# not Core Objects; after the elements they wrap, before the beam, the
+# not Core Objects; after the elements they wrap and the beam, before the
 # one-turn-matrix helper and the tasks, which accept them.
 include("lattice/Lattice.jl")
 include("lattice/Machine.jl")
@@ -111,9 +119,6 @@ include("lattice/elements_macro.jl")
 # followed by native Julia emission; no external accelerator-code dependency.
 include("lattice/madx_parser.jl")
 include("lattice/madx_translate.jl")
-
-# Particle/beam representations and backend tracking kernels.
-include("beam/Beam.jl")
 
 # The aperture is an element, but it is the only one that owns beam-scale
 # storage: its loss record is sized by particle count and allocated on the

@@ -76,7 +76,9 @@ submodules. Every directory under `src/` has a bullet below; the suite checks.
 - `src/tasks/`: workflow composition and execution; `strongstrong/` holds the
   solvers and the configuration validator.
 - `src/constants/`: shared physical constants, units documented.
-- `src/beam/`: `BeamParams`, `Phase6DRep`, `Beam`, accessors, statistics.
+- `src/beam/`: `ReferenceParticle` (`reference.jl`, defined before `Beam` so the
+  include order reads reference, Beam, Lattice; API migration stage 4),
+  `BeamParams`, `Phase6DRep`, `Beam`, accessors, statistics.
 - `src/knobs/`: the knob system; design note `docs/knob_control.md`.
 - `src/lattice/`: the machine description's records over the line layer:
   `Lattice` (a top-level `BeamLine` with its entrance `ReferenceParticle`,
