@@ -93,14 +93,14 @@ end
 
 function clone_beam(beam, ::Type{CPUThreadsBackend})
     rep = Phase6DRep((copy(a) for a in coordinate_arrays(beam.rep))...)
-    return Beam{CPUThreadsBackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CPUThreadsBackend)
 end
 
 function clone_beam(beam, ::Type{CUDABackend})
     Octopus._HAS_CUDA && Octopus.CUDA.functional(false) ||
         error("OCTOPUS_SPECTRAL_COMPARE_BACKEND=cuda requested, but CUDA is not functional")
     rep = Phase6DRep((Octopus.CUDA.CuArray(copy(a)) for a in coordinate_arrays(beam.rep))...)
-    return Beam{CUDABackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CUDABackend)
 end
 
 function clone_pair(base1, base2, backend)

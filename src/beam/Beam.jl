@@ -24,16 +24,24 @@ end
     BeamParams(; charge=0, mc2=0, E0=0, r0=0, npart=0)
     BeamParams{T}(; charge=0, mc2=0, E0=0, r0=0, npart=0)
 
-Physical beam parameters: `charge` in units of the elementary charge, `mc2` the
-rest energy and `E0` the reference total energy in eV, `r0` the classical
-radius in m, `npart` the represented particle count (a float: the population a
-macro-particle set stands for). Any keyword may be omitted; its default is zero.
-This is the runtime record; built through [`Beam`](@ref), `r0` is never an
-input but derived from the rest energy as `RE * ME0 / mc2` (R3 of
+The five physical values of a beam in one number type: `charge` in units of the
+elementary charge, `mc2` the rest energy and `E0` the reference total energy in
+eV, `r0` the classical radius in m, `npart` the represented particle count (a
+float: the population a macro-particle set stands for). Any keyword may be
+omitted; its default is zero.
+
+Since API migration stage 4 this is no field of [`Beam`](@ref) and no second
+record: a beam holds its [`ReferenceParticle`](@ref) (`beam.reference`) and its
+population (`beam.npart`), and the deprecated `beam.params` returns this type
+as a view derived from them in the beam's coordinate type `T` -- `T(x)` of the
+reference's `charge`, `mc2`, `E0` and `r0` and `T(npart)`, zeros but `npart`
+for a coordinate-only beam, exactly the values the stored record held -- with
+one warning per process naming `beam.reference` and `beam.npart`. The
+constructors stay for compatibility. Through a beam `r0` is never an input but
+derived from the rest energy as `RE * ME0 / mc2` (R3 of
 `docs/design/machine_description_followups.md`, 2026-11-26: the value every
-script used to type), or taken from the beam's `ReferenceParticle`, which
-derives it the same way; this constructor keeps the field free for runtime
-fixtures (a synthetic kick scale in a test).
+script used to type), which the reference carries; a synthetic kick scale
+belongs on the solver (`kbb1 =`, `kbb2 =`), over a coordinate-only beam.
 The untyped form stores the keywords in the type they promote to over a
 `Float64` floor and never narrows (`BeamParams(charge=1, E0=275e9)` is a
 `BeamParams{Float64}`, the precision rule every element kind follows); the typed
@@ -588,47 +596,173 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
 	)
 end
 
-"""
-    Beam
+# The record's constructor token: a `Beam` is built only through
+# `_beam_record`, so no positional constructor stands beside the keyword forms
+# (API migration stage 4 removed `Beam{B,P,R}(params, rep[, ...])`).
+struct _BeamRecord end
 
-Runtime beam container pairing physical `BeamParams` with a phase-space
-representation and an execution backend tag.
 """
-struct Beam{BTAG <: AbstractExecutionBackend, BPAR <: BeamParams, REP<:AbstractPhaseRep}
-	params::BPAR
-	rep::REP
-	# The ReferenceParticle the beam was built from, numeric (a knob-given
-	# energy is resolved at construction), or `nothing` for the flat keywords
-	# and the positional form (R3 to R5 of
-	# docs/design/machine_description_followups.md, 2026-11-26); read by the
-	# strong-strong preflight's `npart` rule and never by a kernel.
-	reference::Union{Nothing,ReferenceParticle{Float64}}
-	# Whether `npart` was given (`true`) or defaulted to the macro-particle
-	# count (`false`), for the same rule: a reference-built beam without it is
-	# refused when its kick scale would be derived, a flat one warns once per
-	# task. The positional form records `true`: its caller built the
-	# `BeamParams` itself.
-	npart_given::Bool
-	# The WHOLE beam's macroparticle count: `length(rep)` for a beam one
-	# process holds, and under a multi-process policy the count every rank's
-	# shard was cut from (`Beam(n_global, policy::MultiProcessExecutionPolicy, ...)`),
-	# the same on every rank. Read by the strong beams' derived luminosity
-	# scale `klum = npart * npart_weak / n_macro` (design
-	# docs/design/strong_beam_element.md, S8), which must divide by the beam
-	# the macroparticles represent, not by this rank's share of it.
-	n_global::Int
+    Beam{BTAG,REP}
+
+The runtime beam: the phase-space representation `rep` (this process's
+particles) on the execution backend `BTAG`, with ONE physical record (API
+migration stage 4, `docs/design/api_reference_and_task_interfaces.md`):
+
+- `reference`: the numeric [`ReferenceParticle`](@ref) of the beam -- the one
+  given as `reference = ...`, or the one the flat `charge`, `mc2` and `E0`
+  build -- or `nothing` for a coordinate-only beam;
+- `npart`: the physical population the macroparticles stand for, `Float64` as
+  given or the whole beam's macroparticle count, and `npart_given`, whether it
+  was given;
+- `n_global`: the WHOLE beam's macroparticle count (`length(rep)` is this
+  rank's share under a multi-process policy, the same on every rank);
+- `reference_spelling`: `:reference`, `:flat` or `:none`, which keeps each
+  spelling's derived-scale admission (R5): a defaulted `npart` is refused for
+  `:reference`, warned once for `:flat`, and a coordinate-only beam has no
+  physical factor to derive from.
+
+The record is mutable so that the beam's reference can advance together with
+its coordinates' normalization at a completed boundary of an execution (stage
+6 of the migration); `rep`, `npart`, `npart_given`, `n_global` and
+`reference_spelling` are constant, and a bare `beam.reference = x` is refused
+by name. `beam.params`, the record's form before stage 4, is a deprecated
+view derived from these fields: a [`BeamParams`](@ref) in the coordinate type.
+Build a beam with `Beam(N, policy_or_backend, FloatT; ...)` (drawn), the
+no-count grid form, or `Beam(rep, backend; reference, npart)` over an
+existing representation.
+"""
+mutable struct Beam{BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep}
+    const rep::REP
+    reference::Union{Nothing,ReferenceParticle{Float64}}
+    const npart::Float64
+    const npart_given::Bool
+    const n_global::Int
+    const reference_spelling::Symbol
+    Beam{BTAG,REP}(::_BeamRecord, rep::REP, reference::Union{Nothing,ReferenceParticle{Float64}},
+                   npart::Float64, npart_given::Bool, n_global::Int,
+                   reference_spelling::Symbol) where {BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep} =
+        new{BTAG,REP}(rep, reference, npart, npart_given, n_global, reference_spelling)
 end
 
-# The two-field form every caller before 2026-11-26 wrote (the validation
-# scripts and the suite hold a few): no reference, `npart` taken as given.
-Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP) where {BTAG,BPAR,REP} =
-    Beam{BTAG,BPAR,REP}(params, rep, nothing, true)
-# The four-field form: a beam one process holds whole, so the representation's
-# length is the whole beam's count. The shard copy
-# (`_shard_initialized_beam`) is the one construction that passes the count
-# explicitly, because its representation is this rank's slice.
-Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP, reference, npart_given::Bool) where {BTAG,BPAR,REP} =
-    Beam{BTAG,BPAR,REP}(params, rep, reference, npart_given, length(rep))
+# The one funnel every Beam passes (API migration stage 4, plan 2.2): the
+# Gaussian, uniform and grid constructors, the adopting constructor and the
+# backend copy (the shard copy included). The spelling agrees with the
+# reference by construction; a disagreement is an internal error.
+function _beam_record(::Type{BTAG}, rep::Phase6DRep, reference::Union{Nothing,ReferenceParticle{Float64}},
+                      npart::Float64, npart_given::Bool, n_global::Int,
+                      spelling::Symbol) where {BTAG<:AbstractExecutionBackend}
+    (spelling in (:reference, :flat, :none) && (spelling === :none) == (reference === nothing)) ||
+        throw(ArgumentError("Beam: the reference spelling $(repr(spelling)) disagrees with the reference " *
+                            "$(repr(reference)) (an internal error)"))
+    return Beam{BTAG,typeof(rep)}(_BeamRecord(), rep, reference, npart, npart_given, n_global, spelling)
+end
+
+# `beam.params` is the deprecated derived view (API migration stage 4, ruling
+# 12): one visible warning per process naming the replacements, silent in the
+# validators' scope (`_silence_deprecations`), and no property name, so
+# `hasproperty(beam, :params)` is false. Every other property is a field.
+Base.getproperty(beam::Beam, s::Symbol) = s === :params ? _beam_params_view(beam) : getfield(beam, s)
+Base.propertynames(::Beam, private::Bool=false) = fieldnames(Beam)
+function _beam_params_view(beam::Beam)
+    _deprecated(:Beam_params)
+    return _beam_scalars(beam)
+end
+# A bare assignment of the reference is refused by name: the reference changes
+# only together with the coordinates' normalization (stage 6), and nothing in
+# stage 4 changes it. The constant fields refuse assignment themselves.
+function Base.setproperty!(beam::Beam, s::Symbol, x)
+    s === :reference && throw(ArgumentError(
+        "a Beam's reference changes only together with its coordinates' normalization, at a completed " *
+        "boundary of an execution (API migration stage 6, docs/design/api_reference_and_task_interfaces.md), " *
+        "so `beam.reference = ...` is refused; to track another species or energy, construct another Beam " *
+        "(Beam(N, policy, T; reference = ...), or Beam(rep, backend; reference = ...) over these coordinates)"))
+    return setfield!(beam, s, x)
+end
+
+# The beam's five physical scalars in its coordinate type `T`, the values every
+# consumer of the physical record reads (the strong-strong and weak-strong
+# scale formulas, their admissions, the contracts), derived at each read from
+# the one record (API migration stage 4, plan 2.3): `T(reference.charge)`,
+# `T(reference.mc2)`, `T(reference.E0)`, `T(reference.r0)` and `T(npart)`,
+# zeros but `T(npart)` for a coordinate-only beam. These are exactly the
+# values the stored `BeamParams{T}` held before stage 4 for every spelling:
+# the flat numbers now pass through the reference's `Float64` first, which
+# moves none that is a Float64, a Float32 or an integer below 2^53 (the 4B-0
+# census found no input whose two roundings differ). Each consumer keeps its
+# own arithmetic on these: the strong-strong scales in `T`, the weak-strong
+# factors as `Float64(T(x))` (the Float32 witness of
+# test/suite/beam_reference.jl pins the difference from reading
+# `reference.E0` directly). An isbits value: nothing stored, nothing allocated.
+function _beam_scalars(beam::Beam)
+    T = eltype(beam.rep.x)
+    r = beam.reference
+    r === nothing && return BeamParams{T}(zero(T), zero(T), zero(T), zero(T), T(beam.npart))
+    return BeamParams{T}(T(r.charge), T(r.mc2), T(r.E0), T(r.r0), T(beam.npart))
+end
+
+# The representation's storage must be the backend tag's: host arrays for
+# `CPUThreadsBackend`, CUDA arrays for `CUDABackend` (`_infer_backend` also
+# refuses a representation that mixes the two).
+function _check_rep_backend(rep::Phase6DRep, ::Type{BTAG}, who::AbstractString) where {BTAG<:AbstractExecutionBackend}
+    stored = _infer_backend(rep)
+    stored === BTAG || throw(ArgumentError(
+        "$(who): the representation's arrays are $(stored === CUDABackend ? "CUDA" : "host") storage, " *
+        "which is $(nameof(stored))'s, not $(nameof(BTAG))'s; give $(nameof(stored)), or move the six " *
+        "arrays to the other storage first"))
+    return nothing
+end
+
+# The backend copy (API migration stage 4, plan 2.5): the same beam over
+# another representation and backend tag, every field carried -- the shard
+# copy, the contracts' CPU and CUDA copies and the validation scripts' clones.
+# Internal: the public spelling of a beam over an existing representation is
+# `Beam(rep, backend; reference, npart)`, which takes its physics as keywords.
+function _beam_with_rep(beam::Beam, rep::Phase6DRep, ::Type{BTAG}) where {BTAG<:AbstractExecutionBackend}
+    _check_rep_backend(rep, BTAG, "the beam's backend copy")
+    return _beam_record(BTAG, rep, beam.reference, beam.npart, beam.npart_given, beam.n_global,
+                        beam.reference_spelling)
+end
+
+"""
+    Beam(rep::Phase6DRep, backend_or_policy; reference=nothing, npart=length(rep))
+    Beam(rep::Phase6DRep, backend_or_policy; charge, mc2, E0, npart=length(rep))
+
+Adopt an existing representation as a beam, without drawing anything: `rep`'s
+six arrays become the beam's coordinates as they are (no copy), held whole by
+this process (`n_global = length(rep)`). `backend_or_policy` is
+`CPUThreadsBackend` or `CUDABackend`, or an execution policy whose backend is
+taken; the representation's storage must be that backend's (host or CUDA
+arrays), else the call is refused by name. The physics is given as for the
+count-taking constructor: `reference = ReferenceParticle(...)` or the flat
+`charge`, `mc2` and `E0`, and `npart`, the physical population (default the
+macroparticle count, recorded as not given); with none of them the beam is
+coordinate-only, and a solver that needs physical factors then takes its
+scales explicitly (`kbb1 =`, `kbb2 =`, `luminosity_scale =`; a strong beam's
+`kbb`, `klum`). No distribution, size, optics, cutoff or random-stream
+keyword applies, and none is accepted. A `MultiProcessExecutionPolicy` is
+refused: its beams are built with `Beam(n_global, policy, T; ...)`, which
+keeps each rank's shard of one whole beam. This replaces the positional
+`Beam{B,P,R}(params, rep)` (API migration stage 4, plan 2.5).
+"""
+function Beam(rep::Phase6DRep, backend::Type{BTAG}; kwargs...) where {BTAG<:AbstractExecutionBackend}
+    extra = [k for k in keys(kwargs) if !(k in (:reference, :charge, :mc2, :E0, :npart, :r0))]
+    isempty(extra) || throw(ArgumentError(
+        "Beam(rep, backend) adopts an existing representation and takes only its physics: reference " *
+        "(or charge, mc2 and E0) and npart; " * join(string.(extra), ", ") * " cannot be given: the " *
+        "distribution, size, optics, cutoff and random-stream keywords belong to Beam(N, backend, T; ...), " *
+        "which draws the coordinates"))
+    _check_rep_backend(rep, BTAG, "Beam(rep, $(nameof(BTAG)))")
+    reference, npart, npart_given, spelling = _beam_physics(length(rep); kwargs...)
+    return _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling)
+end
+
+Beam(rep::Phase6DRep, policy::AbstractExecutionPolicy; kwargs...) = Beam(rep, backend_type(policy); kwargs...)
+
+Beam(rep::Phase6DRep, ::MultiProcessExecutionPolicy; kwargs...) = throw(ArgumentError(
+    "Beam(rep, policy): a MultiProcessExecutionPolicy divides one whole beam across its ranks, and an " *
+    "adopted representation is a beam this process holds whole; build the beam with " *
+    "Beam(n_global, policy, T; ...), which draws the whole beam and keeps this rank's shard, or adopt " *
+    "the representation under the policy's CPU backend (CPUThreadsBackend)"))
 
 coordinate_arrays(beam::Beam) = coordinate_arrays(beam.rep)
 coordinate_array(beam::Beam, dim::Integer) = coordinate_array(beam.rep, dim)
@@ -660,7 +794,7 @@ end
          coupling=zeros(4), R=nothing, C=nothing, mode=XY_MODEA,
          eta=zeros(4), zeta=zeros(4), optics=nothing, initial_offset=zeros(6),
          cutoff=5, rng=nothing, seed=nothing, rng_id=0,
-         charge=0, mc2=0, E0=0, npart=N, reference=nothing,
+         reference=nothing, npart=N,    # or the flat charge, mc2 and E0, all three
          sigma=nothing)    # deprecated: emit = sigma .^ 2 ./ beta
 
 Construct a beam with randomized six-dimensional coordinates on either the CPU
@@ -742,39 +876,54 @@ whatever its value, is refused by name, and the beam equals the one the
 flat keywords build, bit for bit under one seed. The bounded distributions
 refuse `optics` as they refuse every other optics keyword. `cutoff` truncates the standard normals at that many
 standard deviations before they are standardized (`Inf` disables it; it must be
-positive). The remaining keywords (`charge`, `mc2`, `E0`, `npart`) build the
-beam's [`BeamParams`](@ref); `npart` defaults to `N`, and the classical radius
-`r0` is DERIVED, `RE * ME0 / mc2` (zero while `mc2` is), never given: `r0 = `
-is refused by name since 2026-11-26 (R3 of
-`docs/design/machine_description_followups.md`; the derived value is bit for
-bit what every script used to type, so a converted script's results do not
-move). `npart` is the one beam-level physical input: when a strong-strong
-task derives its kick scale from the beams (`kbb1`/`kbb2` not given on the
-solver), or a weak-strong line holds a strong beam in its physics form
-(`charge` and `npart` on the element, design S8 of
+positive).
+
+The beam's physics is one record (API migration stage 4; the [`Beam`](@ref)
+type's own docstring lists its fields). `reference = ref`, a
+[`ReferenceParticle`](@ref) (design `docs/design/machine_description.md`,
+D12), gives the species and the energy at once, so the beam's are the
+lattice's and cannot disagree with them; the flat `charge`, `mc2` and `E0`,
+ALL THREE, are the other spelling of the same thing: they build the
+reference, `ReferenceParticle(; charge, mc2, E0)`, and the beam keeps it
+(`beam.reference`, with `beam.reference_spelling` `:reference` or `:flat`).
+Either way the beam is the same bit for bit, its derived scalars included.
+With neither the beam is coordinate-only (`beam.reference === nothing`,
+`:none`): it tracks, and a consumer that needs a physical factor refuses it
+by name unless its scales are given explicitly (`kbb1 =`, `kbb2 =`,
+`luminosity_scale =` on a strong-strong solver, `kbb =`, `klum =` on a strong
+beam). A partial flat set, or a complete one the reference refuses (a zero
+or non-finite charge, a non-positive `mc2`, an `E0` not above `mc2` or not
+finite, a value that is not a number), is refused by name with both remedies;
+until stage 4 it built a record with zeros or invalid numbers in it. Any of
+`charge`, `mc2`, `E0` given beside `reference`, whatever its value, is
+refused by name (drop it, or drop `reference` and give the flat keywords). A
+reference whose energy is a knob expression (R4) is resolved at
+construction -- a beam is a run object, read once -- and the numeric
+reference is kept. The classical radius `r0` is the reference's, `RE * ME0 /
+mc2`, DERIVED and never given: `r0 = ` is refused by name since 2026-11-26
+(R3 of `docs/design/machine_description_followups.md`; the derived value is
+bit for bit what every script used to type).
+
+`npart` is the physical population the macroparticles stand for, kept as
+`Float64` as given (`beam.npart`; default the whole beam's macroparticle
+count, `beam.npart_given` recording which). It is the one beam-level physical
+input: when a strong-strong task derives its kick scale from the beams
+(`kbb1`/`kbb2` not given on the solver), or a weak-strong line holds a strong
+beam in its physics form (`charge` and `npart` on the element, design S8 of
 `docs/design/strong_beam_element.md`: its kick coefficient and luminosity
 scale derived at compile from this beam's `charge`, `r0`, `mc2`, `E0`,
-`npart` and whole macroparticle count, `n_global`), a reference-built beam
-without `npart` is refused by name before the first turn and a flat-keyword
-beam without it warns once (R5), because the default, the macro-particle
-count, makes the force the population's fraction too weak with nothing else
-saying so.
-
-`reference = ref`, a [`ReferenceParticle`](@ref) (design
-`docs/design/machine_description.md`, D12), gives `charge`, `mc2` and `E0` at
-once, so the beam's species and energy are the lattice's and cannot disagree
-with them; the three flat keywords stay accepted without it, and the beam built
-either way is the same bit for bit, `BeamParams` included (the reference's
-values are converted to the coordinate type exactly as the flat ones are). Any
-of `charge`, `mc2`, `E0` given beside `reference`, whatever its value, is
-refused by name before anything is drawn or activated (drop it, or drop
-`reference` and give the flat keywords). `r0` comes with it (the reference
-derives `RE * ME0 / mc2`, R3); `npart` stays a keyword. A reference whose
-energy is a knob expression (R4) is resolved at construction -- a beam is a
-run object, read once -- and the numeric reference is kept on the beam
-(`beam.reference`). Every form of the constructor takes `reference`, the bounded and grid
-forms included; it is a beam-parameter keyword, so it is documented here and
-not in [`beam_initialization_option_schema`](@ref), which enumerates the
+`npart` and whole macroparticle count, `n_global`), a beam built with
+`reference =` and no `npart` is refused by name before the first turn and a
+beam built from the flat keywords without it warns once (R5): the default,
+the macro-particle count, makes the force the population's fraction too weak
+with nothing else saying so. The rule reads `beam.reference_spelling`, so a
+flat beam keeps its warning although it now carries a reference. The
+consumers read the physical values in the coordinate type, `FloatT(x)` of the
+reference and of `npart`, exactly as before stage 4; `beam.params` (a
+deprecated view, [`BeamParams`](@ref)) returns them. Every form of the
+constructor takes `reference`, the bounded and grid forms included; it is a
+beam-parameter keyword, so it is documented here and not in
+[`beam_initialization_option_schema`](@ref), which enumerates the
 distribution and bounds options only.
 
 Every keyword is validated before anything is drawn, activated or claimed, so a
@@ -855,11 +1004,8 @@ function _prepare_beam_initialization(policy, n)
 end
 
 _shard_initialized_beam(whole::Beam, ::Nothing) = whole
-function _shard_initialized_beam(whole::Beam{BTAG}, shard::UnitRange) where {BTAG}
-    rep = _shard_rep(whole.rep, shard)
-    return Beam{BTAG,typeof(whole.params),typeof(rep)}(whole.params, rep, whole.reference,
-                                                      whole.npart_given, whole.n_global)
-end
+_shard_initialized_beam(whole::Beam{BTAG}, shard::UnitRange) where {BTAG} =
+    _beam_with_rep(whole, _shard_rep(whole.rep, shard), BTAG)
 
 """This rank's copy of `rep[range]`: a copy, not a view, so the whole beam the
 shard was cut from can be collected."""
@@ -874,7 +1020,7 @@ end
 """
     Beam(policy_or_backend, FloatT=Float64; distribution=:grid,
          lower, upper, grid_size=nothing, grid_step=nothing,
-         charge=0, mc2=0, E0=0, npart=prod(grid_size), reference=nothing)
+         reference=nothing, npart=prod(grid_size))    # or the flat charge, mc2 and E0, all three
 
 Construct an endpoint-inclusive Cartesian grid in physical `(x, px, y, py, z,
 pz)` coordinates. Supply six bounds and exactly one six-component `grid_size`
@@ -976,7 +1122,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
         value === nothing || throw(ArgumentError("Beam $(key) is inactive for distribution=:gaussian"))
     end
 	N > 0 || throw(ArgumentError("random Beam construction requires a positive particle count; got $(N)"))
-	params, reference, npart_given = _beam_params(RT, Int(N); kwargs...)
+	reference, npart, npart_given, spelling = _beam_physics(Int(N); kwargs...)
 	# Every keyword is validated BEFORE the policy is activated and before the
 	# draw takes or claims a stream id and allocates 6N normals (2026-10-18
 	# audit F-187/U27-3: a construction refused for `beta=(1.0, 2.0)` had
@@ -1012,7 +1158,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	_apply_initial_maps!(rep, BTAG, RT;
 		coupling=r, eta=η, zeta=ζ, mode=mode, policy=execution_policy)
 	add_offset!(rep, offset)
-    beam = _shard_initialized_beam(Beam{BTAG,typeof(params),typeof(rep)}(params, rep, reference, npart_given), shard)
+    beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
     _record_execution!(:beam_initialization, BTAG,
         (distribution=:gaussian, lower=nothing, upper=nothing, grid_size=nothing,
          grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
@@ -1225,11 +1371,11 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         # New bounded modes validate full counter widths before claiming a stream.
         seed === nothing || seed <= typemax(UInt64) || throw(ArgumentError("Beam seed exceeds UInt64"))
         rng_id <= typemax(UInt64) || throw(ArgumentError("Beam rng_id exceeds UInt64"))
-        params, reference, npart_given = _beam_params(T, n; kwargs...)
+        reference, npart, npart_given, spelling = _beam_physics(n; kwargs...)
         shard = _prepare_beam_initialization(execution_policy, n)
         host_rep = _uniform_box_rep(T, n, lo, hi; rng, seed, rng_id)
         rep = _rep_on_backend(BTAG, host_rep)
-        beam = _shard_initialized_beam(Beam{BTAG,typeof(params),typeof(rep)}(params, rep, reference, npart_given), shard)
+        beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
         _record_execution!(:beam_initialization, BTAG,
             (distribution=:uniform, lower=lo, upper=hi, grid_size=nothing,
              grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
@@ -1240,7 +1386,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         isequal(value, default) || throw(ArgumentError("Beam $(key) is inactive for distribution=:grid"))
     end
     axes, counts, spacing, grid_n = _beam_grid_axes(lo, hi, grid_size, grid_step, T)
-    params, reference, npart_given = _beam_params(T, grid_n; kwargs...)
+    reference, npart, npart_given, spelling = _beam_physics(grid_n; kwargs...)
     shard = _prepare_beam_initialization(execution_policy, grid_n)
     coords = ntuple(_ -> Vector{T}(undef, grid_n), 6)
     for (i, point) in enumerate(Iterators.product(axes...))
@@ -1249,7 +1395,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         end
     end
     rep = _rep_on_backend(BTAG, Phase6DRep(coords...))
-    beam = _shard_initialized_beam(Beam{BTAG,typeof(params),typeof(rep)}(params, rep, reference, npart_given), shard)
+    beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
     _record_execution!(:beam_initialization, BTAG,
         (distribution=:grid, lower=lo, upper=hi, grid_size=counts, grid_step=spacing,
          requested_grid_size=grid_size === nothing ? nothing : Tuple(grid_size),
@@ -1334,24 +1480,39 @@ function _beam_coupling_coefficients(coupling, R, C, ::Type{T}) where {T}
 	return _tuple_typed(last(given[1]), 4, T; keyword=first(given[1]))
 end
 
-"""
-    _beam_params(T, N; reference=nothing, kwargs...) -> (params, reference, npart_given)
+# The two remedies every refusal of a beam's physics names (API migration
+# stage 4, D4-3 and amendment 24): a valid reference, or none and the scales
+# on their consumers.
+const _BEAM_PHYSICS_REMEDIES =
+	"Give the beam a reference -- `reference = ReferenceParticle(...)`, or all three of `charge`, `mc2` and " *
+	"`E0` for a valid particle -- or give none of them for a coordinate-only beam and put the scales on what " *
+	"consumes them: `kbb1 =`, `kbb2 =` and `luminosity_scale =` on a strong-strong solver, `kbb =` and " *
+	"`klum =` on a strong beam."
 
-The beam's `BeamParams` from its physical keywords, the numeric reference it
-was built from (`nothing` for the flat spelling) and whether `npart` was given,
-for the `Beam` fields. The classical radius is derived (R3, 2026-11-26): from
-the reference, which carries `RE * ME0 / mc2`, or as the same expression over
-the flat `mc2` (zero while `mc2` is zero); `r0 = ` is refused by name. A
-reference whose energy is a knob expression is resolved here, once
-(`_numeric_reference`), so the beam holds numbers.
 """
-function _beam_params(::Type{T}, N::Int; reference=nothing, kwargs...) where {T}
+    _beam_physics(N; reference=nothing, kwargs...) -> (reference, npart, npart_given, spelling)
+
+The beam's physical record from its keywords (API migration stage 4, plan
+2.4): the numeric reference -- `reference` itself (a knob-given energy
+resolved here, once, `_numeric_reference`), or the one the flat `charge`,
+`mc2` and `E0` build, all three together, or `nothing` when none of the four
+is given (a coordinate-only beam) -- the population `npart` as `Float64` (by
+default `N`, the whole beam's macroparticle count), whether `npart` was given,
+and the spelling `:reference`, `:flat` or `:none` that keeps each spelling's
+derived-scale admission (R5). The classical radius is the reference's (`RE *
+ME0 / mc2`, R3); `r0 = ` is refused by name. A partial flat set, or a complete
+one the reference refuses, is refused by name with both remedies
+(`_BEAM_PHYSICS_REMEDIES`). Every constructor calls this before the policy is
+activated and before a stream is taken or claimed, so a refusal here has no
+effect.
+"""
+function _beam_physics(N::Int; reference=nothing, kwargs...)
 	allowed = (:charge, :mc2, :E0, :npart)
 	haskey(kwargs, :r0) && throw(ArgumentError(
 		"Beam: `r0` is not an input (R3 of docs/design/machine_description_followups.md, " *
 		"2026-11-26): the classical radius is derived from the rest energy as " *
-		"r0 = RE * ME0 / mc2 -- the value every script hand-typed -- and stored on the " *
-		"BeamParams. Drop `r0 = ...` and give `mc2` (or `reference = ReferenceParticle(...)`, " *
+		"r0 = RE * ME0 / mc2 -- the value every script hand-typed -- and carried by the " *
+		"beam's reference. Drop `r0 = ...` and give `mc2` (or `reference = ReferenceParticle(...)`, " *
 		"which carries it). A synthetic kick scale belongs on the solver: kbb1 = / kbb2 =."))
 	unknown = setdiff(Tuple(keys(kwargs)), allowed)
 	isempty(unknown) || throw(ArgumentError(
@@ -1364,9 +1525,7 @@ function _beam_params(::Type{T}, N::Int; reference=nothing, kwargs...) where {T}
 	# rather than a TypeError at keyword binding. With a ReferenceParticle the
 	# three flat keywords it replaces must be absent, whatever their value
 	# (design docs/design/machine_description.md D12: one type wherever a
-	# reference is spelled, never two sources of one truth). Every path calls
-	# this before the policy is activated and before the stream is taken, so
-	# a refusal here draws nothing.
+	# reference is spelled, never two sources of one truth).
 	if reference !== nothing
 		reference isa ReferenceParticle || throw(ArgumentError(
 			"Beam reference must be a ReferenceParticle; got $(typeof(reference))"))
@@ -1375,25 +1534,45 @@ function _beam_params(::Type{T}, N::Int; reference=nothing, kwargs...) where {T}
 			"Beam takes charge, mc2 and E0 from the ReferenceParticle given as reference; " *
 			join(clash, ", ") * " cannot be given beside it (drop " *
 			(length(clash) == 1 ? "it" : "them") * ", or drop reference and give the flat keywords)"))
-		ref = _numeric_reference(reference)
-		charge, mc2, E0, r0 = ref.charge, ref.mc2, ref.E0, ref.r0
+		ref, spelling = _numeric_reference(reference), :reference
 	else
-		ref = nothing
-		charge = get(kwargs, :charge, 0)
-		mc2 = get(kwargs, :mc2, 0)
-		E0 = get(kwargs, :E0, 0)
-		# The same expression the reference stores, over the flat rest energy,
-		# so the two spellings build one BeamParams bit for bit.
-		r0 = mc2 isa Real && mc2 > 0 ? _reference_r0(Float64(mc2)) : 0.0
+		given = [k for k in (:charge, :mc2, :E0) if haskey(kwargs, k)]
+		if isempty(given)
+			ref, spelling = nothing, :none
+		elseif length(given) < 3
+			absent = [k for k in (:charge, :mc2, :E0) if !haskey(kwargs, k)]
+			throw(ArgumentError(
+				"Beam: `charge`, `mc2` and `E0` spell the beam's reference all three together; " *
+				join(("`$(k)`" for k in given), " and ") * (length(given) == 1 ? " was" : " were") *
+				" given without " * join(("`$(k)`" for k in absent), " and ") * ". " * _BEAM_PHYSICS_REMEDIES))
+		else
+			ref, spelling = _flat_reference(kwargs[:charge], kwargs[:mc2], kwargs[:E0]), :flat
+		end
 	end
-	params = BeamParams{T}(;
-		charge=T(charge),
-		mc2=T(mc2),
-		E0=T(E0),
-		r0=T(r0),
-		npart=T(get(kwargs, :npart, N)),
-	)
-	return params, ref, npart_given
+	return ref, Float64(get(kwargs, :npart, N)), npart_given, spelling
+end
+
+"""
+The reference a complete flat set builds: `ReferenceParticle(; charge, mc2,
+E0)`, numbers only, every refusal of the record (a zero or non-finite charge,
+a non-positive `mc2`, an `E0` not above `mc2` or not finite) reworded for the
+beam with both remedies (API migration stage 4, D4-3). Until stage 4 such a set
+built a `BeamParams` with the invalid numbers in it.
+"""
+function _flat_reference(charge, mc2, E0)
+	for (k, v) in ((:charge, charge), (:mc2, mc2), (:E0, E0))
+		v isa Real || throw(ArgumentError(
+			"Beam: the flat `$(k)` must be a number; got $(repr(v)) (a knob-given energy is spelled " *
+			"`reference = ReferenceParticle(...; E0 = <expression>)`). " * _BEAM_PHYSICS_REMEDIES))
+	end
+	return try
+		ReferenceParticle(; charge=charge, mc2=mc2, E0=E0)
+	catch err
+		err isa ArgumentError || rethrow()
+		throw(ArgumentError(
+			"Beam: the flat keywords charge = $(repr(charge)), mc2 = $(repr(mc2)) and E0 = $(repr(E0)) spell " *
+			"the beam's reference, and the reference refuses them: " * err.msg * ". " * _BEAM_PHYSICS_REMEDIES))
+	end
 end
 
 """

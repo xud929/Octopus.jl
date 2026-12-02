@@ -1837,9 +1837,9 @@ _silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRE
 
 # Every deprecated spelling, in one table (the API migration's ruling D3-12,
 # docs/design/api_reference_and_task_interfaces.md): the strong beam's of
-# docs/design/strong_beam_element.md, stage 2, and the decoupled size `sigma`
+# docs/design/strong_beam_element.md, stage 2, the decoupled size `sigma`
 # of the Gaussian beam and of the radiation element, retired for `emit` by the
-# migration's stage 3. Each stays fully functional for existing scripts and
+# migration's stage 3, and the beam's `params`, a derived view since stage 4. Each stays fully functional for existing scripts and
 # warns ONCE per process through `_deprecated`, naming its replacement, with a
 # visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
 # --depwarn=yes, and the point is that a reader learns the new form). Each
@@ -1878,6 +1878,12 @@ const _DEPRECATIONS = (
                       "equilibrium emittances, stored and kept under a beta override; omit both for damping only " *
                       "(a negative sigma, the old off switch, has no emit spelling)",
         source = "docs/design/api_reference_and_task_interfaces.md, stage 3"),
+    Beam_params = (what = "the `Beam` property `params`", plural = false,
+        subject = "the beam's physical values",
+        replacement = "beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only " *
+                      "beam) and beam.npart (the population); `params` is a view derived from them in the coordinate " *
+                      "type, no longer a field of Beam",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 4"),
 )
 function _deprecated(spelling::Symbol)
     _SILENCE_DEPRECATIONS[] && return nothing

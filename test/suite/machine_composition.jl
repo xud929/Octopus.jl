@@ -335,7 +335,8 @@ end
     saved = Beam(128, policy; reference=lattice.reference, optics=model.data[:ip_optics],
                  model.data[:weak_beam]..., rng=Random.Xoshiro(1234))
     @test coordinate_arrays(original) == coordinate_arrays(saved)
-    @test original.params == saved.params
+    @test Octopus._beam_scalars(original) === Octopus._beam_scalars(saved) && original.reference == saved.reference &&
+          original.npart === saved.npart
 end
 
 @testset "Machine composition: structural nesting reaches unchanged CPU tracking consumers" begin

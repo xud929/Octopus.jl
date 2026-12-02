@@ -1,0 +1,303 @@
+# Beam reference: stage 4 of the API migration (docs/design/api_reference_and_task_interfaces.md, "Stage 4
+# Give the beam one authoritative reference", and the coordinator rulings 10-20 with amendments 21-24). A
+# beam's physics is one record: the numeric ReferenceParticle it was built from and its population.
+# `Beam(rep, backend; reference, npart)` adopts an existing representation as a beam this process holds
+# whole (it replaced the positional `Beam{B,P,R}(params, rep)`); `_beam_with_rep` is the internal backend
+# copy, every field carried; `_beam_scalars` is the one entry every consumer of the physical values reads,
+# in the coordinate type. Every helper carries the `_br_` prefix.
+
+# A deterministic representation: six distinct smooth columns, no random stream claimed.
+_br_rep(n; T=Float64, shift=0.0) = Phase6DRep((T[1.0e-4 * sin(0.7 * i + k + shift) for i in 1:n] for k in 1:6)...)
+_br_msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+# Every field of `b` but its representation, compared with `===`: the fields are read from the record's
+# type, so the comparison follows the record as it changes.
+_br_same_record(a, b) = typeof(a) === typeof(b) &&
+    all(f -> f === :rep || getfield(a, f) === getfield(b, f), fieldnames(typeof(b)))
+
+@testset "Beam reference: Beam(rep, backend) adopts a representation as a beam held whole, its physics given as keywords" begin
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    rep = _br_rep(64)
+    s(b) = Octopus._beam_scalars(b)
+    # Coordinate-only: no physics keyword. The population defaults to the macroparticle count, recorded as
+    # not given; the arrays are adopted, not copied; the beam is held whole.
+    b0 = Beam(rep, CPUThreadsBackend)
+    @test b0 isa Beam{CPUThreadsBackend} && b0.rep === rep && b0.rep.x === rep.x && b0.reference === nothing
+    @test b0.n_global == 64 && !b0.npart_given && s(b0) === BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 64.0)
+    b1 = Beam(rep, CPUThreadsBackend; npart=1.0e11)
+    @test b1.npart_given && s(b1) === BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 1.0e11)
+    # A reference, or the flat triple: the scalars the count-taking constructor stores for either spelling
+    # (legacy.jl, "Reference particle: Beam takes the reference ..."), the classical radius derived.
+    br = Beam(rep, CPUThreadsBackend; reference=ref, npart=1.0e11)
+    bf = Beam(rep, CPUThreadsBackend; charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
+    @test br.reference === ref && br.npart_given && bf.npart_given
+    @test s(br) === s(bf) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)
+    # The coordinate type is the representation's: a Float32 representation holds Float32 scalars, rounded
+    # from the reference (275e9 is not a Float32; it rounds to 275000000512).
+    b32 = Beam(_br_rep(8; T=Float32), CPUThreadsBackend; reference=ref, npart=1.0e11)
+    @test s(b32) isa BeamParams{Float32} && s(b32).E0 === Float32(275.0e9) && Float64(s(b32).E0) == 275000000512.0
+    # The policy form takes the policy's backend; the representation's length is the whole beam's count.
+    bp = Beam(_br_rep(16), CPUThreadsExecutionPolicy(threads=1); npart=16)
+    @test bp isa Beam{CPUThreadsBackend} && bp.n_global == 16 && bp.npart_given
+end
+
+@testset "Beam reference: Beam(rep, backend) refuses another backend's storage, the drawing keywords and a multi-process policy, by name" begin
+    rep = _br_rep(8)
+    m = _br_msg(() -> Beam(rep, CPUThreadsBackend; sigma=(1.0, 1.0, 1.0), rng_id=5))
+    @test occursin("Beam(rep, backend) adopts an existing representation", m) && occursin("sigma, rng_id", m) &&
+          occursin("Beam(N, backend, T; ...)", m)
+    @test occursin("`r0` is not an input", _br_msg(() -> Beam(rep, CPUThreadsBackend; r0=1.0)))   # R3, as everywhere
+    @test occursin("cannot be given beside it",
+                   _br_msg(() -> Beam(rep, CPUThreadsBackend; reference=ReferenceParticle(:proton; E0=275.0e9), E0=1.0)))
+    m = _br_msg(() -> Beam(rep, MultiProcessExecutionPolicy(threads=1, ranks=2)))
+    @test occursin("MultiProcessExecutionPolicy", m) && occursin("Beam(n_global, policy, T; ...)", m)
+    m = _br_msg(() -> Beam(rep, Octopus.CUDABackend))
+    @test occursin("host storage", m) && occursin("not CUDABackend's", m) && occursin("give CPUThreadsBackend", m)
+    if CUDA_TESTS_ACTIVE
+        grep = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(rep))...)
+        m = _br_msg(() -> Beam(grep, CPUThreadsBackend))
+        @test occursin("CUDA storage", m) && occursin("give CUDABackend", m)
+        g = Beam(grep, Octopus.CUDABackend; npart=8)
+        @test g isa Beam{Octopus.CUDABackend} && g.rep === grep && g.n_global == 8
+    end
+end
+
+@testset "Beam reference: the backend copy carries every field, and the shard copy keeps the whole beam's count" begin
+    ref = ReferenceParticle(:electron; E0=10.0e9)
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    b = Beam(64, CPUThreadsBackend; rng_id=rid, reference=ref, npart=1.7e11)
+    copy64 = _br_rep(64; shift=1.0)
+    c = Octopus._beam_with_rep(b, copy64, CPUThreadsBackend)
+    @test _br_same_record(c, b) && c.rep === copy64 && Octopus._beam_scalars(c) === Octopus._beam_scalars(b)
+    # A flat beam whose population was defaulted keeps both facts through the copy (the positional copy the
+    # contracts used before stage 4 recorded `npart` as given and dropped the reference).
+    flat = Beam(64, CPUThreadsBackend; rng_id=rid, charge=-1, mc2=EMASS_EV, E0=10.0e9)
+    cf = Octopus._beam_with_rep(flat, _br_rep(64), CPUThreadsBackend)
+    @test _br_same_record(cf, flat) && !cf.npart_given
+    # The shard copy is the backend copy over this rank's range: the whole beam's count and physics kept.
+    sh = Octopus._shard_initialized_beam(b, 17:32)
+    @test length(sh.rep) == 16 && sh.n_global == 64 && _br_same_record(sh, b) && sh.rep.x == b.rep.x[17:32]
+    m = _br_msg(() -> Octopus._beam_with_rep(b, _br_rep(64), Octopus.CUDABackend))
+    @test occursin("the beam's backend copy", m) && occursin("host storage", m)
+    if CUDA_TESTS_ACTIVE
+        # CPU to CUDA and back: the coordinates bit for bit, every field carried.
+        g = Octopus._beam_with_rep(b, Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(b.rep))...),
+                                   Octopus.CUDABackend)
+        back = Octopus._beam_with_rep(g, Phase6DRep((Array(a) for a in coordinate_arrays(g.rep))...), CPUThreadsBackend)
+        @test g isa Beam{Octopus.CUDABackend} && _br_same_record(back, b)
+        @test all(map((x, y) -> x == y, coordinate_arrays(back.rep), coordinate_arrays(b.rep)))
+    end
+end
+
+# A CPU policy that counts its activations: a refused Beam must not have activated it.
+struct _BRCountingPolicy <: Octopus.AbstractExecutionPolicy
+    activations::Base.RefValue{Int}
+end
+Octopus.description(::Type{_BRCountingPolicy}) =
+    "Test-only CPU policy that counts Beam activations (the beam reference's refusal probes)."
+Octopus.backend_type(::_BRCountingPolicy) = CPUThreadsBackend
+function Octopus.activate_policy!(policy::_BRCountingPolicy)
+    policy.activations[] += 1
+    return policy
+end
+# The bytes one derivation of the scalars allocates, behind a function barrier.
+_br_scalars_bytes(b) = @allocated Octopus._beam_scalars(b)
+# Both remedies of a refusal of the beam's physics, by name.
+_br_remedies(m) = occursin("reference = ReferenceParticle(...)", m) && occursin("coordinate-only", m) &&
+                  occursin("kbb1 =", m) && occursin("klum =", m)
+
+@testset "Beam reference: Beam is one mutable record of the representation, the reference and the population; params is no field and the positional forms are gone" begin
+    b = Beam(_br_rep(8), CPUThreadsBackend; npart=8)
+    B = typeof(b)
+    @test ismutabletype(B) && B === Beam{CPUThreadsBackend,typeof(b.rep)}
+    @test fieldnames(Beam) == (:rep, :reference, :npart, :npart_given, :n_global, :reference_spelling)
+    @test propertynames(b) == fieldnames(Beam) && !hasproperty(b, :params) && !hasfield(B, :params)
+    @test all(f -> isconst(B, f), (:rep, :npart, :npart_given, :n_global, :reference_spelling)) && !isconst(B, :reference)
+    @test fieldtype(B, :npart) === Float64 && fieldtype(B, :reference) === Union{Nothing,ReferenceParticle{Float64}}
+    @test length(Base.unwrap_unionall(Beam).parameters) == 2                # Beam{BTAG,REP}: BPAR is gone
+    # The positional forms are gone: three parameters are Julia's own TypeError, and the record's two-parameter
+    # type takes no positional fields (its one inner constructor takes a private token).
+    p = BeamParams{Float64}(npart=8)
+    @test_throws TypeError Beam{CPUThreadsBackend,typeof(p),typeof(b.rep)}(p, b.rep)
+    @test_throws MethodError Beam{CPUThreadsBackend,typeof(b.rep)}(b.rep, nothing, 8.0, true, 8, :none)
+end
+
+@testset "Beam reference: a bare beam.reference = x is refused by name with the remedy, and the constant fields refuse assignment" begin
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    b = Beam(_br_rep(8), CPUThreadsBackend; reference=ref, npart=1.0e11)
+    m = _br_msg(() -> (b.reference = ReferenceParticle(:proton; E0=100.0e9)))
+    @test occursin("a Beam's reference changes only together with its coordinates' normalization", m) &&
+          occursin("API migration stage 6", m) && occursin("construct another Beam", m)
+    @test b.reference === ref                                               # nothing changed
+    for (f, v) in ((:npart, 1.0), (:npart_given, false), (:n_global, 1), (:reference_spelling, :none), (:rep, _br_rep(8)))
+        @testset let field = f
+            @test occursin("const field", _br_msg(() -> setproperty!(b, f, v)))
+        end
+    end
+end
+
+@testset "Beam reference: params is a deprecated view derived from the reference and the population in the coordinate type, warned once and silent in the validators' scope" begin
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    b64 = Beam(_br_rep(8), CPUThreadsBackend; reference=ref, npart=1.0e11)
+    b32 = Beam(_br_rep(8; T=Float32), CPUThreadsBackend; reference=ref, npart=1.0e11)
+    none32 = Beam(_br_rep(8; T=Float32), CPUThreadsBackend)
+    logs, v = Test.collect_test_logs(() -> (b64.params; b64.params))
+    dep = filter(l -> occursin(r"deprecated spellings? of", string(l.message)), logs)
+    @test length(dep) == 1                                                  # read twice, warned once
+    msg = isempty(dep) ? "" : string(dep[1].message)
+    @test occursin("`params`", msg) && occursin("beam.reference", msg) && occursin("beam.npart", msg)
+    @test v === Octopus._beam_scalars(b64) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)
+    quiet, v32 = Test.collect_test_logs(() -> Octopus._silence_deprecations(() -> (b32.params, none32.params)))
+    @test isempty(filter(l -> occursin("deprecated", string(l.message)), quiet))
+    @test v32[1] === BeamParams{Float32}(1.0f0, Float32(PMASS_EV), Float32(275.0e9), Float32(RE * ME0 / PMASS_EV), Float32(1.0e11))
+    @test v32[2] === BeamParams{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0, 8.0f0)
+    @test b64.npart === 1.0e11 && b32.npart === 1.0e11 && none32.npart === 8.0  # the population as given, in Float64
+end
+
+@testset "Beam reference: the flat charge, mc2 and E0 build the beam's reference, spelled :flat beside :reference and :none, on every constructor" begin
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        set_global_rng!(seed=20261202, method=:philox)
+        flat = Beam(16, CPUThreadsBackend; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
+        viaref = Beam(16, CPUThreadsBackend; rng_id=rid, reference=ref, npart=1.0e11)
+        none = Beam(16, CPUThreadsBackend; rng_id=rid)
+        @test flat.reference == ReferenceParticle(; charge=1.0, mc2=PMASS_EV, E0=275.0e9) == ref
+        @test flat.reference isa ReferenceParticle{Float64} && flat.reference.charge === 1.0   # an Int charge, as scripts write it
+        @test (flat.reference_spelling, viaref.reference_spelling, none.reference_spelling) === (:flat, :reference, :none)
+        @test Octopus._beam_scalars(flat) === Octopus._beam_scalars(viaref) && coordinate_arrays(flat) == coordinate_arrays(viaref)
+        @test flat.npart === 1.0e11 && flat.npart_given && none.npart === 16.0 && !none.npart_given && none.reference === nothing
+        # Every route spells it alike: the uniform box, the grid, the adopted representation.
+        lower, upper = (-1.0, 0.0, 0.0, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        uni = Beam(8, CPUThreadsBackend; distribution=:uniform, lower, upper, rng_id=rid, charge=-1, mc2=EMASS_EV, E0=10.0e9)
+        grid = Beam(CPUThreadsBackend; lower, upper, grid_size=(2, 1, 1, 1, 1, 1), reference=ref)
+        ad = Beam(_br_rep(8), CPUThreadsBackend; charge=-1, mc2=EMASS_EV, E0=10.0e9)
+        @test (uni.reference_spelling, grid.reference_spelling, ad.reference_spelling) === (:flat, :reference, :flat)
+        @test uni.reference == ad.reference == ReferenceParticle(; charge=-1.0, mc2=EMASS_EV, E0=10.0e9) && grid.reference === ref
+        @test grid.npart === 2.0 && !grid.npart_given && grid.n_global == 2
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+
+@testset "Beam reference: a partial or invalid flat set is refused by name with both remedies, on every constructor, before any stream, claim or policy effect" begin
+    partial = ((charge=-1.0, E0=10.0e9), (mc2=PMASS_EV, E0=275.0e9), (charge=1.0, mc2=PMASS_EV),
+               (charge=1.0,), (mc2=PMASS_EV,), (E0=275.0e9,))
+    invalid = ((charge=0.0, mc2=PMASS_EV, E0=275.0e9), (charge=1.0, mc2=0.0, E0=275.0e9),
+               (charge=1.0, mc2=PMASS_EV, E0=PMASS_EV), (charge=1.0, mc2=PMASS_EV, E0=NaN),
+               (charge=1.0, mc2=PMASS_EV, E0="275e9"))
+    lower, upper = (-1.0, 0.0, 0.0, 0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)     # what the next automatic consumer receives
+    for kw in partial
+        @testset let kw = kw
+            for build in (() -> Beam(16, CPUThreadsBackend; kw...),
+                          () -> Beam(8, CPUThreadsBackend; distribution=:uniform, lower, upper, kw...),
+                          () -> Beam(CPUThreadsBackend; lower, upper, grid_size=(2, 1, 1, 1, 1, 1), kw...),
+                          () -> Beam(_br_rep(8), CPUThreadsBackend; kw...))
+                m = _br_msg(build)
+                @test occursin("spell the beam's reference all three together", m) && _br_remedies(m)
+            end
+        end
+    end
+    for kw in invalid
+        @testset let kw = kw
+            m = _br_msg(() -> Beam(16, CPUThreadsBackend; kw...))
+            @test (occursin("and the reference refuses them", m) || occursin("must be a number", m)) && _br_remedies(m)
+        end
+    end
+    @test Octopus.next_rng_id!() == would_be                               # the refusals took no automatic stream
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    activations = Ref(0)
+    for kw in (partial..., invalid...)
+        @test _br_msg(() -> Beam(16, CPUThreadsBackend; rng_id=rid, kw...)) != "ACCEPTED"
+        @test _br_msg(() -> Beam(16, _BRCountingPolicy(activations); kw...)) != "ACCEPTED"
+    end
+    @test !Octopus._rng_id_held(rid) && activations[] == 0                  # nor claimed one, nor activated the policy
+    @test Beam(16, _BRCountingPolicy(activations); charge=1.0, mc2=PMASS_EV, E0=275.0e9) isa Beam && activations[] == 1
+    @test Beam(16, CPUThreadsBackend; rng_id=rid, charge=1.0, mc2=PMASS_EV, E0=275.0e9) isa Beam && Octopus._rng_id_held(rid)
+end
+
+@testset "Beam reference: the derived-scale admission keeps its outcome per spelling on both task families, flat warned, reference-built refused, coordinate-only refused for its zero factor" begin
+    # R5 read per spelling (plan 2.4, C2): a flat beam carries a reference since stage 4, and the rule reads
+    # `reference_spelling`, so a defaulted `npart` still only warns for it. An admission that read
+    # `reference !== nothing` would refuse the flat case (the injected red run of the stage-4 record).
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    rid2 = Octopus._unheld_rng_id(rid + 1)
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        set_global_rng!(seed=20261202, method=:philox)
+        mk(id; kw...) = Beam(64, cpu; rng_id=id, beta=(0.5, 0.5, 10.0), alpha=(0.0, 0.0, 0.0),
+                             emit=(2.0e-8, 2.0e-8, 1.0e-5), cutoff=5.0, kw...)
+        partner = mk(rid2; reference=ReferenceParticle(:proton; E0=275.0e9), npart=0.7e11)
+        flat() = mk(rid; charge=-1.0, mc2=EMASS_EV, E0=10.0e9)              # npart defaulted
+        refbuilt() = mk(rid; reference=ReferenceParticle(:electron; E0=10.0e9))   # npart defaulted
+        none() = mk(rid)                                                     # coordinate-only
+        # Strong-strong, the derived kick: the beam under test is the source of kbb1 (beam 2).
+        ip = StrongStrongCollision(:br_r7; poisson_solver=GaussianPoissonSolver())
+        sstask() = StrongStrongTask((DriftSpec(L=0.1), ip), (DriftSpec(L=0.1), ip); policy=cpu)
+        ss(b) = Test.collect_test_logs(() -> _br_msg(() -> execute!(sstask(), partner, b; turns=1)))
+        logs, m = ss(flat())
+        @test m == "ACCEPTED" && count(l -> occursin("beam 2's `npart` defaults to its macro-particle count", string(l.message)), logs) == 1
+        _, m = ss(refbuilt())
+        @test occursin("beam 2 was built from a ReferenceParticle without `npart`", m)
+        _, m = ss(none())
+        @test occursin("beam 2's `charge` is 0.0", m)
+        # Weak-strong, a physics-form strong beam: the beam under test is the tracked beam.
+        strong = GaussianStrongBeamSpec(; charge=1, npart=0.7e11, beta=(0.5, 0.5), sigma=(1.0e-4, 1.0e-4), ns=1)
+        ws(b) = Test.collect_test_logs(() -> _br_msg(() -> execute!(TrackingTask((DriftSpec(L=0.1), strong); policy=cpu), b; turns=1)))
+        logs, m = ws(flat())
+        @test m == "ACCEPTED" && count(l -> occursin("the tracked beam's `npart` defaults to its macro-particle count", string(l.message)), logs) == 1
+        _, m = ws(refbuilt())
+        @test occursin("the tracked beam was built from a ReferenceParticle without `npart`", m)
+        _, m = ws(none())
+        @test occursin("the tracked beam's `charge` is 0.0", m)
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+
+@testset "Beam reference: the Float32 witness, at 275 GeV the scales read the beam's Float32 values and not the Float64 reference" begin
+    # Plan 2.3, V2. 275e9 is not a Float32 (it rounds to 275000000512): every consumer reads the coordinate
+    # type's values, `_beam_scalars`, as it read the stored record before stage 4. The pins are the values the
+    # record before stage 4 gave (measured on the 4B-2 tree, result/api_migration_2026_12_01/stage4/v2_values_4b2.log);
+    # a consumer reading `beam.reference.E0` instead fails them (the strong-strong scale turns Float64, the
+    # weak-strong factor turns 275e9): the injected red run of the stage-4 record.
+    ref_p, ref_e = ReferenceParticle(:proton; E0=275.0e9), ReferenceParticle(:electron; E0=10.0e9)
+    @test Float64(Float32(275.0e9)) == 275000000512.0 != 275.0e9
+    p = Beam(_br_rep(64; T=Float32), CPUThreadsBackend; reference=ref_p, npart=0.6881e11)
+    e = Beam(_br_rep(64; T=Float32, shift=0.5), CPUThreadsBackend; reference=ref_e, npart=1.7203e11)
+    solver = GaussianPoissonSolver{Float32}()
+    k1, k2 = Octopus._strong_strong_kbb1(solver, p, e), Octopus._strong_strong_kbb2(solver, p, e)
+    @test k1 === -9.0078944f-10 && k2 === -9.908395f-9                    # bits 0xb0779b6c, 0xb22a3995
+    # The formula in Float32 over Float32-rounded inputs (the strong-strong scale is formed in the beam's type) ...
+    f = Float32
+    @test k1 === f(1.0) * f(-1.0) * f(ref_p.r0) * f(1.7203e11) * f(PMASS_EV) / f(275.0e9)
+    # ... which the Float64 reference energy in its place would not give: another type, another value.
+    sub = f(1.0) * f(-1.0) * f(ref_p.r0) * f(1.7203e11) * f(PMASS_EV) / ref_p.E0
+    @test sub isa Float64 && sub != Float64(k1)
+    # Weak-strong: the factors are Float64(Float32(x)), the derived typed scalars, never the reference's Float64.
+    fac = Octopus._strong_beam_factors(p)
+    @test fac.E0 === 275000000512.0 && fac.E0 != ref_p.E0 && fac.npart === Float64(Float32(0.6881e11)) &&
+          fac.r0 === Float64(Float32(ref_p.r0)) && fac.mc2 === Float64(Float32(PMASS_EV)) && fac.charge === 1.0
+    strong = GaussianStrongBeamSpec{Float32}(; charge=-1, npart=1.7203e11, beta=(0.55, 0.056), sigma=(1.0e-4, 2.0e-5), ns=1)
+    thin = Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS => fac) do
+        compile_runtime(strong).thin
+    end
+    @test thin.kbb === -9.0078944f-10 && thin.klum === 1.8495912f20      # bits 0xb0779b6c, 0x61206d2d
+end
+
+@testset "Beam reference: the derived scalars allocate nothing, for every spelling and both coordinate types" begin
+    # Plan 2.3, V3: derived at each read from the record, an isbits value, no stored copy and no allocation.
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    for T in (Float32, Float64)
+        for (spelling, b) in ((:reference, Beam(_br_rep(8; T), CPUThreadsBackend; reference=ref, npart=1.0e11)),
+                              (:flat, Beam(_br_rep(8; T), CPUThreadsBackend; charge=1, mc2=PMASS_EV, E0=275.0e9)),
+                              (:none, Beam(_br_rep(8; T), CPUThreadsBackend)))
+            _br_scalars_bytes(b)                                            # warm
+            @testset let T = T, spelling = spelling
+                @test _br_scalars_bytes(b) == 0
+            end
+        end
+    end
+end

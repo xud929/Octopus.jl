@@ -310,7 +310,7 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
                 fail("bounded initialization $(form)/$(T) rank $(rank): coordinates differ from the undivided slice")
         end
         expected_population = form === :uniform ? T(7.0e10) : T(global_n)
-        shard.params.npart == expected_population ||
+        Octopus._beam_scalars(shard).npart == expected_population ||   # the coordinate type's population (`params` is a deprecated view since API migration stage 4)
             fail("bounded initialization $(form)/$(T) rank $(rank): physical population became local")
         receipts = filter(r -> r.consumer === :beam_initialization, execution_receipts(init_audit))
         length(receipts) == 1 || fail("bounded initialization $(form)/$(T): expected one initialization receipt")

@@ -366,7 +366,7 @@ function _derived_strong_beam_scales(spec::ElementSpec, ::Type{T}, who::Abstract
     end
     if !factors.npart_given
         n = factors.npart
-        factors.has_reference && throw(ArgumentError(
+        factors.reference_spelling === :reference && throw(ArgumentError(
             "$(who): the tracked beam was built from a ReferenceParticle without `npart`, so its population " *
             "defaults to its macro-particle count ($(n)) and the derived luminosity scale ($(formula)) would " *
             "count every macro-particle as one particle of the bunch. Give the Beam `npart = <bunch population>`, " *

@@ -19205,10 +19205,16 @@ end
     @test BeamParams{Float64}(charge=1.0, mc2=2.0, E0=3.0, r0=4.0, npart=5.0) ===
           BeamParams(1.0, 2.0, 3.0, 4.0, 5.0) ===
           BeamParams(; charge=1.0, mc2=2.0, E0=3.0, r0=4.0, npart=5.0)
-    # A random Beam still carries the parameters it was given, with the
-    # particle count as the default `npart`.
-    b = Beam(8, CPUThreadsBackend; charge=-1.0, E0=10.0e9)
-    @test b.params === BeamParams{Float64}(-1.0, 0.0, 10.0e9, 0.0, 8.0)
+    # Through a Beam the flat keywords spell a reference, all three together
+    # (API migration stage 4, amendment 24): the partial set this probe built
+    # until then (charge and E0, mc2 left at 0) is refused by name with both
+    # remedies, before anything is drawn. A coordinate-only beam carries the
+    # particle count as its default population.
+    m = try; Beam(8, CPUThreadsBackend; charge=-1.0, E0=10.0e9); "ACCEPTED"; catch err; sprint(showerror, err); end
+    @test occursin("spell the beam's reference all three together", m) && occursin("given without `mc2`", m) &&
+          occursin("reference = ReferenceParticle(...)", m) && occursin("coordinate-only", m) && occursin("kbb1 =", m)
+    b = Beam(8, CPUThreadsBackend)
+    @test Octopus._beam_scalars(b) === BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 8.0) && !b.npart_given
 end
 
 # [REF-1] Reference particle batch, unit 1: `Beam(; reference = ReferenceParticle)` in place of
@@ -19221,7 +19227,7 @@ end
     # D12): `Beam(; reference = ReferenceParticle(...))` gives charge, mc2 and
     # E0 at once. The three flat keywords stay accepted; beside `reference`
     # they are refused by name before the draw, as the optics keywords are
-    # beside `optics`. One funnel (`_beam_params`) serves every constructor
+    # beside `optics`. One funnel (`_beam_physics`; `_beam_params` before API migration stage 4) serves every constructor
     # form, so the identity is pinned on each call site: gaussian, uniform,
     # grid, through the backend tag and through the policy.
     old_seed, old_method = global_rng_seed(), global_rng_method()
@@ -19245,33 +19251,33 @@ end
                     charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
         viaref = Beam(256, CPUThreadsBackend; rng_id=rid, sigma=(1.0e-3, 1.0e-3, 1.0e-2),
                       reference=ref, npart=1.0e11)
-        @test viaref.params === flat.params
-        @test flat.params === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)   # non-trivial
+        @test Octopus._beam_scalars(viaref) === Octopus._beam_scalars(flat) && flat.reference == ref && flat.reference_spelling === :flat
+        @test Octopus._beam_scalars(flat) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)   # non-trivial
         @test coordinate_arrays(viaref) == coordinate_arrays(flat)
         # Anti-vacuity: a reference of another energy changes the parameters
         # and nothing else (the reference never touches the draw).
         viaother = Beam(256, CPUThreadsBackend; rng_id=rid, sigma=(1.0e-3, 1.0e-3, 1.0e-2),
                         reference=other, npart=1.0e11)
-        @test viaother.params !== flat.params && viaother.params.E0 == 100.0e9
+        @test Octopus._beam_scalars(viaother) !== Octopus._beam_scalars(flat) && Octopus._beam_scalars(viaother).E0 == 100.0e9
         @test coordinate_arrays(viaother) == coordinate_arrays(flat)
         # The typed form converts the reference's Float64 fields to the
         # coordinate type exactly as it converts the flat values.
         flat32 = Beam(64, CPUThreadsBackend, Float32; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9)
         ref32 = Beam(64, CPUThreadsBackend, Float32; rng_id=rid, reference=ref)
-        @test ref32.params isa BeamParams{Float32} && ref32.params === flat32.params
-        @test ref32.params.mc2 === Float32(PMASS_EV) && coordinate_arrays(ref32) == coordinate_arrays(flat32)
+        @test Octopus._beam_scalars(ref32) isa BeamParams{Float32} && Octopus._beam_scalars(ref32) === Octopus._beam_scalars(flat32)
+        @test Octopus._beam_scalars(ref32).mc2 === Float32(PMASS_EV) && coordinate_arrays(ref32) == coordinate_arrays(flat32)
         # The policy form forwards the keyword (one funnel).
-        @test Beam(64, CPUThreadsExecutionPolicy(threads=1); rng_id=rid, reference=ref).params ===
-              Beam(64, CPUThreadsBackend; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9).params
-        # The two bounded call sites of `_beam_params`: the no-count grid form
+        @test Octopus._beam_scalars(Beam(64, CPUThreadsExecutionPolicy(threads=1); rng_id=rid, reference=ref)) ===
+              Octopus._beam_scalars(Beam(64, CPUThreadsBackend; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9))
+        # The two bounded call sites of `_beam_physics`: the no-count grid form
         # (npart defaults to the derived count) and the uniform box.
         grid = Beam(CPUThreadsBackend; lower, upper, grid_size=(2, 2, 2, 2, 2, 2), reference=ref)
-        @test grid.params === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 64.0)   # r0 derived from mc2 (R3, 2026-11-26)
-        @test grid.params === Beam(CPUThreadsExecutionPolicy(threads=1); lower, upper,
-                                   grid_size=(2, 2, 2, 2, 2, 2), charge=1, mc2=PMASS_EV, E0=275.0e9).params
-        @test Beam(32, CPUThreadsBackend; distribution=:uniform, lower, upper, rng_id=rid2, reference=ref).params ===
-              Beam(32, CPUThreadsBackend; distribution=:uniform, lower, upper, rng_id=rid2,
-                   charge=1, mc2=PMASS_EV, E0=275.0e9).params
+        @test Octopus._beam_scalars(grid) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 64.0)   # r0 derived from mc2 (R3, 2026-11-26)
+        @test Octopus._beam_scalars(grid) === Octopus._beam_scalars(Beam(CPUThreadsExecutionPolicy(threads=1); lower, upper,
+                                   grid_size=(2, 2, 2, 2, 2, 2), charge=1, mc2=PMASS_EV, E0=275.0e9))
+        @test Octopus._beam_scalars(Beam(32, CPUThreadsBackend; distribution=:uniform, lower, upper, rng_id=rid2, reference=ref)) ===
+              Octopus._beam_scalars(Beam(32, CPUThreadsBackend; distribution=:uniform, lower, upper, rng_id=rid2,
+                   charge=1, mc2=PMASS_EV, E0=275.0e9))
         # Refusals, by name: each flat keyword beside `reference` (whatever its
         # value, the matching one included), a wrong type, and the unknown-
         # keyword message that must not list `reference` as unknown. The
@@ -19313,7 +19319,7 @@ end
                        sigma=(1.0e-3, 1.0e-3, 1.0e-2), reference=ref)
         before = deepcopy(coordinate_arrays(tracked))
         execute!(task, tracked; turns=2)
-        @test tracked.params.E0 == 275.0e9 && coordinate_arrays(tracked) != before   # it ran, on a reference-built beam
+        @test Octopus._beam_scalars(tracked).E0 == 275.0e9 && coordinate_arrays(tracked) != before   # it ran, on a reference-built beam
         solver = GaussianPoissonSolver()
         flat2 = Beam(256, CPUThreadsBackend; rng_id=rid2, charge=-1, mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
         viaref2 = Beam(256, CPUThreadsBackend; rng_id=rid2, npart=1.0e11,
@@ -19376,7 +19382,7 @@ end
                 b = mk(rng_id=rid)
                 coords = coordinate_arrays(b)
                 @test all(a -> eltype(a) === T && length(a) == n, coords)
-                @test b.params.npart == T(n)
+                @test Octopus._beam_scalars(b).npart == T(n)
                 @test coords == coordinate_arrays(mk(rng_id=rid))
                 @test all(a != c for (a, c) in zip(coords, coordinate_arrays(mk(rng_id=other_rid))))
                 set_global_rng!(seed=20261030, method=method)
@@ -19460,7 +19466,7 @@ end
             @test length(grid.rep) == length(expected)
             @test [grid.rep[i] for i in 1:length(grid.rep)] == map(p -> T.(p), expected)
             @test all(a -> eltype(a) === T, coordinate_arrays(grid))
-            @test grid.params.npart == T(length(expected))
+            @test Octopus._beam_scalars(grid).npart == T(length(expected))
             r = only(filter(r -> r.consumer === :beam_initialization, execution_receipts(audit)))
             @test r.backend === CPUThreadsBackend
             @test r.values.distribution === :grid
@@ -19473,8 +19479,8 @@ end
             @test coordinate_arrays(by_step) == coordinate_arrays(grid)
             physical = Beam(second, T; lower=lower, upper=upper, grid_size=counts,
                             npart=8.0e10, charge=-1, mc2=EMASS_EV, E0=10.0e9)
-            @test physical.params.npart == T(8.0e10)
-            @test physical.params.charge == -one(T) && physical.params.E0 == T(10.0e9)
+            @test Octopus._beam_scalars(physical).npart == T(8.0e10)
+            @test Octopus._beam_scalars(physical).charge == -one(T) && Octopus._beam_scalars(physical).E0 == T(10.0e9)
             @test coordinate_arrays(physical) == coordinate_arrays(grid)
         end
     end
@@ -19512,7 +19518,7 @@ end
     would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
     singleton = Beam(CPUThreadsBackend; lower=point, upper=point, grid_size=ones(Int, 6))
     zero_steps = Beam(CPUThreadsBackend; lower=point, upper=point, grid_step=zeros(6))
-    @test singleton.rep[1] == point && singleton.params.npart == 1.0
+    @test singleton.rep[1] == point && Octopus._beam_scalars(singleton).npart == 1.0
     @test coordinate_arrays(singleton) == coordinate_arrays(zero_steps)
     @test Octopus.next_rng_id!() == would_be
     fixed_random = Beam(11, CPUThreadsBackend; distribution=:uniform, lower=point, upper=point)
@@ -19659,7 +19665,7 @@ end
             mpi_one = mk(MultiProcessExecutionPolicy(threads=1, ranks=1))
             @test coordinate_arrays(cpu) == coordinate_arrays(one_worker) == coordinate_arrays(four_workers)
             @test coordinate_arrays(cpu) == coordinate_arrays(mpi_one)
-            @test cpu.params == mpi_one.params
+            @test Octopus._beam_scalars(cpu) == Octopus._beam_scalars(mpi_one)
             if CUDA_TESTS_ACTIVE
                 holder = Ref{Any}()
                 audit = with_execution_audit() do
@@ -20211,24 +20217,25 @@ end
         # the remedy; the beam carries its reference and whether npart was given.
         viaref = Beam(64, cpu; rng_id=rid, reference=ref, npart=1.0e11)
         flat = Beam(64, cpu; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
-        @test viaref.params.r0 === RE * ME0 / PMASS_EV === flat.params.r0 && viaref.params === flat.params
-        @test viaref.reference === ref && flat.reference === nothing
+        @test Octopus._beam_scalars(viaref).r0 === RE * ME0 / PMASS_EV === Octopus._beam_scalars(flat).r0 && Octopus._beam_scalars(viaref) === Octopus._beam_scalars(flat)
+        @test viaref.reference === ref && flat.reference == ref && flat.reference_spelling === :flat   # the flat triple builds it (stage 4)
         @test viaref.npart_given && flat.npart_given && !Beam(16, cpu; rng_id=rid, reference=ref).npart_given
         let bare = Beam(16, cpu; rng_id=rid)
-            @test bare.params.r0 == 0.0 && bare.reference === nothing && !bare.npart_given
+            @test Octopus._beam_scalars(bare).r0 == 0.0 && bare.reference === nothing && bare.reference_spelling === :none && !bare.npart_given
         end
         let m = msg(() -> Beam(16, cpu; rng_id=rid, reference=ref, npart=1.0e11, r0=RE * ME0 / PMASS_EV))
             @test occursin("`r0` is not an input", m) && occursin("RE * ME0 / mc2", m) && occursin("kbb1", m)
         end
         @test occursin("`r0` is not an input", msg(() -> Beam(16, cpu; rng_id=rid, charge=1, mc2=PMASS_EV, E0=275.0e9, r0=1.0e-18)))
         @test occursin("`r0` is not an input", msg(() -> Beam(cpu; lower=(-1.0, 0.0, 0.0, 0.0, 0.0, 0.0), upper=(1.0, 0.0, 0.0, 0.0, 0.0, 0.0), grid_size=(2, 1, 1, 1, 1, 1), r0=1.0)))
-        # The positional form keeps working and records no reference.
-        pos = Beam{CPUThreadsBackend,typeof(flat.params),typeof(flat.rep)}(flat.params, flat.rep)
-        @test pos.reference === nothing && pos.npart_given && pos.params === flat.params
+        # The positional form is gone (API migration stage 4): the representation-adopting form
+        # takes the physics as keywords and records whether npart was given.
+        pos = Beam(flat.rep, CPUThreadsBackend; reference=flat.reference, npart=flat.npart)
+        @test pos.reference === flat.reference && pos.npart_given && Octopus._beam_scalars(pos) === Octopus._beam_scalars(flat)
         # A knob-given energy resolves at construction; the beam holds numbers.
         @knob md6_beam.E0 = 275.0e9
         kb = Beam(16, cpu; rng_id=rid, reference=ReferenceParticle(:proton; E0=@knob_expr(md6_beam.E0)), npart=1.0e11)
-        @test kb.params === Beam(16, cpu; rng_id=rid, reference=ref, npart=1.0e11).params && kb.reference == ref && kb.reference isa ReferenceParticle{Float64}
+        @test Octopus._beam_scalars(kb) === Octopus._beam_scalars(Beam(16, cpu; rng_id=rid, reference=ref, npart=1.0e11)) && kb.reference == ref && kb.reference isa ReferenceParticle{Float64}
         # (b) The preflight. The fixtures: two one-element lines sharing a
         # marker, a soft-Gaussian solver that derives its kick, small beams.
         mkip(; kw...) = StrongStrongCollision(:md6; poisson_solver=GaussianPoissonSolver(; kw...))
@@ -20240,16 +20247,26 @@ end
         b2 = good(rid2; reference=ref, npart=0.7e11)
         snapshot(b) = map(copy, coordinate_arrays(b.rep))
         unchanged(b, before) = all(map(==, before, coordinate_arrays(b.rep)))
-        # A zero factor of a derived kick: refused by name with the beam, the
-        # factor and both remedies, the beams untouched; the E0 refusal of the
-        # 2026-10-20 batch keeps its message and runs first.
-        for (x1, x2, beam_no, factor) in ((good(rid; charge=-1.0, E0=10.0e9, npart=1.7e11), b2, 1, "mc2"),                 # mc2 left at 0
-                                           (b1, good(rid2; mc2=PMASS_EV, E0=275.0e9, npart=0.7e11), 2, "charge"))           # charge left at 0
-            s1, s2 = snapshot(x1), snapshot(x2)
-            m = msg(() -> execute!(task(), x1, x2; turns=1))
-            @test occursin("kick scale kbb1", m) && occursin("GaussianPoissonSolver", m) && occursin("beam $(beam_no)'s `$(factor)` is 0.0", m)
+        # The two partial flat sets this probe built until API migration stage 4
+        # (mc2 left at 0, charge left at 0) are refused at construction by name,
+        # with both remedies, before anything is drawn (amendment 24). A zero
+        # factor of a derived kick keeps its probe on a coordinate-only beam, the
+        # source of kbb1 with no charge: refused by name with the beam, the factor
+        # and both remedies, the beams untouched. (A kicked beam's zero mc2 or r0
+        # has no constructor left: a beam with a reference has mc2 > 0, and a
+        # coordinate-only kicked beam is refused at its E0 first, below.) The E0
+        # refusal of the 2026-10-20 batch keeps its message and runs first.
+        for (kw, absent) in (((charge=-1.0, E0=10.0e9, npart=1.7e11), "`mc2`"), ((mc2=PMASS_EV, E0=275.0e9, npart=0.7e11), "`charge`"))
+            m = msg(() -> good(rid; kw...))
+            @test occursin("spell the beam's reference all three together", m) && occursin("given without $(absent)", m)
+            @test occursin("reference = ReferenceParticle(...)", m) && occursin("coordinate-only", m) && occursin("kbb1 =", m)
+        end
+        let x2 = good(rid2; npart=0.7e11)
+            s1, s2 = snapshot(b1), snapshot(x2)
+            m = msg(() -> execute!(task(), b1, x2; turns=1))
+            @test occursin("kick scale kbb1", m) && occursin("GaussianPoissonSolver", m) && occursin("beam 2's `charge` is 0.0", m)
             @test occursin("reference = ReferenceParticle(...)", m) && occursin("kbb1 = ", m) && occursin("when kbb1 is not specified", m)
-            @test unchanged(x1, s1) && unchanged(x2, s2)
+            @test unchanged(b1, s1) && unchanged(x2, s2)
         end
         let m = msg(() -> execute!(task(), good(rid), b2; turns=1))
             @test occursin("beam1 E0 must be finite and nonzero when kbb1 is not specified", m)
@@ -24874,8 +24891,7 @@ end
         x = s(1.0e-4, 0.0); x[1] = 8.0e-4
         rep = Phase6DRep(x, s(1.0e-5, 0.3), s(1.0e-4, 0.9), s(1.0e-5, 1.2),
                          s(1.0e-2, 2.0), s(1.0e-4, 2.5))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     sp64 = SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
         grid=(64, 64), slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
@@ -25107,8 +25123,7 @@ end
     end
     mkb(n) = begin
         rep = mkr(n)
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     workers(f, k, rep) = Octopus._with_execution_policy(f,
         Octopus._resolve_execution_policy(CPUThreadsExecutionPolicy(threads=k), rep))
@@ -25543,8 +25558,7 @@ end
     end
     mkb_a(m) = begin
         rep = mkr_a(m)
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=m)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=m)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     solvers = (
         ("pic", sl -> PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
@@ -27410,7 +27424,7 @@ end
         # ids below are not stepped over by a literal an earlier testset claimed.
             Octopus.reset_rng_id_counter!(Octopus.next_rng_id!())
             rad_kw = (damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-                      sigma=(1.0e-3, 1.0e-3, 1.0e-3))
+                      emit=(1.0e-6, 1.0e-6, 1.0e-6))  # sigma = 1e-3 until API migration stage 3: the deprecated spelling's warning would meet this testset's strict warning counts
             for (label, f) in (("claim_rng_id!", () -> Octopus.claim_rng_id!(-1; consumer=:beam)),
                                ("LumpedRadSpec", () -> LumpedRadSpec(; rad_kw..., rng_id=-1)),
                                ("BPMObserver", () -> BPMObserver("b"; rng_id=-1)),
@@ -29899,7 +29913,7 @@ end
     @test length(divided.rep) == 512
     @test all(a == b for (a, b) in zip(coordinate_arrays(divided.rep),
                                        coordinate_arrays(plain.rep)))
-    @test divided.params == plain.params
+    @test Octopus._beam_scalars(divided) == Octopus._beam_scalars(plain)
     @test any(!iszero, divided.rep.x)        # anti-vacuity: a real beam
 end
 
@@ -30444,8 +30458,7 @@ end
     mkb(n) = begin
         rep = Phase6DRep(s(1.0e-4, 0.0, n), s(1.0e-5, 0.3, n), s(1.0e-4, 0.9, n), s(1.0e-5, 1.2, n),
                          s(1.0e-2, 2.0, n), s(1.0e-4, 2.5, n))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     slc = LongitudinalSlicing(nslices=2, method=:equal_count)
     gpic(; kw...) = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
@@ -34216,10 +34229,9 @@ end
 
 
 function test_beam(rep)
-    params = BeamParams{Float64}(
-        charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=length(rep),
-    )
-    return Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+    # Coordinate-only (API migration stage 4): every solver its users build gives
+    # kbb1 and kbb2; the population is the macroparticle count, given.
+    return Beam(rep, CPUThreadsBackend; npart=length(rep))
 end
 
 @testset "StrongStrongTask chunking preserves stochastic physics" begin
@@ -34896,8 +34908,7 @@ end
                           for k in (:x, :px, :y, :py, :z, :pz))...)
     # npart pinned equal on both arms so the beams differ ONLY by the corpses.
     mk(rep) = begin
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     function masked_vs_survivors(solver)
         masked_tgt = mk(clean())
@@ -36781,8 +36792,7 @@ end
         s(scale, phase) = T[T(scale * sin(0.7 * i + phase)) for i in 1:64]
         rep = Phase6DRep(s(1.0e-4, 0.0), s(1.0e-5, 0.3), s(1.0e-4, 0.9),
                          s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=64)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=64)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
     mkgpic() = GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4,
@@ -37984,8 +37994,7 @@ end
         s(scale, phase) = [scale * sin(0.7 * i + phase) for i in 1:n]
         x = s(1.0e-4, 0.0); x[1] = 8.0e-4
         rep = Phase6DRep(x, s(1.0e-5, 0.3), s(1.0e-4, 0.9), s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     sp64 = SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0, grid=(64, 64),
                                  slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
@@ -38130,8 +38139,7 @@ end
             arrs = (1.0e-4 .* randn(r, n), 1.0e-5 .* randn(r, n), 0.5e-4 .* randn(r, n),
                     0.5e-5 .* randn(r, n), 1.0e-2 .* randn(r, n), 1.0e-4 .* randn(r, n))
             rep = Phase6DRep((Octopus.CUDA.CuArray(a) for a in arrs)...)
-            params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+            Beam(rep, Octopus.CUDABackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
         end
         gpu_bytes(n, nsl, lk) = begin
             s = SpectralPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(64, 64),
@@ -38344,7 +38352,7 @@ end
         npart=0.7e11)
     clone_beam(b) = begin
         rep = Phase6DRep((copy(a) for a in coordinate_arrays(b.rep))...)
-        Beam{CPUThreadsBackend,typeof(b.params),typeof(rep)}(b.params, rep)
+        Octopus._beam_with_rep(b, rep, CPUThreadsBackend)
     end
     sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
     transverse_e, transverse_p = clone_beam(e0), clone_beam(p0)
@@ -38572,8 +38580,7 @@ end
     end
     mkb(n) = begin
         rep = mkr(n)
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     workers(f, k, rep) = Octopus._with_execution_policy(f,
         Octopus._resolve_execution_policy(CPUThreadsExecutionPolicy(threads=k), rep))
@@ -38726,8 +38733,7 @@ end
         z = [2.0e-2 * sin(0.7 * i + 2.0) + 1.0e-3 * sin(3.1 * i) for i in 1:n]
         rep = Phase6DRep(s(1.0e-4, 0.0, n), s(1.0e-5, 0.3, n), s(1.0e-4, 0.9, n),
                          s(1.0e-5, 1.2, n), z, s(1.0e-4, 2.5, n))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     shape = (:batch_mode, :requested, :pairs, :batches, :widest_batch)
     solvers = Octopus._solver_contract_types()
@@ -38864,8 +38870,7 @@ end
         z = [2.0e-2 * sin(0.7 * i + 2.0) + 1.0e-3 * sin(3.1 * i) for i in 1:n]
         rep = Phase6DRep(s(1.0e-4, 0.0, n), s(1.0e-5, 0.3, n), s(1.0e-4, 0.9, n),
                          s(1.0e-5, 1.2, n), z, s(1.0e-4, 2.5, n))
-        params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0e-9, npart=n)
-        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+        Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
     end
     slc = LongitudinalSlicing(nslices=3, method=:equal_count)
     receipt(solver, backend, b1, b2) = begin
@@ -39221,12 +39226,9 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             copy(x), copy(px), copy(y), copy(py), copy(z), copy(z))
         gpu_rep() = Phase6DRep(
             (Octopus.CUDA.CuArray(a) for a in coordinate_arrays(host_rep()))...)
-        params = BeamParams{Float64}(
-            charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-        cpu_beam(rep) =
-            Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
-        gpu_beam(rep) =
-            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+        # Coordinate-only (API migration stage 4): the solver gives kbb1 = kbb2 = 0.
+        cpu_beam(rep) = Beam(rep, CPUThreadsBackend; npart=n)
+        gpu_beam(rep) = Beam(rep, Octopus.CUDABackend; npart=n)
         solver = GaussianPoissonSolver(
             kbb1=0.0, kbb2=0.0, luminosity_scale=1.0,
             slicing=LongitudinalSlicing(nslices=1, method=:equal_count),
@@ -39390,10 +39392,8 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             Octopus.CUDA.CuArray(y), Octopus.CUDA.zeros(Float64, n),
             Octopus.CUDA.zeros(Float64, n), Octopus.CUDA.zeros(Float64, n),
         )
-        params = BeamParams{Float64}(
-            charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n,
-        )
-        return Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+        # Coordinate-only (API migration stage 4): its users' solvers give kbb1, kbb2.
+        return Beam(rep, Octopus.CUDABackend; npart=n)
     end
 
     @testset "CUDA solver workspaces are exclusive and device-aware" begin
@@ -39470,7 +39470,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         function to_gpu(b)
             rep = Phase6DRep(
                 (Octopus.CUDA.CuArray(copy(a)) for a in coordinate_arrays(b.rep))...)
-            return Beam{Octopus.CUDABackend,typeof(b.params),typeof(rep)}(b.params, rep)
+            return Octopus._beam_with_rep(b, rep, Octopus.CUDABackend)
         end
         function flat_pair()
             set_global_rng!(seed=11, method=:philox)
@@ -39613,8 +39613,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             rep = Phase6DRep((Octopus.CUDA.CuArray(a) for a in
                 (x, s(1.0e-5, 0.3), s(1.0e-4, 0.9), s(1.0e-5, 1.2),
                  s(1.0e-2, 2.0), s(1.0e-4, 2.5)))...)
-            params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+            Beam(rep, Octopus.CUDABackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
         end
         sp64 = SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
             grid=(64, 64), slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
@@ -39663,8 +39662,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             x = s(1.0e-4, 0.0); x[1] = 8.0e-4          # the halo that sets 1.05*emax
             rep = Phase6DRep(x, s(1.0e-5, 0.3), s(1.0e-4, 0.9), s(1.0e-5, 1.2),
                              s(1.0e-2, 2.0), s(1.0e-4, 2.5))
-            params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-            Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+            Beam(rep, CPUThreadsBackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
         end
         transverse(grid, domain_factor) = SpectralPoissonSolver(
             kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
@@ -39693,7 +39691,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
     @testset "CUDA GaussianPIC solver matches CPU" begin
         to_gpu(b) = begin
             rep = Phase6DRep((Octopus.CUDA.CuArray(copy(a)) for a in coordinate_arrays(b.rep))...)
-            Beam{Octopus.CUDABackend,typeof(b.params),typeof(rep)}(b.params, rep)
+            Octopus._beam_with_rep(b, rep, Octopus.CUDABackend)
         end
         function gp_pair()
             set_global_rng!(seed=19, method=:philox)
@@ -39793,10 +39791,8 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         cpu2 = test_beam(Phase6DRep((copy(array) for array in arrays2)...))
         gpu_rep1 = Phase6DRep((Octopus.CUDA.CuArray(array) for array in arrays1)...)
         gpu_rep2 = Phase6DRep((Octopus.CUDA.CuArray(array) for array in arrays2)...)
-        gpu1 = Beam{Octopus.CUDABackend,typeof(cpu1.params),typeof(gpu_rep1)}(
-            cpu1.params, gpu_rep1)
-        gpu2 = Beam{Octopus.CUDABackend,typeof(cpu2.params),typeof(gpu_rep2)}(
-            cpu2.params, gpu_rep2)
+        gpu1 = Octopus._beam_with_rep(cpu1, gpu_rep1, Octopus.CUDABackend)
+        gpu2 = Octopus._beam_with_rep(cpu2, gpu_rep2, Octopus.CUDABackend)
         solver = GaussianPoissonSolver(
             kbb1=1.0e-8, kbb2=-8.0e-9, luminosity_scale=1.0,
             slicing=LongitudinalSlicing(nslices=3, method=:equal_count),
@@ -40067,8 +40063,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         gpu_rep(; kwargs...) = begin
             host = nonfinite_test_rep(n; kwargs...)
             rep = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(host))...)
-            params = BeamParams{Float64}(charge=1.0, mc2=1.0, E0=1.0, r0=1.0, npart=n)
-            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+            Beam(rep, Octopus.CUDABackend; npart=n)   # coordinate-only (API migration stage 4): the solvers give kbb1, kbb2
         end
         sl = LongitudinalSlicing(nslices=2, method=:equal_count)
         pic(; kwargs...) = PICPoissonSolver(; kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
@@ -41550,10 +41545,9 @@ end
     solver = GaussianPoissonSolver(kbb1=0.0, kbb2=0.0)
     @test isfinite(collide!(solver, beam1, beam2, CPUThreadsBackend))
 
-    zero_energy = BeamParams{Float64}(
-        charge=1.0, mc2=1.0, E0=0.0, r0=1.0, npart=1.0,
-    )
-    invalid_beam = Beam{CPUThreadsBackend,typeof(zero_energy),typeof(rep1)}(zero_energy, rep1)
+    # A coordinate-only beam has E0 = 0 (API migration stage 4: the zero-energy
+    # BeamParams this replaces is no reference), so the derived kick refuses it.
+    invalid_beam = Beam(rep1, CPUThreadsBackend; npart=1.0)
     @test_throws ArgumentError collide!(GaussianPoissonSolver(), invalid_beam, beam2, CPUThreadsBackend)
 end
 

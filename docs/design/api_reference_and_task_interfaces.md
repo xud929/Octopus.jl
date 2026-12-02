@@ -803,3 +803,22 @@ Amendments after stage 3's implementation (2026-12-02, coordinator):
     arms with the final instrument, which removes the first two by construction, and
     rules on the third before the final comparison, in writing, as a tolerance or as a
     physics-level comparison.
+24. The 4B-0 run-time census (62 testsets, one process) found no flat input or `npart`
+    that rounds differently through `Float64`, no complete flat triple the reference
+    record refuses, and three partial flat sets: the static defaults probe and two
+    dynamic ones in one `legacy.jl` testset that probe the strong-strong preflight's
+    zero-factor refusal. Disposition: all three become construction-time refusals of a
+    partial flat set, each asserting both remedies by name; the preflight's zero-factor
+    refusal keeps its probe on a coordinate-only beam, so that check stays executed;
+    nothing is exempted. Stage 4B continues in a fresh worker session from the plan's
+    step 4B-1, the first session's context being spent.
+25. Three refinements from 4B's implementation, accepted: a copy of a beam that carries
+    physics (the contract twins, the shard copy) goes through the internal backend copy
+    `_beam_with_rep`, which keeps the original's reference, population and spelling flags,
+    while the public adopting constructor `Beam(rep, backend; reference, npart)` records what
+    it is given as `:reference`; that constructor refuses a `MultiProcessExecutionPolicy` by
+    name with the remedy `Beam(n_global, policy, T; ...)`, since an adopted representation is
+    a beam one process holds whole; and the preflight's zero `mc2`/`r0` branch on the kicked
+    beam, unreachable once every constructible beam has a complete reference or none, stays
+    as a defensive branch (no guard removed), the source beam's zero-charge check being the
+    one that still executes.

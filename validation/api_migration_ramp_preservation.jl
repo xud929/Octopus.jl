@@ -11,6 +11,10 @@ strong-strong ramp restrictions remain unchanged. Constant and changing programs
 and a 162-operation host line have separate arms. The starting tree refuses the
 two-RF/noise ramp while converting a knob expression in its reference-chain
 validator; that pre-mutation refusal is an explicit baseline, not a skipped pass.
+API migration stage 4 (plan 2.6): the saved typed E0 is read through `typed_params`, the `params`
+field where the tree's `Beam` stores one (7e0b74a through stage 4B-2) and the derived view's
+internal `_beam_scalars` where it does not (stage 4B-3 on); tested on the type at run time, never
+on a version, so one spelling runs on every tree and no recorded value or key changes.
 GATE-CUDA-ARM: args backend=cuda precision=both turns=3 n=17 out=@TMP@ ; verdict "API-RAMP-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra
@@ -34,6 +38,7 @@ mkpath(DEST)
 @knob api_migration_ramp.E0=2.5e9
 const REF=ReferenceParticle(:proton;E0=@knob_expr(api_migration_ramp.E0))
 arrays(b)=map(a->Array(a),coordinate_arrays(b))
+typed_params(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
 function digest(state)
     io=IOBuffer();foreach(a->write(io,reinterpret(UInt8,a)),state);bytes2hex(sha256(take!(io)))
 end
@@ -76,7 +81,7 @@ function run(T,case,flat,split)
             DEVICE && CUDA.synchronize()
             state=arrays(b)
             push!(rows,Dict("next_turn"=>task.next_turn[],"entrance_E0"=>entrance,"exit_E0"=>knob_value(ramp.knob),
-                "beam_reference_E0"=>b.reference.E0,"typed_E0"=>b.params.E0,"compiled_kbb"=>scale,
+                "beam_reference_E0"=>b.reference.E0,"typed_E0"=>typed_params(b).E0,"compiled_kbb"=>scale,
                 "counterfactual_live_kbb"=>live_scale,
                 "coordinates"=>collect(state),"digest"=>digest(state)))
         end

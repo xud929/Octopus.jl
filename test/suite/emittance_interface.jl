@@ -584,15 +584,17 @@ end
                                                         mean=(1e-6, 2e-6, -1e-6, 1e-6, 0.0, 0.0)),
         :Beam_sigma => () -> Beam(16, CPUThreadsBackend; beta=_EI_BETA, sigma=_EI_SIGMA),
         :LumpedRadSpec_sigma => () -> LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), sigma=_EI_SIGMA),
+        :Beam_params => () -> Beam(Phase6DRep(([1.0e-3, 2.0e-3] for _ in 1:6)...), CPUThreadsBackend).params,
     )
     table = Octopus._DEPRECATIONS
     @test Set(keys(table)) == Set(keys(probes))                         # the tripwire: one probe per entry
-    spelled = Dict(:slice_offsets => "slice_voffset", :Beam_sigma => "`sigma`", :LumpedRadSpec_sigma => "`sigma`")
+    spelled = Dict(:slice_offsets => "slice_voffset", :Beam_sigma => "`sigma`", :LumpedRadSpec_sigma => "`sigma`",
+                   :Beam_params => "`params`")
     for (k, build) in probes
         @testset let spelling = k
             logs, value = Test.collect_test_logs(() -> (build(); build()))
             dep = _ei_deprecations(logs)
-            @test value isa Union{ElementSpec,Beam}                      # the spelling stays alive
+            @test value isa Union{ElementSpec,Beam,BeamParams}           # the spelling stays alive (a view: BeamParams)
             @test length(dep) == 1                                       # built twice, warned once
             msg = isempty(dep) ? "" : string(dep[1].message)
             @test occursin(first(table[k].replacement, 30), msg)         # names its replacement

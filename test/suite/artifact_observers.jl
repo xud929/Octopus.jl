@@ -1394,7 +1394,8 @@ end
         # counter meets a later testset's literal in a short process.
         rad_base = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
         rad(id) = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                                alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3), rng_id=id)
+                                alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
+                                rng_id=id)  # sigma = (1.2e-3, 0.8e-3, 2.0e-3) until API migration stage 3: the deprecated spelling's warning would meet this testset's strict warning counts
         @test_logs (:warn, r"share an rng_id") match_mode = :any StrongStrongTask(
             (ip, rad(rad_base)), (ip, rad(rad_base)))
         @test_logs StrongStrongTask((ip, rad(rad_base)), (ip, rad(rad_base + 1)))

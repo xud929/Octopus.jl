@@ -68,7 +68,7 @@ _sbs_lattice(spec; name="GSB") =
     # First in the file: the warning prints once per process (`maxlog=1`), so
     # the testset that asserts it runs before any other flat-beam derivation.
     flat = _sbs_beam(; reference=nothing, npart=nothing, charge=1.0, mc2=PMASS_EV, E0=275.0e9)
-    @test !flat.npart_given && flat.params.npart == _SBS_N
+    @test !flat.npart_given && flat.npart == _SBS_N && flat.reference_spelling === :flat
     task = _sbs_task(_sbs_physics())
     @test_logs (:warn, r"npart.*defaults to its macro-particle count") match_mode=:any execute!(task, flat; turns=1)
     kbb, klum = _sbs_scales(task)
@@ -229,9 +229,11 @@ end
     shard = Octopus._shard_initialized_beam(whole, 1:1_000)
     @test shard.n_global == 4_000 && length(coordinate_arrays(shard.rep)[1]) == 1_000
     f = Octopus._strong_beam_factors(shard)
-    @test f.n_macro == 4_000 && f.npart == _SBS_NW && f.npart_given && f.has_reference && f.backend === CPUThreadsBackend
-    # The two-field and four-field constructors take the representation's own length.
-    pos = Beam{CPUThreadsBackend,typeof(whole.params),typeof(whole.rep)}(whole.params, whole.rep)
+    @test f.n_macro == 4_000 && f.npart == _SBS_NW && f.npart_given && f.reference_spelling === :reference && f.backend === CPUThreadsBackend
+    # A beam adopted from a representation is one this process holds whole: its
+    # count is the representation's length (the positional forms' rule before
+    # API migration stage 4).
+    pos = Beam(whole.rep, CPUThreadsBackend; reference=whole.reference, npart=_SBS_NW)
     @test pos.n_global == 4_000
 end
 

@@ -200,13 +200,13 @@ end
 function clone_cpu(beam)
     arrays = map(x -> copy(Array(x)), coordinate_arrays(beam.rep))
     rep = Phase6DRep(arrays...)
-    return Beam{CPUThreadsBackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CPUThreadsBackend)
 end
 
 function clone_cuda(beam)
     arrays = map(x -> CUDA.CuArray(Array(x)), coordinate_arrays(beam.rep))
     rep = Phase6DRep(arrays...)
-    return Beam{CUDABackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CUDABackend)
 end
 
 clone_for_backend(beam, ::Type{CPUThreadsBackend}) = clone_cpu(beam)

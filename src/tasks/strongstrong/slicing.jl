@@ -124,7 +124,7 @@ end
 
 function _strong_strong_kbb1(solver, beam1, beam2)
     solver.kbb1 !== nothing && return solver.kbb1
-    p1, p2 = beam1.params, beam2.params
+    p1, p2 = _beam_scalars(beam1), _beam_scalars(beam2)
     isfinite(p1.E0) && !iszero(p1.E0) || throw(ArgumentError(
         "beam1 E0 must be finite and nonzero when kbb1 is not specified; got $(p1.E0)"))
     return p1.charge * p2.charge * p1.r0 * p2.npart * p1.mc2 / p1.E0
@@ -132,7 +132,7 @@ end
 
 function _strong_strong_kbb2(solver, beam1, beam2)
     solver.kbb2 !== nothing && return solver.kbb2
-    p1, p2 = beam1.params, beam2.params
+    p1, p2 = _beam_scalars(beam1), _beam_scalars(beam2)
     isfinite(p2.E0) && !iszero(p2.E0) || throw(ArgumentError(
         "beam2 E0 must be finite and nonzero when kbb2 is not specified; got $(p2.E0)"))
     return p1.charge * p2.charge * p2.r0 * p1.npart * p2.mc2 / p2.E0
@@ -160,7 +160,7 @@ function _strong_strong_luminosity_scales(solver, beam1, beam2, slices1, slices2
     if solver.luminosity_scale !== nothing
         return solver.luminosity_scale, solver.luminosity_scale
     end
-    p1, p2 = beam1.params, beam2.params
+    p1, p2 = _beam_scalars(beam1), _beam_scalars(beam2)
     slices1.live == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam1"))
     slices2.live == 0 && throw(ArgumentError("strong-strong luminosity requires a live beam2"))
     return p1.npart * p2.npart / slices1.total,

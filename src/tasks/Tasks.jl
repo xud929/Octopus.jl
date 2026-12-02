@@ -1157,16 +1157,20 @@ execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
 The tracked beam's factors of the strong beams' derived scales (design
 docs/design/strong_beam_element.md, S8), which `execute!(task, beam)` puts in
 scope (`_STRONG_BEAM_FACTORS`) for the line's compile: the weak beam's
-`charge`, `r0`, `mc2`, `E0` and `npart` as Float64, whether `npart` was given
-and whether the beam carries a reference (the R5 refusals), `n_macro`, the
+`charge`, `r0`, `mc2`, `E0` and `npart` as Float64 (`Float64(T(x))`, the
+coordinate type's values), whether `npart` was given and the beam's reference
+spelling (the R5 refusals: `:reference` refuses a defaulted `npart`, `:flat`
+warns), `n_macro`, the
 WHOLE beam's macroparticle count (`Beam.n_global`, every rank's under a
 multi-process policy), and the backend type. An isbits named tuple, so the
 compile cache compares it with `isequal`.
 """
-_strong_beam_factors(beam::Beam{BTAG}) where {BTAG} = (
-    charge=Float64(beam.params.charge), r0=Float64(beam.params.r0), mc2=Float64(beam.params.mc2),
-    E0=Float64(beam.params.E0), npart=Float64(beam.params.npart), npart_given=beam.npart_given,
-    has_reference=beam.reference !== nothing, n_macro=beam.n_global, backend=BTAG)
+function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
+    p = _beam_scalars(beam)
+    return (charge=Float64(p.charge), r0=Float64(p.r0), mc2=Float64(p.mc2),
+            E0=Float64(p.E0), npart=Float64(p.npart), npart_given=beam.npart_given,
+            reference_spelling=beam.reference_spelling, n_macro=beam.n_global, backend=BTAG)
+end
 
 function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     _begin_tracking_task_mutation!(task,
@@ -2308,7 +2312,8 @@ user's compile never sees it: a physics-form spec compiled with no beam in
 scope is refused by name.
 """
 const _STRONG_BEAM_PROBE_FACTORS = (charge=1.0, r0=RE * ME0 / PMASS_EV, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11,
-                                    npart_given=true, has_reference=true, n_macro=1, backend=CPUThreadsBackend)
+                                    npart_given=true, reference_spelling=:reference, n_macro=1,
+                                    backend=CPUThreadsBackend)
 
 # The probes' entry for the strong beams: a spec in the physics form compiles
 # under the fixed probe factors, every other spec as every kind does.

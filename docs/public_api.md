@@ -47,9 +47,11 @@ the API; `?Beam` owns the endpoint and inactive-option rules.
 
 The beam's species and energy come from the lattice's reference particle as
 one object, the recommended spelling since the reference batch (design D12,
-record `docs/history/machine_description_reference_2026_11_25.md`; the flat
-`charge`, `mc2`, `E0` keywords remain accepted on their own and build the same
-beam bit for bit):
+record `docs/history/machine_description_reference_2026_11_25.md`). Since API
+migration stage 4 (`design/api_reference_and_task_interfaces.md`) that
+reference is the beam's one physical record: the flat `charge`, `mc2`, `E0`,
+all three together, are its other spelling and build it, so the beam is the
+same bit for bit either way:
 
 ```julia
 ref  = ReferenceParticle(:proton; E0 = 275e9)      # or (; charge, mc2, E0 | p0c | gamma0 | brho)
@@ -61,15 +63,29 @@ bounded and grid forms included; any of the three given beside it, whatever
 its value, is refused by name before anything is drawn or activated, as is a
 `reference` that is not a `ReferenceParticle`. `r0` is no longer a keyword
 (R3 of `design/machine_description_followups.md`, 2026-11-26): the classical
-radius `RE * ME0 / mc2` comes with the reference, or is derived from a flat
-`mc2`, bit for bit the value scripts used to type, and `r0 = ` is refused by
+radius `RE * ME0 / mc2` comes with the reference (the flat spelling's
+included), bit for bit the value scripts used to type, and `r0 = ` is refused by
 name. `npart` stays the one beam-level physical input: when a strong-strong
 task derives its kick scale from the beams (no `kbb1`/`kbb2` on the solver),
 a reference-built beam without `npart` is refused by name before the first
 turn and a flat beam without it warns once per task, and a zero `charge`,
 `mc2` or `r0` entering the derived scale is refused by name (R5); the
 derived scales appear in `configuration_report(task, beam1, beam2)` under
-the solver's `kbb1`/`kbb2` entries. The reference itself (R4) takes a
+the solver's `kbb1`/`kbb2` entries; the rule reads how the beam was spelled
+(`beam.reference_spelling`, `:reference` or `:flat`), so a flat beam keeps its
+warning although it now carries a reference. A partial flat set, or a
+complete one the reference refuses, is refused by name with both remedies (a
+valid reference, or none). With neither spelling the beam is coordinate-only
+(`beam.reference === nothing`): it tracks, and a consumer that needs a
+physical factor refuses it by name unless its scales are explicit (`kbb1`,
+`kbb2`, `luminosity_scale` on a strong-strong solver; `kbb`, `klum` on a
+strong beam). The record is `beam.reference` and `beam.npart` (the
+population as given, `Float64`; `beam.npart_given`, `beam.n_global`); a bare
+`beam.reference = x` is refused by name, and `beam.params` is a deprecated
+view, a [`BeamParams`](@ref) of the values in the coordinate type.
+`Beam(rep, backend; reference, npart)` adopts an existing `Phase6DRep` as a
+beam held whole, the replacement of the removed positional
+`Beam{B,P,R}(params, rep)`. The reference itself (R4) takes a
 species preset (`:proton`, `:electron`, `:positron`) or `charge` and `mc2`,
 exactly one of `E0`, `p0c`, `gamma0` or `brho` (a number or a knob
 expression), and stores the derived `p0c`, `gamma0`, `beta0`, `brho` and

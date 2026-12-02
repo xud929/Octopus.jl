@@ -324,15 +324,22 @@ function ss_beams()
     return (electron, proton)
 end
 
+# The lattice of one ring: with its reference where the tree's `Lattice` stores
+# one, and without it where the field is gone (API migration stage 4, plan 2.6;
+# tested on the type, never on a version). The beams carry the reference
+# either way, so the routes track the same physics on both trees.
+parity_lattice(line, ref) = :reference in fieldnames(Lattice) ? Lattice(line; reference = ref) : Lattice(line)
+
 # The routes: the bare tuples, the control (the tuples built again), and the
-# machine description -- each ring a BeamLine of its elements, a Lattice with
-# its reference, the two gathered in Machine("EIC") and paired by name.
+# machine description -- each ring a BeamLine of its elements, a Lattice
+# (with its reference while the record has one), the two gathered in
+# Machine("EIC") and paired by name.
 function ss_routes()
     tuples = ss_elements()
     control = ss_elements()
     described = ss_elements()
-    esr = Lattice(BeamLine("ESR", described.electron...); reference = SS_ELE.ref)
-    hsr = Lattice(BeamLine("HSR", described.proton...); reference = SS_PRO.ref)
+    esr = parity_lattice(BeamLine("ESR", described.electron...), SS_ELE.ref)
+    hsr = parity_lattice(BeamLine("HSR", described.proton...), SS_PRO.ref)
     machine = Machine("EIC"; lattices = (esr, hsr))
     return [(name = "tuples", task = StrongStrongTask(tuples.electron, tuples.proton; policy = policy)),
             (name = "control", task = StrongStrongTask(control.electron, control.proton; policy = policy)),
@@ -400,7 +407,7 @@ function ws_beams()
                  initial_offset = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),)
 end
 
-ws_lattice() = Lattice(BeamLine("HSR", ws_elements()...); reference = WS_P.ref)
+ws_lattice() = parity_lattice(BeamLine("HSR", ws_elements()...), WS_P.ref)
 
 # The routes: the tuple, the control (the tuple built again), the Lattice, and
 # the one-lattice Machine made explicit (the task takes it where a line is).

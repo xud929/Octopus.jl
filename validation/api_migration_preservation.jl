@@ -49,6 +49,13 @@ physics inputs are identical either way, so the old-tree arms stay regenerable f
 this version. The stage-2 record compares this instrument's digests before the change, after the
 call sites moved, and after the constructor changed.
 
+API migration stage 4 (plan 2.6, the same one-spelling rule): `physical_state` reads the five typed
+physical values through `beam_scalars`, the `params` field where the tree's `Beam` stores one
+(7e0b74a through stage 4B-2) and the derived view's internal `_beam_scalars` where it does not
+(stage 4B-3 on, where `params` is a deprecated property); and `preservation_lattice` gives the
+lattice the beam's reference only where the tree's `Lattice` has the field. Both are tested on the
+type at run time, never on a version, and change no recorded value or key.
+
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra, Statistics
@@ -109,8 +116,11 @@ mkpath(OUT)
 const SEED = 123456789
 # One spelling on every tree (the header's stage-2 paragraph): adopt where the
 # adoption method exists, else the pre-stage-2 keyword form; same line, same name.
-preservation_lattice(name,line;kwargs...) = hasmethod(Lattice,Tuple{ElementSpec{:line}}) ?
-    Lattice(line;kwargs...) : Lattice(name;line=line,kwargs...)
+function preservation_lattice(name,line;kwargs...)
+    # Stage 4 (header): the reference goes to the lattice only where its record has the field.
+    kw=:reference in fieldnames(Lattice) ? values(kwargs) : Base.structdiff(values(kwargs),NamedTuple{(:reference,)})
+    hasmethod(Lattice,Tuple{ElementSpec{:line}}) ? Lattice(line;kw...) : Lattice(name;line=line,kw...)
+end
 function current_affinity()
     Sys.islinux() || error("per-thread affinity measurement requires Linux")
     mask=zeros(UInt8,128)
@@ -182,8 +192,10 @@ function toml_value(x)
     return repr(x; context=:limit=>false)
 end
 write_record(path, value) = open(io -> TOML.print(io,toml_value(value); sorted=true),path,"w")
+# Stage 4 (header): the typed physical values, from the field where the record stores one.
+beam_scalars(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
 function physical_state(b)
-    p=b.params
+    p=beam_scalars(b)
     (; coordinate_type=string(eltype(first(coordinate_arrays(b)))), local_n=length(b.rep),
        global_n=b.n_global, npart_given=b.npart_given, charge=p.charge,mc2=p.mc2,E0=p.E0,r0=p.r0,npart=p.npart,
        reference=b.reference===nothing ? nothing : (; E0=b.reference.E0,p0c=b.reference.p0c,

@@ -3509,8 +3509,11 @@ The R5 checks of one derived kick scale `which` (`:kbb1` or `:kbb2`): `kicked`
 is the beam the scale kicks (its `charge`, `r0`, `mc2` and `E0` enter the
 product), `source` the beam whose `charge` and `npart` enter it, `ki` and `si`
 their numbers. A zero or non-finite factor is refused by name; a `source` whose
-`npart` was defaulted is refused when it carries a reference and warned once
-per task (keyed on the task and the beam) when it does not. The `E0` refusal
+`npart` was defaulted is refused when it was built with `reference =` (spelling
+`:reference`) and warned once per task (keyed on the task and the beam) when it
+was built from the flat `charge`, `mc2` and `E0` (`:flat`), which also carries
+a reference since API migration stage 4: the rule reads the spelling, not
+whether a reference is present. The `E0` refusal
 stays with `_strong_strong_kbb1`/`_strong_strong_kbb2`, which the caller runs
 first.
 """
@@ -3520,7 +3523,7 @@ function _check_derived_kick(task::StrongStrongTask, solver, which::Symbol, kick
     formula = "charge_$(ki) * charge_$(si) * r0_$(ki) * npart_$(si) * mc2_$(ki) / E0_$(ki)"
     for (bi, beam, name) in ((ki, kicked, :mc2), (ki, kicked, :r0), (ki, kicked, :charge),
                              (si, source, :charge))
-        v = getproperty(beam.params, name)
+        v = getproperty(_beam_scalars(beam), name)
         (isfinite(v) && !iszero(v)) || throw(ArgumentError(
             "StrongStrongTask: the kick scale $(which) of the $(sname) solver is derived from " *
             "the beams ($(formula)) when $(which) is not specified, and beam $(bi)'s `$(name)` " *
@@ -3529,8 +3532,8 @@ function _check_derived_kick(task::StrongStrongTask, solver, which::Symbol, kick
             "`mc2` and `E0`), or set `$(which) = ` on the solver to bypass the derivation."))
     end
     source.npart_given && return nothing
-    n = source.params.npart
-    if source.reference !== nothing
+    n = _beam_scalars(source).npart
+    if source.reference_spelling === :reference
         throw(ArgumentError(
             "StrongStrongTask: the kick scale $(which) of the $(sname) solver is derived from " *
             "the beams ($(formula)) when $(which) is not specified, and beam $(si) was built " *

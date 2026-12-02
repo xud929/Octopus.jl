@@ -122,7 +122,7 @@ end
 
 function clone_cpu_beam(beam)
     rep = Phase6DRep((copy(Array(a)) for a in coordinate_arrays(beam.rep))...)
-    return Beam{CPUThreadsBackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CPUThreadsBackend)
 end
 
 _mean(values) = sum(values) / length(values)
@@ -280,7 +280,7 @@ function clone_cuda_beam(beam)
         error("CUDA requested, but CUDA.jl is not functional")
     rep = Phase6DRep((Octopus.CUDA.CuArray(copy(Array(a)))
                       for a in coordinate_arrays(beam.rep))...)
-    return Beam{CUDABackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CUDABackend)
 end
 
 function _spectral_high_energy_cuda_grid_case(solver, base_electron, base_proton,

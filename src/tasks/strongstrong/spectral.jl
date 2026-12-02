@@ -320,7 +320,7 @@ _spectral_kbb2(solver, beam1, beam2) = _strong_strong_kbb2(solver, beam1, beam2)
 # the 2026-10-18 audit's F-8 reading).
 function _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
     solver.luminosity_scale !== nothing && return solver.luminosity_scale
-    return beam1.params.npart * beam2.params.npart / (slices1.total * slices2.total)
+    return _beam_scalars(beam1).npart * _beam_scalars(beam2).npart / (slices1.total * slices2.total)
 end
 
 # Luminosity scheduling, same convention as PICPoissonSolver: when the schedule

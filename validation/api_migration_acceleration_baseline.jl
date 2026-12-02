@@ -7,6 +7,12 @@ exit reference, and the counterfactual scale through the real consumer with
 the existing typed-input conversion. The counterfactual is never tracked.
 Also inventories the strong-strong task's current repeated-pass admission;
 acceptance here is an observed defect candidate, not a physical endorsement.
+API migration stage 4 (plan 2.6): the strong-strong counterfactual is a real `Beam` built on the
+exit-energy reference (stage 0 handed the consumer a duck-typed named tuple, which a consumer
+typed on `Beam` cannot take); the five typed values the consumer reads are the surrogate's, both
+trees storing T(exit_energy) for its E0, so the recorded numbers are unchanged. The typed E0 is
+read through `typed_params`, the `params` field where the tree's `Beam` stores one and the derived
+view's internal `_beam_scalars` where it does not (stage 4B-3 on): one spelling on every tree.
 =#
 using Octopus, TOML, SHA
 const OUTDIR=abspath(isempty(ARGS) ? "result/api-acceleration" : only(ARGS))
@@ -15,6 +21,7 @@ const CPU=CPUThreadsExecutionPolicy(threads=4)
 const REF1=ReferenceParticle(:proton;E0=2.5e9)
 const REF2=ReferenceParticle(:electron;E0=10e9)
 coords(b)=collect(map(a->Array(a),coordinate_arrays(b)))
+typed_params(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
 function make_beams(T)
     set_global_rng!(seed=123456789,method=:philox)
     (Beam(17,CPU,T;reference=REF1,npart=1e10,sigma=(1e-3,5e-4,1e-2),rng_id=88101),
@@ -44,7 +51,7 @@ for T in (Float32,Float64)
     end
     @assert used!=live
     ws_record=Dict("initial"=>initial,"final"=>coords(b1),"used_kbb"=>used,"counterfactual_live_kbb"=>live,
-        "ratio_frozen_to_live"=>used/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>b1.params.E0,
+        "ratio_frozen_to_live"=>used/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,
         "map_exit_E0"=>exit_energy,"map_gamma1"=>runtime.gamma1,"map_beta1"=>runtime.beta1,"map_rho"=>runtime.rho,
         "next_turn"=>ws.next_turn[],"scale_receipt"=>repr(weak;context=:limit=>false))
     b1,b2=make_beams(T)
@@ -54,15 +61,17 @@ for T in (Float32,Float64)
     ss=StrongStrongTask((acc,ip),(ip,);policy=CPU)
     ss_receipts=execute_audited(ss,(b1,b2))
     collision=only(r for r in ss_receipts if r.consumer===:strong_strong_collision).values
-    p=b1.params
-    # A scalar-only surrogate reaches the existing generic factor helper; no
-    # Beam is constructed, no particles are normalized, and no map is changed.
-    hypothetical=(;params=(;charge=p.charge,mc2=p.mc2,E0=T(exit_energy),r0=p.r0,npart=p.npart))
+    # A Beam on the exit-energy reference (header, stage 4): b1's charge, rest
+    # energy and population, the classical radius derived from the same rest
+    # energy, its distribution b1's own; it is never tracked and no map changes.
+    exit_reference=ReferenceParticle(;charge=REF1.charge,mc2=REF1.mc2,E0=exit_energy)
+    hypothetical=Beam(17,CPU,T;reference=exit_reference,npart=Float64(typed_params(b1).npart),
+                      sigma=(1e-3,5e-4,1e-2),rng_id=88101)
     live_ss=Octopus._strong_strong_kbb1(solver,hypothetical,b2)
     @assert collision.kbb1!=live_ss
     ss_record=Dict("initial"=>initial_ss,"final"=>[coords(b1),coords(b2)],"used_kbb1"=>collision.kbb1,
         "used_kbb2"=>collision.kbb2,"counterfactual_live_kbb1"=>live_ss,"ratio_frozen_to_live"=>collision.kbb1/live_ss,
-        "recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>b1.params.E0,"map_exit_E0"=>exit_energy,
+        "recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,"map_exit_E0"=>exit_energy,
         "next_turn"=>ss.next_turn[],"collision_receipt"=>repr(collision))
     b1,b2=make_beams(T)
     repeated=StrongStrongTask((acc,ip),(ip,);policy=CPU)

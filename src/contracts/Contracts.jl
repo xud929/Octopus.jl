@@ -692,7 +692,7 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
             all(a -> length(a) == expected_count && all(isfinite, a),
                 observation.coordinates) || push!(errors,
                 "$(fixture.name): coordinate count or finiteness disagrees with the constructor request")
-            observation.beam.params.npart == expected_count || push!(errors,
+            _beam_scalars(observation.beam).npart == expected_count || push!(errors,
                 "$(fixture.name): the default physical population differs from the global macroparticle count")
             receipts = filter(r -> r.consumer === :beam_initialization, observation.receipts)
             if length(receipts) != 1
@@ -2110,14 +2110,17 @@ function _strong_strong_gaussian_contract_task(
     return StrongStrongTask((ip,), (ip,); artifact=artifact_path)
 end
 
+# The beam on the contract's backend, every field carried (API migration
+# stage 4; the positional two-field copy dropped the reference and recorded
+# `npart` as given, which the contracts' flat beams with `npart` gave anyway).
 function _strong_strong_contract_beam(beam, ::Type{CPUThreadsBackend})
     rep = _contract_rep_for_backend(beam.rep, CPUThreadsBackend)
-    return Beam{CPUThreadsBackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return _beam_with_rep(beam, rep, CPUThreadsBackend)
 end
 
 function _strong_strong_contract_beam(beam, ::Type{CUDABackend})
     rep = _contract_rep_for_backend(beam.rep, CUDABackend)
-    return Beam{CUDABackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return _beam_with_rep(beam, rep, CUDABackend)
 end
 
 """
@@ -2915,7 +2918,7 @@ description(::Type{HighEnergyWeakStrongLimitContract}) =
 
 function _wsl_clone_cpu_beam(beam)
     rep = Phase6DRep((copy(Array(a)) for a in coordinate_arrays(beam.rep))...)
-    return Beam{CPUThreadsBackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return _beam_with_rep(beam, rep, CPUThreadsBackend)
 end
 
 _wsl_mean(values) = sum(values) / length(values)

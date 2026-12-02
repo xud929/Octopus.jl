@@ -44,7 +44,7 @@ base1, base2 = Octopus._strong_strong_contract_base_beams(contract)
 
 function gpu_clone(beam)
     rep = Octopus._contract_rep_for_backend(beam.rep, CUDABackend)
-    return Beam{CUDABackend,typeof(beam.params),typeof(rep)}(beam.params, rep)
+    return Octopus._beam_with_rep(beam, rep, CUDABackend)
 end
 
 function run_solver(solver)

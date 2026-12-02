@@ -976,7 +976,7 @@ function _pic_luminosity_scale(solver::PICPoissonSolver, beam1, beam2)
     # the shards the collide scoped at its entry, no collective.
     n1 = last(_mp_current_shard(beam1.rep))
     n2 = last(_mp_current_shard(beam2.rep))
-    return beam1.params.npart * beam2.params.npart / (n1 * n2)
+    return _beam_scalars(beam1).npart * _beam_scalars(beam2).npart / (n1 * n2)
 end
 
 """
