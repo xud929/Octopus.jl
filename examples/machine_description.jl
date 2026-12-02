@@ -59,7 +59,9 @@ ip = LinearOptics(; beta=(2.0, 3.0, 3.0), alpha=(0, 0, 0),
 beam_definition = (
     distribution = :gaussian,
     npart = 6.881e10,
-    sigma = (95e-6, 8.5e-6, 0.06),
+    # The rms emittances of the decoupled modes at `ip` (m rad, m rad, m): the
+    # sizes (95 um, 8.5 um, 6 cm) as emit = sigma^2 / beta (API migration stage 3).
+    emit = (95e-6, 8.5e-6, 0.06) .^ 2 ./ ip.twiss.beta,
     cutoff = 5.0,
 )
 model = Machine("EXAMPLE";

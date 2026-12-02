@@ -2739,7 +2739,7 @@ end
     @test Octopus.numeric_type(cplx) === ComplexF64
     @test_throws ArgumentError compile_runtime(cplx)                                                               # ... and compile refuses it by name (real floats only)
     @test Octopus.params(LumpedRadSpec(; damping_turns=turns, sigma=(1e-4, 1e-5, 0.01), rng_id=2057))[:sigma] == (1e-4, 1e-5, 0.01)
-    @test Octopus.params(LumpedRadSpec(; damping_turns=turns, rng_id=2058))[:sigma] == (-1.0, -1.0, -1.0)           # the typed form's default sigma
+    @test !haskey(Octopus.params(LumpedRadSpec(; damping_turns=turns, rng_id=2058)), :sigma)                      # no size given, none stored (API migration stage 3, D3-2; the typed form's default sigma = (-1, -1, -1) until then)
     # --- D13: :auto never presents form 2 under the x-dominant labelling of mode 1 --------------------------------
     tunes = (2pi * 0.228, 2pi * 0.21, 2pi * 0.01)
     for t in (t1, t2, EdwardsTengTwiss(beta=β, alpha=α, R=(0.4, 0.1, -0.2, 0.3)),
@@ -10430,30 +10430,9 @@ end
                   (b.thin.xo, b.thin.pxo, b.thin.yo, b.thin.pyo, b.thin.zo, b.thin.pzo) &&
                   a.slice_center == b.slice_center && a.slice_weight == b.slice_weight && a.slice_hoffset == b.slice_hoffset &&
                   a.slice_voffset == b.slice_voffset && a.slice_pxoffset == b.slice_pxoffset && a.slice_pyoffset == b.slice_pyoffset)
-    # --- every spelling in the table warns once, names its replacement, and is silent inside the validators' scope ---
-    @test Set(keys(Octopus._STRONG_BEAM_DEPRECATIONS)) == Set((:ThinStrongBeamSpec, :hvoffset, :slice_offsets, :mean))
-    spell = Dict(
-        :ThinStrongBeamSpec => () -> ThinStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ),
-        :hvoffset => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                            hvoffset=Dict(:dim => :x, :coef => 1.0e-6, :frequency => 1.97e8)),
-        :slice_offsets => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                                 slice_voffset=(1e-7, 2e-7, 3e-7)),
-        :mean => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                        mean=(1e-6, 2e-6, -1e-6, 1e-6, 0.0, 0.0)),
-    )
-    @test Set(keys(spell)) == Set(keys(Octopus._STRONG_BEAM_DEPRECATIONS))                        # the tripwire: one probe per table entry
-    for (k, build) in spell
-        logs, spec = Test.collect_test_logs(() -> (build(); build()))
-        dep = filter(l -> l.level == Base.CoreLogging.Warn && occursin(deprecated, string(l.message)), logs)
-        @test length(dep) == 1                                                                      # built twice, warned once
-        @test occursin(first(Octopus._STRONG_BEAM_DEPRECATIONS[k], 30), string(dep[1].message))     # names its replacement
-        @test occursin(k === :slice_offsets ? "slice_voffset" : string(k), string(dep[1].message))  # names the spelling
-        quiet, _ = Test.collect_test_logs(() -> Octopus._silence_deprecations(build))
-        @test !any(l -> occursin(deprecated, string(l.message)), quiet)                            # the validators' scope
-        @test spec isa ElementSpec
-    end
-    quiet, _ = Test.collect_test_logs(() -> validate_element_metadata())
-    @test !any(l -> occursin(deprecated, string(l.message)), quiet)                                # the validator itself runs silent
+    # --- every spelling warns once, names its replacement and is silent inside the validators' scope: the campaign's one
+    #     deprecation table and its tripwire (API migration ruling D3-12) hold these four probes since stage 3, in
+    #     test/suite/emittance_interface.jl, "Emittance interface: every deprecated spelling of the campaign warns once ..."
     # --- ThinStrongBeamSpec: the Gaussian element's kernel, bit for bit, typed and untyped; its optics route; its
     #     dispersion refusal (S4); the thin kind tracks as the one-slice element ----------------------------------------
     new = GaussianStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
@@ -27224,7 +27203,7 @@ end
     base = Octopus.next_rng_id!()
     Octopus.reset_rng_id_counter!(base)        # the counter stays; the owners are forgotten
     rad_kw = (damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-              sigma=(1.0e-3, 1.0e-3, 1.0e-3))
+              emit=(1.0e-6, 1.0e-6, 1.0e-6))  # sigma = 1e-3 until API migration stage 3: the deprecated spelling's warning would meet this testset's strict warning counts
     # (a) S1-1: `BPMObserver(rng_id=0)` claims a fresh stream at construction,
     # as `Beam`, `LumpedRadSpec` and the rules do, and the field is `UInt64`;
     # the option metadata says the same.

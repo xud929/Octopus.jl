@@ -652,21 +652,23 @@ coordinate_array(beam::Beam, dim::Integer) = coordinate_array(beam.rep, dim)
 end
 
 """
+    Beam(N, policy_or_backend, FloatT=Float64; optics=o::LinearOptics, emit=(eps1, eps2, eps3), ...)
     Beam(N, policy_or_backend, FloatT=Float64;
          distribution=:gaussian, lower=nothing, upper=nothing,
          grid_size=nothing, grid_step=nothing,
-         beta=(1,1,1), alpha=(0,0,0), sigma=nothing, emit=nothing,
+         beta=(1,1,1), alpha=(0,0,0), emit=nothing,
          coupling=zeros(4), R=nothing, C=nothing, mode=XY_MODEA,
          eta=zeros(4), zeta=zeros(4), optics=nothing, initial_offset=zeros(6),
          cutoff=5, rng=nothing, seed=nothing, rng_id=0,
-         charge=0, mc2=0, E0=0, npart=N, reference=nothing)
+         charge=0, mc2=0, E0=0, npart=N, reference=nothing,
+         sigma=nothing)    # deprecated: emit = sigma .^ 2 ./ beta
 
 Construct a beam with randomized six-dimensional coordinates on either the CPU
 threaded backend or CUDA backend. The default `distribution=:gaussian` follows
 the established construction:
 
 1. generate standardized Gaussian coordinates,
-2. normalize by Twiss/sigma or Twiss/emittance parameters,
+2. normalize by the Twiss parameters and the mode emittances,
 3. apply optional `XYCoupling`, `MomentumDispersion`, and `CrabDispersion`,
 4. apply an optional six-coordinate `initial_offset`.
 
@@ -690,13 +692,34 @@ and bounds are refused by the Gaussian form. See
 representation is needed.
 
 `beta=(βx,βy,βz)` and `alpha=(αx,αy,αz)` use the same three-plane Twiss
-convention as `Linear6DSpec` and `LumpedRadSpec`. The beam size is given ONCE:
-`sigma=(σx,σy,σz)` sets the rms sizes directly, `emit=(εx,εy,εz)` sets them as
-`σ = sqrt(β ε)`, and giving both is refused by name (until the 2026-10-18
-audit, F-185, `emit` silently won); with neither, the sizes are 1. For
-sigma-based construction, the longitudinal covariance is
-`cov(z,pz) = -αz*σz^2/βz`. A legacy two-component `alpha=(αx,αy)` is accepted
+convention as `Linear6DSpec` and `LumpedRadSpec`. The beam size is given once,
+as `emit = (eps1, eps2, eps3)`: the geometric rms emittances of the decoupled
+modes of the beam's optics, in the point's mode order, the convention stated
+on [`LinearOptics`](@ref) -- the decoupled position variance of mode `i` is
+`beta[i] * emit[i]`, neither a normalized emittance nor a projected
+laboratory-plane size; `eps1`, `eps2` in m rad, `eps3` in m (the rms area of
+the decoupled `(z, delta = dP/P0)` pair, `eps3 * beta0 * E0 / c` in eV s).
+Each entry must be a finite, nonnegative real number, as given and in
+`FloatT`; a negative, non-finite, `Bool` or non-numeric entry is refused by
+name before the policy is activated or a stream is taken (API migration
+stage 3; until then a negative entry raised a `DomainError` after both, and
+`NaN` or `Inf` built non-finite coordinates in silence). Zero is a zero-size
+plane. With neither `emit` nor `sigma` the decoupled position sizes are 1;
+`emit = 1 ./ beta` builds the same beam to rounding, not bit for bit: the scale
+`sqrt(beta * emit)` misses 1 for 13.9 % of log-uniform betas in Float64, and in
+Float32 for 22.2 % when `1 ./ beta` is formed in Float64 (13.9 % when formed in
+Float32); among the suite's 17 literal betas, 2 miss in Float64 (stage-3
+record). The
+decoupled longitudinal covariance is `cov(z,pz) = -αz*σz^2/βz` with
+`σz = sqrt(βz εz)`. A legacy two-component `alpha=(αx,αy)` is accepted
 temporarily and interpreted as `(αx,αy,0)`.
+
+Compatibility: `sigma=(σx,σy,σz)`, the decoupled rms sizes `sqrt(β ε)`, is the
+deprecated spelling of the size (API migration stage 3). It builds exactly the
+beam it always built and warns once per process, naming its replacement
+`emit = sigma .^ 2 ./ beta` (with `optics = o`, `./ o.twiss.beta`), which
+builds the same beam to rounding; giving it beside `emit` is refused by name
+(until the 2026-10-18 audit, F-185, `emit` silently won).
 
 `coupling`, `R` and `C` are three names for the same four x-y coupling
 coefficients `(r1, r2, r3, r4)` of [`XYCoupling`](@ref): the Edwards-Teng
@@ -713,8 +736,8 @@ form 1, `XY_MODEB` = form 2) and acts only when the coefficients are nonzero.
 `optics = o`, the recommended spelling (design `docs/design/linear_optics.md`,
 D15), takes `beta`, `alpha`, the coupling coefficients, `mode`, `eta` and
 `zeta` from a [`LinearOptics`](@ref) point at once, so the beam is matched to
-that point and cannot disagree with the lattice built from the same point; `sigma`
-or `emit` is still given here. Any of those keywords given beside `optics`,
+that point and cannot disagree with the lattice built from the same point; `emit`
+is still given here. Any of those keywords given beside `optics`,
 whatever its value, is refused by name, and the beam equals the one the
 flat keywords build, bit for bit under one seed. The bounded distributions
 refuse `optics` as they refuse every other optics keyword. `cutoff` truncates the standard normals at that many
@@ -966,6 +989,10 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	ζ = _tuple_typed(zeta, 4, RT; keyword=:zeta)
 	offset = _tuple_typed(initial_offset, 6, RT; keyword=:initial_offset)
 	_check_beam_sampling(cutoff, seed, rng_id)
+	# The deprecated size spelling warns once per process, after every keyword
+	# has been validated (a refused call prints the refusal alone) and before
+	# any effect (API migration stage 3).
+	normalization[1] === :sigma && _deprecated(:Beam_sigma)
     shard = _prepare_beam_initialization(execution_policy, Int(N))
 	# The counter path draws, standardizes and normalizes on the HOST for either
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
@@ -976,10 +1003,10 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	draw_backend = rng === nothing ? CPUThreadsBackend : BTAG
 	rep = _standard_gaussian_rep(draw_backend, RT, Int(N);
 		cutoff=cutoff, rng=rng, seed=seed, rng_id=rng_id)
-	if normalization[1] === :sigma
-		_normalize_sigma!(rep, β, α, normalization[2])
-	else
+	if normalization[1] === :emit
 		_normalize_emit!(rep, β, α, normalization[2])
+	else
+		_normalize_sigma!(rep, β, α, normalization[2])    # :sigma, or :unit's (1, 1, 1)
 	end
 	rep = _rep_on_backend(BTAG, rep)
 	_apply_initial_maps!(rep, BTAG, RT;
@@ -1240,11 +1267,13 @@ function _beam_alpha(alpha, ::Type{T}) where {T}
 end
 
 """
-The beam-size request as `(:sigma, σ)` or `(:emit, ε)`: `sigma` and `emit`
-spell the same three numbers (`σ = sqrt(β ε)`), so both at once is a
+The beam-size request as `(:emit, ε)`, `(:sigma, σ)` (the deprecated spelling,
+API migration stage 3) or `(:unit, (1, 1, 1))` (neither given: unit decoupled
+position sizes, built by `_normalize_sigma!` exactly as before): `sigma` and
+`emit` spell the same three numbers (`σ = sqrt(β ε)`), so both at once is a
 contradiction refused by name (2026-10-18 audit F-185/U27-1: `emit` won
-silently, so `sigma=1e-3` beside `emit=1e-8` built a 1e-4 beam). Neither gives
-unit sizes.
+silently, so `sigma=1e-3` beside `emit=1e-8` built a 1e-4 beam). `emit` is
+checked by `_beam_emittance`; `sigma` keeps its legacy admission (D3-6).
 """
 function _beam_normalization(sigma, emit, ::Type{T}) where {T}
 	if sigma !== nothing && emit !== nothing
@@ -1253,9 +1282,36 @@ function _beam_normalization(sigma, emit, ::Type{T}) where {T}
 			"together. sigma=(σx, σy, σz) sets the rms sizes directly, emit=(εx, εy, εz) sets " *
 			"them as sqrt(β ε); drop one."))
 	end
-	emit === nothing && return (:sigma, sigma === nothing ? ntuple(_ -> one(T), 3) :
-	                                     _tuple_typed(sigma, 3, T; keyword=:sigma))
-	return (:emit, _tuple_typed(emit, 3, T; keyword=:emit))
+	emit === nothing || return (:emit, _beam_emittance(emit, T))
+	sigma === nothing && return (:unit, ntuple(_ -> one(T), 3))
+	return (:sigma, _tuple_typed(sigma, 3, T; keyword=:sigma))
+end
+
+"""
+The Gaussian beam's `emit` in the coordinate type `T`, every entry checked by
+name before the policy is activated and the stream taken (API migration
+stage 3): three entries, each a real number and not a `Bool`, finite and
+nonnegative as given and in `T` (a finite Float64 `1e40` is `Inf32`). Zero is a
+request, a zero-size plane. Until stage 3 the entries reached `sqrt`
+unchecked: a negative one raised a `DomainError` after the policy was
+activated and an automatic stream taken (the F-187 class), `NaN` and `Inf`
+built non-finite coordinates in silence, and a `Bool` was read as 0 or 1.
+"""
+function _beam_emittance(emit, ::Type{T}) where {T}
+	length(emit) == 3 || throw(ArgumentError(
+		"Beam keyword emit expects 3 values, got $(length(emit)): $(emit)"))
+	for (i, e) in enumerate(emit)
+		why = e isa Bool ? "a Bool, not a number" :
+		      !(e isa Real) ? "not a real number" :
+		      !(isfinite(e) && e >= 0) ? "not finite and nonnegative" :
+		      !isfinite(T(e)) ? "not finite in the coordinate type $(T)" : nothing
+		why === nothing || throw(ArgumentError(
+			"Beam keyword emit[$(i)] = $(repr(e)) is $(why): emit = (eps1, eps2, eps3) are the " *
+			"geometric rms emittances of the decoupled modes of the beam's optics (m rad, m rad, " *
+			"and m for the longitudinal mode; see ?LinearOptics), each finite and nonnegative, zero " *
+			"being a zero-size plane"))
+	end
+	return ntuple(i -> T(emit[i]), 3)
 end
 
 """
@@ -1384,21 +1440,14 @@ end
 function _apply_initial_maps!(rep::Phase6DRep, backend::Type{BTAG}, ::Type{T};
                               coupling, eta, zeta, mode,
                               policy=nothing) where {BTAG<:AbstractExecutionBackend,T}
-	if any(!iszero, coupling)
-		policy === nothing ?
-			track!(rep, XYCoupling(Symplectic6DMap(), coupling..., mode), 1, backend) :
-			track!(rep, XYCoupling(Symplectic6DMap(), coupling..., mode), 1; policy=policy)
-	end
-	if any(!iszero, eta)
-		policy === nothing ?
-			track!(rep, MomentumDispersion(Symplectic6DMap(), eta...), 1, backend) :
-			track!(rep, MomentumDispersion(Symplectic6DMap(), eta...), 1; policy=policy)
-	end
-	if any(!iszero, zeta)
-		policy === nothing ?
-			track!(rep, CrabDispersion(Symplectic6DMap(), zeta...), 1, backend) :
-			track!(rep, CrabDispersion(Symplectic6DMap(), zeta...), 1; policy=policy)
-	end
+	# One spelling for both entry points: `policy = nothing` (the `Beam(N, BackendTag; ...)`
+	# form) resolves from the storage, already on `backend`. Until API migration stage 3 that
+	# form called the deprecated backend-tag `track!(rep, op, 1, backend)` here, printing its
+	# deprecation under `--depwarn=yes` (Pkg.test's setting) on every coupled or dispersive
+	# beam; the beams are bit for bit the same (stage-3 record).
+	any(!iszero, coupling) && track!(rep, XYCoupling(Symplectic6DMap(), coupling..., mode), 1; policy=policy)
+	any(!iszero, eta) && track!(rep, MomentumDispersion(Symplectic6DMap(), eta...), 1; policy=policy)
+	any(!iszero, zeta) && track!(rep, CrabDispersion(Symplectic6DMap(), zeta...), 1; policy=policy)
 	return rep
 end
 

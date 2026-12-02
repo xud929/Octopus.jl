@@ -27,4 +27,4 @@ user_dictionary = { type = "Dict", key_type = "String", value_type = "Any", entr
   { key = "kind", value = { type = "Symbol", value = "diagnostic" } },
   { key = "type", value = "ordinary user key" },
 ] }
-weak_beam = { type = "NamedTuple", names = ["distribution", "npart", "sigma", "cutoff"], values = [{ type = "Symbol", value = "gaussian" }, 6.881e10, { type = "Tuple", values = [9.5e-5, 8.5e-6, 0.06] }, 5.0] }
+weak_beam = { type = "NamedTuple", names = ["distribution", "npart", "emit", "cutoff"], values = [{ type = "Symbol", value = "gaussian" }, 6.881e10, { type = "Tuple", values = [4.512500000000001e-9, 2.408333333333333e-11, 0.0012] }, 5.0] }

@@ -115,8 +115,9 @@ design (2026-11-21):
   `slice_*offset`, and `mean`. Each warns once per process through a visible
   `@warn ... maxlog = 1` naming its replacement (Julia's `Base.depwarn` is
   silent unless julia runs with `--depwarn=yes`, and the point is that a
-  reader learns the new form); one table (`_STRONG_BEAM_DEPRECATIONS`) feeds
-  the warnings and the suite's tripwire. `thin =` itself is not a warned
+  reader learns the new form); one table feeds the warnings and the suite's
+  tripwire (`_STRONG_BEAM_DEPRECATIONS` until 2026-12-02, since then the API
+  migration's campaign table `_DEPRECATIONS`, its ruling D3-12). `thin =` itself is not a warned
   spelling: it is the stored form's keyword, which the validators and every
   `ElementSpec` round trip pass back; building the kernel yourself is what
   warns. Octopus's own validators and the element effectiveness contract run

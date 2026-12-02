@@ -1,5 +1,12 @@
 # Bounded random and Cartesian-grid beam initialization
 
+Superseded in part by API migration stage 3 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 3 and the coordinator rulings at its end): the Gaussian beam's size is
+`emit`, the geometric rms emittances of the decoupled modes (`?LinearOptics`),
+validated by name before any stream or policy effect; `sigma` is its
+deprecated spelling. The bounded distributions still refuse both by name.
+
 Status (2026-10-29): implemented after two independent design reviews and
 verified by the four-thread full gate with CUDA active and real MPI checks.
 The [implementation and validation record](../history/audit_beam_initialization_2026_10_29.md)

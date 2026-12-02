@@ -18,7 +18,10 @@ The MAD-X class form (`Q: QUADRUPOLE, L = 1.0; QF: Q, K1 = 1.0;` R11 of
 `docs/design/machine_description_followups.md`, 2026-11-26) on every kind's
 friendly constructor, generated over the registry: a new spec derived from a
 template of the SAME kind. Semantics: start from the template's stored
-parameters; a keyword replaces its key; a named strength replaces its slot in
+parameters; a keyword replaces its key, and a keyword of an exclusive pair also
+drops the template's other member (the radiation element's `emit` and its
+deprecated `sigma`, `_CLASS_FORM_EXCLUSIVE`; a deprecated member inherited from
+the template does not warn); a named strength replaces its slot in
 the stored tuple (`k1` sets `kn[2]`, `k2` `kn[3]`, `k1s` `ks[2]`; the thin
 kinds' `knl`/`ksl`, the solenoid's `kn`/`kskew`), instead of the "both
 spellings set" refusal, because overriding the template's value is the point;
@@ -110,11 +113,28 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
         delete!(merged, :h)
         delete!(merged, :b0)
     end
+    # An exclusive pair (`_CLASS_FORM_EXCLUSIVE`): a keyword given for one
+    # member replaces the template's other, and a deprecated member inherited
+    # from the template is not the caller's spelling, so it does not warn.
+    inherited_deprecated = false
+    pair = get(_CLASS_FORM_EXCLUSIVE, kind, nothing)
+    if pair !== nothing
+        current, deprecated = pair
+        haskey(kw, current) && delete!(merged, deprecated)
+        haskey(kw, deprecated) && delete!(merged, current)
+        inherited_deprecated = haskey(merged, deprecated) && !haskey(kw, deprecated)
+    end
     for (k, v) in kw
         merged[k] = v
     end
-    return ctor(; merged...)
+    return inherited_deprecated ? _silence_deprecations(() -> ctor(; merged...)) : ctor(; merged...)
 end
+
+# The class form's exclusive pairs, `kind => (current, deprecated)`: two
+# stored spellings of one quantity, of which a spec holds at most one (API
+# migration stage 3: the radiation element's `emit` and its deprecated
+# `sigma`, refused together by the constructor and the compile).
+const _CLASS_FORM_EXCLUSIVE = Dict{Symbol,Tuple{Symbol,Symbol}}(:lumped_radiation => (:emit, :sigma))
 
 # `RBendSpec(template::ElementSpec{:sbend}; name, kwargs...)`: the class form
 # of the RBEND alias (`register_friendly_alias!`; an RBEND is an

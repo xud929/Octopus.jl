@@ -723,6 +723,26 @@ the two agree by construction rather than by luck about codegen.
   changes), then bisect by dumping the intermediate the two paths share -- the
   raw sums matched, which localised the flip to the finalize in one step.
 
+### An `@simd` sum rounds by the process's flags: a stored coordinate digest is not portable
+
+API migration stage 3 (2026-12-02) pinned seven legacy `Beam` spellings by the
+SHA-256 of their coordinates, taken in a plain `julia` process, and its first
+`Pkg.test` run missed all seven. The draw standardizes each coordinate with
+`sum(values) / N` and `sum(abs2, values) / N`, and Base's `sum` is an `@simd`
+loop over `@inbounds` reads: without `--check-bounds=yes` LLVM vectorizes it and
+reassociates the sum; with it (Pkg.test's setting, so the suite's and CI's) the
+bounds checks keep the loop in order. Measured on the unchanged tree (a
+`git archive` copy of `ae2c764`, one host, two processes): 7 of 7 beam digests
+differed between the two settings, while 7 of 7 compiled radiation-element pins,
+formed from stored numbers with no reduction, did not. A vectorized sum also
+reassociates at the CPU's vector width, so a digest taken without bounds checks
+is a property of the machine as well (inferred, not measured). Pin a coordinate
+set against an in-process recomputation instead -- the beam against its own
+standardized draw put through the reference formula (`_ei_expected_beam` in
+`test/suite/emittance_interface.jl`) -- and leave the identity across trees to a
+comparison that runs both trees in one setting (the stage-0 preservation
+instrument).
+
 ## An exact kernel breaks the pins that leaned on its rounding
 
 The 2026-10-17 longitudinal rewrite of the curved drift, the bend and the

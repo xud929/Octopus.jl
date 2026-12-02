@@ -97,7 +97,7 @@ the point):
 ```julia
 ip = LinearOptics(; beta=(0.8, 0.072, 90.9), alpha=(0, 0, 0), R=(0, 0, 0, 0),
                   zeta=(0, 0, 0, 0), eta=(0, 0, 0, 0), mu=(0.0, 0.0, 0.0), frame=:IR6)
-beam = Beam(N, policy; optics=ip, sigma=(95e-6, 8.5e-6, 6e-2))
+beam = Beam(N, policy; optics=ip, emit=(11.28e-9, 1.0e-9, 39.6e-6))   # rms mode emittances [m rad, m rad, m]
 ```
 
 `LinearOptics` is the shared linear-optics value object
@@ -115,6 +115,23 @@ Elements"), and `linear_optics(result)` builds one from a Twiss analysis (see
 (untyped or `{T}`) take their coefficients, and the coupling map its `mode`,
 from the object; a keyword for one of those beside the object is refused by
 name, as `Linear6DSpec(o1, o2)` refuses an optics keyword beside its points.
+
+`emit = (eps1, eps2, eps3)` gives a Gaussian beam's size (API migration
+stage 3, the convention stated on `?LinearOptics`): the geometric rms
+emittances of the point's three decoupled modes, in its mode order (a form-2
+point's mode 1 is its y-dominant mode), neither normalized emittances nor
+projected laboratory-plane sizes. The decoupled position variance of mode `i`
+is `beta[i] * emit[i]`; the laboratory second moments are
+`N diag(eps1, eps1, eps2, eps2, eps3, eps3) N'` for the point's normalizer `N`.
+`eps1`, `eps2` are in m rad; `eps3` is in m, the rms area of the decoupled
+`(z, delta = dP/P0)` pair, which is `eps3 * beta0 * E0 / c` in eV s (derived
+on `?LinearOptics`). A negative, non-finite, `Bool` or non-numeric entry is
+refused by name before any stream or policy effect; zero is a zero-size plane;
+with no size keyword the decoupled sizes are 1. The radiation element takes
+its equilibrium emittance the same way (`LumpedRadSpec(; optics=o, emit)`).
+Compatibility: `sigma = (sx, sy, sz)`, the decoupled rms sizes, is deprecated
+on both (one warning per process): `emit = sigma .^ 2 ./ o.twiss.beta` builds
+the same beam to rounding, and the two together are refused by name.
 
 ## Construct Elements
 
@@ -179,7 +196,7 @@ sext = LinearOptics(; beta=(1.0, 1000.0, 90.9), mu=(-pi, -1.5pi, 0.0), frame=:IR
 Linear6DSpec(ip, sext)                                   # transfer, dmu = sext.mu .- ip.mu
 Linear6DSpec(ip, advance_phase(ip, 2pi .* (0.228, 0.210, -0.01)))   # one-turn map
 ChromaticityKickSpec(; xi=(2.0, 2.0), optics=ip)
-LumpedRadSpec(; damping_turns=(4e3, 4e3, 2e3), optics=ip, sigma=(95e-6, 8.5e-6, 6e-2))
+LumpedRadSpec(; damping_turns=(4e3, 4e3, 2e3), optics=ip, emit=(11.28e-9, 1.0e-9, 39.6e-6))   # equilibrium emittances
 GaussianStrongBeamSpec(; charge=-1.0, npart=1.7203e11, optics=LinearOptics(; beta=(0.45, 0.056, 1.0)),
                        sigma=(95e-6, 8.5e-6), ns=7, sigz=0.7e-2)   # the strong beam as one element, its kick and
                                                    # luminosity scales derived from the tracked Beam (S8); ns=1 is the 4D kick

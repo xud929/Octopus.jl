@@ -409,7 +409,10 @@ input = (
         # (2026-08-05_b audit, U21-24); the clean `examples/` counterpart keeps
         # the production numbers in its `config` block, where they ARE read.
         cutoff = 5.0,
-        sigma = electron_sigma,
+        # The rms emittances of the decoupled modes at the IP (m rad, m rad, m; API
+        # migration stage 3): the design sizes as emit = sigma^2 / beta, which give
+        # the sizes back bit for bit through sqrt(beta * emit).
+        emit = electron_sigma .^ 2 ./ (electron_beta_star..., electron_beta_z),
         beta = (electron_beta_star..., electron_beta_z),
         alpha = (0.0, 0.0, 0.0),
         crab_beta = (electron_crab_beta_x, 30.0, electron_beta_z),
@@ -428,7 +431,7 @@ input = (
         energy = 275.0e9,
         n_particle = 0.6881e11,
         cutoff = 5.0,
-        sigma = proton_sigma,
+        emit = proton_sigma .^ 2 ./ (proton_beta_star..., proton_beta_z),
         beta = (proton_beta_star..., proton_beta_z),
         alpha = (0.0, 0.0, 0.0),
         crab_beta = (proton_crab_beta_x, 30.0, proton_beta_z),
@@ -578,7 +581,7 @@ proton_energy = _energy_env("OCTOPUS_PROTON_ENERGY_GEV", pro.energy)
 beam_ele = Beam(n_macro_ele, policy, Float64;
     beta = ele.beta,
     alpha = ele.alpha,
-    sigma = ele.sigma,
+    emit = ele.emit,
     cutoff = ele.cutoff,
     rng_id = 1,
     charge = ele.charge,
@@ -590,7 +593,7 @@ beam_ele = Beam(n_macro_ele, policy, Float64;
 beam_pro = Beam(n_macro_pro, policy, Float64;
     beta = pro.beta,
     alpha = pro.alpha,
-    sigma = pro.sigma,
+    emit = pro.emit,
     cutoff = pro.cutoff,
     rng_id = 2,
     charge = pro.charge,
@@ -928,7 +931,7 @@ electron_rad = LumpedRadSpec{Float64}(;
     damping_turns = ele.radiation_damping_turns,
     beta = ele.beta,
     alpha = ele.alpha,
-    sigma = ele.sigma,
+    emit = ele.emit,
     is_damping = true,
     is_excitation = true,
     rng_id = 3,

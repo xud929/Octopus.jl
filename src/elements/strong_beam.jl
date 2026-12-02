@@ -209,36 +209,16 @@ ThinStrongBeamSpec(; kwargs...) = (_strong_beam_deprecated(:ThinStrongBeamSpec);
 
 # The deprecated spellings of the strong beam (design
 # docs/design/strong_beam_element.md, stage 2): each stays fully functional for
-# existing scripts and warns ONCE per process, naming its replacement, through
-# a visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
-# --depwarn=yes, and the point is that a reader learns the new form). One table
-# feeds the warning and the suite's coverage tripwire; Octopus's own validators
-# and contracts, which rebuild every registered kind through its friendly
-# constructor, run under `_SILENCE_DEPRECATIONS` (src/knowledge/Knowledge.jl)
-# and the helper stays quiet there. `thin =` itself is NOT a warned spelling: it
-# is the stored form's keyword, which those validators and `ElementSpec` round
-# trips pass back; building the kernel yourself through `ThinStrongBeamSpec` is
-# what warns.
-const _STRONG_BEAM_DEPRECATIONS = (
-    ThinStrongBeamSpec = "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *
-                         "coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
-                         "(one slice needs no sigz)",
-    hvoffset = "offset_slices!(spec, Dict(:dim => ..., :coef => ..., :frequency => ..., :harmonics => ...)) or " *
-               "offset_slices(spec, ...) on the built spec",
-    slice_offsets = "offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); mode = :replace) " *
-                    "or offset_slices(spec, ...) on the built spec",
-    mean = "center = (x, y, z) and angle = (px, py, pz); mean now sets the strong beam's centroid and angle in every " *
-           "case (until stage 2 it was read only beside a 6 x 6 covariance)",
-)
-function _strong_beam_deprecated(spelling::Symbol)
-    _SILENCE_DEPRECATIONS[] && return nothing
-    what = spelling === :ThinStrongBeamSpec ? "`ThinStrongBeamSpec`" :
-           spelling === :slice_offsets ? "the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, `slice_pxoffset` and `slice_pyoffset`" :
-           "the GaussianStrongBeamSpec constructor keyword `$(spelling)`"
-    @warn "$(what) $(spelling === :slice_offsets ? "are deprecated spellings" : "is a deprecated spelling") of the strong beam, kept for existing scripts; prefer " *
-          "$(_STRONG_BEAM_DEPRECATIONS[spelling]) (docs/design/strong_beam_element.md, stage 2; this message prints once per process)" maxlog=1 _id=Symbol(:strong_beam_deprecated_, spelling)
-    return nothing
-end
+# existing scripts and warns ONCE per process, naming its replacement. Their
+# entries live in the campaign's one table, `_DEPRECATIONS`
+# (src/knowledge/Knowledge.jl, ruling D3-12 of the API migration), which feeds
+# the warning and the suite's coverage tripwire; Octopus's own validators and
+# contracts, which rebuild every registered kind through its friendly
+# constructor, run under `_SILENCE_DEPRECATIONS` and the helper stays quiet
+# there. `thin =` itself is NOT a warned spelling: it is the stored form's
+# keyword, which those validators and `ElementSpec` round trips pass back;
+# building the kernel yourself through `ThinStrongBeamSpec` is what warns.
+_strong_beam_deprecated(spelling::Symbol) = _deprecated(spelling)
 
 # ---------------------------------------------------------------------------
 # The strong beam's two scales (design docs/design/strong_beam_element.md, S8).

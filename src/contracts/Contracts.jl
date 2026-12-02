@@ -2085,13 +2085,15 @@ function _strong_strong_contract_base_beams(contract::Union{
     # construction, which is what lets the multi-process contract's child build
     # the SAME beams the parent compares against.
     n = contract.n_particles
+    # The EIC rms sizes spelled as emittances (API migration stage 3): sqrt(beta * emit)
+    # gives each size back bit for bit in Float64, so these are the beams sigma built.
     beam1 = Beam(n, builder, Float64;
         beta=(0.55, 0.056, 0.7e-2 / 5.5e-4), alpha=(0.0, 0.0, 0.0),
-        sigma=(106e-6, 9.5e-6, 0.7e-2), cutoff=5.0, rng_id=1,
+        emit=(106e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 0.7e-2 / 5.5e-4), cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=10e9, npart=1.7203e11)
     beam2 = Beam(n, builder, Float64;
         beta=(0.8, 0.072, 6e-2 / 6.6e-4), alpha=(0.0, 0.0, 0.0),
-        sigma=(95e-6, 8.5e-6, 6e-2), cutoff=5.0, rng_id=2,
+        emit=(95e-6, 8.5e-6, 6e-2) .^ 2 ./ (0.8, 0.072, 6e-2 / 6.6e-4), cutoff=5.0, rng_id=2,
         charge=1.0, mc2=PMASS_EV, E0=275e9, npart=0.6881e11)
     return beam1, beam2
 end
@@ -2962,13 +2964,15 @@ function validate(contract::HighEnergyWeakStrongLimitContract; kwargs...)
     old_method = global_rng_method()
     try
         set_global_rng!(seed=0x123456789abcdef, method=:philox)
+        # The EIC rms sizes spelled as emittances (API migration stage 3): sqrt(beta * emit)
+        # gives each size back bit for bit in Float64, so these are the beams sigma built.
         electron = Beam(contract.n_particles, CPUThreadsBackend, Float64;
             beta=(0.55, 0.056, 0.7e-2 / 5.5e-4), alpha=(0.0, 0.0, 0.0),
-            sigma=(106e-6, 9.5e-6, 0.7e-2), cutoff=5.0, rng_id=11,
+            emit=(106e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 0.7e-2 / 5.5e-4), cutoff=5.0, rng_id=11,
             charge=-1.0, mc2=EMASS_EV, E0=contract.electron_gev * 1.0e9, npart=1.7203e11)
         proton = Beam(contract.n_particles, CPUThreadsBackend, Float64;
             beta=(0.8, 0.072, 6e-2 / 6.6e-4), alpha=(0.0, 0.0, 0.0),
-            sigma=(95e-6, 8.5e-6, 6e-2), cutoff=5.0, rng_id=12,
+            emit=(95e-6, 8.5e-6, 6e-2) .^ 2 ./ (0.8, 0.072, 6e-2 / 6.6e-4), cutoff=5.0, rng_id=12,
             charge=1.0, mc2=PMASS_EV, E0=275e9, npart=0.6881e11)
         slicing = LongitudinalSlicing(
             method=:normal_quantile, nslices=contract.nslices, center_position=:centroid)
@@ -3128,12 +3132,14 @@ function _coherent_mode_lambdas(contract::CoherentModePhysicsContract, kind::Sym
 
     offset1 = (contract.offset_sigma * sigma[1], 0.0,
                contract.offset_sigma * sigma[2], 0.0, 0.0, 0.0)
+    # The EIC rms sizes spelled as emittances (API migration stage 3): sqrt(beta * emit)
+    # gives each size back bit for bit in Float64, so these are the beams sigma built.
     beam1 = Beam(contract.n_macro, policy, Float64;
-        beta=beta, alpha=(0.0, 0.0, 0.0), sigma=sigma, cutoff=5.0, rng_id=1,
+        beta=beta, alpha=(0.0, 0.0, 0.0), emit=sigma .^ 2 ./ beta, cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=energy, npart=npart,
         initial_offset=offset1)
     beam2 = Beam(contract.n_macro, policy, Float64;
-        beta=beta, alpha=(0.0, 0.0, 0.0), sigma=sigma, cutoff=5.0, rng_id=2,
+        beta=beta, alpha=(0.0, 0.0, 0.0), emit=sigma .^ 2 ./ beta, cutoff=5.0, rng_id=2,
         charge=+1.0, mc2=EMASS_EV, E0=energy, npart=npart)
 
     slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=1,
@@ -3998,6 +4004,11 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # not inert, they are invisible to this probe, and a stronger check would
     # need a stochastic path and a diagnostic boundary rather than one call.
     (:lumped_radiation, :sigma) => "feeds the stochastic excitation, which one deterministic call does not exercise",
+    # Stage 3 of the API migration: the emittance replaces sigma as the
+    # excitation's input; its effectiveness is pinned at the consumer boundary
+    # instead (test/suite/emittance_interface.jl: the compiled excitation tuple
+    # moves with it, and the tracked equilibrium is beta * emit).
+    (:lumped_radiation, :emit) => "feeds the stochastic excitation, which one deterministic call does not exercise",
     (:lumped_radiation, :is_excitation) => "gates the stochastic excitation path, not the damping map probed here",
     (:lumped_radiation, :rng_id) => "selects a counter-RNG stream, observable only through stochastic samples",
     (:lumped_radiation, :alpha) => "optics input used to build the damping/excitation moments, folded before the map",

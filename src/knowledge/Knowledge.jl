@@ -1827,14 +1827,65 @@ end
 
 # Octopus's own validators and contracts rebuild every registered kind through
 # its friendly constructor from the kind's stored parameters. A deprecated
-# spelling's once-per-process warning (the strong beam's
-# `_strong_beam_deprecated`, src/elements/strong_beam.jl) is addressed to a
+# spelling's once-per-process warning (`_deprecated`, below) is addressed to a
 # user's script, not to them, so `validate_element_metadata` and the element
 # effectiveness contract run under this scope and the helper is silent inside
 # it. The suite pins both sides: the warning fires for a user call and not
 # inside the scope.
 const _SILENCE_DEPRECATIONS = Base.ScopedValues.ScopedValue{Bool}(false)
 _silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRECATIONS => true)
+
+# Every deprecated spelling, in one table (the API migration's ruling D3-12,
+# docs/design/api_reference_and_task_interfaces.md): the strong beam's of
+# docs/design/strong_beam_element.md, stage 2, and the decoupled size `sigma`
+# of the Gaussian beam and of the radiation element, retired for `emit` by the
+# migration's stage 3. Each stays fully functional for existing scripts and
+# warns ONCE per process through `_deprecated`, naming its replacement, with a
+# visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
+# --depwarn=yes, and the point is that a reader learns the new form). Each
+# entry: `what`, the spelling as the warning names it, `plural`, `subject`,
+# the quantity it spells, `replacement` and `source`. The table feeds the
+# warning and the suite's one coverage tripwire ("every deprecated spelling of
+# the campaign warns once", test/suite/emittance_interface.jl), which holds
+# one probe per entry.
+const _DEPRECATIONS = (
+    ThinStrongBeamSpec = (what = "`ThinStrongBeamSpec`", plural = false, subject = "the strong beam",
+        replacement = "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *
+                      "coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
+                      "(one slice needs no sigz)",
+        source = "docs/design/strong_beam_element.md, stage 2"),
+    hvoffset = (what = "the GaussianStrongBeamSpec constructor keyword `hvoffset`", plural = false, subject = "the strong beam",
+        replacement = "offset_slices!(spec, Dict(:dim => ..., :coef => ..., :frequency => ..., :harmonics => ...)) or " *
+                      "offset_slices(spec, ...) on the built spec",
+        source = "docs/design/strong_beam_element.md, stage 2"),
+    slice_offsets = (what = "the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+                            "`slice_pxoffset` and `slice_pyoffset`", plural = true, subject = "the strong beam",
+        replacement = "offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); mode = :replace) " *
+                      "or offset_slices(spec, ...) on the built spec",
+        source = "docs/design/strong_beam_element.md, stage 2"),
+    mean = (what = "the GaussianStrongBeamSpec constructor keyword `mean`", plural = false, subject = "the strong beam",
+        replacement = "center = (x, y, z) and angle = (px, py, pz); mean now sets the strong beam's centroid and angle in every " *
+                      "case (until stage 2 it was read only beside a 6 x 6 covariance)",
+        source = "docs/design/strong_beam_element.md, stage 2"),
+    Beam_sigma = (what = "the `Beam` keyword `sigma`", plural = false,
+        subject = "the Gaussian beam's decoupled rms sizes",
+        replacement = "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms " *
+                      "emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 3"),
+    LumpedRadSpec_sigma = (what = "the `LumpedRadSpec` keyword `sigma`", plural = false,
+        subject = "the radiation element's equilibrium decoupled rms sizes",
+        replacement = "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms " *
+                      "equilibrium emittances, stored and kept under a beta override; omit both for damping only " *
+                      "(a negative sigma, the old off switch, has no emit spelling)",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 3"),
+)
+function _deprecated(spelling::Symbol)
+    _SILENCE_DEPRECATIONS[] && return nothing
+    d = _DEPRECATIONS[spelling]
+    @warn "$(d.what) $(d.plural ? "are deprecated spellings" : "is a deprecated spelling") of $(d.subject), kept for " *
+          "existing scripts; prefer $(d.replacement) ($(d.source); this message prints once per process)" maxlog=1 _id=Symbol(:deprecated_, spelling)
+    return nothing
+end
 
 """
     validate_element_metadata(; throw_on_error=false)

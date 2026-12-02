@@ -1,5 +1,16 @@
 # `LinearOptics`: one optics object for the linear-optics consumers
 
+Superseded in part by API migration stage 3 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 3 and the coordinator rulings at its end): a beam size is given as
+`emit`, the geometric rms emittances of the point's decoupled modes in its
+mode order (the convention now stated on `?LinearOptics`), on `Beam` and on
+`LumpedRadSpec` alike; the radiation element stores `emit` and derives its
+excitation amplitudes at compile; `sigma` is the deprecated spelling on both
+(one warning per process, refused beside `emit`), and an omitted
+`is_excitation` follows the emittance. The `sigma` spellings below record the
+design at its date.
+
 > **Status: designed 2026-11-16 to 2026-11-21 in owner discussion; the owner
 > authorised implementation on 2026-11-21 ("a tech note first, then
 > implementation and validation, audit following, finally commit and push").

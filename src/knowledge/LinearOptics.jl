@@ -240,9 +240,9 @@ examples and documentation give the optics as a point; the flat keywords
 remain as the stored representation, what `params(spec)` holds and the raw
 `ElementSpec{kind}(; ...)` form accepts, and as the spelling of scripts written
 before the point), each consumer flattening it into its own parameters: `Linear6DSpec(o1, o2)`
-(a transfer between two points), `Beam(N, policy; optics = o, sigma | emit)`
+(a transfer between two points), `Beam(N, policy; optics = o, emit)`
 (a matched beam), `ChromaticityKickSpec(; xi, optics = o)`,
-`LumpedRadSpec(; damping_turns, optics = o)`, `GaussianStrongBeamSpec(; kbb,
+`LumpedRadSpec(; damping_turns, optics = o, emit)`, `GaussianStrongBeamSpec(; kbb,
 optics = o, sigma, ns, sigz)` (a dispersive point there needs `sigma_delta`;
 the deprecated `ThinStrongBeamSpec(; kbb, optics = o, sigma)` still refuses
 one), and [`linear_optics`](@ref) builds one from a
@@ -259,6 +259,30 @@ agree; without `mu` a transfer needs an explicit `dmu`. `s` is an optional
 position label in metres, bookkeeping that nothing reads. Without the
 explicit `{T}` the parts promote to one numeric type over a `Float64` floor.
 Design: `docs/design/linear_optics.md`.
+
+**Emittances.** The consumers that take a beam size, `Beam` and
+`LumpedRadSpec`, take it as `emit = (eps1, eps2, eps3)`: the geometric rms
+emittances of the point's three decoupled modes, in the mode order the point
+carries -- mode `i` is the column pair `i` of `N`, so in form 1 mode 1 is the
+x-like mode and a form-2 point's mode 1 is its y-dominant one (the analysis,
+which presents form 1, takes the same beam's emittances with modes 1 and 2
+exchanged). They are neither normalized emittances (`beta0 gamma0 eps`) nor
+projected laboratory-plane sizes: the decoupled position variance of mode `i`
+is `beta[i] * emit[i]`, and the laboratory second moments are
+`N diag(eps1, eps1, eps2, eps2, eps3, eps3) N'`, which with `alpha`, `R`,
+`zeta` or `eta` nonzero is not `beta * eps` per plane. `eps1`, `eps2` are in
+m rad; `eps3` is in m, the rms area of the decoupled `(z, delta)` pair of the
+code's tracked longitudinal coordinates (`z = s - l` [m], `delta = dP/P0`,
+convention #3 of `docs/theory/lattice_hamiltonian_and_conventions.md`); for an
+upright bunch `eps3 = sigma_z sigma_delta` and `beta[3] = sigma_z / sigma_delta`.
+It is not an area in eV s. The conversion: to first order `z = -beta0 c dt`,
+and `dE = beta0 c dP = beta0^2 E0 delta`, so the map `(z, delta) -> (dt, dE)`
+has Jacobian `beta0^2 E0 / (beta0 c)` and the rms area in `(dt, dE)` is
+`eps3 * beta0 * E0 / c` eV s (rms, no factor pi; with the momentum
+`pt = dE / (P0 c)` it would be `E0 / c`, so the `beta0` is `delta`'s). A
+275 GeV proton bunch of `sigma_z = 6 cm`, `sigma_delta = 6.6e-4` has
+`eps3 = 3.96e-5 m`, i.e. 0.0363 eV s (`sigma_t = 0.200 ns`, `sigma_E =
+181.5 MeV`; the suite pins this hand value).
 """
 struct LinearOptics{T<:Number}
     twiss::EdwardsTengTwiss{T}

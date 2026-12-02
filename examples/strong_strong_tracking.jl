@@ -119,7 +119,10 @@ input = (
         energy = 10.0e9,
         n_particle = 1.7203e11,
         cutoff = 5.0,
-        sigma = electron_sigma,
+        # The rms emittances of the decoupled modes at the IP (m rad, m rad, m; API
+        # migration stage 3): the design sizes as emit = sigma^2 / beta, which give
+        # the sizes back bit for bit through sqrt(beta * emit).
+        emit = electron_sigma .^ 2 ./ (electron_beta_star..., electron_beta_z),
         beta = (electron_beta_star..., electron_beta_z),
         alpha = (0.0, 0.0, 0.0),
         crab_beta = (electron_crab_beta_x, 30.0, electron_beta_z),
@@ -138,7 +141,7 @@ input = (
         energy = 275.0e9,
         n_particle = 0.6881e11,
         cutoff = 5.0,
-        sigma = proton_sigma,
+        emit = proton_sigma .^ 2 ./ (proton_beta_star..., proton_beta_z),
         beta = (proton_beta_star..., proton_beta_z),
         alpha = (0.0, 0.0, 0.0),
         crab_beta = (proton_crab_beta_x, 30.0, proton_beta_z),
@@ -277,11 +280,11 @@ ele_crab = LinearOptics(; beta = ele.crab_beta, alpha = ele.alpha)
 pro_ip = LinearOptics(; beta = pro.beta, alpha = pro.alpha)
 pro_crab = LinearOptics(; beta = pro.crab_beta, alpha = pro.alpha)
 beam_ele = Beam(config.n_macro_ele, policy, Float64;
-    optics = ele_ip, sigma = ele.sigma, cutoff = ele.cutoff,
+    optics = ele_ip, emit = ele.emit, cutoff = ele.cutoff,
     rng_id = 1, reference = ele_ref, npart = ele.n_particle,
 )
 beam_pro = Beam(config.n_macro_pro, policy, Float64;
-    optics = pro_ip, sigma = pro.sigma, cutoff = pro.cutoff,
+    optics = pro_ip, emit = pro.emit, cutoff = pro.cutoff,
     rng_id = 2, reference = pro_ref, npart = pro.n_particle,
 )
 
@@ -346,7 +349,7 @@ electron_one_turn = Linear6DSpec{Float64}(ele_ip, ele_ip; dmu = 2pi .* ele.tune)
 electron_chrom = ChromaticityKickSpec{Float64}(; xi = ele.chromaticity, optics = ele_ip)
 electron_rad = LumpedRadSpec{Float64}(;
     damping_turns = ele.radiation_damping_turns, optics = ele_ip,
-    sigma = ele.sigma, is_damping = true, is_excitation = true, rng_id = 3)
+    emit = ele.emit, is_damping = true, is_excitation = true, rng_id = 3)
 
 proton_tccb2ip = Linear6DSpec{Float64}(pro_crab, pro_ip; dmu = (pi / 2.0, 0.0, 0.0))
 proton_tccb2ip_inv = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(proton_tccb2ip))))

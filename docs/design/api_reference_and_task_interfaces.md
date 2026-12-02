@@ -672,3 +672,134 @@ ruling.
    helper that adopts the line when the adoption method exists and uses the
    old keyword form otherwise, the physics inputs identical, so the old-tree
    arms can be regenerated from `7e0b74a` with the final instrument version.
+
+### Coordinator rulings at stages 3 and 4 (2026-12-02), on the plans
+
+Written by the coordinator after the stage-3 and stage-4 plans (Part A, read-only:
+the grep and parse inventories, no Octopus code run) and before the "go" for
+stage 3. The plans' decision numbers are kept. Each ruling binds the pair's
+implementation and its two reviewers; where a ruling conditions a recommendation,
+the condition is part of the stage's acceptance.
+
+**Stage 3.**
+
+1. D3-1, D3-2 accepted: an omitted `is_excitation` is stored as absent (declared
+   default `nothing`) and means "follow the emittance"; the deprecated `sigma` of the
+   radiation element has no declared default, so it appears only where a caller wrote it.
+2. D3-3 accepted: `Beam`'s `optics`, `emit` and `sigma` stay documented on `Beam` and
+   outside the initialization option schema, so the `:beam_initialization` receipt and the
+   stage-0 comparator's configuration check stay exact; the consumer-boundary test for the
+   beam's `emit` is the covariance testset; the radiation element's `emit` carries its
+   `ParamMeta` and its effectiveness test at the compiled excitation tuple.
+3. D3-4, D3-5 accepted: `src/`, the examples and harnesses, the live documentation, the
+   non-frozen validation and profiling scripts whose values round-trip bitwise, and the
+   test sites whose subject is the size interface move to `emit` now; the remaining test
+   sites (about 150) keep `sigma` under the once-per-process warning and are listed by file
+   for stage 7 in the pair's record; the frozen stage-0 instruments keep `sigma`.
+4. D3-6 accepted: the legacy `sigma` path admits exactly what it admits today and keeps
+   its arithmetic; stage 3 adds refusals to `emit` only (the plan's G3-1, G3-2, G3-3 are
+   in scope: every refused `emit` leaves the counter, the claim registry and the policy
+   untouched).
+5. D3-7 accepted and recorded as a reading of the design text: "retire `sigma`" names the
+   Gaussian beam's and the radiation element's decoupled size; the strong beams' `sigma`
+   is the rigid bunch's rms size, another quantity with no `LinearOptics` input today, and
+   stays as it is.
+6. D3-8, D3-10 accepted: a raw spec with `is_excitation = true` and no emittance is refused
+   at compile; a `Bool` emittance entry is refused on both the beam and the element.
+7. D3-9 accepted: the new tests go in `test/suite/emittance_interface.jl`.
+8. D3-11 accepted with a condition: the eV s conversion of the longitudinal emittance is
+   derived from the code's own longitudinal pair as the theory notes define it (whether
+   the momentum-like coordinate is `dp/p0` or `dE/(p0 c)` decides a factor of `beta0`),
+   the derivation stands beside the formula in the documentation, and a numerical check
+   against a hand value pins it; no formula is documented before that check.
+9. D3-12 accepted: one deprecation table for the whole campaign (the strong beam's
+   spellings, the two `sigma` spellings, stage 4's `.params`) with one suite tripwire.
+
+**Stage 4.**
+
+10. D4-1, D4-2 accepted: `Beam{BTAG,REP}`; `npart` stored as `Float64` as given and
+    converted to the coordinate type at each consumer (a derived typed scalar). The
+    run-time census of step 4B-0 records the type of every flat input and every `npart`
+    the suite and the validation scripts pass; any input whose two roundings could differ
+    is listed in the record before the record changes, and the Float32 witness (V2) is the
+    anti-vacuity arm: a `beam.reference.E0` substitution must fail it.
+11. D4-3 accepted with its blast radius measured first: the flat triple builds the
+    reference and the spelling `:flat` keeps the missing-population rule a warning; a
+    partial or invalid flat set is refused by name before any effect, with both remedies.
+    The one static partial site and every dynamic one the 4B-0 census finds are migrated to
+    one of the two remedies, never to an invented species, and listed in the record.
+12. D4-4, D4-5, D4-6 accepted: `.params` is a deprecated derived view (one visible warning
+    per process, silent under the deprecation scope), `BeamParams` stays exported as the
+    view's type; the representation-adopting `Beam(rep, policy_or_backend; reference,
+    npart)` replaces the positional forms and the backend copy stays internal; a bare
+    `beam.reference = x` is refused by name and stage 4 adds no transition function (the
+    executor's transition is stage 6's).
+13. D4-7, D4-8, D4-9, D4-10 accepted: `Lattice(...; reference = ...)` is refused by name
+    with both remedies once the field is gone; design references are saved data under
+    `data[:design_references][:NAME]`; a snapshot that carries lattice references is
+    refused unless read with `migrate_references = true`, whose remedy names the keyword
+    and says what the migration moves and where; the writer writes format 3 only. The
+    example snapshots regenerated for the format are checked field by field against their
+    predecessors in the record.
+14. D4-11 NOT accepted as proposed. The ramp's run check guards that one knob is the
+    reference of the line's cavities and of the ramp; the design keeps the existing task
+    admission guards. The guard moves to the beam: for every beam of the task whose
+    spelling is `:reference`, `beam.reference == ramp.reference` (the structural equality
+    the check uses today) or the refusal, reworded for the beam, with the remedy "build the
+    beam and the ramp with the same ReferenceParticle, so one knob is the reference of
+    both"; a `:flat` or coordinate-only beam skips it, as a lattice without a declared
+    reference skips it today. The check compares records, never coordinates or a program
+    position, so a continued ramp passes it: a continuation control is pinned beside the
+    rewritten probe.
+15. D4-12 DEFERRED to stage 6, which lands run provenance once with the three references
+    (design, initial, current) when the current one can differ: stage 4 adds no artifact
+    group and no ledger column, the machine snapshot in the artifact keeps the design
+    references as saved data, and a `docs/todo.md` row states the design's requirement
+    and the deferral. This removes the second of the two stage-7 differences of D4-20.
+16. D4-13, D4-15, D4-16, D4-18, D4-19 accepted: MAD-X returns `t.reference` and saves it
+    in `t.machine.data[:design_references]`; a saved reference records the knob roots its
+    energy expression reads and the reader re-checks them; no explicit-reference analysis
+    entry in stage 4 (a `todo.md` row); coordinate-only beams keep today's refusal texts;
+    the new tests go in `test/suite/beam_reference.jl`.
+17. D4-14 accepted as test support only: `_same_reference(a, b; rtol)` compares resolved
+    physics for the tests that spell one reference through different keys, its bound
+    derived from the rounding count of the four-key conversions and then measured on the
+    round trips in Part B, the derivation in its docstring; no placeholder lands, and no
+    stage-4 runtime path calls it. Stage 6 is its first runtime consumer.
+18. D4-17 decided: the record moves to `src/beam/reference.jl` (not `src/lattice/`), so the
+    include order "reference, Beam, Lattice" reads top to bottom inside one directory and
+    `src/lattice/` keeps only records over the line layer. The coordinator edits the two
+    `AGENTS.md` source-map bullets in the same step.
+19. D4-20 decided: stage 7 compares the existing-driver wrapper's `params` string as
+    physics (the derived view must reproduce today's values exactly) and declares the
+    `reference` string's change for flat-keyword beams by name, with the reason, in the
+    comparator's allowlist; nothing else is declared.
+20. Sub-batches: the stage-4 plan's 4A, 4B and 4C may each close with a local commit by the
+    coordinator after its named checks; the pair's one lane, the two reviewers, the
+    corrections, the final lane and the closing commit follow stage 4's last sub-batch, as
+    for stages 1+2.
+
+Amendments after stage 3's implementation (2026-12-02, coordinator):
+
+21. Ruling 3, narrowed: the non-frozen validation and profiling scripts (22 files, 46
+    `sigma` calls, listed in the stage-3 record and the `docs/todo.md` row) stay on the
+    warned legacy path with the remaining test sites until stage 7 completes the
+    migration; each carries recorded outputs, and a move needs its own round-trip check
+    of the script's values, so they move together, once, with the stage-7 list.
+22. The four-part reorganization of the `Beam` docstring (reference and population,
+    distribution, optics and emittance, policy; compatibility apart) lands in stage 4,
+    whose reference and population part is the one that changes; stage 3 rewrote the
+    optics and emittance part and the compatibility guidance for `sigma`.
+23. The preservation instrument's CUDA arm is recorded, not judged, until stage 7 states
+    the rule for the families whose device reductions are not deterministic (PIC,
+    Gaussian-PIC, Spectral): stage 0 measured each record's run-to-run spread as a
+    "control floor, not an acceptance tolerance", and the comparator compares bits.
+    Stage 3's CUDA arm against the stage-0 archive read "different" for three reasons,
+    told apart in its record: the archive's compiled projections and `append` receipt
+    predate the stage-0 corrections (the same two differences appear on CPU between the
+    archive and the unchanged ae2c764 tree, whose coordinates are exact), and the final
+    states of the 24 non-deterministic records differ at or under their own floors while
+    the 16 deterministic records are exact throughout. Stage 7 regenerates the old-tree
+    arms with the final instrument, which removes the first two by construction, and
+    rules on the third before the final comparison, in writing, as a tolerance or as a
+    physics-level comparison.

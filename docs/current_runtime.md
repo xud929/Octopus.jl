@@ -102,11 +102,18 @@ counter-RNG interface.
 Its tracking method is a strict component mask: `Radiation6DMap()` permits
 damping and excitation, `Damping6DMap()` permits damping only, and
 `Diffusion6DMap()` permits excitation only. Within that mask, `is_damping` and
-`is_excitation` remain explicit enable switches. Damping turns must be positive
-(`Inf` is allowed for an exact no-damping limit), optics must be finite with
-positive beta, and `sigma` must be nonnegative in all planes to enable
-excitation or negative in all planes to disable it. Invalid combinations are
-rejected during runtime compilation rather than silently disabling radiation.
+`is_excitation` remain explicit enable switches; an omitted `is_excitation`
+follows the emittance. Damping turns must be positive (`Inf` is allowed for an
+exact no-damping limit), optics must be finite with positive beta, and the
+excitation's equilibrium is `emit`, the geometric rms emittances of the
+decoupled modes (API migration stage 3), stored on the spec and turned into
+the excitation amplitudes at compile with the placement's beta
+(`sigma = sqrt(beta * emit)`); each entry finite and nonnegative, absent
+meaning damping only. The deprecated `sigma` spelling keeps its rule
+(nonnegative in all planes to enable excitation, negative in all planes to
+disable it) and is refused beside `emit`, as an explicit `is_excitation = true`
+without either is. Invalid combinations are rejected during runtime
+compilation rather than silently disabling radiation.
 The excitation variance uses `-expm1(-2/damping_turns)` so long damping times
 remain representable in `Float32` even when the stored damping multiplier
 rounds to one.
@@ -495,8 +502,8 @@ forgets every holder.
 
 Beam optics use three-plane tuples `beta=(beta_x,beta_y,beta_z)` and
 `alpha=(alpha_x,alpha_y,alpha_z)`, consistently with `Linear6DSpec` and
-`LumpedRadSpec`. Sigma-based and emittance-based initialization apply the same
-Twiss correlation in all three planes. A two-component Beam `alpha` remains a
+`LumpedRadSpec`. Emittance-based initialization (and the deprecated
+sigma-based one) applies the same Twiss correlation in all three planes. A two-component Beam `alpha` remains a
 temporary compatibility input and implies `alpha_z=0`. `ChromaticityKickSpec`
 accepts either two- or three-plane optics tuples but consumes only their first
 two components: its transverse phase advances depend on `pz`, while its `z`
