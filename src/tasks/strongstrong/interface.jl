@@ -2813,7 +2813,7 @@ field existed and still does.
 _strong_strong_machine(line1, line2) = nothing
 function _strong_strong_machine(l1::Lattice, l2::Lattice)
     l1 === l2 && return Machine(l1)
-    name1, name2 = getfield(l1, :name), getfield(l2, :name)
+    name1, name2 = _lattice_name(l1), _lattice_name(l2)
     name1 == name2 && return nothing
     roots1, roots2 = getfield(l1, :knob_roots), getfield(l2, :knob_roots)
     any(_knob_root_overlaps(a, b) for a in roots1 for b in roots2) && return nothing

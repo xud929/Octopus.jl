@@ -62,7 +62,7 @@ function _sbs_refusal(f)
 end
 
 _sbs_lattice(spec; name="GSB") =
-    Lattice("L"; line=BeamLine("L", [GaussianStrongBeamSpec(spec; name=name)]), reference=_SBS_REF)
+    Lattice(BeamLine("L", [GaussianStrongBeamSpec(spec; name=name)]); reference=_SBS_REF)
 
 @testset "A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once" begin
     # First in the file: the warning prints once per process (`maxlog=1`), so

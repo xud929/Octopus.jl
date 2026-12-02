@@ -183,6 +183,18 @@ function _machine_description_effectiveness()
         push!(errors, "expand did not reach BeamLine construction")
     machine_description_option_schema(:line).expand.default === (length(default_line) == 4) ||
         push!(errors, "declared expand default disagrees with construction")
+    # The same option on the Lattice composition (API migration stage 2): handed to
+    # the BeamLine the composing spelling builds, refused on an adopting one.
+    length(Lattice("RING", cell, cell; expand=false).line) == 2 &&
+        length(Lattice("RING", cell, cell).line) == 4 ||
+        push!(errors, "expand did not reach the Lattice composition")
+    adopted = try
+        Lattice(retained_line; expand=false)
+        "ACCEPTED"
+    catch err
+        err isa ArgumentError ? err.msg : rethrow()
+    end
+    occursin("adoption form", adopted) || push!(errors, "an adopting Lattice accepted expand")
     push!(probes, (:line, :expand))
     length(placement_table(retained_line)) == 4 && length(placement_table(retained_line; leaves=false)) == 6 ||
         push!(errors, "leaves did not reach placement inspection")
@@ -190,7 +202,7 @@ function _machine_description_effectiveness()
         length(placement_table(retained_line; leaves=machine_description_option_schema(:inspection).leaves.default)) ||
         push!(errors, "declared leaves default disagrees with inspection")
     push!(probes, (:inspection, :leaves))
-    machine = Machine("RING"; lattices=Lattice("RING"; line=retained_line),
+    machine = Machine("RING"; lattices=Lattice(retained_line),
                       data=(beam=(npart=1.0e10, cutoff=5.0), note="saved"))
     _machine_data_equal(Machine(only(machine.lattices)).data,
                         machine_description_option_schema(:machine).data.default) ||

@@ -82,7 +82,7 @@ ref  = ReferenceParticle(:proton; E0 = @knob_expr(ramp.E0))
 E0   = collect(range(2.5e9, 3.5e9; length = 10_001))      # 100 keV per turn
 cav  = ThinRFCavitySpec(; harmon = 1, voltage = 2.0e5, phase = asin(0.5), reference = ref)
 line = BeamLine("ring", cells..., cav, ReferenceRamp(E0; reference = ref, name = "ramp"))
-lat  = Lattice("ring"; line, reference = ref, knob_root = :ramp)
+lat  = Lattice(line; reference = ref, knob_root = :ramp)     # adopts the line "ring"
 ```
 """
 struct ReferenceRamp <: AbstractBeamAction

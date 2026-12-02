@@ -397,8 +397,8 @@ line_pro = BeamLine("HSR",
     proton_ip2tcca, proton_tcca, proton_ip2tcca_inv,
     proton_one_turn, proton_chrom, proton_observer,
 )
-esr = Lattice("ESR"; line = line_ele, reference = ele_ref)
-hsr = Lattice("HSR"; line = line_pro, reference = pro_ref)
+esr = Lattice(line_ele; reference = ele_ref)
+hsr = Lattice(line_pro; reference = pro_ref)
 machine = Machine("EIC"; lattices = (esr, hsr))
 println("Machine: ", machine)
 # The machine's snapshot beside the artifact (docs/design/machine_description.md,

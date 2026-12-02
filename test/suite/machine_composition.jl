@@ -35,7 +35,7 @@ function _mdc_fixture(; data=Dict{Symbol,Any}())
         RING = line(FODO, FODO; expand=false)
     end
     reference = ReferenceParticle(:proton; E0=275.0e9)
-    lattice = Lattice("RING"; line=RING, reference=reference)
+    lattice = Lattice(RING; reference=reference)
     return (QF=QF, QD=QD, D=D, cell=FODO, ring=RING, lattice=lattice,
             machine=Machine(lattice; data=data))
 end
@@ -301,10 +301,10 @@ end
 @testset "Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources" begin
     objects = (DriftSpec(; name="QF", L=1.0), DriftSpec(; name="QF", L=2.0),
                DriftSpec(; name="QF#2", L=3.0), DriftSpec(; name="QF#3", L=4.0))
-    original = Machine(Lattice("RING"; line=BeamLine("RING", objects...)))
+    original = Machine(Lattice(BeamLine("RING", objects...)))
     @test parse_machine(machine_toml(original)) == original
-    a = Lattice("A"; line=BeamLine("A", DriftSpec(; L=1.0)))
-    b = Lattice("B"; line=BeamLine("B", DriftSpec(; L=2.0)))
+    a = Lattice(BeamLine("A", DriftSpec(; L=1.0)))
+    b = Lattice(BeamLine("B", DriftSpec(; L=2.0)))
     mktempdir() do dir
         one, two = joinpath(dir, "one.toml"), joinpath(dir, "two.toml")
         write_machine(one, a)
@@ -340,7 +340,7 @@ end
 
 @testset "Machine composition: structural nesting reaches unchanged CPU tracking consumers" begin
     f = _mdc_fixture()
-    flat = Lattice("RING"; line=BeamLine("RING", f.cell, f.cell), reference=f.lattice.reference)
+    flat = Lattice(BeamLine("RING", f.cell, f.cell); reference=f.lattice.reference)
     policy = CPUThreadsExecutionPolicy(threads=Threads.nthreads(:default))
     a, b = _mdc_rep(), _mdc_rep()
     ta, tb = TrackingTask(flat; policy=policy), TrackingTask(f.lattice; policy=policy)
@@ -351,7 +351,7 @@ end
     # Hooks must be exposed at task level even when authored inside a cell.
     observer = ScheduledObserver(MomentObserver(; name="nested_moments"))
     observed_cell = BeamLine("OBS", f.D, observer)
-    observed = Lattice("OBSERVED"; line=BeamLine("OBSERVED", observed_cell, observed_cell; expand=false))
+    observed = Lattice(BeamLine("OBSERVED", observed_cell, observed_cell; expand=false))
     @test length(Octopus._element_tuple(observed)) == 4
     @test count(e -> e.spec === observer, Octopus._element_tuple(observed)) == 2
 end
@@ -440,7 +440,7 @@ end
 
 @testset "Machine composition: admitted nested placements observe source override mutations" begin
     cell = BeamLine("CELL", DriftSpec(; name="D", L=1.0))
-    lattice = Lattice("RING"; line=BeamLine("RING", cell; expand=false))
+    lattice = Lattice(BeamLine("RING", cell; expand=false))
     policy = CPUThreadsExecutionPolicy(threads=1)
     task = TrackingTask(lattice; policy=policy)
     # Compile once before the mutation to exercise the epoch invalidation.
@@ -461,8 +461,8 @@ function _mdc_collision_case(policy)
     map2 = Linear6DSpec(; beta1=(0.8, 0.072, 90.9), beta2=(0.8, 0.072, 90.9),
                          dmu=2pi .* (0.228, 0.210, -0.01))
     cell1, cell2 = BeamLine("ECELL", ip, map1), BeamLine("PCELL", ip, map2)
-    e = Lattice("E"; line=BeamLine("E", cell1; expand=false))
-    p = Lattice("P"; line=BeamLine("P", cell2; expand=false))
+    e = Lattice(BeamLine("E", cell1; expand=false))
+    p = Lattice(BeamLine("P", cell2; expand=false))
     model = Machine("COLLIDER"; lattices=(e, p), data=(note="runtime inert",))
     flat = StrongStrongTask((ip, map1), (ip, map2); policy=policy)
     nested = StrongStrongTask(model, :E, :P; policy=policy)
@@ -485,7 +485,7 @@ end
 @testset "Machine composition: structural nesting preserves available CUDA consumers" begin
     if CUDA.functional()
         f = _mdc_fixture()
-        flat = Lattice("RING"; line=BeamLine("RING", f.cell, f.cell))
+        flat = Lattice(BeamLine("RING", f.cell, f.cell))
         policy = CUDAExecutionPolicy()
         a = Octopus._contract_rep_for_backend(_mdc_rep(), CUDABackend)
         b = Octopus._contract_rep_for_backend(_mdc_rep(), CUDABackend)
@@ -568,7 +568,7 @@ end
 
         a = DriftSpec(; name="A.OK", L=1.0)
         b = DriftSpec(; name="Z.BAD", L=2.0)
-        source = TOML.parse(machine_toml(Machine(Lattice("R"; line=BeamLine("R", a, b)))))
+        source = TOML.parse(machine_toml(Machine(Lattice(BeamLine("R", a, b)))))
         definitions = pop!(source["lattices"]["R"], "elements")
         definitions["Z.BAD"]["L"] = "bad length"
         source["format"] = 2
@@ -598,8 +598,8 @@ end
 end
 
 @testset "Machine composition: complete-file data definitions compare their saved representation" begin
-    a = Lattice("A"; line=BeamLine("A", DriftSpec(; name="D", L=1.0)))
-    b = Lattice("B"; line=BeamLine("B", DriftSpec(; name="D", L=2.0)))
+    a = Lattice(BeamLine("A", DriftSpec(; name="D", L=1.0)))
+    b = Lattice(BeamLine("B", DriftSpec(; name="D", L=2.0)))
     point = setprecision(BigFloat, 256) do
         LinearOptics{BigFloat}(; beta=(BigFloat("1.2345678901234567890123456789"), 2, 3))
     end
@@ -633,7 +633,7 @@ end
 
 
 @testset "Machine composition: saved BigFloat values survive ambient arithmetic contexts" begin
-    lattice = Lattice("R"; line=BeamLine("R", DriftSpec(; L=1.0)))
+    lattice = Lattice(BeamLine("R", DriftSpec(; L=1.0)))
     point, values = setprecision(BigFloat, 256) do
         delta = ldexp(one(BigFloat), -200)
         point = LinearOptics{BigFloat}(; beta=(1, 2, 3), R=(1, 0, 0, -one(BigFloat) + delta))

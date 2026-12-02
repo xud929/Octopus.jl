@@ -1683,7 +1683,20 @@ function _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx::_Tom
     (haskey(lines, top) && objects[top] isa ElementSpec{:line}) || _toml_refuse(_toml_at(ctx, "line"),
         "the top-level line $(repr(String(top))) is not one of the lattice's lines " *
         "($(isempty(lines) ? "none" : join(sort!(collect(String, keys(lines))), ", ")))")
-    return Lattice(String(name); line=objects[top], reference=reference,
+    # A lattice's name is its top line's (API migration stage 2); a snapshot
+    # written before then could key a lattice apart from its line. Formats 1 and
+    # 2 alike (coordinator ruling 3): refused with both remedies, renaming nothing.
+    rootname = line_name(objects[top])
+    rootname == name || _toml_refuse(ctx,
+        "the lattice table [lattices.$(name)] names the top-level line $(repr(String(top))), whose name " *
+        "is $(repr(rootname)): a lattice's name is its top line's name (API migration stage 2), and a " *
+        "snapshot written before then could key a lattice apart from its line. Keep one name: add " *
+        "`name = $(repr(String(name)))` to the line table [lattices.$(name).lines.$(top)] (the lattice " *
+        "keeps the name $(name) and the placements the paths written), or rename the table " *
+        "[lattices.$(name)] and its entry in [machine].lattices to $(repr(rootname)) (the lattice takes " *
+        "the line's name). Nothing is renamed on read; a run artifact's snapshot text, " *
+        "read(out, :machine), takes the same edit before parse_machine")
+    return Lattice(objects[top]; reference=reference,
                    knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots), eltype=T)
 end
 
@@ -1836,14 +1849,16 @@ function _toml_document(machine::Machine, tables)
         append!(roots, getfield(l, :knob_roots))
     end
     lattices = _TomlBlock()
-    for l in getfield(machine, :lattices)
-        name = getfield(l, :name)
+    # The keys are the top lines' names, re-read and re-checked (stage 2): a
+    # rename that left two equal, or one empty, is refused before any output.
+    names = _machine_names(machine)
+    for (l, name) in zip(getfield(machine, :lattices), names)
         ctx = _TomlContext(getfield(l, :eltype), tables, ["lattices", name])
         push!(lattices.pairs, name => _toml_lattice_tables(l, ctx))
     end
     machine_tbl = _TomlBlock("name" => getfield(machine, :name),
                              "knob_roots" => Any[String(r) for r in getfield(machine, :knob_roots)],
-                             "lattices" => Any[getfield(l, :name) for l in getfield(machine, :lattices)])
+                             "lattices" => Any[n for n in names])
     document = _TomlBlock("format" => (isempty(machine.data) ? 1 : 2), "machine" => machine_tbl,
                          "knobs" => _toml_knobs_table(roots), "lattices" => lattices)
     isempty(machine.data) || push!(document.pairs, "data" => _encode_machine_data(machine, tables))

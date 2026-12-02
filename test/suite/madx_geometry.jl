@@ -54,11 +54,11 @@
         @test length(survey(assembly)) == 3
         @test Octopus._girder_design_frames(assembly, 0.2) ==
               Octopus._girder_design_frames(plain, 0.2)
-        lattice = Lattice("live_geometry"; line=assembly, knob_root=:mdxgeom)
+        lattice = Lattice(assembly; knob_root=:mdxgeom)
         @test length(survey(lattice)) == 3
         @test survey(lattice) == survey(assembly)
         @test survey(Machine(lattice)) == survey(lattice)
-        second_lattice = Lattice("second_geometry"; line=BeamLine("other", DriftSpec(L=2.0)))
+        second_lattice = Lattice(BeamLine("other", DriftSpec(L=2.0)))
         @test_throws ArgumentError survey(Machine("ambiguous"; lattices=(lattice, second_lattice)))
         # These remain bounded, pure unary functions; wrong arities and
         # arbitrary calls are rejected by the same closed-expression gate.

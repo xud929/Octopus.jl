@@ -710,7 +710,7 @@ function _madx_emit_julia(c::_MADXConversion,lattice::Lattice)
     println(io,"]")
     println(io,"line = BeamLine(",repr(lattice.name),", placements)")
     roots = isempty(c.knob_definitions) ? "nothing" : repr(c.root)
-    println(io,"lattice = Lattice(",repr(lattice.name),"; line=line, reference=reference, knob_root=",roots,")")
+    println(io,"lattice = Lattice(line; reference=reference, knob_root=",roots,")")
     println(io,"machine = Machine(lattice)")
     println(io,"machine")
     return String(take!(io))
@@ -795,7 +795,7 @@ function translate_madx(path::AbstractString;output=nothing,sequence=nothing,nam
     roots = isempty(c.knob_definitions) ? nothing : root
     declared=_madx_install_knobs!(c)
     try
-        lattice = Lattice(selected;line,reference,knob_root=roots)
+        lattice = Lattice(line;reference,knob_root=roots)
         machine = Machine(lattice)
         julia = _madx_emit_julia(c,lattice)
         result = MADXTranslation(machine,lattice,copy(p.diagnostics),copy(p.sources),c.native_elements,c.variable_paths,root,

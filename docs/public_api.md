@@ -811,10 +811,10 @@ ref = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 3.0e9)   # spelled on
     D    = drift(L = 0.6)
     B    = sbend(L = 1.0, angle = 0.2)
     RF   = thin_rf_cavity(500e6; voltage = 2e6, reference = ref)
-    RING = line(QF, D, B, D, QD, D, B, D, QF, RF)
+    DBA_RING = line(QF, D, B, D, QD, D, B, D, QF, RF)
 end
 
-lattice = Lattice("DBA_RING"; line = RING, reference = ref, knob_root = :ring)
+lattice = Lattice(DBA_RING; reference = ref, knob_root = :ring)   # adopts the line: name "DBA_RING"
 beam    = Beam(N, policy; reference = ref, ...)       # the same object, spelled once
 task   = TrackingTask(lattice)                        # the placements the bare line gives
 result = analyze(TwissDispersionAnalysis(), lattice)  # one_turn_matrix(lattice) likewise
@@ -851,6 +851,50 @@ compile-path half of D12 (`todo.md`). `Lattice` forwards `line_entries`, `s_posi
 numeric type. `StrongStrongTask` takes two lattices as it takes two lines,
 one per beam, and a `Machine` since stage 3 (below).
 
+**The top line owns the name** (API migration stage 2, 2026-12-02;
+`docs/design/api_reference_and_task_interfaces.md`, stage 2 and the
+coordinator rulings at its end). A `Lattice` stores no name: `lattice.name`
+and `Octopus.name(lattice)` read `line_name(lattice.line)`, so renaming the
+top line renames the lattice, and a `Machine` re-reads its keys at every
+lookup, export and task admission. One builder serves every spelling:
+
+| Spelling | Meaning |
+|---|---|
+| `Lattice(line; opts...)`, `Lattice(; line = line, opts...)` | adopt the line: `lattice.line === line`, its name, its paths |
+| `Lattice("R", children...; opts...)` | compose a new top line `BeamLine("R", children...)` from elements, lines, hooks, tuples and vectors |
+| `Lattice("R", (a, b))`, `Lattice("R", a)`, `Lattice("R", line1, line2)` | the same composition; a state-free child line dissolves (paths `R/LINE/...`) unless `expand = false` |
+| `Lattice("R")`, `Lattice("R", ())`, `Lattice("R", nothing)`, `Lattice(; name = "R")` | the named empty lattice |
+| `Lattice(children...; name = "R")`, `Lattice(; name = "R", line = input)`, `Lattice("R"; line = input)` | the keyword-name and forwarding counterparts of the composition |
+
+`opts` are the lattice options `reference`, `knob_root` and `eltype`; the
+composing spellings also take `expand` and `tags`, handed to `BeamLine`.
+Refused by name with the remedy: no name and anything but one `BeamLine`;
+two explicit names, even equal; positional children together with `line =`;
+a `Lattice` or a `Machine` as an input or a child anywhere (`BeamLine` and
+the task element tuples refuse it too; use `.line`); `expand` or `tags` on an
+adopting spelling; an unknown option; a line parameter such as `x_offset` or
+`numeric_type` (build the line with it, then adopt it); an empty name; a
+`Symbol` name or a second positional string; and an explicit name equal to
+the name of a single input line, `Lattice("R"; line = L)` or `Lattice("R", L)`
+with `line_name(L) == "R"`. That last spelling was the adoption idiom before
+stage 2 (it is how every example on this page read); composing would double
+every path to `R/R/...`, so it is refused with the remedy `Lattice(L)`, and a
+deliberate parent of the same name is spelled `Lattice(BeamLine("R", L))`.
+The old spelling with UNEQUAL names now composes: `Lattice("T"; line = DBA)`
+keeps the name `T` and its paths gain the prefix (`T/DBA/QF`); adopt instead,
+`Lattice(DBA)`, to keep the paths `DBA/QF`. A `nothing` anywhere among the
+children of `BeamLine`, `Lattice`, `@elements` lines and the element tuples
+and vectors of `TrackingTask` and `StrongStrongTask` is a hole, omitted
+before any occurrence counter, selector, survey, aperture id, observer slot
+or collision match: the result equals the one written without it, and an
+all-`nothing` input is the empty line or task; a bare `TrackingTask(nothing)`
+is refused (`()` is the empty task). A snapshot whose lattice table key
+differs from its top line's name (writable before stage 2) is refused by the
+reader, formats 1 and 2 alike, naming both remedies (a `name` on the top
+line's table, or the table renamed); nothing is renamed on read.
+`with_overrides(lattice, ...; name = "V")` renames the variant's private top
+line only, so the variant keeps the source's paths and selectors.
+
 `Machine` (stage 3; record
 `docs/history/machine_description_stage3_2026_11_25.md`) is the facility's
 namespace of lattices by name, in declaration order, with the knob roots the
@@ -869,7 +913,9 @@ coordinates of the two spellings equal). One tripwire runs at construction,
 the machine-level half of the knob-root check: a root two lattices declare
 must be declared shared on the machine (`knob_root = :ip` below), and no two
 distinct roots may overlap as dotted prefixes (`ring` and `ring.arc`); both
-are refused by name with the remedy, as are a duplicate lattice name, an
+are refused by name with the remedy, as are a duplicate lattice name (also
+when a top line renamed after construction makes one: the keys are re-read
+at every lookup, export and task admission), an empty one, an
 entry that is not a `Lattice`, an unknown name in `machine[:X]` (the message
 lists the names held) and a machine of several lattices handed where one
 line is wanted (`machine[:NAME]`, or the pairing form, is the remedy).
@@ -882,8 +928,8 @@ to retrieve it; `read_lattice(path)` returns the lattice alone. The entrance
 reference still belongs to each lattice.
 
 ```julia
-esr = Lattice("ESR"; line = ESR_LINE, reference = electron, knob_root = (:esr, :ip))
-hsr = Lattice("HSR"; line = HSR_LINE, reference = proton,   knob_root = (:hsr, :ip))
+esr = Lattice(ESR; reference = electron, knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)
+hsr = Lattice(HSR; reference = proton,   knob_root = (:hsr, :ip))   # HSR = BeamLine("HSR", ...)
 eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip)   # `ip`: the root both rings read
 task = StrongStrongTask(eic, :ESR, :HSR; policy = policy, ...)  # beam 1 tracks ESR
 keys(eic)                     # ("ESR", "HSR"), declaration order
@@ -1023,7 +1069,7 @@ Optional nesting and saved data (design
     FODO = line(QF, D, QD, D)
     RING = line(FODO, FODO; expand=false)
 end
-lattice = Lattice("RING"; line=RING, reference=ref)
+lattice = Lattice(RING; reference=ref)
 model = Machine(lattice; data=(
     ip_optics=LinearOptics(; beta=(0.8, 0.072, 90.9)),
     weak_beam=(npart=6.881e10, emit=(1e-8, 1e-9, 4e-5), cutoff=5.0),
@@ -1042,6 +1088,9 @@ machine_diff(loaded, variant)        # ordered changes; path inputs compare save
 
 `expand=true` remains the default. `expand=false` retains and shares child
 line definitions, including in `@elements` and `repeat(cell, n; expand=false)`.
+A `nothing` among a line's children, at any depth of their tuples and vectors,
+is omitted before any path is assigned (API migration stage 2, "The top line
+owns the name" above), and a `Lattice` or a `Machine` child is refused by name.
 Tasks expand state-free structure when admitted; assemblies with physical
 state retain their composite map. Retained nesting adds no particle-kernel
 work. A task fixes its assembly boundaries at admission: adding assembly

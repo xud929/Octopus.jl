@@ -11,7 +11,11 @@ placements, as `BeamLine(; entries)` copies them, so the variant shares no
 mutable state with the source; applies every pair's overrides to every
 placement its selector matches; and returns a NEW `Lattice` with the source's
 reference, knob roots and numeric type, both construction tripwires run again
-on the result. The source lattice, its line and its module are untouched, so
+on the result. The variant adopts its private top line; `name` renames that
+private line only (a lattice's name is its top line's, API migration stage 2),
+and the placements keep the source's paths, so the source's selectors, the
+artifact ids and the written paths are the variant's too. The source lattice,
+its line and its module are untouched, so
 the pristine lattice and the variant coexist in one process, and the
 variant's snapshot (`write_machine`) shows the overrides as placement data,
 `{ ref = "QF", path = "...", overrides = { kn = [...] } }`.
@@ -50,20 +54,20 @@ scan     = [with_overrides(lattice, QuadrupoleSpec => (nst = n,); name = "DBA_ns
 eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; rng_id = 11), nothing, nothing),))
 ```
 """
-function with_overrides(lattice::Lattice, pairs::Pair...; name::AbstractString=getfield(lattice, :name))
-    where = "with_overrides($(repr(getfield(lattice, :name))))"
+function with_overrides(lattice::Lattice, pairs::Pair...; name::AbstractString=_lattice_name(lattice))
+    where = "with_overrides($(repr(_lattice_name(lattice))))"
     isempty(pairs) && throw(ArgumentError(
         "$(where): no `selector => overrides` pair was given, so the variant would be a copy " *
         "that changed nothing. Name the placements and the parameters to vary, e.g. " *
         "with_overrides(lattice, sel\"RING/QF[2]\" => (kn = (0.0, 1.52),))"))
-    line = _overrides_line(getfield(lattice, :line), pairs, where)
+    line = _overrides_line(getfield(lattice, :line), pairs, where; name=String(name))
     # No `_SPEC_EPOCH` bump here, unlike the in-place route: nothing shared was
     # mutated. The source's placements and specs are untouched (the copies hold
     # the overrides, the spec objects are the same), and a task built from the
     # variant compiles it fresh; a task built from the source has nothing to
     # recompile.
     roots = getfield(lattice, :knob_roots)
-    return Lattice(String(name); line, reference=getfield(lattice, :reference),
+    return Lattice(line; reference=getfield(lattice, :reference),
                    knob_root=isempty(roots) ? nothing : roots, eltype=getfield(lattice, :eltype))
 end
 function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, pairs::Pair...;
@@ -82,7 +86,7 @@ function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, p
 end
 
 """
-    _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString) -> ElementSpec{:line}
+    _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name=line_name(line)) -> ElementSpec{:line}
 
 The copy of `line` with the pairs' overrides applied: every placement copied
 (`_copy_line_entry`), each pair's selector resolved through `find_entries` on
@@ -90,9 +94,11 @@ the SOURCE line (a selector matching nothing refused by name, naming `where`,
 the selector and the line's paths), each key checked by `_overrides_check_key`
 and written into the copy's `overrides`; the line's own parameters (its
 `numeric_type`, offsets) carried as they are through the keyword form
-`BeamLine(; name, entries, kwargs...)`, which keeps the provenance paths.
+`BeamLine(; name, entries, kwargs...)`, which keeps the provenance paths. The
+copy's top line is named `name` (the derived lattice's rename); nested copies
+keep their own names.
 """
-function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString)
+function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name::String=line_name(line))
     rows = placement_table(line; leaves=false)
     changes = Dict{Tuple,Dict{Symbol,Any}}()
     branches = Set{Tuple}()
@@ -117,7 +123,7 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString)
             end
         end
     end
-    return _copy_override_branch(line, (), changes, branches)
+    return _copy_override_branch(line, (), changes, branches; top_name=name)
 end
 
 function _outermost_override_matches(rows)
@@ -132,7 +138,7 @@ function _outermost_override_matches(rows)
     return selected
 end
 
-function _copy_override_branch(line, prefix, changes, branches)
+function _copy_override_branch(line, prefix, changes, branches; top_name::String=line_name(line))
     copies = LineEntry[]
     for (i, entry) in enumerate(line_entries(line))
         id = (prefix..., i)
@@ -148,7 +154,7 @@ function _copy_override_branch(line, prefix, changes, branches)
         push!(copies, LineEntry(spec, copy(entry.path), copy(entry.tags), overrides))
     end
     own = Dict{Symbol,Any}(k => v for (k, v) in getfield(line, :params) if k !== :name && k !== :entries)
-    return BeamLine(; name=line_name(line), entries=copies, own...)
+    return BeamLine(; name=top_name, entries=copies, own...)
 end
 
 """

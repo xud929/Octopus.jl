@@ -51,8 +51,8 @@ end
 
 proton = ReferenceParticle(:proton; E0=275.0e9)
 electron = ReferenceParticle(:electron; E0=10.0e9)
-hsr = Lattice("HSR"; line=HSR, reference=proton, knob_root=:machine_demo)
-esr = Lattice("ESR"; line=ESR, reference=electron, knob_root=:machine_demo)
+hsr = Lattice(HSR; reference=proton, knob_root=:machine_demo)
+esr = Lattice(ESR; reference=electron, knob_root=:machine_demo)
 
 ip = LinearOptics(; beta=(2.0, 3.0, 3.0), alpha=(0, 0, 0),
                     mu=(0.0, 0.0, 0.0), frame=:example_ip)

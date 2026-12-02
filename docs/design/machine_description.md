@@ -7,6 +7,15 @@ no-saved-data/no-include decisions and the unconditional construction expansion.
 objects, and format 2 supports include bundles. The earlier design below
 records the decisions at its date.
 
+Superseded in part by API migration stage 2 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 2 and the coordinator rulings at its end): a `Lattice` stores no name
+of its own, its name is its top line's (`lattice.name` reads
+`line_name(lattice.line)`), one builder serves every spelling, and
+`Lattice("R"; line = L)` now composes a new top line `R` around `L` (refused
+when `L` is itself named `R`: adopt it with `Lattice(L)`). The `Lattice(name;
+line, ...)` spellings below record the design at its date.
+
 > **Status: designed 2026-11-24 in owner discussion; the owner authorised this
 > note and the staging of section 3 the same day ("Ok. Do it now."). Stage 2
 > landed 2026-11-25, record
@@ -153,6 +162,9 @@ left out is in section 2's last decision.
   object. `BeamLine` and `Lattice` are therefore not the same thing: the line
   is the sequence, the lattice is the sequence used as a beam's lattice plus
   the context the sequence does not carry. Not a Core Object (D16).
+  *(Superseded 2026-12-02 by API migration stage 2: the record keeps no name
+  of its own; the top line's name is the lattice's, `Lattice(line)` adopts and
+  `Lattice("R", children...)` composes. See the note's opening paragraphs.)*
 
 - **D4 No closure flag.** Whether a sequence is treated as a ring or as a
   transfer line is a boundary condition of the problem posed on it, as in

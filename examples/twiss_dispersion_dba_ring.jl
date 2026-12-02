@@ -98,7 +98,7 @@ const CRAB = config.crab_strength != 0 ? (ThinCrabCavitySpec{1}(config.rf_freque
     RF = thin_rf_cavity(config.rf_frequency; strength = config.rf_strength, reference = reference)
     DBA_RING = line(QD, D, BEND, D, QF, D, BEND, D, QD, RF, CRAB)    # a tuple child appends its elements; () appends nothing
 end
-const lattice = Lattice("DBA_RING"; line = DBA_RING, reference = reference, knob_root = :ring)
+const lattice = Lattice(DBA_RING; reference = reference, knob_root = :ring)
 end # module DBARing
 lattice = DBARing.lattice
 

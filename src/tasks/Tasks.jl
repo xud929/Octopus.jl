@@ -959,8 +959,23 @@ function _element_tuple(line::ElementSpec{:line})
     _refuse_hooks_in_whole_line(line)
     return (line,)
 end
-_element_tuple(elements::Tuple) = elements
-_element_tuple(elements::AbstractVector) = Tuple(elements)
+# A task's tuple or vector of elements (API migration stage 2): a Lattice or a
+# Machine inside it is refused by name (the lattice itself, or its `.line`, is
+# the input; coordinator ruling 2), and its holes are omitted before any hook
+# slot, aperture id, survey or collision match is assigned (`_omit_nothing`,
+# beam_line.jl). A hole-free tuple is returned as itself.
+function _element_tuple(elements::Tuple)
+    _refuse_record_children(elements, "a task's elements")
+    return _omit_nothing(elements)
+end
+function _element_tuple(elements::AbstractVector)
+    _refuse_record_children(elements, "a task's elements")
+    return Tuple(_omit_nothing(elements))
+end
+# A bare `nothing` is not a sequence (coordinator ruling D1 at stage 2).
+_element_tuple(::Nothing) = throw(ArgumentError(
+    "a task's elements are `nothing`: no elements; `()` is the empty task (TrackingTask(()), " *
+    "StrongStrongTask((), ()))"))
 # A lattice hands the task its line (design D15: `Lattice` joins here, one
 # site). The record's context -- the reference, the knob roots, the numeric
 # type -- was checked at its construction; the task sees exactly the

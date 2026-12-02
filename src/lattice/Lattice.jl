@@ -277,19 +277,61 @@ function _lattice_check_reference_knob_roots(reference, roots::Tuple{Vararg{Symb
     return nothing
 end
 
+# The private token behind the only `new`: every public spelling runs through
+# the builder below, so no construction skips the identity rule or the checks.
+struct _LatticeBuilt end
+
 """
-    Lattice(name; line, reference=nothing, knob_root=nothing, eltype=Float64)
+    Lattice(line; reference=nothing, knob_root=nothing, eltype=Float64)
+    Lattice(name, children...; reference=nothing, knob_root=nothing, eltype=Float64, expand=true, tags=())
 
 A beam's lattice: a top-level [`BeamLine`](@ref) with the context the line does
-not carry (design D3). `name` is the lattice's provenance label; `line` is the
-sequence, an `ElementSpec{:line}` built by `BeamLine`; `reference` is the
-entrance [`ReferenceParticle`](@ref) (D12), carried and not yet consumed by the
+not carry (design D3). THE TOP LINE OWNS THE NAME (API migration stage 2,
+`docs/design/api_reference_and_task_interfaces.md`): a `Lattice` stores no name,
+and `lattice.name` and `Octopus.name(lattice)` read `line_name(lattice.line)`,
+so a renamed top line renames its lattice (a `Machine` re-reads and re-checks
+its keys at every use). `reference` is the entrance
+[`ReferenceParticle`](@ref) (D12), carried and not yet consumed by the
 elements; `knob_root` names the knob namespace(s) every knob expression in the
 line must live under (one root, or a tuple of roots when the lattice also reads
 a shared namespace such as `ip`), as a `Symbol` or `String`; `eltype` is the
-numeric type every element must share. The record is immutable; its fields
-are read as `lattice.line`, `lattice.reference`, `lattice.knob_roots`,
-`lattice.name` and `eltype(lattice)`.
+numeric type every element must share. The record is immutable; it is read as
+`lattice.line`, `lattice.reference`, `lattice.knob_roots`, `lattice.name` and
+`eltype(lattice)`.
+
+One builder serves every spelling of the design's input-form table:
+
+| Spelling | Meaning |
+|---|---|
+| `Lattice(line)`, `Lattice(; line = line)` | adopt the line: `lattice.line === line`, its name, its paths |
+| `Lattice("R", children...)` | compose a new top line `BeamLine("R", children...; expand, tags)` |
+| `Lattice("R", (a, b))`, `Lattice("R", [a, b])`, `Lattice("R", a)` | the same composition of a collection or one element |
+| `Lattice("R", line)`, `Lattice("R", line1, line2)` | lines as children: a state-free line dissolves (paths `R/LINE/...`) unless `expand = false`; one carrying state stays whole |
+| `Lattice("R")`, `Lattice("R", ())`, `Lattice("R", nothing)` | the named empty lattice |
+| `Lattice(children...; name = "R")`, `Lattice(; name = "R", line = input)`, `Lattice("R"; line = input)`, `Lattice(; name = "R")` | the keyword-name and forwarding counterparts |
+
+Children may be element specs, lines, in-line hooks, placements and tuples or
+vectors of them; a `nothing` anywhere among them is a hole, omitted before any
+counter, path or id is assigned ([`BeamLine`](@ref)). An explicit name composes
+and never touches an input line. Every spelling takes the lattice options
+`reference`, `knob_root` and `eltype`; the composing spellings also take the
+construction keywords `expand` and `tags`, which they hand to `BeamLine`.
+
+Refused by name, each with its remedy: no name and anything but one `BeamLine`
+(no input, a raw element, a collection, `nothing`, several inputs); two explicit
+names, even equal; positional children together with `line =`; another
+`Lattice` or a `Machine` as an input or a child (use `.line`); a construction
+keyword on an adopting spelling; an unknown option; a line parameter such as
+`x_offset` or `numeric_type` (build the line with it and adopt it); an empty
+name, given or adopted; a `Symbol` name or a second positional string; and an
+explicit name equal to the name of a single input line (`Lattice("R", L)` with
+`line_name(L) == "R"`, the adoption idiom before stage 2, which composing would
+silently turn into paths `R/R/...`): adopt it, `Lattice(L)`, or spell a
+deliberate parent of the same name `Lattice(BeamLine("R", L))`. Still refused,
+as before stage 2: an `eltype` that is not a concrete `Number` type (`Number`
+and `Real` are abstract, and every element must share ONE type); an empty or
+malformed `knob_root` (a segment that is not an identifier, a reserved constant
+name such as `pi`).
 
 Two tripwires run at construction, so a convention becomes a check (D7):
 
@@ -324,8 +366,8 @@ Two tripwires run at construction, so a convention becomes a check (D7):
 The two tripwires run at construction only: a knob redefined or declared
 afterwards is not re-checked (a derived lattice, stage 5, runs them again).
 
-Two lattices are `==` when their names, numeric types, roots, references and
-lines agree structurally: the same placements in order, each with the same
+Two lattices are `==` when their names (their top lines' names), numeric types,
+roots, references and lines agree structurally: the same placements in order, each with the same
 spec kind and parameters (knob expressions compared as trees), the same
 provenance path, tags and overrides. Equality is structural over the stored
 values, so a function-valued parameter (a `TuneFunction`) compares by identity
@@ -340,50 +382,180 @@ A `Lattice` is accepted wherever a task or an analysis takes a line,
 the bare line gives (D15, one site: `_element_tuple`); `Machine` is stage 3.
 `line_entries`, `s_positions`, `find_entries` and `knob_report` forward to
 the line.
-
-Refused by name: a `line` that is not an `ElementSpec{:line}` (a bare spec, a
-tuple or a vector: wrap it in `BeamLine(name, ...)`); an `eltype` that is not
-a concrete `Number` type (`Number` and `Real` are abstract, and every element
-must share ONE type); an empty or malformed `knob_root` (a segment that is not
-an identifier, a reserved constant name such as `pi`).
 """
 struct Lattice
-    name::String
     line::ElementSpec{:line}
     reference::Union{Nothing,ReferenceParticle}
     knob_roots::Tuple{Vararg{Symbol}}
     eltype::DataType
+    Lattice(::_LatticeBuilt, line::ElementSpec{:line}, reference, roots, eltype) =
+        new(line, reference, roots, eltype)
 end
 
-function Lattice(name::AbstractString; line, reference::Union{Nothing,ReferenceParticle}=nothing,
-                 knob_root=nothing, eltype::Type=Float64)
-    if !(line isa ElementSpec{:line})
-        what = line isa ElementSpec ? "a bare ElementSpec{$(repr(kind(line)))}" :
-               line isa Tuple ? "a Tuple of $(length(line)) element(s)" :
-               line isa AbstractVector ? "a Vector of $(length(line)) element(s)" :
-               "a value of type $(typeof(line))"
+# The top line owns the name (API migration stage 2): read from the line at
+# every use, never stored, so a renamed top line renames its lattice.
+Base.getproperty(lattice::Lattice, key::Symbol) =
+    key === :name ? line_name(getfield(lattice, :line)) : getfield(lattice, key)
+Base.propertynames(::Lattice, private::Bool=false) = (:name, :line, :reference, :knob_roots, :eltype)
+_lattice_name(lattice::Lattice) = line_name(getfield(lattice, :line))
+name(lattice::Lattice) = _lattice_name(lattice)
+
+# A Lattice is a record around a line, never a child of one (coordinator
+# ruling 2 at stage 2); the generic methods live in beam_line.jl.
+_is_record(::Lattice) = true
+_refuse_record_child(lattice::Lattice, who::AbstractString) = throw(ArgumentError(
+    "$(who): Lattice($(repr(_lattice_name(lattice)))) is not a child: a lattice is a record around a " *
+    "line; use its line, `lattice.line` (Lattice(lattice.line) adopts it, Lattice(\"NAME\", " *
+    "lattice.line) composes it), or give the lattice itself where a task or an analysis takes one"))
+
+# The lattice options every spelling takes, and the construction keywords of
+# `BeamLine` the composing spellings forward (stage 5 adds `beam` to the first).
+const _LATTICE_OPTIONS = (:reference, :knob_root, :eltype)
+const _LATTICE_BUILD_OPTIONS = (:expand, :tags)
+struct _LatticeUnset end
+const _LATTICE_UNSET = _LatticeUnset()
+
+function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET,
+                 reference::Union{Nothing,ReferenceParticle}=nothing, knob_root=nothing,
+                 eltype::Type=Float64, kwargs...)
+    # 1. The explicit name: a leading positional String, or `name =`; never both.
+    if !isempty(args) && first(args) isa Symbol
         throw(ArgumentError(
-            "Lattice($(repr(String(name)))): `line` must be an ElementSpec{:line} built by " *
-            "BeamLine; got $(what). Wrap the elements in a line first: " *
-            "BeamLine($(repr(String(name))), element1, element2, ...)"))
+            "Lattice($(repr(first(args))), ...): a lattice name is a String; got the Symbol " *
+            "$(repr(first(args))). Spell it Lattice($(repr(String(first(args)))), ...)"))
     end
+    positional = !isempty(args) && first(args) isa AbstractString ? String(first(args)) : nothing
+    children = positional === nothing ? args : Base.tail(args)
+    for child in children
+        child isa Union{AbstractString,Symbol} && throw(ArgumentError(
+            "Lattice: the positional $(child isa Symbol ? "Symbol" : "string") $(repr(child)) is not a " *
+            "child: a lattice has one name, given first (Lattice(\"NAME\", children...)) or as " *
+            "`name = \"NAME\"`"))
+    end
+    if positional !== nothing && name !== _LATTICE_UNSET
+        throw(ArgumentError(
+            "Lattice($(repr(positional)); name = $(repr(name))): two explicit names, the positional " *
+            "$(repr(positional)) and name = $(repr(name)), refused even when equal: give one"))
+    end
+    explicit = positional !== nothing ? positional : name === _LATTICE_UNSET ? nothing : name
+    explicit === nothing || explicit isa AbstractString || throw(ArgumentError(
+        "Lattice(; name = $(repr(explicit))): `name` must be a String; got a value of type " *
+        "$(typeof(explicit))"))
+    explicit = explicit === nothing ? nothing : String(explicit)
+    who = explicit === nothing ? "Lattice" : "Lattice($(repr(explicit)))"
+    # 2. The input: positional children or `line =`, never both; no record in it.
+    if line !== _LATTICE_UNSET && !isempty(children)
+        throw(ArgumentError(
+            "$(who): positional children together with `line = ...`: give the input once, as " *
+            "children (Lattice(\"NAME\", children...)) or as `line = ...`"))
+    end
+    inputs = line === _LATTICE_UNSET ? children : (line,)
+    _refuse_record_children(inputs, who)
+    # 3. The options: the lattice's own, then the construction keywords; any
+    # other key is refused by name, a line parameter with the build-and-adopt remedy.
+    build = _lattice_build_options(kwargs, who)
+    # 4. Adopt or compose the top line.
+    top = explicit === nothing ? _lattice_adopted_line(inputs, build) :
+          _lattice_composed_line(explicit, inputs, build)
+    # 5. Today's checks, unchanged, under the resolved name.
+    _lattice_check_eltype_option(eltype, "Lattice($(repr(line_name(top))))")
+    roots = _lattice_knob_roots(knob_root)
+    _lattice_check_eltype(top, eltype)
+    _lattice_check_knob_roots(top, roots)
+    _lattice_check_reference_knob_roots(reference, roots)
+    return Lattice(_LatticeBuilt(), top, reference, roots, eltype)
+end
+
+function _lattice_build_options(kwargs, who::AbstractString)
+    build = Pair{Symbol,Any}[]
+    for (key, value) in pairs(kwargs)
+        if key in _LATTICE_BUILD_OPTIONS
+            push!(build, key => value)
+        elseif haskey(element_meta(:line).parameters, key)
+            throw(ArgumentError(
+                "$(who): `$(key)` is a parameter of the top line, not a lattice option: build the line " *
+                "with it and adopt it, Lattice(BeamLine(\"NAME\", children...; $(key) = ...))"))
+        else
+            throw(ArgumentError(
+                "$(who): unknown option `$(key)`; a lattice takes $(join(_LATTICE_OPTIONS, ", ")), and, " *
+                "when it builds its top line, $(join(_LATTICE_BUILD_OPTIONS, " and "))"))
+        end
+    end
+    return (; build...)
+end
+
+function _lattice_check_eltype_option(eltype, who::AbstractString)
     (eltype isa Type && eltype <: Number) || throw(ArgumentError(
-        "Lattice($(repr(String(name)))): `eltype` must be a Number type such as Float64 or " *
+        "$(who): `eltype` must be a Number type such as Float64 or " *
         "Float32, the numeric type every element of the lattice must share; got " *
         "$(repr(eltype))"))
     # An abstract type would void the one-type rule: `promote_type(Number, X)` is
     # `Number` for every `X`, so a `Number` lattice accepted Float32, Float64 and
     # BigFloat elements side by side.
     isconcretetype(eltype) || throw(ArgumentError(
-        "Lattice($(repr(String(name)))): `eltype` must be a concrete Number type such as " *
+        "$(who): `eltype` must be a concrete Number type such as " *
         "Float64 or Float32; got $(repr(eltype)) (" *
         (isabstracttype(eltype) ? "abstract" : "not a concrete type") *
         ": every element must share ONE type)"))
-    roots = _lattice_knob_roots(knob_root)
-    _lattice_check_eltype(line, eltype)
-    _lattice_check_knob_roots(line, roots)
-    _lattice_check_reference_knob_roots(reference, roots)
-    return Lattice(String(name), line, reference, roots, eltype)
+    return nothing
+end
+
+# What an unnamed input was, for the refusal: the shapes the old keyword form's
+# `line =` refusal named, kept.
+function _lattice_input_description(inputs)
+    length(inputs) == 1 || return "$(length(inputs)) inputs"
+    x = only(inputs)
+    x === nothing && return "`nothing`"
+    x isa ElementSpec && return "a bare ElementSpec{$(repr(kind(x)))}"
+    x isa Tuple && return "a Tuple of $(length(x)) element(s)"
+    x isa AbstractVector && return "a Vector of $(length(x)) element(s)"
+    return "a value of type $(typeof(x))"
+end
+
+# Rows A1 and A2: without an explicit name only a single BeamLine supplies the
+# identity; the line is adopted as it is, so a construction keyword is refused.
+function _lattice_adopted_line(inputs, build)
+    isempty(inputs) && throw(ArgumentError(
+        "Lattice(): no name and no input. A lattice takes its name from its top line: adopt a line, " *
+        "Lattice(line), or name a composition, Lattice(\"NAME\", children...)"))
+    if !(length(inputs) == 1 && only(inputs) isa ElementSpec{:line})
+        what = _lattice_input_description(inputs)
+        remedy = length(inputs) == 1 && only(inputs) === nothing ?
+            "Lattice(\"NAME\") is the empty lattice" :
+            "name the composition, Lattice(\"NAME\", ...), or adopt a line built first, " *
+            "Lattice(BeamLine(\"NAME\", element1, element2, ...))"
+        throw(ArgumentError(
+            "Lattice: only a single BeamLine supplies a lattice's name, and no name was given; got " *
+            "$(what): $(remedy)"))
+    end
+    line = only(inputs)
+    for key in keys(build)
+        throw(ArgumentError(
+            "Lattice(line): the adoption form keeps the line $(repr(line_name(line))) as it is, and " *
+            "`$(key)` builds a line: name a composition instead, Lattice(\"NAME\", line; $(key) = ...)"))
+    end
+    isempty(line_name(line)) && throw(ArgumentError(
+        "Lattice(line): the line has an empty name, and a lattice's name is its top line's (the " *
+        "machine key, the snapshot table): name the line, BeamLine(; name = \"NAME\", entries = ...), " *
+        "or compose it, Lattice(\"NAME\", line)"))
+    return line
+end
+
+# Rows C1-C10: an explicit name composes a NEW top line through `BeamLine`,
+# which normalizes the holes and keeps every input line untouched. The one
+# spelling refused (coordinator ruling 1): the name of a single input line,
+# today's adoption idiom, which would double every path to R/R/...
+function _lattice_composed_line(explicit::String, inputs, build)
+    isempty(explicit) && throw(ArgumentError(
+        "Lattice(\"\"): an empty name; a lattice's name is its top line's name, the machine key and " *
+        "the snapshot table, and cannot be empty"))
+    if length(inputs) == 1 && only(inputs) isa ElementSpec{:line} && line_name(only(inputs)) == explicit
+        throw(ArgumentError(
+            "Lattice($(repr(explicit)), line): the name $(repr(explicit)) is the line's own name. Adopt " *
+            "the line with Lattice(line) (its paths stay $(explicit)/...), or spell a deliberate parent " *
+            "of the same name Lattice(BeamLine($(repr(explicit)), line)) (paths $(explicit)/$(explicit)/...)"))
+    end
+    return BeamLine(explicit, inputs...; build...)
 end
 
 """
@@ -691,7 +863,7 @@ end
 # `LineEntry` keep their identity `==`, which `find_entries`, `unique` and the
 # family query `e.spec === qf` rely on.
 Base.:(==)(a::Lattice, b::Lattice) =
-    getfield(a, :name) == getfield(b, :name) &&
+    _lattice_name(a) == _lattice_name(b) &&
     getfield(a, :eltype) === getfield(b, :eltype) &&
     getfield(a, :knob_roots) == getfield(b, :knob_roots) &&
     getfield(a, :reference) == getfield(b, :reference) &&
@@ -701,7 +873,7 @@ Base.:(==)(a::Lattice, b::Lattice) =
 # path, all of which equal lattices share; parameter values stay out of the
 # hash so NaN pins and `isequal` numbers never split a pair `==` joins.
 function Base.hash(a::Lattice, h::UInt)
-    h = hash(getfield(a, :name), h)
+    h = hash(_lattice_name(a), h)
     h = hash(getfield(a, :eltype), h)
     h = hash(getfield(a, :knob_roots), h)
     ref = getfield(a, :reference)
@@ -798,7 +970,7 @@ function Base.show(io::IO, lattice::Lattice)
         err isa ArgumentError || rethrow()
         string("length pending (", err.msg, ")")
     end
-    print(io, "Lattice(", repr(getfield(lattice, :name)), ": ", n, " placement",
+    print(io, "Lattice(", repr(_lattice_name(lattice)), ": ", n, " placement",
           n == 1 ? "" : "s", ", ", length_text, ", ", getfield(lattice, :eltype), ", ")
     ref === nothing ? print(io, "no reference") : print(io, "reference ", ref)
     if isempty(roots)

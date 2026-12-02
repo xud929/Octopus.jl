@@ -24,9 +24,10 @@ Fixed point. Two cases, each the shipped example's physics as literals:
   `StrongStrongTask(machine, :ESR, :HSR)` (route `machine`).
 - `ws`: the weak-strong case of examples/weak_strong_tracking.jl (the
   soft-Gaussian strong beam as one element, crab crossing, radiation
-  excitation), built as the tuple (route `tuple`), as `Lattice("HSR"; line =
-  BeamLine("HSR", ...))` (route `lattice`) and as `Machine(lattice)` (route
-  `machine`).
+  excitation), built as the tuple (route `tuple`), as `Lattice(BeamLine("HSR",
+  ...))` (route `lattice`; the adoption spelling since API migration stage 2,
+  the old tree's arm is regenerated from git's frozen copy) and as
+  `Machine(lattice)` (route `machine`).
 
 Each case also runs a CONTROL: the tuple spelling built a second time, which
 differs from the tuple route in nothing. Its difference from the tuple route
@@ -330,8 +331,8 @@ function ss_routes()
     tuples = ss_elements()
     control = ss_elements()
     described = ss_elements()
-    esr = Lattice("ESR"; line = BeamLine("ESR", described.electron...), reference = SS_ELE.ref)
-    hsr = Lattice("HSR"; line = BeamLine("HSR", described.proton...), reference = SS_PRO.ref)
+    esr = Lattice(BeamLine("ESR", described.electron...); reference = SS_ELE.ref)
+    hsr = Lattice(BeamLine("HSR", described.proton...); reference = SS_PRO.ref)
     machine = Machine("EIC"; lattices = (esr, hsr))
     return [(name = "tuples", task = StrongStrongTask(tuples.electron, tuples.proton; policy = policy)),
             (name = "control", task = StrongStrongTask(control.electron, control.proton; policy = policy)),
@@ -399,7 +400,7 @@ function ws_beams()
                  initial_offset = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),)
 end
 
-ws_lattice() = Lattice("HSR"; line = BeamLine("HSR", ws_elements()...), reference = WS_P.ref)
+ws_lattice() = Lattice(BeamLine("HSR", ws_elements()...); reference = WS_P.ref)
 
 # The routes: the tuple, the control (the tuple built again), the Lattice, and
 # the one-lattice Machine made explicit (the task takes it where a line is).

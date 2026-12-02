@@ -219,6 +219,18 @@ liability.
   parameter), refuses the duplicate on each and the unequal type on every
   typed form, and pins the derived set by name, so the next convenience fails
   there until it is covered.
+- A name stored twice is two spellings too, and removing one moves the check.
+  Before API migration stage 2 a `Lattice` stored a name beside its top
+  line's, and 140 of the 534 lattice constructions the stage's census logged
+  in the suite gave them different values; a snapshot could key a lattice
+  apart from its line, and the old adoption idiom `Lattice("R"; line = L)`
+  would have silently doubled every path to `R/R/...` once a name meant a
+  composition. Stage 2 reads the name from the line instead (`lattice.name`
+  delegates), refuses the equal-name spelling by name, and refuses the
+  two-name snapshot with both remedies. The cost of one spelling on a MUTABLE
+  object is that construction-time checks no longer hold: a machine's key
+  uniqueness is re-checked at every lookup, export and task admission
+  (`_machine_names`), because renaming a top line now renames a key.
 
 ## External codes: measure their conventions, never read them
 

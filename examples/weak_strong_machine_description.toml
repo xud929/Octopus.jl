@@ -16,7 +16,7 @@
 #            Linear6DSpec(ip2tcca_inv; name = "IP2TCCA_INV"), Linear6DSpec(one_turn; name = "ONE_TURN"),
 #            ChromaticityKickSpec(chrom; name = "CHROM"), LumpedRadSpec(radiation; name = "RAD"), moment_observer)
 #   write_machine("examples/weak_strong_machine_description.toml",
-#                 Lattice("HSR"; line = BeamLine("HSR", named...), reference = wb_ref))
+#                 Lattice(BeamLine("HSR", named...); reference = wb_ref))
 #
 # The strong beam `GSB` is stored in its PHYSICS form (the strong bunch's
 # charge and npart; docs/design/strong_beam_element.md, S8): its kick

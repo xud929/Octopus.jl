@@ -264,9 +264,9 @@ end
     # stored parameters through the flexible form and never infers).
     mktempdir() do dir
         pa, pb = joinpath(dir, "inferred.toml"), joinpath(dir, "explicit.toml")
-        lb = Lattice("EC_CRAB"; line=BeamLine("EC_CRAB", explicit), eltype=Float64)
+        lb = Lattice(BeamLine("EC_CRAB", explicit); eltype=Float64)
         write_machine(pb, lb)
-        inferred isa ElementSpec && write_machine(pa, Lattice("EC_CRAB"; line=BeamLine("EC_CRAB", inferred), eltype=Float64))
+        inferred isa ElementSpec && write_machine(pa, Lattice(BeamLine("EC_CRAB", inferred); eltype=Float64))
         @test isfile(pa)
         if isfile(pa)
             @test read(pa, String) == read(pb, String)
@@ -546,9 +546,9 @@ end
         explicit = ThinCrabCavitySpec(; frequency=f, N=2, strengthX=s, snap_rules...)
         inferred = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, strengthX=s, snap_rules...))
         pe, pi_ = joinpath(dir, "explicit.toml"), joinpath(dir, "inferred.toml")
-        lattice = Lattice("EC_RULES"; line=BeamLine("EC_RULES", explicit), eltype=Float64)
+        lattice = Lattice(BeamLine("EC_RULES", explicit); eltype=Float64)
         write_machine(pe, lattice)
-        inferred isa ElementSpec && write_machine(pi_, Lattice("EC_RULES"; line=BeamLine("EC_RULES", inferred), eltype=Float64))
+        inferred isa ElementSpec && write_machine(pi_, Lattice(BeamLine("EC_RULES", inferred); eltype=Float64))
         @test isfile(pi_)
         isfile(pi_) && @test read(pi_, String) == read(pe, String)
         back = read_lattice(pe)
@@ -611,7 +611,7 @@ end
     # types, not presence) and is refused by name when the lattice compiles.
     mktempdir() do dir
         path = joinpath(dir, "raw.toml")
-        write_machine(path, Lattice("EC_RAW"; line=BeamLine("EC_RAW", friendly), eltype=Float64))
+        write_machine(path, Lattice(BeamLine("EC_RAW", friendly); eltype=Float64))
         text = read(path, String)
         @test occursin(r"\nN = 2\n", text)
         write(path, replace(text, r"\nN = 2\n" => "\n"))

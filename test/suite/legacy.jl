@@ -20175,13 +20175,13 @@ end
     set_knob!("md6_ref.E0", 100.0e9)
     @test Octopus._resolve_knob_param(kp.gamma0) == 100.0e9 / PMASS_EV
     set_knob!("md6_ref.E0", 275.0e9)
-    let m = msg(() -> Lattice("md6_REF"; line=BeamLine("L", DriftSpec(L=1.0)), reference=kp))
+    let m = msg(() -> Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp))
         @test occursin("reference particle reads knob md6_ref.E0", m) && occursin("declares no knob root", m)
     end
-    let m = msg(() -> Lattice("md6_REF"; line=BeamLine("L", DriftSpec(L=1.0)), reference=kp, knob_root=:other))
+    let m = msg(() -> Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp, knob_root=:other))
         @test occursin("knob md6_ref.E0", m) && occursin("reference particle's E0", m) && occursin("outside the declared knob root", m)
     end
-    lat_k = Lattice("md6_REF"; line=BeamLine("L", DriftSpec(L=1.0)), reference=kp, knob_root=:md6_ref)
+    lat_k = Lattice(BeamLine("md6_REF", DriftSpec(L=1.0)); reference=kp, knob_root=:md6_ref)
     @test lat_k.reference === kp
     # A cavity built from the expression reference stores expression trees and
     # compiles to the numeric reference's cavity bit for bit once resolved.
@@ -20193,7 +20193,7 @@ end
     # exact, for every key and for the expression; the reader refuses two
     # keys, none, an unknown key and an energy at rest, by name.
     for ref in (p, pe, pg, pb)
-        lat = Lattice("md6_SNAP"; line=BeamLine("L", DriftSpec(L=1.0)), reference=ref)
+        lat = Lattice(BeamLine("md6_SNAP", DriftSpec(L=1.0)); reference=ref)
         text = machine_toml(Machine(lat))
         refline = only(filter(l -> occursin("reference = {", l), split(text, "\n")))
         @test occursin("$(ref.energy_key) = ", refline) && count(k -> occursin(" $(k) = ", refline), ("E0", "p0c", "gamma0", "brho")) == 1
@@ -20204,7 +20204,7 @@ end
         @test occursin("md6_ref.E0", text) && occursin("expr", text)
         @test parse_machine(text)[:md6_REF].reference == kp
     end
-    base = machine_toml(Machine(Lattice("md6_SNAP"; line=BeamLine("L", DriftSpec(L=1.0)), reference=p)))
+    base = machine_toml(Machine(Lattice(BeamLine("md6_SNAP", DriftSpec(L=1.0)); reference=p)))
     refline = only(filter(l -> occursin("reference = {", l), split(base, "\n")))
     e0text = match(r"E0 = [0-9.eE+-]+", refline).match
     edited(repl) = replace(base, refline => replace(refline, e0text => repl))
@@ -20358,13 +20358,13 @@ end
     # flexible form, a typed line's own offset.
     q = QuadrupoleSpec(; numeric_type=Float64, name="Q", L=0.3, k1=1.0)
     lt = BeamLine("T", q, DriftSpec(; numeric_type=Float64, name="D", L=0.5))
-    @test msg(() -> Lattice("T"; line=lt)) == "ACCEPTED"
+    @test msg(() -> Lattice(lt)) == "ACCEPTED"
     lt[1].L = wide
-    let m = msg(() -> Lattice("T"; line=lt))
+    let m = msg(() -> Lattice(lt))
         @test occursin("T/Q (quadrupole): numeric_type = Float64 cannot hold parameter `L`'s BigFloat value", m)
     end
     lt[1].L = 0.3
-    lattice = Lattice("T"; line=lt)
+    lattice = Lattice(lt)
     let m = msg(() -> with_overrides(lattice, sel"T/Q" => (L = wide,)))
         @test occursin("T/Q (quadrupole)", m) && occursin("cannot hold parameter `L`'s BigFloat value", m)
     end
@@ -20373,17 +20373,17 @@ end
     end
     q2 = QuadrupoleSpec(; numeric_type=Float64, name="Q2", L=0.3, k1=1.0)
     q2.L = wide                                                          # the spec route stores it; the lattice refuses it
-    @test occursin("S/Q2 (quadrupole): numeric_type = Float64 cannot hold parameter `L`", msg(() -> Lattice("S"; line=BeamLine("S", q2))))
+    @test occursin("S/Q2 (quadrupole): numeric_type = Float64 cannot hold parameter `L`", msg(() -> Lattice(BeamLine("S", q2))))
     raw = ElementSpec{:quadrupole}(Dict{Symbol,Any}(:numeric_type => Float64, :L => wide, :kn => (0.0, 1.0), :name => "R"))
-    @test occursin("R/R (quadrupole): numeric_type = Float64 cannot hold parameter `L`", msg(() -> Lattice("R"; line=BeamLine("R", raw))))
-    let m = msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=wide, numeric_type=Float32)), eltype=Float32))
+    @test occursin("R/R (quadrupole): numeric_type = Float64 cannot hold parameter `L`", msg(() -> Lattice(BeamLine("R", raw))))
+    let m = msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=wide, numeric_type=Float32)); eltype=Float32))
         @test occursin("TOP/CRYO (line): numeric_type = Float32 cannot hold parameter `x_offset`'s BigFloat value", m)
     end
     # (d) The untyped case's remedy no longer names a typed form R6 refuses.
-    let m = msg(() -> Lattice("U"; line=BeamLine("U", QuadrupoleSpec(; name="Q", L=wide, k1=1.0))))
+    let m = msg(() -> Lattice(BeamLine("U", QuadrupoleSpec(; name="Q", L=wide, k1=1.0))))
         @test occursin("compiles in BigFloat", m) && occursin("Float64 or narrower", m) && occursin("eltype=BigFloat", m) && !occursin("numeric_type = Float64", m)
     end
-    let m = msg(() -> Lattice("V"; line=BeamLine("V", DriftSpec(L=0.5)), eltype=Float32))
+    let m = msg(() -> Lattice(BeamLine("V", DriftSpec(L=0.5)); eltype=Float32))
         @test occursin("compiles in Float64", m) && occursin("numeric_type = Float32", m)     # a Float64 into Float32 keeps the typed-form remedy
     end
 end
@@ -20397,9 +20397,9 @@ end
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     ip = StrongStrongCollision(:md8_ip; poisson_solver=GaussianPoissonSolver())
     q = QuadrupoleSpec(; name="Q", L=0.3, k1=1.2); d = DriftSpec(; name="D", L=0.7); qd = QuadrupoleSpec(; name="QD", L=0.3, k1=-1.2)
-    without = Lattice("md8_W0"; line=BeamLine("L", q, d, qd, d))
-    with1 = Lattice("md8_W1"; line=BeamLine("L", q, d, ip, qd, d))
-    with2 = Lattice("md8_W2"; line=BeamLine("L", ip, q, d, qd, d, ip))
+    without = Lattice(BeamLine("L", q, d, qd, d))
+    with1 = Lattice(BeamLine("L", q, d, ip, qd, d))
+    with2 = Lattice(BeamLine("L", ip, q, d, qd, d, ip))
     rep() = Phase6DRep([1.0e-4, -2.0e-4, 3.0e-4], [0.0, 1.0e-5, -1.0e-5], [1.0e-4, 0.0, 2.0e-4],
                        [0.0, 0.0, 1.0e-5], [0.0, 1.0e-3, -1.0e-3], [0.0, 0.0, 1.0e-4])
     cpu = CPUThreadsExecutionPolicy(threads=1)
@@ -20412,8 +20412,8 @@ end
     @test tracked(with1) == base && tracked(with2) == base                     # bitwise, CPU
     @test tracked((q, d, ip, qd, d)) == base && tracked((ip, q, d, qd, d, ip)) == base   # the tuple spelling
     # A marker inside a line kept whole (an offset girder) is inert in the composite too.
-    g1 = Lattice("md8_G1"; line=BeamLine("T", BeamLine("G", q, d, ip, qd, d; x_offset=1.0e-4)))
-    g0 = Lattice("md8_G0"; line=BeamLine("T", BeamLine("G", q, d, qd, d; x_offset=1.0e-4)))
+    g1 = Lattice(BeamLine("T", BeamLine("G", q, d, ip, qd, d; x_offset=1.0e-4)))
+    g0 = Lattice(BeamLine("T", BeamLine("G", q, d, qd, d; x_offset=1.0e-4)))
     @test tracked(g1) == tracked(g0) != base
     # The analyses: the same matrix, the same result.
     @test one_turn_matrix(with1).matrix == one_turn_matrix(without).matrix == one_turn_matrix(with2).matrix
@@ -20466,7 +20466,7 @@ end
     q = QuadrupoleSpec(; name="Q", L=0.3, k1=1.2); d = DriftSpec(; name="D", L=0.7); qd = QuadrupoleSpec(; name="QD", L=0.3, k1=-1.2)
     cpu = CPUThreadsExecutionPolicy(threads=1)
     tuple_task = TrackingTask((q, d, qd, d); policy=cpu)
-    lattice_task = TrackingTask(Lattice("md9_L"; line=BeamLine("L", q, d, qd, d)); policy=cpu)
+    lattice_task = TrackingTask(Lattice(BeamLine("L", q, d, qd, d)); policy=cpu)
     @test !tuple_task.has_accelerating_cavity && !lattice_task.has_accelerating_cavity
     acc = TrackingTask((DriftSpec(L=1.0), ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV)); policy=cpu)
     @test acc.has_accelerating_cavity && Octopus._has_accelerating_cavity(acc.elements)
@@ -20494,10 +20494,10 @@ end
     @test Octopus._toml_decode_object(t1, ctx) == EveryNSteps(step=2) && Octopus._toml_decode_object(t1, ctx).stop == typemax(Int)
     t2 = Octopus._toml_encode_object(EveryNSteps(start=1, stop=10, step=3), ctx)
     @test t2["stop"] == 10 && Octopus._toml_decode_object(t2, ctx) == EveryNSteps(start=1, stop=10, step=3)
-    lat = Lattice("md9_S"; line=BeamLine("S", q, ScheduledObserver(MomentObserver(; name="md9_m"), EveryNSteps(step=2)), d))
+    lat = Lattice(BeamLine("md9_S", q, ScheduledObserver(MomentObserver(; name="md9_m"), EveryNSteps(step=2)), d))
     text = machine_toml(Machine(lat))
     @test !occursin("stop", text) && occursin("step = 2", text) && parse_machine(text)[:md9_S] == lat
-    lat_stop = Lattice("md9_T"; line=BeamLine("S", q, ScheduledObserver(MomentObserver(; name="md9_m"), EveryNSteps(step=2, stop=9)), d))
+    lat_stop = Lattice(BeamLine("md9_T", q, ScheduledObserver(MomentObserver(; name="md9_m"), EveryNSteps(step=2, stop=9)), d))
     @test occursin("stop = 9", machine_toml(Machine(lat_stop))) && parse_machine(machine_toml(Machine(lat_stop)))[:md9_T] == lat_stop
     # Moment: a power that is not a nonnegative integer is refused by name, with the text.
     for bad in ("m1a0000", "m1_a_0_0_0_0", "m1_-1_0_0_0_0")
@@ -20554,7 +20554,7 @@ end
     @test isempty(warnings(() -> ElementSpec{:lumped_radiation}(copy(getfield(own, :params)))))
     @test isempty(warnings(() -> Octopus._with_numeric_type(own, Float64)))
     line = BeamLine("md8R", DriftSpec(; name="D", L=1.0), LumpedRadSpec(damping_turns=dt; name="RAD"))
-    lat = Lattice("md8L"; line=line)
+    lat = Lattice(line)
     @test isempty(warnings(() -> with_overrides(lat, sel"md8R/D" => (L = 1.5,))))
     # (f) The override routes claim too: the spec route, the in-place placement
     # override, the derived lattice; another class's id warns through them.
@@ -20593,8 +20593,8 @@ end
     QA = QuadrupoleSpec(; name="QA", numeric_type=Float64, L=0.3, k1=@knob_expr(md10a.k1))
     QB = QuadrupoleSpec(; name="QB", numeric_type=Float64, L=0.3, k1=@knob_expr(md10b.k1))
     D = DriftSpec(; name="D", numeric_type=Float64, L=1.0)
-    a = Lattice("A"; line=BeamLine("A", QA, D, QS, D), reference=ReferenceParticle(:proton; E0=275.0e9), knob_root=(:md10a, :md10s))
-    b = Lattice("B"; line=BeamLine("B", QB, D, QS, D), reference=ReferenceParticle(:electron; E0=10.0e9), knob_root=(:md10b, :md10s))
+    a = Lattice(BeamLine("A", QA, D, QS, D); reference=ReferenceParticle(:proton; E0=275.0e9), knob_root=(:md10a, :md10s))
+    b = Lattice(BeamLine("B", QB, D, QS, D); reference=ReferenceParticle(:electron; E0=10.0e9), knob_root=(:md10b, :md10s))
     m = Machine("md10_M"; lattices=(a, b), knob_root=:md10s)
     dir = mktempdir()
     pa, pb, pm = joinpath(dir, "a.toml"), joinpath(dir, "b.toml"), joinpath(dir, "m.toml")
@@ -20734,11 +20734,11 @@ end
     @test getparam(QF, :name) == "QF" && getparam(QF, :kn) == (0.0, 1.0) && Octopus.numeric_type(QF) === Float64
     @test params_of(QF) == params_of(QuadrupoleSpec(Core.eval(sandbox, :Q); name="QF", numeric_type=Float64, k1=1.0))
     @test getparam(QD, :kn) == (0.0, -1.0) && getparam(Core.eval(sandbox, :Q), :kn) == (0.0, 1.2)
-    lat = Lattice("md11_L"; line=CELL)
+    lat = Lattice(CELL)
     text = machine_toml(Machine(lat))
     @test occursin("kn = [0.0, 1.0]", text) && occursin("kn = [0.0, -1.0]", text)
     @test !occursin("k1", text) && !occursin("template", text) && !occursin("base", text)
-    @test parse_machine(text)[:md11_L] == lat
+    @test parse_machine(text)[:CELL] == lat
     # (g) The flexible form folds a named strength as the constructors do:
     # stored as the tuple, compiled, both spellings refused, the typed form
     # narrowed, a sector bend's angle folded; a hand-written `k1 = 1.0`
@@ -20755,7 +20755,7 @@ end
     @test params_of(ElementSpec{:quadrupole}(copy(params_of(qf)))) == params_of(qf)     # a folded dictionary is left as it is
     hand = replace(text, "kn = [0.0, 1.0]" => "k1 = 1.0"; count=1)
     @test hand != text
-    reread = parse_machine(hand)[:md11_L]
+    reread = parse_machine(hand)[:CELL]
     @test getparam(line_entries(reread.line)[1], :kn) == (0.0, 1.0) && machine_toml(Machine(reread)) == text
 end
 
@@ -20850,7 +20850,7 @@ end
     o2 = LinearOptics(; beta=(2.2, 0.10, 80.0), alpha=(0.3, -0.2, 0.0))
     tr = Linear6DSpec{Float64}(o1, o2; dmu=(pi / 2, 0.1, 0.0), name="TR")
     q = QuadrupoleSpec(; name="Q", numeric_type=Float64, L=0.3, k1=1.2, nst=4)
-    lat = Lattice("pmb2"; line=BeamLine("L", tr, q))
+    lat = Lattice(BeamLine("pmb2", tr, q))
     text = machine_toml(Machine(lat))
     # (a) The plain forms: the optics tuples as arrays, no marker anywhere in
     # this lattice; the round trip equal; the arrays read back as tuples.
@@ -20884,20 +20884,20 @@ end
     # (d) Refused by name at write: a raw spec storing a class the kind does
     # not declare (the reader would refuse the file).
     raw = ElementSpec{:quadrupole}(; name="R", L=0.3, nst=4.0)
-    e = msg(() -> machine_toml(Machine(Lattice("pmb2w"; line=BeamLine("W", raw)))))
+    e = msg(() -> machine_toml(Machine(Lattice(BeamLine("pmb2w", raw)))))
     @test occursin("the stored parameter nst = 4.0::Float64 is outside the type Integer", e) && occursin("raw ElementSpec{:quadrupole}", e)
     # (e) The marker forms stay where the declaration is `Any` or ambiguous:
     # the strong beam's `coupling` (Any) as a 4 x 4 matrix prints as
     # `{ matrix = ... }` and reads back equal; the matrix form of Linear6DSpec
     # stores a 36-tuple and prints it as a plain array.
     mt = Linear6DSpec{Float64}(matrix=Matrix(1.0I, 6, 6), name="MT")
-    tm = machine_toml(Machine(Lattice("pmb2m"; line=BeamLine("M", mt))))
-    @test occursin("matrix = [1.0, 0.0, 0.0", tm) && parse_machine(tm)[:pmb2m] == Lattice("pmb2m"; line=BeamLine("M", mt))
+    tm = machine_toml(Machine(Lattice(BeamLine("pmb2m", mt))))
+    @test occursin("matrix = [1.0, 0.0, 0.0", tm) && parse_machine(tm)[:pmb2m] == Lattice(BeamLine("pmb2m", mt))
     # (f) The stage-4 guarantee stands: every registered kind's example round-trips (the per-kind testset) -- here the thin kinds and the solenoid, whose
     # tuples declare their own tables, and a Float32 element whose arrays re-narrow.
     for s in (ThinQuadrupoleSpec(; name="TQ", k1l=0.05), SolenoidSpec(; name="SO", L=1.0, ks=0.1, k1=0.5),
               QuadrupoleSpec{Float32}(; name="Q32", L=0.3, k1=1.0))
-        l = Lattice("pmb2k"; line=BeamLine("K", s), eltype=Octopus.numeric_type(s) === nothing ? Float64 : Octopus.numeric_type(s))
+        l = Lattice(BeamLine("pmb2k", s); eltype=Octopus.numeric_type(s) === nothing ? Float64 : Octopus.numeric_type(s))
         t = machine_toml(Machine(l))
         @test !occursin("{ tuple = ", t) && parse_machine(t)[:pmb2k] == l
     end
@@ -20918,8 +20918,8 @@ end
     rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
     ring = BeamLine("DBA", qd, d, bend, d, qf, d, bend, d, qd, rf)
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice("DBA_RING"; line=ring, reference=proton, knob_root=:md2a_dba)
-    @test lattice.name == "DBA_RING" && lattice.line === ring && lattice.reference == proton
+    lattice = Lattice(ring; reference=proton, knob_root=:md2a_dba)
+    @test lattice.name == "DBA" && lattice.line === ring && lattice.reference == proton
     @test lattice.knob_roots === (:md2a_dba,) && eltype(lattice) === Float64
 
     # The task sees exactly the placements the bare line gives (D15): the same
@@ -20959,7 +20959,7 @@ end
     # smallest pair: a drift and a collision marker each way round.
     let ip = StrongStrongCollision(:ip),
         l1 = BeamLine("B1", DriftSpec(L=0.5), ip), l2 = BeamLine("B2", ip, DriftSpec(L=0.25)),
-        tl = StrongStrongTask(Lattice("B1"; line=l1), Lattice("B2"; line=l2)),
+        tl = StrongStrongTask(Lattice(l1), Lattice(l2)),
         tr = StrongStrongTask(l1, l2)
         @test length(tl.line1) == 2 && length(tl.line2) == 2
         @test all(x === y for (x, y) in zip(tl.line1, tr.line1)) && all(x === y for (x, y) in zip(tl.line2, tr.line2))
@@ -20980,51 +20980,59 @@ end
 
     # Refusals, each by name, with the remedy.
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
-    let m = msg(() -> Lattice("T"; line=(qd, d)))
-        @test occursin("`line`", m) && occursin("Tuple of 2", m) && occursin("BeamLine(\"T\"", m)
+    # Since API migration stage 2 a name with `line = input` is the forwarding
+    # composition (the design's input-form table, row 11): a tuple, a bare
+    # element and a vector compose under the name; without a name only a single
+    # BeamLine supplies one, and each of them is refused by name.
+    @test [entry_path(e) for e in line_entries(Lattice("T"; line=(qd, d)).line)] == ["T/QUADRUPOLE", "T/DRIFT"]
+    @test [entry_path(e) for e in line_entries(Lattice("T"; line=qd).line)] == ["T/QUADRUPOLE"]
+    @test [entry_path(e) for e in line_entries(Lattice("T"; line=[qd, d]).line)] == ["T/QUADRUPOLE", "T/DRIFT"]
+    let m = msg(() -> Lattice(; line=(qd, d)))
+        @test occursin("only a single BeamLine", m) && occursin("Tuple of 2", m) && occursin("Lattice(\"NAME\"", m)
     end
-    let m = msg(() -> Lattice("T"; line=qd))
-        @test occursin("`line`", m) && occursin("bare ElementSpec{:quadrupole}", m) && occursin("BeamLine(", m)
+    let m = msg(() -> Lattice(; line=qd))
+        @test occursin("only a single BeamLine", m) && occursin("bare ElementSpec{:quadrupole}", m) &&
+              occursin("Lattice(BeamLine(", m)
     end
-    @test occursin("Vector of 2", msg(() -> Lattice("T"; line=[qd, d])))
-    let m = msg(() -> Lattice("T"; line=ring, eltype=String))
+    @test occursin("Vector of 2", msg(() -> Lattice(; line=[qd, d])))
+    let m = msg(() -> Lattice(ring; eltype=String))
         @test occursin("`eltype`", m) && occursin("String", m) && occursin("Number", m)
     end
     # An abstract eltype would void the one-type rule (promote_type(Number, X)
     # is Number): refused by name as abstract, for Number and Real alike.
     for T in (Number, Real)
-        let m = msg(() -> Lattice("T"; line=ring, eltype=T))
+        let m = msg(() -> Lattice(ring; eltype=T))
             @test occursin("concrete Number type", m) && occursin("got $(T) (abstract", m) && occursin("ONE type", m)
         end
     end
-    @test occursin("not a concrete type", msg(() -> Lattice("T"; line=ring, eltype=Complex)))   # a UnionAll
-    @test occursin("`knob_root` is empty", msg(() -> Lattice("T"; line=ring, knob_root="")))
+    @test occursin("not a concrete type", msg(() -> Lattice(ring; eltype=Complex)))   # a UnionAll
+    @test occursin("`knob_root` is empty", msg(() -> Lattice(ring; knob_root="")))
     # A root is a dotted name of Julia identifiers (a trailing `!` is one, as
     # `@knob` accepts it), and never one
     # of the expression language's reserved constant names (`@knob` refuses
     # those too); the dot rules keep their "malformed" message.
-    @test occursin("\"1abc\" is not a knob name", msg(() -> Lattice("T"; line=ring, knob_root="1abc")))
-    @test occursin("\"pi\" is a reserved name", msg(() -> Lattice("T"; line=ring, knob_root=:pi)))
-    @test occursin("malformed", msg(() -> Lattice("T"; line=ring, knob_root="a..b")))
+    @test occursin("\"1abc\" is not a knob name", msg(() -> Lattice(ring; knob_root="1abc")))
+    @test occursin("\"pi\" is a reserved name", msg(() -> Lattice(ring; knob_root=:pi)))
+    @test occursin("malformed", msg(() -> Lattice(ring; knob_root="a..b")))
     let plain = BeamLine("P", qd, d)   # knob-free, so a declared root is accepted on the name alone
-        @test Lattice("T"; line=plain, knob_root="ring").knob_roots === (:ring,)
-        @test Lattice("T"; line=plain, knob_root="ring!").knob_roots === (Symbol("ring!"),)   # a trailing ! is a legal identifier
-        @test Lattice("T"; line=plain, knob_root="esr.power").knob_roots === (Symbol("esr.power"),)
-        @test Lattice("T"; line=plain, knob_root=:ip).knob_roots === (:ip,)
-        @test Lattice("T"; line=plain, knob_root="consts.pi").knob_roots === (Symbol("consts.pi"),)   # namespaced: `@knob`'s own remedy
+        @test Lattice(plain; knob_root="ring").knob_roots === (:ring,)
+        @test Lattice(plain; knob_root="ring!").knob_roots === (Symbol("ring!"),)   # a trailing ! is a legal identifier
+        @test Lattice(plain; knob_root="esr.power").knob_roots === (Symbol("esr.power"),)
+        @test Lattice(plain; knob_root=:ip).knob_roots === (:ip,)
+        @test Lattice(plain; knob_root="consts.pi").knob_roots === (Symbol("consts.pi"),)   # namespaced: `@knob`'s own remedy
     end
-    @test occursin("malformed", msg(() -> Lattice("T"; line=ring, knob_root=".a")))
-    @test occursin("malformed", msg(() -> Lattice("T"; line=ring, knob_root="a.")))
-    @test occursin("got nothing", msg(() -> Lattice("T"; line=ring, knob_root=(:a, nothing))))
+    @test occursin("malformed", msg(() -> Lattice(ring; knob_root=".a")))
+    @test occursin("malformed", msg(() -> Lattice(ring; knob_root="a.")))
+    @test occursin("got nothing", msg(() -> Lattice(ring; knob_root=(:a, nothing))))
     # A root under another declared root names one namespace twice (stage 3): refused
     # naming both roots and the remedy, before the dependency check runs.
-    let m = msg(() -> Lattice("T"; line=ring, knob_root=(:ring, "ring.arc")))
+    let m = msg(() -> Lattice(ring; knob_root=(:ring, "ring.arc")))
         @test startswith(m, "ArgumentError: Lattice: `knob_root` ring.arc sits under ring") && occursin("declare only ring", m)
     end
-    @test occursin("`knob_root` must be", msg(() -> Lattice("T"; line=ring, knob_root=3)))
-    @test occursin("empty tuple", msg(() -> Lattice("T"; line=ring, knob_root=())))
+    @test occursin("`knob_root` must be", msg(() -> Lattice(ring; knob_root=3)))
+    @test occursin("empty tuple", msg(() -> Lattice(ring; knob_root=())))
     # The guard is the constructor: the ring without its knob reaches ACCEPTED with no root.
-    @test msg(() -> Lattice("T"; line=BeamLine("DBA", qd, d, bend, d, qd, d, bend, d, qd, rf))) == "ACCEPTED"
+    @test msg(() -> Lattice(BeamLine("DBA", qd, d, bend, d, qd, d, bend, d, qd, rf))) == "ACCEPTED"
 end
 
 @testset "Machine description: the knob-root tripwire refuses a dependency outside the declared roots" begin
@@ -21042,42 +21050,42 @@ end
 
     ring_line = BeamLine("L1", quad(@knob_expr(md2a_ring.k1)), DriftSpec(L=0.5))
     # No root declared: any dependency is refused, naming the remedy and the site.
-    let m = msg(() -> Lattice("T"; line=ring_line))
+    let m = msg(() -> Lattice(ring_line))
         @test occursin("knob_root=", m) && occursin("md2a_ring.k1", m) && occursin("L1/QUADRUPOLE :: kn[2]", m)
     end
     # The ring's knob under the ring root: accepted, the root as a Symbol or a String.
-    @test Lattice("T"; line=ring_line, knob_root=:md2a_ring).knob_roots === (:md2a_ring,)
-    @test Lattice("T"; line=ring_line, knob_root="md2a_ring").knob_roots === (:md2a_ring,)
+    @test Lattice(ring_line; knob_root=:md2a_ring).knob_roots === (:md2a_ring,)
+    @test Lattice(ring_line; knob_root="md2a_ring").knob_roots === (:md2a_ring,)
     # A site under another namespace: refused by path, parameter, expression, knob and roots.
     ip_line = BeamLine("L2", quad(@knob_expr(md2a_ip.angle)))
-    let m = msg(() -> Lattice("T"; line=ip_line, knob_root=:md2a_ring))
+    let m = msg(() -> Lattice(ip_line; knob_root=:md2a_ring))
         @test occursin("knob md2a_ip.angle, read at L2/QUADRUPOLE :: kn[2] = ", m) &&
               occursin("outside the declared knob root(s) md2a_ring", m)
     end
-    @test Lattice("T"; line=ip_line, knob_root=(:md2a_ring, :md2a_ip)).knob_roots === (:md2a_ring, :md2a_ip)
+    @test Lattice(ip_line; knob_root=(:md2a_ring, :md2a_ip)).knob_roots === (:md2a_ring, :md2a_ip)
     # Transitive: the dependent knob sits under the ring root; its input does not.
     dep_line = BeamLine("L3", quad(@knob_expr(md2a_ring.dep)))
-    let m = msg(() -> Lattice("T"; line=dep_line, knob_root=:md2a_ring))
+    let m = msg(() -> Lattice(dep_line; knob_root=:md2a_ring))
         @test occursin("md2a_ip.angle (a dependency of knob md2a_ring.dep)", m) &&
               occursin("L3/QUADRUPOLE :: kn[2]", m)
     end
-    @test msg(() -> Lattice("T"; line=dep_line, knob_root=(:md2a_ring, :md2a_ip))) == "ACCEPTED"
+    @test msg(() -> Lattice(dep_line; knob_root=(:md2a_ring, :md2a_ip))) == "ACCEPTED"
     # A placement override is a site too (the merged view): the same line is
     # accepted before the override is written and refused after.
     ovr_line = BeamLine("L4", QuadrupoleSpec(L=0.35, k1=1.0), DriftSpec(L=0.5))
-    @test msg(() -> Lattice("T"; line=ovr_line, knob_root=:md2a_ring)) == "ACCEPTED"
+    @test msg(() -> Lattice(ovr_line; knob_root=:md2a_ring)) == "ACCEPTED"
     ovr_line[1].x_offset = @knob_expr(md2a_ip.angle)
-    let m = msg(() -> Lattice("T"; line=ovr_line, knob_root=:md2a_ring))
+    let m = msg(() -> Lattice(ovr_line; knob_root=:md2a_ring))
         @test occursin("L4/QUADRUPOLE :: x_offset", m) && occursin("md2a_ip.angle", m)
     end
-    @test msg(() -> Lattice("T"; line=ovr_line, knob_root=:md2a_ip)) == "ACCEPTED"
+    @test msg(() -> Lattice(ovr_line; knob_root=:md2a_ip)) == "ACCEPTED"
     # The dot rule: md2a_ringx.z is not under md2a_ring (prefix match on the dot).
     dot_line = BeamLine("L5", quad(@knob_expr(md2a_ringx.z)))
-    @test occursin("knob md2a_ringx.z, read at", msg(() -> Lattice("T"; line=dot_line, knob_root=:md2a_ring)))
-    @test msg(() -> Lattice("T"; line=dot_line, knob_root=:md2a_ringx)) == "ACCEPTED"
+    @test occursin("knob md2a_ringx.z, read at", msg(() -> Lattice(dot_line; knob_root=:md2a_ring)))
+    @test msg(() -> Lattice(dot_line; knob_root=:md2a_ringx)) == "ACCEPTED"
     # A line's OWN knob-driven parameter (a girder on a knob) is a site as well.
     girder = BeamLine("G", DriftSpec(L=0.5); x_offset=@knob_expr(md2a_ip.angle))
-    @test occursin("read at G :: x_offset", msg(() -> Lattice("T"; line=girder, knob_root=:md2a_ring)))
+    @test occursin("read at G :: x_offset", msg(() -> Lattice(girder; knob_root=:md2a_ring)))
 end
 
 @testset "Machine description: the numeric-type tripwire follows the compile rule" begin
@@ -21087,8 +21095,8 @@ end
     # Float64 lattice takes untyped Float64 elements, the marker (no numeric
     # value) and an Int literal alike, and refuses a wider literal by path,
     # computed type and the keyword remedy.
-    @test eltype(Lattice("F64"; line=BeamLine("F64", MarkerSpec(), QuadrupoleSpec(L=0.3, k1=1.0), DriftSpec(L=1)))) === Float64
-    let m = msg(() -> Lattice("F64"; line=BeamLine("F64", DriftSpec(L=0.5), ElementSpec{:drift}(; L=big"0.5"))))
+    @test eltype(Lattice(BeamLine("F64", MarkerSpec(), QuadrupoleSpec(L=0.3, k1=1.0), DriftSpec(L=1)))) === Float64
+    let m = msg(() -> Lattice(BeamLine("F64", DriftSpec(L=0.5), ElementSpec{:drift}(; L=big"0.5"))))
         # Since R6 (2026-11-26) the remedy for a value wider than Float64 is the
         # value in Float64 or a lattice of its type, never the typed form, which
         # would narrow it.
@@ -21096,7 +21104,7 @@ end
               occursin("Float64 or narrower", m) && occursin("eltype=BigFloat", m) && !occursin("DriftSpec(...; numeric_type = Float64)", m)
     end
     # A typed Float32 element in a Float64 lattice: a stored type must be exactly eltype.
-    let m = msg(() -> Lattice("MIX"; line=BeamLine("MIX", QuadrupoleSpec{Float32}(L=0.3, k1=1.0), DriftSpec(L=0.5))))
+    let m = msg(() -> Lattice(BeamLine("MIX", QuadrupoleSpec{Float32}(L=0.3, k1=1.0), DriftSpec(L=0.5))))
         @test occursin("MIX/QUADRUPOLE (quadrupole) stores numeric_type = Float32", m) &&
               occursin("numeric type is Float64", m) && occursin("QuadrupoleSpec(...; numeric_type = Float64)", m)
     end
@@ -21106,13 +21114,13 @@ end
     # Float32 literal and an Int parameter too: the floor never narrows. Each
     # names the path, the computed type and the keyword remedy, `@elements`
     # included.
-    let m = msg(() -> Lattice("F32"; line=BeamLine("F32", DriftSpec{Float32}(L=0.5), MarkerSpec()), eltype=Float32))
+    let m = msg(() -> Lattice(BeamLine("F32", DriftSpec{Float32}(L=0.5), MarkerSpec()); eltype=Float32))
         @test occursin("F32/MARKER (marker) compiles in Float64", m) && occursin("numeric type Float32", m) &&
               occursin("MarkerSpec(...; numeric_type = Float32)", m) && occursin("@elements Float32", m)
     end
-    @test occursin("F32/DRIFT (drift) compiles in Float64", msg(() -> Lattice("F32"; line=BeamLine("F32", ElementSpec{:drift}(; L=0.5f0)), eltype=Float32)))
-    @test occursin("F32/DRIFT (drift) compiles in Float64", msg(() -> Lattice("F32"; line=BeamLine("F32", ElementSpec{:drift}(; L=0.5f0, nst=4)), eltype=Float32)))
-    let m = msg(() -> Lattice("F32"; line=BeamLine("B", DriftSpec(L=0.5)), eltype=Float32))
+    @test occursin("F32/DRIFT (drift) compiles in Float64", msg(() -> Lattice(BeamLine("F32", ElementSpec{:drift}(; L=0.5f0)); eltype=Float32)))
+    @test occursin("F32/DRIFT (drift) compiles in Float64", msg(() -> Lattice(BeamLine("F32", ElementSpec{:drift}(; L=0.5f0, nst=4)); eltype=Float32)))
+    let m = msg(() -> Lattice(BeamLine("B", DriftSpec(L=0.5)); eltype=Float32))
         @test occursin("B/DRIFT (drift) compiles in Float64", m) && occursin("DriftSpec(...; numeric_type = Float32)", m)
     end
     # The dictionary rule is `numeric_type`'s own fold from the Float64 floor:
@@ -21124,7 +21132,7 @@ end
     # The remedy is the keyword route every kind accepts, never `Name{T}(...)`:
     # `ThinCrabCavitySpec{Float32}(f)` reads Float32 as the harmonic count N and
     # is refused by name (stage 1 of the API migration).
-    let m = msg(() -> Lattice("C"; line=BeamLine("C", Octopus.element_meta(:thin_crab_cavity).example), eltype=Float32))
+    let m = msg(() -> Lattice(BeamLine("C", Octopus.element_meta(:thin_crab_cavity).example); eltype=Float32))
         @test occursin("(thin_crab_cavity) compiles in Float64", m) && occursin("ThinCrabCavitySpec(...; numeric_type = Float32)", m) &&
               !occursin("ThinCrabCavitySpec{Float32}", m)
     end
@@ -21140,7 +21148,7 @@ end
     end
     rep32() = Phase6DRep(Float32[1.0e-3, -5.0e-4], Float32[2.0e-4, 1.0e-4], Float32[5.0e-4, -1.0e-3],
                          Float32[0.0, -1.0e-4], Float32[0.0, 0.0], Float32[1.0e-3, 0.0])
-    let lat32 = Lattice("F32"; line=L, eltype=Float32), a = rep32()
+    let lat32 = Lattice(L; eltype=Float32), a = rep32()
         @test eltype(lat32) === Float32 && Octopus.numeric_type(M) === Float32
         execute!(TrackingTask(lat32), a; turns=1)
         @test eltype(a.x) === Float32 && collect(a.x) != collect(rep32().x)
@@ -21154,7 +21162,7 @@ end
     # is found at its own path; a line with no element member has only its own
     # type.
     let cryo = BeamLine("CRYO", DriftSpec{Float32}(L=0.3), QuadrupoleSpec{Float32}(L=0.3, k1=1.0); x_offset=1.0e-3),
-        top = Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), cryo), eltype=Float32), b = rep32()
+        top = Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), cryo); eltype=Float32), b = rep32()
         @test eltype(top) === Float32 && Octopus._line_has_own_state(cryo)
         execute!(TrackingTask(top), b; turns=1)
         @test eltype(b.x) === Float32 && collect(b.x) != collect(rep32().x)
@@ -21162,7 +21170,7 @@ end
     # ... and since R6 (2026-11-26) the remedy for a value wider than Float64
     # is the value in Float64 or a lattice of its type, never a typed form,
     # which would narrow it (the typed line below is refused for that).
-    let m = msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=big"1.0e-3")), eltype=Float32))
+    let m = msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=big"1.0e-3")); eltype=Float32))
         @test occursin("TOP/CRYO (line) compiles in BigFloat", m) && occursin("Float64 or narrower", m) &&
               occursin("eltype=BigFloat", m) && !occursin("numeric_type = Float32", m)
     end
@@ -21171,30 +21179,30 @@ end
     # the remedy constructs silently -- for a Float64 offset, which it narrows;
     # a BigFloat offset on the typed line is refused by name at the lattice (R6).
     let typed_cryo = @test_nowarn BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=1.0e-3, numeric_type=Float32)
-        @test eltype(Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), typed_cryo), eltype=Float32)) === Float32
+        @test eltype(Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), typed_cryo); eltype=Float32)) === Float32
     end
     let wide_cryo = BeamLine("CRYO", DriftSpec{Float32}(L=0.3); x_offset=big"1.0e-3", numeric_type=Float32),
-        m = msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), wide_cryo), eltype=Float32))
+        m = msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), wide_cryo); eltype=Float32))
         @test occursin("TOP/CRYO (line): numeric_type = Float32 cannot hold parameter `x_offset`'s BigFloat value", m)
     end
     let cryo64 = @test_nowarn BeamLine("CRYO", DriftSpec{Float32}(L=0.3); numeric_type=Float64)
-        @test occursin("TOP/CRYO (line) stores numeric_type = Float64", msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), cryo64), eltype=Float32)))
+        @test occursin("TOP/CRYO (line) stores numeric_type = Float64", msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), cryo64); eltype=Float32)))
     end
-    @test occursin("CRYO/DRIFT (drift) compiles in Float64", msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec(L=0.3); x_offset=1.0f-3)), eltype=Float32)))
-    @test occursin("TOP/EMPTY (line) compiles in Float64", msg(() -> Lattice("TOP"; line=BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("EMPTY"; x_offset=1.0e-3)), eltype=Float32)))
+    @test occursin("CRYO/DRIFT (drift) compiles in Float64", msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("CRYO", DriftSpec(L=0.3); x_offset=1.0f-3)); eltype=Float32)))
+    @test occursin("TOP/EMPTY (line) compiles in Float64", msg(() -> Lattice(BeamLine("TOP", DriftSpec{Float32}(L=0.5), BeamLine("EMPTY"; x_offset=1.0e-3)); eltype=Float32)))
     # A placement override is a stored value too (the merged view): the same
     # line is accepted before a BigFloat offset is written on one placement and
     # refused at that placement's path after ...
     let line = BeamLine("OVR", DriftSpec(L=0.5), DriftSpec(L=0.5))
-        @test msg(() -> Lattice("OVR"; line=line)) == "ACCEPTED"
+        @test msg(() -> Lattice(line)) == "ACCEPTED"
         line[2].x_offset = big"1.0e-3"
-        @test occursin("OVR/DRIFT[2] (drift) compiles in BigFloat", msg(() -> Lattice("OVR"; line=line)))
+        @test occursin("OVR/DRIFT[2] (drift) compiles in BigFloat", msg(() -> Lattice(line)))
     end
     # ... while on a TYPED element the stored type wins, as in `numeric_type`
     # (the compile converts the override to the element's type).
     let line = BeamLine("TYPED", DriftSpec{Float32}(L=0.5))
         line[1].x_offset = 1.0e-3
-        @test eltype(Lattice("TYPED"; line=line, eltype=Float32)) === Float32
+        @test eltype(Lattice(line; eltype=Float32)) === Float32
     end
     # The top-level line's own parameters are checked when it carries state of
     # its own (it then compiles whole, `_element_tuple`), by the same wrap rule:
@@ -21202,42 +21210,41 @@ end
     # refused under the line's name in a Float32 and in a Float64 lattice; a
     # line with nothing of its own dissolves and is no element to check.
     let g = BeamLine("G", DriftSpec{Float32}(L=0.5), QuadrupoleSpec{Float32}(L=0.3, k1=1.0); x_offset=1.0e-3), c = rep32()
-        execute!(TrackingTask(Lattice("G"; line=g, eltype=Float32)), c; turns=1)
+        execute!(TrackingTask(Lattice(g; eltype=Float32)), c; turns=1)
         @test eltype(c.x) === Float32 && collect(c.x) != collect(rep32().x)
     end
-    @test occursin("G (line) compiles in BigFloat", msg(() -> Lattice("G"; line=BeamLine("G", DriftSpec{Float32}(L=0.5); x_offset=big"1.0e-3"), eltype=Float32)))
-    @test occursin("G (line) compiles in BigFloat", msg(() -> Lattice("G"; line=BeamLine("G", DriftSpec(L=0.5); x_offset=big"1.0e-3"))))
+    @test occursin("G (line) compiles in BigFloat", msg(() -> Lattice(BeamLine("G", DriftSpec{Float32}(L=0.5); x_offset=big"1.0e-3"); eltype=Float32)))
+    @test occursin("G (line) compiles in BigFloat", msg(() -> Lattice(BeamLine("G", DriftSpec(L=0.5); x_offset=big"1.0e-3"))))
 end
 
 @testset "Machine description: lattice equality is structural and the record prints" begin
     @knob md2a_eq.k1 = 1.5
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
     quad(; nst=4) = ElementSpec{:quadrupole}(; L=0.25, kn=(0.0, @knob_expr(md2a_eq.k1)), nst=nst, integrator_order=4)
-    mkline(; L=0.6, tags=(), swap=false) = swap ?
-        BeamLine("DBA", DriftSpec(L=L; name="D1"), quad(); tags=tags) :
-        BeamLine("DBA", quad(), DriftSpec(L=L; name="D1"); tags=tags)
-    a = Lattice("A"; line=mkline(), reference=proton, knob_root=:md2a_eq)
-    b = Lattice("A"; line=mkline(), reference=proton, knob_root=:md2a_eq)
+    mkline(; name="A", L=0.6, tags=(), swap=false) = swap ?
+        BeamLine(name, DriftSpec(L=L; name="D1"), quad(); tags=tags) :
+        BeamLine(name, quad(), DriftSpec(L=L; name="D1"); tags=tags)
+    a = Lattice(mkline(); reference=proton, knob_root=:md2a_eq)
+    b = Lattice(mkline(); reference=proton, knob_root=:md2a_eq)
     @test a.line !== b.line                   # independently built ...
     @test a == b && hash(a) == hash(b)        # ... yet equal, with equal hashes
     # Each ingredient changes the verdict.
-    @test a != Lattice("B"; line=mkline(), reference=proton, knob_root=:md2a_eq)                # the name
-    @test a != Lattice("A"; line=mkline(), reference=nothing, knob_root=:md2a_eq)               # the reference
-    @test a != Lattice("A"; line=mkline(), knob_root=:md2a_eq,
-                       reference=ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=4.0e9))
-    @test a != Lattice("A"; line=mkline(), reference=proton, knob_root=(:md2a_eq, :md2a_ip))    # the roots
-    @test a != Lattice("A"; line=mkline(L=0.7), reference=proton, knob_root=:md2a_eq)           # an element parameter
-    @test a != Lattice("A"; line=mkline(tags=(:md2a_t,)), reference=proton, knob_root=:md2a_eq) # a tag
-    @test a != Lattice("A"; line=mkline(swap=true), reference=proton, knob_root=:md2a_eq)       # the order
+    @test a != Lattice(mkline(name="B"); reference=proton, knob_root=:md2a_eq)                  # the name
+    @test a != Lattice(mkline(); reference=nothing, knob_root=:md2a_eq)               # the reference
+    @test a != Lattice(mkline(); knob_root=:md2a_eq, reference=ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=4.0e9))
+    @test a != Lattice(mkline(); reference=proton, knob_root=(:md2a_eq, :md2a_ip))    # the roots
+    @test a != Lattice(mkline(L=0.7); reference=proton, knob_root=:md2a_eq)           # an element parameter
+    @test a != Lattice(mkline(tags=(:md2a_t,)); reference=proton, knob_root=:md2a_eq) # a tag
+    @test a != Lattice(mkline(swap=true); reference=proton, knob_root=:md2a_eq)       # the order
     let line = mkline()
         line[2].x_offset = 1.0e-4
-        @test a != Lattice("A"; line=line, reference=proton, knob_root=:md2a_eq)                 # a placement override
+        @test a != Lattice(line; reference=proton, knob_root=:md2a_eq)                 # a placement override
     end
     # One line, two numeric types: eltype alone decides. The empty line is the
     # one line both types accept (an element is typed by exactly one of them,
     # the numeric-type testset).
     let m = BeamLine("M")
-        @test Lattice("M"; line=m) == Lattice("M"; line=m) && Lattice("M"; line=m) != Lattice("M"; line=m, eltype=Float32)
+        @test Lattice(m) == Lattice(m) && Lattice(m) != Lattice(m; eltype=Float32)
     end
     # A knob expression compares as a tree: separately built expressions are
     # equal, a different tree is not; the walker sees specs by content while
@@ -21253,15 +21260,15 @@ end
     # differing only in the coupling mode (Edwards-Teng form 1 or 2) were `==`.
     let xa() = BeamLine("X", XYCouplingSpec(r1=0.1, mode=XY_MODEA)), xb() = BeamLine("X", XYCouplingSpec(r1=0.1, mode=XY_MODEB))
         @test isprimitivetype(typeof(XY_MODEB)) && getparam(getfield(line_entries(xb())[1], :spec), :mode) === XY_MODEB
-        @test Lattice("X"; line=xa()) == Lattice("X"; line=xa())
-        @test Lattice("X"; line=xa()) != Lattice("X"; line=xb())
+        @test Lattice(xa()) == Lattice(xa())
+        @test Lattice(xa()) != Lattice(xb())
     end
     # The record prints on one line with the name and the placement count.
     let s = sprint(show, a)
         @test occursin("Lattice(\"A\": 2 placements, 0.85 m, Float64", s) && occursin("knob roots (md2a_eq,)", s) &&
               occursin("reference ReferenceParticle(charge = 1.0", s) && !occursin('\n', s)
     end
-    let s = sprint(show, Lattice("M"; line=BeamLine("M", MarkerSpec())))
+    let s = sprint(show, Lattice(BeamLine("M", MarkerSpec())))
         @test occursin("1 placement, 0.0 m", s) && occursin("no reference, no knob roots)", s)
     end
     # A knob-valued length whose knob is declared and not yet assigned is a
@@ -21269,7 +21276,7 @@ end
     # the knob's own message instead of throwing, and prints the number once the
     # knob has a value.
     @knob md2a_show.len
-    let klat = Lattice("K"; line=BeamLine("K", ElementSpec{:drift}(; L=@knob_expr(md2a_show.len))), knob_root=:md2a_show)
+    let klat = Lattice(BeamLine("K", ElementSpec{:drift}(; L=@knob_expr(md2a_show.len))); knob_root=:md2a_show)
         s = sprint(show, klat)
         @test occursin("length pending (knob md2a_show.len has no value", s) && occursin("knob roots (md2a_show,)", s) && !occursin('\n', s)
         @knob md2a_show.len = 0.75
@@ -21295,11 +21302,11 @@ end
         text = String(take!(buf))
         @test occursin("G/GAUSSIAN_STRONG_BEAM :: thin.kbb = md2a_gsb.k", text) && !occursin("No knob-driven", text)
     end
-    let m = msg(() -> Lattice("G"; line=gline))
+    let m = msg(() -> Lattice(gline))
         @test occursin("reads knob md2a_gsb.k at G/GAUSSIAN_STRONG_BEAM :: thin.kbb", m) && occursin("knob_root=:md2a_gsb", m)
     end
-    @test Lattice("G"; line=gline, knob_root=:md2a_gsb).knob_roots === (:md2a_gsb,)
-    @test occursin("outside the declared knob root(s) md2a_other", msg(() -> Lattice("G"; line=gline, knob_root=:md2a_other)))
+    @test Lattice(gline; knob_root=:md2a_gsb).knob_roots === (:md2a_gsb,)
+    @test occursin("outside the declared knob root(s) md2a_other", msg(() -> Lattice(gline; knob_root=:md2a_other)))
     # The NamedTuple shape, through the walker directly: one site per field
     # holding a knob, labelled `param.field`; a knob-free field is no site; the
     # shapes compose (a NamedTuple inside a tuple).
@@ -21426,8 +21433,7 @@ end
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    by_hand(qf) = Lattice("DBA_RING"; line = BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF),
-                          reference = l1.reference, knob_root = :ring)
+    by_hand(qf) = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); reference = l1.reference, knob_root = :ring)
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = @knob_expr(ring.qf_k1),
                                  nst = 4, integrator_order = 4)) == l1
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = 1.6,
@@ -21444,8 +21450,8 @@ end
 @testset "Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one" begin
     # Knob-free lines, so a declared root is accepted on its name alone (the
     # stage 2 Lattice testset); two placements in B1, three in B2.
-    mk1(L) = Lattice("B1"; line=BeamLine("B1", DriftSpec(L=L), QuadrupoleSpec(L=0.3, k1=1.0)), knob_root=:md3a_b1)
-    mk2()  = Lattice("B2"; line=BeamLine("B2", DriftSpec(L=0.25), QuadrupoleSpec(L=0.3, k1=-1.0), DriftSpec(L=0.25)))
+    mk1(L) = Lattice(BeamLine("B1", DriftSpec(L=L), QuadrupoleSpec(L=0.3, k1=1.0)); knob_root=:md3a_b1)
+    mk2()  = Lattice(BeamLine("B2", DriftSpec(L=0.25), QuadrupoleSpec(L=0.3, k1=-1.0), DriftSpec(L=0.25)))
     l1, l2 = mk1(0.5), mk2()
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
 
@@ -21523,7 +21529,7 @@ end
     @test startswith(msg(() -> Machine("T"; lattices=(l1,), knob_root=(:a, 2))), "ArgumentError: Machine: every entry of `knob_root`")
     @test startswith(msg(() -> Machine("T"; lattices=(l1,), knob_root=())), "ArgumentError: Machine: `knob_root` is an empty tuple")
     # The guard is the constructor: the same spellings reach ACCEPTED on a Lattice.
-    @test Lattice("T"; line=l1.line, knob_root="md3a_b1").knob_roots === (:md3a_b1,)
+    @test Lattice(l1.line; knob_root="md3a_b1").knob_roots === (:md3a_b1,)
 end
 
 @testset "Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots" begin
@@ -21535,8 +21541,8 @@ end
     quad(expr) = ElementSpec{:quadrupole}(; L=0.35, kn=(0.0, expr))
     # Two lattices both reading a knob under md3a_ip: each passes the
     # Lattice-level check on its own ...
-    lip1 = Lattice("B1"; line=BeamLine("L1", quad(@knob_expr(md3a_ip.angle)), DriftSpec(L=0.5)), knob_root=:md3a_ip)
-    lip2 = Lattice("B2"; line=BeamLine("L2", DriftSpec(L=0.25), quad(@knob_expr(md3a_ip.angle))), knob_root=:md3a_ip)
+    lip1 = Lattice(BeamLine("B1", quad(@knob_expr(md3a_ip.angle)), DriftSpec(L=0.5)); knob_root=:md3a_ip)
+    lip2 = Lattice(BeamLine("B2", DriftSpec(L=0.25), quad(@knob_expr(md3a_ip.angle))); knob_root=:md3a_ip)
     @test lip1.knob_roots === (:md3a_ip,) && lip2.knob_roots === (:md3a_ip,)
     # ... and the machine refuses the pair until the sharing is declared, by
     # the root, the lattices and both remedies.
@@ -21550,15 +21556,15 @@ end
     end
     @test Machine("md3a_M"; lattices=(lip1, lip2), knob_root=("md3a_ip", :md3a_other)).knob_roots === (:md3a_ip, :md3a_other)
     # Three lattices, one pair sharing: the pair is named, the third is not.
-    lring = Lattice("B3"; line=BeamLine("L3", quad(@knob_expr(md3a_ring.k1))), knob_root=:md3a_ring)
+    lring = Lattice(BeamLine("B3", quad(@knob_expr(md3a_ring.k1))); knob_root=:md3a_ring)
     let m = msg(() -> Machine("md3a_M"; lattices=(lip1, lring, lip2)))
         @test occursin("declared by 2 lattices (lattice \"B1\", lattice \"B2\")", m) && !occursin("\"B3\"", m)
     end
     # Overlapping roots, md3a_ring beside md3a_ring.arc: two lattices, either
     # order, ...
     plain(name) = BeamLine(name, DriftSpec(L=0.5))
-    la = Lattice("A"; line=plain("A"), knob_root=:md3a_ring)
-    lb = Lattice("B"; line=plain("B"), knob_root="md3a_ring.arc")
+    la = Lattice(plain("A"); knob_root=:md3a_ring)
+    lb = Lattice(plain("B"); knob_root="md3a_ring.arc")
     let m = msg(() -> Machine("md3a_M"; lattices=(la, lb)))
         @test startswith(m, "ArgumentError: Machine(\"md3a_M\"):") &&
               occursin("knob roots md3a_ring (declared by lattice \"A\") and md3a_ring.arc (declared by lattice \"B\") overlap", m) &&
@@ -21574,12 +21580,12 @@ end
     # (Two nesting roots of ONE lattice never reach the machine: `Lattice`
     # refuses them itself, the stage 2 Lattice testset's arm.)
     # The dot rule: md3a_ringx is not under md3a_ring, so that pair is accepted.
-    let lx = Lattice("X"; line=plain("X"), knob_root=:md3a_ringx)
+    let lx = Lattice(plain("X"); knob_root=:md3a_ringx)
         @test Machine("md3a_M"; lattices=(la, lx)).lattices === (la, lx)
     end
     # Accepted: a shared root only one lattice declares, one no lattice
     # declares, and two lattices of distinct non-nesting roots with nothing shared.
-    let lnone = Lattice("N"; line=plain("N"))
+    let lnone = Lattice(plain("N"))
         @test Machine("md3a_M"; lattices=(la, lnone), knob_root=:md3a_ring).knob_roots === (:md3a_ring,)
         @test Machine("md3a_M"; lattices=(lnone,), knob_root=:md3a_unused).knob_roots === (:md3a_unused,)
         @test Machine("md3a_M"; lattices=(la, lip1)).knob_roots === ()
@@ -21597,7 +21603,7 @@ end
     rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
     specs = (qd, d, bend, d, qf, d, bend, d, qd, rf)
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice("md3a_DBA"; line=BeamLine("DBA", specs...), reference=proton)
+    lattice = Lattice(BeamLine("md3a_DBA", specs...); reference=proton)
     machine = Machine(lattice)
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
 
@@ -21636,7 +21642,7 @@ end
     # A machine of two lattices handed where one line is wanted: refused by
     # name in all three consumers, with the machine, its count and names, the
     # consumer, and the remedies.
-    two = Machine("md3a_TWO"; lattices=(lattice, Lattice("md3a_DBA2"; line=BeamLine("DBA2", specs...), reference=proton)))
+    two = Machine("md3a_TWO"; lattices=(lattice, Lattice(BeamLine("md3a_DBA2", specs...); reference=proton)))
     let m = msg(() -> TrackingTask(two))
         @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("TrackingTask", m) &&
               occursin("holds 2 lattices (\"md3a_DBA\", \"md3a_DBA2\")", m) &&
@@ -21662,8 +21668,8 @@ end
     l6a = L6s((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))
     l6b = L6s((0.8, 0.072, 90.9), (0.228, 0.210, -0.01))
     tuple1, tuple2 = (ip, l6a), (ip, l6b)
-    lat1 = Lattice("B1"; line=BeamLine("B1", ip, l6a))
-    lat2 = Lattice("B2"; line=BeamLine("B2", ip, l6b))
+    lat1 = Lattice(BeamLine("B1", ip, l6a))
+    lat2 = Lattice(BeamLine("B2", ip, l6b))
     machine = Machine("md3a_EIC"; lattices=(lat1, lat2))
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     spec(entry) = getfield(entry, :spec)
@@ -21759,7 +21765,7 @@ end
         @test startswith(m, "ArgumentError: StrongStrongTask(machine):") && occursin("Machine(\"B1\") holds 1 lattice (\"B1\")", m) &&
               occursin("StrongStrongTask(machine, :B1, :B1;", m)
     end
-    let lat3 = Lattice("B3"; line=BeamLine("B3", ip, l6a)),
+    let lat3 = Lattice(BeamLine("B3", ip, l6a)),
         m = msg(() -> StrongStrongTask(Machine("md3a_3"; lattices=(lat1, lat2, lat3))))
         @test occursin("Machine(\"md3a_3\") holds 3 lattices (\"B1\", \"B2\", \"B3\")", m) &&
               occursin("StrongStrongTask(machine, :B1, :B2;", m)
@@ -21775,8 +21781,8 @@ end
     # lattices warns by rng_id through the machine form as through the tuple form.
     let rad = LumpedRadSpec(; damping_turns=(1.0, 1.0, 1.0), beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
                             sigma=(1.0e-4, 1.0e-5, 1.0e-2), rng_id=4113),
-        mrad = Machine("md3a_RAD"; lattices=(Lattice("R1"; line=BeamLine("R1", ip, l6a, rad)),
-                                              Lattice("R2"; line=BeamLine("R2", ip, l6b, rad))))
+        mrad = Machine("md3a_RAD"; lattices=(Lattice(BeamLine("R1", ip, l6a, rad)),
+                                              Lattice(BeamLine("R2", ip, l6b, rad))))
         @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask(mrad)
         @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask((ip, l6a, rad), (ip, l6b, rad))
     end
@@ -21876,7 +21882,7 @@ end
         cell = BeamLine("CELL", D, BEND, D; x_offset = 1.0e-4)          # own state: kept whole
         ring = BeamLine("DBA_RING", QD, cell, BeamLine("QFT", QF; tags = (:cryostat,)), cell, QD, RF)
         ring[3].L = qf_L_override                                           # a placement override on QF
-        Machine(Lattice("DBA_RING"; line = ring, reference = ref, knob_root = :md4a_dba))
+        Machine(Lattice(ring; reference = ref, knob_root = :md4a_dba))
     end
     m = build(0.36)
     entries = line_entries(m[:DBA_RING].line)
@@ -21983,7 +21989,7 @@ end
         k === :line && continue
         ex = Octopus.ELEMENT_META_BY_KIND[k].example
         ex === nothing && (push!(without_example, k); continue)
-        lat = Lattice("K"; line = BeamLine("K", ex), eltype = Octopus.numeric_type(ex))
+        lat = Lattice(BeamLine("K", ex); eltype = Octopus.numeric_type(ex))
         m = Machine(lat)
         err = msg(() -> machine_toml(m))
         if holds(ex, Function)
@@ -22017,25 +22023,25 @@ end
     # Anti-vacuity: the comparison reads the parameters, so a changed example
     # is not equal to the reloaded original.
     let ex = Octopus.ELEMENT_META_BY_KIND[:drift].example
-        lat = Lattice("K"; line = BeamLine("K", ex))
+        lat = Lattice(BeamLine("K", ex))
         m2 = parse_machine(machine_toml(Machine(lat)))
         @test m2[:K] == lat
-        @test m2[:K] != Lattice("K"; line = BeamLine("K", DriftSpec(; L = getparam(ex, :L) + 0.1)))
+        @test m2[:K] != Lattice(BeamLine("K", DriftSpec(; L = getparam(ex, :L) + 0.1)))
     end
     # The function-valued classes refuse at write naming the parameter path: a
     # TuneFunction (alone and inside a NamedTuple) and an aperture callback.
     let ex = Octopus.ELEMENT_META_BY_KIND[:linear6d].example
         tunes = Octopus.ElementSpec{:linear6d}(merge(copy(Octopus.params(ex)),
                     Dict{Symbol,Any}(:name => "LM", :particle_tunes => TuneFunction((args...) -> 0.2; planes = (:nux,)))))
-        e = msg(() -> machine_toml(Machine(Lattice("K"; line = BeamLine("K", tunes)))))
+        e = msg(() -> machine_toml(Machine(Lattice(BeamLine("K", tunes)))))
         @test e !== nothing && occursin("at lattices.K.elements.LM.particle_tunes", e) && occursin("function-valued", e) && occursin("TuneFunction", e)
         nt = Octopus.ElementSpec{:linear6d}(merge(copy(Octopus.params(ex)),
                     Dict{Symbol,Any}(:name => "LM", :particle_tunes => (nux = TuneFunction((args...) -> 0.2),))))
-        e2 = msg(() -> machine_toml(Machine(Lattice("K"; line = BeamLine("K", nt)))))
+        e2 = msg(() -> machine_toml(Machine(Lattice(BeamLine("K", nt)))))
         @test e2 !== nothing && occursin("at lattices.K.elements.LM.particle_tunes", e2) && occursin("function-valued", e2)
     end
     let ap = ApertureSpec(alive = (x, px, y, py, z, pz) -> abs(z) < 0.1, name = "Z")
-        e = msg(() -> machine_toml(Machine(Lattice("K"; line = BeamLine("K", ap)))))
+        e = msg(() -> machine_toml(Machine(Lattice(BeamLine("K", ap)))))
         @test e !== nothing && occursin("at lattices.K.elements.Z.alive", e) && occursin("function-valued", e)
     end
 end
@@ -22054,7 +22060,7 @@ end
     B = KnobRef(Symbol("md4a_ops.b"))
     seen = Set{Symbol}()
     round_trip(e) = begin
-        lat = Lattice("OPS"; line = BeamLine("OPS", DriftSpec(; name = "D", L = e)), knob_root = :md4a_ops)
+        lat = Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = e)); knob_root = :md4a_ops)
         text = machine_toml(Machine(lat))
         m2 = parse_machine(text)
         e2 = getparam(getfield(line_entries(m2[:OPS].line)[1], :spec), :L)
@@ -22083,8 +22089,8 @@ end
           KnobCall(:^, Octopus.AbstractKnobExpression[KnobCall(:^, Octopus.AbstractKnobExpression[A, B]), KnobConst(2.0)])
     # Anti-vacuity: a different tree is not equal, and the text differs.
     @test round_trip(KnobCall(:+, Octopus.AbstractKnobExpression[A, B])) != KnobCall(:+, Octopus.AbstractKnobExpression[B, A])
-    @test machine_toml(Machine(Lattice("OPS"; line = BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[A, B]))), knob_root = :md4a_ops))) !=
-          machine_toml(Machine(Lattice("OPS"; line = BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[B, A]))), knob_root = :md4a_ops)))
+    @test machine_toml(Machine(Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[A, B]))); knob_root = :md4a_ops))) !=
+          machine_toml(Machine(Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[B, A]))); knob_root = :md4a_ops)))
 end
 
 @testset "Machine description: the snapshot reader refuses by name" begin
@@ -22092,7 +22098,7 @@ end
     # table or key, the offending value and, where the format promises one, the
     # list of what would have been accepted.
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
-    base = machine_toml(Machine(Lattice("K"; line = BeamLine("K", DriftSpec(; name = "D", L = 0.5)))))
+    base = machine_toml(Machine(Lattice(BeamLine("K", DriftSpec(; name = "D", L = 0.5)))))
     @test occursin("[lattices.K.elements.D]\nkind = \"drift\"\nL = 0.5\nname = \"D\"\n", base)   # the text the variants edit
     edit(from, to) = (@test occursin(from, base); replace(base, from => to))
     # Not TOML; an unknown format; a missing [machine]; an unknown top-level key.
@@ -22178,7 +22184,7 @@ end
         @test occursin("references 1 bulk table(s)", m) && occursin(digest, m) && occursin("t.tables.h5", m) && occursin("does not exist", m)
     end
     # At write: a function-valued parameter, by its path.
-    let m = msg(() -> machine_toml(Machine(Lattice("K"; line = BeamLine("K", ApertureSpec(alive = (x, px, y, py, z, pz) -> abs(z) < 0.1, name = "Z"))))))
+    let m = msg(() -> machine_toml(Machine(Lattice(BeamLine("K", ApertureSpec(alive = (x, px, y, py, z, pz) -> abs(z) < 0.1, name = "Z"))))))
         @test occursin("at lattices.K.elements.Z.alive", m) && occursin("function-valued", m)
     end
 end
@@ -22399,8 +22405,8 @@ end
                       e_one_turn, e_chrom, e_rad, e_obs)
     line_p = BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb, p_ip2tcca, p_tcca, p_ip2tcca_inv,
                       p_one_turn, p_chrom, p_obs)
-    esr = Lattice("ESR"; line=line_e, reference=ele_ref)
-    hsr = Lattice("HSR"; line=line_p, reference=pro_ref)
+    esr = Lattice(line_e; reference=ele_ref)
+    hsr = Lattice(line_p; reference=pro_ref)
     machine = Machine("md4b_EIC"; lattices=(esr, hsr))
 
     # Written and read back: the text is the deterministic machine_toml, the
@@ -22422,8 +22428,8 @@ end
     end
     reloaded = read_machine(path)
     @test reloaded == machine && reloaded !== machine
-    @test reloaded != Machine("md4b_EIC"; lattices=(esr, Lattice("HSR"; line=BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb,
-                                                                           p_ip2tcca, p_tcca, p_ip2tcca_inv, p_one_turn, p_chrom), reference=pro_ref)))
+    @test reloaded != Machine("md4b_EIC"; lattices=(esr, Lattice(BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb,
+                                                                           p_ip2tcca, p_tcca, p_ip2tcca_inv, p_one_turn, p_chrom); reference=pro_ref)))
     let entries = O.line_entries(reloaded[:ESR])
         crab = getfield(entries[2], :spec)
         rl_table = O.getparam(crab, :phase_noise)[1]
@@ -22524,13 +22530,13 @@ end
     qf   = ElementSpec{:quadrupole}(; L=0.35, kn=(0.0, @knob_expr(md4c_art.kf)), nst=4, integrator_order=4)
     d    = DriftSpec(L=0.6)
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
-    lattice = Lattice("md4c_ART"; line=BeamLine("ART", qd, d, qf, d), reference=proton, knob_root=:md4c_art)
+    lattice = Lattice(BeamLine("md4c_ART", qd, d, qf, d); reference=proton, knob_root=:md4c_art)
     rep() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 1.0e-5], [1.0e-4, 0.0], [0.0, 0.0], [0.0, 1.0e-3], [0.0, 0.0])
     want = machine_toml(Machine(lattice))
     digest = bytes2hex(Octopus.SHA.sha256(Vector{UInt8}(codeunits(want))))
     # Anti-vacuity: the text is this lattice's (its knob, its table), and it is not another lattice's.
     @test occursin("md4c_art.kf", want) && occursin("md4c_ART", want)
-    @test want != machine_toml(Machine(Lattice("md4c_ART2"; line=BeamLine("ART", qd, d, qf, d), reference=proton, knob_root=:md4c_art)))
+    @test want != machine_toml(Machine(Lattice(BeamLine("md4c_ART2", qd, d, qf, d); reference=proton, knob_root=:md4c_art)))
     # The byte path and the string path agree on the VALUE (the byte path is the fast one; R9, table 1).
     @test Octopus._ra_text_digest(want) == digest == bytes2hex(Octopus.SHA.sha256(want))
     function audited(f)
@@ -22704,8 +22710,8 @@ end
     ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
     L6s(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
                                       alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
-    lat1 = Lattice("md4c_B1"; line=BeamLine("B1", ip, L6s((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
-    lat2 = Lattice("md4c_B2"; line=BeamLine("B2", ip, L6s((0.8, 0.072, 90.9), (0.228, 0.210, -0.01))))
+    lat1 = Lattice(BeamLine("md4c_B1", ip, L6s((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
+    lat2 = Lattice(BeamLine("md4c_B2", ip, L6s((0.8, 0.072, 90.9), (0.228, 0.210, -0.01))))
     machine = Machine("md4c_EIC"; lattices=(lat1, lat2))
     mkb(rng_id, charge, mc2, E0, beta) = begin
         set_global_rng!(seed=20261125, method=:philox)
@@ -22728,7 +22734,7 @@ end
     offsets = collect(0.001:0.001:0.012)
     table = TurnTable(offsets; name="md4c_amp")
     rf = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0, phase_noise=table)
-    lat_t = Lattice("md4c_TAB"; line=BeamLine("TAB", qd, d, rf), reference=proton)
+    lat_t = Lattice(BeamLine("md4c_TAB", qd, d, rf); reference=proton)
     ptab = joinpath(dir, "table.h5")
     task_t = TrackingTask(lat_t; artifact=RunArtifact(ptab; append=true))
     execute!(task_t, rep(); turns=2)
@@ -22755,8 +22761,8 @@ end
     # function) does not stop the run: the prepare warns by name, the row
     # records "", the receipt says :refused and the reader refuses by name.
     pw = joinpath(dir, "warned.h5")
-    lat_w = Lattice("md4c_WARN"; line=BeamLine("WARN", qd, d,
-                    ScheduledObserver(MomentObserver(; name="md4c_m"), PredicateSchedule(ctx -> true))), reference=proton)
+    lat_w = Lattice(BeamLine("md4c_WARN", qd, d,
+                    ScheduledObserver(MomentObserver(; name="md4c_m"), PredicateSchedule(ctx -> true))); reference=proton)
     rsw = Ref{Any}(nothing)
     @test_logs (:warn, r"md4c_WARN.*could not be snapshotted.*PredicateSchedule") match_mode=:any begin
         rsw[] = audited(() -> execute!(TrackingTask(lat_w; artifact=pw), rep(); turns=1))
@@ -22808,14 +22814,14 @@ end
     qf = QuadrupoleSpec(L=0.35, kn=(0.0, 1.5), nst=4, integrator_order=4)
     d  = DriftSpec(L=0.6)
     line = BeamLine("md4c_R", qf, d)
-    lat  = Lattice("md4c_SP1"; line=line)
+    lat  = Lattice(line)
     # TrackingTask: tuples, vectors and bare lines carry no lattice context;
     # a lattice is its implicit machine; a machine is the given object.
     @test TrackingTask((qf, d)).machine === nothing
     @test TrackingTask([qf, d]).machine === nothing
     @test TrackingTask(line).machine === nothing
     @test TrackingTask(lat).machine == Machine(lat)
-    @test TrackingTask(lat).machine != Machine(Lattice("md4c_SP1x"; line=line))   # anti-vacuity: the name is in it
+    @test TrackingTask(lat).machine != Machine(Lattice(BeamLine("md4c_SP1x", qf, d)))   # anti-vacuity: the name is in it
     let m = Machine("md4c_SP1M"; lattices=(lat,))
         @test TrackingTask(m).machine === m                                     # the given object, its own name kept
     end
@@ -22826,8 +22832,8 @@ end
     l6 = Linear6DSpec{Float64}(; beta1=(0.55, 0.056, 12.7), beta2=(0.55, 0.056, 12.7),
                                alpha1=(0.0, 0.0, 0.0), alpha2=(0.0, 0.0, 0.0),
                                dmu=2pi .* (0.08, 0.14, -0.069))
-    la = Lattice("md4c_A"; line=BeamLine("A", ip, l6))
-    lb = Lattice("md4c_B"; line=BeamLine("B", ip, l6))
+    la = Lattice(BeamLine("md4c_A", ip, l6))
+    lb = Lattice(BeamLine("md4c_B", ip, l6))
     @test StrongStrongTask((ip, l6), (ip, l6)).machine === nothing
     @test StrongStrongTask([ip, l6], (ip, l6)).machine === nothing
     @test StrongStrongTask(la, (ip, l6)).machine === nothing
@@ -22837,7 +22843,7 @@ end
         @test keys(m) == ("md4c_A", "md4c_B") && m[:md4c_A] === la && m.knob_roots === ()
         @test m != Machine("md4c_B+md4c_A"; lattices=(lb, la))                  # anti-vacuity: order and name
     end
-    @test StrongStrongTask(la, Lattice("md4c_A"; line=BeamLine("A2", ip, l6))).machine === nothing
+    @test StrongStrongTask(la, Lattice(BeamLine("md4c_A", ip, l6))).machine === nothing
     let mach = Machine("md4c_SPEIC"; lattices=(la, lb))
         @test StrongStrongTask(mach, :md4c_A, :md4c_B).machine === mach
         @test StrongStrongTask(mach, "md4c_B", "md4c_A").machine === mach
@@ -22850,14 +22856,14 @@ end
     @knob md4c_sp_q.k = 2.0
     @knob md4c_sp_r.k = 3.0
     @knob md4c_sp_r.arc.k = 4.0
-    let r1 = Lattice("md4c_R1"; line=BeamLine("R1", ip, l6), knob_root=(:md4c_sp_p, :md4c_sp_q)),
-        r2 = Lattice("md4c_R2"; line=BeamLine("R2", ip, l6), knob_root=:md4c_sp_q),
+    let r1 = Lattice(BeamLine("md4c_R1", ip, l6); knob_root=(:md4c_sp_p, :md4c_sp_q)),
+        r2 = Lattice(BeamLine("md4c_R2", ip, l6); knob_root=:md4c_sp_q),
         m = StrongStrongTask(r1, r2).machine
         @test m.knob_roots === (:md4c_sp_q,) &&
               m == Machine("md4c_R1+md4c_R2"; lattices=(r1, r2), knob_root=:md4c_sp_q)
     end
-    let o1 = Lattice("md4c_O1"; line=BeamLine("O1", ip, l6), knob_root=:md4c_sp_r),
-        o2 = Lattice("md4c_O2"; line=BeamLine("O2", ip, l6), knob_root=Symbol("md4c_sp_r.arc"))
+    let o1 = Lattice(BeamLine("md4c_O1", ip, l6); knob_root=:md4c_sp_r),
+        o2 = Lattice(BeamLine("md4c_O2", ip, l6); knob_root=Symbol("md4c_sp_r.arc"))
         @test StrongStrongTask(o1, o2).machine === nothing
         @test_throws ArgumentError Machine("md4c_O"; lattices=(o1, o2))         # no machine can hold them
     end
@@ -22881,8 +22887,7 @@ end
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    build() = Lattice("DBA_RING"; line = BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF),
-                      reference = ref, knob_root = :md5a_ring)
+    build() = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF); reference = ref, knob_root = :md5a_ring)
     source = build()
     s_entries = line_entries(source.line)
     @test length(s_entries) == 10 && entry_path(s_entries[5]) == "DBA_RING/QFT/QF" && entry_path(s_entries[9]) == "DBA_RING/QD[2]"
@@ -22972,7 +22977,7 @@ end
     cell = BeamLine("CELL", D, BEND, D; x_offset = 1.0e-4)
     hook = ScheduledObserver(MomentObserver(; name = "md5a_mom"), EveryNSteps(step = 2))
     children = (IP, QD, cell, QF, hook, cell, QD)
-    source = Lattice("DBA_RING"; line = BeamLine("DBA_RING", children...), reference = ref, knob_root = :md5a_ring)
+    source = Lattice(BeamLine("DBA_RING", children...); reference = ref, knob_root = :md5a_ring)
     paths = map(entry_path, line_entries(source.line))
     @test paths == ["DBA_RING/IP", "DBA_RING/QD", "DBA_RING/CELL", "DBA_RING/QF", "DBA_RING/SCHEDULEDOBSERVER", "DBA_RING/CELL[2]", "DBA_RING/QD[2]"]
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
@@ -23018,12 +23023,12 @@ end
     @test occursin("right-hand side", m) && occursin("got 8 of type Int64", m)
     # An eltype-violating value: a BigFloat on an untyped Float64 element is
     # refused by the lattice's eltype tripwire, which the derivation runs again.
-    plain = Lattice("md5a_PLAIN"; line = BeamLine("PLAIN", DriftSpec(; name = "D", L = 0.5), QuadrupoleSpec(; name = "Q", L = 0.3, k1 = 1.0)))
+    plain = Lattice(BeamLine("PLAIN", DriftSpec(; name = "D", L = 0.5), QuadrupoleSpec(; name = "Q", L = 0.3, k1 = 1.0)))
     m = msg(() -> with_overrides(plain, sel"PLAIN/Q" => (L = big"0.31",)))
     @test occursin("compiles in BigFloat, not the lattice's numeric type Float64", m) && occursin("PLAIN/Q", m)
     @test overrides_at(with_overrides(plain, sel"PLAIN/Q" => (L = 0.31,)), 2) == Dict(:L => 0.31)
     # The machine form's unknown name lists the keys.
-    other = Lattice("md5a_OTHER"; line = BeamLine("OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
+    other = Lattice(BeamLine("md5a_OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
     m = msg(() -> with_overrides(Machine("md5a_M"; lattices = (source, other)), :NOPE, sel"DBA_RING/QD" => (nst = 8,)))
     @test startswith(m, "ArgumentError: with_overrides(\"md5a_M\"):") && occursin("no lattice named \"NOPE\"", m) && occursin("\"DBA_RING\", \"md5a_OTHER\"", m)
     # Nothing above touched the source.
@@ -23040,7 +23045,7 @@ end
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
     RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
-    source = Lattice("DBA_RING"; line = BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF), reference = ref, knob_root = :md5a_ring)
+    source = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF); reference = ref, knob_root = :md5a_ring)
     moved = sel"DBA_RING/QD[2]" => (kn = (0.0, -1.2), nst = 8)
     variant = with_overrides(source, moved)
     # The text: the overrides as placement data on the selected member only, by
@@ -23058,7 +23063,7 @@ end
         # The machine form: the named lattice replaced (by Symbol or String), the
         # other lattice kept as the same object, the name keyword, and the source
         # machine's lattice still without overrides; its snapshot round-trips.
-        other = Lattice("md5a_OTHER"; line = BeamLine("OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
+        other = Lattice(BeamLine("md5a_OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
         mach = Machine("md5a_M"; lattices = (source, other))
         mv = with_overrides(mach, :DBA_RING, moved; name = "md5a_MV")
         @test mv isa Machine && mv.name == "md5a_MV" && keys(mv) == ("DBA_RING", "md5a_OTHER")
@@ -23108,14 +23113,14 @@ end
     # make one) is refused by name at write, never printed as placement data.
     hand = O.LineEntry(obs, [("K", 1), ("SCHEDULEDOBSERVER", 1)], Set{Symbol}(), Dict{Symbol,Any}(:name => "x"))
     handline = BeamLine(; name="K", entries=[entries[1], hand, entries[3]])
-    let m = msg(() -> machine_toml(Machine(Lattice("K"; line=handline))))
+    let m = msg(() -> machine_toml(Machine(Lattice(handline))))
         @test occursin("machine snapshot: at", m) && occursin("members[2].overrides", m) &&
               occursin("ScheduledObserver", m) && occursin("no compile reads", m)
     end
     # The reader: `overrides` on a hook member is refused by name; the same text without
     # it reads back (anti-vacuity of the edit).
     clean = BeamLine("K", d, obs, qf)
-    text = machine_toml(Machine(Lattice("K"; line=clean)))
+    text = machine_toml(Machine(Lattice(clean)))
     member = "{ ref = \"SCHEDULEDOBSERVER\", path = \"K/SCHEDULEDOBSERVER\" }"
     @test occursin(member, text)
     edited = replace(text, member => "{ ref = \"SCHEDULEDOBSERVER\", path = \"K/SCHEDULEDOBSERVER\", overrides = { name = \"x\" } }")
@@ -23138,8 +23143,8 @@ end
     ip = StrongStrongCollision(:md5b_kw)
     l6a = Linear6DSpec(; beta1=(0.55, 0.056, 12.7), dmu=2pi .* (0.08, 0.14, -0.069))
     l6b = Linear6DSpec(; beta1=(0.8, 0.072, 90.9), dmu=2pi .* (0.228, 0.210, -0.01))
-    la = Lattice("md5b_KA"; line=BeamLine("A", ip, l6a))
-    lb = Lattice("md5b_KB"; line=BeamLine("B", ip, l6b))
+    la = Lattice(BeamLine("md5b_KA", ip, l6a))
+    lb = Lattice(BeamLine("md5b_KB", ip, l6b))
     machine = Machine("md5b_KM"; lattices=(la, lb))
     forms = (() -> StrongStrongTask((ip, l6a), (ip, l6b); md5b_bogus=1),
              () -> StrongStrongTask(la, lb; md5b_bogus=1),
@@ -23219,12 +23224,12 @@ end
     # (the reader would refuse it); the reader's refusal stands.
     hand = O.LineEntry(qf, [("U", 1), ("QF", 1)], Set{Symbol}(), Dict{Symbol,Any}(:bogus => 1))
     handline = BeamLine(; name="U", entries=[hand, line_entries(line)[2]])
-    let m = msg(() -> machine_toml(Machine(Lattice("U"; line=handline))))
+    let m = msg(() -> machine_toml(Machine(Lattice(handline))))
         @test occursin("members[1].overrides.bogus", m) && occursin("not declared by the kind :quadrupole", m) &&
               occursin("its declared keys are", m)
     end
     clean = BeamLine("U", qf, d)
-    text = machine_toml(Machine(Lattice("U"; line=clean)))
+    text = machine_toml(Machine(Lattice(clean)))
     member = "{ ref = \"QF\", path = \"U/QF\" }"
     @test occursin(member, text)
     let m = msg(() -> parse_machine(replace(text, member => "{ ref = \"QF\", path = \"U/QF\", overrides = { bogus = 1 } }")))
@@ -23282,10 +23287,10 @@ end
     # snapshot writes for it, design D6), and an observer without one by its fields.
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
     rep() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 1.0e-5], [1.0e-4, 0.0], [0.0, 0.0], [0.0, 1.0e-3], [0.0, 0.0])
-    mk(; name="md5c_eq", moments=("m100000", "m001000")) = Lattice("md5c_EQ"; line=BeamLine("EQ", DriftSpec(L=1.0),
+    mk(; name="md5c_eq", moments=("m100000", "m001000")) = Lattice(BeamLine("EQ", DriftSpec(L=1.0),
         ScheduledObserver(MomentObserver(; name=name, moments=moments), EveryNSteps()),
         ScheduledObserver(BPMObserver("md5c_eqbpm"; rng_id=0x6d35c0002), EveryNSteps()),
-        ScheduledObserver(CoordinateSnapshotObserver(; name="md5c_eqsnap"), AtTurns([0]))), reference=proton)
+        ScheduledObserver(CoordinateSnapshotObserver(; name="md5c_eqsnap"), AtTurns([0]))); reference=proton)
     la, lb = mk(), mk()
     @test la == lb && hash(la) == hash(lb)
     task = TrackingTask(la; artifact=RunArtifact(; storage=:memory))
@@ -23299,7 +23304,7 @@ end
     # An observer type without an option schema (a user's) keeps the field walk, run
     # state included: the suite's TestTurnObserver records the turns it saw.
     ta, tb = TestTurnObserver(Int[]), TestTurnObserver(Int[])
-    mkt(o) = Lattice("md5c_EQT"; line=BeamLine("EQT", DriftSpec(L=1.0), ScheduledObserver(o, EveryNSteps())), reference=proton)
+    mkt(o) = Lattice(BeamLine("EQT", DriftSpec(L=1.0), ScheduledObserver(o, EveryNSteps())); reference=proton)
     @test mkt(ta) == mkt(tb)
     execute!(TrackingTask(mkt(ta)), rep(); turns=1)
     @test ta.turns == [0] && mkt(ta) != mkt(tb)
@@ -40560,7 +40565,7 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     # the turns between steps are a control (the identity on epsilon P0).
     program = [2.5e9 + 1.0e7 * floor(n / 10) for n in 0:99]
     ramp = ReferenceRamp(program; reference=ref, name="mdc1")
-    lat = Lattice("mdc1"; line=BeamLine("mdc1", ring, ramp), reference=ref, knob_root=:mdc1)
+    lat = Lattice(BeamLine("mdc1", ring, ramp); reference=ref, knob_root=:mdc1)
     N = 10_000
     function fresh(seed)
         rng = Random.MersenneTwister(seed)
@@ -40626,8 +40631,8 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     # moves no epoch, and says so once.
     set_knob!("mdc1.E0", 2.5e9)
     flat = ReferenceRamp(fill(2.5e9, 100); reference=ref, name="flat")
-    latf = Lattice("mdc1f"; line=BeamLine("mdc1f", ring, flat), reference=ref, knob_root=:mdc1)
-    lat0 = Lattice("mdc1z"; line=BeamLine("mdc1z", ring), reference=ref, knob_root=:mdc1)
+    latf = Lattice(BeamLine("mdc1f", ring, flat); reference=ref, knob_root=:mdc1)
+    lat0 = Lattice(BeamLine("mdc1z", ring); reference=ref, knob_root=:mdc1)
     rf, r0 = fresh(20261127), fresh(20261127)
     epoch0 = knob_epoch()
     logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf; policy=cpu), rf; turns=100))
@@ -40689,13 +40694,12 @@ end
     @test occursin("but knob mdc2.E0 holds 2.6e9", msg(() -> run((D, ring, cav, ramp))))
     set_knob!("mdc2.E0", 2.5e9)
     other = ReferenceParticle(:proton; E0=@knob_expr(mdc2other.E0))
-    latm = Lattice("mdc2m"; line=BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp),
-                   reference=other, knob_root=(:mdc2, :mdc2other))
+    latm = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp); reference=other, knob_root=(:mdc2, :mdc2other))
     @test occursin("is not the lattice \"mdc2m\"'s", msg(() -> run(latm)))
     # The lattice's knob roots: a companion's knob outside them is refused by the Lattice (D7).
     rc = ReferenceRamp(program; reference=ref, companions=("mdc2out.phi" => [0.1, 0.2, 0.3],))
-    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice("mdc2r"; line=BeamLine("mdc2r", D, ring, cav, rc), reference=ref, knob_root=:mdc2)))
-    @test msg(() -> Lattice("mdc2r"; line=BeamLine("mdc2r", D, ring, cav, rc), reference=ref, knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
+    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); reference=ref, knob_root=:mdc2)))
+    @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); reference=ref, knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
     # The strong-strong task, at its compile.
     mkb(id) = Beam(32, cpu; rng_id=id, sigma=(1.0e-4, 1.0e-4, 1.0e-2), reference=ReferenceParticle(:proton; E0=2.5e9), npart=1.0e11)
     ip() = StrongStrongCollision(:mdc2_ip; poisson_solver=GaussianPoissonSolver())
@@ -40705,7 +40709,7 @@ end
     # The controls: the well-formed line runs in both spellings.
     @test msg(() -> run((D, ring, cav, ramp))) == "ACCEPTED"
     set_knob!("mdc2.E0", 2.5e9)
-    @test msg(() -> run(Lattice("mdc2ok"; line=BeamLine("mdc2ok", D, ring, cav, ramp), reference=ref, knob_root=:mdc2))) == "ACCEPTED"
+    @test msg(() -> run(Lattice(BeamLine("mdc2ok", D, ring, cav, ramp); reference=ref, knob_root=:mdc2))) == "ACCEPTED"
     set_knob!("mdc2.E0", 2.5e9)
 end
 
@@ -40723,7 +40727,7 @@ end
     program = collect(range(2.5e9, 2.6e9; length=11))
     phis = synchronous_phase_program(program, 2.0e7)
     ramp = ReferenceRamp(program; reference=ref, start_turn=5, name="mdc3", companions=("mdc3.phi" => phis,))
-    lat = Lattice("mdc3"; line=BeamLine("mdc3", DriftSpec(L=C), ring, cav, ramp), reference=ref, knob_root=:mdc3)
+    lat = Lattice(BeamLine("mdc3", DriftSpec(L=C), ring, cav, ramp); reference=ref, knob_root=:mdc3)
     tables = Dict{String,Any}()
     text = machine_toml(Machine(lat), tables)
     @test occursin("type = \"ReferenceRamp\"", text) && occursin("start_turn = 5", text) && occursin("name = \"mdc3\"", text)

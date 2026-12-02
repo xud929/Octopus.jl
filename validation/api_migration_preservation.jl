@@ -41,6 +41,14 @@ Before any fixture runs, the self-controls of these rules print two
 API-SELF-CONTROLS lines (verdict counts, then the refusal texts they caught),
 and a CPU/MPI run prints its counterfactual count on an API-POLICY-CONTROL line.
 
+API migration stage 2 (coordinator ruling 5, docs/design/api_reference_and_task_interfaces.md):
+a lattice is built through `preservation_lattice`, which adopts the line, `Lattice(line; ...)`,
+where that method exists, and uses the old keyword form `Lattice(name; line = line, ...)` on the
+starting tree 7e0b74a, which has no adoption method; the name equals the line's own and the
+physics inputs are identical either way, so the old-tree arms stay regenerable from 7e0b74a with
+this version. The stage-2 record compares this instrument's digests before the change, after the
+call sites moved, and after the constructor changed.
+
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra, Statistics
@@ -99,6 +107,10 @@ const POLICY = GPU ? CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)) :
 const OUT = abspath(CONFIG["out"])
 mkpath(OUT)
 const SEED = 123456789
+# One spelling on every tree (the header's stage-2 paragraph): adopt where the
+# adoption method exists, else the pre-stage-2 keyword form; same line, same name.
+preservation_lattice(name,line;kwargs...) = hasmethod(Lattice,Tuple{ElementSpec{:line}}) ?
+    Lattice(line;kwargs...) : Lattice(name;line=line,kwargs...)
 function current_affinity()
     Sys.islinux() || error("per-thread affinity measurement requires Linux")
     mask=zeros(UInt8,128)
@@ -228,7 +240,7 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
         elems=(l1...,strong)
         output && (elems=(elems...,ScheduledObserver(MomentObserver(;name="beam1",orders=1:2))))
         line=BeamLine("ring1",elems...)
-        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+        lattice=preservation_lattice("ring1",line;reference=b1.reference,eltype=T)
         return TrackingTask(lattice;policy,artifact,loss_report=false),(b1,)
     end
     explicit=endswith(case,"_explicit")
@@ -246,8 +258,8 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
         line2=BeamLine("ring2",ordinary_line(T,2,b2.reference)...,ip,
                        ScheduledObserver(MomentObserver(;name="beam2",orders=1:2)))
     end
-    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
-    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+    lat1=preservation_lattice("ring1",line1;reference=b1.reference,eltype=T)
+    lat2=preservation_lattice("ring2",line2;reference=b2.reference,eltype=T)
     StrongStrongTask(lat1,lat2;policy,artifact,diagnostics=StrongStrongDiagnostics(cache_stats=!quiet)),(b1,b2)
 end
 function observed_run(task,beams;turns,start_turn=nothing,threads=REQUESTED_THREADS)

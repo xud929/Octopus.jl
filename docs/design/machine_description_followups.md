@@ -7,6 +7,15 @@ no-saved-data/no-include decisions and the unconditional construction expansion.
 objects, and format 2 supports include bundles. The earlier design below
 records the decisions at its date.
 
+Superseded in part by API migration stage 2 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 2 and the coordinator rulings at its end): a `Lattice` stores no name
+of its own, its name is its top line's (`lattice.name` reads
+`line_name(lattice.line)`), one builder serves every spelling, and
+`Lattice("R"; line = L)` now composes a new top line `R` around `L` (refused
+when `L` is itself named `R`: adopt it with `Lattice(L)`). The `Lattice(name;
+line, ...)` spellings below record the design at its date.
+
 > **Status: agreed 2026-11-26 in owner discussion, the day after the staging
 > of [`machine_description.md`](machine_description.md) completed (stage 5
 > pushed as `f877ac1`; CI run 493 green). Nothing in this note is
@@ -124,6 +133,11 @@ owner's, each with a default the implementer takes if no answer arrives.
   line    = BeamLine(; name = line_name(lattice.line), entries)
   noip    = Lattice(lattice.name * "_NOIP"; line, reference = lattice.reference, knob_root = lattice.knob_roots)
   ```
+
+  *(Since API migration stage 2, 2026-12-02, this spelling composes a new top
+  line `<name>_NOIP` around `line`, adding a path segment; the adoption
+  spelling that keeps the paths names the line instead: `BeamLine(; name =
+  line_name(lattice.line) * "_NOIP", entries)` adopted by `Lattice(line; ...)`.)*
 
   A `without_entries(lattice, selector)` sibling of `with_overrides` (about
   twenty lines) is not added until a second use appears.
@@ -574,6 +588,9 @@ owner's, each with a default the implementer takes if no answer arrives.
                      end
                      const hsr = Lattice("HSR"; line = HSR, reference = ReferenceParticle(:proton; E0 = 275e9))
   ```
+
+  *(Since API migration stage 2, 2026-12-02, this equal-name spelling is
+  refused by name; the module adopts its line: `Lattice(HSR; reference = ...)`.)*
 
   The EIC snapshot is flat, one table per distinct spec (`QF`, `D`, `QD`,
   `Q`, `B` in probe 2); the RHIC relation lives in the module, not in the

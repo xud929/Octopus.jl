@@ -17,7 +17,11 @@ spelling of the same thing and equals `Machine(lattice.name; lattices =
 
 `lattices` is a `Lattice` or a tuple or vector of them, at least one; the
 lattice names are the machine's keys and must be unique (a duplicate is
-refused by name). `knob_root` names the SHARED knob namespaces, the ones more
+refused by name). A lattice's name is its top line's (API migration stage 2),
+so a top line renamed after construction moves its key: every lookup, export
+and task admission re-reads the keys (`_machine_names`) and refuses by name a
+rename that left two equal or one empty. `knob_root` names the SHARED knob
+namespaces, the ones more
 than one lattice may read (the half crossing angle both rings' boosts and crab
 cavities read: `ip` in `examples/knob_control.jl`), in the spellings
 `Lattice` takes: a `Symbol`, a `String`, or a tuple or vector of them.
@@ -75,8 +79,8 @@ TOML form, `write_machine` and `read_machine` (stage 4, D13); `with_overrides`
 `Lattice` and `LinearOptics`.
 
 ```julia
-esr = Lattice("ESR"; line = esr_line, reference = electron, knob_root = (:esr, :ip))
-hsr = Lattice("HSR"; line = hsr_line, reference = proton, knob_root = (:hsr, :ip))
+esr = Lattice(esr_line; reference = electron, knob_root = (:esr, :ip))   # esr_line = BeamLine("ESR", ...)
+hsr = Lattice(hsr_line; reference = proton, knob_root = (:hsr, :ip))     # hsr_line = BeamLine("HSR", ...)
 eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip)
 task = StrongStrongTask(eic, :ESR, :HSR; policy = policy)
 keys(eic)                      # ("ESR", "HSR")
@@ -117,7 +121,7 @@ Machine(name::String, lattices::Tuple{Vararg{Lattice}}, roots::Tuple{Vararg{Symb
 
 # The implicit one-lattice machine made explicit (D5).
 Machine(lattice::Lattice; data=Dict{Symbol,Any}()) =
-    Machine(getfield(lattice, :name); lattices=(lattice,), data=data)
+    Machine(_lattice_name(lattice); lattices=(lattice,), data=data)
 
 """
     _machine_lattices(name::String, lattices) -> Tuple{Vararg{Lattice}}
@@ -125,8 +129,9 @@ Machine(lattice::Lattice; data=Dict{Symbol,Any}()) =
 `lattices` as the stored tuple: one `Lattice`, or a tuple or vector of them.
 Refused by name, each message starting `Machine("<name>"):`: an empty tuple or
 vector; an entry that is not a `Lattice` (a bare `BeamLine`, a tuple of
-elements: wrap it in `Lattice(name; line = ...)` first); two lattices of one
-name (the names are the machine's keys); any other value.
+elements: wrap it in a lattice first, `Lattice(line)` or `Lattice("NAME", elements...)`);
+two lattices of one name, or one with an empty name (the names, the top lines'
+names, are the machine's keys); any other value.
 """
 function _machine_lattices(name::String, lattices)
     who = "Machine($(repr(name)))"
@@ -139,15 +144,19 @@ function _machine_lattices(name::String, lattices)
             l isa Lattice || throw(ArgumentError(
                 "$(who): entry $(i) of `lattices` is not a Lattice; got " *
                 _machine_describe_entry(l) * ". Wrap each line in a lattice first: " *
-                "Lattice(name; line = BeamLine(name, element1, element2, ...))"))
+                "Lattice(line), or Lattice(\"NAME\", element1, element2, ...)"))
         end
-        names = String[getfield(l, :name) for l in lattices]
+        names = String[_lattice_name(l) for l in lattices]
         for (i, n) in enumerate(names)
+            isempty(n) && throw(ArgumentError(
+                "$(who): entry $(i) of `lattices` has an empty name (its top line was renamed to " *
+                "\"\"); the lattice names are the machine's keys: name the line"))
             j = findfirst(==(n), names)
             j == i || throw(ArgumentError(
                 "$(who): two lattices named $(repr(n)) (entries $(j) and $(i) of `lattices`); " *
                 "the lattice names are the machine's keys and must be unique. Give each " *
-                "lattice a name of its own: Lattice(\"$(n)_2\"; line = ...)"))
+                "lattice a name of its own: rename its top line (lattice.line.name = \"$(n)_2\"), " *
+                "or compose it under a new name, Lattice(\"$(n)_2\", line)"))
         end
         return Tuple(Lattice[l for l in lattices])
     end
@@ -189,7 +198,7 @@ function _machine_check_knob_roots(name::String, lattices::Tuple{Vararg{Lattice}
         nothing
     end
     for l in lattices, r in getfield(l, :knob_roots)
-        declare!(r, "lattice $(repr(getfield(l, :name)))")
+        declare!(r, "lattice $(repr(_lattice_name(l)))")
     end
     for r in roots
         declare!(r, "the machine's shared knob roots")
@@ -244,32 +253,67 @@ machine, :A, :B)` for a pair).
 """
 function _machine_only_lattice(machine::Machine, consumer::AbstractString)
     lattices = getfield(machine, :lattices)
+    keys_now = _machine_names(machine)
     length(lattices) == 1 && return lattices[1]
-    names = join(map(l -> repr(getfield(l, :name)), lattices), ", ")
+    names = join(map(repr, keys_now), ", ")
     throw(ArgumentError(
         "Machine($(repr(getfield(machine, :name)))): $(consumer) takes one line, but the " *
         "machine holds $(length(lattices)) lattices ($(names)). Name the lattice meant: " *
-        "machine[:$(getfield(lattices[1], :name))] (one lattice), or pair two of them with " *
-        "StrongStrongTask(machine, :$(getfield(lattices[1], :name)), " *
-        ":$(getfield(lattices[2], :name)))"))
+        "machine[:$(keys_now[1])] (one lattice), or pair two of them with " *
+        "StrongStrongTask(machine, :$(keys_now[1]), :$(keys_now[2]))"))
 end
+
+"""
+    _machine_names(machine::Machine) -> Vector{String}
+
+The machine's keys, read live: a lattice's name is its top line's
+(API migration stage 2), and a line is mutable, so a rename after the machine
+was built moves a key. Every lookup, export and task admission through a
+machine re-reads them here and refuses by name a key a rename left empty or
+shared by two lattices (the design's "a renamed root must be revalidated
+before machine lookup/export and task admission; duplicate keys are an
+error"). `show` alone prints the names as they are, without the check.
+"""
+function _machine_names(machine::Machine)
+    names = String[_lattice_name(l) for l in getfield(machine, :lattices)]
+    who = "Machine($(repr(getfield(machine, :name))))"
+    for (i, n) in enumerate(names)
+        isempty(n) && throw(ArgumentError(
+            "$(who): lattice $(i) has an empty name (its top line was renamed to \"\" after the " *
+            "machine was built); a lattice's name is its top line's and the machine's key: rename " *
+            "the line"))
+        j = findfirst(==(n), names)
+        j == i || throw(ArgumentError(
+            "$(who): lattices $(j) and $(i) are both named $(repr(n)) (a top line was renamed after " *
+            "the machine was built); the names are the machine's keys and must be unique: rename " *
+            "one top line (lattice.line.name = \"...\") or rebuild the machine"))
+    end
+    return names
+end
+
+# A Machine holds lattices; it is never a child of a line (coordinator ruling 2
+# at stage 2), refused where children are admitted.
+_is_record(::Machine) = true
+_refuse_record_child(machine::Machine, who::AbstractString) = throw(ArgumentError(
+    "$(who): Machine($(repr(getfield(machine, :name)))) is not a child: a machine holds lattices; " *
+    "use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one"))
 
 # The readers: the lattice names are the keys, in declaration order.
 survey(machine::Machine) = survey(_machine_only_lattice(machine, "survey"))
 
 function Base.getindex(machine::Machine, name::Union{Symbol,AbstractString})
     key = String(name)
-    for l in getfield(machine, :lattices)
-        getfield(l, :name) == key && return l
-    end
+    names = _machine_names(machine)
+    i = findfirst(==(key), names)
+    i === nothing || return getfield(machine, :lattices)[i]
     throw(ArgumentError(
         "Machine($(repr(getfield(machine, :name)))): no lattice named $(repr(key)); the " *
-        "machine holds $(join(map(repr, keys(machine)), ", ")) (keys(machine)). Index it " *
-        "by one of those names: machine[:$(getfield(first(getfield(machine, :lattices)), :name))]"))
+        "machine holds $(join(map(repr, names), ", ")) (keys(machine)). Index it " *
+        "by one of those names: machine[:$(first(names))]"))
 end
 Base.haskey(machine::Machine, name::Union{Symbol,AbstractString}) =
-    any(l -> getfield(l, :name) == String(name), getfield(machine, :lattices))
-Base.keys(machine::Machine) = map(l -> getfield(l, :name), getfield(machine, :lattices))
+    String(name) in _machine_names(machine)
+Base.keys(machine::Machine) = Tuple(_machine_names(machine))
 Base.length(machine::Machine) = length(getfield(machine, :lattices))
 Base.iterate(machine::Machine, state...) = iterate(getfield(machine, :lattices), state...)
 Base.eltype(::Type{Machine}) = Lattice
@@ -320,7 +364,7 @@ function Base.show(io::IO, machine::Machine)
     print(io, "Machine(", repr(getfield(machine, :name)), ": ", n, " lattice", n == 1 ? " " : "s ")
     print(io, join(map(lattices) do l
         m = length(line_entries(getfield(l, :line)))
-        string(getfield(l, :name), " (", m, " placement", m == 1 ? "" : "s", ")")
+        string(_lattice_name(l), " (", m, " placement", m == 1 ? "" : "s", ")")
     end, ", "))
     if isempty(roots)
         print(io, ", no shared knob roots)")

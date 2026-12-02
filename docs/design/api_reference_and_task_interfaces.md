@@ -641,3 +641,31 @@ are not, and adopted by the owner in the same session:
 
 The numerical preservation checks of stages 0 and 7 are unchanged by this
 ruling.
+
+### Coordinator rulings at stage 2 (2026-12-02), on the plan's executed census
+
+1. Rows 6 and 11 of the input-form table are narrowed by one case. An explicit
+   name equal to the name of a SINGLE input line, `Lattice("R", L)` or
+   `Lattice("R"; line=L)` with `line_name(L) == "R"`, is refused by name with
+   the remedy `Lattice(L)` (adoption) and, for a deliberate same-name parent,
+   `Lattice(BeamLine("R", L))`. Reason: that spelling is today's only public
+   adoption idiom (394 of the 537 lattice constructions the stage-2 census
+   logged in the suite, every example, `docs/public_api.md`); read as the
+   composition the table prescribes it would double every path to `R/R/...`
+   silently, in code outside the repository too. Unequal names compose as the
+   table says. The refusal is permanent, not transitional.
+2. A `Lattice` or `Machine` given as a child is refused by name where children
+   are admitted (`BeamLine`'s child appender and the task element tuples), not
+   only by the `Lattice` builder, with the remedy `.line`.
+3. The snapshot format is not bumped at stage 2: the reader refuses, in
+   formats 1 and 2, a lattice table whose key differs from its root line's
+   name, naming both remedies; stage 4 bumps the format once with the
+   reference migration.
+4. A derived lattice that renames keeps the source's path root (addresses,
+   selectors and artifact ids unchanged); the rename changes the private top
+   line's name only.
+5. The stage-0 instruments that stage 7 runs on both trees keep one spelling
+   that builds on the starting revision as well: a lattice is built through a
+   helper that adopts the line when the adoption method exists and uses the
+   old keyword form otherwise, the physics inputs identical, so the old-tree
+   arms can be regenerated from `7e0b74a` with the final instrument version.
