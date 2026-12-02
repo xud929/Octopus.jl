@@ -649,8 +649,11 @@ ruling.
    `Lattice("R"; line=L)` with `line_name(L) == "R"`, is refused by name with
    the remedy `Lattice(L)` (adoption) and, for a deliberate same-name parent,
    `Lattice(BeamLine("R", L))`. Reason: that spelling is today's only public
-   adoption idiom (394 of the 537 lattice constructions the stage-2 census
-   logged in the suite, every example, `docs/public_api.md`); read as the
+   adoption idiom (394 of the 534 lattice constructions with a line that the
+   stage-2 census logged in the suite, out of 537 census rows of which three
+   are refusal probes without a line; the census data sits in the pair's
+   evidence directory under `docs/history/`; every example;
+   `docs/public_api.md`); read as the
    composition the table prescribes it would double every path to `R/R/...`
    silently, in code outside the repository too. Unequal names compose as the
    table says. The refusal is permanent, not transitional.

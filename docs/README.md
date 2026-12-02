@@ -37,7 +37,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
 
 - [`api_reference_and_task_interfaces.md`](design/api_reference_and_task_interfaces.md) —
   agreed 2026-11-30; implementation authorized 2026-12-01, stage 0 in
-  [its record](history/audit_api_migration_stage0_2026_12_01.md): keyword constructors, composition
+  [its record](history/audit_api_migration_stage0_2026_12_01.md), stages 1 and 2 in
+  [theirs](history/api_migration_stages1_2_2026_12_02.md): keyword constructors, composition
   placeholders, lattice identity, emittance inputs, one live beam reference,
   attached default beams, explicit task selection and reuse of `TurnModulated`.
   Staged numerical/performance preservation checks distinguish the existing
@@ -909,6 +910,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/audit_madx_translation_2026_11_29_evidence -->
 <!-- indexed-wholesale: history/audit_madx_runtime_2026_11_30_unit_reports -->
 <!-- indexed-wholesale: history/audit_api_migration_stage0_2026_12_01_evidence -->
+<!-- indexed-wholesale: history/api_migration_stages1_2_2026_12_02_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
@@ -938,6 +940,28 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the completed baselines, the failed stage-0 fast lane (unindexed evidence),
   the open findings, the owner's Claude model roles and the resume sequence;
   it owns the campaign status that the evidence's state files predate.
+- [`api_migration_stages1_2_2026_12_02.md`](history/api_migration_stages1_2_2026_12_02.md) —
+  stages 1 and 2 of the API migration, closed as a pair: one builder behind
+  every friendly constructor (`8944351`); composition holes omitted at
+  admission and the top line owning the lattice's name (`9016ea1`); the pair's
+  two lane attempts, the two reviews' leads with their dispositions, the
+  correction batch (each fix red, then green) and what each stage did not
+  verify; [the stage-2 census and sweep data](history/api_migration_stages1_2_2026_12_02_evidence/README.md).
+- [`audit_api_migration_stage1_review_2026_12_02.md`](history/audit_api_migration_stage1_review_2026_12_02.md) —
+  the independent neighbour review of API migration stage 1 (constructor
+  normalization, `8944351`), by a separate Claude Fable 5.1 agent: two leads
+  (S1-1 Moderate, the object conveniences letting a keyword replace the
+  object's value; S3-1 Minor) and a coverage gap, measured in phase 2 on
+  `9016ea1`, with the coordinator's dispositions; every one fixed by the
+  pair's correction batch (the pair's record above).
+- [`audit_api_migration_stage2_review_2026_12_02.md`](history/audit_api_migration_stage2_review_2026_12_02.md) —
+  the independent neighbour review of API migration stage 2 (composition holes
+  and lattice identity, `9016ea1`), by a separate Claude Fable 5.1 agent: seven
+  leads (W5-1 Moderate, the equal-name refusal read on the raw input shape;
+  six Minor, W4-1 new in phase 2), the error-display loop reproduced without
+  Octopus, and the clean units re-measured in phase 2, with the coordinator's
+  dispositions; every lead fixed by the pair's correction batch, the loop a
+  `todo.md` row (the pair's record above).
 - [`audit_api_reference_and_task_design_2026_11_30.md`](history/audit_api_reference_and_task_design_2026_11_30.md) —
   scoped design investigation, constructor/radiation probes and staged API
   migration constraints; implementation began 2026-12-01 (the stage-0 entries above).

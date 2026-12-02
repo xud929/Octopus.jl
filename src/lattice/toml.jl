@@ -1686,15 +1686,22 @@ function _toml_decode_lattice(name::AbstractString, tbl::AbstractDict, ctx::_Tom
     # A lattice's name is its top line's (API migration stage 2); a snapshot
     # written before then could key a lattice apart from its line. Formats 1 and
     # 2 alike (coordinator ruling 3): refused with both remedies, renaming nothing.
+    # A root with a suffixed id ("R#2") and `name = "R"` loads under "R"; no
+    # writer emits one (`_toml_ids` labels the top line first, so the root takes
+    # the plain id and a nested line of its name the suffix), so only a
+    # hand-written file reaches that branch, pinned by lattice_identity.jl's
+    # snapshot testset (stage-2 review lead W6-1). The headers in the remedy are
+    # spelled as the writer spells them (`_toml_key`): an unquoted `#` would start
+    # a TOML comment.
     rootname = line_name(objects[top])
     rootname == name || _toml_refuse(ctx,
-        "the lattice table [lattices.$(name)] names the top-level line $(repr(String(top))), whose name " *
-        "is $(repr(rootname)): a lattice's name is its top line's name (API migration stage 2), and a " *
-        "snapshot written before then could key a lattice apart from its line. Keep one name: add " *
-        "`name = $(repr(String(name)))` to the line table [lattices.$(name).lines.$(top)] (the lattice " *
-        "keeps the name $(name) and the placements the paths written), or rename the table " *
-        "[lattices.$(name)] and its entry in [machine].lattices to $(repr(rootname)) (the lattice takes " *
-        "the line's name). Nothing is renamed on read; a run artifact's snapshot text, " *
+        "the lattice table [lattices.$(_toml_key(name))] names the top-level line $(repr(String(top))), " *
+        "whose name is $(repr(rootname)): a lattice's name is its top line's name (API migration stage 2), " *
+        "and a snapshot written before then could key a lattice apart from its line. Keep one name: add " *
+        "`name = $(repr(String(name)))` to the line table [lattices.$(_toml_key(name)).lines.$(_toml_key(top))] " *
+        "(the lattice keeps the name $(name) and the placements the paths written), or rename the table " *
+        "[lattices.$(_toml_key(name))] and its entry in [machine].lattices to $(repr(rootname)) (the lattice " *
+        "takes the line's name). Nothing is renamed on read; a run artifact's snapshot text, " *
         "read(out, :machine), takes the same edit before parse_machine")
     return Lattice(objects[top]; reference=reference,
                    knob_root=isempty(roots) ? nothing : Tuple(Symbol(r) for r in roots), eltype=T)

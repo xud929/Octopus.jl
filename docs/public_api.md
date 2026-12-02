@@ -110,7 +110,11 @@ of those beside `optics` is refused by name. The same object feeds
 `Linear6DSpec(o1, o2)`, `ChromaticityKickSpec(; optics=)`,
 `LumpedRadSpec(; optics=)` and `GaussianStrongBeamSpec(; optics=)` (see "Construct
 Elements"), and `linear_optics(result)` builds one from a Twiss analysis (see
-"Analyses").
+"Analyses"). Its parts make the elementary maps: `XYCouplingSpec(o.twiss)`,
+`MomentumDispersionSpec(o.dispersion)` and `CrabDispersionSpec(o.dispersion)`
+(untyped or `{T}`) take their coefficients, and the coupling map its `mode`,
+from the object; a keyword for one of those beside the object is refused by
+name, as `Linear6DSpec(o1, o2)` refuses an optics keyword beside its points.
 
 ## Construct Elements
 
@@ -873,13 +877,17 @@ two explicit names, even equal; positional children together with `line =`;
 a `Lattice` or a `Machine` as an input or a child anywhere (`BeamLine` and
 the task element tuples refuse it too; use `.line`); `expand` or `tags` on an
 adopting spelling; an unknown option; a line parameter such as `x_offset` or
-`numeric_type` (build the line with it, then adopt it); an empty name; a
-`Symbol` name or a second positional string; and an explicit name equal to
-the name of a single input line, `Lattice("R"; line = L)` or `Lattice("R", L)`
-with `line_name(L) == "R"`. That last spelling was the adoption idiom before
-stage 2 (it is how every example on this page read); composing would double
-every path to `R/R/...`, so it is refused with the remedy `Lattice(L)`, and a
+`numeric_type` (build the line with it, then adopt it), and `L` or `entries`,
+which a composition computes from its children; an empty name; a `Symbol`
+name or a second positional string; and an explicit name equal to the name of
+a single input line, `Lattice("R"; line = L)` or `Lattice("R", L)` with
+`line_name(L) == "R"`. That last spelling was the adoption idiom before stage
+2 (it is how every example on this page read); composing would double every
+path to `R/R/...`, so it is refused with the remedy `Lattice(L)`, and a
 deliberate parent of the same name is spelled `Lattice(BeamLine("R", L))`.
+The rule reads the effective input, the children `BeamLine` would place, so a
+hole or a one-element tuple or vector around `L` (`Lattice("R", L, nothing)`,
+`Lattice("R", (L,))`) is refused alike.
 The old spelling with UNEQUAL names now composes: `Lattice("T"; line = DBA)`
 keeps the name `T` and its paths gain the prefix (`T/DBA/QF`); adopt instead,
 `Lattice(DBA)`, to keep the paths `DBA/QF`. A `nothing` anywhere among the

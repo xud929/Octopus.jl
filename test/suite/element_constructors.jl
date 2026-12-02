@@ -82,6 +82,46 @@ function _ec_positional_forms(meta)
     return unique!(out)
 end
 
+# The object conveniences of a kind's friendly constructor, DERIVED from its
+# methods the same way: every method of the untyped and the typed forms with a
+# positional argument that is neither a declared parameter's name nor an element
+# spec (the class form's template) -- an analysis object the convenience takes
+# parameters from (stage-1 review lead S1-1). Returns (form, argument types).
+function _ec_object_forms(meta)
+    F = meta.friendly_constructor
+    stored = Octopus.params(meta.example)
+    forms = meta.kind === :thin_crab_cavity ? Any[F, F{stored[:N]}, F{stored[:N],Float32}] : Any[F, F{Float32}]
+    out = Tuple{Any,Tuple}[]
+    for G in forms, m in methods(G)
+        parentmodule(m) === Octopus || continue
+        argnames = Base.method_argnames(m)[2:end]
+        # Each argument type as its wrapper (`CanonicalDispersion`, not the
+        # signature's `CanonicalDispersion{T}`, whose unbounded `T` fails `<:`
+        # against the bounded type); a `Union` stays as written.
+        argtypes = Tuple((u = Base.unwrap_unionall(t); u isa DataType ? u.name.wrapper : t)
+                         for t in Base.unwrap_unionall(m.sig).parameters[2:end])
+        any(i -> !(argnames[i] in keys(meta.parameters)) && !(argtypes[i] <: Octopus.AbstractElementSpec),
+            eachindex(argnames)) && push!(out, (G, argtypes))
+    end
+    return unique!(out)
+end
+
+# Two different instances of each analysis object an object convenience takes
+# (`nothing` for a type with none: testset A then fails by name until one is
+# added here), and the keywords a convenience needs beside its objects, held
+# equal across both builds (a transfer between two points without phases needs
+# its advance).
+function _ec_object_fixtures(T)
+    T <: CanonicalDispersion && return (CanonicalDispersion(; zeta=(0.1, 0.2, 0.3, 0.4), eta=(0.5, 0.6, 0.7, 0.8)),
+                                        CanonicalDispersion(; zeta=(0.15, 0.25, 0.35, 0.45), eta=(0.55, 0.65, 0.75, 0.85)))
+    T <: EdwardsTengTwiss && return (EdwardsTengTwiss(; beta=(1.0, 2.0, 3.0), R=(0.1, 0.2, 0.3, 0.4), form=1),
+                                     EdwardsTengTwiss(; beta=(1.5, 2.5, 3.5), R=(0.15, 0.25, 0.35, 0.45), form=2))
+    T <: LinearOptics && return (LinearOptics(; beta=(1.0, 2.0, 3.0), alpha=(0.1, -0.2, 0.0)),
+                                 LinearOptics(; beta=(1.5, 2.5, 3.5), alpha=(-0.1, 0.2, 0.0)))
+    return nothing
+end
+_ec_object_keywords(kind::Symbol) = kind === :linear6d ? (; dmu=(0.1, 0.2, 0.3)) : (;)
+
 # One call of the compiled element on a fixed six-dimensional point.
 _ec_point(spec) = compile_runtime(spec)(1.0e-3, -2.0e-4, 5.0e-4, 1.0e-4, 2.0e-3, 3.0e-4)
 
@@ -96,7 +136,15 @@ function _ec_track16(spec)
 end
 
 # The process's stream-id registry as a value: the automatic counter and every
-# explicit claim with its classes.
+# explicit claim with its classes. A claim's `auto` is `nothing`, the class of
+# the automatic assignment that preceded it, or `missing` once that assignment
+# lies more than `_RNG_ID_CLASS_WINDOW` ids behind the counter (the documented
+# domain of `_RngIdClaim.auto`, src/math/counter_rng.jl). A long suite process
+# holds such a claim, and `==` over this value is then `missing`, not a Bool:
+# the fast lane of API migration stages 1+2 errored ten times at the two pins
+# that compare it, which passed extracted (record:
+# docs/history/api_migration_stages1_2_2026_12_02.md). The pins use `isequal`,
+# which equates `missing` with itself and still tells a changed claim apart.
 _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
                       Dict(id => (c.auto, copy(c.classes)) for (id, c) in Octopus._RNG_ID_REGISTRY.explicit))
 
@@ -154,6 +202,10 @@ _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
                             @test _ec_same_params(Octopus.params(positional_spelling), Octopus.params(keyword_spelling))
                         # G4: the same value positionally and by keyword is refused by name.
                         @test _ec_misses(_ec_refusal(() -> G(p[a]; p...)), string(a), "positionally and as a keyword") == ""
+                        # G6 on the typed positional form too (the stage-1 review's Q4
+                        # spelling, sound but unexecuted until this line).
+                        G === typed && @test _ec_misses(_ec_refusal(() -> G(p[a]; rest..., numeric_type=Float64)),
+                                                        "numeric_type = Float64", "Float32") == ""
                     end
                 end
             end
@@ -178,6 +230,56 @@ _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
             @test _ec_misses(_ec_refusal(() -> G(rf[:frequency]; harmon=100, rf_rest...)), "harmon", "not both") == ""
         end
     end
+    # G6 on every registered friendly alias (`register_friendly_alias!`), derived
+    # and pinned so a new alias fails here until covered: today `RBendSpec` of the
+    # sector bend, the stage-1 review's Q3 spelling.
+    aliases = sort!([nameof(T) for (T, m) in Octopus.ELEMENT_META_BY_FRIENDLY_TYPE if T !== m.friendly_constructor])
+    @test aliases == [:RBendSpec]
+    @test _ec_misses(_ec_refusal(() -> RBendSpec{Float32}(; L=1.0, angle=0.1, numeric_type=Float64)),
+                     "numeric_type = Float64", "Float32") == ""
+    @test numeric_type(RBendSpec{Float32}(; L=1.0, angle=0.1, numeric_type=Float32)) === Float32
+    # The object conveniences (stage-1 review lead S1-1), derived like the
+    # positional ones. Each takes some parameters from its object(s): found by
+    # building from two different objects (the stored values that differ), and
+    # each is refused by name beside the object, given the other object's value
+    # or the object's own (one value, one spelling, as G4 rules for positional
+    # values); a keyword the object does not determine passes. RED on 9016ea1
+    # (the review's Q1a-Q1d): the six single-object methods let the keyword
+    # replace the object's value silently; Linear6DSpec(o1, o2) refused already.
+    objects = Tuple{Symbol,Tuple,Vector{Symbol}}[]
+    for k in kinds
+        meta = Octopus.ELEMENT_META_BY_KIND[k]
+        for (G, argtypes) in _ec_object_forms(meta)
+            fixtures = map(_ec_object_fixtures, argtypes)
+            @testset let form = string(G), arguments = argtypes
+                @test all(!isnothing, fixtures)
+                if all(!isnothing, fixtures)
+                    # Two builds: the objects in order, then swapped within each fixture pair.
+                    objs_a = ntuple(i -> fixtures[i][isodd(i) ? 1 : 2], length(fixtures))
+                    objs_b = ntuple(i -> fixtures[i][isodd(i) ? 2 : 1], length(fixtures))
+                    extra = _ec_object_keywords(k)
+                    base_a = Octopus.params(G(objs_a...; extra...))
+                    base_b = Octopus.params(G(objs_b...; extra...))
+                    determined = sort!([kk for kk in keys(base_a) if !isequal(base_a[kk], get(base_b, kk, missing))]; by=string)
+                    @test !isempty(determined)
+                    for key in determined, value in (base_b[key], base_a[key])
+                        given = NamedTuple{(key,)}((value,))
+                        @test _ec_misses(_ec_refusal(() -> G(objs_a...; extra..., given...)), string(key), "beside") == ""
+                    end
+                    @test _ec_attempt(() -> G(objs_a...; extra..., tracking_method=Symplectic6DMap())) isa ElementSpec
+                    push!(objects, (k, Tuple(Base.unwrap_unionall(T).name.name for T in argtypes), determined))
+                end
+            end
+        end
+    end
+    # The object conveniences, derived above, pinned by name with what each takes
+    # from its objects (the untyped and the typed form of four kinds).
+    @test length(objects) == 8
+    @test sort!(unique!([(k, a, d) for (k, a, d) in objects])) ==
+          [(:crab_dispersion, (:CanonicalDispersion,), [:zeta1, :zeta2, :zeta3, :zeta4]),
+           (:linear6d, (:LinearOptics, :LinearOptics), [:alpha1, :alpha2, :beta1, :beta2]),
+           (:momentum_dispersion, (:CanonicalDispersion,), [:eta1, :eta2, :eta3, :eta4]),
+           (:xy_coupling, (:EdwardsTengTwiss,), [:mode, :r1, :r2, :r3, :r4])]
     # No spelling above drew a fresh stream id (the two stream-consuming kinds,
     # linear6d and lumped_radiation, rebuilt their stored ids: compared above).
     @test Octopus._GLOBAL_RNG_ID_COUNTER[] == counter0
@@ -512,7 +614,7 @@ end
                 @test stored[:phase_noise][1] === w && stored[:phase_noise][2] === pk
                 @test stored[:strength_noise][1] === tt && stored[:strength_noise][2] === sp
             end
-            @test _ec_rng_registry() == before
+            @test isequal(_ec_rng_registry(), before)
         end
     end
     ids = sort!(Octopus._collect_turn_modulation_ids!(UInt64[], built[1]))
@@ -536,7 +638,7 @@ end
             @test r !== nothing && r === realised[1]
         end
     end
-    @test _ec_rng_registry() == before
+    @test isequal(_ec_rng_registry(), before)
     # The snapshot route (a SpectralNoise holds its spectral shape function and is
     # refused by the writer, an existing rule, so this cavity carries the other
     # three): the reader rebuilds the written rules with the same ids, the inferred
@@ -603,6 +705,13 @@ end
             kept = Dict{Symbol,Any}(k => v for (k, v) in pairs(full) if k !== omit)
             raw = ElementSpec{:thin_crab_cavity}(; N=2, kept...)
             @test _ec_attempt(() -> _ec_point(raw)) === _ec_point(ThinCrabCavitySpec(; N=2, kept...))
+            # The spec's indexer reads what the compile reads: the omitted tuple's
+            # zero fill, the kept tuples' values (stage-1 review lead S3-1; RED on
+            # 9016ea1, the review's Q2b: `KeyError(:strengthX)`).
+            rows = (:strengthX, :strengthY, :phase)
+            row = findfirst(==(omit), rows)
+            @test _ec_attempt(() -> raw[row, 1]) === 0.0 && _ec_attempt(() -> raw[row, 2]) === 0.0
+            @test all(r -> r == row || _ec_attempt(() -> raw[r, 2]) === full[rows[r]][2], 1:3)
         end
     end
     coords = (1.0e-3, -2.0e-4, 5.0e-4, 1.0e-4, 2.0e-3, 3.0e-4)

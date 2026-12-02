@@ -1179,6 +1179,18 @@ one fixture per error class it names, plus a pin on the fields it reads
 (`hasfield(InexactError, :args) && !hasfield(InexactError, :val)`), so that a
 Julia release moving a field is loud instead of a second silent relabelling.
 
+Rendering an error is failure-path code too, Julia's own included. On Julia
+1.12.4, Base's `nonsetable_type_hint_handler` evaluates `if ex.f ==
+setindex!`, which for a `missing` callee is `if missing`; `show_error_hints`
+catches the `TypeError` and logs it with `current_exceptions()`, and inside
+the `catch` of the `MethodError` being rendered that stack holds the
+`MethodError` itself, so the log renders it again, without end. Two red runs
+of API migration stage 2 hung for minutes in a message helper before the
+mechanism was found (the open `docs/todo.md` row holds the bare repro). A
+suite message helper renders inside its `catch` by construction, so an error
+whose rendering is not known to return is asserted by type
+(`@test_throws`), or bound in the `catch` and rendered after it.
+
 ## The kappa in `c eps kappa` is the condition number of the quantity COMPARED
 
 - A simple eigenvalue of a symplectic map with an (E3)-normalized eigenvector

@@ -1,0 +1,61 @@
+Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name
+Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32
+Machine description: a collision marker in a single-beam line is inert, counted, never an error
+Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name
+Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently
+Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files
+Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength
+Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name
+Machine description: a Lattice wraps a line and is accepted where the line is
+Machine description: the knob-root tripwire refuses a dependency outside the declared roots
+Machine description: the numeric-type tripwire follows the compile rule
+Machine description: lattice equality is structural and the record prints
+Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple
+Machine description: the shipped DBA lattice module builds an equal lattice when included twice
+Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one
+Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots
+Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name
+Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles
+Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds
+Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic
+Machine description: every registered element kind round-trips through the snapshot or is refused by name
+Machine description: every knob operator round-trips through the snapshot
+Machine description: the snapshot reader refuses by name
+Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime
+Machine description: the run artifact embeds the machine snapshot and reads it back
+Machine description: the task records the machine it was given, by spelling
+Machine description: with_overrides derives a lattice without touching the source
+Machine description: with_overrides refuses by name
+Machine description: the derived lattice's snapshot shows the overrides as placement data
+Machine description audit: a placement override on a hook or marker placement is refused by name on every route
+Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms
+Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written
+Machine description audit: a lattice whose observers have run is still equal to its pristine twin
+Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)
+Reference ramp: every misplacement and mismatch is refused by name
+Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before
+with_overrides reaches npart and charge on the physics form, and the derived scales follow
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels
+Machine composition: recursive inspection and overrides isolate one shared-cell occurrence
+Machine composition: saved records preserve BigFloat precision and registered containers
+Machine composition: saved container shapes are strict and unsaved cyclic data stays reflexive
+Machine composition: selected data preserves types independently of physics validity
+Machine composition: includes resolve forward references and report definition sources
+Machine composition: bulk saved data and split bundles retain the same values
+Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources
+Machine composition: saved weak-strong initialization preserves the original beam
+Machine composition: structural nesting reaches unchanged CPU tracking consumers
+Machine composition: saved-data mutations reach each artifact window
+Machine composition: admitted nested placements observe source override mutations
+Machine composition: structural nesting preserves available CUDA consumers
+Machine composition: differences and option effectiveness observe real output
+Machine composition: file differences fold aliases without installing knobs and errors retain sources
+Machine composition: complete-file data definitions compare their saved representation
+Machine composition: saved BigFloat values survive ambient arithmetic contexts
+Machine composition: concurrent saved optics keep task-local arithmetic settings
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity
+MAD-X source: immediate and deferred definitions, inheritance and native Julia
+Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it
+Element constructors: no construction route reassigns a stochastic stream id
+Element constructors: the raw crab spec is held to its schema at compile

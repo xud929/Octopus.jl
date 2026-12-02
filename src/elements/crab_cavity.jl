@@ -544,18 +544,19 @@ end
     end
 end
 
+# The spec's indexer reads what the compile reads (`ThinCrabCavity(spec)`): the
+# three harmonic tuples through `_declared_param`, an omitted one being its
+# declared default `()`, which the compile fills with zeros (`_harmonic_tuple`).
+# Until the stage-1 review (lead S3-1) it read them with a bare `param`, so a
+# raw spec the compile accepted threw a raw `KeyError` here.
 @inline function _spec_cavity_get(spec::ElementSpec{:thin_crab_cavity}, row::Integer, harmonic::Integer)
     N = _crab_spec_count(spec)
     (1 <= harmonic <= N) || throw(BoundsError(spec, (row, harmonic)))
-    if row == 1
-        return param(spec, :strengthX)[harmonic]
-    elseif row == 2
-        return param(spec, :strengthY)[harmonic]
-    elseif row == 3
-        return param(spec, :phase)[harmonic]
-    else
-        throw(BoundsError(spec, (row, harmonic)))
-    end
+    key = row == 1 ? :strengthX : row == 2 ? :strengthY : row == 3 ? :phase : nothing
+    key === nothing && throw(BoundsError(spec, (row, harmonic)))
+    values = _declared_param(spec, key)
+    isempty(values) && return zero(numeric_type(spec))
+    return values[harmonic]
 end
 
 # ---------------------------------------------------------------------------

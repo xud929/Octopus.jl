@@ -107,17 +107,38 @@ function (::Type{CrabDispersionSpec{T}})(; zeta1=zero(T), zeta2=zero(T),
     )
 end
 
+# The object conveniences of the three linear maps take some parameters from
+# their object; a flat keyword for one of them beside the object is a second
+# spelling of one value, refused by name as `Linear6DSpec(o1, o2)` refuses its
+# optics keywords and the keyword-optics consumers refuse flat keywords beside
+# `optics` (stage-1 review lead S1-1: the caller's keyword was spliced after the
+# object's and silently replaced it).
+function _refuse_object_keywords(who::AbstractString, object::AbstractString, determined::Tuple, kwargs)
+    clash = [k for k in keys(kwargs) if k in determined]
+    isempty(clash) || throw(ArgumentError(
+        "$(who) takes $(join(string.(determined), ", ")) from the $(object); $(join(string.(clash), ", ")) " *
+        "cannot be given beside it (give one form)"))
+    return nothing
+end
+const _CRAB_DISPERSION_OBJECT_KEYS = (:zeta1, :zeta2, :zeta3, :zeta4)
+
 """
     CrabDispersionSpec(d::CanonicalDispersion; kwargs...)
     CrabDispersionSpec{T}(d::CanonicalDispersion; kwargs...)
 
 The crab-dispersion factor `M_zeta` of a [`CanonicalDispersion`](@ref): the
 spec with `zeta1..zeta4 = d.zeta` (design docs/design/linear_optics.md D9).
+A `zeta1..zeta4` keyword beside `d` is refused by name (give one form); every
+other keyword passes to the keyword form.
 """
-CrabDispersionSpec(d::CanonicalDispersion{T}; kwargs...) where {T} =
-    CrabDispersionSpec(; zeta1=d.zeta[1], zeta2=d.zeta[2], zeta3=d.zeta[3], zeta4=d.zeta[4], kwargs...)
-(::Type{CrabDispersionSpec{T}})(d::CanonicalDispersion; kwargs...) where {T} =
-    CrabDispersionSpec{T}(; zeta1=d.zeta[1], zeta2=d.zeta[2], zeta3=d.zeta[3], zeta4=d.zeta[4], kwargs...)
+function CrabDispersionSpec(d::CanonicalDispersion{T}; kwargs...) where {T}
+    _refuse_object_keywords("CrabDispersionSpec(d)", "CanonicalDispersion", _CRAB_DISPERSION_OBJECT_KEYS, kwargs)
+    return CrabDispersionSpec(; zeta1=d.zeta[1], zeta2=d.zeta[2], zeta3=d.zeta[3], zeta4=d.zeta[4], kwargs...)
+end
+function (::Type{CrabDispersionSpec{T}})(d::CanonicalDispersion; kwargs...) where {T}
+    _refuse_object_keywords("CrabDispersionSpec{$(T)}(d)", "CanonicalDispersion", _CRAB_DISPERSION_OBJECT_KEYS, kwargs)
+    return CrabDispersionSpec{T}(; zeta1=d.zeta[1], zeta2=d.zeta[2], zeta3=d.zeta[3], zeta4=d.zeta[4], kwargs...)
+end
 
 # `T<:Number` rather than `T<:AbstractFloat`: a dual number is `<:Real` and a
 # truncated power series is `<:Number`, so the tighter bound refuses a parameter
@@ -222,18 +243,26 @@ function (::Type{MomentumDispersionSpec{T}})(; eta1=zero(T), eta2=zero(T),
     )
 end
 
+const _MOMENTUM_DISPERSION_OBJECT_KEYS = (:eta1, :eta2, :eta3, :eta4)
+
 """
     MomentumDispersionSpec(d::CanonicalDispersion; kwargs...)
     MomentumDispersionSpec{T}(d::CanonicalDispersion; kwargs...)
 
 The momentum-dispersion factor `M_eta` of a [`CanonicalDispersion`](@ref):
 the spec with `eta1..eta4 = d.eta`, the canonical eta (design
-docs/design/linear_optics.md D9).
+docs/design/linear_optics.md D9). An `eta1..eta4` keyword beside `d` is
+refused by name (give one form); every other keyword passes to the keyword
+form.
 """
-MomentumDispersionSpec(d::CanonicalDispersion{T}; kwargs...) where {T} =
-    MomentumDispersionSpec(; eta1=d.eta[1], eta2=d.eta[2], eta3=d.eta[3], eta4=d.eta[4], kwargs...)
-(::Type{MomentumDispersionSpec{T}})(d::CanonicalDispersion; kwargs...) where {T} =
-    MomentumDispersionSpec{T}(; eta1=d.eta[1], eta2=d.eta[2], eta3=d.eta[3], eta4=d.eta[4], kwargs...)
+function MomentumDispersionSpec(d::CanonicalDispersion{T}; kwargs...) where {T}
+    _refuse_object_keywords("MomentumDispersionSpec(d)", "CanonicalDispersion", _MOMENTUM_DISPERSION_OBJECT_KEYS, kwargs)
+    return MomentumDispersionSpec(; eta1=d.eta[1], eta2=d.eta[2], eta3=d.eta[3], eta4=d.eta[4], kwargs...)
+end
+function (::Type{MomentumDispersionSpec{T}})(d::CanonicalDispersion; kwargs...) where {T}
+    _refuse_object_keywords("MomentumDispersionSpec{$(T)}(d)", "CanonicalDispersion", _MOMENTUM_DISPERSION_OBJECT_KEYS, kwargs)
+    return MomentumDispersionSpec{T}(; eta1=d.eta[1], eta2=d.eta[2], eta3=d.eta[3], eta4=d.eta[4], kwargs...)
+end
 
 # `T<:Number` rather than `T<:AbstractFloat`: a dual number is `<:Real` and a
 # truncated power series is `<:Number`, so the tighter bound refuses a parameter
@@ -354,18 +383,26 @@ function (::Type{XYCouplingSpec{T}})(; r1=zero(T), r2=zero(T), r3=zero(T),
     )
 end
 
+const _XY_COUPLING_OBJECT_KEYS = (:r1, :r2, :r3, :r4, :mode)
+
 """
     XYCouplingSpec(t::EdwardsTengTwiss; kwargs...)
     XYCouplingSpec{T}(t::EdwardsTengTwiss; kwargs...)
 
 The transverse coupling factor `V_form(R)` of an [`EdwardsTengTwiss`](@ref):
 the spec with `r1..r4 = t.R` and `mode = XY_MODEA` for form 1, `XY_MODEB` for
-form 2 (design docs/design/linear_optics.md D2, D9).
+form 2 (design docs/design/linear_optics.md D2, D9). An `r1..r4` or `mode`
+keyword beside `t` is refused by name (give one form; the form chooses the
+mode); every other keyword passes to the keyword form.
 """
-XYCouplingSpec(t::EdwardsTengTwiss{T}; kwargs...) where {T} =
-    XYCouplingSpec(; r1=t.R[1], r2=t.R[2], r3=t.R[3], r4=t.R[4], mode=_coupling_mode(t), kwargs...)
-(::Type{XYCouplingSpec{T}})(t::EdwardsTengTwiss; kwargs...) where {T} =
-    XYCouplingSpec{T}(; r1=t.R[1], r2=t.R[2], r3=t.R[3], r4=t.R[4], mode=_coupling_mode(t), kwargs...)
+function XYCouplingSpec(t::EdwardsTengTwiss{T}; kwargs...) where {T}
+    _refuse_object_keywords("XYCouplingSpec(t)", "EdwardsTengTwiss", _XY_COUPLING_OBJECT_KEYS, kwargs)
+    return XYCouplingSpec(; r1=t.R[1], r2=t.R[2], r3=t.R[3], r4=t.R[4], mode=_coupling_mode(t), kwargs...)
+end
+function (::Type{XYCouplingSpec{T}})(t::EdwardsTengTwiss; kwargs...) where {T}
+    _refuse_object_keywords("XYCouplingSpec{$(T)}(t)", "EdwardsTengTwiss", _XY_COUPLING_OBJECT_KEYS, kwargs)
+    return XYCouplingSpec{T}(; r1=t.R[1], r2=t.R[2], r3=t.R[3], r4=t.R[4], mode=_coupling_mode(t), kwargs...)
+end
 
 # `T<:Number` rather than `T<:AbstractFloat`: a dual number is `<:Real` and a
 # truncated power series is `<:Number`, so the tighter bound refuses a parameter
@@ -436,7 +473,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = XYCouplingSpec(r1=0.01)
-    construction_help = "Friendly constructor: XYCouplingSpec{T}(; r1, r2, r3, r4, mode=XY_MODEA, tracking_method=Symplectic6DMap(), kwargs...), or XYCouplingSpec{T}(t::EdwardsTengTwiss; kwargs...) taking r1..r4 = t.R and mode from t.form (1 = XY_MODEA, 2 = XY_MODEB), the recommended form when the coupling comes from a LinearOptics point (XYCouplingSpec(o.twiss), design D15). Equivalent flexible form: ElementSpec{:xy_coupling}(; r1=r1, r2=r2, r3=r3, r4=r4, mode=mode, tracking_method=tracking_method, kwargs...). Extra keyword arguments are stored as metadata. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form XYCouplingSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor: XYCouplingSpec{T}(; r1, r2, r3, r4, mode=XY_MODEA, tracking_method=Symplectic6DMap(), kwargs...), or XYCouplingSpec{T}(t::EdwardsTengTwiss; kwargs...) taking r1..r4 = t.R and mode from t.form (1 = XY_MODEA, 2 = XY_MODEB) and refusing an r1..r4 or mode keyword beside t by name, the recommended form when the coupling comes from a LinearOptics point (XYCouplingSpec(o.twiss), design D15). Equivalent flexible form: ElementSpec{:xy_coupling}(; r1=r1, r2=r2, r3=r3, r4=r4, mode=mode, tracking_method=tracking_method, kwargs...). Extra keyword arguments are stored as metadata. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form XYCouplingSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 # Restored explicitly: defining an inner constructor above removes Julia's

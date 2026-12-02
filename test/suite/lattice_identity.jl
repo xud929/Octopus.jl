@@ -376,6 +376,26 @@ end
         (() -> Lattice("LI_RING"; line=ring), ("the line's own name",)),
         (() -> Lattice(; name="LI_RING", line=ring), ("the line's own name",)),
         (() -> Lattice(ring; name="LI_RING"), ("the line's own name",)),
+        # ... judged on the EFFECTIVE input: holes omitted and tuples and vectors
+        # flattened as BeamLine places children, the one child left being the
+        # same-named line (stage-2 review lead W5-1; RED on 9016ea1, the review's
+        # P1: six of the first six spellings here composed R/R/... silently).
+        (() -> Lattice("LI_RING", ring, nothing), ("the line's own name", "holes", "Lattice(line)")),
+        (() -> Lattice("LI_RING", (ring,)), ("the line's own name", "Lattice(BeamLine(\"LI_RING\", line))")),
+        (() -> Lattice("LI_RING", [ring]), ("the line's own name",)),
+        (() -> Lattice("LI_RING"; line=(ring,)), ("the line's own name",)),
+        (() -> Lattice((ring,); name="LI_RING"), ("the line's own name",)),
+        (() -> Lattice("LI_RING", (nothing, ring)), ("the line's own name",)),
+        (() -> Lattice("LI_RING", ring, ()), ("the line's own name",)),
+        (() -> Lattice("LI_RING", [[ring], nothing]), ("the line's own name",)),
+        # The two line parameters a composition computes from its children are
+        # refused as such, not with a build-and-adopt remedy that BeamLine itself
+        # refuses (stage-2 review lead W5-2; RED on 9016ea1, the review's P2).
+        (() -> Lattice("R", q; L=1.0), ("`L` is computed from the children", "cannot be set")),
+        (() -> Lattice("R", q; entries=()), ("`entries` is computed from the children", "cannot be set")),
+        # `eltype` is judged before any line is built, so it precedes the identity
+        # refusals (stage-2 review lead W5-3; RED on 9016ea1, the review's P8).
+        (() -> Lattice("LI_RING", ring; eltype=String), ("Lattice(\"LI_RING\"): `eltype`", "String")),
         # X11: today's checks on both routes, with today's texts.
         (() -> Lattice(ring; eltype=String), ("`eltype`", "String", "Number")),
         (() -> Lattice("R", q; eltype=String), ("`eltype`", "Number")),
@@ -390,6 +410,15 @@ end
     end
     # A deliberate same-name parent is spelled through BeamLine and composes.
     @test _li_paths(Lattice(BeamLine("LI_RING", ring)).line) == ["LI_RING/LI_RING/Q", "LI_RING/LI_RING/D"]
+    # The effective-input rule refuses nothing else: another name over the one
+    # line, and the same name over two children, compose as the table says.
+    @test _li_paths(Lattice("LI_OTHER", (ring, nothing)).line) == ["LI_OTHER/LI_RING/Q", "LI_OTHER/LI_RING/D"]
+    @test length(line_entries(Lattice("LI_RING", ring, q).line)) == 3
+    # W5-2: the bad remedy is gone, and the build-and-adopt remedy that stays is
+    # one BeamLine takes (while BeamLine itself refuses `L`).
+    @test !occursin("children...; L =", _li_msg(() -> Lattice("R", q; L=1.0)))
+    @test BeamLine("NAME", q; x_offset=1.0e-3) isa ElementSpec{:line}
+    @test occursin("cannot be set", _li_msg(() -> BeamLine("NAME", q; L=1.0)))
 end
 
 function _li_big(n)
@@ -415,6 +444,39 @@ end
         @test bb.omit <= 2.5 * max(bs.omit, 1)
         @test bb.line <= 2.5 * max(bs.line, 1)
     end
+end
+
+@testset "Composition holes: the positional BeamLine refuses the name and entries keywords it overwrote, and the keyword form builds as before" begin
+    # The positional form takes its name first and builds its entries from its
+    # children; a `name` or `entries` keyword was overwritten without a word, and
+    # `BeamLine("R"; entries = ...)`, which has no children, returned an EMPTY
+    # line named R (found at the pair's correction batch beside the F3 funnel).
+    # RED on 9016ea1: every refusal below was "ACCEPTED", the first one built
+    # with zero placements (the control just below measures that drop).
+    q, d = QuadrupoleSpec(; name="Q", L=0.2, k1=1.0), DriftSpec(; name="D", L=0.5)
+    ready = line_entries(BeamLine("LI_SRC", q, d))
+    dropped = try
+        length(line_entries(BeamLine("LI_KW"; entries=ready)))
+    catch
+        nothing
+    end
+    @test dropped === nothing          # unfixed: 0, the caller's two placements dropped
+    @test _li_misses(() -> BeamLine("LI_KW"; entries=ready),
+                     ("`entries` is the keyword form's argument", "BeamLine(; name = \"LI_KW\", entries = ...)",
+                      "positional children, BeamLine(\"LI_KW\", children...)", "not both")) == ""
+    @test _li_misses(() -> BeamLine("LI_KW", q, d; entries=ready), ("`entries`", "not both")) == ""
+    @test _li_misses(() -> BeamLine("LI_KW", q; name="LI_OTHER"),
+                     ("given twice", "name = \"LI_OTHER\"", "give it once, as the first argument")) == ""
+    @test _li_misses(() -> BeamLine("LI_KW", q; name="LI_KW"), ("given twice", "refused even when equal")) == ""
+    # The keyword-only form takes ready-made placements as before, their paths kept.
+    kw = BeamLine(; name="LI_KW", entries=ready)
+    @test line_name(kw) == "LI_KW" && _li_paths(kw) == ["LI_SRC/Q", "LI_SRC/D"]
+    # The positional form with any other keyword builds: a placement key of the
+    # whole line, and an undeclared key stored as descriptive metadata.
+    girder = BeamLine("LI_KW", q, d; x_offset=1.0e-5)
+    @test _li_paths(girder) == ["LI_KW/Q", "LI_KW/D"] && Octopus.params(girder)[:x_offset] == 1.0e-5
+    noted = BeamLine("LI_KW", q, d; li_kw_note="kept")
+    @test _li_paths(noted) == ["LI_KW/Q", "LI_KW/D"] && Octopus.params(noted)[:li_kw_note] == "kept"
 end
 
 @testset "Lattice identity: the name follows a renamed top line and the machine revalidates its keys" begin
@@ -562,6 +624,24 @@ end
         end
         @test _li_misses(() -> read_machine(path), ("[lattices.T]", "name = \"T\"")) == ""
     end
+    # The suffixed-root branch (stage-2 review lead W6-1). No writer emits it:
+    # the writer labels the top line first, so the root takes the plain id and a
+    # nested line of its name the `#2` suffix, carrying its name (the control).
+    nest = machine_toml(Machine(Lattice(BeamLine("LI_NEST", BeamLine("LI_NEST", q; x_offset=1.0e-5)))))
+    nested_header = "[lattices.LI_NEST.lines.\"LI_NEST#2\"]"
+    @test occursin("line = \"LI_NEST\"", nest) && occursin("[lattices.LI_NEST.lines.LI_NEST]", nest)
+    @test occursin(nested_header, nest) && occursin("name = \"LI_NEST\"", split(split(nest, nested_header)[end], "\n[")[1])
+    # A hand-written file can still give the root a suffixed id: without `name`
+    # it is refused with the add-name remedy, its header quoted as TOML needs it
+    # (an unquoted `#` starts a comment; RED on 9016ea1, the review's P3); with
+    # `name = "R"` it loads under its key, the paths the line's.
+    plain = machine_toml(Machine(Lattice(BeamLine("R", QuadrupoleSpec(; L=0.2, k1=1.0)))))
+    @test occursin("line = \"R\"", plain) && occursin("[lattices.R.lines.R]", plain)
+    hand = replace(plain, "line = \"R\"" => "line = \"R#2\"", "[lattices.R.lines.R]" => "[lattices.R.lines.\"R#2\"]")
+    @test _li_misses(() -> parse_machine(hand), ("top-level line \"R#2\"", "name = \"R\"", "[lattices.R.lines.\"R#2\"]")) == ""
+    named = replace(hand, "[lattices.R.lines.\"R#2\"]" => "[lattices.R.lines.\"R#2\"]\nname = \"R\"")
+    back = only(parse_machine(named).lattices)
+    @test back.name == "R" && _li_paths(back.line) == ["R/QUADRUPOLE"]
 end
 
 @testset "Lattice identity: the MAD-X translation emits and returns the adoption spelling" begin

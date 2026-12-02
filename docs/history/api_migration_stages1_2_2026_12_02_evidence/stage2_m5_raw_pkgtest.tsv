@@ -1,0 +1,17 @@
+LI_LAT	LI_INNER	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:241
+R	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+R	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+R	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+R	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+R	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+R	LI_G	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:275
+LI_RING	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:375
+LI_RING	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:376
+LI_RING	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:377
+LI_RING	LI_RING	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:378
+LI_P	LI_SHARED	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:446
+LI_Q	LI_SHARED	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:446
+LI_C4	LI_DBA	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:519
+LI_C4R	LI_DBA	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:519
+LI_SA	LI_DBA	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:519
+LI_SB	LI_DBA	/cfs/ad/dxu/Library/Julia/Octopus/test/suite/lattice_identity.jl:519

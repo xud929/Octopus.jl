@@ -1,0 +1,537 @@
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:85	ne	md6_REF	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:88	ne	md6_REF	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_REF	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_REF	L
+legacy.jl[Machine description: the reference particle derives its quantities once, takes presets and four energy spellings, and refuses by name]:6	ne	md6_SNAP	L
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:38	eq	T	T
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:40	eq	T	T
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:5	eq	T	T
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:45	eq	T	T
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:5	eq	T	T
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:53	eq	S	S
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:55	eq	R	R
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:56	eq	TOP	TOP
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:60	eq	U	U
+legacy.jl[Machine description: a typed element refuses a value wider than Float64 by name and keeps narrowing Float64 to Float32]:63	eq	V	V
+legacy.jl[Machine description: a collision marker in a single-beam line is inert, counted, never an error]:7	ne	md8_W0	L
+legacy.jl[Machine description: a collision marker in a single-beam line is inert, counted, never an error]:7	ne	md8_W1	L
+legacy.jl[Machine description: a collision marker in a single-beam line is inert, counted, never an error]:7	ne	md8_W2	L
+legacy.jl[Machine description: a collision marker in a single-beam line is inert, counted, never an error]:7	ne	md8_G1	T
+legacy.jl[Machine description: a collision marker in a single-beam line is inert, counted, never an error]:7	ne	md8_G0	T
+legacy.jl[Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name]:7	ne	md9_L	L
+legacy.jl[Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name]:7	ne	md9_S	S
+legacy.jl[Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name]:7	ne	md9_S	S
+legacy.jl[Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name]:7	ne	md9_T	S
+legacy.jl[Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name]:7	ne	md9_T	S
+legacy.jl[Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently]:11	ne	md8L	md8R
+legacy.jl[Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently]:49	ne	md8L	md8R
+legacy.jl[Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently]:11	ne	md8L	md8R
+legacy.jl[Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently]:62	ne	md8L	md8R
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	B	B
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	B	B
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:28	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:28	eq	B	B
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	B	B
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	B	B
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:7	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:45	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:45	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:47	eq	A	A
+legacy.jl[Machine description: read_lattice reads a one-lattice snapshot and read_machine assembles a machine from several files]:47	eq	B	B
+legacy.jl[Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength]:8	ne	md11_L	CELL
+legacy.jl[Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength]:8	ne	md11_L	CELL
+legacy.jl[Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength]:8	ne	md11_L	CELL
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2	L
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:45	ne	pmb2w	W
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2m	M
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2m	M
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2m	M
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: the snapshot coerces by the declared type, keeps the marker forms for untyped keys and old files, and refuses a value outside the class by name]:6	ne	pmb2k	K
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	DBA_RING	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	eq	B1	B1
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	eq	B2	B2
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:78	ne	T	<not a line>
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:81	ne	T	<not a line>
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:84	ne	T	<not a line>
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:85	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:91	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:91	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:95	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:96	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:101	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:102	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:103	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	T	P
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	T	P
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	T	P
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	T	P
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:7	ne	T	P
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:111	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:112	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:113	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:116	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:119	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:120	ne	T	DBA
+legacy.jl[Machine description: a Lattice wraps a line and is accepted where the line is]:122	ne	T	DBA
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:16	ne	T	L1
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:5	ne	T	L1
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:5	ne	T	L1
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:24	ne	T	L2
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:5	ne	T	L2
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:31	ne	T	L3
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:35	ne	T	L3
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:39	ne	T	L4
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:41	ne	T	L4
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:44	ne	T	L4
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:47	ne	T	L5
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:48	ne	T	L5
+legacy.jl[Machine description: the knob-root tripwire refuses a dependency outside the declared roots]:51	ne	T	G
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	eq	F64	F64
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:9	eq	F64	F64
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:17	eq	MIX	MIX
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:27	eq	F32	F32
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:31	eq	F32	F32
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:32	eq	F32	F32
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:33	ne	F32	B
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:45	eq	C	C
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	ne	F32	L
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:83	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:95	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:99	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:101	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:102	eq	TOP	TOP
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:107	eq	OVR	OVR
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:109	eq	OVR	OVR
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	eq	TYPED	TYPED
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:2	eq	G	G
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:126	eq	G	G
+legacy.jl[Machine description: the numeric-type tripwire follows the compile rule]:127	eq	G	G
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	B	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	ne	A	DBA
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	M	M
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	M	M
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	M	M
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	M	M
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	X	X
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	X	X
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	X	X
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	X	X
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	M	M
+legacy.jl[Machine description: lattice equality is structural and the record prints]:2	eq	K	K
+legacy.jl[Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple]:19	eq	G	G
+legacy.jl[Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple]:9	eq	G	G
+legacy.jl[Machine description: the wiring walker sees the knobs the compile resolves inside a nested spec or a NamedTuple]:23	eq	G	G
+/cfs/ad/dxu/Library/Julia/Octopus/examples/twiss_dispersion_dba_ring.jl:101	eq	DBA_RING	DBA_RING
+/cfs/ad/dxu/Library/Julia/Octopus/examples/twiss_dispersion_dba_ring.jl:101	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the shipped DBA lattice module builds an equal lattice when included twice]:49	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the shipped DBA lattice module builds an equal lattice when included twice]:49	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:4	eq	B1	B1
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:5	eq	B2	B2
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:4	eq	B1	B1
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:5	eq	B2	B2
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:5	eq	B2	B2
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:4	eq	B1	B1
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:4	eq	B1	B1
+legacy.jl[Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one]:4	ne	T	B1
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	ne	B1	L1
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	ne	B2	L2
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	ne	B3	L3
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	eq	A	A
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	eq	B	B
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	eq	X	X
+legacy.jl[Machine description: the machine-level knob-root tripwire refuses an undeclared shared root and overlapping roots]:4	eq	N	N
+legacy.jl[Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name]:4	ne	md3a_DBA	DBA
+legacy.jl[Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name]:4	ne	md3a_DBA2	DBA2
+legacy.jl[Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles]:5	eq	B1	B1
+legacy.jl[Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles]:5	eq	B2	B2
+legacy.jl[Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles]:5	eq	B3	B3
+legacy.jl[Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles]:5	eq	R1	R1
+legacy.jl[Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles]:5	eq	R2	R2
+/cfs/ad/dxu/Library/Julia/Octopus/examples/strong_strong_tracking.jl:400	eq	ESR	ESR
+/cfs/ad/dxu/Library/Julia/Octopus/examples/strong_strong_tracking.jl:401	eq	HSR	HSR
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:19	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:19	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:19	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:19	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:12	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:68	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:72	eq	K	K
+legacy.jl[Machine description: every registered element kind round-trips through the snapshot or is refused by name]:76	eq	K	K
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:15	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:17	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:9	eq	OPS	OPS
+legacy.jl[Machine description: every knob operator round-trips through the snapshot]:9	eq	OPS	OPS
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:18	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:5	eq	K	K
+legacy.jl[Machine description: the snapshot reader refuses by name]:92	eq	K	K
+legacy.jl[Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime]:2	eq	ESR	ESR
+legacy.jl[Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime]:2	eq	HSR	HSR
+legacy.jl[Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime]:2	eq	ESR	ESR
+legacy.jl[Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime]:2	eq	HSR	HSR
+legacy.jl[Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime]:2	eq	HSR	HSR
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_ART	ART
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_ART2	ART
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_ART	ART
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_ART	ART
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_ART	ART
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_B1	B1
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_B2	B2
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_B1	B1
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_B2	B2
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_TAB	TAB
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_TAB	TAB
+legacy.jl[Machine description: the run artifact embeds the machine snapshot and reads it back]:13	ne	md4c_WARN	WARN
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_SP1	md4c_R
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_SP1x	md4c_R
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_A	A
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_B	B
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_A	A2
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_R1	R1
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_R2	R2
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_O1	O1
+legacy.jl[Machine description: the task records the machine it was given, by spelling]:4	ne	md4c_O2	O2
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:15	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:15	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	ne	DBA_trim	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:70	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:6	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:15	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides derives a lattice without touching the source]:15	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides refuses by name]:5	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides refuses by name]:5	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides refuses by name]:5	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: with_overrides refuses by name]:5	ne	md5a_PLAIN	PLAIN
+legacy.jl[Machine description: with_overrides refuses by name]:62	ne	md5a_PLAIN	PLAIN
+legacy.jl[Machine description: with_overrides refuses by name]:5	ne	md5a_PLAIN	PLAIN
+legacy.jl[Machine description: with_overrides refuses by name]:5	ne	md5a_OTHER	OTHER
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:3	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:3	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:23	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:29	ne	md5a_OTHER	OTHER
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:31	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:34	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:38	eq	DBA_RING	DBA_RING
+legacy.jl[Machine description: the derived lattice's snapshot shows the overrides as placement data]:38	ne	md5a_OTHER	OTHER
+legacy.jl[Machine description audit: a placement override on a hook or marker placement is refused by name on every route]:34	eq	K	K
+legacy.jl[Machine description audit: a placement override on a hook or marker placement is refused by name on every route]:9	eq	K	K
+legacy.jl[Machine description audit: a placement override on a hook or marker placement is refused by name on every route]:9	eq	K	K
+legacy.jl[Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms]:9	ne	md5b_KA	A
+legacy.jl[Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms]:9	ne	md5b_KB	B
+legacy.jl[Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written]:37	eq	U	U
+legacy.jl[Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written]:11	eq	U	U
+legacy.jl[Machine description audit: an undeclared placement override key is refused by name where the spec route refuses it and is never written]:11	eq	U	U
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:12	ne	md5c_EQ	EQ
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:12	ne	md5c_EQ	EQ
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:12	ne	md5c_EQ	EQ
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:12	ne	md5c_EQ	EQ
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:29	ne	md5c_EQT	EQT
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:29	ne	md5c_EQT	EQT
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:29	ne	md5c_EQT	EQT
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:29	ne	md5c_EQT	EQT
+legacy.jl[Machine description audit: a lattice whose observers have run is still equal to its pristine twin]:29	ne	md5c_EQT	EQT
+legacy.jl[Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)]:2	eq	mdc1	mdc1
+legacy.jl[Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)]:2	eq	mdc1f	mdc1f
+legacy.jl[Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)]:2	eq	mdc1z	mdc1z
+legacy.jl[Reference ramp: every misplacement and mismatch is refused by name]:2	eq	mdc2m	mdc2m
+legacy.jl[Reference ramp: every misplacement and mismatch is refused by name]:58	eq	mdc2r	mdc2r
+legacy.jl[Reference ramp: every misplacement and mismatch is refused by name]:59	eq	mdc2r	mdc2r
+legacy.jl[Reference ramp: every misplacement and mismatch is refused by name]:69	eq	mdc2ok	mdc2ok
+legacy.jl[Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions]:2	eq	mdc3	mdc3
+legacy.jl[Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions]:2	eq	mdc3	mdc3
+legacy.jl[Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions]:2	eq	mdc3	mdc3
+legacy.jl[Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions]:2	eq	mdc3	mdc3
+strong_beam_scales.jl[def _sbs_lattice]:1	eq	L	L
+strong_beam_scales.jl[The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before]:2	eq	L	L
+strong_beam_scales.jl[def _sbs_lattice]:1	eq	L	L
+strong_beam_scales.jl[with_overrides reaches npart and charge on the physics form, and the derived scales follow]:2	eq	L	L
+strong_beam_scales.jl[def _sbs_lattice]:1	eq	L	L
+strong_beam_scales.jl[The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels]:24	eq	L	L
+strong_beam_scales.jl[def _sbs_lattice]:1	eq	L	L
+strong_beam_scales.jl[def _sbs_lattice]:1	eq	L	L
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: recursive inspection and overrides isolate one shared-cell occurrence]:2	eq	RING	RING
+machine_composition.jl[Machine composition: recursive inspection and overrides isolate one shared-cell occurrence]:2	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: saved records preserve BigFloat precision and registered containers]:10	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: selected data preserves types independently of physics validity]:18	eq	RING	RING
+machine_composition.jl[Machine composition: selected data preserves types independently of physics validity]:35	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: includes resolve forward references and report definition sources]:8	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: bulk saved data and split bundles retain the same values]:8	eq	RING	RING
+machine_composition.jl[Machine composition: bulk saved data and split bundles retain the same values]:8	eq	RING	RING
+machine_composition.jl[Machine composition: bulk saved data and split bundles retain the same values]:8	eq	RING	RING
+machine_composition.jl[Machine composition: bulk saved data and split bundles retain the same values]:16	eq	RING	RING
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:2	eq	RING	RING
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:2	eq	RING	RING
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:2	eq	A	A
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:2	eq	B	B
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:12	eq	A	A
+machine_composition.jl[Machine composition: literal ref suffixes remain unique and mixed-version readers retain sources]:12	eq	B	B
+machine_composition.jl[Machine composition: saved weak-strong initialization preserves the original beam]:2	eq	HSR	HSR
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: structural nesting reaches unchanged CPU tracking consumers]:2	eq	RING	RING
+machine_composition.jl[Machine composition: structural nesting reaches unchanged CPU tracking consumers]:2	eq	OBSERVED	OBSERVED
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: saved-data mutations reach each artifact window]:15	eq	RING	RING
+machine_composition.jl[Machine composition: saved-data mutations reach each artifact window]:16	eq	RING	RING
+machine_composition.jl[Machine composition: saved-data mutations reach each artifact window]:17	eq	RING	RING
+machine_composition.jl[Machine composition: saved-data mutations reach each artifact window]:18	eq	RING	RING
+machine_composition.jl[Machine composition: saved-data mutations reach each artifact window]:19	eq	RING	RING
+machine_composition.jl[Machine composition: admitted nested placements observe source override mutations]:2	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[Machine composition: differences and option effectiveness observe real output]:2	eq	RING	RING
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:2	eq	A	A
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:2	eq	B	B
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:12	eq	A	A
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:12	eq	B	B
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:23	eq	A	A
+machine_composition.jl[Machine composition: complete-file data definitions compare their saved representation]:23	eq	B	B
+machine_composition.jl[Machine composition: saved BigFloat values survive ambient arithmetic contexts]:2	eq	R	R
+machine_composition.jl[Machine composition: saved BigFloat values survive ambient arithmetic contexts]:11	eq	R	R
+machine_composition.jl[Machine composition: saved BigFloat values survive ambient arithmetic contexts]:20	eq	R	R
+machine_composition.jl[def _mdc_fixture]:10	eq	RING	RING
+machine_composition.jl[Machine composition: concurrent saved optics keep task-local arithmetic settings]:12	eq	RING	RING
+machine_composition.jl[Machine composition: concurrent saved optics keep task-local arithmetic settings]:12	eq	RING	RING
+machine_composition.jl[Machine composition: concurrent saved optics keep task-local arithmetic settings]:12	eq	RING	RING
+machine_composition.jl[Machine composition: concurrent saved optics keep task-local arithmetic settings]:12	eq	RING	RING
+madx_geometry.jl[MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity]:2	ne	live_geometry	live_assembly
+madx_geometry.jl[MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity]:2	ne	second_geometry	other
+madx_translator.jl[MAD-X source: immediate and deferred definitions, inheritance and native Julia]:17	eq	ring	ring
+madx_translator.jl[MAD-X source: immediate and deferred definitions, inheritance and native Julia]:34	eq	ring	ring
+element_constructors.jl[Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it]:82	eq	EC_CRAB	EC_CRAB
+element_constructors.jl[Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it]:84	eq	EC_CRAB	EC_CRAB
+element_constructors.jl[Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it]:88	eq	EC_CRAB	EC_CRAB
+element_constructors.jl[Element constructors: no construction route reassigns a stochastic stream id]:72	eq	EC_RULES	EC_RULES
+element_constructors.jl[Element constructors: no construction route reassigns a stochastic stream id]:74	eq	EC_RULES	EC_RULES
+element_constructors.jl[Element constructors: no construction route reassigns a stochastic stream id]:77	eq	EC_RULES	EC_RULES
+element_constructors.jl[Element constructors: the raw crab spec is held to its schema at compile]:52	eq	EC_RAW	EC_RAW
+element_constructors.jl[Element constructors: the raw crab spec is held to its schema at compile]:56	eq	EC_RAW	EC_RAW

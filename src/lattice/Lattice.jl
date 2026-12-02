@@ -322,12 +322,16 @@ Refused by name, each with its remedy: no name and anything but one `BeamLine`
 names, even equal; positional children together with `line =`; another
 `Lattice` or a `Machine` as an input or a child (use `.line`); a construction
 keyword on an adopting spelling; an unknown option; a line parameter such as
-`x_offset` or `numeric_type` (build the line with it and adopt it); an empty
-name, given or adopted; a `Symbol` name or a second positional string; and an
-explicit name equal to the name of a single input line (`Lattice("R", L)` with
-`line_name(L) == "R"`, the adoption idiom before stage 2, which composing would
-silently turn into paths `R/R/...`): adopt it, `Lattice(L)`, or spell a
-deliberate parent of the same name `Lattice(BeamLine("R", L))`. Still refused,
+`x_offset` or `numeric_type` (build the line with it and adopt it), and `L` or
+`entries`, which a composition computes from its children and nothing sets; an
+empty name, given or adopted; a `Symbol` name or a second positional string;
+and an explicit name equal to the name of a single input line (`Lattice("R", L)`
+with `line_name(L) == "R"`, the adoption idiom before stage 2, which composing
+would silently turn into paths `R/R/...`): adopt it, `Lattice(L)`, or spell a
+deliberate parent of the same name `Lattice(BeamLine("R", L))`. That rule reads
+the effective input, the children `BeamLine` would place (holes omitted, tuples
+and vectors flattened), so `Lattice("R", L, nothing)`, `Lattice("R", (L,))` and
+`Lattice("R"; line = [L])` are refused alike. Still refused,
 as before stage 2: an `eltype` that is not a concrete `Number` type (`Number`
 and `Real` are abstract, and every element must share ONE type); an empty or
 malformed `knob_root` (a segment that is not an identifier, a reserved constant
@@ -412,6 +416,12 @@ _refuse_record_child(lattice::Lattice, who::AbstractString) = throw(ArgumentErro
 # `BeamLine` the composing spellings forward (stage 5 adds `beam` to the first).
 const _LATTICE_OPTIONS = (:reference, :knob_root, :eltype)
 const _LATTICE_BUILD_OPTIONS = (:expand, :tags)
+# The line parameters a composition computes from its children, which no
+# spelling sets: `L` (derived; `BeamLine` refuses a supplied one,
+# `_reject_line_length`) and `entries` (the placements themselves). Every
+# other line parameter is refused with the build-and-adopt remedy, which
+# `BeamLine` takes (stage-2 review lead W5-2).
+const _LATTICE_COMPUTED_LINE_PARAMS = (:L, :entries)
 struct _LatticeUnset end
 const _LATTICE_UNSET = _LatticeUnset()
 
@@ -454,11 +464,16 @@ function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET,
     # 3. The options: the lattice's own, then the construction keywords; any
     # other key is refused by name, a line parameter with the build-and-adopt remedy.
     build = _lattice_build_options(kwargs, who)
+    # `eltype` is judged before any line is built, under the name the spelling
+    # gives or the one line it adopts (stage-2 review lead W5-3: it was judged
+    # after the build, so an identity refusal took precedence).
+    _lattice_check_eltype_option(eltype, explicit === nothing && length(inputs) == 1 &&
+                                         only(inputs) isa ElementSpec{:line} ?
+                                         "Lattice($(repr(line_name(only(inputs)))))" : who)
     # 4. Adopt or compose the top line.
     top = explicit === nothing ? _lattice_adopted_line(inputs, build) :
           _lattice_composed_line(explicit, inputs, build)
     # 5. Today's checks, unchanged, under the resolved name.
-    _lattice_check_eltype_option(eltype, "Lattice($(repr(line_name(top))))")
     roots = _lattice_knob_roots(knob_root)
     _lattice_check_eltype(top, eltype)
     _lattice_check_knob_roots(top, roots)
@@ -471,6 +486,11 @@ function _lattice_build_options(kwargs, who::AbstractString)
     for (key, value) in pairs(kwargs)
         if key in _LATTICE_BUILD_OPTIONS
             push!(build, key => value)
+        elseif key in _LATTICE_COMPUTED_LINE_PARAMS
+            throw(ArgumentError(
+                "$(who): `$(key)` is computed from the children (the line's " *
+                (key === :L ? "length, the sum of its contents' lengths" : "placements, one per child") *
+                ") and cannot be set on a lattice or on its line: remove it; to change it, change the children"))
         elseif haskey(element_meta(:line).parameters, key)
             throw(ArgumentError(
                 "$(who): `$(key)` is a parameter of the top line, not a lattice option: build the line " *
@@ -544,18 +564,54 @@ end
 # Rows C1-C10: an explicit name composes a NEW top line through `BeamLine`,
 # which normalizes the holes and keeps every input line untouched. The one
 # spelling refused (coordinator ruling 1): the name of a single input line,
-# today's adoption idiom, which would double every path to R/R/...
+# today's adoption idiom, which would double every path to R/R/... It is
+# judged on the EFFECTIVE input, the children `BeamLine` would place (holes
+# omitted, tuples and vectors flattened): `Lattice("R", L, nothing)` and
+# `Lattice("R", (L,))` author what `Lattice("R", L)` authors (stage-2 review
+# lead W5-1; they composed R/R/... while the bare spelling was refused).
 function _lattice_composed_line(explicit::String, inputs, build)
     isempty(explicit) && throw(ArgumentError(
         "Lattice(\"\"): an empty name; a lattice's name is its top line's name, the machine key and " *
         "the snapshot table, and cannot be empty"))
-    if length(inputs) == 1 && only(inputs) isa ElementSpec{:line} && line_name(only(inputs)) == explicit
+    sole = _lattice_sole_child(inputs)
+    if sole isa ElementSpec{:line} && line_name(sole) == explicit
+        plain = length(inputs) == 1 && only(inputs) === sole
         throw(ArgumentError(
-            "Lattice($(repr(explicit)), line): the name $(repr(explicit)) is the line's own name. Adopt " *
-            "the line with Lattice(line) (its paths stay $(explicit)/...), or spell a deliberate parent " *
-            "of the same name Lattice(BeamLine($(repr(explicit)), line)) (paths $(explicit)/$(explicit)/...)"))
+            "Lattice($(repr(explicit)), line): the name $(repr(explicit)) is the line's own name" *
+            (plain ? "" : " (the input places that one line once its holes are omitted and its tuples " *
+                          "and vectors flattened, as BeamLine places children)") *
+            ". Adopt the line with Lattice(line) (its paths stay $(explicit)/...), or spell a deliberate " *
+            "parent of the same name Lattice(BeamLine($(repr(explicit)), line)) (paths " *
+            "$(explicit)/$(explicit)/...)"))
     end
     return BeamLine(explicit, inputs...; build...)
+end
+
+# The one child a composition's input places, or `nothing` when it places none
+# or several: `nothing` holes are skipped and tuples and vectors flattened as
+# `BeamLine`'s child appender does (`_append_line_child!`). The walk stops at
+# the second child found, so a long input costs two visits, and it does not
+# specialize on the input's tuple type (the large-lattice rule).
+function _lattice_sole_child(inputs)
+    n, sole = _lattice_count_children(inputs, 0, nothing)
+    return n == 1 ? sole : nothing
+end
+Base.@nospecializeinfer function _lattice_count_children(@nospecialize(x), n::Int, @nospecialize(sole))
+    x === nothing && return (n, sole)
+    if x isa Tuple
+        for i in 1:length(x)
+            n, sole = _lattice_count_children(getfield(x, i), n, sole)
+            n > 1 && break
+        end
+        return (n, sole)
+    elseif x isa AbstractVector
+        for y in x
+            n, sole = _lattice_count_children(y, n, sole)
+            n > 1 && break
+        end
+        return (n, sole)
+    end
+    return (n + 1, x)
 end
 
 """
