@@ -105,6 +105,16 @@ struct ReferenceRamp <: AbstractBeamAction
     start_turn::Int64
     name::String
     companions::Tuple{Vararg{NamedTuple{(:knob, :program, :digest),Tuple{Symbol,Vector{Float64},String}}}}
+    # Scratch of the PREPARED route (API migration stage 6, ruling 37; the
+    # pair-5+6 correction batch, review lead R6-1): the knob epoch read just
+    # BEFORE and just AFTER the ramp's own assignments at its last run
+    # (`apply_action!`), so the turn loop can tell the ramp's own epoch moves
+    # from every other move wherever the hook that made it runs -- a task-level
+    # action, an observer, or a line-placed action that runs INSIDE the same
+    # plan before the ramp (`_execute_tracking_task!`, src/tasks/Tasks.jl).
+    # Not part of the ramp's identity: excluded from `==`, `hash` and the
+    # snapshot (the ramp is written by its option schema).
+    epochs::Base.RefValue{Tuple{UInt64,UInt64}}
 end
 
 function ReferenceRamp(program::AbstractVector{<:Real}; reference, start_turn::Integer=0,
@@ -154,7 +164,7 @@ function ReferenceRamp(program::AbstractVector{<:Real}; reference, start_turn::I
         push!(comps, (knob=path, program=cvals, digest=_toml_digest(cvals)))
     end
     return ReferenceRamp(values, _toml_digest(values), reference, knob, Int64(start_turn),
-                         String(name), Tuple(comps))
+                         String(name), Tuple(comps), Ref((UInt64(0), UInt64(0))))
 end
 
 Base.:(==)(a::ReferenceRamp, b::ReferenceRamp) =
@@ -342,6 +352,12 @@ function _ramp_rescale!(rep, rho::Float64)
 end
 
 function apply_action!(ramp::ReferenceRamp, ctx::TrackingContext, rep)
+    # The epoch before the ramp's own assignments: the prepared route's turn
+    # loop compares it with the epoch it settled on after the previous run,
+    # so a knob move made by another hook INSIDE this turn's plan is seen
+    # (review lead R6-1 of the stage-6 review); the mark after closes the
+    # ramp's own moves. Two Ref reads and one write per turn, no allocation.
+    before = knob_epoch()
     next = ctx.turn + 1
     target = _ramp_knob_value(ramp.reference, _ramp_energy(ramp, next))
     current = Float64(knob_value(ramp.knob))
@@ -356,6 +372,7 @@ function apply_action!(ramp::ReferenceRamp, ctx::TrackingContext, rep)
         v = c.program[i]
         v == Float64(knob_value(c.knob)) || set_knob!(c.knob, v)
     end
+    ramp.epochs[] = (before, knob_epoch())
     return nothing
 end
 
@@ -707,11 +724,17 @@ end
     _prepared_entries_stale(task::TrackingTask, settled_epoch::UInt64) -> Bool
 
 The per-turn stale test of the PREPARED route (API migration stage 6, ruling
-37): the knob epoch moved since the previous turn's plan ran -- after the
-ramp's own assignments, so only a foreign `set_knob!` (a user hook at the
-turn's start) counts -- or a spec parameter was mutated in place (the spec
-epoch); the knob-dependence test of `_runtime_entries_stale` would fire on
-every step the ramp itself took.
+37), read at the turn's top: the knob epoch moved since `settled_epoch`, the
+mark the ramp left right after its own assignments at the end of the previous
+turn (`ramp.epochs`, `apply_action!`), so a foreign `set_knob!` by a task-level
+action at this turn's start or by an observer after the previous plan counts
+and the ramp's own steps do not; or a spec parameter was mutated in place (the
+spec epoch). A foreign move made INSIDE a plan, by a line-placed action that
+runs before the ramp's segment, is detected by the turn loop from the ramp's
+mark BEFORE its assignments and recompiles at the next turn's top
+(`_execute_tracking_task!`, src/tasks/Tasks.jl; review lead R6-1). The
+knob-dependence test of `_runtime_entries_stale` would fire on every step the
+ramp itself took.
 """
 function _prepared_entries_stale(task::TrackingTask, settled_epoch::UInt64)
     cached = task.runtime_entries_cache[]

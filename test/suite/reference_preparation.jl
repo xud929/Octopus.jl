@@ -238,6 +238,50 @@ end
     @test compile((acc, DriftSpec(L=1.0), ThinRFCavitySpec(1.3e9; voltage=1.0e5, reference=ReferenceParticle(:proton; E0=g1 * PMASS_EV)))) == "ACCEPTED"
     @test compile((acc, DriftSpec(L=1.0), ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=ReferenceParticle(:proton; E0=g1 * PMASS_EV)))) == "ACCEPTED"
     @test occursin("accelerating cavity", compile((acc, DriftSpec(L=1.0), acc)))
+    # (d) review lead R6-4 (the pair-5+6 correction batch): a physical-input ACCELERATING cavity downstream of
+    #     an accelerating cavity is re-prepared from the preceding exit reference by the ordered walk (the
+    #     design's "a downstream operation uses the preceding exit reference"), as a physical-input ring
+    #     cavity was: it compiles as the literal-exit twin bit for bit and the chain composes (measured
+    #     before the fix: refused, "it declares gamma0 = 2.664472308367128" -- the beam's entry gamma --
+    #     "Renormalize the cavity to the local reference")
+    exit_ref = ReferenceParticle(:proton; E0=g1 * PMASS_EV)
+    phys_acc = ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8)
+    function cavities_of(task)
+        out = Any[]
+        for e in task.runtime_entries_cache[][1]
+            e isa Octopus.PhysicsEntry && _rp_collect_cavities!(out, e.element)
+        end
+        return out
+    end
+    task_p = TrackingTask((acc, DriftSpec(L=1.0), phys_acc); policy=_RP_CPU, loss_report=false)
+    bP = _rp_beam(Float64, entry)
+    mP = _rp_msg(() -> execute!(task_p, bP; turns=1))
+    @test mP == "ACCEPTED"
+    if mP == "ACCEPTED"
+        twin = TrackingTask((acc, DriftSpec(L=1.0), ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=exit_ref)); policy=_RP_CPU, loss_report=false)
+        bT = _rp_beam(Float64, entry)
+        execute!(twin, bT; turns=1)
+        second = compile_runtime(phys_acc; reference=exit_ref)
+        @test _rp_arrays(bP) == _rp_arrays(bT) && all(all(isfinite, a) for a in _rp_arrays(bP))
+        @test bP.reference.E0 == bT.reference.E0 == second.gamma1 * PMASS_EV && bP.construction_reference === entry
+        cp, ct = cavities_of(task_p), cavities_of(twin)
+        @test length(cp) == 2 && _rp_fieldequal(cp[2], ct[2]) && _rp_fieldequal(cp[2], second) && cp[2].gamma0 === second.gamma0
+        @test _rp_fieldequal(cp[1], compile_runtime(acc))
+    end
+    # a physical-input ring cavity downstream, the case that held already (the control), and the physical-input
+    # accelerating cavity FIRST compiles at the beam's entry reference, which is the chain's start
+    @test _rp_msg(() -> execute!(TrackingTask((acc, DriftSpec(L=1.0), ThinRFCavitySpec(1.3e9; voltage=1.0e5)); policy=_RP_CPU, loss_report=false), _rp_beam(Float64, entry); turns=1)) == "ACCEPTED"
+    bF = _rp_beam(Float64, entry)
+    @test _rp_msg(() -> execute!(TrackingTask((phys_acc, DriftSpec(L=1.0), ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=exit_ref)); policy=_RP_CPU, loss_report=false), bF; turns=1)) == "ACCEPTED"
+    @test bF.reference.E0 == second.gamma1 * PMASS_EV
+    # the chain validator's remedy names the physical-input form when the broken cavity is one (the message
+    # helper, both readings)
+    mphys = Octopus._reference_chain_break_message(:accelerating, 1.0, 2, 2, 2.664472308367128, 2.771051200701813, 0.0, true)
+    mlit = Octopus._reference_chain_break_message(:ring, 1.0, 2, 2, 2.664472308367128, 2.771051200701813, 0.0, false)
+    @test occursin("cavity reference chain broken at the accelerating cavity at s = 1.0", mphys) &&
+          occursin("physical-input form", mphys) && occursin("reference in scope", mphys) && !occursin("Renormalize", mphys)
+    @test occursin("cavity reference chain broken at the ring cavity at s = 1.0", mlit) && occursin("Renormalize the cavity", mlit) &&
+          !occursin("physical-input", mlit)
 end
 
 @testset "Reference preparation: the snapshot round trip of a voltage-built cavity reproduces its compiled element, the typed Float32 form and the knob-built reference included" begin
@@ -249,7 +293,18 @@ end
              ThinRFCavitySpec{Float32}(400.0e6; voltage=2.0e5, reference=refk, phase_noise=WhiteNoise(1.0f-5; rng_id=61031)),
              ThinAcceleratingCavitySpec{Float32}(1.3e9; voltage=1.0e8, reference=ref),
              ThinRFCavitySpec(400.0e6; voltage=2.0e5, phase=0.1),
-             ThinRFCavitySpec(400.0e6; strength=1.0e-3, beta0=ref.beta0, gamma0=ref.gamma0))
+             ThinRFCavitySpec(400.0e6; strength=1.0e-3, beta0=ref.beta0, gamma0=ref.gamma0),
+             # Review lead R6-2 (the pair-5+6 correction batch): the inputs given in Float32 -- the untyped
+             # all-Float32 call (a Float64 element deriving in Float32) and the typed {Float32} form with
+             # Float32 inputs -- round-trip at their own precision through the codec's typed-value form, so
+             # the read-back element compiles bit for bit (measured before the fix: strength
+             # 3.636384917626856e-6 compiled, 3.6363847953249566e-6 read back, the inputs read as Float64)
+             ThinRFCavitySpec(197.0f6; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV), phase=0.3f0),
+             ThinRFCavitySpec{Float32}(400.8f6; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV)),
+             # (the accelerating kind on the same Float32 pair: an all-Float32 accelerating cavity at gamma 2.66 is
+             # refused at construction by `_check_reference_pair`, residual one Float32 eps -- pre-existing, noted)
+             ThinAcceleratingCavitySpec{Float32}(1.3f9; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV)),
+             ThinRFCavitySpec(197.0f6; voltage=1.0f6, e0=275.0e9, mc2=Float32(PMASS_EV)))
     for (i, spec) in enumerate(specs)
         knobbed = Octopus._has_knob_parameters(spec)
         T = numeric_type(spec)
@@ -270,6 +325,33 @@ end
     text = machine_toml(Machine(Lattice(BeamLine("RP6DT", specs[2]); eltype=Float32)))
     @test occursin("voltage = 200000.0", text) && occursin("e0 = 2.5e9", text) && occursin("mc2 = ", text) &&
           occursin("charge = 1.0", text) && !occursin("beta0 = ", text) && !occursin("strength = ", text)
+    @test !occursin("{ type = \"Float", text)       # Float64 inputs print as plain floats, as before (R6-2)
+    # a Float32 input is written in the typed-value form and nothing else of the table changes
+    text32 = machine_toml(Machine(Lattice(BeamLine("RP6DU", specs[7]))))
+    @test occursin("voltage = { type = \"Float32\", value = 1.0e6 }", text32) &&
+          occursin("e0 = { type = \"Float32\", value = $(Float64(275.0f9)) }", text32) &&
+          occursin("mc2 = { type = \"Float32\", value = $(Float64(Float32(PMASS_EV))) }", text32) &&
+          occursin("charge = 1\n", text32)
+    # ... and so are the untyped element's other Float32 literals, which the Float64 element's reader would
+    # otherwise widen (they decide the rounding allowance of the Float32-derived pair, `_rf_stored_unit`)
+    @test occursin("frequency = { type = \"Float32\", value = 1.97e8 }", text32) &&
+          occursin("phase = { type = \"Float32\", value = 0.30000001192092896 }", text32) &&
+          occursin("L = { type = \"Float32\", value = 0.0 }", text32)
+    # the mixed spelling (specs[10]): the one Float64 input stays plain beside the typed ones, and the
+    # constructor's Float64 frequency prints plain
+    textm = machine_toml(Machine(Lattice(BeamLine("RP6DM", specs[10]))))
+    @test occursin("e0 = 2.75e11\n", textm) && occursin("voltage = { type = \"Float32\"", textm) && occursin("frequency = 1.97e8\n", textm)
+    # the typed {Float32} form with Float32 inputs (specs[8]) in a Float32 lattice: the inputs typed (the reader's
+    # rule for them is Float64), the other floats plain (the element's own type recovers them)
+    text8 = machine_toml(Machine(Lattice(BeamLine("RP6DF", specs[8]); eltype=Float32)))
+    @test occursin("voltage = { type = \"Float32\", value = 1.0e6 }", text8) && occursin("frequency = 4.008e8\n", text8) &&
+          occursin("numeric_type = \"Float32\"", text8)
+    # a typed-value form naming a non-float type, or carrying a non-number, is refused by name; on an ordinary key
+    # it reads back in the type it names
+    @test occursin("typed-value form", _rp_msg(() -> parse_machine(replace(text32, "{ type = \"Float32\", value = 1.0e6 }" => "{ type = \"Int\", value = 1 }"))))
+    @test occursin("typed-value form", _rp_msg(() -> parse_machine(replace(text32, "{ type = \"Float32\", value = 1.0e6 }" => "{ type = \"Float32\", value = \"x\" }"))))
+    pu = params(_rp_read_cavity(Lattice(BeamLine("RP6DP", specs[7]))))
+    @test pu[:phase] === 0.3f0 && pu[:frequency] === 197.0f6 && pu[:L] === 0.0f0 && pu[:voltage] === 1.0f6
 end
 
 @testset "Reference preparation: the ramp's run check reads the voltage route's stored input, prepares a physical-input cavity from the program's record on the prepared route, and refuses it by name on the recompile route" begin
@@ -527,6 +609,42 @@ Octopus.apply_action!(a::_RpFailAtTurn, ctx, rep) =
         execute!(t6, b5; turns=1)
         r7 = read(TaskOutput(p5), :beam_references)
         @test r7.slot == [3] && r7.completed == [1] && r7.source == ["beam"]
+        # (g) review lead R6-3 (the pair-5+6 correction batch): a row torn by a crash between its first and last
+        #     column write -- simulated by extending `slot` alone, the cursor untouched -- is hidden by the
+        #     reader, TRUNCATED by the next window's writer (which appends at the cursor, not after the on-disk
+        #     length) and never returned; measured before the fix: the continued window appended after the
+        #     torn row and the whole group read "cannot convert NULL to string"
+        p8 = joinpath(dir, "torn_row.h5")
+        t8 = TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, artifact=RunArtifact(p8; append=true))
+        b8 = _rp_beam(Float64, ref)
+        execute!(t8, b8; turns=1)
+        Octopus.HDF5.h5open(p8, "r+") do f
+            d = f["beam_references"]["slot"]
+            Octopus.HDF5.set_extent_dims(d, (2,)); d[2] = Int64(99)
+        end
+        r8 = read(TaskOutput(p8), :beam_references)
+        @test r8.slot == [1] && read(TaskOutput(p8))["beam_references"].rows_on_disk == 2
+        execute!(TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, artifact=RunArtifact(p8; append=true)), b8; turns=1)
+        r9 = read(TaskOutput(p8), :beam_references)
+        @test r9.slot == [1, 2] && r9.beam == [1, 1] && r9.source == ["beam", "beam"] && r9.completed == [1, 1] &&
+              !(99 in r9.slot) && read(TaskOutput(p8))["beam_references"].rows_on_disk == 2
+        # a torn STRING column (extended, its new element never written) is read past by the reader before any
+        # continuation, and truncated by the next window's writer like any torn tail
+        Octopus.HDF5.h5open(p8, "r+") do f
+            Octopus.HDF5.set_extent_dims(f["beam_references"]["source"], (3,))
+        end
+        r10 = read(TaskOutput(p8), :beam_references)
+        @test r10.slot == [1, 2] && r10.source == ["beam", "beam"]
+        execute!(TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, artifact=RunArtifact(p8; append=true)), b8; turns=1)
+        r11 = read(TaskOutput(p8), :beam_references)
+        @test r11.slot == [1, 2, 3] && r11.source == ["beam", "beam", "beam"] && r11.completed == [1, 1, 1] &&
+              read(TaskOutput(p8))["beam_references"].rows_on_disk == 3
+        # a cursor claiming rows the columns do not hold is refused by name at the next window (torn the other way)
+        Octopus.HDF5.h5open(p8, "r+") do f
+            Octopus._ra_set_attr!(f["beam_references"], "rows_valid", Int64(7))
+        end
+        m8 = _rp_msg(() -> execute!(TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, artifact=RunArtifact(p8; append=true)), b8; turns=1))
+        @test occursin("beam_references", m8) && occursin("torn", m8) && occursin("rows_valid = 7", m8)
     end
 end
 
@@ -711,6 +829,20 @@ end
     m2 = _rp_msg(() -> execute!(task, b; turns=1, start_turn=0))
     @test occursin("normalized to", m2) && occursin("turn 0", m2) && task.next_turn[] == 3 && _rp_arrays(b) == x3 &&
           b.reference.E0 == program[4]
+    # (b2) ruling 40's third accepted case (review lead R6-6, a test gap): a NEW beam built on the program's
+    #      record for the continued window's first turn passes, the task's turn advancing and the beam's
+    #      reference moving to the next record; beside it, a new beam at another energy for that turn is
+    #      refused by name with the turn, nothing moved
+    set_knob!("rp6k.E0", 2.5e9)
+    t6 = TrackingTask(line(); policy=_RP_CPU, loss_report=false)
+    execute!(t6, _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9)); turns=2)
+    newb = _rp_beam(Float64, ReferenceParticle(:proton; E0=program[3]))
+    @test _rp_msg(() -> execute!(t6, newb; turns=1)) == "ACCEPTED" && t6.next_turn[] == 3 && newb.reference.E0 == program[4]
+    newb2 = _rp_beam(Float64, ReferenceParticle(:proton; E0=program[1]))
+    x6 = _rp_arrays(newb2)
+    m6 = _rp_msg(() -> execute!(t6, newb2; turns=1))
+    @test occursin("normalized to", m6) && occursin("turn 3", m6) && t6.next_turn[] == 3 && newb2.reference.E0 == program[1] &&
+          _rp_arrays(newb2) == x6
     # (c) a bare representation has no reference and no entrance check; the knob check stands as before
     set_knob!("rp6k.E0", 2.5e9)
     @test _rp_msg(() -> execute!(TrackingTask(line(); policy=_RP_CPU, loss_report=false),
@@ -734,4 +866,72 @@ end
                                 _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9)); turns=1))
     @test occursin("accelerating cavity", m4) && occursin("ReferenceRamp", m4) && occursin("twice", m4)
     set_knob!("rp6k.E0", 2.5e9)
+end
+
+# A user hook that moves a knob at one turn (the pair-5+6 correction batch, review lead R6-1): placed in the
+# line it is an `ActionSegment` of the plan, placed on the task it runs before the turn's stale test.
+struct _RpKnobMove <: Octopus.AbstractBeamAction
+    at::Int64
+    path::String
+    value::Float64
+end
+Octopus.apply_action!(a::_RpKnobMove, ctx, rep) = (ctx.turn == a.at && set_knob!(a.path, a.value); nothing)
+
+@testset "Reference preparation: a knob moved by a user hook is seen on the prepared route wherever the hook runs, a line-placed action or a task-level one, recompiling within the window as the recompile route does" begin
+    # Review lead R6-1 (docs/history/audit_api_migration_stage6_review_2026_12_03.md): the prepared route read
+    # its settled epoch after the turn's plan, so a move made INSIDE the plan by a line-placed action was
+    # attributed to the ramp and lost for the rest of the window, while the recompile route applied it
+    # (measured: prepared_line == prepared_none, recompiles 0; forced_line != forced_none). The ramp now marks
+    # the epoch before and after its own assignments, so any other move -- wherever the hook runs -- is foreign
+    # and recompiles at the next turn's top, as the recompile route's per-step recompile picks it up.
+    @knob rp6l.E0 = 2.5e9
+    @knob rp6l.k1 = 1.0e-3
+    ref = ReferenceParticle(:proton; E0=@knob_expr(rp6l.E0))
+    program = [2.5e9 + 1.0e5 * i for i in 0:11]
+    M = Float64[1 0 0 0 0 0; 0 1 0 0 0 0; 0 0 1 0 0 0; 0 0 0 1 0 0; 0 0 0 0 1 -20; 0 0 0 0 0 1]
+    # `force` puts the quadrupole's strength on an expression that reads the ramp's knob (the recompile route;
+    # `k1 + 0 * E0` resolves to `k1` bit for bit), so the two routes track one line; the quadrupole reads the
+    # moved knob either way
+    function run(; force, hook)
+        set_knob!("rp6l.E0", 2.5e9); set_knob!("rp6l.k1", 1.0e-3)
+        k1 = force ? knob_expression("rp6l.k1 + 0 * rp6l.E0") : @knob_expr(rp6l.k1)
+        cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
+        mover = _RpKnobMove(3, "rp6l.k1", 5.0e-3)
+        head = (DriftSpec(L=100.0), Linear6DSpec(matrix=M), QuadrupoleSpec(; L=0.4, k1=k1), cav)
+        elems = hook === :line ? (head..., mover, ReferenceRamp(program; reference=ref, name="rp6l")) :
+                                 (head..., ReferenceRamp(program; reference=ref, name="rp6l"))
+        task = hook === :task ? TrackingTask(elems; policy=_RP_CPU, loss_report=false, actions=(mover,)) :
+                                TrackingTask(elems; policy=_RP_CPU, loss_report=false)
+        b = _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9); n=32, rng_id=61081)
+        audit = ExecutionAudit()
+        with_execution_audit(audit) do
+            execute!(task, b; turns=12)
+        end
+        rr = _rp_receipt(audit, :reference_ramp)
+        return (coords=_rp_arrays(b), route=rr.route, steps=rr.steps,
+                recompiles=_rp_receipt(audit, :reference_ramp_recompiles).recompiles, k1_end=knob_value("rp6l.k1"))
+    end
+    pn, pl, pt = run(force=false, hook=:none), run(force=false, hook=:line), run(force=false, hook=:task)
+    fn, fl, ft = run(force=true, hook=:none), run(force=true, hook=:line), run(force=true, hook=:task)
+    # the routes are what the fixture claims and every window steps the whole program (anti-vacuity)
+    @test pn.route === pl.route === pt.route === :prepared && fn.route === fl.route === ft.route === :recompile
+    @test all(r -> r.steps == 11, (pn, pl, pt, fn, fl, ft)) && all(all(isfinite, a) for a in pl.coords)
+    # (a) the control without a hook: the two routes agree, the knob is untouched, the prepared route recompiles
+    #     nothing and the recompile route once per step
+    @test pn.coords == fn.coords && pn.k1_end == 1.0e-3 && fn.k1_end == 1.0e-3 && pn.recompiles == 0 && fn.recompiles == 11
+    # (b) the move acts on the recompile route (the reference behaviour): the hooked windows end on the moved knob
+    #     and differ from the control
+    @test pl.k1_end == 5.0e-3 && pt.k1_end == 5.0e-3 && fl.k1_end == 5.0e-3 && ft.k1_end == 5.0e-3
+    @test fl.coords != fn.coords && ft.coords != fn.coords && fl.recompiles == 11 && ft.recompiles == 11
+    # (c) the line-placed hook on the prepared route: the move is seen (one recompile within the window, at the
+    #     top of the turn after the move, where the recompile route's own recompile picks it up) and the final
+    #     coordinates are the recompile route's bit for bit; the lost-move reading of the review is gone
+    @test pl.coords == fl.coords && pl.recompiles == 1
+    @test pl.coords != pn.coords
+    # (d) the task-level hook on the prepared route: seen before the move's own turn tracks, as before
+    @test pt.coords == ft.coords && pt.recompiles == 1 && pt.coords != pn.coords
+    # (e) the two placements differ in timing (the line hook moves after the quadrupole tracked turn 3, the task
+    #     hook before it), on both routes alike
+    @test pl.coords != pt.coords && fl.coords != ft.coords
+    set_knob!("rp6l.E0", 2.5e9); set_knob!("rp6l.k1", 1.0e-3)
 end

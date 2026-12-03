@@ -983,3 +983,18 @@ reviewers; a condition is part of the stage's acceptance.
     close with a local commit); stage 6 starts from stage 5's close on `octopus-api-late`;
     then the pair's one lane, the two reviewers (report skeletons indexed before the lane),
     the corrections, the final lane and the closing commit, as for the earlier pairs.
+45. Ruling 36 refined at the pair's correction batch (stage-6 review lead R6-2): a stored
+    physical input of a voltage-built cavity keeps the precision it was given, bit for bit,
+    through construction and the snapshot (the typed form stores the registry example's
+    Float64 inputs as given, so "store in T" would break the bitwise identity ruling 36
+    requires), and the snapshot writes a scalar float in the codec's typed-value form
+    whenever the reader's rule would otherwise retype it: a given-precision RF input
+    narrower than Float64, or any other key's float narrower than the element's numeric type
+    or the lattice's eltype. The rule is general and additive (no format bump); the reader
+    decodes the form on every key and refuses by name a type outside Float32 and Float16 or
+    a non-number. The one-precision-rule pin covers these keys with the rule they obey, and
+    a Float32 element compiles bitwise after a round trip in both spellings. Recorded beside
+    it: a residual 16 bytes per turn on the prepared ramp route (one boxed value, 1.1 % of
+    the toy ring's bytes, within the suite's cost pins) and the pre-existing refusal of an
+    all-Float32 accelerating cavity at gamma 2.66 by a one-eps residual of
+    `_check_reference_pair`, both `docs/todo.md` rows, not blockers.

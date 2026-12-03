@@ -2970,9 +2970,12 @@ _ra_execution(ex) =
 # `_charge`, `_mc2`, `_key`, `_value`: the design reference the task's machine
 # saves for the beam's lattice, the beam's initial (window-start) reference,
 # its current (window-end) reference and its construction reference. Rows are
-# appended at the prepare (`current = initial`, `completed = 0`) under the row
+# appended at the prepare (`current = initial`, `completed = 0`) AT the row
 # cursor `rows_valid`, advanced only after every column of a row is written,
-# so a crash never shows a torn row; the success path writes `current` and
+# so a crash never shows a torn row and the next window overwrites one (a
+# torn tail beyond the cursor is cut first, `_ra_beam_references_cursor!`;
+# review lead R6-3 of the stage-6 review found the writer appending after the
+# on-disk length, which blessed the torn row); the success path writes `current` and
 # `completed = 1` for its slot's rows (`_ra_complete_beam_references!`), and a
 # window that failed after its prepare keeps `completed = 0` with `current =
 # initial` (the reference did not move). Never replayed: a continued file keeps
@@ -3019,13 +3022,14 @@ Append this execute!'s rows to `/beam_references` after `prepare_run_artifact!`
 current, construction)`, each reference a `ReferenceParticle` or `nothing`,
 `source` a `String`. Nothing on a rank that holds no file. The group is created
 with its columns and cursor when the file lacks it (a continued older file);
-each row is written column by column and then blessed by the cursor.
+each row is written column by column AT the cursor (`_ra_beam_references_cursor!`
+cuts a torn tail first) and then blessed by it.
 """
 function _ra_write_beam_references!(art::RunArtifact, rows)
     f = art.file
     f === nothing && return nothing
     g = _ra_beam_references_group!(f)
-    n = length(g["slot"])
+    n = _ra_beam_references_cursor!(g)
     for (i, row) in enumerate(rows)
         values = (Int64(art.execution_slot), Int64(row.beam), String(row.source), Int64(0),
                   _ra_reference_columns(row.design)..., _ra_reference_columns(row.initial)...,
@@ -3046,21 +3050,58 @@ function _ra_write_beam_references!(art::RunArtifact, rows)
 end
 
 """
+    _ra_beam_references_cursor!(g) -> Int
+
+The append point of `/beam_references` under the crash protocol (review lead
+R6-3 of the stage-6 review): the rows the cursor `rows_valid` blesses. Every
+column longer than the cursor is a torn tail -- a crash between a row's first
+and last column write -- and is cut back to it, the row-group rule of
+`_ra_truncate_group!` and `_ra_truncate_probe!`, so the next row overwrites the
+torn one and no column keeps an unwritten element (a variable-length string
+left NULL made the whole group unreadable before this cut); a group without the
+cursor, or a cursor claiming rows a column does not hold, is refused by name
+with the remedy of `_ra_row_cursor`.
+"""
+function _ra_beam_references_cursor!(g)
+    where, path = String(HDF5.name(g)), String(HDF5.filename(g))
+    haskey(HDF5.attributes(g), "rows_valid") || throw(ArgumentError(
+        "RunArtifact(append=true): $(where) at $(path) carries no cursor (rows_valid): the group is torn or " *
+        "not this writer's; use a new path or append=false"))
+    valid = Int(_ra_get_attr(g, "rows_valid", 0))
+    valid >= 0 || throw(ArgumentError(
+        "RunArtifact(append=true): $(where) at $(path) has rows_valid = $(valid), below zero: the group is " *
+        "torn; use a new path or append=false"))
+    for (name, _) in _RA_BEAM_REFERENCE_COLUMNS
+        d = g[name]
+        len = length(d)
+        len >= valid || throw(ArgumentError(
+            "RunArtifact(append=true): $(where) at $(path) has rows_valid = $(valid) but its column $(name) " *
+            "holds $(len) row(s): the cursor claims rows the file does not hold, so the group is torn; use a " *
+            "new path or append=false"))
+        len > valid && HDF5.set_extent_dims(d, (valid,))
+    end
+    return valid
+end
+
+"""
     _ra_complete_beam_references!(art, currents) -> nothing
 
 The success path's completion of this slot's rows: `currents` is a vector of
 `(beam, reference)` pairs, the reference the window leaves each beam at (or
 `nothing` for a coordinate-only beam); each row of this execute!'s slot and
 beam gets its `current_*` columns and `completed = 1`. Nothing without a file
-or without the group (a window prepared by an older writer).
+or without the group (a window prepared by an older writer). Only the rows the
+cursor blesses are searched (this window's own rows are among them).
 """
 function _ra_complete_beam_references!(art::RunArtifact, currents)
     f = art.file
     f === nothing && return nothing
     haskey(f, "beam_references") || return nothing
     g = f["beam_references"]
-    slots = read(g["slot"])
-    beams = read(g["beam"])
+    rows = _ra_beam_references_rows(g)
+    rows == 0 && return nothing
+    slots = Int64.(g["slot"][1:rows])
+    beams = Int64.(g["beam"][1:rows])
     for (beam, current) in currents
         idx = findlast(i -> slots[i] == art.execution_slot && beams[i] == beam, eachindex(slots))
         idx === nothing && continue
@@ -3074,10 +3115,16 @@ function _ra_complete_beam_references!(art::RunArtifact, currents)
     return nothing
 end
 
-# The reader: every column of `_RA_BEAM_REFERENCE_COLUMNS` as a vector, the rows the cursor blesses.
+# The rows a READER returns: the cursor, clamped to the shortest column with the
+# warning `_ra_rows_valid` gives a cursor beyond the data (a torn group).
+_ra_beam_references_rows(g) =
+    _ra_rows_valid(g, minimum(length(g[name]) for (name, _) in _RA_BEAM_REFERENCE_COLUMNS), String(HDF5.name(g)))
+# The reader: every column of `_RA_BEAM_REFERENCE_COLUMNS` as a vector, the rows the cursor blesses, read
+# as the prefix `d[1:rows]` and never as the whole column: a torn tail beyond the cursor may hold an
+# unwritten variable-length string, which a whole-column read cannot convert (review lead R6-3).
 function _ra_beam_references(g)
-    rows = Int(_ra_get_attr(g, "rows_valid", 0))
-    return (; (Symbol(name) => (rows == 0 ? T[] : T.(read(g[name])[1:rows]))
+    rows = _ra_beam_references_rows(g)
+    return (; (Symbol(name) => (rows == 0 ? T[] : T.(g[name][1:rows]))
                for (name, T) in _RA_BEAM_REFERENCE_COLUMNS)...)
 end
 _ra_beam_references_toc(g) =

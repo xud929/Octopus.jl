@@ -133,8 +133,15 @@ disagree:
   constructor form converts (`_as_numeric_type`), except the keys a kind keeps
   at the precision they were given in (`_toml_given_precision_keys`: the RF
   cavities' physical inputs `voltage`, `e0`, `mc2`, `charge`, API migration
-  stage 6), which read back as the file holds them, as the typed constructor
-  stores them. A knob expression is the
+  stage 6), which read back as Float64 when printed plain. A scalar float that
+  rule would retype -- a narrower input of an RF cavity, a Float32 literal in
+  an untyped element whose `numeric_type` is Float64 -- is written in the
+  typed-value form `voltage = { type = "Float32", value = 1.0e6 }` (the knob
+  tables' spelling of a typed number; the pair-5+6 correction batch, review
+  lead R6-2) and reads back in the type it names, so every stored scalar float
+  reads back as itself and the compile after a round trip derives in the
+  inputs' own precision, with the rounding allowance the stored types gave,
+  as the construction did. A knob expression is the
   inline table `{ expr = "..." }` holding the knob system's surface syntax
   (`string(e)`, parsed by `knob_expression`, a documented total round trip); a
   bare string where a number belongs is refused by name. The class of every
@@ -1103,6 +1110,15 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     meta === nothing && _toml_refuse(ctx, "the element kind $(repr(k)) is not registered; the snapshot writes registered kinds only")
     stored = getfield(spec, :params)
     declared = _toml_declared_keys(meta)
+    given = _toml_given_precision_keys(Val(k))
+    # The context the reader decodes this element's values in (`_toml_decode_element`'s
+    # `ectx`): the stored `numeric_type`, else the enclosing one (the lattice's `eltype`,
+    # a parent element's type). A plain float reads back in that type (Float64 for a
+    # given-precision key), so a scalar float of another narrower type is written in the
+    # typed-value form, `{ type = "Float32", value = ... }`, and reads back as itself.
+    nt = get(stored, :numeric_type, nothing)
+    ectx = nt isa Type ? _TomlContext(nt, ctx.tables, ctx.where) : ctx
+    plain_t = ectx.numeric_type <: AbstractFloat ? ectx.numeric_type : Float64
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
         key in declared || _toml_refuse(_toml_at(ctx, string(key)),
@@ -1114,7 +1130,21 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
             "the stored parameter $(key) = $(repr(stored[key]))::$(typeof(stored[key])) is outside the type " *
             "$(T) the kind $(repr(k)) declares; the reader would refuse it, so the writer does (a friendly " *
             "constructor stores the declared class; a raw ElementSpec{:$(k)} may not)")
-        push!(pairs, string(key) => _toml_encode_value(stored[key], hint, _toml_at(ctx, string(key))))
+        v = stored[key]
+        # The typed-value form (review lead R6-2 of the stage-6 review): a
+        # given-precision key (the RF cavities' physical inputs) holding a float
+        # narrower than Float64, or any other key holding a scalar float
+        # narrower than the type the reader decodes it in (an untyped element
+        # with Float32 literals: `frequency`, `phase`, `L`, which decide the
+        # rounding allowance of a Float32-derived cavity, `_rf_stored_unit`).
+        # Printed plain, such a value read back retyped and the element
+        # compiled a different strength or was refused. A float of the
+        # recovered type prints plain, as before.
+        recovered = key in given ? Float64 : plain_t
+        encoded = v isa Union{Float32,Float16} && typeof(v) !== recovered ?
+            _TomlTable("type" => _toml_type_name(typeof(v), _toml_at(ectx, string(key))), "value" => Float64(v)) :
+            _toml_encode_value(v, hint, _toml_at(ectx, string(key)))
+        push!(pairs, string(key) => encoded)
     end
     return _TomlTable(pairs)
 end
@@ -1145,12 +1175,14 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         T isa Type || _toml_refuse(_toml_at(ctx, "numeric_type"), "numeric_type must name a type; got $(repr(T))")
         ectx = _TomlContext(T, ctx.tables, ctx.where)
     end
-    # The keys a kind keeps at the precision the file holds (the RF cavities'
-    # physical inputs, API migration stage 6: the compile derives from them in
-    # their own precision and rounds to the element's type, as the typed
-    # constructor stores them), decoded as `Float64` -- the precision the file
-    # prints every float in -- never re-narrowed by the element's or the
-    # lattice's numeric type.
+    # The keys a kind keeps at the precision they were given in (the RF
+    # cavities' physical inputs, API migration stage 6: the compile derives from
+    # them in their own precision and rounds to the element's type, as the typed
+    # constructor stores them): a plain float is decoded as `Float64` -- the
+    # precision the file prints every float in -- never re-narrowed by the
+    # element's or the lattice's numeric type, and the typed-value form
+    # `{ type = "Float32", value = ... }` the writer uses for a narrower input is
+    # decoded in the type it names (`_toml_decode_typed_value`, review lead R6-2).
     given = _toml_given_precision_keys(Val(k))
     gctx = isempty(given) ? ctx : _TomlContext(Float64, ctx.tables, ctx.where)
     params = Dict{Symbol,Any}()
@@ -1158,7 +1190,9 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         key == "kind" && continue
         sym = Symbol(key)
         hint = _toml_element_hint(meta, sym)
-        v = _toml_decode_value(tbl[key], hint, _toml_at(sym in given ? gctx : ectx, key))
+        x = tbl[key]
+        v = _toml_typed_value_form(x) ? _toml_decode_typed_value(x, hint, _toml_at(ctx, key)) :
+            _toml_decode_value(x, hint, _toml_at(sym in given ? gctx : ectx, key))
         T = _toml_hint_type(hint)
         T === nothing || _param_type_holds(T, v) || _toml_refuse(_toml_at(ectx, key),
             "the value $(repr(v))::$(typeof(v)) read for $(key) is outside the type $(T) the kind " *
@@ -1166,6 +1200,26 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         params[sym] = v
     end
     return ElementSpec{k}(params)
+end
+
+# The typed-value form of a scalar float, `{ type = "Float32", value = 1.0e6 }` (the knob tables'
+# spelling of a typed number, `_toml_knobs_table`): written by `_toml_element_table` for a float the
+# reader's rule for the key would retype -- an RF cavity's physical input given narrower than Float64,
+# an untyped element's Float32 literal -- and read back in the type it names, so the element compiles
+# as it compiled before the round trip (review lead R6-2 of the stage-6 review). Refused by name when
+# it names a type other than Float32 or Float16 or carries a value that is not a number.
+_toml_typed_value_form(x) = x isa AbstractDict && Set(String[string(k) for k in keys(x)]) == Set(["type", "value"])
+function _toml_decode_typed_value(x, hint, ctx::_TomlContext)
+    T = _toml_type_from_name(x["type"], ctx)
+    T in (Float32, Float16) || _toml_refuse(ctx,
+        "the typed-value form names $(T); it carries a float input given in a type narrower than Float64 " *
+        "(Float32 or Float16); a Float64 input and an integer are written plain")
+    val = x["value"]
+    (val isa Real && !(val isa Bool)) || _toml_refuse(ctx,
+        "the typed-value form takes a number as `value`; got $(repr(val))")
+    hT = _toml_hint_type(hint)
+    hT === nothing || _toml_type_admits_float(hT) || _toml_refuse(ctx, "a float $(val) where the kind declares $(hT)")
+    return T(Float64(val))
 end
 
 """
@@ -1753,10 +1807,14 @@ function _toml_lattice_tables(lattice::Lattice, ctx::_TomlContext)
     push!(pairs, "knob_roots" => Any[String(r) for r in getfield(lattice, :knob_roots)])
     push!(pairs, "line" => ids[getfield(lattice, :line)])
     groups = Dict{String,_TomlBlock}(g => _TomlBlock() for g in ("elements", "hooks", "markers", "lines"))
+    # The element tables are written under the lattice's `eltype`, the context the
+    # reader decodes them in (`_toml_decode_lattice`), so the writer knows which
+    # plain floats read back retyped (`_toml_element_table`'s typed-value form).
+    lctx = _TomlContext(getfield(lattice, :eltype), ctx.tables, ctx.where)
     for obj in objects
         group = _toml_object_group(obj)
         id = ids[obj]
-        octx = _toml_at(_toml_at(ctx, group), id)
+        octx = _toml_at(_toml_at(lctx, group), id)
         table = if group == "lines"
             _toml_line_table(obj, ids, octx)
         elseif group == "elements"

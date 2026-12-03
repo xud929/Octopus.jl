@@ -522,8 +522,10 @@ end
 # src/knowledge/Knowledge.jl); every other spelling of the two kinds declares its own reference.
 _takes_reference_context(spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:thin_accelerating_cavity}}) =
     hasparam(spec, :voltage) && !hasparam(spec, :e0)
-# The snapshot reader decodes these keys at the precision the file holds, not re-narrowed by the element's
-# `numeric_type` (`_toml_decode_element`, src/lattice/toml.jl): the compile derives from them.
+# The snapshot keeps these keys at the precision they were given in, never re-narrowed by the element's
+# `numeric_type` (`_toml_element_table`, `_toml_decode_element`, src/lattice/toml.jl): a Float64 input
+# prints plain, a narrower one in the typed-value form `{ type = "Float32", value = ... }` and reads back
+# in that type, so the compile derives from the inputs as the construction did (review lead R6-2).
 _toml_given_precision_keys(::Union{Val{:thin_rf_cavity},Val{:thin_accelerating_cavity}}) = _RF_PHYSICAL_INPUT_KEYS
 
 """

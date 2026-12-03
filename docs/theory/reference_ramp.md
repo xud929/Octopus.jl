@@ -246,7 +246,14 @@ Everything the ramp needs exists but one loop check:
   the ramp's own steps, and the recompile route is kept for lines with other
   knob consumers; the stale test of the prepared route is "the knob epoch
   moved by something other than the ramp's own assignments", so a user
-  hook moving a knob mid-window still recompiles.
+  hook moving a knob mid-window still recompiles -- wherever the hook runs:
+  the ramp marks the epoch before and after its own assignments, so a
+  task-level action, an observer and a line-placed action running inside
+  the same plan before the ramp are all foreign moves, each recompiling at
+  the next turn's top as the recompile route's per-step recompile picks
+  them up (the pair-5+6 correction batch, 2026-12-03, review lead R6-1:
+  the first implementation read the epoch after the plan and absorbed a
+  line-placed move).
 - **The artifact (R9).** The program is a table by digest beside the declared
   machine, never a snapshot per turn: the ramp hook is written by the
   snapshot's hook rules with its table reference, the artifact's

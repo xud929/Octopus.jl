@@ -2280,22 +2280,34 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # receives the program's record for the turn (`_ramp_reference_at`)
         # and the prepared cavities rebuild their nominal from it, so the stale
         # test becomes "the knob epoch moved by something other than the
-        # ramp's own assignments" -- `settled_epoch` is read right after the
-        # turn's plan ran (the ramp fired last) and compared at the next turn's
-        # top, so a user hook moving a knob still recompiles and an undisturbed
-        # window counts 0. The RECOMPILE route keeps today's per-step
-        # recompile, bit for bit.
+        # ramp's own assignments". The ramp marks the epoch before and after
+        # its own assignments (`ramp.epochs`, `apply_action!`): `settled_epoch`
+        # is the mark AFTER the previous turn's ramp and is compared at the
+        # next turn's top (a task-level action or an observer that moved a
+        # knob), and a mark BEFORE that is not the settled epoch is a move made
+        # inside the plan by a line-placed action before the ramp's segment
+        # (`foreign_move`; review lead R6-1 of the stage-6 review, which found
+        # the epoch read after the plan absorbing such a move). Either kind
+        # recompiles at the next turn's top, where the recompile route's own
+        # per-step recompile picks it up, and an undisturbed window counts 0.
+        # The RECOMPILE route keeps today's per-step recompile, bit for bit.
         # (`_prepared_fold`: the fold is entered only when a cavity was
         # rewrapped; a knob-independent line on the prepared route keeps the
         # plain hook and today's per-turn cost.)
         prepared = ramp !== nothing && _prepared_fold(task)
         settled_epoch = knob_epoch()
+        foreign_move = false
+        # The ramp's epoch marks, bound ONCE with their type: `ramp` is the
+        # `Any`-typed find of `_reference_ramp_of`, and a per-turn `ramp.epochs[]`
+        # on it was a dynamic read whose boxed tuple cost 256 bytes a turn on
+        # the 4-entry ring (`perf6`, the pair-5+6 correction batch).
+        ramp_marks = ramp === nothing ? nothing : (ramp::ReferenceRamp).epochs
         for offset in 0:(turns - 1)
             turn = first_turn + offset
             _turn_t0 = _record_turns ? time_ns() : UInt64(0)
             ctx = with_turn(base_ctx, turn)
             run_actions!(task.actions, ctx, rep)
-            if ramp !== nothing && (prepared ? _prepared_entries_stale(task, settled_epoch) :
+            if ramp !== nothing && (prepared ? (foreign_move || _prepared_entries_stale(task, settled_epoch)) :
                                                _runtime_entries_stale(task))
                 # One Ref read per turn; the recompile only when an epoch moved
                 # (the ramp's step at the end of the previous turn on the
@@ -2308,6 +2320,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 live_beams = art === nothing ? () : _strong_beams_of(live_elems)
                 recompiles += 1
                 prepared = _prepared_fold(task)
+                # The recompile read every knob as it stands: the foreign move
+                # is consumed and the epoch settles here.
+                foreign_move = false
+                settled_epoch = knob_epoch()
             end
             task_diagnostics = requires_elementwise_tracking(task.observers, ctx) ||
                                artifact_diagnostics
@@ -2332,7 +2348,16 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink,
                                          reference=prepared ? _ramp_reference_at(ramp, turn) : nothing)
             _tm_end_turn!(_tm_sink, turn)
-            prepared && (settled_epoch = knob_epoch())
+            if prepared
+                # The ramp, the plan's last segment, marked the epoch before and
+                # after its own assignments: a mark before that is not the
+                # settled epoch is a move by something else inside this plan
+                # (a line-placed action), foreign, recompiled at the next
+                # turn's top; the epoch settles on the mark after.
+                before, after = ramp_marks[]
+                foreign_move |= before != settled_epoch
+                settled_epoch = after
+            end
             run_observers!(task.observers, ctx, rep)
             if art !== nothing
                 for (i, elem) in enumerate(live_beams)
@@ -3123,14 +3148,18 @@ end
 
 The ordered reference walk of a single-pass line, compiled ONCE (API migration
 stage 6; the design's "a downstream operation uses the preceding exit
-reference"): a physical-input ring cavity (`voltage` alone, compiled from the
-reference in scope -- the executing beam's ENTRY reference) that sits
+reference"): a physical-input cavity of EITHER kind (`voltage` alone, compiled
+from the reference in scope -- the executing beam's ENTRY reference) that sits
 downstream of an accelerating cavity is re-prepared from the chain's local
 reference there, the last accelerating cavity's exit derived in `Float64` from
 the compiled values as the chain validator and the executor's transition
 derive it (`_accelerating_exit_pair`, `E0 = gamma1 mc2` under the beam's
-species), through the cavity's own `_prepare_nominal`
-(src/elements/rf_cavity.jl), so its strength and reference pair are the local
+species): a ring cavity through its own `_prepare_nominal`
+(src/elements/rf_cavity.jl), an accelerating cavity through its own runtime
+constructor under that reference in scope (the compile's inner step, so the
+re-prepared cavity is bit for bit the one declared there; review lead R6-4 of
+the stage-6 review found it left at the entry reference and refused), its exit
+then advancing the chain. So each strength and reference pair is the local
 reference's and the chain validator that follows sees a composed chain. A
 line without an accelerating cavity, or without a physical-input cavity after
 one, returns unchanged (the common case costs the spec walk). Knob-built and
@@ -3151,16 +3180,32 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
     running = nothing
     for (i, (_, _, ent)) in enumerate(events)
         op = compiled[i]
+        spec = _event_spec(ent)
         if op isa ThinAcceleratingCavity
             # Without a numeric reference in scope no physical-input cavity
             # compiled (the compile refused it by name), so there is nothing
             # downstream to re-prepare.
             context isa ReferenceParticle{Float64} || continue
-            _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0),
-                                            Float64(op.gamma0))
+            acc = op
+            if running !== nothing && _takes_reference_context(spec)
+                # A physical-input accelerating cavity downstream of another:
+                # rebuilt by its runtime constructor with the chain's local
+                # reference in scope (the inner step of `compile_runtime`; the
+                # frame wrappers around it are kept by `_chain_rebind`), so it
+                # is the cavity declared at that reference, bit for bit. The
+                # closure captures `spec` and `method`, each assigned once
+                # (a twice-assigned capture is a `Core.Box`, the suite's sweep).
+                method = op.method
+                acc = Base.ScopedValues.with(_REFERENCE_CONTEXT => running) do
+                    ThinAcceleratingCavity(resolve_knobs(spec), method)
+                end
+                replacements[i] = acc
+            end
+            _, g1 = _accelerating_exit_pair(Float64(acc.strength), Float64(acc.phase), Float64(acc.beta0),
+                                            Float64(acc.gamma0))
             running = ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
-        elseif running !== nothing && _takes_reference_context(_event_spec(ent))
-            payload = _rf_reference_dependence(_event_spec(ent), running.charge, running.mc2, circumference, nothing)
+        elseif running !== nothing && _takes_reference_context(spec)
+            payload = _rf_reference_dependence(spec, running.charge, running.mc2, circumference, nothing)
             replacements[i] = _prepare_nominal(op, payload, running, 0)
         end
     end
@@ -3247,13 +3292,8 @@ function _validate_reference_chain(entries::Tuple, elements)
         g0 = Float64(op.gamma0)
         if running !== nothing
             rel = abs(g0 - running) / running
-            rel <= 1.0e-10 || throw(ArgumentError(
-                "cavity reference chain broken at the $(ckind) cavity at " *
-                "s = $(s) (cavity $(i) of $(length(events))): it declares " *
-                "gamma0 = $(g0), but the chain's local reference there is " *
-                "gamma = $(running) (set at s = $(prev_s)). Renormalize the " *
-                "cavity to the local reference; elements carry ratios, and " *
-                "the line only checks that the declared ratios compose."))
+            rel <= 1.0e-10 || throw(ArgumentError(_reference_chain_break_message(
+                ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(_event_spec(ent)))))
         end
         if ckind === :accelerating
             # The exit in Float64 from the compiled entry values, the arithmetic
@@ -3267,6 +3307,27 @@ function _validate_reference_chain(entries::Tuple, elements)
         prev_s = s
     end
     return nothing
+end
+
+# The chain validator's refusal: the declared pair against the local
+# reference, and the remedy for the spelling that declared it -- a literal,
+# knob-built or strength-built cavity renormalizes to the local reference; a
+# PHYSICAL-INPUT cavity (`voltage` alone) declared nothing, its pair is the
+# reference in scope it compiled against, and the ordered walk
+# (`_bind_accelerating_chain`) re-prepares it downstream of an accelerating
+# cavity, so the message says which form it met (review lead R6-4).
+function _reference_chain_break_message(ckind::Symbol, s, i, n, g0, running, prev_s, physical_input::Bool)
+    head = "cavity reference chain broken at the $(ckind) cavity at s = $(s) (cavity $(i) of $(n)): it " *
+           "declares gamma0 = $(g0), but the chain's local reference there is gamma = $(running) (set at " *
+           "s = $(prev_s)). "
+    physical_input && return head *
+        "This cavity is the physical-input form (`voltage` alone): the pair it declares is the reference in " *
+        "scope it compiled against (the executing beam's entry reference, or compile_runtime's `reference`), " *
+        "not the chain's local reference, and the ordered walk that re-prepares a physical-input cavity " *
+        "downstream of an accelerating cavity did not reach it. Compile the line through a task, or give the " *
+        "cavity the local reference, reference = ReferenceParticle(; charge, mc2, E0 = gamma * mc2)."
+    return head * "Renormalize the cavity to the local reference; elements carry ratios, and the line only " *
+                  "checks that the declared ratios compose."
 end
 
 # The compiled cavities of a bound line in op order, through the frame

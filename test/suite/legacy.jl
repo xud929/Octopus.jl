@@ -15021,10 +15021,17 @@ end
         "$(nameof(Octopus.ELEMENT_META_BY_KIND[kind].friendly_constructor)){$(T)}"
     floats(v) = v isa AbstractFloat ? Any[v] :
                 v isa Union{Tuple,AbstractArray} ? Any[x for u in v for x in floats(u)] : Any[]
-    # The keys a kind keeps at the precision they were given in are not the typed form's to convert (the RF
-    # cavities' physical inputs, API migration stage 6, `_toml_given_precision_keys`): left out here.
-    stored_floats(spec) = Any[x for (k, v) in Octopus.params(spec)
-                              if !(k in Octopus._toml_given_precision_keys(Val(Octopus.kind(spec)))) for x in floats(v)]
+    # The keys a kind keeps at the precision they were given in (the RF cavities' physical inputs, API
+    # migration stage 6, `_toml_given_precision_keys`) obey the rule in their own form and are pinned beside
+    # the other floats in (b) below (the pair-5+6 correction batch, review lead R6-2; left out silently before):
+    # the typed form stores them AS GIVEN, bit for bit, the compile derives from them in that precision and
+    # rounds to T (the `rf32` pins further down), and the snapshot carries their own type through a round
+    # trip; every other float is T.
+    given_keys(spec) = Octopus._toml_given_precision_keys(Val(Octopus.kind(spec)))
+    stored_floats(spec) = Any[x for (k, v) in Octopus.params(spec) if !(k in given_keys(spec)) for x in floats(v)]
+    read_back(lat) = getfield(only(line_entries(parse_machine(machine_toml(Machine(lat)))[Symbol(lat.name)].line)), :spec)
+    fieldequal(a, b) = typeof(a) === typeof(b) &&
+        all(f -> (x = getfield(a, f); y = getfield(b, f); x isa Octopus.AbstractTrackingMethod || isequal(x, y)), fieldnames(typeof(a)))
 
     # (a) The trait is DERIVED, for every kind, from the runtime's numeric type
     # parameter: every registry example compiles to a runtime answering Float64,
@@ -15074,6 +15081,25 @@ end
             @test numeric_type(typed) === Float32
             @test Octopus.param(typed, :numeric_type) === Float32
             @test all(x -> x isa Float32, stored_floats(typed))
+            for k in given_keys(typed)
+                haskey(untyped_params(example), k) || continue
+                @test Octopus.param(typed, k) === untyped_params(example)[k]     # a given-precision key: stored as given
+            end
+            if !isempty(given_keys(typed))
+                # the given-precision keys through the snapshot: the typed example (Float64 inputs in a Float32
+                # element) and its all-Float32 twin (Float32 inputs) each read back with their stored input types
+                # and compile the same element, in a Float32 lattice
+                back = read_back(Lattice(BeamLine("OPR_$(kind)", typed); eltype=Float32))
+                @test all(Octopus.param(back, k) === Octopus.param(typed, k) for k in given_keys(typed) if Octopus.hasparam(typed, k))
+                @test fieldequal(compile_runtime(back), compile_runtime(typed))
+                narrowed = ctor{Float32}(; (k => (k in given_keys(typed) && v isa AbstractFloat ? Float32(v) : v)
+                                            for (k, v) in untyped_params(example))...)
+                @test all(x -> x isa Float32, Any[Octopus.param(narrowed, k) for k in given_keys(narrowed)
+                                                  if Octopus.hasparam(narrowed, k) && Octopus.param(narrowed, k) isa AbstractFloat])
+                back32 = read_back(Lattice(BeamLine("OPR32_$(kind)", narrowed); eltype=Float32))
+                @test all(Octopus.param(back32, k) === Octopus.param(narrowed, k) for k in given_keys(narrowed) if Octopus.hasparam(narrowed, k))
+                @test fieldequal(compile_runtime(back32), compile_runtime(narrowed))
+            end
             direct = attempt(() -> kind === :thin_crab_cavity ?
                 ThinCrabCavitySpec{Octopus.param(example, :N),Float32}(Octopus.param(example, :frequency);
                     (k => v for (k, v) in untyped_params(example) if !(k in (:N, :frequency)))...) :

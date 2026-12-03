@@ -125,9 +125,12 @@ position as attributes:
                              references as <name>_present, _charge, _mc2,
                              _key, _value; attr rows_valid (the row cursor:
                              a row is blessed only when every column of it is
-                             written, so a crash leaves no torn row, and a row
-                             whose window never completed keeps completed = 0
-                             with current = initial)
+                             written, the next window appends AT the cursor
+                             after cutting any torn tail beyond it, and the
+                             readers return the blessed prefix alone, so a
+                             crash leaves no torn row; a row whose window
+                             never completed keeps completed = 0 with
+                             current = initial)
     /turn_modulation/3/state              RESERVED for a stateful rule's
                              checkpoint (turn_modulation_record.md, D10);
                              written by nothing today
