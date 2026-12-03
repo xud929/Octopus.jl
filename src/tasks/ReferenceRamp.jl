@@ -70,8 +70,8 @@ a knob whose value is not the program's energy for the window's first turn.
 A task given a lattice whose machine saves no design reference for it runs
 without that comparison and warns once per process: a lattice selected from
 a saved machine, `machine[:NAME]` or `read_lattice(path)`, leaves the
-machine's data behind, and `TrackingTask(Machine(machine[:NAME]; data =
-machine.data))` keeps it (a task given a tuple of elements has no lattice
+machine's data behind, and the task's provenance option keeps it,
+`TrackingTask(machine[:NAME]; machine = machine)` (a task given a tuple of elements has no lattice
 and no such check). A window that reaches no step of any program warns once. A run divided
 across MPI ranks refuses line actions, the ramp included
 (`_reject_unsharded_tracking_features`). The `:reference_ramp` receipt per
@@ -405,8 +405,9 @@ lattice name, the convention `Dict{Symbol,Any}`) contributes the entries
 whose key, as a string, is the lattice's name; entries saved for other
 lattices are not this task's line and are not compared, so a lattice
 selected from a machine saving one reference per lattice and given the
-machine's data, `Machine(machine[:NAME]; data = machine.data)`, compares its
-own. A value under `:design_references` that is not a table (a bare
+machine as provenance, `TrackingTask(machine[:NAME]; machine = machine)`,
+compares its own: the lattice the task tracks is its source-lattice slot's
+(API migration stage 5, ruling 30), never the machine's other keys. A value under `:design_references` that is not a table (a bare
 `ReferenceParticle`) applies to every lattice. `nothing` for a task with no
 lattice (a tuple, a vector or a bare line: `task.machine` is `nothing`),
 which never had the check; an empty vector for a task with a lattice and
@@ -415,19 +416,20 @@ nothing saved for it, whose check is skipped and which
 """
 function _ramp_design_references(task::TrackingTask)
     machine = task.machine
-    machine === nothing && return nothing
+    (machine === nothing || task.source_lattice === nothing) && return nothing
     found = Tuple{String,String,Any}[]
     data = machine.data
     haskey(data, :design_references) || return found
     saved = data[:design_references]
-    for lattice in keys(machine)
-        if saved isa Union{AbstractDict,NamedTuple}
-            for (key, ref) in pairs(saved)
-                string(key) == lattice && push!(found, (lattice, "data[:design_references][$(repr(key))]", ref))
-            end
-        else
-            push!(found, (lattice, "data[:design_references]", saved))
+    # The lattice the task tracks is its slot's (API migration stage 5, ruling 30), not the
+    # machine's keys: a provenance machine may hold other lattices, whose entries do not apply.
+    lattice = _lattice_name(task.source_lattice)
+    if saved isa Union{AbstractDict,NamedTuple}
+        for (key, ref) in pairs(saved)
+            string(key) == lattice && push!(found, (lattice, "data[:design_references][$(repr(key))]", ref))
         end
+    else
+        push!(found, (lattice, "data[:design_references]", saved))
     end
     return found
 end
@@ -522,12 +524,12 @@ refusal alone). The companions were set for the first turn by
 function _start_reference_ramp!(ramp::ReferenceRamp, task::TrackingTask, policy, first_turn::Integer, turns::Integer)
     refs = _ramp_design_references(task)
     if refs !== nothing && isempty(refs)
-        lattice = first(keys(task.machine))
+        lattice = _lattice_name(task.source_lattice)
         @warn("the ReferenceRamp $(repr(ramp.name)) runs without its design-reference check: the task's machine " *
               "saves no design reference for lattice $(repr(lattice)) (data[:design_references][:$(lattice)]), so " *
               "nothing compares the reference the line's cavities are built on with the ramp's. A lattice " *
               "selected from a saved machine (machine[:NAME], read_lattice(path)) leaves the machine's saved data " *
-              "behind: keep it with the selection, TrackingTask(Machine(machine[:$(lattice)]; data = machine.data)), " *
+              "behind: keep the machine with the selection, TrackingTask(machine[:$(lattice)]; machine = machine), " *
               "or save the reference, Machine(lattice; data = Dict(:design_references => Dict(:$(lattice) => ref))). " *
               "A task built from a tuple of elements has no lattice and no such check (this message prints once " *
               "per process)", maxlog=1, _id=:reference_ramp_design_check_skipped)

@@ -30,6 +30,19 @@ into `[data] design_references`. `ReferenceParticle` is defined in
 entrance reference" and the lattice reference of D13's format below record the
 design at its date.
 
+Superseded in part by API migration stage 5 (2026-12-02;
+[`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 5 and the coordinator rulings 28 to 35 at its end): a task selects its
+lattices by name, `TrackingTask(machine[:HSR]; machine = machine)` and
+`StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine)`, and its
+`machine` option keeps the machine as provenance (the snapshot D14's artifact
+embeds, the saved data a `ReferenceRamp` reads), never selecting; the
+Machine-taking task forms of D15 and the pairing form are deprecated (each
+warns once per process) and forward to these. A
+`Lattice` is a mutable record whose one replaceable field, `beam`, holds the
+run's default beam (`execute!(task)` tracks it), excluded from `==`, `hash`
+and every snapshot; a lattice read back or derived starts with `nothing`.
+
 > **Status: designed 2026-11-24 in owner discussion; the owner authorised this
 > note and the staging of section 3 the same day ("Ok. Do it now."). Stage 2
 > landed 2026-11-25, record
@@ -497,6 +510,10 @@ left out is in section 2's last decision.
   holds `""` and the readers refuse by name with the lattice spelling as the
   remedy; a machine the codec refuses warns at prepare and records `""`
   rather than stopping the run, since the snapshot is the run's by-product.
+  *(Superseded in part 2026-12-02 by API migration stage 5: the task records
+  its `machine` option's machine where one is given, provenance only and held
+  to contain the task's lattices by identity, else the machine its lattices
+  derive; the `:run_artifact_output` receipt names it as `machine`.)*
   Status 2026-11-26 (R9 of
   [`machine_description_followups.md`](machine_description_followups.md),
   the compile-path batch): the text is stored once per distinct digest under
@@ -508,7 +525,10 @@ left out is in section 2's last decision.
 
 - **D15 Compatibility is additive.** Tasks keep accepting the tuples,
   vectors and `BeamLine`s they accept today; `Lattice` joins `_element_tuple`
-  (one site) and `Machine` joins the task constructors beside them. Observers
+  (one site) and `Machine` joins the task constructors beside them
+  *(superseded in part 2026-12-02 by API migration stage 5: a task selects a
+  machine's lattices by name with the machine as its `machine` option, and the
+  Machine-taking task forms are deprecated and forward to that selection)*. Observers
   and solvers stay where they are (D6). Flat reference keywords stay accepted
   (D12). The examples run unchanged, and the full gate enforces it through the
   example-execution testset. Converting an example to the new description is

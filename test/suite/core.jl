@@ -244,13 +244,14 @@ end
     # of the unification retired the keywords; (:luminosity, :artifact)
     # through the run artifact's step 1; and (:artifact,) alone since step 4
     # retired the text observer (2026-08-18): the artifact IS the output.
-    @test keys(strong_strong_task_option_schema()) == (:artifact,)
+    # `machine` joined in API migration stage 5 (the provenance option, ruling 30).
+    @test keys(strong_strong_task_option_schema()) == (:artifact, :machine)
     # The TrackingTask twin (2026-09-07). Same shape as the line above: a new
     # public task option is invisible until it appears in the schema.
     # `artifact` and `loss_report` joined 2026-10-16 (neighbour audit S4-10:
     # both were public keywords with no schema entry).
     @test keys(tracking_task_option_schema()) ==
-          (:record_turn_times, :luminosity_tracking, :artifact, :loss_report)
+          (:record_turn_times, :luminosity_tracking, :artifact, :loss_report, :machine)   # `machine`: stage 5
     # The tripwire the comment above promised (2026-10-18 audit F-212/U32-2:
     # `validate_configuration_metadata` checks schema ⊆ fields, the direction
     # that cannot see an undeclared keyword, and S4-10 found two by hand). The
@@ -260,7 +261,9 @@ end
     # `analyses`) and the two retired spellings that throw by name (`loss_log`,
     # `luminosity`). A new keyword lands here red until it has a schema entry
     # or a stated reason.
-    task_kwargs = Set(k for m in methods(TrackingTask) for k in Base.kwarg_decl(m))
+    # A splat (`kwargs...`, the retired `TrackingTask(machine; kwargs...)` of API migration stage 5) names no
+    # keyword: it forwards to the lattice form, whose keywords are collected here.
+    task_kwargs = Set(k for m in methods(TrackingTask) for k in Base.kwarg_decl(m) if !endswith(string(k), "..."))
     @test Set(keys(tracking_task_option_schema())) ⊆ task_kwargs
     @test setdiff(task_kwargs, keys(tracking_task_option_schema())) ==
           Set([:policy, :seed, :hooks, :actions, :observers, :contracts, :analyses, :loss_log, :luminosity])

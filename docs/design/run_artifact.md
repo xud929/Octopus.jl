@@ -886,7 +886,11 @@ with `false` neither text nor tables are written, the row's column reads
 name saying the artifact was written without a snapshot; a task built from
 tuples records `""` either way. The `:run_artifact_output` receipt carries
 `machine_snapshot` (the request) beside `machine_recorded` (`:snapshot`,
-`:disabled`, `:none`, `:refused`). Readers: `read(out, :machine; slot)`
+`:disabled`, `:none`, `:refused`). Since API migration stage 5 the embedded
+machine is the task's `machine` option where given (provenance only,
+`TrackingTask(machine[:HSR]; machine = machine)`), else the machine derived
+from the task's lattices, and the receipt names it as `machine` (`nothing`
+without one), the option's consumer record. Readers: `read(out, :machine; slot)`
 resolves the row's digest under `/machine_snapshots` and, on a file of the
 2026-11-25 layout, falls back to the row's `machine_toml` column checked
 against the digest; a 2026-11-25 file is continued, its text column kept

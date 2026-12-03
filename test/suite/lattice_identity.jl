@@ -285,8 +285,9 @@ end
         @test l.knob_roots == (:li_root,) && eltype(l) === Float64
     end
     @test a1 == a2 && hash(a1) == hash(a2)
-    @test propertynames(a1) == (:name, :line, :knob_roots, :eltype) && !(:name in fieldnames(Lattice)) &&
-          !(:reference in fieldnames(Lattice))     # no reference since API migration stage 4C (the beam's)
+    @test propertynames(a1) == (:name, :line, :knob_roots, :eltype, :beam) && !(:name in fieldnames(Lattice)) &&
+          !(:reference in fieldnames(Lattice))     # no reference since API migration stage 4C (the beam's); the live
+                                                   # `beam` attachment since stage 5 (ruling 28)
     @test startswith(sprint(show, a1), "Lattice(\"LI_RING\": 2 placements")
     # Rows C1-C10: an explicit name composes a new top line, never touching an input.
     rows = Dict{String,Any}(
@@ -501,7 +502,7 @@ end
     l1.line.name = "LI_B"
     duplicate = ("Machine(\"LI_M\")", "both named \"LI_B\"", "rename")
     for f in (() -> m[:LI_B], () -> haskey(m, :LI_B), () -> keys(m), () -> machine_toml(m),
-              () -> StrongStrongTask(m, :LI_B, :LI_B))
+              () -> StrongStrongTask(m[:LI_B], m[:LI_B]; machine=m))
         @test _li_misses(f, duplicate) == ""
     end
     @test startswith(sprint(show, m), "Machine(\"LI_M\"")
@@ -576,7 +577,9 @@ end
     map2 = Linear6DSpec(; beta1=(0.8, 0.072, 90.9), beta2=(0.8, 0.072, 90.9), dmu=2pi .* (0.228, 0.210, -0.01))
     le, lp = Lattice(BeamLine("LI_DE", ip, map1)), Lattice(BeamLine("LI_DP", ip, map2))
     dup_art = RunArtifact(; storage=:memory)
-    pair = StrongStrongTask(Machine("LI_DM"; lattices=(le, lp)), :LI_DE, :LI_DP; policy=policy, artifact=dup_art)
+    pair = let mm = Machine("LI_DM"; lattices=(le, lp))
+        StrongStrongTask(mm[:LI_DE], mm[:LI_DP]; machine=mm, policy=policy, artifact=dup_art)
+    end
     contract = StrongStrongGaussianBackendConsistencyContract(n_particles=64, turns=2, nslices=3)
     b1, b2 = Octopus._strong_strong_contract_base_beams(contract, policy)
     lp.line.name = "LI_DE"

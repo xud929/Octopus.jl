@@ -11,7 +11,8 @@ placements, as `BeamLine(; entries)` copies them, so the variant shares no
 mutable state with the source; applies every pair's overrides to every
 placement its selector matches; and returns a NEW `Lattice` with the source's
 knob roots and numeric type, both construction tripwires run again
-on the result. The variant adopts its private top line; `name` renames that
+on the result. Its `beam` attachment starts empty (`nothing`): an attachment
+is run state and is never copied (API migration stage 5). The variant adopts its private top line; `name` renames that
 private line only (a lattice's name is its top line's, API migration stage 2),
 and the placements keep the source's paths, so the source's selectors, the
 artifact ids and the written paths are the variant's too. The source lattice,
@@ -45,7 +46,8 @@ shared cell leaves the first cell and the source unchanged.
 
 The machine form replaces the named lattice by its variant (the lattice keeps
 its name, the machine's key) and returns a new `Machine` with the machine's
-other lattices as they are and the shared roots kept, its own tripwire run
+other lattices as they are (the same objects, their attachments with them)
+and the shared roots kept, its own tripwire run
 again; an unknown name is refused listing the keys, as `machine[name]` does.
 
 ```julia

@@ -138,7 +138,9 @@ write_machine(snapshot_path, variant)
 loaded = read_machine(snapshot_path)
 @assert isempty(machine_diff(variant, loaded))
 
-# Select the ring for this run and explicitly carry the chosen saved data.
+# Select the ring for this run and explicitly carry the chosen saved data: the task tracks the
+# lattice selected by name, and `machine = run_model` keeps the machine (its name, roots and data)
+# as the task's provenance, the snapshot its run artifact embeds.
 run_model = Machine("HSR_RUN"; lattices=(loaded[:HSR],), knob_root=:machine_demo, data=loaded.data)
 policy = CPUThreadsExecutionPolicy(threads=config.threads)
 beam = Beam(config.n_macro, policy;
@@ -146,7 +148,7 @@ beam = Beam(config.n_macro, policy;
     optics=run_model.data[:ip_optics],
     run_model.data[:weak_beam]...,
     rng_id=config.rng_id)
-task = TrackingTask(run_model; policy=policy, artifact=RunArtifact(artifact_path))
+task = TrackingTask(run_model[:HSR]; machine=run_model, policy=policy, artifact=RunArtifact(artifact_path))
 execute!(task, beam; turns=config.turns)
 out = TaskOutput(artifact_path)
 @assert isempty(machine_diff(run_model, read_machine(out)))

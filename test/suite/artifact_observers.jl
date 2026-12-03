@@ -2776,8 +2776,9 @@ end
         ra = one(rsA, :run_artifact_output)
         @test propertynames(ra) == (:task, :artifact, :append, :continued, :capacity,
                                     :record_turn_modulation, :recording, :storage,
-                                    :machine_snapshot, :machine_recorded, :execution)   # :storage since 2026-11-03; the machine pair since 2026-11-26 (R9)
+                                    :machine_snapshot, :machine_recorded, :machine, :execution)   # :storage since 2026-11-03; the machine pair since 2026-11-26 (R9); :machine since API migration stage 5 (the tasks' provenance option, ruling 30)
         @test ra.machine_snapshot === true && ra.machine_recorded === :none           # a tuple-built task has no machine to embed
+        @test ra.machine === nothing                                                  # ... and names none
         @test ra.storage === :file
         @test ra.task === :TrackingTask && ra.artifact == pA && ra.execution == 1
         @test ra.append === true && ra.continued === false

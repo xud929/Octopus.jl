@@ -443,7 +443,7 @@ _br_inject_reference(text, name, r) = replace(text, "[lattices.$(name)]\n" => "[
         # reader takes the keyword too
         one = Machine(hsr; data=Dict(:design_references => Dict{Symbol,Any}(:HSR => design[:HSR])))
         art = joinpath(dir, "br4d.h5")
-        execute!(TrackingTask(one; artifact=RunArtifact(art)), _br_rep(8); turns=1)
+        execute!(TrackingTask(hsr; machine=one, artifact=RunArtifact(art)), _br_rep(8); turns=1)
         out = TaskOutput(art)
         @test startswith(read(out, :machine), "format = 3\n")
         @test read_machine(out) == one && read_machine(out; migrate_references=true) == one
@@ -613,8 +613,9 @@ end
 # The pair's correction batch (2026-12-02; S4-1 of the stage-4 review, amendment 27 of the design note): the
 # ramp's run check compares the design reference the task's machine saves FOR THE LATTICE THE TASK TRACKS (the
 # entry of `data[:design_references]` under the lattice's name), and a task with a lattice but no such entry
-# warns once per process, naming the skipped check and the data-preserving route
-# `Machine(machine[:NAME]; data = machine.data)`; a tuple task, which never had the check, stays silent.
+# warns once per process, naming the skipped check and the data-preserving route, since API migration stage 5
+# (ruling 30) `TrackingTask(machine[:NAME]; machine = machine)` (the lattice the task tracks is its slot's), until
+# then `Machine(machine[:NAME]; data = machine.data)`; a tuple task, which never had the check, stays silent.
 # Unfixed (b3d8aa5) a lattice selected from a saved machine (`machine[:NAME]`, `read_lattice`) ran a ramp whose
 # line is built on another knob in silence (the review's phase-2 Q2: "ACCEPTED", the knob stepped), and the
 # check compared every entry the machine saved, so the data-preserving route of a machine saving one reference
@@ -642,7 +643,7 @@ end
     m1 = Machine(Lattice(BeamLine("BR4R", D, ring, cav_o, ramp); knob_root=(:br4r, :br4r_o));
                  data=Dict(:design_references => Dict{Symbol,Any}(:BR4R => other)))
     # A, the control: the machine itself refuses, naming the entry and the knob it saves.
-    logs, m = window(TrackingTask(m1; policy=cpu))
+    logs, m = window(TrackingTask(m1[:BR4R]; machine=m1, policy=cpu))
     @test refused_for(m, "BR4R") && occursin("br4r_o.E0", m) && occursin("data[:design_references][:BR4R]", m)
     @test isempty(skipped(logs))
     # B and C: the lattice selected by name, or read back alone, runs without the check and says so, once, naming
@@ -651,7 +652,7 @@ end
     w = skipped(logs)
     @test m == "ACCEPTED" && length(w) == 1
     @test !isempty(w) && occursin("lattice \"BR4R\"", string(w[1].message)) &&
-          occursin("Machine(machine[:BR4R]; data = machine.data)", string(w[1].message)) &&
+          occursin("TrackingTask(machine[:BR4R]; machine = machine)", string(w[1].message)) &&
           occursin("read_lattice", string(w[1].message)) && occursin("once per process", string(w[1].message))
     mktempdir() do dir
         path = joinpath(dir, "br4r.toml")
@@ -660,7 +661,7 @@ end
         @test m == "ACCEPTED" && length(skipped(logs)) == 1
         # The data-preserving route from the file keeps the saved entry, and the check refuses the other knob.
         back = read_machine(path)
-        logs, m = window(TrackingTask(Machine(back[:BR4R]; data=back.data); policy=cpu))
+        logs, m = window(TrackingTask(back[:BR4R]; machine=back, policy=cpu))
         @test refused_for(m, "BR4R") && isempty(skipped(logs))
     end
     # Once per process: two windows in one capture leave one record (Test's logger counts maxlog per logger).
@@ -673,12 +674,12 @@ end
     @test length(skipped(logs)) == 1
     # The data-preserving route: the wrong knob refused, the right one passes in silence, and a continued
     # window passes too (the check compares records, never a program position).
-    logs, m = window(TrackingTask(Machine(m1[:BR4R]; data=m1.data); policy=cpu))
+    logs, m = window(TrackingTask(m1[:BR4R]; machine=m1, policy=cpu))
     @test refused_for(m, "BR4R") && isempty(skipped(logs))
     cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
     good = Machine(Lattice(BeamLine("BR4R_GOOD", D, ring, cav, ramp); knob_root=:br4r);
                    data=Dict(:design_references => Dict{Symbol,Any}(:BR4R_GOOD => ref)))
-    task = TrackingTask(Machine(good[:BR4R_GOOD]; data=good.data); policy=cpu)
+    task = TrackingTask(good[:BR4R_GOOD]; machine=good, policy=cpu)
     logs, m = window(task)
     @test m == "ACCEPTED" && isempty(skipped(logs)) && knob_value("br4r.E0") == program[2]
     logs, m = Test.collect_test_logs(() -> _br_msg(() -> execute!(task, one(); turns=1)))
@@ -693,13 +694,13 @@ end
     eic = Machine("BR4R_EIC"; lattices=(Lattice(BeamLine("BR4R_ESR", D, ring, ramp); knob_root=:br4r),
                                          Lattice(BeamLine("BR4R_HSR", D, ring, cav, ramp); knob_root=:br4r)),
                   knob_root=:br4r, data=Dict(:design_references => Dict{Symbol,Any}(:BR4R_ESR => electron, :BR4R_HSR => ref)))
-    logs, m = window(TrackingTask(Machine(eic[:BR4R_HSR]; data=eic.data); policy=cpu))
+    logs, m = window(TrackingTask(eic[:BR4R_HSR]; machine=eic, policy=cpu))
     @test m == "ACCEPTED" && isempty(skipped(logs))
-    logs, m = window(TrackingTask(Machine(eic[:BR4R_ESR]; data=eic.data); policy=cpu))
+    logs, m = window(TrackingTask(eic[:BR4R_ESR]; machine=eic, policy=cpu))
     @test refused_for(m, "BR4R_ESR") && occursin("charge -1.0", m) && !occursin("BR4R_HSR", m)
     # The two-lattice refusal names the data-preserving route beside the selection.
     m = _br_msg(() -> TrackingTask(eic; policy=cpu))
-    @test occursin("machine[:BR4R_ESR]", m) && occursin("Machine(machine[:BR4R_ESR]; data = machine.data)", m) &&
-          occursin("StrongStrongTask(machine, :BR4R_ESR, :BR4R_HSR)", m)
+    @test occursin("machine[:BR4R_ESR]", m) && occursin("TrackingTask(machine[:BR4R_ESR]; machine = machine)", m) &&
+          occursin("StrongStrongTask(machine[:BR4R_ESR], machine[:BR4R_HSR]; machine = machine)", m)
     set_knob!("br4r.E0", 2.5e9)
 end

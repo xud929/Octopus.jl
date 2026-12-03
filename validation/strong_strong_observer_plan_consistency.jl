@@ -40,11 +40,12 @@ function make_task(with_observer)
     )
     solver = ValidationNoopPoissonSolver()
     ip = StrongStrongCollision(:ip; poisson_solver=solver)
-    # A memory-only BPM: a read-only observer that needs no artifact --
-    # its presence alone is what exercises the plan-cache key.
-    observer = ScheduledObserver(BPMObserver("plan_probe"))
-    tail = with_observer ? (post, observer) : (post,)
-    return StrongStrongTask((pre, ip, tail...), (pre, ip, tail...))
+    # A memory-only BPM per line: a read-only observer that needs no
+    # artifact -- its presence alone is what exercises the plan-cache key.
+    # One object per line (API migration stage 5, ruling 33): one object in
+    # both lines would record both beams in one place and is refused.
+    tail(name) = with_observer ? (post, ScheduledObserver(BPMObserver(name))) : (post,)
+    return StrongStrongTask((pre, ip, tail("plan_probe_1")...), (pre, ip, tail("plan_probe_2")...))
 end
 
 function check_backend(backend)

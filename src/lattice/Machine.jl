@@ -47,8 +47,10 @@ that name, alone (an unknown name is refused listing the names the machine
 holds): the machine's saved data, its design references included, stays
 with the machine, so a `TrackingTask` built on the selection runs a
 `ReferenceRamp` without its design-reference check (it warns once per
-process); `Machine(machine[:ESR]; data = machine.data)` keeps the data with
-the lattice (API migration stage 4, amendment 27),
+process); the task's provenance option keeps the machine and its data with
+the selection, `TrackingTask(machine[:ESR]; machine = machine)` (API migration
+stage 5, ruling 30, superseding stage 4's `Machine(machine[:ESR]; data =
+machine.data)`),
 `keys(machine)` the names in declaration order, `haskey(machine, :ESR)`,
 `length(machine)` the lattice count, and iteration yields the lattices in
 order; `machine.name`, `machine.lattices`, `machine.knob_roots` and `machine.data`
@@ -61,16 +63,16 @@ machine-level data; `read_lattice` returns the lattice alone. Two machines are
 and their lattices agree pairwise in order by `Lattice`'s structural equality;
 `hash` is consistent with it; `show` prints one line.
 
-Where a machine is accepted: `StrongStrongTask(machine, :ESR, :HSR; ...)`
-pairs two lattices by name, beam 1 with the first (the same name twice is
-legal: two beams in one ring, as the strong-strong contracts build their
-cases); `StrongStrongTask(machine; ...)` takes a machine of exactly two
-lattices in declaration order and refuses any other count by name;
-`TrackingTask(machine)`, `analyze(analysis, machine)` and
+Where a machine is accepted: a task selects its lattices by name, with the
+machine as its provenance, `StrongStrongTask(machine[:ESR], machine[:HSR];
+machine = machine)` (beam 1 with the first; the same lattice twice is legal:
+two beams in one ring) and `TrackingTask(machine[:ESR]; machine = machine)`
+(API migration stage 5; the Machine-taking forms `TrackingTask(machine)`,
+`StrongStrongTask(machine)` and `StrongStrongTask(machine, :A, :B)` are
+deprecated, warn once per process and forward to these); `analyze(analysis, machine)` and
 `one_turn_matrix(machine)` take a one-lattice machine through the one site a
-`Lattice` enters by (`_element_tuple`, D15), and a machine of several lattices
-handed where one line is wanted is refused by name with the remedy
-(`machine[:NAME]`, or the pairing form). In every case the task sees exactly
+`Lattice` enters by, and a machine of several lattices handed where one line
+is wanted is refused by name with the remedy (`machine[:NAME]`). In every case the task sees exactly
 the placements the lattice's bare line gives: the runtime it compiles, its
 kernels and its per-turn work are those of the tuple spelling, which the suite
 pins by comparing the compiled runtimes and the tracked coordinates of the two
@@ -92,7 +94,7 @@ esr = Lattice(esr_line; knob_root = (:esr, :ip))   # esr_line = BeamLine("ESR", 
 hsr = Lattice(hsr_line; knob_root = (:hsr, :ip))   # hsr_line = BeamLine("HSR", ...)
 eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip,
               data = Dict(:design_references => Dict{Symbol,Any}(:ESR => electron, :HSR => proton)))
-task = StrongStrongTask(eic, :ESR, :HSR; policy = policy)
+task = StrongStrongTask(eic[:ESR], eic[:HSR]; machine = eic, policy = policy)
 keys(eic)                      # ("ESR", "HSR")
 eic[:HSR] === hsr              # true
 Machine(esr) == Machine("ESR"; lattices = (esr,))   # the implicit one-lattice machine
@@ -258,12 +260,14 @@ end
 The one lattice of a one-lattice machine, for the consumers that take one line
 (`_element_tuple`, the one-turn-matrix helpers). A machine of several lattices
 is refused by name: the machine, its lattice count and names, the `consumer`
-asking, and the remedy (`machine[:NAME]` for one lattice, `StrongStrongTask(
-machine, :A, :B)` for a pair). The selection is the lattice alone, without
-the machine's saved data, so the remedy names the form that keeps the data
-with it, `Machine(machine[:NAME]; data = machine.data)`, which a task with a
-`ReferenceRamp` needs for its design-reference check (amendment 27 of the
-API migration design note, the pair 3+4 correction batch).
+asking, and the remedy (`machine[:NAME]` for one lattice,
+`StrongStrongTask(machine[:A], machine[:B]; machine = machine)` for a pair).
+The selection is the lattice alone, without the machine's saved data, so the
+remedy names the task form that keeps the machine with it as provenance,
+`TrackingTask(machine[:NAME]; machine = machine)`, which a task with a
+`ReferenceRamp` needs for its design-reference check (API migration stage 5,
+ruling 30, superseding amendment 27's `Machine(machine[:NAME]; data =
+machine.data)`).
 """
 function _machine_only_lattice(machine::Machine, consumer::AbstractString)
     lattices = getfield(machine, :lattices)
@@ -273,9 +277,9 @@ function _machine_only_lattice(machine::Machine, consumer::AbstractString)
     throw(ArgumentError(
         "Machine($(repr(getfield(machine, :name)))): $(consumer) takes one line, but the " *
         "machine holds $(length(lattices)) lattices ($(names)). Name the lattice meant: " *
-        "machine[:$(keys_now[1])] (one lattice, without the machine's saved data; a task with a ReferenceRamp " *
-        "keeps its design-reference check with Machine(machine[:$(keys_now[1])]; data = machine.data)), or pair " *
-        "two of them with StrongStrongTask(machine, :$(keys_now[1]), :$(keys_now[2]))"))
+        "machine[:$(keys_now[1])] (a task keeps the machine and its saved data as provenance with " *
+        "TrackingTask(machine[:$(keys_now[1])]; machine = machine)), or pair two of them with " *
+        "StrongStrongTask(machine[:$(keys_now[1])], machine[:$(keys_now[2])]; machine = machine)"))
 end
 
 """
@@ -324,8 +328,9 @@ machine's saved data (`machine.data`, its design references
 `data[:design_references]` included) stays with the machine, so a task built
 on the selection has none: a `TrackingTask` with a `ReferenceRamp` then runs
 without the ramp's design-reference check and warns once per process. Keep
-the data with the lattice, `Machine(machine[:NAME]; data = machine.data)`
-(API migration stage 4, amendment 27 of the design note). An unknown name is
+the machine with the selection as the task's provenance,
+`TrackingTask(machine[:NAME]; machine = machine)` (API migration stage 5,
+ruling 30). An unknown name is
 refused by name, listing the names the machine holds.
 """
 function Base.getindex(machine::Machine, name::Union{Symbol,AbstractString})

@@ -30,8 +30,9 @@ The pattern this example follows:
    with each ring's design `ReferenceParticle` as saved data
    (`data[:design_references]`); write the machine's TOML snapshot
    beside the artifact.
-6. Build a `StrongStrongTask` from the machine's two lattices by name and
-   `execute!` it.
+6. Build a `StrongStrongTask` from the machine's two lattices selected by
+   name (the machine kept as the task's provenance), attach each beam to its
+   ring's lattice and `execute!` the task, which tracks the attached beams.
 
 Output is ONE run artifact under `result/<seed>/` (docs/design/run_artifact.md),
 with the machine's snapshot beside it:
@@ -434,13 +435,20 @@ end
 # executions and restarts instead of rewriting it per run; `capacity` is the
 # one buffering knob for every producer (worthwhile on networked
 # filesystems).
-# The task pairs the machine's lattices by name: beam 1 (`beam_ele`) tracks
-# :ESR and beam 2 (`beam_pro`) tracks :HSR. `StrongStrongTask(esr, hsr; ...)`
-# and the two bare lines spell the same task.
-task = StrongStrongTask(machine, :ESR, :HSR; policy = policy,
+# The task selects its two lattices by name, in beam order: beam 1 (`beam_ele`)
+# tracks :ESR and beam 2 (`beam_pro`) tracks :HSR; `machine = machine` keeps the
+# machine as the task's provenance (the snapshot its run artifact embeds). The
+# two bare lines spell the same tracking.
+task = StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine, policy = policy,
                         artifact = RunArtifact(artifact_path;
                                                capacity = input.output.capacity))
-execute!(task, beam_ele, beam_pro; turns = config.turns)
+# Each lattice carries its ring's beam as the run's default (API migration
+# stage 5; `machine[:ESR] === esr`): `execute!(task)` tracks the two attached
+# beams in place, slot 1 the ESR's and slot 2 the HSR's, and
+# `execute!(task, beam_ele, beam_pro)` is the same call with the beams given.
+esr.beam = beam_ele
+hsr.beam = beam_pro
+execute!(task; turns = config.turns)
 
 stats_ele = beam_statistics(beam_ele)
 stats_pro = beam_statistics(beam_pro)

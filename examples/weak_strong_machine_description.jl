@@ -28,8 +28,9 @@ STRUCTURE.
    through `with_overrides`: a `WhiteNoise` rule on every active harmonic of
    `TCCB` and `TCCA`, phase and strength, each slot its own stream.
 3. The weak `Beam` from the lattice's `ReferenceParticle` and the IP point.
-4. `TrackingTask(HSRMachine.run_machine)` with a `RunArtifact`, `execute!` inside
-   an execution audit.
+4. `TrackingTask(HSRMachine.lattice; machine = HSRMachine.run_machine)` (the
+   derived lattice, with the machine holding it and the saved data kept as the
+   task's provenance) with a `RunArtifact`, `execute!` inside an execution audit.
 5. Read back from the artifact, by the rank that holds it: the derived
    lattice's own snapshot written beside the artifact, the turn-modulation
    receipt and provenance, the recorded offsets' realised rms per slot against
@@ -267,7 +268,10 @@ snapshot_path = normpath(joinpath(outdir, config.case_name * ".machine.toml"))
 # `policy = policy` is load-bearing (the weak-strong example's note): without
 # it `execute!` resolves a fresh default and the one built above reaches only
 # `Beam(...)`.
-task = TrackingTask(HSRMachine.run_machine;
+# The derived lattice is the run's selection; `machine = HSRMachine.run_machine`
+# keeps the machine holding it, with the saved data, as the task's provenance:
+# the snapshot the artifact embeds (API migration stage 5).
+task = TrackingTask(HSRMachine.lattice; machine = HSRMachine.run_machine,
     policy = policy,
     artifact = RunArtifact(artifact_path; capacity = config.output.capacity,
                            record_turn_modulation = config.output.record_turn_modulation))

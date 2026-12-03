@@ -249,8 +249,10 @@ Inactive on a line with no modulated element: there is nothing to record and
 nothing is written, as the provenance writes nothing for such an `execute!`.
 Structured metadata: [`run_artifact_option_schema`](@ref).
 
-`machine_snapshot=true` (default) embeds the description of the machine a
-task built from a `Lattice` or a `Machine` was given (design D14; the layout
+`machine_snapshot=true` (default) embeds the description of the machine the
+task records: the task's `machine` option where given (API migration stage 5,
+provenance only), else the machine derived from the `Lattice` the task was
+built from (design D14; the layout
 of R9, `docs/design/machine_description_followups.md`, 2026-11-26): the TOML
 text `machine_toml(machine)` is written ONCE per distinct text under
 `/machine_snapshots/<sha256>`, content-addressed like the bulk tables under
@@ -278,8 +280,9 @@ row producer and recorder uses), `record_turn_modulation` (the request)
 beside `recording` (recorders built: the switch on AND the line has a
 modulated element), `machine_snapshot` (the request) beside
 `machine_recorded` (`:snapshot`, `:disabled`, `:none` for a task without a
-machine, `:refused` for a machine the codec refused) and `execution` (the
-ledger row appended). Each task kind
+machine, `:refused` for a machine the codec refused), `machine` (the name of
+the machine the task records, `nothing` without one: the consumer of the
+tasks' `machine` option) and `execution` (the ledger row appended). Each task kind
 records its own output receipt beside it (`:tracking_output`,
 `:strong_strong_output`) with the artifact path and the luminosity channels
 it opened.
@@ -612,18 +615,22 @@ run_artifact_option_schema() = (
 # ---------------------------------------------------------------------------
 
 """
-    _ra_output_receipt(art, task_kind, turn_modulation) -> NamedTuple
+    _ra_output_receipt(art, task_kind, turn_modulation, machine=nothing) -> NamedTuple
 
 The values of the `:run_artifact_output` receipt for `art` after this rank's
 prepare: `task`, `artifact` (the path; `nothing` for an in-memory artifact
 constructed without one), `append` and `continued`, `capacity`, `storage`,
-`record_turn_modulation` and `recording`, `execution`. On rank 0 `continued`
+`record_turn_modulation` and `recording`, `machine_snapshot` and
+`machine_recorded`, `machine` (the name of the machine whose snapshot the
+artifact embeds: the task's `machine` option, the consumer of that option, or
+else the machine derived from the task's lattices; `nothing` for a task built
+from tuples), `execution`. On rank 0 `continued`
 and `execution` are what the prepare decided; a non-root rank opens no file
 and decides neither, so it carries `nothing` for both (said, not guessed),
 while `recording` -- the switch on AND a modulated element in the line -- is
 the same truth on every rank.
 """
-function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_modulation)
+function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_modulation, machine=nothing)
     root = _mp_is_root()
     recording = root ? !isempty(art.turn_modulation_recorders) :
                        (art.record_turn_modulation && !isempty(turn_modulation))
@@ -637,6 +644,7 @@ function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_mo
             storage=art.storage,
             machine_snapshot=art.machine_snapshot,
             machine_recorded=root ? art.machine_recorded : nothing,
+            machine=machine === nothing ? nothing : String(getfield(machine, :name)),
             execution=root ? art.execution_slot : nothing)
 end
 
@@ -1294,7 +1302,7 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
     # did not make (`continued`, `execution`) as `nothing`.
     if !_mp_is_root()
         _record_execution!(:run_artifact_output, _observer_backend(),
-                           _ra_output_receipt(art, task_kind, turn_modulation))
+                           _ra_output_receipt(art, task_kind, turn_modulation, machine))
         return nothing
     end
     # The machine snapshot (D14), rendered before the lock and the open so a
@@ -1463,7 +1471,7 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
     # The resolution, on record (S4-1, S4-2): recorded last, so a refused
     # prepare leaves no receipt claiming a prepared artifact.
     _record_execution!(:run_artifact_output, _observer_backend(),
-                       _ra_output_receipt(art, task_kind, turn_modulation))
+                       _ra_output_receipt(art, task_kind, turn_modulation, machine))
     return nothing
 end
 
@@ -3303,8 +3311,8 @@ function _ra_machine_text(f, ex, slot::Union{Nothing,Integer}, path::AbstractStr
         "empty): the task was built from tuples, a vector or a bare line, which carry no " *
         "lattice context, or its machine could not be snapshotted (the prepare warned by " *
         "name). Spell the line as a Lattice (TrackingTask(lattice; artifact = ...)) or a " *
-        "Machine (StrongStrongTask(machine, :A, :B; artifact = ...)) and the snapshot is " *
-        "embedded with the run"))
+        "machine's lattices with the machine as provenance (StrongStrongTask(machine[:A], " *
+        "machine[:B]; machine = machine, artifact = ...)) and the snapshot is embedded with the run"))
     digest == _RA_MACHINE_SNAPSHOT_DISABLED && throw(ArgumentError(
         "$(path): execute! row $(row) was written with machine_snapshot = false, so no machine " *
         "snapshot is embedded for it; write the artifact with RunArtifact(path; " *

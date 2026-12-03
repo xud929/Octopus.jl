@@ -1884,12 +1884,35 @@ const _DEPRECATIONS = (
                       "beam) and beam.npart (the population); `params` is a view derived from them in the coordinate " *
                       "type, no longer a field of Beam",
         source = "docs/design/api_reference_and_task_interfaces.md, stage 4"),
+    TrackingTask_machine = (what = "`TrackingTask(machine)`", plural = false,
+        subject = "a tracking task's lattice selection",
+        replacement = "TrackingTask(machine[:NAME]; machine = machine), the lattice selected by name and the machine " *
+                      "kept as the task's provenance (its artifact snapshot and saved data); the final interface never " *
+                      "chooses by a machine's lattice count",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
+    StrongStrongTask_machine = (what = "`StrongStrongTask(machine)`", plural = false,
+        subject = "a strong-strong task's lattice selection",
+        replacement = "StrongStrongTask(machine[:A], machine[:B]; machine = machine), the two lattices selected by name " *
+                      "in beam order and the machine kept as the task's provenance; the final interface never chooses by " *
+                      "a machine's lattice count or declaration order",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
+    StrongStrongTask_machine_names = (what = "`StrongStrongTask(machine, :A, :B)`", plural = false,
+        subject = "a strong-strong task's lattice selection",
+        replacement = "StrongStrongTask(machine[:A], machine[:B]; machine = machine), the same two lattices selected by " *
+                      "name and the machine kept as the task's provenance",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
+    StrongStrongTask_machines = (what = "a `Machine` given as a `StrongStrongTask` line", plural = false,
+        subject = "a strong-strong task's lattice selection",
+        replacement = "the lattice selected by name, StrongStrongTask(machine1[:A], machine2[:B]); a one-lattice " *
+                      "machine stands for its lattice only by its count, which the final interface never reads",
+        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
 )
-function _deprecated(spelling::Symbol)
+function _deprecated(spelling::Symbol; detail::AbstractString="")
     _SILENCE_DEPRECATIONS[] && return nothing
     d = _DEPRECATIONS[spelling]
+    here = isempty(detail) ? "" : "; here: $(detail)"
     @warn "$(d.what) $(d.plural ? "are deprecated spellings" : "is a deprecated spelling") of $(d.subject), kept for " *
-          "existing scripts; prefer $(d.replacement) ($(d.source); this message prints once per process)" maxlog=1 _id=Symbol(:deprecated_, spelling)
+          "existing scripts; prefer $(d.replacement)$(here) ($(d.source); this message prints once per process)" maxlog=1 _id=Symbol(:deprecated_, spelling)
     return nothing
 end
 

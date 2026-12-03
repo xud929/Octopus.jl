@@ -280,6 +280,9 @@ before API migration stage 4C) is refused by name unless
 `migrate_references = true`, which moves each lattice's reference, unchanged,
 to `machine.data[:design_references][:NAME]` (see "The format" in
 [`write_machine`](@ref)); includes carry the request to every fragment.
+
+Every lattice read back starts with no attached beam (`beam === nothing`): a
+snapshot carries no run state (API migration stage 5).
 """
 function read_machine(path::AbstractString; receipt::Bool=false, migrate_references::Bool=false)
     return _read_machine_file(path; receipt=receipt, migrate_references=migrate_references)
@@ -298,11 +301,12 @@ lattice-only return value: the lattice comes without the file's saved data,
 its design references included, so a `TrackingTask` built on it runs a
 `ReferenceRamp` without the design-reference check and warns once per
 process; for a ramp task read the machine and keep its data with the
-lattice, `m = read_machine(path); TrackingTask(Machine(m[:NAME]; data = m.data))`
-(API migration stage 4, amendment 27). A file whose lattice carries a `reference`
+lattice as the task's provenance, `m = read_machine(path); TrackingTask(m[:NAME];
+machine = m)` (API migration stage 5, ruling 30). A file whose lattice carries a `reference`
 (format 1 or 2, before API migration stage 4C) is refused here as by
 `read_machine`, and read with `read_machine(path; migrate_references = true)`,
 whose data keeps the reference. Includes follow the file reader's normal rules.
+The lattice read back starts with no attached beam (`beam === nothing`).
 """
 function read_lattice(path::AbstractString; receipt::Bool=false)
     machine, rcpt = read_machine(path; receipt=true)

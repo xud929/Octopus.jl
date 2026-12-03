@@ -331,13 +331,32 @@ Use Julia help:
 ?TaskOutput
 ```
 
-`TrackingTask` takes a tuple or vector of elements, a `BeamLine`, a `Lattice`
-or a one-lattice `Machine`; `StrongStrongTask` takes two of the same, one per
-beam (the same line or lattice twice included), or a `Machine` with two
-lattice names, `StrongStrongTask(machine, :ESR, :HSR; ...)`, beam 1 tracking
-the first, or `StrongStrongTask(machine; ...)` for a machine of exactly two
-lattices in declaration order; every form compiles the runtime the tuple
-spelling compiles (see "Describe A Lattice").
+`TrackingTask` takes a tuple or vector of elements, a `BeamLine` or a
+`Lattice`; `StrongStrongTask` takes two of the same, one per beam (the same
+line or lattice twice included); every form compiles the runtime the tuple
+spelling compiles (see "Describe A Lattice"). A task built from a lattice
+resolves that lattice's attached beam (`lattice.beam`, `nothing` unless one is
+attached) when `execute!` is given none (API migration stage 5):
+`execute!(task)` or `execute!(task, nothing)` tracks the attachment in place,
+`execute!(task, beam)` tracks `beam` for that call without touching it, and a
+`StrongStrongTask` resolves each of its two ordered slots the same way
+(`execute!(task, nothing, beam2)`; `execute!(task, beam1)` is
+`execute!(task, beam1, nothing)`, never a copy of `beam1`). A missing default,
+one `Beam` in both slots and two beams sharing coordinate storage (views of
+one buffer included) are refused by name before anything moves; one
+process-wide admission refuses an `execute!` whose coordinates another
+`execute!` in progress is tracking (tasks built on one lattice share its
+attachment), and replacing an attachment while a call that resolved it runs.
+The attachment is run state: `==`, `hash` and every snapshot exclude it, and a
+lattice read back or derived with `with_overrides` starts with `nothing`. A
+machine's lattices are selected by name, `TrackingTask(machine[:HSR]; machine
+= machine)` and `StrongStrongTask(machine[:ESR], machine[:HSR]; machine =
+machine)`, the `machine` option keeping the machine as the task's provenance
+(the snapshot its run artifact embeds, the saved data its run checks read; it
+never selects); `TrackingTask(machine)`, `StrongStrongTask(machine)`,
+`StrongStrongTask(machine, :A, :B)` and a one-lattice `Machine` given as a
+`StrongStrongTask` line are deprecated spellings that warn once per process
+and forward to these.
 
 Runnable examples live in `examples/` and are self-documenting at the top of
 each source file. They are clean precedents with a small top-of-file `config`
@@ -954,12 +973,13 @@ namespace of lattices by name, in declaration order, with the knob roots the
 lattices share: nothing about how lattices connect, no closure and no
 interaction-point concept (design D5). A bare `Lattice` is a one-lattice
 machine implicitly, so the single-ring user never sees this level;
-`Machine(lattice)` spells it explicitly, and `TrackingTask`, `analyze` and
-`one_turn_matrix` take a one-lattice machine as they take the lattice.
-`StrongStrongTask(machine, :ESR, :HSR)` pairs two lattices by name (beam 1
-tracks the first; the same name twice is legal, two beams in one ring), and
-`StrongStrongTask(machine)` takes a machine of exactly two lattices in
-declaration order. In every form the task stores the placements the bare
+`Machine(lattice)` spells it explicitly, and `analyze` and `one_turn_matrix`
+take a one-lattice machine as they take the lattice. A task selects its
+lattices by name with the machine as its provenance:
+`StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine)` (beam 1
+tracks the first; the same lattice twice is legal, two beams in one ring), and
+`TrackingTask(machine[:HSR]; machine = machine)`; the Machine-taking task
+forms are deprecated since API migration stage 5 and forward to these. In every form the task stores the placements the bare
 line gives, so the runtime it compiles, its kernels and its per-turn work are
 the tuple spelling's (the suite pins the compiled runtimes and the tracked
 coordinates of the two spellings equal). One tripwire runs at construction,
@@ -971,7 +991,7 @@ when a top line renamed after construction makes one: the keys are re-read
 at every lookup, export and task admission), an empty one, an
 entry that is not a `Lattice`, an unknown name in `machine[:X]` (the message
 lists the names held) and a machine of several lattices handed where one
-line is wanted (`machine[:NAME]`, or the pairing form, is the remedy).
+line is wanted (`machine[:NAME]` is the remedy).
 `keys`, `haskey`, `length` and iteration read it; `==` and `hash` are
 structural; `show` is one line. Optional `data` holds user-selected saved
 objects, with keys normalized to symbols. The outer mapping is copied and
@@ -985,16 +1005,16 @@ convention the snapshot migration and `translate_madx` use). A selected
 lattice, `machine[:NAME]` or `read_lattice(path)`, comes without that data,
 so a `TrackingTask` with a `ReferenceRamp` built on it skips the ramp's
 design-reference check and warns once per process; keep the data with the
-selection, `TrackingTask(Machine(machine[:NAME]; data = machine.data))`, and
-the check compares the reference saved for that lattice (amendment 27 of the
-design note).
+selection as the task's provenance, `TrackingTask(machine[:NAME]; machine =
+machine)`, and the check compares the reference saved for the lattice the task
+tracks (amendment 27 and ruling 30 of the design note).
 
 ```julia
 esr = Lattice(ESR; knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)
 hsr = Lattice(HSR; knob_root = (:hsr, :ip))   # HSR = BeamLine("HSR", ...)
 eic = Machine("EIC"; lattices = (esr, hsr), knob_root = :ip,   # `ip`: the root both rings read
               data = Dict(:design_references => Dict{Symbol,Any}(:ESR => electron, :HSR => proton)))
-task = StrongStrongTask(eic, :ESR, :HSR; policy = policy, ...)  # beam 1 tracks ESR
+task = StrongStrongTask(eic[:ESR], eic[:HSR]; machine = eic, policy = policy, ...)  # beam 1 tracks ESR
 keys(eic)                     # ("ESR", "HSR"), declaration order
 eic[:HSR] === hsr             # true; eic["HSR"] likewise
 Machine(esr) == Machine("ESR"; lattices = (esr,))   # the implicit one-lattice machine

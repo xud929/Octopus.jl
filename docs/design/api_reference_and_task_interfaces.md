@@ -852,3 +852,134 @@ Amendments after stage 3's implementation (2026-12-02, coordinator):
     the saved table has no entry under its name); the data-preserving remedy
     `Machine(m[:NAME]; data = m.data)` therefore holds for every machine; a continued window
     still passes; the two-reference case is pinned.
+
+### Coordinator rulings at stages 5 and 6 (2026-12-02), on the plans
+
+Written by the coordinator after the stage-5 and stage-6 plans (Part A, read-only;
+`result/api_migration_2026_12_01/stage5_plan.md` and `stage6_plan.md`) and before the
+"go" for stage 5. The plans' decision numbers are kept; the rulings continue the
+numbering of the earlier sections. Each binds the pair's implementation and its two
+reviewers; a condition is part of the stage's acceptance.
+
+**Stage 5.**
+
+28. D5-1 accepted: `Lattice` becomes a mutable struct whose structural fields (`line`, knob
+    roots, `eltype`) are `const` and whose `beam::Union{Nothing,Beam}` slot is the one
+    replaceable field; `===` thereby means object identity (D5-19 recorded as its one
+    observable consequence: two `Lattice(L)` objects of one name record no machine). The
+    slot is excluded from equality, hash and snapshots; reading leaves it `nothing`; a derived
+    lattice starts with `nothing` (D5-15: no `beam` keyword on `with_overrides`); `show` is
+    unchanged (D5-12); attaching checks the type only, execution validates the actual beams
+    (D5-16).
+29. D5-2 accepted: `execute!(task::StrongStrongTask, beam1)` means `(beam1, nothing)` and
+    never duplicates the first beam; both execution tables are pinned verbatim.
+30. D5-3 accepted as a public option with every obligation of one: the `machine` keyword on
+    both task constructors carries provenance and never selects; each slot's lattice must be
+    one of the machine's by identity, a tuple slot cannot take one, both refused by name
+    before any state changes; `ConfigurationOptionMeta` in both schemas; the
+    `:run_artifact_output` receipt gains the machine's name; the inactive case (no artifact,
+    no ramp) pinned coordinate-identical; `validate_configuration_metadata()` and the
+    effectiveness contract pass; the registry snapshot regenerated. The ramp's run check reads
+    the tracked lattice's name from the task's slot (amendment 27's rule kept) and its remedy
+    becomes `TrackingTask(machine[:NAME]; machine = machine)`; the ruling-27 remedy text in
+    the earlier sections is superseded by this one from stage 5 on. Stage 7 declares the one
+    receipt field by name, as ruling 19 declared the `reference` string.
+31. D5-4 accepted: the three listed Machine-taking spellings and the unlisted fourth
+    (`StrongStrongTask(m1::Machine, m2::Machine)`) are retired by deprecate-and-keep through
+    the campaign's one table, warning once and forwarding exactly to the explicit form with
+    `machine = m`; stage 7 removes the methods. Every repository caller moves first; the
+    once-per-process warning is checked against the suite's strict log captures with the
+    stage-4 capture scans before the lane.
+32. D5-5, D5-6, D5-7, D5-10, D5-20 accepted: one process-wide admission table behind one
+    lock, keyed by `Base.dataids` of each coordinate array's root (two disjoint views of one
+    buffer share storage and are refused; an equal copy does not), serving the pair refusal
+    and the admission of every route, the coordinate-only `rep` route included; released in
+    the same `finally` as the per-task guard; a refused admission releases nothing of the
+    holder; `lattice.beam = x` refused while a call that resolved it runs; `StrongStrongTask`
+    gains the per-task guard it lacks; under a multi-process policy the refusals are local and
+    precede the policy's activation, the assumption (every rank builds the same beams and
+    attachments) written in the docstring and the record. Whether a device array reports its
+    buffer through `dataids` is measured before anything rests on it. The table's emptiness
+    after refused, failed and successful calls is pinned, once late in the suite as well.
+33. D5-8 conditioned: Part B measures today's behaviour of one observer object placed in
+    both lines of a same-lattice strong-strong task; if a shared object would record both
+    beams in one place (a memory-mode BPM, a shared occurrence counter), the strong-strong
+    compile refuses it by cause, the F-89 class, and the record states the measurement; if
+    the runtime already keeps per-beam owners for every observer kind, no refusal lands and
+    the record says so. D5-9 accepted: the record-keyed recompile on a swap stays, with the
+    two pins (identical spectral tables at an unchanged seed; no recompile on an
+    aperture-free line).
+34. D5-11, D5-13, D5-14, D5-17, D5-18 accepted: the new suite file
+    `test/suite/task_selection.jl`; both machine examples on the explicit forms with
+    `machine = ...` and the strong-strong example attaching its beams, printed numbers
+    unchanged; the preservation instrument's `route =` argument (default `explicit`) and the
+    parity driver's `attached` route, each keeping one spelling that builds on 7e0b74a; no
+    new receipt for the resolution (the artifact's existing initialization receipts identify
+    the beam, pinned identical between the attached and the explicit route of one beam); no
+    `configuration_report(task)` without beams.
+35. Stage 5 lands what stage 6 needs (D6-13): the executor receives the resolved Beam at
+    one place, the new-beam validations (including stage 6's entrance check, ruling 40) run
+    before `next_turn`, coordinates, references, loss owners, artifacts or receipts move, and
+    a replaced default keeps the task's absolute turn; if resolution sits inside the window
+    executor, the stage-6 scope moves with it.
+
+**Stage 6.**
+
+36. D6-1, D6-2, D6-15 accepted with the parity obligation first: both RF cavity kinds store
+    their physical inputs (voltage, e0, mc2, charge; frequency or harmon) and derive the
+    normalized triple at compile by today's arithmetic in today's order and types, so
+    `ThinRFCavity(spec)` is bitwise identical to the strength-built element (plan item 8.1
+    runs first and, if the numeric and expression-tree paths differ by an operator, the
+    prepared arithmetic follows the tree's); the dependence is a fourth field of the
+    `TurnModulated` wrapper (`isbits`), never a member of a noise container, so RNG ids,
+    slots and absolute turns are untouched; no format bump (element parameters are
+    schema-driven), and a strength-built spec keeps its fixed-input semantics.
+37. D6-3, D6-8 accepted: the compatibility route first. A ramp whose only reference
+    consumers are prepared cavities takes the `:prepared` route (no recompile; the knob still
+    assigned per step with the ramp's own epoch moves attributed, so the stale check does not
+    fire and a user hook moving the knob is still seen); anything else keeps today's
+    whole-line `:recompile` route; the route is chosen once per compile and named in the
+    `:reference_ramp` receipt; old/new flat-turn parity, split and continued windows and the
+    final-window boundary step are pinned before any new physics lands.
+38. D6-5, D6-7 accepted: `Beam.reference` is the CURRENT reference, moved only by the
+    executor's transition at a completed window boundary and after a single accelerating
+    pass (the exit reference, every observer and downstream consumer seeing the matching
+    boundary); a `const construction_reference` beside it is provenance, the frozen energy
+    that `_beam_scalars` and every scale consumer keep reading in the API-only route (the
+    owner's unchanged-results requirement; D6-10: no live-energy switch lands, the measured
+    correction and explicit migration stay a todo row), and the difference is visible
+    (`E0_current` in the strong-beam factors receipt). The bare assignment stays refused; the
+    transition is the executor's alone.
+39. D6-6 accepted: a `ReferenceRamp` beside a `ThinAcceleratingCavitySpec` is refused at
+    placement (the design energy would be rescaled twice); strong-strong ramping stays
+    refused; repeated accelerating passes in strong-strong are refused with their todo row.
+40. D6-4 accepted as the docstring's own intent made executable, under ruling 17: the
+    entrance check compares the beam's CURRENT reference with the program's record for the
+    first turn of the window through `_same_reference` with its derived bound (now a
+    runtime consumer, moved to `src/beam/reference.jl` with the test helper forwarding,
+    D6-14), refusing by name a beam normalized to another energy than the program names
+    for that turn; a continued window passes because the field is current; the accepted
+    cases (first window, continued window, a new beam at the matching energy) are pinned
+    beside the refusal, and stage 4's caution is satisfied because no coordinate is read.
+41. D6-9 accepted (ruling 15 discharged): the `/beam_references` group holds one row per
+    `execute!` and beam (slot, beam, source in {beam, ramp, accelerating, none}, completed,
+    the design, initial, current and construction references as charge, mc2, key, value),
+    written so a crash never leaves a torn row; its receipt appears only when a reference
+    can move, so fixed-reference records are unchanged; `read(out, :beam_references)`;
+    `docs/design/run_artifact.md` beside the ledger; the comparator's `NON_PHYSICS_OUTPUTS`
+    gains it with the reason.
+42. D6-11, D6-12, D6-16 accepted: recorder nominals stay window-start on a ramped line
+    (documented, a todo row for a per-turn nominal series); the new suite file
+    `test/suite/reference_preparation.jl`; the physical-input form takes its reference from
+    the executing Beam or `compile_runtime(spec; reference)`, refused by name without either,
+    no silent precedence between a literal reference and the context.
+43. Stage 7 inherits the differences the stage-6 plan declares (the `two_noise` ramp case
+    running instead of refusing, `beam_reference_E0` current on later windows of a changing
+    program, `recorded_reference_E0` the exit energy after a pass, the repeated strong-strong
+    case refused, the receipts `:beam_references` and `:reference_ramp.route`, the group as
+    non-physics) and declares each by name with its reason in the comparator, as ruling 19
+    did; every other field is compared.
+44. Order and cadence: stage 5 is implemented and committed first (its sub-batches may each
+    close with a local commit); stage 6 starts from stage 5's close on `octopus-api-late`;
+    then the pair's one lane, the two reviewers (report skeletons indexed before the lane),
+    the corrections, the final lane and the closing commit, as for the earlier pairs.

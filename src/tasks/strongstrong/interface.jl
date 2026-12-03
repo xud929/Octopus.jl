@@ -1944,6 +1944,17 @@ strong_strong_task_option_schema() = (
         "artifact's own options (append, capacity, record_turn_modulation) are " *
         "carried as resolved by the :run_artifact_output receipt its prepare records.";
         category=:output, consumer=:strong_strong_output),
+    machine=ConfigurationOptionMeta(Union{Nothing,Machine}, nothing,
+        "The machine the task records: the run artifact embeds its snapshot (read_machine(out), " *
+        "read(out, :machine)) and the run checks read its saved data (a ReferenceRamp compares the design " *
+        "reference saved for the tracked lattice, data[:design_references][:NAME]). Provenance only, never " *
+        "selection (API migration stage 5, ruling 30): the lattices are the positional arguments, and each " *
+        "must be one of this machine's lattices by identity; a lattice it does not hold, or a task built from a " *
+        "tuple, a vector or a bare line, is refused by name. `nothing` (default): the machine derived from the " *
+        "input, Machine(lattice) for a lattice, the pair's machine for two lattices, none for tuples and lines. " *
+        "Inactive without an artifact and without a ReferenceRamp. The :run_artifact_output receipt carries " *
+        "the recorded machine's name as `machine` (nothing without one).";
+        category=:output, consumer=:run_artifact_output),
 )
 
 """
@@ -2574,12 +2585,21 @@ coordinates, luminosity, and persistent cache history.
 Two [`Lattice`](@ref)s are accepted in place of the two lines
 (`StrongStrongTask(lattice1, lattice2; ...)`): each enters through the one site
 a line enters by (`_element_tuple`, design D15), so the task holds exactly the
-placements the two bare lines give. A [`Machine`](@ref) enters in two forms:
-`StrongStrongTask(machine, :ESR, :HSR; ...)` pairs two of its lattices by name
-(beam 1 with the first; the same name twice is two beams in one ring), and
-`StrongStrongTask(machine; ...)` takes a machine of exactly two lattices in
-declaration order, refusing any other count by name. Every keyword above
-applies unchanged to every form.
+placements the two bare lines give, and holds each lattice in its ordered
+source-lattice slot (`task.source_lattices`), whose attached beam `execute!`
+resolves when given `nothing` (or nothing) for that slot. A [`Machine`](@ref)'s
+lattices are selected by name, `StrongStrongTask(machine[:ESR], machine[:HSR];
+machine = machine)` (beam 1 with the first; the same lattice twice is two
+beams in one ring); the `machine` option is provenance only (the snapshot the
+run artifact embeds, the saved data the run checks read), each slot's lattice
+one of its lattices by identity, refused by name otherwise, and without it the
+task records the machine the two lattices derive (API migration stage 5,
+ruling 30). The Machine-taking forms `StrongStrongTask(machine, :ESR, :HSR)`
+and `StrongStrongTask(machine)` are deprecated (ruling 31): each warns once
+per process and forwards to the explicit selection with `machine = machine`,
+their refusals (an unknown name; a machine of other than two lattices) kept;
+a one-lattice `Machine` given as a line warns likewise and stands for its
+lattice, recording no machine. Every keyword above applies unchanged to every form.
 """
 struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: AbstractTask
     line1::L1
@@ -2633,6 +2653,14 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # artifact renders and digests the machine once per distinct machine
     # state. `nothing` until the first prepare; never read by the tracking.
     machine_snapshot_cache::Base.RefValue{Any}
+    # The ordered source-lattice slots (API migration stage 5, rulings 28-35): slot `i` holds
+    # the `Lattice` line `i` was built from, the object itself, or `nothing` for a tuple, a
+    # vector or a bare line. `execute!` resolves a slot's attached beam when given `nothing`
+    # (or nothing at all) for it; the provenance `machine` records and never selects.
+    source_lattices::NTuple{2,Union{Nothing,Lattice}}
+    # The per-task guard (API migration stage 5, ruling 32): a strong-strong task's caches, loss
+    # records and plans have one owner, as the TrackingTask's do.
+    execution_guard::Threads.Atomic{Int}
 end
 
 function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
@@ -2687,19 +2715,20 @@ required_contracts(::StrongStrongTask) =
 
 function StrongStrongTask(line1, line2; kwargs...)
     _strong_strong_refuse_unknown_keywords(kwargs)
-    return _strong_strong_task(line1, line2, _strong_strong_machine(line1, line2); kwargs...)
+    return _strong_strong_task(line1, line2; kwargs...)
 end
 
 """
-    _strong_strong_task(line1, line2, machine; kwargs...) -> StrongStrongTask
+    _strong_strong_task(line1, line2; machine = nothing, kwargs...) -> StrongStrongTask
 
-The line form's body, with the `machine` field's value decided by the caller
-(design D14): the public line form derives it from the two lines
-(`_strong_strong_machine`), the two machine forms pass the machine they were
-handed. Every keyword, refusal and warning of `StrongStrongTask(line1, line2;
-kwargs...)` lives here.
+The line form's body. The `machine` field (design D14) is the `machine` option when one is given
+(API migration stage 5, ruling 30: provenance only, each slot's lattice one of its lattices by
+identity, refused by name otherwise), else derived from the two lines (`_strong_strong_machine`);
+the retired machine forms pass the machine they were handed as that option. Every keyword,
+refusal and warning of `StrongStrongTask(line1, line2; kwargs...)` lives here.
 """
-function _strong_strong_task(line1, line2, machine::Union{Nothing,Machine};
+function _strong_strong_task(line1, line2;
+                          machine::Union{Nothing,Machine}=nothing,
                           policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                           seed=nothing,
                           default_poisson_solver::AbstractPoissonSolver=GaussianPoissonSolver(),
@@ -2712,6 +2741,15 @@ function _strong_strong_task(line1, line2, machine::Union{Nothing,Machine};
                           record_turn_times::Union{Nothing,Bool}=nothing)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
+    # The ordered slots and the provenance, judged before any warning or object (ruling 30).
+    slots = (_task_source_lattice(line1), _task_source_lattice(line2))
+    provenance = if machine === nothing
+        _strong_strong_machine(line1, line2)
+    else
+        _check_provenance_slot(slots[1], machine, "StrongStrongTask", " (slot 1)")
+        _check_provenance_slot(slots[2], machine, "StrongStrongTask", " (slot 2)")
+        machine
+    end
     # A cavity in beam 1 and one in beam 2 sharing an rng_id draw identical
     # per-turn offsets, so the duplicate-stream checks span both lines: the
     # turn-modulation one since stages 3-4, the radiation sibling since the
@@ -2746,7 +2784,7 @@ function _strong_strong_task(line1, line2, machine::Union{Nothing,Machine};
         ))
         diagnostics = StrongStrongDiagnostics(record_turn_times=record_turn_times)
     end
-    return StrongStrongTask(
+    task = StrongStrongTask(
         line_tuple1,
         line_tuple2,
         policy,
@@ -2764,10 +2802,16 @@ function _strong_strong_task(line1, line2, machine::Union{Nothing,Machine};
         (Ref{Any}(nothing), Ref{Any}(nothing)),
         (Ref{Any}(WeakRef(nothing)), Ref{Any}(WeakRef(nothing))),
         reported_sharing,
-        machine,
+        provenance,
         (_description_boundaries(line1), _description_boundaries(line2)),
         Ref{Any}(nothing),
+        slots,
+        Threads.Atomic{Int}(0),
     )
+    # The retired fourth route (ruling 31): a one-lattice Machine given as a line stands for its lattice only
+    # by its count. Warned after the build, so every refusal precedes it.
+    (line1 isa Machine || line2 isa Machine) && _deprecated(:StrongStrongTask_machines)
+    return task
 end
 
 # The builder's keyword roster, read from its method rather than copied by hand
@@ -2842,8 +2886,17 @@ line form applies unchanged.
 function StrongStrongTask(machine::Machine, lattice1::Union{Symbol,AbstractString},
                           lattice2::Union{Symbol,AbstractString}; kwargs...)
     _strong_strong_refuse_unknown_keywords(kwargs)
-    return _strong_strong_task(machine[lattice1], machine[lattice2], machine; kwargs...)
+    _strong_strong_machine_given_once(kwargs)
+    l1, l2 = machine[lattice1], machine[lattice2]
+    task = _strong_strong_task(l1, l2; machine=machine, kwargs...)
+    _deprecated(:StrongStrongTask_machine_names;
+                detail="StrongStrongTask(machine[:$(_lattice_name(l1))], machine[:$(_lattice_name(l2))]; machine = machine)")
+    return task
 end
+# The retired machine forms carry the machine themselves (ruling 31): a second one is refused.
+_strong_strong_machine_given_once(kwargs) = haskey(kwargs, :machine) && throw(ArgumentError(
+    "StrongStrongTask(machine, ...; machine = ...): the machine is given twice; select the lattices and keep " *
+    "the machine as provenance, StrongStrongTask(machine[:A], machine[:B]; machine = machine)"))
 function StrongStrongTask(machine::Machine; kwargs...)
     _strong_strong_refuse_unknown_keywords(kwargs)
     names = keys(machine)
@@ -2851,10 +2904,14 @@ function StrongStrongTask(machine::Machine; kwargs...)
         "StrongStrongTask(machine): Machine($(repr(getfield(machine, :name)))) holds " *
         "$(length(names)) lattice$(length(names) == 1 ? "" : "s") " *
         "($(join(map(repr, names), ", "))), and the bare machine form pairs exactly two in " *
-        "declaration order (beam 1 with the first). Name the pair: StrongStrongTask(machine, " *
-        ":$(names[1]), :$(length(names) == 1 ? names[1] : names[2]); ...) (the same name " *
-        "twice is legal: two beams in one ring)"))
-    return _strong_strong_task(machine[names[1]], machine[names[2]], machine; kwargs...)
+        "declaration order (beam 1 with the first). Select the pair by name, with the machine as " *
+        "provenance: StrongStrongTask(machine[:$(names[1])], machine[:$(length(names) == 1 ? names[1] : names[2])]; " *
+        "machine = machine, ...) (the same lattice twice is legal: two beams in one ring)"))
+    _strong_strong_machine_given_once(kwargs)
+    task = _strong_strong_task(machine[names[1]], machine[names[2]]; machine=machine, kwargs...)
+    _deprecated(:StrongStrongTask_machine;
+                detail="StrongStrongTask(machine[:$(names[1])], machine[:$(names[2])]; machine = machine)")
+    return task
 end
 
 """Return complete-turn timings in seconds from the most recent task execution."""
@@ -2869,18 +2926,112 @@ diagnostic_summary(task::StrongStrongTask) = (
 )
 
 """
+    execute!(task::StrongStrongTask; turns=1, start_turn=nothing)
+    execute!(task::StrongStrongTask, beam1; turns=1, start_turn=nothing)
     execute!(task::StrongStrongTask, beam1, beam2; turns=1, start_turn=nothing)
 
-Execute a strong-strong task in place. Successful calls continue from the
-task's next absolute turn so schedules, stochastic elements, diagnostics, and
-luminosity output retain global turn numbering across chunked runs. Set
-`start_turn` to a non-negative integer to explicitly reposition the task before
-the call. A failed call does not advance the stored turn.
+Execute a strong-strong task in place. Which pair a call tracks (API migration stage 5, the
+design's execution table; `nothing` keeps a slot's default, and an omitted second argument is
+`nothing`, never a copy of the first):
 
-Returns `(beam1, beam2)`.
+| Strong-strong execution | Resolved ordered pair |
+|---|---|
+| `execute!(task)` or `execute!(task, nothing, nothing)` | Both source lattice defaults. |
+| `execute!(task, nothing, new_beam)` | First default, explicit second beam. |
+| `execute!(task, new_beam, nothing)` | Explicit first beam, second default. |
+| `execute!(task, new_beam1, new_beam2)` | Both explicit beams. |
+
+A slot's default is the attached beam (`lattice.beam`) of the `Lattice` that slot's line was built
+from, read once at the call's entry and tracked in place. Both slots are resolved first; then a
+missing slot (a line built from a tuple, a vector or a bare line, or a lattice with no attached
+beam), the same `Beam` in both slots (two defaults of one lattice included), or two beams sharing
+coordinate storage (a view, reshape or reinterpretation of one buffer; equal numbers in separate
+arrays are two beams) are refused by name before the stored turn, the coordinates, the
+references, the loss records, the artifact or any receipt moves. Two independent beams through
+one lattice (`StrongStrongTask(lat, lat)`) are valid. The call is then admitted by the per-task
+guard (a strong-strong task cannot execute concurrently or recursively) and the process-wide
+storage table (no other `execute!` in progress may be tracking either beam's coordinates), both
+released on every exit. Under a multi-process policy these refusals are local and precede the
+policy's activation: every rank builds the same beams and attachments, so every rank refuses
+alike. Successful calls continue from the task's next absolute turn so schedules, stochastic
+elements, diagnostics, and luminosity output retain global turn numbering across chunked runs; a
+replaced default keeps that turn. Set `start_turn` to a non-negative integer to explicitly
+reposition the task before the call. A failed call does not advance the stored turn.
+
+Returns the tracked `(beam1, beam2)`.
 """
 function execute!(task::StrongStrongTask, beam1::Beam, beam2::Beam;
                   turns::Integer=1, start_turn=nothing)
+    return _execute_strong_strong!(task, beam1, beam2, (nothing, nothing); turns=turns, start_turn=start_turn)
+end
+execute!(task::StrongStrongTask; turns::Integer=1, start_turn=nothing) =
+    execute!(task, nothing, nothing; turns=turns, start_turn=start_turn)
+execute!(task::StrongStrongTask, beam1::Union{Nothing,Beam}; turns::Integer=1, start_turn=nothing) =
+    execute!(task, beam1, nothing; turns=turns, start_turn=start_turn)
+# At least one slot is `nothing` (the Beam, Beam method is more specific): both slots are
+# resolved, each default counted in flight, before anything is judged.
+function execute!(task::StrongStrongTask, beam1::Union{Nothing,Beam}, beam2::Union{Nothing,Beam};
+                  turns::Integer=1, start_turn=nothing)
+    held = Lattice[]
+    try
+        r1 = _strong_strong_default!(held, task, 1, beam1)
+        r2 = _strong_strong_default!(held, task, 2, beam2)
+        missing_slots = String[]
+        for (which, given, resolved) in ((1, beam1, r1), (2, beam2, r2))
+            resolved === nothing || continue
+            lattice = task.source_lattices[which]
+            push!(missing_slots, lattice === nothing ?
+                "slot $(which) has no default (line $(which) was built from a tuple, a vector or a bare line)" :
+                "slot $(which): lattice $(repr(_lattice_name(lattice))) has no attached beam")
+        end
+        isempty(missing_slots) || throw(ArgumentError(
+            "execute!(task, ...): " * join(missing_slots, "; ") * ". Attach a beam, lattice.beam = beam, or pass " *
+            "it, execute!(task, beam1, beam2), where nothing keeps a slot's default"))
+        sources = (beam1 === nothing ? task.source_lattices[1] : nothing,
+                   beam2 === nothing ? task.source_lattices[2] : nothing)
+        return _execute_strong_strong!(task, r1, r2, sources; turns=turns, start_turn=start_turn)
+    finally
+        foreach(_lattice_release!, held)
+    end
+end
+_strong_strong_default!(held, task, which, given::Beam) = given
+function _strong_strong_default!(held, task, which, ::Nothing)
+    lattice = task.source_lattices[which]
+    lattice === nothing && return nothing
+    push!(held, lattice)
+    return _lattice_resolve!(lattice)
+end
+_strong_strong_source(::Nothing) = "an explicit beam"
+_strong_strong_source(lattice::Lattice) = "lattice $(repr(_lattice_name(lattice)))'s attached beam"
+
+# The one place a StrongStrongTask receives its resolved pair (ruling 35): the pair refusals,
+# then the per-task guard and the storage admission, then the window.
+function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
+                                 turns::Integer=1, start_turn=nothing)
+    beam1 === beam2 && throw(ArgumentError(
+        "execute!(task, ...): slot 1 ($(_strong_strong_source(sources[1]))) and slot 2 " *
+        "($(_strong_strong_source(sources[2]))) are the same Beam; a strong-strong collision tracks two beams: " *
+        "pass the second explicitly, execute!(task, nothing, other_beam)"))
+    shared = _shared_coordinates(beam1.rep, beam2.rep)
+    isempty(shared) || throw(ArgumentError(
+        "execute!(task, ...): slot 1 ($(_strong_strong_source(sources[1]))) and slot 2 " *
+        "($(_strong_strong_source(sources[2]))) share coordinate storage (" *
+        join(("$(a) of slot 1 with $(b) of slot 2" for (a, b) in shared), ", ") * "): one buffer is one beam, " *
+        "whatever views, reshapes or reinterpretations of it are taken; build each beam on its own arrays"))
+    _begin_tracking_task_mutation!(task,
+        "a StrongStrongTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
+    admission = nothing
+    try
+        admission = _admit_storage!((beam1.rep, beam2.rep))
+        return _execute_strong_strong_window!(task, beam1, beam2; turns=turns, start_turn=start_turn)
+    finally
+        _release_storage!(admission)
+        _end_tracking_task_mutation!(task)
+    end
+end
+
+function _execute_strong_strong_window!(task::StrongStrongTask, beam1::Beam, beam2::Beam;
+                                        turns::Integer=1, start_turn=nothing)
     nturns, first_turn, next_turn =
         _task_execution_window(task.next_turn[], turns, start_turn)
     # A new run: the luminosity-schedule memo's key changes, so no verdict a
@@ -3215,6 +3366,7 @@ function _execute_strong_strong_task!(
     blocks1 = _strong_strong_runtime_blocks(task, 1, beam1.rep)
     blocks2 = _strong_strong_runtime_blocks(task, 2, beam2.rep)
     _validate_strong_strong_blocks(blocks1, blocks2)
+    _refuse_shared_line_observers(blocks1, blocks2)
     _reject_unsharded_strong_strong_features(blocks1, blocks2)
     # A turn table that cannot serve this window is refused HERE, before any
     # strong-strong turn runs (src/elements/turn_modulated.jl), the message
@@ -4284,6 +4436,34 @@ One beam's line observers in line order, built when the blocks compiled
 line, once per `execute!`.
 """
 _line_observers(blocks::StrongStrongBlocks) = blocks.observers
+
+"""
+    _refuse_shared_line_observers(blocks1, blocks2) -> nothing
+
+Refuse, by cause, one observer object placed in BOTH lines of a strong-strong task (API migration
+stage 5, ruling 33): one lattice in both slots (`StrongStrongTask(lat, lat)`, two beams in one ring)
+or one object placed in two lines. Its readings would record both beams in one place: a memory-mode
+`BPMObserver` interleaved the two beams' turns in one reading series, `[0, 0, 1, 1]` over two turns
+(measured on the stage-5 tree before this refusal), and an artifact view (`MomentObserver`,
+`CoordinateSnapshotObserver`) reached the artifact's bind twice and was refused there as a
+"duplicate probe name", a message about a name for one object placed twice (the F-89 class, which
+`_refuse_repeated_line_observers` closes within one line). Losses and runtime buffers are per beam
+by construction (one loss record and one compiled line per slot); an observer is the user's object,
+so the remedy is one object per beam. Run per `execute!` after both lines compile, before any
+observer is prepared; it walks the two observer tuples and allocates nothing.
+"""
+function _refuse_shared_line_observers(blocks1, blocks2)
+    for a in _line_observers(blocks1), b in _line_observers(blocks2)
+        observer = _as_scheduled_observer(a).observer
+        observer === _as_scheduled_observer(b).observer || continue
+        throw(ArgumentError(
+            "$(nameof(typeof(observer)))(name=$(repr(_observer_display_name(observer)))) is placed in both lines of " *
+            "this StrongStrongTask (one lattice in both slots, or one observer object in two lines), so its readings " *
+            "would record both beams in one place: give each beam's line its own observer object, for two beams in " *
+            "one ring a second lattice built with its own observers"))
+    end
+    return nothing
+end
 
 function _finalize_strong_strong_line_observers!(lines::AbstractVector)
     for block in lines

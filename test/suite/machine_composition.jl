@@ -294,7 +294,9 @@ end
             @test isempty(machine_diff(f.machine, restored))
         end
         artifact = joinpath(dir, "saved_arrays.h5")
-        execute!(TrackingTask(f.machine; policy=CPUThreadsExecutionPolicy(threads=1), artifact=artifact), _mdc_rep(); turns=1)
+        # The lattice with its machine as provenance (API migration stage 5; `TrackingTask(f.machine)` is deprecated).
+        execute!(TrackingTask(f.lattice; machine=f.machine, policy=CPUThreadsExecutionPolicy(threads=1), artifact=artifact),
+                 _mdc_rep(); turns=1)
         embedded = read_machine(TaskOutput(artifact))
         @test embedded.data[:table] == f.machine.data[:table]
         @test embedded.data[:sha256] == repeat("a", 64)
@@ -369,8 +371,8 @@ end
     f = _mdc_fixture(data=(note="initial", values=[1.0, 2.0]))
     mktempdir() do dir
         path = joinpath(dir, "windows.h5")
-        task = TrackingTask(f.machine; policy=CPUThreadsExecutionPolicy(threads=1),
-                            artifact=RunArtifact(path; append=true))
+        task = TrackingTask(f.lattice; machine=f.machine, policy=CPUThreadsExecutionPolicy(threads=1),
+                            artifact=RunArtifact(path; append=true))      # the explicit selection (API migration stage 5)
         rep = _mdc_rep()
         execute!(task, rep; turns=1)
         f.machine.data[:note] = "changed"
@@ -474,7 +476,7 @@ function _mdc_collision_case(policy)
     p = Lattice(BeamLine("P", cell2; expand=false))
     model = Machine("COLLIDER"; lattices=(e, p), data=(note="runtime inert",))
     flat = StrongStrongTask((ip, map1), (ip, map2); policy=policy)
-    nested = StrongStrongTask(model, :E, :P; policy=policy)
+    nested = StrongStrongTask(model[:E], model[:P]; machine=model, policy=policy)
     contract = StrongStrongGaussianBackendConsistencyContract(n_particles=64, turns=2, nslices=3)
     a1, a2 = Octopus._strong_strong_contract_base_beams(contract, policy)
     b1, b2 = Octopus._strong_strong_contract_base_beams(contract, policy)

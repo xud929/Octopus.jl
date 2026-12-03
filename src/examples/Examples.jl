@@ -88,8 +88,11 @@ function example_catalog()
             "solver and its slicing, what to observe, and how to declare each " *
             "ring as a BeamLine with its Lattice (its name) and gather both in a " *
             "Machine, which saves each ring's design reference as data " *
-            "(data[:design_references]), the task pairing them by name " *
-            "(StrongStrongTask(machine, :ESR, :HSR)), and how the machine's " *
+            "(data[:design_references]), the task selecting them by name with " *
+            "the machine as its provenance (StrongStrongTask(machine[:ESR], " *
+            "machine[:HSR]; machine = machine)), each beam attached to its " *
+            "ring's lattice as the run's default (lattice.beam, tracked by " *
+            "execute!(task)), and how the machine's " *
             "TOML snapshot is written beside the run artifact (write_machine; " *
             "the artifact embeds the same text, read(out, :machine)). Its configurable " *
             "development harness is test/examples/strong_strong_tracking.jl.",

@@ -34,7 +34,8 @@ lattice the task tracks (`data[:design_references][:NAME]`) with the ramp's,
 structurally; entries saved for other lattices are not compared. A task given
 a lattice with none saved for it skips the check and warns once per process,
 naming the route that keeps a machine's saved data with a selected lattice,
-`Machine(machine[:NAME]; data = machine.data)` (`machine[:NAME]` and
+since API migration stage 5 (ruling 30) the task's provenance option,
+`TrackingTask(machine[:NAME]; machine = machine)` (`machine[:NAME]` and
 `read_lattice` return the lattice alone); a task given a tuple of elements has
 no lattice and no such check. The beam is never compared (it stores a resolved
 copy of the reference it was built on). The beam's `reference` is its

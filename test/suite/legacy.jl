@@ -21631,7 +21631,7 @@ end
     coords(b) = [collect(getproperty(b.rep, f)) for f in (:x, :px, :y, :py, :z, :pz)]
     let bm = mkb(), bt = mkb()
         @test coords(bm) == coords(bt)
-        execute!(TrackingTask(machine), bm; turns=3)
+        execute!(TrackingTask(lattice; machine=machine), bm; turns=3)     # the explicit selection (API migration stage 5)
         execute!(TrackingTask(specs), bt; turns=3)
         @test coords(bm) == coords(bt)
         @test coords(bm) != coords(mkb())
@@ -21655,7 +21655,8 @@ end
     let m = msg(() -> TrackingTask(two))
         @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("TrackingTask", m) &&
               occursin("holds 2 lattices (\"md3a_DBA\", \"md3a_DBA2\")", m) &&
-              occursin("machine[:md3a_DBA]", m) && occursin("StrongStrongTask(machine, :md3a_DBA, :md3a_DBA2)", m)
+              occursin("machine[:md3a_DBA]", m) &&
+              occursin("StrongStrongTask(machine[:md3a_DBA], machine[:md3a_DBA2]; machine = machine)", m)
     end
     let m = msg(() -> one_turn_matrix(two))
         @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("one_turn_matrix takes one line", m) && occursin("machine[:", m)
@@ -21684,8 +21685,10 @@ end
     spec(entry) = getfield(entry, :spec)
 
     tt = StrongStrongTask(tuple1, tuple2)
-    tm = StrongStrongTask(machine, :B1, :B2)
-    tb = StrongStrongTask(machine)
+    # The explicit selection with the machine as provenance (API migration stage 5, ruling 31); the
+    # retired machine forms forward to it, pinned in test/suite/task_selection.jl.
+    tm = StrongStrongTask(machine[:B1], machine[:B2]; machine=machine)
+    tb = StrongStrongTask(lat1, lat2; machine=machine)
     # The machine task's entries carry the very spec objects of the tuples;
     # the bare machine form holds the same entries; anti-vacuity: the two
     # lines hold two different maps.
@@ -21742,7 +21745,7 @@ end
     # each line's binding); anti-vacuity: other diagnostics report differently.
     let rt = configuration_report(tt, b1t, b2t), rm = configuration_report(tm, b1m, b2m)
         @test same(rt, rm)
-        @test !same(rt, configuration_report(StrongStrongTask(machine; diagnostics=StrongStrongDiagnostics(record_turn_times=true)),
+        @test !same(rt, configuration_report(StrongStrongTask(lat1, lat2; machine=machine, diagnostics=StrongStrongDiagnostics(record_turn_times=true)),
                                              b1m, b2m))
     end
     # The compiled runtime blocks of both routes, bound for the beams about to
@@ -21772,17 +21775,17 @@ end
     # unknown name; the same name twice is two beams in one ring.
     let m = msg(() -> StrongStrongTask(Machine(lat1)))
         @test startswith(m, "ArgumentError: StrongStrongTask(machine):") && occursin("Machine(\"B1\") holds 1 lattice (\"B1\")", m) &&
-              occursin("StrongStrongTask(machine, :B1, :B1;", m)
+              occursin("StrongStrongTask(machine[:B1], machine[:B1]; machine = machine", m)   # the explicit selection (API migration stage 5)
     end
     let lat3 = Lattice(BeamLine("B3", ip, l6a)),
         m = msg(() -> StrongStrongTask(Machine("md3a_3"; lattices=(lat1, lat2, lat3))))
         @test occursin("Machine(\"md3a_3\") holds 3 lattices (\"B1\", \"B2\", \"B3\")", m) &&
-              occursin("StrongStrongTask(machine, :B1, :B2;", m)
+              occursin("StrongStrongTask(machine[:B1], machine[:B2]; machine = machine", m)
     end
     let m = msg(() -> StrongStrongTask(machine, :B1, :B9))
         @test startswith(m, "ArgumentError: Machine(\"md3a_EIC\"):") && occursin("no lattice named \"B9\"", m) && occursin("\"B1\", \"B2\"", m)
     end
-    let t = StrongStrongTask(machine, "B1", :B1)
+    let t = StrongStrongTask(machine["B1"], machine[:B1]; machine=machine)
         @test all(spec(e) === s for (e, s) in zip(t.line1, tuple1)) && all(spec(e) === s for (e, s) in zip(t.line2, tuple1))
     end
     # The constructor's duplicate-stream check walks the lattices' LineEntry
@@ -21792,7 +21795,7 @@ end
                             sigma=(1.0e-4, 1.0e-5, 1.0e-2), rng_id=4113),
         mrad = Machine("md3a_RAD"; lattices=(Lattice(BeamLine("R1", ip, l6a, rad)),
                                               Lattice(BeamLine("R2", ip, l6b, rad))))
-        @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask(mrad)
+        @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask(mrad[:R1], mrad[:R2]; machine=mrad)
         @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask((ip, l6a, rad), (ip, l6b, rad))
     end
 end
@@ -21806,7 +21809,7 @@ end
     # elements (the moment probe placed in-line), gives each its Lattice, saves
     # each ring's design ReferenceParticle as machine data (`data[:design_references]`,
     # API migration stage 4C), gathers both in Machine("EIC") and builds
-    # the task through StrongStrongTask(machine, :ESR, :HSR) (design D5, D15;
+    # the task through StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine) (design D5, D15;
     # stage 3). Included here into a fresh sandbox module at its default size
     # (200 + 200 macro-particles, 2 turns), writing its artifact under
     # result/123456789/ as the suite's example runner does, printing to devnull.
@@ -22506,7 +22509,7 @@ end
     end
     beams() = (mkb(0x4d444221, ele, ele_ip, ele_ref), mkb(0x4d444222, pro, pro_ip, pro_ref))
     coords(b) = [collect(getproperty(b.rep, f)) for f in (:x, :px, :y, :py, :z, :pz)]
-    mktask(m) = StrongStrongTask(m, :ESR, :HSR; policy=CPUThreadsExecutionPolicy(), artifact=RunArtifact(; storage=:memory))
+    mktask(m) = StrongStrongTask(m[:ESR], m[:HSR]; machine=m, policy=CPUThreadsExecutionPolicy(), artifact=RunArtifact(; storage=:memory))
     task_o, task_r = mktask(machine), mktask(reloaded)
     b1o, b2o = beams()
     b1r, b2r = beams()
@@ -22723,7 +22726,7 @@ end
     end
     @test occursin("does not hold under /machine_snapshots", msg(() -> read(TaskOutput(pmiss), :machine)))
 
-    # (d) StrongStrongTask(machine, :A, :B; artifact) of one turn embeds the
+    # (d) StrongStrongTask(machine[:A], machine[:B]; machine = machine, artifact) of one turn embeds the
     # two-lattice machine and reads it back equal.
     ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
     L6s(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
@@ -22738,7 +22741,7 @@ end
              charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     ps = joinpath(dir, "ss.h5")
-    execute!(StrongStrongTask(machine, :md4c_B1, :md4c_B2; artifact=ps),
+    execute!(StrongStrongTask(machine[:md4c_B1], machine[:md4c_B2]; machine=machine, artifact=ps),
              mkb(4121, -1.0, EMASS_EV, 10.0e9, (0.55, 0.056, 12.7)),
              mkb(4122, 1.0, PMASS_EV, 275.0e9, (0.8, 0.072, 90.9)); turns=1)
     @test read(TaskOutput(ps), :machine) == machine_toml(machine) != want
@@ -22841,7 +22844,7 @@ end
     @test TrackingTask(lat).machine == Machine(lat)
     @test TrackingTask(lat).machine != Machine(Lattice(BeamLine("md4c_SP1x", qf, d)))   # anti-vacuity: the name is in it
     let m = Machine("md4c_SP1M"; lattices=(lat,))
-        @test TrackingTask(m).machine === m                                     # the given object, its own name kept
+        @test TrackingTask(lat; machine=m).machine === m                        # the given object, its own name kept
     end
     # StrongStrongTask: the derived two-lattice machine, the one-lattice
     # machine for one object twice, the given machine for the machine forms,
@@ -22863,9 +22866,9 @@ end
     end
     @test StrongStrongTask(la, Lattice(BeamLine("md4c_A", ip, l6))).machine === nothing
     let mach = Machine("md4c_SPEIC"; lattices=(la, lb))
-        @test StrongStrongTask(mach, :md4c_A, :md4c_B).machine === mach
-        @test StrongStrongTask(mach, "md4c_B", "md4c_A").machine === mach
-        @test StrongStrongTask(mach).machine === mach
+        @test StrongStrongTask(mach[:md4c_A], mach[:md4c_B]; machine=mach).machine === mach
+        @test StrongStrongTask(mach["md4c_B"], mach["md4c_A"]; machine=mach).machine === mach
+        @test StrongStrongTask(mach["md4c_B"], mach["md4c_A"]; machine=mach).source_lattices === (lb, la)
     end
     # Roots: the roots both lattices declare become the derived machine's
     # shared roots (the D7 tripwire accepts the pair the lattices already read
@@ -23178,8 +23181,7 @@ end
     roster = O._STRONG_STRONG_KEYWORDS
     @test roster == Tuple(Base.kwarg_decl(only(methods(O._strong_strong_task)))) &&
           :policy in roster && :record_turn_times in roster && !(:md5b_bogus in roster)
-    @test StrongStrongTask(machine; policy=CPUThreadsExecutionPolicy()).machine === machine
-    @test StrongStrongTask(machine, :md5b_KA, :md5b_KB; policy=CPUThreadsExecutionPolicy()).machine === machine
+    @test StrongStrongTask(machine[:md5b_KA], machine[:md5b_KB]; machine=machine, policy=CPUThreadsExecutionPolicy()).machine === machine
     let m = msg(() -> StrongStrongTask(la, lb; seed=1))
         @test occursin("seed keyword was retired", m) && !occursin("unknown keyword", m)
     end
@@ -40583,7 +40585,7 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     rep = fresh(20261127)
     ex0, ey0, dz0 = emit(rep.x, rep.px), emit(rep.y, rep.py), emit(rep.z, rep.pz)^2
     P00 = p0c(2.5e9)
-    task = TrackingTask(lat; policy=cpu)
+    task = TrackingTask(lat[:mdc1]; machine=lat, policy=cpu)
     audit = ExecutionAudit()
     worst = 0.0
     with_execution_audit(audit) do
@@ -40621,7 +40623,7 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     one = fresh(20261127)
     audit1 = ExecutionAudit()
     with_execution_audit(audit1) do
-        execute!(TrackingTask(lat; policy=cpu), one; turns=100)
+        execute!(TrackingTask(lat[:mdc1]; machine=lat, policy=cpu), one; turns=100)
     end
     @test coordinate_arrays(one) == coordinate_arrays(rep)
     r1 = only(filter(r -> r.consumer === :reference_ramp_recompiles, execution_receipts(audit1)))
@@ -40638,7 +40640,7 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     lat0 = Lattice(BeamLine("mdc1z", ring); knob_root=:mdc1)
     rf, r0 = fresh(20261127), fresh(20261127)
     epoch0 = knob_epoch()
-    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf; policy=cpu), rf; turns=100))
+    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf[:mdc1f]; machine=latf, policy=cpu), rf; turns=100))
     @test length(logs) == 1 && occursin("steps nothing in this window", logs[1].message)
     execute!(TrackingTask(lat0; policy=cpu), r0; turns=100)
     @test coordinate_arrays(rf) == coordinate_arrays(r0)
@@ -40663,6 +40665,8 @@ end
     ramp = ReferenceRamp(program; reference=ref)
     one() = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
     run(elements; kw...) = execute!(TrackingTask(elements; policy=cpu, kw...), one(); turns=1)
+    # A machine's lattice selected with the machine as provenance (API migration stage 5, ruling 31).
+    run(m::Machine; kw...) = execute!(TrackingTask(only(collect(m)); machine=m, policy=cpu, kw...), one(); turns=1)
     # Construction.
     @test occursin("at least one turn", msg(() -> ReferenceRamp(Float64[]; reference=ref)))
     @test occursin("must be finite", msg(() -> ReferenceRamp([2.5e9, NaN]; reference=ref)))
@@ -40719,8 +40723,9 @@ end
     set_knob!("mdc2.E0", 2.5e9)
     # The continuation control: the matching saved reference passes, and a second window passes as well (the knob
     # now on the program's value for turn 1): the check compares records, never a program position.
-    let task = TrackingTask(Machine(Lattice(BeamLine("mdc2c", D, ring, cav, ramp); knob_root=:mdc2);
-                                    data=Dict(:design_references => Dict{Symbol,Any}(:mdc2c => ref))); policy=cpu), r = one()
+    let mm = Machine(Lattice(BeamLine("mdc2c", D, ring, cav, ramp); knob_root=:mdc2);
+                     data=Dict(:design_references => Dict{Symbol,Any}(:mdc2c => ref))),
+        task = TrackingTask(mm[:mdc2c]; machine=mm, policy=cpu), r = one()
         @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"
         @test knob_value("mdc2.E0") == program[2] && task.next_turn[] == 1
         @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"

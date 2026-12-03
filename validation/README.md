@@ -432,7 +432,15 @@ consumed by running each record's fixture again at an adjacent worker count
 (the worker counts that move must equal the request; a one-thread pool admits
 no other count, and the run prints and records that control as inert), asserts
 every control's initial digests equal to the run's, and refuses an `out=`
-directory that already holds a file of a record it would write.
+directory that already holds a file of a record it would write. Since API
+migration stage 5 a `route=explicit|attached` argument (numerics mode only;
+default `explicit`, the call every earlier tree makes) selects how each
+record's beams reach `execute!`: `attached` attaches each beam to its task's
+source lattice and calls `execute!(task)`, asserting the call tracked the
+attached objects, so the two routes' records compare exactly through
+`api_migration_compare.py`; on a tree without the attachment `route=attached`
+stops by name. Attached records carry `route = "attached"`, a key the
+comparator does not read.
 
 `api_migration_ramp_preservation.jl` keeps the flat-turn reference boundary
 and construction-energy weak-strong scale visible in constant/changing,

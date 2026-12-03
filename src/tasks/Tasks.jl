@@ -129,7 +129,8 @@ struct TrackingTask <: AbstractTask
     execution_guard::Threads.Atomic{Int}
     # The machine the task was given, by spelling (the machine description,
     # design D14; stage 4, 2026-11-25): `Machine(lattice)` for
-    # `TrackingTask(lattice)`, the machine itself for `TrackingTask(machine)`,
+    # `TrackingTask(lattice)`, the `machine` option's machine when one is given
+    # (API migration stage 5, ruling 30: provenance only, never selection),
     # and `nothing` for a tuple, a vector or a bare `BeamLine`, which carry no
     # lattice context to snapshot. Read by `prepare_run_artifact!` alone: when
     # a machine is present its TOML snapshot (`machine_toml`) is embedded in
@@ -156,6 +157,11 @@ struct TrackingTask <: AbstractTask
     # the audit's C-3: 416 B per call for a lattice's placements, through
     # `Any`-typed specs). The ramp campaign (R7) rewrites the refusal itself.
     has_accelerating_cavity::Bool
+    # The task's source-lattice slot (API migration stage 5, rulings 28-35): the `Lattice` the
+    # task was built from, the object itself, or `nothing` for a tuple, a vector, a bare line or
+    # an element. `execute!(task)` resolves the slot's attached beam on each call; the
+    # provenance `machine` above records and never selects.
+    source_lattice::Union{Nothing,Lattice}
 end
 
 """Routes `luminosity_tracking` accepts."""
@@ -199,7 +205,7 @@ end
 
 """
     TrackingTask(elements; policy=nothing,
-                 hooks=(), artifact=nothing,
+                 hooks=(), artifact=nothing, machine=nothing,
                  contracts=..., analyses=...)
 
 Construct a tracking workflow from one element spec or a sequence of element
@@ -237,6 +243,20 @@ rule's successor across `execute!` calls -- see `execute!`.
 
 The older `actions` and `observers` keywords remain accepted as compatibility
 aliases and are merged into `hooks`.
+
+`elements` may be a [`Lattice`](@ref): the task holds it, the object itself,
+in its source-lattice slot (`task.source_lattice`; `nothing` for a tuple, a
+vector or a bare line), and `execute!(task)` tracks the beam attached to it
+(`lattice.beam`) in place (see `execute!`). The task records the machine its
+run artifact embeds and its `ReferenceRamp` check reads: `Machine(lattice)` by
+default, or the `machine` option, provenance only (API migration stage 5,
+ruling 30): `TrackingTask(machine[:HSR]; machine = machine)` selects the
+lattice by name and keeps the machine, its other lattices and its saved data
+with the task. The lattice must be one of the machine's by identity; a lattice
+it does not hold, or a task built from a tuple, a vector or a bare line, is
+refused by name. `TrackingTask(machine)` of a one-lattice machine is a
+deprecated spelling (ruling 31; it warns once per process) that forwards to
+that selection.
 
 A `StrongStrongCollision` marker in `elements` -- bare, placed through a
 `BeamLine` or inside a line kept whole -- is INERT here (R2 of
@@ -301,7 +321,8 @@ function TrackingTask(elements;
                       luminosity=nothing,    # retired 2026-08-18; throws below
                       artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
                       record_turn_times::Bool=false,
-                      luminosity_tracking::Symbol=:isolated)
+                      luminosity_tracking::Symbol=:isolated,
+                      machine::Union{Nothing,Machine}=nothing)
     luminosity === nothing || throw(ArgumentError(
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
@@ -317,6 +338,9 @@ function TrackingTask(elements;
         "luminosity_tracking must be one of $(_LUMINOSITY_TRACKING_ROUTES); " *
         "got $(repr(luminosity_tracking))"))
     element_tuple = _element_tuple(elements)
+    # The provenance (`machine`) is judged before any warning or object: a machine that does not
+    # hold the task's lattice, or one given to a task without a lattice, is refused by name.
+    provenance = _task_provenance(elements, machine, "TrackingTask")
     # Retired by the 2026-10-16 neighbour audit (lead U3-1): the keyword had
     # warned "deprecated" and then IGNORED the value, a configuration set but
     # not read. The counter RNG is seeded once per process; pass it there.
@@ -335,8 +359,24 @@ function TrackingTask(elements;
                         loss_report, Ref{Any}(nothing), art, Ref{Any}(WeakRef(nothing)),
                         record_turn_times, Float64[], luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
-                        _task_machine(elements), _description_boundaries(elements), Ref{Any}(nothing),
-                        _has_accelerating_cavity(element_tuple))
+                        provenance, _description_boundaries(elements), Ref{Any}(nothing),
+                        _has_accelerating_cavity(element_tuple), _task_source_lattice(elements))
+end
+
+# The retired Machine-taking spelling (API migration stage 5, ruling 31), forwarded exactly to the
+# explicit selection with the machine as provenance: the one lattice a one-lattice machine holds
+# (a machine of several is refused by name, as before), and the machine itself as the task's
+# `machine`, which is what this spelling recorded.
+function TrackingTask(machine::Machine; kwargs...)
+    haskey(kwargs, :machine) && throw(ArgumentError(
+        "TrackingTask(machine; machine = ...): the machine is given twice; select the lattice and keep the " *
+        "machine as provenance, TrackingTask(machine[:NAME]; machine = machine)"))
+    lattice = _machine_only_lattice(machine, "TrackingTask (one line; analyze and one_turn_matrix likewise)")
+    # Built first, so every refusal of the explicit form precedes the warning (a retired spelling warns
+    # only when it built a task).
+    task = TrackingTask(lattice; machine=machine, kwargs...)
+    _deprecated(:TrackingTask_machine; detail="TrackingTask(machine[:$(_lattice_name(lattice))]; machine = machine)")
+    return task
 end
 
 """
@@ -406,6 +446,17 @@ tracking_task_option_schema() = (
         "restoration; its bounded summary and reset_trials/reset_losses " *
         "artifact products describe trial outcomes.";
         category=:diagnostics, consumer=:tracking_output),
+    machine=ConfigurationOptionMeta(Union{Nothing,Machine}, nothing,
+        "The machine the task records: the run artifact embeds its snapshot (read_machine(out), " *
+        "read(out, :machine)) and the run checks read its saved data (a ReferenceRamp compares the design " *
+        "reference saved for the tracked lattice, data[:design_references][:NAME]). Provenance only, never " *
+        "selection (API migration stage 5, ruling 30): the lattices are the positional arguments, and each " *
+        "must be one of this machine's lattices by identity; a lattice it does not hold, or a task built from a " *
+        "tuple, a vector or a bare line, is refused by name. `nothing` (default): the machine derived from the " *
+        "input, Machine(lattice) for a lattice, the pair's machine for two lattices, none for tuples and lines. " *
+        "Inactive without an artifact and without a ReferenceRamp. The :run_artifact_output receipt carries " *
+        "the recorded machine's name as `machine` (nothing without one).";
+        category=:output, consumer=:run_artifact_output),
 )
 
 """
@@ -987,7 +1038,7 @@ _element_tuple(lattice::Lattice) = _element_tuple(getfield(lattice, :line))
 # one-lattice machine is accepted wherever the lattice is); a machine of
 # several is refused by name in `_machine_only_lattice`, since a TrackingTask
 # tracks one line, with the remedy (`machine[:NAME]`, or
-# `StrongStrongTask(machine, :A, :B)` for a pair).
+# `StrongStrongTask(machine[:A], machine[:B]; machine = machine)` for a pair).
 _element_tuple(machine::Machine) =
     _element_tuple(_machine_only_lattice(machine, "TrackingTask (one line; analyze and one_turn_matrix likewise)"))
 
@@ -1005,6 +1056,52 @@ type) for the snapshot to hold. Called after `_element_tuple`, whose refusals
 _task_machine(::Any) = nothing
 _task_machine(lattice::Lattice) = Machine(lattice)
 _task_machine(machine::Machine) = machine
+
+"""
+    _task_source_lattice(input) -> Union{Nothing,Lattice}
+
+A task's source-lattice slot (API migration stage 5): the `Lattice` the input is, the one lattice
+of a one-lattice `Machine` given as a line (the retired route, ruling 31), and `nothing` for a
+tuple, a vector, a bare line or an element, which carry no default beam.
+"""
+_task_source_lattice(::Any) = nothing
+_task_source_lattice(lattice::Lattice) = lattice
+_task_source_lattice(machine::Machine) = _machine_only_lattice(machine, "a task's line")
+
+"""
+    _task_provenance(input, machine, who) -> Union{Nothing,Machine}
+
+The machine a task records (its `machine` field, read by the artifact's snapshot and the
+ReferenceRamp's design-reference check), from the `machine` option (API migration stage 5,
+ruling 30): `nothing` derives it from the input as before (`_task_machine`); a `Machine` must hold
+the task's source lattice by identity and is recorded as given. Provenance only: the lattice was
+selected by the input.
+"""
+_task_provenance(elements, ::Nothing, who::AbstractString) = _task_machine(elements)
+function _task_provenance(elements, machine::Machine, who::AbstractString)
+    _check_provenance_slot(_task_source_lattice(elements), machine, who, "")
+    return machine
+end
+
+"""
+    _check_provenance_slot(lattice, machine, who, slot) -> nothing
+
+Refuse, by name, a provenance machine that does not describe a task's slot: a slot without a
+lattice (a task built from a tuple, a vector or a bare line), or a lattice that is not one of the
+machine's lattices by identity (`===`; an equal copy is another lattice).
+"""
+function _check_provenance_slot(lattice, machine::Machine, who::AbstractString, slot::AbstractString)
+    mname = repr(getfield(machine, :name))
+    lattice === nothing && throw(ArgumentError(
+        "$(who)(...; machine = Machine($(mname))): the task$(slot) was built from a tuple, a vector or a " *
+        "bare line, which has no lattice for the machine to describe; build it from the machine's lattice, " *
+        "$(who)(machine[:NAME]; machine = machine), or omit `machine`"))
+    any(l -> l === lattice, getfield(machine, :lattices)) || throw(ArgumentError(
+        "$(who)(...; machine = Machine($(mname))): lattice $(repr(_lattice_name(lattice)))$(slot) is not one " *
+        "of the machine's lattices ($(join(map(repr, _machine_names(machine)), ", "))) by identity (an equal " *
+        "copy is another lattice); select it from the machine, machine[:$(_lattice_name(lattice))], or omit `machine`"))
+    return nothing
+end
 
 """
     _refuse_hooks_in_whole_line(line::ElementSpec{:line})
@@ -1111,8 +1208,33 @@ _turn_modulation_entries(elems, beam::Int) =
         for e in _turn_modulation_provenance!(Any[], elems)]
 
 """
-    execute!(task::TrackingTask, rep; turns=1, start_turn=nothing)
+    execute!(task::TrackingTask; turns=1, start_turn=nothing)
+    execute!(task::TrackingTask, nothing; turns=1, start_turn=nothing)
     execute!(task::TrackingTask, beam::Beam; turns=1, start_turn=nothing)
+    execute!(task::TrackingTask, rep; turns=1, start_turn=nothing)
+
+Which beam a call tracks (API migration stage 5, the design's execution table):
+
+| Tracking execution | Resolved beam |
+|---|---|
+| `execute!(task)` or `execute!(task, nothing)` | Source lattice's attached beam. |
+| `execute!(task, new_beam)` | `new_beam`. |
+
+The default is the attached beam (`lattice.beam`) of the `Lattice` the task was built from, read
+once at the call's entry and tracked in place (no copy, no reset): repeated calls keep mutating it,
+and an explicit beam overrides it for one call without touching the attachment. A task built from
+a tuple, a vector or a bare line has no default, and a lattice with `beam === nothing` gives none:
+both are refused by name before anything moves. A representation (`rep`) is the coordinate-only
+route, with no Beam context. Every route is admitted once per call by the process-wide storage
+table: an `execute!` whose coordinates (an array, or the buffer a view, reshape or reinterpretation
+of one reads) another `execute!` in progress is tracking is refused by name, before anything moves,
+whichever tasks the two are (a lattice's attached beam is shared by every task built on that
+lattice), and the table is released on every exit, refusal and failure included. Replacing a
+lattice's attachment while a call that resolved it runs is refused too. Under a multi-process
+policy these refusals are local and precede the policy's activation; every rank builds the same
+beams and attachments, so every rank refuses alike. Replacing the default between calls keeps the
+task's absolute turn: the next call continues the program where the task stands (`start_turn`
+repositions it explicitly), and the new beam is validated against that position as any beam is.
 
 Execute a tracking task on an existing phase-space representation. Each element
 spec in `task.elements` is compiled with `compile_runtime`, one execution
@@ -1150,6 +1272,31 @@ execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
     (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam)) do
          execute!(task, beam.rep; turns=turns, start_turn=start_turn)
      end; beam)
+# The method above is the one place a TrackingTask receives the Beam it tracks, the default route's
+# resolved beam and an explicit one alike (ruling 35).
+
+execute!(task::TrackingTask; turns::Integer=1, start_turn=nothing) =
+    execute!(task, nothing; turns=turns, start_turn=start_turn)
+
+# The default route: the source lattice's attachment, counted in flight while the call runs (a
+# replacement is refused meanwhile), then the Beam method above. The resolved value is typed
+# `Union{Nothing,Beam}`; the call below is one dynamic dispatch per execute!, below which every
+# method is the one an explicit call with a concrete Beam compiles.
+function execute!(task::TrackingTask, ::Nothing; turns::Integer=1, start_turn=nothing)
+    lattice = task.source_lattice
+    lattice === nothing && throw(ArgumentError(
+        "execute!(task): this TrackingTask was built from a tuple, a vector or a bare line, so it has no " *
+        "lattice and no default beam; pass the beam, execute!(task, beam)"))
+    beam = _lattice_resolve!(lattice)
+    try
+        beam === nothing && throw(ArgumentError(
+            "execute!(task): lattice $(repr(_lattice_name(lattice))) has no attached beam; attach one, " *
+            "lattice.beam = beam, or pass it, execute!(task, beam)"))
+        return execute!(task, beam; turns=turns, start_turn=start_turn)
+    finally
+        _lattice_release!(lattice)
+    end
+end
 
 """
     _strong_beam_factors(beam::Beam) -> NamedTuple
@@ -1177,11 +1324,70 @@ end
 function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     _begin_tracking_task_mutation!(task,
         "a TrackingTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
+    admission = nothing
     try
+        admission = _admit_storage!((rep,))
         return _execute_tracking_with_cleanup!(task, rep; turns=turns, start_turn=start_turn)
     finally
+        _release_storage!(admission)
         _end_tracking_task_mutation!(task)
     end
+end
+
+# ---------------------------------------------------------------------------
+# The storage admission (API migration stage 5, ruling 32): the coordinate storage every
+# in-flight `execute!` tracks, behind the one admission lock (`_ADMISSION_LOCK`,
+# src/lattice/Lattice.jl). A storage identity is `Base.dataids` of an array's root (`parent`
+# unwrapped to a fixed point), so a view, a reshape or a reinterpretation shares its buffer's
+# identity, an equal copy has its own, and a view's index vector (read, never written) is not
+# counted. Every route of both task kinds is admitted once per call and released in the same
+# `finally` as the per-task guard; a refused admission inserts nothing and so releases nothing of
+# the holder. The table holds in-flight calls only: bounded by construction.
+# ---------------------------------------------------------------------------
+const _ADMITTED_STORAGE = Dict{UInt,Int}()          # storage identity => admission token
+const _ADMISSION_TOKEN = Threads.Atomic{Int}(0)
+_storage_root(a) = (p = parent(a); p === a ? a : _storage_root(p))
+_storage_ids(a::AbstractArray) = _root_storage_ids(_storage_root(a))
+_root_storage_ids(root) = Base.dataids(root)
+if _HAS_CUDA
+    # CUDA.jl derives a contiguous view or a reshape of a CuArray as a CuArray at a byte `offset` into the same
+    # allocation (no `parent`), and its `Base.dataids` is that offset pointer: the allocation's base address,
+    # the pointer less the offset, is the storage both share.
+    _root_storage_ids(root::CUDA.CuArray) = (UInt(pointer(root)) - UInt(root.offset),)
+end
+_coordinate_storage_ids(rep::Phase6DRep) = map(_storage_ids, coordinate_arrays(rep))
+_coordinate_storage_ids(rep) = ()     # not a representation: the existing refusals answer it
+function _admit_storage!(reps::Tuple)
+    ids = UInt[id for rep in reps for set in _coordinate_storage_ids(rep) for id in set]
+    isempty(ids) && return nothing
+    token = Threads.atomic_add!(_ADMISSION_TOKEN, 1) + 1
+    lock(_ADMISSION_LOCK) do
+        any(id -> haskey(_ADMITTED_STORAGE, id), ids) && throw(ArgumentError(
+            "execute!: this beam's coordinate storage is being tracked by another execute! in progress (a " *
+            "lattice's attached beam is shared by every task built on that lattice, and one beam handed to two " *
+            "tasks is one beam); run them one after the other, or give each its own beam"))
+        for id in ids
+            _ADMITTED_STORAGE[id] = token
+        end
+    end
+    return (token, ids)
+end
+_release_storage!(::Nothing) = nothing
+function _release_storage!(admission::Tuple{Int,Vector{UInt}})
+    token, ids = admission
+    lock(_ADMISSION_LOCK) do
+        for id in ids
+            get(_ADMITTED_STORAGE, id, 0) == token && delete!(_ADMITTED_STORAGE, id)
+        end
+    end
+    return nothing
+end
+# Which coordinates of two representations share storage, by name, for the pair refusal.
+function _shared_coordinates(rep1, rep2)
+    names = (:x, :px, :y, :py, :z, :pz)
+    ids1, ids2 = _coordinate_storage_ids(rep1), _coordinate_storage_ids(rep2)
+    return [(names[i], names[j]) for i in eachindex(ids1) for j in eachindex(ids2)
+            if !isdisjoint(ids1[i], ids2[j])]
 end
 
 function _begin_tracking_task_mutation!(task, message)

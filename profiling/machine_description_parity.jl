@@ -29,6 +29,18 @@ Fixed point. Two cases, each the shipped example's physics as literals:
   the old tree's arm is regenerated from git's frozen copy) and as
   `Machine(lattice)` (route `machine`).
 
+API migration stage 5 (rulings 31 and 34): the `machine` routes are built by
+`parity_ss_machine_task` / `parity_ws_machine_task`, which spell the explicit
+selection with the machine as provenance (`StrongStrongTask(machine[:ESR],
+machine[:HSR]; machine = machine)`, `TrackingTask(machine[:HSR]; machine =
+machine)`) on a tree whose tasks have the source-lattice slot, and the retired
+Machine-taking spellings on an older tree (tested on the type,
+`hasfield(TrackingTask, :source_lattice)`, never on a version): only the input
+spelling changes between the arms. A route `attached` joins on a tree whose
+`Lattice` has the `beam` slot: its own elements in its own lattices, each run's
+beams attached to them and `execute!(task; turns)` called, which must track the
+attached objects; on an older tree it is reported skipped by name.
+
 Each case also runs a CONTROL: the tuple spelling built a second time, which
 differs from the tuple route in nothing. Its difference from the tuple route
 is the floor every other route is read against: zero on CPU threads and for
@@ -118,7 +130,7 @@ The gate's CUDA arm runs the deterministic case at a reduced size (the testset
 the suite reads the line below; validation/README.md); its timings at
 that size are a run receipt, not a performance record:
 
-GATE-CUDA-ARM: env OCTOPUS_USE_GPU=1 OCTOPUS_PARITY_CASE=ws OCTOPUS_PARITY_N_MACRO=2000 OCTOPUS_PARITY_TURNS=2 OCTOPUS_PARITY_REPEATS=1 ; verdict "PARITY case=ws backend=cuda ranks=1 routes=tuple,control,lattice,machine runs=1 digests_equal=true"
+GATE-CUDA-ARM: env OCTOPUS_USE_GPU=1 OCTOPUS_PARITY_CASE=ws OCTOPUS_PARITY_N_MACRO=2000 OCTOPUS_PARITY_TURNS=2 OCTOPUS_PARITY_REPEATS=1 ; verdict "PARITY case=ws backend=cuda ranks=1 routes=tuple,control,lattice,machine,attached runs=1 digests_equal=true"
 =#
 
 # One grammar for every switch (the harnesses' rule since 2026-10-18): a value
@@ -341,9 +353,17 @@ function ss_routes()
     esr = parity_lattice(BeamLine("ESR", described.electron...), SS_ELE.ref)
     hsr = parity_lattice(BeamLine("HSR", described.proton...), SS_PRO.ref)
     machine = Machine("EIC"; lattices = (esr, hsr))
-    return [(name = "tuples", task = StrongStrongTask(tuples.electron, tuples.proton; policy = policy)),
-            (name = "control", task = StrongStrongTask(control.electron, control.proton; policy = policy)),
-            (name = "machine", task = StrongStrongTask(machine, :ESR, :HSR; policy = policy))]
+    # `NamedTuple[...]`: the attached route carries one more field (`lattices`) than the others.
+    routes = NamedTuple[(name = "tuples", task = StrongStrongTask(tuples.electron, tuples.proton; policy = policy)),
+              (name = "control", task = StrongStrongTask(control.electron, control.proton; policy = policy)),
+              (name = "machine", task = parity_ss_machine_task(machine))]
+    if ATTACHMENT
+        own = ss_elements()
+        lattices = (parity_lattice(BeamLine("ESR", own.electron...), SS_ELE.ref),
+                    parity_lattice(BeamLine("HSR", own.proton...), SS_PRO.ref))
+        push!(routes, (name = "attached", task = StrongStrongTask(lattices...; policy = policy), lattices = lattices))
+    end
+    return routes
 end
 
 # ---------------------------------------------------------------------------
@@ -409,13 +429,30 @@ end
 
 ws_lattice() = parity_lattice(BeamLine("HSR", ws_elements()...), WS_P.ref)
 
+# The machine routes (header, stage 5): the explicit selection with the machine
+# as provenance where the task has the source-lattice slot, the retired
+# Machine-taking spellings otherwise; and whether the attached route exists.
+const SELECTION = hasfield(TrackingTask, :source_lattice)
+const ATTACHMENT = :beam in fieldnames(Lattice)
+parity_ss_machine_task(machine) = SELECTION ?
+    StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine, policy = policy) :
+    StrongStrongTask(machine, :ESR, :HSR; policy = policy)
+parity_ws_machine_task(machine) = SELECTION ?
+    TrackingTask(machine[:HSR]; machine = machine, policy = policy) : TrackingTask(machine; policy = policy)
+
 # The routes: the tuple, the control (the tuple built again), the Lattice, and
 # the one-lattice Machine made explicit (the task takes it where a line is).
 function ws_routes()
-    return [(name = "tuple", task = TrackingTask(ws_elements(); policy = policy)),
-            (name = "control", task = TrackingTask(ws_elements(); policy = policy)),
-            (name = "lattice", task = TrackingTask(ws_lattice(); policy = policy)),
-            (name = "machine", task = TrackingTask(Machine(ws_lattice()); policy = policy))]
+    # `NamedTuple[...]`: the attached route carries one more field (`lattices`) than the others.
+    routes = NamedTuple[(name = "tuple", task = TrackingTask(ws_elements(); policy = policy)),
+              (name = "control", task = TrackingTask(ws_elements(); policy = policy)),
+              (name = "lattice", task = TrackingTask(ws_lattice(); policy = policy)),
+              (name = "machine", task = parity_ws_machine_task(Machine(ws_lattice())))]
+    if ATTACHMENT
+        lattice = ws_lattice()
+        push!(routes, (name = "attached", task = TrackingTask(lattice; policy = policy), lattices = (lattice,)))
+    end
+    return routes
 end
 
 # ---------------------------------------------------------------------------
@@ -426,18 +463,24 @@ digest(coords) = bytes2hex(sha256(collect(reinterpret(UInt8, reduce(vcat, coords
 max_abs_diff(a, b) = maximum(maximum(abs(x - y) for (x, y) in zip(va, vb)) for (va, vb) in zip(a, b))
 median_value(values) = (s = sort(values); n = length(s); isodd(n) ? s[(n + 1) ÷ 2] : (s[n ÷ 2] + s[n ÷ 2 + 1]) / 2)
 
-function timed_execute!(task, beams)
+function timed_execute!(route, beams)
+    attached = hasproperty(route, :lattices)
+    attached && foreach((l, b) -> (l.beam = b), route.lattices, beams)
     barrier()            # under MPI the ranks start a timed run together; a no-op otherwise
     sync_device()
     t0 = time_ns()
-    bytes = @allocated execute!(task, beams...; turns = TURNS)
+    bytes = attached ? (@allocated tracked = execute!(route.task; turns = TURNS)) :
+                       (@allocated execute!(route.task, beams...; turns = TURNS))
     sync_device()
+    attached && !all(t === b for (t, b) in zip(tracked isa Tuple ? tracked : (tracked,), beams)) &&
+        error("the attached route tracked other beams than the ones attached")
     return ((time_ns() - t0) * 1.0e-9, bytes)
 end
 
 routes = CASE === :ss ? ss_routes() : ws_routes()
 make_beams = CASE === :ss ? ss_beams : ws_beams
 route_names = join((r.name for r in routes), ",")
+ROOT && !ATTACHMENT && println("PARITY-ROUTE attached skipped: this tree's Lattice has no beam slot (API migration stage 5)")
 ROOT && println("machine description parity: case=", CASE, " backend=", BACKEND, " policy=", nameof(typeof(policy)),
                 " n_macro=", N_MACRO, " turns=", TURNS, " repeats=", REPEATS, " julia_threads=", Threads.nthreads(),
                 " mpi_ranks=", MPI_NRANKS, " routes=", route_names)
@@ -451,7 +494,7 @@ ROOT && println("initial coordinates (per beam, every run of every route", USE_M
 
 for route in routes, _ in 1:2    # warm-up (header): two executions of TURNS turns per route, through the
     beams = make_beams()           # measurement wrapper, so that neither a first nor a repeated execution's
-    timed_execute!(route.task, beams)   # compile lands in the first route's first timed run
+    timed_execute!(route, beams)   # compile lands in the first route's first timed run
 end
 
 seconds = Dict(r.name => Float64[] for r in routes)
@@ -462,7 +505,7 @@ for run in 1:REPEATS, route in routes      # interleaved: route 1, route 2, ...,
     beams = make_beams()
     GC.gc()
     reclaim_device()
-    t, bytes = timed_execute!(route.task, beams)
+    t, bytes = timed_execute!(route, beams)
     push!(seconds[route.name], t / TURNS)
     push!(allocated[route.name], bytes / TURNS)
     coords = [host_coordinates(b) for b in beams]

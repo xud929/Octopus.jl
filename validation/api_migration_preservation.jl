@@ -6,7 +6,8 @@ Arguments: backend=cpu|cuda|mpi, threads=1|4, mode=numerics|performance|compilat
 MPI arguments: ranks=2|3, shard=chunk_aligned|balanced.
 Performance controls: placement=inherited|pinned, warmup_seconds=0 (minimum two windows),
 sample_windows=1 (independently restored execution windows averaged per raw sample).
-precision=32|64|both, n=1025, turns=3, repeats=7, case=all|<case-name>, out=<directory>.
+precision=32|64|both, n=1025, turns=3, repeats=7, case=all|<case-name>, out=<directory>,
+route=explicit|attached (numerics only; see the stage-5 paragraph below).
 No environment switches. MPI requires MPI in the load path and uses unequal
 shards; its output is one file per rank, never merged stdout.
 
@@ -56,6 +57,16 @@ physical values through `beam_scalars`, the `params` field where the tree's `Bea
 lattice the beam's reference only where the tree's `Lattice` has the field. Both are tested on the
 type at run time, never on a version, and change no recorded value or key.
 
+API migration stage 5 (rulings 31 and 34, the same one-spelling rule): every execution goes through
+`preservation_execute!`. With `route=explicit` (the default) it is `execute!(task, beams...)`, the
+call every earlier tree makes, so an old-tree arm regenerated from 7e0b74a with this version is the
+route it always was. With `route=attached` it attaches each beam to its task's source lattice
+(`task.source_lattice`, `task.source_lattices`) and calls `execute!(task)`, asserting that the call
+tracked the attached objects; it requires the stage-5 attachment (`:beam in fieldnames(Lattice)`,
+tested on the type) and stops by name on a tree without it, never falling back to the explicit
+call. The attached route's records carry `route = "attached"`, a key the comparator does not read;
+explicit records keep their key set.
+
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra, Statistics
@@ -64,7 +75,8 @@ import CUDA
 function arguments(args)
     defaults = Dict("backend"=>"cpu", "threads"=>"4", "mode"=>"numerics",
                     "precision"=>"both", "ranks"=>"2", "shard"=>"chunk_aligned", "n"=>"1025", "turns"=>"3",
-                    "repeats"=>"7", "case"=>"all", "placement"=>"inherited", "warmup_seconds"=>"0", "sample_windows"=>"1", "out"=>"result/api-preservation")
+                    "repeats"=>"7", "case"=>"all", "placement"=>"inherited", "warmup_seconds"=>"0", "sample_windows"=>"1", "out"=>"result/api-preservation",
+                    "route"=>"explicit")
     provided=Set{String}()
     for arg in args
         pair = split(arg, '='; limit=2)
@@ -81,6 +93,8 @@ function arguments(args)
     defaults["backend"]!="mpi" && any(k->k in provided,("ranks","shard")) && error("ranks/shard are read only by the MPI fixture")
     defaults["mode"]=="compilation" && any(k->k in provided,("turns","repeats")) && error("turns/repeats are inactive in compilation-only mode")
     defaults["placement"] in ("inherited","pinned") || error("invalid placement")
+    defaults["route"] in ("explicit","attached") || error("route must be explicit or attached")
+    defaults["mode"]!="numerics" && "route" in provided && error("route is read only by the numerics mode")
     warmup=parse(Float64,defaults["warmup_seconds"])
     isfinite(warmup) && warmup>=0 || error("warmup_seconds must be finite and nonnegative")
     defaults["mode"]!="performance" && any(k->k in provided,("placement","warmup_seconds","sample_windows")) && error("placement/warmup_seconds/sample_windows are performance controls")
@@ -112,6 +126,9 @@ const COUNTERFACTUAL_THREADS = REQUESTED_THREADS < Threads.nthreads(:default) ? 
     REQUESTED_THREADS > 1 ? REQUESTED_THREADS - 1 : 0
 const POLICY = GPU ? CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)) : cpu_policy(REQUESTED_THREADS)
 const OUT = abspath(CONFIG["out"])
+const ROUTE = CONFIG["route"]
+ROUTE=="attached" && !(:beam in fieldnames(Lattice)) &&
+    error("route=attached needs the stage-5 attachment: this tree's Lattice has no beam field")
 mkpath(OUT)
 const SEED = 123456789
 # One spelling on every tree (the header's stage-2 paragraph): adopt where the
@@ -274,10 +291,22 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
     lat2=preservation_lattice("ring2",line2;reference=b2.reference,eltype=T)
     StrongStrongTask(lat1,lat2;policy,artifact,diagnostics=StrongStrongDiagnostics(cache_stats=!quiet)),(b1,b2)
 end
+# One execution spelling on every tree (the header's stage-5 paragraph).
+function preservation_execute!(task,beams;turns,start_turn=nothing)
+    ROUTE=="explicit" && return execute!(task,beams...;turns,start_turn)
+    lattices=task isa TrackingTask ? (task.source_lattice,) : task.source_lattices
+    length(lattices)==length(beams) && all(l->l isa Lattice,lattices) ||
+        error("route=attached needs a task built from lattices, one per beam")
+    foreach((l,b)->(l.beam=b),lattices,beams)
+    result=execute!(task;turns,start_turn)
+    tracked=result isa Tuple ? result : (result,)
+    all(t===b for (t,b) in zip(tracked,beams)) || error("the attached route tracked other beams than the ones attached")
+    result
+end
 function observed_run(task,beams;turns,start_turn=nothing,threads=REQUESTED_THREADS)
     audit=ExecutionAudit()
     with_execution_audit(audit) do
-        execute!(task,beams...;turns,start_turn)
+        preservation_execute!(task,beams;turns,start_turn)
     end
     sync_backend()
     receipts=[ (;consumer=r.consumer,backend=r.backend,values=r.values) for r in execution_receipts(audit)]
@@ -476,7 +505,7 @@ function numerical(T,case,output)
     end
     write_record(joinpath(OUT,label*".toml"),(;case,precision=string(T),output,initial_hashes,final_hashes,
         initial_state,final_state=map(physical_state,beams),turns,next_turn=task.next_turn[],receipts,losses,outputs,controls,
-        policy_control=policy))
+        policy_control=policy,(ROUTE=="explicit" ? (;) : (;route=ROUTE))...))
     println("API-PRESERVATION case=$(case) type=$(T) output=$(output) rank=$(RANK) digests=$(join(final_hashes,','))")
     flush(stdout)
 end

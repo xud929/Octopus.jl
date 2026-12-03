@@ -24,8 +24,8 @@ export Lattice
 struct _LatticeBuilt end
 
 """
-    Lattice(line; knob_root=nothing, eltype=Float64)
-    Lattice(name, children...; knob_root=nothing, eltype=Float64, expand=true, tags=())
+    Lattice(line; knob_root=nothing, eltype=Float64, beam=nothing)
+    Lattice(name, children...; knob_root=nothing, eltype=Float64, beam=nothing, expand=true, tags=())
 
 A beam's lattice: a top-level [`BeamLine`](@ref) with the context the line does
 not carry (design D3). THE TOP LINE OWNS THE NAME (API migration stage 2,
@@ -39,8 +39,9 @@ and a design reference is saved data of the machine
 written in snapshot format 3). `knob_root` names the knob namespace(s) every knob expression in the
 line must live under (one root, or a tuple of roots when the lattice also reads
 a shared namespace such as `ip`), as a `Symbol` or `String`; `eltype` is the
-numeric type every element must share. The record is immutable; it is read as
-`lattice.line`, `lattice.knob_roots`, `lattice.name` and `eltype(lattice)`.
+numeric type every element must share. The record's structure is fixed: it is read as
+`lattice.line`, `lattice.knob_roots`, `lattice.name` and `eltype(lattice)`, and only its live
+`beam` attachment (below) is replaceable.
 
 One builder serves every spelling of the design's input-form table:
 
@@ -57,7 +58,7 @@ Children may be element specs, lines, in-line hooks, placements and tuples or
 vectors of them; a `nothing` anywhere among them is a hole, omitted before any
 counter, path or id is assigned ([`BeamLine`](@ref)). An explicit name composes
 and never touches an input line. Every spelling takes the lattice options
-`knob_root` and `eltype`; the composing spellings also take the
+`knob_root`, `eltype` and `beam`; the composing spellings also take the
 construction keywords `expand` and `tags`, which they hand to `BeamLine`.
 
 Refused by name, each with its remedy: `reference`, a lattice option until API
@@ -127,6 +128,20 @@ build) differs per build; the include-twice equality of design D8 therefore
 holds for modules whose elements carry neither, as the shipped DBA module
 does, and the suite pins it on that example.
 
+**The live beam attachment** (API migration stage 5, ruling 28 of
+`docs/design/api_reference_and_task_interfaces.md`): `lattice.beam`, `nothing` unless a beam is
+attached with the `beam` option or `lattice.beam = b`, is a live runtime attachment, not part of the
+description. Its type admits `nothing` and any `Beam` (CPU or CUDA, any coordinate type) without
+specializing; attaching checks the type only (a bare `Phase6DRep` is refused by name: attach
+`Beam(rep, backend; reference, npart)`), and the beam's backend, numeric type, reference and shard
+are validated where a task executes it. It is excluded from `==`, `hash` and every snapshot: a
+snapshot read back (`read_machine`, `read_lattice`, `parse_machine`) and a derived lattice
+(`with_overrides`) start with `nothing` unless the caller attaches one. Assigning any other property
+is refused by name (the line, the knob roots and the numeric type are fixed; the name is the top
+line's, `lattice.line.name = "NEW"`). The record is therefore mutable, and `===` is object identity:
+two lattices adopting one line are two objects, `==` but not `===`, and an unchanged lattice shared
+by two machines is one live object, its attachment seen through both.
+
 A `Lattice` is accepted wherever a task or an analysis takes a line,
 `StrongStrongTask(lattice1, lattice2; ...)` included: `TrackingTask(lattice;
 ...)`, `StrongStrongTask` and `analyze(analysis, lattice)` see the placements
@@ -134,18 +149,72 @@ the bare line gives (D15, one site: `_element_tuple`); `Machine` is stage 3.
 `line_entries`, `s_positions`, `find_entries` and `knob_report` forward to
 the line.
 """
-struct Lattice
-    line::ElementSpec{:line}
-    knob_roots::Tuple{Vararg{Symbol}}
-    eltype::DataType
-    Lattice(::_LatticeBuilt, line::ElementSpec{:line}, roots, eltype) = new(line, roots, eltype)
+mutable struct Lattice
+    const line::ElementSpec{:line}
+    const knob_roots::Tuple{Vararg{Symbol}}
+    const eltype::DataType
+    # The live runtime attachment (API migration stage 5, ruling 28): the one replaceable
+    # field, typed with the UnionAll `Beam` so an empty slot never specializes to `Nothing`.
+    # Read by `==`, `hash` and the snapshot codec NEVER (they read the fields above by name).
+    beam::Union{Nothing,Beam}
+    Lattice(::_LatticeBuilt, line::ElementSpec{:line}, roots, eltype, beam) = new(line, roots, eltype, beam)
 end
 
 # The top line owns the name (API migration stage 2): read from the line at
 # every use, never stored, so a renamed top line renames its lattice.
 Base.getproperty(lattice::Lattice, key::Symbol) =
     key === :name ? line_name(getfield(lattice, :line)) : getfield(lattice, key)
-Base.propertynames(::Lattice, private::Bool=false) = (:name, :line, :knob_roots, :eltype)
+Base.propertynames(::Lattice, private::Bool=false) = (:name, :line, :knob_roots, :eltype, :beam)
+# Only the `beam` attachment is replaceable (ruling 28); every other property is refused by
+# name rather than by Julia's generic const-field error.
+function Base.setproperty!(lattice::Lattice, key::Symbol, value)
+    key === :beam || throw(ArgumentError(
+        "Lattice($(repr(_lattice_name(lattice)))): `$(key)` is fixed: a lattice's line, knob roots and " *
+        "numeric type are its structure and its name is its top line's; only the `beam` attachment is " *
+        "replaceable. A variant is with_overrides(lattice, selector => (param = value,)) or a new Lattice; " *
+        "a rename renames the top line, lattice.line.name = \"NEW\""))
+    _lattice_check_attachment(value, "Lattice($(repr(_lattice_name(lattice)))).beam = ...")
+    # Never during an active call (ruling 32): an execute! that resolved this attachment holds
+    # the lattice in `_RESOLVED_LATTICES` until it returns.
+    return lock(_ADMISSION_LOCK) do
+        get(_RESOLVED_LATTICES, lattice, 0) > 0 && throw(ArgumentError(
+            "Lattice($(repr(_lattice_name(lattice)))).beam = ...: the attached beam is in use by an execute! in " *
+            "progress that resolved it; replace it after the call returns"))
+        setfield!(lattice, :beam, value)
+    end
+end
+
+# The process-wide admission (API migration stage 5, ruling 32): ONE lock guards the two tables,
+# the lattices whose attached beam an in-flight `execute!` resolved (here, read by the setter
+# above) and the coordinate storage an in-flight `execute!` tracks (`_ADMITTED_STORAGE`,
+# src/tasks/Tasks.jl). Both hold in-flight calls only, so they are bounded by construction.
+const _ADMISSION_LOCK = ReentrantLock()
+const _RESOLVED_LATTICES = IdDict{Lattice,Int}()
+# Resolve a slot's attachment for one call: counted in flight and read under the lock, so a
+# replacement is either before the call (seen) or refused; released by `_lattice_release!`.
+function _lattice_resolve!(lattice::Lattice)
+    return lock(_ADMISSION_LOCK) do
+        _RESOLVED_LATTICES[lattice] = get(_RESOLVED_LATTICES, lattice, 0) + 1
+        getfield(lattice, :beam)
+    end
+end
+function _lattice_release!(lattice::Lattice)
+    lock(_ADMISSION_LOCK) do
+        n = get(_RESOLVED_LATTICES, lattice, 0) - 1
+        n <= 0 ? delete!(_RESOLVED_LATTICES, lattice) : (_RESOLVED_LATTICES[lattice] = n)
+    end
+    return nothing
+end
+# The attachment's one check at assignment: a Beam or nothing (D5-16: the type only; the
+# beam's physics is validated where a task executes it).
+function _lattice_check_attachment(value, who::AbstractString)
+    (value === nothing || value isa Beam) && return nothing
+    throw(ArgumentError(
+        "$(who): attach a Beam (or nothing to detach); got " *
+        (value isa Phase6DRep ? "a bare Phase6DRep, which has no reference or population: adopt it, " *
+                                "Beam(rep, backend; reference, npart)" :
+                                "a value of type $(typeof(value))")))
+end
 _lattice_name(lattice::Lattice) = line_name(getfield(lattice, :line))
 name(lattice::Lattice) = _lattice_name(lattice)
 
@@ -158,10 +227,11 @@ _refuse_record_child(lattice::Lattice, who::AbstractString) = throw(ArgumentErro
     "lattice.line) composes it), or give the lattice itself where a task or an analysis takes one"))
 
 # The lattice options every spelling takes, and the construction keywords of
-# `BeamLine` the composing spellings forward (stage 5 adds `beam` to the first).
+# `BeamLine` the composing spellings forward (API migration stage 5 added `beam`, the live
+# attachment, to the first).
 # `reference` was an option until API migration stage 4C: refused by name with
 # both remedies in `_lattice_build_options`.
-const _LATTICE_OPTIONS = (:knob_root, :eltype)
+const _LATTICE_OPTIONS = (:knob_root, :eltype, :beam)
 const _LATTICE_BUILD_OPTIONS = (:expand, :tags)
 # The line parameters a composition computes from its children, which no
 # spelling sets: `L` (derived; `BeamLine` refuses a supplied one,
@@ -173,7 +243,7 @@ struct _LatticeUnset end
 const _LATTICE_UNSET = _LatticeUnset()
 
 function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET, knob_root=nothing,
-                 eltype::Type=Float64, kwargs...)
+                 eltype::Type=Float64, beam=nothing, kwargs...)
     # 1. The explicit name: a leading positional String, or `name =`; never both.
     if !isempty(args) && first(args) isa Symbol
         throw(ArgumentError(
@@ -210,6 +280,7 @@ function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET, knob_root=no
     # 3. The options: the lattice's own, then the construction keywords; any
     # other key is refused by name, a line parameter with the build-and-adopt remedy.
     build = _lattice_build_options(kwargs, who)
+    _lattice_check_attachment(beam, "$(who): the `beam` option")
     # `eltype` is judged before any line is built, under the name the spelling
     # gives or the one line it adopts (stage-2 review lead W5-3: it was judged
     # after the build, so an identity refusal took precedence).
@@ -223,7 +294,7 @@ function Lattice(args...; name=_LATTICE_UNSET, line=_LATTICE_UNSET, knob_root=no
     roots = _lattice_knob_roots(knob_root)
     _lattice_check_eltype(top, eltype)
     _lattice_check_knob_roots(top, roots)
-    return Lattice(_LatticeBuilt(), top, roots, eltype)
+    return Lattice(_LatticeBuilt(), top, roots, eltype, beam)
 end
 
 function _lattice_build_options(kwargs, who::AbstractString)
