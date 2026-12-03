@@ -1,0 +1,8 @@
+Precompiling packages...
+  30299.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 33 seconds. 156 already precompiled.
+pathof(Octopus) = /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl; nthreads = 4
+WALK-COST case="tuple, 40 crab cavities of 8 types (42 entries)" entries=42 bytes_per_call=23680 min_seconds_per_call=2.93e-6
+WALK-COST case="tuple, 1024 drifts (1026 entries, the long-tuple path)" entries=1026 bytes_per_call=33664 min_seconds_per_call=6.3144e-5
+WALK-COST case="lattice, 1024 drifts" entries=1026 bytes_per_call=115040 min_seconds_per_call=7.4546e-5
+WALK-COST case="lattice, 40 crab cavities and 4 BPMs per line" entries=46 bytes_per_call=71392 min_seconds_per_call=1.2995e-5

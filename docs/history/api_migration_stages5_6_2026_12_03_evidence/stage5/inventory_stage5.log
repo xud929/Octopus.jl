@@ -1,0 +1,426 @@
+HEAD 9a1cbac dirty=0
+
+== S1 TrackingTask( constructions and mentions
+   grep -rnE 'TrackingTask\(' src ext test validation profiling examples docs (docs/history excluded below)
+    352 test/suite/legacy.jl
+    111 test/suite/artifact_observers.jl
+     15 src/contracts/Contracts.jl
+     13 test/suite/machine_composition.jl
+     13 test/suite/beam_reference.jl
+     11 test/mpi_seam_check.jl
+     10 test/suite/lattice_identity.jl
+      8 src/tasks/Tasks.jl
+      4 profiling/machine_description_parity.jl
+      4 docs/public_api.md
+      3 validation/tracking_backend_consistency.jl
+      3 validation/reference_ramp.jl
+      3 validation/crab_cavity_noise_response.jl
+      3 test/particle_tunes_probe.jl
+      3 docs/design/machine_description.md
+      2 validation/twiss_benchmark_cells.jl
+      2 validation/tracking_context_policy_consistency.jl
+      2 validation/api_migration_preservation.jl
+      2 test/suite/strong_beam_scales.jl
+      2 test/suite/large_lattice_execution.jl
+      2 test/examples/weak_strong_tracking.jl
+      2 src/tasks/ReferenceRamp.jl
+      2 src/tasks/BeamObservers.jl
+      2 profiling/benchmark_track_cpu.jl
+      2 examples/weak_strong_tracking.jl
+   total(non-history): 608   docs/history lines: 320
+
+== S2 StrongStrongTask( constructions and mentions
+   grep -rnE 'StrongStrongTask\(' src ext test validation profiling examples docs (docs/history excluded below)
+    105 test/suite/legacy.jl
+     35 test/suite/artifact_observers.jl
+     18 src/tasks/strongstrong/interface.jl
+     12 src/contracts/Contracts.jl
+      7 test/suite/lattice_identity.jl
+      5 src/lattice/Machine.jl
+      5 profiling/machine_description_parity.jl
+      5 docs/public_api.md
+      5 docs/design/api_reference_and_task_interfaces.md
+      4 docs/design/machine_description.md
+      3 test/suite/machine_composition.jl
+      2 validation/strong_strong_diagnostics_consistency.jl
+      2 validation/api_migration_acceleration_baseline.jl
+      2 test/suite/beam_reference.jl
+      2 test/mpi_seam_check_fixture.jl
+      2 src/tasks/Tasks.jl
+      2 src/tasks/RunArtifact.jl
+      2 examples/strong_strong_tracking.jl
+      1 validation/strong_strong_observer_plan_consistency.jl
+      1 validation/strong_strong_luminosity_schedule_output.jl
+      1 validation/slice_interpolation_emittance_growth.jl
+      1 validation/pic_slice_boundary_jitter.jl
+      1 validation/pic_option_consistency.jl
+      1 validation/pic_grid_extent_stability.jl
+      1 validation/multi_process_memory/repro_exchange_leak.jl
+   total(non-history): 242   docs/history lines: 114
+
+== S3 StrongStrongTask(machine, :A, :B) pairing by name (one line)
+   grep -rnE 'StrongStrongTask\([^(),]*,[[:space:]]*(:[A-Za-z_]|"[A-Za-z_])' src ext test validation profiling examples docs (docs/history excluded below)
+     14 test/suite/legacy.jl
+      3 profiling/machine_description_parity.jl
+      3 docs/public_api.md
+      2 src/lattice/Machine.jl
+      1 test/suite/machine_composition.jl
+      1 test/suite/lattice_identity.jl
+      1 test/suite/beam_reference.jl
+      1 src/tasks/Tasks.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/tasks/RunArtifact.jl
+      1 src/examples/Examples.jl
+      1 examples/strong_strong_tracking.jl
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 31   docs/history lines: 7
+
+== S4 TrackingTask(Machine(...)) inline
+   grep -rnE 'TrackingTask\([[:space:]]*Machine\(' src ext test validation profiling examples docs (docs/history excluded below)
+      5 test/suite/beam_reference.jl
+      2 src/tasks/ReferenceRamp.jl
+      1 test/suite/legacy.jl
+      1 src/lattice/toml.jl
+      1 profiling/machine_description_parity.jl
+      1 docs/public_api.md
+   total(non-history): 11   docs/history lines: 3
+
+== S5 the amendment-27 remedy spelling Machine(m[:NAME]; data = m.data)
+   grep -rnE 'Machine\([A-Za-z_0-9]+\[[:"]' src ext test validation profiling examples docs (docs/history excluded below)
+      8 test/suite/beam_reference.jl
+      4 src/lattice/Machine.jl
+      3 src/tasks/ReferenceRamp.jl
+      1 test/suite/machine_composition.jl
+      1 src/lattice/toml.jl
+      1 docs/todo.md
+      1 docs/theory/reference_ramp.md
+      1 docs/public_api.md
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 21   docs/history lines: 5
+
+== S6 TrackingTask(machine)/StrongStrongTask(machine) spelled with a machine-named variable
+   grep -rnE '(TrackingTask|StrongStrongTask)\((machine|mach|m|eic|model|run_model|mrad|two|one|m1)[;,)]' src ext test validation profiling examples docs (docs/history excluded below)
+     26 test/suite/legacy.jl
+      5 src/lattice/Machine.jl
+      5 docs/public_api.md
+      4 test/suite/beam_reference.jl
+      4 src/tasks/strongstrong/interface.jl
+      3 profiling/machine_description_parity.jl
+      2 src/tasks/Tasks.jl
+      2 docs/design/api_reference_and_task_interfaces.md
+      1 test/suite/machine_composition.jl
+      1 test/suite/lattice_identity.jl
+      1 src/tasks/RunArtifact.jl
+      1 src/examples/Examples.jl
+      1 examples/strong_strong_tracking.jl
+      1 examples/machine_description.jl
+   total(non-history): 57   docs/history lines: 19
+
+== S7 execute!( calls and mentions
+   grep -rnE 'execute!\(' src ext test validation profiling examples docs (docs/history excluded below)
+    425 test/suite/legacy.jl
+    154 test/suite/artifact_observers.jl
+     33 src/contracts/Contracts.jl
+     21 test/suite/machine_composition.jl
+     18 test/mpi_seam_check.jl
+     16 test/suite/strong_beam_scales.jl
+     11 test/suite/lattice_identity.jl
+      8 src/tasks/Tasks.jl
+      6 validation/api_migration_preservation.jl
+      6 test/suite/beam_reference.jl
+      6 test/particle_tunes_probe.jl
+      6 src/elements/strong_beam.jl
+      6 docs/design/api_reference_and_task_interfaces.md
+      5 validation/tracking_backend_consistency.jl
+      5 examples/knob_control.jl
+      4 profiling/machine_description_parity.jl
+      4 profiling/benchmark_strong_strong_pic.jl
+      3 validation/strong_strong_diagnostics_consistency.jl
+      3 validation/reference_ramp.jl
+      3 validation/large_lattice_public_api.jl
+      3 validation/eic_emittance_benchmark.jl
+      3 validation/crab_cavity_noise_response.jl
+      3 test/phase_space_reset_probe.jl
+      3 src/tasks/strongstrong/interface.jl
+      3 profiling/cuda_device_profile.jl
+   total(non-history): 812   docs/history lines: 484
+
+== S8 the task's machine field and its derivation
+   grep -rnE '_task_machine|task\.machine\b|_strong_strong_machine|machine_snapshot_cache' src ext test validation profiling examples docs (docs/history excluded below)
+      8 src/tasks/strongstrong/interface.jl
+      7 src/tasks/Tasks.jl
+      6 test/suite/legacy.jl
+      3 src/tasks/ReferenceRamp.jl
+      2 src/tasks/RunArtifact.jl
+      1 docs/design/run_artifact.md
+   total(non-history): 27   docs/history lines: 31
+
+== S9 _machine_only_lattice (its remedy names StrongStrongTask(machine, :A, :B))
+   grep -rnE '_machine_only_lattice' src ext test validation profiling examples docs (docs/history excluded below)
+      4 src/analysis/one_turn_matrix.jl
+      3 src/lattice/Machine.jl
+      2 src/tasks/Tasks.jl
+      2 src/lattice/composition.jl
+   total(non-history): 11   docs/history lines: 12
+
+== S10 per-task admission guard
+   grep -rnE 'execution_guard|_begin_tracking_task_mutation!|_end_tracking_task_mutation!|concurrently or recursively' src ext test validation profiling examples docs (docs/history excluded below)
+     10 src/tasks/Tasks.jl
+      3 src/tasks/PhaseSpaceReset.jl
+      2 test/suite/legacy.jl
+      2 src/tasks/ParticleTunes.jl
+      1 test/particle_tunes_probe.jl
+   total(non-history): 18   docs/history lines: 1
+
+== S11 loss owners (beam-keyed storage)
+   grep -rnE 'loss_owner|loss_owners|_coordinate_storage_owner|_RetainedCoordinateOwner' src ext test validation profiling examples docs (docs/history excluded below)
+     10 src/tasks/Tasks.jl
+      4 src/tasks/strongstrong/interface.jl
+      3 test/suite/legacy.jl
+      2 src/tasks/PhaseSpaceReset.jl
+      1 test/suite/artifact_observers.jl
+      1 src/tasks/ParticleTunes.jl
+   total(non-history): 21   docs/history lines: 8
+
+== S12 next_turn / start_turn
+   grep -rnE 'next_turn|start_turn' src ext test validation profiling examples docs (docs/history excluded below)
+     66 test/suite/legacy.jl
+     62 test/suite/artifact_observers.jl
+     29 src/tasks/Tasks.jl
+     17 validation/api_migration_preservation.jl
+     16 src/tasks/ReferenceRamp.jl
+     11 src/tasks/strongstrong/interface.jl
+      7 src/lattice/toml_hooks.jl
+      6 src/tasks/RunArtifact.jl
+      5 test/turn_modulation_probe.jl
+      4 docs/design/run_artifact.md
+      3 validation/large_lattice_public_api.jl
+      3 validation/api_migration_ramp_preservation.jl
+      3 validation/api_migration_acceleration_baseline.jl
+      3 docs/design/turn_modulation.md
+      2 test/phase_space_reset_probe.jl
+      2 test/mpi_seam_check.jl
+      2 src/elements/turn_modulated.jl
+      1 test/suite/machine_composition.jl
+      1 test/suite/beam_reference.jl
+      1 src/tasks/BPMObserver.jl
+      1 src/tasks/BeamObservers.jl
+      1 docs/todo.md
+      1 docs/theory/reference_ramp.md
+      1 docs/design/turn_modulation_record.md
+      1 docs/design/machine_description_followups.md
+   total(non-history): 251   docs/history lines: 459
+
+== S13 an existing .beam property read (collision check for lattice.beam)
+   grep -rnE '\.beam\b' src ext test validation profiling examples docs (docs/history excluded below)
+     51 validation/reference/madx_translation_ptc_5.09.03.toml
+      9 src/lattice/madx_translate.jl
+      7 src/tasks/RunArtifact.jl
+      6 test/suite/artifact_observers.jl
+      4 validation/reference/madx_translation_ptc_method2_5.09.03.toml
+      4 test/suite/legacy.jl
+      2 test/examples/crab_cavity_noise.jl
+      2 src/tasks/Tasks.jl
+      2 examples/crab_cavity_noise.jl
+      1 test/mpi_seam_check.jl
+      1 src/lattice/madx_parser.jl
+      1 src/contracts/Contracts.jl
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 91   docs/history lines: 2
+
+== S14 Lattice property/field pins
+   grep -rnE 'propertynames\([^)]*\)|fieldnames\(Lattice\)' src ext test validation profiling examples docs (docs/history excluded below)
+     16 test/suite/artifact_observers.jl
+     15 test/suite/legacy.jl
+      3 test/suite/beam_reference.jl
+      2 validation/high_energy_weakstrong_limit.jl
+      2 validation/crab_cavity_noise_response.jl
+      2 test/turn_modulation_probe.jl
+      2 test/suite/lattice_identity.jl
+      2 src/knowledge/Knowledge.jl
+      2 src/elements/beam_line.jl
+      1 validation/api_migration_preservation.jl
+      1 src/registry/Registry.jl
+      1 src/lattice/Lattice.jl
+      1 src/knobs/Knobs.jl
+      1 src/contracts/Contracts.jl
+      1 src/beam/reference.jl
+      1 src/beam/Beam.jl
+      1 profiling/machine_description_parity.jl
+      1 examples/crab_cavity_noise.jl
+   total(non-history): 55   docs/history lines: 10
+
+== S15 particle-tune and reset owners and clears
+   grep -rnE 'clear_particle_tunes!|clear_phase_space_reset!|_prepare_particle_tunes!|_prepare_phase_space_reset!' src ext test validation profiling examples docs (docs/history excluded below)
+      9 test/suite/legacy.jl
+      9 src/tasks/ParticleTunes.jl
+      7 src/tasks/PhaseSpaceReset.jl
+      4 docs/public_api.md
+      3 test/particle_tunes_probe.jl
+      3 src/tasks/Tasks.jl
+      2 src/elements/phase_space_reset.jl
+      2 src/elements/linear6d.jl
+      1 test/suite/core.jl
+      1 src/elements/turn_modulated.jl
+      1 docs/registry_snapshot.md
+      1 docs/design/phase_space_reset.md
+      1 docs/design/particle_tunes.md
+   total(non-history): 44   docs/history lines: 14
+
+== S16 the strong-beam factor scope
+   grep -rnE '_STRONG_BEAM_FACTORS|_strong_beam_factors' src ext test validation profiling examples docs (docs/history excluded below)
+      6 src/tasks/Tasks.jl
+      5 src/elements/strong_beam.jl
+      3 validation/api_migration_ramp_preservation.jl
+      2 validation/api_migration_acceleration_baseline.jl
+      2 test/suite/beam_reference.jl
+      1 validation/api_migration_preservation.jl
+      1 test/suite/strong_beam_scales.jl
+      1 docs/design/strong_beam_element.md
+      1 docs/design/api_reference_and_task_interfaces.md
+   total(non-history): 22   docs/history lines: 40
+
+== S17 derived lattices
+   grep -rnE 'with_overrides\(' src ext test validation profiling examples docs (docs/history excluded below)
+     23 test/suite/legacy.jl
+     12 src/lattice/overrides.jl
+      8 test/suite/machine_composition.jl
+      7 docs/public_api.md
+      4 test/suite/lattice_identity.jl
+      3 test/suite/strong_beam_scales.jl
+      2 test/suite/emittance_interface.jl
+      2 docs/design/machine_description.md
+      1 test/suite/beam_reference.jl
+      1 examples/weak_strong_machine_description.jl
+      1 examples/machine_description.jl
+      1 docs/design/machine_description_followups.md
+   total(non-history): 65   docs/history lines: 20
+
+== S18 snapshot readers
+   grep -rnE 'read_machine\(|read_lattice\(|parse_machine\(' src ext test validation profiling examples docs (docs/history excluded below)
+     88 test/suite/legacy.jl
+     38 test/suite/machine_composition.jl
+     27 src/lattice/toml.jl
+     23 test/suite/beam_reference.jl
+     16 docs/public_api.md
+     13 test/suite/lattice_identity.jl
+      8 src/tasks/RunArtifact.jl
+      7 docs/design/machine_description_followups.md
+      6 examples/machine_description.jl
+      5 examples/weak_strong_machine_description.jl
+      5 docs/design/machine_description.md
+      4 docs/design/machine_description_composition.md
+      3 test/suite/element_constructors.jl
+      3 examples/strong_strong_tracking.jl
+      3 docs/design/run_artifact.md
+      2 test/suite/emittance_interface.jl
+      2 src/tasks/ReferenceRamp.jl
+      2 src/lattice/tools.jl
+      1 test/suite/strong_beam_scales.jl
+      1 test/suite/madx_translator.jl
+      1 test/suite/madx_reference.jl
+      1 src/tasks/Tasks.jl
+      1 src/tasks/strongstrong/interface.jl
+      1 src/lattice/files.jl
+      1 src/examples/Examples.jl
+   total(non-history): 265   docs/history lines: 93
+
+== S19 selection by name machine[:NAME]
+   grep -rnE '(machine|mach|eic|m|model|back|good|m1)\[[:"][A-Za-z_]' src ext test validation profiling examples docs (docs/history excluded below)
+     53 test/suite/legacy.jl
+     12 test/suite/beam_reference.jl
+      9 src/lattice/toml.jl
+      9 src/lattice/Machine.jl
+      9 src/contracts/Contracts.jl
+      7 validation/pic_option_consistency_summary.jl
+      7 examples/machine_description.jl
+      5 test/suite/lattice_identity.jl
+      5 docs/public_api.md
+      4 src/tasks/ReferenceRamp.jl
+      4 docs/design/api_reference_and_task_interfaces.md
+      3 src/lattice/madx_translate.jl
+      2 src/lattice/saved_data.jl
+      2 docs/design/machine_description_followups.md
+      1 test/suite/machine_composition.jl
+      1 test/suite/artifact_observers.jl
+      1 src/tasks/Tasks.jl
+      1 src/lattice/composition.jl
+      1 examples/weak_strong_machine_description.jl
+      1 docs/todo.md
+      1 docs/theory/reference_ramp.md
+      1 docs/experiences.md
+      1 docs/design/machine_description.md
+      1 docs/design/machine_description_composition.md
+   total(non-history): 141   docs/history lines: 37
+
+== S20 thread spawns near tasks (existing concurrency tests)
+   grep -rnE 'Threads\.@spawn|@spawn |Threads\.@threads' src ext test validation profiling examples docs (docs/history excluded below)
+      5 test/suite/legacy.jl
+      2 src/policies/Policies.jl
+      1 validation/api_migration_preservation.jl
+      1 test/suite/machine_composition.jl
+      1 test/particle_tunes_probe.jl
+      1 src/elements/aperture.jl
+   total(non-history): 11   docs/history lines: 20
+
+== S21 output receipts the task options name
+   grep -rnE ':tracking_output|:strong_strong_output|:run_artifact_output' src ext test validation profiling examples docs (docs/history excluded below)
+     48 test/suite/artifact_observers.jl
+     28 src/tasks/RunArtifact.jl
+     14 src/tasks/Tasks.jl
+     10 src/tasks/strongstrong/interface.jl
+      9 docs/design/run_artifact.md
+      8 src/contracts/Contracts.jl
+      7 docs/design/turn_modulation_record.md
+      3 docs/public_api.md
+      2 test/suite/legacy.jl
+      1 docs/todo.md
+      1 docs/experiences.md
+   total(non-history): 131   docs/history lines: 66
+
+== S22 the strong-strong per-call epoch and diagnostics resets
+   grep -rnE '_LUM_SCHEDULE_EPOCH|pic_phase_times|turn_times' src ext test validation profiling examples docs (docs/history excluded below)
+     30 src/tasks/strongstrong/interface.jl
+     16 src/tasks/Tasks.jl
+     13 test/suite/legacy.jl
+      6 test/examples/weak_strong_tracking.jl
+      6 test/examples/strong_strong_tracking.jl
+      6 test/examples/crab_cavity_noise.jl
+      4 profiling/cuda_device_profile.jl
+      3 validation/strong_strong_pic_extreme_benchmark.jl
+      3 validation/strong_strong_diagnostics_benchmark.jl
+      3 validation/eic_emittance_benchmark.jl
+      2 validation/README.md
+      2 profiling/crab_cavity_noise_backends.jl
+      2 profiling/benchmark_track_cpu.jl
+      2 docs/design/turn_modulation_record.md
+      2 docs/design/run_artifact.md
+      1 validation/strong_strong_diagnostics_consistency.jl
+      1 validation/multi_process_memory/repro_exchange_leak.jl
+      1 validation/bbscl_comparison/octopus_weak_strong_bbscl.jl
+      1 validation/bbscl_comparison/octopus_strong_strong_bbscl.jl
+      1 validation/bbscl_comparison/octopus_lattice_bbscl.jl
+      1 validation/bbscl_comparison/eltype/octopus_eltype.jl
+      1 test/suite/core.jl
+      1 src/policies/Policies.jl
+      1 docs/todo.md
+      1 docs/README.md
+   total(non-history): 111   docs/history lines: 46
+
+== S23 Machine-taking analysis conveniences
+   grep -rnE '_linearizable\(machine|one_turn_matrix\(machine|analyze\([^)]*machine' src ext test validation profiling examples docs (docs/history excluded below)
+      2 src/lattice/Machine.jl
+      1 test/suite/legacy.jl
+      1 src/analysis/one_turn_matrix.jl
+   total(non-history): 4   docs/history lines: 0
+
+== S24 machine_description_parity routes
+   grep -rnE 'routes=|OCTOPUS_PARITY_CASE' src ext test validation profiling examples docs (docs/history excluded below)
+     25 test/suite/legacy.jl
+      7 profiling/machine_description_parity.jl
+      5 src/analysis/twiss_dispersion_analysis.jl
+      2 src/analysis/dispersion_routes.jl
+      1 validation/twiss_dispersion_route_dump.jl
+      1 src/contracts/twiss_dispersion_identity.jl
+      1 src/analysis/twiss_dispersion_type.jl
+   total(non-history): 42   docs/history lines: 24

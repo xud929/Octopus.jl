@@ -1,0 +1,582 @@
+RF-FINGERPRINT head=f0c0145 julia=1.12.4
+PARAMS N_f64 numeric_type=Float64 keys=L,beta0,frequency,gamma0,phase,phase_noise,strength,strength_noise,tracking_method
+PARAMS N_f64  L = f64:3fe0000000000000
+PARAMS N_f64  beta0 = f64:3feffff3cb1eb5a0
+PARAMS N_f64  frequency = f64:41b7e3b900000000
+PARAMS N_f64  gamma0 = f64:40725178a4ac8c9d
+PARAMS N_f64  phase = f64:3fd3333333333333
+PARAMS N_f64  phase_noise = nothing
+PARAMS N_f64  strength = f64:3f06e0cec3ce2f35
+PARAMS N_f64  strength_noise = nothing
+OP N_f64 ThinRFCavity{Symplectic6DMap,Float64}
+OP N_f64  strength = f64:3f06e0cec3ce2f35
+OP N_f64  k = f64:4020cce00c335cff
+OP N_f64  phase = f64:3fd3333333333333
+OP N_f64  L = f64:3fe0000000000000
+OP N_f64  beta0 = f64:3feffff3cb1eb5a0
+OP N_f64  gamma0 = f64:40725178a4ac8c9d
+OP N_f64  ds_turn = f64:7ff8000000000000
+PARAMS L_f64 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_f64  L = f64:3fe0000000000000
+PARAMS L_f64  charge = int:1
+PARAMS L_f64  e0 = f64:425001d1bf800000
+PARAMS L_f64  frequency = f64:41b7e3b900000000
+PARAMS L_f64  mc2 = f64:41cbf672acb70a3d
+PARAMS L_f64  phase = f64:3fd3333333333333
+PARAMS L_f64  phase_noise = nothing
+PARAMS L_f64  strength_noise = nothing
+PARAMS L_f64  voltage = f64:4166e36000000000
+OP L_f64 ThinRFCavity{Symplectic6DMap,Float64}
+OP L_f64  strength = f64:3f06e0cec3ce2f35
+OP L_f64  k = f64:4020cce00c335cff
+OP L_f64  phase = f64:3fd3333333333333
+OP L_f64  L = f64:3fe0000000000000
+OP L_f64  beta0 = f64:3feffff3cb1eb5a0
+OP L_f64  gamma0 = f64:40725178a4ac8c9d
+OP L_f64  ds_turn = f64:7ff8000000000000
+TWIN L_f64 strength_built_fieldequal=true
+PARAMS L_f64_charge3 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_f64_charge3  L = f64:0000000000000000
+PARAMS L_f64_charge3  charge = int:3
+PARAMS L_f64_charge3  e0 = f64:425001d1bf800000
+PARAMS L_f64_charge3  frequency = f64:41b7e3b900000000
+PARAMS L_f64_charge3  mc2 = f64:41cbf672acb70a3d
+PARAMS L_f64_charge3  phase = f64:0000000000000000
+PARAMS L_f64_charge3  phase_noise = nothing
+PARAMS L_f64_charge3  strength_noise = nothing
+PARAMS L_f64_charge3  voltage = f64:4130c8e000000000
+OP L_f64_charge3 ThinRFCavity{Symplectic6DMap,Float64}
+OP L_f64_charge3  strength = f64:3ee92a7d0a9600ba
+OP L_f64_charge3  k = f64:4020cce00c335cff
+OP L_f64_charge3  phase = f64:0000000000000000
+OP L_f64_charge3  L = f64:0000000000000000
+OP L_f64_charge3  beta0 = f64:3feffff3cb1eb5a0
+OP L_f64_charge3  gamma0 = f64:40725178a4ac8c9d
+OP L_f64_charge3  ds_turn = f64:7ff8000000000000
+TWIN L_f64_charge3 strength_built_fieldequal=true
+PARAMS L_ref_p numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_ref_p  L = f64:3fe0000000000000
+PARAMS L_ref_p  charge = f64:3ff0000000000000
+PARAMS L_ref_p  e0 = f64:425001d1bf800000
+PARAMS L_ref_p  frequency = f64:41b7e3b900000000
+PARAMS L_ref_p  mc2 = f64:41cbf672acb70a3d
+PARAMS L_ref_p  phase = f64:3fd3333333333333
+PARAMS L_ref_p  phase_noise = nothing
+PARAMS L_ref_p  strength_noise = nothing
+PARAMS L_ref_p  voltage = f64:4166e36000000000
+OP L_ref_p ThinRFCavity{Symplectic6DMap,Float64}
+OP L_ref_p  strength = f64:3f06e0cec3ce2f35
+OP L_ref_p  k = f64:4020cce00c335cff
+OP L_ref_p  phase = f64:3fd3333333333333
+OP L_ref_p  L = f64:3fe0000000000000
+OP L_ref_p  beta0 = f64:3feffff3cb1eb5a0
+OP L_ref_p  gamma0 = f64:40725178a4ac8c9d
+OP L_ref_p  ds_turn = f64:7ff8000000000000
+TWIN L_ref_p strength_built_fieldequal=true
+PARAMS L_ref_e numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_ref_e  L = f64:0000000000000000
+PARAMS L_ref_e  charge = f64:bff0000000000000
+PARAMS L_ref_e  e0 = f64:4202a05f206872ae
+PARAMS L_ref_e  frequency = f64:41b7e3b900000000
+PARAMS L_ref_e  mc2 = f64:411f305bcd81adeb
+PARAMS L_ref_e  phase = f64:0000000000000000
+PARAMS L_ref_e  phase_noise = nothing
+PARAMS L_ref_e  strength_noise = nothing
+PARAMS L_ref_e  voltage = f64:4166e36000000000
+OP L_ref_e ThinRFCavity{Symplectic6DMap,Float64}
+OP L_ref_e  strength = f64:bf53a92a30553261
+OP L_ref_e  k = f64:4020cce00c335cff
+OP L_ref_e  phase = f64:0000000000000000
+OP L_ref_e  L = f64:0000000000000000
+OP L_ref_e  beta0 = f64:3fefffffff4c8f4c
+OP L_ref_e  gamma0 = f64:40d31c60c1e666c5
+OP L_ref_e  ds_turn = f64:7ff8000000000000
+TWIN L_ref_e strength_built_fieldequal=true
+PARAMS N_ref_p numeric_type=Float64 keys=L,beta0,frequency,gamma0,phase,phase_noise,strength,strength_noise,tracking_method
+PARAMS N_ref_p  L = f64:0000000000000000
+PARAMS N_ref_p  beta0 = f64:3feffff3cb1eb5a0
+PARAMS N_ref_p  frequency = f64:41b7e3b900000000
+PARAMS N_ref_p  gamma0 = f64:40725178a4ac8c9d
+PARAMS N_ref_p  phase = f64:0000000000000000
+PARAMS N_ref_p  phase_noise = nothing
+PARAMS N_ref_p  strength = f64:3f06e0cec3ce2f35
+PARAMS N_ref_p  strength_noise = nothing
+OP N_ref_p ThinRFCavity{Symplectic6DMap,Float64}
+OP N_ref_p  strength = f64:3f06e0cec3ce2f35
+OP N_ref_p  k = f64:4020cce00c335cff
+OP N_ref_p  phase = f64:0000000000000000
+OP N_ref_p  L = f64:0000000000000000
+OP N_ref_p  beta0 = f64:3feffff3cb1eb5a0
+OP N_ref_p  gamma0 = f64:40725178a4ac8c9d
+OP N_ref_p  ds_turn = f64:7ff8000000000000
+PARAMS L_harmon numeric_type=Float64 keys=L,charge,e0,harmon,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_harmon  L = f64:0000000000000000
+PARAMS L_harmon  charge = f64:3ff0000000000000
+PARAMS L_harmon  e0 = f64:425001d1bf800000
+PARAMS L_harmon  harmon = int:360
+PARAMS L_harmon  mc2 = f64:41cbf672acb70a3d
+PARAMS L_harmon  phase = f64:0000000000000000
+PARAMS L_harmon  phase_noise = nothing
+PARAMS L_harmon  strength_noise = nothing
+PARAMS L_harmon  voltage = f64:4166e36000000000
+OP L_harmon ThinRFCavity{Symplectic6DMap,Float64}
+OP L_harmon  strength = f64:3f06e0cec3ce2f35
+OP L_harmon  k = f64:7ff8000000000000
+OP L_harmon  phase = f64:0000000000000000
+OP L_harmon  L = f64:0000000000000000
+OP L_harmon  beta0 = f64:3feffff3cb1eb5a0
+OP L_harmon  gamma0 = f64:40725178a4ac8c9d
+OP L_harmon  ds_turn = f64:7ff8000000000000
+TWIN L_harmon strength_built_fieldequal=true
+PARAMS L_f32typed_f64inputs numeric_type=Float32 keys=L,charge,e0,frequency,mc2,numeric_type,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_f32typed_f64inputs  L = f32:3f000000
+PARAMS L_f32typed_f64inputs  charge = int:1
+PARAMS L_f32typed_f64inputs  e0 = f64:425001d1bf800000
+PARAMS L_f32typed_f64inputs  frequency = f32:4dbf1dc8
+PARAMS L_f32typed_f64inputs  mc2 = f64:41cbf672acb70a3d
+PARAMS L_f32typed_f64inputs  numeric_type = other:Float32
+PARAMS L_f32typed_f64inputs  phase = f32:3e99999a
+PARAMS L_f32typed_f64inputs  phase_noise = nothing
+PARAMS L_f32typed_f64inputs  strength_noise = nothing
+PARAMS L_f32typed_f64inputs  voltage = f64:4166e36000000000
+OP L_f32typed_f64inputs ThinRFCavity{Symplectic6DMap,Float32}
+OP L_f32typed_f64inputs  strength = f32:38370676
+OP L_f32typed_f64inputs  k = f32:41066701
+OP L_f32typed_f64inputs  phase = f32:3e99999a
+OP L_f32typed_f64inputs  L = f32:3f000000
+OP L_f32typed_f64inputs  beta0 = f32:3f7fff9e
+OP L_f32typed_f64inputs  gamma0 = f32:43928bc5
+OP L_f32typed_f64inputs  ds_turn = f32:7fc00000
+TWIN L_f32typed_f64inputs strength_built_fieldequal=true
+PARAMS L_f32typed_ref numeric_type=Float32 keys=L,charge,e0,harmon,mc2,numeric_type,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_f32typed_ref  L = f32:00000000
+PARAMS L_f32typed_ref  charge = f64:3ff0000000000000
+PARAMS L_f32typed_ref  e0 = f64:41e2a05f20000000
+PARAMS L_f32typed_ref  harmon = int:1
+PARAMS L_f32typed_ref  mc2 = f64:41cbf672acb70a3d
+PARAMS L_f32typed_ref  numeric_type = other:Float32
+PARAMS L_f32typed_ref  phase = f32:3f060a92
+PARAMS L_f32typed_ref  phase_noise = nothing
+PARAMS L_f32typed_ref  strength_noise = nothing
+PARAMS L_f32typed_ref  voltage = f64:41086a0000000000
+OP L_f32typed_ref ThinRFCavity{Symplectic6DMap,Float32}
+OP L_f32typed_ref  strength = f32:38b500e9
+OP L_f32typed_ref  k = f32:7fc00000
+OP L_f32typed_ref  phase = f32:3f060a92
+OP L_f32typed_ref  L = f32:00000000
+OP L_f32typed_ref  beta0 = f32:3f6d494f
+OP L_f32typed_ref  gamma0 = f32:402a86b7
+OP L_f32typed_ref  ds_turn = f32:7fc00000
+TWIN L_f32typed_ref strength_built_fieldequal=true
+PARAMS L_untyped_allf32 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_untyped_allf32  L = f32:00000000
+PARAMS L_untyped_allf32  charge = int:1
+PARAMS L_untyped_allf32  e0 = f32:52800e8e
+PARAMS L_untyped_allf32  frequency = f32:4d3bdfb4
+PARAMS L_untyped_allf32  mc2 = f32:4e5fb395
+PARAMS L_untyped_allf32  phase = f32:3e99999a
+PARAMS L_untyped_allf32  phase_noise = nothing
+PARAMS L_untyped_allf32  strength_noise = nothing
+PARAMS L_untyped_allf32  voltage = f32:49742400
+OP L_untyped_allf32 ThinRFCavity{Symplectic6DMap,Float64}
+OP L_untyped_allf32  strength = f64:3ece8113c0000000
+OP L_untyped_allf32  k = f64:401083e7ffbaec48
+OP L_untyped_allf32  phase = f64:3fd3333340000000
+OP L_untyped_allf32  L = f64:0000000000000000
+OP L_untyped_allf32  beta0 = f64:3feffff3c0000000
+OP L_untyped_allf32  gamma0 = f64:40725178a0000000
+OP L_untyped_allf32  ds_turn = f64:7ff8000000000000
+TWIN L_untyped_allf32 strength_built_fieldequal=true
+PARAMS L_untyped_mixed numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_untyped_mixed  L = f64:0000000000000000
+PARAMS L_untyped_mixed  charge = int:3
+PARAMS L_untyped_mixed  e0 = f64:425001d1bf800000
+PARAMS L_untyped_mixed  frequency = f64:41b7e3b900000000
+PARAMS L_untyped_mixed  mc2 = f64:41cbf672acb70a3d
+PARAMS L_untyped_mixed  phase = f64:0000000000000000
+PARAMS L_untyped_mixed  phase_noise = nothing
+PARAMS L_untyped_mixed  strength_noise = nothing
+PARAMS L_untyped_mixed  voltage = f32:49742400
+OP L_untyped_mixed ThinRFCavity{Symplectic6DMap,Float64}
+OP L_untyped_mixed  strength = f64:3ee6e0cec3ce2f35
+OP L_untyped_mixed  k = f64:4020cce00c335cff
+OP L_untyped_mixed  phase = f64:0000000000000000
+OP L_untyped_mixed  L = f64:0000000000000000
+OP L_untyped_mixed  beta0 = f64:3feffff3cb1eb5a0
+OP L_untyped_mixed  gamma0 = f64:40725178a4ac8c9d
+OP L_untyped_mixed  ds_turn = f64:7ff8000000000000
+TWIN L_untyped_mixed strength_built_fieldequal=true
+PARAMS L_noise_white numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_noise_white  L = f64:0000000000000000
+PARAMS L_noise_white  charge = f64:3ff0000000000000
+PARAMS L_noise_white  e0 = f64:425001d1bf800000
+PARAMS L_noise_white  frequency = f64:41b7e3b900000000
+PARAMS L_noise_white  mc2 = f64:41cbf672acb70a3d
+PARAMS L_noise_white  phase = f64:0000000000000000
+PARAMS L_noise_white  phase_noise = other:WhiteNoise{Float64}(0.001, 0x000000000000238d)
+PARAMS L_noise_white  strength_noise = nothing
+PARAMS L_noise_white  voltage = f64:4166e36000000000
+OP L_noise_white wrapper TurnModulated rule=Octopus.RFCavityNoise{WhiteNoise{Float64}, Nothing}(WhiteNoise{Float64}(0.001, 0x000000000000238d), nothing)
+OP L_noise_white.base ThinRFCavity{Symplectic6DMap,Float64}
+OP L_noise_white.base  strength = f64:3f06e0cec3ce2f35
+OP L_noise_white.base  k = f64:4020cce00c335cff
+OP L_noise_white.base  phase = f64:0000000000000000
+OP L_noise_white.base  L = f64:0000000000000000
+OP L_noise_white.base  beta0 = f64:3feffff3cb1eb5a0
+OP L_noise_white.base  gamma0 = f64:40725178a4ac8c9d
+OP L_noise_white.base  ds_turn = f64:7ff8000000000000
+OP L_noise_white inner===base true
+PARAMS L_noise_table_f32 numeric_type=Float32 keys=L,charge,e0,frequency,mc2,numeric_type,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS L_noise_table_f32  L = f32:00000000
+PARAMS L_noise_table_f32  charge = int:1
+PARAMS L_noise_table_f32  e0 = f64:425001d1bf800000
+PARAMS L_noise_table_f32  frequency = f32:4dbf1dc8
+PARAMS L_noise_table_f32  mc2 = f64:41cbf672acb70a3d
+PARAMS L_noise_table_f32  numeric_type = other:Float32
+PARAMS L_noise_table_f32  phase = f32:00000000
+PARAMS L_noise_table_f32  phase_noise = nothing
+PARAMS L_noise_table_f32  strength_noise = other:TurnTable{Float32}(Float32[0.01, 0.02], 0xbfd7eaeb64de22cd, "", nothing)
+PARAMS L_noise_table_f32  voltage = f64:4166e36000000000
+OP L_noise_table_f32 wrapper TurnModulated rule=Octopus.RFCavityNoise{Nothing, TurnTable{Float32}}(nothing, TurnTable{Float32}(Float32[0.01, 0.02], 0xbfd7eaeb64de22cd, "", nothing))
+OP L_noise_table_f32.base ThinRFCavity{Symplectic6DMap,Float32}
+OP L_noise_table_f32.base  strength = f32:38370676
+OP L_noise_table_f32.base  k = f32:41066701
+OP L_noise_table_f32.base  phase = f32:00000000
+OP L_noise_table_f32.base  L = f32:00000000
+OP L_noise_table_f32.base  beta0 = f32:3f7fff9e
+OP L_noise_table_f32.base  gamma0 = f32:43928bc5
+OP L_noise_table_f32.base  ds_turn = f32:7fc00000
+OP L_noise_table_f32 inner===base true
+PARAMS K_E0 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_E0  L = f64:0000000000000000
+PARAMS K_E0  charge = f64:3ff0000000000000
+PARAMS K_E0  e0 = expr:fp6.E0
+PARAMS K_E0  frequency = f64:41b7e3b900000000
+PARAMS K_E0  mc2 = f64:41cbf672acb70a3d
+PARAMS K_E0  phase = f64:3fd3333333333333
+PARAMS K_E0  phase_noise = nothing
+PARAMS K_E0  strength_noise = nothing
+PARAMS K_E0  voltage = f64:4166e36000000000
+OP K_E0@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_E0@E0=2.75e11  strength = f64:3f06e0cec3ce2f35
+OP K_E0@E0=2.75e11  k = f64:4020cce00c335cff
+OP K_E0@E0=2.75e11  phase = f64:3fd3333333333333
+OP K_E0@E0=2.75e11  L = f64:0000000000000000
+OP K_E0@E0=2.75e11  beta0 = f64:3feffff3cb1eb5a0
+OP K_E0@E0=2.75e11  gamma0 = f64:40725178a4ac8c9d
+OP K_E0@E0=2.75e11  ds_turn = f64:7ff8000000000000
+OP K_E0@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_E0@E0=3.0e11  strength = f64:3f04f8bc41b80109
+OP K_E0@E0=3.0e11  k = f64:4020cce00c335cff
+OP K_E0@E0=3.0e11  phase = f64:3fd3333333333333
+OP K_E0@E0=3.0e11  L = f64:0000000000000000
+OP K_E0@E0=3.0e11  beta0 = f64:3feffff5be3be50d
+OP K_E0@E0=3.0e11  gamma0 = f64:4073fbc96dd38220
+OP K_E0@E0=3.0e11  ds_turn = f64:7ff8000000000000
+PARAMS K_p0c numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_p0c  L = f64:0000000000000000
+PARAMS K_p0c  charge = f64:3ff0000000000000
+PARAMS K_p0c  e0 = expr:sqrt(fp6.p0c * fp6.p0c + 8.803545138033379e17)
+PARAMS K_p0c  frequency = f64:41b7e3b900000000
+PARAMS K_p0c  mc2 = f64:41cbf672acb70a3d
+PARAMS K_p0c  phase = f64:0000000000000000
+PARAMS K_p0c  phase_noise = nothing
+PARAMS K_p0c  strength_noise = nothing
+PARAMS K_p0c  voltage = f64:4166e36000000000
+OP K_p0c@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_p0c@E0=2.75e11  strength = f64:3f73a92a30553260
+OP K_p0c@E0=2.75e11  k = f64:4020cce00c335cff
+OP K_p0c@E0=2.75e11  phase = f64:0000000000000000
+OP K_p0c@E0=2.75e11  L = f64:0000000000000000
+OP K_p0c@E0=2.75e11  beta0 = f64:3fedf5a12dd091d7
+OP K_p0c@E0=2.75e11  gamma0 = f64:4006c47fb5907571
+OP K_p0c@E0=2.75e11  ds_turn = f64:7ff8000000000000
+OP K_p0c@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_p0c@E0=3.0e11  strength = f64:3f7205bc01a36e2e
+OP K_p0c@E0=3.0e11  k = f64:4020cce00c335cff
+OP K_p0c@E0=3.0e11  phase = f64:0000000000000000
+OP K_p0c@E0=3.0e11  L = f64:0000000000000000
+OP K_p0c@E0=3.0e11  beta0 = f64:3fee4263e3bbc536
+OP K_p0c@E0=3.0e11  gamma0 = f64:4008975b270b06d4
+OP K_p0c@E0=3.0e11  ds_turn = f64:7ff8000000000000
+PARAMS K_e_E0 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_e_E0  L = f64:0000000000000000
+PARAMS K_e_E0  charge = f64:bff0000000000000
+PARAMS K_e_E0  e0 = expr:fp6.ee0
+PARAMS K_e_E0  frequency = f64:41b7e3b900000000
+PARAMS K_e_E0  mc2 = f64:411f305bcd81adeb
+PARAMS K_e_E0  phase = f64:0000000000000000
+PARAMS K_e_E0  phase_noise = nothing
+PARAMS K_e_E0  strength_noise = nothing
+PARAMS K_e_E0  voltage = f64:4166e36000000000
+OP K_e_E0@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_e_E0@E0=2.75e11  strength = f64:bf53a92a30c371e4
+OP K_e_E0@E0=2.75e11  k = f64:4020cce00c335cff
+OP K_e_E0@E0=2.75e11  phase = f64:0000000000000000
+OP K_e_E0@E0=2.75e11  L = f64:0000000000000000
+OP K_e_E0@E0=2.75e11  beta0 = f64:3fefffffff4c8f4c
+OP K_e_E0@E0=2.75e11  gamma0 = f64:40d31c60c17b3cb9
+OP K_e_E0@E0=2.75e11  ds_turn = f64:7ff8000000000000
+OP K_e_E0@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_e_E0@E0=3.0e11  strength = f64:bf5205bc01f85978
+OP K_e_E0@E0=3.0e11  k = f64:4020cce00c335cff
+OP K_e_E0@E0=3.0e11  phase = f64:0000000000000000
+OP K_e_E0@E0=3.0e11  L = f64:0000000000000000
+OP K_e_E0@E0=3.0e11  beta0 = f64:3fefffffff693868
+OP K_e_E0@E0=3.0e11  gamma0 = f64:40d4d923bbcc423f
+OP K_e_E0@E0=3.0e11  ds_turn = f64:7ff8000000000000
+PARAMS K_flat_e0 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_flat_e0  L = f64:0000000000000000
+PARAMS K_flat_e0  charge = int:1
+PARAMS K_flat_e0  e0 = expr:fp6.E0
+PARAMS K_flat_e0  frequency = f64:41b7e3b900000000
+PARAMS K_flat_e0  mc2 = f64:41cbf672acb70a3d
+PARAMS K_flat_e0  phase = f64:0000000000000000
+PARAMS K_flat_e0  phase_noise = nothing
+PARAMS K_flat_e0  strength_noise = nothing
+PARAMS K_flat_e0  voltage = f64:4166e36000000000
+OP K_flat_e0@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_flat_e0@E0=2.75e11  strength = f64:3f06e0cec3ce2f35
+OP K_flat_e0@E0=2.75e11  k = f64:4020cce00c335cff
+OP K_flat_e0@E0=2.75e11  phase = f64:0000000000000000
+OP K_flat_e0@E0=2.75e11  L = f64:0000000000000000
+OP K_flat_e0@E0=2.75e11  beta0 = f64:3feffff3cb1eb5a0
+OP K_flat_e0@E0=2.75e11  gamma0 = f64:40725178a4ac8c9d
+OP K_flat_e0@E0=2.75e11  ds_turn = f64:7ff8000000000000
+OP K_flat_e0@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_flat_e0@E0=3.0e11  strength = f64:3f04f8bc41b80109
+OP K_flat_e0@E0=3.0e11  k = f64:4020cce00c335cff
+OP K_flat_e0@E0=3.0e11  phase = f64:0000000000000000
+OP K_flat_e0@E0=3.0e11  L = f64:0000000000000000
+OP K_flat_e0@E0=3.0e11  beta0 = f64:3feffff5be3be50d
+OP K_flat_e0@E0=3.0e11  gamma0 = f64:4073fbc96dd38220
+OP K_flat_e0@E0=3.0e11  ds_turn = f64:7ff8000000000000
+PARAMS K_knob_voltage numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_knob_voltage  L = f64:0000000000000000
+PARAMS K_knob_voltage  charge = f64:3ff0000000000000
+PARAMS K_knob_voltage  e0 = f64:425001d1bf800000
+PARAMS K_knob_voltage  frequency = f64:41b7e3b900000000
+PARAMS K_knob_voltage  mc2 = f64:41cbf672acb70a3d
+PARAMS K_knob_voltage  phase = f64:0000000000000000
+PARAMS K_knob_voltage  phase_noise = nothing
+PARAMS K_knob_voltage  strength_noise = nothing
+PARAMS K_knob_voltage  voltage = expr:fp6.V
+OP K_knob_voltage@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_knob_voltage@E0=2.75e11  strength = f64:3f06e0fa62250ceb
+OP K_knob_voltage@E0=2.75e11  k = f64:4020cce00c335cff
+OP K_knob_voltage@E0=2.75e11  phase = f64:0000000000000000
+OP K_knob_voltage@E0=2.75e11  L = f64:0000000000000000
+OP K_knob_voltage@E0=2.75e11  beta0 = f64:3feffff3cb1eb5a0
+OP K_knob_voltage@E0=2.75e11  gamma0 = f64:40725178a4ac8c9d
+OP K_knob_voltage@E0=2.75e11  ds_turn = f64:7ff8000000000000
+OP K_knob_voltage@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float64}
+OP K_knob_voltage@E0=3.0e11  strength = f64:3f08f56e3c858275
+OP K_knob_voltage@E0=3.0e11  k = f64:4020cce00c335cff
+OP K_knob_voltage@E0=3.0e11  phase = f64:0000000000000000
+OP K_knob_voltage@E0=3.0e11  L = f64:0000000000000000
+OP K_knob_voltage@E0=3.0e11  beta0 = f64:3feffff3cb1eb5a0
+OP K_knob_voltage@E0=3.0e11  gamma0 = f64:40725178a4ac8c9d
+OP K_knob_voltage@E0=3.0e11  ds_turn = f64:7ff8000000000000
+PARAMS K_harmon_f32 numeric_type=Float32 keys=L,charge,e0,harmon,mc2,numeric_type,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_harmon_f32  L = f32:00000000
+PARAMS K_harmon_f32  charge = f64:3ff0000000000000
+PARAMS K_harmon_f32  e0 = expr:fp6.E0
+PARAMS K_harmon_f32  harmon = int:1
+PARAMS K_harmon_f32  mc2 = f64:41cbf672acb70a3d
+PARAMS K_harmon_f32  numeric_type = other:Float32
+PARAMS K_harmon_f32  phase = f32:3f060a92
+PARAMS K_harmon_f32  phase_noise = nothing
+PARAMS K_harmon_f32  strength_noise = nothing
+PARAMS K_harmon_f32  voltage = f64:41086a0000000000
+OP K_harmon_f32@E0=2.75e11 ThinRFCavity{Symplectic6DMap,Float32}
+OP K_harmon_f32@E0=2.75e11  strength = f32:35433a18
+OP K_harmon_f32@E0=2.75e11  k = f32:7fc00000
+OP K_harmon_f32@E0=2.75e11  phase = f32:3f060a92
+OP K_harmon_f32@E0=2.75e11  L = f32:00000000
+OP K_harmon_f32@E0=2.75e11  beta0 = f32:3f7fff9e
+OP K_harmon_f32@E0=2.75e11  gamma0 = f32:43928bc5
+OP K_harmon_f32@E0=2.75e11  ds_turn = f32:7fc00000
+OP K_harmon_f32@E0=3.0e11 ThinRFCavity{Symplectic6DMap,Float32}
+OP K_harmon_f32@E0=3.0e11  strength = f32:3532f535
+OP K_harmon_f32@E0=3.0e11  k = f32:7fc00000
+OP K_harmon_f32@E0=3.0e11  phase = f32:3f060a92
+OP K_harmon_f32@E0=3.0e11  L = f32:00000000
+OP K_harmon_f32@E0=3.0e11  beta0 = f32:3f7fffae
+OP K_harmon_f32@E0=3.0e11  gamma0 = f32:439fde4b
+OP K_harmon_f32@E0=3.0e11  ds_turn = f32:7fc00000
+PARAMS K_noise numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,phase_noise,strength_noise,tracking_method,voltage
+PARAMS K_noise  L = f64:0000000000000000
+PARAMS K_noise  charge = f64:3ff0000000000000
+PARAMS K_noise  e0 = expr:fp6.E0
+PARAMS K_noise  frequency = f64:41b7e3b900000000
+PARAMS K_noise  mc2 = f64:41cbf672acb70a3d
+PARAMS K_noise  phase = f64:0000000000000000
+PARAMS K_noise  phase_noise = other:WhiteNoise{Float64}(0.001, 0x000000000000238e)
+PARAMS K_noise  strength_noise = nothing
+PARAMS K_noise  voltage = f64:4166e36000000000
+OP K_noise@E0=2.75e11 wrapper TurnModulated rule=Octopus.RFCavityNoise{WhiteNoise{Float64}, Nothing}(WhiteNoise{Float64}(0.001, 0x000000000000238e), nothing)
+OP K_noise@E0=2.75e11.base ThinRFCavity{Symplectic6DMap,Float64}
+OP K_noise@E0=2.75e11.base  strength = f64:3f06e0cec3ce2f35
+OP K_noise@E0=2.75e11.base  k = f64:4020cce00c335cff
+OP K_noise@E0=2.75e11.base  phase = f64:0000000000000000
+OP K_noise@E0=2.75e11.base  L = f64:0000000000000000
+OP K_noise@E0=2.75e11.base  beta0 = f64:3feffff3cb1eb5a0
+OP K_noise@E0=2.75e11.base  gamma0 = f64:40725178a4ac8c9d
+OP K_noise@E0=2.75e11.base  ds_turn = f64:7ff8000000000000
+OP K_noise@E0=2.75e11 inner===base true
+OP K_noise@E0=3.0e11 wrapper TurnModulated rule=Octopus.RFCavityNoise{WhiteNoise{Float64}, Nothing}(WhiteNoise{Float64}(0.001, 0x000000000000238e), nothing)
+OP K_noise@E0=3.0e11.base ThinRFCavity{Symplectic6DMap,Float64}
+OP K_noise@E0=3.0e11.base  strength = f64:3f04f8bc41b80109
+OP K_noise@E0=3.0e11.base  k = f64:4020cce00c335cff
+OP K_noise@E0=3.0e11.base  phase = f64:0000000000000000
+OP K_noise@E0=3.0e11.base  L = f64:0000000000000000
+OP K_noise@E0=3.0e11.base  beta0 = f64:3feffff5be3be50d
+OP K_noise@E0=3.0e11.base  gamma0 = f64:4073fbc96dd38220
+OP K_noise@E0=3.0e11.base  ds_turn = f64:7ff8000000000000
+OP K_noise@E0=3.0e11 inner===base true
+PARAMS A_f64 numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,tracking_method,voltage
+PARAMS A_f64  L = f64:0000000000000000
+PARAMS A_f64  charge = int:1
+PARAMS A_f64  e0 = f64:41cdcd6500000000
+PARAMS A_f64  frequency = f64:41d35f1b40000000
+PARAMS A_f64  mc2 = f64:411f305bcd81adeb
+PARAMS A_f64  phase = f64:0000000000000000
+PARAMS A_f64  voltage = f64:4177d78400000000
+OP A_f64 ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP A_f64  strength = f64:3f999999d1acd299
+OP A_f64  k = f64:403b3ef8e443f829
+OP A_f64  phase = f64:0000000000000000
+OP A_f64  L = f64:0000000000000000
+OP A_f64  beta0 = f64:3fefffffb9e7f95a
+OP A_f64  gamma0 = f64:409e93ce025ec78e
+OP A_f64  beta1 = f64:3fefffffbd489e29
+OP A_f64  gamma1 = f64:409f577ff5a12624
+OP A_f64  rho = f64:3fef3831f0379123
+TWIN A_f64 strength_built_fieldequal=true
+PARAMS A_ref_phase numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,tracking_method,voltage
+PARAMS A_ref_phase  L = f64:3fd3333333333333
+PARAMS A_ref_phase  charge = f64:3ff0000000000000
+PARAMS A_ref_phase  e0 = f64:41e2a05f20000000
+PARAMS A_ref_phase  frequency = f64:41d35f1b40000000
+PARAMS A_ref_phase  mc2 = f64:41cbf672acb70a3d
+PARAMS A_ref_phase  phase = f64:3fc999999999999a
+PARAMS A_ref_phase  voltage = f64:4197d78400000000
+OP A_ref_phase ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP A_ref_phase  strength = f64:3fa6185c6ab0a087
+OP A_ref_phase  k = f64:403b3ef8e443f829
+OP A_ref_phase  phase = f64:3fc999999999999a
+OP A_ref_phase  L = f64:3fd3333333333333
+OP A_ref_phase  beta0 = f64:3feda929d01f928b
+OP A_ref_phase  gamma0 = f64:400550d6db8c4689
+OP A_ref_phase  beta1 = f64:3fedd719d7c107b1
+OP A_ref_phase  gamma1 = f64:400626c30d2ce644
+OP A_ref_phase  rho = f64:3fee9b90075a72b4
+PARAMS A_f32typed numeric_type=Float32 keys=L,charge,e0,frequency,mc2,numeric_type,phase,tracking_method,voltage
+PARAMS A_f32typed  L = f32:00000000
+PARAMS A_f32typed  charge = f64:3ff0000000000000
+PARAMS A_f32typed  e0 = f64:41e2a05f20000000
+PARAMS A_f32typed  frequency = f32:4e9af8da
+PARAMS A_f32typed  mc2 = f64:41cbf672acb70a3d
+PARAMS A_f32typed  numeric_type = other:Float32
+PARAMS A_f32typed  phase = f32:00000000
+PARAMS A_f32typed  voltage = f64:4197d78400000000
+OP A_f32typed ThinAcceleratingCavity{NonSymplectic6DMap,Float32}
+OP A_f32typed  strength = f32:3d30c2e3
+OP A_f32typed  k = f32:41d9f7c8
+OP A_f32typed  phase = f32:00000000
+OP A_f32typed  L = f32:00000000
+OP A_f32typed  beta0 = f32:3f6d494f
+OP A_f32typed  gamma0 = f32:402a86b7
+OP A_f32typed  beta1 = f32:3f6ebfd6
+OP A_f32typed  gamma1 = f32:403158e7
+OP A_f32typed  rho = f32:3f74a53e
+PARAMS A_K numeric_type=Float64 keys=L,charge,e0,frequency,mc2,phase,tracking_method,voltage
+PARAMS A_K  L = f64:0000000000000000
+PARAMS A_K  charge = f64:3ff0000000000000
+PARAMS A_K  e0 = expr:fp6.E0
+PARAMS A_K  frequency = f64:41d35f1b40000000
+PARAMS A_K  mc2 = f64:41cbf672acb70a3d
+PARAMS A_K  phase = f64:0000000000000000
+PARAMS A_K  voltage = f64:4197d78400000000
+OP A_K@E0=2.75e11 ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP A_K@E0=2.75e11  strength = f64:3f37d4d7614c1bd7
+OP A_K@E0=2.75e11  k = f64:403b3ef8e443f829
+OP A_K@E0=2.75e11  phase = f64:0000000000000000
+OP A_K@E0=2.75e11  L = f64:0000000000000000
+OP A_K@E0=2.75e11  beta0 = f64:3feffff3cb1eb5a0
+OP A_K@E0=2.75e11  gamma0 = f64:40725178a4ac8c9d
+OP A_K@E0=2.75e11  beta1 = f64:3feffff3cd643098
+OP A_K@E0=2.75e11  gamma1 = f64:4072532d30be1cf4
+OP A_K@E0=2.75e11  rho = f64:3feffd05aae89ad4
+OP A_K@E0=3.0e11 ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP A_K@E0=3.0e11  strength = f64:3f35d86ec4750114
+OP A_K@E0=3.0e11  k = f64:403b3ef8e443f829
+OP A_K@E0=3.0e11  phase = f64:0000000000000000
+OP A_K@E0=3.0e11  L = f64:0000000000000000
+OP A_K@E0=3.0e11  beta0 = f64:3feffff5be3be50d
+OP A_K@E0=3.0e11  gamma0 = f64:4073fbc96dd38220
+OP A_K@E0=3.0e11  beta1 = f64:3feffff5bffbcd77
+OP A_K@E0=3.0e11  gamma1 = f64:4073fd7df9e51277
+OP A_K@E0=3.0e11  rho = f64:3feffd452ce9a79e
+PARAMS A_N numeric_type=Float64 keys=L,beta0,frequency,gamma0,phase,strength,tracking_method
+PARAMS A_N  L = f64:0000000000000000
+PARAMS A_N  beta0 = f64:3feda929d01f928b
+PARAMS A_N  frequency = f64:41d35f1b40000000
+PARAMS A_N  gamma0 = f64:400550d6db8c4689
+PARAMS A_N  phase = f64:0000000000000000
+PARAMS A_N  strength = f64:3fa999999999999a
+OP A_N ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP A_N  strength = f64:3fa999999999999a
+OP A_N  k = f64:403b3ef8e443f829
+OP A_N  phase = f64:0000000000000000
+OP A_N  L = f64:0000000000000000
+OP A_N  beta0 = f64:3feda929d01f928b
+OP A_N  gamma0 = f64:400550d6db8c4689
+OP A_N  beta1 = f64:3feddee43f79cc1a
+OP A_N  gamma1 = f64:40064dbc8857b1dd
+OP A_N  rho = f64:3fee5e261bcde870
+OP T_harmon_ref[1] ThinRFCavity{Symplectic6DMap,Float64}
+OP T_harmon_ref[1]  strength = f64:3ea86742f2fe1038
+OP T_harmon_ref[1]  k = f64:3fb015b96f5abab6
+OP T_harmon_ref[1]  phase = f64:3fe0c152382d7366
+OP T_harmon_ref[1]  L = f64:0000000000000000
+OP T_harmon_ref[1]  beta0 = f64:3feffff3cb1eb5a0
+OP T_harmon_ref[1]  gamma0 = f64:40725178a4ac8c9d
+OP T_harmon_ref[1]  ds_turn = f64:4059000000000000
+OP T_harmon_K_noise[1] wrapper TurnModulated rule=Octopus.RFCavityNoise{WhiteNoise{Float64}, Nothing}(WhiteNoise{Float64}(1.0e-5, 0x000000000000238f), nothing)
+OP T_harmon_K_noise[1].base ThinRFCavity{Symplectic6DMap,Float64}
+OP T_harmon_K_noise[1].base  strength = f64:3ea86742f2fe1038
+OP T_harmon_K_noise[1].base  k = f64:3fb015b96f5abab6
+OP T_harmon_K_noise[1].base  phase = f64:3fe0c152382d7366
+OP T_harmon_K_noise[1].base  L = f64:0000000000000000
+OP T_harmon_K_noise[1].base  beta0 = f64:3feffff3cb1eb5a0
+OP T_harmon_K_noise[1].base  gamma0 = f64:40725178a4ac8c9d
+OP T_harmon_K_noise[1].base  ds_turn = f64:4059000000000000
+OP T_harmon_K_noise[1] inner===base true
+OP T_two_harmon_K_f32[1] ThinRFCavity{Symplectic6DMap,Float32}
+OP T_two_harmon_K_f32[1]  strength = f32:35433a18
+OP T_two_harmon_K_f32[1]  k = f32:3d80adcb
+OP T_two_harmon_K_f32[1]  phase = f32:00000000
+OP T_two_harmon_K_f32[1]  L = f32:00000000
+OP T_two_harmon_K_f32[1]  beta0 = f32:3f7fff9e
+OP T_two_harmon_K_f32[1]  gamma0 = f32:43928bc5
+OP T_two_harmon_K_f32[1]  ds_turn = f32:42c80000
+OP T_two_harmon_K_f32[2] ThinRFCavity{Symplectic6DMap,Float32}
+OP T_two_harmon_K_f32[2]  strength = f32:35433a18
+OP T_two_harmon_K_f32[2]  k = f32:3e00adcb
+OP T_two_harmon_K_f32[2]  phase = f32:00000000
+OP T_two_harmon_K_f32[2]  L = f32:00000000
+OP T_two_harmon_K_f32[2]  beta0 = f32:3f7fff9e
+OP T_two_harmon_K_f32[2]  gamma0 = f32:43928bc5
+OP T_two_harmon_K_f32[2]  ds_turn = f32:00000000
+OP T_acc_then_ring[1] ThinAcceleratingCavity{NonSymplectic6DMap,Float64}
+OP T_acc_then_ring[1]  strength = f64:3fa6185c6ab0a087
+OP T_acc_then_ring[1]  k = f64:403b3ef8e443f829
+OP T_acc_then_ring[1]  phase = f64:0000000000000000
+OP T_acc_then_ring[1]  L = f64:0000000000000000
+OP T_acc_then_ring[1]  beta0 = f64:3feda929d01f928b
+OP T_acc_then_ring[1]  gamma0 = f64:400550d6db8c4689
+OP T_acc_then_ring[1]  beta1 = f64:3fedd7faa14bf313
+OP T_acc_then_ring[1]  gamma1 = f64:40062b1ce4547251
+OP T_acc_then_ring[1]  rho = f64:3fee94a7cc0a3cab
+RF-FINGERPRINT END

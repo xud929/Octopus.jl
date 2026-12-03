@@ -157,19 +157,51 @@ end
         @test only(filter(r -> r.consumer === :run_artifact_output, execution_receipts(audit))).values.machine == "TS_PM"
         @test read_machine(TaskOutput(task.artifact.path)) == m
     end
-    # Inactive without an artifact and without a ramp: the coordinates are those of the task without it.
+    # Inactive without an artifact, a ramp and an accelerating cavity, the option's three readers (stage-5 review lead
+    # S5-2): the coordinates are those of the task without it. The premise is observed at the readers: none of their
+    # receipts is recorded.
+    readers = (:run_artifact_output, :reference_ramp, :beam_references)
     x, y = _ts_beam(32), _ts_beam(32)
-    execute!(TrackingTask(w; machine=m), x; turns=3)
+    audit_w = ExecutionAudit()
+    with_execution_audit(() -> execute!(TrackingTask(w; machine=m), x; turns=3), audit_w)
+    @test !any(r -> r.consumer in readers, execution_receipts(audit_w))
     execute!(TrackingTask(w), y; turns=3)
     @test _ts_bytes(x) == _ts_bytes(y)
     b1, b2 = _ts_ss_beams(); c1, c2 = _ts_ss_beams()
-    execute!(StrongStrongTask(la, lb; machine=m), b1, b2; turns=2)
+    audit_s = ExecutionAudit()
+    with_execution_audit(() -> execute!(StrongStrongTask(la, lb; machine=m), b1, b2; turns=2), audit_s)
+    @test !any(r -> r.consumer in readers, execution_receipts(audit_s))
     execute!(StrongStrongTask(la, lb), c1, c2; turns=2)
     @test _ts_bytes(b1) == _ts_bytes(c1) && _ts_bytes(b2) == _ts_bytes(c2)
-    # The schema entries, one per task (ruling 30).
+    # Read by a line that can move its reference, with neither an artifact nor a ramp: the `:beam_references`
+    # receipt's `design` is the reference the option's machine saved for the tracked lattice, `nothing` without the
+    # option, and the coordinates are untouched (the receipt is non-physics, ruling 43). Both task kinds.
+    ref = ReferenceParticle(; charge=-1.0, mc2=EMASS_EV, E0=1.0e9)
+    acc = ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV)
+    designs(task, beams...) = (ad = ExecutionAudit(); with_execution_audit(() -> execute!(task, beams...; turns=1), ad);
+                               [r.values.design for r in execution_receipts(ad) if r.consumer === :beam_references])
+    wa = Lattice(BeamLine("TS_PACC", DriftSpec(L=1.0), acc, DriftSpec(L=1.0)))
+    ma = Machine(wa; data=Dict(:design_references => Dict{Symbol,Any}(:TS_PACC => ref)))
+    x, y = _ts_beam(32; ref=ref), _ts_beam(32; ref=ref)
+    @test designs(TrackingTask(wa; machine=ma), x) == [Octopus._ra_reference_receipt(ref)]
+    @test designs(TrackingTask(wa), y) == [nothing]
+    @test _ts_bytes(x) == _ts_bytes(y)
+    ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
+    sa, sb = Lattice(BeamLine("TS_PSS1", acc, ip)), Lattice(BeamLine("TS_PSS2", ip))
+    ms = Machine("TS_PSSM"; lattices=(sa, sb), data=Dict(:design_references => Dict{Symbol,Any}(:TS_PSS1 => ref)))
+    (p1, p2), (q1, q2) = ((_ts_beam(32; ref=ref), _ts_beam(48, 0.8)) for _ in 1:2)
+    @test designs(StrongStrongTask(sa, sb; machine=ms), p1, p2) == [Octopus._ra_reference_receipt(ref)]
+    @test designs(StrongStrongTask(sa, sb), q1, q2) == [nothing]
+    @test _ts_bytes(p1) == _ts_bytes(q1) && _ts_bytes(p2) == _ts_bytes(q2)
+    # The schema entries, one per task (ruling 30); the text names every reader, and no longer calls the option
+    # inactive where the `:beam_references` receipt reads it (S5-2).
     for schema in (tracking_task_option_schema(), strong_strong_task_option_schema())
         @test schema.machine.default === nothing && schema.machine.category === :output &&
               schema.machine.consumer === :run_artifact_output
+        meaning = schema.machine.meaning
+        @test occursin("read_machine(out)", meaning) && occursin("ReferenceRamp", meaning) &&
+              occursin(":beam_references", meaning) && occursin("accelerating cavity", meaning)
+        @test !occursin("Inactive without an artifact and without a ReferenceRamp", meaning)
     end
 end
 
@@ -254,18 +286,20 @@ end
     @test _ts_empty_admission()
 end
 
+# The stage's refusal instrument (shared by the refusal testsets below, never copied): everything a refused
+# call must leave as it found it (the design's list, and the strong-strong window's three earlier mutations:
+# the luminosity-schedule epoch and the two timing vectors), and whether the call recorded any receipt.
+_ts_state(task, beams...) = (next_turn=task.next_turn[], bytes=map(_ts_bytes, beams), refs=map(b -> b.reference, beams),
+    records=task isa TrackingTask ? (task.loss_record[], task.loss_owner[]) : (map(r -> r[], task.loss_records), map(r -> r[], task.loss_owners)),
+    caches=task isa TrackingTask ? (task.runtime_entries_cache[],) : (task.runtime_entries_cache1[], task.runtime_entries_cache2[]),
+    times=task isa TrackingTask ? copy(task.turn_times) : (copy(task.turn_times), copy(task.pic_phase_times)),
+    epoch=Octopus._LUM_SCHEDULE_EPOCH[], guard=task.execution_guard[])
+_ts_same_state(x, y) = x.next_turn == y.next_turn && x.bytes == y.bytes && x.refs === y.refs &&
+    all(p -> p[1] === p[2], zip(x.records, y.records)) && all(p -> p[1] === p[2], zip(x.caches, y.caches)) &&
+    x.times == y.times && x.epoch == y.epoch && x.guard == y.guard
+_ts_refused(f) = (audit = ExecutionAudit(); m = _ts_msg(() -> with_execution_audit(f, audit)); (m, isempty(execution_receipts(audit))))
+
 @testset "Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows" begin
-    # Everything a refused call must leave as it found it (the design's list, and the strong-strong
-    # window's three earlier mutations: the luminosity-schedule epoch and the two timing vectors).
-    state(task, beams...) = (next_turn=task.next_turn[], bytes=map(_ts_bytes, beams), refs=map(b -> b.reference, beams),
-        records=task isa TrackingTask ? (task.loss_record[], task.loss_owner[]) : (map(r -> r[], task.loss_records), map(r -> r[], task.loss_owners)),
-        caches=task isa TrackingTask ? (task.runtime_entries_cache[],) : (task.runtime_entries_cache1[], task.runtime_entries_cache2[]),
-        times=task isa TrackingTask ? copy(task.turn_times) : (copy(task.turn_times), copy(task.pic_phase_times)),
-        epoch=Octopus._LUM_SCHEDULE_EPOCH[], guard=task.execution_guard[])
-    same_state(x, y) = x.next_turn == y.next_turn && x.bytes == y.bytes && x.refs === y.refs &&
-        all(p -> p[1] === p[2], zip(x.records, y.records)) && all(p -> p[1] === p[2], zip(x.caches, y.caches)) &&
-        x.times == y.times && x.epoch == y.epoch && x.guard == y.guard
-    refused(f) = (audit = ExecutionAudit(); m = _ts_msg(() -> with_execution_audit(f, audit)); (m, isempty(execution_receipts(audit))))
     mktempdir() do dir
         # Tracking: a tuple task has no default; a lattice with nothing attached gives none.
         w = _ts_ws_lattice("TS_RW")
@@ -274,11 +308,11 @@ end
         b = _ts_beam(32)
         execute!(tt, b; turns=1)                                           # a prior window on file
         bytes_before = read(art)
-        s0 = state(tt, b)
-        m, quiet = refused(() -> execute!(tt; turns=1))
+        s0 = _ts_state(tt, b)
+        m, quiet = _ts_refused(() -> execute!(tt; turns=1))
         @test occursin("lattice \"TS_RW\" has no attached beam", m) && occursin("lattice.beam = beam", m) && quiet
-        @test same_state(s0, state(tt, b)) && read(art) == bytes_before && w.beam === nothing
-        m, quiet = refused(() -> execute!(TrackingTask(w.line); turns=1))
+        @test _ts_same_state(s0, _ts_state(tt, b)) && read(art) == bytes_before && w.beam === nothing
+        m, quiet = _ts_refused(() -> execute!(TrackingTask(w.line); turns=1))
         @test occursin("built from a tuple, a vector or a bare line", m) && quiet
         w.beam = b
         @test execute!(tt; turns=1) === b && tt.next_turn[] == 2                     # the valid continuation
@@ -289,24 +323,24 @@ end
         b1, b2 = _ts_ss_beams()
         execute!(st, b1, b2; turns=1)
         ss_bytes = read(ssa)
-        s0 = state(st, b1, b2)
-        m, quiet = refused(() -> execute!(st; turns=1))
+        s0 = _ts_state(st, b1, b2)
+        m, quiet = _ts_refused(() -> execute!(st; turns=1))
         @test occursin("slot 1: lattice \"TS_R1\" has no attached beam", m) &&
               occursin("slot 2: lattice \"TS_R2\" has no attached beam", m) && quiet
-        @test same_state(s0, state(st, b1, b2)) && read(ssa) == ss_bytes
-        m, quiet = refused(() -> execute!(StrongStrongTask(la.line, lb); turns=1))
+        @test _ts_same_state(s0, _ts_state(st, b1, b2)) && read(ssa) == ss_bytes
+        m, quiet = _ts_refused(() -> execute!(StrongStrongTask(la.line, lb); turns=1))
         @test occursin("slot 1 has no default (line 1 was built from a tuple, a vector or a bare line)", m) && quiet
         # One Beam in both slots: two defaults of one lattice, one beam attached to two lattices, an explicit
         # beam equal to the other slot's default, two explicit.
         la.beam = b1; lb.beam = b1
         for call in (() -> execute!(st; turns=1), () -> execute!(st, nothing, b1; turns=1),
                      () -> execute!(st, b1, b1; turns=1))
-            m, quiet = refused(call)
+            m, quiet = _ts_refused(call)
             @test occursin("are the same Beam", m) && quiet
-            @test same_state(s0, state(st, b1, b2)) && read(ssa) == ss_bytes
+            @test _ts_same_state(s0, _ts_state(st, b1, b2)) && read(ssa) == ss_bytes
         end
         same = StrongStrongTask(la, la)
-        m, quiet = refused(() -> execute!(same; turns=1))
+        m, quiet = _ts_refused(() -> execute!(same; turns=1))
         @test occursin("slot 1 (lattice \"TS_R1\"'s attached beam) and slot 2 (lattice \"TS_R1\"'s attached beam) are the same Beam", m) && quiet
         # Shared storage: views of one buffer (disjoint elements, one buffer: ruling 32), a reshape, one shared
         # array of six; equal numbers in separate arrays are two beams and run.
@@ -320,10 +354,10 @@ end
         x1 = Beam(Phase6DRep(X...), CPUThreadsBackend; reference=_TS_ELECTRON, npart=1.0e10)
         for (p, q, coordinate) in ((v1, v2, "x of slot 1 with x of slot 2"), (v1, r2, "pz of slot 1 with pz of slot 2"),
                                    (x1, one_shared, "x of slot 1 with x of slot 2"))
-            sp = state(st, p, q)
-            m, quiet = refused(() -> execute!(st, p, q; turns=1))
+            sp = _ts_state(st, p, q)
+            m, quiet = _ts_refused(() -> execute!(st, p, q; turns=1))
             @test occursin("share coordinate storage", m) && occursin(coordinate, m) && quiet
-            @test same_state(sp, state(st, p, q))
+            @test _ts_same_state(sp, _ts_state(st, p, q))
         end
         twin = Beam(Phase6DRep(map(copy, X)...), CPUThreadsBackend; reference=_TS_PROTON, npart=1.0e10)
         @test execute!(st, x1, twin; turns=1) === (x1, twin)               # equal numbers are not aliasing
@@ -334,7 +368,7 @@ end
             g1 = Beam(Phase6DRep(map(x -> view(x, 1:64), G)...), CUDABackend; reference=_TS_ELECTRON, npart=1.0e10)
             g2 = Beam(Phase6DRep(map(x -> view(x, 65:128), G)...), CUDABackend; reference=_TS_PROTON, npart=1.0e10)
             gbefore = map(Array, G)
-            m, quiet = refused(() -> execute!(StrongStrongTask(la.line, lb.line), g1, g2; turns=1))
+            m, quiet = _ts_refused(() -> execute!(StrongStrongTask(la.line, lb.line), g1, g2; turns=1))
             @test occursin("share coordinate storage", m) && occursin("x of slot 1 with x of slot 2", m) && quiet
             @test map(Array, G) == gbefore
         else
@@ -368,6 +402,37 @@ end
     execute!(task; turns=1, start_turn=0)
     execute!(TrackingTask(lat.line), cref; turns=1)
     @test _ts_bytes(c) == _ts_bytes(cref) && task.next_turn[] == 1
+end
+
+@testset "Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched" begin
+    # The design's "loss/tune/reset owners" (stage-5 acceptance) on the default route; the loss owner is pinned above
+    # (stage-5 review lead S5-5: no test exercised the other two; their behaviour measured sound in the review's Q5).
+    # A task-held binding keyed on the first beam's storage refuses the attached replacement by name before tracking,
+    # until the matching clear admits it.
+    tune = Linear6DSpec(beta1=(1.0, 1.0, 1.0), dmu=(0.3, 0.4, -0.05), particle_tunes=(nux=0.21,))
+    for (owner, lat, clear!, needle) in
+            (("particle tunes", Lattice(BeamLine("TS_TUNE", tune)), clear_particle_tunes!,
+              "particle-tune binding belongs to different coordinate storage, device or MPI partition; call clear_particle_tunes!(task) first"),
+             ("phase-space reset", Lattice(BeamLine("TS_RESET", PhaseSpaceResetSpec(), HKickerSpec(hkick=0.001))),
+              clear_phase_space_reset!,
+              "PhaseSpaceReset reference belongs to different coordinate storage, device, name or MPI partition; call clear_phase_space_reset!(task)"))
+        task = TrackingTask(lat; policy=CPUThreadsExecutionPolicy(threads=1))
+        a, b = _ts_beam(16), _ts_beam(16, 2.0)
+        lat.beam = a
+        first_call = execute!(task; turns=1)
+        turn = task.next_turn[]
+        lat.beam = b
+        keep = _ts_bytes(b)
+        m = _ts_msg(() -> execute!(task; turns=1))
+        @testset let owner = owner
+            @test first_call === a && turn == 1
+            @test occursin(needle, m)                                            # refused by the owner, by name
+            @test task.next_turn[] == turn && lat.beam === b && _ts_bytes(b) == keep && _ts_empty_admission()
+            clear!(task)
+            @test execute!(task; turns=1) === b && task.next_turn[] == turn + 1 && _ts_bytes(b) != keep
+            @test _ts_empty_admission()
+        end
+    end
 end
 
 @testset "Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position" begin
@@ -525,33 +590,80 @@ end
 @testset "Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs" begin
     # Ruling 33 (D5-8), on the stage-5 measurement: a memory-mode BPM in a lattice used for both lines read both
     # beams into one series ([0, 0, 1, 1] over two turns), and an artifact view reached the artifact twice and was
-    # refused as a duplicate name.
+    # refused as a duplicate name. The refusal precedes every state change, output and receipt, beside the slot and
+    # aliasing refusals (stage-5 review lead S5-4, measured: it ran after the `:strong_strong_diagnostics` receipt,
+    # the luminosity-schedule epoch bump, both compiles and the loss-record binding, which an aperture in the line
+    # makes visible): the stage's instrument (`_ts_state`, `_ts_refused`) around every placement.
     l6 = _ts_l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))
-    mk(observer) = (ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver());
-                    Lattice(BeamLine("TS_OBS", ip, l6, ScheduledObserver(observer))))
+    ip() = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
+    mk(name, observer, extra...) = Lattice(BeamLine(name, ip(), l6, ScheduledObserver(observer), extra...))
     mktempdir() do dir
         for (observer, art) in ((BPMObserver("ts_shared_bpm"; artifact=false), nothing),
-                                (MomentObserver(; name="ts_shared_moments", orders=1:2), joinpath(dir, "m.h5")),
-                                (CoordinateSnapshotObserver(; name="ts_shared_snap"), joinpath(dir, "s.h5")))
-            lat = mk(observer)
-            b1, b2 = _ts_ss_beams()
-            before = (_ts_bytes(b1), _ts_bytes(b2))
-            m = _ts_msg(() -> execute!(StrongStrongTask(lat, lat; artifact=art), b1, b2; turns=2))
-            @testset let kind = nameof(typeof(observer))     # not `observer`: the let would shadow the object
-                @test occursin("is placed in both lines of this StrongStrongTask", m) && occursin("its own observer object", m)
-                @test (_ts_bytes(b1), _ts_bytes(b2)) == before
-                observer isa BPMObserver && @test isempty(first(readings(observer)))      # nothing recorded
+                                (MomentObserver(; name="ts_shared_moments", orders=1:2), "m.h5"),
+                                (CoordinateSnapshotObserver(; name="ts_shared_snap"), "s.h5"))
+            same = mk("TS_OBS", observer)
+            same_ap = mk("TS_OBS_AP", observer, ApertureSpec(; x_limit=1.0, y_limit=1.0, name="ts_obs_ap"))
+            # One lattice in both slots, with and without an aperture; one object in two lattices; two tuple lines,
+            # the object bare in one and nested in the other.
+            for (placement, l1, l2) in (("one lattice", same, same), ("one lattice with an aperture", same_ap, same_ap),
+                                         ("two lattices", same, mk("TS_OBS_B", observer)),
+                                         ("two tuples", (ip(), l6, observer), (ip(), (l6, (observer,)))))
+                path = art === nothing ? nothing : joinpath(dir, replace(placement, " " => "_") * "_" * art)
+                task = StrongStrongTask(l1, l2; artifact=path)
+                b1, b2 = _ts_ss_beams()
+                s0 = _ts_state(task, b1, b2)
+                m, quiet = _ts_refused(() -> execute!(task, b1, b2; turns=2))
+                @testset let kind = nameof(typeof(observer)), placement = placement   # not `observer`: the let would shadow the object
+                    @test occursin("is placed in both lines of this StrongStrongTask", m) && occursin("its own observer object", m)
+                    @test quiet                                                 # no receipt
+                    @test _ts_same_state(s0, _ts_state(task, b1, b2))            # no turn, byte, record, cache, timing or epoch moved
+                    @test path === nothing || !ispath(path)                      # no output
+                    observer isa BPMObserver && @test isempty(first(readings(observer)))      # nothing recorded
+                end
             end
         end
     end
     # One object per line: two lattices, each with its own BPM, each reading its own beam.
     p, q = BPMObserver("ts_bpm_1"; artifact=false), BPMObserver("ts_bpm_2"; artifact=false)
-    ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
-    t = StrongStrongTask(Lattice(BeamLine("TS_OBS1", ip, l6, ScheduledObserver(p))),
-                         Lattice(BeamLine("TS_OBS2", ip, l6, ScheduledObserver(q))))
+    t = StrongStrongTask(mk("TS_OBS1", p), mk("TS_OBS2", q))
     b1, b2 = _ts_ss_beams()
     execute!(t, b1, b2; turns=2)
     @test first(readings(p)) == [0, 1] && first(readings(q)) == [0, 1]
+    # The refusal reads the observers each line places, collected once at construction (`placed_observers`, through
+    # `_each_placed_observer` over the lines the task holds, before any compile): that list is exactly the compiled
+    # line's observers, object for object and in order, over every placement form (a lattice's placements, a bare
+    # observer and a ScheduledObserver in a tuple, a nested tuple, a vector, none), and the classifier the walk mirrors
+    # (`_line_entry_or_nothing`) has exactly the methods it knows, so a new placement type fails here until the walk
+    # learns it. The per-call refusal allocates nothing on a long heterogeneous lattice with observers (the walk itself,
+    # run per call in this batch's first version, cost 24-115 kB per `execute!`). The compiled-line refusal stays as
+    # the backstop, with the one text.
+    compiled(task, which) = Any[Octopus._as_scheduled_observer(o).observer
+                                for o in Octopus._line_observers(Octopus._strong_strong_runtime_blocks(task, which))]
+    u, v = BPMObserver("ts_walk_u"; artifact=false), MomentObserver(; name="ts_walk_v", orders=1:2)
+    for (form, line) in (("lattice", Lattice(BeamLine("TS_WALK", ip(), l6, ScheduledObserver(u), DriftSpec(L=1.0), v))),
+                         ("tuple", (ip(), u, l6, ScheduledObserver(v))),
+                         ("nested tuple and vector", (ip(), (l6, (u,)), [ScheduledObserver(v), DriftSpec(L=1.0)])),
+                         ("none", (ip(), l6)))
+        task = StrongStrongTask(line, (ip(), l6))
+        seen, built = task.placed_observers[1], compiled(task, 1)
+        @testset let form = form
+            @test length(seen) == length(built) == (form == "none" ? 0 : 2) && all(p -> p[1] === p[2], zip(seen, built))
+        end
+    end
+    crabs = Tuple(ThinCrabCavitySpec{mod1(i, 8)}(394.0e6; strengthX=ntuple(_ -> 2.0e-3, mod1(i, 8)),
+                  strengthY=ntuple(_ -> 5.0e-4, mod1(i, 8)), phase=ntuple(_ -> 0.1, mod1(i, 8))) for i in 1:40)
+    bpms(tag) = Tuple(ScheduledObserver(BPMObserver("ts_walk_$(tag)_$(k)"; artifact=false)) for k in 1:4)
+    long = StrongStrongTask(Lattice(BeamLine("TS_WALK_LA", ip(), crabs..., bpms("a")..., l6)),
+                            Lattice(BeamLine("TS_WALK_LB", ip(), crabs..., bpms("b")..., l6)))
+    measure_refusal(t) = (Octopus._refuse_shared_placed_observers(t); @allocated Octopus._refuse_shared_placed_observers(t))
+    @testset let refusal_bytes = measure_refusal(long)
+        @test map(length, long.placed_observers) == (4, 4) && refusal_bytes <= 64
+    end
+    @test Set(m.sig.parameters[2] for m in methods(Octopus._line_entry_or_nothing)) ==
+          Set([Any, ScheduledObserver, Octopus.AbstractBeamObserver, Octopus.ScheduledAction, Octopus.AbstractBeamAction])
+    shared = mk("TS_OBS_BACKSTOP", u)
+    blocks = Octopus._strong_strong_runtime_blocks(StrongStrongTask(shared, shared), 1)
+    @test occursin("is placed in both lines of this StrongStrongTask", _ts_msg(() -> Octopus._refuse_shared_line_observers(blocks, blocks)))
 end
 
 @testset "Task selection: the retired Machine-taking task constructors warn once, name their replacement, keep their refusals and build exactly the explicit task" begin
@@ -580,9 +692,33 @@ end
             @test same(task, explicit())
         end
     end
-    # The fourth route records what it recorded before (no machine: two machines are not one).
-    logs, t4 = Test.collect_test_logs(() -> StrongStrongTask(Machine(la), Machine(lb)))
-    @test length(deprecations(logs)) == 1 && t4.source_lattices === (la, lb) && t4.machine === nothing
+    # The fourth route and its mixed forms forward exactly to their replacement, StrongStrongTask(machine1[:A],
+    # machine2[:B]), here StrongStrongTask(la, lb) (ruling 31; stage-5 review lead S5-3, measured: they recorded no
+    # machine where the replacement records the pair's). Built beside it: the same lines, slots and machine, and
+    # after one turn the same run-artifact receipt.
+    memory() = RunArtifact(; storage=:memory)
+    artifact_receipt(task) = (pair = _ts_ss_beams(); audit = ExecutionAudit();
+        with_execution_audit(() -> execute!(task, pair...; turns=1), audit);
+        ra = only(filter(r -> r.consumer === :run_artifact_output, execution_receipts(audit))).values;
+        (ra.machine_snapshot, ra.machine_recorded, ra.machine))
+    for (route, retired, explicit) in
+            (("Machine, Machine", () -> StrongStrongTask(Machine(la), Machine(lb); artifact=memory()),
+              () -> StrongStrongTask(la, lb; artifact=memory())),
+             ("Machine, Lattice", () -> StrongStrongTask(Machine(la), lb; artifact=memory()),
+              () -> StrongStrongTask(la, lb; artifact=memory())),
+             ("Lattice, Machine", () -> StrongStrongTask(la, Machine(lb); artifact=memory()),
+              () -> StrongStrongTask(la, lb; artifact=memory())),
+             ("one machine twice", () -> StrongStrongTask(Machine(la), Machine(la); artifact=memory()),
+              () -> StrongStrongTask(la, la; artifact=memory())))
+        logs, t4 = Test.collect_test_logs(retired)
+        e4 = explicit()
+        @testset let route = route
+            @test length(deprecations(logs)) == 1 && t4.source_lattices === e4.source_lattices
+            @test all(p -> p[1] === p[2], zip(t4.line1, e4.line1)) && all(p -> p[1] === p[2], zip(t4.line2, e4.line2))
+            @test e4.machine !== nothing && t4.machine == e4.machine
+            @test artifact_receipt(t4) == artifact_receipt(e4)
+        end
+    end
     # Tracked alike: the forwarded task and the explicit one, three turns, bitwise.
     b1, b2 = _ts_ss_beams(); c1, c2 = _ts_ss_beams()
     Octopus._silence_deprecations(() -> execute!(StrongStrongTask(m2, :TS_RET_A, :TS_RET_B), b1, b2; turns=3))

@@ -1,0 +1,86 @@
+┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1916
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 2 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 2 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 99 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 1 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+┌ Warning: the ReferenceRamp "p6" steps nothing in this window: turns 0 to 199 reach no change of its program (turns 0 to 400); the reference holds at E0 = 2.5e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:688
+label: t1  head: f048485  threads: 1
+
+(b) allocation slope: bytes per turn = (alloc(200) - alloc(100)) / 100, three repetitions
+  line=4-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=1 alloc100=249168 alloc200=401904 bytes/turn=1527.4
+  line=4-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=2 alloc100=249168 alloc200=401904 bytes/turn=1527.4
+  line=4-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=3 alloc100=249168 alloc200=401904 bytes/turn=1527.4
+  line=4-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=1 alloc100=260752 alloc200=411888 bytes/turn=1511.4
+  line=4-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=2 alloc100=260752 alloc200=411888 bytes/turn=1511.4
+  line=4-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=3 alloc100=260752 alloc200=411888 bytes/turn=1511.4
+  line=4-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=1 alloc100=7973808 alloc200=15951008 bytes/turn=79772.0
+  line=4-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=2 alloc100=7987072 alloc200=15951008 bytes/turn=79639.4
+  line=4-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=3 alloc100=7987072 alloc200=15951008 bytes/turn=79639.4
+  line=164-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=1 alloc100=47401848 alloc200=77171384 bytes/turn=297695.4
+  line=164-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=2 alloc100=47401848 alloc200=77171416 bytes/turn=297695.7
+  line=164-entry route=prepared receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=3 alloc100=47401848 alloc200=77171384 bytes/turn=297695.4
+  line=164-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=1 alloc100=47413432 alloc200=77181400 bytes/turn=297679.7
+  line=164-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=2 alloc100=47413432 alloc200=77181368 bytes/turn=297679.4
+  line=164-entry route=flat receipt_route=prepared prepared=1 recompiles(3 turns)=0 rep=3 alloc100=47413432 alloc200=77181400 bytes/turn=297679.7
+  line=164-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=1 alloc100=1201420160 alloc200=2396848096 bytes/turn=11954279.4
+  line=164-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=2 alloc100=1201420160 alloc200=2396848096 bytes/turn=11954279.4
+  line=164-entry route=recompile receipt_route=recompile prepared=0 recompiles(3 turns)=2 rep=3 alloc100=1201420160 alloc200=2396848096 bytes/turn=11954279.4
+
+(c) compile time around the first window (a fresh task), seconds
+  line=4-entry route=prepared first_window_wall_s=0.000 compile_s=0.000 (recompile_s=0.000)
+  line=4-entry route=recompile first_window_wall_s=0.002 compile_s=0.000 (recompile_s=0.000)
+  line=164-entry route=prepared first_window_wall_s=0.021 compile_s=0.000 (recompile_s=0.000)
+  line=164-entry route=recompile first_window_wall_s=0.056 compile_s=0.000 (recompile_s=0.000)
+
+(d) memory over 3000 turns on the prepared route (windows of 100 turns): maxrss and gc_live_bytes
+  line=4-entry maxrss first=1837940736 mid=1837940736 last=1837940736 slope_bytes_per_turn=0.0 ; gc_live first=65234320 mid=68909808 last=72650928 slope_bytes_per_turn=2506.1 ; beam E0 end=2.800000e+09 knob=2.800000e+09
+  line=164-entry maxrss first=1837940736 mid=2002751488 last=2002751488 slope_bytes_per_turn=78477.2 ; gc_live first=112927840 mid=66950216 last=224100192 slope_bytes_per_turn=-9620.0 ; beam E0 end=2.800000e+09 knob=2.800000e+09
+PERF6 DONE

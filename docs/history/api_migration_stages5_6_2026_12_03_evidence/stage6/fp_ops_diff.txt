@@ -1,0 +1,19 @@
+313c313,328
+< OP T_two_harmon_K_f32 TASK-COMPILE THREW ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or call knob_value(expression) to evaluate now.
+---
+> OP T_two_harmon_K_f32[1] ThinRFCavity{Symplectic6DMap,Float32}
+> OP T_two_harmon_K_f32[1]  strength = f32:35433a18
+> OP T_two_harmon_K_f32[1]  k = f32:3d80adcb
+> OP T_two_harmon_K_f32[1]  phase = f32:00000000
+> OP T_two_harmon_K_f32[1]  L = f32:00000000
+> OP T_two_harmon_K_f32[1]  beta0 = f32:3f7fff9e
+> OP T_two_harmon_K_f32[1]  gamma0 = f32:43928bc5
+> OP T_two_harmon_K_f32[1]  ds_turn = f32:42c80000
+> OP T_two_harmon_K_f32[2] ThinRFCavity{Symplectic6DMap,Float32}
+> OP T_two_harmon_K_f32[2]  strength = f32:35433a18
+> OP T_two_harmon_K_f32[2]  k = f32:3e00adcb
+> OP T_two_harmon_K_f32[2]  phase = f32:00000000
+> OP T_two_harmon_K_f32[2]  L = f32:00000000
+> OP T_two_harmon_K_f32[2]  beta0 = f32:3f7fff9e
+> OP T_two_harmon_K_f32[2]  gamma0 = f32:43928bc5
+> OP T_two_harmon_K_f32[2]  ds_turn = f32:00000000

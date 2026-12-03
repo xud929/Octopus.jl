@@ -1,0 +1,83 @@
+# Legacy sigma sites per file (Beam, LumpedRadSpec, LumpedRadSpec{T}, Octopus.LumpedRadSpec{T}, ElementSpec{:lumped_radiation} calls of class SIGMA or BOTH; docs/history excluded),
+# folded from the 3+4 census (result/evidence_store/api_migration_stages3_4_2026_12_02/census_sigma.log, on that pair's closing tree) and from this pair's (census_sigma_closing_tree.log).
+# The fold: awk -F'	' '$1=="ROW Beam" || $1 ~ /ROW .*LumpedRadSpec|ROW .*lumped/ {split($3,a,":"); f=a[1]; if (f ~ /^docs\/history/) next; if ($2=="SIGMA" || $2=="BOTH") c[f]++} END {for (k in c) print k, c[k]}' <log> | sort
+## 3+4 closing tree (245 calls)
+profiling/benchmark_collide_cpu.jl 2
+profiling/benchmark_strong_strong_pic.jl 2
+profiling/benchmark_track_cpu.jl 1
+profiling/cuda_device_profile.jl 3
+profiling/machine_description_parity.jl 4
+profiling/mpi_collide_prototype.jl 2
+src/elements/radiation.jl 2
+test/mpi_seam_check_fixture.jl 2
+test/phase_space_reset_probe.jl 1
+test/suite/artifact_observers.jl 8
+test/suite/beam_reference.jl 1
+test/suite/emittance_interface.jl 23
+test/suite/large_lattice_execution.jl 1
+test/suite/legacy.jl 147
+validation/api_migration_acceleration_baseline.jl 3
+validation/api_migration_preservation.jl 2
+validation/api_migration_ramp_preservation.jl 1
+validation/bbscl_comparison/octopus_strong_strong_bbscl.jl 3
+validation/beam_optics_interface_consistency.jl 1
+validation/coherent_beam_beam_modes.jl 2
+validation/coherent_mode_eic_comparison.jl 2
+validation/coherent_mode_scans.jl 2
+validation/crossing_luminosity_anchor.jl 2
+validation/eic_emittance_benchmark.jl 3
+validation/emit_xcode.jl 2
+validation/gaussian_pic_zscan.jl 2
+validation/high_energy_weakstrong_limit.jl 2
+validation/lambda_flat_converged.jl 2
+validation/multi_process_memory/repro_exchange_leak.jl 2
+validation/pic_grid_extent_stability.jl 2
+validation/pic_option_consistency.jl 3
+validation/pic_slice_boundary_jitter.jl 2
+validation/slice_interpolation_emittance_growth.jl 2
+validation/slice_longitudinal_zscan.jl 2
+validation/strong_strong_spectral_comparison.jl 2
+validation/tracking_backend_consistency.jl 1
+validation/tracking_context_policy_consistency.jl 1
+## 5+6 closing tree (246 calls)
+profiling/benchmark_collide_cpu.jl 2
+profiling/benchmark_strong_strong_pic.jl 2
+profiling/benchmark_track_cpu.jl 1
+profiling/cuda_device_profile.jl 3
+profiling/machine_description_parity.jl 4
+profiling/mpi_collide_prototype.jl 2
+src/elements/radiation.jl 2
+test/mpi_seam_check_fixture.jl 2
+test/phase_space_reset_probe.jl 1
+test/suite/artifact_observers.jl 8
+test/suite/beam_reference.jl 1
+test/suite/emittance_interface.jl 23
+test/suite/large_lattice_execution.jl 1
+test/suite/legacy.jl 147
+test/suite/reference_preparation.jl 1
+validation/api_migration_acceleration_baseline.jl 3
+validation/api_migration_preservation.jl 2
+validation/api_migration_ramp_preservation.jl 1
+validation/bbscl_comparison/octopus_strong_strong_bbscl.jl 3
+validation/beam_optics_interface_consistency.jl 1
+validation/coherent_beam_beam_modes.jl 2
+validation/coherent_mode_eic_comparison.jl 2
+validation/coherent_mode_scans.jl 2
+validation/crossing_luminosity_anchor.jl 2
+validation/eic_emittance_benchmark.jl 3
+validation/emit_xcode.jl 2
+validation/gaussian_pic_zscan.jl 2
+validation/high_energy_weakstrong_limit.jl 2
+validation/lambda_flat_converged.jl 2
+validation/multi_process_memory/repro_exchange_leak.jl 2
+validation/pic_grid_extent_stability.jl 2
+validation/pic_option_consistency.jl 3
+validation/pic_slice_boundary_jitter.jl 2
+validation/slice_interpolation_emittance_growth.jl 2
+validation/slice_longitudinal_zscan.jl 2
+validation/strong_strong_spectral_comparison.jl 2
+validation/tracking_backend_consistency.jl 1
+validation/tracking_context_policy_consistency.jl 1
+## diff 3+4 -> 5+6
+14a15
+> test/suite/reference_preparation.jl 1

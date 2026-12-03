@@ -39,7 +39,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   agreed 2026-11-30; implementation authorized 2026-12-01, stage 0 in
   [its record](history/audit_api_migration_stage0_2026_12_01.md), stages 1 and 2 in
   [theirs](history/api_migration_stages1_2_2026_12_02.md), stages 3 and 4 in
-  [theirs](history/api_migration_stages3_4_2026_12_02.md): keyword constructors, composition
+  [theirs](history/api_migration_stages3_4_2026_12_02.md), stages 5 and 6 in
+  [theirs](history/api_migration_stages5_6_2026_12_03.md): keyword constructors, composition
   placeholders, lattice identity, emittance inputs, one live beam reference,
   attached default beams, explicit task selection and reuse of `TurnModulated`.
   Staged numerical/performance preservation checks distinguish the existing
@@ -913,6 +914,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/audit_api_migration_stage0_2026_12_01_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages1_2_2026_12_02_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages3_4_2026_12_02_evidence -->
+<!-- indexed-wholesale: history/api_migration_stages5_6_2026_12_03_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
@@ -960,16 +962,40 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   then green; amendment 27 of the design note), the corrections to earlier
   records and what each stage did not verify;
   [the inventories, snapshot comparisons and scans](history/api_migration_stages3_4_2026_12_02_evidence/README.md).
+- [`api_migration_stages5_6_2026_12_03.md`](history/api_migration_stages5_6_2026_12_03.md) —
+  stages 5 and 6 of the API migration, closed as a pair: the lattice's live
+  beam attachment, both execution tables, the process-wide storage admission,
+  the `machine` provenance option and the retired Machine-taking spellings
+  (`f0c0145`); the RF cavities' stored physical inputs, the prepared ramp
+  route, the beam's current and construction references and the
+  `/beam_references` group (`f048485`); the pair's lane, the two reviews' leads
+  with their dispositions, the correction batch in two halves (`3d7cb93` with
+  amendment 45 of the design note, then the closing commit; each fix red, then
+  green), the stage-7 declarations in one place, the corrections to earlier
+  records and what each stage did not verify;
+  [the inventories, censuses, fingerprints, comparisons and cost tables](history/api_migration_stages5_6_2026_12_03_evidence/README.md).
 - [`audit_api_migration_stage5_review_2026_12_03.md`](history/audit_api_migration_stage5_review_2026_12_03.md) —
   the independent neighbour review of API migration stage 5 (default beams on
   the lattice and explicit task selection, `f0c0145`), by a separate Claude
-  Fable 5.1 agent; its leads, phase-2 measurements and the coordinator's
-  dispositions (the pair's record follows).
+  Fable 5.1 agent: five Minor leads (S5-1 a within-line observer refusal,
+  refuted in phase 2 and withdrawn; S5-2 the `machine` option's inactivity
+  text; S5-3 the retired fourth route's forwarding; S5-4 the shared-observer
+  refusal's position; S5-5 the tune and reset owners under a replaced
+  default, a coverage gap), measured in phase 2 on `f048485` together with the
+  storage identity on the host and on the device, with the coordinator's
+  dispositions; every remaining lead fixed by the pair's correction batch (the
+  pair's record above).
 - [`audit_api_migration_stage6_review_2026_12_03.md`](history/audit_api_migration_stage6_review_2026_12_03.md) —
   the independent neighbour review of API migration stage 6 (reference-aware
-  preparation through the turn-modulation wrapper), by a separate Claude Fable
-  5.1 agent; its leads, phase-2 measurements and the coordinator's dispositions
-  (the pair's record follows).
+  preparation through the turn-modulation wrapper, `f048485`), by a separate
+  Claude Fable 5.1 agent: six leads (R6-1 Moderate, a knob moved by a
+  line-placed hook lost on the prepared ramp route; R6-2 Moderate, a Float32
+  voltage-built cavity not bitwise after a snapshot round trip; R6-3 raised to
+  Moderate in phase 2, a torn `/beam_references` row leaving the group
+  unreadable; R6-4 and R6-6 Minor; R6-5 refuted and withdrawn), measured in
+  phase 2 on `f048485`, with the coordinator's dispositions; every remaining
+  lead fixed by the pair's correction batch, R6-2 under amendment 45 (the
+  pair's record above).
 - [`audit_api_migration_stage3_review_2026_12_02.md`](history/audit_api_migration_stage3_review_2026_12_02.md) —
   the independent neighbour review of API migration stage 3 (emittance with
   optics, `893ec87`), by a separate Claude Fable 5.1 agent: four Minor leads

@@ -1,0 +1,346 @@
+start: 2026-12-02 18:13:10 EST  head: 9a1cbac  titles: 58
+┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage5/census5c_prelude.jl:28
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (4), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 42, claimed explicitly by a bpm_observer consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000002a
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 5, claimed explicitly by a bpm_observer consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000005
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 6, claimed explicitly by a bpm_observer consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (42), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000006
+│   claimant = :bpm_observer
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage5/census5c_prelude.jl:28
+┌ Warning: rng_id 2, claimed explicitly by a lumped_radiation consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction), a beam consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (51), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000002
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 32, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (51), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000020
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 31, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (51), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x000000000000001f
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 3, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (63), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:425
+┌ Warning: rng_id 1, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction), a beam consumer (explicit), a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (66), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 22, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (66), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000016
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 23, claimed explicitly by a turn_rule consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (66), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000017
+│   claimant = :turn_rule
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:425
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1232
+┌ Warning: `ThinStrongBeamSpec` is a deprecated spelling of the strong beam, kept for existing scripts; prefer GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element (one slice needs no sigz) (docs/design/strong_beam_element.md, stage 2; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage5/census5c_prelude.jl:28
+┌ Warning: rng_id 7, claimed explicitly by a beam consumer, is already held in this process by a turn_rule consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (78), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000007
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 4113, claimed explicitly by a lumped_radiation consumer, is already held in this process by a beam consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (78), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000001011
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: rng_id 3, claimed explicitly by a lumped_radiation consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction), a turn_rule consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (78), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :lumped_radiation
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:312
+┌ Warning: the ReferenceRamp "mdc1" steps nothing in this window: turns 90 to 99 reach no change of its program (turns 0 to 99); the reference holds at E0 = 2.59e9 eV for the whole window
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:551
+┌ Warning: the ReferenceRamp "" runs without its design-reference check: the task's machine saves no design reference for lattice "mdc2m" (data[:design_references][:mdc2m]), so nothing compares the reference the line's cavities are built on with the ramp's. A lattice selected from a saved machine (machine[:NAME], read_lattice(path)) leaves the machine's saved data behind: keep the machine with the selection, TrackingTask(machine[:mdc2m]; machine = machine), or save the reference, Machine(lattice; data = Dict(:design_references => Dict(:mdc2m => ref))). A task built from a tuple of elements has no lattice and no such check (this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/ReferenceRamp.jl:528
+┌ Warning: `TrackingTask(machine)` is a deprecated spelling of a tracking task's lattice selection, kept for existing scripts; prefer TrackingTask(machine[:NAME]; machine = machine), the lattice selected by name and the machine kept as the task's provenance (its artifact snapshot and saved data); the final interface never chooses by a machine's lattice count; here: TrackingTask(machine[:RING]; machine = machine) (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage5/census5c_prelude.jl:28
+=== prelude: /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage5/census5c_prelude.jl ===
+CENSUS POSITIVE CONTROL: ok (true, true, true, true) keys=4
+=== extracted: Observer finalizers, BPM noise keys, and the schedule planner (artifact_observers.jl) ===
+Test Summary:                                                 | Pass  Total   Time
+Observer finalizers, BPM noise keys, and the schedule planner | 2015   2015  22.4s
+=== extracted: The run artifact records the realised turn modulation (artifact_observers.jl) ===
+Test Summary:                                         | Pass  Total   Time
+The run artifact records the realised turn modulation |  271    271  49.2s
+=== extracted: Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns (artifact_observers.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns |   60     60  33.5s
+=== extracted: Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader (artifact_observers.jl) ===
+Test Summary:                                                                                                                                                           | Pass  Total   Time
+Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader |  222    222  44.3s
+=== extracted: BPM reads a device number, not the truth (artifact_observers.jl) ===
+Test Summary:                            | Pass  Total  Time
+BPM reads a device number, not the truth |   28     28  2.7s
+=== extracted: Beam reference: a snapshot is written in format 3, its lattice tables carry no reference, and design references round-trip as saved data, standalone and in both split bundles (beam_reference.jl) ===
+Test Summary:                                                                                                                                                                  | Pass  Total   Time
+Beam reference: a snapshot is written in format 3, its lattice tables carry no reference, and design references round-trip as saved data, standalone and in both split bundles |   19     19  11.3s
+=== extracted: Beam reference: a Lattice carries no reference: the former option is refused by name with both remedies on every spelling, and the record, its derived copy, equality, hash and show hold none (beam_reference.jl) ===
+Test Summary:                                                                                                                                                                                  | Pass  Total  Time
+Beam reference: a Lattice carries no reference: the former option is refused by name with both remedies on every spelling, and the record, its derived copy, equality, hash and show hold none |   11     11  1.8s
+=== extracted: Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent (beam_reference.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent |   14     14  7.2s
+=== extracted: Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it (element_constructors.jl) ===
+Test Summary:                                                                                                                         | Pass  Total  Time
+Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it |   97     97  6.3s
+=== extracted: Element constructors: the raw crab spec is held to its schema at compile (element_constructors.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Element constructors: the raw crab spec is held to its schema at compile |   32     32  1.6s
+=== extracted: Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope (emittance_interface.jl) ===
+Test Summary:                                                                                                                           | Pass  Total     Time
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope |   58     58  1m35.3s
+=== extracted: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child (lattice_identity.jl) ===
+Test Summary:                                                                                               | Pass  Total  Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   20     20  2.2s
+=== extracted: Lattice identity: the name follows a renamed top line and the machine revalidates its keys (lattice_identity.jl) ===
+Test Summary:                                                                              | Pass  Total  Time
+Lattice identity: the name follows a renamed top line and the machine revalidates its keys |   14     14  0.3s
+=== extracted: Lattice identity: an admitted task keeps its rebuild rule, and a top-line rename is not structural (lattice_identity.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Lattice identity: an admitted task keeps its rebuild rule, and a top-line rename is not structural |    8      8  4.0s
+=== extracted: TrackingTask records per-turn timings on BOTH of its turn loops (legacy.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+TrackingTask records per-turn timings on BOTH of its turn loops |   19     19  2.0s
+=== extracted: Turn modulation: rules, wrapper and the pure hook (legacy.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Turn modulation: rules, wrapper and the pure hook |  582    582  23.0s
+=== extracted: Turn modulation: the RF cavity by the same wrap (legacy.jl) ===
+Test Summary:                                   | Pass  Total     Time
+Turn modulation: the RF cavity by the same wrap |  147    147  1m39.1s
+=== extracted: Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam (legacy.jl) ===
+precision policy: Float64 crab CPU digest 0x492c1c30b5967ac6
+precision policy: Float64 rf CPU digest 0xfc038cb162323105
+precision policy: Float64 rad CPU digest 0x09802b6943e3e9c6
+precision policy: Float32 crab cavity CPU/CUDA max ulps32 = 2.0 max |gap| = 5.820766091346741e-11
+Test Summary:                                                                                                                        | Pass  Total   Time
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   68     68  12.3s
+=== extracted: One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form (legacy.jl) ===
+one precision rule: Float32 cell vs Float64 twin, max |gap| / scale: transverse and pz 5.965925920815829e-7, z 1.937651619130559e-6
+one precision rule: Float32 cell CPU/CUDA, max |gap| / scale: transverse and pz 3.3007856732792133e-7, z 6.253283494802075e-7
+Test Summary:                                                                                                                                         | Pass  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  709    709  1m58.8s
+=== extracted: Reference particle: Beam takes the reference in place of charge, mc2 and E0 (legacy.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Reference particle: Beam takes the reference in place of charge, mc2 and E0 |   30     30  4.2s
+=== extracted: BeamLine composes, addresses and tracks (legacy.jl) ===
+Test Summary:                           | Pass  Total  Time
+BeamLine composes, addresses and tracks |   43     43  7.0s
+=== extracted: Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name (legacy.jl) ===
+Test Summary:                                                                                                                                                     | Pass  Total  Time
+Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name |   28     28  5.5s
+=== extracted: Machine description: a collision marker in a single-beam line is inert, counted, never an error (legacy.jl) ===
+Test Summary:                                                                                   | Pass  Total   Time
+Machine description: a collision marker in a single-beam line is inert, counted, never an error |   22     22  37.4s
+=== extracted: Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name (legacy.jl) ===
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name |   15     15  2.0s
+=== extracted: Machine description: a Lattice wraps a line and is accepted where the line is (legacy.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+Machine description: a Lattice wraps a line and is accepted where the line is |   45     45  7.8s
+=== extracted: Machine description: the numeric-type tripwire follows the compile rule (legacy.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Machine description: the numeric-type tripwire follows the compile rule |   30     30  3.3s
+=== extracted: Machine description: the shipped DBA lattice module builds an equal lattice when included twice (legacy.jl) ===
+Test Summary:                                                                                   | Pass  Total  Time
+Machine description: the shipped DBA lattice module builds an equal lattice when included twice |   13     13  5.6s
+=== extracted: Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name (legacy.jl) ===
+Test Summary:                                                                                                      | Pass  Total  Time
+Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name |   11     11  0.8s
+=== extracted: Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles (legacy.jl) ===
+Test Summary:                                                                                              | Pass  Total  Time
+Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles |   19     19  4.8s
+=== extracted: Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds (legacy.jl) ===
+Test Summary:                                                                                                             | Pass  Total   Time
+Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds |   16     16  20.7s
+=== extracted: Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime (legacy.jl) ===
+Test Summary:                                                                                                                    | Pass  Total  Time
+Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime |   19     19  4.9s
+=== extracted: Machine description: the run artifact embeds the machine snapshot and reads it back (legacy.jl) ===
+Test Summary:                                                                       | Pass  Total  Time
+Machine description: the run artifact embeds the machine snapshot and reads it back |   78     78  8.1s
+=== extracted: Machine description: the task records the machine it was given, by spelling (legacy.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Machine description: the task records the machine it was given, by spelling |   20     20  0.7s
+=== extracted: Machine description: with_overrides derives a lattice without touching the source (legacy.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Machine description: with_overrides derives a lattice without touching the source |   28     28  1.9s
+=== extracted: Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms (legacy.jl) ===
+Test Summary:                                                                                                        | Pass  Total  Time
+Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms |   11     11  0.2s
+=== extracted: Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair (legacy.jl) ===
+Test Summary:                                                                                                         | Pass  Total  Time
+Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair |    9      9  0.7s
+=== extracted: Machine description audit: a lattice whose observers have run is still equal to its pristine twin (legacy.jl) ===
+Test Summary:                                                                                     | Pass  Total  Time
+Machine description audit: a lattice whose observers have run is still equal to its pristine twin |    6      6  2.9s
+=== extracted: Machine description: the @elements block builds the hand-written lattice (legacy.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Machine description: the @elements block builds the hand-written lattice |   26     26  0.1s
+=== extracted: Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling (legacy.jl) ===
+raw-launch ceiling check: 24 of 41 pinned kernels compiled in this process; not measured here: [:_cuda_pic_deposit_nomask_kernel!, :_cuda_pic_deposit_drifted_plane_kernel!, :_cuda_pic_finalize_force_bounds_kernel!, :_cuda_pic_scatter_slice_longitudinal_kernel!, :_cuda_pic_field_kernel!, :_cuda_pic_multiply_spectral_perplane_kernel!, :_cuda_equal_area_histogram_kernel!, :_cuda_pic_count_outside_drifted_kernel!, :_cuda_gaussian_fused_moment_kernel!, :_cuda_pic_apply_green_batch_kernel!, :_cuda_pic_gather_slice_longitudinal_kernel!, :_cuda_pic_green_stack_kernel!, :_cuda_pic_field_batch_kernel!, :_cuda_pic_count_outside_zdrift_kernel!, :_cuda_gpic_subtract_coupled_kernel!, :_cuda_pic_deposit_drifted_nomask_kernel!, :_cuda_pic_scatter_slice_kernel!]
+Test Summary:                                                                          | Pass  Total     Time
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling |   96     96  1m34.7s
+=== extracted: Turn modulation: CPU/CUDA identity and the device conversion (legacy.jl) ===
+Test Summary:                                                | Pass  Total   Time
+Turn modulation: CPU/CUDA identity and the device conversion |   39     39  13.7s
+=== extracted: Machine description: the friendly constructors accept knob expressions (D10) (legacy.jl) ===
+Test Summary:                                                                | Pass  Total  Time
+Machine description: the friendly constructors accept knob expressions (D10) |  126    126  7.9s
+=== extracted: Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4) (legacy.jl) ===
+Test Summary:                                                                                                                        | Pass  Total  Time
+Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4) |   26     26  2.4s
+=== extracted: Reference ramp: every misplacement and mismatch is refused by name (legacy.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Reference ramp: every misplacement and mismatch is refused by name |   35     35  5.9s
+=== extracted: Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions (legacy.jl) ===
+Test Summary:                                                                                            | Pass  Total  Time
+Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions |   26     26  1.8s
+=== extracted: Knob control (legacy.jl) ===
+Knob control: Test Failed at legacy.jl[Knob control]:176
+  Expression: knob_symbolics_available()
+
+Stacktrace:
+ [1] top-level scope
+   @ legacy.jl[Knob control]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ legacy.jl[Knob control]:176 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Knob control: Error During Test at legacy.jl[Knob control]:185
+  Test threw exception
+  Expression: knob_value(knob_from_symbolic(knob_symbolic(e4))) ≈ knob_value(e4)
+  ArgumentError: the Symbolics adapter is not active. Load Symbolics in this session (`using Symbolics`, installing it first if needed): Octopus declares it as a weak dependency, so the OctopusSymbolicsExt extension then activates automatically. In script mode (`include("src/Octopus.jl")`) the adapter instead activates during the include when Symbolics is importable from the load path (a warning at the include names a Symbolics that failed to load). The knob system itself, including knob_derivative, has no such dependency and is unaffected.
+  Stacktrace:
+   [1] _symbolic_adapter
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/symbolic.jl:64 [inlined]
+   [2] knob_symbolic(x::KnobCall)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/symbolic.jl:325
+   [3] top-level scope
+     @ legacy.jl[Knob control]:2
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ legacy.jl[Knob control]:185 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Test Summary: | Pass  Fail  Error  Total  Time
+Knob control  |  164     1      1    166  5.0s
+RNG of the outermost testset: Xoshiro(0x8890393d42c21cfb, 0x6f039bdb9bb64333, 0xa652a2683a92b49f, 0xbc0792f3e5f5dd91, 0x396d3d84847b7ca6)
+!!! block failed: Knob control -- Some tests did not pass: 164 passed, 1 failed, 1 errored, 0 broken.
+=== extracted: Machine composition: bulk saved data and split bundles retain the same values (machine_composition.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+Machine composition: bulk saved data and split bundles retain the same values |   14     14  1.3s
+=== extracted: Machine composition: structural nesting reaches unchanged CPU tracking consumers (machine_composition.jl) ===
+Test Summary:                                                                    | Pass  Total  Time
+Machine composition: structural nesting reaches unchanged CPU tracking consumers |    4      4  0.1s
+=== extracted: Machine composition: saved-data mutations reach each artifact window (machine_composition.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Machine composition: saved-data mutations reach each artifact window |    5      5  0.7s
+=== extracted: Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds (machine_composition.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds |    6      6  2.0s
+=== extracted: Machine composition: reflection and knob reports follow full retained occurrences (machine_composition.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Machine composition: reflection and knob reports follow full retained occurrences |    4      4  1.2s
+=== extracted: Machine composition: admitted nested placements observe source override mutations (machine_composition.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Machine composition: admitted nested placements observe source override mutations |    2      2  0.0s
+=== extracted: Machine composition: structural nesting preserves available CUDA consumers (machine_composition.jl) ===
+Machine composition: structural nesting preserves available CUDA consumers: Error During Test at machine_composition.jl[Machine composition: structural nesting preserves available CUDA consumers]:1
+  Got exception outside of a @test
+  UndefVarError: `CUDA` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Hint: CUDA is loaded but not imported in the active module Main.
+  Stacktrace:
+   [1] top-level scope
+     @ machine_composition.jl[Machine composition: structural nesting preserves available CUDA consumers]:2
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [3] macro expansion
+     @ machine_composition.jl[Machine composition: structural nesting preserves available CUDA consumers]:2 [inlined]
+   [4] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [5] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:90
+   [6] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [7] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [8] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                              | Error  Total  Time
+Machine composition: structural nesting preserves available CUDA consumers |     1      1  0.4s
+RNG of the outermost testset: Xoshiro(0x8890393d42c21cfb, 0x6f039bdb9bb64333, 0xa652a2683a92b49f, 0xbc0792f3e5f5dd91, 0x396d3d84847b7ca6)
+!!! block failed: Machine composition: structural nesting preserves available CUDA consumers -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                    | Pass  Total  Time
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before |   14     14  1.0s
+=== extracted: The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                                  | Pass  Total  Time
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels |   13     13  1.2s
+=== extracted: Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty (task_selection.jl) ===
+Test Summary:                                                                                                                                   | Pass  Total  Time
+Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty |   12     12  0.4s
+=== extracted: Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine (task_selection.jl) ===
+Test Summary:                                                                                                                | Pass  Total  Time
+Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine |    9      9  0.1s
+=== extracted: Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them (task_selection.jl) ===
+Test Summary:                                                                                                                                                                        | Pass  Total  Time
+Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them |   14     14  2.0s
+=== extracted: Task selection: the retired Machine-taking task constructors warn once, name their replacement, keep their refusals and build exactly the explicit task (task_selection.jl) ===
+Test Summary:                                                                                                                                           | Pass  Total  Time
+Task selection: the retired Machine-taking task constructors warn once, name their replacement, keep their refusals and build exactly the explicit task |   15     15  1.2s
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Knob control
+  FAILED: Machine composition: structural nesting preserves available CUDA consumers
+exit: 1
+end: 2026-12-02 18:26:52 EST

@@ -447,15 +447,17 @@ tracking_task_option_schema() = (
         "artifact products describe trial outcomes.";
         category=:diagnostics, consumer=:tracking_output),
     machine=ConfigurationOptionMeta(Union{Nothing,Machine}, nothing,
-        "The machine the task records: the run artifact embeds its snapshot (read_machine(out), " *
-        "read(out, :machine)) and the run checks read its saved data (a ReferenceRamp compares the design " *
-        "reference saved for the tracked lattice, data[:design_references][:NAME]). Provenance only, never " *
-        "selection (API migration stage 5, ruling 30): the lattices are the positional arguments, and each " *
-        "must be one of this machine's lattices by identity; a lattice it does not hold, or a task built from a " *
-        "tuple, a vector or a bare line, is refused by name. `nothing` (default): the machine derived from the " *
-        "input, Machine(lattice) for a lattice, the pair's machine for two lattices, none for tuples and lines. " *
-        "Inactive without an artifact and without a ReferenceRamp. The :run_artifact_output receipt carries " *
-        "the recorded machine's name as `machine` (nothing without one).";
+        "The machine the task records. Provenance only, never selection (API migration stage 5, ruling 30): " *
+        "the lattices are the positional arguments, and each must be one of this machine's lattices by " *
+        "identity; a lattice it does not hold, or a task built from a tuple, a vector or a bare line, is refused " *
+        "by name. `nothing` (default): the machine derived from the input, Machine(lattice) for a lattice, the " *
+        "pair's machine for two lattices, none for tuples and lines. Three readers: the run artifact embeds its " *
+        "snapshot (read_machine(out), read(out, :machine)); a ReferenceRamp's run check compares the design " *
+        "reference the machine saved for the tracked lattice (data[:design_references][:NAME]); and the " *
+        ":beam_references receipt of a line that can move its reference (an accelerating cavity or a " *
+        "ReferenceRamp), with or without an artifact, carries that saved design reference as `design`. Inactive " *
+        "without an artifact, a ReferenceRamp and an accelerating cavity; it moves no coordinate. The " *
+        ":run_artifact_output receipt carries the recorded machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
 )
 

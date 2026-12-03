@@ -1945,15 +1945,17 @@ strong_strong_task_option_schema() = (
         "carried as resolved by the :run_artifact_output receipt its prepare records.";
         category=:output, consumer=:strong_strong_output),
     machine=ConfigurationOptionMeta(Union{Nothing,Machine}, nothing,
-        "The machine the task records: the run artifact embeds its snapshot (read_machine(out), " *
-        "read(out, :machine)) and the run checks read its saved data (a ReferenceRamp compares the design " *
-        "reference saved for the tracked lattice, data[:design_references][:NAME]). Provenance only, never " *
-        "selection (API migration stage 5, ruling 30): the lattices are the positional arguments, and each " *
-        "must be one of this machine's lattices by identity; a lattice it does not hold, or a task built from a " *
-        "tuple, a vector or a bare line, is refused by name. `nothing` (default): the machine derived from the " *
-        "input, Machine(lattice) for a lattice, the pair's machine for two lattices, none for tuples and lines. " *
-        "Inactive without an artifact and without a ReferenceRamp. The :run_artifact_output receipt carries " *
-        "the recorded machine's name as `machine` (nothing without one).";
+        "The machine the task records. Provenance only, never selection (API migration stage 5, ruling 30): " *
+        "the lattices are the positional arguments, and each must be one of this machine's lattices by " *
+        "identity; a lattice it does not hold, or a task built from a tuple, a vector or a bare line, is refused " *
+        "by name. `nothing` (default): the machine derived from the input, Machine(lattice) for a lattice, the " *
+        "pair's machine for two lattices, none for tuples and lines. Two readers here: the run artifact embeds " *
+        "its snapshot (read_machine(out), read(out, :machine)); and the :beam_references receipt of a line " *
+        "holding an accelerating cavity, with or without an artifact, carries the design reference the machine " *
+        "saved for that beam's lattice (data[:design_references][:NAME]) as `design`. The tracking task's third " *
+        "reader, a ReferenceRamp, is refused in a strong-strong line. Inactive without an artifact and an " *
+        "accelerating cavity; it moves no coordinate. The :run_artifact_output receipt carries the recorded " *
+        "machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
 )
 
@@ -2599,7 +2601,9 @@ and `StrongStrongTask(machine)` are deprecated (ruling 31): each warns once
 per process and forwards to the explicit selection with `machine = machine`,
 their refusals (an unknown name; a machine of other than two lattices) kept;
 a one-lattice `Machine` given as a line warns likewise and stands for its
-lattice, recording no machine. Every keyword above applies unchanged to every form.
+lattice exactly as its replacement `StrongStrongTask(machine1[:A], machine2[:B])`
+does, recording the machine the two lattices derive (since the stage-5 review's
+lead S5-3). Every keyword above applies unchanged to every form.
 """
 struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: AbstractTask
     line1::L1
@@ -2661,6 +2665,12 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # The per-task guard (API migration stage 5, ruling 32): a strong-strong task's caches, loss
     # records and plans have one owner, as the TrackingTask's do.
     execution_guard::Threads.Atomic{Int}
+    # The observer objects each line places, in line order (`_each_placed_observer` over `line1` and
+    # `line2`, once, at construction: the lines are immutable tuples of immutable placements), read by
+    # the shared-observer refusal of every `execute!` before anything moves (ruling 33; the stage-5
+    # review's lead S5-4). Walked per call instead, they cost 24-115 kB per `execute!` on the probe
+    # lines of the pair-5+6 record (docs/history/api_migration_stages5_6_2026_12_03.md).
+    placed_observers::NTuple{2,Vector{Any}}
 end
 
 function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
@@ -2745,10 +2755,17 @@ function _strong_strong_task(line1, line2;
                           record_turn_times::Union{Nothing,Bool}=nothing)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
+    # The retired fourth route (ruling 31) forwards EXACTLY to its replacement, StrongStrongTask(machine1[:A],
+    # machine2[:B]): from here on a one-lattice Machine given as a line is its lattice (a machine of several was
+    # refused by `_element_tuple` above, with its own text), so the slots, the derived provenance and the description
+    # boundaries are the replacement's (stage-5 review lead S5-3, measured: the provenance was derived from the
+    # Machine arguments and recorded no machine where the replacement records the pair's).
+    input1 = _retired_machine_line(line1)
+    input2 = _retired_machine_line(line2)
     # The ordered slots and the provenance, judged before any warning or object (ruling 30).
-    slots = (_task_source_lattice(line1), _task_source_lattice(line2))
+    slots = (_task_source_lattice(input1), _task_source_lattice(input2))
     provenance = if machine === nothing
-        _strong_strong_machine(line1, line2)
+        _strong_strong_machine(input1, input2)
     else
         _check_provenance_slot(slots[1], machine, "StrongStrongTask", " (slot 1)")
         _check_provenance_slot(slots[2], machine, "StrongStrongTask", " (slot 2)")
@@ -2807,16 +2824,23 @@ function _strong_strong_task(line1, line2;
         (Ref{Any}(WeakRef(nothing)), Ref{Any}(WeakRef(nothing))),
         reported_sharing,
         provenance,
-        (_description_boundaries(line1), _description_boundaries(line2)),
+        (_description_boundaries(input1), _description_boundaries(input2)),
         Ref{Any}(nothing),
         slots,
         Threads.Atomic{Int}(0),
+        (_placed_observers(line_tuple1), _placed_observers(line_tuple2)),
     )
     # The retired fourth route (ruling 31): a one-lattice Machine given as a line stands for its lattice only
     # by its count. Warned after the build, so every refusal precedes it.
     (line1 isa Machine || line2 isa Machine) && _deprecated(:StrongStrongTask_machines)
     return task
 end
+
+# A one-lattice Machine given as a strong-strong line (the retired fourth route, ruling 31) is its one lattice,
+# the replacement's input; any other line is itself. Called after `_element_tuple`, whose refusal of a machine of
+# several lattices comes first.
+_retired_machine_line(line) = line
+_retired_machine_line(machine::Machine) = _task_source_lattice(machine)
 
 # The builder's keyword roster, read from its method rather than copied by hand
 # (`only`: a second method would need a second roster, and fails loudly here).
@@ -2951,8 +2975,10 @@ missing slot (a line built from a tuple, a vector or a bare line, or a lattice w
 beam), the same `Beam` in both slots (two defaults of one lattice included), or two beams sharing
 coordinate storage (a view, reshape or reinterpretation of one buffer; equal numbers in separate
 arrays are two beams) are refused by name before the stored turn, the coordinates, the
-references, the loss records, the artifact or any receipt moves. Two independent beams through
-one lattice (`StrongStrongTask(lat, lat)`) are valid. The call is then admitted by the per-task
+references, the loss records, the artifact or any receipt moves, and so is one observer object
+placed in both lines (one lattice in both slots, or one object in two lines; ruling 33), whose
+readings would record both beams in one place. Two independent beams through one lattice
+(`StrongStrongTask(lat, lat)`) are valid, its observers excepted. The call is then admitted by the per-task
 guard (a strong-strong task cannot execute concurrently or recursively) and the process-wide
 storage table (no other `execute!` in progress may be tracking either beam's coordinates), both
 released on every exit. Under a multi-process policy these refusals are local and precede the
@@ -3071,6 +3097,11 @@ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Bea
         "($(_strong_strong_source(sources[2]))) share coordinate storage (" *
         join(("$(a) of slot 1 with $(b) of slot 2" for (a, b) in shared), ", ") * "): one buffer is one beam, " *
         "whatever views, reshapes or reinterpretations of it are taken; build each beam on its own arrays"))
+    # One observer object in both lines (ruling 33), refused here beside the slot and aliasing refusals: before the
+    # per-task guard, the admission and the window's mutations (the luminosity-schedule epoch, the timing vectors,
+    # the policy activation, the `:strong_strong_diagnostics` receipt, both compiles and their loss-record binding),
+    # read off the lines the task holds (stage-5 review lead S5-4: it ran after all of them, on the compiled lines).
+    _refuse_shared_placed_observers(task)
     _begin_tracking_task_mutation!(task,
         "a StrongStrongTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
     admission = nothing
@@ -4529,7 +4560,7 @@ line, once per `execute!`.
 _line_observers(blocks::StrongStrongBlocks) = blocks.observers
 
 """
-    _refuse_shared_line_observers(blocks1, blocks2) -> nothing
+    _refuse_shared_placed_observers(task::StrongStrongTask) -> nothing
 
 Refuse, by cause, one observer object placed in BOTH lines of a strong-strong task (API migration
 stage 5, ruling 33): one lattice in both slots (`StrongStrongTask(lat, lat)`, two beams in one ring)
@@ -4540,18 +4571,82 @@ or one object placed in two lines. Its readings would record both beams in one p
 "duplicate probe name", a message about a name for one object placed twice (the F-89 class, which
 `_refuse_repeated_line_observers` closes within one line). Losses and runtime buffers are per beam
 by construction (one loss record and one compiled line per slot); an observer is the user's object,
-so the remedy is one object per beam. Run per `execute!` after both lines compile, before any
-observer is prepared; it walks the two observer tuples and allocates nothing.
+so the remedy is one object per beam.
+
+Run per `execute!` by `_execute_strong_strong!` beside the slot and aliasing refusals, so a refused
+call moves nothing: no turn, coordinate, loss record, compiled line, timing, schedule epoch, receipt
+or output (the stage's refusal instrument; stage-5 review lead S5-4, measured on the stage-5 tree:
+the refusal then ran on the compiled lines, after the `:strong_strong_diagnostics` receipt, the
+epoch bump, both compiles and the loss-record binding). It reads the observers the task's lines
+place, collected once at construction (`task.placed_observers`, through `_placed_observers`: the
+lines are immutable tuples of immutable placements, so the objects they place are fixed for the
+task's life), and compares the two vectors by `===`, allocating nothing.
+"""
+function _refuse_shared_placed_observers(task::StrongStrongTask)
+    placed1, placed2 = task.placed_observers
+    for observer in placed1, other in placed2
+        other === observer && throw(_shared_line_observer_error(observer))
+    end
+    return nothing
+end
+
+# The observer objects one line places, in line order: the walk below, collected (at construction).
+function _placed_observers(line)
+    out = Any[]
+    _each_placed_observer(o -> push!(out, o), line)
+    return out
+end
+
+_shared_line_observer_error(observer) = ArgumentError(
+    "$(nameof(typeof(observer)))(name=$(repr(_observer_display_name(observer)))) is placed in both lines of " *
+    "this StrongStrongTask (one lattice in both slots, or one observer object in two lines), so its readings " *
+    "would record both beams in one place: give each beam's line its own observer object, for two beams in " *
+    "one ring a second lattice built with its own observers")
+
+"""
+    _each_placed_observer(f, line) -> nothing
+
+Call `f(observer)` for every observer object a strong-strong line places, in line order, on the
+line as the task holds it, before any compile (through `_placed_observers`, once per task
+construction): an `AbstractBeamObserver` or a `ScheduledObserver` reached through tuples, vectors
+and placements (`LineEntry`) whose spec is not an element spec, exactly where the compile's walk
+(`_append_strong_strong_line!` into `_append_runtime_line!`) makes a `LineObserverEntry` through
+`_line_entry_or_nothing`. An element spec (a whole line included: a hook inside one is refused by
+name at compile, F-81), a collision marker, an action and a runtime element place none. The suite pins this walk equal, object for object, to the compiled
+line's observer tuple (`_line_observers`) over every placement form it builds, and the classifier's
+methods to the two observer forms read here, so a new placement type fails there first.
+"""
+_each_placed_observer(f, items::Tuple) = (foreach(item -> _each_placed_observer(f, item), items); nothing)
+Base.@nospecializeinfer function _each_placed_observer(f, @nospecialize(items::_LongHostTuple))
+    for i in 1:length(items)
+        _each_placed_observer(f, getfield(items, i))
+    end
+    return nothing
+end
+_each_placed_observer(f, items::AbstractVector) = (foreach(item -> _each_placed_observer(f, item), items); nothing)
+function _each_placed_observer(f, entry::LineEntry)
+    spec = getfield(entry, :spec)
+    spec isa AbstractElementSpec && return nothing
+    return _each_placed_observer(f, spec)
+end
+_each_placed_observer(f, item::ScheduledObserver) = (f(item.observer); nothing)
+_each_placed_observer(f, item::AbstractBeamObserver) = (f(item); nothing)
+_each_placed_observer(f, item) = nothing
+
+"""
+    _refuse_shared_line_observers(blocks1, blocks2) -> nothing
+
+The backstop of `_refuse_shared_placed_observers` on the COMPILED lines, with the one text
+(`_shared_line_observer_error`): run per `execute!` after both lines compile, before any observer is
+prepared, for a placement form the source walk would not know (the suite's tripwire holds the two
+walks equal over every form it builds, so on the current tree it never fires first). It walks the
+two observer tuples and allocates nothing.
 """
 function _refuse_shared_line_observers(blocks1, blocks2)
     for a in _line_observers(blocks1), b in _line_observers(blocks2)
         observer = _as_scheduled_observer(a).observer
         observer === _as_scheduled_observer(b).observer || continue
-        throw(ArgumentError(
-            "$(nameof(typeof(observer)))(name=$(repr(_observer_display_name(observer)))) is placed in both lines of " *
-            "this StrongStrongTask (one lattice in both slots, or one observer object in two lines), so its readings " *
-            "would record both beams in one place: give each beam's line its own observer object, for two beams in " *
-            "one ring a second lattice built with its own observers"))
+        throw(_shared_line_observer_error(observer))
     end
     return nothing
 end

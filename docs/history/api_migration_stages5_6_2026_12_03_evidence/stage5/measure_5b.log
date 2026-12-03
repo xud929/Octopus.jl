@@ -1,0 +1,5 @@
+D58 BPMObserver memory mode | ACCEPTED
+D58   one BPM object, readings: turns=[0, 0, 1, 1] count=4 (two beams x two turns would be 4 if both beams land in it)
+D58 MomentObserver (artifact view) | REFUSED: ArgumentError: duplicate probe name "shared_moments" under /moments: names are the artifact's group identities and must be unique within a task
+D58 CoordinateSnapshotObserver (artifact view) | REFUSED: ArgumentError: duplicate probe name "shared_snap" under /snapshot: names are the artifact's group identities and must be unique within a task
+D58 MEASUREMENT DONE

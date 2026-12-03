@@ -1,0 +1,2 @@
+DIFF environment.toml/source: '/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl' != '/tmp/claude-320114/api_migration/tree_f0c0145/src/Octopus.jl'
+compared 37 files (37 names), ignored keys ['bytes', 'construction_E0', 'driver_sha256', 'out', 'seconds']: 1 DIFFERENCES

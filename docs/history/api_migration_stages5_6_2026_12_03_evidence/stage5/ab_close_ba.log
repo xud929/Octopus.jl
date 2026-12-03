@@ -1,0 +1,4 @@
+AB hetero40 N=200000      default median 8.7094e-02 s/turn [8.5544e-02, 8.8175e-02]  explicit median 8.6668e-02 s/turn [8.5312e-02, 8.8125e-02]  ratio 1.0049  medians_within_ranges=true  final_bitwise_equal=true
+AB large1024 N=20000      default median 4.4965e-01 s/turn [4.4270e-01, 4.7982e-01]  explicit median 4.6503e-01 s/turn [4.5975e-01, 4.7748e-01]  ratio 0.9669  medians_within_ranges=false  final_bitwise_equal=true
+AB strong-strong N=50000  default median 1.7316e-02 s/turn [1.5884e-02, 1.8161e-02]  explicit median 1.5401e-02 s/turn [1.5222e-02, 2.0944e-02]  ratio 1.1244  medians_within_ranges=false  final_bitwise_equal=true
+AB PROBE DONE threads=4 order=BA

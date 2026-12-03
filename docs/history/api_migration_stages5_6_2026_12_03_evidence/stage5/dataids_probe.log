@@ -1,0 +1,13 @@
+VERSION 1.12.4
+x            dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+copy y       dataids=(0x00007f20cd95a360,) mightalias(x,.)=false
+view 1:4     dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+view 5:8     dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+view [1,3]   dataids=(0x00007f20cd95a2a0, 0x00007f20cd8e9280) mightalias(x,.)=true
+reshape      dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+unsafe_wrap  dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+reinterpret  dataids=(0x00007f20cd95a2a0,) mightalias(x,.)=true
+equal numbers alias? false (x == y: true)
+disjoint views of one parent alias? false
+methods(Base.dataids) count 12
+wall=0.69 s exit=0

@@ -1891,6 +1891,16 @@ walk (F-75). Each fix had a neighbour audit that re-read the file it changed
 and not the twin that consumes the same object. Re-walk the other task type,
 the other container form and the early returns above the new branch.
 
+A static blast-radius scan is a neighbour too, and it misses what only a run reaches. API migration
+stage 6 changed two things with wide probe sets: a voltage-only cavity became a form that constructs
+and takes its reference at compile, and every run artifact gained a group. The stage's grep for the old
+behaviour's pins found the literal spellings; six pins in four testsets survived it, one asserting the
+old construction-time refusal and five asserting an artifact's group list, three of those through a
+helper (`group_names(f)`) a literal pattern cannot see. They surfaced one per `only=` run, each costing
+an hour or two, because the earlier runs had aborted before reaching them. Before the first run after a
+change of acceptance or of a product's shape, scan for the OLD fact (the refused spelling, the old
+list) through helpers and bindings as well as literals, and run the files that hold the probes first.
+
 ## A new case in an accessor's return is a rename for its callers
 
 The shard option's core commit (5e91b99, 2026-11-23) taught `_mp_first_chunk`

@@ -1,0 +1,8 @@
+┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1916
+quad params: Dict{Symbol, Any}(:kn => (0.0, 0.001 + 0.0 * rp6e.E0), :L => 0.4)
+m3 = ArgumentError: the ring cavity at s = 100.4 m is the physical-input form (`voltage` alone) beside a ReferenceRamp whose line takes the recompile route (quadrupole kn = (0.0, 0.001 + 0.0 * rp6e.E0) reads the ramp's knob): on that route the line is recompiled per step against the executing beam's reference, which does not follow the program within a window, so this cavity would keep the entrance normalisation. Build it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference = ref)) so it recompiles with the knob, or take the forcing parameter off the ramp's knobs so the line is prepared.
+preparation = (route = :recompile, prepared_elements = 0, reason = "quadrupole kn = (0.0, 0.001 + 0.0 * rp6e.E0) reads the ramp's knob")
+phis = [0.0, 0.0, 0.5235987755982989, 0.0, 0.0, 0.5235987755982989, 0.0, 0.0, 0.5235987755982989, 0.0, 0.0, 0.0]
+phi0 = 0.5235987755982989  route = recompile  steps = 6  recompiles = 7
+phi0 = 0.0  route = recompile  steps = 6  recompiles = 6

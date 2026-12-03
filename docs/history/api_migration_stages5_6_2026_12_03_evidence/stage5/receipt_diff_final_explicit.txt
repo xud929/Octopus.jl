@@ -1,0 +1,1 @@
+RECEIPT-DIFF PASS | records=40 physics=exact configuration=different | records_differing_only_by_machine_field=20 receipts=20

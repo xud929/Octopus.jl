@@ -1,0 +1,5 @@
+CUDA-PROBE tracking attached_returned_same=true bitwise_equal=true storage=CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}
+CUDA-PROBE strong-strong attached_returned_same=true bitwise_equal=true
+CUDA-PROBE shared device storage refused=true untouched=true
+CUDA-PROBE admission empty=true
+CUDA-PROBE DONE
