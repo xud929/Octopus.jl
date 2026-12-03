@@ -3176,6 +3176,36 @@ manifest beside the record; a reader verifies the store against the manifest
 before trusting an archive, and a record that cites an archive says where it
 lives.
 
+## A per-turn hook is priced per turn, and a route with nothing to do takes the plain path
+
+The reference ramp's prepared route (API migration stage 6, 2026-12-02;
+`docs/theory/reference_ramp.md`, status block) replaced a per-step recompile
+of the whole line (63 us per step on the 4-entry F16 ring, 4.25 ms on the
+162-entry FODO line, `validation/reference_ramp.jl`) by a per-turn rebuild of
+the cavity's nominal from the program's record. The first measurement showed
+the step overhead gone and the FLAT per-turn cost of the 4-entry ring
+doubled, 2.5 to 5.2 us per turn: the record was built through
+`_reference_derive`, whose operator table is a dynamic call per operation,
+and it was built on every turn of every ramped line, the knob-independent
+`boundary` line included. Writing the same formulas on numbers (the suite
+pins the record against the outer constructor under the four energy keys,
+field for field) and entering the fold only where a cavity was actually
+rewrapped brought the ring to 1.7 us per turn stepping and flat alike. Two
+rules came out of it: a hook that runs every turn is priced per turn, not per
+step, so its inputs are built with the cheapest exact arithmetic and pinned
+bitwise against the general one; and a route is entered only where it has
+work -- a prepared route with zero prepared elements is the plain hook.
+
+The same stage measured a prologue the recompile route pays: the window's
+compile runs before the ramp's run check, and the check sets the companion
+knobs to their first-turn values, so a companion knob that was elsewhere
+costs that route one more recompile at turn 0 (`steps = 6, recompiles = 7`
+against `6, 6` when the knob starts on the program; the prepared route reads
+its epoch after the check and counts 0). Kept as it was and pinned
+(`test/suite/reference_preparation.jl`, "a ramp whose only reference
+consumers are prepared cavities ..."): what a compile reads should be set
+before the compile, and a count that includes a prologue should say so.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

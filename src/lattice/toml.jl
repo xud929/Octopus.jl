@@ -130,7 +130,11 @@ disagree:
   as floats, so `nst = 4` and `L = 1.0` round-trip their types; a float of a
   narrower type (`Float32`) prints as its `Float64` value and is re-narrowed on
   reading by the element's stored `numeric_type`, exactly as the typed
-  constructor form converts (`_as_numeric_type`). A knob expression is the
+  constructor form converts (`_as_numeric_type`), except the keys a kind keeps
+  at the precision they were given in (`_toml_given_precision_keys`: the RF
+  cavities' physical inputs `voltage`, `e0`, `mc2`, `charge`, API migration
+  stage 6), which read back as the file holds them, as the typed constructor
+  stores them. A knob expression is the
   inline table `{ expr = "..." }` holding the knob system's surface syntax
   (`string(e)`, parsed by `knob_expression`, a documented total round trip); a
   bare string where a number belongs is refused by name. The class of every
@@ -1116,6 +1120,9 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
 end
 _toml_declared_keys(meta::ElementMeta) =
     Set{Symbol}((keys(meta.parameters)..., _PLACEMENT_PARAM_KEYS..., :name, :numeric_type))
+# The keys of a kind the reader decodes at the file's precision rather than the element's `numeric_type`
+# (`_toml_decode_element`): none for every kind but the RF cavities (src/elements/rf_cavity.jl).
+_toml_given_precision_keys(::Val) = ()
 function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
     haskey(tbl, "kind") || _toml_refuse(ctx, "an element table needs `kind`")
     kname = tbl["kind"]
@@ -1138,12 +1145,20 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         T isa Type || _toml_refuse(_toml_at(ctx, "numeric_type"), "numeric_type must name a type; got $(repr(T))")
         ectx = _TomlContext(T, ctx.tables, ctx.where)
     end
+    # The keys a kind keeps at the precision the file holds (the RF cavities'
+    # physical inputs, API migration stage 6: the compile derives from them in
+    # their own precision and rounds to the element's type, as the typed
+    # constructor stores them), decoded as `Float64` -- the precision the file
+    # prints every float in -- never re-narrowed by the element's or the
+    # lattice's numeric type.
+    given = _toml_given_precision_keys(Val(k))
+    gctx = isempty(given) ? ctx : _TomlContext(Float64, ctx.tables, ctx.where)
     params = Dict{Symbol,Any}()
     for key in sort!(collect(String, keys(tbl)))
         key == "kind" && continue
         sym = Symbol(key)
         hint = _toml_element_hint(meta, sym)
-        v = _toml_decode_value(tbl[key], hint, _toml_at(ectx, key))
+        v = _toml_decode_value(tbl[key], hint, _toml_at(sym in given ? gctx : ectx, key))
         T = _toml_hint_type(hint)
         T === nothing || _param_type_holds(T, v) || _toml_refuse(_toml_at(ectx, key),
             "the value $(repr(v))::$(typeof(v)) read for $(key) is outside the type $(T) the kind " *

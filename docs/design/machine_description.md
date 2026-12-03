@@ -413,6 +413,16 @@ left out is in section 2's last decision.
   longer carries the entrance reference; the beam's `reference` is its one
   physical record, `BeamParams` a deprecated view derived from it, and a
   design reference is saved machine data. See the note's opening paragraphs.)*
+  *(Superseded in part 2026-12-02 by API migration stage 6, ruling 36: the
+  cavities' voltage route no longer flattens the reference into the stored
+  `beta0`/`gamma0`/`strength`; it stores the physical inputs `voltage`, `e0`,
+  `mc2`, `charge` (a knob-built reference's `E0` as its expression) and the
+  compile derives the triple, bit for bit the flattened one; `voltage` alone is
+  the physical-input form compiled against the executing beam's reference or
+  `compile_runtime(spec; reference)`. The "chain gap" above is closed in the
+  other direction: the chain is validated on the compiled cavities, so a
+  knob-built cavity composes, and the physical-input form cannot disagree with
+  the beam because it has no reference of its own.)*
 
 - **D13 TOML is the data form, and these rules make it one.** The file
   states its `format` version and the lattice `eltype` explicitly, never

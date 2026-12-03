@@ -2831,7 +2831,8 @@ end
 # correct and had no tripwire).
 const _RA_GROUPS = (luminosity=:named, moments=:named, snapshot=:named, bpm=:named,
                     reset_trials=:named, reset_losses=:named,
-                    losses=:single, execution=:single, turn_modulation=:slotted)
+                    losses=:single, execution=:single, turn_modulation=:slotted,
+                    beam_references=:single)
 const _RA_NAMED_KINDS = Tuple(k for (k, shape) in pairs(_RA_GROUPS) if shape === :named)
 const _RA_PROBE_KINDS = Tuple(k for k in _RA_NAMED_KINDS if k !== :luminosity)
 const _RA_KINDS = keys(_RA_GROUPS)
@@ -2959,6 +2960,129 @@ end
 _ra_execution(ex) =
     (; (Symbol(name) => (haskey(ex, name) ? read(ex[name]) : nothing)
         for (name, _) in _RA_LEDGER_COLUMNS)...)
+
+# ---------------------------------------------------------------------------
+# `/beam_references` (API migration stage 6, ruling 41): one row per execute!
+# and beam -- the ledger slot, the beam (1; 1 or 2 for a StrongStrongTask), the
+# source of the reference's motion ("beam": fixed; "ramp"; "accelerating";
+# "none": a coordinate-only beam or a bare representation), `completed` (0
+# until the window's end) and four references, each as `<name>_present`,
+# `_charge`, `_mc2`, `_key`, `_value`: the design reference the task's machine
+# saves for the beam's lattice, the beam's initial (window-start) reference,
+# its current (window-end) reference and its construction reference. Rows are
+# appended at the prepare (`current = initial`, `completed = 0`) under the row
+# cursor `rows_valid`, advanced only after every column of a row is written,
+# so a crash never shows a torn row; the success path writes `current` and
+# `completed = 1` for its slot's rows (`_ra_complete_beam_references!`), and a
+# window that failed after its prepare keeps `completed = 0` with `current =
+# initial` (the reference did not move). Never replayed: a continued file keeps
+# every window's rows, keyed by slot like the provenance, and a file written
+# before the group existed gains it at its next window.
+# ---------------------------------------------------------------------------
+const _RA_BEAM_REFERENCE_PARTS = ("design", "initial", "current", "construction")
+const _RA_BEAM_REFERENCE_COLUMNS = Tuple(vcat(
+    [("slot", Int64), ("beam", Int64), ("source", String), ("completed", Int64)],
+    [c for p in _RA_BEAM_REFERENCE_PARTS
+       for c in (("$(p)_present", Int64), ("$(p)_charge", Float64), ("$(p)_mc2", Float64),
+                 ("$(p)_key", String), ("$(p)_value", Float64))]))
+
+# A reference's five columns: absent (`nothing`), or the record's charge, rest energy, typed key and the
+# value under it (a knob-given design reference's value is the knob's, evaluated now).
+_ra_reference_columns(::Nothing) = (Int64(0), 0.0, 0.0, "", 0.0)
+function _ra_reference_columns(r::ReferenceParticle)
+    energy = reference_energy(r)
+    value = energy isa Real ? Float64(energy) : Float64(knob_value(energy))
+    return (Int64(1), Float64(r.charge), Float64(r.mc2), String(r.energy_key), value)
+end
+# The receipt's spelling of one reference: `nothing`, or `(charge, mc2, key, value)`.
+_ra_reference_receipt(::Nothing) = nothing
+function _ra_reference_receipt(r::ReferenceParticle)
+    _, charge, mc2, key, value = _ra_reference_columns(r)
+    return (charge=charge, mc2=mc2, key=Symbol(key), value=value)
+end
+
+function _ra_beam_references_group!(file)
+    haskey(file, "beam_references") && return file["beam_references"]
+    g = HDF5.create_group(file, "beam_references")
+    for (name, T) in _RA_BEAM_REFERENCE_COLUMNS
+        _ra_extendable!(g, name, T)
+    end
+    _ra_set_attr!(g, "rows_valid", Int64(0))
+    return g
+end
+
+"""
+    _ra_write_beam_references!(art, rows) -> nothing
+
+Append this execute!'s rows to `/beam_references` after `prepare_run_artifact!`
+(both task kinds): `rows` is a vector of `(beam, source, design, initial,
+current, construction)`, each reference a `ReferenceParticle` or `nothing`,
+`source` a `String`. Nothing on a rank that holds no file. The group is created
+with its columns and cursor when the file lacks it (a continued older file);
+each row is written column by column and then blessed by the cursor.
+"""
+function _ra_write_beam_references!(art::RunArtifact, rows)
+    f = art.file
+    f === nothing && return nothing
+    g = _ra_beam_references_group!(f)
+    n = length(g["slot"])
+    for (i, row) in enumerate(rows)
+        values = (Int64(art.execution_slot), Int64(row.beam), String(row.source), Int64(0),
+                  _ra_reference_columns(row.design)..., _ra_reference_columns(row.initial)...,
+                  _ra_reference_columns(row.current)..., _ra_reference_columns(row.construction)...)
+        length(values) == length(_RA_BEAM_REFERENCE_COLUMNS) || error(
+            "a /beam_references row has $(length(values)) values for $(length(_RA_BEAM_REFERENCE_COLUMNS)) columns")
+        for ((name, T), v) in zip(_RA_BEAM_REFERENCE_COLUMNS, values)
+            d = g[name]
+            HDF5.set_extent_dims(d, (n + i,))
+            d[n + i] = convert(T, v)
+        end
+        # The row is complete: bless it. A crash before this line leaves the
+        # row beyond the cursor, which the reader does not return.
+        _ra_set_attr!(g, "rows_valid", Int64(n + i))
+    end
+    HDF5.flush(f)
+    return nothing
+end
+
+"""
+    _ra_complete_beam_references!(art, currents) -> nothing
+
+The success path's completion of this slot's rows: `currents` is a vector of
+`(beam, reference)` pairs, the reference the window leaves each beam at (or
+`nothing` for a coordinate-only beam); each row of this execute!'s slot and
+beam gets its `current_*` columns and `completed = 1`. Nothing without a file
+or without the group (a window prepared by an older writer).
+"""
+function _ra_complete_beam_references!(art::RunArtifact, currents)
+    f = art.file
+    f === nothing && return nothing
+    haskey(f, "beam_references") || return nothing
+    g = f["beam_references"]
+    slots = read(g["slot"])
+    beams = read(g["beam"])
+    for (beam, current) in currents
+        idx = findlast(i -> slots[i] == art.execution_slot && beams[i] == beam, eachindex(slots))
+        idx === nothing && continue
+        for (name, v) in zip(("current_present", "current_charge", "current_mc2", "current_key", "current_value"),
+                             _ra_reference_columns(current))
+            g[name][idx] = v
+        end
+        g["completed"][idx] = Int64(1)
+    end
+    HDF5.flush(f)
+    return nothing
+end
+
+# The reader: every column of `_RA_BEAM_REFERENCE_COLUMNS` as a vector, the rows the cursor blesses.
+function _ra_beam_references(g)
+    rows = Int(_ra_get_attr(g, "rows_valid", 0))
+    return (; (Symbol(name) => (rows == 0 ? T[] : T.(read(g[name])[1:rows]))
+               for (name, T) in _RA_BEAM_REFERENCE_COLUMNS)...)
+end
+_ra_beam_references_toc(g) =
+    (columns=[name for (name, _) in _RA_BEAM_REFERENCE_COLUMNS], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
+     rows_on_disk=haskey(g, "slot") ? length(g["slot"]) : 0)
 
 """
 Refuse a `/turn_modulation/<slot>` group that already exists when `entries`
@@ -3491,7 +3615,7 @@ function Base.read(out::TaskOutput, kind::Symbol;
         column === nothing || throw(ArgumentError(
             "pass either column or an orders/extra/exclude selection, not both"))
     end
-    if kind in (:all, :losses, :execution, :turn_modulation, :machine)
+    if kind in (:all, :losses, :execution, :turn_modulation, :machine, :beam_references)
         (name === nothing && column === nothing && turn === nothing && particle_id === nothing) ||
             throw(ArgumentError("$(kind) is not a named group: name/column/turn/particle_id do not apply"))
     end
@@ -3514,6 +3638,7 @@ function Base.read(out::TaskOutput, kind::Symbol;
         # documented empty answer instead: no execute! recorded modulation.
         kind === :losses && return _ra_losses(_ra_require_group(f, out, kind))
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
+        kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
         # The machine snapshot is a column of the ledger (D14), so its group
         # is /execution; the row is the last one unless `slot` picks another.
         kind === :machine && return _ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path)
@@ -3581,6 +3706,8 @@ function Base.read(out::TaskOutput)
                           rows=isempty(cols) ? 0 : length(obj[first(cols)]))
             elseif k == "losses"
                 toc[k] = _ra_losses_toc(obj)
+            elseif k == "beam_references"
+                toc[k] = _ra_beam_references_toc(obj)
             elseif k == "machine_tables"
                 # The snapshot's bulk tables, content-addressed: digest => length.
                 toc[k] = Dict{String,Int}(String(name) => length(obj[name]) for name in keys(obj))

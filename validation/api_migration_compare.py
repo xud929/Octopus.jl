@@ -63,7 +63,10 @@ VOLATILE_RECEIPT_FIELDS = {
 # (wall-clock `elapsed`) and the machine design snapshot. The ledger's
 # continuation is still visible to the configuration part through the
 # `run_artifact_output` receipt's `append`, `continued` and `execution`.
-NON_PHYSICS_OUTPUTS = ("execution", "machine")
+# `beam_references` (API migration stage 6, ruling 41): the per-execute! provenance of the design, initial,
+# current and construction references -- bookkeeping of what the run was given and where the executor left
+# the beam's reference, never a physics observable (the coordinates, losses and observables are compared).
+NON_PHYSICS_OUTPUTS = ("execution", "machine", "beam_references")
 IDENTITY_KEYS = ("driver_sha256", "manifest_sha256", "julia", "source", "project", "threads",
                  "rank", "ranks", "cuda", "device", "placement", "config")
 

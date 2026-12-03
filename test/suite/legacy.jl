@@ -12405,6 +12405,10 @@ end
     wrapper_walks = Any[(Octopus._inner_method, 1), (Octopus._hidden_strong_beam_count, 1),
                         (Octopus._descend_strong_beams!, 2), (Octopus._survey_rebind, 1),
                         (Octopus._requires_tracking_context, 1), (Octopus.update, 1),
+                        # The reference-aware preparation (API migration stage 6, ruling 37): the
+                        # per-turn hook of a ramp's prepared route, `update` with the live
+                        # reference; a wrapper without it would leave the cavity inside unprepared.
+                        (Octopus._prepare, 1),
                         (Octopus._check_turn_window, 1), (Octopus._turn_modulation_provenance!, 2),
                         (Octopus._turn_modulation_columns!, 2), (Octopus._each_modulated, 2),
                         (Octopus._check_beam_eltype, 1), (Octopus._required_beam_eltype, 1),
@@ -14858,7 +14862,11 @@ end
     @test occursin("ThinCrabCavity: the beam's coordinates are Float64 but the element compiled in Float32", message(reverse))
     @test occursin("ThinCrabCavitySpec{1,Float64}(frequency; ...)", message(reverse))
     rf32 = ThinRFCavitySpec(197.0f6; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV), phase=0.3f0)
-    @test Octopus.param(rf32, :strength) isa Float32 && numeric_type(rf32) === Float64
+    # The voltage route stores its inputs as given (API migration stage 6) and derives the strength at
+    # compile in their precision: Float32 inputs, a Float32 derivation, the Float64 element (the floor).
+    @test Octopus.param(rf32, :voltage) isa Float32 && !hasparam(rf32, :strength) && numeric_type(rf32) === Float64
+    @test compile_runtime(rf32).strength === Float64(rf_strength(; voltage=1.0f6, e0=275.0f9, charge=1,
+                                                                   beta0=reference_beta(275.0f9, Float32(PMASS_EV))))
     @test compile_runtime(rf32) isa Octopus.ThinRFCavity{Symplectic6DMap,Float64}
     @test compile_runtime(ThinRFCavitySpec(197.0f6; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV),
                                            strength_noise=TurnTable([0.01, 0.02]))) isa TurnModulated
@@ -15013,7 +15021,10 @@ end
         "$(nameof(Octopus.ELEMENT_META_BY_KIND[kind].friendly_constructor)){$(T)}"
     floats(v) = v isa AbstractFloat ? Any[v] :
                 v isa Union{Tuple,AbstractArray} ? Any[x for u in v for x in floats(u)] : Any[]
-    stored_floats(spec) = Any[x for v in values(Octopus.params(spec)) for x in floats(v)]
+    # The keys a kind keeps at the precision they were given in are not the typed form's to convert (the RF
+    # cavities' physical inputs, API migration stage 6, `_toml_given_precision_keys`): left out here.
+    stored_floats(spec) = Any[x for (k, v) in Octopus.params(spec)
+                              if !(k in Octopus._toml_given_precision_keys(Val(Octopus.kind(spec)))) for x in floats(v)]
 
     # (a) The trait is DERIVED, for every kind, from the runtime's numeric type
     # parameter: every registry example compiles to a runtime answering Float64,
@@ -15168,7 +15179,10 @@ end
     @test compile_runtime(ApertureSpec(x_limit=1.0f-2, y_limit=1.0f-2)) isa Octopus.Aperture{Nothing,NonSymplectic6DMap,Nothing,Float64}
     @test compile_runtime(ApertureSpec{Float32}(x_limit=1.0e-2, y_limit=1.0e-2)) isa Octopus.Aperture{Nothing,NonSymplectic6DMap,Nothing,Float32}
     rf32 = attempt(() -> ThinRFCavitySpec{Float32}(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5))
-    @test !(rf32 isa Exception) && numeric_type(rf32) === Float32 && Octopus.param(rf32, :strength) isa Float32 &&
+    # The typed form keeps the voltage route's inputs at the precision they were given in (API migration
+    # stage 6) and compiles the Float32 rounding of the Float64 derivation; its other floats are Float32.
+    @test !(rf32 isa Exception) && numeric_type(rf32) === Float32 && Octopus.param(rf32, :voltage) === 12.0e6 &&
+          Octopus.param(rf32, :e0) === 275.0e9 && compile_runtime(rf32).strength isa Float32 &&
           Octopus.param(rf32, :L) === 0.5f0
     @test compile_runtime(rf32) isa Octopus.ThinRFCavity{Symplectic6DMap,Float32}
     @test compile_runtime(ThinRFCavitySpec{Float32}(; frequency=400.8e6, voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV)) isa
@@ -17705,7 +17719,11 @@ end
     @test nus[3] / nus[2] ≈ 2 rtol = 1.0e-6
 
     # construction errors, each naming the fix
-    @test_throws ArgumentError ThinRFCavitySpec(400.8e6; voltage=1e6)                    # no e0/mc2
+    # `voltage` alone is the physical-input form since API migration stage 6 (ruling 42):
+    # it constructs and takes its reference at compile, from the executing beam or
+    # `compile_runtime(spec; reference)`, and a bare compile is refused by name.
+    @test ThinRFCavitySpec(400.8e6; voltage=1e6) isa ElementSpec{:thin_rf_cavity}
+    @test_throws ArgumentError compile_runtime(ThinRFCavitySpec(400.8e6; voltage=1e6))   # no reference in scope
     @test_throws ArgumentError ThinRFCavitySpec(400.8e6; strength=1e-5)                  # no beta0
     @test_throws ArgumentError ThinRFCavitySpec(400.8e6)                                 # nothing at all
     @test_throws ArgumentError ThinRFCavitySpec(-1.0; voltage=1e6, e0=275e9, mc2=PMASS_EV)
@@ -17964,7 +17982,9 @@ end
     cav = ThinAcceleratingCavitySpec(1.3e9; voltage=V, e0=E0, mc2=mc2)
     op = Octopus.ThinAcceleratingCavity(cav)
     b0, g0 = reference_beta_gamma(E0, mc2)
-    @test isapprox(op.gamma1, g0 * (1 + Octopus.param(cav, :strength) * b0);
+    # The strength is derived at compile from the stored voltage, e0 and mc2 (API migration stage 6).
+    @test op.strength == rf_strength(; voltage=V, e0=E0, charge=1, beta0=b0) && !hasparam(cav, :strength)
+    @test isapprox(op.gamma1, g0 * (1 + op.strength * b0);
                    rtol=1e-15)                       # on crest: E_out = E_in + qV
     @test op.rho == (op.beta0 * op.gamma0) / (op.beta1 * op.gamma1)
     @test op.rho < 1
@@ -18099,9 +18119,12 @@ end
     # The consumer boundary, pinned once (the other pairs follow from the stored
     # parameters being equal): the voltage-route RF cavity compiles the same.
     @test compile_runtime(twins[2][1]) == compile_runtime(twins[2][2])
-    # Both routes store the reference's own pair, exactly; the typed form stores it as T.
-    @test Octopus.param(twins[1][1], :beta0) == b && Octopus.param(twins[2][1], :gamma0) == g
-    @test Octopus.param(twins[4][1], :beta0) == b && Octopus.param(twins[5][1], :beta0) isa Float32
+    # The strength route stores the reference's own pair, exactly, the typed form as T; the voltage route
+    # stores the reference's E0, mc2 and charge (API migration stage 6) and compiles the same pair.
+    @test Octopus.param(twins[1][1], :beta0) == b && compile_runtime(twins[2][1]).gamma0 == g
+    @test Octopus.param(twins[2][1], :e0) == ref.E0 && Octopus.param(twins[2][1], :mc2) == ref.mc2 &&
+          Octopus.param(twins[2][1], :charge) == ref.charge
+    @test compile_runtime(twins[4][1]).beta0 == b && Octopus.param(twins[5][1], :beta0) isa Float32
     # Anti-vacuity: another reference stores another pair and compiles another cavity.
     other = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 270e9)
     @test stored(ThinRFCavitySpec(400e6; strength = 0.01, reference = other)) != stored(twins[1][2])
@@ -18109,9 +18132,9 @@ end
           compile_runtime(twins[2][2])
     # The charge is the reference's on the voltage route: an electron flips the strength.
     eref = ReferenceParticle(; charge = -1, mc2 = EMASS_EV, E0 = 10e9)
-    s_e = Octopus.param(ThinRFCavitySpec(400e6; voltage = 2e6, reference = eref), :strength)
-    @test s_e < 0 && s_e == Octopus.param(
-        ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 10e9, mc2 = EMASS_EV, charge = -1), :strength)
+    s_e = compile_runtime(ThinRFCavitySpec(400e6; voltage = 2e6, reference = eref)).strength
+    @test s_e < 0 && s_e == compile_runtime(
+        ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 10e9, mc2 = EMASS_EV, charge = -1)).strength
 
     # Refusals by name: every flat reference keyword beside `reference`, on both
     # kinds and whatever its value (the consistent one included), on the voltage
@@ -18137,13 +18160,17 @@ end
     # still scales it; and nothing construction-only is stored.
     flat = ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)
     s1 = 1 * 2e6 / (b * 275e9)
-    @test Octopus.param(flat, :strength) == s1 == Octopus.param(twins[2][1], :strength)
-    @test Octopus.param(ThinAcceleratingCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV),
-                        :strength) == s1
-    @test Octopus.param(ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 2),
-                        :strength) == 2 * s1
+    # (the voltage route stores charge = 1 beside its inputs and derives the strength at compile, API
+    # migration stage 6: the compiled strength is what the spec stored before)
+    @test Octopus.param(flat, :charge) === 1 && !hasparam(flat, :strength)
+    @test compile_runtime(flat).strength == s1 == compile_runtime(twins[2][1]).strength
+    @test compile_runtime(ThinAcceleratingCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)).strength == s1
+    @test compile_runtime(ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 2)).strength == 2 * s1
+    # The voltage route stores its four inputs and never the reference object (API migration stage 6; until
+    # then it stored the derived triple and none of the inputs).
     for spec in (twins[2][1], twins[4][1], flat)
-        @test !any(k -> haskey(stored(spec), k), (:reference, :charge, :voltage, :e0, :mc2))
+        @test all(k -> haskey(stored(spec), k), (:charge, :voltage, :e0, :mc2)) && !haskey(stored(spec), :reference)
+        @test !any(k -> haskey(stored(spec), k), (:strength, :beta0, :gamma0))
     end
 
     # The voltage route's keywords without `voltage` are refused by name rather
@@ -26949,7 +26976,9 @@ end
     @test ltt.summary == (particles=8, live=6, dead=2, logged=2, folded=true, unattributed=0)
     @test lss.beam_1.aperture_names == ["COLL_A"] && lss.beam_1.aperture_counts == [2] &&
           lss.beam_1.particle_id == [1, 2] && lss.beam_1.aperture_s == [0.0]
-    @test Octopus.HDF5.h5open(f -> sort(String.(keys(f))), pss) == ["execution", "losses", "luminosity"]
+    # `/beam_references` holds one row per execute! and beam in every artifact since API
+    # migration stage 6 (ruling 41; only its RECEIPT is conditional on a movable reference).
+    @test Octopus.HDF5.h5open(f -> sort(String.(keys(f))), pss) == ["beam_references", "execution", "losses", "luminosity"]
     @test read(TaskOutput(pss))["losses"].beam_1.apertures == ["COLL_A"]
     @test read(TaskOutput(pss), :all).losses == lss
     # The receipts say what each line's compile bound, per beam, with the
@@ -40341,11 +40370,13 @@ end
     @test track(rf_expr) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
     @test track(ThinRFCavitySpec{Float32}(4.0e8; strength=@knob_expr(md2c_ring.v), beta0=b0, gamma0=g0)) ==
           track(ThinRFCavitySpec{Float32}(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    # The voltage route stores the knob expression as its `e0` input and the other inputs as given (API
+    # migration stage 6; until then it stored the trees of reference_beta_gamma and rf_strength); the
+    # compile derives the triple from the resolved input, equal to the literal call's below.
     rf_volt = ThinRFCavitySpec(4.0e8; voltage=12.0e6, e0=@knob_expr(md2c_ring.e0), mc2=Octopus.PMASS_EV)
-    g_str = "md2c_ring.e0 / $(repr(Octopus.PMASS_EV))"
-    @test string(getparam(rf_volt, :gamma0)) == g_str
-    @test string(getparam(rf_volt, :beta0)) == "sqrt(($g_str - 1.0) * ($g_str + 1.0)) / ($g_str)"
-    @test string(getparam(rf_volt, :strength)) == "1.2e7 / ((sqrt(($g_str - 1.0) * ($g_str + 1.0)) / ($g_str)) * md2c_ring.e0)"
+    @test getparam(rf_volt, :e0) == KnobRef(Symbol("md2c_ring.e0")) && getparam(rf_volt, :mc2) === Octopus.PMASS_EV &&
+          getparam(rf_volt, :voltage) === 12.0e6 && getparam(rf_volt, :charge) === 1 &&
+          !hasparam(rf_volt, :strength) && !hasparam(rf_volt, :beta0) && !hasparam(rf_volt, :gamma0)
     @test track(rf_volt) == track(ThinRFCavitySpec(4.0e8; voltage=12.0e6, e0=275.0e9, mc2=Octopus.PMASS_EV))
     @test track(rf_expr) != track(ThinRFCavitySpec(4.0e8; strength=1.1e-3, beta0=b0, gamma0=g0))
     @test track(ThinAcceleratingCavitySpec(4.0e8; strength=@knob_expr(md2c_ring.v), beta0=b0, gamma0=g0)) ==
@@ -40714,12 +40745,15 @@ end
     let m = msg(() -> run(saved(ReferenceParticle(:proton; E0=2.5e9))))
         @test occursin("is not the design reference saved for lattice \"mdc2m\"", m) && occursin("E0 = 2.5e9", m)
     end
-    # A machine that saves no design reference skips the check, as a lattice without a declared reference did: the
-    # cavity on another knob then runs (the stronger guard, every ring cavity on the ramp's knob, is a stage-6 row),
-    # and since the 3+4 pair's correction batch (amendment 27) it warns once per process that the check was skipped
-    # (pinned in beam_reference.jl's ramp testset; this `msg` captures no log).
+    # A machine that saves no design reference skips the check (and since the 3+4 pair's correction batch,
+    # amendment 27, warns once per process that it did; pinned in beam_reference.jl's ramp testset, this `msg`
+    # captures no log); the cavity on another knob is then refused by the stronger guard of API migration stage 6
+    # (ruling 37, amendment 26: every ring cavity's e0 reads the ramp's knob), naming both knobs. Until stage 6 it
+    # ran, "ACCEPTED", its normalisation on the other knob's energy while the reference moved.
     set_knob!("mdc2.E0", 2.5e9)      # the program's value for turn 0, whatever ran before
-    @test msg(() -> run(Machine(linem))) == "ACCEPTED"
+    let m = msg(() -> run(Machine(linem)))
+        @test occursin("does not depend on the ReferenceRamp's knob mdc2.E0", m) && occursin("mdc2other.E0", m)
+    end
     set_knob!("mdc2.E0", 2.5e9)
     # The continuation control: the matching saved reference passes, and a second window passes as well (the knob
     # now on the program's value for turn 1): the check compares records, never a program position.
@@ -40846,18 +40880,20 @@ end
     @test zmax < 1.0e-9 && dmax < 1.0e-9                          # target 3a: the consistency relation held exactly
     @test knob_value("mdc4.E0") == program[200]
     @test 1.0e-3 < nmax < 0.2                                     # the neighbour oscillates (eta C delta ~ 0.6 mm per turn), bounded
-    # The knob-dependent line recompiles once per step in one window: the
-    # program steps at every one of the window's 100 boundaries, and 99 of
-    # those steps are followed by a turn of this window (the first turn's
-    # compile is the window's prologue, keyed on the knob epoch; the last
-    # step's recompile falls to the next window).
+    # The knob-dependent line takes the PREPARED route (API migration stage 6, ruling 37): the cavity on the
+    # ramp's reference is prepared per turn from the program's record while the knob still moves per step, so
+    # the window's 100 steps recompile nothing (until stage 6 the whole line recompiled once per step: 99 of the
+    # 100 steps are followed by a turn of this window, the first turn's compile being the window's prologue and
+    # the last step's recompile falling to the next window).
     set_knob!("mdc4.E0", 2.5e9)
     auditw = ExecutionAudit()
     with_execution_audit(auditw) do
         execute!(TrackingTask(line; policy=cpu), Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=100)
     end
-    @test only(filter(r -> r.consumer === :reference_ramp_recompiles, execution_receipts(auditw))).values.recompiles == 99
-    @test only(filter(r -> r.consumer === :reference_ramp, execution_receipts(auditw))).values.steps == 100
+    @test only(filter(r -> r.consumer === :reference_ramp_recompiles, execution_receipts(auditw))).values.recompiles == 0
+    let rr = only(filter(r -> r.consumer === :reference_ramp, execution_receipts(auditw))).values
+        @test rr.steps == 100 && rr.route === :prepared && rr.prepared_elements == 1
+    end
     @test knob_value("mdc4.E0") == program[101]
     if CUDA_TESTS_ACTIVE
         gpu = CUDAExecutionPolicy()

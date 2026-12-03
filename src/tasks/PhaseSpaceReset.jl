@@ -116,7 +116,7 @@ function _bind_phase_space_reset_window!(state::_PhaseSpaceResetState, task, fir
 end
 
 function _execute_tracking_segment_turn!(rep, segment::PhaseSpaceResetSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
+                                        stream=nothing, sink=nothing, reference=nothing)
     _synchronize_segment_stream(stream)
     state = segment.state
     operation = if state.snapshot === nothing

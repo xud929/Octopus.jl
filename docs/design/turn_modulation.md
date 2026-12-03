@@ -853,3 +853,28 @@ in `turn_modulation_record.md` (2026-10-15; stage 1 landed 2026-10-15 as
     whose §3c is the "design note §3c" that `src/elements/rf_cavity.jl` cites
     for why no kernel reads `ctx.turn` to encode a convention),
     `docs/design/testing_lanes.md` section 3 (the gates).
+
+## 12. Addendum (2026-12-02, API migration stage 6): the reference dependence as a wrapper field
+
+The owner's interface design
+([`api_reference_and_task_interfaces.md`](api_reference_and_task_interfaces.md),
+stage 6, rulings 36 and 37) extends the wrapper rather than adding one:
+`TurnModulated{E,R,D}` carries a fourth field, `dependence`, beside the noise
+container `rule`. It is `nothing` on every wrapper `compile_runtime` builds
+(D1 to D8 above are untouched: the same slots, RNG ids, draws and records),
+and the `isbits` payload `RFReferenceDependence` on a ring cavity when a
+`ReferenceRamp`'s line takes the PREPARED route (`_bind_reference_dependence`,
+src/tasks/ReferenceRamp.jl, the fourth bind step of the task compile): the
+cavity's stored physical inputs (`voltage`, `charge`, `mc2`), its harmonic
+number and the circumference the survey bound it against, and the program of
+a phase bound to a companion knob. The per-turn hook of such a window is
+`_prepare` (src/elements/turn_modulated.jl), `update` with the window's live
+reference: the nominal is rebuilt from the payload and the program's record
+for the turn FIRST (`_prepare_nominal`, the compile's own arithmetic), the
+noise rules then realise on that nominal, so nothing accumulates on the
+previous turn's realised element and a noise-free reference-dependent cavity
+is one wrapper with `rule === nothing` (the provenance, column and resolved-slot
+walks skip it: it has no slot). The recorder's nominal attributes stay the
+window-start nominals on a ramped line (ruling 42; the per-turn nominal series
+is an owner item in `docs/todo.md`). The device never sees the payload (D8
+holds: the launch drops the wrapper to `inner`).

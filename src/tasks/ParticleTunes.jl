@@ -251,7 +251,7 @@ function _initialize_particle_tune_binding!(binding, rep, policy, ctx, stream)
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ParticleTuneSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
+                                        stream=nothing, sink=nothing, reference=nothing)
     binding = segment.binding
     binding.op === nothing && _initialize_particle_tune_binding!(binding, rep, policy, ctx, stream)
     _track_admitted!(rep, (binding.op,), 1, policy, ctx; stream=stream)

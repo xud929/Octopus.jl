@@ -222,6 +222,42 @@ reference_beta_gamma(ref::ReferenceParticle) = (ref.beta0, ref.gamma0)
 reference_beta(ref::ReferenceParticle) = ref.beta0
 reference_gamma(ref::ReferenceParticle) = ref.gamma0
 
+"""
+    _SAME_REFERENCE_RTOL
+
+The relative bound within which two numeric references spelled through
+different energy keys are one physics: the four-key conversions (`E0`, `p0c`,
+`gamma0`, `brho`, through `_reference_derive`) round at most seventeen times
+on a round trip, each by half an ulp of the value, so two references that
+agree in `charge` and `mc2` and were derived from one energy differ in `E0`
+by at most `17 u` with `u = eps(Float64)`; the second-order terms are thirty
+orders below. Derived, not fitted; its measurement on the round trips is the
+suite's "Beam reference: one reference spelled through the four keys ..."
+(test/suite/beam_reference.jl). A runtime value since API migration stage 6
+(ruling 40), where `_same_reference` decides the ramp's entrance check and the
+executor's window transition.
+"""
+const _SAME_REFERENCE_RTOL = 17 * eps(Float64) / 2
+
+"""
+    _same_reference(a, b; rtol = _SAME_REFERENCE_RTOL) -> Bool
+
+`true` when `a` and `b` are numeric `ReferenceParticle`s of one physics: the
+same `charge` and `mc2`, exactly, and total energies `E0` within `rtol`
+relative (`abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)`). A knob-given
+reference is refused by name (resolve it first): its energy is an expression,
+not a value to compare. Test support through stage 5; the runtime consumers
+since stage 6 (ruling 17 and ruling 40) are the ramp's entrance check in
+`src/tasks/ReferenceRamp.jl` and the executor's transition, which leaves a
+beam's reference object alone when the window's boundary names the same
+physics.
+"""
+function _same_reference(a::ReferenceParticle, b::ReferenceParticle; rtol::Real=_SAME_REFERENCE_RTOL)
+    (a isa ReferenceParticle{Float64} && b isa ReferenceParticle{Float64}) || throw(ArgumentError(
+        "_same_reference compares numeric references; resolve a knob-given one first"))
+    return a.charge == b.charge && a.mc2 == b.mc2 && abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)
+end
+
 # Structural equality over the stored inputs: charge, mass, the typed key and
 # its value (a knob expression as a tree); the derived fields follow from them.
 Base.:(==)(a::ReferenceParticle, b::ReferenceParticle) =

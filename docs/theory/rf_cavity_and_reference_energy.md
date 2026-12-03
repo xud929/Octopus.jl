@@ -267,6 +267,22 @@ missing from this block until the 2026-08-05_b audit (U26-13). The explicit form
 refuses a `(β₀, γ₀)` pair that is not one particle — see the note on
 `reference_pair_residual` in §6a.
 
+> **Status, API migration stage 6 (2026-12-02; ruling 36 of
+> `docs/design/api_reference_and_task_interfaces.md`).** The reduction above
+> now happens at COMPILE, not at construction: the voltage route stores its
+> physical inputs as given (`voltage`, `e0`, `mc2`, `charge`; a knob-built
+> reference's `E0` as its expression) and `ThinRFCavity(spec)` derives
+> `strength` and `(β₀, γ₀)` from them by the same functions in the same order
+> and precision, so the compiled element is bit for bit the one the
+> construction fold stored before and the strength-built twin stores now. The
+> kick is unchanged; the element still holds dimensionless numbers only, and
+> §6a's principle (no second copy of the energy that could disagree with the
+> kick) holds because the strength is derived where it is used. `voltage`
+> alone is the physical-input form, whose reference is the executing beam's
+> current reference (or `compile_runtime(spec; reference = ...)`), refused by
+> name without either. The reference chain of §8 item 3 is validated on the
+> compiled cavities since then, so knob-built cavities compose.
+
 - **Body in `TIME_ENERGY`, conjugated by §2.2**, per Step 0 above.
 - **Two dimensionless numbers, not one**: a strength and $\beta_0$ (equivalently
   $\gamma_0$). An earlier draft said one; that is the ultrarelativistic
@@ -278,7 +294,10 @@ refuses a `(β₀, γ₀)` pair that is not one particle — see the note on
 - **The cavity does NOT carry a reference energy.** AT stores `Energy` on its
   cavity, but Octopus's own precedent is stronger and is the one to follow —
   see §6a. The spec takes a **normalized strength**, not a voltage plus an
-  energy.
+  energy (since API migration stage 6 the voltage route stores `voltage`,
+  `e0`, `mc2`, `charge` as inputs and the compile derives the normalized
+  strength from them; the runtime element is unchanged -- the status block of
+  §7 below).
 - **`harmon` needs the circumference**, since $f = h f_0$ and
   $f_0 = \beta_0 c / C$. The line knows $C$ — `total_length` already exists —
   which makes this the third real consumer of `BeamLine` after assemblies and

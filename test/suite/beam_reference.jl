@@ -109,9 +109,12 @@ _br_remedies(m) = occursin("reference = ReferenceParticle(...)", m) && occursin(
     b = Beam(_br_rep(8), CPUThreadsBackend; npart=8)
     B = typeof(b)
     @test ismutabletype(B) && B === Beam{CPUThreadsBackend,typeof(b.rep)}
-    @test fieldnames(Beam) == (:rep, :reference, :npart, :npart_given, :n_global, :reference_spelling)
+    # `construction_reference` since API migration stage 6 (ruling 38): the reference the beam was built on,
+    # constant; `reference` is the CURRENT one, moved by the executor's transition alone.
+    @test fieldnames(Beam) == (:rep, :reference, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling)
     @test propertynames(b) == fieldnames(Beam) && !hasproperty(b, :params) && !hasfield(B, :params)
-    @test all(f -> isconst(B, f), (:rep, :npart, :npart_given, :n_global, :reference_spelling)) && !isconst(B, :reference)
+    @test all(f -> isconst(B, f), (:rep, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling)) &&
+          !isconst(B, :reference)
     @test fieldtype(B, :npart) === Float64 && fieldtype(B, :reference) === Union{Nothing,ReferenceParticle{Float64}}
     @test length(Base.unwrap_unionall(Beam).parameters) == 2                # Beam{BTAG,REP}: BPAR is gone
     # The positional forms are gone: three parameters are Julia's own TypeError, and the record's two-parameter
@@ -638,9 +641,12 @@ end
     # One window from turn 0 (the knob on the program's first value), its logs and its outcome.
     window(task) = (set_knob!("br4r.E0", 2.5e9); Test.collect_test_logs(() -> _br_msg(() -> execute!(task, one(); turns=1))))
     refused_for(m, name) = occursin("is not the design reference saved for lattice \"$(name)\"", m)
-    # The review's scenario: the line's cavity on the OTHER knob, the machine saving that knob's reference.
+    # The review's scenario, in its stage-6 form: the line's cavity on the ramp's knob, the machine saving the
+    # OTHER knob's reference (until API migration stage 6 the cavity sat on the other knob; the stronger guard
+    # of ruling 37 now refuses that line before the design check has anything to skip, pinned below).
+    cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
     cav_o = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=other)
-    m1 = Machine(Lattice(BeamLine("BR4R", D, ring, cav_o, ramp); knob_root=(:br4r, :br4r_o));
+    m1 = Machine(Lattice(BeamLine("BR4R", D, ring, cav, ramp); knob_root=(:br4r, :br4r_o));
                  data=Dict(:design_references => Dict{Symbol,Any}(:BR4R => other)))
     # A, the control: the machine itself refuses, naming the entry and the knob it saves.
     logs, m = window(TrackingTask(m1[:BR4R]; machine=m1, policy=cpu))
@@ -676,7 +682,6 @@ end
     # window passes too (the check compares records, never a program position).
     logs, m = window(TrackingTask(m1[:BR4R]; machine=m1, policy=cpu))
     @test refused_for(m, "BR4R") && isempty(skipped(logs))
-    cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
     good = Machine(Lattice(BeamLine("BR4R_GOOD", D, ring, cav, ramp); knob_root=:br4r);
                    data=Dict(:design_references => Dict{Symbol,Any}(:BR4R_GOOD => ref)))
     task = TrackingTask(good[:BR4R_GOOD]; machine=good, policy=cpu)
@@ -684,9 +689,14 @@ end
     @test m == "ACCEPTED" && isempty(skipped(logs)) && knob_value("br4r.E0") == program[2]
     logs, m = Test.collect_test_logs(() -> _br_msg(() -> execute!(task, one(); turns=1)))
     @test m == "ACCEPTED" && isempty(skipped(logs)) && task.next_turn[] == 2
-    # A tuple task never had the check: it runs the review's line in silence, as before stage 4C.
-    logs, m = window(TrackingTask((D, ring, cav_o, ramp); policy=cpu))
+    # A tuple task never had the check: it runs the line in silence, as before stage 4C.
+    logs, m = window(TrackingTask((D, ring, cav, ramp); policy=cpu))
     @test m == "ACCEPTED" && isempty(skipped(logs))
+    # The stronger guard (API migration stage 6, ruling 37; amendment 26): the cavity on the OTHER knob is refused
+    # by name on a tuple task as on a lattice task, both knobs named, no warning (the refusal precedes the window).
+    logs, m = window(TrackingTask((D, ring, cav_o, ramp); policy=cpu))
+    @test occursin("does not depend on the ReferenceRamp's knob br4r.E0", m) && occursin("br4r_o.E0", m) &&
+          isempty(skipped(logs))
     # Two lattices, one saved reference each (the Machine docstring's EIC shape, electron and proton): the proton
     # ramp on the HSR selection compares HSR's entry and runs; on the ESR selection it compares ESR's own entry and
     # is refused naming it. Unfixed, the HSR selection was refused on ESR's entry.

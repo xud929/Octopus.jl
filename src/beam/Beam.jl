@@ -608,9 +608,20 @@ The runtime beam: the phase-space representation `rep` (this process's
 particles) on the execution backend `BTAG`, with ONE physical record (API
 migration stage 4, `docs/design/api_reference_and_task_interfaces.md`):
 
-- `reference`: the numeric [`ReferenceParticle`](@ref) of the beam -- the one
-  given as `reference = ...`, or the one the flat `charge`, `mc2` and `E0`
-  build -- or `nothing` for a coordinate-only beam;
+- `reference`: the beam's CURRENT numeric [`ReferenceParticle`](@ref) -- at
+  construction the one given as `reference = ...`, or the one the flat
+  `charge`, `mc2` and `E0` build -- or `nothing` for a coordinate-only beam.
+  Since API migration stage 6 (ruling 38) the executor alone moves it, through
+  `_transition_reference!`, at a completed window boundary of a ramped line
+  (the program's reference for the next turn) and after a single pass through
+  an accelerating line (the chain's exit reference), together with the
+  coordinates' normalization;
+- `construction_reference`: the reference the beam was built on, constant,
+  equal to `reference` at construction; the frozen energy every scale consumer
+  reads (`_beam_scalars`: the strong beams' derived kick scales and the
+  strong-strong collision scales keep the construction energy in the API-only
+  route, the owner's unchanged-results requirement; the `:strong_beam_scale`
+  receipt's `weak.E0_current` shows the current one beside it);
 - `npart`: the physical population the macroparticles stand for, `Float64` as
   given or the whole beam's macroparticle count, and `npart_given`, whether it
   was given;
@@ -623,9 +634,9 @@ migration stage 4, `docs/design/api_reference_and_task_interfaces.md`):
 
 The record is mutable so that the beam's reference can advance together with
 its coordinates' normalization at a completed boundary of an execution (stage
-6 of the migration); `rep`, `npart`, `npart_given`, `n_global` and
-`reference_spelling` are constant, and a bare `beam.reference = x` is refused
-by name. `beam.params`, the record's form before stage 4, is a deprecated
+6 of the migration); `rep`, `construction_reference`, `npart`, `npart_given`,
+`n_global` and `reference_spelling` are constant, and a bare
+`beam.reference = x` is refused by name. `beam.params`, the record's form before stage 4, is a deprecated
 view derived from these fields: a [`BeamParams`](@ref) in the coordinate type.
 Build a beam with `Beam(N, policy_or_backend, FloatT; ...)` (drawn), the
 no-count grid form, or `Beam(rep, backend; reference, npart)` over an
@@ -634,27 +645,68 @@ existing representation.
 mutable struct Beam{BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep}
     const rep::REP
     reference::Union{Nothing,ReferenceParticle{Float64}}
+    const construction_reference::Union{Nothing,ReferenceParticle{Float64}}
     const npart::Float64
     const npart_given::Bool
     const n_global::Int
     const reference_spelling::Symbol
     Beam{BTAG,REP}(::_BeamRecord, rep::REP, reference::Union{Nothing,ReferenceParticle{Float64}},
+                   construction::Union{Nothing,ReferenceParticle{Float64}},
                    npart::Float64, npart_given::Bool, n_global::Int,
                    reference_spelling::Symbol) where {BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep} =
-        new{BTAG,REP}(rep, reference, npart, npart_given, n_global, reference_spelling)
+        new{BTAG,REP}(rep, reference, construction, npart, npart_given, n_global, reference_spelling)
 end
 
 # The one funnel every Beam passes (API migration stage 4, plan 2.2): the
 # Gaussian, uniform and grid constructors, the adopting constructor and the
 # backend copy (the shard copy included). The spelling agrees with the
-# reference by construction; a disagreement is an internal error.
+# reference by construction; a disagreement is an internal error. A new beam's
+# construction reference IS its reference; the backend copy carries a moved
+# current reference beside the construction one (the eight-argument form).
 function _beam_record(::Type{BTAG}, rep::Phase6DRep, reference::Union{Nothing,ReferenceParticle{Float64}},
+                      npart::Float64, npart_given::Bool, n_global::Int,
+                      spelling::Symbol) where {BTAG<:AbstractExecutionBackend}
+    return _beam_record(BTAG, rep, reference, reference, npart, npart_given, n_global, spelling)
+end
+function _beam_record(::Type{BTAG}, rep::Phase6DRep, reference::Union{Nothing,ReferenceParticle{Float64}},
+                      construction::Union{Nothing,ReferenceParticle{Float64}},
                       npart::Float64, npart_given::Bool, n_global::Int,
                       spelling::Symbol) where {BTAG<:AbstractExecutionBackend}
     (spelling in (:reference, :flat, :none) && (spelling === :none) == (reference === nothing)) ||
         throw(ArgumentError("Beam: the reference spelling $(repr(spelling)) disagrees with the reference " *
                             "$(repr(reference)) (an internal error)"))
-    return Beam{BTAG,typeof(rep)}(_BeamRecord(), rep, reference, npart, npart_given, n_global, spelling)
+    (construction === nothing) == (reference === nothing) ||
+        throw(ArgumentError("Beam: the construction reference $(repr(construction)) and the current reference " *
+                            "$(repr(reference)) must both be present or both absent (an internal error)"))
+    return Beam{BTAG,typeof(rep)}(_BeamRecord(), rep, reference, construction, npart, npart_given, n_global, spelling)
+end
+
+"""
+    _transition_reference!(beam::Beam, ref::ReferenceParticle{Float64}) -> beam
+
+The executor's transition of the beam's CURRENT reference (API migration stage
+6, ruling 38): the one writer of `beam.reference`, called at a completed window
+boundary of a ramped line (the program's reference for the next turn) and
+after a single pass through an accelerating line (the chain's exit reference),
+after the coordinates' normalization moved with it. `construction_reference`
+and every scale consumer's scalars (`_beam_scalars`) are untouched. Refused by
+name: a knob-given reference (the record is numeric; the executor resolves the
+knob), a coordinate-only beam (nothing to move), another species (`charge` or
+`mc2` differs: a transition moves the energy only).
+"""
+function _transition_reference!(beam::Beam, ref::ReferenceParticle)
+    ref isa ReferenceParticle{Float64} || throw(ArgumentError(
+        "the executor's reference transition takes a numeric ReferenceParticle; got the knob-given $(ref): " *
+        "resolve it to the knob's value first"))
+    current = beam.reference
+    current === nothing && throw(ArgumentError(
+        "the beam has no reference to move (a coordinate-only beam, Beam(rep, backend) with no reference): the " *
+        "executor's reference transition applies to a beam built on a reference"))
+    (current.charge == ref.charge && current.mc2 == ref.mc2) || throw(ArgumentError(
+        "the executor's reference transition changes the energy of ONE species; the beam's reference is charge " *
+        "$(current.charge), mc2 $(current.mc2) eV, the new one charge $(ref.charge), mc2 $(ref.mc2) eV"))
+    setfield!(beam, :reference, ref)
+    return beam
 end
 
 # `beam.params` is the deprecated derived view (API migration stage 4, ruling
@@ -668,12 +720,14 @@ function _beam_params_view(beam::Beam)
     return _beam_scalars(beam)
 end
 # A bare assignment of the reference is refused by name: the reference changes
-# only together with the coordinates' normalization (stage 6), and nothing in
-# stage 4 changes it. The constant fields refuse assignment themselves.
+# only together with the coordinates' normalization, through the executor's
+# transition (`_transition_reference!`, stage 6). The constant fields refuse
+# assignment themselves.
 function Base.setproperty!(beam::Beam, s::Symbol, x)
     s === :reference && throw(ArgumentError(
-        "a Beam's reference changes only together with its coordinates' normalization, at a completed " *
-        "boundary of an execution (API migration stage 6, docs/design/api_reference_and_task_interfaces.md), " *
+        "a Beam's reference changes only together with its coordinates' normalization, through the executor's " *
+        "transition at a completed boundary of an execution (API migration stage 6, " *
+        "docs/design/api_reference_and_task_interfaces.md: a ramped line's program, an accelerating line's exit), " *
         "so `beam.reference = ...` is refused; to track another species or energy, construct another Beam " *
         "(Beam(N, policy, T; reference = ...), or Beam(rep, backend; reference = ...) over these coordinates)"))
     return setfield!(beam, s, x)
@@ -693,9 +747,14 @@ end
 # factors as `Float64(T(x))` (the Float32 witness of
 # test/suite/beam_reference.jl pins the difference from reading
 # `reference.E0` directly). An isbits value: nothing stored, nothing allocated.
+# The reference read is the CONSTRUCTION reference (API migration stage 6,
+# ruling 38): the executor moves `reference` at a ramp's window boundary and
+# after an accelerating pass, and every scale consumer keeps the frozen energy
+# of the API-only route (the owner's unchanged-results requirement; the live
+# energy is a separate, measured decision, docs/todo.md).
 function _beam_scalars(beam::Beam)
     T = eltype(beam.rep.x)
-    r = beam.reference
+    r = beam.construction_reference
     r === nothing && return BeamParams{T}(zero(T), zero(T), zero(T), zero(T), T(beam.npart))
     return BeamParams{T}(T(r.charge), T(r.mc2), T(r.E0), T(r.r0), T(beam.npart))
 end
@@ -719,8 +778,8 @@ end
 # `Beam(rep, backend; reference, npart)`, which takes its physics as keywords.
 function _beam_with_rep(beam::Beam, rep::Phase6DRep, ::Type{BTAG}) where {BTAG<:AbstractExecutionBackend}
     _check_rep_backend(rep, BTAG, "the beam's backend copy")
-    return _beam_record(BTAG, rep, beam.reference, beam.npart, beam.npart_given, beam.n_global,
-                        beam.reference_spelling)
+    return _beam_record(BTAG, rep, beam.reference, beam.construction_reference, beam.npart, beam.npart_given,
+                        beam.n_global, beam.reference_spelling)
 end
 
 """

@@ -1399,12 +1399,24 @@ function _realize_draws end
 """
     TurnModulated(base, rule)
     TurnModulated(base, inner, rule)
+    TurnModulated(base, inner, rule, dependence)
 
 An element whose parameters change from turn to turn inside one tracking run.
 `base` is the nominal element, untouched after compile; `inner` is the
 REALISED element for the turn being tracked, which every tracking forward
 reads; `rule` produces `inner` from `base` and the `TrackingContext` through
-`realize`. The two-argument form starts with `inner === base`, so until the
+`realize`; `dependence` is the element's REFERENCE DEPENDENCE (API migration
+stage 6, rulings 36 and 37 of docs/design/api_reference_and_task_interfaces.md):
+`nothing` on every wrapper the compile builds, and the `isbits` payload a
+`ReferenceRamp`'s prepared route binds (`RFReferenceDependence` on a ring
+cavity, src/elements/rf_cavity.jl; the bind step `_bind_reference_dependence`
+in src/tasks/Tasks.jl) so the per-turn `_prepare` rebuilds the nominal from
+the window's live reference BEFORE the noise rules realise on top of it. The
+dependence sits on the wrapper, never inside a rule container, so the noise
+slots, their RNG ids and the recorded draws are the unramped element's; a
+reference-dependent cavity without noise is ONE wrapper with `rule ===
+nothing` (never a static element wrapped for nothing, never two wrappers).
+The two-argument form starts with `inner === base`, so until the
 first `update` -- and forever on the contextless `track!` path, where no
 update runs -- the wrapper tracks the nominal element (design decision D5).
 It is also where the container's slot declaration is validated, once per
@@ -1422,14 +1434,16 @@ may hold host data (a `TurnTable`), so the wrapper is not necessarily isbits
 and never reaches a kernel: the device conversion in `src/track/phase6d_track.jl`
 drops it to `inner` at launch (design decision D8).
 """
-struct TurnModulated{E,R} <: AbstractTrackOp
+struct TurnModulated{E,R,D} <: AbstractTrackOp
     base::E
     inner::E
     rule::R
+    dependence::D
 end
+TurnModulated(base, inner, rule) = TurnModulated(base, inner, rule, nothing)
 function TurnModulated(base, rule)
     _check_slot_rules(rule)
-    return TurnModulated(base, base, rule)
+    return TurnModulated(base, base, rule, nothing)
 end
 
 # The wrapper's NOMINAL element decides the beam element type it requires
@@ -1505,14 +1519,18 @@ recorder's, `TurnModulationRecorder` in `src/tasks/RunArtifact.jl`.
 """
 update(elem, ctx::TrackingContext, sink) = elem
 
-function update(w::TurnModulated{E,R}, ctx::TrackingContext, sink) where {E,R}
+function update(w::TurnModulated{E,R,D}, ctx::TrackingContext, sink) where {E,R,D}
     inner, rule, draws = _realize_draws(w.rule, w.base, ctx)
     _record_turn_draws!(sink, draws)
     # The explicit type parameters are the type-preservation assertion: a
     # realised element or successor rule of another type is a conversion error
     # here, not a tuple of a new type in the kernel.
-    return TurnModulated{E,R}(w.base, inner, rule)
+    return TurnModulated{E,R,D}(w.base, inner, rule, w.dependence)
 end
+# A reference-dependent wrapper without a noise container (stage 6) has
+# nothing to realise: the plain hook keeps the element it tracks (`base` out
+# of the compile, the last prepared nominal inside a prepared window).
+update(w::TurnModulated{E,Nothing}, ctx::TrackingContext, sink) where {E} = w
 # The frame wrappers rebuild themselves around the updated element they hold,
 # carrying their own frame data unchanged; the kept-whole sub-line rebuilds its
 # op tuple through `update_line`, so nesting depth does not matter.
@@ -1586,6 +1604,95 @@ end
 @inline _update_entry(e::Tuple, ctx::TrackingContext, sink) = update_line(e, ctx, sink)
 @inline _update_entry(e, ctx::TrackingContext, sink) = update(e, ctx, sink)
 
+# ---------------------------------------------------------------------------
+# The reference-aware preparation (API migration stage 6, ruling 37): the
+# per-turn hook of a window whose reference moves, the `ReferenceRamp`'s
+# prepared route. `_prepare` is `update` with the window's LIVE reference
+# handed to every element -- the program's numeric record for the turn,
+# `_ramp_reference_at` (src/tasks/ReferenceRamp.jl) -- so an element without
+# a reference dependence is updated exactly as before, and a `TurnModulated`
+# carrying one rebuilds its NOMINAL from the reference first and realises the
+# noise on top of THAT nominal: the draws, the RNG ids, the slots and the
+# absolute turns are the unramped element's, one realisation per occurrence,
+# and nothing accumulates on the previous turn's realised element (the
+# design's "prepare deterministic nominal parameters and the design reference
+# transition before applying the existing noise offsets"). The frame wrappers
+# and the kept-whole sub-line descend and rebuild themselves as `update` does.
+# `_prepare_line` is `update_line` with the reference: the same literal-index
+# unroll, the same host-bounded twin above `_HOST_FUSION_LIMIT`. A ramp
+# excludes an accelerating cavity (ruling 39), so within one turn the live
+# reference is one record for the whole line and the fold is a map; the
+# ordered walk through an accelerating chain is compiled once by
+# `_bind_accelerating_chain` (src/tasks/Tasks.jl).
+# ---------------------------------------------------------------------------
+
+"""
+    _prepare(elem, ctx::TrackingContext, sink, ref) -> elem′
+
+The recording hook `update(elem, ctx, sink)` for the turn `ctx.turn` at the
+live reference `ref` (a numeric `ReferenceParticle{Float64}`): the element
+itself updated for every element without a reference dependence; a
+`TurnModulated` whose `dependence` is a payload rebuilds its nominal through
+`_prepare_nominal(base, dependence, ref, turn)` and realises its noise rules
+on that nominal (`_realize_draws`, the draws handed to `sink` as `update`
+hands them); a wrapper without a rule (`rule === nothing`) tracks the prepared
+nominal itself. Same concrete type in and out, as `update`.
+"""
+_prepare(elem, ctx::TrackingContext, sink, ref) = update(elem, ctx, sink)
+function _prepare(w::TurnModulated{E,R,D}, ctx::TrackingContext, sink, ref) where {E,R,D}
+    nominal = _prepare_nominal(w.base, w.dependence, ref, ctx.turn)
+    inner, rule, draws = _realize_draws(w.rule, nominal, ctx)
+    _record_turn_draws!(sink, draws)
+    return TurnModulated{E,R,D}(w.base, inner, rule, w.dependence)
+end
+_prepare(w::TurnModulated{E,Nothing,D}, ctx::TrackingContext, sink, ref) where {E,D} =
+    TurnModulated{E,Nothing,D}(w.base, _prepare_nominal(w.base, w.dependence, ref, ctx.turn), nothing, w.dependence)
+_prepare(elem::MisalignedElement, ctx::TrackingContext, sink, ref) =
+    MisalignedElement(_prepare(elem.inner, ctx, sink, ref), elem.qin, elem.oin, elem.qout, elem.oout)
+_prepare(elem::RefTilted, ctx::TrackingContext, sink, ref) =
+    RefTilted(_prepare(elem.inner, ctx, sink, ref), elem.c, elem.s)
+_prepare(elem::CompositeLine, ctx::TrackingContext, sink, ref) =
+    CompositeLine(_prepare_line(elem.ops, ctx, sink, ref))
+
+"""
+    _prepare_nominal(base, dependence, ref, turn) -> base′
+
+The nominal element of turn `turn` at the live reference `ref`: `base` itself
+without a dependence (`nothing`, every wrapper the compile builds); the kinds
+that declare a payload add a method (`ThinRFCavity` with
+`RFReferenceDependence`, src/elements/rf_cavity.jl), deriving the nominal from
+the payload's physical inputs and `ref` by the compile's own arithmetic, never
+by rescaling the previous nominal.
+"""
+_prepare_nominal(base, ::Nothing, ref, turn) = base
+
+"""
+    _prepare_line(line::Tuple, ctx::TrackingContext, sink, ref) -> line′
+
+`_prepare` applied to every element of a runtime line tuple, nested tuples
+included: `update_line` with the live reference, the same unroll and the same
+zero-allocation shape (the suite pins both on the prepared route).
+"""
+@inline _prepare_line(line::Tuple, ctx::TrackingContext, sink, ref) = _prepare_line_unrolled(line, ctx, sink, ref)
+
+Base.@nospecializeinfer function _prepare_line_host(@nospecialize(line::Tuple), ctx::TrackingContext, sink, ref)
+    values = Vector{Any}(undef, length(line))
+    for i in 1:length(line)
+        values[i] = _prepare_entry(getfield(line, i), ctx, sink, ref)
+    end
+    return Tuple(values)
+end
+Base.@nospecializeinfer _prepare_line(@nospecialize(line::_LongHostTuple), ctx::TrackingContext, sink, ref) =
+    _prepare_line_host(line, ctx, sink, ref)
+
+@inline @generated function _prepare_line_unrolled(line::Tuple, ctx::TrackingContext, sink, ref)
+    length(line.parameters) > _HOST_FUSION_LIMIT && return :(_prepare_line_host(line, ctx, sink, ref))
+    entries = [:(_prepare_entry(line[$i], ctx, sink, ref)) for i in 1:length(line.parameters)]
+    return :(($(entries...),))
+end
+@inline _prepare_entry(e::Tuple, ctx::TrackingContext, sink, ref) = _prepare_line(e, ctx, sink, ref)
+@inline _prepare_entry(e, ctx::TrackingContext, sink, ref) = _prepare(e, ctx, sink, ref)
+
 """
     _foreach_unrolled(f, entries::Tuple) -> nothing
 
@@ -1644,6 +1751,7 @@ _check_turn_window(elems::Tuple, first_turn::Int64, nturns::Int) =
 # container's `_slot_rules`, which names the element and slot in `where`
 # ("ThinCrabCavity phase_noise[i]", "ThinRFCavity strength_noise").
 _check_turn_window(w::TurnModulated, first_turn::Int64, nturns::Int) =
+    w.rule === nothing ? nothing :    # a reference-dependent wrapper without noise (stage 6) has no slot to check
     _check_container_window(w.rule, first_turn, nturns, string(nameof(typeof(w.base))))
 _check_turn_window(elem::Union{MisalignedElement,RefTilted}, first_turn::Int64, nturns::Int) =
     _check_turn_window(elem.inner, first_turn, nturns)
@@ -1683,6 +1791,7 @@ Empty when nothing drifted. `execute!` calls it with the seed in force
 function _resolved_seed_drift(elems, seed::UInt64)
     drifted = NamedTuple[]
     _each_modulated(elems) do w
+        w.rule === nothing && return nothing
         element = string(nameof(typeof(w.base)))
         for (label, rule) in _slot_rules(w.rule)
             rule isa TurnTable || continue
@@ -1711,6 +1820,7 @@ index by index with the spec-side `_modulated_spec_owners`.
 function _resolved_table_slots(elems)
     out = NamedTuple[]
     _each_modulated(elems) do w
+        w.rule === nothing && return nothing
         slots = NamedTuple[]
         for (k, (label, rule)) in enumerate(_slot_rules(w.rule))
             rule isa TurnTable || continue
@@ -1910,9 +2020,12 @@ element-specific rule container contributes its slots through
 _turn_modulation_provenance!(out::Vector, elem) = out
 _turn_modulation_provenance!(out::Vector, elems::Tuple) =
     (_foreach_unrolled(e -> _turn_modulation_provenance!(out, e), elems); out)
+# A wrapper whose `rule` is `nothing` (a reference-dependent cavity without
+# noise, stage 6) has no slot and is not a modulated element of the record:
+# the provenance, the columns and the two resolved-slot walks skip it alike.
 _turn_modulation_provenance!(out::Vector, w::TurnModulated) =
-    (push!(out, (element = string(nameof(typeof(w.inner))),
-                 slots = _turn_modulation_slots(w.rule))); out)
+    (w.rule === nothing || push!(out, (element = string(nameof(typeof(w.inner))),
+                                       slots = _turn_modulation_slots(w.rule))); out)
 _turn_modulation_provenance!(out::Vector, elem::Union{MisalignedElement,RefTilted}) =
     _turn_modulation_provenance!(out, elem.inner)
 _turn_modulation_provenance!(out::Vector, elem::CompositeLine) =
@@ -1940,6 +2053,7 @@ _turn_modulation_columns!(out::Vector, elem) = out
 _turn_modulation_columns!(out::Vector, elems::Tuple) =
     (_foreach_unrolled(e -> _turn_modulation_columns!(out, e), elems); out)
 function _turn_modulation_columns!(out::Vector, w::TurnModulated)
+    w.rule === nothing && return out
     slots = _slot_rules(w.rule)
     nominals = _slot_nominals(w.rule, w.base)
     length(nominals) == length(slots) || throw(ArgumentError(

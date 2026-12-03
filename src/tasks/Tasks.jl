@@ -1269,11 +1269,142 @@ same guard and refuse while execution is in progress.
 Returns `rep`.
 """
 execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
-    (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam)) do
+    (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam),
+                            _REFERENCE_CONTEXT => beam.reference,
+                            _EXECUTING_BEAMS => (beam,)) do
          execute!(task, beam.rep; turns=turns, start_turn=start_turn)
+         # The window completed (its turn stored): the beam's current reference follows the executor's
+         # transition (ruling 38), the one place it moves.
+         _transition_after_window!(task, beam)
      end; beam)
 # The method above is the one place a TrackingTask receives the Beam it tracks, the default route's
-# resolved beam and an explicit one alike (ruling 35).
+# resolved beam and an explicit one alike (ruling 35). It puts the beam's factors, its reference and the
+# beam itself in scope for the line's compile and the artifact: the physical-input cavities compile
+# against the executing beam's reference (`_REFERENCE_CONTEXT`, API migration stage 6, ruling 42), the
+# `/beam_references` rows read `_EXECUTING_BEAMS`.
+
+"""
+    _window_exit_reference(task::TrackingTask, beam::Beam, next_turn) -> ReferenceParticle{Float64} or nothing
+
+The reference a completed window leaves the beam's coordinates normalized to
+(API migration stage 6, ruling 38), or `nothing` when the window moved nothing:
+under a `ReferenceRamp` the program's reference for `next_turn` (the knob's
+value in the reference's own key, the record built as the knob-built
+reference's derivation evaluates it, so a cavity prepared from it is the
+knob-built cavity bit for bit); after the single pass of an accelerating line
+the chain's exit reference (the last accelerating cavity's exit gamma from the
+compiled values in `Float64`, as the chain validator derives it, times the
+beam's rest energy); a coordinate-only beam, or a task that has not compiled,
+moves nothing.
+"""
+function _window_exit_reference(task::TrackingTask, beam::Beam, next_turn::Integer)
+    current = beam.reference
+    current === nothing && return nothing
+    cached = task.runtime_entries_cache[]
+    cached === nothing && return nothing
+    entries = cached[1]
+    ramp = _reference_ramp_of(entries)
+    ramp === nothing || return _ramp_reference_at(ramp, next_turn)
+    task.has_accelerating_cavity || return nothing
+    return _accelerating_exit_reference(entries, current)
+end
+
+"""
+    _accelerating_exit_reference(entries_or_ops, current) -> ReferenceParticle{Float64} or nothing
+
+The exit reference of a line's accelerating chain for a beam whose current
+reference is `current`: the last accelerating cavity's exit gamma, derived in
+`Float64` from the compiled entry values (`_accelerating_exit_pair`, the chain
+validator's arithmetic), times the beam's `mc2`; `nothing` without an
+accelerating cavity. Walks compiled entries or a tuple of ops through the
+wrappers (`_collect_compiled_cavities!`).
+"""
+function _accelerating_exit_reference(entries::Tuple, current::ReferenceParticle{Float64})
+    compiled = Any[]
+    _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
+    gamma = nothing
+    for op in compiled
+        op isa ThinAcceleratingCavity || continue
+        _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0), Float64(op.gamma0))
+        gamma = g1
+    end
+    gamma === nothing && return nothing
+    return ReferenceParticle(; charge=current.charge, mc2=current.mc2, E0=gamma * current.mc2)
+end
+
+# The transition after a completed window (ruling 38): the window's exit reference, applied when it names
+# other physics than the beam's current reference (`_same_reference`: a flat program's boundary or an
+# unmoved reference keeps the beam's own object).
+function _transition_after_window!(task::TrackingTask, beam::Beam)
+    target = _window_exit_reference(task, beam, task.next_turn[])
+    (target === nothing || _same_reference(beam.reference, target)) && return nothing
+    _transition_reference!(beam, target)
+    return nothing
+end
+
+# The executing beam of slot `which` (`_EXECUTING_BEAMS`), or `nothing` under a bare representation.
+function _executing_beam(which::Integer)
+    beams = _EXECUTING_BEAMS[]
+    (beams === nothing || which > length(beams)) && return nothing
+    return beams[which]
+end
+
+# The source of a window's reference motion for the `/beam_references` row and the receipt: a
+# `ReferenceRamp` ("ramp"), an accelerating line ("accelerating"), else the fixed reference ("beam").
+_reference_source(task::TrackingTask, ramp) =
+    ramp !== nothing ? :ramp : task.has_accelerating_cavity ? :accelerating : :beam
+
+"""
+    _saved_design_reference(machine, lattice) -> ReferenceParticle or nothing
+
+The design reference a machine saves for a lattice (`data[:design_references]`,
+the entry under the lattice's name, or a bare reference that applies to every
+lattice; amendments 26 and 27 of the API migration design note), for the
+`/beam_references` row's `design` columns; `nothing` without a machine, a
+lattice, or an entry.
+"""
+function _saved_design_reference(machine, lattice)
+    (machine === nothing || lattice === nothing) && return nothing
+    data = machine.data
+    haskey(data, :design_references) || return nothing
+    saved = data[:design_references]
+    saved isa ReferenceParticle && return saved
+    saved isa Union{AbstractDict,NamedTuple} || return nothing
+    name = _lattice_name(lattice)
+    for (key, ref) in pairs(saved)
+        string(key) == name && ref isa ReferenceParticle && return ref
+    end
+    return nothing
+end
+
+# One `/beam_references` row for beam `which` of an execute! (ruling 41): the window-start references and
+# the design reference; `current = initial` until the success path completes the row.
+function _beam_reference_row(beam, which::Integer, source::Symbol, design)
+    initial = beam === nothing ? nothing : beam.reference
+    return (beam=which, source=initial === nothing ? "none" : String(source), design=design,
+            initial=initial, current=initial, construction=beam === nothing ? nothing : beam.construction_reference)
+end
+
+# The success path's outcome of a TrackingTask window: the row completed with the exit reference and the
+# receipt recorded when the reference can move.
+function _record_beam_reference_outcome!(task::TrackingTask, runtime_entries, policy, next_turn::Integer)
+    beam = _executing_beam(1)
+    ramp = _reference_ramp_of(runtime_entries)
+    current = beam === nothing ? nothing : beam.reference
+    moved = beam === nothing ? nothing : _window_exit_reference(task, beam, next_turn)
+    exit = moved === nothing ? current : moved
+    art = task.artifact
+    art === nothing || _ra_complete_beam_references!(art, [(1, exit)])
+    (ramp !== nothing || task.has_accelerating_cavity) || return nothing
+    design = _saved_design_reference(task.machine, task.source_lattice)
+    _record_execution!(:beam_references, backend_type(policy),
+        (slot=art === nothing ? 0 : art.execution_slot, beam=1,
+         source=current === nothing ? :none : _reference_source(task, ramp),
+         design=_ra_reference_receipt(design), initial=_ra_reference_receipt(current),
+         current=_ra_reference_receipt(exit),
+         construction=_ra_reference_receipt(beam === nothing ? nothing : beam.construction_reference)))
+    return nothing
+end
 
 execute!(task::TrackingTask; turns::Integer=1, start_turn=nothing) =
     execute!(task, nothing; turns=turns, start_turn=start_turn)
@@ -1316,10 +1447,32 @@ phase 2), which the compile cache compares with `isequal`.
 """
 function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
     p = _beam_scalars(beam)
+    # `E0_current` (API migration stage 6, ruling 38): the beam's CURRENT reference energy, in the
+    # coordinate type as every factor, beside the construction energy `E0` the scales read; equal until
+    # the executor moves the reference. Left out of the compile key (`_scale_factor_key`).
+    current = beam.reference
+    T = eltype(beam.rep.x)
     return (charge=Float64(p.charge), r0=Float64(p.r0), mc2=Float64(p.mc2),
             E0=Float64(p.E0), npart=Float64(p.npart), npart_given=beam.npart_given,
-            reference_spelling=beam.reference_spelling, n_macro=beam.n_global, backend=BTAG)
+            reference_spelling=beam.reference_spelling, n_macro=beam.n_global, backend=BTAG,
+            E0_current=current === nothing ? Float64(p.E0) : Float64(T(current.E0)))
 end
+# The factors a compiled line is keyed on: everything the strong beams' derived scales read, which leaves
+# out `E0_current` (a moved reference alone recompiles nothing; the scales keep the construction energy).
+_scale_factor_key(f) = f === nothing ? nothing : Base.structdiff(f, NamedTuple{(:E0_current,)})
+
+"""
+    _EXECUTING_BEAMS
+
+The `Beam` objects an `execute!` is tracking, in slot order (one for a
+`TrackingTask`, two for a `StrongStrongTask`), or `nothing` outside an
+execution or under a bare representation: put in scope by the two places the
+executors receive their resolved beams (ruling 35), read by the run artifact's
+`/beam_references` rows and the `:beam_references` receipt (API migration stage
+6, ruling 41). The executor's reference transition itself acts on the objects
+directly, where it has them.
+"""
+const _EXECUTING_BEAMS = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     _begin_tracking_task_mutation!(task,
@@ -1607,6 +1760,11 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 # accounting goes into its /losses group (written just
                 # below), so the summary is "on file".
                 _report_losses(task, rep, summary, task.artifact !== nothing)
+                # The window's exit reference (ruling 38): what `execute!(task, beam)` moves the beam to
+                # once this returns, written as the `/beam_references` row's `current` and, when the
+                # reference can move (a ramp or an accelerating line), recorded as the `:beam_references`
+                # receipt; nothing is recorded for a fixed reference, so those records are unchanged.
+                _record_beam_reference_outcome!(task, runtime_entries, policy, next_turn)
                 if task.artifact !== nothing
                     # Success path: /losses is written under the replay rule
                     # from the cumulative record (`_ra_write_losses!`: a
@@ -1882,7 +2040,8 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
         _record_execution!(:strong_beam_scale, backend_type(policy),
             (elements=cached[8],
              weak=f === nothing ? nothing :
-                  (charge=f.charge, r0=f.r0, mc2=f.mc2, E0=f.E0, npart=f.npart, npart_given=f.npart_given),
+                  (charge=f.charge, r0=f.r0, mc2=f.mc2, E0=f.E0, npart=f.npart, npart_given=f.npart_given,
+                   E0_current=get(f, :E0_current, f.E0)),
              n_macro=f === nothing ? nothing : f.n_macro))
     end
     return nothing
@@ -1999,6 +2158,11 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                               aperture_names=record === nothing ? String[] : aperture_names(record),
                               task_kind=string(nameof(typeof(task))),
                               machine=task.machine, machine_cache=task.machine_snapshot_cache)
+        # The window's `/beam_references` row (API migration stage 6, ruling 41): the executing beam's
+        # references as the window starts, the design reference the task's machine saves for its lattice,
+        # and the source of the reference's motion; completed by the success path.
+        _ra_write_beam_references!(art, [_beam_reference_row(_executing_beam(1), 1, _reference_source(task, ramp),
+                                                             _saved_design_reference(task.machine, task.source_lattice))])
     end
     _bind_phase_space_reset_window!(reset_state, task, first_turn, turns)
     Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => art,
@@ -2110,20 +2274,40 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         live_hooks = hook_entries
         live_beams = strong_beams
         recompiles = 0
+        # The ramp's route (API migration stage 6, ruling 37; `_preparation`,
+        # decided once per compile). On the PREPARED route the knob still moves
+        # per step, but the line is not recompiled for it: each turn's plan
+        # receives the program's record for the turn (`_ramp_reference_at`)
+        # and the prepared cavities rebuild their nominal from it, so the stale
+        # test becomes "the knob epoch moved by something other than the
+        # ramp's own assignments" -- `settled_epoch` is read right after the
+        # turn's plan ran (the ramp fired last) and compared at the next turn's
+        # top, so a user hook moving a knob still recompiles and an undisturbed
+        # window counts 0. The RECOMPILE route keeps today's per-step
+        # recompile, bit for bit.
+        # (`_prepared_fold`: the fold is entered only when a cavity was
+        # rewrapped; a knob-independent line on the prepared route keeps the
+        # plain hook and today's per-turn cost.)
+        prepared = ramp !== nothing && _prepared_fold(task)
+        settled_epoch = knob_epoch()
         for offset in 0:(turns - 1)
             turn = first_turn + offset
             _turn_t0 = _record_turns ? time_ns() : UInt64(0)
             ctx = with_turn(base_ctx, turn)
             run_actions!(task.actions, ctx, rep)
-            if ramp !== nothing && _runtime_entries_stale(task)
+            if ramp !== nothing && (prepared ? _prepared_entries_stale(task, settled_epoch) :
+                                               _runtime_entries_stale(task))
                 # One Ref read per turn; the recompile only when an epoch moved
-                # (the ramp's step at the end of the previous turn). The compile
-                # cache empties the plan cache, so the plans are rebuilt below.
+                # (the ramp's step at the end of the previous turn on the
+                # recompile route, a foreign move on the prepared one). The
+                # compile cache empties the plan cache, so the plans are
+                # rebuilt below; the route is re-read with the compile.
                 live_entries = _runtime_entries(task, rep)
                 live_elems = _physics_line(live_entries)
                 live_hooks = _line_hook_entries(live_entries)
                 live_beams = art === nothing ? () : _strong_beams_of(live_elems)
                 recompiles += 1
+                prepared = _prepared_fold(task)
             end
             task_diagnostics = requires_elementwise_tracking(task.observers, ctx) ||
                                artifact_diagnostics
@@ -2145,8 +2329,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # when nothing but the luminosity flush persisted it anyway.
             art === nothing || (art.current_turn = Int64(turn))
             _tm_begin_turn!(_tm_sink)
-            _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink)
+            _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink,
+                                         reference=prepared ? _ramp_reference_at(ramp, turn) : nothing)
             _tm_end_turn!(_tm_sink, turn)
+            prepared && (settled_epoch = knob_epoch())
             run_observers!(task.observers, ctx, rep)
             if art !== nothing
                 for (i, elem) in enumerate(live_beams)
@@ -2440,15 +2626,23 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # when a knob moves (`experiences.md`).
     factors = _STRONG_BEAM_FACTORS[]
     scale_dependent = _has_derived_strong_beam(task.elements)
+    # The reference context (API migration stage 6, ruling 42): a line holding
+    # a physical-input cavity compiles its strength and reference pair from the
+    # executing beam's reference, so that reference is part of THAT line's
+    # compile key, as the strong-beam factors are, and of no other line's.
+    reference = _REFERENCE_CONTEXT[]
+    reference_dependent = _has_reference_context_cavity(task.elements)
     cached = task.runtime_entries_cache[]
     if cached !== nothing
-        entries, knob_dependent, kepoch, sepoch, crecord, _, cfactors, _ = cached
+        entries, knob_dependent, kepoch, sepoch, crecord, _, cfactors, _, creference = cached
         # Knob-dependent lines recompile when the knob epoch has moved, and any
         # line recompiles when a spec parameter was mutated in place
         # (post-construction knob binding), so both kinds of change reach this
         # task at its next execute!.
         ((!knob_dependent || kepoch == knob_epoch()) && sepoch == _spec_epoch() &&
-         crecord === record && (!scale_dependent || isequal(cfactors, factors))) &&
+         crecord === record &&
+         (!scale_dependent || isequal(_scale_factor_key(cfactors), _scale_factor_key(factors))) &&
+         (!reference_dependent || isequal(creference, reference))) &&
             return _checked_beam_eltype(entries, rep)
     end
     _check_description_boundaries(task.description_boundaries)
@@ -2468,6 +2662,14 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # through (`_bind_line_entries`; the strong-strong compile ran none of
     # them until the 2026-10-19 fix batch, unit R).
     entries, binding = _bind_line_entries(entries, task.elements, record)
+    # The ramp's route (API migration stage 6, ruling 37), decided ONCE per
+    # compile: a line whose only consumers of the ramp's knobs are ring
+    # cavities in a prepared shape takes the prepared route, its cavities
+    # rewrapped with their reference dependence; anything else keeps the
+    # whole-line recompile route. `preparation` travels with the entries for
+    # the loop and the `:reference_ramp` receipt (`_preparation`).
+    entries, preparation = _bind_reference_dependence(entries, task.elements, _reference_ramp_of(entries),
+                                                      binding.circumference)
     # Once per compilation, before any bind: one observer object placed twice
     # in the line is refused by its cause (F-89; the count moved here from the
     # per-execute! prepare walk, which the 2026-10-16 cost pin keeps
@@ -2476,7 +2678,8 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # The binding travels with the compiled entries, so the per-run receipt
     # (`:tracking_line_binding`, R2) reads what this compile bound.
     task.runtime_entries_cache[] =
-        (entries, _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales))
+        (entries, _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales),
+         reference, preparation)
     empty!(task.plan_cache)
     # Once per compilation, over the RESOLVED line: equal table digests across
     # modulated elements (a SpectralNoise beside its offline twin, one spec
@@ -2497,6 +2700,20 @@ beam's factors and `_runtime_entries` keys its cache on them. Mirrors
 """
 _has_derived_strong_beam(elements::Tuple) = any(_derives_strong_beam_scale, elements)
 _derives_strong_beam_scale(x) = false
+
+"""
+    _has_reference_context_cavity(elements) -> Bool
+
+Whether the line holds a physical-input cavity (`_takes_reference_context`:
+`voltage` alone, API migration stage 6), so that the compiled line depends on
+the reference in scope and the compile caches key on it. Mirrors
+`_has_derived_strong_beam`: entries, nested lines kept whole, bare specs.
+"""
+_has_reference_context_cavity(elements::Union{Tuple,AbstractVector}) = any(_takes_reference_context_entry, elements)
+_takes_reference_context_entry(x) = false
+_takes_reference_context_entry(spec::ElementSpec) = _takes_reference_context(spec)
+_takes_reference_context_entry(line::ElementSpec{:line}) = any(_takes_reference_context_entry, line_entries(line))
+_takes_reference_context_entry(entry::LineEntry) = _takes_reference_context_entry(_effective_spec(entry))
 _derives_strong_beam_scale(entry::LineEntry) =
     _derives_strong_beam_scale(getfield(entry, :spec)) ||
     any(k -> k === :charge || k === :npart, keys(getfield(entry, :overrides)))
@@ -2524,7 +2741,7 @@ scope is refused by name.
 """
 const _STRONG_BEAM_PROBE_FACTORS = (charge=1.0, r0=RE * ME0 / PMASS_EV, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11,
                                     npart_given=true, reference_spelling=:reference, n_macro=1,
-                                    backend=CPUThreadsBackend)
+                                    backend=CPUThreadsBackend, E0_current=275.0e9)
 
 # The probes' entry for the strong beams: a spec in the physics form compiles
 # under the fixed probe factors, every other spec as every kind does.
@@ -2696,7 +2913,8 @@ line is that line's own (its collision markers have no length).
 function _bind_line_entries(entries::Tuple, elements, record)
     entries = _bind_apertures(entries, record)
     entries, survey = _bind_survey(entries, elements)
-    _validate_reference_chain(elements)
+    entries = _bind_accelerating_chain(entries, elements, survey.circumference)
+    _validate_reference_chain(entries, elements)
     binding = (apertures=length(_aperture_specs(_element_tuple(elements))),
                loss_record=record !== nothing,
                loss_rows=record !== nothing && record.slots !== nothing,
@@ -2776,7 +2994,7 @@ _aperture_rebind(op::RefTilted, record, id) =
     RefTilted(_aperture_rebind(op.inner, record, id), op.c, op.s)
 function _aperture_rebind(op::TurnModulated, record, id)
     base = _aperture_rebind(op.base, record, id)
-    return TurnModulated(base, base, op.rule)
+    return TurnModulated(base, base, op.rule, op.dependence)
 end
 
 """
@@ -2897,7 +3115,88 @@ _survey_rebind(op::RefTilted, kicks, ds, ents, total, id, acc_id) =
 # NEXT cavity's `ds` (2026-10-13 neighbour audit, U2-1).
 function _survey_rebind(op::TurnModulated, kicks, ds, ents, total, id, acc_id)
     base = _survey_rebind(op.base, kicks, ds, ents, total, id, acc_id)
-    return TurnModulated(base, base, op.rule)
+    return TurnModulated(base, base, op.rule, op.dependence)
+end
+
+"""
+    _bind_accelerating_chain(entries::Tuple, elements, circumference) -> entries
+
+The ordered reference walk of a single-pass line, compiled ONCE (API migration
+stage 6; the design's "a downstream operation uses the preceding exit
+reference"): a physical-input ring cavity (`voltage` alone, compiled from the
+reference in scope -- the executing beam's ENTRY reference) that sits
+downstream of an accelerating cavity is re-prepared from the chain's local
+reference there, the last accelerating cavity's exit derived in `Float64` from
+the compiled values as the chain validator and the executor's transition
+derive it (`_accelerating_exit_pair`, `E0 = gamma1 mc2` under the beam's
+species), through the cavity's own `_prepare_nominal`
+(src/elements/rf_cavity.jl), so its strength and reference pair are the local
+reference's and the chain validator that follows sees a composed chain. A
+line without an accelerating cavity, or without a physical-input cavity after
+one, returns unchanged (the common case costs the spec walk). Knob-built and
+strength-built cavities declare their own reference and are validated, never
+rewritten. Both task kinds compile through here (`_bind_line_entries`).
+"""
+function _bind_accelerating_chain(entries::Tuple, elements, circumference)
+    events = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_rf_cavity, :thin_accelerating_cavity)))
+    any(e -> kind(_event_spec(e[3])) === :thin_accelerating_cavity, events) || return entries
+    compiled = Any[]
+    _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
+    # A count mismatch is the two-walker divergence the chain validator
+    # reports by name right after this step; nothing is rewritten here.
+    length(compiled) == length(events) || return entries
+    context = _REFERENCE_CONTEXT[]
+    replacements = Any[nothing for _ in events]
+    running = nothing
+    for (i, (_, _, ent)) in enumerate(events)
+        op = compiled[i]
+        if op isa ThinAcceleratingCavity
+            # Without a numeric reference in scope no physical-input cavity
+            # compiled (the compile refused it by name), so there is nothing
+            # downstream to re-prepare.
+            context isa ReferenceParticle{Float64} || continue
+            _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0),
+                                            Float64(op.gamma0))
+            running = ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
+        elseif running !== nothing && _takes_reference_context(_event_spec(ent))
+            payload = _rf_reference_dependence(_event_spec(ent), running.charge, running.mc2, circumference, nothing)
+            replacements[i] = _prepare_nominal(op, payload, running, 0)
+        end
+    end
+    all(r -> r === nothing, replacements) && return entries
+    id = Ref(0)
+    return _map_tuple_bounded(entry -> _chain_rebind_entry(entry, replacements, id), entries)
+end
+
+# The spec behind a cavity event of `_collect_spec_s!`: a placement's merged
+# spec, or the spec itself.
+_event_spec(entry::LineEntry) = _effective_spec(entry)
+_event_spec(spec) = spec
+
+# The chain rebind walk, the twin of `_survey_rebind` over BOTH cavity kinds
+# in the order `_collect_compiled_cavities!` lists them: a replaced cavity is
+# swapped in at its position (a wrapper restarts from the new nominal), every
+# other op is carried.
+_chain_rebind_entry(entry::PhysicsEntry, replacements, id) =
+    PhysicsEntry(_chain_rebind(entry.element, replacements, id))
+_chain_rebind_entry(entry, replacements, id) = entry
+_chain_rebind(op, replacements, id) = op
+function _chain_rebind(op::Union{ThinRFCavity,ThinAcceleratingCavity}, replacements, id)
+    i = (id[] += 1)
+    i <= length(replacements) || return op
+    r = replacements[i]
+    return r === nothing ? op : r
+end
+_chain_rebind(op::CompositeLine, replacements, id) =
+    CompositeLine(_map_tuple_bounded(o -> _chain_rebind(o, replacements, id), op.ops))
+_chain_rebind(op::MisalignedElement, replacements, id) =
+    MisalignedElement(_chain_rebind(op.inner, replacements, id), op.qin, op.oin, op.qout, op.oout)
+_chain_rebind(op::RefTilted, replacements, id) =
+    RefTilted(_chain_rebind(op.inner, replacements, id), op.c, op.s)
+function _chain_rebind(op::TurnModulated, replacements, id)
+    base = _chain_rebind(op.base, replacements, id)
+    return TurnModulated(base, base, op.rule, op.dependence)
 end
 
 """
@@ -2908,17 +3207,31 @@ An accelerating cavity carries no energy — only its declared entry pair and
 dimensionless strength, from which its exit pair is DERIVED
 (`_accelerating_exit_pair`, the same function the runtime compile uses, so
 the check and the map cannot disagree). This pass walks the specs in line
-order and refuses a lattice whose declarations do not compose: cavity `i+1`'s
-entry `γ₀` must be cavity `i`'s derived exit `γ₁` to within the reference-pair
-tolerance. Nothing is assigned — the line validates what the elements
-declare, which is the energy half of the survey channel in the ownership the
-design note chose (declare-and-check, not store-and-repair).
+order for the positions and the COMPILED cavities for the numbers (API
+migration stage 6: the voltage route stores physical inputs and a knob-built
+reference resolves at compile, so the declared pair is read off the compiled
+element, `beta0`, `gamma0`, `strength` and `phase` as the kick uses them; until
+then the walk read the specs and refused a knob expression with the eager
+conversion error, todo row 31) and refuses a lattice whose declarations do not
+compose: cavity `i+1`'s entry `γ₀` must be cavity `i`'s derived exit `γ₁` to
+within the reference-pair tolerance. Nothing is assigned — the line validates
+what the elements declare, which is the energy half of the survey channel in
+the ownership the design note chose (declare-and-check, not store-and-repair).
+The two walks are matched one to one: the survey bind just counted both kinds
+on both sides, so a mismatch here is the two-walker divergence it reports.
 """
-function _validate_reference_chain(elements)
+function _validate_reference_chain(entries::Tuple, elements)
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, elements, Ref(0.0),
                      Val((:thin_rf_cavity, :thin_accelerating_cavity)))
     length(events) < 2 && return nothing
+    compiled = Any[]
+    _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
+    length(compiled) == length(events) || error(
+        "the reference-chain walk found $(length(events)) cavity spec(s) but the compiled line holds " *
+        "$(length(compiled)) cavities; a cavity reached the compiled line without its spec being walked, " *
+        "or a container type one walk descends and the other does not. Hand the task specs, or teach " *
+        "both walks the container.")
     # Every cavity of either kind declares a reference; in one line they are
     # views of ONE energy profile, so they must compose in s-order: a ring
     # cavity must MATCH the local reference (it does not change it), an
@@ -2929,9 +3242,9 @@ function _validate_reference_chain(elements)
     running = nothing
     prev_s = 0.0
     for (i, (s, L, ent)) in enumerate(events)
-        spec = ent isa LineEntry ? getfield(ent, :spec) : ent
-        ckind = kind(spec) === :thin_accelerating_cavity ? :accelerating : :ring
-        g0 = Float64(getparam(ent, :gamma0))
+        op = compiled[i]
+        ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
+        g0 = Float64(op.gamma0)
         if running !== nothing
             rel = abs(g0 - running) / running
             rel <= 1.0e-10 || throw(ArgumentError(
@@ -2943,9 +3256,10 @@ function _validate_reference_chain(elements)
                 "the line only checks that the declared ratios compose."))
         end
         if ckind === :accelerating
-            _, g1 = _accelerating_exit_pair(Float64(getparam(ent, :strength)),
-                                            Float64(getparam(ent, :phase, 0.0)),
-                                            Float64(getparam(ent, :beta0)), g0)
+            # The exit in Float64 from the compiled entry values, the arithmetic
+            # the spec walk applied to the stored ones (the compiled `gamma1`
+            # is the same formula in the element's own type).
+            _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0), g0)
             running = g1
         else
             running = g0
@@ -2954,6 +3268,19 @@ function _validate_reference_chain(elements)
     end
     return nothing
 end
+
+# The compiled cavities of a bound line in op order, through the frame
+# wrappers, the kept-whole sub-line and the turn-modulation wrapper (its
+# NOMINAL element, the compiled declaration): the reference chain's second
+# walk. Entries other than physics entries hold no cavity.
+_collect_compiled_cavities!(out, entry::PhysicsEntry) = _collect_compiled_cavities!(out, entry.element)
+_collect_compiled_cavities!(out, entry) = out
+_collect_compiled_cavities!(out, op::Union{ThinRFCavity,ThinAcceleratingCavity}) = (push!(out, op); out)
+_collect_compiled_cavities!(out, op::TurnModulated) = _collect_compiled_cavities!(out, op.base)
+_collect_compiled_cavities!(out, op::MisalignedElement) = _collect_compiled_cavities!(out, op.inner)
+_collect_compiled_cavities!(out, op::RefTilted) = _collect_compiled_cavities!(out, op.inner)
+_collect_compiled_cavities!(out, op::CompositeLine) =
+    (_foreach_unrolled(o -> _collect_compiled_cavities!(out, o), op.ops); out)
 
 """
 A closed ring cannot contain an accelerating cavity: re-traversing one
@@ -3289,12 +3616,27 @@ requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = tru
 # plan's segments run in line order, so the recorder meets the modulated
 # elements in the order the provenance lists them. Both the weak-strong general
 # loop and the strong-strong loop reach the segments through here.
-function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing)
+# `reference` is the window's LIVE reference on a `ReferenceRamp`'s prepared
+# route (API migration stage 6, ruling 37): a numeric `ReferenceParticle`, the
+# program's record for `ctx.turn`, handed to `_prepare_line` instead of
+# `update_line` so the prepared cavities rebuild their nominal from it before
+# their noise realises; `nothing` (every other run, the strong-strong loop
+# included) is the plain `update_line` path, unchanged.
+function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing,
+                                      reference=nothing)
     for segment in plan
-        _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream, sink=sink)
+        _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream, sink=sink,
+                                        reference=reference)
     end
     return nothing
 end
+
+# The segment's per-turn rebuild: the pure hook, or the reference-aware
+# preparation when the loop hands a live reference.
+@inline _segment_update(elems::Tuple, ctx, sink, ::Nothing) = update_line(elems, ctx, sink)
+@inline _segment_update(elems::Tuple, ctx, sink, ref::ReferenceParticle{Float64}) = _prepare_line(elems, ctx, sink, ref)
+@inline _segment_update(elem, ctx, sink, ::Nothing) = update(elem, ctx, sink)
+@inline _segment_update(elem, ctx, sink, ref::ReferenceParticle{Float64}) = _prepare(elem, ctx, sink, ref)
 
 # The per-turn update is PURE (design 4.4): read the segment's tuple out of its
 # `Ref`, rebuild it with `update_line`, store the rebuilt tuple back for the
@@ -3303,38 +3645,38 @@ end
 # BEFORE the tracking call converts anything for a device, so the draws the
 # sink records are the host-side values on every backend.
 function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
-    elems = update_line(segment.elements[], ctx, sink)
+                                        stream=nothing, sink=nothing, reference=nothing)
+    elems = _segment_update(segment.elements[], ctx, sink, reference)
     segment.elements[] = elems
     _track_fused_runtime!(rep, elems, policy, ctx, stream)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::LuminousFusedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
-    elems = update_line(segment.elements[], ctx, sink)
+                                        stream=nothing, sink=nothing, reference=nothing)
+    elems = _segment_update(segment.elements[], ctx, sink, reference)
     segment.elements[] = elems
     _track_fused_luminous!(rep, elems, segment.beams, policy, ctx)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::IsolatedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
-    elem = update(segment.element[], ctx, sink)
+                                        stream=nothing, sink=nothing, reference=nothing)
+    elem = _segment_update(segment.element[], ctx, sink, reference)
     segment.element[] = elem
     _track_isolated_runtime!(rep, elem, policy, ctx, stream)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
+                                        stream=nothing, sink=nothing, reference=nothing)
     _synchronize_segment_stream(stream)
     run_observers!((segment.observer,), ctx, rep)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ctx;
-                                        stream=nothing, sink=nothing)
+                                        stream=nothing, sink=nothing, reference=nothing)
     _synchronize_segment_stream(stream)
     run_actions!((segment.action,), ctx, rep)
     return nothing

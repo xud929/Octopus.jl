@@ -583,6 +583,8 @@ const ALLOWED_PARAM_UNITS = Set{String}([
     "m",     # length; physical to the effectiveness contract
     "rad",   # angle; physical to the effectiveness contract
     "Hz",    # frequency
+    "V",     # voltage (the RF cavities' stored physical input, API migration stage 6)
+    "eV",    # energy (the RF cavities' stored e0 and mc2)
 ])
 
 """Return the current controlled parameter-unit vocabulary."""
@@ -2421,9 +2423,30 @@ Knob-expression parameters (see `@knob_expr`) are evaluated here, through
 single point where deferred knob expressions become numbers, so runtime
 tracking objects never carry knobs.
 """
-compile_runtime(spec::AbstractElementSpec) = compile_runtime(spec, tracking_method(spec))
+compile_runtime(spec::AbstractElementSpec; reference=nothing) =
+    compile_runtime(spec, tracking_method(spec); reference=reference)
 
-function compile_runtime(spec::AbstractElementSpec, method)
+"""
+    _REFERENCE_CONTEXT
+
+The reference a PHYSICAL-INPUT element compiles against (API migration stage 6,
+ruling 42; today the RF cavities built from `voltage` alone,
+`_takes_reference_context`): a numeric `ReferenceParticle` or `nothing`. Set by
+`execute!(task, beam)` to the executing beam's current reference for the line's
+compile (and per beam by the strong-strong executor) and by
+`compile_runtime(spec; reference = ...)` for one compile; a physical-input
+element compiled with `nothing` in scope is refused by name by its own
+constructor, and an element that declares its own reference refuses the
+keyword, so nothing takes precedence silently.
+"""
+const _REFERENCE_CONTEXT = Base.ScopedValues.ScopedValue{Any}(nothing)
+
+# Whether a spec takes its reference from the compile context: `false` for
+# every kind but the physical-input cavities (src/elements/rf_cavity.jl).
+_takes_reference_context(spec::AbstractElementSpec) = false
+
+function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
+    reference === nothing || return _compile_in_reference_context(spec, method, reference)
     method_object = _tracking_method_object(method)
     T = runtime_type(spec, method_object)
     T === nothing && throw(MethodError(compile_runtime, (spec, method)))
@@ -2450,6 +2473,25 @@ function compile_runtime(spec::AbstractElementSpec, method)
     return _ref_tilt_wrap(resolved,
                           _misalignment_wrap(resolved,
                               _turn_modulation_wrap(resolved, T(resolved, method_object))))
+end
+
+# The `reference` keyword of `compile_runtime` (stage 6, ruling 42): the one
+# explicit context of a physical-input element, a numeric `ReferenceParticle`
+# (a knob-given one is an expression, resolved by the executing beam, not
+# here), refused by name for an element that does not take the context.
+function _compile_in_reference_context(spec::AbstractElementSpec, method, reference)
+    (reference isa ReferenceParticle && reference isa ReferenceParticle{Float64}) || throw(ArgumentError(
+        "compile_runtime: `reference` must be a numeric ReferenceParticle (ReferenceParticle(; charge, mc2, \
+         E0 | p0c), the context a physical-input cavity compiles against; a knob-given reference is an \
+         expression, which the executing beam resolves, not this keyword); got $(repr(reference))"))
+    _takes_reference_context(spec) || throw(ArgumentError(
+        "compile_runtime: `reference` was given for an element that declares its own reference or takes \
+         none (ElementSpec{:$(kind(spec))}); the context serves the physical-input cavities alone \
+         (`voltage` with no e0, mc2, charge, beta0, gamma0 or reference). Drop the keyword, or build the \
+         cavity as the physical-input form"))
+    return Base.ScopedValues.with(_REFERENCE_CONTEXT => reference) do
+        compile_runtime(spec, method)
+    end
 end
 
 # Generic fallback: specs without knob parameters pass through unchanged. The

@@ -84,7 +84,21 @@ physical factor refuses it by name unless its scales are explicit (`kbb1`,
 strong beam). The record is `beam.reference` and `beam.npart` (the
 population as given, `Float64`; `beam.npart_given`, `beam.n_global`); a bare
 `beam.reference = x` is refused by name, and `beam.params` is a deprecated
-view, a [`BeamParams`](@ref) of the values in the coordinate type.
+view, a [`BeamParams`](@ref) of the values in the coordinate type. Since API
+migration stage 6 (ruling 38) `beam.reference` is the beam's CURRENT
+reference, moved by the executor alone: at a completed window boundary of a
+ramped line (the program's energy for the next turn) and after a single pass
+through an accelerating line (the chain's exit reference, the normalization
+the exit map left the coordinates in); `beam.construction_reference`, a
+constant field equal to `reference` at construction, is the reference the
+beam was built on, and it is what every scale consumer keeps reading
+(`_beam_scalars`: the strong beams' derived kick scales and the strong-strong
+collision scales stay the construction energy's, the owner's unchanged-results
+requirement; the `:strong_beam_scale` receipt's `weak.E0_current` shows the
+current energy beside the frozen `weak.E0`). A strong-strong line holding an
+accelerating cavity is single-pass like the tracking task's (a window of more
+than one turn, or one not starting at turn 0, is refused by name before
+anything moves).
 `Beam(rep, backend; reference, npart)` adopts an existing `Phase6DRep` as a
 beam held whole, the replacement of the removed positional
 `Beam{B,P,R}(params, rep)`. The reference itself (R4) takes a
@@ -249,16 +263,36 @@ ThinRFCavitySpec(400.8e6; strength = 12e6 / 275e9, reference = ref)     # in pla
 ThinAcceleratingCavitySpec(1.3e9; voltage = 25e6, reference = ref)      # the ENTRY reference
 ```
 
-`reference_beta_gamma(ref)` is the derivation the constructors use, so the
-stored `beta0`, `gamma0` and `strength` are the flat call's and `reference`
-itself is not stored (nothing downstream changes). Any of `beta0`, `gamma0`,
+Since API migration stage 6 (ruling 36 of
+`docs/design/api_reference_and_task_interfaces.md`) the voltage route STORES
+its physical inputs as given, `voltage`, `e0`, `mc2` and `charge` (the
+reference's `E0`, `mc2` and `charge` with `reference = ref`), and the compile
+derives `strength`, `beta0` and `gamma0` from them by the construction fold's
+arithmetic (`reference_beta_gamma`, `rf_strength`, in the inputs' own
+precision, rounded to the element's type), so the compiled cavity is bit for
+bit the strength-built element's; the strength route stores its three
+numbers as before, and `reference` itself is never stored. A `voltage` given
+ALONE, with none of `e0`, `mc2`, `charge`, `beta0`, `gamma0` or `reference`,
+is the PHYSICAL-INPUT form (ruling 42): its reference is the executing
+beam's current reference under `execute!(task, beam)` (each beam's own in a
+strong-strong task) or the compile context `compile_runtime(spec; reference =
+ref)`, refused by name without either; a cavity that declares its own
+reference refuses that keyword, `charge` beside the bare `voltage` is refused
+by name, and a knob-given context is refused (the executing beam resolves
+knobs, the keyword takes a numeric reference). Any of `beta0`, `gamma0`,
 `e0`, `mc2`, `charge` given beside `reference`, whatever its value, is refused
 by name, as is a `reference` that is not a `ReferenceParticle`; the flat
-voltage route keeps `charge = 1` as its default, and `e0`, `mc2` or `charge`
+voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
 given on the strength route (no `voltage`) is refused by name rather than
 ignored, and the five flat keywords are read by presence, so an explicit
 `nothing` is refused by name too. `construction_help` and
-`element_help` of both kinds name the keyword.
+`element_help` of both kinds name the keyword. The reference chain of a
+task's line (successive cavities' declared pairs must compose) is validated
+on the COMPILED cavities since stage 6, so knob-built cavities compose (until
+then two knob-built ring cavities were refused with the eager-conversion
+error), and the snapshot writes the voltage route's inputs, re-read at the
+file's precision (a typed `Float32` cavity's `Float64` inputs come back as
+`Float64` and compile the same element).
 
 For the element development pattern, use Julia help:
 
@@ -483,7 +517,22 @@ built: the switch on and a modulated element in the line) and `execution`
 prepared, so a refused prepare leaves none; the `TrackingTask` records its
 receipt after every refusal that can stop the run before its first turn (the
 observers' prepare, the fused-route refusal), beside its two per-run
-receipts. `tracking_task_option_schema()`
+receipts. Since API migration stage 6 (ruling 41) every artifact also holds
+`/beam_references`, one row per `execute!` and beam -- the ledger `slot`,
+the `beam` (1, or 1 and 2 for a strong-strong task), the `source` of the
+reference's motion (`"beam"`: fixed; `"ramp"`; `"accelerating"`; `"none"`: a
+coordinate-only beam), `completed` (1 once the window ended, 0 for a window
+that failed after its prepare), and the design reference the task's machine
+saves for its lattice, the beam's initial (window-start) reference, its
+current (window-end) reference and its construction reference, each as
+`<name>_present`, `_charge`, `_mc2`, `_key`, `_value` -- read with
+`read(out, :beam_references)` (a NamedTuple of columns, the rows the group's
+`rows_valid` cursor blesses, so a crash never shows a torn row) and listed by
+`read(out)`; the `:beam_references` receipt (the same fields, `source` a
+Symbol and each reference a `(charge, mc2, key, value)` tuple or `nothing`)
+is recorded only when the reference can move (a ramp or an accelerating
+line), so fixed-reference runs record what they recorded before.
+`tracking_task_option_schema()`
 describes `artifact` and `loss_report`; `configuration_report(task, rep)`
 carries an `output` entry pair whose artifact entry is `:unresolved` while
 `append` or `record_turn_modulation` is requested (both are decided at
@@ -1007,7 +1056,22 @@ so a `TrackingTask` with a `ReferenceRamp` built on it skips the ramp's
 design-reference check and warns once per process; keep the data with the
 selection as the task's provenance, `TrackingTask(machine[:NAME]; machine =
 machine)`, and the check compares the reference saved for the lattice the task
-tracks (amendment 27 and ruling 30 of the design note).
+tracks (amendment 27 and ruling 30 of the design note). Since API migration
+stage 6 (rulings 37, 39 and 40) a ramped line whose only consumers of the
+ramp's knobs are ring cavities built on the ramp's reference (`reference = ref`,
+or the physical-input form `ThinRFCavitySpec(f; voltage)`, a phase on a
+companion knob included) takes the PREPARED route: the cavities are prepared
+per turn from the program's record on their `TurnModulated` wrapper, the knob
+still moves per step, nothing recompiles, and the `:reference_ramp` receipt
+says `route = :prepared` with `prepared_elements`; any other consumer of a
+ramp knob keeps the whole-line recompile route (`route = :recompile`), where
+the physical-input form is refused by name. The executing beam's `reference`
+moves to the program's record at each completed window boundary, and the
+run check compares that current reference with the program's record for the
+window's first turn (a beam normalized to another energy, or of another
+species, is refused by name; a continued window passes), refuses a cavity
+whose `e0`, `beta0` or `strength` expression reads none of the ramp's knobs,
+and refuses a ramp beside an accelerating cavity at placement.
 
 ```julia
 esr = Lattice(ESR; knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)

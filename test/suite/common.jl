@@ -18,7 +18,7 @@
 # single-file suite as it stood on 2026-11-27, in its original order,
 # regrouped into area files one peel at a time. The driver's tripwire holds
 # this list equal to the directory's contents.
-const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl"]
+const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl", "reference_preparation.jl"]
 _suite_dir() = joinpath(pkgdir(Octopus), "test", "suite")
 # Every file of the suite by its package path -- the driver, this file, then
 # `_SUITE_FILES` in order -- and the suite's text as one vector of lines: what
@@ -85,20 +85,10 @@ const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
 # derived, not fitted (second-order terms are below 1e2 u^2, 30 orders down).
 # Its measurement on the round trips is the testset "Beam reference: one
 # reference spelled through the four keys ..." in beam_reference.jl.
-const _SAME_REFERENCE_RTOL = 17 * eps(Float64) / 2
-
-"""
-    _same_reference(a, b; rtol = _SAME_REFERENCE_RTOL) -> Bool
-
-`true` when `a` and `b` are numeric `ReferenceParticle`s of one physics: the
-same `charge` and `mc2`, exactly, and total energies `E0` within `rtol`
-relative (`abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)`). The default bound is
-derived above from the rounding count of the four-key conversions. A
-knob-given reference is refused (resolve it first): its energy is an
-expression, not a value to compare.
-"""
-function _same_reference(a::ReferenceParticle, b::ReferenceParticle; rtol::Real=_SAME_REFERENCE_RTOL)
-    (a isa ReferenceParticle{Float64} && b isa ReferenceParticle{Float64}) || throw(ArgumentError(
-        "_same_reference compares numeric references; resolve a knob-given one first"))
-    return a.charge == b.charge && a.mc2 == b.mc2 && abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)
-end
+# Runtime code since API migration stage 6 (ruling 40, D6-14): the bound and the comparison live in
+# `src/beam/reference.jl` (`Octopus._SAME_REFERENCE_RTOL`, `Octopus._same_reference`), where the ramp's
+# entrance check and the executor's window transition read them; the suite keeps its spelling through
+# these forwards, so every pin reads the one definition.
+const _SAME_REFERENCE_RTOL = Octopus._SAME_REFERENCE_RTOL
+_same_reference(a::ReferenceParticle, b::ReferenceParticle; rtol::Real=_SAME_REFERENCE_RTOL) =
+    Octopus._same_reference(a, b; rtol=rtol)

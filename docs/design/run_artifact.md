@@ -116,6 +116,18 @@ position as attributes:
     /turn_modulation/3/1/series           (turns x active slots) Float64, the
                              recorded offsets, with record_turn_modulation
                              = true only; attrs: columns, first_turn, turns
+    /beam_references         one row per execute! and beam (API migration
+                             stage 6, ruling 41): slot (the /execution ledger
+                             row), beam (1; 1 or 2 for a StrongStrongTask),
+                             source ("beam", "ramp", "accelerating", "none"),
+                             completed (0 until the window's end), and the
+                             design, initial, current and construction
+                             references as <name>_present, _charge, _mc2,
+                             _key, _value; attr rows_valid (the row cursor:
+                             a row is blessed only when every column of it is
+                             written, so a crash leaves no torn row, and a row
+                             whose window never completed keeps completed = 0
+                             with current = initial)
     /turn_modulation/3/state              RESERVED for a stateful rule's
                              checkpoint (turn_modulation_record.md, D10);
                              written by nothing today
@@ -280,7 +292,12 @@ owns" above).
   as is one whose `/losses` names other apertures than the task's line. The
   rule is applied by `commit_run_artifact!` after every refusal of the
   window, so a refused continuation leaves the file as found (the window
-  protocol under Crash recovery, 2026-10-19).
+  protocol under Crash recovery, 2026-10-19). `/beam_references` (API
+  migration stage 6) is appended, never replayed: its rows are keyed by the
+  ledger slot like the provenance, a continued file written before the group
+  existed gains it at its next window, and a window that failed after its
+  prepare keeps its row with `completed = 0` and `current = initial` (the
+  reference did not move) under the row cursor `rows_valid`.
 - `capacity`: the rows per group buffered between flushes, the ONE batching
   knob for every row-shaped producer (luminosity, moments, BPM readings and
   the turn-modulation series; snapshots write their block per fire); at

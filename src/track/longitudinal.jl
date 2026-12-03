@@ -123,7 +123,11 @@ which is what the F16 note in §5.4 is about.
 """
 function reference_beta(E0, mc2)
     g = reference_gamma(E0, mc2)
-    g >= 1 || throw(ArgumentError(
+    # `real(g)`: the bound is `Number`, so a complex-step or dual energy (the
+    # suite's derivative sweep seeds `e0` and `mc2` since API migration stage 6
+    # stores them) is admitted by its value part, as `_check_cavity_at_compile`
+    # admits the pair; a real `g` is compared as before.
+    real(g) >= 1 || throw(ArgumentError(
         "reference gamma must be at least 1; got E0/mc2 = $(g). " *
         "E0 is the TOTAL energy, not the kinetic energy"))
     return sqrt((g - 1) * (g + 1)) / g

@@ -4370,14 +4370,54 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
         return [Dict{Symbol,Any}(:form => nothing, :beta => nothing, :alpha => nothing, :zeta => nothing,
                                  :eta => nothing, :R => nothing, :optics => point)]
     end
-    (kind in (:thin_rf_cavity, :thin_accelerating_cavity) &&
-     (key === :beta0 || key === :gamma0)) || return nothing
+    kind in (:thin_rf_cavity, :thin_accelerating_cavity) || return nothing
+    # The RF cavities' two spellings are exclusive (API migration stage 6: the
+    # voltage route stores voltage, e0, mc2 and charge, the strength route its
+    # triple; both kinds' examples are voltage-built). The normalized triple is
+    # therefore proved through the strength spelling: the voltage inputs
+    # withdrawn (`_PROBE_WITHDRAWN`: absent, since an explicit `nothing` is
+    # refused there by name), the probe's own derived triple put in their
+    # place with the key under test moved -- the pair jointly, the strength
+    # alone. What is proved is that the reference pair, or the strength,
+    # reaches the map, which is what the parameter carries.
+    if key in (:strength, :beta0, :gamma0) && haskey(probe, :voltage) && haskey(probe, :e0)
+        # Own names (`b_v`, `g_v`, `s_v`): the strength-route branch below binds
+        # `g0` for its own comprehension, and a name assigned twice in one
+        # method and captured by a closure is a `Core.Box` (the suite's sweep).
+        e0_v = Float64(probe[:e0])
+        mc2_v = Float64(probe[:mc2])
+        charge_v = Float64(get(probe, :charge, 1))
+        b_v, g_v = reference_beta_gamma(e0_v, mc2_v)
+        s_v = rf_strength(; voltage=Float64(probe[:voltage]), e0=e0_v, charge=charge_v, beta0=b_v)
+        withdraw = Dict{Symbol,Any}(:voltage => _PROBE_WITHDRAWN, :e0 => _PROBE_WITHDRAWN,
+                                    :mc2 => _PROBE_WITHDRAWN, :charge => _PROBE_WITHDRAWN)
+        key === :strength && return [merge(withdraw, Dict{Symbol,Any}(:strength => s_v * factor, :beta0 => b_v, :gamma0 => g_v))
+                                     for factor in (1.37, 3.0)]
+        return [begin
+                    g = 1 + factor * (g_v - 1)
+                    merge(withdraw, Dict{Symbol,Any}(:strength => s_v, :gamma0 => g, :beta0 => sqrt((g - 1) * (g + 1)) / g))
+                end for factor in (1.37, 3.0)]
+    end
+    (key === :beta0 || key === :gamma0) || return nothing
     g0 = Float64(get(probe, :gamma0, 100.0))
     return [begin
                 g = 1 + factor * (g0 - 1)
                 Dict{Symbol,Any}(:gamma0 => g,
                                  :beta0 => sqrt((g - 1) * (g + 1)) / g)
             end for factor in (1.37, 3.0)]
+end
+
+# A coupled override's "not given": the key is REMOVED from the probe by
+# `_probe_merge`, where `nothing` would be an explicit value the constructor
+# refuses by name (the RF cavities' reference keywords).
+struct _ProbeWithdrawn end
+const _PROBE_WITHDRAWN = _ProbeWithdrawn()
+function _probe_merge(probe, override)
+    merged = merge(probe, override)
+    for (k, v) in override
+        v === _PROBE_WITHDRAWN && delete!(merged, k)
+    end
+    return merged
 end
 
 # Retained for callers and tests that want the single primary perturbation.
@@ -4824,7 +4864,7 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
                 override = candidate isa Dict{Symbol,Any} ?
                     candidate : Dict{Symbol,Any}(key => candidate)
                 spec = try
-                    ctor(; merge(probe, override)...)
+                    ctor(; _probe_merge(probe, override)...)
                 catch err
                     push!(refusals, "constructor: " * first(split(sprint(showerror, err), '\n')))
                     nothing

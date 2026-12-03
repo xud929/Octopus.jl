@@ -260,6 +260,55 @@ function _ramp_knob_value(ref::ReferenceParticle, E0::Float64)
     return p0c / (CLIGHT * abs(ref.charge))
 end
 
+"""
+    _ramp_reference_at(ramp, turn) -> ReferenceParticle{Float64}
+
+The program's reference for `turn` as a numeric record: the ramp reference's
+`charge` and `mc2` with the knob's value for that turn under the reference's
+own key (`_ramp_knob_value`), built by the record's own derivation -- so its
+`E0`, `beta0` and `gamma0` are bit for bit what the knob-built reference's
+expression trees evaluate to once the knob holds that value, and a cavity
+prepared from it is the recompiled cavity (API migration stage 6, rulings 37
+and 38: the executor's window transition and the prepared route read it).
+"""
+function _ramp_reference_at(ramp::ReferenceRamp, turn::Integer)
+    r = ramp.reference
+    key = r.energy_key
+    v = _ramp_knob_value(r, _ramp_energy(ramp, turn))
+    # The outer constructor's numeric path, `_reference_derive`'s formulas
+    # written out on numbers (the prepared route calls this once per turn, and
+    # `_knob_arith`'s operator table is a dynamic call per operation): the same
+    # operations on the same operands in the same order, so the record is the
+    # one `ReferenceParticle(; charge, mc2, key => v)` builds, field for field
+    # (the suite pins the four keys against the outer constructor).
+    q, m = r.charge, r.mc2
+    c_q = CLIGHT * abs(q)
+    if key === :E0
+        E0 = v
+        p0c = sqrt((E0 - m) * (E0 + m))
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+        brho = p0c / c_q
+    elseif key === :p0c
+        p0c = v
+        E0 = sqrt(v * v + m * m)
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+        brho = p0c / c_q
+    elseif key === :gamma0
+        gamma0 = v
+        E0 = v * m
+        p0c = sqrt((E0 - m) * (E0 + m))
+        beta0 = sqrt((gamma0 - 1) * (gamma0 + 1)) / gamma0
+        brho = p0c / c_q
+    else
+        brho = v
+        p0c = v * c_q
+        E0 = sqrt(p0c * p0c + m * m)
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+    end
+    return ReferenceParticle{Float64}(q, m, _reference_energy_index(key), E0, p0c, gamma0, beta0, brho,
+                                      _reference_r0(m))
+end
+
 """The reference momentum `P0 c` in eV from the knob's value `v` in the reference's key."""
 function _ramp_p0c_from_knob(ref::ReferenceParticle, v::Float64)
     key = ref.energy_key
@@ -376,6 +425,18 @@ function _check_reference_ramp_placement(entries::Tuple)
         "the LAST entry of the top-level line, so that it steps the reference after the turn's " *
         "last element and every element of the next turn tracks on the new normalisation " *
         "(docs/theory/reference_ramp.md, section 3). Move it to the end of the line."))
+    # An accelerating cavity moves the design reference to its exit and
+    # re-references the beam there; the ramp's boundary step rescales the beam
+    # to the program's next energy. One line cannot do both (API migration
+    # stage 6, ruling 39: the design energy would be rescaled twice).
+    compiled = Any[]
+    _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
+    any(op -> op isa ThinAcceleratingCavity, compiled) && throw(ArgumentError(
+        "a ReferenceRamp cannot share a line with an accelerating cavity (ThinAcceleratingCavitySpec): the " *
+        "accelerating cavity moves the design reference to its exit and re-references the beam there, and " *
+        "the ramp's boundary step would rescale the same design energy twice. A ramp drives a ring of " *
+        "ThinRFCavitySpec cavities built on its reference; a linac pass is a single-pass line without a ramp " *
+        "(API migration stage 6, ruling 39)."))
     _has_phase_space_reset(entries) && throw(ArgumentError(
         "a ReferenceRamp cannot share a line with a PhaseSpaceReset: the reset's trial ledger " *
         "binds to one compiled line, and the ramp recompiles the line at every step"))
@@ -451,14 +512,22 @@ tuple of elements) never had the check and stays silent (API migration stage
 against the ramp, and its subject moved with the reference's home from the
 lattice to the saved data; the beam is never compared, it stores a resolved
 copy of the reference it was built on, and saved data does not move with
-the program, so a continued window passes); every ring cavity of the line
-declares its `beta0` and `strength` as knob expressions (a plain number would
-keep the normalisation of one energy while the reference moves); and the
-ramp's knob holds the program's value for `first_turn` (the beam about to be
-tracked was built at one reference, and the program must name the same
-one). Each refused by name with the remedy; then, the refusals passed, every
-companion knob is set to its value for `first_turn`, before the artifact's
-snapshot is rendered.
+the program, so a continued window passes); the executing Beam's CURRENT
+reference is the program's record for `first_turn` within the derived bound
+of `_same_reference` (API migration stage 6, ruling 40: the entrance check; a
+continued window passes because the executor moved the field, a bare
+representation has none and no check); every ring cavity of the line follows
+the ramp's knob (its `e0` on the voltage route, its `beta0` and `strength` on
+the strength route, as knob expressions reading the ramp's knob or a
+companion: a plain number would keep the normalisation of one energy while
+the reference moves, another knob's expression the normalisation of another
+energy -- the stronger guard of amendment 26, ruling 37; a physical-input
+cavity is prepared from the program on the prepared route and refused on
+the recompile route); and the ramp's knob holds the program's value for
+`first_turn` (the beam about to be tracked was built at one reference, and
+the program must name the same one). Each refused by name with the remedy;
+then, the refusals passed, every companion knob is set to its value for
+`first_turn`, before the artifact's snapshot is rendered.
 """
 function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, first_turn::Integer)
     refs = _ramp_design_references(task)
@@ -472,15 +541,66 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
                 "reference saved for lattice $(lattice), so one knob is the reference of both."))
         end
     end
+    # The entrance check (API migration stage 6, ruling 40): the executing
+    # Beam's CURRENT reference is the program's record for the window's first
+    # turn, one physics within the derived bound of `_same_reference`
+    # (src/beam/reference.jl). A continued window passes because the executor
+    # moved the field at the previous boundary; a beam built on another energy,
+    # or of another species, is refused by name before anything moves. A bare
+    # representation has no reference and no such check.
+    beam = _executing_beam(1)
+    if beam !== nothing && beam.reference !== nothing
+        expected_ref = _ramp_reference_at(ramp, first_turn)
+        _same_reference(beam.reference, expected_ref) || throw(ArgumentError(
+            "the Beam about to be tracked is normalized to $(_ramp_describe(beam.reference)), its current " *
+            "reference, but the ReferenceRamp's program names $(_ramp_describe(expected_ref)) for turn " *
+            "$(first_turn), the first turn of this window. Build the beam on the program's first-turn " *
+            "reference, or start the program where the beam is (ReferenceRamp(program; start_turn = ...), or " *
+            "execute!(task, beam; start_turn = ...) on a continued run)."))
+    end
+    knobs = _ramp_knobs(ramp)
+    prep = _preparation(task)
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, task.elements, Ref(0.0), Val(:thin_rf_cavity))
-    for (s, _, ent) in events, key in (:beta0, :strength)
-        v = getparam(ent, key, nothing)
-        v isa AbstractKnobExpression || throw(ArgumentError(
-            "the ring cavity at s = $(s) m declares $(key) = $(repr(v)), a plain number, beside " *
-            "a ReferenceRamp: it would keep the normalisation of one energy while the reference " *
-            "moves. Build it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference " *
-            "= ref)) so its strength and beta0 follow the knob."))
+    for (s, _, ent) in events
+        # The voltage route stores its inputs (API migration stage 6): the
+        # energy input `e0` is what must follow the knob; the strength route's
+        # `beta0` and `strength` as before.
+        voltage_route = getparam(ent, :voltage, nothing) !== nothing
+        if voltage_route && getparam(ent, :e0, nothing) === nothing
+            # The physical-input form (ruling 42) is prepared from the program's
+            # record on the prepared route (ruling 37); on the recompile route
+            # the line recompiles per step against the executing beam's
+            # reference, which does not follow the program within a window, so
+            # the cavity would keep the entrance normalisation: refused by name.
+            prep.route === :recompile && throw(ArgumentError(
+                "the ring cavity at s = $(s) m is the physical-input form (`voltage` alone) beside a " *
+                "ReferenceRamp whose line takes the recompile route ($(prep.reason)): on that route the " *
+                "line is recompiled per step against the executing beam's reference, which does not follow " *
+                "the program within a window, so this cavity would keep the entrance normalisation. Build " *
+                "it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference = ref)) so it " *
+                "recompiles with the knob, or take the forcing parameter off the ramp's knobs so the line " *
+                "is prepared."))
+            continue
+        end
+        for key in (voltage_route ? (:e0,) : (:beta0, :strength))
+            v = getparam(ent, key, nothing)
+            v isa AbstractKnobExpression || throw(ArgumentError(
+                "the ring cavity at s = $(s) m declares $(key) = $(repr(v)), a plain number, beside " *
+                "a ReferenceRamp: it would keep the normalisation of one energy while the reference " *
+                "moves. Build it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference " *
+                "= ref)) so its strength and beta0 follow the knob."))
+            # The stronger guard (amendment 26 of the design note, ruling 37):
+            # the expression must read the ramp's knob or one of its companions,
+            # directly or through dependent knobs; another knob's energy would
+            # hold still while the reference moves.
+            _reads_any_knob(v, knobs) || throw(ArgumentError(
+                "the ring cavity at s = $(s) m declares $(key) = $(string(v)), a knob expression that does " *
+                "not depend on the ReferenceRamp's knob $(ramp.knob)" *
+                (isempty(ramp.companions) ? "" : " or its companions") * ": it would keep the normalisation " *
+                "of another knob's energy while the reference moves. Build it on the ramp's reference " *
+                "(ThinRFCavitySpec(...; voltage, reference = ref)) so its strength and beta0 follow the knob."))
+        end
     end
     expected = _ramp_knob_value(ramp.reference, _ramp_energy(ramp, first_turn))
     current = Float64(knob_value(ramp.knob))
@@ -553,12 +673,17 @@ function _start_reference_ramp!(ramp::ReferenceRamp, task::TrackingTask, policy,
         "to $(last_turn) reach no change of its program (turns $(ramp.start_turn) to " *
         "$(ramp.start_turn + length(ramp.program) - 1)); the reference holds at E0 = " *
         "$(_ramp_energy(ramp, first_turn)) eV for the whole window")
+    # The route the compile chose (stage 6, ruling 37) and the number of
+    # cavities it rewrapped with their reference dependence, beside the
+    # window's program data.
+    prep = _preparation(task)
     _record_execution!(:reference_ramp, backend_type(policy), (
         name=ramp.name, knob=ramp.knob, energy_key=ramp.reference.energy_key,
         start_turn=ramp.start_turn, length=length(ramp.program), sha256=ramp.digest,
         first_turn=Int64(first_turn), turns=Int(turns),
         E0_first=_ramp_energy(ramp, first_turn), E0_last=_ramp_energy(ramp, first_turn + turns),
-        steps=steps, companions=Tuple(c.knob for c in ramp.companions)))
+        steps=steps, companions=Tuple(c.knob for c in ramp.companions),
+        route=prep.route, prepared_elements=prep.prepared_elements))
     return nothing
 end
 
@@ -577,6 +702,255 @@ function _runtime_entries_stale(task::TrackingTask)
     _, knob_dependent, kepoch, sepoch, _, _ = cached
     return (knob_dependent && kepoch != knob_epoch()) || sepoch != _spec_epoch()
 end
+
+"""
+    _prepared_entries_stale(task::TrackingTask, settled_epoch::UInt64) -> Bool
+
+The per-turn stale test of the PREPARED route (API migration stage 6, ruling
+37): the knob epoch moved since the previous turn's plan ran -- after the
+ramp's own assignments, so only a foreign `set_knob!` (a user hook at the
+turn's start) counts -- or a spec parameter was mutated in place (the spec
+epoch); the knob-dependence test of `_runtime_entries_stale` would fire on
+every step the ramp itself took.
+"""
+function _prepared_entries_stale(task::TrackingTask, settled_epoch::UInt64)
+    cached = task.runtime_entries_cache[]
+    cached === nothing && return true
+    return knob_epoch() != settled_epoch || cached[4] != _spec_epoch()
+end
+
+# ---------------------------------------------------------------------------
+# The route (API migration stage 6, ruling 37): decided once per compile by
+# `_bind_reference_dependence`, from `_runtime_entries`, and read by the turn
+# loop, the run check and the `:reference_ramp` receipt through
+# `_preparation(task)`.
+# ---------------------------------------------------------------------------
+
+"""The route record of a line without a ramp."""
+const _NO_PREPARATION = (route=:none, prepared_elements=0, reason="")
+
+"""
+    _preparation(task::TrackingTask) -> (; route, prepared_elements, reason)
+
+The ramp route the task's compile chose (`_bind_reference_dependence`):
+`route` is `:none` without a ramp (or before the first compile), `:prepared`
+when every consumer of the ramp's knobs is a ring cavity in a prepared shape
+(then `prepared_elements` counts the cavities rewrapped with their reference
+dependence), `:recompile` otherwise, with `reason` naming the first parameter
+that forced it.
+"""
+function _preparation(task::TrackingTask)
+    cached = task.runtime_entries_cache[]
+    (cached === nothing || length(cached) < 10) && return _NO_PREPARATION
+    return cached[10]
+end
+
+"""
+    _prepared_fold(task::TrackingTask) -> Bool
+
+Whether the turn loop hands the live reference to the plan: the prepared route
+with at least one rewrapped cavity. A prepared route with nothing to prepare
+(a knob-independent line) takes the plain hook, so a line the ramp never
+touched pays nothing per turn; the recompile route takes its own stale test.
+"""
+function _prepared_fold(task::TrackingTask)
+    prep = _preparation(task)
+    return prep.route === :prepared && prep.prepared_elements > 0
+end
+
+"""The ramp's knobs: the energy knob and its companions, as a set of paths."""
+_ramp_knobs(ramp::ReferenceRamp) = Set{Symbol}((ramp.knob, (c.knob for c in ramp.companions)...))
+
+"""
+    _knob_paths_read(expr::AbstractKnobExpression) -> Set{Symbol}
+
+Every knob path the expression reads: its own references and, through the
+registry, the knobs those depend on (`knob_dependencies(path; transitive =
+true)`). A bare `KnobRef` reads its own path (where `knob_dependencies` of a
+path handle reports the knob's dependencies alone).
+"""
+function _knob_paths_read(expr::AbstractKnobExpression)
+    direct = _knob_direct_dependencies(expr)
+    paths = Set{Symbol}(direct)
+    for d in direct
+        for q in knob_dependencies(d; transitive=true)
+            push!(paths, q)
+        end
+    end
+    return paths
+end
+_reads_any_knob(expr::AbstractKnobExpression, knobs::Set{Symbol}) = any(p -> p in knobs, _knob_paths_read(expr))
+
+# Whether a parameter value reads any of `knobs`: an expression through its
+# paths, a container through its members, a nested spec (a strong beam's
+# kernel) through its own parameters, as `_param_has_knob` walks.
+_param_reads_any(v, knobs::Set{Symbol}) = false
+_param_reads_any(v::AbstractKnobExpression, knobs::Set{Symbol}) = _reads_any_knob(v, knobs)
+_param_reads_any(v::Union{Tuple,NamedTuple,AbstractArray}, knobs::Set{Symbol}) = any(x -> _param_reads_any(x, knobs), v)
+_param_reads_any(v::ElementSpec, knobs::Set{Symbol}) = any(x -> _param_reads_any(x, knobs), values(params(v)))
+
+"""
+    _each_knob_parameter(f, elements)
+
+Call `f(spec, key, value)` for every parameter of every element spec of a
+task's line, the placements merged (`_effective_spec`), lines descended
+(their own parameters first) -- the walk of `_has_knob_parameters` with the
+owner spec and the key beside the value. Hooks (a ramp, a scheduled action, an
+observer) carry no element parameters and are skipped.
+"""
+_each_knob_parameter(f, elements::Union{Tuple,AbstractVector}) = (foreach(e -> _each_knob_parameter(f, e), elements); nothing)
+_each_knob_parameter(f, entry::LineEntry) = _each_knob_parameter(f, _effective_spec(entry))
+function _each_knob_parameter(f, line::ElementSpec{:line})
+    for (k, v) in pairs(params(line))
+        f(line, k, v)
+    end
+    return _each_knob_parameter(f, line_entries(line))
+end
+function _each_knob_parameter(f, spec::ElementSpec)
+    for (k, v) in pairs(params(spec))
+        f(spec, k, v)
+    end
+    return nothing
+end
+_each_knob_parameter(f, x) = nothing
+
+"""
+    _prepared_rf_shape(spec, key, value, ramp) -> Bool
+
+Whether a ring cavity's parameter reads the ramp's knobs in a shape the
+prepared route covers: `e0` as the ramp reference's own energy expression
+(structurally equal, the tree the cavity stored from `reference = ref`) on
+the ramp's species (`mc2` and `charge` equal), or `phase` as a bare
+reference to a companion knob (the deterministic phase program). Every other
+reading of a ramp knob forces the recompile route.
+"""
+function _prepared_rf_shape(spec::ElementSpec, key::Symbol, value, ramp::ReferenceRamp)
+    kind(spec) === :thin_rf_cavity || return false
+    if key === :e0
+        return value == ramp.reference.E0 && getparam(spec, :mc2, nothing) == ramp.reference.mc2 &&
+               getparam(spec, :charge, 1) == ramp.reference.charge
+    end
+    key === :phase && return value isa KnobRef && any(c -> c.knob === value.path, ramp.companions)
+    return false
+end
+
+"""
+    _ramp_forcing_consumer(elements, ramp, knobs) -> Union{Nothing,String}
+
+The first parameter of the line that reads one of the ramp's knobs in a shape
+the prepared route does not cover (a magnet on the energy knob, a strong beam's
+`kbb` over it, a cavity's `e0` in another expression, a companion read anywhere
+but a bare cavity phase), described for the receipt and the refusals; `nothing`
+when the prepared route covers every consumer.
+"""
+function _ramp_forcing_consumer(elements, ramp::ReferenceRamp, knobs::Set{Symbol})
+    found = Ref{Any}(nothing)
+    _each_knob_parameter(elements) do spec, key, value
+        found[] === nothing || return nothing
+        if kind(spec) === :thin_rf_cavity && !(key === :e0 || key === :phase) && _param_has_knob(value)
+            # A ring cavity's other inputs on ANY knob (voltage, mc2, charge,
+            # L, frequency): the payload stores them as numbers, so a cavity
+            # that would need them resolved per compile keeps the recompile
+            # route.
+            found[] = "thin_rf_cavity $(key) = $(string(value)) is a knob expression"
+            return nothing
+        end
+        _param_reads_any(value, knobs) || return nothing
+        _prepared_rf_shape(spec, key, value, ramp) && return nothing
+        found[] = "$(kind(spec)) $(key) = $(string(value)) reads the ramp's knob"
+        return nothing
+    end
+    return found[]
+end
+
+"""
+    _bind_reference_dependence(entries::Tuple, elements, ramp, circumference) -> (entries, preparation)
+
+The fourth bind step of a ramped `TrackingTask` line (API migration stage 6,
+ruling 37), after the survey (which bound `k` and `ds_turn`) and the chain
+validation, once per compile. Without a ramp the entries are returned with
+`_NO_PREPARATION`. With one: when any parameter of the line reads a ramp knob
+in a shape the prepared route does not cover (`_ramp_forcing_consumer`), the
+route is `:recompile` and nothing is rewrapped -- today's whole-line
+recompile per step, bit for bit. Otherwise the route is `:prepared`: every
+ring cavity in a prepared shape (`e0` the ramp reference's own expression on
+the ramp's species, or the physical-input form) is rewrapped with its
+`RFReferenceDependence` -- its stored inputs, the ramp's species for the
+physical-input form, the bound circumference, and the companion's program
+when its phase is a bare companion reference -- a noisy cavity on its existing
+wrapper, a noise-free one in a wrapper with `rule === nothing`; the turn loop
+then prepares them per turn from the program's record and recompiles nothing.
+A ring cavity that reads none of the ramp's knobs is left alone here and
+refused by the run check (`_check_reference_ramp_run`). The spec-side cavity
+list and the compiled side are paired in line order as `_bind_survey` pairs
+them, with the same count tripwire.
+"""
+_bind_reference_dependence(entries::Tuple, elements, ::Nothing, circumference) = entries, _NO_PREPARATION
+function _bind_reference_dependence(entries::Tuple, elements, ramp::ReferenceRamp, circumference)
+    knobs = _ramp_knobs(ramp)
+    forcing = _ramp_forcing_consumer(elements, ramp, knobs)
+    forcing === nothing || return entries, (route=:recompile, prepared_elements=0, reason=String(forcing))
+    pairs = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(pairs, elements, Ref(0.0), Val(:thin_rf_cavity))
+    payloads = Any[_cavity_dependence(_event_spec(p[3]), ramp, circumference) for p in pairs]
+    id = Ref(0)
+    bound = _map_tuple_bounded(entry -> _bind_dependence_entry(entry, payloads, id), entries)
+    id[] == length(payloads) || error(
+        "the reference-dependence walk found $(length(payloads)) thin_rf_cavity spec(s) but the compiled " *
+        "line contains $(id[]); a cavity reached the compiled line without its spec being walked, or a " *
+        "container type one walk descends and the other does not. Hand the task specs, or teach both " *
+        "walks the container.")
+    return bound, (route=:prepared, prepared_elements=count(x -> x !== nothing, payloads), reason="")
+end
+
+# The payload of one ring cavity spec, or `nothing` for a cavity the prepared
+# route does not prepare (a strength-built cavity, a plain-number `e0`, an
+# `e0` on another knob: the run check decides their fate).
+function _cavity_dependence(spec::ElementSpec, ramp::ReferenceRamp, circumference)
+    hasparam(spec, :voltage) || return nothing
+    phase = getparam(spec, :phase, 0)
+    program = nothing
+    if phase isa KnobRef
+        # A bare companion reference is the phase program; a bare reference to
+        # any other knob keeps the compiled nominal's phase (a move of that knob
+        # recompiles through the prepared route's epoch test).
+        i = findfirst(c -> c.knob === phase.path, ramp.companions)
+        i === nothing || (program = _PhaseProgram(ramp.companions[i].program, ramp.start_turn))
+    end
+    if hasparam(spec, :e0)
+        _prepared_rf_shape(spec, :e0, param(spec, :e0), ramp) || return nothing
+        return _rf_reference_dependence(spec, getparam(spec, :charge, 1), param(spec, :mc2), circumference, program)
+    end
+    _takes_reference_context(spec) || return nothing
+    return _rf_reference_dependence(spec, ramp.reference.charge, ramp.reference.mc2, circumference, program)
+end
+
+# The dependence rebind walk, the twin of `_survey_rebind` over the ring
+# cavities in `_collect_compiled_cavities!` order: a bare cavity with a payload
+# becomes one wrapper without a rule, a wrapped one keeps its rules and gains
+# the payload (restarting from its nominal), everything else is carried.
+_bind_dependence_entry(entry::PhysicsEntry, payloads, id) = PhysicsEntry(_dependence_rebind(entry.element, payloads, id))
+_bind_dependence_entry(entry, payloads, id) = entry
+_dependence_rebind(op, payloads, id) = op
+function _dependence_rebind(op::ThinRFCavity, payloads, id)
+    i = (id[] += 1)
+    i <= length(payloads) || return op
+    p = payloads[i]
+    return p === nothing ? op : TurnModulated(op, op, nothing, p)
+end
+function _dependence_rebind(op::TurnModulated, payloads, id)
+    op.base isa ThinRFCavity || return op
+    i = (id[] += 1)
+    i <= length(payloads) || return op
+    p = payloads[i]
+    return p === nothing ? op : TurnModulated(op.base, op.base, op.rule, p)
+end
+_dependence_rebind(op::CompositeLine, payloads, id) =
+    CompositeLine(_map_tuple_bounded(o -> _dependence_rebind(o, payloads, id), op.ops))
+_dependence_rebind(op::MisalignedElement, payloads, id) =
+    MisalignedElement(_dependence_rebind(op.inner, payloads, id), op.qin, op.oin, op.qout, op.oout)
+_dependence_rebind(op::RefTilted, payloads, id) =
+    RefTilted(_dependence_rebind(op.inner, payloads, id), op.c, op.s)
 
 # ---------------------------------------------------------------------------
 # The knob roots: the ramp's knobs are binding sites of the line (D7).

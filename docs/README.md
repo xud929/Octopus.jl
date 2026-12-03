@@ -960,6 +960,16 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   then green; amendment 27 of the design note), the corrections to earlier
   records and what each stage did not verify;
   [the inventories, snapshot comparisons and scans](history/api_migration_stages3_4_2026_12_02_evidence/README.md).
+- [`audit_api_migration_stage5_review_2026_12_03.md`](history/audit_api_migration_stage5_review_2026_12_03.md) —
+  the independent neighbour review of API migration stage 5 (default beams on
+  the lattice and explicit task selection, `f0c0145`), by a separate Claude
+  Fable 5.1 agent; its leads, phase-2 measurements and the coordinator's
+  dispositions (the pair's record follows).
+- [`audit_api_migration_stage6_review_2026_12_03.md`](history/audit_api_migration_stage6_review_2026_12_03.md) —
+  the independent neighbour review of API migration stage 6 (reference-aware
+  preparation through the turn-modulation wrapper), by a separate Claude Fable
+  5.1 agent; its leads, phase-2 measurements and the coordinator's dispositions
+  (the pair's record follows).
 - [`audit_api_migration_stage3_review_2026_12_02.md`](history/audit_api_migration_stage3_review_2026_12_02.md) —
   the independent neighbour review of API migration stage 3 (emittance with
   optics, `893ec87`), by a separate Claude Fable 5.1 agent: four Minor leads

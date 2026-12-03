@@ -2668,8 +2668,12 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
     public_policy = task.policy === nothing ?
         (backend_type(policy) === CPUThreadsBackend ? CPUThreadsExecutionPolicy() : CUDAExecutionPolicy()) :
         task.policy
-    blocks1 = _strong_strong_runtime_blocks(task, 1)
-    blocks2 = _strong_strong_runtime_blocks(task, 2)
+    blocks1 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
+        _strong_strong_runtime_blocks(task, 1)
+    end
+    blocks2 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
+        _strong_strong_runtime_blocks(task, 2)
+    end
     _validate_strong_strong_blocks(blocks1, blocks2)
     solvers = unique(_collision_solver(task, block1.collision, block2.collision)
                      for (block1, block2) in zip(blocks1, blocks2)
@@ -3004,6 +3008,55 @@ end
 _strong_strong_source(::Nothing) = "an explicit beam"
 _strong_strong_source(lattice::Lattice) = "lattice $(repr(_lattice_name(lattice)))'s attached beam"
 
+# ---------------------------------------------------------------------------
+# The reference's motion per beam (API migration stage 6, rulings 38, 39 and
+# 41): a strong-strong line's reference moves only through a single pass of an
+# accelerating cavity (a ramp is refused in a strong-strong line), so each
+# beam's exit reference is its line's chain exit or its current reference.
+# ---------------------------------------------------------------------------
+_strong_strong_line(task::StrongStrongTask, which::Integer) = which == 1 ? task.line1 : task.line2
+_strong_strong_reference_source(task::StrongStrongTask, which::Integer) =
+    _has_accelerating_cavity(_strong_strong_line(task, which)) ? :accelerating : :beam
+
+# Beam `which`'s exit reference after a completed window: the compiled chain's exit of its line (the
+# cached blocks' physics line, through the wrappers) when the line accelerates, else its current reference;
+# `nothing` for a coordinate-only beam or an uncompiled line.
+function _strong_strong_exit_reference(task::StrongStrongTask, beam::Beam, which::Integer)
+    current = beam.reference
+    current === nothing && return nothing
+    _has_accelerating_cavity(_strong_strong_line(task, which)) || return current
+    cached = (which == 1 ? task.runtime_entries_cache1 : task.runtime_entries_cache2)[]
+    cached === nothing && return current
+    exit = _accelerating_exit_reference(_strong_strong_physics_line(cached[1]), current)
+    return exit === nothing ? current : exit
+end
+
+function _transition_after_window!(task::StrongStrongTask, beam::Beam, which::Integer)
+    target = _strong_strong_exit_reference(task, beam, which)
+    (target === nothing || _same_reference(beam.reference, target)) && return nothing
+    _transition_reference!(beam, target)
+    return nothing
+end
+
+# The success path's outcome for both beams: the artifact rows completed, the receipt per beam whose line
+# can move its reference.
+function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy)
+    exits = [(which, _strong_strong_exit_reference(task, beams[which], which)) for which in 1:2]
+    art = task.artifact
+    art === nothing || _ra_complete_beam_references!(art, exits)
+    for which in 1:2
+        _has_accelerating_cavity(_strong_strong_line(task, which)) || continue
+        beam = beams[which]
+        _record_execution!(:beam_references, backend_type(policy),
+            (slot=art === nothing ? 0 : art.execution_slot, beam=which,
+             source=beam.reference === nothing ? :none : :accelerating,
+             design=_ra_reference_receipt(_saved_design_reference(task.machine, task.source_lattices[which])),
+             initial=_ra_reference_receipt(beam.reference), current=_ra_reference_receipt(exits[which][2]),
+             construction=_ra_reference_receipt(beam.construction_reference)))
+    end
+    return nothing
+end
+
 # The one place a StrongStrongTask receives its resolved pair (ruling 35): the pair refusals,
 # then the per-task guard and the storage admission, then the window.
 function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
@@ -3023,7 +3076,14 @@ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Bea
     admission = nothing
     try
         admission = _admit_storage!((beam1.rep, beam2.rep))
-        return _execute_strong_strong_window!(task, beam1, beam2; turns=turns, start_turn=start_turn)
+        return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2)) do
+            result = _execute_strong_strong_window!(task, beam1, beam2; turns=turns, start_turn=start_turn)
+            # The window completed: each beam's current reference follows the executor's transition
+            # (ruling 38; here the single accelerating pass of its own line).
+            _transition_after_window!(task, beam1, 1)
+            _transition_after_window!(task, beam2, 2)
+            result
+        end
     finally
         _release_storage!(admission)
         _end_tracking_task_mutation!(task)
@@ -3034,6 +3094,19 @@ function _execute_strong_strong_window!(task::StrongStrongTask, beam1::Beam, bea
                                         turns::Integer=1, start_turn=nothing)
     nturns, first_turn, next_turn =
         _task_execution_window(task.next_turn[], turns, start_turn)
+    # An accelerating line is SINGLE-PASS here as in the TrackingTask (API
+    # migration stage 6, ruling 39): a second pass would track that beam
+    # against a stale reference energy; refused before anything moves.
+    if nturns > 1 || first_turn != 0
+        for (which, line) in ((1, task.line1), (2, task.line2))
+            _has_accelerating_cavity(line) && throw(ArgumentError(
+                "line $(which) of this StrongStrongTask contains an accelerating cavity and the requested " *
+                "window (turns = $(nturns), starting at turn $(first_turn)) re-traverses it: the second pass " *
+                "would track that beam against a stale reference energy, silently. An accelerating line is " *
+                "SINGLE-PASS -- execute exactly one turn from turn 0, or unroll multipass recirculation per " *
+                "docs/design/survey_and_reference_channel.md."))
+        end
+    end
     # A new run: the luminosity-schedule memo's key changes, so no verdict a
     # previous run (this task's or another's sharing the schedule object)
     # memoised at the same turn is handed to this one (F-6; the memo's comment).
@@ -3363,8 +3436,14 @@ function _execute_strong_strong_task!(
     # Compiled and BOUND for these beams: each line's apertures onto that
     # beam's loss record, its cavities onto its own survey, its reference
     # chain validated (`_split_strong_strong_line`; unit R, 2026-10-19).
-    blocks1 = _strong_strong_runtime_blocks(task, 1, beam1.rep)
-    blocks2 = _strong_strong_runtime_blocks(task, 2, beam2.rep)
+    # Each line compiles with its own beam's reference in scope (API migration
+    # stage 6, ruling 42): a physical-input cavity in line 1 is beam 1's.
+    blocks1 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
+        _strong_strong_runtime_blocks(task, 1, beam1.rep)
+    end
+    blocks2 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
+        _strong_strong_runtime_blocks(task, 2, beam2.rep)
+    end
     _validate_strong_strong_blocks(blocks1, blocks2)
     _refuse_shared_line_observers(blocks1, blocks2)
     _reject_unsharded_strong_strong_features(blocks1, blocks2)
@@ -3441,6 +3520,11 @@ function _execute_strong_strong_task!(
                               aperture_names=(beam_1=beam_apertures[1], beam_2=beam_apertures[2]),
                               task_kind=string(nameof(typeof(task))),
                               machine=task.machine, machine_cache=task.machine_snapshot_cache)
+        # The window's `/beam_references` rows, one per beam (API migration stage 6, ruling 41).
+        _ra_write_beam_references!(task.artifact,
+            [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
+                                 _saved_design_reference(task.machine, task.source_lattices[which]))
+             for which in 1:2])
     end
     # Absolute window, matching Tasks.jl: `should_run` sees `first_turn + offset`.
     # A refusal here (a duplicate probe name, a continued group's column
@@ -3534,6 +3618,9 @@ function _execute_strong_strong_task!(
         # failure here is the failure, the task-observer rule.
         _report_strong_strong_losses!(task, (beam1, beam2); crashed=false)
         losses_written = true
+        # Each beam's exit reference (ruling 38): the `/beam_references` rows completed and, for a line
+        # whose reference can move (an accelerating cavity), the `:beam_references` receipt recorded.
+        _record_strong_strong_reference_outcome!(task, (beam1, beam2), policy)
         task.artifact === nothing || finalize_run_artifact!(task.artifact)
     finally
         # Failure path, same order best-effort: flush what the observers
@@ -4185,7 +4272,8 @@ end
 # _runtime_entries in Tasks.jl). One predicate for the fill below and for the
 # once-per-pair check it runs.
 _strong_strong_cache_current(cached) =
-    cached !== nothing && (!cached[2] || cached[3] == knob_epoch()) && cached[4] == _spec_epoch()
+    cached !== nothing && (!cached[2] || cached[3] == knob_epoch()) && cached[4] == _spec_epoch() &&
+    (!cached[6] || isequal(cached[7], _REFERENCE_CONTEXT[]))
 
 # The compiled blocks of beam `which`'s line, bound for `rep` (the beam's
 # representation; `nothing` from a report or a bare call, where the apertures
@@ -4204,7 +4292,10 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
     blocks = _split_strong_strong_line(line, record)
-    cache[] = (blocks, _has_knob_parameters(line), kepoch, sepoch, record)
+    # The entry's sixth and seventh fields key a line holding a physical-input cavity on the reference it
+    # compiled against (API migration stage 6), as `_runtime_entries` keys the single-beam line.
+    cache[] = (blocks, _has_knob_parameters(line), kepoch, sepoch, record,
+               _has_reference_context_cavity(line), _REFERENCE_CONTEXT[])
     empty!(which == 1 ? task.plan_cache1 : task.plan_cache2)
     # The equal-digest check over the RESOLVED lines (`_warn_resolved_duplicate_tables`,
     # src/tasks/Tasks.jl) runs once per compilation of the PAIR, spanning both

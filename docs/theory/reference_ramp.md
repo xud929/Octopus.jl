@@ -42,6 +42,30 @@ copy of the reference it was built on). The beam's `reference` is its
 construction reference during a ramp (`params.E0` in the text below); stage 6
 moves it with the executor.
 
+Superseded in part by API migration stage 6 (2026-12-02; rulings 37, 39 and
+40 of the same design note): the per-step RECOMPILE of section 3 is no longer
+the only route. A line whose only consumers of the ramp's knobs are ring
+cavities built on the ramp's reference (`e0` the reference's own expression,
+or the physical-input form `ThinRFCavitySpec(f; voltage)`, a phase bound to
+a companion knob included) takes the PREPARED route: the cavity's
+`TurnModulated` wrapper carries its physical inputs as a reference dependence
+and the turn loop rebuilds the cavity's nominal from the program's record for
+each turn (the same arithmetic the compile applies at the knob's value, so
+the compiled-per-step cavity bit for bit), then realises its noise on that
+nominal; the knob still moves per step, nothing recompiles, and the
+`:reference_ramp` receipt names the route (`route = :prepared`,
+`prepared_elements`). Any other consumer of a ramp knob (a magnet, a strong
+beam's `kbb`, a cavity's `e0` in another expression) keeps the recompile route
+(`route = :recompile`), today's numbers bit for bit. The executor moves the
+executing `Beam`'s `reference` to the program's record at each completed
+window boundary, and the run check compares that current reference with the
+program's record for the window's first turn (`_same_reference`; the knob
+check stands beside it), refuses a cavity whose energy expression reads none
+of the ramp's knobs (the stronger guard of amendment 26), and refuses a ramp
+beside an accelerating cavity at placement. Section 3's "the one extension"
+bullet and section 6 describe the recompile route; the measured costs there
+are that route's.
+
 ## 1. The model: a flat profile within the turn, a step at the boundary
 
 A ring at reference momentum $P_0$ holds every element at a normalised
@@ -215,6 +239,14 @@ Everything the ramp needs exists but one loop check:
   A ramp that moves the knob every turn pays it every turn by
   construction -- the staircase is the lever -- and the selective
   recompile of the knob-dependent entries alone is the follow-up row.
+  Implemented (API migration stage 6, 2026-12-02): the follow-up landed as
+  the PREPARED route described in the status block above -- the cavities
+  built on the ramp's reference are prepared per turn from the program's
+  record on their `TurnModulated` wrapper, the line is not recompiled for
+  the ramp's own steps, and the recompile route is kept for lines with other
+  knob consumers; the stale test of the prepared route is "the knob epoch
+  moved by something other than the ramp's own assignments", so a user
+  hook moving a knob mid-window still recompiles.
 - **The artifact (R9).** The program is a table by digest beside the declared
   machine, never a snapshot per turn: the ramp hook is written by the
   snapshot's hook rules with its table reference, the artifact's

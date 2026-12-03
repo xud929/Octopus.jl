@@ -80,8 +80,12 @@ function run(T,case,flat,split)
             execute!(task,b;turns=count)
             DEVICE && CUDA.synchronize()
             state=arrays(b)
+            # `construction_E0`: the reference the beam was built on, read through the record's
+            # `construction_reference` where the tree holds one (API migration stage 6, where `reference`
+            # becomes the current reference) and `reference` where it does not; a field test, one spelling.
             push!(rows,Dict("next_turn"=>task.next_turn[],"entrance_E0"=>entrance,"exit_E0"=>knob_value(ramp.knob),
                 "beam_reference_E0"=>b.reference.E0,"typed_E0"=>typed_params(b).E0,"compiled_kbb"=>scale,
+                "construction_E0"=>(hasfield(typeof(b),:construction_reference) ? b.construction_reference.E0 : b.reference.E0),
                 "counterfactual_live_kbb"=>live_scale,
                 "coordinates"=>collect(state),"digest"=>digest(state)))
         end
@@ -92,6 +96,11 @@ function run(T,case,flat,split)
     open(io->TOML.print(io,record;sorted=true),joinpath(DEST,"$(case)_$(T)_flat$(flat)_split$(split).toml"),"w")
     arrays(b)
 end
+# The two-RF/noise case: the starting tree (through API migration stage 5) refuses it in the reference-chain
+# validator with the eager-conversion error, recorded as the refusal file below; a tree that accepts it (stage 6:
+# the chain validated on the compiled cavities) returns `false` and the case joins the whole/split flow, its
+# records new files to the comparison. A behaviour test, never a version test (one spelling on every tree); any
+# other error is a defect and propagates.
 function record_starting_refusal(T,case,flat)
     task,b,ramp,_=setup(T,case,flat)
     initial=arrays(b)
@@ -101,8 +110,8 @@ function record_starting_refusal(T,case,flat)
     catch error
         error
     end
-    @assert err isa ArgumentError
-    @assert occursin("a knob expression cannot be converted to a number eagerly",sprint(showerror,err))
+    err===nothing && return false
+    (err isa ArgumentError && occursin("a knob expression cannot be converted to a number eagerly",sprint(showerror,err))) || throw(err)
     @assert task.next_turn[]==0
     @assert knob_value(ramp.knob)==2.5e9
     @assert all(isequal(a,c) for (a,c) in zip(initial,arrays(b)))
@@ -112,14 +121,14 @@ function record_starting_refusal(T,case,flat)
     open(io->TOML.print(io,record;sorted=true),joinpath(DEST,"$(case)_$(T)_flat$(flat)_refusal.toml"),"w")
     println("API-RAMP case=$(case) type=$(T) flat=$(flat) starting_tree_refusal=true before_mutation=true")
     flush(stdout)
+    return true
 end
 open(io->TOML.print(io,Dict("settings"=>SETTINGS,"source"=>pathof(Octopus),"julia"=>string(VERSION),
     "cuda"=>CUDA.functional(),"device"=>DEVICE ? CUDA.name(CUDA.device()) : "inactive",
     "driver_sha256"=>bytes2hex(sha256(read(@__FILE__))));sorted=true),joinpath(DEST,"environment.toml"),"w")
 types=SETTINGS["precision"]=="both" ? (Float32,Float64) : SETTINGS["precision"]=="32" ? (Float32,) : (Float64,)
 for T in types,case in ("boundary","ring","weak_derived","two_noise","large"),flat in (true,false)
-    if case=="two_noise"
-        record_starting_refusal(T,case,flat)
+    if case=="two_noise" && record_starting_refusal(T,case,flat)
         continue
     end
     whole=run(T,case,flat,false);split=run(T,case,flat,true)

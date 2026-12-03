@@ -698,7 +698,7 @@ end
         execute!(tv, mk(); turns=1, start_turn=2)      # rewind
         Octopus.HDF5.h5open(pa, "r") do f
             @test sort(collect(keys(f))) ==
-                  ["bpm", "execution", "luminosity", "moments", "snapshot"]
+                  ["beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
             m = read(f["moments"]["IP6"]["data"])
             @test Int.(m[:, 1]) == [0, 1, 2]
             @test read(f["moments"]["IP6"]["column_names"])[1] == "turn"
@@ -774,8 +774,9 @@ end
         # nests every kind present. Selection keywords are refused where they
         # cannot mean anything.
         @test sort(collect(keys(read(tout, :moments)))) == ["IP6"]
+        # every artifact holds /beam_references since API migration stage 6 (ruling 41)
         @test sort(collect(string.(keys(read(tout, :all))))) ==
-              ["bpm", "execution", "luminosity", "moments", "snapshot"]
+              ["beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
         @test Int.(read(tout, :all).bpm["BPM_07"].turn) == [0, 1, 2]
         @test_throws ArgumentError read(tout, :nonsense)
         @test_throws ArgumentError read(tout, :moments; name="absent")
@@ -1669,7 +1670,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test el_off.slots[2].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
     @test el_off.slots[3].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
     Octopus.HDF5.h5open(p_off, "r") do f
-        @test group_names(f) == ["execution", "luminosity", "moments", "turn_modulation"]
+        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments", "turn_modulation"]
         # The slot group's cursor `elements_valid_through` joined `element_count`
         # 2026-10-16 (the partial-slot decision; the receipts-and-slots testset).
         @test attr_names(f["turn_modulation"]["1"]) == ["element_count", "elements_valid_through"]
@@ -1697,7 +1698,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test all(s.series isa Vector{Float64} && length(s.series) == 5 for s in el.slots)
     @test prov_on[1].state === nothing
     Octopus.HDF5.h5open(p_on, "r") do f
-        @test group_names(f) == ["execution", "luminosity", "moments", "turn_modulation"]
+        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments", "turn_modulation"]
         eg = f["turn_modulation"]["1"]["1"]
         @test haskey(eg, "series")
         d = eg["series"]
@@ -1814,7 +1815,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test isempty(turn_modulation_provenance(p_in))
     Octopus.HDF5.h5open(p_in, "r") do f
         @test !haskey(f, "turn_modulation")
-        @test group_names(f) == ["execution", "luminosity", "moments"]
+        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments"]
     end
 
     # (f) CHUNKING and REPOSITIONING (6.3): two windows of 3 turns on a

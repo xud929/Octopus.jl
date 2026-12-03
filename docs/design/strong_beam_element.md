@@ -149,7 +149,11 @@ design (2026-11-21):
   the line holds such a beam (another beam recompiles; a scale-independent
   line never does, as a knob-independent line does not recompile when a knob
   moves), and records the resolved scales in the `:strong_beam_scale`
-  receipt of every `execute!`, beside the beam's factors. A compile with no
+  receipt of every `execute!`, beside the beam's factors (since API migration
+  stage 6 the factors' `E0` is the beam's CONSTRUCTION energy, the frozen
+  energy the scales read, and the receipt's `weak.E0_current` is the beam's
+  current reference energy beside it; the compile key leaves `E0_current`
+  out, so a moved reference alone recompiles nothing). A compile with no
   beam in scope (`compile_runtime(spec)` alone, `execute!` on a bare
   representation) is refused by name with the remedy. The explicit form,
   `kbb` with `klum` (default 1), is kept and not deprecated: kick scans and
