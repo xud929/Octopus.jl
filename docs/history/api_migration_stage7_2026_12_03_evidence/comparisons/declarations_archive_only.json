@@ -1,0 +1,23 @@
+{
+  "_about": [
+    "API migration stage 7 (coordinator's ruling of 2026-12-04 on rows 12 and 14): the predictions that hold only against the stage-0 ARCHIVES, whose instrument text predates the additions the final instrument records on both trees. Used with --declare for a comparison whose OLD side is a stage-0 archive (7A's row-1 control and 7B's rows 4-vs-archive and 13-vs-archive used the full file before this split and stand as run); a regenerated OLD arm carries the additions too, so against it these entries are no difference between the trees. Same schema as declarations.json."
+  ],
+  "declarations": [],
+  "toml_declarations": [
+    {
+      "id": "r6A2_construction_E0_row",
+      "kind": "value",
+      "path": "rows[*]/construction_E0",
+      "records": [
+        "*_split*.toml"
+      ],
+      "presence": "new_only",
+      "new": {
+        "equals": 2500000000.0
+      },
+      "reason": "the `construction_E0` row of every ramp-instrument record: the both-tree field test for 6B's record, the frozen construction energy (table row 5)",
+      "source": "6A-2 (ruling 43)",
+      "instrument": "ramp"
+    }
+  ]
+}

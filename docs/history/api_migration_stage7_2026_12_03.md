@@ -39,6 +39,29 @@ re-walk finds no live call of a retired spelling (341 textual hits, every one a 
 refusal site, a version-gated fallback, a kept pin or a false hit); both metadata validators pass, the registry snapshot equals the registry and its rewrite changes nothing, the ten structural sweeps and the stage-6 identity contract are green extracted, the deprecation table holds its seven entries. The 7B comparisons,
 the 7C timing and the 7D close follow; the full lane is the coordinator's at the 7A commit.
 
+Sub-batches 7B and 7C, on `439e831`, 2026-12-04 (the coordinator's rulings at the boundary: amendment 58 and the
+rulings on the rows 6-10 instrument race, `r41`, `r6A2`, the frozen parity driver, `r19` and the disturbed
+fixtures). **7B:** the matrix's 23 rows and P executed, one Julia process at a time; the CPU arms exact (rows 2 and 3
+against 1: physics exact in 40 records, configuration exact after the four declarations, the attached route exact
+against the explicit in every part); the CUDA arms under ruling 48 (16 deterministic records bitwise, 24 within
+`2 F_r` on the coordinates, three Float32 artifact records refused on one moment leaf each by the within-process
+floor, diagnosed by amendment 58's between-process experiment, 18 processes, as device noise with overlapping
+ensembles and equal luminosity medians; the same-tree control had shown 10 of 24 above the same bound); the MPI arms
+exact after the declarations in 80 and 120 per-rank records, the two-rank attached route exact against the
+explicit (stage 5's default route under a divided run), after an instrument race found by the first MPI arm and
+fixed by one `barrier()` (red: five refused launches; green: the two-rank arm and the single-process R1-4 control);
+the ramp and acceleration instruments exact after the 5+6 table's rows (170 and 438 attributed, 0 unexplained); the
+parity driver `PASS` on both trees with every shared route's digest equal (the OLD arms on the archive's frozen
+driver, the final one not running on `7e0b74a`), `REPORT` for `ss` on CUDA within 1.19 of its control floor; the
+fused-tuple probe reproducing the stage-0 refusal numbers; row 23 exact after `r19` for every fixture that leaves a
+beam. **7C:** nine fixtures, OLD NEW NEW OLD under `numactl --cpunodebind=0 --membind=0`, 36 launches plus two disturbed
+fixtures rerun once (8 more) and the parity fixtures rerun with the frozen driver (8 more): no shift above 10 % in any
+fixture, route or run (the largest +8.6 % inside a 13.1 % spread, its second run +2.5 %), every coordinate
+fingerprint exact across the arms, the ramp validator passing on all four arms with the per-step recompile gone
+(the F16 ring 7.1e-05 to 1.7e-06 s per turn). Two declaration-file changes (`r41` narrowed, `r6A2` split off) and two
+instrument texts (the preservation instrument's fix; the parity driver frozen on OLD) ride this batch, each by the
+coordinator's ruling and each recorded below with the comparisons it changed.
+
 ## 7A-0: the instruments final, before any arm
 
 The comparisons of 7B rest on five instrument edits, each red then green, and each run on the unchanged
@@ -315,9 +338,306 @@ the three rows this stage discharges (the retired Machine-taking constructors, r
 `git diff --stat` empty); `_DEPRECATIONS` holds seven entries (`Beam_params, Beam_sigma, LumpedRadSpec_sigma, ThinStrongBeamSpec, hvoffset, mean, slice_offsets`). The structural sweeps
 and the stage-6 identity contract, extracted on the final tree (`sweeps_final.log`): 10 blocks, 314 of 314 assertions ("Architecture integrity" 50, "Stage 6: the identity contract ..." 179, the Core.Box, docstring, export, precompile, snapshot-name, metadata and schema sweeps), 0 failed blocks, exit 0, 289.0 s.
 
+## 7B: the comparisons (rulings 48, 49, 50, 53, 54)
+
+The matrix of the plan's section 3 (rows 1-23 and P) on HEAD `439e831`, the 7A commit, against the `7e0b74a`
+archive carrying the final instruments; the working tree was clean throughout (`dirty 0` on every 7B ledger
+line). Before any arm the seven instruments and the five frozen files were hashed at HEAD and in the archive
+(`environment/instruments_7b_check.sha256`, 2026-12-04T00:25Z): byte-identical, every one, so 7A's OLD arms
+`old_cpu4_explicit` (row 1), `old_ramp_cpu` (row 11) and `old_accel` (row 15) are reused as they stand, the
+instrument that wrote them being the text that runs on the NEW tree (plan section 4, rule 1), and no OLD arm was
+regenerated for an instrument's sake. The two MPI environments were precompiled serially first (row P;
+`b/P_mpi_env_new.log`, `b/P_mpi_env_old.log`: Octopus 30.7 s and 28.1 s, `OctopusMPIExt` 7.1 s and 6.9 s;
+`pathof(Octopus)` printed from inside the rank, `/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl` for NEW and
+`/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl` for OLD, the extension attached in both,
+`environment/pathof_by_arm.txt`); both probe processes then exited 1 for the probe's own defect, `MPI.Comm_size`
+called before `MPI.Init()`, which the instrument performs itself (`api_migration_preservation.jl:118`); the
+corrected one-rank verification ran again at the head of the MPI chain (its lines below).
+
+**The CUDA rule (ruling 48), stated here before row 4 ran.** The stage-0 CUDA archive (`baseline_cuda`, 205
+members verified against the stage-0 manifest before use) partitions its 40 records by their repeat-control
+floor, the largest coordinate difference of any of the seven same-tree repeat controls against the run: 16
+deterministic records with floor `0.0` (the eight `GaussianPoissonSolver` records and the eight `ws_derived` and
+`ws_explicit` records, whose device path has no atomic deposit) and 24 non-deterministic records (PIC,
+Gaussian-PIC and Spectral, both scale spellings, both precisions, bare and artifact) with floors from the atomic
+deposit's ordering: in Float64 `2.168404344971009e-19` (Gaussian-PIC and Spectral), `3.2526065174565133e-19` (PIC),
+`8.673617379884035e-19`, `1.734723475976807e-18` and `1.748276003132876e-18` (the explicit spellings); in Float32
+`1.1641532182693481e-10` (Gaussian-PIC), `2.3283064365386963e-10` (Spectral), `4.656612873077393e-10` (PIC, the
+explicit Gaussian-PIC and Spectral) and `1.862645149230957e-09` (the explicit PIC), one to four ulp of coordinates
+of order 1e-2 to 1e-1 in the record's precision. The rule, applied by `api_migration_compare.py --device-floors
+<baseline_cuda> --tolerance-factor 2 --declare declarations.json` to row 5 against row 4: a record whose control
+floor is `0.0` on all three arms (the archive, the regenerated OLD arm, the NEW arm) is judged bitwise as on CPU
+(coordinates, physical state, losses, outputs, the compiled projection modulo the declared
+`TurnModulated{E,R,Nothing}` text, receipts modulo the declarations); a record with a nonzero floor on any of the
+three has its initial coordinates, turns, losses, physical state, scales and compiled projection exact and its
+final coordinates accepted when the maximum absolute difference is at most `2 F_r`, `F_r` the largest of the
+three floors of that record, its artifact observables (the luminosity series, moments and losses) judged by the
+same rule on floors measured from the arms' own whole-window repeat controls' outputs (`controls[*].outputs`,
+recorded since 7A-0); `F_r`, every ratio and the class are printed per record (`comparisons/cuda_floors.tsv`).
+The factor is 2: two trees' draws can sit on opposite sides of one tree's seven-repeat spread, and a larger
+factor would admit a change the device resolves. A record above its bound blocks the stage until diagnosed at
+physics level (ensemble means and spreads of luminosity and moments at the other tree's control count), never
+relaxed; a deterministic record that shows a floor on a regenerated arm moves the partition and is named below
+by record. The CPU arm (rows 1-3) remains the exact arm for every physics claim.
+
+<!-- 7B rows: begin -->
+**Rows 1-3, the CPU arms (the exact arm).** Row 1 is 7A's `old_cpu4_explicit` (743.2 s, 245 files, bit for bit the
+stage-0 archive's physics, 7A-0). Row 2, `new_cpu4_explicit` (`backend=cpu threads=4 mode=numerics precision=both
+n=1025 turns=3 repeats=7 case=all`, HEAD, 710.6 s, exit 0, 245 files, `source = .../Octopus/src/Octopus.jl`),
+against row 1 through the declarations (`comparisons/compare_2.json`, exit 0): `status = exact_after_declarations`,
+`physics_status = exact` (every initial and final coordinate of both beams in all 40 records at
+`max_abs_difference = 0.0`, the physical state, turns, losses, artifact observables and kick scales equal, the
+compiled projections equal after the declared `TurnModulated{E,R,Nothing}` normalization),
+`configuration_status = exact` after the declarations, `declarations_status = met` with every declaration matched
+in every record it applies to and none unmet: `r30_run_artifact_output_machine` 20 of 20 (the artifact records),
+`r38_strong_beam_scale_E0_current` 8 of 8 (the `ws_*` records), `r41_outputs_beam_references` 20 of 20,
+`r36_compiled_turnmodulated_dependence` 40 of 40; no record missing or extra. Row 3, `new_cpu4_attached` (the same
+settings with `route=attached`, 743.4 s, exit 0, 245 files), against row 2 without declarations
+(`compare_3.json`, exit 0): `status = exact`, all 40 records exact in every part (physics, receipts, compiled
+projection), so the attached route of stage 5 tracks what the explicit call tracks on the final tree; against row
+1 through the declarations (`compare_3_vs_1.json`, exit 0): `exact_after_declarations`, the same four declarations
+matched 20 / 8 / 20 / 40, nothing unmet. No difference the declarations do not attribute, no declaration unmet.
+
+**Row P and the device.** The MPI environments' precompiles are above (the probes' exit 1 and the corrected
+verification); the archive's own project was precompiled by 7A's OLD CPU arm and HEAD's by the 7A tree's runs (a
+different project path is a different cache slug, so neither rewrites the other's image). The device was read from
+inside a Julia process of the NEW project before row 4 (`environment/cuda_device.txt`, `cuda_device_probe` 5.2 s,
+exit 0): `CUDA.functional() = true`, `NVIDIA RTX 4500 Ada Generation`, CUDA driver API 13.3.0 (the NVIDIA driver
+580.119.02 by `nvidia-smi`), runtime 13.0.0, capability 8.9, 24088 MiB; each CUDA arm's `environment_rank0.toml`
+lines (`cuda = true`, `device = ...`) are appended to the same file as the arms end.
+
+**Rows 4-5, the CUDA arms (ruling 48).** Row 4, `old_cuda_explicit` on the archive (`backend=cuda mode=numerics
+precision=both n=1025 turns=3 repeats=7 case=all`, 880.4 s, exit 0, 245 files, `device = "NVIDIA RTX 4500 Ada
+Generation"`, `source` the archive); row 5, `new_cuda_explicit` on HEAD (882.9 s, exit 0, 245 files). The comparison
+(`comparisons/compare_5.json`: `--declare`, `--device-floors` the stage-0 `baseline_cuda` archive, factor 2; exit 1):
+the partition is stage 0's, 16 deterministic and 24 non-deterministic records, no deterministic record showing a
+floor on either regenerated arm; the 16 deterministic records bitwise in every part (coordinates, state, outputs,
+receipts after the declarations, projection after the normalization); the 24 non-deterministic records with initial
+coordinates exact, case, precision, output, turns, `next_turn`, initial and final physical state, losses and scales
+equal, the projection equal, the receipts exact after the declarations (the four matched 20 / 8 / 20 / 40, none
+unmet), and every FINAL coordinate within its bound (`final_ratio` 0.25 to 1.0: the largest difference between the
+trees is at most the floor itself, half of the bound), the luminosity series inside its measured floor in every
+artifact record. Three Float32 artifact records are REFUSED by the outputs half of the rule, each on ONE moment
+leaf with every other leaf inside 2x: `GaussianPICPoissonSolver_Float32_artifact` `/moments/beam1/m100010`
+(difference 2.87e-15 against floors 1.31e-15 old and 1.14e-15 new, ratio 2.19), `PICPoissonSolver_explicit_Float32_artifact`
+`/moments/beam2/m000011` (2.38e-14 against 6.14e-15 and 8.67e-15, ratio 2.75), `SpectralPoissonSolver_explicit_Float32_artifact`
+`/moments/beam2/m000101` (8.66e-16 against 3.00e-16 and 4.10e-16, ratio 2.11). The floors: `F_r` is the largest
+coordinate difference over the seven repeat controls (four split-window, three whole-window), the output floors the
+largest difference over the three whole-window controls' outputs (`comparisons/cuda_floors.tsv`, one row per record;
+the refused leaves' run and control values on both trees in `comparisons/cuda_row5_refusals.txt`: for the PIC leaf at
+turn 3 the OLD run and its three controls span 6.6e-15, about one Float32 ulp of the value, the NEW ones 8.2e-15, and the
+two four-sample ensembles sit about 1.5e-14 apart). Row 5 therefore stands `different` under the rule as stated, the three
+records named, nothing relaxed; the stage is blocked on this item until the coordinator's diagnosis (reported at 01:2xZ).
+
+**The one-spelling control of row 4** (`compare_4_vs_stage0_archive.json`: the regenerated OLD arm against the stage-0
+`baseline_cuda` archive, the SAME source tree in two processes three days apart, `--device-floors` the same archive,
+factor 2, `--report-only`): the 16 deterministic records bitwise; the 24 non-deterministic records' initial coordinates
+exact and final coordinates within bound (ratios 0.25 to 1.0); the archive's `append = true` receipt in its 20
+artifact records and its absent compiled projections as in 7A-0's CPU control; and 10 of the 24 records above the 2x
+OUTPUT bound on one to six leaves each (ratios up to 4.66, `inf` where today's three controls agree exactly on a leaf
+the archive's run differs on: moments, and two loss-table coordinates), the archive's controls carrying no outputs
+(recorded since 7A-0) so the floor there is today's arm's alone. The within-process floor does not cover the device's
+between-process spread on one tree: the row-5 refusals (3 of 24, largest ratio 2.75) lie inside the same-tree
+between-process scatter (10 of 24, largest 4.66).
+
+**Row 5's diagnosis (amendment 58).** The coordinator's amendment keeps the floor rule as the trigger and names the
+between-process experiment as the diagnosis ruling 48 requires: each refused case run in three separate processes
+per tree at the arm's settings (`backend=cuda mode=numerics n=1025 turns=3 repeats=7`, `precision=32`, the refused
+records' precision, which the instrument admits as a single precision; `case=GaussianPICPoissonSolver`,
+`case=PICPoissonSolver_explicit`, `case=SpectralPoissonSolver_explicit`, two records each), OLD and NEW alternating,
+each into a fresh `out=`, `pathof(Octopus)` in every record's `source` (`b/b7_between_process.sh`, 18 launches
+`bp_<case>_<tree>_p<k>` in the ledger). The analysis, `comparisons/cuda_between_process.py` (committed, writing
+`cuda_between_process.tsv`): for every refused leaf and per turn of its series, the OLD ensemble (every run and
+whole-window control of the 7B arm, of the three OLD processes, and the stage-0 archive's run, whose controls carry
+no outputs) against the NEW ensemble (the 7B arm and the three NEW processes), their sizes, medians, ranges, the gap
+(zero when they overlap), the allowed gap (the larger tree's own between-process range) and the verdict,
+`device_noise` when they overlap or sit apart by no more than the allowed gap, `PHYSICS_FINDING` otherwise; and the
+same for each case's luminosity series (`/luminosity/ip/value`), which must agree within its spreads. The experiment (18 launches, 2026-12-04T01:24Z to 02:18Z, every process exit 0, walls 160 to 212 s; the nine OLD
+processes' `source` the archive, the nine NEW the checkout): every refused leaf is device noise. Per turn, the OLD
+ensemble (17 values: the arm's run and three controls, the archive's run, three processes' runs and controls) and the NEW
+ensemble (16 values) OVERLAP, gap 0, at every turn of every leaf; at turn 3, where the floor rule refused: `m100010`
+OLD range 2.19e-15, NEW 3.13e-15, medians 4.103534633e-07 and 4.103534626e-07 (the arms' difference was 2.87e-15);
+`m000011` OLD 2.50e-14, NEW 3.92e-14, medians -9.574681636e-08 and -9.574681394e-08 (2.38e-14); `m000101` OLD
+1.32e-15, NEW 1.04e-15, medians -1.688287444e-09 and -1.688287503e-09 (8.66e-16); the three cases' luminosity
+series overlap with equal medians (2.805319632e27, 5.231956908e29, 5.194024358e29 at turn 3; OLD ranges 1.5e20,
+4.7e22, 7.6e22). `cuda_between_process.tsv` carries the 18 rows; no `PHYSICS_FINDING`. Row 5's matrix cell keeps the
+floor rule's verdict (different: 3 records refused, one moment leaf each) beside the diagnosis (device noise, every
+leaf), as amendment 58 directs.
+
+**Rows 6-10, the first attempt (an instrument defect, found by the first MPI arm of the final instrument).** The
+one-rank verification of row P passed on both environments (`P_verify_mpi_env_new` 7.1 s, `P_verify_mpi_env_old`
+6.2 s, exit 0; `pathof` from the rank: the checkout and the archive; `OctopusMPIExt` attached; `ranks 1 rank 0`). The
+five arms (`old_mpi2_explicit`, `new_mpi2_explicit`, `new_mpi2_attached`, `old_mpi3_explicit`, `new_mpi3_explicit`;
+the stage-0 launcher form, `repeats=3`) were each refused within 30 s by the instrument's own check: `record_stems`
+(`validation/api_migration_preservation.jl:676-690`) lists for every rank the case stems and, since 7A-0's R1-4 edit
+(`:688`), `environment_rank$(r)`; `main()` refuses at `:743` and writes `environment_rank$(RANK).toml` at `:745` with
+no collective between them, so under a launcher the first rank through the check writes its environment file and a
+sibling rank reaching the check a moment later finds a record "this run would write" ("out=... already holds records
+this run would write: environment_rank0.toml" on the OLD two-rank arm, `environment_rank1.toml` and
+`environment_rank2.toml` on the NEW ones; every process printed its self-control lines first). Stage 0's stems were the
+case records alone, written minutes after the check, so the race never showed; 7A-0's self-control of R1-4 was a
+single-process pair of runs and could not see it; 7A ran no MPI arm. The attempt's logs and empty-root comparator
+outputs are kept under `b/failed_mpi_attempt1/` (the store), not counted as a comparison; the remedy proposed to the
+coordinator is one line, `barrier()` after the refusal (the helper at `:176` is `nothing` outside MPI mode, so no CPU
+or CUDA record can change; the instrument's own `driver_sha256` in later environment files is the one observable
+difference, recorded as provenance and judged by nothing). The coordinator's ruling and the fix follow.
+
+**The fix and the exception to plan rule 1 (the coordinator's ruling of 2026-12-04 on the rows 6-10 finding).** The
+coordinator's go: one line, `barrier()` after the refusal at `main()`'s check, with a comment naming the race; red
+is the five refused launches above (their ledger lines kept, the refusal text quoted here); green is the two-rank arm
+running to completion under the fix and the single-process R1-4 control still refusing (two runs into one `out=`,
+7A's settings `n=17 turns=2 repeats=2`, `ws_explicit` then `ws_derived`: `r14_fix_green_run1` exit 0, 89.0 s; `r14_fix_green_run2` exit 1, 27.5 s, "already holds records this run would write: environment_rank0.toml", the environment file's SHA-256 `2aada7e8…` the same before and after the refused run). The fixed text was copied
+into the archive before any OLD MPI arm and the seven instrument hashes re-recorded
+(`environment/instruments_7b_check_after_fix.sha256`), so TWO texts of the preservation instrument appear in this
+stage's evidence: the pre-fix text (`d4337156…`) wrote 7A's row 1 and 7B's rows 1-5 and the diagnosis processes of
+row 5; the fixed text (`3f60ceef…`) writes rows 6-10. Rows 1-5 and 7A's row 1 STAND (the coordinator's ruling): the edit is
+`nothing` outside MPI mode (`barrier() = MPI_MODE ? MPI.Barrier(MPI.COMM_WORLD) : nothing`, `:176`), so no CPU or
+CUDA record, control or receipt can change; within every row both arms were written by one text, which is the
+purpose of plan rule 1 (no comparison across instrument versions); the only difference between the two texts'
+environment files is the instrument's own `driver_sha256`, provenance the comparator records and judges nothing on.
+The lesson is in `docs/experiences.md` ("A refusal check followed by a per-rank write needs a collective between them").
+
+**Rows 6-10, the MPI arms under the fixed instrument (rulings 49, 54).** The one-rank verification first
+(`P_verify_mpi_env_new` 6.8 s, `P_verify_mpi_env_old` 7.2 s, exit 0, `pathof` from the rank, the extension attached),
+then the five arms through the stage-0 launcher form (`mpiexecjl --project=<env> -n 2|3 julia --project=<env>
+--threads=4 validation/api_migration_preservation.jl backend=mpi threads=4 ranks=2|3 shard=chunk_aligned|balanced
+mode=numerics precision=both n=1025 turns=3 repeats=3 case=all`, one file per rank): `old_mpi2_explicit` 777.9 s,
+`new_mpi2_explicit` 784.5 s, `new_mpi2_attached` 795.5 s, `old_mpi3_explicit` 807.3 s, `new_mpi3_explicit` 803.4 s,
+every one exit 0, 470 files (80 per-rank records) at two ranks and 695 (120) at three, every rank's environment
+file naming the tree it loaded (`environment/pathof_by_arm.txt`). Row 8 against row 7 without declarations
+(`compare_8.json`, exit 0): `status = exact`, 80 of 80 records exact in every part, so stage 5's default route
+under a divided run tracks what the explicit call tracks, the admission receipts included. Rows 7 against 6, 8
+against 6 and 10 against 9 through the declarations (`compare_7.json`, `compare_8_vs_6.json`, `compare_10.json`):
+`physics_status = exact` in every record of every rank (80, 80, 120; every coordinate at 0.0, state, losses, outputs,
+scales, projections after the normalization), `configuration_status = exact` after the declarations, nothing
+unattributed, nothing missing; `r30` matched 40 / 40 / 60, `r38` 16 / 16 / 24, `r36` 80 / 80 / 120; `r41` matched in the
+20 rank-0 artifact records of each comparison and UNMET in the 20 / 20 / 40 artifact records of the other ranks
+("outputs key beam_references absent on the new side"), so the three exit 1. The cause is the declaration's reach,
+not the trees: under MPI the run artifact is written by the root rank alone (20 `.h5` files per arm, none for a
+rank above 0), so every non-root rank's record carries `outputs = "nothing"` on BOTH trees, and the declaration's
+records glob `*_artifact_rank*.toml` reaches records with no outputs to differ; where an artifact exists the
+prediction holds in every record. Reported to the coordinator as a finding on the declaration at 03:3xZ (the remedy,
+narrowing `r41`'s records to the root rank's artifact records, is a change of the declarations file and therefore
+a ruling). The coordinator's ruling (2026-12-04): the glob is narrowed to `*_artifact_rank0.toml`, the root rank's artifact records, and the reason extended with the fact that under MPI the run artifact is written by the root rank alone, so every non-root rank's record carries no outputs on either tree (the 5+6 table's row did not anticipate a divided run); the prediction is sharpened to where an artifact exists, nothing is declared anew and nothing widened (ruling 50 holds), and the CPU and CUDA rows are unaffected, every record of theirs being rank 0. The declarations file's history is therefore one glob narrowed at 7B (its SHA-256 `0373b737…` before, `4ba78d61…` after; the earlier comparisons' provenance records the former). The three comparisons rerun with the narrowed file (`compare_7.json`, `compare_8_vs_6.json`, `compare_10.json`, exit 0 each): `exact_after_declarations`, `r41` matched 20 / 20 / 20, the other three as before, nothing unmet; the first attempt's exit-1 outputs stay beside them as `compare_<row>_attempt_r41_glob.json`. (A runner mishap between the two, zsh leaving a loop's arm names empty so the comparator read the arms directory itself, is in the ledger with its correction line and produced no comparison.)
+
+**Rows 11-16, the ramp instrument and the acceleration witness (ruling 50's TOML comparator).** Row 11 is 7A's
+`old_ramp_cpu` (57.0 s) and row 15 7A's `old_accel` (50.4 s), reused. Row 12, `new_ramp_cpu` (`backend=cpu
+precision=both turns=6 n=257`, one thread by the instrument's header, 68.3 s, exit 0); row 13, `old_ramp_cuda` on the
+archive (`backend=cuda`, 192.5 s, exit 0, `device = "NVIDIA RTX 4500 Ada Generation"`); row 14, `new_ramp_cuda` (205.1 s,
+exit 0); row 16, `new_accel` (54.6 s, exit 0). The comparisons (`api_migration_compare_toml.py --declare ... --instrument
+ramp|acceleration`, the volatile keys ignored as in 7A: `bytes, driver_sha256, out, seconds, source` for the ramp,
+`driver_sha256, source` for the witness; the self-test first on every invocation): row 12 against 11
+(`compare_12.json`) and row 14 against 13 (`compare_14.json`), each `status = exact_after_declarations`, 33 files
+compared of 45 names (the 12 `two_noise` presences declared), 170 differences attributed and 0 unexplained, the
+attribution by declaration `r38_beam_reference_E0_later_windows` 56, `r41_beam_references_receipt` 32,
+`r36_knob_resolution_e0_and_epoch` 24, `r37_reference_ramp_route_prepared_one` 24, `r37_reference_ramp_route_prepared_boundary`
+8, `r37_reference_ramp_recompiles_zero` 6, `r38_ramp_strong_beam_scale_E0_current` 8, `r6A1_two_noise_runs` 8,
+`r6A1_two_noise_refusal_records_gone` 4 (the 5+6 table's ramp rows, every one met where it applies); the device
+records of row 14 exact as predicted (no atomic on the ramp's line). Both exit 1 on ONE declaration left unmet in all
+32 records, `r6A2_construction_E0_row` ("no difference at rows[*]/construction_E0"): it predicts the `construction_E0`
+row on the NEW side only, which held against the stage-0 archive in 7A's control, but both arms of rows 12 and 14 are
+written by the final instrument, which records the row on both trees (equal, 2.5e9); nothing else is unmet and
+nothing is unexplained. The coordinator's ruling (2026-12-04): a split, not a deletion: `r6A2` moved out of `comparisons/declarations.json` into `comparisons/declarations_archive_only.json`, the file for comparisons whose OLD side is a stage-0 archive (7A's row-1 control and 7B's rows 4-vs-archive and 13-vs-archive used the full file before the split and stand as run); by ruling 23's own logic a regenerated OLD arm carries the instrument's additions, so the row is no difference between the trees. Rows 12 and 14 rerun with the main file (`compare_12.json`, `compare_14.json`, exit 0): `exact_after_declarations`, 33 files, 170 attributed, 0 unexplained, 0 unmet; the first attempts kept as `compare_12_attempt_r6A2.json` and `compare_14_attempt_r6A2.json`. The declarations file's history is therefore two changes at 7B: `r41`'s records narrowed (above) and `r6A2` split off (`4ba78d61…` to `055db87d…`; the archive-only file `b015e591…`). Row 16 against 15 (`compare_16.json`, exit 0): `exact_after_declarations`, 2
+files, 438 differences attributed (the refused `repeated_strong_strong` case's `accepted`, `error`, `next_turn` and 426
+`final` coordinates equal to the strong-strong case's `initial`; `recorded_reference_E0` equal to `map_exit_E0_chain` in
+both precisions; the `scale_receipt` with `E0_current` equal to `E0`), 0 unexplained, 0 unmet; `used_kbb`,
+`counterfactual_live_kbb` and every coordinate exact. The one-spelling control of row 13 against the stage-0
+`ramp_cuda` archive (`compare_13_vs_stage0_archive.json`, `--report-unmet-declarations`, exit 0): 37 files, 112
+differences attributed (the final instrument's additions against the stage-0 text's records) and 0 unexplained, the
+stage-6 declarations unmet there by construction (both sides the OLD tree).
+
+**Row 22, the fused-tuple probe (ruling 53).** `cuda_tuple/refusal_probe.jl` rebuilds the stage-0 performance arm's
+1024-operation heterogeneous fixture as the instrument does (the eight-type cycle, `n = 4097`, the 128-thread launch
+configuration, seed 123456789) and executes it once per precision on HEAD (`cuda_tuple_probe`, 118.2 s, exit 0; a
+first attempt failed on the probe's own omission of the instrument's local `compile_bind!` helper, its log kept as
+`refusal_probe_attempt1.log`): Float32 refused, "Kernel invocation uses too much parameter memory. 35.242 KiB exceeds
+the 31.996 KiB limit imposed by sm_89 / PTX v9.0"; Float64 refused at 66.242 KiB against the same limit; payload and
+limit equal to the stage-0 numbers in both precisions, `next_turn = 0`, the coordinates unchanged
+(`cuda_tuple/refusal_probe.toml`). Reported, not judged: stage 6's fourth `TurnModulated` field does not reach this
+fixture (none of its eight kinds is wrapped), and the limitation is the starting tree's, carried for the owner.
+
+**Rows 17-21, the parity driver (ruling 49).** At the stage-5 sizes (`OCTOPUS_PARITY_N_MACRO=2000 OCTOPUS_PARITY_TURNS=2
+OCTOPUS_PARITY_REPEATS=2`, `OCTOPUS_CPU_THREADS=4` on CPU). Row 18, `parity_new_ws` on HEAD (77.2 s, exit 0): `verdict=PASS`,
+five routes (`tuple, control, lattice, machine, attached`), `digests_equal=true`, `max_abs_coordinate_diff=0.0`,
+every route's beam digest `7b81a4ed8f580d7b…`, the digest of the pair's close; row 20, `parity_new_ss` (146.7 s, exit 0):
+`PASS`, four routes (`tuples, control, machine, attached`), both beams' digests equal across the routes
+(`989c7070…`, `664e032a…`). Row 21 on CUDA (`OCTOPUS_USE_GPU=1`): `parity_new_cuda_ws` (110.1 s, exit 0) `PASS`, five
+routes, every digest `0db54f2b…`, `control_floor=0.0`; `parity_new_cuda_ss` (145.2 s, exit 0) `REPORT` by construction,
+`digests_equal=false` with `control_equal=false`: `max_abs_coordinate_diff=2.567e-15` against `control_floor=2.153e-15`
+(the PIC deposit's atomics, the described routes within 1.19 of the control's own difference from the tuple route),
+recorded. The per-route tables and verdict lines are in `comparisons/parity_digests.tsv` and `comparisons/parity/`.
+Rows 17 and 19, the OLD arms on the archive, did not run with the final driver: `parity_old_ws` (49.0 s) and
+`parity_old_ss` (45.6 s) exit 1 at the driver's `lattice` route, `MethodError: no method matching
+Lattice(::ElementSpec{:line}; reference::ReferenceParticle{Float64})`: the final driver spells the stage-2 adoption
+`Lattice(line; ...)`, which `7e0b74a` lacks (its form is `Lattice(name; line = ...)`), as the driver's own header says
+("the old tree's arm is regenerated from git's frozen copy"); copying HEAD's driver into the archive for the OLD
+arms (plan D7-10) was the plan's error, and 7A's warning scans ran the driver on the NEW tree only. The coordinator's ruling (2026-12-04): the archive's own frozen copy restored for the OLD arms (`git show 7e0b74a:profiling/machine_description_parity.jl`, SHA-256 `01bc36c1…`, `FROZEN OK` against the stage-0 `starting_manifest.json`; the removed final copy kept as `environment/parity_driver_final_copy_removed_from_archive.jl`), as the driver's header prescribes; two parity driver texts therefore appear in this stage, the frozen one on OLD and the final one on NEW, and D7-10's listing of the driver among the copied instruments was an error that this row corrects in the 7A-0 hash list (`environment/instruments_7b_check*.sha256` name the final text for the archive up to this point). Rows 17 and 19 rerun with the frozen driver: `parity_old_ws` 77.2 s, exit 0, `verdict=PASS`, four routes (`tuple, control, lattice, machine`), every digest `7b81a4ed8f580d7b…`, the NEW tree's; `parity_old_ss` 126.2 s, exit 0, `PASS`, three routes (`tuples, control, machine`), both beams' digests `989c7070…` and `664e032a…`, the NEW tree's; so every route the two trees share tracks the same coordinates bit for bit, and the `attached` route exists on the NEW tree alone. The first attempts' logs are kept as `parity_old_*_attempt_final_driver.log`.
+
+**Row 23, the existing-driver numerics from 7C's arms (ruling 19).** `compare_toml.py --instrument existing_driver`,
+`old1` against `new1` per fixture with the timing keys and the drivers' timing statistics ignored (`times, seconds,
+series, allocated, allocs, cpus, gcs, median, sorted, med_i`, the tree's `source`, the ramp arm's own
+`OCTOPUS_RESULT_DIR`; a first attempt with the raw timing keys alone is kept under `row23_attempt1/`, its unexplained
+entries exactly those statistics): `track_bare`, `track_artifact`, `collide_pic`, `collide_gaussian_pic`,
+`collide_spectral`, `collide_gaussian` `exact_after_declarations`, 0 unexplained, the `reference` string attributed to
+`r19` (one beam for the track driver, two for the collide driver), the `params` string, every `coordinate_sha256`,
+`coordinate_sample`, `digests` and `lums` equal; the same-tree controls `old1` against `old2` and `new1` against
+`new2` `exact` for every fixture (`r19` reported unmet within one tree, as it must be); `reference_ramp` `exact` with
+`r19` unmet (its driver leaves no beam in `Main`, so no `beam*/reference` exists to differ; the declaration's records
+glob is the file name and cannot single out a fixture) (the coordinator's ruling: that comparison runs with `--report-unmet-declarations`, `compare_23_reference_ramp.json` exit 0 listing exactly the one unmet entry `r19`, every value exact; the exit-1 run kept as `compare_23_reference_ramp_attempt_exit1.json`; nothing changes in the declarations file for it). The parity fixtures' row-23 comparison waits on
+their OLD arms.
+
+## 7C: the timing run (ruling 51)
+
+**The binding and the conditions.** Nine fixtures, each its four arms OLD, NEW, NEW, OLD consecutive (36 launches,
+2026-12-04T03:48Z to 04:18Z, `timing/run_fixture.sh` through `run_all_fixtures.sh`), every process `numactl
+--cpunodebind=0 --membind=0 env <switches> julia --project=<tree> --threads=4 <tree>/validation/api_migration_existing_driver.jl
+<driver> <out>` from the tree's root (the archive's wrapper copy byte-identical to HEAD's), the live check before each
+(none refused), the binding read back under `numactl` at every launch (`cpus=64`, node 0's 0-31 and 64-95; `membind=0`;
+`timing/binding.txt` with `lscpu` once), the load average and the NFS client's WRITE and GETATTR rates of `/cfs/ad`
+over five seconds before each launch in `timing/launch_conditions.tsv`: load1 1.38 to 2.87 at launch (the host carried
+a base load near 1 from other users' processes all night, and the previous arm's tail; no Julia or launcher of anyone
+else, by the live check), WRITE at most 1209 ops/s at 176 ms execute (one launch, `parity_ss new2`) and otherwise under
+1 ops/s, GETATTR 5 to 6 ops/s at 0.2 to 3.5 ms. Stage 0's sizes: `benchmark_track_cpu.jl` `N_MACRO=32768 TURNS=7
+WINDOWS=7 TURN_SERIES=1`, bare (`ARTIFACT=0`) and with the artifact (`ARTIFACT=1`); `benchmark_collide_cpu.jl`
+`N_ELE=16384 N_PRO=8192 SLICES=5 GRID=64 REPEATS=7` for `pic`, `gaussian_pic`, `spectral`, `gaussian`;
+`machine_description_parity.jl` `N_MACRO=8192 TURNS=3 REPEATS=7 CPU_THREADS=4` for `ws` and `ss`;
+`validation/reference_ramp.jl` with `OCTOPUS_RESULT_DIR` the arm's directory (its policy is one thread by its header;
+the process ran under the same `--threads=4` as the others).
+
+**The judgement** (`timing/judge_timing.py`, its seven-check self-test first: identical arms noise, +15 % blocks,
++5 % at 1 % spread reported, -8 % reported, a changed digest and a changed coordinate hash findings, a parity
+fixture judged per shared route; `timing/timing_summary.tsv`), on the per-repeat `times` of the two production drivers
+(14 values per tree, the two arms pooled; `shift = median(new) / median(old) - 1`, `spread` the larger of the two
+same-tree medians' differences over the median of all), beside the stage-0 receipts' medians
+(`timing/stage0_reference_medians.tsv`):
+
+| fixture | median OLD (s) | median NEW (s) | shift | spread | verdict | fingerprints across the four arms | stage-0 median (s) |
+|---|---|---|---|---|---|---|---|
+| track_bare | 0.02968 | 0.02827 | -4.7 % | 3.5 % | reported (a speedup beyond the spread) | equal | 0.02817 |
+| track_artifact | 0.02879 | 0.03127 | +8.6 % | 13.1 % | noise by the rule; the widest spread of the set | equal | 0.02677 |
+| collide_pic | 0.05556 | 0.05583 | +0.5 % | 2.9 % | noise | equal | 0.05456 |
+| collide_gaussian_pic | 0.12271 | 0.12191 | -0.7 % | 1.7 % | noise | equal | 0.1239 |
+| collide_spectral | 0.31672 | 0.30685 | -3.1 % | 4.5 % | noise | equal | 0.3071 |
+| collide_gaussian | 0.04660 | 0.04050 | -13.1 % | 21.0 % | noise (a 40 ms fixture whose scatter stage 0 also saw: min 0.036, max 0.113) | equal | 0.04440 |
+| parity_ws (tuple / lattice / machine / control) | 0.01675 / 0.01664 / 0.01721 / 0.01655 | 0.01710 / 0.01733 / 0.01712 / 0.01704 | +2.1 / +4.1 / -0.6 / +3.0 % | 5.7 / 3.7 / 3.9 / 6.3 % | noise / reported / noise / noise | equal on the shared routes | 0.0131 (tuple) |
+| parity_ss (tuples / machine / control) | 1.332 / 1.311 / 1.273 | 1.291 / 1.292 / 1.292 | -3.1 / -1.4 / +1.5 % | 13.2 / 11.6 / 8.5 % | noise / noise / noise | equal on the shared routes | 1.268 (tuples) |
+| track_artifact, second run | 0.03026 | 0.03103 | +2.5 % | 17.0 % | noise (combined 28 + 28: +7.2 %, 17.3 %, noise) | equal | 0.02677 |
+| collide_gaussian, second run | 0.04352 | 0.04623 | +6.2 % | 4.5 % | reported (combined: -3.8 %, 22.1 %, noise) | equal | 0.04440 |
+
+No shift above 10 % in any fixture, route or run, so nothing blocks; The parity fixtures were rerun as a whole with the frozen driver on OLD (ws arms 50.1 / 56.1 / 56.3 / 48.5 s, ss 170.7 / 227.2 / 229.9 / 182.4 s walls, exit 0 each; the first attempts' directories kept as `parity_*_attempt_final_driver_<arm>`), judged per route the two trees share: `parity_ws` `tuple` +2.1 % (spread 5.7 %) noise, `lattice` +4.1 % (3.7 %) reported, `machine` -0.6 % (3.9 %) noise, `control` +3.0 % (6.3 %) noise, medians 0.0167 to 0.0173 s per run (the stage-0 receipt 0.0131 to 0.0138); `parity_ss` `tuples` -3.1 % (13.2 %) noise, `machine` -1.4 % (11.6 %) noise, `control` +1.5 % (8.5 %) noise, medians 1.27 to 1.33 s (stage 0: 1.27 to 1.29); `attached` on the NEW tree alone (ws 0.0172 / 0.0172, ss 1.293 / 1.296 s medians), reported; the shared routes' digests equal across the four arms, `digests/attached` one tree's only. Row 23 for the parity fixtures (`compare_23_parity_ws.json`, `compare_23_parity_ss.json`, exit 1): the shared routes' digests and every value they share equal, the same-tree controls `exact`, and exactly eight unexplained entries per fixture, every one the two driver texts' difference and none a physics value: ws `input.toml:driver_sha256` (value), `observations.toml:ATTACHMENT` (presence), `observations.toml:SELECTION` (presence), `observations.toml:described` (length), `observations.toml:digests/attached` (presence), `observations.toml:finals/attached` (presence), `observations.toml:recorded_consts` (length), `observations.toml:route_names` (value); ss `input.toml:driver_sha256` (value), `observations.toml:ATTACHMENT` (presence), `observations.toml:SELECTION` (presence), `observations.toml:described` (length), `observations.toml:digests/attached` (presence), `observations.toml:finals/attached` (presence), `observations.toml:recorded_consts` (length), `observations.toml:route_names` (value). The two disturbed fixtures rerun once (ruling 4, `<fixture>_r2_<arm>`): `track_artifact` second run +2.5 % (spread 17.0 %) noise, combined ensembles (28 + 28 values) +7.2 % (17.3 %) noise, the first run +8.6 % (13.1 %); `collide_gaussian` second run +6.2 % (spread 4.5 %) reported, combined -3.8 % (22.1 %) noise, the first run -13.1 % (21.0 %); neither run replaces the other, both are in `timing_summary.tsv` and the combined rows in `timing_reruns_combined.tsv`; fingerprints equal across all eight arms of each.  the coordinate fingerprints (`digests`, `lums`, every beam's `coordinate_sha256`
+and `params`) are exact across the four arms of every judged fixture. **The fourth fixture, reported** (ruling 51, the
+prepared route of ruling 37): `reference_ramp.jl` passed its own validation on all four arms ("reference ramp
+validation passed"; walls 48.1 / 43.3 / 46.8 / 49.6 s); its per-turn table, OLD against NEW: the F16 ring stepping
+7.14e-05 and 7.25e-05 s/turn against 1.71e-06 and 1.61e-06 (the per-step overhead 6.25e-05 and 6.42e-05 against 1.0e-07
+and -1.7e-09, the flat ring 8.86e-06 and 8.35e-06 against 1.61e-06 and 1.61e-06); the 40-cell FODO line with the cavity
+stepping 4.50e-03 and 4.62e-03 against 4.66e-04 and 4.77e-04 (overhead 3.96e-03 and 4.07e-03 against 3.4e-06 and
+1.2e-05, the flat line 5.46e-04 and 5.50e-04 against 4.63e-04 and 4.65e-04): the per-step recompile is gone on the new
+tree, as the stage-6 record measured.
+<!-- 7B rows: end -->
+
 ## Runs
 
-Every launch of 7A, from `runs/runs.txt` (the ledger also holds the non-launch lines: the patch applications, the title counts, the comparator excerpts, the one stopped chain and the three refused bare steps beside the OLD arm): 81 launches, start (UTC), exit, wall, log.
+Every launch of 7A, 7B and 7C, from `runs/runs.txt` (the ledger also holds the non-launch lines: the patch applications, the title counts, the comparator lines with their exits, the attempts moved aside and the corrections beside them): 188 rows, start (UTC), exit, wall, log; a label that appears twice is a rerun after a correction (the first attempt's line kept).
 
 | run | start (UTC) | exit | wall s | log (under `result/api_migration_2026_12_01/stage7/`) |
 |---|---|---|---|---|
@@ -402,28 +722,136 @@ Every launch of 7A, from `runs/runs.txt` (the ledger also holds the non-launch l
 | `sweeps_final` | 2026-12-03T23:53:03Z | 0 | 289.0 | `sweeps_final_driver.log` |
 | `metrics7` | 2026-12-03T23:57:52Z | 0 | 133.5 | `metrics7.log` |
 | `script_crossing_luminosity_anchor_50k` | 2026-12-04T00:00:36Z | 0 | 109.9 | `scripts/crossing_luminosity_anchor_50k.log` |
+| `P_mpi_env_new` | 2026-12-04T00:20:45Z | 1 | 51.9 | `b/P_mpi_env_new.log` |
+| `P_mpi_env_old` | 2026-12-04T00:21:37Z | 1 | 44.6 | `b/P_mpi_env_old.log` |
+| `new_cpu4_explicit` | 2026-12-04T00:22:22Z | 0 | 710.6 | `arms/new_cpu4_explicit.log` |
+| `new_cpu4_attached` | 2026-12-04T00:34:13Z | 0 | 743.4 | `arms/new_cpu4_attached.log` |
+| `cuda_device_probe` | 2026-12-04T00:47:28Z | 0 | 5.2 | `b/cuda_device_probe.log` |
+| `old_cuda_explicit` | 2026-12-04T00:47:33Z | 0 | 880.4 | `arms/old_cuda_explicit.log` |
+| `new_cuda_explicit` | 2026-12-04T01:02:14Z | 0 | 882.9 | `arms/new_cuda_explicit.log` |
+| `P_verify_mpi_env_new` | 2026-12-04T01:18:23Z | 0 | 7.1 | `b/P_verify_mpi_env_new.log` |
+| `P_verify_mpi_env_old` | 2026-12-04T01:18:30Z | 0 | 6.2 | `b/P_verify_mpi_env_old.log` |
+| `old_mpi2_explicit` | 2026-12-04T01:18:37Z | 1 | 29.9 | `arms/old_mpi2_explicit.log` |
+| `new_mpi2_explicit` | 2026-12-04T01:19:07Z | 1 | 28.1 | `arms/new_mpi2_explicit.log` |
+| `new_mpi2_attached` | 2026-12-04T01:19:35Z | 1 | 30.3 | `arms/new_mpi2_attached.log` |
+| `old_mpi3_explicit` | 2026-12-04T01:20:05Z | 1 | 28.6 | `arms/old_mpi3_explicit.log` |
+| `new_mpi3_explicit` | 2026-12-04T01:20:34Z | 1 | 28.8 | `arms/new_mpi3_explicit.log` |
+| `bp_GaussianPICPoissonSolver_old_p1` | 2026-12-04T01:24:31Z | 0 | 211.7 | `cuda_bp/GaussianPICPoissonSolver_old_p1.log` |
+| `bp_GaussianPICPoissonSolver_new_p1` | 2026-12-04T01:28:03Z | 0 | 210.4 | `cuda_bp/GaussianPICPoissonSolver_new_p1.log` |
+| `bp_GaussianPICPoissonSolver_old_p2` | 2026-12-04T01:31:34Z | 0 | 205.9 | `cuda_bp/GaussianPICPoissonSolver_old_p2.log` |
+| `bp_GaussianPICPoissonSolver_new_p2` | 2026-12-04T01:35:00Z | 0 | 195.2 | `cuda_bp/GaussianPICPoissonSolver_new_p2.log` |
+| `bp_GaussianPICPoissonSolver_old_p3` | 2026-12-04T01:38:16Z | 0 | 190.1 | `cuda_bp/GaussianPICPoissonSolver_old_p3.log` |
+| `bp_GaussianPICPoissonSolver_new_p3` | 2026-12-04T01:41:26Z | 0 | 210.1 | `cuda_bp/GaussianPICPoissonSolver_new_p3.log` |
+| `bp_PICPoissonSolver_explicit_old_p1` | 2026-12-04T01:44:57Z | 0 | 166.3 | `cuda_bp/PICPoissonSolver_explicit_old_p1.log` |
+| `bp_PICPoissonSolver_explicit_new_p1` | 2026-12-04T01:47:43Z | 0 | 187.4 | `cuda_bp/PICPoissonSolver_explicit_new_p1.log` |
+| `bp_PICPoissonSolver_explicit_old_p2` | 2026-12-04T01:50:51Z | 0 | 175.5 | `cuda_bp/PICPoissonSolver_explicit_old_p2.log` |
+| `bp_PICPoissonSolver_explicit_new_p2` | 2026-12-04T01:53:47Z | 0 | 171.3 | `cuda_bp/PICPoissonSolver_explicit_new_p2.log` |
+| `bp_PICPoissonSolver_explicit_old_p3` | 2026-12-04T01:56:39Z | 0 | 168.9 | `cuda_bp/PICPoissonSolver_explicit_old_p3.log` |
+| `bp_PICPoissonSolver_explicit_new_p3` | 2026-12-04T01:59:28Z | 0 | 171.4 | `cuda_bp/PICPoissonSolver_explicit_new_p3.log` |
+| `bp_SpectralPoissonSolver_explicit_old_p1` | 2026-12-04T02:02:20Z | 0 | 161.4 | `cuda_bp/SpectralPoissonSolver_explicit_old_p1.log` |
+| `bp_SpectralPoissonSolver_explicit_new_p1` | 2026-12-04T02:05:01Z | 0 | 166.5 | `cuda_bp/SpectralPoissonSolver_explicit_new_p1.log` |
+| `bp_SpectralPoissonSolver_explicit_old_p2` | 2026-12-04T02:07:48Z | 0 | 160.4 | `cuda_bp/SpectralPoissonSolver_explicit_old_p2.log` |
+| `bp_SpectralPoissonSolver_explicit_new_p2` | 2026-12-04T02:10:29Z | 0 | 166.3 | `cuda_bp/SpectralPoissonSolver_explicit_new_p2.log` |
+| `bp_SpectralPoissonSolver_explicit_old_p3` | 2026-12-04T02:13:16Z | 0 | 161.4 | `cuda_bp/SpectralPoissonSolver_explicit_old_p3.log` |
+| `bp_SpectralPoissonSolver_explicit_new_p3` | 2026-12-04T02:15:57Z | 0 | 164.5 | `cuda_bp/SpectralPoissonSolver_explicit_new_p3.log` |
+| `r14_fix_green_run1` | 2026-12-04T02:20:29Z | 0 | 89.0 | `b/r14_fix_green_run1.log` |
+| `r14_fix_green_run2` | 2026-12-04T02:21:58Z | 1 | 27.5 | `b/r14_fix_green_run2.log` |
+| `P_verify_mpi_env_new` | 2026-12-04T02:22:26Z | 0 | 6.8 | `b/P_verify_mpi_env_new.log` |
+| `P_verify_mpi_env_old` | 2026-12-04T02:22:33Z | 0 | 7.2 | `b/P_verify_mpi_env_old.log` |
+| `old_mpi2_explicit` | 2026-12-04T02:22:40Z | 0 | 777.9 | `arms/old_mpi2_explicit.log` |
+| `new_mpi2_explicit` | 2026-12-04T02:35:39Z | 0 | 784.5 | `arms/new_mpi2_explicit.log` |
+| `new_mpi2_attached` | 2026-12-04T02:48:44Z | 0 | 795.5 | `arms/new_mpi2_attached.log` |
+| `old_mpi3_explicit` | 2026-12-04T03:01:59Z | 0 | 807.3 | `arms/old_mpi3_explicit.log` |
+| `new_mpi3_explicit` | 2026-12-04T03:15:27Z | 0 | 803.4 | `arms/new_mpi3_explicit.log` |
+| `new_ramp_cpu` | 2026-12-04T03:29:37Z | 0 | 68.3 | `arms/new_ramp_cpu.log` |
+| `old_ramp_cuda` | 2026-12-04T03:30:46Z | 0 | 192.5 | `arms/old_ramp_cuda.log` |
+| `new_ramp_cuda` | 2026-12-04T03:33:59Z | 0 | 205.1 | `arms/new_ramp_cuda.log` |
+| `new_accel` | 2026-12-04T03:37:25Z | 0 | 54.6 | `arms/new_accel.log` |
+| `parity_old_ws` | 2026-12-04T03:38:24Z | 1 | 49.0 | `parity/parity_old_ws.log` |
+| `parity_old_ss` | 2026-12-04T03:39:13Z | 1 | 45.6 | `parity/parity_old_ss.log` |
+| `parity_new_ws` | 2026-12-04T03:39:59Z | 0 | 77.2 | `parity/parity_new_ws.log` |
+| `parity_new_ss` | 2026-12-04T03:41:16Z | 0 | 146.7 | `parity/parity_new_ss.log` |
+| `parity_new_cuda_ws` | 2026-12-04T03:43:44Z | 0 | 110.1 | `parity/parity_new_cuda_ws.log` |
+| `parity_new_cuda_ss` | 2026-12-04T03:45:34Z | 0 | 145.2 | `parity/parity_new_cuda_ss.log` |
+| `cuda_tuple_probe` | 2026-12-04T03:47:59Z | 1 | 22.6 | `cuda_tuple/refusal_probe.log` |
+| `timing_track_bare_old1` | 2026-12-04T03:48:27Z | 0 | 39.0 | `timing/track_bare_old1.log` |
+| `timing_track_bare_new1` | 2026-12-04T03:49:12Z | 0 | 40.3 | `timing/track_bare_new1.log` |
+| `timing_track_bare_new2` | 2026-12-04T03:49:57Z | 0 | 38.7 | `timing/track_bare_new2.log` |
+| `timing_track_bare_old2` | 2026-12-04T03:50:41Z | 0 | 38.0 | `timing/track_bare_old2.log` |
+| `timing_track_artifact_old1` | 2026-12-04T03:51:25Z | 0 | 40.3 | `timing/track_artifact_old1.log` |
+| `timing_track_artifact_new1` | 2026-12-04T03:52:10Z | 0 | 43.9 | `timing/track_artifact_new1.log` |
+| `timing_track_artifact_new2` | 2026-12-04T03:52:59Z | 0 | 41.9 | `timing/track_artifact_new2.log` |
+| `timing_track_artifact_old2` | 2026-12-04T03:53:47Z | 0 | 39.1 | `timing/track_artifact_old2.log` |
+| `timing_collide_pic_old1` | 2026-12-04T03:54:31Z | 0 | 26.8 | `timing/collide_pic_old1.log` |
+| `timing_collide_pic_new1` | 2026-12-04T03:55:03Z | 0 | 27.3 | `timing/collide_pic_new1.log` |
+| `timing_collide_pic_new2` | 2026-12-04T03:55:36Z | 0 | 28.6 | `timing/collide_pic_new2.log` |
+| `timing_collide_pic_old2` | 2026-12-04T03:56:09Z | 0 | 29.0 | `timing/collide_pic_old2.log` |
+| `timing_collide_gaussian_pic_old1` | 2026-12-04T03:56:44Z | 0 | 27.6 | `timing/collide_gaussian_pic_old1.log` |
+| `timing_collide_gaussian_pic_new1` | 2026-12-04T03:57:17Z | 0 | 29.9 | `timing/collide_gaussian_pic_new1.log` |
+| `timing_collide_gaussian_pic_new2` | 2026-12-04T03:57:52Z | 0 | 27.7 | `timing/collide_gaussian_pic_new2.log` |
+| `timing_collide_gaussian_pic_old2` | 2026-12-04T03:58:25Z | 0 | 27.7 | `timing/collide_gaussian_pic_old2.log` |
+| `timing_collide_spectral_old1` | 2026-12-04T03:58:58Z | 0 | 32.5 | `timing/collide_spectral_old1.log` |
+| `timing_collide_spectral_new1` | 2026-12-04T03:59:36Z | 0 | 33.8 | `timing/collide_spectral_new1.log` |
+| `timing_collide_spectral_new2` | 2026-12-04T04:00:15Z | 0 | 30.9 | `timing/collide_spectral_new2.log` |
+| `timing_collide_spectral_old2` | 2026-12-04T04:00:51Z | 0 | 31.4 | `timing/collide_spectral_old2.log` |
+| `timing_collide_gaussian_old1` | 2026-12-04T04:01:28Z | 0 | 28.6 | `timing/collide_gaussian_old1.log` |
+| `timing_collide_gaussian_new1` | 2026-12-04T04:02:02Z | 0 | 29.6 | `timing/collide_gaussian_new1.log` |
+| `timing_collide_gaussian_new2` | 2026-12-04T04:02:37Z | 0 | 28.7 | `timing/collide_gaussian_new2.log` |
+| `timing_collide_gaussian_old2` | 2026-12-04T04:03:11Z | 0 | 29.4 | `timing/collide_gaussian_old2.log` |
+| `timing_parity_ws_old1` | 2026-12-04T04:03:46Z | 1 | 14.3 | `timing/parity_ws_old1.log` |
+| `timing_parity_ws_new1` | 2026-12-04T04:04:05Z | 0 | 59.6 | `timing/parity_ws_new1.log` |
+| `timing_parity_ws_new2` | 2026-12-04T04:05:10Z | 0 | 55.5 | `timing/parity_ws_new2.log` |
+| `timing_parity_ws_old2` | 2026-12-04T04:06:11Z | 1 | 17.4 | `timing/parity_ws_old2.log` |
+| `timing_parity_ss_old1` | 2026-12-04T04:06:34Z | 1 | 13.5 | `timing/parity_ss_old1.log` |
+| `timing_parity_ss_new1` | 2026-12-04T04:06:52Z | 0 | 227.1 | `timing/parity_ss_new1.log` |
+| `timing_parity_ss_new2` | 2026-12-04T04:10:45Z | 0 | 227.6 | `timing/parity_ss_new2.log` |
+| `timing_parity_ss_old2` | 2026-12-04T04:14:38Z | 1 | 12.6 | `timing/parity_ss_old2.log` |
+| `timing_reference_ramp_old1` | 2026-12-04T04:14:56Z | 0 | 48.1 | `timing/reference_ramp_old1.log` |
+| `timing_reference_ramp_new1` | 2026-12-04T04:15:49Z | 0 | 43.3 | `timing/reference_ramp_new1.log` |
+| `timing_reference_ramp_new2` | 2026-12-04T04:16:38Z | 0 | 46.8 | `timing/reference_ramp_new2.log` |
+| `timing_reference_ramp_old2` | 2026-12-04T04:17:30Z | 0 | 49.6 | `timing/reference_ramp_old2.log` |
+| `cuda_tuple_probe` | 2026-12-04T04:22:38Z | 0 | 118.2 | `cuda_tuple/refusal_probe.log` |
+| `parity_old_ws` | 2026-12-04T04:29:47Z | 0 | 77.2 | `parity/parity_old_ws.log` |
+| `parity_old_ss` | 2026-12-04T04:31:04Z | 0 | 126.2 | `parity/parity_old_ss.log` |
+| `timing_parity_ws_old1` | 2026-12-04T04:33:16Z | 0 | 50.1 | `timing/parity_ws_old1.log` |
+| `timing_parity_ws_new1` | 2026-12-04T04:34:11Z | 0 | 56.1 | `timing/parity_ws_new1.log` |
+| `timing_parity_ws_new2` | 2026-12-04T04:35:13Z | 0 | 56.3 | `timing/parity_ws_new2.log` |
+| `timing_parity_ws_old2` | 2026-12-04T04:36:15Z | 0 | 48.5 | `timing/parity_ws_old2.log` |
+| `timing_parity_ss_old1` | 2026-12-04T04:37:08Z | 0 | 170.7 | `timing/parity_ss_old1.log` |
+| `timing_parity_ss_new1` | 2026-12-04T04:40:05Z | 0 | 227.2 | `timing/parity_ss_new1.log` |
+| `timing_parity_ss_new2` | 2026-12-04T04:43:57Z | 0 | 229.9 | `timing/parity_ss_new2.log` |
+| `timing_parity_ss_old2` | 2026-12-04T04:47:53Z | 0 | 182.4 | `timing/parity_ss_old2.log` |
+| `timing_track_artifact_r2_old1` | 2026-12-04T04:51:00Z | 0 | 39.0 | `timing/track_artifact_r2_old1.log` |
+| `timing_track_artifact_r2_new1` | 2026-12-04T04:51:45Z | 0 | 44.3 | `timing/track_artifact_r2_new1.log` |
+| `timing_track_artifact_r2_new2` | 2026-12-04T04:52:34Z | 0 | 43.9 | `timing/track_artifact_r2_new2.log` |
+| `timing_track_artifact_r2_old2` | 2026-12-04T04:53:23Z | 0 | 40.4 | `timing/track_artifact_r2_old2.log` |
+| `timing_collide_gaussian_r2_old1` | 2026-12-04T04:54:09Z | 0 | 28.8 | `timing/collide_gaussian_r2_old1.log` |
+| `timing_collide_gaussian_r2_new1` | 2026-12-04T04:54:43Z | 0 | 28.4 | `timing/collide_gaussian_r2_new1.log` |
+| `timing_collide_gaussian_r2_new2` | 2026-12-04T04:55:17Z | 0 | 31.2 | `timing/collide_gaussian_r2_new2.log` |
+| `timing_collide_gaussian_r2_old2` | 2026-12-04T04:55:53Z | 0 | 28.3 | `timing/collide_gaussian_r2_old2.log` |
 
-## What 7A did not verify
+## What 7B and 7C did not verify
 
-- The full lane on the 7A tree: the coordinator's, at the 7A commit (ruling 55); 7A's suite evidence is the
-  extracted runs listed above and the `only=` runs of the six touched suite files (each with `core.jl`'s
-  structural sweeps), not the lane.
-- Anything on CUDA or under MPI beyond the two lane-gated MPI blocks: the device and multi-process arms of the
-  comparison matrix are 7B's (rulings 48, 49, 54); the extracted runner's two known limitations ("Knob
-  control" without the Symbolics adapter, `CUDA` unbound in `Main`) are covered by the `only=` runs, not by
-  the extracted passes.
-- The moved scripts that were parsed and not run (ruling 57): `validation/bbscl_comparison/
-  octopus_strong_strong_bbscl.jl` (external inputs), `profiling/cuda_device_profile.jl` and
-  `profiling/benchmark_strong_strong_pic.jl` (CUDA, the gate's device arm), `profiling/mpi_collide_prototype.jl`
-  and `validation/multi_process_memory/repro_exchange_leak.jl` (MPI), and the two test fixtures
-  (`test/mpi_seam_check_fixture.jl`, `test/phase_space_reset_probe.jl`, run by the suite's blocks); their
-  moves rest on the round-trip table alone.
-- The physics verdict of the OLD arms against the NEW arms: 7A ran the OLD CPU, acceleration and ramp arms
-  and compared the OLD CPU arm with the stage-0 archive (the instrument's one-spelling check); the NEW arms
-  and every old-against-new comparison through the declarations are 7B's.
-- The ramp validator's and the production drivers' timing: 7C's (ruling 51); no wall time measured in 7A is a
-  timing claim (the extracted runs and the examples ran beside each other's precompiles and under the host's
-  other load).
-- The deprecated `sigma` route itself: kept and pinned (`emittance_interface.jl`), it was not re-validated
-  beyond those pins; the moved sites were checked by the table (bitwise round trip) and by the scripts'
-  runs at their smallest configurations, not by comparing each script's outputs before and after.
+- The full lane and the full gate on the 7B/7C tree: the coordinator's (ruling 55). 7B changed one instrument
+  (`validation/api_migration_preservation.jl`, the `barrier()` after the refusal) and the suite's CUDA-arm testset
+  runs that instrument's `GATE-CUDA-ARM` form; neither the lane nor the gate ran here. 7A's suite evidence (the
+  `only=` runs, the extracted sweeps) predates the fix.
+- The roster's declined arms (ruling 49): the CUDA attached arm (row 5b), `baseline_cpu1`, `baseline_cpu1pool1`, the
+  micro-fixture timing arms; a CUDA ramp with a companion phase program; `unsafe_wrap` at an interior address.
+- Row 5's floor-rule verdict is `different` on three Float32 artifact records; the diagnosis (amendment 58) ran at
+  `precision=32`, the refused records' precision, so the Float64 records rest on the floor rule alone (all within
+  `2 F_r`, every output leaf inside 2x its floor).
+- The parity OLD arms ran the archive's frozen driver (three and four routes), so the `attached` route is measured
+  on the NEW tree only; the frozen driver's `ss` case names its tuple route `tuples`.
+- 7C's one interleaved run: judged on 14 + 14 per-repeat times per fixture on a host carrying a base load near 1
+  from other users' processes all night; two fixtures were rerun once as disturbed and both runs are reported, neither
+  replacing the other; the ramp fixture is reported, not judged (ruling 51). No fixture ran at the production sizes
+  (owner item 2 retired the micro-fixture matrix; the production point is the owner's).
+- Row 23 for the ramp fixture: `r19` has no beam to match (reported unmet by construction); the parity fixtures' row
+  23 compares the shared routes' digests, the attached route having no OLD side.
+- The declarations file changed twice during 7B by the coordinator's rulings (`r41` narrowed, `r6A2` split off);
+  7A's row-1 control and the two archive controls of 7B (rows 4 and 13 against the stage-0 archives) ran with the
+  earlier file and stand as run, their outputs' provenance naming its hash.
+- The moved scripts 7A parsed and did not run (its list above), the deprecated `sigma` route beyond its pins, and
+  the examples' suite testset (full lane only): unchanged from 7A.
+- The fused-tuple limitation (row 22) is re-measured, not addressed; the row stays open for the owner.

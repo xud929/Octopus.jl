@@ -1,0 +1,3631 @@
+{
+  "attributed": [
+    {
+      "declaration": "r39_repeated_strong_strong_refused_accepted",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": false,
+      "old": true,
+      "path": "repeated_strong_strong/accepted"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_error",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": "ArgumentError: line 1 of this StrongStrongTask contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track that beam against a stale reference energy, silently. An accelerating line is SINGLE-PASS -- execute exactly one turn from turn 0, or unroll multipass recirculation per docs/design/survey_and_reference_channel.md.",
+      "old": "none",
+      "path": "repeated_strong_strong/error"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_next_turn",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0,
+      "old": 2,
+      "path": "repeated_strong_strong/next_turn"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 6.576684972969815e-05,
+      "old": 6.576449959538877e-05,
+      "path": "repeated_strong_strong/final[0][0][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0008120178827084601,
+      "old": -0.0008121140417642891,
+      "path": "repeated_strong_strong/final[0][0][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.000270721095148474,
+      "old": 0.00027071652584709227,
+      "path": "repeated_strong_strong/final[0][0][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0010012700222432613,
+      "old": 0.001001244760118425,
+      "path": "repeated_strong_strong/final[0][0][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0014375803293660283,
+      "old": -0.001437538187019527,
+      "path": "repeated_strong_strong/final[0][0][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0016376611310988665,
+      "old": 0.0016379205044358969,
+      "path": "repeated_strong_strong/final[0][0][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0008147609769366682,
+      "old": 0.0008147000917233527,
+      "path": "repeated_strong_strong/final[0][0][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -1.393890670442488e-05,
+      "old": -1.3936590221419465e-05,
+      "path": "repeated_strong_strong/final[0][0][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0010365145280957222,
+      "old": 0.001036410336382687,
+      "path": "repeated_strong_strong/final[0][0][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0011769529664888978,
+      "old": -0.0011769026750698686,
+      "path": "repeated_strong_strong/final[0][0][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0011469224700704217,
+      "old": -0.001146942493505776,
+      "path": "repeated_strong_strong/final[0][0][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 8.110635099001229e-05,
+      "old": 8.111913484754041e-05,
+      "path": "repeated_strong_strong/final[0][0][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003870857763104141,
+      "old": 0.00038716342533007264,
+      "path": "repeated_strong_strong/final[0][0][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.001547284540720284,
+      "old": -0.0015471744118258357,
+      "path": "repeated_strong_strong/final[0][0][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0017338828183710575,
+      "old": 0.0017338622128590941,
+      "path": "repeated_strong_strong/final[0][0][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006882055895403028,
+      "old": -0.0006881435983814299,
+      "path": "repeated_strong_strong/final[0][0][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00020586684695445,
+      "old": -0.00020587569451890886,
+      "path": "repeated_strong_strong/final[0][0][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00047228203038685024,
+      "old": 0.0004297838022466749,
+      "path": "repeated_strong_strong/final[0][1][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.000983196310698986,
+      "old": -0.0008837057976052165,
+      "path": "repeated_strong_strong/final[0][1][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00010461743659107015,
+      "old": 8.963802247308195e-05,
+      "path": "repeated_strong_strong/final[0][1][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0007080945651978254,
+      "old": 0.0006274095503613353,
+      "path": "repeated_strong_strong/final[0][1][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0008814643369987607,
+      "old": -0.0007820333121344447,
+      "path": "repeated_strong_strong/final[0][1][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0012387069873511791,
+      "old": -0.001153714838437736,
+      "path": "repeated_strong_strong/final[0][1][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0013972613960504532,
+      "old": -0.0012924375478178263,
+      "path": "repeated_strong_strong/final[0][1][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0002997837436851114,
+      "old": -0.0002734995214268565,
+      "path": "repeated_strong_strong/final[0][1][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0006105513893999159,
+      "old": 0.0005381624796427786,
+      "path": "repeated_strong_strong/final[0][1][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00013303330342750996,
+      "old": 0.00014273366832640022,
+      "path": "repeated_strong_strong/final[0][1][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00015140100731514394,
+      "old": 0.00015827841707505286,
+      "path": "repeated_strong_strong/final[0][1][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0018582044867798686,
+      "old": 0.0016946373507380486,
+      "path": "repeated_strong_strong/final[0][1][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0016516606556251645,
+      "old": -0.001517382450401783,
+      "path": "repeated_strong_strong/final[0][1][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00015530941891483963,
+      "old": -0.00011972882930422202,
+      "path": "repeated_strong_strong/final[0][1][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.000210395417525433,
+      "old": 0.0001746749330777675,
+      "path": "repeated_strong_strong/final[0][1][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.002045336412265897,
+      "old": 0.001884135534055531,
+      "path": "repeated_strong_strong/final[0][1][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003134669386781752,
+      "old": 0.0002912030613515526,
+      "path": "repeated_strong_strong/final[0][1][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005360957584343851,
+      "old": -0.0005360686336643994,
+      "path": "repeated_strong_strong/final[0][2][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.000830144330393523,
+      "old": 0.0008302754140459001,
+      "path": "repeated_strong_strong/final[0][2][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006623318186029792,
+      "old": -0.0006623162771575153,
+      "path": "repeated_strong_strong/final[0][2][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00041787815280258656,
+      "old": 0.0004178636590950191,
+      "path": "repeated_strong_strong/final[0][2][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00010066006507258862,
+      "old": -0.00010065613605547696,
+      "path": "repeated_strong_strong/final[0][2][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003020677831955254,
+      "old": 0.00030212863930501044,
+      "path": "repeated_strong_strong/final[0][2][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005366829573176801,
+      "old": 0.0005366283003240824,
+      "path": "repeated_strong_strong/final[0][2][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00048444452113471925,
+      "old": 0.0004843095375690609,
+      "path": "repeated_strong_strong/final[0][2][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00044244196033105254,
+      "old": 0.00044238095870241523,
+      "path": "repeated_strong_strong/final[0][2][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00032277085119858384,
+      "old": 0.00032275207922793925,
+      "path": "repeated_strong_strong/final[0][2][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0004967426066286862,
+      "old": -0.0004967543645761907,
+      "path": "repeated_strong_strong/final[0][2][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -2.9062000976409763e-05,
+      "old": -2.9068149160593748e-05,
+      "path": "repeated_strong_strong/final[0][2][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003860158030875027,
+      "old": 0.0003861303848680109,
+      "path": "repeated_strong_strong/final[0][2][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003719591477420181,
+      "old": -0.0003719244268722832,
+      "path": "repeated_strong_strong/final[0][2][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0009895788971334696,
+      "old": -0.0009895642288029194,
+      "path": "repeated_strong_strong/final[0][2][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -7.0214293373283e-05,
+      "old": -7.020510383881629e-05,
+      "path": "repeated_strong_strong/final[0][2][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0004658017714973539,
+      "old": -0.0004658300313167274,
+      "path": "repeated_strong_strong/final[0][2][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 8.458567754132673e-05,
+      "old": 9.496867278357968e-05,
+      "path": "repeated_strong_strong/final[0][3][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00033432981581427157,
+      "old": -0.0003247048007324338,
+      "path": "repeated_strong_strong/final[0][3][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0002482817508280277,
+      "old": 0.0002468206512276083,
+      "path": "repeated_strong_strong/final[0][3][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003981341142207384,
+      "old": 0.00035256819683127105,
+      "path": "repeated_strong_strong/final[0][3][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005390801816247404,
+      "old": -0.0004901773645542562,
+      "path": "repeated_strong_strong/final[0][3][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0012263408862054348,
+      "old": -0.001125231385231018,
+      "path": "repeated_strong_strong/final[0][3][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0004922845982946455,
+      "old": 0.0004348694928921759,
+      "path": "repeated_strong_strong/final[0][3][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00011305173393338919,
+      "old": 8.687726949574426e-05,
+      "path": "repeated_strong_strong/final[0][3][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 4.95012391183991e-05,
+      "old": 3.383974762982689e-05,
+      "path": "repeated_strong_strong/final[0][3][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00031848897924646735,
+      "old": -0.00029881359660066664,
+      "path": "repeated_strong_strong/final[0][3][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00015636489843018353,
+      "old": -0.00013105761900078505,
+      "path": "repeated_strong_strong/final[0][3][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0002620343875605613,
+      "old": -0.00023815804161131382,
+      "path": "repeated_strong_strong/final[0][3][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0006393555668182671,
+      "old": 0.0005706375814042985,
+      "path": "repeated_strong_strong/final[0][3][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005510204355232418,
+      "old": -0.0004962507518939674,
+      "path": "repeated_strong_strong/final[0][3][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00039290718268603086,
+      "old": 0.00037127084215171635,
+      "path": "repeated_strong_strong/final[0][3][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0008894248167052865,
+      "old": 0.0008146815234795213,
+      "path": "repeated_strong_strong/final[0][3][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 8.013258047867566e-05,
+      "old": 8.891947072697803e-05,
+      "path": "repeated_strong_strong/final[0][3][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.002970950212329626,
+      "old": -0.0030077232513576746,
+      "path": "repeated_strong_strong/final[0][4][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.013111657463014126,
+      "old": 0.013271507807075977,
+      "path": "repeated_strong_strong/final[0][4][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0015001218998804688,
+      "old": -0.0015183523064479232,
+      "path": "repeated_strong_strong/final[0][4][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.002548030810430646,
+      "old": -0.002578434767201543,
+      "path": "repeated_strong_strong/final[0][4][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0035510670859366655,
+      "old": -0.0035943123511970043,
+      "path": "repeated_strong_strong/final[0][4][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.02243739739060402,
+      "old": 0.022655589506030083,
+      "path": "repeated_strong_strong/final[0][4][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0072020902298390865,
+      "old": -0.0072887665592134,
+      "path": "repeated_strong_strong/final[0][4][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.015987535938620567,
+      "old": -0.016174037009477615,
+      "path": "repeated_strong_strong/final[0][4][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.01040576584637165,
+      "old": -0.010527348145842552,
+      "path": "repeated_strong_strong/final[0][4][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.004580924287438393,
+      "old": -0.004635455086827278,
+      "path": "repeated_strong_strong/final[0][4][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0019324078457430005,
+      "old": 0.001955993240699172,
+      "path": "repeated_strong_strong/final[0][4][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.010386490263044834,
+      "old": 0.010511827655136585,
+      "path": "repeated_strong_strong/final[0][4][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.01675361953675747,
+      "old": 0.016946006566286087,
+      "path": "repeated_strong_strong/final[0][4][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00965340156108141,
+      "old": -0.009765002876520157,
+      "path": "repeated_strong_strong/final[0][4][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.002292734570801258,
+      "old": -0.002321577863767743,
+      "path": "repeated_strong_strong/final[0][4][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0074083562940359116,
+      "old": -0.007500614505261183,
+      "path": "repeated_strong_strong/final[0][4][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0034794078674167395,
+      "old": 0.003521511796861887,
+      "path": "repeated_strong_strong/final[0][4][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0014844757970422506,
+      "old": -0.0016699814004823565,
+      "path": "repeated_strong_strong/final[0][5][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.01941923424601555,
+      "old": -0.023930883035063744,
+      "path": "repeated_strong_strong/final[0][5][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.006147583015263081,
+      "old": 0.005462178494781256,
+      "path": "repeated_strong_strong/final[0][5][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.01227934006601572,
+      "old": 0.010837375186383724,
+      "path": "repeated_strong_strong/final[0][5][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.003926028963178396,
+      "old": 0.003070365870371461,
+      "path": "repeated_strong_strong/final[0][5][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.01078607514500618,
+      "old": -0.008407761342823505,
+      "path": "repeated_strong_strong/final[0][5][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.002695468720048666,
+      "old": 0.0004964536637999117,
+      "path": "repeated_strong_strong/final[0][5][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.01602105423808098,
+      "old": -0.023922093212604523,
+      "path": "repeated_strong_strong/final[0][5][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.005396190099418163,
+      "old": 0.0008487061713822186,
+      "path": "repeated_strong_strong/final[0][5][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.011108224280178547,
+      "old": 0.009240582585334778,
+      "path": "repeated_strong_strong/final[0][5][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.004350505769252777,
+      "old": 0.00378518458455801,
+      "path": "repeated_strong_strong/final[0][5][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.006355723366141319,
+      "old": -0.00975681934505701,
+      "path": "repeated_strong_strong/final[0][5][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.014163459651172161,
+      "old": -0.023150458931922913,
+      "path": "repeated_strong_strong/final[0][5][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.01151571236550808,
+      "old": 0.006935622543096542,
+      "path": "repeated_strong_strong/final[0][5][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.006896252278238535,
+      "old": -0.006417927797883749,
+      "path": "repeated_strong_strong/final[0][5][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.010189147666096687,
+      "old": -0.011248094029724598,
+      "path": "repeated_strong_strong/final[0][5][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.006324219051748514,
+      "old": 0.0052534108981490135,
+      "path": "repeated_strong_strong/final[0][5][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003745686844922602,
+      "old": -0.00037456484278663993,
+      "path": "repeated_strong_strong/final[1][0][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0002591398952063173,
+      "old": -0.00025914341676980257,
+      "path": "repeated_strong_strong/final[1][0][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005053581553511322,
+      "old": -0.0005053485510870814,
+      "path": "repeated_strong_strong/final[1][0][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005911289481446147,
+      "old": 0.0005911503685638309,
+      "path": "repeated_strong_strong/final[1][0][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00019760450231842697,
+      "old": -0.00019760543364100158,
+      "path": "repeated_strong_strong/final[1][0][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0015802420675754547,
+      "old": -0.001580284209921956,
+      "path": "repeated_strong_strong/final[1][0][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00035616118111647666,
+      "old": -0.0003561489575076848,
+      "path": "repeated_strong_strong/final[1][0][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0006007800111547112,
+      "old": 0.0006008015479892492,
+      "path": "repeated_strong_strong/final[1][0][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.000665126193780452,
+      "old": -0.0006650920258834958,
+      "path": "repeated_strong_strong/final[1][0][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005366881377995014,
+      "old": -0.0005367053672671318,
+      "path": "repeated_strong_strong/final[1][0][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0008111813222058117,
+      "old": -0.0008111929055303335,
+      "path": "repeated_strong_strong/final[1][0][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005235382122918963,
+      "old": 0.0005235390271991491,
+      "path": "repeated_strong_strong/final[1][0][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00035952453617937863,
+      "old": 0.00035952715552411973,
+      "path": "repeated_strong_strong/final[1][0][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0011845531407743692,
+      "old": 0.0011845409171655774,
+      "path": "repeated_strong_strong/final[1][0][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0016596730565652251,
+      "old": 0.0016596409259364009,
+      "path": "repeated_strong_strong/final[1][0][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0011495227226987481,
+      "old": 0.001149544958025217,
+      "path": "repeated_strong_strong/final[1][0][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00030841128318570554,
+      "old": -0.000308406277326867,
+      "path": "repeated_strong_strong/final[1][0][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0013016577577218413,
+      "old": -0.001301657990552485,
+      "path": "repeated_strong_strong/final[1][0][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0015748486621305346,
+      "old": -0.0015748137375339866,
+      "path": "repeated_strong_strong/final[1][0][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0012354745995253325,
+      "old": 0.001235491712577641,
+      "path": "repeated_strong_strong/final[1][0][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.002284202491864562,
+      "old": 0.002284230897203088,
+      "path": "repeated_strong_strong/final[1][0][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00020163699809927493,
+      "old": -0.0002016279031522572,
+      "path": "repeated_strong_strong/final[1][0][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0009157714084722102,
+      "old": -0.0009157391614280641,
+      "path": "repeated_strong_strong/final[1][0][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0007924378151074052,
+      "old": -0.0007910619606263936,
+      "path": "repeated_strong_strong/final[1][1][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0010863550705835223,
+      "old": 0.001087177894078195,
+      "path": "repeated_strong_strong/final[1][1][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0001722540328046307,
+      "old": -0.00017058264347724617,
+      "path": "repeated_strong_strong/final[1][1][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.000606404326390475,
+      "old": -0.0006084080087020993,
+      "path": "repeated_strong_strong/final[1][1][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0004366304201539606,
+      "old": -0.00043627823470160365,
+      "path": "repeated_strong_strong/final[1][1][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00032148120226338506,
+      "old": -0.0003187066176906228,
+      "path": "repeated_strong_strong/final[1][1][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0011038777884095907,
+      "old": 0.0011050367029383779,
+      "path": "repeated_strong_strong/final[1][1][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0019937483593821526,
+      "old": -0.001995408209040761,
+      "path": "repeated_strong_strong/final[1][1][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0001604564458830282,
+      "old": 0.0001627285819267854,
+      "path": "repeated_strong_strong/final[1][1][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0001532052701804787,
+      "old": -0.0001516188494861126,
+      "path": "repeated_strong_strong/final[1][1][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006399672711268067,
+      "old": -0.0006378827965818346,
+      "path": "repeated_strong_strong/final[1][1][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003847909392789006,
+      "old": -0.00038599182153120637,
+      "path": "repeated_strong_strong/final[1][1][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0021680304780602455,
+      "old": 0.0021673417650163174,
+      "path": "repeated_strong_strong/final[1][1][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006253666360862553,
+      "old": -0.0006284635746851563,
+      "path": "repeated_strong_strong/final[1][1][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0009022268932312727,
+      "old": 0.0009003449813462794,
+      "path": "repeated_strong_strong/final[1][1][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00047126098070293665,
+      "old": 0.0004698494740296155,
+      "path": "repeated_strong_strong/final[1][1][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0015263325767591596,
+      "old": -0.0015253867022693157,
+      "path": "repeated_strong_strong/final[1][1][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0011486212024465203,
+      "old": -0.001146165537647903,
+      "path": "repeated_strong_strong/final[1][1][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0009535914869047701,
+      "old": 0.0009565777145326138,
+      "path": "repeated_strong_strong/final[1][1][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0007440780755132437,
+      "old": -0.0007470000418834388,
+      "path": "repeated_strong_strong/final[1][1][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005330838030204177,
+      "old": 0.0005303503712639213,
+      "path": "repeated_strong_strong/final[1][1][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0017272727563977242,
+      "old": 0.001728008151985705,
+      "path": "repeated_strong_strong/final[1][1][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0004391626571305096,
+      "old": 0.0004414167779032141,
+      "path": "repeated_strong_strong/final[1][1][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 3.129278411506675e-05,
+      "old": 3.129215838271193e-05,
+      "path": "repeated_strong_strong/final[1][2][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0004878022300545126,
+      "old": 0.0004878152103628963,
+      "path": "repeated_strong_strong/final[1][2][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003501186438370496,
+      "old": -0.00035010577994398773,
+      "path": "repeated_strong_strong/final[1][2][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.000158320865011774,
+      "old": -0.00015833300130907446,
+      "path": "repeated_strong_strong/final[1][2][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0012595646549016237,
+      "old": 0.0012595737352967262,
+      "path": "repeated_strong_strong/final[1][2][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005625608609989285,
+      "old": 0.000562586123123765,
+      "path": "repeated_strong_strong/final[1][2][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005081630079075694,
+      "old": 0.0005081311683170497,
+      "path": "repeated_strong_strong/final[1][2][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005595329566858709,
+      "old": 0.0005595719558186829,
+      "path": "repeated_strong_strong/final[1][2][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -4.142876423429698e-05,
+      "old": -4.14251335314475e-05,
+      "path": "repeated_strong_strong/final[1][2][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005461290711537004,
+      "old": -0.0005461616674438119,
+      "path": "repeated_strong_strong/final[1][2][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006308829761110246,
+      "old": -0.000630898866802454,
+      "path": "repeated_strong_strong/final[1][2][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0009013019152916968,
+      "old": 0.0009013041853904724,
+      "path": "repeated_strong_strong/final[1][2][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0011732936836779118,
+      "old": 0.0011733067221939564,
+      "path": "repeated_strong_strong/final[1][2][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00017455031047575176,
+      "old": -0.00017454707995057106,
+      "path": "repeated_strong_strong/final[1][2][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0012543112970888615,
+      "old": -0.0012542777694761753,
+      "path": "repeated_strong_strong/final[1][2][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0014544276054948568,
+      "old": -0.0014544660225510597,
+      "path": "repeated_strong_strong/final[1][2][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005315933958627284,
+      "old": -0.0005315769230946898,
+      "path": "repeated_strong_strong/final[1][2][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0007527082925662398,
+      "old": 0.0007527085253968835,
+      "path": "repeated_strong_strong/final[1][2][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00041310119559057057,
+      "old": 0.0004130857123527676,
+      "path": "repeated_strong_strong/final[1][2][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003979224420618266,
+      "old": -0.00039793222094886005,
+      "path": "repeated_strong_strong/final[1][2][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -2.330772758796229e-06,
+      "old": -2.330728193555842e-06,
+      "path": "repeated_strong_strong/final[1][2][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00047671867650933564,
+      "old": -0.000476682122098282,
+      "path": "repeated_strong_strong/final[1][2][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006305870483629405,
+      "old": -0.0006305480492301285,
+      "path": "repeated_strong_strong/final[1][2][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.00026090172468684614,
+      "old": 0.0002606776251923293,
+      "path": "repeated_strong_strong/final[1][3][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0015210771234706044,
+      "old": 0.0015180554473772645,
+      "path": "repeated_strong_strong/final[1][3][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.000356083910446614,
+      "old": 0.0003583231882657856,
+      "path": "repeated_strong_strong/final[1][3][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0010752140078693628,
+      "old": -0.0010740793077275157,
+      "path": "repeated_strong_strong/final[1][3][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003223236126359552,
+      "old": 0.00031894215499050915,
+      "path": "repeated_strong_strong/final[1][3][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0014661039458587766,
+      "old": 0.0014644424663856626,
+      "path": "repeated_strong_strong/final[1][3][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00024651139392517507,
+      "old": -0.0002495307708159089,
+      "path": "repeated_strong_strong/final[1][3][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0006581123452633619,
+      "old": 0.0006551059777848423,
+      "path": "repeated_strong_strong/final[1][3][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00033403970883227885,
+      "old": -0.0003337980597279966,
+      "path": "repeated_strong_strong/final[1][3][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0005446356954053044,
+      "old": -0.0005416363128460944,
+      "path": "repeated_strong_strong/final[1][3][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00026279990561306477,
+      "old": -0.0002599327126517892,
+      "path": "repeated_strong_strong/final[1][3][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.001518678735010326,
+      "old": -0.0015221444191411138,
+      "path": "repeated_strong_strong/final[1][3][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005558503326028585,
+      "old": 0.0005524430307559669,
+      "path": "repeated_strong_strong/final[1][3][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0006788463215343654,
+      "old": -0.0006780237308703363,
+      "path": "repeated_strong_strong/final[1][3][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.000122092169476673,
+      "old": -0.00012012312072329223,
+      "path": "repeated_strong_strong/final[1][3][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0002000295789912343,
+      "old": -0.00019759104179684073,
+      "path": "repeated_strong_strong/final[1][3][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0003660106158349663,
+      "old": -0.00036288623232394457,
+      "path": "repeated_strong_strong/final[1][3][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00023622633307240903,
+      "old": -0.00023853736638557166,
+      "path": "repeated_strong_strong/final[1][3][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00046551486593671143,
+      "old": -0.00046683260006830096,
+      "path": "repeated_strong_strong/final[1][3][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0003883924218825996,
+      "old": 0.00039005946018733084,
+      "path": "repeated_strong_strong/final[1][3][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.000455015164334327,
+      "old": 0.0004550109151750803,
+      "path": "repeated_strong_strong/final[1][3][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0004581458924803883,
+      "old": -0.0004551937454380095,
+      "path": "repeated_strong_strong/final[1][3][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.0005248848465271294,
+      "old": 0.0005276168812997639,
+      "path": "repeated_strong_strong/final[1][3][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.006002672016620636,
+      "old": 0.006002670153975487,
+      "path": "repeated_strong_strong/final[1][5][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.010099650360643864,
+      "old": 0.010099649429321289,
+      "path": "repeated_strong_strong/final[1][5][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.014447735622525215,
+      "old": -0.014447737485170364,
+      "path": "repeated_strong_strong/final[1][5][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.024036478251218796,
+      "old": 0.024036480113863945,
+      "path": "repeated_strong_strong/final[1][5][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.0022791996598243713,
+      "old": -0.002279200591146946,
+      "path": "repeated_strong_strong/final[1][5][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.005067700054496527,
+      "old": 0.005067699123173952,
+      "path": "repeated_strong_strong/final[1][5][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.007528309710323811,
+      "old": 0.007528312504291534,
+      "path": "repeated_strong_strong/final[1][5][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.01345719676464796,
+      "old": -0.01345719862729311,
+      "path": "repeated_strong_strong/final[1][5][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.010092783719301224,
+      "old": 0.01009278278797865,
+      "path": "repeated_strong_strong/final[1][5][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.002250876510515809,
+      "old": 0.002250875346362591,
+      "path": "repeated_strong_strong/final[1][5][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.009673705324530602,
+      "old": -0.009673703461885452,
+      "path": "repeated_strong_strong/final[1][5][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.032269664108753204,
+      "old": 0.0322696678340435,
+      "path": "repeated_strong_strong/final[1][5][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.010796627961099148,
+      "old": 0.010796627029776573,
+      "path": "repeated_strong_strong/final[1][5][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": -0.00033843424171209335,
+      "old": -0.00033843444543890655,
+      "path": "repeated_strong_strong/final[1][5][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 0.011763270013034344,
+      "old": 0.011763270944356918,
+      "path": "repeated_strong_strong/final[1][5][22]"
+    },
+    {
+      "declaration": "r38_recorded_reference_E0_weak_strong",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 2600000032.674453,
+      "old": 2500000000.0,
+      "path": "weak_strong/recorded_reference_E0"
+    },
+    {
+      "declaration": "r38_recorded_reference_E0_strong_strong",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": 2600000032.674453,
+      "old": 2500000000.0,
+      "path": "strong_strong/recorded_reference_E0"
+    },
+    {
+      "declaration": "r38_scale_receipt_E0_current",
+      "file": "acceleration_Float32.toml",
+      "kind": "value",
+      "new": "(elements = ((element = nothing, kind = :gaussian_strong_beam, form = :physics, kbb = -5.759858f-10, klum = 5.882353f17, charge = -1.0f0, npart = 1.0f9),), weak = (charge = 1.0, r0 = 1.5346982791644139e-18, mc2 = 9.38272064e8, E0 = 2.5e9, npart = 1.0e10, npart_given = true, E0_current = 2.5e9), n_macro = 17)",
+      "old": "(elements = ((element = nothing, kind = :gaussian_strong_beam, form = :physics, kbb = -5.759858f-10, klum = 5.882353f17, charge = -1.0f0, npart = 1.0f9),), weak = (charge = 1.0, r0 = 1.5346982791644139e-18, mc2 = 9.38272064e8, E0 = 2.5e9, npart = 1.0e10, npart_given = true), n_macro = 17)",
+      "path": "weak_strong/scale_receipt"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_accepted",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": false,
+      "old": true,
+      "path": "repeated_strong_strong/accepted"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_error",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": "ArgumentError: line 1 of this StrongStrongTask contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track that beam against a stale reference energy, silently. An accelerating line is SINGLE-PASS -- execute exactly one turn from turn 0, or unroll multipass recirculation per docs/design/survey_and_reference_channel.md.",
+      "old": "none",
+      "path": "repeated_strong_strong/error"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_next_turn",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0,
+      "old": 2,
+      "path": "repeated_strong_strong/next_turn"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 6.576680625872731e-05,
+      "old": 6.576445656330813e-05,
+      "path": "repeated_strong_strong/final[0][0][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0008120174663401355,
+      "old": -0.0008121135942206743,
+      "path": "repeated_strong_strong/final[0][0][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0002707211706176737,
+      "old": 0.0002707165998939136,
+      "path": "repeated_strong_strong/final[0][0][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0010012698483833169,
+      "old": 0.0010012445236062286,
+      "path": "repeated_strong_strong/final[0][0][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0014375804563695415,
+      "old": -0.0014375383616647831,
+      "path": "repeated_strong_strong/final[0][0][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0016376615289916696,
+      "old": 0.0016379210084907967,
+      "path": "repeated_strong_strong/final[0][0][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0008147602743414724,
+      "old": 0.0008146994280085445,
+      "path": "repeated_strong_strong/final[0][0][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -1.3939196901686506e-05,
+      "old": -1.3936879811380315e-05,
+      "path": "repeated_strong_strong/final[0][0][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.001036514270428502,
+      "old": 0.0010364099831189878,
+      "path": "repeated_strong_strong/final[0][0][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0011769529668956248,
+      "old": -0.0011769027714007049,
+      "path": "repeated_strong_strong/final[0][0][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0011469224948439784,
+      "old": -0.0011469424478056428,
+      "path": "repeated_strong_strong/final[0][0][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 8.110638032106096e-05,
+      "old": 8.111916995446446e-05,
+      "path": "repeated_strong_strong/final[0][0][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00038708569762052576,
+      "old": 0.00038716334660216585,
+      "path": "repeated_strong_strong/final[0][0][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0015472844084514527,
+      "old": -0.001547174329900215,
+      "path": "repeated_strong_strong/final[0][0][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0017338825782228077,
+      "old": 0.0017338619029767367,
+      "path": "repeated_strong_strong/final[0][0][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006882047213104307,
+      "old": -0.0006881427356000182,
+      "path": "repeated_strong_strong/final[0][0][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00020586684407290583,
+      "old": -0.0002058756881181971,
+      "path": "repeated_strong_strong/final[0][0][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00047228191586371073,
+      "old": 0.0004297837221120562,
+      "path": "repeated_strong_strong/final[0][1][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0009831966582876629,
+      "old": -0.0008837061668874338,
+      "path": "repeated_strong_strong/final[0][1][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00010461743321004254,
+      "old": 8.963802137225226e-05,
+      "path": "repeated_strong_strong/final[0][1][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0007080944011954076,
+      "old": 0.000627409432249642,
+      "path": "repeated_strong_strong/final[0][1][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0008814638812910832,
+      "old": -0.0007820328981539766,
+      "path": "repeated_strong_strong/final[0][1][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.001238706528025202,
+      "old": -0.0011537144918606736,
+      "path": "repeated_strong_strong/final[0][1][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0013972615922378427,
+      "old": -0.0012924377539786699,
+      "path": "repeated_strong_strong/final[0][1][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00029978359714764895,
+      "old": -0.00027349938669031266,
+      "path": "repeated_strong_strong/final[0][1][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0006105513866256053,
+      "old": 0.0005381625043971844,
+      "path": "repeated_strong_strong/final[0][1][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0001330330042734476,
+      "old": 0.00014273340479982165,
+      "path": "repeated_strong_strong/final[0][1][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00015140090865833843,
+      "old": 0.00015827833673719884,
+      "path": "repeated_strong_strong/final[0][1][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0018582044683672701,
+      "old": 0.0016946374828871536,
+      "path": "repeated_strong_strong/final[0][1][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0016516605495430264,
+      "old": -0.001517382531616019,
+      "path": "repeated_strong_strong/final[0][1][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00015530928456891947,
+      "old": -0.0001197287006621538,
+      "path": "repeated_strong_strong/final[0][1][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0002103951965740021,
+      "old": 0.0001746747366396363,
+      "path": "repeated_strong_strong/final[0][1][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0020453363886256573,
+      "old": 0.0018841356749035563,
+      "path": "repeated_strong_strong/final[0][1][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003134669877079033,
+      "old": 0.00029120314790872186,
+      "path": "repeated_strong_strong/final[0][1][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005360958217853747,
+      "old": -0.0005360686526230822,
+      "path": "repeated_strong_strong/final[0][2][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.000830144304353164,
+      "old": 0.0008302753877639171,
+      "path": "repeated_strong_strong/final[0][2][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.000662331775174452,
+      "old": -0.0006623162361198306,
+      "path": "repeated_strong_strong/final[0][2][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00041787821759404445,
+      "old": 0.000417863715753357,
+      "path": "repeated_strong_strong/final[0][2][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00010066042200155347,
+      "old": -0.00010065649514419968,
+      "path": "repeated_strong_strong/final[0][2][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00030206776297540935,
+      "old": 0.00030212858624259725,
+      "path": "repeated_strong_strong/final[0][2][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005366829882038563,
+      "old": 0.0005366283110261186,
+      "path": "repeated_strong_strong/final[0][2][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00048444466433730435,
+      "old": 0.00048430968434135164,
+      "path": "repeated_strong_strong/final[0][2][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0004424421061987881,
+      "old": 0.0004423810906156992,
+      "path": "repeated_strong_strong/final[0][2][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003227710219981458,
+      "old": 0.00032275223298827905,
+      "path": "repeated_strong_strong/final[0][2][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0004967427226069949,
+      "old": -0.0004967544333759791,
+      "path": "repeated_strong_strong/final[0][2][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -2.90620136100056e-05,
+      "old": -2.906816300136426e-05,
+      "path": "repeated_strong_strong/final[0][2][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003860156664909121,
+      "old": 0.0003861302406547784,
+      "path": "repeated_strong_strong/final[0][2][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00037195897999313664,
+      "old": -0.00037192425670525,
+      "path": "repeated_strong_strong/final[0][2][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0009895788974288078,
+      "old": -0.0009895641704635192,
+      "path": "repeated_strong_strong/final[0][2][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -7.021432177441334e-05,
+      "old": -7.020512442903733e-05,
+      "path": "repeated_strong_strong/final[0][2][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00046580177777688614,
+      "old": -0.0004658300312653292,
+      "path": "repeated_strong_strong/final[0][2][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 8.45855344376113e-05,
+      "old": 9.496854780122872e-05,
+      "path": "repeated_strong_strong/final[0][3][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.000334330062723198,
+      "old": -0.0003247050296447977,
+      "path": "repeated_strong_strong/final[0][3][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0002482819429815368,
+      "old": 0.00024682084060160294,
+      "path": "repeated_strong_strong/final[0][3][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00039813404764959637,
+      "old": 0.0003525681756004358,
+      "path": "repeated_strong_strong/final[0][3][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005390799482126259,
+      "old": -0.0004901771345230605,
+      "path": "repeated_strong_strong/final[0][3][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0012263408988803215,
+      "old": -0.001125231415908756,
+      "path": "repeated_strong_strong/final[0][3][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0004922845848822914,
+      "old": 0.0004348694793113444,
+      "path": "repeated_strong_strong/final[0][3][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00011305167841906726,
+      "old": 8.687722372386837e-05,
+      "path": "repeated_strong_strong/final[0][3][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 4.950110385884331e-05,
+      "old": 3.383961945420229e-05,
+      "path": "repeated_strong_strong/final[0][3][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003184888444171357,
+      "old": -0.00029881350334971877,
+      "path": "repeated_strong_strong/final[0][3][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00015636464642518124,
+      "old": -0.00013105738515993234,
+      "path": "repeated_strong_strong/final[0][3][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00026203436562774674,
+      "old": -0.00023815805670580106,
+      "path": "repeated_strong_strong/final[0][3][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0006393555877330621,
+      "old": 0.0005706376646864417,
+      "path": "repeated_strong_strong/final[0][3][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005510203074606917,
+      "old": -0.0004962507246296877,
+      "path": "repeated_strong_strong/final[0][3][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003929073899765485,
+      "old": 0.0003712710687254656,
+      "path": "repeated_strong_strong/final[0][3][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0008894246841341609,
+      "old": 0.00081468147993144,
+      "path": "repeated_strong_strong/final[0][3][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 8.013251967418292e-05,
+      "old": 8.891942282349713e-05,
+      "path": "repeated_strong_strong/final[0][3][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.002970948680662548,
+      "old": -0.003007721528768498,
+      "path": "repeated_strong_strong/final[0][4][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.013111658969333733,
+      "old": 0.01327150896442321,
+      "path": "repeated_strong_strong/final[0][4][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0015001223080115555,
+      "old": -0.0015183526173672835,
+      "path": "repeated_strong_strong/final[0][4][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.002548030900934497,
+      "old": -0.0025784349133165167,
+      "path": "repeated_strong_strong/final[0][4][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.003551064972187526,
+      "old": -0.0035943094899752275,
+      "path": "repeated_strong_strong/final[0][4][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.02243739562538251,
+      "old": 0.02265558780354414,
+      "path": "repeated_strong_strong/final[0][4][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.007202091475747378,
+      "old": -0.007288765907879763,
+      "path": "repeated_strong_strong/final[0][4][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.015987537595374295,
+      "old": -0.01617403720496858,
+      "path": "repeated_strong_strong/final[0][4][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.010405766408415987,
+      "old": -0.010527349032549295,
+      "path": "repeated_strong_strong/final[0][4][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.004580918347971407,
+      "old": -0.004635449003613941,
+      "path": "repeated_strong_strong/final[0][4][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0019324095699817067,
+      "old": 0.0019559952156756855,
+      "path": "repeated_strong_strong/final[0][4][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.010386491014635414,
+      "old": 0.010511829053494242,
+      "path": "repeated_strong_strong/final[0][4][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.016753616354175705,
+      "old": 0.016946002554520345,
+      "path": "repeated_strong_strong/final[0][4][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.009653403891944277,
+      "old": -0.009765004211809624,
+      "path": "repeated_strong_strong/final[0][4][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.002292733910293042,
+      "old": -0.0023215770335225975,
+      "path": "repeated_strong_strong/final[0][4][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.007408360588981684,
+      "old": -0.007500618110291271,
+      "path": "repeated_strong_strong/final[0][4][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.003479407547015128,
+      "old": 0.0035215114459722476,
+      "path": "repeated_strong_strong/final[0][4][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0014844753885225514,
+      "old": -0.0016699768640324908,
+      "path": "repeated_strong_strong/final[0][5][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.01941923452711709,
+      "old": -0.023930885549904746,
+      "path": "repeated_strong_strong/final[0][5][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.006147583046916711,
+      "old": 0.00546218113535591,
+      "path": "repeated_strong_strong/final[0][5][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.012279338606793769,
+      "old": 0.010837374279330491,
+      "path": "repeated_strong_strong/final[0][5][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.003926030917608812,
+      "old": 0.0030703675653094512,
+      "path": "repeated_strong_strong/final[0][5][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.010786080870504899,
+      "old": -0.008407752073988074,
+      "path": "repeated_strong_strong/final[0][5][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0026954673689606524,
+      "old": 0.0004964529150589277,
+      "path": "repeated_strong_strong/final[0][5][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.016021053452391718,
+      "old": -0.023922100562676997,
+      "path": "repeated_strong_strong/final[0][5][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.005396190649365295,
+      "old": 0.0008487058891482386,
+      "path": "repeated_strong_strong/final[0][5][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.011108225204950082,
+      "old": 0.009240585904890209,
+      "path": "repeated_strong_strong/final[0][5][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.004350504478860545,
+      "old": 0.0037851863989682866,
+      "path": "repeated_strong_strong/final[0][5][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.006355724000655302,
+      "old": -0.009756819924933772,
+      "path": "repeated_strong_strong/final[0][5][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.014163463669502746,
+      "old": -0.023150456861563237,
+      "path": "repeated_strong_strong/final[0][5][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.011515712429923494,
+      "old": 0.0069356252313283375,
+      "path": "repeated_strong_strong/final[0][5][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0068962538503356974,
+      "old": -0.0064179309858847485,
+      "path": "repeated_strong_strong/final[0][5][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.010189147225139758,
+      "old": -0.011248095017429672,
+      "path": "repeated_strong_strong/final[0][5][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0063242185397806155,
+      "old": 0.005253412528410537,
+      "path": "repeated_strong_strong/final[0][5][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003745684267788884,
+      "old": -0.0003745645985629316,
+      "path": "repeated_strong_strong/final[1][0][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0002591398149077275,
+      "old": -0.0002591433535533096,
+      "path": "repeated_strong_strong/final[1][0][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005053581601904074,
+      "old": -0.0005053485819387484,
+      "path": "repeated_strong_strong/final[1][0][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.000591129073782422,
+      "old": 0.0005911504906547749,
+      "path": "repeated_strong_strong/final[1][0][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00019760468305901838,
+      "old": -0.0001976056319409877,
+      "path": "repeated_strong_strong/final[1][0][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00158024199144864,
+      "old": -0.0015802841521396487,
+      "path": "repeated_strong_strong/final[1][0][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00035616129082111157,
+      "old": -0.00035614905733905846,
+      "path": "repeated_strong_strong/final[1][0][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0006007799092179533,
+      "old": 0.0006008014465814548,
+      "path": "repeated_strong_strong/final[1][0][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006651261512202529,
+      "old": -0.0006650920035902421,
+      "path": "repeated_strong_strong/final[1][0][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005366882934047995,
+      "old": -0.0005367055426418115,
+      "path": "repeated_strong_strong/final[1][0][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0008111814147460319,
+      "old": -0.0008111929940042761,
+      "path": "repeated_strong_strong/final[1][0][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005235381146199717,
+      "old": 0.0005235388941843687,
+      "path": "repeated_strong_strong/final[1][0][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.000359523906694949,
+      "old": 0.00035952653289526024,
+      "path": "repeated_strong_strong/final[1][0][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0011845529816285592,
+      "old": 0.0011845408425445148,
+      "path": "repeated_strong_strong/final[1][0][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0016596729738771914,
+      "old": 0.0016596408494864044,
+      "path": "repeated_strong_strong/final[1][0][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0011495224663953432,
+      "old": 0.0011495446636635165,
+      "path": "repeated_strong_strong/final[1][0][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003084107793126651,
+      "old": -0.0003084057798649881,
+      "path": "repeated_strong_strong/final[1][0][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0013016577400401957,
+      "old": -0.001301657977053153,
+      "path": "repeated_strong_strong/final[1][0][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0015748487559807854,
+      "old": -0.0015748136550284685,
+      "path": "repeated_strong_strong/final[1][0][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0012354741485784157,
+      "old": 0.0012354912368427464,
+      "path": "repeated_strong_strong/final[1][0][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0022842024597563367,
+      "old": 0.0022842308325897605,
+      "path": "repeated_strong_strong/final[1][0][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.000201637067031769,
+      "old": -0.00020162797010404404,
+      "path": "repeated_strong_strong/final[1][0][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0009157714656088505,
+      "old": -0.0009157392943717782,
+      "path": "repeated_strong_strong/final[1][0][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0007924379867552681,
+      "old": -0.0007910621384153655,
+      "path": "repeated_strong_strong/final[1][1][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.001086355078987426,
+      "old": 0.001087178015022912,
+      "path": "repeated_strong_strong/final[1][1][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0001722541506049202,
+      "old": -0.00017058276433708195,
+      "path": "repeated_strong_strong/final[1][1][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00060640417874004,
+      "old": -0.0006084078639432253,
+      "path": "repeated_strong_strong/final[1][1][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0004366303228890351,
+      "old": -0.0004362781331745586,
+      "path": "repeated_strong_strong/final[1][1][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003214817110116445,
+      "old": -0.0003187071274136707,
+      "path": "repeated_strong_strong/final[1][1][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.001103877742106125,
+      "old": 0.0011050366986706652,
+      "path": "repeated_strong_strong/final[1][1][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00199374821549657,
+      "old": -0.0019954081276410056,
+      "path": "repeated_strong_strong/final[1][1][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00016045675462723308,
+      "old": 0.000162728891030933,
+      "path": "repeated_strong_strong/final[1][1][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00015320500086048457,
+      "old": -0.00015161857557017107,
+      "path": "repeated_strong_strong/final[1][1][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006399669243762153,
+      "old": -0.0006378824340745622,
+      "path": "repeated_strong_strong/final[1][1][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00038479074031359903,
+      "old": -0.00038599161431391617,
+      "path": "repeated_strong_strong/final[1][1][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0021680301200860635,
+      "old": 0.0021673416118079152,
+      "path": "repeated_strong_strong/final[1][1][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006253666276021813,
+      "old": -0.0006284635592813169,
+      "path": "repeated_strong_strong/final[1][1][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0009022264004525215,
+      "old": 0.0009003445045370295,
+      "path": "repeated_strong_strong/final[1][1][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00047126076403354816,
+      "old": 0.0004698492446334499,
+      "path": "repeated_strong_strong/final[1][1][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0015263324493951234,
+      "old": -0.0015253866031380162,
+      "path": "repeated_strong_strong/final[1][1][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0011486216489903995,
+      "old": -0.0011461659757261698,
+      "path": "repeated_strong_strong/final[1][1][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0009535919092446149,
+      "old": 0.0009565781673988764,
+      "path": "repeated_strong_strong/final[1][1][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0007440784763785932,
+      "old": -0.0007470004328587113,
+      "path": "repeated_strong_strong/final[1][1][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005330840748312359,
+      "old": 0.0005303506485424777,
+      "path": "repeated_strong_strong/final[1][1][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0017272724228012614,
+      "old": 0.0017280078078523579,
+      "path": "repeated_strong_strong/final[1][1][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00043916316624404404,
+      "old": 0.0004414172778293609,
+      "path": "repeated_strong_strong/final[1][1][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 3.129277919309992e-05,
+      "old": 3.129215567456039e-05,
+      "path": "repeated_strong_strong/final[1][2][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0004878019387021091,
+      "old": 0.00048781493196491224,
+      "path": "repeated_strong_strong/final[1][2][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.000350118422725436,
+      "old": -0.0003501055899786551,
+      "path": "repeated_strong_strong/final[1][2][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00015832084528033768,
+      "old": -0.00015833297362769638,
+      "path": "repeated_strong_strong/final[1][2][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0012595647081838277,
+      "old": 0.0012595738186302287,
+      "path": "repeated_strong_strong/final[1][2][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005625606221230057,
+      "old": 0.000562585868503516,
+      "path": "repeated_strong_strong/final[1][2][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005081631285069625,
+      "old": 0.0005081312572109631,
+      "path": "repeated_strong_strong/final[1][2][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.000559533435104491,
+      "old": 0.000559572442732662,
+      "path": "repeated_strong_strong/final[1][2][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -4.14287769485125e-05,
+      "old": -4.1425145136479783e-05,
+      "path": "repeated_strong_strong/final[1][2][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005461291270483586,
+      "old": -0.0005461617395113463,
+      "path": "repeated_strong_strong/final[1][2][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006308829180784634,
+      "old": -0.0006308988453550991,
+      "path": "repeated_strong_strong/final[1][2][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0009013016911601032,
+      "old": 0.0009013039409509451,
+      "path": "repeated_strong_strong/final[1][2][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0011732937363311436,
+      "old": 0.0011733067328986158,
+      "path": "repeated_strong_strong/final[1][2][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00017455051053156457,
+      "old": -0.00017454728634317887,
+      "path": "repeated_strong_strong/final[1][2][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0012543113327960153,
+      "old": -0.001254277720739422,
+      "path": "repeated_strong_strong/final[1][2][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0014544277003315457,
+      "old": -0.0014544660483940266,
+      "path": "repeated_strong_strong/final[1][2][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005315933876272707,
+      "old": -0.0005315768730685413,
+      "path": "repeated_strong_strong/final[1][2][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0007527083239941818,
+      "old": 0.0007527085470468307,
+      "path": "repeated_strong_strong/final[1][2][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00041310130968632094,
+      "old": 0.0004130858210217882,
+      "path": "repeated_strong_strong/final[1][2][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003979223125912011,
+      "old": -0.00039793206188411,
+      "path": "repeated_strong_strong/final[1][2][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -2.330765297224863e-06,
+      "old": -2.3307210466401264e-06,
+      "path": "repeated_strong_strong/final[1][2][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00047671857965299737,
+      "old": -0.0004766820608898649,
+      "path": "repeated_strong_strong/final[1][2][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0006305869940763178,
+      "old": -0.0006305480020335636,
+      "path": "repeated_strong_strong/final[1][2][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0002609017099653192,
+      "old": 0.00026067761943495115,
+      "path": "repeated_strong_strong/final[1][3][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0015210771785070505,
+      "old": 0.0015180555070937534,
+      "path": "repeated_strong_strong/final[1][3][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003560839920741372,
+      "old": 0.0003583232814050326,
+      "path": "repeated_strong_strong/final[1][3][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00107521407398693,
+      "old": -0.0010740793896250236,
+      "path": "repeated_strong_strong/final[1][3][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00032232357144323476,
+      "old": 0.00031894211239090443,
+      "path": "repeated_strong_strong/final[1][3][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0014661040643294196,
+      "old": 0.00146444260690028,
+      "path": "repeated_strong_strong/final[1][3][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0002465115547838234,
+      "old": -0.00024953092797293263,
+      "path": "repeated_strong_strong/final[1][3][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0006581119738886326,
+      "old": 0.0006551056061061211,
+      "path": "repeated_strong_strong/final[1][3][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00033403979478330325,
+      "old": -0.0003337981389984453,
+      "path": "repeated_strong_strong/final[1][3][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0005446354897113714,
+      "old": -0.0005416360969816383,
+      "path": "repeated_strong_strong/final[1][3][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0002628000216468789,
+      "old": -0.00025993280398974803,
+      "path": "repeated_strong_strong/final[1][3][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0015186791484697248,
+      "old": -0.0015221448215163253,
+      "path": "repeated_strong_strong/final[1][3][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005558501993967412,
+      "old": 0.00055244290245602,
+      "path": "repeated_strong_strong/final[1][3][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.000678846331291875,
+      "old": -0.0006780237740768306,
+      "path": "repeated_strong_strong/final[1][3][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0001220920201253805,
+      "old": -0.00012012297447328017,
+      "path": "repeated_strong_strong/final[1][3][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00020002882888498093,
+      "old": -0.00019759028402828604,
+      "path": "repeated_strong_strong/final[1][3][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003660104902533291,
+      "old": -0.00036288609840804564,
+      "path": "repeated_strong_strong/final[1][3][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00023622633829967603,
+      "old": -0.00023853736991465472,
+      "path": "repeated_strong_strong/final[1][3][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00046551489794163407,
+      "old": -0.000466832615772951,
+      "path": "repeated_strong_strong/final[1][3][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0003883923141262561,
+      "old": 0.00039005936521104673,
+      "path": "repeated_strong_strong/final[1][3][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0004550151126585922,
+      "old": 0.00045501084957658714,
+      "path": "repeated_strong_strong/final[1][3][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.00045814608695465386,
+      "old": -0.0004551939526406226,
+      "path": "repeated_strong_strong/final[1][3][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0005248849607441792,
+      "old": 0.0005276169792586434,
+      "path": "repeated_strong_strong/final[1][3][22]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.024617348621944736,
+      "old": 0.024617347842507537,
+      "path": "repeated_strong_strong/final[1][5][0]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.006002671298279803,
+      "old": 0.006002669279099274,
+      "path": "repeated_strong_strong/final[1][5][1]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.022315806785453137,
+      "old": -0.022315806685267385,
+      "path": "repeated_strong_strong/final[1][5][2]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.030519642463140824,
+      "old": 0.030519642263754233,
+      "path": "repeated_strong_strong/final[1][5][3]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.01009964961313935,
+      "old": 0.010099648936329484,
+      "path": "repeated_strong_strong/final[1][5][4]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.014447731787305554,
+      "old": -0.014447733467120881,
+      "path": "repeated_strong_strong/final[1][5][5]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.01632660700581214,
+      "old": -0.016326606126413953,
+      "path": "repeated_strong_strong/final[1][5][6]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.04963990411445198,
+      "old": -0.04963990358782784,
+      "path": "repeated_strong_strong/final[1][5][7]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.02403646656457444,
+      "old": 0.024036466563908176,
+      "path": "repeated_strong_strong/final[1][5][8]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.002279200835550838,
+      "old": -0.0022792019170349066,
+      "path": "repeated_strong_strong/final[1][5][9]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.0050676985204861115,
+      "old": 0.0050676973839827505,
+      "path": "repeated_strong_strong/final[1][5][10]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.007528307884176375,
+      "old": 0.007528310669597081,
+      "path": "repeated_strong_strong/final[1][5][11]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.01345719719851622,
+      "old": -0.013457198950559341,
+      "path": "repeated_strong_strong/final[1][5][12]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.03542220462414885,
+      "old": -0.035422204008664304,
+      "path": "repeated_strong_strong/final[1][5][13]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.02018314867904753,
+      "old": -0.0201831496530352,
+      "path": "repeated_strong_strong/final[1][5][14]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.009038919125122826,
+      "old": 0.009038918523945153,
+      "path": "repeated_strong_strong/final[1][5][15]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.01009278882641485,
+      "old": 0.010092787390332224,
+      "path": "repeated_strong_strong/final[1][5][16]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.00225087388031351,
+      "old": 0.002250872712801051,
+      "path": "repeated_strong_strong/final[1][5][17]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.009673698658874462,
+      "old": -0.009673696942811724,
+      "path": "repeated_strong_strong/final[1][5][18]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.03226966018221324,
+      "old": 0.03226966153055558,
+      "path": "repeated_strong_strong/final[1][5][19]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.010796623173673237,
+      "old": 0.010796622467252687,
+      "path": "repeated_strong_strong/final[1][5][20]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": -0.0003384250898140895,
+      "old": -0.00033842527563528906,
+      "path": "repeated_strong_strong/final[1][5][21]"
+    },
+    {
+      "declaration": "r39_repeated_strong_strong_refused_final",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 0.011763274625495491,
+      "old": 0.011763275774462211,
+      "path": "repeated_strong_strong/final[1][5][22]"
+    },
+    {
+      "declaration": "r38_recorded_reference_E0_weak_strong",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 2600000000.0,
+      "old": 2500000000.0,
+      "path": "weak_strong/recorded_reference_E0"
+    },
+    {
+      "declaration": "r38_recorded_reference_E0_strong_strong",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": 2600000000.0,
+      "old": 2500000000.0,
+      "path": "strong_strong/recorded_reference_E0"
+    },
+    {
+      "declaration": "r38_scale_receipt_E0_current",
+      "file": "acceleration_Float64.toml",
+      "kind": "value",
+      "new": "(elements = ((element = nothing, kind = :gaussian_strong_beam, form = :physics, kbb = -5.759858187530168e-10, klum = 5.882352941176471e17, charge = -1.0, npart = 1.0e9),), weak = (charge = 1.0, r0 = 1.5346982640795809e-18, mc2 = 9.3827208943e8, E0 = 2.5e9, npart = 1.0e10, npart_given = true, E0_current = 2.5e9), n_macro = 17)",
+      "old": "(elements = ((element = nothing, kind = :gaussian_strong_beam, form = :physics, kbb = -5.759858187530168e-10, klum = 5.882352941176471e17, charge = -1.0, npart = 1.0e9),), weak = (charge = 1.0, r0 = 1.5346982640795809e-18, mc2 = 9.3827208943e8, E0 = 2.5e9, npart = 1.0e10, npart_given = true), n_macro = 17)",
+      "path": "weak_strong/scale_receipt"
+    }
+  ],
+  "declarations": [
+    {
+      "applicable_records": 2,
+      "id": "r39_repeated_strong_strong_refused_accepted",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "the acceleration witness's repeated strong-strong case is refused: an accelerating strong-strong line is single-pass (table row 8)",
+      "source": "ruling 39; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r39_repeated_strong_strong_refused_error",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "the refusal's text (table row 8)",
+      "source": "ruling 39; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r39_repeated_strong_strong_refused_next_turn",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "a refused window tracks nothing (table row 8)",
+      "source": "ruling 39; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r39_repeated_strong_strong_refused_final",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "the beams untouched by the refused window: the case rebuilds its beams from the same seed, so `final` is the strong-strong case's `initial` (table row 8; 426 coordinates)",
+      "source": "ruling 39; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r38_recorded_reference_E0_weak_strong",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "`recorded_reference_E0` is the chain's exit energy after the single accelerating pass: Beam.reference is the current reference, moved by the executor to `_accelerating_exit_pair(Float64.(compiled values))[2] * mc2`, which the instrument records as `map_exit_E0_chain` since stage 7 (`map_exit_E0`, `Float64(gamma1) * mc2`, differs from it by the compiled gamma1's Float32 rounding in a Float32 record) (table row 7)",
+      "source": "ruling 38; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r38_recorded_reference_E0_strong_strong",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "the same for the strong-strong case's beam 1 (table row 7)",
+      "source": "ruling 38; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 2,
+      "id": "r38_scale_receipt_E0_current",
+      "kind": "value",
+      "matched_records": [
+        "acceleration_Float32.toml",
+        "acceleration_Float64.toml"
+      ],
+      "reason": "the acceleration witness's weak-strong `scale_receipt` string gains `E0_current`, equal to `E0` (the scales are taken at compile, before the pass) (table row 6)",
+      "source": "ruling 38; landed by 6B-1",
+      "unmet_records": []
+    }
+  ],
+  "declarations_status": "met",
+  "declarations_unmet": 0,
+  "declarations_without_applicable_records": [],
+  "exit_code": 0,
+  "file_names": 2,
+  "files": {
+    "acceleration_Float32.toml": {
+      "new": "9ac997624c27f3abd0a4bbbf339c3922a0d4e5b9ff4b0b7a7e42f06a96c9fdaa",
+      "old": "60d3143b56e7b488b1ff76ea51ec17388bd7646f1a226469ce6f23127e5e4e79"
+    },
+    "acceleration_Float64.toml": {
+      "new": "1f96bb0fdb5d8509fc51eaaf3cc5257cf5a178b5bfde63e338b58ca278ec30f3",
+      "old": "3e070057c1bc6630752704b4ad28dfd636e464e282f5744d371508dff5f37b2d"
+    }
+  },
+  "files_compared": 2,
+  "ignored_keys": [
+    "driver_sha256",
+    "source"
+  ],
+  "provenance": {
+    "declarations": {
+      "count": 7,
+      "instrument": "acceleration",
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "4ba78d6157c203e86ecf4f5431922b9bb7675406ba4985985de11c3ddd976a84"
+    },
+    "new": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/arms/new_accel",
+    "old": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/arms/old_accel",
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare_toml.py",
+      "sha256": "c534567d070c77372cea4f9f4fd91e0d3c61cddde168b8a0f8567d8a10e13e73"
+    },
+    "unmet_declarations_reported_only": false
+  },
+  "status": "exact_after_declarations",
+  "unexplained": []
+}

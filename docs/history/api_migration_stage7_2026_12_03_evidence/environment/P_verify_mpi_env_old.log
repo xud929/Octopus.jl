@@ -1,0 +1,4 @@
+pathof /tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl
+ext OctopusMPIExt
+ranks 1 rank 0
+threads 4

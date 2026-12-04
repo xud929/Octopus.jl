@@ -2,3 +2,66 @@ old_cpu4_explicit project = "/tmp/claude-320114/api_migration/old_7e0b74a/Projec
 old_cpu4_explicit source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
 old_accel source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
 old_ramp_cpu source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+P_mpi_env_new (rank 0 of 1, -e probe) pathof /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+P_mpi_env_new (rank 0 of 1, -e probe) ext OctopusMPIExt
+P_mpi_env_old (rank 0 of 1, -e probe) pathof /tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl
+P_mpi_env_old (rank 0 of 1, -e probe) ext OctopusMPIExt
+new_cpu4_explicit project = "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml"
+new_cpu4_explicit source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_cpu4_attached project = "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml"
+new_cpu4_attached source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+old_cuda_explicit project = "/tmp/claude-320114/api_migration/old_7e0b74a/Project.toml"
+old_cuda_explicit source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_cuda_explicit project = "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml"
+new_cuda_explicit source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+P_verify_mpi_env_new (rank 0 of 1) pathof /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+P_verify_mpi_env_new (rank 0 of 1) ext OctopusMPIExt
+P_verify_mpi_env_new (rank 0 of 1) ranks 1 rank 0
+P_verify_mpi_env_old (rank 0 of 1) pathof /tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl
+P_verify_mpi_env_old (rank 0 of 1) ext OctopusMPIExt
+P_verify_mpi_env_old (rank 0 of 1) ranks 1 rank 0
+old_mpi2_explicit environment_rank0.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_mpi2_explicit environment_rank1.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi2_attached environment_rank1.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+old_mpi3_explicit environment_rank2.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_mpi3_explicit environment_rank2.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_old_p1 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_new_p1 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_old_p2 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_new_p2 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_old_p3 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_GaussianPICPoissonSolver_new_p3 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_old_p1 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_new_p1 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_old_p2 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_new_p2 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_old_p3 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_PICPoissonSolver_explicit_new_p3 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_old_p1 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_new_p1 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_old_p2 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_new_p2 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_old_p3 source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+bp_SpectralPoissonSolver_explicit_new_p3 source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+P_verify_mpi_env_new (rank 0 of 1) pathof /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+P_verify_mpi_env_new (rank 0 of 1) ext OctopusMPIExt
+P_verify_mpi_env_new (rank 0 of 1) ranks 1 rank 0
+P_verify_mpi_env_old (rank 0 of 1) pathof /tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl
+P_verify_mpi_env_old (rank 0 of 1) ext OctopusMPIExt
+P_verify_mpi_env_old (rank 0 of 1) ranks 1 rank 0
+old_mpi2_explicit environment_rank0.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+old_mpi2_explicit environment_rank1.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_mpi2_explicit environment_rank0.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi2_explicit environment_rank1.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi2_attached environment_rank0.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi2_attached environment_rank1.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+old_mpi3_explicit environment_rank0.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+old_mpi3_explicit environment_rank1.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+old_mpi3_explicit environment_rank2.toml source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_mpi3_explicit environment_rank0.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi3_explicit environment_rank1.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_mpi3_explicit environment_rank2.toml source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_ramp_cpu source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+old_ramp_cuda source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+new_ramp_cuda source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+new_accel source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"

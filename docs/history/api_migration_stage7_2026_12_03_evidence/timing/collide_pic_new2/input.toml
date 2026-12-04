@@ -1,0 +1,33 @@
+default_threads = 4
+driver = "profiling/benchmark_collide_cpu.jl"
+driver_sha256 = "42dff42fd74a038bc4478260107b3fb0f1d40567c62b6d1a571c2bbc55e59491"
+interactive_threads = 1
+julia = "1.12.4"
+source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+wrapper_sha256 = "cf8b4cd317434f1bb0af9c1e908c9b6614981b3a3a68978a5a6ef7e11db5fb9c"
+
+[environment]
+OCTOPUS_BENCH_GRID = "64"
+OCTOPUS_BENCH_N_ELE = "16384"
+OCTOPUS_BENCH_N_PRO = "8192"
+OCTOPUS_BENCH_REPEATS = "7"
+OCTOPUS_BENCH_SLICES = "5"
+OCTOPUS_BENCH_SOLVER = "pic"
+
+[switches]
+OCTOPUS_BENCH_BATCH_MODE = "default:\"wavefront\""
+OCTOPUS_BENCH_CACHE_STATS = "default:false"
+OCTOPUS_BENCH_COMMIT = "default:\"unknown\""
+OCTOPUS_BENCH_GRID = "64"
+OCTOPUS_BENCH_MPI = "default:\"0\""
+OCTOPUS_BENCH_N_ELE = "16384"
+OCTOPUS_BENCH_N_PRO = "8192"
+OCTOPUS_BENCH_PIC_LOOP = "default:\"auto\""
+OCTOPUS_BENCH_PROFILE = "default:false"
+OCTOPUS_BENCH_PROFILE_PATH = "default:\"profiling/log/collide_cpu_profile.txt\""
+OCTOPUS_BENCH_REPEATS = "7"
+OCTOPUS_BENCH_SLICES = "5"
+OCTOPUS_BENCH_SOLVER = "pic"
+OCTOPUS_BENCH_STAMP = "default:\"\""
+OCTOPUS_BENCH_TAG = "default:\"\""
+OCTOPUS_BENCH_TSV = "default:\"\""

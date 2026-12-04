@@ -1,0 +1,15 @@
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+machine description parity: case=ss backend=cuda policy=CUDAExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine,attached
+initial coordinates (per beam, every run of every route): cb0848264ced58ab09048225b184f700e68b676ac7b3ea94cb463d7517f72791 7a64e5d6fef0dc6c80a0d936c156dbcc00c17342e33b65ab2dd101363f652e72
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) | SHA-256 beam 2 (last run) |
+|---|---|---|---|---|---|
+| tuples | 0.111455 | 0.107474 | 47331136 | 4a5238d787bbe9c8334faa28a655382c5e03245fed430ded2e894419fe6563a7 | 3d3685850acc2044aa08fa1892707db160f6cb1d7b5d99712772355fba5e9e02 |
+| control | 0.109095 | 0.108766 | 47331168 | 316a6ba0cf69a42461d8d8e1e0800fa183eba5e67592d4564a0267854c4cc826 | b227f743f8f4b4dc7fe57a51e210e5d530f8ebb1c008685cd30ef7423f6b994d |
+| machine | 0.107156 | 0.106135 | 47329824 | 069a79dde1e1e2c92832268e25769a5b143ce286b09d2235d5b5d2c8742917f7 | 82888002de6fcc8a21d4d814bfe17d728e0e8fbf336f81cfa6208f6edcbba479 |
+| attached | 0.107163 | 0.106993 | 47330644 | eb37cf6191acc2f98a5333443fde39c1fcd2d234cf1a611e00f1595bd676c9ff | 370af1d8e9cb26a1290e6660d057191e088e48c87c7a53f40f90f9ca48bccd24 |
+
+PARITY case=ss backend=cuda ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=false max_abs_coordinate_diff=2.567092588848241e-15 control_equal=false control_floor=2.1526020983070326e-15 verdict=REPORT

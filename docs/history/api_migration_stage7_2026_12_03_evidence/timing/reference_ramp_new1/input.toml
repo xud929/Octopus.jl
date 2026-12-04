@@ -1,0 +1,13 @@
+default_threads = 4
+driver = "validation/reference_ramp.jl"
+driver_sha256 = "3f34e1ee87c7f438b84de3303be3a2415593beda1148b1fb405acf746a55bc06"
+interactive_threads = 1
+julia = "1.12.4"
+source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+wrapper_sha256 = "cf8b4cd317434f1bb0af9c1e908c9b6614981b3a3a68978a5a6ef7e11db5fb9c"
+
+[environment]
+OCTOPUS_RESULT_DIR = "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/reference_ramp_new1"
+
+[switches]
+OCTOPUS_RESULT_DIR = "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/reference_ramp_new1"

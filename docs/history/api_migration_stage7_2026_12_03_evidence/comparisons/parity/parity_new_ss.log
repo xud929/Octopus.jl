@@ -1,0 +1,15 @@
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+machine description parity: case=ss backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine,attached
+initial coordinates (per beam, every run of every route): cb0848264ced58ab09048225b184f700e68b676ac7b3ea94cb463d7517f72791 7a64e5d6fef0dc6c80a0d936c156dbcc00c17342e33b65ab2dd101363f652e72
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) | SHA-256 beam 2 (last run) |
+|---|---|---|---|---|---|
+| tuples | 1.176854 | 1.142268 | 56691098 | 989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d | 664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32 |
+| control | 1.146150 | 1.117538 | 56691154 | 989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d | 664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32 |
+| machine | 1.131498 | 1.117281 | 56690114 | 989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d | 664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32 |
+| attached | 1.132034 | 1.124964 | 56690922 | 989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d | 664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32 |
+
+PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS

@@ -1,0 +1,27 @@
+ERROR: LoadError: MethodError: no method matching Lattice(::ElementSpec{:line}; reference::ReferenceParticle{Float64})
+The type `Lattice` exists, but no method is defined for this combination of argument types when trying to construct it.
+
+Closest candidates are:
+  Lattice(::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any) got unsupported keyword argument "reference"
+   @ Main.Octopus /tmp/claude-320114/api_migration/old_7e0b74a/src/lattice/Lattice.jl:351
+  Lattice(!Matched::String, !Matched::ElementSpec{:line}, !Matched::Union{Nothing, ReferenceParticle}, !Matched::Tuple{Vararg{Symbol}}, !Matched::DataType) got unsupported keyword argument "reference"
+   @ Main.Octopus /tmp/claude-320114/api_migration/old_7e0b74a/src/lattice/Lattice.jl:351
+  Lattice(!Matched::AbstractString; line, reference, knob_root, eltype)
+   @ Main.Octopus /tmp/claude-320114/api_migration/old_7e0b74a/src/lattice/Lattice.jl:358
+
+Stacktrace:
+ [1] parity_lattice(line::ElementSpec{:line}, ref::ReferenceParticle{Float64})
+   @ Main /tmp/claude-320114/api_migration/old_7e0b74a/profiling/machine_description_parity.jl:343
+ [2] ws_lattice()
+   @ Main /tmp/claude-320114/api_migration/old_7e0b74a/profiling/machine_description_parity.jl:430
+ [3] ws_routes()
+   @ Main /tmp/claude-320114/api_migration/old_7e0b74a/profiling/machine_description_parity.jl:447
+ [4] top-level scope
+   @ /tmp/claude-320114/api_migration/old_7e0b74a/profiling/machine_description_parity.jl:480
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [7] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/claude-320114/api_migration/old_7e0b74a/profiling/machine_description_parity.jl:480

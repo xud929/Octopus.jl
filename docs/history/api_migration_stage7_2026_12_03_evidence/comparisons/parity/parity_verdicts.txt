@@ -1,0 +1,12 @@
+parity_new_cuda_ss machine description parity: case=ss backend=cuda policy=CUDAExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine,attached
+parity_new_cuda_ss PARITY case=ss backend=cuda ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=false max_abs_coordinate_diff=2.567092588848241e-15 control_equal=false control_floor=2.1526020983070326e-15 verdict=REPORT
+parity_new_cuda_ws machine description parity: case=ws backend=cuda policy=CUDAExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine,attached
+parity_new_cuda_ws PARITY case=ws backend=cuda ranks=1 routes=tuple,control,lattice,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_new_ss machine description parity: case=ss backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine,attached
+parity_new_ss PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_new_ws machine description parity: case=ws backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine,attached
+parity_new_ws PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_old_ss machine description parity: case=ss backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuples,control,machine
+parity_old_ss PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_old_ws machine description parity: case=ws backend=cpu policy=CPUThreadsExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine
+parity_old_ws PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS

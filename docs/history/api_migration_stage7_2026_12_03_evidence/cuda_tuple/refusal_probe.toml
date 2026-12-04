@@ -1,0 +1,41 @@
+[Float32]
+after_digest = "c5448bb95ce27d81c52784ca4bfc67cd5dda43462347c9396ebdabfb732baaf0"
+coordinates_unchanged = true
+device = "NVIDIA RTX 4500 Ada Generation"
+driver = "13.3.0"
+error = """Kernel invocation uses too much parameter memory.\n35.242 KiB exceeds the 31.996 KiB limit imposed by sm_89 / PTX v9.0."""
+initial_digest = "c5448bb95ce27d81c52784ca4bfc67cd5dda43462347c9396ebdabfb732baaf0"
+limit_equals_stage0 = true
+limit_kib = 31.996
+n = 4097
+next_turn = 0
+operations = 1024
+payload_equals_stage0 = true
+payload_kib = 35.242
+precision = "Float32"
+runtime = "13.0.0"
+source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+stage0_limit_kib = 31.996
+stage0_payload_kib = 35.242
+status = "refused_cuda_parameter_limit"
+
+[Float64]
+after_digest = "9072893974b16541fbcad460f3fa58d8ffb9acd21a3cf73df61fd90d1ea48fc0"
+coordinates_unchanged = true
+device = "NVIDIA RTX 4500 Ada Generation"
+driver = "13.3.0"
+error = """Kernel invocation uses too much parameter memory.\n66.242 KiB exceeds the 31.996 KiB limit imposed by sm_89 / PTX v9.0."""
+initial_digest = "9072893974b16541fbcad460f3fa58d8ffb9acd21a3cf73df61fd90d1ea48fc0"
+limit_equals_stage0 = true
+limit_kib = 31.996
+n = 4097
+next_turn = 0
+operations = 1024
+payload_equals_stage0 = true
+payload_kib = 66.242
+precision = "Float64"
+runtime = "13.0.0"
+source = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+stage0_limit_kib = 31.996
+stage0_payload_kib = 66.242
+status = "refused_cuda_parameter_limit"

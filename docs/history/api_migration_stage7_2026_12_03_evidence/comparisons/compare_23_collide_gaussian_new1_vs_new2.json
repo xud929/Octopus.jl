@@ -1,0 +1,66 @@
+{
+  "attributed": [],
+  "declarations": [
+    {
+      "applicable_records": 1,
+      "id": "r19_reference_string_flat_keyword_beams",
+      "kind": "value",
+      "matched_records": [],
+      "reason": "the existing-driver wrapper records `repr(b.reference)`: a flat-keyword beam (charge, mc2, energy given as keywords) carried no reference record before stage 4 and carries the live ReferenceParticle since; the `params` string beside it is compared as physics and must be equal",
+      "source": "ruling 19 (the stage-4 plan's D4-20)",
+      "unmet_records": [
+        {
+          "detail": "no difference at beam*/reference",
+          "record": "observations.toml"
+        }
+      ]
+    }
+  ],
+  "declarations_status": "unmet",
+  "declarations_unmet": 1,
+  "declarations_without_applicable_records": [],
+  "exit_code": 0,
+  "file_names": 2,
+  "files": {
+    "input.toml": {
+      "new": "bf74a1a929019d2097effb034dfd8038d6222e8a04706490b052247edf003515",
+      "old": "bf74a1a929019d2097effb034dfd8038d6222e8a04706490b052247edf003515"
+    },
+    "observations.toml": {
+      "new": "5cc3eb838e472a5d61e8f95d7f9daf02cfaa98fceefb68ed61843ab132ec0f61",
+      "old": "0a7bb8452b01edf2f1378bebe209c22712ae308e9858aaee0fe6e2164118e2ab"
+    }
+  },
+  "files_compared": 2,
+  "ignored_keys": [
+    "OCTOPUS_RESULT_DIR",
+    "allocated",
+    "allocs",
+    "cpus",
+    "gcs",
+    "med_i",
+    "median",
+    "seconds",
+    "series",
+    "sorted",
+    "source",
+    "times"
+  ],
+  "provenance": {
+    "declarations": {
+      "count": 1,
+      "instrument": "existing_driver",
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "4ba78d6157c203e86ecf4f5431922b9bb7675406ba4985985de11c3ddd976a84"
+    },
+    "new": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/collide_gaussian_new2",
+    "old": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/collide_gaussian_new1",
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare_toml.py",
+      "sha256": "c534567d070c77372cea4f9f4fd91e0d3c61cddde168b8a0f8567d8a10e13e73"
+    },
+    "unmet_declarations_reported_only": true
+  },
+  "status": "exact",
+  "unexplained": []
+}

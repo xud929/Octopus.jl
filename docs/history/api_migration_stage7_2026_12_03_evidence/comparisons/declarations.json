@@ -8,7 +8,8 @@
     "difference to exactly one entry or fails; an entry whose records show no such difference is an UNMET",
     "prediction and fails by default. Sources: the 5+6 pair record's table 'The stage-7 declarations, in one",
     "place' (13 rows), ruling 30 (the machine field), ruling 19 (the reference string of flat-keyword beams).",
-    "`toml_declarations` entries carry an `instrument` tag (ramp, acceleration, existing_driver); the TOML comparator selects by --instrument so a declaration of another instrument is not an unmet prediction."
+    "`toml_declarations` entries carry an `instrument` tag (ramp, acceleration, existing_driver); the TOML comparator selects by --instrument so a declaration of another instrument is not an unmet prediction.",
+    "7B (coordinator's ruling of 2026-12-04 on rows 12 and 14): the instrument-addition prediction r6A2_construction_E0_row moved to declarations_archive_only.json, the file for comparisons against the stage-0 ARCHIVES (whose instrument predates the addition); a regenerated OLD arm carries the row too, so it is no difference between the trees."
   ],
   "declarations": [
     {
@@ -58,9 +59,9 @@
       "old": "absent",
       "new": "present",
       "records": [
-        "*_artifact_rank*.toml"
+        "*_artifact_rank0.toml"
       ],
-      "reason": "the /beam_references group in every artifact (a `beam_references` key in the record's outputs): per-execute! provenance of the design, initial, current and construction references, never a physics observable (table row 9; the comparator's NON_PHYSICS_OUTPUTS carries it with the same reason)",
+      "reason": "the /beam_references group in every artifact (a `beam_references` key in the record's outputs): per-execute! provenance of the design, initial, current and construction references, never a physics observable (table row 9; the comparator's NON_PHYSICS_OUTPUTS carries it with the same reason); narrowed at 7B (coordinator's ruling of 2026-12-04 on rows 7, 8 and 10) to the root rank's artifact records: under MPI the run artifact is written by the root rank alone, so every non-root rank's record carries no outputs on either tree (the 5+6 table's row did not anticipate a divided run); the key is expected exactly where an artifact exists, which on the CPU and CUDA arms is every record (all rank 0), so those rows are unaffected",
       "source": "ruling 41; landed by 6B-2"
     },
     {
@@ -267,21 +268,6 @@
       },
       "reason": "`beam_reference_E0` is the current reference after the window of a changing program, the window's exit energy, where it stayed the construction energy before (table row 7; 56 values against stage 0: 6 split rows and 1 whole row per changing-program record)",
       "source": "ruling 38; landed by 6B-1 and 6C",
-      "instrument": "ramp"
-    },
-    {
-      "id": "r6A2_construction_E0_row",
-      "kind": "value",
-      "path": "rows[*]/construction_E0",
-      "records": [
-        "*_split*.toml"
-      ],
-      "presence": "new_only",
-      "new": {
-        "equals": 2500000000.0
-      },
-      "reason": "the `construction_E0` row of every ramp-instrument record: the both-tree field test for 6B's record, the frozen construction energy (table row 5)",
-      "source": "6A-2 (ruling 43)",
       "instrument": "ramp"
     },
     {

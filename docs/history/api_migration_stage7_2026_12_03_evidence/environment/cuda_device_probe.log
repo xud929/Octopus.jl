@@ -1,0 +1,6 @@
+functional true
+device NVIDIA RTX 4500 Ada Generation
+driver 13.3.0
+runtime 13.0.0
+capability 8.9.0
+memory_MiB 24088

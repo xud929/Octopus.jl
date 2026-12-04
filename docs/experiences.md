@@ -3274,6 +3274,24 @@ untouched classes included; take a copy of each file before applying, outside gi
 history command; and diff the first and second application against each other when a tool is corrected
 mid-batch, so the record can say the two differ in the one repaired site alone.
 
+## A refusal check followed by a per-rank write needs a collective between them
+
+Stage 7A of the API migration (2026-12-03) made the preservation instrument's environment file a record a used
+`out=` refuses (the stage-0 review's R1-4): `record_stems` lists `environment_rank<r>` for every rank, `main()`
+refuses when any listed file exists and then writes this rank's environment file. Shown red and green in one
+process (two runs into one directory, the second refused by name) and committed. The first MPI arm of 7B
+(2026-12-04) refused all five launches within thirty seconds: under a launcher the first rank through the check
+writes its environment file at once, and a sibling rank reaching the check a moment later finds a record "this
+run would write" already there. Stage 0's stems were the case records, written minutes after the check, so the
+same check had never raced; the single-process control could not race either, because a race between ranks needs
+ranks. The fix is one collective, `barrier()`, between the check and the write, so every rank's refusal completes
+before any rank writes (`validation/api_migration_preservation.jl`, `main()`).
+
+How to apply: a check that reads a shared directory and is followed by a write into it is rank-sensitive the
+moment the write comes soon after the check; put a collective between them, and run the MPI arm before calling
+a divided-run surface verified, because it is the only control that can see a rank race (the stage-7 record,
+"7B", rows 6-10).
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

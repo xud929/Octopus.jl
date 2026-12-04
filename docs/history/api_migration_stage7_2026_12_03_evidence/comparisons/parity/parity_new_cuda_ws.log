@@ -1,0 +1,14 @@
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+machine description parity: case=ws backend=cuda policy=CUDAExecutionPolicy n_macro=2000 turns=2 repeats=2 julia_threads=4 mpi_ranks=1 routes=tuple,control,lattice,machine,attached
+initial coordinates (per beam, every run of every route): 36837a39fa81a7c7a628a7972c1178f2e21321bdaea7db6cf6686779a369e863
+
+| route | median s/turn | min s/turn | median allocated bytes/turn | SHA-256 beam 1 (last run) |
+|---|---|---|---|---|
+| tuple | 0.000675 | 0.000628 | 120172 | 0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab |
+| control | 0.000631 | 0.000620 | 120144 | 0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab |
+| lattice | 0.000638 | 0.000634 | 120160 | 0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab |
+| machine | 0.000644 | 0.000636 | 120160 | 0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab |
+| attached | 0.000646 | 0.000635 | 120352 | 0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab |
+
+PARITY case=ws backend=cuda ranks=1 routes=tuple,control,lattice,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS

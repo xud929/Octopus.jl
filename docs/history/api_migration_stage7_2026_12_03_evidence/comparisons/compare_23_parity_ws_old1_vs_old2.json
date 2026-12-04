@@ -1,0 +1,66 @@
+{
+  "attributed": [],
+  "declarations": [
+    {
+      "applicable_records": 1,
+      "id": "r19_reference_string_flat_keyword_beams",
+      "kind": "value",
+      "matched_records": [],
+      "reason": "the existing-driver wrapper records `repr(b.reference)`: a flat-keyword beam (charge, mc2, energy given as keywords) carried no reference record before stage 4 and carries the live ReferenceParticle since; the `params` string beside it is compared as physics and must be equal",
+      "source": "ruling 19 (the stage-4 plan's D4-20)",
+      "unmet_records": [
+        {
+          "detail": "no difference at beam*/reference",
+          "record": "observations.toml"
+        }
+      ]
+    }
+  ],
+  "declarations_status": "unmet",
+  "declarations_unmet": 1,
+  "declarations_without_applicable_records": [],
+  "exit_code": 0,
+  "file_names": 2,
+  "files": {
+    "input.toml": {
+      "new": "66c315d71e2fe99deb2435a3b8550b33480fd7b1243784e2eaaf5862a56def26",
+      "old": "66c315d71e2fe99deb2435a3b8550b33480fd7b1243784e2eaaf5862a56def26"
+    },
+    "observations.toml": {
+      "new": "8fb4c29610cb38b549067172f4d45502b5f660ab631103668b131f096209b96e",
+      "old": "63473f0692afe6b401767f51ad3dc37e834bdd360d408a0ed39387fdd73ff0e6"
+    }
+  },
+  "files_compared": 2,
+  "ignored_keys": [
+    "OCTOPUS_RESULT_DIR",
+    "allocated",
+    "allocs",
+    "cpus",
+    "gcs",
+    "med_i",
+    "median",
+    "seconds",
+    "series",
+    "sorted",
+    "source",
+    "times"
+  ],
+  "provenance": {
+    "declarations": {
+      "count": 1,
+      "instrument": "existing_driver",
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "055db87d3c4ead3f03d1caad0557d47233a8ede9be03720900eabf224e2224af"
+    },
+    "new": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/parity_ws_old2",
+    "old": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/parity_ws_old1",
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare_toml.py",
+      "sha256": "c534567d070c77372cea4f9f4fd91e0d3c61cddde168b8a0f8567d8a10e13e73"
+    },
+    "unmet_declarations_reported_only": true
+  },
+  "status": "exact",
+  "unexplained": []
+}

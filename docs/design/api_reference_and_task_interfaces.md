@@ -1109,3 +1109,18 @@ before its first edit; the plan's other decisions are accepted as written.
     configuration where its header gives a CPU-only one on this host, the CUDA-capable ones left to the
     gate's CUDA arm and the long studies listed as not run, the list in the record; the round-trip table is
     the moves' evidence, the runs their parse and behaviour check.
+58. Ruling 48 amended at row 5 of the comparison matrix (2026-12-04): the within-process floor (the
+    seven repeat controls of one process) under-covers the device's between-process spread of the
+    Float32-quantized artifact moments. The one-spelling control, the `7e0b74a` tree run in the
+    stage-0 process against the same tree regenerated in 7B, exceeded the `2 F_r` output bound on 10
+    of the 24 non-deterministic records (ratios up to 4.66), while OLD against NEW exceeded it on 3
+    (one moment leaf each, ratios 2.11 to 2.75); every final coordinate stayed within `F_r` in both
+    comparisons and the 16 deterministic records bitwise. The bound stays as the trigger and nothing
+    is relaxed. The diagnosis ruling 48 requires is the between-process experiment: each refused
+    case run in three separate processes per tree at the arm's settings (`repeats=7`), and a refused
+    leaf is device noise when its OLD and NEW ensembles (every run and whole-window control of every
+    process, the stage-0 archive's run joining the OLD ensemble) overlap or sit apart by no more than
+    the larger tree's own between-process range, the case's luminosity series agreeing within their
+    spreads; a leaf whose ensembles separate beyond that is a physics finding and blocks. The matrix
+    row keeps the floor rule's verdict beside the diagnosis, with the per-leaf ensembles in the
+    evidence.

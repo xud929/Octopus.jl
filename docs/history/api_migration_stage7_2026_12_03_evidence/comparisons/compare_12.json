@@ -1,0 +1,1774 @@
+{
+  "attributed": [
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "boundary_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_boundary",
+      "file": "boundary_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "large_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "large_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "large_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "large_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "large_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "ring_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "ring_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "ring_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "ring_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "ring_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r6A1_two_noise_refusal_records_gone",
+      "file": "two_noise_Float32_flatfalse_refusal.toml",
+      "kind": "file_presence",
+      "side": "old"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float32_flatfalse_splitfalse.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float32_flatfalse_splittrue.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_refusal_records_gone",
+      "file": "two_noise_Float32_flattrue_refusal.toml",
+      "kind": "file_presence",
+      "side": "old"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float32_flattrue_splitfalse.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float32_flattrue_splittrue.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_refusal_records_gone",
+      "file": "two_noise_Float64_flatfalse_refusal.toml",
+      "kind": "file_presence",
+      "side": "old"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float64_flatfalse_splitfalse.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float64_flatfalse_splittrue.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_refusal_records_gone",
+      "file": "two_noise_Float64_flattrue_refusal.toml",
+      "kind": "file_presence",
+      "side": "old"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float64_flattrue_splitfalse.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r6A1_two_noise_runs",
+      "file": "two_noise_Float64_flattrue_splittrue.toml",
+      "kind": "file_presence",
+      "side": "new"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float32_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float32_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float32_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float32_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r37_reference_ramp_recompiles_zero",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp_recompiles"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float64_flatfalse_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500100000.0,
+      "old": 2500000000.0,
+      "path": "rows[0]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500200000.0,
+      "old": 2500000000.0,
+      "path": "rows[1]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500300000.0,
+      "old": 2500000000.0,
+      "path": "rows[2]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500400000.0,
+      "old": 2500000000.0,
+      "path": "rows[3]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500500000.0,
+      "old": 2500000000.0,
+      "path": "rows[4]/beam_reference_E0"
+    },
+    {
+      "declaration": "r38_beam_reference_E0_later_windows",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "value",
+      "new": 2500600000.0,
+      "old": 2500000000.0,
+      "path": "rows[5]/beam_reference_E0"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float64_flatfalse_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float64_flattrue_splitfalse.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/strong_beam_scale"
+    },
+    {
+      "declaration": "r41_beam_references_receipt",
+      "file": "weak_derived_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 0,
+      "path": "receipts/beam_references"
+    },
+    {
+      "declaration": "r36_knob_resolution_e0_and_epoch",
+      "file": "weak_derived_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 1,
+      "old_count": 1,
+      "path": "receipts/knob_resolution"
+    },
+    {
+      "declaration": "r37_reference_ramp_route_prepared_one",
+      "file": "weak_derived_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/reference_ramp"
+    },
+    {
+      "declaration": "r38_ramp_strong_beam_scale_E0_current",
+      "file": "weak_derived_Float64_flattrue_splittrue.toml",
+      "kind": "receipts",
+      "new_count": 6,
+      "old_count": 6,
+      "path": "receipts/strong_beam_scale"
+    }
+  ],
+  "declarations": [
+    {
+      "applicable_records": 24,
+      "id": "r36_knob_resolution_e0_and_epoch",
+      "kind": "receipts",
+      "matched_records": [
+        "large_Float32_flatfalse_splitfalse.toml",
+        "large_Float32_flatfalse_splittrue.toml",
+        "large_Float32_flattrue_splitfalse.toml",
+        "large_Float32_flattrue_splittrue.toml",
+        "large_Float64_flatfalse_splitfalse.toml",
+        "large_Float64_flatfalse_splittrue.toml",
+        "large_Float64_flattrue_splitfalse.toml",
+        "large_Float64_flattrue_splittrue.toml",
+        "ring_Float32_flatfalse_splitfalse.toml",
+        "ring_Float32_flatfalse_splittrue.toml",
+        "ring_Float32_flattrue_splitfalse.toml",
+        "ring_Float32_flattrue_splittrue.toml",
+        "ring_Float64_flatfalse_splitfalse.toml",
+        "ring_Float64_flatfalse_splittrue.toml",
+        "ring_Float64_flattrue_splitfalse.toml",
+        "ring_Float64_flattrue_splittrue.toml",
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splittrue.toml",
+        "weak_derived_Float32_flattrue_splitfalse.toml",
+        "weak_derived_Float32_flattrue_splittrue.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splittrue.toml",
+        "weak_derived_Float64_flattrue_splitfalse.toml",
+        "weak_derived_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "the :knob_resolution receipt of a knob-built voltage cavity resolves `e0` (the stored input, the window's entrance energy) instead of `beta0`, `gamma0`, `strength` (table row 2); its `epoch`, a process-global knob counter, shifts in the records that follow a two_noise case (row 4); one receipt per compile where stage 0 compiled per step (row 12's compile share)",
+      "source": "rulings 36 and 37; landed by 6A-1 and 6C-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 32,
+      "id": "r41_beam_references_receipt",
+      "kind": "receipts",
+      "matched_records": [
+        "boundary_Float32_flatfalse_splitfalse.toml",
+        "boundary_Float32_flatfalse_splittrue.toml",
+        "boundary_Float32_flattrue_splitfalse.toml",
+        "boundary_Float32_flattrue_splittrue.toml",
+        "boundary_Float64_flatfalse_splitfalse.toml",
+        "boundary_Float64_flatfalse_splittrue.toml",
+        "boundary_Float64_flattrue_splitfalse.toml",
+        "boundary_Float64_flattrue_splittrue.toml",
+        "large_Float32_flatfalse_splitfalse.toml",
+        "large_Float32_flatfalse_splittrue.toml",
+        "large_Float32_flattrue_splitfalse.toml",
+        "large_Float32_flattrue_splittrue.toml",
+        "large_Float64_flatfalse_splitfalse.toml",
+        "large_Float64_flatfalse_splittrue.toml",
+        "large_Float64_flattrue_splitfalse.toml",
+        "large_Float64_flattrue_splittrue.toml",
+        "ring_Float32_flatfalse_splitfalse.toml",
+        "ring_Float32_flatfalse_splittrue.toml",
+        "ring_Float32_flattrue_splitfalse.toml",
+        "ring_Float32_flattrue_splittrue.toml",
+        "ring_Float64_flatfalse_splitfalse.toml",
+        "ring_Float64_flatfalse_splittrue.toml",
+        "ring_Float64_flattrue_splitfalse.toml",
+        "ring_Float64_flattrue_splittrue.toml",
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splittrue.toml",
+        "weak_derived_Float32_flattrue_splitfalse.toml",
+        "weak_derived_Float32_flattrue_splittrue.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splittrue.toml",
+        "weak_derived_Float64_flattrue_splitfalse.toml",
+        "weak_derived_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "one :beam_references receipt per window (table row 12's receipt share): the ramp's source, the window's entrance energy as the initial reference, its exit energy as the current one, the construction reference the frozen 2.5e9",
+      "source": "ruling 41; landed by 6B-2",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 8,
+      "id": "r38_ramp_strong_beam_scale_E0_current",
+      "kind": "receipts",
+      "matched_records": [
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splittrue.toml",
+        "weak_derived_Float32_flattrue_splitfalse.toml",
+        "weak_derived_Float32_flattrue_splittrue.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splittrue.toml",
+        "weak_derived_Float64_flattrue_splitfalse.toml",
+        "weak_derived_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "the ramp instrument's weak_derived case: the :strong_beam_scale receipt's `weak` gains `E0_current`, the beam's current energy at the window's compile (its entrance energy, moving with the program) beside the frozen `E0` the scales read (table row 6); the receipt is formed in the beam's type, so a Float32 record carries Float32(entrance_E0)",
+      "source": "ruling 38; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 24,
+      "id": "r37_reference_ramp_route_prepared_one",
+      "kind": "receipts",
+      "matched_records": [
+        "large_Float32_flatfalse_splitfalse.toml",
+        "large_Float32_flatfalse_splittrue.toml",
+        "large_Float32_flattrue_splitfalse.toml",
+        "large_Float32_flattrue_splittrue.toml",
+        "large_Float64_flatfalse_splitfalse.toml",
+        "large_Float64_flatfalse_splittrue.toml",
+        "large_Float64_flattrue_splitfalse.toml",
+        "large_Float64_flattrue_splittrue.toml",
+        "ring_Float32_flatfalse_splitfalse.toml",
+        "ring_Float32_flatfalse_splittrue.toml",
+        "ring_Float32_flattrue_splitfalse.toml",
+        "ring_Float32_flattrue_splittrue.toml",
+        "ring_Float64_flatfalse_splitfalse.toml",
+        "ring_Float64_flatfalse_splittrue.toml",
+        "ring_Float64_flattrue_splitfalse.toml",
+        "ring_Float64_flattrue_splittrue.toml",
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splittrue.toml",
+        "weak_derived_Float32_flattrue_splitfalse.toml",
+        "weak_derived_Float32_flattrue_splittrue.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splittrue.toml",
+        "weak_derived_Float64_flattrue_splitfalse.toml",
+        "weak_derived_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "the :reference_ramp receipt gains `route` (`:prepared`, chosen once per compile) and `prepared_elements` (1: the one knob-built cavity) (table row 10)",
+      "source": "ruling 37; landed by 6C-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 8,
+      "id": "r37_reference_ramp_route_prepared_boundary",
+      "kind": "receipts",
+      "matched_records": [
+        "boundary_Float32_flatfalse_splitfalse.toml",
+        "boundary_Float32_flatfalse_splittrue.toml",
+        "boundary_Float32_flattrue_splitfalse.toml",
+        "boundary_Float32_flattrue_splittrue.toml",
+        "boundary_Float64_flatfalse_splitfalse.toml",
+        "boundary_Float64_flatfalse_splittrue.toml",
+        "boundary_Float64_flattrue_splitfalse.toml",
+        "boundary_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "the boundary case has no reference consumer: the prepared route with zero prepared elements, i.e. the plain hook (table row 10)",
+      "source": "ruling 37; landed by 6C-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 6,
+      "id": "r37_reference_ramp_recompiles_zero",
+      "kind": "receipts",
+      "matched_records": [
+        "large_Float32_flatfalse_splitfalse.toml",
+        "large_Float64_flatfalse_splitfalse.toml",
+        "ring_Float32_flatfalse_splitfalse.toml",
+        "ring_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml"
+      ],
+      "reason": "the :reference_ramp_recompiles receipt counts 0 on the knob-dependent cases, where stage 0 counted one recompile per step followed by a turn: the prepared route rebuilds the cavity's nominal per turn instead of recompiling the line (table row 11); visible in the whole-window records of a changing program only, since a one-turn split window has no step inside it and a constant program never steps, so those records compare equal and are not declared",
+      "source": "ruling 37; landed by 6C-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 16,
+      "id": "r38_beam_reference_E0_later_windows",
+      "kind": "value",
+      "matched_records": [
+        "boundary_Float32_flatfalse_splitfalse.toml",
+        "boundary_Float32_flatfalse_splittrue.toml",
+        "boundary_Float64_flatfalse_splitfalse.toml",
+        "boundary_Float64_flatfalse_splittrue.toml",
+        "large_Float32_flatfalse_splitfalse.toml",
+        "large_Float32_flatfalse_splittrue.toml",
+        "large_Float64_flatfalse_splitfalse.toml",
+        "large_Float64_flatfalse_splittrue.toml",
+        "ring_Float32_flatfalse_splitfalse.toml",
+        "ring_Float32_flatfalse_splittrue.toml",
+        "ring_Float64_flatfalse_splitfalse.toml",
+        "ring_Float64_flatfalse_splittrue.toml",
+        "weak_derived_Float32_flatfalse_splitfalse.toml",
+        "weak_derived_Float32_flatfalse_splittrue.toml",
+        "weak_derived_Float64_flatfalse_splitfalse.toml",
+        "weak_derived_Float64_flatfalse_splittrue.toml"
+      ],
+      "reason": "`beam_reference_E0` is the current reference after the window of a changing program, the window's exit energy, where it stayed the construction energy before (table row 7; 56 values against stage 0: 6 split rows and 1 whole row per changing-program record)",
+      "source": "ruling 38; landed by 6B-1 and 6C",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 8,
+      "id": "r6A1_two_noise_runs",
+      "kind": "file_presence",
+      "matched_records": [
+        "two_noise_Float32_flatfalse_splitfalse.toml",
+        "two_noise_Float32_flatfalse_splittrue.toml",
+        "two_noise_Float32_flattrue_splitfalse.toml",
+        "two_noise_Float32_flattrue_splittrue.toml",
+        "two_noise_Float64_flatfalse_splitfalse.toml",
+        "two_noise_Float64_flatfalse_splittrue.toml",
+        "two_noise_Float64_flattrue_splitfalse.toml",
+        "two_noise_Float64_flattrue_splittrue.toml"
+      ],
+      "reason": "the two_noise ramp case runs (whole and split records) instead of writing a refusal record: the chain is validated on the compiled cavities (table row 3)",
+      "source": "6A-1 (the todo row 'Two knob-dependent RF cavities fail reference-chain validation', closed)",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 4,
+      "id": "r6A1_two_noise_refusal_records_gone",
+      "kind": "file_presence",
+      "matched_records": [
+        "two_noise_Float32_flatfalse_refusal.toml",
+        "two_noise_Float32_flattrue_refusal.toml",
+        "two_noise_Float64_flatfalse_refusal.toml",
+        "two_noise_Float64_flattrue_refusal.toml"
+      ],
+      "reason": "the starting tree's refusal records of the two_noise case, absent once the case runs (table row 3)",
+      "source": "6A-1",
+      "unmet_records": []
+    }
+  ],
+  "declarations_status": "met",
+  "declarations_unmet": 0,
+  "declarations_without_applicable_records": [],
+  "exit_code": 0,
+  "file_names": 45,
+  "files": {
+    "boundary_Float32_flatfalse_splitfalse.toml": {
+      "new": "c3babb5e59b7d0963c7bf7969f7214fa4f722e3feba42bc86958a51c9440bd0b",
+      "old": "f96846e8911fcc0930e5d09677bb1d64d165b82a2fd8d148a20ca7af725d33dc"
+    },
+    "boundary_Float32_flatfalse_splittrue.toml": {
+      "new": "350f129a2276ff4ccae198bf10a3e1ca39c9b2e77c4d6b27b2b2a3063e94971b",
+      "old": "a007952225b5d3d9a8660ab3ce78c3952adc4b16726ded93b74d75a69a025976"
+    },
+    "boundary_Float32_flattrue_splitfalse.toml": {
+      "new": "9f5c6e0048b681cccca5fd8305516fed78ab2241399ee1901e56c9c2c3ba38bb",
+      "old": "4a92aa7ccbdfc6acb6c143c7a5767120e9035c7a2415f3b992f9737fb3df44a3"
+    },
+    "boundary_Float32_flattrue_splittrue.toml": {
+      "new": "5e61d97749804be0f10f25b8e559e1703c5602885b4b08bd9ae4b7f4257aba3f",
+      "old": "7eb16e8e16816866cd0af9d2354cddc6a1fae3afb3abbabc6512e2e77d4847a5"
+    },
+    "boundary_Float64_flatfalse_splitfalse.toml": {
+      "new": "33f5f5ad6ae2e4fc690b186ff3bd7c048143e907b73c0643f48933d9e394eb3e",
+      "old": "e326f4c877277f0c392d09ea009d42ecf42e7212e5ea1c64140d132537d82c3d"
+    },
+    "boundary_Float64_flatfalse_splittrue.toml": {
+      "new": "bcc9dd07cd0fa934a5a03bd0b7838702565c6cd9d0818357f889e25a524ff7d4",
+      "old": "8a7d0e0ec669b7f9c6b2fe0a9270fa97da634a73c698a1e4ae9a26cd32107299"
+    },
+    "boundary_Float64_flattrue_splitfalse.toml": {
+      "new": "08b9e4ea34ca29e1286cf6f3e4594829ec9aeb0d7c43dedc0c59f6fd03b49a98",
+      "old": "1216cb65db1a1056f9d9a1547296785decc9d51761d1c0db98b94df4bb682fa2"
+    },
+    "boundary_Float64_flattrue_splittrue.toml": {
+      "new": "037ea3134031d29c7526a208a6176245add1b6325407d3a49c73243bc7bdcace",
+      "old": "f163cc06472cd9f620cd9a96d17f4f1bdcad8abd0de0da266cf43e9eecc3e317"
+    },
+    "environment.toml": {
+      "new": "de59af6b42d166966190f3d77c5a4f9c34d6d54c3e2f76bc0de77cf88ba547fe",
+      "old": "e7cc81931bfb2054d8912ba68a63561b3a409194f7cb12018305bbfbd59f7809"
+    },
+    "large_Float32_flatfalse_splitfalse.toml": {
+      "new": "8fd903354effbec1479129d908e415020a6d5c660663314043e71a287c1c623f",
+      "old": "75bc9992e5cf184368da32e51d32ec96616d2a2196a896c7ef5bd4296c0f937e"
+    },
+    "large_Float32_flatfalse_splittrue.toml": {
+      "new": "803e62057c0c01043404dbad38e7aba4287796de8bfa46a85e99bcd15a10b88b",
+      "old": "87c1794d86af718c0f96ac710470761a4e9fa4e890d1d06d277c7b09992006f9"
+    },
+    "large_Float32_flattrue_splitfalse.toml": {
+      "new": "30dc97edd6a8a74c301560ed179b93e31b09604d27238c2a8c832afdc354211e",
+      "old": "2abeff6455c18e416bacb8fd374c4b7bc466015e8e2fc66b073a4b25db4d3c28"
+    },
+    "large_Float32_flattrue_splittrue.toml": {
+      "new": "85c00c7a01a72c075b00086905c79597082984a58f3249b74277942ab1810905",
+      "old": "10232245c61dd839d4b334d364b7f4e8b1104db4a45f0598415f691d8c216dc6"
+    },
+    "large_Float64_flatfalse_splitfalse.toml": {
+      "new": "5d6c96a6d69c50ab65a45a513757b1aafdcd8465bb09cf8d8a0f01b54c43b34b",
+      "old": "ed1d9719bd951a1ce7a1cca35d98014d2a835de2c7c011f04f99f3707eeea890"
+    },
+    "large_Float64_flatfalse_splittrue.toml": {
+      "new": "8c329a41a9fd185c345c66034b4e98fc39896ca58eb7221510ae30183f7324ee",
+      "old": "7d0c102a3bc34147b26d5cc1c7d8d1be7d66ffe1ed6db6f1c047e1301608870c"
+    },
+    "large_Float64_flattrue_splitfalse.toml": {
+      "new": "f7c20ad5cc4631a555aaec7f9b5739cabefd46a33c7f818c7dd42603a31eafcf",
+      "old": "cb72afd9760e4b54e0740bbb4031b96df57c76654b57a1b39334fa41a08c4d1e"
+    },
+    "large_Float64_flattrue_splittrue.toml": {
+      "new": "f678a9ad07833bcbf942ef72d282b29bfe680505adc24892aa46d0ab42cc02a9",
+      "old": "3bfc5d556348c8f64828c5e74d047ef4ac1dbfbbb4f942e4ae01f982197fd387"
+    },
+    "ring_Float32_flatfalse_splitfalse.toml": {
+      "new": "e870e771f052b57b36429736dba4077161984bf9c7b4c557d31343513c35646f",
+      "old": "254ba21b561d7cfd146ad498f241f9818c7cc046c9951a740ec2dbb8b85e56e2"
+    },
+    "ring_Float32_flatfalse_splittrue.toml": {
+      "new": "aa3e60be79e7d4bf37fe089b9c7db5c1ba2d2ebdf43a68e55c10740c4caef706",
+      "old": "28649898a2471c7076c3ec505e1386143865b3f007b94da718262c9fe84098f3"
+    },
+    "ring_Float32_flattrue_splitfalse.toml": {
+      "new": "de9de8c506b0125ef23a0b0ce12a6b75e1dbdefff84ca928301e513492eab0a9",
+      "old": "5b1994b77aad60bffbf8902147ebc8425e14d87f8791d3e1a9aebfe528f65fbf"
+    },
+    "ring_Float32_flattrue_splittrue.toml": {
+      "new": "a9aeca6eb76f48113c5a1c598bf74a1aebd95f064b050ffdb0a27594f87ba2b2",
+      "old": "d58188372baab12e22f8c172d5f38ced2d5be6a9b652301c5b6368d96637b67e"
+    },
+    "ring_Float64_flatfalse_splitfalse.toml": {
+      "new": "5b4b5adccef14bfd10dbff959e8f8815dfb6a390f35735f677804097b4029447",
+      "old": "3059b09a061819b87dd42ca837deb6bc618aaf12da01ea0dafa87177be30b2dd"
+    },
+    "ring_Float64_flatfalse_splittrue.toml": {
+      "new": "9d4ed02dd0c38fd42fe024115276257d341a1c43ededf715627d8ec6aac6207b",
+      "old": "8b28880371396461840c5693ab51066b18e1d625a54674140f1d01c3e7112ac6"
+    },
+    "ring_Float64_flattrue_splitfalse.toml": {
+      "new": "ac5dad77264a9b4cf00c51a9ce91cbfcce6d7be135b32e6ab7fff09fa43c7c27",
+      "old": "512e3f9785da91aa1391d083bc212aa0e2082433885c670ed0b509bdf1b33093"
+    },
+    "ring_Float64_flattrue_splittrue.toml": {
+      "new": "bd1dcc084507fd0c5a1a7f6a4a3b4521cb454b516476f9a7b798a157fc7c7b0d",
+      "old": "a4d2963959b27d4de8f5943c5636a152905a326dbc9d5d6b3a916779aa30f8ac"
+    },
+    "two_noise_Float32_flatfalse_refusal.toml": {
+      "new": null,
+      "old": "486d962eee5de3fc01f366e1277ff72a40c9b462d0c4bf08dc33cafb04181363"
+    },
+    "two_noise_Float32_flatfalse_splitfalse.toml": {
+      "new": "22833b987089af458989de34db701dfbb7ae687e5dd3512ef2c0ea8ff7d05309",
+      "old": null
+    },
+    "two_noise_Float32_flatfalse_splittrue.toml": {
+      "new": "bb1034c4cf7f47ede6f27bfcc55c27fbd34c332bfb4f627d54e0f65d51db77d0",
+      "old": null
+    },
+    "two_noise_Float32_flattrue_refusal.toml": {
+      "new": null,
+      "old": "c35b0f3e9fcd81f66ebb4067e871d8f86f00eab60e3bdaee72398c4f9a57d71b"
+    },
+    "two_noise_Float32_flattrue_splitfalse.toml": {
+      "new": "89beff2119e0b9f7747f215d68c075c237059408f6e006e7b96722145bf9fc02",
+      "old": null
+    },
+    "two_noise_Float32_flattrue_splittrue.toml": {
+      "new": "19fb38ee2d774cb58389a0c8d81f5b035872b47fbff8b9b7aab4861572d562f8",
+      "old": null
+    },
+    "two_noise_Float64_flatfalse_refusal.toml": {
+      "new": null,
+      "old": "903b080ea97da9ca4ad44b3be75d4b4739e269ff029ef65d72911d35f2a08f62"
+    },
+    "two_noise_Float64_flatfalse_splitfalse.toml": {
+      "new": "eb9c117368062bcfcb0d23b9d4b171a92f1442df339b9c0abce05192162879ea",
+      "old": null
+    },
+    "two_noise_Float64_flatfalse_splittrue.toml": {
+      "new": "d69eae150b6f11f0450de4b81ede01dd80bc75bc9b596b922660c6d578e26e88",
+      "old": null
+    },
+    "two_noise_Float64_flattrue_refusal.toml": {
+      "new": null,
+      "old": "e5e06e46d8e6e2bc6d3c83b8895d62b402a9f8540537d698fc33556e7e7d91e3"
+    },
+    "two_noise_Float64_flattrue_splitfalse.toml": {
+      "new": "f62704ecdbaa23acd3636dfd05a2bc590dfbcf5f5418266978910694709e6f45",
+      "old": null
+    },
+    "two_noise_Float64_flattrue_splittrue.toml": {
+      "new": "c82d050789c687c4d89d1b4db8dd71ae19b549a76310eb69706468712c46d5f3",
+      "old": null
+    },
+    "weak_derived_Float32_flatfalse_splitfalse.toml": {
+      "new": "0d97a10c8b1924c630076355a460efbe45ab60cb47b6e04016f687c0db6a1073",
+      "old": "43cfc7aae4c113169acf58e23c928c1731e4a79baae0c429c52bb90ee1a808d3"
+    },
+    "weak_derived_Float32_flatfalse_splittrue.toml": {
+      "new": "88fd38c84bece5fb8a7e3711c471cba835b5791266ad774c66125970ffb385d0",
+      "old": "71db1b73b464943b47b53d0d0242b2c280cd5fa14123d2b56842ab914648ebbf"
+    },
+    "weak_derived_Float32_flattrue_splitfalse.toml": {
+      "new": "c901c4e8f1373629cd9a272c710ec2cc1f5fe029e908d0bd8221cddcafb430f2",
+      "old": "35952b105e5199bffad7d18b77b26b0437939f9f9bfd2d9e79dc850c53e61c0e"
+    },
+    "weak_derived_Float32_flattrue_splittrue.toml": {
+      "new": "b4dbe4a487b1f8ef8930b2f1e3ac6cd88729712673266e196bd06b4cc866d483",
+      "old": "fa66a260141db642bd79ba08b1d306a4ef3bc57ea138374c2956c311f45c07d0"
+    },
+    "weak_derived_Float64_flatfalse_splitfalse.toml": {
+      "new": "0b013a88a15b59215e54bfe5ac09b05fc022a907b8394e253bcde9094196ee86",
+      "old": "c07ffa3595e7fc94045ea4f03a0b5365d9da072fa47a5182ad914f2d0f843162"
+    },
+    "weak_derived_Float64_flatfalse_splittrue.toml": {
+      "new": "0c784f25dfc0fae649ec882c3fd14fcf17a9b814ac6a6547fb616903191e72a0",
+      "old": "a8536c50e2767ab735964a3c65c116b92db3c04e8c5903eaa424214908488f5a"
+    },
+    "weak_derived_Float64_flattrue_splitfalse.toml": {
+      "new": "63d98508d97a3ee044e4d381694afa1374343a9d4796ba1509f32820ab69bf4b",
+      "old": "3d4ba34cdbc0d35a2f167830dfa446b288cb6a850db0c6e5846a1315dffb10e4"
+    },
+    "weak_derived_Float64_flattrue_splittrue.toml": {
+      "new": "b590489eed06f57b7ccd0caba4394f00c44cf670a2bb3486ce01b62c95b94299",
+      "old": "aac71bee4fb90e2d57c17b5f8fe5a171b79c7eac637c57b23eedcdb5096c310b"
+    }
+  },
+  "files_compared": 33,
+  "ignored_keys": [
+    "bytes",
+    "driver_sha256",
+    "out",
+    "seconds",
+    "source"
+  ],
+  "provenance": {
+    "declarations": {
+      "count": 9,
+      "instrument": "ramp",
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "055db87d3c4ead3f03d1caad0557d47233a8ede9be03720900eabf224e2224af"
+    },
+    "new": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/arms/new_ramp_cpu",
+    "old": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/arms/old_ramp_cpu",
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare_toml.py",
+      "sha256": "c534567d070c77372cea4f9f4fd91e0d3c61cddde168b8a0f8567d8a10e13e73"
+    },
+    "unmet_declarations_reported_only": false
+  },
+  "status": "exact_after_declarations",
+  "unexplained": []
+}

@@ -72,6 +72,8 @@ in a temporary directory) and records its artifact observables (`controls[*].out
 `api_migration_compare.py --device-floors` can judge a non-deterministic device record's outputs by that
 record's own measured floor; and the environment file is among the records a used `out=` refuses
 (`record_stems`), one directory being one run. Both are additions to the record; no recorded value changes.
+Stage 7B (rows 6-10 of its matrix): the refusal is followed by a collective, so under a launcher every rank refuses
+before any rank writes its environment file (the R1-4 stems had made the check rank-sensitive; see `main()`).
 
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
@@ -741,6 +743,13 @@ function main()
     CONFIG["case"]=="all" || (CONFIG["case"] in cases || error("unknown case"); cases=[CONFIG["case"]])
     # Before anything runs or is written: no placement, no environment record.
     refuse_existing_records(OUT,record_stems(types,cases))
+    # Stage 7's matrix rows 6-10 (2026-12-04): under a launcher every rank refuses over the same directory, so the
+    # refusal must complete on every rank before any rank writes. The R1-4 stems above made the check
+    # rank-sensitive: the first rank through it wrote its environment file at once, and a sibling rank still
+    # checking found a record "this run would write" (every MPI arm refused in thirty seconds); stage 0's stems
+    # were the case records, written minutes after the check, so the race never showed, and a single-process
+    # control cannot see a rank race. `barrier()` is nothing outside MPI mode.
+    barrier()
     placement=measured_placement()
     write_record(joinpath(OUT,"environment_rank$(RANK).toml"),(;config=CONFIG,source=pathof(Octopus),julia=string(VERSION),
         threads=Threads.nthreads(),placement,blas_threads=BLAS.get_num_threads(),fftw_threads=Octopus.FFTW.get_num_threads(),

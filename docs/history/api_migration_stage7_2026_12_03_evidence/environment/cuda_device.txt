@@ -1,0 +1,17 @@
+# CUDA device, read from inside a Julia process of the NEW project (2026-12-04T00:47:33Z); the arms' own environment_rank0.toml lines follow per arm
+functional true
+device NVIDIA RTX 4500 Ada Generation
+driver 13.3.0
+runtime 13.0.0
+capability 8.9.0
+memory_MiB 24088
+old_cuda_explicit cuda = true
+old_cuda_explicit device = "NVIDIA RTX 4500 Ada Generation"
+new_cuda_explicit cuda = true
+new_cuda_explicit device = "NVIDIA RTX 4500 Ada Generation"
+old_ramp_cuda cuda = true
+old_ramp_cuda device = "NVIDIA RTX 4500 Ada Generation"
+old_ramp_cuda backend = "cuda"
+new_ramp_cuda cuda = true
+new_ramp_cuda device = "NVIDIA RTX 4500 Ada Generation"
+new_ramp_cuda backend = "cuda"

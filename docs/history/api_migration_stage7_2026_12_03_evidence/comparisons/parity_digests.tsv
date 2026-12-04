@@ -1,0 +1,34 @@
+arm	route	median_s_per_turn	min_s_per_turn	median_allocated_bytes_per_turn	sha256_beam1	sha256_beam2	verdict_line
+parity_new_cuda_ss	tuples	0.111455	0.107474	47331136	4a5238d787bbe9c8334faa28a655382c5e03245fed430ded2e894419fe6563a7	3d3685850acc2044aa08fa1892707db160f6cb1d7b5d99712772355fba5e9e02	-
+parity_new_cuda_ss	control	0.109095	0.108766	47331168	316a6ba0cf69a42461d8d8e1e0800fa183eba5e67592d4564a0267854c4cc826	b227f743f8f4b4dc7fe57a51e210e5d530f8ebb1c008685cd30ef7423f6b994d	-
+parity_new_cuda_ss	machine	0.107156	0.106135	47329824	069a79dde1e1e2c92832268e25769a5b143ce286b09d2235d5b5d2c8742917f7	82888002de6fcc8a21d4d814bfe17d728e0e8fbf336f81cfa6208f6edcbba479	-
+parity_new_cuda_ss	attached	0.107163	0.106993	47330644	eb37cf6191acc2f98a5333443fde39c1fcd2d234cf1a611e00f1595bd676c9ff	370af1d8e9cb26a1290e6660d057191e088e48c87c7a53f40f90f9ca48bccd24	-
+parity_new_cuda_ss	VERDICT	-	-	-	-	-	PARITY case=ss backend=cuda ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=false max_abs_coordinate_diff=2.567092588848241e-15 control_equal=false control_floor=2.1526020983070326e-15 verdict=REPORT
+parity_new_cuda_ws	tuple	0.000675	0.000628	120172	0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab	-	-
+parity_new_cuda_ws	control	0.000631	0.000620	120144	0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab	-	-
+parity_new_cuda_ws	lattice	0.000638	0.000634	120160	0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab	-	-
+parity_new_cuda_ws	machine	0.000644	0.000636	120160	0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab	-	-
+parity_new_cuda_ws	attached	0.000646	0.000635	120352	0db54f2b8fb97887a41cbc53691fee34f80686a3b2c68a550389dc7e566492ab	-	-
+parity_new_cuda_ws	VERDICT	-	-	-	-	-	PARITY case=ws backend=cuda ranks=1 routes=tuple,control,lattice,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_new_ss	tuples	1.176854	1.142268	56691098	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_new_ss	control	1.146150	1.117538	56691154	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_new_ss	machine	1.131498	1.117281	56690114	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_new_ss	attached	1.132034	1.124964	56690922	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_new_ss	VERDICT	-	-	-	-	-	PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_new_ws	tuple	0.004765	0.004739	42408	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_new_ws	control	0.004813	0.004718	42408	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_new_ws	lattice	0.004817	0.004747	42424	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_new_ws	machine	0.004799	0.004737	42424	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_new_ws	attached	0.004826	0.004740	42544	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_new_ws	VERDICT	-	-	-	-	-	PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine,attached runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_old_ss	tuples	1.116281	1.105504	56726346	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_old_ss	control	1.128981	1.116892	56726274	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_old_ss	machine	1.114999	1.092590	56724858	989c7070b476d85ee25c3e20b78578224991726d8fc20bd19ff0e292ffab321d	664e032a56fee030b57000ca5ce5dfbba618d6300c532c75146794ddd9909a32	-
+parity_old_ss	VERDICT	-	-	-	-	-	PARITY case=ss backend=cpu ranks=1 routes=tuples,control,machine runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_old_ss_attempt_final_driver	VERDICT	-	-	-	-	-	-
+parity_old_ws	tuple	0.004715	0.004707	36712	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_old_ws	control	0.004747	0.004713	36712	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_old_ws	lattice	0.004749	0.004749	36728	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_old_ws	machine	0.004727	0.004694	36728	7b81a4ed8f580d7b2084282b4b5089bff22fc7e175f5fd74affd0795d1ddc815	-	-
+parity_old_ws	VERDICT	-	-	-	-	-	PARITY case=ws backend=cpu ranks=1 routes=tuple,control,lattice,machine runs=2 digests_equal=true max_abs_coordinate_diff=0.0 control_equal=true control_floor=0.0 verdict=PASS
+parity_old_ws_attempt_final_driver	VERDICT	-	-	-	-	-	-

@@ -1,0 +1,80 @@
+{
+  "attributed": [
+    {
+      "declaration": "r19_reference_string_flat_keyword_beams",
+      "file": "observations.toml",
+      "kind": "value",
+      "new": "ReferenceParticle(charge = -1.0, mc2 = 510998.95069 eV, E0 = 1.0e10 eV)",
+      "old": "nothing",
+      "path": "beam_ele/reference"
+    },
+    {
+      "declaration": "r19_reference_string_flat_keyword_beams",
+      "file": "observations.toml",
+      "kind": "value",
+      "new": "ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.75e11 eV)",
+      "old": "nothing",
+      "path": "beam_pro/reference"
+    }
+  ],
+  "declarations": [
+    {
+      "applicable_records": 1,
+      "id": "r19_reference_string_flat_keyword_beams",
+      "kind": "value",
+      "matched_records": [
+        "observations.toml"
+      ],
+      "reason": "the existing-driver wrapper records `repr(b.reference)`: a flat-keyword beam (charge, mc2, energy given as keywords) carried no reference record before stage 4 and carries the live ReferenceParticle since; the `params` string beside it is compared as physics and must be equal",
+      "source": "ruling 19 (the stage-4 plan's D4-20)",
+      "unmet_records": []
+    }
+  ],
+  "declarations_status": "met",
+  "declarations_unmet": 0,
+  "declarations_without_applicable_records": [],
+  "exit_code": 0,
+  "file_names": 2,
+  "files": {
+    "input.toml": {
+      "new": "c6fabf0bb52a7b6910ee8c31bca1443aeea9cf600e48f7641365d62b42e1526d",
+      "old": "6900b81378c2aa0856df2b72a1e0dcd8d64758d5653691aaa010e579beb600d6"
+    },
+    "observations.toml": {
+      "new": "ce0cc501457d327a02b1b4af42c9b220c2c3872e94a3430a39bfb2931b5cc859",
+      "old": "2ff38f81e44c98559b085f976e7a72d3976090009e1832bee3bc699027fe2898"
+    }
+  },
+  "files_compared": 2,
+  "ignored_keys": [
+    "OCTOPUS_RESULT_DIR",
+    "allocated",
+    "allocs",
+    "cpus",
+    "gcs",
+    "med_i",
+    "median",
+    "seconds",
+    "series",
+    "sorted",
+    "source",
+    "times"
+  ],
+  "provenance": {
+    "declarations": {
+      "count": 1,
+      "instrument": "existing_driver",
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "4ba78d6157c203e86ecf4f5431922b9bb7675406ba4985985de11c3ddd976a84"
+    },
+    "new": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/collide_spectral_new1",
+    "old": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/timing/collide_spectral_old1",
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare_toml.py",
+      "sha256": "c534567d070c77372cea4f9f4fd91e0d3c61cddde168b8a0f8567d8a10e13e73"
+    },
+    "unmet_declarations_reported_only": false
+  },
+  "status": "exact_after_declarations",
+  "unexplained": []
+}

@@ -1,0 +1,4 @@
+pathof /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+ext OctopusMPIExt
+ranks 1 rank 0
+threads 4
