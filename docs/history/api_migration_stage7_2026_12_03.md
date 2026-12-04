@@ -890,6 +890,21 @@ final lane runs on the tree the closing commit carries, after this batch.
 | 1 | `d72832c`, `dirty=2` (the review skeleton and the `docs/README.md` entry), worktree-id `9dc40081` | 2026-12-04T05:09:21Z | 06:04:19Z | 0, "tests passed" | 668 summaries (665 rows parsed from the log with 163,971 passes, three rows displaced by interleaved stderr: "Machine description: the class form derives a spec from a template ..." 144, "A launch the device accepts but the kernel cannot run" 6, "Task selection: a StrongStrongTask cannot execute concurrently or recursively ..." 8) | 164,129 | 0 | 0 | 4 marks in the three pre-existing Broken rows | 20 | `result/api_migration_2026_12_01/fast_lane_stage7.log` | nothing to correct |
 | final | `958ae2f` plus the correction batch and the review report (`dirty=37`), worktree-id `cb3950e1`; the closing commit's tree differs from it by this row only | 2026-12-04T06:50:45Z | 07:41:53Z | 0, "tests passed" | 668 summaries (665 rows parsed from the log with 163,978 passes; the same three rows displaced by interleaved stderr as in attempt 1: 144, 6 and 8, read from their own lines at log lines 921, 1461 and 2313) | 164,136 | 0 | 0 | 4 marks in the three pre-existing rows | 20 | `result/api_migration_2026_12_01/fast_lane_stage7_final.log` | nothing: the corrected tree is green; 17 `task_selection.jl`, 11 `reference_preparation.jl` and 7 `lattice_identity.jl` testsets ran |
 
+## The batch's full gate
+
+The finish line of the whole batch (eighteen commits above `7e0b74a`, the last the closing commit
+`ed448cb`), the full suite at CI settings with CUDA active, run by the coordinator on the closing
+commit's tree and recorded here in the one commit that follows it (the committed tree differs from
+the gate's tree by this section and the todo row only):
+
+| Gate | Tree | Start (UTC) | End | Exit | Testsets | Passes | Failures | Errors | Broken | Skips | Heavyweight sections | Log |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'` on acnlinj4 (NVIDIA RTX 4500 Ada, no other Julia or GPU process) | `ed448cb`, `dirty=0`, worktree-id `e7470e10` (the commit's own tree) | 2026-12-04T07:45:01Z | 09:44:06Z (119 min) | 0, "tests passed" | 694 summaries, every row parsed | 167,728 | 0 | 0 | 3 marks in two pre-existing rows ("Misalignment maps" 2, "Machine description: every registered kind expands through @elements" 1) | 0 `LANE SKIP` lines, 0 sections skipped by name | the CUDA arm ran 24 validation scripts (247 of 247, 670 s), the multi-process seam under the MPI launcher (2688 of 2688) and the developer harnesses divided under the launcher (13 of 13), and "Every example script runs against the current interface" (28 of 28, 18 min) | `result/api_migration_2026_12_01/full_gate_batch_final.log` |
+
+CI did not run before the push (the repository's CI gate is CPU-only; its run is recorded at the next
+ledger touch). The AVX2 parity arm of earlier campaigns was not run: the native arm is the gate the
+matrix names, and CI's CPU-only run stands in for the second arm as it did for the 2026-11-03 batch.
+
 ## Runs
 
 Every launch of 7A, 7B, 7C and 7D (the correction batch's `d_*` labels), from `runs/runs.txt` (the ledger also holds the non-launch lines: the patch applications, the title counts, the comparator lines with their exits, the attempts moved aside and the corrections beside them): 200 rows, start (UTC), exit, wall, log; a label that appears twice is a rerun after a correction (the first attempt's line kept).
