@@ -8,7 +8,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -17,7 +17,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -38,7 +38,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -47,7 +47,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -68,7 +68,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -77,7 +77,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -98,7 +98,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -107,7 +107,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -128,7 +128,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -137,7 +137,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -158,7 +158,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -167,7 +167,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -188,7 +188,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -197,7 +197,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -218,7 +218,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -227,7 +227,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -248,7 +248,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -257,7 +257,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -278,7 +278,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -287,7 +287,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -308,7 +308,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -317,7 +317,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -338,7 +338,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -347,7 +347,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -368,7 +368,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -377,7 +377,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -398,7 +398,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -407,7 +407,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -428,7 +428,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -437,7 +437,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -458,7 +458,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -467,7 +467,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -488,7 +488,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -497,7 +497,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -518,7 +518,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -527,7 +527,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -548,7 +548,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -557,7 +557,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -578,7 +578,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -587,7 +587,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -608,7 +608,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -617,7 +617,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -638,7 +638,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -647,7 +647,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -668,7 +668,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -677,7 +677,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -698,7 +698,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -707,7 +707,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -728,7 +728,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -737,7 +737,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -758,7 +758,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -767,7 +767,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -788,7 +788,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -797,7 +797,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -818,7 +818,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -827,7 +827,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -848,7 +848,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -857,7 +857,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -878,7 +878,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -887,7 +887,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -908,7 +908,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -917,7 +917,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -938,7 +938,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -947,7 +947,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -968,7 +968,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -977,7 +977,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -998,7 +998,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1007,7 +1007,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1028,7 +1028,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1037,7 +1037,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1058,7 +1058,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -1067,7 +1067,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1088,7 +1088,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1097,7 +1097,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1118,7 +1118,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1127,7 +1127,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1148,7 +1148,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1157,7 +1157,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1178,7 +1178,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1187,7 +1187,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1208,7 +1208,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -1217,7 +1217,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1238,7 +1238,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1247,7 +1247,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1268,7 +1268,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1277,7 +1277,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1298,7 +1298,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1307,7 +1307,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1328,7 +1328,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1337,7 +1337,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1358,7 +1358,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: startswith(m, "ArgumentError")
   MethodError: no method matching startswith(::ExecutionAudit, ::String)
   The function `startswith` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     startswith(!Matched::Tables.Col, ::AbstractString)
      @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
@@ -1367,7 +1367,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     startswith(!Matched::AbstractString, ::AbstractString)
      @ Base strings/util.jl:31
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1388,7 +1388,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1397,7 +1397,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1418,7 +1418,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1427,7 +1427,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1448,7 +1448,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("API migration stage 7", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1457,7 +1457,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
@@ -1478,7 +1478,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
   Expression: occursin("TS_RM", m)
   MethodError: no method matching occursin(::String, ::ExecutionAudit)
   The function `occursin` exists, but no method is defined for this combination of argument types.
-  
+
   Closest candidates are:
     occursin(::Any)
      @ Base strings/search.jl:807
@@ -1487,7 +1487,7 @@ Task selection: a Machine where a line is expected is refused by name, nothing b
     occursin(!Matched::Regex, !Matched::SubString{String}; offset)
      @ Base regex.jl:311
     ...
-  
+
   Stacktrace:
    [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
      @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375

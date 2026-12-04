@@ -38,7 +38,7 @@ with open(out_kept, "w") as f:
         rs = by_site.get((file, int(line)), [])
         statuses = ";".join(sorted({r["status"] for r in rs}))
         worst = max([float(x) for r in rs for x in re.findall(r"-?\d+(?:\.\d+)?", r.get("ulps") or "")] or [0])
-        note = "; ".join(sorted({r["note"] for r in rs if r["note"]}))[:160]
+        note = "; ".join(sorted({r["note"] for r in rs if r["note"] and r["note"] != "-"}))[:160]
         head = rs[0]["head"] if rs else ""; group = rs[0]["group"] if rs else ""; title = rs[0]["testset"] if rs else ""
         w.writerow((file, line, head, group, decision, statuses, f"{worst:g}", note, title))
 print("\n".join(lines))

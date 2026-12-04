@@ -36,10 +36,10 @@
 [parity_before_ss] exit=0 wall_s=142.683087119 end 2026-12-03T19:46:33Z log=result/api_migration_2026_12_01/stage7/removals/parity_before_ss.log
 [sigma_static] start 2026-12-03T19:47:12Z head b9e14bd dirty 9 load 1.81 1.98 1.80 cmd: julia --startup-file=no /cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/sigma/sigma_roundtrip.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/sigma/census_sigma_before.log /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/sigma/sigma_roundtrip_static.tsv /cfs/ad/dxu/Library/Julia/Octopus
 [sigma_static] exit=0 wall_s=53.798890893 end 2026-12-03T19:48:06Z log=result/api_migration_2026_12_01/stage7/sigma/sigma_static.log
-[apply_tests] 2026-12-03T19:48:06Z task_selection.jl: replaced lines 669-742 changed: ['test/suite/core.jl', 'test/suite/emittance_interface.jl', 'test/suite/legacy.jl', 'test/suite/task_selection.jl'] 
+[apply_tests] 2026-12-03T19:48:06Z task_selection.jl: replaced lines 669-742 changed: ['test/suite/core.jl', 'test/suite/emittance_interface.jl', 'test/suite/legacy.jl', 'test/suite/task_selection.jl']
 [red_7a1] start 2026-12-03T19:48:06Z head b9e14bd dirty 13 load 1.99 2.00 1.82 cmd: bash /tmp/claude-320114/api_migration/run_extracted.sh /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/removals/titles_red.txt /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/removals/red_7a1.log
 [red_7a1] exit=0 wall_s=137.307668919 end 2026-12-03T19:50:23Z log=result/api_migration_2026_12_01/stage7/removals/red_7a1_driver.log
-[apply_src] 2026-12-03T19:50:23Z Knowledge.jl: cut lines 1889-1909 changed: ['docs/public_api.md', 'src/knowledge/Knowledge.jl', 'src/lattice/Machine.jl', 'src/tasks/Tasks.jl', 'src/tasks/strongstrong/interface.jl'] 
+[apply_src] 2026-12-03T19:50:23Z Knowledge.jl: cut lines 1889-1909 changed: ['docs/public_api.md', 'src/knowledge/Knowledge.jl', 'src/lattice/Machine.jl', 'src/tasks/Tasks.jl', 'src/tasks/strongstrong/interface.jl']
 83 /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/removals/titles_green.txt
 [green_7a1] start 2026-12-03T19:50:24Z head b9e14bd dirty 18 load 2.08 2.12 1.90 cmd: bash /tmp/claude-320114/api_migration/run_extracted.sh /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/removals/titles_green.txt /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/removals/green_7a1.log
 [green_7a1] exit=0 wall_s=979.182981978 end 2026-12-03T20:06:43Z log=result/api_migration_2026_12_01/stage7/removals/green_7a1_driver.log
@@ -200,7 +200,7 @@ exit: 0
 validate_configuration_metadata: true
 validate_element_metadata passed: true errors: 0 default_pairs: 664 defaults_checked: 664
 snapshot equal: true
-snapshot written; git diff --stat: 
+snapshot written; git diff --stat:
 _DEPRECATIONS entries: 7 keys: Beam_params, Beam_sigma, LumpedRadSpec_sigma, ThinStrongBeamSpec, hvoffset, mean, slice_offsets
 [script_crossing_luminosity_anchor_50k] start 2026-12-04T00:00:36Z head b9e14bd dirty 48 load 1.86 2.39 3.07 cmd: env OCTOPUS_LUM_ANCHOR_NMACRO=50000 OCTOPUS_LUM_ANCHOR_OUT=/tmp/claude-320114/api_migration/stage7/script_out/lum_anchor_50k julia --project=. --threads=4 validation/crossing_luminosity_anchor.jl
 [script_crossing_luminosity_anchor_50k] exit=0 wall_s=109.857234261 end 2026-12-04T00:02:26Z log=result/api_migration_2026_12_01/stage7/scripts/crossing_luminosity_anchor_50k.log
