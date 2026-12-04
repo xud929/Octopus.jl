@@ -1,0 +1,1665 @@
+start: 2026-12-03 14:48:06 EST  head: b9e14bd  titles: 2
+=== extracted: Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope (emittance_interface.jl) ===
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope: Test Failed at emittance_interface.jl[Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope]:24
+  Expression: Set(keys(table)) == Set(keys(probes))
+   Evaluated: Set([:mean, :LumpedRadSpec_sigma, :StrongStrongTask_machine_names, :StrongStrongTask_machine, :StrongStrongTask_machines, :slice_offsets, :TrackingTask_machine, :hvoffset, :Beam_sigma, :Beam_params, :ThinStrongBeamSpec]) == Set([:slice_offsets, :mean, :hvoffset, :LumpedRadSpec_sigma, :Beam_sigma, :Beam_params, :ThinStrongBeamSpec])
+
+Stacktrace:
+ [1] top-level scope
+   @ emittance_interface.jl[Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope]:8
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ emittance_interface.jl[Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope]:24 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                           | Pass  Fail  Total     Time
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope |   37     1     38  1m59.8s
+RNG of the outermost testset: Xoshiro(0x01c3f70792cca20f, 0x4bc87190ad1b3630, 0x7dfa0f25857aef2f, 0xb1aa8dbf176673bc, 0x36a977aed9521aae)
+!!! block failed: Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope -- Some tests did not pass: 37 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) (task_selection.jl) ===
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "`TrackingTask(machine)` is a deprecated spelling of a tracking task's lattice selection, kept for existing scripts; prefer TrackingTask(machine[:NAME]; machine = machine), the lattice selected by name and the machine kept as the task's provenance (its artifact snapshot and saved data); the final interface never chooses by a machine's lattice count; here: TrackingTask(machine[:TS_RM_W]; machine = machine) (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_TrackingTask_machine, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = TrackingTask(machine)
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "`StrongStrongTask(machine)` is a deprecated spelling of a strong-strong task's lattice selection, kept for existing scripts; prefer StrongStrongTask(machine[:A], machine[:B]; machine = machine), the two lattices selected by name in beam order and the machine kept as the task's provenance; the final interface never chooses by a machine's lattice count or declaration order; here: StrongStrongTask(machine[:TS_RM_A], machine[:TS_RM_B]; machine = machine) (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_StrongStrongTask_machine, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = StrongStrongTask(machine)
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "`StrongStrongTask(machine, :A, :B)` is a deprecated spelling of a strong-strong task's lattice selection, kept for existing scripts; prefer StrongStrongTask(machine[:A], machine[:B]; machine = machine), the same two lattices selected by name and the machine kept as the task's provenance; here: StrongStrongTask(machine[:TS_RM_A], machine[:TS_RM_B]; machine = machine) (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_StrongStrongTask_machine_names, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = StrongStrongTask(machine, :A, :B)
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "a `Machine` given as a `StrongStrongTask` line is a deprecated spelling of a strong-strong task's lattice selection, kept for existing scripts; prefer the lattice selected by name, StrongStrongTask(machine1[:A], machine2[:B]); a one-lattice machine stands for its lattice only by its count, which the final interface never reads (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_StrongStrongTask_machines, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = Machine, Machine
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "a `Machine` given as a `StrongStrongTask` line is a deprecated spelling of a strong-strong task's lattice selection, kept for existing scripts; prefer the lattice selected by name, StrongStrongTask(machine1[:A], machine2[:B]); a one-lattice machine stands for its lattice only by its count, which the final interface never reads (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_StrongStrongTask_machines, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = Machine, Lattice
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24
+  Test threw exception
+  Expression: startswith(m, "ArgumentError")
+  MethodError: no method matching startswith(::ExecutionAudit, ::String)
+  The function `startswith` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    startswith(!Matched::Tables.Col, ::AbstractString)
+     @ Tables ~/.julia/packages/Tables/qGyu7/src/scan.jl:247
+    startswith(!Matched::Union{SubString{String}, String}, ::Union{SubString{String}, String})
+     @ Base strings/util.jl:69
+    startswith(!Matched::AbstractString, ::AbstractString)
+     @ Base strings/util.jl:31
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:24 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25
+  Test threw exception
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:25 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26
+  Test threw exception
+  Expression: occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:26 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27
+  Test threw exception
+  Expression: occursin("API migration stage 7", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:27 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28
+  Test threw exception
+  Expression: occursin("TS_RM", m)
+  MethodError: no method matching occursin(::String, ::ExecutionAudit)
+  The function `occursin` exists, but no method is defined for this combination of argument types.
+  
+  Closest candidates are:
+    occursin(::Any)
+     @ Base strings/search.jl:807
+    occursin(::Union{AbstractChar, AbstractString}, !Matched::AbstractString)
+     @ Base strings/search.jl:782
+    occursin(!Matched::Regex, !Matched::SubString{String}; offset)
+     @ Base regex.jl:311
+    ...
+  
+  Stacktrace:
+   [1] eval_test(evaluated::Expr, quoted::Expr, source::LineNumberNode, negate::Bool)
+     @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:375
+   [2] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+   [6] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:28 [inlined]
+   [7] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29
+  Expression: isempty(logs)
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "a `Machine` given as a `StrongStrongTask` line is a deprecated spelling of a strong-strong task's lattice selection, kept for existing scripts; prefer the lattice selected by name, StrongStrongTask(machine1[:A], machine2[:B]); a one-lattice machine stands for its lattice only by its count, which the final interface never reads (docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31); this message prints once per process)", Octopus, :Knowledge, :deprecated_StrongStrongTask_machines, "/cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl", 1916, Base.Pairs(:maxlog => 1))])
+     Context: spelling = Lattice, Machine
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:34
+  Expression: !(any((k->begin
+                #= task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:34 =#
+                occursin("Task_machine", String(k))
+            end), keys(Octopus._DEPRECATIONS)))
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:35
+  Expression: length(Octopus._DEPRECATIONS) == 7
+   Evaluated: 11 == 7
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:35 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                              | Pass  Fail  Error  Total  Time
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) |   18     8     50     76  8.5s
+RNG of the outermost testset: Xoshiro(0x01c3f70792cca20f, 0x4bc87190ad1b3630, 0x7dfa0f25857aef2f, 0xb1aa8dbf176673bc, 0x36a977aed9521aae)
+!!! block failed: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) -- Some tests did not pass: 18 passed, 8 failed, 50 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope
+  FAILED: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+exit: 1
+end: 2026-12-03 14:50:23 EST

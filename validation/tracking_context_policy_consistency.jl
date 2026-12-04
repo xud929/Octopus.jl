@@ -34,7 +34,7 @@ end
 radiation = LumpedRadSpec{Float64}(
     damping_turns=(4000.0, 5000.0, 3000.0),
     beta=(0.8, 0.072, 90.0), alpha=(0.0, 0.0, 0.0),
-    sigma=(95e-6, 8.5e-6, 6e-2), rng_id=901,
+    emit=(95e-6, 8.5e-6, 6e-2) .^ 2 ./ (0.8, 0.072, 90.0), rng_id=901,
 )
 
 function run_radiation(policy, backend; planned=false)

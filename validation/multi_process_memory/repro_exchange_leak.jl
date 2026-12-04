@@ -21,7 +21,7 @@ cache (entries and bytes), gathered on rank 0.
 using Octopus, MPI, Printf, Statistics
 
 function get_beam_and_line(input, policy)
-    beam = Beam(input.n_macro, policy, Float64; beta = input.beta, sigma = input.sigma, cutoff = input.cutoff, rng_id = input.rng_id, 
+    beam = Beam(input.n_macro, policy, Float64; beta = input.beta, sigma = input.sigma, cutoff = input.cutoff, rng_id = input.rng_id,   # sigma kept: unvalued by the table (API migration stage 7 table)
         charge = input.charge, mc2 = input.mass, E0 = input.energy, npart = input.n_particle)
 
     tccb2ip = Linear6DSpec{Float64}(; beta1 = input.crab_beta, beta2 = input.beta, dmu = input.crab2ip_dmu)
@@ -32,7 +32,7 @@ function get_beam_and_line(input, policy)
     tcca = ThinCrabCavitySpec{length(input.crab_strength_x)}( input.crab_frequency; strengthX = input.crab_strength_x)
     ot = Linear6DSpec{Float64}(; beta1 = input.beta, beta2 = input.beta, dmu = 2pi .* input.tune)
     chrom = ChromaticityKickSpec{Float64}(; xi = input.chromaticity, beta = input.beta)
-    rad = LumpedRadSpec{Float64}(; beta = input.beta, sigma = input.sigma, (input.radiation)...)
+    rad = LumpedRadSpec{Float64}(; beta = input.beta, sigma = input.sigma, (input.radiation)...)  # sigma kept: the keywords are splatted, beta unknown to the table (API migration stage 7 table)
     obs = ScheduledObserver(MomentObserver(;name=input.name), EveryNSteps(;input.observer...))
     line_b = (tccb2ip_inv, tccb, tccb2ip)
     line_a = (ip2tcca, tcca, ip2tcca_inv, ot, chrom, rad, obs)

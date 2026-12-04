@@ -1,0 +1,2 @@
+      1 ┌ Warning: the `Beam` keyword `sigma` is a deprecated spelling of the Gaussian beam's decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o
+      2 ┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with op

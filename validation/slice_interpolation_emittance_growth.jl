@@ -155,10 +155,10 @@ set_global_rng!(seed=config.seed * 1_000_003 + 17, method=:philox)
 
 policy = CPUThreadsExecutionPolicy()
 beam_ele = Beam(config.npart, policy, Float64;
-    beta=ele.beta, alpha=ele.alpha, sigma=ele.sigma, cutoff=ele.cutoff,
+    beta=ele.beta, alpha=ele.alpha, emit=ele.sigma .^ 2 ./ ele.beta, cutoff=ele.cutoff,
     rng_id=1, charge=ele.charge, mc2=ele.mass, E0=ele.energy, npart=ele.n_particle)
 beam_pro = Beam(config.npart, policy, Float64;
-    beta=pro.beta, alpha=pro.alpha, sigma=pro.sigma, cutoff=pro.cutoff,
+    beta=pro.beta, alpha=pro.alpha, emit=pro.sigma .^ 2 ./ pro.beta, cutoff=pro.cutoff,
     rng_id=2, charge=pro.charge, mc2=pro.mass, E0=pro.energy, npart=pro.n_particle)
 
 slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=config.nslices,

@@ -389,8 +389,9 @@ machine)`, the `machine` option keeping the machine as the task's provenance
 (the snapshot its run artifact embeds, the saved data its run checks read; it
 never selects); `TrackingTask(machine)`, `StrongStrongTask(machine)`,
 `StrongStrongTask(machine, :A, :B)` and a one-lattice `Machine` given as a
-`StrongStrongTask` line are deprecated spellings that warn once per process
-and forward to these.
+`StrongStrongTask` line, the Machine-taking spellings stage 5 deprecated, were
+removed in API migration stage 7: a `Machine` where a line is expected is
+refused by name with both replacements, nothing built, no warning.
 
 Runnable examples live in `examples/` and are self-documenting at the top of
 each source file. They are clean precedents with a small top-of-file `config`

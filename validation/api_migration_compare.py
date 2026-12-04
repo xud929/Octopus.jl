@@ -3,6 +3,8 @@
 
 Usage: python3 validation/api_migration_compare.py OLD NEW [--report-only]
                                        [--allow-configuration-differences]
+                                       [--declare DECLARATIONS.json] [--report-unmet-declarations]
+                                       [--device-floors ARCHIVE] [--tolerance-factor 2.0]
 Every TOML holding `final_hashes` is a record; each is compared in three parts.
 physics: the initial and final coordinate bytes of every beam, the physical
   state, turns, losses, artifact observables and kick-scale receipts, and the
@@ -25,14 +27,46 @@ controls) and exits 0; it does not turn a difference into a preservation pass
 summarized separately; the stage-7 performance comparison follows the owner
 ruling of 2026-12-01 (docs/design/api_reference_and_task_interfaces.md, last
 section).
+
+Declarations (API migration stage 7, ruling 50). A cross-tree comparison carries
+the differences the stages decided (a new receipt field, a new output group, a
+renamed compiled type) as PREDICTIONS in a JSON file, `--declare`: each entry
+names its kind, the records it is expected in (globs over record file names),
+the old and new shapes or values, its reason and the ruling that made it. Every
+difference the comparison finds is attributed to exactly one declaration or
+fails as before; a declaration whose records show NO such difference is an
+UNMET prediction, reported under `declarations_unmet` and failing by default
+(`--report-unmet-declarations` downgrades it to a report, for a deliberate
+partial roster). Nothing is relaxed by a blanket: a declared field is dropped
+from the comparison only where the declaration's expectation about it holds.
+Kinds: receipt_field (consumer, path, old/new presence, an optional new-value
+expectation), receipt_count (consumer whose receipt SET is unchanged while the
+count moves in the declared direction), receipt_consumer (a consumer present on
+one side only), output_key (an artifact outputs key present on one side only),
+compiled_text (regex normalizations that must make the two projections equal).
+
+Device floors (ruling 48, the CUDA arm). `--device-floors ARCHIVE` judges the
+records whose device reductions are not deterministic (the atomic deposits of
+PIC, Gaussian-PIC and Spectral): a record whose repeat-control floor is zero on
+the archive, OLD and NEW is judged bitwise as on CPU; otherwise its initial
+coordinates, turns, losses, physical state, scales and compiled projection stay
+exact (after declarations) and its final coordinates are accepted when the
+largest absolute difference is at most `--tolerance-factor` (default 2) times
+`F_r`, the largest of the three control floors of that record; its artifact
+observables are judged by the same rule on floors measured from the repeat
+controls' own outputs (`controls[*].outputs`, recorded by the instrument since
+stage 7). `F_r`, every ratio and the partition class are printed per record;
+a record above its bound is `different`, never relaxed.
 """
 import argparse
 import collections
+import fnmatch
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import re
 import statistics
 import struct
 import sys
@@ -69,6 +103,8 @@ VOLATILE_RECEIPT_FIELDS = {
 NON_PHYSICS_OUTPUTS = ("execution", "machine", "beam_references")
 IDENTITY_KEYS = ("driver_sha256", "manifest_sha256", "julia", "source", "project", "threads",
                  "rank", "ranks", "cuda", "device", "placement", "config")
+DECLARATION_KINDS = ("receipt_field", "receipt_count", "receipt_consumer", "output_key", "compiled_text")
+PHYSICS_SCALE_CONSUMERS = ("strong_beam_scale", "strong_strong_collision")
 
 
 def sha256(data):
@@ -87,8 +123,148 @@ def same(a, b):
     return a == b
 
 
-def canonical_receipt(consumer, backend, values):
-    """One receipt as a sortable string, after the declared volatile fields."""
+# ---------------------------------------------------------------- declarations
+
+def load_declarations(path):
+    """The predictions file: a list (or {"declarations": [...]}) of entries, each complete."""
+    data = json.loads(Path(path).read_text())
+    entries = data["declarations"] if isinstance(data, dict) else data
+    required = ("id", "kind", "records", "reason", "source")
+    seen = set()
+    for d in entries:
+        missing = [k for k in required if k not in d]
+        if missing:
+            raise SystemExit(f"declaration {d.get('id', '?')}: missing {missing}")
+        if d["kind"] not in DECLARATION_KINDS:
+            raise SystemExit(f"declaration {d['id']}: unknown kind {d['kind']} (kinds: {DECLARATION_KINDS})")
+        if d["id"] in seen:
+            raise SystemExit(f"declaration id {d['id']} appears twice")
+        seen.add(d["id"])
+        if isinstance(d["records"], str):
+            d["records"] = [d["records"]]
+        if d["kind"] in ("receipt_field", "receipt_count", "receipt_consumer") and "consumer" not in d:
+            raise SystemExit(f"declaration {d['id']}: a {d['kind']} declaration names its consumer")
+        if d["kind"] == "receipt_field":
+            if "path" not in d:
+                raise SystemExit(f"declaration {d['id']}: receipt_field needs `path` (a list of keys into values)")
+            if isinstance(d["path"], str):
+                d["path"] = [d["path"]]
+            for side in ("old", "new"):
+                if d.get(side) not in ("present", "absent"):
+                    raise SystemExit(f"declaration {d['id']}: receipt_field `{side}` is present or absent")
+            if d["old"] == d["new"]:
+                raise SystemExit(f"declaration {d['id']}: a receipt_field declaration predicts a change of presence")
+        if d["kind"] == "receipt_count" and d.get("direction") not in ("fewer_in_new", "more_in_new"):
+            raise SystemExit(f"declaration {d['id']}: receipt_count `direction` is fewer_in_new or more_in_new")
+        if d["kind"] in ("receipt_consumer", "output_key"):
+            if {d.get("old"), d.get("new")} != {"present", "absent"}:
+                raise SystemExit(f"declaration {d['id']}: {d['kind']} predicts presence on exactly one side")
+            if d["kind"] == "output_key" and "key" not in d:
+                raise SystemExit(f"declaration {d['id']}: output_key needs `key`")
+        if d["kind"] == "compiled_text":
+            if not d.get("normalize"):
+                raise SystemExit(f"declaration {d['id']}: compiled_text needs `normalize`, a list of pattern/repl")
+            for n in d["normalize"]:
+                re.compile(n["pattern"])
+    return entries
+
+
+def applies(decl, record_name):
+    return any(fnmatch.fnmatch(record_name, g) for g in decl["records"])
+
+
+def get_path(values, path):
+    """(found, value) for a list of keys into nested dicts."""
+    cursor = values
+    for key in path:
+        if not isinstance(cursor, dict) or key not in cursor:
+            return False, None
+        cursor = cursor[key]
+    return True, cursor
+
+
+def drop_path(values, path):
+    """A copy of `values` without `path` (no-op when absent)."""
+    if not isinstance(values, dict) or path[0] not in values:
+        return values
+    copy = dict(values)
+    if len(path) == 1:
+        del copy[path[0]]
+    else:
+        copy[path[0]] = drop_path(copy[path[0]], path[1:])
+    return copy
+
+
+def value_expectation_holds(expect, value, values):
+    """A `new_value` expectation of a receipt_field declaration."""
+    if expect is None:
+        return True
+    if "type" in expect:
+        kind = expect["type"]
+        if kind == "string_or_nothing":
+            return isinstance(value, str)          # TOML has no null: `nothing` is written "nothing"
+        if kind == "string":
+            return isinstance(value, str) and value != "nothing"
+        if kind == "number":
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+        raise SystemExit(f"unknown new_value type {kind}")
+    if "equals" in expect:
+        return same(value, expect["equals"])
+    if "equals_path" in expect:
+        found, other = get_path(values, expect["equals_path"])
+        return found and same(value, other)
+    raise SystemExit(f"unknown new_value expectation {expect}")
+
+
+def receipt_field_status(decl, a, b):
+    """matched when the field's presence changes as declared in every receipt of the consumer on each side
+    and the declared value expectation holds; unmet when the record applies and the change is not there."""
+    sides = {}
+    for name, record in (("old", a), ("new", b)):
+        receipts = [r for r in record.get("receipts", []) if r["consumer"] == decl["consumer"]]
+        if not receipts:
+            return "unmet", f"no {decl['consumer']} receipt on the {name} side"
+        presence = [get_path(r["values"], decl["path"])[0] for r in receipts]
+        want = decl[name] == "present"
+        if not all(p == want for p in presence):
+            return "unmet", f"{decl['consumer']} {'/'.join(decl['path'])} not {decl[name]} in every {name} receipt"
+        if name == "new" and want:
+            for r in receipts:
+                found, value = get_path(r["values"], decl["path"])
+                if not value_expectation_holds(decl.get("new_value"), value, r["values"]):
+                    return "unmet", f"new value {value!r} does not satisfy {decl.get('new_value')}"
+        sides[name] = receipts
+    return "matched", None
+
+
+def receipt_consumer_status(decl, a, b):
+    present = {name: any(r["consumer"] == decl["consumer"] for r in record.get("receipts", []))
+               for name, record in (("old", a), ("new", b))}
+    for name in ("old", "new"):
+        if present[name] != (decl[name] == "present"):
+            return "unmet", f"{decl['consumer']} {'present' if present[name] else 'absent'} on the {name} side"
+    return "matched", None
+
+
+def output_key_status(decl, a, b):
+    for name, record in (("old", a), ("new", b)):
+        outputs = record.get("outputs")
+        has = isinstance(outputs, dict) and decl["key"] in outputs
+        if has != (decl[name] == "present"):
+            return "unmet", f"outputs key {decl['key']} {'present' if has else 'absent'} on the {name} side"
+    return "matched", None
+
+
+def normalize_text(text, normalizers):
+    for n in normalizers:
+        text = re.sub(n["pattern"], n["repl"], text)
+    return text
+
+
+# ------------------------------------------------------------------- receipts
+
+def canonical_receipt(consumer, backend, values, drops=()):
+    """One receipt as a sortable string, after the declared volatile fields and the declared drops."""
     kept = dict(values)
     for (name, field), (treatment, _) in VOLATILE_RECEIPT_FIELDS.items():
         if name == consumer and field in kept:
@@ -96,6 +272,8 @@ def canonical_receipt(consumer, backend, values):
                 del kept[field]
             else:
                 kept[field] = os.path.basename(str(kept[field]))
+    for path in drops:
+        kept = drop_path(kept, path)
     return json.dumps({"backend": backend, "values": kept}, sort_keys=True)
 
 
@@ -122,12 +300,21 @@ def arrays(path, precision):
     return result
 
 
-def physical(value):
+def physical(value, scale_drops=None, excluded_outputs=()):
+    """The physics part of a record: scales after the declared drops, outputs without the non-physics
+    and the declared keys."""
     result = {key: value[key] for key in ("case", "precision", "output", "turns", "next_turn", "initial_state", "final_state", "losses")}
     outputs = value.get("outputs")
     if isinstance(outputs, dict):
-        result["outputs"] = {k: v for k, v in outputs.items() if k not in NON_PHYSICS_OUTPUTS}
-    result["scales"] = [r["values"] for r in value["receipts"] if r["consumer"] in ("strong_beam_scale", "strong_strong_collision")]
+        result["outputs"] = {k: v for k, v in outputs.items() if k not in NON_PHYSICS_OUTPUTS and k not in excluded_outputs}
+    scales = []
+    for r in value["receipts"]:
+        if r["consumer"] in PHYSICS_SCALE_CONSUMERS:
+            kept = r["values"]
+            for path in (scale_drops or {}).get(r["consumer"], []):
+                kept = drop_path(kept, path)
+            scales.append(kept)
+    result["scales"] = scales
     return result
 
 
@@ -144,21 +331,41 @@ def difference(left, right):
     return maximum
 
 
-def receipts_by_consumer(value):
+def receipts_by_consumer(value, drops=None):
     result = collections.defaultdict(collections.Counter)
     for r in value.get("receipts", []):
-        result[r["consumer"]][canonical_receipt(r["consumer"], r.get("backend"), r["values"])] += 1
+        result[r["consumer"]][canonical_receipt(r["consumer"], r.get("backend"), r["values"],
+                                                (drops or {}).get(r["consumer"], ()))] += 1
     return result
 
 
-def configuration(a, b, limit=6):
-    """Every receipt of the two records; one row per consumer whose multiset differs."""
-    left, right = receipts_by_consumer(a), receipts_by_consumer(b)
-    rows = []
+def configuration(a, b, decls=(), limit=6):
+    """Every receipt of the two records; one row per consumer whose multiset differs after the declared
+    transforms; the consumer-level declarations that explained a difference are listed as attributed."""
+    drops = collections.defaultdict(list)
+    for d in decls:
+        if d["kind"] == "receipt_field":
+            drops[d["consumer"]].append(d["path"])
+    consumer_decls = {d["consumer"]: d for d in decls if d["kind"] == "receipt_consumer"}
+    count_decls = {d["consumer"]: d for d in decls if d["kind"] == "receipt_count"}
+    left, right = receipts_by_consumer(a, drops), receipts_by_consumer(b, drops)
+    rows, attributed = [], []
     for consumer in sorted(set(left) | set(right)):
         x, y = left.get(consumer, collections.Counter()), right.get(consumer, collections.Counter())
         if x == y:
             continue
+        if consumer in consumer_decls:
+            d = consumer_decls[consumer]
+            if (bool(x) == (d["old"] == "present")) and (bool(y) == (d["new"] == "present")):
+                attributed.append({"declaration": d["id"], "consumer": consumer,
+                                   "old_receipts": sum(x.values()), "new_receipts": sum(y.values())})
+                continue
+        if consumer in count_decls and set(x) == set(y):
+            d = count_decls[consumer]
+            nx, ny = sum(x.values()), sum(y.values())
+            if (d["direction"] == "fewer_in_new" and ny < nx) or (d["direction"] == "more_in_new" and ny > nx):
+                attributed.append({"declaration": d["id"], "consumer": consumer, "old_receipts": nx, "new_receipts": ny})
+                continue
         only_old, only_new = x - y, y - x
         rows.append({"consumer": consumer, "old_receipts": sum(x.values()), "new_receipts": sum(y.values()),
                      "only_in_old": sum(only_old.values()), "only_in_new": sum(only_new.values()),
@@ -166,23 +373,26 @@ def configuration(a, b, limit=6):
                      "examples_only_in_new": [{"count": n, **json.loads(k)} for k, n in sorted(only_new.items())[:limit]]})
     compared = sum(sum(c.values()) for c in left.values()), sum(sum(c.values()) for c in right.values())
     return {"equal": not rows, "receipts_compared": {"old": compared[0], "new": compared[1]},
-            "consumers_compared": len(set(left) | set(right)), "differences": rows}
+            "consumers_compared": len(set(left) | set(right)), "differences": rows, "attributed": attributed}
 
 
-def compiled(old, new, stem):
-    """The compiled-operation projection, byte for byte."""
+def compiled(old, new, stem, normalizers=()):
+    """The compiled-operation projection, byte for byte, or equal after the declared normalizations."""
     paths = Path(old) / f"{stem}_compiled.txt", Path(new) / f"{stem}_compiled.txt"
     a, b = (p.read_bytes() if p.is_file() else None for p in paths)
     row = {"old_sha256": sha256(a), "new_sha256": sha256(b)}
     if a is None and b is None:
-        return {**row, "status": "absent_on_both", "equal": True}
+        return {**row, "status": "absent_on_both", "equal": True, "raw_equal": True}
     if a is None or b is None:
-        return {**row, "status": "missing_on_one_side", "equal": False,
+        return {**row, "status": "missing_on_one_side", "equal": False, "raw_equal": False,
                 "missing_in": "old" if a is None else "new"}
     if a == b:
-        return {**row, "status": "exact", "equal": True}
+        return {**row, "status": "exact", "equal": True, "raw_equal": True}
+    if normalizers and normalize_text(a.decode(), normalizers) == normalize_text(b.decode(), normalizers):
+        return {**row, "status": "exact_after_declarations", "equal": True, "raw_equal": False,
+                "old_bytes": len(a), "new_bytes": len(b)}
     offset = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-    return {**row, "status": "different", "equal": False, "old_bytes": len(a), "new_bytes": len(b),
+    return {**row, "status": "different", "equal": False, "raw_equal": False, "old_bytes": len(a), "new_bytes": len(b),
             "first_differing_byte": offset}
 
 
@@ -196,13 +406,120 @@ def environments(root):
     return rows
 
 
-def compare(old, new):
+# --------------------------------------------------------------- device floors
+
+def control_floor(value):
+    """The largest coordinate difference of any repeat control of a record against its run."""
+    floor = 0.0
+    for c in value.get("controls", []):
+        for d in c.get("differences", []):
+            floor = max(floor, float(d))
+    return floor
+
+
+def leaves(node, prefix=""):
+    """{path: [floats]} over the numeric content of nested outputs (dicts and lists)."""
+    result = {}
+    if isinstance(node, dict):
+        for k in sorted(node):
+            result.update(leaves(node[k], f"{prefix}/{k}"))
+    elif isinstance(node, list):
+        if node and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in node):
+            result[prefix] = [float(v) for v in node]
+        else:
+            for i, v in enumerate(node):
+                result.update(leaves(v, f"{prefix}[{i}]"))
+    elif isinstance(node, (int, float)) and not isinstance(node, bool):
+        result[prefix] = [float(node)]
+    return result
+
+
+def physics_outputs(value, excluded_outputs=()):
+    outputs = value.get("outputs")
+    if not isinstance(outputs, dict):
+        return {}
+    return {k: v for k, v in outputs.items() if k not in NON_PHYSICS_OUTPUTS and k not in excluded_outputs}
+
+
+def series_difference(x, y):
+    if len(x) != len(y):
+        return math.inf
+    return max((0.0 if (a == b or (math.isnan(a) and math.isnan(b))) else
+                (math.inf if not (math.isfinite(a) and math.isfinite(b)) else abs(a - b))) for a, b in zip(x, y)) if x else 0.0
+
+
+def output_floors(value, excluded_outputs=()):
+    """Per output leaf, the largest difference of any WHOLE-WINDOW repeat control's outputs against the
+    run's; None when no such control recorded outputs (an instrument before stage 7, or a bare record).
+    A split-window control's artifact holds the rows its windows wrote (its first window's rows are not
+    the whole run's), so split controls never feed a floor; a series whose length differs from the run's
+    is a shape difference, reported by the judgement, never a floor (an infinite floor would accept
+    anything)."""
+    run = leaves(physics_outputs(value, excluded_outputs))
+    controls = [c for c in value.get("controls", []) if isinstance(c.get("outputs"), dict) and not c.get("split", False)]
+    if not controls:
+        return None
+    floors = {path: 0.0 for path in run}
+    for c in controls:
+        control = leaves({k: v for k, v in c["outputs"].items() if k not in NON_PHYSICS_OUTPUTS and k not in excluded_outputs})
+        for path, x in run.items():
+            d = series_difference(x, control.get(path, []))
+            if math.isfinite(d):
+                floors[path] = max(floors[path], d)
+    return floors
+
+
+def device_judgement(a, b, archive_value, coordinates, before_physics, after_physics, factor, excluded_outputs):
+    """Ruling 48: the partition by control floors and the per-record verdict."""
+    floors = {"archive": control_floor(archive_value) if archive_value is not None else None,
+              "old": control_floor(a), "new": control_floor(b)}
+    f_r = max(v for v in floors.values() if v is not None)
+    row = {"floors": floors, "archive_record": archive_value is not None, "F_r": f_r, "factor": factor}
+    if f_r == 0.0:
+        row["class"] = "deterministic"
+        row["accepted"] = same(before_physics, after_physics) and all(c["exact"] for c in coordinates)
+        return row
+    row["class"] = "non_deterministic"
+    exact_parts = {k: same(before_physics.get(k), after_physics.get(k))
+                   for k in ("case", "precision", "output", "turns", "next_turn", "initial_state", "final_state", "losses", "scales")}
+    initial_exact = all(c["exact"] for c in coordinates if c["stage"] == "initial")
+    finals = [c for c in coordinates if c["stage"] == "final"]
+    final_diff = max((c["max_abs_difference"] for c in finals), default=0.0)
+    coordinate_ok = final_diff <= factor * f_r
+    old_leaves, new_leaves = leaves(physics_outputs(a, excluded_outputs)), leaves(physics_outputs(b, excluded_outputs))
+    old_floors, new_floors = output_floors(a, excluded_outputs), output_floors(b, excluded_outputs)
+    outputs = []
+    outputs_ok = old_leaves.keys() == new_leaves.keys()
+    for path in sorted(old_leaves.keys() | new_leaves.keys()):
+        d = series_difference(old_leaves.get(path, []), new_leaves.get(path, []))
+        fo = None if old_floors is None else old_floors.get(path)
+        fn = None if new_floors is None else new_floors.get(path)
+        floor = max(v for v in (fo, fn, 0.0) if v is not None)
+        accepted = d == 0.0 or (floor > 0.0 and d <= factor * floor)
+        outputs_ok = outputs_ok and accepted
+        if d > 0.0 or (fo or 0.0) > 0.0 or (fn or 0.0) > 0.0:
+            outputs.append({"path": path, "max_abs_difference": d, "floor_old": fo, "floor_new": fn,
+                            "ratio": (d / floor if floor > 0.0 else (0.0 if d == 0.0 else math.inf)), "accepted": accepted})
+    row.update({"exact_parts": exact_parts, "initial_exact": initial_exact,
+                "final_max_abs_difference": final_diff, "final_ratio": final_diff / f_r, "final_accepted": coordinate_ok,
+                "outputs": outputs, "outputs_accepted": outputs_ok,
+                "output_floors_recorded": {"old": old_floors is not None, "new": new_floors is not None}})
+    row["accepted"] = all(exact_parts.values()) and initial_exact and coordinate_ok and outputs_ok
+    return row
+
+
+# -------------------------------------------------------------------- compare
+
+def compare(old, new, decls=(), device=None, factor=2.0):
     before, after = records(old), records(new)
+    archive = records(device) if device else {}
     missing, extra = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
     rows = []
+    statuses = collections.defaultdict(list)       # declaration id -> [(record, status, detail)]
     for name in sorted(before.keys() & after.keys()):
         a_path, a = before[name]
         b_path, b = after[name]
+        record_decls = [d for d in decls if applies(d, name)]
         files = {name: {"old": sha256(a_path.read_bytes()), "new": sha256(b_path.read_bytes())}}
         coordinates = []
         if len(a["final_hashes"]) != len(b["final_hashes"]):
@@ -220,26 +537,90 @@ def compare(old, new):
                     files[filename] = {"old": ah, "new": bh}
                     coordinates.append({"stage": stage, "beam": index + 1, "exact": ah == bh,
                         "max_abs_difference": difference(arrays(left, a["precision"]), arrays(right, b["precision"]))})
-        before_physics, after_physics = physical(a), physical(b)
+        # The declarations of this record: their statuses, and the transforms they allow.
+        declared = []
+        for d in record_decls:
+            if d["kind"] == "receipt_field":
+                status, detail = receipt_field_status(d, a, b)
+            elif d["kind"] == "receipt_consumer":
+                status, detail = receipt_consumer_status(d, a, b)
+            elif d["kind"] == "output_key":
+                status, detail = output_key_status(d, a, b)
+            else:
+                status, detail = "pending", None
+            declared.append({"id": d["id"], "kind": d["kind"], "status": status, "detail": detail})
+        # A declaration whose expectation does not hold in this record relaxes nothing here.
+        active = [d for d, s in zip(record_decls, declared) if s["status"] in ("matched", "pending")]
+        scale_drops = collections.defaultdict(list)
+        for d in active:
+            if d["kind"] == "receipt_field" and d["consumer"] in PHYSICS_SCALE_CONSUMERS:
+                scale_drops[d["consumer"]].append(d["path"])
+        excluded_outputs = tuple(d["key"] for d in active if d["kind"] == "output_key")
+        normalizers = [n for d in active if d["kind"] == "compiled_text" for n in d["normalize"]]
+        before_physics, after_physics = physical(a, scale_drops, excluded_outputs), physical(b, scale_drops, excluded_outputs)
         physics_equal = same(before_physics, after_physics)
-        projection = compiled(old, new, a_path.stem)
+        projection = compiled(old, new, a_path.stem, normalizers)
+        for s, d in zip(declared, record_decls):
+            if d["kind"] == "compiled_text":
+                s["status"] = "matched" if (not projection["raw_equal"] and projection["equal"]) else "unmet"
+                s["detail"] = None if s["status"] == "matched" else f"compiled projection {projection['status']}"
         if projection["status"] != "absent_on_both":
             files[f"{a_path.stem}_compiled.txt"] = {"old": projection["old_sha256"], "new": projection["new_sha256"]}
-        receipts = configuration(a, b)
+        receipts = configuration(a, b, active)
+        attributed_ids = {r["declaration"] for r in receipts["attributed"]}
+        for s, d in zip(declared, record_decls):
+            if d["kind"] in ("receipt_count",):
+                s["status"] = "matched" if d["id"] in attributed_ids else "unmet"
+                s["detail"] = None if s["status"] == "matched" else "the receipt set or count did not move as declared"
+            if d["kind"] == "receipt_consumer" and s["status"] == "matched" and d["id"] not in attributed_ids:
+                s["status"], s["detail"] = "unmet", "the consumer's receipts did not differ as a whole"
+        for s in declared:
+            statuses[s["id"]].append((name, s["status"], s["detail"]))
         physics_exact = physics_equal and projection["equal"] and all(r["exact"] for r in coordinates)
-        rows.append({"case": name, "files": files, "coordinates": coordinates,
-                     "physical_and_observable_values_equal": physics_equal,
-                     "physics_differences": sorted(k for k in before_physics.keys() | after_physics.keys()
-                                                   if not same(before_physics.get(k), after_physics.get(k))),
-                     "compiled": projection, "configuration": receipts,
-                     "physics_exact": physics_exact, "exact": physics_exact and receipts["equal"]})
+        row = {"case": name, "files": files, "coordinates": coordinates,
+               "physical_and_observable_values_equal": physics_equal,
+               "physics_differences": sorted(k for k in before_physics.keys() | after_physics.keys()
+                                             if not same(before_physics.get(k), after_physics.get(k))),
+               "compiled": projection, "configuration": receipts, "declarations": declared,
+               "physics_exact": physics_exact}
+        if device is not None:
+            judgement = device_judgement(a, b, archive.get(name, (None, None))[1], coordinates,
+                                         before_physics, after_physics, factor, excluded_outputs)
+            judgement["accepted"] = judgement["accepted"] and projection["equal"]
+            row["device_rule"] = judgement
+            row["physics_accepted"] = physics_exact or (judgement["class"] == "non_deterministic" and judgement["accepted"])
+        else:
+            row["physics_accepted"] = physics_exact
+        row["exact"] = (physics_exact and receipts["equal"] and not receipts["attributed"] and projection["raw_equal"]
+                        and not any(s["status"] == "matched" for s in declared))
+        rows.append(row)
     physics_exact = bool(before) and not missing and not extra and all(r["physics_exact"] for r in rows)
+    physics_accepted = bool(before) and not missing and not extra and all(r["physics_accepted"] for r in rows)
     configuration_exact = all(r["configuration"]["equal"] for r in rows)
-    return {"status": "exact" if physics_exact and configuration_exact else "different",
-            "physics_status": "exact" if physics_exact else "different",
-            "configuration_status": "exact" if configuration_exact else "different",
+    raw_exact = all(r["exact"] for r in rows) and physics_exact
+    declaration_rows = []
+    for d in decls:
+        found = statuses.get(d["id"], [])
+        declaration_rows.append({"id": d["id"], "kind": d["kind"], "source": d["source"], "reason": d["reason"],
+                                 "applicable_records": len(found),
+                                 "matched_records": sorted(n for n, s, _ in found if s == "matched"),
+                                 "unmet_records": [{"record": n, "detail": t} for n, s, t in found if s != "matched"]})
+    unmet = sum(len(r["unmet_records"]) for r in declaration_rows)
+    no_applicable = [r["id"] for r in declaration_rows if r["applicable_records"] == 0]
+    physics_status = ("exact" if physics_exact else
+                      "within_device_floors" if physics_accepted and device is not None else "different")
+    configuration_status = ("exact" if configuration_exact and not any(r["configuration"]["attributed"] for r in rows) else
+                            "exact_after_declarations" if configuration_exact else "different")
+    status = ("exact" if raw_exact and configuration_status == "exact" else
+              "different" if not (physics_accepted and configuration_exact) else
+              "within_device_floors" if physics_status == "within_device_floors" else "exact_after_declarations")
+    return {"status": status, "physics_status": physics_status, "configuration_status": configuration_status,
+            "declarations_status": ("none" if not decls else "unmet" if unmet or no_applicable else "met"),
+            "declarations_unmet": unmet, "declarations_without_applicable_records": no_applicable,
+            "declarations": declaration_rows,
             "missing": missing, "extra": extra, "empty": not before, "records_compared": len(rows),
             "compiled_absent_on_both": sum(r["compiled"]["status"] == "absent_on_both" for r in rows),
+            "device_classes": (collections.Counter(r["device_rule"]["class"] for r in rows) if device is not None else None),
             "cases": rows}
 
 
@@ -277,6 +658,53 @@ def self_controls():
     def exchange(ns, messages):
         return canonical_receipt("pic_slice_exchange", "CPUThreadsBackend", {"wait_ns": ns, "messages": messages})
     assert exchange(1, 2) == exchange(5, 2) and exchange(1, 2) != exchange(1, 3)
+    # Declarations: a declared field attributes the difference it names and nothing else; the same field
+    # present on both sides is an unmet prediction; an undeclared difference still fails.
+    def ra(values):
+        return {"receipts": [{"consumer": "run_artifact_output", "backend": "CPUThreadsBackend", "values": values}]}
+    machine = {"id": "t", "kind": "receipt_field", "consumer": "run_artifact_output", "path": ["machine"],
+               "old": "absent", "new": "present", "new_value": {"type": "string_or_nothing"},
+               "records": ["*"], "reason": "test", "source": "test"}
+    a, b = ra({"append": False}), ra({"append": False, "machine": "ring1"})
+    assert not configuration(a, b)["equal"] and configuration(a, b, [machine])["equal"]
+    assert receipt_field_status(machine, a, b) == ("matched", None)
+    assert receipt_field_status(machine, b, b)[0] == "unmet"                    # present on both: no change
+    assert receipt_field_status(machine, a, ra({"append": False, "machine": 3}))[0] == "unmet"   # the wrong shape
+    assert not configuration(a, ra({"append": True, "machine": "ring1"}), [machine])["equal"]   # an undeclared field
+    count = {"id": "c", "kind": "receipt_count", "consumer": "knob_resolution", "direction": "fewer_in_new",
+             "records": ["*"], "reason": "test", "source": "test"}
+    def kr(n):
+        return {"receipts": [{"consumer": "knob_resolution", "backend": "nothing", "values": {"element": "rf"}}] * n}
+    assert configuration(kr(5), kr(3), [count])["attributed"] and not configuration(kr(3), kr(5), [count])["equal"]
+    normalizer = [{"pattern": r", Nothing\}", "repl": "}"}, {"pattern": r", :dependence => nothing", "repl": ""}]
+    assert normalize_text("TurnModulated{A, B, Nothing}, :dependence => nothing", normalizer) == "TurnModulated{A, B}"
+    assert normalize_text("TurnModulated{A, C}", normalizer) != normalize_text("TurnModulated{A, B}", normalizer)
+    # Device floors: the partition and the bound.
+    def rec(controls, final):
+        return {"controls": controls, "outputs": {"luminosity": {"ip": {"value": final}}}}
+    assert control_floor(rec([{"differences": [0.0, 2.0e-10]}], [1.0])) == 2.0e-10
+    assert output_floors(rec([{"differences": [0.0], "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) == {"/luminosity/ip/value": 0.25}
+    assert output_floors(rec([{"differences": [0.0]}], [1.0])) is None
+    # A split control's outputs feed no floor; a series of another length feeds no floor either.
+    assert output_floors(rec([{"differences": [0.0], "split": True, "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) is None
+    assert output_floors(rec([{"differences": [0.0], "outputs": {"luminosity": {"ip": {"value": [1.25, 1.0]}}}}], [1.0])) == {"/luminosity/ip/value": 0.0}
+    base = {"case": "x", "precision": "Float64", "output": True, "turns": 3, "next_turn": 3, "initial_state": [], "final_state": [], "losses": [], "receipts": []}
+    def full(controls, lum):
+        return {**base, **rec(controls, lum)}
+    coords_ok = [{"stage": "initial", "beam": 1, "exact": True, "max_abs_difference": 0.0},
+                 {"stage": "final", "beam": 1, "exact": False, "max_abs_difference": 1.9e-10}]
+    j = device_judgement(full([{"differences": [1e-10], "outputs": {"luminosity": {"ip": {"value": [1.0 + 2e-9]}}}}], [1.0]),
+                         full([{"differences": [0.5e-10], "outputs": {"luminosity": {"ip": {"value": [1.0 + 1e-9]}}}}], [1.0 + 3e-9]),
+                         None, coords_ok, physical(full([], [1.0])), physical(full([], [1.0 + 3e-9])), 2.0, ())
+    assert j["class"] == "non_deterministic" and j["F_r"] == 1e-10 and j["final_accepted"] and j["outputs_accepted"] and j["accepted"]
+    j2 = device_judgement(full([{"differences": [1e-10]}], [1.0]), full([{"differences": [0.5e-10]}], [1.0]), None,
+                          [coords_ok[0], {**coords_ok[1], "max_abs_difference": 2.1e-10}],
+                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, ())
+    assert not j2["final_accepted"] and not j2["accepted"]
+    j3 = device_judgement(full([{"differences": [0.0]}], [1.0]), full([{"differences": [0.0]}], [1.0]), None,
+                          [coords_ok[0], {**coords_ok[1], "max_abs_difference": 1e-300}],
+                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, ())
+    assert j3["class"] == "deterministic" and not j3["accepted"]
 
 
 def main():
@@ -285,14 +713,27 @@ def main():
     parser.add_argument("new")
     parser.add_argument("--report-only", action="store_true")
     parser.add_argument("--allow-configuration-differences", action="store_true")
+    parser.add_argument("--declare", default=None, help="the declarations (predictions) JSON file")
+    parser.add_argument("--report-unmet-declarations", action="store_true",
+                        help="report an unmet declaration instead of failing on it (a deliberate partial roster)")
+    parser.add_argument("--device-floors", default=None, metavar="ARCHIVE",
+                        help="judge non-deterministic device records by control floors; ARCHIVE holds the stage-0 arm")
+    parser.add_argument("--tolerance-factor", type=float, default=2.0)
     args = parser.parse_args()
     self_controls()
     tool = Path(__file__).resolve()
-    report = compare(args.old, args.new)
+    decls = load_declarations(args.declare) if args.declare else []
+    report = compare(args.old, args.new, decls, args.device_floors, args.tolerance_factor)
     report["provenance"] = {
         "tool": {"path": str(tool), "sha256": sha256(tool.read_bytes())},
         "old": {"root": str(Path(args.old).resolve()), "environments": environments(args.old)},
         "new": {"root": str(Path(args.new).resolve()), "environments": environments(args.new)},
+        "declarations": (None if not args.declare else
+                         {"path": str(Path(args.declare).resolve()), "sha256": sha256(Path(args.declare).read_bytes()),
+                          "count": len(decls)}),
+        "device_floors": (None if not args.device_floors else
+                          {"archive": str(Path(args.device_floors).resolve()), "environments": environments(args.device_floors),
+                           "tolerance_factor": args.tolerance_factor}),
         "volatile_receipt_fields": [{"consumer": c, "field": f, "treatment": t, "reason": r}
                                     for (c, f), (t, r) in sorted(VOLATILE_RECEIPT_FIELDS.items())],
         "non_physics_outputs": list(NON_PHYSICS_OUTPUTS)}
@@ -300,11 +741,13 @@ def main():
     report["new_timings"] = timings(args.new)
     report["report_only"] = args.report_only
     report["configuration_differences_allowed"] = args.allow_configuration_differences
+    report["unmet_declarations_reported_only"] = args.report_unmet_declarations
     if args.allow_configuration_differences:
         report["relaxation"] = ("--allow-configuration-differences: configuration differences are reported, "
                                 "not failed (a deliberate cross-thread comparison); physics is not relaxed")
-    failed = report["physics_status"] != "exact" or (
-        report["configuration_status"] != "exact" and not args.allow_configuration_differences)
+    failed = (report["physics_status"] == "different" or report["missing"] or report["extra"] or report["empty"] or
+              (report["configuration_status"] == "different" and not args.allow_configuration_differences) or
+              (report["declarations_status"] == "unmet" and not args.report_unmet_declarations))
     report["exit_code"] = 0 if args.report_only or not failed else 1
     for side in ("old", "new"):
         if not report["provenance"][side]["environments"]:

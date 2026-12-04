@@ -3216,6 +3216,64 @@ its epoch after the check and counts 0). Kept as it was and pinned
 consumers are prepared cavities ..."): what a compile reads should be set
 before the compile, and a count that includes a prologue should say so.
 
+## A census is a snapshot of one tree; the edits it drives must land on that tree
+
+API migration stage 7 (2026-12-03) built its `sigma` round-trip table from a static census of every call
+site, then edited the test suite for another item (the Machine-taking task forms) before the table drove the
+mover. The census had been taken forty minutes earlier; the test edits added eighteen net lines to
+`test/suite/legacy.jl` above most of the sites, and the mover, addressing calls by `file:line`, found no
+`sigma` keyword at 109 of them (and, once it searched forward for nested calls, would have claimed the wrong
+ones). Nothing was moved: the dry run is what showed it, and its skip count was the tripwire. The census was
+retaken on the tree as it stood and the table rebuilt before the apply.
+
+How to apply: a table that names lines is valid for the tree it was computed on and no other; re-derive it
+after any edit of the files it names, however unrelated, and make the mover refuse (not guess) when a line
+holds no call of the expected shape. Keep the dry run between the table and the apply, and read its skip
+count as a verdict on the table, not on the sites.
+
+## A warning hook sees callers of the public spelling, not probes of the mechanism beneath it
+
+Stage 7 removed four deprecated task spellings after three caller censuses (static text, run-time warning
+records, the examples' and drivers' warning scans) agreed that only the tripwire and the compatibility
+testset called them. The removal's green run over every testset the censuses had named then failed one
+more: a stage-3 testset asserting that `_element_tuple(machine)` equals the lattice's tuple, a probe of the
+internal acceptance one level below the warning, which no census could see because it never produced a
+warning. The probe was rewritten to the refusal (red under the re-injected forwarding, green on the tree).
+
+How to apply: when a deprecation is removed, the warning-based censuses find the public callers; the probes
+of the mechanism underneath are found by running every testset the censuses named and reading the failures,
+so that run is part of the method, not a confirmation of it. Grep the internal helper's name across
+`test/` as well as the public spelling's.
+
+## A frame inside an extracted block names the block, not the line
+
+The stage-7 run-time `sigma` census logged each construction's site from the stack, intending to join the
+records to the static table by `file:line`. Under `test/run_extracted_testsets.jl` a block is evaluated as
+one top-level thunk from the pseudo-file `<file>[<title>]`, and every frame of its body carries the body's
+first statement's line, so the records named the testset and nothing finer; a mapping by statement range
+attached nothing. The merge was re-keyed by block: one unvalued site in a block takes every record of its
+type; several take them only when the records agree on one `(beta, sigma)` pair per type, and otherwise stay
+unvalued and say so.
+
+How to apply: when a hook attributes run-time facts to source sites under the extracted runner, key by the
+block title and treat the line as noise; where finer attribution matters, record it from the call itself (a
+keyword the hook can read, or a value the site alone produces) rather than from the stack.
+
+## A mover's report is derived from the edits it made, not from the decisions it took
+
+Stage 7's `sigma` mover decided per census statement and reported one line per decision; its first
+application also rewrote a call the report never named, a `sigma`-beside-`emit` refusal probe that fell
+between one statement's census line and the next because rows of the untouched class were no boundary, and
+the result (`emit = ..., emit = ...`) would not even have parsed. The dry run was clean by construction, since
+it printed the decisions. The discrepancy showed in the kept list, which lacked a row the table held; the
+plain-copy backup taken before the apply made the undo a file copy.
+
+How to apply: let a rewriting tool report every edit from the edit list itself (file, line, old text, new
+text), never from the plan that produced it; bound a statement by every census line of the file, the
+untouched classes included; take a copy of each file before applying, outside git, so an undo needs no
+history command; and diff the first and second application against each other when a tool is corrected
+mid-batch, so the record can say the two differ in the one repaired site alone.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

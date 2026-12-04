@@ -2596,14 +2596,10 @@ beams in one ring); the `machine` option is provenance only (the snapshot the
 run artifact embeds, the saved data the run checks read), each slot's lattice
 one of its lattices by identity, refused by name otherwise, and without it the
 task records the machine the two lattices derive (API migration stage 5,
-ruling 30). The Machine-taking forms `StrongStrongTask(machine, :ESR, :HSR)`
-and `StrongStrongTask(machine)` are deprecated (ruling 31): each warns once
-per process and forwards to the explicit selection with `machine = machine`,
-their refusals (an unknown name; a machine of other than two lattices) kept;
-a one-lattice `Machine` given as a line warns likewise and stands for its
-lattice exactly as its replacement `StrongStrongTask(machine1[:A], machine2[:B])`
-does, recording the machine the two lattices derive (since the stage-5 review's
-lead S5-3). Every keyword above applies unchanged to every form.
+ruling 30). The Machine-taking forms `StrongStrongTask(machine, :ESR, :HSR)`,
+`StrongStrongTask(machine)` and a `Machine` given as a line, deprecated in stage
+5, were removed in API migration stage 7 (ruling 46): each is refused by name
+with the explicit selection as the remedy, nothing built, no warning.
 """
 struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: AbstractTask
     line1::L1
@@ -2755,13 +2751,10 @@ function _strong_strong_task(line1, line2;
                           record_turn_times::Union{Nothing,Bool}=nothing)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
-    # The retired fourth route (ruling 31) forwards EXACTLY to its replacement, StrongStrongTask(machine1[:A],
-    # machine2[:B]): from here on a one-lattice Machine given as a line is its lattice (a machine of several was
-    # refused by `_element_tuple` above, with its own text), so the slots, the derived provenance and the description
-    # boundaries are the replacement's (stage-5 review lead S5-3, measured: the provenance was derived from the
-    # Machine arguments and recorded no machine where the replacement records the pair's).
-    input1 = _retired_machine_line(line1)
-    input2 = _retired_machine_line(line2)
+    # The task's line inputs as given: a Machine never reaches this point (`_element_tuple` above refuses it by
+    # name since API migration stage 7, ruling 46; the retired fourth route that stood for its lattice is gone).
+    input1 = line1
+    input2 = line2
     # The ordered slots and the provenance, judged before any warning or object (ruling 30).
     slots = (_task_source_lattice(input1), _task_source_lattice(input2))
     provenance = if machine === nothing
@@ -2830,17 +2823,8 @@ function _strong_strong_task(line1, line2;
         Threads.Atomic{Int}(0),
         (_placed_observers(line_tuple1), _placed_observers(line_tuple2)),
     )
-    # The retired fourth route (ruling 31): a one-lattice Machine given as a line stands for its lattice only
-    # by its count. Warned after the build, so every refusal precedes it.
-    (line1 isa Machine || line2 isa Machine) && _deprecated(:StrongStrongTask_machines)
     return task
 end
-
-# A one-lattice Machine given as a strong-strong line (the retired fourth route, ruling 31) is its one lattice,
-# the replacement's input; any other line is itself. Called after `_element_tuple`, whose refusal of a machine of
-# several lattices comes first.
-_retired_machine_line(line) = line
-_retired_machine_line(machine::Machine) = _task_source_lattice(machine)
 
 # The builder's keyword roster, read from its method rather than copied by hand
 # (`only`: a second method would need a second roster, and fails loudly here).
@@ -2899,48 +2883,29 @@ function _strong_strong_machine(l1::Lattice, l2::Lattice)
 end
 
 """
-    StrongStrongTask(machine::Machine, lattice1, lattice2; kwargs...)
     StrongStrongTask(machine::Machine; kwargs...)
+    StrongStrongTask(machine::Machine, lattice1, lattice2; kwargs...)
 
-The machine forms (design D5, stage 3). The first pairs two of the machine's
-lattices by name (`Symbol` or `String`; beam 1 tracks `lattice1`; the same name
-twice is legal, two beams in one ring) and is `StrongStrongTask(machine[lattice1],
-machine[lattice2]; kwargs...)`, so the task holds exactly the placements the two
-bare lines give and compiles the runtime the tuple spelling compiles. The second
-takes a machine of exactly two lattices in declaration order and refuses any
-other count by name, with the pairing form as the remedy. Every keyword of the
-line form applies unchanged.
+Refused by name (API migration stage 7, ruling 46). The Machine-taking forms that
+chose a machine's lattices by count or declaration order, deprecated in stage 5,
+were removed; the two arities nothing else catches stay as refusals naming the
+replacement, `StrongStrongTask(machine[:A], machine[:B]; machine = machine)` (beam 1
+with `:A`; the same lattice twice is legal, two beams in one ring), the machine
+kept as the task's provenance through the `machine` option. A `Machine` given as a
+line is refused by `_element_tuple` on the same terms.
 """
 function StrongStrongTask(machine::Machine, lattice1::Union{Symbol,AbstractString},
                           lattice2::Union{Symbol,AbstractString}; kwargs...)
-    _strong_strong_refuse_unknown_keywords(kwargs)
-    _strong_strong_machine_given_once(kwargs)
-    l1, l2 = machine[lattice1], machine[lattice2]
-    task = _strong_strong_task(l1, l2; machine=machine, kwargs...)
-    _deprecated(:StrongStrongTask_machine_names;
-                detail="StrongStrongTask(machine[:$(_lattice_name(l1))], machine[:$(_lattice_name(l2))]; machine = machine)")
-    return task
+    throw(ArgumentError(_strong_strong_machine_refusal(machine, "StrongStrongTask(machine, $(repr(lattice1)), $(repr(lattice2)))")))
 end
-# The retired machine forms carry the machine themselves (ruling 31): a second one is refused.
-_strong_strong_machine_given_once(kwargs) = haskey(kwargs, :machine) && throw(ArgumentError(
-    "StrongStrongTask(machine, ...; machine = ...): the machine is given twice; select the lattices and keep " *
-    "the machine as provenance, StrongStrongTask(machine[:A], machine[:B]; machine = machine)"))
-function StrongStrongTask(machine::Machine; kwargs...)
-    _strong_strong_refuse_unknown_keywords(kwargs)
-    names = keys(machine)
-    length(names) == 2 || throw(ArgumentError(
-        "StrongStrongTask(machine): Machine($(repr(getfield(machine, :name)))) holds " *
-        "$(length(names)) lattice$(length(names) == 1 ? "" : "s") " *
-        "($(join(map(repr, names), ", "))), and the bare machine form pairs exactly two in " *
-        "declaration order (beam 1 with the first). Select the pair by name, with the machine as " *
-        "provenance: StrongStrongTask(machine[:$(names[1])], machine[:$(length(names) == 1 ? names[1] : names[2])]; " *
-        "machine = machine, ...) (the same lattice twice is legal: two beams in one ring)"))
-    _strong_strong_machine_given_once(kwargs)
-    task = _strong_strong_task(machine[names[1]], machine[names[2]]; machine=machine, kwargs...)
-    _deprecated(:StrongStrongTask_machine;
-                detail="StrongStrongTask(machine[:$(names[1])], machine[:$(names[2])]; machine = machine)")
-    return task
-end
+StrongStrongTask(machine::Machine; kwargs...) =
+    throw(ArgumentError(_strong_strong_machine_refusal(machine, "StrongStrongTask(machine)")))
+_strong_strong_machine_refusal(machine::Machine, spelling::AbstractString) =
+    "$(spelling): a Machine is not a line pair; $(_machine_holds(machine)). Select the lattices by name and keep the " *
+    "machine as the task's provenance, StrongStrongTask(machine[:A], machine[:B]; machine = machine) (beam 1 with :A; " *
+    "the same lattice twice is two beams in one ring)$(_machine_pair_hint(machine)), or " *
+    "TrackingTask(machine[:NAME]; machine = machine) for one line. API migration stage 7 removed the Machine-taking " *
+    "StrongStrongTask forms (deprecated spellings since stage 5)"
 
 """Return complete-turn timings in seconds from the most recent task execution."""
 turn_timings(task::StrongStrongTask) = copy(task.turn_times)

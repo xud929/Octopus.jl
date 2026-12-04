@@ -37,7 +37,7 @@ const _RP_CPU = CPUThreadsExecutionPolicy(threads=1)
 # A beam drawn from a fixed seed: two calls with one `rng_id` draw the same coordinates.
 function _rp_beam(T, ref; n=16, rng_id=61001)
     set_global_rng!(seed=123456789, method=:philox)
-    return Beam(n, _RP_CPU, T; reference=ref, npart=1.0e10, sigma=(1.0e-4, 5.0e-5, 1.0e-2), rng_id=rng_id)
+    return Beam(n, _RP_CPU, T; reference=ref, npart=1.0e10, emit=(1.0e-4, 5.0e-5, 1.0e-2) .^ 2, rng_id=rng_id)
 end
 # The one cavity of a lattice read back from its snapshot text.
 function _rp_read_cavity(lat)

@@ -49,7 +49,7 @@ function psr_probe_line(::Type{T}, kind::Symbol; losses::Bool=false) where {T}
     drift = Octopus.DriftSpec{T}(L=T(0.75))
     physical = if kind === :radiation
         (cavity, Octopus.LumpedRadSpec{T}(damping_turns=(T(40), T(50), T(60)),
-            sigma=(T(1e-4), T(2e-4), T(1e-3)), is_damping=false,
+            emit=(T(1e-4), T(2e-4), T(1e-3)) .^ 2, is_damping=false,
             is_excitation=true), drift)
     else
         (cavity, drift)

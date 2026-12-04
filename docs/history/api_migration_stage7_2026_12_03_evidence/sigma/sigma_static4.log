@@ -1,0 +1,13 @@
+SIGMA-ROUNDTRIP sites=264 out=/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/sigma/sigma_roundtrip_static.tsv
+COUNT frozen/bitwise              9
+COUNT frozen/unvalued             8
+COUNT pin/bitwise                 3
+COUNT pin/negative sentinel       3
+COUNT pin/unvalued                18
+COUNT script/bitwise              35
+COUNT script/non-bitwise          4
+COUNT script/unvalued             14
+COUNT src/unvalued                2
+COUNT test/bitwise                143
+COUNT test/non-bitwise            7
+COUNT test/unvalued               18

@@ -94,10 +94,10 @@ mkpath(result_dir)
 
 set_global_rng!(seed=20260726, method=:philox)
 beam_e = Beam(config.npart, CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
-    alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+    alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
     rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
 beam_p = Beam(config.npart, CPUThreadsBackend, T; beta=(0.8, 0.072, 90.9),
-    alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+    alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
     rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
 
 slicing = LongitudinalSlicing(nslices=config.nslices, method=:normal_quantile)

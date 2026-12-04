@@ -134,11 +134,11 @@ function run_case(kind::Symbol)
     offset1 = (config.offset_sigma * config.sigma[1], 0.0,
                config.offset_sigma * config.sigma[2], 0.0, 0.0, 0.0)
     beam1 = Beam(config.n_macro, policy, Float64;
-        beta = config.beta, alpha = (0.0, 0.0, 0.0), sigma = config.sigma,
+        beta = config.beta, alpha = (0.0, 0.0, 0.0), emit = config.sigma .^ 2 ./ config.beta,
         cutoff = config.cutoff, rng_id = 1, charge = -1.0, mc2 = EMASS_EV,
         E0 = config.energy, npart = npart, initial_offset = offset1)
     beam2 = Beam(config.n_macro, policy, Float64;
-        beta = config.beta, alpha = (0.0, 0.0, 0.0), sigma = config.sigma,
+        beta = config.beta, alpha = (0.0, 0.0, 0.0), emit = config.sigma .^ 2 ./ config.beta,
         cutoff = config.cutoff, rng_id = 2, charge = +1.0, mc2 = EMASS_EV,
         E0 = config.energy, npart = npart)
 

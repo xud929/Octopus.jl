@@ -1,0 +1,4 @@
+old_cpu4_explicit project = "/tmp/claude-320114/api_migration/old_7e0b74a/Project.toml"
+old_cpu4_explicit source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+old_accel source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+old_ramp_cpu source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"

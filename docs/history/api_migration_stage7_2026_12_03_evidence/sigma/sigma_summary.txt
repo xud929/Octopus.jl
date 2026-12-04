@@ -1,0 +1,39 @@
+rows 268
+group/status counts:
+  frozen  bitwise            9
+  frozen  unvalued           8
+  pin     bitwise            5
+  pin     negative sentinel  3
+  pin     unvalued           16
+  script  bitwise            35
+  script  non-bitwise        4
+  script  unvalued           14
+  src     unvalued           2
+  test    bitwise            153
+  test    non-bitwise        9
+  test    unvalued           10
+moved calls 170 in 21 files:
+   128 test/suite/legacy.jl
+     8 test/suite/artifact_observers.jl
+     3 profiling/cuda_device_profile.jl
+     3 validation/eic_emittance_benchmark.jl
+     3 validation/pic_option_consistency.jl
+     2 profiling/benchmark_strong_strong_pic.jl
+     2 test/mpi_seam_check_fixture.jl
+     2 validation/coherent_beam_beam_modes.jl
+     2 validation/coherent_mode_eic_comparison.jl
+     2 validation/crossing_luminosity_anchor.jl
+     2 validation/high_energy_weakstrong_limit.jl
+     2 validation/pic_slice_boundary_jitter.jl
+     2 validation/slice_interpolation_emittance_growth.jl
+     2 validation/strong_strong_spectral_comparison.jl
+     1 test/phase_space_reset_probe.jl
+     1 test/suite/large_lattice_execution.jl
+     1 test/suite/reference_preparation.jl
+     1 validation/gaussian_pic_zscan.jl
+     1 validation/slice_longitudinal_zscan.jl
+     1 validation/tracking_backend_consistency.jl
+     1 validation/tracking_context_policy_consistency.jl
+kept calls 35: non-bitwise 12, splat 1, unvalued 22
+run-time valued rows: 14
+instantiated rows: 36

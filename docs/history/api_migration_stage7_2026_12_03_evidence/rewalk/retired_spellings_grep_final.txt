@@ -1,0 +1,347 @@
+# stage 2: Lattice(name; line = ...) (the equal-name adoption idiom, refused by name)
+src/lattice/Lattice.jl:55:| `Lattice(children...; name = "R")`, `Lattice(; name = "R", line = input)`, `Lattice("R"; line = input)`, `Lattice(; name = "R")` | the keyword-name and forwarding counterparts |
+src/lattice/Lattice.jl:80:`Lattice("R"; line = [L])` are refused alike. Still refused,
+test/suite/legacy.jl:21046:    @test [entry_path(e) for e in line_entries(Lattice("T"; line=(qd, d)).line)] == ["T/QUADRUPOLE", "T/DRIFT"]
+test/suite/legacy.jl:21047:    @test [entry_path(e) for e in line_entries(Lattice("T"; line=qd).line)] == ["T/QUADRUPOLE"]
+test/suite/legacy.jl:21048:    @test [entry_path(e) for e in line_entries(Lattice("T"; line=[qd, d]).line)] == ["T/QUADRUPOLE", "T/DRIFT"]
+test/suite/lattice_identity.jl:255:    lat = Lattice("LI_LAT"; line=BeamLine("LI_INNER", q))
+test/suite/lattice_identity.jl:301:        "C8" => Lattice(; name="R", line=(q, d)), "C8l" => Lattice(; name="R", line=ring),
+test/suite/lattice_identity.jl:302:        "C9" => Lattice("R"; line=(q, d)), "C9l" => Lattice("R"; line=ring), "C9e" => Lattice("R"; line=q),
+test/suite/lattice_identity.jl:303:        "C9n" => Lattice("R"; line=nothing),
+test/suite/lattice_identity.jl:360:        (() -> Lattice("R"; line=lat), ("is not a child", ".line")),
+test/suite/lattice_identity.jl:384:        (() -> Lattice("LI_RING"; line=ring), ("the line's own name",)),
+test/suite/lattice_identity.jl:385:        (() -> Lattice(; name="LI_RING", line=ring), ("the line's own name",)),
+test/suite/lattice_identity.jl:394:        (() -> Lattice("LI_RING"; line=(ring,)), ("the line's own name",)),
+docs/history/machine_description_stage2_2026_11_25.md:121:  CRAB)`, then `const lattice = Lattice("DBA_RING"; line = DBA_RING,
+docs/history/audit_machine_description_2026_11_25_unit_reports/U1_report.md:261:`Lattice("T"; line=lt)` -> `ACCEPTED`; `compile_runtime(lt[1])` -> `LatticeMagnet{Symplectic6DMap, Float64, ...}` with
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U1_probes.jl:21:    lattice = Lattice("R"; line=BeamLine("R", cell; expand=false))
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_container_shape_probe.jl:3:    model = Machine(Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0)));
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_equality_followup_probe.jl:14:    lattice = Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0)))
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_probe.jl:3:u2_model(data) = Machine(Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0))); data=data)
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_probes.jl:12:        model = Machine(Lattice("RING"; line=BeamLine("RING", q)))
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_probes.jl:35:        document = TOML.parse(machine_toml(Machine(Lattice("RING"; line=BeamLine("RING", a, b)))))
+docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_sha_key_probe.jl:5:    model = Machine(Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0)));
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_format_control.jl:3:    text = machine_toml(Machine(Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0)))))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_bigfloat_context_probe.jl:4:    lattice = Lattice("R"; line=BeamLine("R", DriftSpec(; L=1.0)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_data_merge_probe.jl:3:    a = Lattice("A"; line=BeamLine("A", DriftSpec(; name="D", L=1.0)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_data_merge_probe.jl:4:    b = Lattice("B"; line=BeamLine("B", DriftSpec(; name="D", L=2.0)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:7:        machine = Machine(Lattice("RING"; line=BeamLine("RING", objects...)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:11:        a = Lattice("A"; line=BeamLine("A", DriftSpec(; L=1.0)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:12:        b = Lattice("B"; line=BeamLine("B", DriftSpec(; L=2.0)))
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_mutation_control.jl:7:    lattice = Lattice("RING"; line=ring)
+docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_mutation_control.jl:19:    text = machine_toml(Machine(Lattice("RING"; line=BeamLine("RING", DriftSpec(; L=1.0)))))
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:178:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:179:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:178:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:179:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:219:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:220:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:220:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:221:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/api_migration_stages1_2_2026_12_02_evidence/README.md:39:| 3 of the 143 | `line` not a line (`<not a line>`): the refusal probes `Lattice("T"; line = (qd, d))`, `line = qd`, `line = [qd, d]` of "Machine description: a Lattice wraps a line and is accepted where the line is", which constructed nothing |
+docs/history/audit_api_migration_stage2_review_2026_12_02.md:48:  [L])`, `Lattice("R"; line=(L,))`, `Lattice((L,); name="R")` compose
+docs/history/audit_api_migration_stage2_review_2026_12_02.md:138:Mechanism: `_lattice_composed_line` (Lattice.jl:548-557) refuses only when `length(inputs) == 1 && only(inputs) isa ElementSpec{:line} && line_name(only(inputs)) == explicit`, and it runs BEFORE `BeamLine(explicit, inputs...)` omits holes and flattens collections (beam_line.jl:353-355). `Lattice("R", L, nothing)` has two inputs, `Lattice("R", (L,))`, `Lattice("R", [L])`, `Lattice("R"; line=(L,))`, `Lattice((L,); name="R")` and `Lattice("R", (nothing, L))` have a container, so each passes the check and `BeamLine` dissolves `L` under a new top `R`. The design's hole rule ("the surviving sequence must be identical to one authored without the holes", api_reference_and_task_interfaces.md:152-153) makes `Lattice("R", L, nothing)` the same authoring as the refused `Lattice("R", L)`; the two give opposite verdicts. Exposure is low (the old tree refused every `line=` that was not a line, so no existing code spells these), and the refusal's remedy text is unaffected.
+docs/history/audit_api_migration_stage2_review_2026_12_02.md:139:Repro: phase 2 (needs Octopus): `julia --project=. --startup-file=no -e 'using Octopus; q=QuadrupoleSpec(L=0.2,k1=1.0); L=BeamLine("R", q); for f in (()->Lattice("R", L), ()->Lattice("R", L, nothing), ()->Lattice("R", (L,)), ()->Lattice("R", [L]), ()->Lattice("R"; line=(L,)), ()->Lattice((L,); name="R"), ()->Lattice("R", (nothing, L))); try; l=f(); println("COMPOSED ", [entry_path(e) for e in line_entries(l.line)]); catch e; println("REFUSED ", first(e.msg, 50)); end; end'` should print one `REFUSED Lattice("R", line): the name "R" is the line` (the first) and six `COMPOSED ["R/R/QUADRUPOLE"]`.
+docs/history/audit_api_migration_stage2_review_2026_12_02.md:353:| `Lattice("R"; line=(L,))` | COMPOSED | COMPOSED `["R/R/QUADRUPOLE"]` |
+docs/history/api_migration_stages1_2_2026_12_02.md:395:equal-name `Lattice("X"; line = L, opts...)` into `Lattice(L; opts...)`, and
+docs/history/api_migration_stages1_2_2026_12_02.md:544:  the MAD-X emitter wrote `lattice = Lattice("li_ring"; line=line, reference=reference, knob_root=nothing)`.
+docs/history/api_migration_stages1_2_2026_12_02.md:709:every example site was an equal-name `Lattice("X"; line = X, ...)`, which M2
+docs/history/api_migration_stages1_2_2026_12_02.md:715:a single line whose name differs (`Lattice("R"; line = L)` or `Lattice("R",
+docs/history/api_migration_stage7_2026_12_03.md:291:(`rewalk/retired_grep.sh`, six groups: stage 2's equal-name adoption `Lattice("R"; line = ...)`, stage 4's
+docs/experiences.md:226:  apart from its line, and the old adoption idiom `Lattice("R"; line = L)`
+docs/public_api.md:984:| `Lattice(children...; name = "R")`, `Lattice(; name = "R", line = input)`, `Lattice("R"; line = input)` | the keyword-name and forwarding counterparts of the composition |
+docs/public_api.md:997:a single input line, `Lattice("R"; line = L)` or `Lattice("R", L)` with
+docs/public_api.md:1005:The old spelling with UNEQUAL names now composes: `Lattice("T"; line = DBA)`
+docs/design/machine_description.md:15:`Lattice("R"; line = L)` now composes a new top line `R` around `L` (refused
+docs/design/machine_description_followups.md:15:`Lattice("R"; line = L)` now composes a new top line `R` around `L` (refused
+docs/design/machine_description_followups.md:616:                     const hsr = Lattice("HSR"; line = HSR, reference = ReferenceParticle(:proton; E0 = 275e9))
+docs/design/api_reference_and_task_interfaces.md:183:| `Lattice(; name="R", line=input, opts...)` | Keyword-name composition of the supplied input. |
+docs/design/api_reference_and_task_interfaces.md:184:| `Lattice("R"; line=input, opts...)` | Forwarding named composition form; see the migration rule below. |
+docs/design/api_reference_and_task_interfaces.md:195:an input line. This differs from the current `Lattice("R"; line=existing)`
+docs/design/api_reference_and_task_interfaces.md:657:   `Lattice("R"; line=L)` with `line_name(L) == "R"`, is refused by name with
+# stage 4: Lattice(...; reference = ...) (refused by name)
+test/suite/legacy.jl:40782:    linem = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp); knob_root=(:mdc2, :mdc2other))
+test/suite/lattice_identity.jl:367:        (() -> Lattice(ring; reference=ref), ("`reference` is no longer a lattice option", "Beam(...; reference = ref)",
+test/suite/lattice_identity.jl:369:        (() -> Lattice("R", q; reference=ref), ("Lattice(\"R\"): `reference` is no longer a lattice option",)),
+test/suite/lattice_identity.jl:370:        (() -> Lattice(; line=ring, reference=nothing), ("`reference` is no longer a lattice option",)),
+test/suite/beam_reference.jl:586:# check reads the saved one, amendment 26). Unfixed (4C-4's tree) `Lattice(...; reference = ref)` was accepted and
+test/suite/beam_reference.jl:591:    spellings = ("adopt" => () -> Lattice(line; reference=ref),
+test/suite/beam_reference.jl:592:                 "keyword line" => () -> Lattice(; line=line, reference=ref),
+test/suite/beam_reference.jl:594:                 "nothing" => () -> Lattice(line; reference=nothing),
+test/suite/beam_reference.jl:595:                 "beside the options" => () -> Lattice(line; reference=ref, knob_root=:br4g, eltype=Float64))
+profiling/machine_description_parity.jl:343:parity_lattice(line, ref) = :reference in fieldnames(Lattice) ? Lattice(line; reference = ref) : Lattice(line)
+docs/history/machine_description_stage2_2026_11_25.md:20:  `Lattice(name; line, reference=nothing, knob_root=nothing, eltype=Float64)`,
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:163:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:178:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:179:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:178:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:179:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:160:        lattice=Lattice("ring1";line,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:175:    lat1=Lattice("ring1";line=line1,reference=b1.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:176:    lat2=Lattice("ring2";line=line2,reference=b2.reference,numeric_type=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:163:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:163:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:163:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:163:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:181:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:182:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:168:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:168:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:168:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:168:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:186:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:187:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:201:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:219:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:220:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:202:        lattice=Lattice("ring1";line,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:220:    lat1=Lattice("ring1";line=line1,reference=b1.reference,eltype=T)
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:221:    lat2=Lattice("ring2";line=line2,reference=b2.reference,eltype=T)
+docs/history/audit_api_migration_stage2_review_2026_12_02.md:376:**P7 (run D), W3 clean CONFIRMED with a knob.** Source `k := 0.1; q: quadrupole, l=0.4, k1:=k;`: `t.lattice.name == "li_knob" == line_name(t.lattice.line)`, `knob_roots == (:madx_176f3dae3d5a130c,)`; emitted `line = BeamLine("li_knob", placements)` and `lattice = Lattice(line; reference=reference, knob_root=:madx_176f3dae3d5a130c)`, no `Lattice("` in the text; `include_string` into a fresh module: `restored isa Machine` true, `machine_diff(t.machine, restored)` empty, the generated `lattice == t.lattice` true, knob roots equal; the knobs forgotten afterwards as the suite's `_madxtest_cleanup` does.
+docs/history/api_migration_stages1_2_2026_12_02.md:379:generated Julia (`lattice = Lattice(line; reference=..., knob_root=...)`); the
+docs/history/api_migration_stages1_2_2026_12_02.md:544:  the MAD-X emitter wrote `lattice = Lattice("li_ring"; line=line, reference=reference, knob_root=nothing)`.
+docs/history/audit_api_migration_stage4_review_2026_12_02.md:216:scenario spelled `Lattice(...; reference=other)` refuses `B` with `is not the
+docs/history/audit_api_migration_stage4_review_2026_12_02.md:253:`Lattice(...; reference = lattice.reference, ...)` with only the stage-2 note
+docs/history/api_migration_stages3_4_2026_12_02.md:1176:| 4C-2, the reference incidental or a user's | `lattice_identity.jl` rows A1, A2 and the Float32 row (the option and its stored-value asserts dropped), X2 (`Lattice(; reference = ref)` became `Lattice(; knob_root = :li_root)`, the subject "an option without name or input" kept); `legacy.jl` md10 read_lattice/read_machine, "a Lattice wraps a line", the shipped DBA module (reads the module's own `DBARing.reference`), md3a one-lattice machine, the shipped strong-strong example (the design references read from `machine.data[:design_references]` and tied to the example's beams), md4b round trip (the references saved as data, the anti-vacuity machine given the same data), md4c artifact, `with_overrides` refusals, the observers' equality audit; `machine_composition.jl` the fixture `_mdc_fixture` and the structural-nesting testset; `strong_beam_scales.jl` `_sbs_lattice` |
+docs/history/api_migration_stages3_4_2026_12_02.md:1207:| Red: the new testset and "source snapshots, native output and refusals", extracted, on the unpatched source | 1 (the runner's, red as intended; the driver's 0) | 29.6 s | new testset 2 pass / 2 fail / 5 error of 9: "FieldError: type MADXTranslation has no field `reference`, available fields: `machine`, `lattice`, `diagnostics`, ..." and "KeyError: key :design_references not found"; the two failures the emitted script's old lines (`Lattice(line; reference=reference, ...)`, `Machine(lattice)`); the moved testset 13 pass / 2 error, the same two texts | `red_4c3.log` |
+docs/history/api_migration_stages3_4_2026_12_02.md:1279:the migration's `_toml_migrated_reference_roots`) are gone; `Lattice(...; reference = ...)` is refused by name on
+docs/history/api_migration_stage7_2026_12_03.md:292:`Lattice(...; reference = ...)`, the positional `Beam{...}(...)` outside `src/beam`, the `.params` reads
+docs/history/api_migration_stage7_2026_12_03.md:305:`sigma/census_sigma_after.log`, `rewalk/census_stage4_after.log`): stage 5's spellings: the `COUNT` table equal to the after-removals census but for one more name-heuristic `TrackingTask(machine)` row, the retitled testset's own refusal probe (`legacy.jl:21676`), every `RETIRE` row a probe, the parity driver's fallback or the `src/` stub, as before; stage 4's constructors: no `Lattice(...; reference = ...)` outside `docs/` (the one design-note example), the positional `Beam{...}` only in `beam_reference.jl`'s `@test_throws`; the `sigma` sites as in 7A-2.
+docs/experiences.md:3320:  carries none (`Lattice(...; reference = ...)` is refused by name with both
+docs/public_api.md:965:Dict(:NAME => ref)))`), and `Lattice(...; reference = ...)` is refused by name
+docs/design/machine_description.md:24:`data[:design_references][:NAME]`; `Lattice(...; reference = ...)` is refused
+docs/design/machine_description_followups.md:28:derivation of R5 reads the beam's record. `Lattice(...; reference = ...)` is
+docs/design/machine_description_followups.md:152:  noip    = Lattice(lattice.name * "_NOIP"; line, reference = lattice.reference, knob_root = lattice.knob_roots)
+docs/design/machine_description_followups.md:162:  by name (`Lattice(...; reference = ...)`) and `lattice.reference` reads no
+docs/design/machine_description_followups.md:616:                     const hsr = Lattice("HSR"; line = HSR, reference = ReferenceParticle(:proton; E0 = 275e9))
+docs/design/machine_description_followups.md:620:  refused by name; the module adopts its line: `Lattice(HSR; reference = ...)`.)*
+docs/design/api_reference_and_task_interfaces.md:745:13. D4-7, D4-8, D4-9, D4-10 accepted: `Lattice(...; reference = ...)` is refused by name
+# stage 4: positional Beam{...}(...) outside src/beam
+src/tasks/strongstrong/pic_cpu_sliced.jl:385:        beams[b] = _PICSlicedBeam{T}(layout, mine, states, bucket, starts, senders,
+test/suite/beam_reference.jl:5:# whole (it replaced the positional `Beam{B,P,R}(params, rep)`); `_beam_with_rep` is the internal backend
+test/suite/beam_reference.jl:123:    @test_throws TypeError Beam{CPUThreadsBackend,typeof(p),typeof(b.rep)}(p, b.rep)
+test/suite/beam_reference.jl:124:    @test_throws MethodError Beam{CPUThreadsBackend,typeof(b.rep)}(b.rep, nothing, 8.0, true, 8, :none)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:135:            Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:137:            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:304:        return Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:381:            return Beam{Octopus.CUDABackend,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:489:            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:518:            Beam{Octopus.CUDABackend,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:614:        gpu1 = Beam{Octopus.CUDABackend,typeof(cpu1.params),typeof(gpu_rep1)}(
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:616:        gpu2 = Beam{Octopus.CUDABackend,typeof(cpu2.params),typeof(gpu_rep2)}(
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:749:            Beam{Octopus.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p1_parity.jl:16:    Beam{GPU,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:64:    Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:69:    Beam{O.CUDABackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_kickbreakdown.jl:14:    Beam{GPU,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_dead_and_coupled.jl:17:    Beam{GPU,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:59:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:62:            Beam{O.CUDABackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_fieldverify.jl:34:    return Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_hoist_parity.jl:25:    Beam{B,typeof(p),typeof(rep)}(p, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p5_ordering.jl:23:    Beam{B,typeof(p),typeof(rep)}(p, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:13:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:49:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:52:            Beam{O.CUDABackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:14:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:17:            Beam{O.CUDABackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_routes.jl:16:    Beam{GPU,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_single.jl:21:    Beam{B,typeof(p),typeof(rep)}(p, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:14:    Beam{GPU,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:56:    return Beam{CPU,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/prelude.jl:14:    return Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe1b_wide.jl:16:    O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe1_thread_invariance.jl:16:    O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe2_thread_invariance_15slices.jl:14:    O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe5b_debug.jl:10:    return O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe5c_debug.jl:147:    return O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe5_node_dropped.jl:140:    return O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe9_collide_cliff.jl:10:    O.Beam{O.CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_corpse_spectral.jl:23:    Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lum.jl:26:    return Beam{backend,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_maxlog.jl:17:           Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_negctl.jl:63:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_nodeZ.jl:22:          Beam{CUDABackend,typeof(b.params),typeof(rep)}(b.params, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_quadratic.jl:27:    return Beam{backend,typeof(b.params),typeof(rep)}(b.params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:59:    Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:88:            Beam{CPUThreadsBackend,typeof(p),typeof(rep)}(p, rep))
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p7_injections.jl:22:    Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p8_spectral_envelope.jl:20:    Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:1010:    return Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:792:        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1027:        Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:2126:    return Beam{CPUThreadsBackend,typeof(params),typeof(rep)}(params, rep)
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U54_report.md:174:(`pic_cuda.jl:94, 6486`), the `Beam{B,P,R}(params, rep)` positional form it hand-builds
+docs/history/audit_strong_beam_element_2026_11_22_unit_reports/U3.md:54:Repro: `grep -n 'Float32' test/runtests.jl validation/*.jl | grep -c '_thin_strong_beam_spec\|ThinStrongBeam{'` -> 1 (the compile pin at 15464). Julia: build `el = compile_runtime(Octopus._thin_strong_beam_spec(Float32; kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3)))`, track a Float32 `Phase6DRep` one turn with `track!(rep, el, 1; policy=CPUThreadsExecutionPolicy())`, and compare bitwise with `compile_runtime(GaussianStrongBeamSpec{Float32}(kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3), ns=1))` on a copy; equality is the expected result and would be the missing pin.
+docs/history/machine_description_compile_path1_2026_11_26.md:114:  `Beam{...}(params, rep)` form records no reference. The strong-strong
+docs/history/api_migration_stages3_4_2026_12_02_evidence/stage34_inventory/census_stage4.jl:2:# BeamParams(...)/{T}(...) and positional Beam{...}(...) call in the .jl files and the fenced
+docs/history/api_migration_stages3_4_2026_12_02_evidence/stage34_inventory/census_stage4.jl:19:    c isa Expr && c.head === :curly && c.args[1] === :Beam && return "Beam{...}(positional)"
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:7:#  * every positional `Beam{...}(params, rep)` call (the two-argument method, redefined with its one-line body
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:8:#    plus the log) and every four-argument `Beam{...}(params, rep, reference, npart_given)` call from outside
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:45:@eval Octopus Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP) where {BTAG,BPAR,REP} =
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:46:    (Main._census!("positional-2 | $(BTAG) | $(Main._census_site(("src/beam/Beam.jl",)))"); Beam{BTAG,BPAR,REP}(params, rep, nothing, true))
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:47:@eval Octopus function Beam{BTAG,BPAR,REP}(params::BPAR, rep::REP, reference, npart_given::Bool) where {BTAG,BPAR,REP}
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:50:    return Beam{BTAG,BPAR,REP}(params, rep, reference, npart_given, length(rep))
+docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:68:    Beam{CPUThreadsBackend,typeof(b.params),typeof(b.rep)}(b.params, b.rep)
+docs/history/api_migration_stages3_4_2026_12_02_evidence/README.md:32:| `census_stage4.jl`, `census_stage4.log` | The stage-4 Part A static census (bare Julia) of every `Beam(...)`, `Lattice(...)`, `BeamParams(...)` and positional `Beam{...}(...)` call with the physical keywords each passes, on `ae2c764`: `julia --startup-file=no stage34_inventory/census_stage4.jl > census_stage4.log` |
+docs/history/api_migration_stages3_4_2026_12_02_evidence/README.md:39:| `census_4b0_prelude.jl` | The prelude (`OCTOPUS_EXTRACT_PRELUDE` of `test/run_extracted_testsets.jl`; `export OCTOPUS_CENSUS_OUT=<absolute path>` first) that logs every call of the beam's physical funnel with the type of each flat input and `npart` and whether it rounds differently through `Float64`, every positional `Beam{...}(params, rep)` call, and every `.params` read, keyed by call site |
+docs/history/api_migration_stages3_4_2026_12_02.md:691:- The two- and four-argument positional `Beam{...}(...)` methods are redefined with their one-line
+docs/history/api_migration_stages3_4_2026_12_02.md:714:- 257 positional two-argument `Beam{...}(params, rep)` calls: the plan's 1.5 fixtures, the validation
+docs/history/api_migration_stages3_4_2026_12_02.md:1009:comment naming the funnel's old name (`legacy.jl:19230`); positional `Beam{...}(` outside `src/` only in
+docs/history/api_migration_stage7_2026_12_03.md:292:`Lattice(...; reference = ...)`, the positional `Beam{...}(...)` outside `src/beam`, the `.params` reads
+docs/public_api.md:104:`Beam{B,P,R}(params, rep)`. The reference itself (R4) takes a
+# stage 4: .params reads of a beam outside the instruments and the deprecated route's pins
+src/beam/Beam.jl:35:population (`beam.npart`), and the deprecated `beam.params` returns this type
+src/beam/Beam.jl:639:`beam.reference = x` is refused by name. `beam.params`, the record's form before stage 4, is a deprecated
+src/beam/Beam.jl:712:# `beam.params` is the deprecated derived view (API migration stage 4, ruling
+src/beam/Beam.jl:915:reference and of `npart`, exactly as before stage 4; `beam.params` (a
+src/beam/Beam.jl:1030:temporarily and interpreted as `(αx,αy,0)`. `beam.params` is a deprecated view
+docs/history/audit_strong_beam_element_2026_11_22_unit_reports/U3.md:61:- LinearOptics consumer, 2856-2866 -> 2856-2870: `Octopus.params(ThinStrongBeamSpec(...))` equalities became `kern(gsb(...))` equalities; `kern` is the stored `:thin` kernel's full params Dict, built by the same `_thin_strong_beam_spec` call with the same keywords (constructor lines 648-661 of strong_beam.jl pass `kbb, klum, center, angle, curvature, virtual_drift, tracking_method, beta, alpha, sigma, covariance, coupling, optics`), so no key is lost; the Gaussian-level keys (`ns`, `sigz`, ...) are identical by construction. The refusal `optics=od  # dispersion refused` now tests the Gaussian's S2 refusal (needs `sigma_delta`); the thin refusal is pinned at 10774 (compatibility testset, through the deprecated constructor under `quietly`). The two clash refusals moved to the Gaussian's checks (lead U3-1).
+docs/history/audit_api_reference_and_task_design_2026_11_30.md:203:             beam_E0=beam.params.E0, saved_reference_E0=beam.reference.E0,
+docs/history/audit_api_migration_stage0_review_2026_12_01.md:161:- `_strong_beam_factors` is `Tasks.jl:1151-1154`: `E0 = Float64(beam.params.E0)`
+docs/history/audit_api_migration_stage0_review_2026_12_01.md:191:  factors from `beam.params` (line 2221). The factors do not follow the knob,
+docs/history/audit_api_migration_stage0_review_2026_12_01.md:193:  energy" item: the ramp moves the knob, `beam.params.E0` does not move.
+docs/history/audit_api_migration_stage4_review_2026_12_02.md:251:false (`beam.params.E0` still returns the value), so Minor. Beside them,
+docs/history/audit_api_migration_stage4_review_2026_12_02.md:288:   (`strong_beam.jl:360-382`). The only textual change in each is `beam.params`
+docs/history/api_migration_stages3_4_2026_12_02.md:45:  `.params` a deprecated view derived from them, every consumer reading one
+docs/history/api_migration_stages3_4_2026_12_02.md:765:  record `b.params` is the deprecated view returning the same `BeamParams`, which ruling 19 relies on; it
+docs/history/api_migration_stages3_4_2026_12_02.md:883:  reference) at each read, `T = eltype(rep.x)`. `beam.params` is the deprecated view through
+docs/history/api_migration_stages3_4_2026_12_02.md:1007:and 4 `beam.params` in docstrings and one comment (`Beam.jl:35, 628, 660, 922`), no read; `has_reference`
+docs/public_api.md:86:`beam.reference = x` is refused by name, and `beam.params` is a deprecated
+docs/design/api_reference_and_task_interfaces.md:306:Replacing `beam.params.E0` by `beam.reference.E0` can therefore change Float32
+docs/design/api_reference_and_task_interfaces.md:739:12. D4-4, D4-5, D4-6 accepted: `.params` is a deprecated derived view (one visible warning
+# stage 5: the four Machine-taking spellings (textual)
+src/tasks/strongstrong/interface.jl:2599:ruling 30). The Machine-taking forms `StrongStrongTask(machine, :ESR, :HSR)`,
+src/tasks/strongstrong/interface.jl:2600:`StrongStrongTask(machine)` and a `Machine` given as a line, deprecated in stage
+src/tasks/strongstrong/interface.jl:2899:    throw(ArgumentError(_strong_strong_machine_refusal(machine, "StrongStrongTask(machine, $(repr(lattice1)), $(repr(lattice2)))")))
+src/tasks/strongstrong/interface.jl:2902:    throw(ArgumentError(_strong_strong_machine_refusal(machine, "StrongStrongTask(machine)")))
+src/tasks/Tasks.jl:257:refused by name. `TrackingTask(machine)`, the Machine-taking spelling stage 5
+src/tasks/Tasks.jl:1023:# -- `TrackingTask(machine)`, and a one-lattice Machine given as a StrongStrongTask line -- are refused
+src/tasks/Tasks.jl:1031:    "API migration stage 7 removed TrackingTask(machine) and a Machine given as a StrongStrongTask line " *
+src/lattice/Machine.jl:70:(API migration stage 5; the Machine-taking forms `TrackingTask(machine)`,
+src/lattice/Machine.jl:71:`StrongStrongTask(machine)`, `StrongStrongTask(machine, :A, :B)` and a `Machine`
+test/suite/core.jl:265:    # forwards to (the retired `TrackingTask(machine; kwargs...)` of API migration stage 5 was one, removed in
+test/suite/legacy.jl:21676:    let m = msg(() -> TrackingTask(machine))
+test/suite/legacy.jl:21840:        @test startswith(m, "ArgumentError: StrongStrongTask(machine):") && occursin("Machine(\"B1\") holds 1 lattice (\"B1\")", m) &&
+test/suite/legacy.jl:21848:    let m = msg(() -> StrongStrongTask(machine, :B1, :B9))
+test/suite/legacy.jl:21851:        @test startswith(m, "ArgumentError: StrongStrongTask(machine, :B1, :B9):") && occursin("API migration stage 7", m) &&
+test/suite/legacy.jl:23246:    for f in (() -> StrongStrongTask(machine, :md5b_KA, :md5b_KB; md5b_bogus=1), () -> StrongStrongTask(machine; md5b_bogus=1))
+test/suite/task_selection.jl:673:    # `TrackingTask(machine)` and a Machine given as a StrongStrongTask line; two stubs cover the arities
+test/suite/task_selection.jl:674:    # nothing else catches, `StrongStrongTask(machine)` and `StrongStrongTask(machine, :A, :B)`. Each names
+test/suite/task_selection.jl:680:    for (spelling, f) in (("TrackingTask(machine)", () -> TrackingTask(m1)),
+test/suite/task_selection.jl:682:                          ("TrackingTask(machine; machine)", () -> TrackingTask(m1; machine=m1)),
+test/suite/task_selection.jl:683:                          ("StrongStrongTask(machine)", () -> StrongStrongTask(m2)),
+test/suite/task_selection.jl:685:                          ("StrongStrongTask(machine, :A, :B)", () -> StrongStrongTask(m2, :TS_RM_A, :TS_RM_B)),
+test/suite/task_selection.jl:686:                          ("StrongStrongTask(machine, :A, :B; machine)", () -> StrongStrongTask(m2, :TS_RM_A, :TS_RM_B; machine=m2)),
+profiling/machine_description_parity.jl:6:adds `Machine` and `StrongStrongTask(machine, :A, :B)`) is a layer of records
+profiling/machine_description_parity.jl:24:  `StrongStrongTask(machine, :ESR, :HSR)` (route `machine`).
+profiling/machine_description_parity.jl:439:    StrongStrongTask(machine, :ESR, :HSR; policy = policy)
+profiling/machine_description_parity.jl:441:    TrackingTask(machine[:HSR]; machine = machine, policy = policy) : TrackingTask(machine; policy = policy)
+docs/history/machine_description_stage3_2026_11_25.md:67:  pairing form). `StrongStrongTask(machine, :A, :B; kwargs...)` pairs two
+docs/history/machine_description_stage3_2026_11_25.md:71:  `_element_tuple` since stage 2; `StrongStrongTask(machine; kwargs...)`
+docs/history/machine_description_stage3_2026_11_25.md:120:  `StrongStrongTask(machine, :ESR, :HSR; ...)`; the input block, the beams,
+docs/history/machine_description_stage3_2026_11_25.md:177:- The same lattice name twice, `StrongStrongTask(machine, :RING, :RING)`,
+docs/history/machine_description_stage3_2026_11_25.md:182:- `StrongStrongTask(machine)` without names reads declaration order, beam 1
+docs/history/machine_description_stage3_2026_11_25.md:433:  tracked coordinates of `TrackingTask(machine)` and of the bare tuple bit for
+docs/history/machine_description_stage4_2026_11_25.md:137:  for `TrackingTask(lattice)`, the given machine for `TrackingTask(machine)`
+docs/history/machine_description_stage4_2026_11_25.md:178:  `StrongStrongTask(machine, :A, :B; artifact)` run of one turn embedding the
+docs/history/audit_machine_description_2026_11_25_unit_reports/U1_report.md:113:meant: machine[:md5b_KA] ... or pair two of them with StrongStrongTask(machine, :md5b_KA, :md5b_KB)`);
+docs/history/audit_machine_description_2026_11_25_unit_reports/U1_report.md:125:the tuple line form, two lattices, `StrongStrongTask(machine, :A, :B)` and `StrongStrongTask(machine)` -- raise
+docs/history/audit_api_migration_stage4_review_2026_12_02.md:179:machine saves none (amendment 26). `TrackingTask(machine)` with two lattices is
+docs/history/api_migration_stages3_4_2026_12_02.md:1604:StrongStrongTask(machine, :BR4R_ESR, :BR4R_HSR)".
+docs/history/api_migration_stages5_6_2026_12_03.md:268:acceptance pins of the machine forms (`StrongStrongTask(machine; policy).machine === machine` and
+docs/history/api_migration_stages5_6_2026_12_03.md:416:- `src/knowledge/Knowledge.jl`: four `_DEPRECATIONS` entries, `TrackingTask_machine` (`TrackingTask(machine)`),
+docs/history/api_migration_stages5_6_2026_12_03.md:417:  `StrongStrongTask_machine` (`StrongStrongTask(machine)`), `StrongStrongTask_machine_names`
+docs/history/api_migration_stages5_6_2026_12_03.md:418:  (`StrongStrongTask(machine, :A, :B)`) and `StrongStrongTask_machines` (a one-lattice `Machine` given as a
+docs/history/api_migration_stages5_6_2026_12_03.md:457:StrongStrongTask(machine, :B1, :B1; ...)"); it now names the explicit selection, "Select the pair by name, with
+docs/history/api_migration_stages5_6_2026_12_03.md:492:| the five examples (`ex_close/*.log`) | 0 each | 83.8, 137.6, 82.1, 118.0, 95.7 s | against the `9a1cbac` export, normalized: 0 differing lines in `machine_description`, `strong_strong_tracking` (now on the default route, D5-13; its CUDA-run rms included), `twiss_dispersion_dba_ring`, `weak_strong_tracking`; `weak_strong_machine_description` 2 lines, the once-per-process warning "`TrackingTask(machine)` is a deprecated spelling ...; here: TrackingTask(machine[:HSR_RUN]; machine = machine)": a caller neither census found (`TrackingTask(HSRMachine.run_machine; ...)`, a module-qualified machine), moved to `TrackingTask(HSRMachine.lattice; machine = HSRMachine.run_machine, ...)` and rerun after the close (below) | `ex_close/` |
+docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census_stage5.jl:64:                (argclass(pos[1], mnames) in ("MACHINE_VAR", "MACHINE_CALL") ? "RETIRE:TrackingTask(machine)" : "KEEP") : "KEEP"
+docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census_stage5.jl:66:            if length(pos) == 3 && argclass(pos[2], mnames) in ("SYMBOL", "STRING") ; "RETIRE:StrongStrongTask(machine,:A,:B)"
+docs/history/api_migration_stage7_2026_12_03.md:156:`_element_tuple(::Machine)` (`Tasks.jl:1027`), covers `TrackingTask(machine)` and a `Machine` given as a
+docs/history/api_migration_stage7_2026_12_03.md:158:`StrongStrongTask(machine; kwargs...)` and `StrongStrongTask(machine, lattice1, lattice2; kwargs...)`
+docs/history/api_migration_stage7_2026_12_03.md:184:testset fails `isempty(logs)` eight times quoting the four warnings ("`TrackingTask(machine)` is a deprecated
+docs/history/api_migration_stage7_2026_12_03.md:186:machine = machine) ...", "`StrongStrongTask(machine)` is a deprecated spelling ...", "`StrongStrongTask(machine,
+docs/history/api_migration_stage7_2026_12_03.md:204:"ArgumentError")", "Context: spelling = TrackingTask(machine)", and the injected control's own texts for the
+docs/history/api_migration_stage7_2026_12_03.md:212:suite (`TrackingTask(machine)` 14 rows, `StrongStrongTask(machine, :A, :B)` 7, the one-argument form 6,
+docs/history/api_migration_stage7_2026_12_03.md:305:`sigma/census_sigma_after.log`, `rewalk/census_stage4_after.log`): stage 5's spellings: the `COUNT` table equal to the after-removals census but for one more name-heuristic `TrackingTask(machine)` row, the retitled testset's own refusal probe (`legacy.jl:21676`), every `RETIRE` row a probe, the parity driver's fallback or the `src/` stub, as before; stage 4's constructors: no `Lattice(...; reference = ...)` outside `docs/` (the one design-note example), the positional `Beam{...}` only in `beam_reference.jl`'s `@test_throws`; the `sigma` sites as in 7A-2.
+docs/public_api.md:390:never selects); `TrackingTask(machine)`, `StrongStrongTask(machine)`,
+docs/public_api.md:391:`StrongStrongTask(machine, :A, :B)` and a one-lattice `Machine` given as a
+docs/todo.md:28:| API migration stage 7: the retired Machine-taking task constructors to remove | **closed by API migration stage 7A-1 (2026-12-03; coordinator ruling 46; record `history/api_migration_stage7_2026_12_03.md`)** | Stage 5 retired four spellings that chose lattices by a machine's count or declaration order (`TrackingTask(machine)`, `StrongStrongTask(machine)`, `StrongStrongTask(machine, :A, :B)`, a one-lattice `Machine` given as a `StrongStrongTask` line), each warning once per process and forwarding to the explicit selection. Stage 7 removed them: the forwarding methods and the fourth route's conversion are gone; a `Machine` where a line is expected is refused by name at the one site every task's line input arrives, `_element_tuple(::Machine)` (`src/tasks/Tasks.jl`), and two stubs refuse the arities nothing else catches, `StrongStrongTask(machine)` and `StrongStrongTask(machine, :A, :B)` (`src/tasks/strongstrong/interface.jl`); each refusal names the machine, its lattices, both replacements (`TrackingTask(machine[:NAME]; machine = machine)`, `StrongStrongTask(machine[:A], machine[:B]; machine = machine)`) and the stage, builds nothing and warns nothing. The four `_DEPRECATIONS` entries left the table (seven remain) with the tripwire's probes; the compatibility testset gave way to one refusal testset (`test/suite/task_selection.jl`, "a Machine where a line is expected is refused by name ..."), red with the forwarding re-injected under a removable prelude and green on the tree. Callers were found by the three instruments stage 5 needed: the static census, the run-time census and the examples' and parity driver's warning scans, before and after (the four spellings were called only from the tripwire and the compatibility testset); a probe of the old acceptance the warning hook could not see (`legacy.jl`, the one-lattice machine accepted through `_element_tuple`) surfaced in the removal's green run and was moved to the refusal. The analysis conveniences (`one_turn_matrix(machine)`, `analyze(analysis, machine)`) keep the one-lattice machine, which the design does not retire. |
+docs/design/api_reference_and_task_interfaces.md:437:Retire `TrackingTask(machine)`, `StrongStrongTask(machine)` and the redundant
+docs/design/api_reference_and_task_interfaces.md:438:`StrongStrongTask(machine, :A, :B)` convenience. Transitional diagnostics name
+# stage 3: the deprecated backend-tag track! (3+4 record item 1): calls outside src/track with a backend tag
+test/suite/legacy.jl:9347:    # behind the deprecated `track!(rep, ::LumpedRad, turns, CUDABackend)`, with its own
+test/suite/legacy.jl:35381:            track!(rg, eg, 3, CUDABackend)
+test/suite/legacy.jl:35421:            track!(rg, eg, 1, CUDABackend)
+test/suite/legacy.jl:35433:                track!(rg, eg, 1, CUDABackend)
+test/suite/legacy.jl:35443:            track!(rg, eg, 1, CUDABackend)
+test/suite/legacy.jl:35444:            @test @allocated(track!(rg, eg, 1, CUDABackend)) < 200_000
+test/suite/legacy.jl:35446:                track!(rg, eg, 1, CUDABackend)
+test/suite/legacy.jl:35447:                @allocated(track!(rg, eg, 1, CUDABackend))
+docs/history/comprehensive_audit_2026_08_05_b.md:507:but exported `track!(rep, elems, turns, CUDABackend)`.
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/U14_report.md:564:`track!(rep, elem, turns, CUDABackend)`. It also allocates six N-length `CuArray`s **per
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/U14_report.md:568:`track!(rg, elem, 16, CUDABackend)` (bare element, not a tuple) reaches it and gives
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/contextless_turns.jl:89:    Octopus.track!(rg4, elem, TURNS, CUDABackend)   # elem, not (elem,)
+docs/history/comprehensive_audit_2026_08_05_b_unit_reports/verify_u14_1.jl:12:# Reachable from the deprecated but exported `track!(rep, elems, turns, CUDABackend)`.
+docs/history/audit_crab_cavity_noise_neighbours_2026_10_16_unit_reports/S1_report.md:128:Mechanism: `track!(rep, elem::LumpedRad, turns, CUDABackend)` and its policy twin take no context; the MPI policy composes CPU execution only, so the offset is always 0 there. Measured: deprecated kernel against the fused CUDA kernel, 256 particles, turn 0: 0 ulp; both against the CPU: 3 ulp (the normal transform). Not a defect today; a note for the tripwire (section 5): the kernel forms a particle id but is not a draw site, so a draw-name grep does not see it.
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U19_report.md:89:Mechanism: `track_particle(::Radiation6DMap, elem::LumpedRad, ...)` and `(::Diffusion6DMap, ...)` call `Random.randn()` six times; nothing keys them by seed, turn, particle or `rng_id`. The keyword `track!` and `TrackingTask` always carry a context (ctx route, `octopus_normal` keyed by `(seed, rng_method, turn, rng_id, particle_id, component)`), so the exposure is the positional/deprecated `track!(rep, elems, turns, CPUThreadsBackend)` form (which `_reject_contextless_tracking` passes, since it only refuses recording apertures) and direct `fusedTrack`/`op(...)` calls. Measured (probe C): kw and task routes identical on repeat; the backend-tag and fused routes differ on repeat; the deprecated CUDA single-element route is identical on repeat and bit-equal to the kw CUDA route, while the deprecated CPU backend-tag route differs from it by max |dx| = 4.5e-4 (the full excitation amplitude), against 5.4e-20 (1 ulp of scale) between the CPU and CUDA context routes; `fusedTrack((LumpedRadSpec{Float32}...,), 0f0, ...)` returns six `Float64`s. The phase6d_track.jl comment records the CPU contextless path as "draws from a stateful RNG" by construction, so this is an acknowledged twin divergence (class 4, with class 11) rather than a new one; no warning is emitted on the CPU route. Hypothesis 3 (every route keyed by turn): every context route is; the contextless CPU kernel is keyed by nothing.
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U20_report.md:98:Mechanism: `track!(rep, ::LumpedRad, turns, policy::ResolvedCUDAExecutionPolicy)` (line 50-59) computes `blocks = min(cld(N, threads), 256)` and forwards to the backend-tag method, which builds its own `TrackingContext()` (offset 0) and launches `cuda_track_lumped_rad_kernel!` (line 12-22), whose body passes `index` as the particle id. Self-consistent as long as the context is the one it builds, but a divergence from the fused kernel (phase6d_track.jl:299-301) waiting for the day a sharded context reaches it; the same 256 cap sits on the four strong-beam sites (strong_beam_track.jl:598, 653, 694) while `_cuda_fused_occupancy_blocks` governs the fused launches. Reachable only through the deprecated single-element `track!(rep, elem, turns, CUDABackend)` and the four-argument policy form (the public keyword `track!` and every task take the context-taking method, which fuses the element), and the receipt names it (`:cuda_radiation_compatibility_launch`, `requested_blocks`), so this is loud, not silent. Brief classes 2 and 4.
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U20_report.md:206:- The deprecated backend-tag entry points (`track!(..., CUDABackend)`,
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U20_report.md:207:  `track!(..., CPUThreadsBackend)`) were read, not executed.
+docs/history/comprehensive_audit_2026_10_18_unit_reports/U30_report.md:86:Mechanism: Lines 8396-8399 compare `g1.x`, `g1.px` against the host context path; 8381-8382 compare x, px, pz between two device runs. A wrong component index or turn key in the y or z plane of the device wrapper (`track!(::LumpedRad, CUDABackend)`) would pass this testset. Measured today with the testset's own fixture: every coordinate agrees, max |gpu - host| = 4.3e-19 (x), 8.7e-19 (px), 3.3e-19 (y), 2.2e-19 (py), 6.5e-19 (z), 4.3e-19 (pz) on 1e-3-scale motion, and every coordinate is bitwise reproducible between two device runs. So a coverage gap with no present divergence (defect classes 4 and 13).

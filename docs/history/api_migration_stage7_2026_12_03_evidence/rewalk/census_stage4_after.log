@@ -1,0 +1,1279 @@
+CENSUS4 files: 963 calls: 1224
+COUNT Beam                    docs          NONE                  5
+COUNT Beam                    docs          REFERENCE             1
+COUNT Beam                    docs/history  FLAT                  1
+COUNT Beam                    docs/history  FLAT+npart            84
+COUNT Beam                    docs/history  NONE                  30
+COUNT Beam                    docs/history  REFERENCE+npart       32
+COUNT Beam                    docs/history  SPLAT                 1
+COUNT Beam                    examples      REFERENCE             2
+COUNT Beam                    examples      REFERENCE+npart       4
+COUNT Beam                    profiling     FLAT+npart            9
+COUNT Beam                    profiling     REFERENCE+npart       3
+COUNT Beam                    src           FLAT+npart            6
+COUNT Beam                    src           NONE                  11
+COUNT Beam                    src           SPLAT                 14
+COUNT Beam                    test          FLAT                  14
+COUNT Beam                    test          FLAT+npart            120
+COUNT Beam                    test          NONE                  127
+COUNT Beam                    test          NONE+npart            37
+COUNT Beam                    test          REFERENCE             16
+COUNT Beam                    test          REFERENCE+npart       36
+COUNT Beam                    test          SPLAT                 23
+COUNT Beam                    validation    FLAT+npart            38
+COUNT Beam                    validation    NONE                  4
+COUNT Beam                    validation    REFERENCE+npart       5
+COUNT BeamParams              src           FULL                  1
+COUNT BeamParams              test          FULL                  1
+COUNT BeamParams              test          PARTIAL               3
+COUNT BeamParams              test          POSITIONAL5           1
+COUNT BeamParams              test          ZERO                  1
+COUNT BeamParams{T}           docs/history  FULL                  30
+COUNT BeamParams{T}           docs/history  PARTIAL               1
+COUNT BeamParams{T}           src           FULL                  2
+COUNT BeamParams{T}           src           POSITIONAL5           3
+COUNT BeamParams{T}           test          FULL                  1
+COUNT BeamParams{T}           test          PARTIAL               2
+COUNT BeamParams{T}           test          POSITIONAL5           11
+COUNT Beam{...}(positional)   docs/history  POSITIONAL(npos=2)    46
+COUNT Beam{...}(positional)   docs/history  POSITIONAL(npos=4)    2
+COUNT Beam{...}(positional)   docs/history  POSITIONAL(npos=5)    1
+COUNT Beam{...}(positional)   src           POSITIONAL(npos=8)    2
+COUNT Beam{...}(positional)   test          POSITIONAL(npos=2)    1
+COUNT Beam{...}(positional)   test          POSITIONAL(npos=6)    1
+COUNT Lattice                 docs          NO-REFERENCE          4
+COUNT Lattice                 docs          REFERENCE             1
+COUNT Lattice                 docs/history  NO-REFERENCE          34
+COUNT Lattice                 docs/history  REFERENCE             54
+COUNT Lattice                 examples      NO-REFERENCE          5
+COUNT Lattice                 profiling     NO-REFERENCE          1
+COUNT Lattice                 profiling     REFERENCE             1
+COUNT Lattice                 src           NO-REFERENCE          9
+COUNT Lattice                 src           SPLAT                 1
+COUNT Lattice                 test          NO-REFERENCE          370
+COUNT Lattice                 test          REFERENCE             9
+COUNT Lattice                 validation    SPLAT                 2
+ROW Beam	NONE	docs/design/beam_initialization.md:2 (block 1)	Beam(10000, policy, Float64; distribution = :gaussian, beta = beta, emit = emit)
+ROW Beam	NONE	docs/design/beam_initialization.md:5 (block 1)	Beam(10000, policy, Float64; distribution = :uniform, lower = lo, upper = hi, rng_id = 17)
+ROW Beam	NONE	docs/design/beam_initialization.md:9 (block 1)	Beam(policy, Float64; distribution = :grid, lower = lo, upper = hi, grid_size = (5, 3, 5, 3, 1, 1))
+ROW Beam	NONE	docs/design/beam_initialization.md:11 (block 1)	Beam(policy, Float64; distribution = :grid, lower = lo, upper = hi, grid_step = (dx, dpx, dy, dpy, 0, 0))
+ROW Beam	NONE	docs/history/api_migration_stage7_2026_12_03_evidence/sigma/sigma_census_prelude.jl:60	Beam(8, CPUThreadsBackend; beta = (0.5, 0.25, 2.0), sigma = (0.0001, 2.0e-5, 0.01))
+ROW Beam	NONE	docs/history/api_migration_stage7_2026_12_03_evidence/sigma/sigma_census_prelude.jl:61	Beam(8, CPUThreadsBackend; optics = LinearOptics(; beta = (0.8, 0.072, 90.0)), sigma = (9.5e-5, 8.5e-6, 0.06))
+ROW Beam	NONE	docs/history/api_migration_stage7_2026_12_03_evidence/sigma/sigma_census_prelude.jl:62	Beam(8, CPUThreadsBackend, Float32; sigma = (0.0001, 2.0e-5, 0.01))
+ROW Beam	FLAT(E0,charge,mc2)+npart	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:66	Beam(8, CPUThreadsBackend; charge = 1.0, mc2 = Octopus.PMASS_EV, E0 = 2.75e11, npart = 1.0e10)
+ROW Beam	FLAT(E0,charge)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:67	Beam(8, CPUThreadsBackend; charge = 1.0, E0 = 2.75e11)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/ab_probe.jl:12	Beam(Phase6DRep(coords(n, s)...), CPUThreadsBackend; reference = ref, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:10	Beam(Phase6DRep(map(CU.CuArray, coords(n, s))...), CUDABackend; reference = ref, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:35	Beam(Phase6DRep(map((a->begin #= docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:35 =# view(a, 1:2048) end), coordinate_
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:36	Beam(Phase6DRep(map((a->begin #= docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:36 =# view(a, 2049:4096) end), coordina
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/measure_shared_observer.jl:7	Beam(Phase6DRep(coords(n, s)...), CPUThreadsBackend; reference = ref, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/slope_probe.jl:7	Beam(Phase6DRep(coords(n, s)...), CPUThreadsBackend; reference = ref, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage6/perf6.jl:24	Beam(n, CPU, Float64; reference = ReferenceParticle(:proton; E0 = E0_0), npart = 1.0e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 61099)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage6/probe_e3.jl:8	Beam(16, cpu, Float64; reference = ReferenceParticle(:proton; E0 = 2.5e9), npart = 1.0e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 61001)
+ROW Beam	REFERENCE+npart	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage6/probe_e3.jl:30	Beam(32, cpu, Float64; reference = ReferenceParticle(:proton; E0 = 2.5e9), npart = 1.0e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 61072)
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:173	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:140	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/1e20d22f67f4b1b8dd4c08b0082a8faa62933c6416042ed10ec53f7ba600bea2.jl:20	Beam(17, CPU, T; reference = REF1, npart = 1.0e10, sigma = (0.001, 0.0005, 0.01), rng_id = 88101)
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/1e20d22f67f4b1b8dd4c08b0082a8faa62933c6416042ed10ec53f7ba600bea2.jl:20	Beam(23, CPU, T; reference = REF2, npart = 2.0e10, sigma = (0.001, 0.0007, 0.02), rng_id = 88102)
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/31529ea8b87551fe59f94477c341b849b9de8d49308fd775157488055a98a2ed.jl:43	Beam(NM, EXECUTION, T; reference = REF, npart = 6.881e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 87100)
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/46180033a4324b4a4f051140de5c8aa8b9daeda2de8c216f8e777f0c74391f60.jl:41	Beam(NM, EXECUTION, T; reference = REF, npart = 6.881e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 87100)
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:140	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:135	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:135	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:140	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:174	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:135	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:132	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:135	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:135	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:140	Beam(n, POLICY, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	docs/history/audit_api_reference_and_task_design_2026_11_30.md:10 (block 2)	Beam(16, policy; reference = ref, npart = 1.0e10, sigma = (0.001, 0.001, 0.01), rng_id = 9876543)
+ROW Beam	NONE	docs/history/audit_beam_initialization_2026_10_29.md:5 (block 1)	Beam(16, MultiProcessExecutionPolicy(ranks = 2); distribution = :uniform, lower = ntuple((_->begin #= none:6 =# 0.0 end), 6), upper = ntuple((_->begin
+ROW Beam	SPLAT	docs/history/audit_beam_initialization_2026_10_29.md:6 (block 2)	Beam(257, CPUThreadsExecutionPolicy(), T; rng_id = if variant === :explicit 0 else 901 end, opts...)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/beam_stats.jl:12	Beam(N, CPUThreadsBackend, Float64; beta = (2.0, 3.0, 4.0), alpha = (1.5, -0.8, 0.3), sigma = (0.001, 0.002, 0.005), initial_offset = (0.001, 0.0002, 
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/beam_stats.jl:121	Beam(1, CPUThreadsBackend, Float64; sigma = (0.001, 0.001, 0.001))
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:157	Beam(6000, backend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:160	Beam(6000, backend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:194	Beam(4000, backend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:197	Beam(4000, backend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:385	Beam(4000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.01), cutoff = 5.0, rng_id = 1, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:389	Beam(4000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.01), cutoff = 5.0, rng_id = 2, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:522	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:526	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/device_ir.jl:20	Beam(N, CPUThreadsBackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 7)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/device_ir.jl:21	Beam(N, CUDABackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 7)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/device_ir.jl:44	Beam(1024, CUDABackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 9)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/device_ir.jl:59	Beam(1024, CUDABackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 11)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/device_ir.jl:60	Beam(1024, CPUThreadsBackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 11)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/fingerprint.jl:103	Beam(4096, CPUThreadsBackend; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), rng_id = 7)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/misc_checks.jl:9	Beam(4, CPUThreadsExecutionPolicy(), Rational{Int})
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/misc_checks.jl:10	Beam(4, CPUThreadsBackend, Rational{Int})
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/misc_checks.jl:83	Beam(1000, CPUThreadsBackend, Float64; sigma = (1.0, 1.0, 1.0), rng_id = 3)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/misc_checks.jl:86	Beam(1000, CPUThreadsBackend, Float64; sigma = (1.0, 1.0, 1.0), rng_id = 3)
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p13_repro.jl:6	Beam(60000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p13_repro.jl:9	Beam(60000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p15_f32routes.jl:6	Beam(4000, backend, ET; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.0, mc2
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p15_f32routes.jl:9	Beam(4000, backend, ET; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p1_parity.jl:30	Beam(n, CPU, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (sigx, sigy, sigz), cutoff = cutoff, rng_id = rngid, charge = q, mc
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p1_walkers.jl:76	Beam(Phase6DRep(zeros(4), zeros(4), zeros(4), zeros(4), zeros(4), zeros(4)))
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_kickbreakdown.jl:19	Beam(n, CPU, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (sigx, sigy, sigz), cutoff = cutoff, rng_id = rngid, charge = q, mc
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_dead_and_coupled.jl:22	Beam(n, CPU, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (sigx, sigy, sigz), cutoff = cutoff, rng_id = rngid, charge = q, mc
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_e2e.jl:7	Beam(200003, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_e2e.jl:11	Beam(200003, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p5_threads512.jl:7	Beam(n, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p5_threads512.jl:11	Beam(n, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0, mc
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_pickernel.jl:6	Beam(n, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_pickernel.jl:9	Beam(n, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0, mc
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_kick_parity.jl:8	Beam(6000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.0
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_kick_parity.jl:11	Beam(6000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0,
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_routes.jl:20	Beam(n, CPU, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (sigx, sigy, sigz), cutoff = 5.0, rng_id = rngid, charge = q, mc2 =
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:18	Beam(n, CPU, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (sigx, sigy, sigz), cutoff = 5.0, rng_id = rngid, charge = q, mc2 =
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_routes.jl:8	Beam(6000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, charge = -1.0
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_routes.jl:11	Beam(6000, backend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, charge = 1.0,
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe6_node_dropped_physical.jl:19	Beam(NPART, policy, Float64; beta = ele.beta, alpha = ele.alpha, sigma = ele.sigma, cutoff = ele.cutoff, rng_id = 1, charge = ele.charge, mc2 = ele.ma
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe6_node_dropped_physical.jl:19	Beam(NPART, policy, Float64; beta = pro.beta, alpha = pro.alpha, sigma = pro.sigma, cutoff = pro.cutoff, rng_id = 2, charge = pro.charge, mc2 = pro.ma
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe7_control_and_alloc.jl:32	Beam(NPART, policy, Float64; beta = ele.beta, alpha = ele.alpha, sigma = ele.sigma, cutoff = ele.cutoff, rng_id = 1, charge = ele.charge, mc2 = ele.ma
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe7_control_and_alloc.jl:32	Beam(NPART, policy, Float64; beta = pro.beta, alpha = pro.alpha, sigma = pro.sigma, cutoff = pro.cutoff, rng_id = 2, charge = pro.charge, mc2 = pro.ma
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_env.jl:4	Beam(1000, CUDABackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lum.jl:10	Beam(N, CPUThreadsBackend, T; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lum.jl:14	Beam(N, CPUThreadsBackend, T; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lumtol.jl:5	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lumtol.jl:8	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:7	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:10	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:43	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:46	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:78	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:81	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:105	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 1, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_margins.jl:108	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, rng_id = 2, cha
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_nodeZ.jl:9	Beam(N, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_nodeZ.jl:13	Beam(N, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_node_detail_gate.jl:5	Beam(n, backend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = sig, cutoff = 5.0, rng_id = rng_id, charge = -1.0, mc2 = O.EMAS
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_quadratic.jl:11	Beam(N, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_quadratic.jl:15	Beam(N, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_routes.jl:6	Beam(n, backend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = sig, cutoff = 5.0, rng_id = rng_id, charge = -1.0, mc2 = O.EMAS
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_sink.jl:7	Beam(n, backend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = sig, cutoff = 5.0, rng_id = rng_id, charge = -1.0, mc2 = O.EMAS
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/region_1_2217.jl:1985	Beam(256, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 1.0e-5, 0.01), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/region_1_2217.jl:2041	Beam(64, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 1.0e-5, 0.01), cutoff = 5.0, rng_id = 1
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/seam_aperture_ss.jl:21	Beam(4000, CPUThreadsBackend; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), rng_id = 11)
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/seam_aperture_ss2.jl:17	Beam(4000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), rng_id = id, charge = -1.0,
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/stream_namespace.jl:11	Beam(N, CPUThreadsBackend, Float64; sigma = (1.0, 1.0, 1.0), rng_id = 1)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/stream_namespace.jl:34	Beam(1000, CPUThreadsBackend, Float64; sigma = (1.0, 1.0, 1.0), rng_id = 1)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/stream_namespace.jl:55	Beam(100, CPUThreadsBackend, Float64; sigma = (1.0, 1.0, 1.0))
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_dropped.jl:11	Beam(3000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_dropped.jl:14	Beam(3000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_gpic_coupled_cuda.jl:9	Beam(8000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge = -1
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_gpic_coupled_cuda.jl:12	Beam(8000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_greenalign.jl:60	Beam(2000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_greenalign.jl:63	Beam(2000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_greencache_slicepair.jl:17	Beam(6000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge = -1
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_greencache_slicepair.jl:20	Beam(6000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_lattice.jl:31	Beam(3000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_lattice.jl:34	Beam(3000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, c
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_lattice.jl:63	Beam(3000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge = -1
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_lattice.jl:66	Beam(3000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_pic_parity_routes.jl:18	Beam(5000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id = 1, charge = -1
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_pic_parity_routes.jl:21	Beam(5000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2, charge = 1.0, m
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_pic_timing.jl:9	Beam(4000, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_i
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/ts_pic_timing.jl:12	Beam(4000, CUDAExecutionPolicy(), Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1310	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1367	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1749	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:2084	Beam(0, CPUThreadsBackend)
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:194	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:251	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:633	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:968	Beam(0, CPUThreadsBackend)
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p10_threads.jl:7	Beam(n, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rn
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p12_partial.jl:5	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p1_static.jl:56	Beam(8, CPUThreadsExecutionPolicy(threads = 1), Float64; rng_id = 1)
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p1_static.jl:57	Beam(8, CPUThreadsExecutionPolicy(threads = 1), Float64; rng_id = 2)
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p2_behavior.jl:6	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p3_ordering.jl:6	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p4_schedule.jl:6	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p6_price.jl:6	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2,r0)+npart	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u5_p7_price2.jl:5	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	NONE	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/verify_u14_2.jl:10	Beam(8, CPUThreadsBackend; beta = (1.0, 1.0, 1.0), alpha = (0.0, 0.0, 0.0), sigma = (0.001, 0.001, 0.001), rng_id = 1)
+ROW Beam	NONE	docs/history/linear_optics_2026_11_21_baseline.jl:40	Beam(2000, pol, Float64; beta = β, alpha = α, sigma = (0.0001, 1.0e-5, 0.01), coupling = C, mode = XY_MODEA, eta = η, zeta = ζ, rng_id = 5)
+ROW Beam	NONE	docs/history/linear_optics_2026_11_21_baseline.jl:42	Beam(2000, pol, Float64; beta = β, alpha = α, sigma = (0.0001, 1.0e-5, 0.01), coupling = C, mode = XY_MODEB, rng_id = 6)
+ROW Beam	NONE	docs/history/linear_optics_2026_11_21_baseline.jl:44	Beam(pol, Float64; distribution = :grid, lower = (-0.0001, 0.0, -1.0e-5, 0.0, 0.0, 0.0), upper = (0.0001, 0.0, 1.0e-5, 0.0, 0.0, 0.0), grid_size = (5,
+ROW Beam	NONE	docs/history/linear_optics_2026_11_21_baseline.jl:49	Beam(2000, gp, Float64; beta = β, alpha = α, sigma = (0.0001, 1.0e-5, 0.01), coupling = C, mode = XY_MODEA, eta = η, zeta = ζ, rng_id = 5)
+ROW Beam	NONE	docs/public_api.md:3 (block 7)	Beam(N, policy; optics = ip, emit = (1.128e-8, 1.0e-9, 3.96e-5))
+ROW Beam	REFERENCE	docs/public_api.md:17 (block 30)	Beam(N, policy; reference = (loaded.data[:design_references])[:RING], optics = loaded.data[:ip_optics], loaded.data[:weak_beam]..., rng_id = 1)
+ROW Beam	REFERENCE+npart	examples/crab_cavity_noise.jl:440	Beam(n_macro, policy, Float64; optics = ip_point, emit = emit, cutoff = wb.cutoff, rng_id = 1, reference = wb_ref, npart = wb.n_particle, initial_offs
+ROW Beam	REFERENCE	examples/machine_description.jl:146	Beam(config.n_macro, policy; reference = (run_model.data[:design_references])[:HSR], optics = run_model.data[:ip_optics], run_model.data[:weak_beam]..
+ROW Beam	REFERENCE+npart	examples/strong_strong_tracking.jl:284	Beam(config.n_macro_ele, policy, Float64; optics = ele_ip, emit = ele.emit, cutoff = ele.cutoff, rng_id = 1, reference = ele_ref, npart = ele.n_partic
+ROW Beam	REFERENCE+npart	examples/strong_strong_tracking.jl:288	Beam(config.n_macro_pro, policy, Float64; optics = pro_ip, emit = pro.emit, cutoff = pro.cutoff, rng_id = 2, reference = pro_ref, npart = pro.n_partic
+ROW Beam	REFERENCE	examples/weak_strong_machine_description.jl:247	Beam(config.n_macro, policy, Float64; optics = HSRMachine.ip_point, reference = HSRMachine.reference, wb..., rng_id = config.beam_rng_id)
+ROW Beam	REFERENCE+npart	examples/weak_strong_tracking.jl:252	Beam(n_macro, policy, Float64; optics = ip_point, emit = emit, cutoff = wb.cutoff, rng_id = 1, reference = wb_ref, npart = wb.n_particle, initial_offs
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/benchmark_collide_cpu.jl:131	Beam(N_ELE, policy, Float64; beta = ELE.beta, alpha = ELE.alpha, sigma = ELE.sigma, cutoff = ELE.cutoff, rng_id = 1, charge = ELE.charge, mc2 = ELE.ma
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/benchmark_collide_cpu.jl:134	Beam(N_PRO, policy, Float64; beta = PRO.beta, alpha = PRO.alpha, sigma = PRO.sigma, cutoff = PRO.cutoff, rng_id = 2, charge = PRO.charge, mc2 = PRO.ma
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/benchmark_strong_strong_pic.jl:189	Beam(N_MACRO, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/benchmark_strong_strong_pic.jl:193	Beam(N_MACRO, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/benchmark_track_cpu.jl:117	Beam(N_MACRO, policy, Float64; beta = (wb.beta_x, wb.beta_y, beta_z), alpha = wb.alpha, emit = emit, cutoff = wb.cutoff, rng_id = 1, charge = wb.charg
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/cuda_device_profile.jl:290	Beam(n_macro_ele, policy, Float64; beta = ele.beta, alpha = ele.alpha, emit = ele.sigma .^ 2 ./ ele.beta, cutoff = ele.cutoff, rng_id = 1, charge = el
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/cuda_device_profile.jl:302	Beam(n_macro_pro, policy, Float64; beta = pro.beta, alpha = pro.alpha, emit = pro.sigma .^ 2 ./ pro.beta, cutoff = pro.cutoff, rng_id = 2, charge = pr
+ROW Beam	REFERENCE+npart	profiling/machine_description_parity.jl:332	Beam(N_MACRO, policy, Float64; optics = SS_ELE.ip, sigma = ele.sigma, cutoff = ele.cutoff, rng_id = 1, reference = SS_ELE.ref, npart = ele.n_particle)
+ROW Beam	REFERENCE+npart	profiling/machine_description_parity.jl:334	Beam(N_MACRO, policy, Float64; optics = SS_PRO.ip, sigma = pro.sigma, cutoff = pro.cutoff, rng_id = 2, reference = SS_PRO.ref, npart = pro.n_particle)
+ROW Beam	REFERENCE+npart	profiling/machine_description_parity.jl:425	Beam(N_MACRO, policy, Float64; optics = WS_P.ip, emit = WS_P.emit, cutoff = wb.cutoff, rng_id = 1, reference = WS_P.ref, npart = wb.n_particle, initia
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/mpi_collide_prototype.jl:125	Beam(N_ELE, policy, Float64; beta = ELE.beta, alpha = ELE.alpha, sigma = ELE.sigma, cutoff = ELE.cutoff, rng_id = 1, charge = ELE.charge, mc2 = ELE.ma
+ROW Beam	FLAT(E0,charge,mc2)+npart	profiling/mpi_collide_prototype.jl:128	Beam(N_PRO, policy, Float64; beta = PRO.beta, alpha = PRO.alpha, sigma = PRO.sigma, cutoff = PRO.cutoff, rng_id = 2, charge = PRO.charge, mc2 = PRO.ma
+ROW Beam	SPLAT	src/beam/Beam.jl:785	Beam(rep::Phase6DRep, backend::Type{BTAG}; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:818	Beam(rep::Phase6DRep, policy::AbstractExecutionPolicy; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:818	Beam(rep, backend_type(policy); kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:820	Beam(rep::Phase6DRep, ::MultiProcessExecutionPolicy; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:847	Beam(N::Integer, policy::AbstractExecutionPolicy, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1042	Beam(N, backend_type(policy), RT; execution_policy = policy, kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1045	Beam(N::Integer, policy::MultiProcessExecutionPolicy, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1068	Beam(N, backend_type(policy), RT; execution_policy = policy, kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1097	Beam(N::Integer, backend::Type{BTAG}, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1102	Beam(policy::AbstractExecutionPolicy, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1132	Beam(backend_type(policy), RT; execution_policy = policy, kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1135	Beam(policy::MultiProcessExecutionPolicy, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1137	Beam(backend_type(policy), RT; execution_policy = policy, kwargs...)
+ROW Beam	SPLAT	src/beam/Beam.jl:1140	Beam(backend::Type{BTAG}, FloatT::Type{RT} = Float64; kwargs...)
+ROW Beam	NONE	src/contracts/Contracts.jl:1045	Beam(4, CPUThreadsExecutionPolicy(threads = 1), Float64; typo_option = 1)
+ROW Beam	NONE	src/contracts/Contracts.jl:1117	Beam(16, cpu, Float64; rng_id = 105)
+ROW Beam	NONE	src/contracts/Contracts.jl:1118	Beam(16, cpu, Float64; rng_id = 106)
+ROW Beam	NONE	src/contracts/Contracts.jl:1253	Beam(16, CPUThreadsExecutionPolicy(threads = first(worker_sweep)), Float64; rng_id = 101)
+ROW Beam	NONE	src/contracts/Contracts.jl:1255	Beam(16, CPUThreadsExecutionPolicy(threads = first(worker_sweep)), Float64; rng_id = 102)
+ROW Beam	NONE	src/contracts/Contracts.jl:1289	Beam(16, CPUThreadsExecutionPolicy(threads = first(worker_sweep)), Float64; rng_id = 103)
+ROW Beam	NONE	src/contracts/Contracts.jl:1291	Beam(16, CPUThreadsExecutionPolicy(threads = first(worker_sweep)), Float64; rng_id = 104)
+ROW Beam	NONE	src/contracts/Contracts.jl:1322	Beam(16, kbb_policy, Float64; rng_id = 107)
+ROW Beam	NONE	src/contracts/Contracts.jl:1323	Beam(16, kbb_policy, Float64; rng_id = 108)
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:2090	Beam(n, builder, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 0.007
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:2094	Beam(n, builder, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 0.06 / 0.00
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:2972	Beam(contract.n_particles, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:2976	Beam(contract.n_particles, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:3140	Beam(contract.n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = sigma .^ 2 ./ beta, cutoff = 5.0, rng_id = 1, charge = -1.0, mc2 
+ROW Beam	FLAT(E0,charge,mc2)+npart	src/contracts/Contracts.jl:3144	Beam(contract.n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = sigma .^ 2 ./ beta, cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 =
+ROW Beam	NONE	src/tasks/strongstrong/interface.jl:2003	Beam(4, CPUThreadsBackend; rng = MersenneTwister(0))
+ROW Beam	NONE	src/tasks/strongstrong/interface.jl:2029	Beam(CPUThreadsBackend; lower = ntuple((_->begin #= src/tasks/strongstrong/interface.jl:2029 =# 0.0 end), 6), upper = ntuple((_->begin #= src/tasks/st
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/examples/crab_cavity_noise.jl:824	Beam(n_macro, policy, Float64; beta = (wb.beta_x, wb.beta_y, beta_z), alpha = wb.alpha, emit = emit, cutoff = wb.cutoff, rng_id = 1, charge = wb.charg
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/examples/strong_strong_tracking.jl:581	Beam(n_macro_ele, policy, Float64; beta = ele.beta, alpha = ele.alpha, emit = ele.emit, cutoff = ele.cutoff, rng_id = 1, charge = ele.charge, mc2 = el
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/examples/strong_strong_tracking.jl:593	Beam(n_macro_pro, policy, Float64; beta = pro.beta, alpha = pro.alpha, emit = pro.emit, cutoff = pro.cutoff, rng_id = 2, charge = pro.charge, mc2 = pr
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/examples/weak_strong_tracking.jl:401	Beam(n_macro, policy, Float64; beta = (wb.beta_x, wb.beta_y, beta_z), alpha = wb.alpha, emit = emit, cutoff = wb.cutoff, rng_id = 1, charge = wb.charg
+ROW Beam	NONE+npart	test/mpi_seam_check.jl:291	Beam(257, backend, T; distribution = :uniform, lower = lower, upper = upper, rng_id = rid, npart = 7.0e10)
+ROW Beam	NONE	test/mpi_seam_check.jl:294	Beam(backend, T; lower = lower, upper = upper, grid_size = counts)
+ROW Beam	NONE	test/mpi_seam_check.jl:296	Beam(backend, T; lower = lower, upper = upper, grid_step = spacing)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:286	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:519	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:1339	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:1454	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:1565	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:1902	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:2399	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:2572	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/artifact_observers.jl:2907	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	NONE	test/suite/beam_reference.jl:23	Beam(rep, CPUThreadsBackend)
+ROW Beam	NONE+npart	test/suite/beam_reference.jl:26	Beam(rep, CPUThreadsBackend; npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:30	Beam(rep, CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/beam_reference.jl:31	Beam(rep, CPUThreadsBackend; charge = 1, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:36	Beam(_br_rep(8; T = Float32), CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/beam_reference.jl:39	Beam(_br_rep(16), CPUThreadsExecutionPolicy(threads = 1); npart = 16)
+ROW Beam	NONE	test/suite/beam_reference.jl:45	Beam(rep, CPUThreadsBackend; sigma = (1.0, 1.0, 1.0), rng_id = 5)
+ROW Beam	FLAT(r0)	test/suite/beam_reference.jl:48	Beam(rep, CPUThreadsBackend; r0 = 1.0)
+ROW Beam	REFERENCE	test/suite/beam_reference.jl:50	Beam(rep, CPUThreadsBackend; reference = ReferenceParticle(:proton; E0 = 2.75e11), E0 = 1.0)
+ROW Beam	NONE	test/suite/beam_reference.jl:51	Beam(rep, MultiProcessExecutionPolicy(threads = 1, ranks = 2))
+ROW Beam	NONE	test/suite/beam_reference.jl:53	Beam(rep, Octopus.CUDABackend)
+ROW Beam	NONE	test/suite/beam_reference.jl:57	Beam(grep, CPUThreadsBackend)
+ROW Beam	NONE+npart	test/suite/beam_reference.jl:59	Beam(grep, Octopus.CUDABackend; npart = 8)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:67	Beam(64, CPUThreadsBackend; rng_id = rid, reference = ref, npart = 1.7e11)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:73	Beam(64, CPUThreadsBackend; rng_id = rid, charge = -1, mc2 = EMASS_EV, E0 = 1.0e10)
+ROW Beam	NONE+npart	test/suite/beam_reference.jl:109	Beam(_br_rep(8), CPUThreadsBackend; npart = 8)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:129	Beam(_br_rep(8), CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:143	Beam(_br_rep(8), CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:144	Beam(_br_rep(8; T = Float32), CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	NONE	test/suite/beam_reference.jl:145	Beam(_br_rep(8; T = Float32), CPUThreadsBackend)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/beam_reference.jl:165	Beam(16, CPUThreadsBackend; rng_id = rid, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:166	Beam(16, CPUThreadsBackend; rng_id = rid, reference = ref, npart = 1.0e11)
+ROW Beam	NONE	test/suite/beam_reference.jl:167	Beam(16, CPUThreadsBackend; rng_id = rid)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:175	Beam(8, CPUThreadsBackend; distribution = :uniform, lower, upper, rng_id = rid, charge = -1, mc2 = EMASS_EV, E0 = 1.0e10)
+ROW Beam	REFERENCE	test/suite/beam_reference.jl:176	Beam(CPUThreadsBackend; lower, upper, grid_size = (2, 1, 1, 1, 1, 1), reference = ref)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:177	Beam(_br_rep(8), CPUThreadsBackend; charge = -1, mc2 = EMASS_EV, E0 = 1.0e10)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:196	Beam(16, CPUThreadsBackend; kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:197	Beam(8, CPUThreadsBackend; distribution = :uniform, lower, upper, kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:198	Beam(CPUThreadsBackend; lower, upper, grid_size = (2, 1, 1, 1, 1, 1), kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:199	Beam(_br_rep(8), CPUThreadsBackend; kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:207	Beam(16, CPUThreadsBackend; kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:215	Beam(16, CPUThreadsBackend; rng_id = rid, kw...)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:216	Beam(16, _BRCountingPolicy(activations); kw...)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:219	Beam(16, _BRCountingPolicy(activations); charge = 1.0, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:220	Beam(16, CPUThreadsBackend; rng_id = rid, charge = 1.0, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	SPLAT	test/suite/beam_reference.jl:233	Beam(64, cpu; rng_id = id, beta = (0.5, 0.5, 10.0), alpha = (0.0, 0.0, 0.0), emit = (2.0e-8, 2.0e-8, 1.0e-5), cutoff = 5.0, kw...)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:271	Beam(_br_rep(64; T = Float32), CPUThreadsBackend; reference = ref_p, npart = 6.881e10)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:272	Beam(_br_rep(64; T = Float32, shift = 0.5), CPUThreadsBackend; reference = ref_e, npart = 1.7203e11)
+ROW Beam	REFERENCE+npart	test/suite/beam_reference.jl:297	Beam(_br_rep(8; T), CPUThreadsBackend; reference = ref, npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/beam_reference.jl:297	Beam(_br_rep(8; T), CPUThreadsBackend; charge = 1, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	NONE	test/suite/beam_reference.jl:297	Beam(_br_rep(8; T), CPUThreadsBackend)
+ROW Beam	NONE	test/suite/emittance_interface.jl:86	Beam(1000, CPUThreadsBackend, T; beta = _EI_BETA, alpha = _EI_ALPHA, sigma = _EI_SIGMA, rng_id = _EI_ID0 + if T === Float64 1 else 2 end)
+ROW Beam	NONE	test/suite/emittance_interface.jl:86	Beam(1000, CPUThreadsBackend, T; beta = (2.0, 3.0, 5.0), alpha = (0.1, 0.2, 0.0), rng_id = _EI_ID0 + if T === Float64 3 else 4 end)
+ROW Beam	NONE	test/suite/emittance_interface.jl:86	Beam(1000, CPUThreadsBackend, T; beta = _EI_BETA, emit = _EI_EMIT, rng_id = _EI_ID0 + 7)
+ROW Beam	NONE	test/suite/emittance_interface.jl:202	Beam(n, CPUThreadsBackend, T; optics = o, emit = e, cutoff = Inf, rng_id = _EI_ID0 + 30 + 2 * form + (T === Float32))
+ROW Beam	NONE	test/suite/emittance_interface.jl:239	Beam(16, CPUThreadsBackend, T; beta = _EI_BETA, emit = em)
+ROW Beam	NONE	test/suite/emittance_interface.jl:247	Beam(16, CPUThreadsBackend, T; beta = _EI_BETA, emit = em, rng_id = rid)
+ROW Beam	NONE	test/suite/emittance_interface.jl:249	Beam(16, _EICountingPolicy(activations); beta = _EI_BETA, emit = em)
+ROW Beam	NONE	test/suite/emittance_interface.jl:252	Beam(16, _EICountingPolicy(activations); beta = _EI_BETA, emit = _EI_EMIT)
+ROW Beam	NONE	test/suite/emittance_interface.jl:254	Beam(16, CPUThreadsBackend; beta = _EI_BETA, emit = _EI_EMIT, rng_id = rid)
+ROW Beam	NONE	test/suite/emittance_interface.jl:257	Beam(1000, CPUThreadsBackend; beta = _EI_BETA, alpha = _EI_ALPHA, emit = (0.0, 1.0e-9, 4.0e-5))
+ROW Beam	NONE	test/suite/emittance_interface.jl:261	Beam(64, CPUThreadsBackend, T; beta = _EI_BETA, emit = em, rng_id = _EI_ID0 + 41)
+ROW Beam	NONE	test/suite/emittance_interface.jl:282	Beam(1000, CPUThreadsBackend, T; beta = _EI_BETA, alpha = _EI_ALPHA, rng_id = _EI_ID0 + 40)
+ROW Beam	NONE	test/suite/emittance_interface.jl:283	Beam(1000, CPUThreadsBackend, T; beta = _EI_BETA, alpha = _EI_ALPHA, emit = map((b->begin #= test/suite/emittance_interface.jl:284 =# 1 / T(b) end), _
+ROW Beam	NONE	test/suite/emittance_interface.jl:308	Beam(16, CPUThreadsBackend; sigma = _EI_SIGMA, emit = _EI_EMIT)
+ROW Beam	NONE	test/suite/emittance_interface.jl:309	Beam(16, CPUThreadsBackend; sigma = _EI_SIGMA, beta = (1.0, 2.0))
+ROW Beam	NONE	test/suite/emittance_interface.jl:310	Beam(16, CPUThreadsBackend; sigma = _EI_SIGMA, distribution = :uniform, lower = ntuple((_->begin #= test/suite/emittance_interface.jl:311 =# -1.0 end)
+ROW Beam	NONE	test/suite/emittance_interface.jl:315	Beam(16, CPUThreadsBackend; sigma = _EI_SIGMA, emit = _EI_EMIT)
+ROW Beam	SPLAT	test/suite/emittance_interface.jl:598	Beam(4096, CPUThreadsBackend, T; beta = _EI_BETA, alpha = _EI_ALPHA, cutoff = Inf, rng_id = _EI_ID0 + 60, kw...)
+ROW Beam	SPLAT	test/suite/emittance_interface.jl:600	Beam(4096, CUDABackend, T; beta = _EI_BETA, alpha = _EI_ALPHA, cutoff = Inf, rng_id = _EI_ID0 + 60, kw...)
+ROW Beam	NONE	test/suite/emittance_interface.jl:660	Beam(16, CPUThreadsBackend; beta = _EI_BETA, sigma = _EI_SIGMA)
+ROW Beam	NONE	test/suite/emittance_interface.jl:662	Beam(Phase6DRep(([0.001, 0.002] for _ = 1:6)...), CPUThreadsBackend)
+ROW Beam	NONE	test/suite/emittance_interface.jl:706	Beam(100000, CPUThreadsBackend; beta = (1.0, 1.0, 0.06 / 0.00066), emit = (1.0e-9, 1.0e-9, eps3), cutoff = Inf)
+ROW Beam	NONE	test/suite/legacy.jl:2576	Beam(300, CPUThreadsBackend, Float64; optics = opt, emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ opt.twiss.beta, rng_id = 1023)
+ROW Beam	SPLAT	test/suite/legacy.jl:2577	Beam(300, CPUThreadsBackend, Float64; sigma = (0.0001, 1.0e-5, 0.01), rng_id = 1023, flatkw...)
+ROW Beam	SPLAT	test/suite/legacy.jl:2583	Beam(10, CPUThreadsBackend; optics = LinearOptics(t1), sigma = (0.0001, 1.0e-5, 0.01), kw...)
+ROW Beam	NONE	test/suite/legacy.jl:2585	Beam(10, CPUThreadsBackend; optics = (β, α), sigma = (0.0001, 1.0e-5, 0.01))
+ROW Beam	NONE	test/suite/legacy.jl:2586	Beam(10, CPUThreadsBackend; distribution = :uniform, lower = ntuple((_->begin #= test/suite/legacy.jl:2586 =# -1.0 end), 6), upper = ntuple((_->begin 
+ROW Beam	NONE	test/suite/legacy.jl:2628	Beam(200000, CPUThreadsBackend, Float64; optics = o1, emit = em, rng_id = 1024, cutoff = Inf)
+ROW Beam	NONE	test/suite/legacy.jl:2651	Beam(10, CPUThreadsBackend; optics = LinearOptics(t1), sigma = (0.0001, 1.0e-5, 0.01), beta = (1.0, 1.0, 1.0))
+ROW Beam	NONE	test/suite/legacy.jl:2652	Beam(10, CPUThreadsBackend; optics = LinearOptics(t1), sigma = (0.0001, 1.0e-5, 0.01), mode = XY_MODEA)
+ROW Beam	NONE	test/suite/legacy.jl:2653	Beam(10, CPUThreadsBackend; optics = LinearOptics(t1), sigma = (0.0001, 1.0e-5, 0.01), coupling = (0.0, 0.0, 0.0, 0.0))
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:10466	Beam(400, policy, Float64; beta = (0.8, 0.072, 90.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), rng_id = 2061, charge = 1.0, mc2 = PMA
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:13730	Beam(1, policy, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (1.0e-40, 1.0e-40, 1.0e-40), cutoff = 5.0, rng_id = 1, charge = 1.
+ROW Beam	NONE	test/suite/legacy.jl:14805	Beam(8, cpu, Float32; rng_id = 4112)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:14811	Beam(64, cpu, T; charge = -1.0, mc2 = EMASS_EV, E0 = 1.0e10, npart = 1.7e11, rng_id = id)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:15357	Beam(64, cpu, T; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 1.0e-5, 0.01), cutoff = 5.0, charge = -1.0, mc2 = EMASS_EV, E0 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:17251	Beam(256, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:17306	Beam(64, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ (0.55, 0.056, 12.7
+ROW Beam	NONE	test/suite/legacy.jl:19140	Beam(4, second, Rational{Int})
+ROW Beam	NONE	test/suite/legacy.jl:19142	Beam(4, second, Rational{Int})
+ROW Beam	NONE	test/suite/legacy.jl:19153	Beam(4, CPUThreadsBackend, Float32)
+ROW Beam	NONE	test/suite/legacy.jl:19154	Beam(4, CPUThreadsExecutionPolicy(), Float32)
+ROW Beam	SPLAT	test/suite/legacy.jl:19168	Beam(2000, CPUThreadsBackend; beta = (1.0, 1.0, 1.0), rng_id = rid, kw...)
+ROW Beam	NONE	test/suite/legacy.jl:19173	Beam(16, CPUThreadsExecutionPolicy(); sigma = (0.001, 0.001, 0.001), emit = (1.0e-8, 1.0e-8, 1.0e-8))
+ROW Beam	SPLAT	test/suite/legacy.jl:19217	Beam(10, CPUThreadsBackend; kw...)
+ROW Beam	NONE	test/suite/legacy.jl:19225	Beam(10, second; rng_id = rid, beta = (1.0, 2.0))
+ROW Beam	NONE	test/suite/legacy.jl:19228	Beam(10, CPUThreadsBackend; rng_id = 1.5)
+ROW Beam	NONE	test/suite/legacy.jl:19231	Beam(0, CPUThreadsBackend)
+ROW Beam	NONE	test/suite/legacy.jl:19232	Beam(10, CPUThreadsBackend; bogus = 1)
+ROW Beam	NONE	test/suite/legacy.jl:19235	Beam(10, CPUThreadsBackend; rng_id = rid)
+ROW Beam	FLAT(E0,charge)	test/suite/legacy.jl:19266	Beam(8, CPUThreadsBackend; charge = -1.0, E0 = 1.0e10)
+ROW Beam	NONE	test/suite/legacy.jl:19269	Beam(8, CPUThreadsBackend)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:19303	Beam(256, CPUThreadsBackend; rng_id = rid, emit = (0.001, 0.001, 0.01) .^ 2, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:19305	Beam(256, CPUThreadsBackend; rng_id = rid, emit = (0.001, 0.001, 0.01) .^ 2, reference = ref, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:19312	Beam(256, CPUThreadsBackend; rng_id = rid, emit = (0.001, 0.001, 0.01) .^ 2, reference = other, npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/legacy.jl:19318	Beam(64, CPUThreadsBackend, Float32; rng_id = rid, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19319	Beam(64, CPUThreadsBackend, Float32; rng_id = rid, reference = ref)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19323	Beam(64, CPUThreadsExecutionPolicy(threads = 1); rng_id = rid, reference = ref)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/legacy.jl:19323	Beam(64, CPUThreadsBackend; rng_id = rid, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19327	Beam(CPUThreadsBackend; lower, upper, grid_size = (2, 2, 2, 2, 2, 2), reference = ref)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/legacy.jl:19329	Beam(CPUThreadsExecutionPolicy(threads = 1); lower, upper, grid_size = (2, 2, 2, 2, 2, 2), charge = 1, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19331	Beam(32, CPUThreadsBackend; distribution = :uniform, lower, upper, rng_id = rid2, reference = ref)
+ROW Beam	FLAT(E0,charge,mc2)	test/suite/legacy.jl:19331	Beam(32, CPUThreadsBackend; distribution = :uniform, lower, upper, rng_id = rid2, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19341	Beam(16, CPUThreadsBackend; reference = ref, kw...)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19345	Beam(16, CPUThreadsBackend; reference = (1.0, PMASS_EV, 2.75e11))
+ROW Beam	REFERENCE	test/suite/legacy.jl:19347	Beam(16, CPUThreadsBackend; reference = ref, bogus = 1)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19349	Beam(CPUThreadsBackend; lower, upper, grid_size = (2, 2, 2, 2, 2, 2), reference = ref, mc2 = PMASS_EV)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19354	Beam(16, CPUThreadsExecutionPolicy(threads = 1); rng_id = rid3, reference = ref, E0 = 1.0e9)
+ROW Beam	REFERENCE	test/suite/legacy.jl:19371	Beam(64, CPUThreadsExecutionPolicy(threads = 1); rng_id = rid, emit = (0.001, 0.001, 0.01) .^ 2, reference = ref)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:19377	Beam(256, CPUThreadsBackend; rng_id = rid2, charge = -1, mc2 = EMASS_EV, E0 = 1.0e10, npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:19378	Beam(256, CPUThreadsBackend; rng_id = rid2, npart = 1.0e11, reference = ReferenceParticle(; charge = -1, mc2 = EMASS_EV, E0 = 1.0e10))
+ROW Beam	NONE	test/suite/legacy.jl:19385	Beam(16, CPUThreadsBackend; rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19408	Beam(20000, backend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.3, -0.2, 0.4), emit = (2.0e-8, 1.3e-9, 3.6e-5), initial_offset = (1.0e-5, 0.0, -2
+ROW Beam	SPLAT	test/suite/legacy.jl:19433	Beam(n, CPUThreadsBackend, T; distribution = :uniform, lower = lower, upper = upper, kw...)
+ROW Beam	NONE	test/suite/legacy.jl:19468	Beam(n, CPUThreadsBackend, T; distribution = :uniform, lower = moved_lower, upper = upper, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19473	Beam(1, CPUThreadsBackend, T; distribution = :uniform, lower = lower, upper = upper, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19484	Beam(37, CPUThreadsBackend; distribution = :uniform, lower = lower, upper = upper, rng = stateful)
+ROW Beam	NONE	test/suite/legacy.jl:19486	Beam(37, CPUThreadsBackend; distribution = :uniform, lower = lower, upper = upper, rng = MersenneTwister(991))
+ROW Beam	NONE	test/suite/legacy.jl:19494	Beam(17, CPUThreadsBackend; distribution = :uniform, lower = lower, upper = upper, seed = 991, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19497	Beam(17, CPUThreadsBackend; distribution = :uniform, lower = lower, upper = upper, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19516	Beam(second, T; lower = lower, upper = upper, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19530	Beam(second, T; distribution = :grid, lower = collect(lower), upper = collect(upper), grid_step = collect(spacing))
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:19533	Beam(second, T; lower = lower, upper = upper, grid_size = counts, npart = 8.0e10, charge = -1, mc2 = EMASS_EV, E0 = 1.0e10)
+ROW Beam	NONE	test/suite/legacy.jl:19549	Beam(CPUThreadsBackend, T; lower = lo, upper = hi, grid_step = step)
+ROW Beam	NONE	test/suite/legacy.jl:19562	Beam(CPUThreadsBackend, T; lower = base, upper = adjacent, grid_size = (2, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19564	Beam(CPUThreadsBackend, T; lower = base, upper = adjacent, grid_size = (3, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19572	Beam(CPUThreadsBackend; lower = point, upper = point, grid_size = ones(Int, 6))
+ROW Beam	NONE	test/suite/legacy.jl:19573	Beam(CPUThreadsBackend; lower = point, upper = point, grid_step = zeros(6))
+ROW Beam	NONE	test/suite/legacy.jl:19577	Beam(11, CPUThreadsBackend; distribution = :uniform, lower = point, upper = point)
+ROW Beam	SPLAT	test/suite/legacy.jl:19586	Beam(8, policy; distribution = :uniform, lower = z6, upper = o6, rng_id = rid, kw...)
+ROW Beam	SPLAT	test/suite/legacy.jl:19587	Beam(policy; lower = z6, upper = o6, grid_size = counts, kw...)
+ROW Beam	NONE	test/suite/legacy.jl:19606	Beam(8, policy; distribution = :unknown)
+ROW Beam	NONE	test/suite/legacy.jl:19607	Beam(policy; distribution = :uniform, lower = z6, upper = o6, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19608	Beam(policy; distribution = :gaussian, lower = z6, upper = o6, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19609	Beam(64, policy; distribution = :grid, lower = z6, upper = o6, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19610	Beam(8, policy; distribution = :uniform, upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19611	Beam(8, policy; distribution = :uniform, lower = z6)
+ROW Beam	NONE	test/suite/legacy.jl:19612	Beam(8, policy; distribution = :uniform, lower = zeros(5), upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19613	Beam(policy; lower = z6, upper = ones(5), grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19614	Beam(8, policy; distribution = :uniform, lower = Base.setindex(z6, NaN, 1), upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19615	Beam(8, policy; distribution = :uniform, lower = z6, upper = Base.setindex(o6, Inf, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19616	Beam(8, policy; distribution = :uniform, lower = o6, upper = z6)
+ROW Beam	NONE	test/suite/legacy.jl:19617	Beam(8, policy; lower = z6)
+ROW Beam	NONE	test/suite/legacy.jl:19618	Beam(8, policy; upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19621	Beam(8, policy; grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19622	Beam(8, policy; grid_step = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19623	Beam(policy; lower = z6, upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19625	Beam(policy; lower = z6, upper = o6, grid_size = (2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19626	Beam(policy; lower = z6, upper = o6, grid_size = (true, 2, 2, 2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19627	Beam(policy; lower = z6, upper = o6, grid_size = (2.0, 2, 2, 2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19628	Beam(policy; lower = z6, upper = o6, grid_size = (0, 2, 2, 2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19629	Beam(policy; lower = z6, upper = o6, grid_size = (1, 2, 2, 2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19630	Beam(policy; lower = z6, upper = z6, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19631	Beam(policy; lower = z6, upper = o6, grid_step = (0.3, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19632	Beam(policy; lower = z6, upper = o6, grid_step = (0, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19633	Beam(policy; lower = z6, upper = o6, grid_step = (-1, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19634	Beam(policy; lower = z6, upper = o6, grid_step = (Inf, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19635	Beam(policy; lower = z6, upper = z6, grid_step = o6)
+ROW Beam	SPLAT	test/suite/legacy.jl:19659	Beam(8, policy, Float32; distribution = :uniform, lower = z6, upper = o6, rng_id = rid, kw...)
+ROW Beam	NONE	test/suite/legacy.jl:19666	Beam(8, missing_ranks; distribution = :gaussian, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19667	Beam(8, missing_ranks; distribution = :uniform, lower = z6, upper = o6, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19669	Beam(missing_ranks; lower = z6, upper = o6, grid_size = counts)
+ROW Beam	NONE	test/suite/legacy.jl:19674	Beam(policy, Float64; lower = z6, upper = o6, grid_size = (typemax(Int), 2, 2, 2, 2, 2))
+ROW Beam	NONE	test/suite/legacy.jl:19677	Beam(policy; lower = z6, upper = (1, 0, 0, 0, 0, 0), grid_size = (storage_overflow, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19679	Beam(8, policy, Float32; distribution = :uniform, lower = (1, 0, 0, 0, 0, 0), upper = (nextfloat(1.0), 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19681	Beam(8, policy, Float32; distribution = :uniform, lower = z6, upper = (1.0e100, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19683	Beam(8, policy; distribution = :uniform, lower = (-(floatmax(Float64)), 0, 0, 0, 0, 0), upper = (floatmax(Float64), 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19685	Beam(policy, Float32; lower = z6, upper = o6, grid_step = (1.0e-100, 1, 1, 1, 1, 1))
+ROW Beam	NONE	test/suite/legacy.jl:19688	Beam(8, second, T; distribution = :uniform, lower = z6, upper = o6)
+ROW Beam	NONE	test/suite/legacy.jl:19689	Beam(second, T; lower = z6, upper = o6, grid_size = counts)
+ROW Beam	SPLAT	test/suite/legacy.jl:19708	Beam(127, CPUThreadsBackend, T; kwargs...)
+ROW Beam	SPLAT	test/suite/legacy.jl:19709	Beam(127, CPUThreadsBackend, T; distribution = :gaussian, kwargs...)
+ROW Beam	NONE+npart	test/suite/legacy.jl:19712	Beam(127, second, T; distribution = distribution, lower = lower, upper = upper, rng_id = rid, npart = 1.0e10)
+ROW Beam	NONE+npart	test/suite/legacy.jl:19712	Beam(second, T; distribution = distribution, lower = lower, upper = upper, grid_size = counts, npart = 1.0e10)
+ROW Beam	NONE	test/suite/legacy.jl:19749	Beam(128, policy; distribution = distribution, lower = lower, upper = upper, rng_id = rid)
+ROW Beam	NONE	test/suite/legacy.jl:19749	Beam(policy; distribution = distribution, lower = lower, upper = upper, grid_size = (3, 2, 3, 2, 3, 2))
+ROW Beam	SPLAT	test/suite/legacy.jl:19814	Beam(args...; kwargs...)
+ROW Beam	NONE	test/suite/legacy.jl:19842	Beam(8, policy; distribution = :uniform, lower = lower, upper = upper, rng = :invalid)
+ROW Beam	NONE	test/suite/legacy.jl:19849	Beam(8, policy; distribution = :uniform, lower = lower, upper = upper, rng = MersenneTwister(31))
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20282	Beam(64, cpu; rng_id = rid, reference = ref, npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:20283	Beam(64, cpu; rng_id = rid, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11)
+ROW Beam	REFERENCE	test/suite/legacy.jl:20286	Beam(16, cpu; rng_id = rid, reference = ref)
+ROW Beam	NONE	test/suite/legacy.jl:20287	Beam(16, cpu; rng_id = rid)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20290	Beam(16, cpu; rng_id = rid, reference = ref, npart = 1.0e11, r0 = (RE * ME0) / PMASS_EV)
+ROW Beam	FLAT(E0,charge,mc2,r0)	test/suite/legacy.jl:20293	Beam(16, cpu; rng_id = rid, charge = 1, mc2 = PMASS_EV, E0 = 2.75e11, r0 = 1.0e-18)
+ROW Beam	FLAT(r0)	test/suite/legacy.jl:20294	Beam(cpu; lower = (-1.0, 0.0, 0.0, 0.0, 0.0, 0.0), upper = (1.0, 0.0, 0.0, 0.0, 0.0, 0.0), grid_size = (2, 1, 1, 1, 1, 1), r0 = 1.0)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20297	Beam(flat.rep, CPUThreadsBackend; reference = flat.reference, npart = flat.npart)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20301	Beam(16, cpu; rng_id = rid, reference = ReferenceParticle(:proton; E0 = #= test/suite/legacy.jl:20301 =# @knob_expr(md6_beam.E0)), npart = 1.0e11)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20302	Beam(16, cpu; rng_id = rid, reference = ref, npart = 1.0e11)
+ROW Beam	SPLAT	test/suite/legacy.jl:20307	Beam(64, cpu; rng_id = id, beta = (0.5, 0.5, 10.0), alpha = (0.0, 0.0, 0.0), sigma = (0.0001, 0.0001, 0.01), cutoff = 5.0, kw...)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:20497	Beam(32, cpu; rng_id = id, emit = (0.0001, 0.0001, 0.01) .^ 2, reference = ReferenceParticle(:proton; E0 = 2.75e11), npart = 1.0e11)
+ROW Beam	NONE	test/suite/legacy.jl:20509	Beam(64, gpu, Float64; rng_id = 7, emit = (0.0001, 0.0001, 0.01) .^ 2)
+ROW Beam	REFERENCE	test/suite/legacy.jl:21691	Beam(64, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 1.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.001) .^ 2 ./ (1.0, 1.0, 1.0), rng_id =
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:21798	Beam(200, CPUThreadsExecutionPolicy(), Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ beta, cutoff = 5.0, rng
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:22574	Beam(200, CPUThreadsExecutionPolicy(), Float64; optics = optics, emit = p.sigma .^ 2 ./ optics.twiss.beta, cutoff = p.cutoff, rng_id = rng_id, referen
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:22806	Beam(100, CPUThreadsExecutionPolicy(), Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ beta, cutoff = 5.0, rng
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:23997	Beam(5, cpu, Float64; charge = -1.0, mc2 = EMASS_EV, E0 = 1.0e10, npart = 1.7e11, rng_id = id)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:24282	Beam(8, cpu, Float64; charge = -1.0, mc2 = EMASS_EV, E0 = 1.0e10, npart = 1.7e11, rng_id = id)
+ROW Beam	NONE+npart	test/suite/legacy.jl:24989	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:25221	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:25656	Beam(rep, CPUThreadsBackend; npart = m)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:26892	Beam(64, cpu, Float64; charge = 1.0, mc2 = PMASS_EV, E0 = E0, npart = 1.0e11, rng_id = id, beta = (1.0, 1.0, 0.01 / 0.001), alpha = (0.0, 0.0, 0.0), e
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:26947	Beam(8, cpu, Float64; charge = 1.0, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11, rng_id = id, beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0,
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:27079	Beam(64, gpu, Float64; charge = 1.0, mc2 = PMASS_EV, E0 = E0, npart = 1.0e11, rng_id = id, beta = (1.0, 1.0, 0.01 / 0.001), alpha = (0.0, 0.0, 0.0), e
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:27086	Beam(8, gpu, Float64; charge = 1.0, mc2 = PMASS_EV, E0 = 2.75e11, npart = 1.0e11, rng_id = id, beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0,
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:27201	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	NONE	test/suite/legacy.jl:27356	Beam(8, CPUThreadsExecutionPolicy())
+ROW Beam	NONE	test/suite/legacy.jl:27362	Beam(8, CPUThreadsExecutionPolicy(); rng_id = peek + 50)
+ROW Beam	NONE	test/suite/legacy.jl:27371	Beam(8, CPUThreadsExecutionPolicy(); rng_id = id5)
+ROW Beam	NONE	test/suite/legacy.jl:27383	Beam(8, CPUThreadsExecutionPolicy(); rng_id = id_same)
+ROW Beam	NONE	test/suite/legacy.jl:27383	Beam(8, CPUThreadsExecutionPolicy(); rng_id = id_same)
+ROW Beam	NONE	test/suite/legacy.jl:27388	Beam(8, CPUThreadsExecutionPolicy())
+ROW Beam	NONE	test/suite/legacy.jl:27430	Beam(8, CPUThreadsExecutionPolicy(); rng_id = tune_a_id)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:27498	Beam(64, policy, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 
+ROW Beam	NONE	test/suite/legacy.jl:27528	Beam(8, CPUThreadsExecutionPolicy(); rng_id = -1)
+ROW Beam	NONE	test/suite/legacy.jl:27550	Beam(8, CPUThreadsExecutionPolicy())
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:27931	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:28230	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:28308	Beam(300, CPUThreadsExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:29302	Beam(2000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	NONE	test/suite/legacy.jl:30005	Beam(512, policy, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), cutoff = 5.0)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30037	Beam(256, policy, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30037	Beam(192, policy, Float64; rng_id = 2, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30330	Beam(256, policy, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30330	Beam(192, policy, Float64; rng_id = 2, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30423	Beam(N, pol, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30424	Beam(N, pol, Float64; rng_id = 2, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30561	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30732	Beam(256, policy, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30732	Beam(192, policy, Float64; rng_id = 2, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30913	Beam(256, policy, Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	NONE+npart	test/suite/legacy.jl:30913	Beam(192, policy, Float64; rng_id = 2, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:32728	Beam(4000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:32902	Beam(8000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:32905	Beam(8000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:32966	Beam(4000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	NONE	test/suite/legacy.jl:34311	Beam(0, CPUThreadsBackend)
+ROW Beam	NONE+npart	test/suite/legacy.jl:34334	Beam(rep, CPUThreadsBackend; npart = length(rep))
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:34451	Beam(n, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5.0, rn
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:34516	Beam(400, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:34519	Beam(400, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.0e-5, 8.0e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, rn
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:34685	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:34727	Beam(64, CPUThreadsExecutionPolicy(), Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10
+ROW Beam	NONE+npart	test/suite/legacy.jl:35011	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE	test/suite/legacy.jl:35183	Beam(400, CPUThreadsExecutionPolicy(), Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 1.0e-5, 0.01) .^ 2 ./ (1.0, 1.0, 10.
+ROW Beam	NONE+npart	test/suite/legacy.jl:35234	Beam(500, CPUThreadsExecutionPolicy(threads = 1), Float64; rng_id = 1, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), npart = 1.0e11)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:35311	Beam(512, policy, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff =
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:35698	Beam(n, CPUThreadsBackend, Float64; beta = (0.5, 0.5, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.001, 0.001, 0.01) .^ 2 ./ (0.5, 0.5, 10.0), cutoff = 4
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:36660	Beam(n, CPUThreadsBackend, Float64; beta = (0.5, 0.5, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.001, 0.001, 0.01) .^ 2 ./ (0.5, 0.5, 10.0), cutoff = 4
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:36838	Beam(2000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55,
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:36842	Beam(2000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072
+ROW Beam	NONE+npart	test/suite/legacy.jl:36895	Beam(rep, CPUThreadsBackend; npart = 64)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:36998	Beam(10000, Octopus.CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37112	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutof
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37115	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutof
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37150	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutof
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37153	Beam(8000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutof
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37270	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37273	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37340	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37343	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37440	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37443	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37550	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37553	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37912	Beam(8000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37915	Beam(8000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37962	Beam(3000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:37965	Beam(3000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	NONE+npart	test/suite/legacy.jl:38097	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:38242	Beam(rep, Octopus.CUDABackend; npart = n)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38282	Beam(4000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38285	Beam(4000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38316	Beam(2000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38319	Beam(2000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38389	Beam(2000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38392	Beam(2000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38443	Beam(1200, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38448	Beam(1200, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38483	Beam(3000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.007) .^ 2 ./ (1.0, 1.0, 10.0), cuto
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38486	Beam(3000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.0001, 0.0001, 0.006) .^ 2 ./ (1.0, 1.0, 10.0), cuto
+ROW Beam	NONE+npart	test/suite/legacy.jl:38683	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:38836	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38902	Beam(2000, CUDAExecutionPolicy(), Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0),
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:38905	Beam(2000, CUDAExecutionPolicy(), Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), c
+ROW Beam	NONE+npart	test/suite/legacy.jl:38973	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:39330	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:39331	Beam(rep, Octopus.CUDABackend; npart = n)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39351	Beam(6000, backend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.0), cutoff
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39354	Beam(6000, backend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), cutoff = 5.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39388	Beam(4000, backend, Float64; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.0), cutoff
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39391	Beam(4000, backend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), cutoff = 5.
+ROW Beam	NONE+npart	test/suite/legacy.jl:39496	Beam(rep, Octopus.CUDABackend; npart = n)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39577	Beam(4000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cut
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39581	Beam(4000, CPUThreadsBackend, Float64; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutof
+ROW Beam	NONE+npart	test/suite/legacy.jl:39716	Beam(rep, Octopus.CUDABackend; npart = n)
+ROW Beam	NONE+npart	test/suite/legacy.jl:39765	Beam(rep, CPUThreadsBackend; npart = n)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39798	Beam(6000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:39802	Beam(6000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), c
+ROW Beam	NONE+npart	test/suite/legacy.jl:40166	Beam(rep, Octopus.CUDABackend; npart = n)
+ROW Beam	REFERENCE+npart	test/suite/legacy.jl:40817	Beam(32, cpu; rng_id = id, emit = (0.0001, 0.0001, 0.01) .^ 2, reference = ReferenceParticle(:proton; E0 = 2.5e9), npart = 1.0e11)
+ROW Beam	NONE	test/suite/legacy.jl:40949	Beam(256, policy, Float64; rng_id = 13, emit = (0.0001, 0.0001, 0.01) .^ 2)
+ROW Beam	NONE	test/suite/legacy.jl:40958	Beam(256, cpu, Float64; rng_id = 13, emit = (0.0001, 0.0001, 0.01) .^ 2)
+ROW Beam	NONE+npart	test/suite/legacy.jl:41696	Beam(rep1, CPUThreadsBackend; npart = 1.0)
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41724	Beam(6000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41727	Beam(6000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41785	Beam(4000, CUDAExecutionPolicy(), Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056,
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41788	Beam(4000, CUDAExecutionPolicy(), Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41843	Beam(5000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41846	Beam(5000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41971	Beam(4000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:41974	Beam(4000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42052	Beam(3000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42055	Beam(3000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42084	Beam(3000, pol, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff = 5
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42087	Beam(3000, pol, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42286	Beam(2000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42289	Beam(2000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42343	Beam(3000, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42347	Beam(3000, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), c
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42708	Beam(3000, backend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.056, 12.7), cutoff
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42711	Beam(3000, backend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.9), cutoff = 5.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42766	Beam(20000, Octopus.CPUThreadsBackend, Float32; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42798	Beam(4000, Octopus.CPUThreadsBackend, Float32; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, r
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42801	Beam(4000, Octopus.CPUThreadsBackend, Float32; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_i
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42835	Beam(n, CPUThreadsBackend, T; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (1.0e-6, 1.0e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42838	Beam(n, CPUThreadsBackend, T; beta = (1.0, 1.0, 10.0), alpha = (0.0, 0.0, 0.0), emit = (1.0e-6, 1.0e-6, 0.01) .^ 2 ./ (1.0, 1.0, 10.0), cutoff = 5.0, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42894	Beam(8000, Octopus.CPUThreadsBackend, T; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42897	Beam(8000, Octopus.CPUThreadsBackend, T; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2,
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:42962	Beam(6000, Octopus.CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:43171	Beam(4000, Octopus.CPUThreadsBackend, Float64; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:43174	Beam(4000, Octopus.CPUThreadsBackend, Float64; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:43305	Beam(50000, Octopus.CPUThreadsBackend, T; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id
+ROW Beam	FLAT(E0,charge,mc2)+npart	test/suite/legacy.jl:43335	Beam(20000, Octopus.CPUThreadsBackend, Float32; beta = betas, alpha = (0.0, 0.0, 0.0), sigma = sigmas, cutoff = 5.0, rng_id = rng_id, charge = charge,
+ROW Beam	REFERENCE	test/suite/machine_composition.jl:343	Beam(128, policy; reference = reference, optics = original_point, original_keywords..., rng = Random.Xoshiro(1234))
+ROW Beam	REFERENCE	test/suite/machine_composition.jl:345	Beam(128, policy; reference = reference, optics = model.data[:ip_optics], model.data[:weak_beam]..., rng = Random.Xoshiro(1234))
+ROW Beam	REFERENCE+npart	test/suite/reference_preparation.jl:40	Beam(n, _RP_CPU, T; reference = ref, npart = 1.0e10, emit = (0.0001, 5.0e-5, 0.01) .^ 2, rng_id = rng_id)
+ROW Beam	NONE	test/suite/reference_preparation.jl:188	Beam(Phase6DRep((Float64[0.0001 * sin(0.7i + k) for i = 1:8] for k = 1:6)...), CPUThreadsBackend)
+ROW Beam	NONE	test/suite/reference_preparation.jl:431	Beam(Phase6DRep((Float64[0.0001 * sin(0.7i + k) for i = 1:8] for k = 1:6)...), CPUThreadsBackend)
+ROW Beam	NONE	test/suite/reference_preparation.jl:490	Beam(Phase6DRep((Float64[0.0001 * sin(0.7i + k) for i = 1:8] for k = 1:6)...), CPUThreadsBackend)
+ROW Beam	NONE	test/suite/reference_preparation.jl:570	Beam(Phase6DRep((Float64[0.0001 * sin(0.7i + k) for i = 1:8] for k = 1:6)...), CPUThreadsBackend)
+ROW Beam	SPLAT	test/suite/strong_beam_scales.jl:21	Beam(n, policy, Float64; optics = _SBS_IP, emit = _SBS_EMIT, cutoff = 5.0, rng_id = 1, species..., pop..., kw...)
+ROW Beam	REFERENCE+npart	test/suite/strong_beam_scales.jl:237	Beam(whole.rep, CPUThreadsBackend; reference = whole.reference, npart = _SBS_NW)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:15	Beam(_ts_rep(n, s, T), CPUThreadsBackend; reference = ref, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:35	Beam(Phase6DRep(map(Octopus.CUDA.CuArray, _ts_coords(8, 1.0, Float64))...), CUDABackend; reference = _TS_PROTON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:350	Beam(Phase6DRep(map((x->begin #= test/suite/task_selection.jl:350 =# view(x, 1:64) end), buf)...), CPUThreadsBackend; reference = _TS_ELECTRON, npart 
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:351	Beam(Phase6DRep(map((x->begin #= test/suite/task_selection.jl:351 =# view(x, 65:128) end), buf)...), CPUThreadsBackend; reference = _TS_PROTON, npart 
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:352	Beam(Phase6DRep(map((x->begin #= test/suite/task_selection.jl:352 =# reshape(view(x, 1:64), 64) end), buf)...), CPUThreadsBackend; reference = _TS_PRO
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:354	Beam(Phase6DRep(X[1], own[2:6]...), CPUThreadsBackend; reference = _TS_PROTON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:355	Beam(Phase6DRep(X...), CPUThreadsBackend; reference = _TS_ELECTRON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:363	Beam(Phase6DRep(map(copy, X)...), CPUThreadsBackend; reference = _TS_PROTON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:369	Beam(Phase6DRep(map((x->begin #= test/suite/task_selection.jl:369 =# view(x, 1:64) end), G)...), CUDABackend; reference = _TS_ELECTRON, npart = 1.0e10
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:370	Beam(Phase6DRep(map((x->begin #= test/suite/task_selection.jl:370 =# view(x, 65:128) end), G)...), CUDABackend; reference = _TS_PROTON, npart = 1.0e10
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:478	Beam(Phase6DRep(map((a->begin #= test/suite/task_selection.jl:478 =# view(a, 1:8) end), coordinate_arrays(lat.beam.rep))...), CPUThreadsBackend; refer
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:574	Beam(64, CPUThreadsBackend; rng_id = rid, beta = (1.0, 1.0, 1.0), emit = (1.0e-9, 1.0e-9, 1.0e-6), reference = _TS_PROTON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	test/suite/task_selection.jl:577	Beam(Phase6DRep(map(copy, coordinate_arrays((b0[]).rep))...), CPUThreadsBackend; reference = _TS_PROTON, npart = 1.0e10)
+ROW Beam	REFERENCE+npart	validation/api_migration_acceleration_baseline.jl:33	Beam(17, CPU, T; reference = REF1, npart = 1.0e10, sigma = (0.001, 0.0005, 0.01), rng_id = 88101)
+ROW Beam	REFERENCE+npart	validation/api_migration_acceleration_baseline.jl:33	Beam(23, CPU, T; reference = REF2, npart = 2.0e10, sigma = (0.001, 0.0007, 0.02), rng_id = 88102)
+ROW Beam	REFERENCE+npart	validation/api_migration_acceleration_baseline.jl:76	Beam(17, CPU, T; reference = exit_reference, npart = Float64((typed_params(b1)).npart), sigma = (0.001, 0.0005, 0.01), rng_id = 88101)
+ROW Beam	REFERENCE+npart	validation/api_migration_preservation.jl:248	Beam(n, policy, T; reference = ref, npart = if which == 1 6.881e10 else 1.7203e11 end, optics = optics(T, which), sigma = sig, rng_id = UInt64(81000 +
+ROW Beam	REFERENCE+npart	validation/api_migration_ramp_preservation.jl:48	Beam(NM, EXECUTION, T; reference = REF, npart = 6.881e10, sigma = (0.0001, 5.0e-5, 0.01), rng_id = 87100)
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/bbscl_comparison/eltype/octopus_eltype.jl:85	Beam(N, policy, Float64; optics = point, emit = (1.0e-8, 1.0e-8, emit_z), cutoff = 5.0, rng_id = 1, charge = 1.0, mc2 = PMASS_EV, E0 = E0, npart = 1.0
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/bbscl_comparison/octopus_lattice_bbscl.jl:126	Beam(N, policy, Float64; optics = point, emit = (EMIT[1], EMIT[2], emit_z), cutoff = 5.0, rng_id = 1, charge = 1.0, mc2 = PMASS_EV, E0 = E0, npart = 1
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/bbscl_comparison/octopus_strong_strong_bbscl.jl:68	Beam(NE, policy, Float64; optics = ele_ip, sigma = ele.sigma, cutoff = ele.cutoff, rng_id = 1, charge = ele.charge, mc2 = ele.mass, E0 = ele.energy, n
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/bbscl_comparison/octopus_strong_strong_bbscl.jl:71	Beam(NP, policy, Float64; optics = pro_ip, sigma = pro.sigma, cutoff = pro.cutoff, rng_id = 2, charge = pro.charge, mc2 = pro.mass, E0 = pro.energy, n
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/bbscl_comparison/octopus_weak_strong_bbscl.jl:61	Beam(N, policy, Float64; optics = ip_point, emit = emit, cutoff = wb.cutoff, rng_id = 1, charge = wb.charge, mc2 = wb.mass, E0 = wb.energy, npart = wb
+ROW Beam	NONE	validation/beam_optics_interface_consistency.jl:40	Beam(N, backend, Float64; beta = BETA, alpha, emit, cutoff = Inf, rng_id = 17)
+ROW Beam	NONE	validation/beam_optics_interface_consistency.jl:41	Beam(N, backend, Float64; beta = BETA, alpha, sigma, cutoff = Inf, rng_id = 17)
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_beam_beam_modes.jl:136	Beam(config.n_macro, policy, Float64; beta = config.beta, alpha = (0.0, 0.0, 0.0), emit = config.sigma .^ 2 ./ config.beta, cutoff = config.cutoff, rn
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_beam_beam_modes.jl:140	Beam(config.n_macro, policy, Float64; beta = config.beta, alpha = (0.0, 0.0, 0.0), emit = config.sigma .^ 2 ./ config.beta, cutoff = config.cutoff, rn
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_mode_eic_comparison.jl:79	Beam(N_MACRO, policy, Float64; beta = ele.beta, alpha = (0.0, 0.0, 0.0), emit = ele.sigma .^ 2 ./ ele.beta, cutoff = 5.0, rng_id = 1, charge = ele.cha
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_mode_eic_comparison.jl:83	Beam(N_MACRO, policy, Float64; beta = pro.beta, alpha = (0.0, 0.0, 0.0), emit = pro.sigma .^ 2 ./ pro.beta, cutoff = 5.0, rng_id = 2, charge = pro.cha
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_mode_scans.jl:49	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 1, charge = -1.0, mc2 = EMASS_EV, E0 = ener
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/coherent_mode_scans.jl:53	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 = EMASS_EV, E0 = energ
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/crab_cavity_noise_response.jl:1036	Beam(256, policy, Float64; beta = (BETA_X_STAR, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5 ^ 2 / BETA_X_STAR, 8.5e-6 ^ 2 / 0.072,
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/crab_cavity_noise_response.jl:2307	Beam(n_macro, CPUThreadsExecutionPolicy(threads = :auto), Float64; beta = (BETA_X_STAR, 0.072, beta_z), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5 ^ 2 / 
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/crossing_luminosity_anchor.jl:70	Beam(nmacro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = sig .^ 2 ./ beta, cutoff = 5.0, rng_id = 1, charge = -1.0, mc2 = EMASS_EV, 
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/crossing_luminosity_anchor.jl:73	Beam(nmacro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), emit = sig .^ 2 ./ beta, cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 = EMASS_EV, E
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/eic_emittance_benchmark.jl:245	Beam(n_macro_ele, policy, Float64; beta = ele.beta, alpha = ele.alpha, emit = ele.sigma .^ 2 ./ ele.beta, cutoff = ele.cutoff, rng_id = 1, charge = el
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/eic_emittance_benchmark.jl:257	Beam(n_macro_pro, policy, Float64; beta = pro.beta, alpha = pro.alpha, emit = pro.sigma .^ 2 ./ pro.beta, cutoff = pro.cutoff, rng_id = 2, charge = pr
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/emit_xcode.jl:38	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 1, charge = -1.0, mc2 = EMASS_EV, E0 = ener
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/emit_xcode.jl:41	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 = EMASS_EV, E0 = energ
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/gaussian_pic_zscan.jl:85	Beam(config.npart, CPUThreadsBackend, T; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0),
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/gaussian_pic_zscan.jl:88	Beam(config.npart, CPUThreadsBackend, T; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id 
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/high_energy_weakstrong_limit.jl:112	Beam(n, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/high_energy_weakstrong_limit.jl:116	Beam(n, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 0
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/lambda_flat_converged.jl:76	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 1, charge = -1.0, mc2 = EMASS_EV, E0 = ener
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/lambda_flat_converged.jl:80	Beam(n_macro, policy, Float64; beta = beta, alpha = (0.0, 0.0, 0.0), sigma = sigma, cutoff = 5.0, rng_id = 2, charge = 1.0, mc2 = EMASS_EV, E0 = energ
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/multi_process_memory/repro_exchange_leak.jl:24	Beam(input.n_macro, policy, Float64; beta = input.beta, sigma = input.sigma, cutoff = input.cutoff, rng_id = input.rng_id, charge = input.charge, mc2 
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_grid_extent_stability.jl:96	Beam(config.npart, CPUThreadsBackend, T; beta = (0.55, 0.056, 12.7), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_id 
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_grid_extent_stability.jl:99	Beam(config.npart, CPUThreadsBackend, T; beta = (0.8, 0.072, 90.9), alpha = (0.0, 0.0, 0.0), sigma = (9.5e-5, 8.5e-6, 0.06), cutoff = 5.0, rng_id = 2,
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_option_consistency.jl:136	Beam(config.npart_e, policy, Float64; beta = ele.beta, alpha = ele.alpha, emit = ele.sigma .^ 2 ./ ele.beta, cutoff = ele.cutoff, rng_id = 1, charge =
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_option_consistency.jl:139	Beam(config.npart_p, policy, Float64; beta = pro.beta, alpha = pro.alpha, emit = pro.sigma .^ 2 ./ pro.beta, cutoff = pro.cutoff, rng_id = 2, charge =
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_slice_boundary_jitter.jl:57	Beam(npart, policy, Float64; beta = ele_beta, alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ ele_beta, cutoff = 5.0, rng_id = 1, ch
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/pic_slice_boundary_jitter.jl:60	Beam(npart, policy, Float64; beta = pro_beta, alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ pro_beta, cutoff = 5.0, rng_id = 2, charg
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/slice_interpolation_emittance_growth.jl:157	Beam(config.npart, policy, Float64; beta = ele.beta, alpha = ele.alpha, emit = ele.sigma .^ 2 ./ ele.beta, cutoff = ele.cutoff, rng_id = 1, charge = e
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/slice_interpolation_emittance_growth.jl:160	Beam(config.npart, policy, Float64; beta = pro.beta, alpha = pro.alpha, emit = pro.sigma .^ 2 ./ pro.beta, cutoff = pro.cutoff, rng_id = 2, charge = p
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/slice_longitudinal_zscan.jl:179	Beam(config.n_source, CPUThreadsBackend, T; beta = (0.8, 0.072, 90.0), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/slice_longitudinal_zscan.jl:182	Beam(config.n_field, CPUThreadsBackend, T; beta = (0.55, 0.056, 12.0), alpha = (0.0, 0.0, 0.0), sigma = (0.000106, 9.5e-6, 0.007), cutoff = 5.0, rng_i
+ROW Beam	NONE	validation/strong_strong_luminosity_schedule_output.jl:34	Beam(1, CPUThreadsExecutionPolicy(), Float64)
+ROW Beam	NONE	validation/strong_strong_luminosity_schedule_output.jl:35	Beam(1, CPUThreadsExecutionPolicy(), Float64)
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/strong_strong_spectral_comparison.jl:81	Beam(n, CPUThreadsBackend, Float64; beta = (0.55, 0.056, 0.007 / 0.00055), alpha = (0.0, 0.0, 0.0), emit = (0.000106, 9.5e-6, 0.007) .^ 2 ./ (0.55, 0.
+ROW Beam	FLAT(E0,charge,mc2)+npart	validation/strong_strong_spectral_comparison.jl:86	Beam(n, CPUThreadsBackend, Float64; beta = (0.8, 0.072, 0.06 / 0.00066), alpha = (0.0, 0.0, 0.0), emit = (9.5e-5, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 0
+ROW BeamParams	FULL(E0,charge,mc2,npart,r0)	src/beam/Beam.jl:69	BeamParams(; charge = 0.0, mc2 = 0.0, E0 = 0.0, r0 = 0.0, npart = 0.0)
+ROW BeamParams	PARTIAL(E0,charge)	test/suite/legacy.jl:19246	BeamParams(; charge = 1.0, E0 = 2.75e11)
+ROW BeamParams	ZERO	test/suite/legacy.jl:19249	BeamParams()
+ROW BeamParams	PARTIAL(charge,npart)	test/suite/legacy.jl:19253	BeamParams(; charge = 1, npart = 10)
+ROW BeamParams	PARTIAL(mc2)	test/suite/legacy.jl:19254	BeamParams(; mc2 = 1.0f0)
+ROW BeamParams	POSITIONAL5	test/suite/legacy.jl:19258	BeamParams(1.0, 2.0, 3.0, 4.0, 5.0)
+ROW BeamParams	FULL(E0,charge,mc2,npart,r0)	test/suite/legacy.jl:19258	BeamParams(; charge = 1.0, mc2 = 2.0, E0 = 3.0, r0 = 4.0, npart = 5.0)
+ROW BeamParams{T}	PARTIAL(npart)	docs/history/api_migration_stages3_4_2026_12_02_evidence/probe_4b2_prelude.jl:94	BeamParams{Float64}(npart = 64)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:132	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:301	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:488	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:748	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:63	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:68	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:58	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:61	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_fieldverify.jl:32	BeamParams{Float64}(charge = charge, mc2 = mc2, E0 = E0, r0 = (RE * ME0) / mc2, npart = npart)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_hoist_parity.jl:23	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = length(arrs[1]))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p5_ordering.jl:21	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = length(arrs[1]))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:12	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:48	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:51	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:13	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:16	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_single.jl:19	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = 1.7e11)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:55	BeamParams{Float64}(charge = charge, mc2 = mc2, E0 = E0, r0 = (RE * ME0) / mc2, npart = npart)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/prelude.jl:11	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = length(rep))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_corpse_spectral.jl:22	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = length(rep))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_maxlog.jl:16	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = length(rep))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_negctl.jl:62	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = N)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:58	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = 64)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:87	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = N)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p7_injections.jl:21	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p8_spectral_envelope.jl:19	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:791	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1026	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0e-9, npart = n)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:2123	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = length(rep))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:1007	BeamParams{Float64}(charge = 1.0, mc2 = 1.0, E0 = 1.0, r0 = 1.0, npart = length(rep))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	src/beam/Beam.jl:64	BeamParams{T}(; charge = zero(T), mc2 = zero(T), E0 = zero(T), r0 = zero(T), npart = zero(T))
+ROW BeamParams{T}	POSITIONAL5	src/beam/Beam.jl:66	BeamParams{T}(T(charge), T(mc2), T(E0), T(r0), T(npart))
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	src/beam/Beam.jl:71	BeamParams{T}(; charge, mc2, E0, r0, npart)
+ROW BeamParams{T}	POSITIONAL5	src/beam/Beam.jl:758	BeamParams{T}(zero(T), zero(T), zero(T), zero(T), T(beam.npart))
+ROW BeamParams{T}	POSITIONAL5	src/beam/Beam.jl:759	BeamParams{T}(T(r.charge), T(r.mc2), T(r.E0), T(r.r0), T(beam.npart))
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:25	BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 64.0)
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:27	BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 1.0e11)
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:33	BeamParams{Float64}(1.0, PMASS_EV, 2.75e11, (RE * ME0) / PMASS_EV, 1.0e11)
+ROW BeamParams{T}	PARTIAL(npart)	test/suite/beam_reference.jl:122	BeamParams{Float64}(npart = 8)
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:151	BeamParams{Float64}(1.0, PMASS_EV, 2.75e11, (RE * ME0) / PMASS_EV, 1.0e11)
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:154	BeamParams{Float32}(1.0f0, Float32(PMASS_EV), Float32(2.75e11), Float32((RE * ME0) / PMASS_EV), Float32(1.0e11))
+ROW BeamParams{T}	POSITIONAL5	test/suite/beam_reference.jl:155	BeamParams{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0, 8.0f0)
+ROW BeamParams{T}	POSITIONAL5	test/suite/legacy.jl:19249	BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 0.0)
+ROW BeamParams{T}	POSITIONAL5	test/suite/legacy.jl:19253	BeamParams{Float64}(1.0, 0.0, 0.0, 0.0, 10.0)
+ROW BeamParams{T}	PARTIAL(npart)	test/suite/legacy.jl:19255	BeamParams{Float32}(; npart = 10)
+ROW BeamParams{T}	FULL(E0,charge,mc2,npart,r0)	test/suite/legacy.jl:19258	BeamParams{Float64}(charge = 1.0, mc2 = 2.0, E0 = 3.0, r0 = 4.0, npart = 5.0)
+ROW BeamParams{T}	POSITIONAL5	test/suite/legacy.jl:19270	BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 8.0)
+ROW BeamParams{T}	POSITIONAL5	test/suite/legacy.jl:19308	BeamParams{Float64}(1.0, PMASS_EV, 2.75e11, (RE * ME0) / PMASS_EV, 1.0e11)
+ROW BeamParams{T}	POSITIONAL5	test/suite/legacy.jl:19328	BeamParams{Float64}(1.0, PMASS_EV, 2.75e11, (RE * ME0) / PMASS_EV, 64.0)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:45	Beam{BTAG, BPAR, REP}(params::BPAR, rep::REP)
+ROW Beam{...}(positional)	POSITIONAL(npos=4)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:46	Beam{BTAG, BPAR, REP}(params, rep, nothing, true)
+ROW Beam{...}(positional)	POSITIONAL(npos=4)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:47	Beam{BTAG, BPAR, REP}(params::BPAR, rep::REP, reference, npart_given::Bool)
+ROW Beam{...}(positional)	POSITIONAL(npos=5)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:50	Beam{BTAG, BPAR, REP}(params, rep, reference, npart_given, length(rep))
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/api_migration_stages3_4_2026_12_02_evidence/census_4b0_prelude.jl:68	Beam{CPUThreadsBackend, typeof(b.params), typeof(b.rep)}(b.params, b.rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/api_migration_stages3_4_2026_12_02_evidence/probe_4b2_prelude.jl:94	Beam{CPUThreadsBackend, BeamParams{Float64}, Phase6DRep{Vector{Float64}}}(BeamParams{Float64}(npart = 64), rep())
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:134	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:136	Beam{Octopus.CUDABackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:304	Beam{Octopus.CUDABackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:381	Beam{Octopus.CUDABackend, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:489	Beam{Octopus.CUDABackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:518	Beam{Octopus.CUDABackend, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:614	Beam{Octopus.CUDABackend, typeof(cpu1.params), typeof(gpu_rep1)}(cpu1.params, gpu_rep1)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:616	Beam{Octopus.CUDABackend, typeof(cpu2.params), typeof(gpu_rep2)}(cpu2.params, gpu_rep2)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/cuda_block.jl:749	Beam{Octopus.CUDABackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p1_parity.jl:16	Beam{GPU, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:64	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_cuda.jl:69	Beam{O.CUDABackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p2_kickbreakdown.jl:14	Beam{GPU, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_dead_and_coupled.jl:17	Beam{GPU, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:59	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p3_tripwire_detail.jl:62	Beam{O.CUDABackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_fieldverify.jl:34	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p4_hoist_parity.jl:25	Beam{B, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p5_ordering.jl:23	Beam{B, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:13	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:49	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p6_corners.jl:52	Beam{O.CUDABackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:14	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p7_blowup.jl:17	Beam{O.CUDABackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_routes.jl:16	Beam{GPU, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p8_single.jl:21	Beam{B, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:14	Beam{GPU, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/p9_docclaims.jl:56	Beam{CPU, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/prelude.jl:14	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_corpse_spectral.jl:23	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_lum.jl:26	Beam{backend, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_maxlog.jl:17	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_negctl.jl:63	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_nodeZ.jl:22	Beam{CUDABackend, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_quadratic.jl:27	Beam{backend, typeof(b.params), typeof(rep)}(b.params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:59	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/probe_tol.jl:88	Beam{CPUThreadsBackend, typeof(p), typeof(rep)}(p, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p7_injections.jl:22	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_p8_spectral_envelope.jl:20	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:792	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:1027	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region.jl:2126	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	docs/history/comprehensive_audit_2026_08_05_b_unit_reports/u18_region2.jl:1010	Beam{CPUThreadsBackend, typeof(params), typeof(rep)}(params, rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=8)	src/beam/Beam.jl:653	Beam{BTAG, REP}(::_BeamRecord, rep::REP, reference::Union{Nothing, ReferenceParticle{Float64}}, construction::Union{Nothing, ReferenceParticle{Float64
+ROW Beam{...}(positional)	POSITIONAL(npos=8)	src/beam/Beam.jl:681	Beam{BTAG, typeof(rep)}(_BeamRecord(), rep, reference, construction, npart, npart_given, n_global, spelling)
+ROW Beam{...}(positional)	POSITIONAL(npos=2)	test/suite/beam_reference.jl:123	Beam{CPUThreadsBackend, typeof(p), typeof(b.rep)}(p, b.rep)
+ROW Beam{...}(positional)	POSITIONAL(npos=6)	test/suite/beam_reference.jl:124	Beam{CPUThreadsBackend, typeof(b.rep)}(b.rep, nothing, 8.0, true, 8, :none)
+ROW Lattice	REFERENCE	docs/design/machine_description_followups.md:3 (block 1)	Lattice(lattice.name * "_NOIP"; line, reference = lattice.reference, knob_root = lattice.knob_roots)
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages1_2_2026_12_02_evidence/stage2_census_prelude.jl:7	Lattice(name::AbstractString; line, reference::Union{Nothing, ReferenceParticle} = nothing, knob_root = nothing, eltype::Type = Float64)
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages1_2_2026_12_02_evidence/stage2_census_prelude.jl:43	Lattice(String(name), line, reference, roots, eltype)
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/pair56/walk_cost_probe.jl:16	Lattice(BeamLine("WALK_LA", ip(), large..., l6a))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/pair56/walk_cost_probe.jl:16	Lattice(BeamLine("WALK_LB", ip(), large..., l6b))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/pair56/walk_cost_probe.jl:16	Lattice(BeamLine("WALK_OA", ip(), hetero..., bpms("a")..., l6a))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/pair56/walk_cost_probe.jl:16	Lattice(BeamLine("WALK_OB", ip(), hetero..., bpms("b")..., l6b))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/ab_probe.jl:37	Lattice(BeamLine("AB_" * first(split(name)), elements...))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/ab_probe.jl:45	Lattice(BeamLine("AB_SS1", ip, l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/ab_probe.jl:46	Lattice(BeamLine("AB_SS2", ip, l6((0.8, 0.072, 90.9), (0.228, 0.21, -0.01))))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census5c_prelude.jl:42	Lattice(BeamLine(n, DriftSpec(L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:16	Lattice(BeamLine("CUDA_WS", l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069)), strong))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:25	Lattice(BeamLine("CUDA_SS1", ip, l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/cuda_probe.jl:26	Lattice(BeamLine("CUDA_SS2", ip, l6((0.8, 0.072, 90.9), (0.228, 0.21, -0.01))))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/inject/machine_rebuilds.jl:4	Lattice(getfield(l, :line); knob_root = if isempty(getfield(l, :knob_roots)) nothing else getfield(l, :knob_roots) end, eltype = getfield(l, :eltype))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/inject/overrides_copy_beam.jl:5	Lattice(line; knob_root = if isempty(roots) nothing else roots end, eltype = getfield(lattice, :eltype), beam = getfield(lattice, :beam))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/measure_shared_observer.jl:15	Lattice(BeamLine("D58_RING", ip, l6, ScheduledObserver(obs)))
+ROW Lattice	NO-REFERENCE	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/slope_probe.jl:13	Lattice(BeamLine("SLOPE_" * name, elements...))
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:201	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:219	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/019419258f8f646072ca59afa7705107aba935b152d6d4c9b38a1e5cb021fbb7.jl:220	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:168	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:186	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/066cdfd55a46dee9757ac7bfd2752b91651e3f8ad39b34aa6ae7a07243b5e455.jl:187	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:160	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:178	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb.jl:179	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:160	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:178	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/53ed09f3b15246af944af2e9f1f2cfa645043a9dc3168b920af028570c3f97e2.jl:179	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:160	Lattice("ring1"; line, reference = b1.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:175	Lattice("ring1"; line = line1, reference = b1.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/54148f2bd280ec84c235ac8f31d2ab7037e55585d56b0c8fadda37f055be5903.jl:176	Lattice("ring2"; line = line2, reference = b2.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:168	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:186	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/6f8547bc7a59a20bd5348ab166e2110de11c88b9c08eaf64ee699b98b70966f1.jl:187	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:160	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:175	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/90c4fd4653be52195b45f181606e05eeef64e352eaee92c70710c77206b1b193.jl:176	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:163	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:181	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/93a4223dffca2a4a2d60bfff30261cd1d0fab43f34aa25e225037f11a171eebe.jl:182	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:160	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:175	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/aa4aaadd6f910753b60f3ccd624bb9a94417b91ec5cb9cf16de2a9bf416daf76.jl:176	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:163	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:181	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/b050671863c4cf55e94ccf2598a4486926791057f843eac2d711f08659c557b0.jl:182	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:160	Lattice("ring1"; line, reference = b1.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:175	Lattice("ring1"; line = line1, reference = b1.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/c17f5cac80a324fd89127acd0cc9145df5efe3b3569fa8290e0f5d4e4ac1a04f.jl:176	Lattice("ring2"; line = line2, reference = b2.reference, numeric_type = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:168	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:186	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/d58846e8b101ec9d2d0a67b304f15aaddb79779a476808578830bf482b1ee1b2.jl:187	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:202	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:220	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e08ff2f9c921f0becde5149f44406c6aa8c70a4fd9f4032f7a41a46d298d2fbd.jl:221	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:163	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:181	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/e6ddbbd7a52e67fb2047291903424e7377c7a5ffbdea384af9d78519c0376675.jl:182	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:160	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:175	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/ec9cd404b4ab9229a40fb9013450b8762add42cb9dfdc4ff9ae7b0ccbcc502b3.jl:176	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:163	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:181	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/efb595558cae18a827e5ad07d63ae1e5a730c544c0b5e9ae4f4e9b854513e51e.jl:182	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:163	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:181	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f2b67fdb5c47ed1c7e9a5dc8f2c4aa2ce617776dd6fd30710f17f0b5ddaeaef0.jl:182	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:168	Lattice("ring1"; line, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:186	Lattice("ring1"; line = line1, reference = b1.reference, eltype = T)
+ROW Lattice	REFERENCE	docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/f71f40a01f69ba714f43afe6eeb7b55352024bb265fc6122df2b79764fd71a24.jl:187	Lattice("ring2"; line = line2, reference = b2.reference, eltype = T)
+ROW Lattice	NO-REFERENCE	docs/history/audit_api_migration_stage4_review_2026_12_02.md:7 (block 1)	Lattice(BeamLine("q1m", DriftSpec(L = C), ring, cav, ramp); knob_root = (:q1, :q1o))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_bigfloat_context_probe.jl:4	Lattice("R"; line = BeamLine("R", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_data_merge_probe.jl:3	Lattice("A"; line = BeamLine("A", DriftSpec(; name = "D", L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_data_merge_probe.jl:4	Lattice("B"; line = BeamLine("B", DriftSpec(; name = "D", L = 2.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_format_control.jl:3	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_mutation_control.jl:7	Lattice("RING"; line = ring)
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_mutation_control.jl:19	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:7	Lattice("RING"; line = BeamLine("RING", objects...))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:11	Lattice("A"; line = BeamLine("A", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_evidence/machine_description_neighbour_controls.jl:12	Lattice("B"; line = BeamLine("B", DriftSpec(; L = 2.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U1_probes.jl:21	Lattice("R"; line = BeamLine("R", cell; expand = false))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_container_shape_probe.jl:3	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_equality_followup_probe.jl:14	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U2_probe.jl:3	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_probes.jl:12	Lattice("RING"; line = BeamLine("RING", q))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_probes.jl:35	Lattice("RING"; line = BeamLine("RING", a, b))
+ROW Lattice	NO-REFERENCE	docs/history/audit_machine_description_composition_2026_11_29_unit_reports/U3_sha_key_probe.jl:5	Lattice("RING"; line = BeamLine("RING", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	docs/public_api.md:1 (block 27)	Lattice(ESR; knob_root = (:esr, :ip))
+ROW Lattice	NO-REFERENCE	docs/public_api.md:2 (block 27)	Lattice(HSR; knob_root = (:hsr, :ip))
+ROW Lattice	NO-REFERENCE	docs/public_api.md:8 (block 30)	Lattice(RING)
+ROW Lattice	NO-REFERENCE	docs/public_api.md:13 (block 26)	Lattice(DBA_RING; knob_root = :ring)
+ROW Lattice	NO-REFERENCE	examples/machine_description.jl:56	Lattice(HSR; knob_root = :machine_demo)
+ROW Lattice	NO-REFERENCE	examples/machine_description.jl:57	Lattice(ESR; knob_root = :machine_demo)
+ROW Lattice	NO-REFERENCE	examples/strong_strong_tracking.jl:406	Lattice(line_ele)
+ROW Lattice	NO-REFERENCE	examples/strong_strong_tracking.jl:407	Lattice(line_pro)
+ROW Lattice	NO-REFERENCE	examples/twiss_dispersion_dba_ring.jl:103	Lattice(DBA_RING; knob_root = :ring)
+ROW Lattice	REFERENCE	profiling/machine_description_parity.jl:343	Lattice(line; reference = ref)
+ROW Lattice	NO-REFERENCE	profiling/machine_description_parity.jl:343	Lattice(line)
+ROW Lattice	NO-REFERENCE	src/lattice/Lattice.jl:160	Lattice(::_LatticeBuilt, line::ElementSpec{:line}, roots, eltype, beam)
+ROW Lattice	SPLAT	src/lattice/Lattice.jl:245	Lattice(args...; name = _LATTICE_UNSET, line = _LATTICE_UNSET, knob_root = nothing, eltype::Type = Float64, beam = nothing, kwargs...)
+ROW Lattice	NO-REFERENCE	src/lattice/Lattice.jl:297	Lattice(_LatticeBuilt(), top, roots, eltype, beam)
+ROW Lattice	NO-REFERENCE	src/lattice/madx_translate.jl:812	Lattice(line; knob_root = roots)
+ROW Lattice	NO-REFERENCE	src/lattice/overrides.jl:72	Lattice(line; knob_root = if isempty(roots) nothing else roots end, eltype = getfield(lattice, :eltype))
+ROW Lattice	NO-REFERENCE	src/lattice/toml.jl:1908	Lattice(objects[top]; knob_root = if isempty(roots) nothing else Tuple((Symbol(r) for r = roots)) end, eltype = T)
+ROW Lattice	NO-REFERENCE	src/lattice/tools.jl:188	Lattice("RING", cell, cell; expand = false)
+ROW Lattice	NO-REFERENCE	src/lattice/tools.jl:188	Lattice("RING", cell, cell)
+ROW Lattice	NO-REFERENCE	src/lattice/tools.jl:192	Lattice(retained_line; expand = false)
+ROW Lattice	NO-REFERENCE	src/lattice/tools.jl:205	Lattice(retained_line)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:327	Lattice(BeamLine("BR4C", DriftSpec(L = 1.0)); knob_root = :br4c)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:375	Lattice(BeamLine("BR4CK", DriftSpec(L = 1.0)); knob_root = :br4c_k)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:421	Lattice(BeamLine("HSR", QuadrupoleSpec(; name = "Q", L = 0.2, k1 = 0.5), DriftSpec(; name = "D", L = 1.0)); knob_root = :br4d)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:422	Lattice(BeamLine("ESR", DriftSpec(; name = "D", L = 2.0)))
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:459	Lattice(BeamLine("HSR", DriftSpec(; name = "D", L = 1.0)); knob_root = :br4e)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:460	Lattice(BeamLine("ESR", DriftSpec(; name = "D", L = 2.0)))
+ROW Lattice	REFERENCE	test/suite/beam_reference.jl:591	Lattice(line; reference = ref)
+ROW Lattice	REFERENCE	test/suite/beam_reference.jl:592	Lattice(; line = line, reference = ref)
+ROW Lattice	REFERENCE	test/suite/beam_reference.jl:593	Lattice("BR4G2", DriftSpec(; L = 1.0); reference = ref)
+ROW Lattice	REFERENCE	test/suite/beam_reference.jl:594	Lattice(line; reference = nothing)
+ROW Lattice	REFERENCE	test/suite/beam_reference.jl:595	Lattice(line; reference = ref, knob_root = :br4g, eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:604	Lattice(line; knob_root = :br4g)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:610	Lattice(line; knob_root = :br4g)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:610	Lattice(line; knob_root = :br4g)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:649	Lattice(BeamLine("BR4R", D, ring, cav, ramp); knob_root = (:br4r, :br4r_o))
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:685	Lattice(BeamLine("BR4R_GOOD", D, ring, cav, ramp); knob_root = :br4r)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:704	Lattice(BeamLine("BR4R_ESR", D, ring, ramp); knob_root = :br4r)
+ROW Lattice	NO-REFERENCE	test/suite/beam_reference.jl:704	Lattice(BeamLine("BR4R_HSR", D, ring, cav, ramp); knob_root = :br4r)
+ROW Lattice	NO-REFERENCE	test/suite/element_constructors.jl:369	Lattice(BeamLine("EC_CRAB", explicit); eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/element_constructors.jl:371	Lattice(BeamLine("EC_CRAB", inferred); eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/element_constructors.jl:651	Lattice(BeamLine("EC_RULES", explicit); eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/element_constructors.jl:653	Lattice(BeamLine("EC_RULES", inferred); eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/element_constructors.jl:723	Lattice(BeamLine("EC_RAW", friendly); eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/emittance_interface.jl:524	Lattice(BeamLine("EI_OLD", old))
+ROW Lattice	NO-REFERENCE	test/suite/emittance_interface.jl:547	Lattice(BeamLine("EI_TOML", s_spec))
+ROW Lattice	NO-REFERENCE	test/suite/emittance_interface.jl:577	Lattice(BeamLine("EI_S33", DriftSpec(; name = "D", L = 1.0), old))
+ROW Lattice	NO-REFERENCE	test/suite/emittance_interface.jl:733	Lattice(BeamLine("EI_WO", DriftSpec(; name = "D", L = 1.0), friendly))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:255	Lattice("LI_LAT"; line = BeamLine("LI_INNER", q))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:281	Lattice(ring; knob_root = :li_root, eltype = Float64)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:282	Lattice(; line = ring, knob_root = :li_root)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", q, d; tags = (:li_t,))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", (q, d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", [q, d])
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", ring; expand = false)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", ring, BeamLine("LI_RING2", d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", ())
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R", nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice(q, d; name = "R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice((q, d); name = "R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice(ring; name = "R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice(; name = "R", line = (q, d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice(; name = "R", line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R"; line = (q, d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R"; line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R"; line = q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice("R"; line = nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:293	Lattice(; name = "R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:318	Lattice("R", BeamLine("LI_G", q; x_offset = 1.0e-5))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:320	Lattice("R32", DriftSpec{Float32}(L = 0.5f0); eltype = Float32, knob_root = (:li_a, :li_b))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:336	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:340	Lattice()
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:341	Lattice(; knob_root = :li_root)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:342	Lattice(q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:343	Lattice(; line = q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:344	Lattice((q, d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:345	Lattice([q, d])
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:346	Lattice(; line = (q, d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:347	Lattice(nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:348	Lattice(; line = nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:349	Lattice(ring, BeamLine("LI_B", d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:351	Lattice("R"; name = "R")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:352	Lattice("R"; name = "S")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:353	Lattice("R", q; line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:354	Lattice(q; line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:356	Lattice(lat)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:357	Lattice(; line = lat)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:358	Lattice("R", lat)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:359	Lattice("R", (q, lat))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:360	Lattice("R"; line = lat)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:361	Lattice("R", Machine(lat))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:363	Lattice(ring; expand = false)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:364	Lattice(; line = ring, tags = (:a,))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:365	Lattice(ring; foo = 1)
+ROW Lattice	REFERENCE	test/suite/lattice_identity.jl:367	Lattice(ring; reference = ref)
+ROW Lattice	REFERENCE	test/suite/lattice_identity.jl:369	Lattice("R", q; reference = ref)
+ROW Lattice	REFERENCE	test/suite/lattice_identity.jl:370	Lattice(; line = ring, reference = nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:371	Lattice("R", q; foo = 1)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:372	Lattice("R", q; knob_roots = :x)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:373	Lattice("R", q; x_offset = 0.001)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:374	Lattice(ring; numeric_type = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:376	Lattice("")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:377	Lattice(; name = "")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:378	Lattice(BeamLine(; entries = line_entries(ring)))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:380	Lattice(:R, q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:381	Lattice("R", "S")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:383	Lattice("LI_RING", ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:384	Lattice("LI_RING"; line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:385	Lattice(; name = "LI_RING", line = ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:386	Lattice(ring; name = "LI_RING")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:391	Lattice("LI_RING", ring, nothing)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:392	Lattice("LI_RING", (ring,))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:393	Lattice("LI_RING", [ring])
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:394	Lattice("LI_RING"; line = (ring,))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:395	Lattice((ring,); name = "LI_RING")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:396	Lattice("LI_RING", (nothing, ring))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:397	Lattice("LI_RING", ring, ())
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:398	Lattice("LI_RING", [[ring], nothing])
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:402	Lattice("R", q; L = 1.0)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:403	Lattice("R", q; entries = ())
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:406	Lattice("LI_RING", ring; eltype = String)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:408	Lattice(ring; eltype = String)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:409	Lattice("R", q; eltype = String)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:410	Lattice("R", q; eltype = Number)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:411	Lattice(ring; knob_root = ".a")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:412	Lattice("R", q; knob_root = "1abc")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:413	Lattice("LI_F32", ElementSpec{:drift}(; L = 0.5f0); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:414	Lattice(BeamLine("LI_F32B", ElementSpec{:drift}(; L = 0.5f0)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:420	Lattice(BeamLine("LI_RING", ring))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:423	Lattice("LI_OTHER", (ring, nothing))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:424	Lattice("LI_RING", ring, q)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:427	Lattice("R", q; L = 1.0)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:492	Lattice(BeamLine("LI_A", q))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:492	Lattice(BeamLine("LI_B", d))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:494	Lattice(BeamLine("LI_A", q))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:519	Lattice(source_line; knob_root = :li_src)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:535	Lattice(shared)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:535	Lattice("LI_P", shared)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:535	Lattice("LI_Q", shared; expand = false)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:552	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:553	Lattice(BeamLine("LI_TWIN", cell, DriftSpec(; name = "D", L = 0.5); expand = false))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:578	Lattice(BeamLine("LI_DE", ip, map1))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:578	Lattice(BeamLine("LI_DP", ip, map2))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice("LI_C1", q, d; tags = (:t,))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice("LI_C4", ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice("LI_C4R", ring; expand = false)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice("LI_C6")
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:593	Lattice(BeamLine("LI_NEST", BeamLine("LI_NEST", q; x_offset = 1.0e-5)))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:601	Lattice("LI_SA", ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:601	Lattice("LI_SB", ring; expand = false)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:613	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:621	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:632	Lattice(ring)
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:643	Lattice(BeamLine("LI_NEST", BeamLine("LI_NEST", q; x_offset = 1.0e-5)))
+ROW Lattice	NO-REFERENCE	test/suite/lattice_identity.jl:651	Lattice(BeamLine("R", QuadrupoleSpec(; L = 0.2, k1 = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:15092	Lattice(BeamLine("OPR_$(kind)", typed); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:15099	Lattice(BeamLine("OPR32_$(kind)", narrowed); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20220	Lattice(BeamLine("md6_REF", DriftSpec(L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20223	Lattice(BeamLine("md6_REF", DriftSpec(L = 1.0)); knob_root = :other)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20226	Lattice(BeamLine("md6_REF", DriftSpec(L = 1.0)); knob_root = :md6_ref)
+ROW Lattice	REFERENCE	test/suite/legacy.jl:20227	Lattice(BeamLine("md6_REF", DriftSpec(L = 1.0)); reference = kp, knob_root = :md6_ref)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20240	Lattice(BeamLine("md6_SNAP", DriftSpec(L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20247	Lattice(BeamLine("md6_REF", DriftSpec(L = 1.0)); knob_root = :md6_ref)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20421	Lattice(lt)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20423	Lattice(lt)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20427	Lattice(lt)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20436	Lattice(BeamLine("S", q2))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20438	Lattice(BeamLine("R", raw))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20439	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), BeamLine("CRYO", DriftSpec{Float32}(L = 0.3); x_offset = wide, numeric_type = Float32)); eltype =
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20443	Lattice(BeamLine("U", QuadrupoleSpec(; name = "Q", L = wide, k1 = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20446	Lattice(BeamLine("V", DriftSpec(L = 0.5)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20460	Lattice(BeamLine("L", q, d, qd, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20461	Lattice(BeamLine("L", q, d, ip, qd, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20462	Lattice(BeamLine("L", ip, q, d, qd, d, ip))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20475	Lattice(BeamLine("T", BeamLine("G", q, d, ip, qd, d; x_offset = 0.0001)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20476	Lattice(BeamLine("T", BeamLine("G", q, d, qd, d; x_offset = 0.0001)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20529	Lattice(BeamLine("L", q, d, qd, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20557	Lattice(BeamLine("md9_S", q, ScheduledObserver(MomentObserver(; name = "md9_m"), EveryNSteps(step = 2)), d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20560	Lattice(BeamLine("md9_T", q, ScheduledObserver(MomentObserver(; name = "md9_m"), EveryNSteps(step = 2, stop = 9)), d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20617	Lattice(line)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20656	Lattice(BeamLine("A", QA, D, QS, D); knob_root = (:md10a, :md10s))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20657	Lattice(BeamLine("B", QB, D, QS, D); knob_root = (:md10b, :md10s))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20797	Lattice(CELL)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20913	Lattice(BeamLine("pmb2", tr, q))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20947	Lattice(BeamLine("pmb2w", raw))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20954	Lattice(BeamLine("pmb2m", mt))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20955	Lattice(BeamLine("pmb2m", mt))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20960	Lattice(BeamLine("pmb2k", s); eltype = if Octopus.numeric_type(s) === nothing Float64 else Octopus.numeric_type(s) end)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:20980	Lattice(ring; knob_root = :md2a_dba)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21019	Lattice(l1)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21019	Lattice(l2)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21046	Lattice("T"; line = (qd, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21047	Lattice("T"; line = qd)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21048	Lattice("T"; line = [qd, d])
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21049	Lattice(; line = (qd, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21052	Lattice(; line = qd)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21056	Lattice(; line = [qd, d])
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21057	Lattice(ring; eltype = String)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21063	Lattice(ring; eltype = T)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21067	Lattice(ring; eltype = Complex)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21068	Lattice(ring; knob_root = "")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21073	Lattice(ring; knob_root = "1abc")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21074	Lattice(ring; knob_root = :pi)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21075	Lattice(ring; knob_root = "a..b")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21077	Lattice(plain; knob_root = "ring")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21078	Lattice(plain; knob_root = "ring!")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21079	Lattice(plain; knob_root = "esr.power")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21080	Lattice(plain; knob_root = :ip)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21081	Lattice(plain; knob_root = "consts.pi")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21083	Lattice(ring; knob_root = ".a")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21084	Lattice(ring; knob_root = "a.")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21085	Lattice(ring; knob_root = (:a, nothing))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21088	Lattice(ring; knob_root = (:ring, "ring.arc"))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21091	Lattice(ring; knob_root = 3)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21092	Lattice(ring; knob_root = ())
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21094	Lattice(BeamLine("DBA", qd, d, bend, d, qd, d, bend, d, qd, rf))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21112	Lattice(ring_line)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21116	Lattice(ring_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21117	Lattice(ring_line; knob_root = "md2a_ring")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21120	Lattice(ip_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21124	Lattice(ip_line; knob_root = (:md2a_ring, :md2a_ip))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21127	Lattice(dep_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21131	Lattice(dep_line; knob_root = (:md2a_ring, :md2a_ip))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21135	Lattice(ovr_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21137	Lattice(ovr_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21140	Lattice(ovr_line; knob_root = :md2a_ip)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21143	Lattice(dot_line; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21144	Lattice(dot_line; knob_root = :md2a_ringx)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21147	Lattice(girder; knob_root = :md2a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21157	Lattice(BeamLine("F64", MarkerSpec(), QuadrupoleSpec(L = 0.3, k1 = 1.0), DriftSpec(L = 1)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21158	Lattice(BeamLine("F64", DriftSpec(L = 0.5), ElementSpec{:drift}(; L = big"0.5")))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21166	Lattice(BeamLine("MIX", QuadrupoleSpec{Float32}(L = 0.3, k1 = 1.0), DriftSpec(L = 0.5)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21176	Lattice(BeamLine("F32", DriftSpec{Float32}(L = 0.5), MarkerSpec()); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21180	Lattice(BeamLine("F32", ElementSpec{:drift}(; L = 0.5f0)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21181	Lattice(BeamLine("F32", ElementSpec{:drift}(; L = 0.5f0, nst = 4)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21182	Lattice(BeamLine("B", DriftSpec(L = 0.5)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21194	Lattice(BeamLine("C", (Octopus.element_meta(:thin_crab_cavity)).example); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21210	Lattice(L; eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21223	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), cryo); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21232	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), BeamLine("CRYO", DriftSpec{Float32}(L = 0.3); x_offset = big"1.0e-3")); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21241	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), typed_cryo); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21244	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), wide_cryo); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21248	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), cryo64); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21250	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), BeamLine("CRYO", DriftSpec(L = 0.3); x_offset = 0.001f0)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21251	Lattice(BeamLine("TOP", DriftSpec{Float32}(L = 0.5), BeamLine("EMPTY"; x_offset = 0.001)); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21256	Lattice(line)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21258	Lattice(line)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21264	Lattice(line; eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21272	Lattice(g; eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21275	Lattice(BeamLine("G", DriftSpec{Float32}(L = 0.5); x_offset = big"1.0e-3"); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21276	Lattice(BeamLine("G", DriftSpec(L = 0.5); x_offset = big"1.0e-3"))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21288	Lattice(mkline(); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21289	Lattice(mkline(); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21293	Lattice(mkline(name = "B"); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21294	Lattice(mkline(); knob_root = (:md2a_eq, :md2a_ip))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21295	Lattice(mkline(L = 0.7); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21296	Lattice(mkline(tags = (:md2a_t,)); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21297	Lattice(mkline(swap = true); knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21300	Lattice(line; knob_root = :md2a_eq)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21306	Lattice(m)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21306	Lattice(m)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21306	Lattice(m)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21306	Lattice(m; eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21322	Lattice(xa())
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21322	Lattice(xa())
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21323	Lattice(xa())
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21323	Lattice(xb())
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21330	Lattice(BeamLine("M", MarkerSpec()))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21338	Lattice(BeamLine("K", ElementSpec{:drift}(; L = #= test/suite/legacy.jl:21338 =# @knob_expr(md2a_show.len))); knob_root = :md2a_show)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21364	Lattice(gline)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21367	Lattice(gline; knob_root = :md2a_gsb)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21368	Lattice(gline; knob_root = :md2a_other)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21498	Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); knob_root = :ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21515	Lattice(BeamLine("B1", DriftSpec(L = L), QuadrupoleSpec(L = 0.3, k1 = 1.0)); knob_root = :md3a_b1)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21516	Lattice(BeamLine("B2", DriftSpec(L = 0.25), QuadrupoleSpec(L = 0.3, k1 = -1.0), DriftSpec(L = 0.25)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21594	Lattice(l1.line; knob_root = "md3a_b1")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21606	Lattice(BeamLine("B1", quad(#= test/suite/legacy.jl:21606 =# @knob_expr(md3a_ip.angle)), DriftSpec(L = 0.5)); knob_root = :md3a_ip)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21607	Lattice(BeamLine("B2", DriftSpec(L = 0.25), quad(#= test/suite/legacy.jl:21607 =# @knob_expr(md3a_ip.angle))); knob_root = :md3a_ip)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21621	Lattice(BeamLine("B3", quad(#= test/suite/legacy.jl:21621 =# @knob_expr(md3a_ring.k1))); knob_root = :md3a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21628	Lattice(plain("A"); knob_root = :md3a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21629	Lattice(plain("B"); knob_root = "md3a_ring.arc")
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21645	Lattice(plain("X"); knob_root = :md3a_ringx)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21650	Lattice(plain("N"))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21668	Lattice(BeamLine("md3a_DBA", specs...))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21717	Lattice(BeamLine("md3a_DBA2", specs...))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21744	Lattice(BeamLine("B1", ip, l6a))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21745	Lattice(BeamLine("B2", ip, l6b))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21843	Lattice(BeamLine("B3", ip, l6a))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21861	Lattice(BeamLine("R1", ip, l6a, rad))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21861	Lattice(BeamLine("R2", ip, l6b, rad))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:21969	Lattice(ring; knob_root = :md4a_dba)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22076	Lattice(BeamLine("K", ex); eltype = Octopus.numeric_type(ex))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22110	Lattice(BeamLine("K", ex))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22113	Lattice(BeamLine("K", DriftSpec(; L = getparam(ex, :L) + 0.1)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22120	Lattice(BeamLine("K", tunes))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22124	Lattice(BeamLine("K", nt))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22128	Lattice(BeamLine("K", ap))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22147	Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = e)); knob_root = :md4a_ops)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22176	Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[A, B]))); knob_root = :md4a_ops)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22176	Lattice(BeamLine("OPS", DriftSpec(; name = "D", L = KnobCall(:+, Octopus.AbstractKnobExpression[B, A]))); knob_root = :md4a_ops)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22185	Lattice(BeamLine("K", DriftSpec(; name = "D", L = 0.5)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22272	Lattice(BeamLine("K", ApertureSpec(alive = ((x, px, y, py, z, pz)->begin #= test/suite/legacy.jl:22272 =# abs(z) < 0.1 end), name = "Z")))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22494	Lattice(line_e)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22495	Lattice(line_p)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22519	Lattice(BeamLine("HSR", p_tccb2ip_inv, p_tccb, p_tccb2ip, lb, ip, rlb, p_ip2tcca, p_tcca, p_ip2tcca_inv, p_one_turn, p_chrom))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22621	Lattice(BeamLine("md4c_ART", qd, d, qf, d); knob_root = :md4c_art)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22627	Lattice(BeamLine("md4c_ART2", qd, d, qf, d); knob_root = :md4c_art)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22801	Lattice(BeamLine("md4c_B1", ip, L6s((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22802	Lattice(BeamLine("md4c_B2", ip, L6s((0.8, 0.072, 90.9), (0.228, 0.21, -0.01))))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22825	Lattice(BeamLine("md4c_TAB", qd, d, rf))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22852	Lattice(BeamLine("md4c_WARN", qd, d, ScheduledObserver(MomentObserver(; name = "md4c_m"), PredicateSchedule((ctx->begin #= test/suite/legacy.jl:22853 
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22905	Lattice(line)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22912	Lattice(BeamLine("md4c_SP1x", qf, d))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22923	Lattice(BeamLine("md4c_A", ip, l6))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22924	Lattice(BeamLine("md4c_B", ip, l6))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22934	Lattice(BeamLine("md4c_A", ip, l6))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22947	Lattice(BeamLine("md4c_R1", ip, l6); knob_root = (:md4c_sp_p, :md4c_sp_q))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22947	Lattice(BeamLine("md4c_R2", ip, l6); knob_root = :md4c_sp_q)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22953	Lattice(BeamLine("md4c_O1", ip, l6); knob_root = :md4c_sp_r)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22953	Lattice(BeamLine("md4c_O2", ip, l6); knob_root = Symbol("md4c_sp_r.arc"))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:22978	Lattice(BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF); knob_root = :md5a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23068	Lattice(BeamLine("DBA_RING", children...); knob_root = :md5a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23114	Lattice(BeamLine("PLAIN", DriftSpec(; name = "D", L = 0.5), QuadrupoleSpec(; name = "Q", L = 0.3, k1 = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23119	Lattice(BeamLine("md5a_OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23136	Lattice(BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF); knob_root = :md5a_ring)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23154	Lattice(BeamLine("md5a_OTHER", DriftSpec(; name = "D", numeric_type = Float64, L = 0.5)))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23204	Lattice(handline)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23211	Lattice(clean)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23234	Lattice(BeamLine("md5b_KA", ip, l6a))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23235	Lattice(BeamLine("md5b_KB", ip, l6b))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23318	Lattice(handline)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23323	Lattice(clean)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23381	Lattice(BeamLine("EQ", DriftSpec(L = 1.0), ScheduledObserver(MomentObserver(; name = name, moments = moments), EveryNSteps()), ScheduledObserver(BPMOb
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:23398	Lattice(BeamLine("EQT", DriftSpec(L = 1.0), ScheduledObserver(o, EveryNSteps())))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40646	Lattice(BeamLine("mdc1", ring, ramp); knob_root = :mdc1)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40713	Lattice(BeamLine("mdc1f", ring, flat); knob_root = :mdc1)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40715	Lattice(BeamLine("mdc1z", ring); knob_root = :mdc1)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40782	Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon = 1, voltage = 200000.0, reference = other), ramp); knob_root = (:mdc2, :mdc2other))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40804	Lattice(BeamLine("mdc2c", D, ring, cav, ramp); knob_root = :mdc2)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40814	Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root = :mdc2)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40815	Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root = (:mdc2, :mdc2out))
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40825	Lattice(BeamLine("mdc2ok", D, ring, cav, ramp); knob_root = :mdc2)
+ROW Lattice	NO-REFERENCE	test/suite/legacy.jl:40844	Lattice(BeamLine("mdc3", DriftSpec(L = C), ring, cav, ramp); knob_root = :mdc3)
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:37	Lattice(RING)
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:309	Lattice(BeamLine("RING", objects...))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:311	Lattice(BeamLine("A", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:312	Lattice(BeamLine("B", DriftSpec(; L = 2.0)))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:354	Lattice(BeamLine("RING", f.cell, f.cell))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:365	Lattice(BeamLine("OBSERVED", observed_cell, observed_cell; expand = false))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:454	Lattice(BeamLine("RING", cell; expand = false))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:475	Lattice(BeamLine("E", cell1; expand = false))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:476	Lattice(BeamLine("P", cell2; expand = false))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:499	Lattice(BeamLine("RING", f.cell, f.cell))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:582	Lattice(BeamLine("R", a, b))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:612	Lattice(BeamLine("A", DriftSpec(; name = "D", L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:613	Lattice(BeamLine("B", DriftSpec(; name = "D", L = 2.0)))
+ROW Lattice	NO-REFERENCE	test/suite/machine_composition.jl:647	Lattice(BeamLine("R", DriftSpec(; L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/madx_geometry.jl:57	Lattice(assembly; knob_root = :mdxgeom)
+ROW Lattice	NO-REFERENCE	test/suite/madx_geometry.jl:61	Lattice(BeamLine("other", DriftSpec(L = 2.0)))
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:311	Lattice(BeamLine("RP6D$(i)", DriftSpec{T}(L = 1.0), spec); knob_root = :rp6d, eltype = T)
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:311	Lattice(BeamLine("RP6D$(i)", DriftSpec{T}(L = 1.0), spec); eltype = T)
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:325	Lattice(BeamLine("RP6DT", specs[2]); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:330	Lattice(BeamLine("RP6DU", specs[7]))
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:342	Lattice(BeamLine("RP6DM", specs[10]))
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:346	Lattice(BeamLine("RP6DF", specs[8]); eltype = Float32)
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:353	Lattice(BeamLine("RP6DP", specs[7]))
+ROW Lattice	NO-REFERENCE	test/suite/reference_preparation.jl:551	Lattice(BeamLine("RP6I", acc))
+ROW Lattice	NO-REFERENCE	test/suite/strong_beam_scales.jl:65	Lattice(BeamLine("L", [GaussianStrongBeamSpec(spec; name = name)]))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:27	Lattice(line)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:42	Lattice(line; beam = b32)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:43	Lattice("TS_SLOT_C", DriftSpec(L = 1.0); beam = b64)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:54	Lattice(line; beam = rep)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:60	Lattice(mkline("TS_EQ"))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:60	Lattice(mkline("TS_EQ"))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:76	Lattice(mkline("TS_OTHER"))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:93	Lattice(L)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:93	Lattice(L)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:105	Lattice(BeamLine(n1, ip, _ts_l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:105	Lattice(BeamLine(n2, ip, _ts_l6((0.8, 0.072, 90.9), (0.228, 0.21, -0.01))))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:109	Lattice(BeamLine(name, DriftSpec(L = 1.0), QuadrupoleSpec(; L = 0.2, k1 = 0.5), DriftSpec(L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:133	Lattice(w.line)
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:184	Lattice(BeamLine("TS_PACC", DriftSpec(L = 1.0), acc, DriftSpec(L = 1.0)))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:191	Lattice(BeamLine("TS_PSS1", acc, ip))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:191	Lattice(BeamLine("TS_PSS2", ip))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:385	Lattice(BeamLine("TS_TURN", crab, CrabDispersionSpec(zeta1 = 0.1), ApertureSpec(; x_limit = 1.0, y_limit = 1.0, name = "ts_turn_ap")))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:414	Lattice(BeamLine("TS_TUNE", tune))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:414	Lattice(BeamLine("TS_RESET", PhaseSpaceResetSpec(), HKickerSpec(hkick = 0.001)))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:444	Lattice(BeamLine("TS_SWAP_AP", crab(), CrabDispersionSpec(zeta1 = 0.1), ApertureSpec(; x_limit = 1.0, y_limit = 1.0, name = "ts_swap_ap")))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:446	Lattice(BeamLine("TS_SWAP", crab(), CrabDispersionSpec(zeta1 = 0.1)))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:503	Lattice(BeamLine("TS_G1", ip, _ts_l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069)), ScheduledObserver(gate)))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:504	Lattice(BeamLine("TS_G2", ip, _ts_l6((0.8, 0.072, 90.9), (0.228, 0.21, -0.01))))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:535	Lattice(BeamLine(name, elements...))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:600	Lattice(BeamLine(name, ip(), l6, ScheduledObserver(observer), extra...))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:644	Lattice(BeamLine("TS_WALK", ip(), l6, ScheduledObserver(u), DriftSpec(L = 1.0), v))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:657	Lattice(BeamLine("TS_WALK_LA", ip(), crabs..., bpms("a")..., l6))
+ROW Lattice	NO-REFERENCE	test/suite/task_selection.jl:657	Lattice(BeamLine("TS_WALK_LB", ip(), crabs..., bpms("b")..., l6))
+ROW Lattice	SPLAT	validation/api_migration_preservation.jl:145	Lattice(line; kw...)
+ROW Lattice	SPLAT	validation/api_migration_preservation.jl:145	Lattice(name; line = line, kw...)

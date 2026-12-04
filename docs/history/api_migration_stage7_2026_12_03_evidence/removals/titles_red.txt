@@ -1,0 +1,3 @@
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine

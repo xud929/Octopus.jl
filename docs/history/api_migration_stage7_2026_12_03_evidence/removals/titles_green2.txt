@@ -1,0 +1,20 @@
+Task selection: the lattice's beam slot admits nothing and any Beam without specializing, and only the slot is replaceable
+Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty
+Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine
+Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them
+Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment
+Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam
+Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder
+Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task
+Task selection: the default route adds no per-turn cost: its allocation slope equals the explicit route's on a heterogeneous line and on a large line
+Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime
+Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+Task selection: the admission table is empty late in the suite
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope
+Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent

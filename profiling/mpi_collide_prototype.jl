@@ -123,10 +123,10 @@ const PRO = (charge = 1.0, mass = PMASS_EV, energy = 275.0e9, n_particle = 0.688
              beta = (0.8, 0.072, 6.0e-2 / 6.6e-4), alpha = (0.0, 0.0, 0.0))
 
 beam_ele = Beam(N_ELE, policy, Float64; beta = ELE.beta, alpha = ELE.alpha,
-                sigma = ELE.sigma, cutoff = ELE.cutoff, rng_id = 1,
+                sigma = ELE.sigma, cutoff = ELE.cutoff, rng_id = 1,  # sigma kept: unvalued by the table (API migration stage 7 table)
                 charge = ELE.charge, mc2 = ELE.mass, E0 = ELE.energy, npart = ELE.n_particle)
 beam_pro = Beam(N_PRO, policy, Float64; beta = PRO.beta, alpha = PRO.alpha,
-                sigma = PRO.sigma, cutoff = PRO.cutoff, rng_id = 2,
+                sigma = PRO.sigma, cutoff = PRO.cutoff, rng_id = 2,  # sigma kept: unvalued by the table (API migration stage 7 table)
                 charge = PRO.charge, mc2 = PRO.mass, E0 = PRO.energy, npart = PRO.n_particle)
 
 slicing = LongitudinalSlicing(; method = :normal_quantile, nslices = NSLICES,

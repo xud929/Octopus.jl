@@ -1,0 +1,36 @@
+file	line	head	group	decision	statuses	worst_ulps	note	testset
+profiling/mpi_collide_prototype.jl	128	Beam	script	unvalued	unvalued	0	unvalued: unbound owner PRO; no run-time record for this block	
+profiling/mpi_collide_prototype.jl	125	Beam	script	unvalued	unvalued	0	unvalued: unbound owner ELE; no run-time record for this block	
+test/suite/legacy.jl	43335	Beam	test	non-bitwise	non-bitwise	1		Slice geometry is bit-identical across backends
+test/suite/legacy.jl	43305	Beam	test	non-bitwise	bitwise;non-bitwise	1		Slice geometry is bit-identical across backends
+test/suite/legacy.jl	42897	Beam	test	non-bitwise	bitwise;non-bitwise	1		PIC-family luminosity returns Float64 on every backend and precision
+test/suite/legacy.jl	42894	Beam	test	non-bitwise	bitwise;non-bitwise	1		PIC-family luminosity returns Float64 on every backend and precision
+test/suite/legacy.jl	42801	Beam	test	non-bitwise	non-bitwise	1		Slice moments choose the solver's working precision on both backends
+test/suite/legacy.jl	42798	Beam	test	non-bitwise	non-bitwise	1		Slice moments choose the solver's working precision on both backends
+test/suite/legacy.jl	42766	Beam	test	non-bitwise	non-bitwise	1		Slice moments choose the solver's working precision on both backends
+test/suite/legacy.jl	20307	Beam	test	unvalued	unvalued	0	unvalued: splatted keywords (kw...) may carry beta or the size; no run-time record for this block	Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name
+test/suite/legacy.jl	15357	Beam	test	non-bitwise	bitwise;non-bitwise	1		One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form
+test/suite/legacy.jl	9252	LumpedRadSpec	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	Lumped radiation method and flag semantics
+test/suite/legacy.jl	9250	LumpedRadSpec	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	Lumped radiation method and flag semantics
+test/suite/legacy.jl	9191	LumpedRadSpec{T}	test	unvalued	unvalued	0	unvalued: splatted keywords (kw...) may carry beta or the size; no run-time record for this block	Lumped radiation method and flag semantics
+test/suite/legacy.jl	2653	Beam	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	LinearOptics: the shared optics object feeds every consumer by one flattening rule
+test/suite/legacy.jl	2652	Beam	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	LinearOptics: the shared optics object feeds every consumer by one flattening rule
+test/suite/legacy.jl	2651	Beam	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	LinearOptics: the shared optics object feeds every consumer by one flattening rule
+test/suite/legacy.jl	2585	Beam	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	LinearOptics: the shared optics object feeds every consumer by one flattening rule
+test/suite/legacy.jl	2583	Beam	test	unvalued	unvalued	0	unvalued: refusal probe (@test_throws), the call throws before the size is read	LinearOptics: the shared optics object feeds every consumer by one flattening rule
+test/suite/legacy.jl	2577	Beam	test	splat	bitwise	0		LinearOptics: the shared optics object feeds every consumer by one flattening rule
+validation/bbscl_comparison/octopus_strong_strong_bbscl.jl	88	LumpedRadSpec{T}	script	unvalued	unvalued	0	unvalued: cannot evaluate ele.beta_star...; no run-time record for this block	
+validation/bbscl_comparison/octopus_strong_strong_bbscl.jl	71	Beam	script	unvalued	unvalued	0	unvalued: cannot evaluate pro.beta_star...; no run-time record for this block	
+validation/bbscl_comparison/octopus_strong_strong_bbscl.jl	68	Beam	script	unvalued	unvalued	0	unvalued: cannot evaluate ele.beta_star...; no run-time record for this block	
+validation/coherent_mode_scans.jl	53	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/coherent_mode_scans.jl	49	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/emit_xcode.jl	41	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/emit_xcode.jl	38	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/gaussian_pic_zscan.jl	88	Beam	script	non-bitwise	bitwise;non-bitwise	1		
+validation/lambda_flat_converged.jl	80	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/lambda_flat_converged.jl	76	Beam	script	unvalued	unvalued	0	unvalued: unbound aspect; no run-time record for this block	
+validation/multi_process_memory/repro_exchange_leak.jl	35	LumpedRadSpec{T}	script	unvalued	unvalued	0	unvalued: splatted keywords (kw...) may carry beta or the size; no run-time record for this block	
+validation/multi_process_memory/repro_exchange_leak.jl	24	Beam	script	unvalued	unvalued	0	unvalued: unbound owner input; no run-time record for this block	
+validation/pic_grid_extent_stability.jl	99	Beam	script	non-bitwise	bitwise;non-bitwise	1		
+validation/pic_grid_extent_stability.jl	96	Beam	script	non-bitwise	bitwise;non-bitwise	1		
+validation/slice_longitudinal_zscan.jl	182	Beam	script	non-bitwise	bitwise;non-bitwise	1		

@@ -188,11 +188,11 @@ function make_base_beams()
     set_global_rng!(seed=123456789, method=:philox)
     electron = Beam(N_MACRO, CPUThreadsBackend, Float64;
         beta=(0.55, 0.056, 0.7e-2 / 5.5e-4), alpha=(0.0, 0.0, 0.0),
-        sigma=(106.0e-6, 9.5e-6, 0.7e-2), cutoff=5.0, rng_id=1,
+        emit=(106.0e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 0.7e-2 / 5.5e-4), cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7203e11)
     proton = Beam(N_MACRO, CPUThreadsBackend, Float64;
         beta=(0.8, 0.072, 6.0e-2 / 6.6e-4), alpha=(0.0, 0.0, 0.0),
-        sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+        emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0, rng_id=2,
         charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.6881e11)
     return electron, proton
 end

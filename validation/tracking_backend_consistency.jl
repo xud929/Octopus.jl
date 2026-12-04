@@ -181,7 +181,7 @@ line = (
         damping_turns=(4000.0, 4000.0, 2000.0),
         beta=(0.8, 0.072, 90.0),
         alpha=(0.0, 0.0, 0.0),
-        sigma=(95.0e-6, 8.5e-6, 6.0e-2),
+        emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0),
         rng_id=101,
     ),
     # Every kind that declares ElementTrackingBackendConsistencyContract in

@@ -2,8 +2,9 @@
 # beams and select tasks explicitly", rulings 28-35): the lattice's live `beam` slot, the tasks'
 # ordered source-lattice slots, the two execution tables, the refusals before any state moves, the
 # process-wide storage admission, the strong-strong per-task guard, the `machine` provenance option
-# and the retired Machine-taking task constructors. Fixtures are small CPU lines with deterministic
-# coordinates (no draw), so every comparison is bitwise.
+# and (API migration stage 7, ruling 46) the refusal of a Machine where a line is expected, the
+# Machine-taking task constructors stage 5 retired and stage 7 removed. Fixtures are small CPU lines with
+# deterministic coordinates (no draw), so every comparison is bitwise.
 
 const _TS_PROTON = ReferenceParticle(; charge=1.0, mc2=PMASS_EV, E0=275.0e9)
 const _TS_ELECTRON = ReferenceParticle(; charge=-1.0, mc2=EMASS_EV, E0=10.0e9)
@@ -666,81 +667,54 @@ end
     @test occursin("is placed in both lines of this StrongStrongTask", _ts_msg(() -> Octopus._refuse_shared_line_observers(blocks, blocks)))
 end
 
-@testset "Task selection: the retired Machine-taking task constructors warn once, name their replacement, keep their refusals and build exactly the explicit task" begin
-    # Ruling 31: deprecate-and-keep through the campaign's one table, forwarding exactly to the explicit
-    # selection with `machine = m`; the unlisted fourth route (a one-lattice machine as a line) included.
-    la, lb = _ts_ss_lattices("TS_RET_A", "TS_RET_B")
-    m2 = Machine("TS_RET"; lattices=(la, lb))
-    w = _ts_ws_lattice("TS_RET_W")
-    m1 = Machine("TS_RET1"; lattices=(w,))
-    deprecations(logs) = filter(l -> l.level == Base.CoreLogging.Warn && occursin("deprecated spelling", string(l.message)), logs)
-    same(t, u) = t isa TrackingTask ?
-        (all(p -> p[1] === p[2], zip(t.elements, u.elements)) && t.source_lattice === u.source_lattice && t.machine === u.machine) :
-        (all(p -> p[1] === p[2], zip(t.line1, u.line1)) && all(p -> p[1] === p[2], zip(t.line2, u.line2)) &&
-         t.source_lattices === u.source_lattices && t.machine === u.machine)
-    cases = ((:TrackingTask_machine, () -> TrackingTask(m1), () -> TrackingTask(w; machine=m1),
-              "TrackingTask(machine[:TS_RET_W]; machine = machine)"),
-             (:StrongStrongTask_machine_names, () -> StrongStrongTask(m2, :TS_RET_A, :TS_RET_B),
-              () -> StrongStrongTask(la, lb; machine=m2), "StrongStrongTask(machine[:TS_RET_A], machine[:TS_RET_B]; machine = machine)"),
-             (:StrongStrongTask_machine, () -> StrongStrongTask(m2), () -> StrongStrongTask(la, lb; machine=m2),
-              "StrongStrongTask(machine[:TS_RET_A], machine[:TS_RET_B]; machine = machine)"))
-    for (spelling, retired, explicit, replacement) in cases
+@testset "Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)" begin
+    # Ruling 46 (API migration stage 7): the four spellings stage 5 retired by deprecate-and-keep are gone.
+    # One refusal where every task's line input arrives (`_element_tuple(::Machine)`) covers
+    # `TrackingTask(machine)` and a Machine given as a StrongStrongTask line; two stubs cover the arities
+    # nothing else catches, `StrongStrongTask(machine)` and `StrongStrongTask(machine, :A, :B)`. Each names
+    # both replacements and the stage, builds nothing (no task, no receipt), and warns nothing.
+    la, lb = _ts_ss_lattices("TS_RM_A", "TS_RM_B")
+    m2 = Machine("TS_RM"; lattices=(la, lb))
+    w = _ts_ws_lattice("TS_RM_W")
+    m1 = Machine("TS_RM1"; lattices=(w,))
+    for (spelling, f) in (("TrackingTask(machine)", () -> TrackingTask(m1)),
+                          ("TrackingTask(machine of two)", () -> TrackingTask(m2)),
+                          ("TrackingTask(machine; machine)", () -> TrackingTask(m1; machine=m1)),
+                          ("StrongStrongTask(machine)", () -> StrongStrongTask(m2)),
+                          ("StrongStrongTask(machine of one)", () -> StrongStrongTask(m1)),
+                          ("StrongStrongTask(machine, :A, :B)", () -> StrongStrongTask(m2, :TS_RM_A, :TS_RM_B)),
+                          ("StrongStrongTask(machine, :A, :B; machine)", () -> StrongStrongTask(m2, :TS_RM_A, :TS_RM_B; machine=m2)),
+                          ("Machine, Machine", () -> StrongStrongTask(Machine(la), Machine(lb))),
+                          ("Machine, Lattice", () -> StrongStrongTask(Machine(la), lb)),
+                          ("Lattice, Machine", () -> StrongStrongTask(la, Machine(lb))))
         @testset let spelling = spelling
-            logs, task = Test.collect_test_logs(() -> (retired(); retired()))
-            dep = deprecations(logs)
-            @test length(dep) == 1 && occursin(replacement, string(dep[1].message))   # warned once, the replacement named
-            @test same(task, explicit())
+            audit = ExecutionAudit()
+            message = Ref("")          # `with_execution_audit(f, audit)` returns the audit, so the message is kept here
+            logs, _ = Test.collect_test_logs(() -> with_execution_audit(() -> (message[] = _ts_msg(f)), audit))
+            m = message[]
+            @test startswith(m, "ArgumentError")
+            @test occursin("TrackingTask(machine[:NAME]; machine = machine)", m)
+            @test occursin("StrongStrongTask(machine[:A], machine[:B]; machine = machine)", m)
+            @test occursin("API migration stage 7", m)
+            @test occursin("TS_RM", m)                                  # the machine and its lattices named
+            @test isempty(logs)                                        # no warning, deprecated or otherwise
+            @test isempty(execution_receipts(audit))                   # nothing built, nothing recorded
         end
     end
-    # The fourth route and its mixed forms forward exactly to their replacement, StrongStrongTask(machine1[:A],
-    # machine2[:B]), here StrongStrongTask(la, lb) (ruling 31; stage-5 review lead S5-3, measured: they recorded no
-    # machine where the replacement records the pair's). Built beside it: the same lines, slots and machine, and
-    # after one turn the same run-artifact receipt.
-    memory() = RunArtifact(; storage=:memory)
-    artifact_receipt(task) = (pair = _ts_ss_beams(); audit = ExecutionAudit();
-        with_execution_audit(() -> execute!(task, pair...; turns=1), audit);
-        ra = only(filter(r -> r.consumer === :run_artifact_output, execution_receipts(audit))).values;
-        (ra.machine_snapshot, ra.machine_recorded, ra.machine))
-    for (route, retired, explicit) in
-            (("Machine, Machine", () -> StrongStrongTask(Machine(la), Machine(lb); artifact=memory()),
-              () -> StrongStrongTask(la, lb; artifact=memory())),
-             ("Machine, Lattice", () -> StrongStrongTask(Machine(la), lb; artifact=memory()),
-              () -> StrongStrongTask(la, lb; artifact=memory())),
-             ("Lattice, Machine", () -> StrongStrongTask(la, Machine(lb); artifact=memory()),
-              () -> StrongStrongTask(la, lb; artifact=memory())),
-             ("one machine twice", () -> StrongStrongTask(Machine(la), Machine(la); artifact=memory()),
-              () -> StrongStrongTask(la, la; artifact=memory())))
-        logs, t4 = Test.collect_test_logs(retired)
-        e4 = explicit()
-        @testset let route = route
-            @test length(deprecations(logs)) == 1 && t4.source_lattices === e4.source_lattices
-            @test all(p -> p[1] === p[2], zip(t4.line1, e4.line1)) && all(p -> p[1] === p[2], zip(t4.line2, e4.line2))
-            @test e4.machine !== nothing && t4.machine == e4.machine
-            @test artifact_receipt(t4) == artifact_receipt(e4)
-        end
-    end
-    # Tracked alike: the forwarded task and the explicit one, three turns, bitwise.
-    b1, b2 = _ts_ss_beams(); c1, c2 = _ts_ss_beams()
-    Octopus._silence_deprecations(() -> execute!(StrongStrongTask(m2, :TS_RET_A, :TS_RET_B), b1, b2; turns=3))
-    execute!(StrongStrongTask(la, lb; machine=m2), c1, c2; turns=3)
-    @test _ts_bytes(b1) == _ts_bytes(c1) && _ts_bytes(b2) == _ts_bytes(c2)
-    x, y = _ts_beam(16), _ts_beam(16)
-    Octopus._silence_deprecations(() -> execute!(TrackingTask(m1), x; turns=3))
-    execute!(TrackingTask(w; machine=m1), y; turns=3)
-    @test _ts_bytes(x) == _ts_bytes(y)
-    # The refusals stay, each before the warning: several lattices for a tracking task, a count other
-    # than two, an unknown name, the machine given twice.
-    for (f, needle) in ((() -> TrackingTask(m2), "holds 2 lattices"), (() -> StrongStrongTask(m1), "holds 1 lattice"),
-                        (() -> StrongStrongTask(m2, :TS_RET_A, :TS_NONE), "no lattice named \"TS_NONE\""),
-                        (() -> StrongStrongTask(m2, :TS_RET_A, :TS_RET_B; machine=m2), "the machine is given twice"),
-                        (() -> TrackingTask(m1; machine=m1), "the machine is given twice"))
-        logs, m = Test.collect_test_logs(() -> _ts_msg(f))
-        @test occursin(needle, m) && isempty(deprecations(logs))
-    end
+    # The table and its tripwire hold the seven remaining entries: the removed spellings have no record.
+    @test !any(k -> occursin("Task_machine", String(k)), keys(Octopus._DEPRECATIONS))
+    @test length(Octopus._DEPRECATIONS) == 7
+    # What remains: the explicit selection with the machine as provenance builds and tracks.
+    t = TrackingTask(w; machine=m1)
+    @test t.machine === m1 && t.source_lattice === w
+    x = _ts_beam(16)
+    execute!(t, x; turns=1)
+    @test t.next_turn[] == 1
+    s = StrongStrongTask(la, lb; machine=m2)
+    @test s.machine === m2 && s.source_lattices === (la, lb)
     # The analysis convenience is not retired (the design's last sentence of the task-selection paragraph).
     @test one_turn_matrix(m1).matrix == one_turn_matrix(w).matrix
 end
-
 @testset "Task selection: the admission table is empty late in the suite" begin
     # Ruling 32: pinned once late in the suite as well (this file runs last): every execute! the suite ran
     # released its storage identities and its resolved attachments.

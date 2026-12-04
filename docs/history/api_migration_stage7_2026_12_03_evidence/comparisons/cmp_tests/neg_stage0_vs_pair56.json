@@ -1,0 +1,5017 @@
+{
+  "cases": [
+    {
+      "case": "GaussianPICPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "c438b8f9b29aafd0158fd95ec39b0fc2b8382e4ff3a579faf62410f48c2e981f",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPICPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPICPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "bc627835b95dcf3b581079c384086a076b8796afaa1b2964d5cb4effd8a26e54",
+          "old": "772c32166a9386fef579a321997e51cd609d563e5ac8f1db81d089076f88493a"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_compiled.txt": {
+          "new": "c438b8f9b29aafd0158fd95ec39b0fc2b8382e4ff3a579faf62410f48c2e981f",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24",
+          "old": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5",
+          "old": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "0590878274e6deda90b44370df7dca326601618dca627512e5083fae503120a0",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "bd840fba992e4073480d02fe14a7c4c1ada5e33fccad029ddb5dc5daff86b699",
+          "old": "583eb2ce554473073b41da13c990402c7fa1370e661a566d15a58193d2790e85"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_compiled.txt": {
+          "new": "0590878274e6deda90b44370df7dca326601618dca627512e5083fae503120a0",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24",
+          "old": "caeb0dab0733ca180f6bb75be86b3df20c8622fb5e2f439f6c5dfc58e0c0ab24"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5",
+          "old": "a81f692093dd9082291d7710f63962c01ea01453e54188b6900fc8620e6dc2e5"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "4d0ca401a6a7ba2da0812ba14dda8e36d2bbaa356c5689bf0f6c7d569c09261a",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPICPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPICPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "f78be73d3d8c4fe0630cd209cee59de7ad8b60df3119216d9d5b3905137a24e3",
+          "old": "7b8728d514579103b163772b5158f7815fb48f2c718eebba335fe58040fa4173"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_compiled.txt": {
+          "new": "4d0ca401a6a7ba2da0812ba14dda8e36d2bbaa356c5689bf0f6c7d569c09261a",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba",
+          "old": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb",
+          "old": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "3e86f8ba168e8c04e388588b16d1a45c65e8a6c5d76cce53d3f6d6ca1c042e33",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "ef44d8298c49648cc2ab5720a3e3974a4a1f3fd8a039ddf348a5d17891aba969",
+          "old": "009b92c89cefc76dd2bcadaf188d74d6fe66bdb55c2b6518c6ef4cd1e6c87a0f"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_compiled.txt": {
+          "new": "3e86f8ba168e8c04e388588b16d1a45c65e8a6c5d76cce53d3f6d6ca1c042e33",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba",
+          "old": "a5abb3b67a078bc348851e41d99c94b855432c984699c9b84bf4277aae1f66ba"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb",
+          "old": "a1a47fc8783ae998a1484eebc1e6d813b538c6b65251273577ba6b5a431113cb"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "464d799065a29edd1be3255dd0511504656077591ea0729b3ec08273daf369cb",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "912076197d980e8aa78b7b82539036aa6e057962d0a2f4e67f484332bbcff120",
+          "old": "3476cdd1161e172b3e0d90f93be65420ec24611a0ad0fb6f00b444e763f1ee17"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_compiled.txt": {
+          "new": "464d799065a29edd1be3255dd0511504656077591ea0729b3ec08273daf369cb",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a",
+          "old": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963",
+          "old": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "3d7e48c60af759e6e8355c8a9ccd7f9ff3c6f4002250acba5e74ce1145471f2d",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "a4b7d7ce6f4cfe6ff7076f56f9c92798f48b3685ea8d98308b9e795b4e3ab4e1",
+          "old": "54b34640f1038ccd1190c99df168050eaf3781a5ec9d8e5e558f286bc85b1150"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_compiled.txt": {
+          "new": "3d7e48c60af759e6e8355c8a9ccd7f9ff3c6f4002250acba5e74ce1145471f2d",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a",
+          "old": "aa16205a723406ca82999739bcb19e1f9a7b89152808fc8485fb7878d4451d6a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963",
+          "old": "0d140aefe4e017d8e282c02841016c65b53544866ab2c8f29c172a8f948bb963"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "a2c2e4df1497c3bb526f8ff1ba4439bf8aa04bf109ff4a6f7727764fcd2118b4",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "fba79f5896a6ff21ecb1734f22f2dce39cf5db7a4175d6fbd1ec68d9702f5549",
+          "old": "b93f655e79095d3e26efd8ba64ff099eb7bf09794abac35ccb12ae7feab542b5"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_compiled.txt": {
+          "new": "a2c2e4df1497c3bb526f8ff1ba4439bf8aa04bf109ff4a6f7727764fcd2118b4",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c",
+          "old": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a",
+          "old": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "6dae0ef4d523cf78626111189694d40cda04ff3d6d0f8cd5a45dc17655367463",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "50c0db37712214a29f1ab0db02160d3f7892b3b40fbe21788a550846904d1b63",
+          "old": "1eaf231116e2ac3ecf1a96576bb9128a088b580843b8d808bfad99e761e16dca"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_compiled.txt": {
+          "new": "6dae0ef4d523cf78626111189694d40cda04ff3d6d0f8cd5a45dc17655367463",
+          "old": null
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c",
+          "old": "246baa5892fccfff864162426ca46472997a6258ec217d19d29c18d4e7ce922c"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a",
+          "old": "0377d1eb72fe90ac9ca2596cac80dc1677bb52b2d738b8c6abdd5c4420e7f29a"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPICPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "881b720c5bed9842f0142b1aaa87e008f72c5415a4edcf780e6e928f150cbafa",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "d898cbcf9df914663376178c0c63cad0f390fda8fa7edadc8c5af73c4aeb8773",
+          "old": "e2bf771c79ae9d270d899962c8c06337c2fe2a529fc5796d388d96ce978297a2"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_compiled.txt": {
+          "new": "881b720c5bed9842f0142b1aaa87e008f72c5415a4edcf780e6e928f150cbafa",
+          "old": null
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826",
+          "old": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be",
+          "old": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "e055531d2c0bf16f64fc73cb32fdffc353af3282a4886cec28a3f1843039fe66",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "f2f2499aba3fd3f9e6f589cf42c514523d020c94b1c1578f890a08c9cb63fada",
+          "old": "70a81e44353bd7f5bb1ed94601fe9ceba6e6987c47fcfc89d1eb6bba11a73e82"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_compiled.txt": {
+          "new": "e055531d2c0bf16f64fc73cb32fdffc353af3282a4886cec28a3f1843039fe66",
+          "old": null
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826",
+          "old": "08ff8b0eca7f60de27a6944254b47bc28511d083c60b4d1ecc2e14a0b641c826"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be",
+          "old": "e4db178f8e1f518299bf816ee24a4f957d8a4b86e571cc48ca63862d712280be"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "d44da65cfc0397f16dced343a3b015759c2bcb5fa84402b9d9c8f024dcb265c1",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "d4a856af97512d75377aa82ae7baff7ee53062bc6a24ed3d421b57346ef0ba01",
+          "old": "addc47f4b66df5c90479687c03dfca0d296f41ea855b58f683fe3507d0bd1177"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_compiled.txt": {
+          "new": "d44da65cfc0397f16dced343a3b015759c2bcb5fa84402b9d9c8f024dcb265c1",
+          "old": null
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf",
+          "old": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3",
+          "old": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "baa2737dc3daf0f987dad1113c10993bcccb4f6d869e0ad94ba10ee89b4fc581",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "1045c2b9d1fb05782cae5f96f9a51b6f44e00ca8c34424243a34e5b743af57d8",
+          "old": "174189ec5789a19323b5b516b11437a76240f232b3e2c837c06b7124e4d1eef3"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_compiled.txt": {
+          "new": "baa2737dc3daf0f987dad1113c10993bcccb4f6d869e0ad94ba10ee89b4fc581",
+          "old": null
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf",
+          "old": "0f816f9a0a01731d0c880c4b3f84025cdce6d60e7660df51e1e2f1548ce47abf"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3",
+          "old": "6eb92efbb814bc7fbb4e61cb27af7ac3e4d70a2a22570d49431175284433daf3"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "1899e749890caa8f252ceda93a8eec20095ea7dcce3e99840f36a76314f1dd76",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "e56f46a149418ef6d956b93613934ce98aa7602b14fb492bf5ca15eb97a1d416",
+          "old": "9aeb15767994d5e0144b8289bb9c352e20b3cba88ef621343eb16bf67405a1c0"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_compiled.txt": {
+          "new": "1899e749890caa8f252ceda93a8eec20095ea7dcce3e99840f36a76314f1dd76",
+          "old": null
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb",
+          "old": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70",
+          "old": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "3a8d9af2434576832c0980f0c5676d835043296e6cb1fda33c51767cb2b1f8e2",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "a0182ac0a53e266f929d56419d75951e0fd3f5c5ed8871a8dc4a503dff79f031",
+          "old": "3d18d5de3827f239f0c76307df86b91579dd97e8a485e6b55e4ebb50f1ed420a"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_compiled.txt": {
+          "new": "3a8d9af2434576832c0980f0c5676d835043296e6cb1fda33c51767cb2b1f8e2",
+          "old": null
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb",
+          "old": "d8add51a22b10d99f0879b809ba0ccee3ca2cb448340309c37179fb43885c6eb"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70",
+          "old": "f9f10022f0579be4e525b4908cf69a5b3cd00833b06f2f9955b20c497db8dd70"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "GaussianPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "9a948ebfb744d57a2c6c2d67c513f4f660ab13288a7e451c6de7ba46f2904e12",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "fb1c4daa0ca89d06a46e08a300c4f548e81da98a40c2a9e47b8eb43a5841daeb",
+          "old": "70366a978d774f13bcd493760a692ccd29913bfe9cc1ffbfe21faddb4a3e9b94"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_compiled.txt": {
+          "new": "9a948ebfb744d57a2c6c2d67c513f4f660ab13288a7e451c6de7ba46f2904e12",
+          "old": null
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09",
+          "old": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05",
+          "old": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "1a55417a0ce3cc0077bb52be6230f7acf6f75ccb998816ac51940b8e5dc5e36d",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "32b94f40e3e8bb92d3503d8d90f49af07a58a50c2830b0a7b1d73f37d0f8ce4d",
+          "old": "2802a18c97a72f112644b8be63754c60a58e724b00e4e986d3efc22fbd1b6e4d"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_compiled.txt": {
+          "new": "1a55417a0ce3cc0077bb52be6230f7acf6f75ccb998816ac51940b8e5dc5e36d",
+          "old": null
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09",
+          "old": "2e07715ecbf617b94f833951505197c71521151a4f3c16c7d8c19dc8c3007d09"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05",
+          "old": "027a773f4f45dc3cdaf0e7cdb549f7b2222550549ba9afadf443e2d5b88c7a05"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "GaussianPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "4a8b874000190768947880c9499006215cf5047ed2481d5df1e317d34e0e2553",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "PICPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "PICPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "ca4c4a87a9b0a14d5eba8b769784dc0ae1bd7ce022df1d494a93470a3b44d29a",
+          "old": "1225c3fbd85eed5d693c04e20d95f3efbb0cbc57fe3959262037e4fd45cf0d29"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_compiled.txt": {
+          "new": "4a8b874000190768947880c9499006215cf5047ed2481d5df1e317d34e0e2553",
+          "old": null
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112",
+          "old": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974",
+          "old": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "e4b03b07ea01a2037abb99adc6b5c6c51520f3e1080dbfe1c8b147b39e3699fd",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "7e8ef0ebeb59af65f8010f9f495c9bc2807c37edc8e68072168da9eb6e9ad1de",
+          "old": "46b7af3833f034c65eb3db623631acc6d485e2ce560ff490671790dd4c0f519f"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_compiled.txt": {
+          "new": "e4b03b07ea01a2037abb99adc6b5c6c51520f3e1080dbfe1c8b147b39e3699fd",
+          "old": null
+        },
+        "PICPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112",
+          "old": "edd3d0ff87032a9352c326b3320e51edb508406f7e94b9a1b498ddb08f0c7112"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974",
+          "old": "0cc62f287e412555f9a473d53f44d0368ff1985eb6a91fb9a5aba423f4f93974"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "055dd9592a8bf96c95787ab7b590614c2a93879e68d1d222586aaa10aa4b9dfa",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "PICPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "PICPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "4d80049ee7b02fb99e1e5474f3b630d4f0f1d1482c6adc4c504c073c4cb1262d",
+          "old": "eb322181d61d9d73f297ac7dc69067e8bb93d092da20c83da2a733b4a3e1d72a"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_compiled.txt": {
+          "new": "055dd9592a8bf96c95787ab7b590614c2a93879e68d1d222586aaa10aa4b9dfa",
+          "old": null
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07",
+          "old": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31",
+          "old": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "b781b1657294e9754a5375db616f1f0b96f8aa5d5b514bd946195e28533a0203",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "250ca131345173db3b4e1031d8e381a7cda5339e490503ac9e1b68335b24bb9a",
+          "old": "fb0650a26cd3ef2115d3dd510c8e48c6c52ac6974e7e6e44f6a49bab52501f92"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_compiled.txt": {
+          "new": "b781b1657294e9754a5375db616f1f0b96f8aa5d5b514bd946195e28533a0203",
+          "old": null
+        },
+        "PICPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07",
+          "old": "7ae5fba2a8fc3890b6418ec8ad16823e4a668b112beb6db0683d47e88bf21d07"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31",
+          "old": "dc49779bc8b0e3df34eeff0cc8277133f8fc3324ac5ff8a24de6a82f7287ee31"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "15cc2cf4250a7dc15a7a34029904c36c8085d162277dca23bb2902cfeb9bfdd1",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "PICPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "PICPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "7955cbd82bcb5eb5ea815131971ae16496700e107091b4464a5ae6c12e723cdb",
+          "old": "a410dea454fcc65e54a89d6ebf0b859110114a4f62e893d84c6f93e54c28a390"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_compiled.txt": {
+          "new": "15cc2cf4250a7dc15a7a34029904c36c8085d162277dca23bb2902cfeb9bfdd1",
+          "old": null
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13",
+          "old": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa",
+          "old": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "3a0854df84f6974480ada693358da7f8fe55b611ce54346af71960bdb07bea7f",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "1c4e46a20098d11420aec7f980d0589f541c29c56c9ce2a4b056834c1d84321d",
+          "old": "19a49512510d7d577411f2ab1b75713a9831375474b48f868fdcdd606db77fc2"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_compiled.txt": {
+          "new": "3a0854df84f6974480ada693358da7f8fe55b611ce54346af71960bdb07bea7f",
+          "old": null
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13",
+          "old": "73bf42f7ababe3710ba4f6e67160a1b3c652027ac8d3cf76a8f8b94c0f79ae13"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa",
+          "old": "6e47ce243703fd99d8be48e005df8f033811e41e62f6f31051ae499cc62c03aa"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "PICPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "5ea98ae079ea8a80eea0138af37e18dbd5b0435f293dbd3c3f0eb58d6dd0cd46",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "PICPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "PICPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "381b6e25bf64884b06831e18c83260f5eec7df5572ba650f5a07af3afdfca210",
+          "old": "1ad4d1033ef62ad508851e1e0bd59fedf1c700e2c40214b91b5637d39afcd7a0"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_compiled.txt": {
+          "new": "5ea98ae079ea8a80eea0138af37e18dbd5b0435f293dbd3c3f0eb58d6dd0cd46",
+          "old": null
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187",
+          "old": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98",
+          "old": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "PICPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "f3f4191c6b3568a7d530f90d7a374042c2358a9d0e1454ed92b0312e3a85ea2b",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "PICPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "c532d29879b372b7d407d3da620a33b2f039e105bbf4f03d660a2db0ff67e756",
+          "old": "1171e3b337ba847b7789ebab71fc73ba6fbcc0cdd4f75accc15915dacc68988a"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_compiled.txt": {
+          "new": "f3f4191c6b3568a7d530f90d7a374042c2358a9d0e1454ed92b0312e3a85ea2b",
+          "old": null
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187",
+          "old": "1f3bade3cca90e7a2da199af56d6dadf078b9f5c6d54073b994ce0891fe14187"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98",
+          "old": "4c55a7c5168e923af9217c86ea6a1035ebde2d7c88517c8e7fbaabeed3dadd98"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "PICPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "f2a4260ca07164a1dcb726face27e69736d740abd1c9cc3fc8302b66c4460edd",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "SpectralPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "SpectralPoissonSolver_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float32_artifact_rank0.toml": {
+          "new": "aa02e1f4086275f1f7fab33f2ad6e27daeac4715ae007ad5a7111d5c8b8fa0c5",
+          "old": "8cc636dd39c6ee726956bca55f4a2acb446377512376b179f89a3ff469418170"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_compiled.txt": {
+          "new": "f2a4260ca07164a1dcb726face27e69736d740abd1c9cc3fc8302b66c4460edd",
+          "old": null
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_final_1.bin": {
+          "new": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046",
+          "old": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_final_2.bin": {
+          "new": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660",
+          "old": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "daa5fe0e5b03698d4c273abebe0e3ebdf40c339d5e007a38a8cd96c7ab3c70a1",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float32_bare_rank0.toml": {
+          "new": "1ce96f042ad7030bcacc9b5534e157b4943925ad45d6fa055c0f08c109a0347e",
+          "old": "9b2efbb446a6ab306252dfe3cdf0f8c27c6ebe46ef4c7f3ceb2e49898be051f2"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_compiled.txt": {
+          "new": "daa5fe0e5b03698d4c273abebe0e3ebdf40c339d5e007a38a8cd96c7ab3c70a1",
+          "old": null
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_final_1.bin": {
+          "new": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046",
+          "old": "33f29bbbc8e95023fca233cc9230c2fc0ae3c4de9e670747f768c5d30c195046"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_final_2.bin": {
+          "new": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660",
+          "old": "51ad4928c07a0cbcd5e0f1869a245b309ce72d7510c495f35ab6116c06ec7660"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "60971b1c7a366ac6b9e632c16ddd500bd3ef1fc5aac5e37c2bba71e67d0eae0a",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "SpectralPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "SpectralPoissonSolver_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float64_artifact_rank0.toml": {
+          "new": "f4e5365d87484ce4ac430bc6c500913f2455696e6cf150bed88d82c12bea8505",
+          "old": "93173a0ad477d4b87c49c1689853b396bf2658b38db2f247a7f9510c8b253def"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_compiled.txt": {
+          "new": "60971b1c7a366ac6b9e632c16ddd500bd3ef1fc5aac5e37c2bba71e67d0eae0a",
+          "old": null
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_final_1.bin": {
+          "new": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa",
+          "old": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_final_2.bin": {
+          "new": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480",
+          "old": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "f1fa280239b33bc9cca14f3f5d671c594dbb24a69721333ab1a5732e0f958c88",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_Float64_bare_rank0.toml": {
+          "new": "785485d29911a84c135e76143b93b805f6527d08adc27df869cf624d70e8c9dc",
+          "old": "16426d554d9e15f8f78baa36218778a5bdea5063dc39d5bae1a7154fc10d36c0"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_compiled.txt": {
+          "new": "f1fa280239b33bc9cca14f3f5d671c594dbb24a69721333ab1a5732e0f958c88",
+          "old": null
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_final_1.bin": {
+          "new": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa",
+          "old": "4d5a424b401de5bee41e013dd970a028ba50ec331d6982bef7e65ab8afeebbfa"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_final_2.bin": {
+          "new": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480",
+          "old": "c38f722957cff335241df86f1287695e5dd3dc9cf26a2ae1c2156d0b94b8a480"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "beb18af5fa22a216c3b9883d5c52838c9dcbbb7e117cb89e0948a7eccad128c9",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml": {
+          "new": "95150c3052b6a7a7d64231fc72616809765e913303ddad50c11a1d527843d371",
+          "old": "2e18ea71a40aaee61108dc269e2f61445bd187ef4c9a7dee7535a54bcdd84c1d"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_compiled.txt": {
+          "new": "beb18af5fa22a216c3b9883d5c52838c9dcbbb7e117cb89e0948a7eccad128c9",
+          "old": null
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83",
+          "old": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin": {
+          "new": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec",
+          "old": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "98a874364f213423391512778766072530183df18939f08c97282fb96dbc6104",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml": {
+          "new": "ca0d052b9187ff5b8c85f7bf4d02a386df214f7b2750a3f8892180365221ce42",
+          "old": "03299ff460fcbca4f51c460e1658c23b24fbe300ce3e90ee38843ea247c288bc"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_compiled.txt": {
+          "new": "98a874364f213423391512778766072530183df18939f08c97282fb96dbc6104",
+          "old": null
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83",
+          "old": "f0ce391499fc28297d031f4160f6aa4266c803d58fcb69a4add474972083da83"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_final_2.bin": {
+          "new": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec",
+          "old": "25ffb02a66f6b10470c097c86dafca8afedfa3437d53c77844985450a0c5c8ec"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        },
+        "SpectralPoissonSolver_explicit_Float32_bare_rank0_initial_2.bin": {
+          "new": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af",
+          "old": "800030c8d896f51be52fe7520b88043bc66c3cc22aa52eab2822ad2608f439af"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "c782cdb194780585cd0b087ec293d3616bee34854c288c12d88e5f9c983d7345",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 13,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "StrongStrongTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 67,
+          "old": 67
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml": {
+          "new": "c11efcb3f08e86b3899cfe0a588d45cc1fd42853f5a2ba528c8ac56aa7d97bdd",
+          "old": "3d101ad2f681c9fb9db8f90eb565f332d68cc2e4aac6994c637b0324e6f0daf1"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_compiled.txt": {
+          "new": "c782cdb194780585cd0b087ec293d3616bee34854c288c12d88e5f9c983d7345",
+          "old": null
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b",
+          "old": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin": {
+          "new": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041",
+          "old": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "553d1df069ea9a7312890594f95aefc743ad951808301f8365e70dc2312fa01b",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 9,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 50,
+          "old": 50
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        },
+        {
+          "beam": 2,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml": {
+          "new": "8a5490579940c0243ca0f122011be4bbd3485627009bbf423f7c1233845a40c3",
+          "old": "5c39067cea1dc9376e8d4249e765e4a07e0c0a0a80a15de1479125c5985b705d"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_compiled.txt": {
+          "new": "553d1df069ea9a7312890594f95aefc743ad951808301f8365e70dc2312fa01b",
+          "old": null
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b",
+          "old": "3dbddc9cc780d28f4c02501d6091365e00ea3effce01787516bf72b7b41cb70b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_final_2.bin": {
+          "new": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041",
+          "old": "e9baa0e1af113e350f408b95a946c0606854b680061f0fe691139a6a1e644041"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        },
+        "SpectralPoissonSolver_explicit_Float64_bare_rank0_initial_2.bin": {
+          "new": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d",
+          "old": "9be7a18854f5000be2f2c509556aa4f66c0560979899788803b4b4c2374d815d"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_derived_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "50ba67ee07c0af99f550c76ed6ce7f19eb65f0e0ad4b49e836561e62f4355226",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "ws_derived_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "ws_derived_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float32_artifact_rank0.toml": {
+          "new": "509b9d9d3e3512125deefb6e7e98d91ae7beadfaf94d79a2dc8c79bd1ce50f54",
+          "old": "12d370de2d21bab8caaadc62c14a06591cc9018d76916bfaa55d12bb319e4849"
+        },
+        "ws_derived_Float32_artifact_rank0_compiled.txt": {
+          "new": "50ba67ee07c0af99f550c76ed6ce7f19eb65f0e0ad4b49e836561e62f4355226",
+          "old": null
+        },
+        "ws_derived_Float32_artifact_rank0_final_1.bin": {
+          "new": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730",
+          "old": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730"
+        },
+        "ws_derived_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_derived_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "ec302623c07e2b13c8f8f5d626c342b1751d77167b4f9fd53c39fcfd78ae6b99",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 6,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float32_bare_rank0.toml": {
+          "new": "0d0dfe6a6f007a10b4c5ebb2cd0aa23a68b8ec0f592abbfda3c15fa695951fe9",
+          "old": "801402e39b6798c68c7ffa5c2bf056ce347a58bfb196d386a8650c79cba5b417"
+        },
+        "ws_derived_Float32_bare_rank0_compiled.txt": {
+          "new": "ec302623c07e2b13c8f8f5d626c342b1751d77167b4f9fd53c39fcfd78ae6b99",
+          "old": null
+        },
+        "ws_derived_Float32_bare_rank0_final_1.bin": {
+          "new": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730",
+          "old": "53df6a31ae58559e1e0c6dce4f0760db91173d32a6232c8a3634b1fe79d0c730"
+        },
+        "ws_derived_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_derived_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "88929750572aaccd1e472502c32ef6fe583d5121ebe6ea427452bfa795320093",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "ws_derived_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "ws_derived_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_artifact_rank0.toml": {
+          "new": "2f71301ae2b9bcb71dc6578b2cbc19046b549f960b337d9ae16202eb2f0e585a",
+          "old": "8bf06096350546bdb2b4deffafb655774c2b526ffa2e49ef95c8c1470ff8461c"
+        },
+        "ws_derived_Float64_artifact_rank0_compiled.txt": {
+          "new": "88929750572aaccd1e472502c32ef6fe583d5121ebe6ea427452bfa795320093",
+          "old": null
+        },
+        "ws_derived_Float64_artifact_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_derived_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "1e0a1db894880cd96034ff647a99fed3b664a55cd0614adfb0172c6e704bbd95",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 6,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_derived_Float64_bare_rank0.toml": {
+          "new": "2237dd86d579da5ee38d5fb06af4303fd7c43977617de697a22e4475bbf0e090",
+          "old": "5ac8d60bc7ed936b2f9656ae758f8cab2db39b0c0235d226a3fa146467a6e894"
+        },
+        "ws_derived_Float64_bare_rank0_compiled.txt": {
+          "new": "1e0a1db894880cd96034ff647a99fed3b664a55cd0614adfb0172c6e704bbd95",
+          "old": null
+        },
+        "ws_derived_Float64_bare_rank0_final_1.bin": {
+          "new": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f",
+          "old": "441e495cad7b3018fc27ca177f82582c4fb3132183e0f3a4fc70416bd54bd90f"
+        },
+        "ws_derived_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_explicit_Float32_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "ef811c1134bc588d611a77e72b35e414fd004d6c7266c8c66f6e7bb5f868acb7",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "ws_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "ws_explicit_Float32_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float32_artifact_rank0.toml": {
+          "new": "5ede2b31d34d5b22fc354b5e080dbc7e7ad77a1f618b567254caefc3b9936ded",
+          "old": "55417e1e77eecf59943ff0b3139f71832903b5d428abce1134dbe81f41ce096e"
+        },
+        "ws_explicit_Float32_artifact_rank0_compiled.txt": {
+          "new": "ef811c1134bc588d611a77e72b35e414fd004d6c7266c8c66f6e7bb5f868acb7",
+          "old": null
+        },
+        "ws_explicit_Float32_artifact_rank0_final_1.bin": {
+          "new": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8",
+          "old": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8"
+        },
+        "ws_explicit_Float32_artifact_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_explicit_Float32_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "d24e9ee7afb07bd695028dbcbc51c52f798b5b3cc71c709de7e8f2a3cbd9838d",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 6,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float32_bare_rank0.toml": {
+          "new": "ec6eca1cb4683083a238f7f6d2571dc707871c6dc738338837c7d3adf4528191",
+          "old": "bfd3e2bf1feae94b7f9f35ea4763d937d4652a7599e212f270506cbdddf863a8"
+        },
+        "ws_explicit_Float32_bare_rank0_compiled.txt": {
+          "new": "d24e9ee7afb07bd695028dbcbc51c52f798b5b3cc71c709de7e8f2a3cbd9838d",
+          "old": null
+        },
+        "ws_explicit_Float32_bare_rank0_final_1.bin": {
+          "new": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8",
+          "old": "1a5e7c2a163d8c92d202018d18dd7b3f2aec64053396d3b473ce7d89c4364bf8"
+        },
+        "ws_explicit_Float32_bare_rank0_initial_1.bin": {
+          "new": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c",
+          "old": "36750b48f9c6d08106d17636c87c81ab61e9eb2625e5214d0a3c603302f8674c"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_explicit_Float64_artifact_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "baee626f1c7301ac69844b865cbf85ff79b9d60be42d49ab5c8b82ac4793cf34",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 12,
+        "differences": [
+          {
+            "consumer": "run_artifact_output",
+            "examples_only_in_new": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": false,
+                  "artifact": "ws_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "examples_only_in_old": [
+              {
+                "backend": "CPUThreadsBackend",
+                "count": 1,
+                "values": {
+                  "append": true,
+                  "artifact": "ws_explicit_Float64_artifact_rank0.h5",
+                  "capacity": 64,
+                  "continued": false,
+                  "execution": 1,
+                  "machine_recorded": "snapshot",
+                  "machine_snapshot": true,
+                  "record_turn_modulation": true,
+                  "recording": true,
+                  "storage": "file",
+                  "task": "TrackingTask"
+                }
+              }
+            ],
+            "new_receipts": 1,
+            "old_receipts": 1,
+            "only_in_new": 1,
+            "only_in_old": 1
+          }
+        ],
+        "equal": false,
+        "receipts_compared": {
+          "new": 23,
+          "old": 23
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r30_run_artifact_output_machine",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": null,
+          "id": "r41_outputs_beam_references",
+          "kind": "output_key",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float64_artifact_rank0.toml": {
+          "new": "60928b07b23b52044ac4de28f27aaf4f8e29456ac53c7e76b5d4fe50dec80f10",
+          "old": "e88b328d0d8c10119466c50e6d83a7ebfbe7a2f1e5208eece0320c44b5c9b1ce"
+        },
+        "ws_explicit_Float64_artifact_rank0_compiled.txt": {
+          "new": "baee626f1c7301ac69844b865cbf85ff79b9d60be42d49ab5c8b82ac4793cf34",
+          "old": null
+        },
+        "ws_explicit_Float64_artifact_rank0_final_1.bin": {
+          "new": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5",
+          "old": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5"
+        },
+        "ws_explicit_Float64_artifact_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    },
+    {
+      "case": "ws_explicit_Float64_bare_rank0.toml",
+      "compiled": {
+        "equal": false,
+        "missing_in": "old",
+        "new_sha256": "1af295bc142293fa5e9b7b72d465fd2f1dcf731392f4efd4e66e9249cb34a860",
+        "old_sha256": null,
+        "raw_equal": false,
+        "status": "missing_on_one_side"
+      },
+      "configuration": {
+        "attributed": [],
+        "consumers_compared": 6,
+        "differences": [],
+        "equal": true,
+        "receipts_compared": {
+          "new": 8,
+          "old": 8
+        }
+      },
+      "coordinates": [
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "initial"
+        },
+        {
+          "beam": 1,
+          "exact": true,
+          "max_abs_difference": 0.0,
+          "stage": "final"
+        }
+      ],
+      "declarations": [
+        {
+          "detail": null,
+          "id": "r38_strong_beam_scale_E0_current",
+          "kind": "receipt_field",
+          "status": "matched"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "id": "r36_compiled_turnmodulated_dependence",
+          "kind": "compiled_text",
+          "status": "unmet"
+        }
+      ],
+      "exact": false,
+      "files": {
+        "ws_explicit_Float64_bare_rank0.toml": {
+          "new": "dda321a4602d8516a7253da683a591a8d0214e168fad705c0dcea8df061333fe",
+          "old": "8bc57975f8a865c45056a4fcbd07894fecafe110ab07fe8a4ed1dd90d3d6d377"
+        },
+        "ws_explicit_Float64_bare_rank0_compiled.txt": {
+          "new": "1af295bc142293fa5e9b7b72d465fd2f1dcf731392f4efd4e66e9249cb34a860",
+          "old": null
+        },
+        "ws_explicit_Float64_bare_rank0_final_1.bin": {
+          "new": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5",
+          "old": "34156ab31aba67cf8bce78d2e8e558e36d0ba259deb250fb6dc55698bc218be5"
+        },
+        "ws_explicit_Float64_bare_rank0_initial_1.bin": {
+          "new": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b",
+          "old": "fd508b754854ca21a412ee2283ae9109c3b4b956df82161384a903b7e4046e7b"
+        }
+      },
+      "physical_and_observable_values_equal": true,
+      "physics_accepted": false,
+      "physics_differences": [],
+      "physics_exact": false
+    }
+  ],
+  "compiled_absent_on_both": 0,
+  "configuration_differences_allowed": false,
+  "configuration_status": "different",
+  "declarations": [
+    {
+      "applicable_records": 20,
+      "id": "r30_run_artifact_output_machine",
+      "kind": "receipt_field",
+      "matched_records": [
+        "GaussianPICPoissonSolver_Float32_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_Float64_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "GaussianPoissonSolver_Float32_artifact_rank0.toml",
+        "GaussianPoissonSolver_Float64_artifact_rank0.toml",
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "PICPoissonSolver_Float32_artifact_rank0.toml",
+        "PICPoissonSolver_Float64_artifact_rank0.toml",
+        "PICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "PICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "SpectralPoissonSolver_Float32_artifact_rank0.toml",
+        "SpectralPoissonSolver_Float64_artifact_rank0.toml",
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "ws_derived_Float32_artifact_rank0.toml",
+        "ws_derived_Float64_artifact_rank0.toml",
+        "ws_explicit_Float32_artifact_rank0.toml",
+        "ws_explicit_Float64_artifact_rank0.toml"
+      ],
+      "reason": "the :run_artifact_output receipt gains `machine`, the recorded machine's name (`nothing` without one): the option's consumer record (table row 1; 20 of 40 records, every record with an artifact)",
+      "source": "ruling 30; landed by 5B-1 (f0c0145)",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 8,
+      "id": "r38_strong_beam_scale_E0_current",
+      "kind": "receipt_field",
+      "matched_records": [
+        "ws_derived_Float32_artifact_rank0.toml",
+        "ws_derived_Float32_bare_rank0.toml",
+        "ws_derived_Float64_artifact_rank0.toml",
+        "ws_derived_Float64_bare_rank0.toml",
+        "ws_explicit_Float32_artifact_rank0.toml",
+        "ws_explicit_Float32_bare_rank0.toml",
+        "ws_explicit_Float64_artifact_rank0.toml",
+        "ws_explicit_Float64_bare_rank0.toml"
+      ],
+      "reason": "the :strong_beam_scale receipt's `weak` gains `E0_current`, the beam's current energy beside the frozen `E0` the scales read; equal to `E0` on a fixed reference (table row 6; also the comparator's physics `scales` list, so the field is dropped there too where the expectation holds)",
+      "source": "ruling 38; landed by 6B-1",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 20,
+      "id": "r41_outputs_beam_references",
+      "kind": "output_key",
+      "matched_records": [
+        "GaussianPICPoissonSolver_Float32_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_Float64_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "GaussianPoissonSolver_Float32_artifact_rank0.toml",
+        "GaussianPoissonSolver_Float64_artifact_rank0.toml",
+        "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "PICPoissonSolver_Float32_artifact_rank0.toml",
+        "PICPoissonSolver_Float64_artifact_rank0.toml",
+        "PICPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "PICPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "SpectralPoissonSolver_Float32_artifact_rank0.toml",
+        "SpectralPoissonSolver_Float64_artifact_rank0.toml",
+        "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml",
+        "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml",
+        "ws_derived_Float32_artifact_rank0.toml",
+        "ws_derived_Float64_artifact_rank0.toml",
+        "ws_explicit_Float32_artifact_rank0.toml",
+        "ws_explicit_Float64_artifact_rank0.toml"
+      ],
+      "reason": "the /beam_references group in every artifact (a `beam_references` key in the record's outputs): per-execute! provenance of the design, initial, current and construction references, never a physics observable (table row 9; the comparator's NON_PHYSICS_OUTPUTS carries it with the same reason)",
+      "source": "ruling 41; landed by 6B-2",
+      "unmet_records": []
+    },
+    {
+      "applicable_records": 40,
+      "id": "r36_compiled_turnmodulated_dependence",
+      "kind": "compiled_text",
+      "matched_records": [],
+      "reason": "the compiled-operation projection names `TurnModulated{E,R,Nothing}` where it named `TurnModulated{E,R}` and carries the wrapper's fourth field `:dependence => nothing` on every unprepared element (table row 13; every record's line holds a noise-wrapped cavity)",
+      "source": "ruling 36; landed by 6C-1",
+      "unmet_records": [
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_explicit_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPICPoissonSolver_explicit_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_explicit_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_explicit_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_explicit_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "GaussianPoissonSolver_explicit_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_explicit_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_explicit_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_explicit_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "PICPoissonSolver_explicit_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_explicit_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "SpectralPoissonSolver_explicit_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_derived_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_derived_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_derived_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_derived_Float64_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_explicit_Float32_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_explicit_Float32_bare_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_explicit_Float64_artifact_rank0.toml"
+        },
+        {
+          "detail": "compiled projection missing_on_one_side",
+          "record": "ws_explicit_Float64_bare_rank0.toml"
+        }
+      ]
+    }
+  ],
+  "declarations_status": "unmet",
+  "declarations_unmet": 40,
+  "declarations_without_applicable_records": [],
+  "device_classes": null,
+  "empty": false,
+  "exit_code": 1,
+  "extra": [],
+  "missing": [],
+  "new_timings": {},
+  "old_timings": {},
+  "physics_status": "different",
+  "provenance": {
+    "declarations": {
+      "count": 4,
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/docs/history/api_migration_stage7_2026_12_03_evidence/comparisons/declarations.json",
+      "sha256": "ee46a637660ef47eae056d5f64bfaaf10bed34975aa3851d8112475026733022"
+    },
+    "device_floors": null,
+    "new": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/pair56/pres_pair56_explicit",
+            "placement": "inherited",
+            "precision": "both",
+            "ranks": "2",
+            "repeats": "7",
+            "route": "explicit",
+            "sample_windows": "1",
+            "shard": "chunk_aligned",
+            "threads": "4",
+            "turns": "3",
+            "warmup_seconds": "0"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "8c2c31606444f98c79ee727f9ba527d2bb6815ccfb7d4cb89bb430efafe9a7c7",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": {
+            "default_threads": 4,
+            "initial_cpus": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ],
+            "interactive_threads": 1,
+            "mode": "inherited"
+          },
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "89c3518dd5213b4c7f00fe588a16d8fec41208c4048d78c5b6d436ea428f3860",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/pair56/pres_pair56_explicit"
+    },
+    "non_physics_outputs": [
+      "execution",
+      "machine",
+      "beam_references"
+    ],
+    "old": {
+      "environments": [
+        {
+          "config": {
+            "backend": "cpu",
+            "case": "all",
+            "mode": "numerics",
+            "n": "1025",
+            "out": "result/api_migration_2026_12_01/baseline_cpu4",
+            "precision": "both",
+            "repeats": "3",
+            "threads": "4",
+            "turns": "3"
+          },
+          "cuda": true,
+          "device": "inactive",
+          "driver_sha256": "2593bb2d0efd80462307e8a99dff65c8b48a58ec9747686db6dfb0820bafb6fb",
+          "file": "environment_rank0.toml",
+          "julia": "1.12.4",
+          "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+          "placement": null,
+          "project": "/cfs/ad/dxu/Library/Julia/Octopus/Project.toml",
+          "rank": 0,
+          "ranks": 1,
+          "sha256": "84fb4522ef8942ab1d4637732cee289dc3daaccfdcb3eb4a83e948096490627a",
+          "source": "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl",
+          "threads": 4
+        }
+      ],
+      "root": "/tmp/claude-320114/api_migration/stage7_plan_probe/baseline_cpu4"
+    },
+    "tool": {
+      "path": "/cfs/ad/dxu/Library/Julia/Octopus/validation/api_migration_compare.py",
+      "sha256": "60840e19198b7c6f32db6858592ae9f04e2e14748172f763142f778737f6c105"
+    },
+    "volatile_receipt_fields": [
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "scans",
+        "reason": "number of progress-loop scans, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_calls",
+        "reason": "number of blocking waits, set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "pic_slice_exchange",
+        "field": "wait_ns",
+        "reason": "nanoseconds spent waiting, a clock; set by message arrival timing in the dataflow schedule (src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule the fixtures run records a constant 0",
+        "treatment": "drop"
+      },
+      {
+        "consumer": "run_artifact_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "strong_strong_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      },
+      {
+        "consumer": "tracking_output",
+        "field": "artifact",
+        "reason": "absolute path under the run's out= directory, which differs between arms by construction; the file name (the record label) is still compared",
+        "treatment": "basename"
+      }
+    ]
+  },
+  "records_compared": 40,
+  "report_only": false,
+  "status": "different",
+  "unmet_declarations_reported_only": false
+}

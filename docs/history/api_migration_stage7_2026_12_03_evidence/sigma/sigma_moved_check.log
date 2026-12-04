@@ -1,0 +1,10 @@
+SIGMA-MOVED-CHECK ok=169 presence_only=10 mismatched=1 without_emit=8
+  MISMATCH test/suite/legacy.jl:22475 owner is not a NamedTuple literal: LinearOptics(; beta = ele.beta, alpha = ele.alpha)
+  NO-EMIT test/suite/legacy.jl:15357
+  NO-EMIT test/suite/legacy.jl:42894
+  NO-EMIT test/suite/legacy.jl:42897
+  NO-EMIT test/suite/legacy.jl:43305
+  NO-EMIT validation/gaussian_pic_zscan.jl:88
+  NO-EMIT validation/pic_grid_extent_stability.jl:96
+  NO-EMIT validation/pic_grid_extent_stability.jl:99
+  NO-EMIT validation/slice_longitudinal_zscan.jl:182

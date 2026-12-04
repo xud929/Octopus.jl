@@ -134,10 +134,10 @@ backend = config.backend === :gpu ? Octopus.CUDABackend : CPUThreadsBackend
 
 set_global_rng!(seed=123456789, method=:philox)
 beam_e = Beam(config.npart_e, policy, Float64; beta=ele.beta, alpha=ele.alpha,
-    sigma=ele.sigma, cutoff=ele.cutoff, rng_id=1, charge=ele.charge, mc2=ele.mass,
+    emit=ele.sigma .^ 2 ./ ele.beta, cutoff=ele.cutoff, rng_id=1, charge=ele.charge, mc2=ele.mass,
     E0=ele.energy, npart=ele.n_particle)
 beam_p = Beam(config.npart_p, policy, Float64; beta=pro.beta, alpha=pro.alpha,
-    sigma=pro.sigma, cutoff=pro.cutoff, rng_id=2, charge=pro.charge, mc2=pro.mass,
+    emit=pro.sigma .^ 2 ./ pro.beta, cutoff=pro.cutoff, rng_id=2, charge=pro.charge, mc2=pro.mass,
     E0=pro.energy, npart=pro.n_particle)
 
 slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=config.nslices,
@@ -201,7 +201,7 @@ function ring(b, other_beta, fcrab, kx, tune, chrom, rad)
 end
 
 ele_rad = LumpedRadSpec{Float64}(; damping_turns=ele.damp, beta=ele.beta,
-    alpha=ele.alpha, sigma=ele.sigma, is_damping=true, is_excitation=true, rng_id=3)
+    alpha=ele.alpha, emit=ele.sigma .^ 2 ./ ele.beta, is_damping=true, is_excitation=true, rng_id=3)
 lb = LorentzBoostSpec(crossing); rlb = RevLorentzBoostSpec(crossing)
 ip = StrongStrongCollision(:ip; poisson_solver=solver)
 

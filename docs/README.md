@@ -915,6 +915,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/api_migration_stages1_2_2026_12_02_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages3_4_2026_12_02_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages5_6_2026_12_03_evidence -->
+<!-- indexed-wholesale: history/api_migration_stage7_2026_12_03_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
@@ -974,6 +975,17 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   green), the stage-7 declarations in one place, the corrections to earlier
   records and what each stage did not verify;
   [the inventories, censuses, fingerprints, comparisons and cost tables](history/api_migration_stages5_6_2026_12_03_evidence/README.md).
+- [`api_migration_stage7_2026_12_03.md`](history/api_migration_stage7_2026_12_03.md) —
+  stage 7 of the API migration, closed alone: the comparators gain declared predictions
+  (`api_migration_compare.py --declare`, the ruling-48 device-floors rule; the TOML
+  comparator promoted to `validation/api_migration_compare_toml.py`), the preservation
+  instrument's controls record their outputs and a used `out=` refuses its environment
+  file, the existing-driver wrapper derives its recorded symbols; the four Machine-taking
+  task spellings removed with one refusal by name; every non-frozen `sigma` site moved
+  where its round trip is bitwise and kept, listed, where it is not; the stages 1-6
+  re-walk; the regenerated old-tree arms of `7e0b74a` compared with the final tree through
+  the declarations; the one interleaved timing run; what the stage did not verify;
+  [the censuses, tables, comparator outputs and run ledger](history/api_migration_stage7_2026_12_03_evidence/README.md).
 - [`audit_api_migration_stage5_review_2026_12_03.md`](history/audit_api_migration_stage5_review_2026_12_03.md) —
   the independent neighbour review of API migration stage 5 (default beams on
   the lattice and explicit task selection, `f0c0145`), by a separate Claude

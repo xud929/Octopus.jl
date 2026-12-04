@@ -172,7 +172,7 @@ end
 @testset "Large stochastic lines are thread-count invariant" begin
     drift = compile_runtime(DriftSpec(L=0.001))
     rad = compile_runtime(LumpedRadSpec(damping_turns=(100.,120.,90.),
-        beta=(1.,1.,1.),alpha=(0.,0.,0.),sigma=(1e-6,2e-6,3e-6),is_damping=false))
+        beta=(1.,1.,1.),alpha=(0.,0.,0.),emit=(1e-6,2e-6,3e-6) .^ 2 ./ (1.,1.,1.),is_damping=false))
     ops = Tuple(isodd(i) ? drift : rad for i in 1:(Octopus._HOST_FUSION_LIMIT+2))
     a,b = _large_line_rep(),_large_line_rep()
     ctx = TrackingContext(turn=7,seed=769,index_offset=17)

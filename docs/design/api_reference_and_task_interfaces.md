@@ -440,6 +440,10 @@ the explicit replacement; the final interface never chooses by Machine
 cardinality or declaration order. Preserve explicitly selected Machine data
 needed for artifact provenance separately from task selection. Analysis's
 existing Machine convenience is not removed by this task-constructor decision.
+(Landed: stage 5 retired these three spellings and the unlisted fourth, a
+`Machine` given as a `StrongStrongTask` line, by deprecate-and-forward with
+the `machine` provenance keyword, rulings 30 and 31; stage 7 removes them,
+ruling 46.)
 
 **Stage acceptance:** all execution-table cases for both tasks, default
 replacement between calls, missing/identical/view-aliased beams, same-lattice
@@ -564,7 +568,11 @@ docstrings, `public_api.md`, the generated registry snapshot and the docs index
 when their actual implementations land. Keep old histories intact and mark
 superseded decisions in the live design/ledger entries. The present note
 supersedes the planned knob-recompilation direction and independent lattice
-reference ownership; it does not claim they have already been removed.
+reference ownership; it does not claim they have already been removed. (Dated
+at stage 7: stage 4C removed the lattice's stored reference, ruling 14 as
+amended by 26 and 27; stage 6 replaced the per-step recompilation of a line
+whose only reference consumers are prepared cavities by the prepared route,
+ruling 37, the recompile route staying for every other consumer.)
 
 Run the stage-0 numerical and performance comparisons on the completed tree,
 through the new public interfaces, including attached-beam execution. No
@@ -998,3 +1006,106 @@ reviewers; a condition is part of the stage's acceptance.
     the toy ring's bytes, within the suite's cost pins) and the pre-existing refusal of an
     all-Float32 accelerating cavity at gamma 2.66 by a one-eps residual of
     `_check_reference_pair`, both `docs/todo.md` rows, not blockers.
+
+### Coordinator rulings at stage 7 (2026-12-03), on the plan
+
+Taken on the stage-7 plan (`result/api_migration_2026_12_01/stage7_plan.md`, decisions D7-1 to D7-16)
+before its first edit; the plan's other decisions are accepted as written.
+
+46. D7-1 decided (b): the four Machine-taking spellings are removed with one refusal by name where a
+    `Machine` reaches a line position (`_element_tuple(::Machine)`, naming both replacements and the stage
+    that removed the forms) and two stubs for the two `StrongStrongTask` arities nothing else catches; one
+    testset replaces the compatibility testset (the four spellings refused with the replacement in the text,
+    nothing built, no warning); the four `_DEPRECATIONS` entries and the tripwire's four probes go, the table
+    keeping its seven entries (D7-14: the strong beam's four, `Beam_sigma`, `LumpedRadSpec_sigma`,
+    `Beam_params`, none of which the design text retires in stage 7). Every caller is found first by the
+    three instruments of D7-11, before and after the edits.
+47. D7-2 decided (i): a `sigma` site whose round trip `sqrt(T(beta) * T(emit)) === T(sigma)` misses in any
+    plane keeps `sigma` with a one-line comment carrying the ulp deviation and is listed by `file:line` in
+    the record and the closed todo row; a site the table cannot value is kept and listed as unvalued, never
+    guessed; every bitwise site moves to the expression form `emit = sigma .^ 2 ./ beta`. The BOTH site
+    (`validation/beam_optics_interface_consistency.jl`) passes one size keyword per arm and keeps its
+    `sigma` arm as the script's subject, listed as such. The frozen stage-0 instruments, the production
+    fixtures, `emittance_interface.jl`'s pins and `beam_reference.jl`'s refusal probe keep `sigma`.
+48. D7-3 decided, the rule ruling 23 asked for, stated before the CUDA arm runs: a record whose control
+    floor is zero on the archive, the regenerated old arm and the new arm is judged bitwise as on CPU; a
+    non-deterministic record (PIC, Gaussian-PIC, Spectral) has its initial state, turns, losses and compiled
+    projection exact and its final coordinates accepted when the maximum absolute difference is at most
+    `2 F_r`, `F_r` the largest of the three control floors of that record, its artifact observables judged
+    by the same rule on floors measured for them (the instrument records each repeat control's outputs
+    beside its digests, a 7A-0 edit run on both trees); `F_r` and the ratio are printed per record. The
+    factor is 2 (two trees' draws on opposite sides of one tree's seven-repeat spread; a larger factor
+    admits what the device resolves). A record above its bound blocks the stage until diagnosed by the
+    physics-level comparison (ensemble means and spreads of luminosity and moments at the other tree's
+    control count); a deterministic record that shows a floor on a regenerated arm moves the partition,
+    and the record says so by name. The CPU arm remains the exact arm for every physics claim.
+49. D7-4 decided, the full roster: preservation CPU four threads both precisions, explicit on both trees and
+    attached on the new; preservation CUDA explicit on both trees (the attached CUDA arm skipped: the
+    attachment is host bookkeeping, shown identical on CPU); the two MPI arms of stage 0 on both trees at
+    stage 0's `repeats=3` plus the two-rank attached route on the new tree (the one divided run of stage 5's
+    default route, the admission receipts compared); the ramp instrument CPU one thread and CUDA, the
+    acceleration witness, the parity driver ws and ss on CPU, each on both trees; the parity driver on CUDA
+    on the new tree; the fused-tuple probe of ruling 53. `baseline_cpu1` and `baseline_cpu1pool1` are not
+    regenerated (their purpose, the worker policy shown consumed, is the counterfactual control inside every
+    arm since the stage-0 corrections; stage 7 touches no concurrency surface) and the micro-fixture timing
+    arms are not run (owner item 2). The MPI alternative that saves 23 minutes is declined: the pair record
+    lists MPI as unverified for stages 5 and 6.
+50. D7-5 and D7-16 decided: `api_migration_compare.py` gains a declarations file (`--declare`), each entry a
+    prediction with its kind, the records it is expected in, the expected old and new shapes or values, its
+    reason and its ruling; every difference row is attributed to exactly one declaration or fails as today;
+    an unmet declaration fails by default (`--report-unmet-declarations` downgrades it to a report for a
+    deliberate partial roster), and the output lists the records each declaration matched. The TOML-directory
+    comparator kept as evidence in the 3+4 directory is promoted to `validation/api_migration_compare_toml.py`
+    with the same declarations and its own self-controls (an injected difference, a missing file, a declared
+    but absent entry), so every stage-7 comparison rests on an instrument. The declarations file holds the
+    thirteen rows of the 5+6 pair record's table, ruling 30's `machine` field and ruling 19's `reference`
+    string for flat-keyword beams, with expected values (the program's energy for a later window, the chain's
+    exit energy, the refused case's `accepted = false`), never "may differ"; the `params` string is compared
+    as physics; nothing else is declared.
+51. D7-7 refined, the owner's one interleaved run: the fixtures judged by the 10 % rule are the two frozen
+    production drivers' points (`benchmark_track_cpu.jl` bare and with the artifact,
+    `benchmark_collide_cpu.jl` for `pic`, `gaussian_pic`, `spectral`, `gaussian`, at stage 0's sizes) and the
+    parity driver's ws and ss points (the machine-description routes stages 2 and 5 rewrote); the unchanged
+    ramp validator is a fourth fixture REPORTED with its expected shift, the prepared route's speedup of
+    ruling 37, and does not block. Order old, new, new, old per fixture, consecutive, through the final
+    wrapper on both trees; every process under the same binding, `numactl --cpunodebind=0 --membind=0` (the
+    form the 2026-11-28 measurement used; the OS places threads on distinct cores inside the node, which
+    `--physcpubind` of five logical CPUs cannot promise), with `numactl --show`, `lscpu` topology, the load
+    average and the NFS `mountstats` lines recorded at each launch; the host carries nothing else. Judgement
+    per fixture on the per-repeat times the wrapper retains: a median shift above 10 % blocks until diagnosed
+    (per-element decomposition first); between the fixture's own interleaved spread and 10 % reported beside
+    the numbers; at or under the spread, noise. The coordinate fingerprints of the four arms are exact or the
+    run is a physics finding regardless of timing.
+52. D7-8 decided: R2-1 fixed now (the wrapper derives the recorded symbols from the included driver's `const`
+    declarations plus the one hand-list of result bindings, and records every `OCTOPUS_*` switch the driver
+    text reads with its resolved value or its default, a red control showing a dropped `const` fails); R1-4
+    fixed now (`environment_rank*` among the stems a used `out=` refuses, the two-run probe red first); R4-4
+    disposed: the stage-0 summary files stay as the records they are, the comparators' outputs and the arms'
+    receipt lines are the summaries from stage 7 on, and the row closes as "retired for the comparator's
+    outputs" with the statement in the stage-7 record.
+53. D7-9 decided: one standalone CUDA probe rebuilds the 1024-operation Float32 and Float64 fixtures as the
+    stage-0 instrument did and records the refusal's text and payload sizes against the stage-0 numbers
+    (stage 6's fourth `TurnModulated` field is the neighbour question); reported, not judged; the row carries
+    the measurement as a pre-existing limitation for the owner.
+54. D7-10 decided: the old tree is a `git archive` export of `7e0b74a` under
+    `/tmp/claude-320114/api_migration/old_7e0b74a` (no worktree registration), its four frozen drivers
+    verified against `starting_manifest.json` before any run, the final instruments copied over its own; the
+    old MPI arms use a copy of the stage-0 resolved environment with the one `path` line rewritten to the
+    archive, every arm printing `pathof(Octopus)` from inside (the MPI arms from a rank) into the evidence.
+    Precompiles run serially with nothing else live.
+55. D7-12 decided: 7A closes with a local commit by the coordinator after its named checks (the instruments
+    of 7A-0, the removals, the `sigma` moves, the re-walk, the documentation, the extracted sweeps and the
+    `only=` runs green, the snapshot diff empty); 7B and 7C close with one commit; 7D's closing commit follows
+    the reviewer's correction cycle and the fresh lane, with the rerun rule of the plan's section 4 for any
+    correction that touches runtime or an instrument. No commit carries a placeholder. The design note's
+    "superseded" markers and this section are the coordinator's and ride 7A's commit.
+56. D7-13 decided, the todo row's wording for `emittance_interface.jl`: 23 sites (the census's SIGMA and
+    BOTH rows: the stage-3 review's 20 `Beam` and `LumpedRadSpec` heads and 3 raw
+    `ElementSpec{:lumped_radiation}` heads; 5 of them refusal probes passing `sigma` beside `emit`), the
+    deprecated route's own pins, which stay.
+57. The moved scripts and the MPI blocks: the two lane-gated MPI blocks ("The multi-process seam runs under an
+    MPI launcher", "The developer harnesses run divided under an MPI launcher") run extracted under the
+    launcher in 7A-2, not deferred to the gate; every moved script is parsed, and run at its smallest
+    configuration where its header gives a CPU-only one on this host, the CUDA-capable ones left to the
+    gate's CUDA arm and the long studies listed as not run, the list in the record; the round-trip table is
+    the moves' evidence, the runs their parse and behaviour check.

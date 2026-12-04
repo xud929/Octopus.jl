@@ -2552,8 +2552,8 @@ end
     @test_throws ArgumentError ChromaticityKickSpec(; xi=(1, 1))                                     # beta still required
     @test_throws ArgumentError ChromaticityKickSpec(; xi=(1, 1), optics=(β, α))
     set_global_rng!(seed=20261121, method=:philox)
-    @test Octopus.params(LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), optics=od, sigma=(1e-4, 1e-5, 0.01), rng_id=1021)) ==
-          Octopus.params(LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), beta=β, alpha=α, zeta=ζ, eta=η, R=R, sigma=(1e-4, 1e-5, 0.01), rng_id=1021))
+    @test Octopus.params(LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), optics=od, emit=(1e-4, 1e-5, 0.01) .^ 2 ./ od.twiss.beta, rng_id=1021)) ==
+          Octopus.params(LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), beta=β, alpha=α, zeta=ζ, eta=η, R=R, emit=(1e-4, 1e-5, 0.01) .^ 2 ./ β, rng_id=1021))
     @test Octopus.params(LumpedRadSpec(; damping_turns=(1.0, 1.0, 1.0), optics=LinearOptics(t2), rng_id=1023))[:form] == 2   # D11
     @test_throws ArgumentError LumpedRadSpec(; damping_turns=(1.0, 1.0, 1.0), optics=od, alpha=α, rng_id=1022)
     # --- the strong beam: the self-contained GaussianStrongBeamSpec (stage 2 of docs/design/strong_beam_element.md);
@@ -2573,16 +2573,16 @@ end
     @test_throws ArgumentError gsb(; kbb=1e-4, optics=LinearOptics(t1), coupling=XYCouplingSpec(r1=0.1), sigma=(1e-3, 1e-3))
     # --- Beam: optics form == flat form bit for bit under one seed; refusals before any draw --------------
     for (opt, flatkw) in ((od, (; beta=β, alpha=α, coupling=R, eta=η, zeta=ζ)), (LinearOptics(t2), (; beta=β, alpha=α, coupling=R, mode=XY_MODEB)))
-        bo = Beam(300, CPUThreadsBackend, Float64; optics=opt, sigma=(1e-4, 1e-5, 0.01), rng_id=1023)
-        bf = Beam(300, CPUThreadsBackend, Float64; sigma=(1e-4, 1e-5, 0.01), rng_id=1023, flatkw...)
+        bo = Beam(300, CPUThreadsBackend, Float64; optics=opt, emit=(1e-4, 1e-5, 0.01) .^ 2 ./ opt.twiss.beta, rng_id=1023)
+        bf = Beam(300, CPUThreadsBackend, Float64; sigma=(1e-4, 1e-5, 0.01), rng_id=1023, flatkw...)  # sigma kept: beta arrives through a keyword splat, no expression form on the call (API migration stage 7 table)
         @test all(getproperty(bo.rep, f) == getproperty(bf.rep, f) for f in (:x, :px, :y, :py, :z, :pz))
     end
     next_before = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
     for kw in ((; beta=(2.0, 2.0, 2.0)), (; alpha=(0.1, 0.0, 0.0)), (; coupling=(0.1, 0.0, 0.0, 0.0)), (; R=(0.0, 0.0, 0.0, 0.0)),
                (; C=(0.0, 0.0, 0.0, 0.0)), (; mode=XY_MODEB), (; eta=(0.1, 0.0, 0.0, 0.0)), (; zeta=(0.1, 0.0, 0.0, 0.0)))
-        @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), kw...)
+        @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), kw...)  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
     end
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=(β, α), sigma=(1e-4, 1e-5, 0.01))
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=(β, α), sigma=(1e-4, 1e-5, 0.01))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
     @test_throws ArgumentError Beam(10, CPUThreadsBackend; distribution=:uniform, lower=ntuple(_ -> -1.0, 6), upper=ntuple(_ -> 1.0, 6), optics=LinearOptics(t1))
     @test Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1) == next_before + 1                            # one id taken by the probe itself, none by the refusals
     # --- D8 -> D14: XY_UNDEF retired 2026-11-21; zero coefficients in form 1 are the identity (form 2: the plane exchange)
@@ -2648,9 +2648,9 @@ end
     @test_throws ArgumentError compile_runtime(Linear6DSpec(; beta1=β, dmu=(0.1, 0.2, 0.3), particle_tunes=(nux=0.1,),
                                                             R1=(1.5, 0.0, 0.0, 1.0)))                      # det C >= 1, by name
     # --- audit U1-2 (2026-11-21): an explicit default-valued flat keyword beside optics is still two forms -
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), beta=(1.0, 1.0, 1.0))
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), mode=XY_MODEA)
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), coupling=(0.0, 0.0, 0.0, 0.0))
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), beta=(1.0, 1.0, 1.0))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), mode=XY_MODEA)  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), coupling=(0.0, 0.0, 0.0, 0.0))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
     # --- metadata: the help of every consumer names the object form ------------------------------------
     for kind in (:linear6d, :chromaticity_kick, :lumped_radiation, :thin_strong_beam)
         io = IOBuffer(); element_help(io, kind)
@@ -2738,7 +2738,7 @@ end
     cplx = LumpedRadSpec(; damping_turns=(1000.0 + 0im, 1000.0, 500.0), rng_id=2056)                            # constructs in ComplexF64 ...
     @test Octopus.numeric_type(cplx) === ComplexF64
     @test_throws ArgumentError compile_runtime(cplx)                                                               # ... and compile refuses it by name (real floats only)
-    @test Octopus.params(LumpedRadSpec(; damping_turns=turns, sigma=(1e-4, 1e-5, 0.01), rng_id=2057))[:sigma] == (1e-4, 1e-5, 0.01)
+    @test Octopus.params(LumpedRadSpec(; damping_turns=turns, emit=(1e-4, 1e-5, 0.01) .^ 2, rng_id=2057))[:emit] == (1e-4, 1e-5, 0.01) .^ 2   # the size given is stored as given (emit since API migration stage 7's move)
     @test !haskey(Octopus.params(LumpedRadSpec(; damping_turns=turns, rng_id=2058)), :sigma)                      # no size given, none stored (API migration stage 3, D3-2; the typed form's default sigma = (-1, -1, -1) until then)
     # --- D13: :auto never presents form 2 under the x-dominant labelling of mode 1 --------------------------------
     tunes = (2pi * 0.228, 2pi * 0.21, 2pi * 0.01)
@@ -8878,7 +8878,7 @@ end
     rad_line = (DriftSpec(L=1.0),
                 LumpedRadSpec{Float64}(; damping_turns=(1.0e4, 1.0e4, 1.0e4),
                     beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-                    sigma=(1.0e-4, 1.0e-4, 1.0e-3), rng_id=2))
+                    emit=(1.0e-4, 1.0e-4, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0), rng_id=2))
     rep_off = mkrep(); rep_on = mkrep()
     execute!(TrackingTask(rad_line), rep_off; turns=6)
     execute!(TrackingTask(rad_line; record_turn_times=true), rep_on; turns=6)
@@ -8938,7 +8938,7 @@ end
         damping_turns=(20.0, 25.0, 30.0),
         beta=(0.7, 0.9, 1.1),
         alpha=(0.2, -0.1, 0.05),
-        sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+        emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
         rng_id=0x1234,
     )
     n = 128
@@ -9192,7 +9192,7 @@ end
             damping_turns=(10.0, 20.0, 30.0),
             beta=(0.7, 0.9, 1.1),
             alpha=(0.2, -0.1, 0.05),
-            sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+            sigma=(1.2e-3, 0.8e-3, 2.0e-3),  # sigma kept: the keywords are splatted, beta unknown to the table (API migration stage 7 table)
             zeta=(0.01, -0.02, 0.03, -0.04),
             eta=(0.05, -0.06, 0.07, -0.08),
             R=(0.01, 0.02, -0.015, 0.005),
@@ -9228,7 +9228,7 @@ end
     long_turn = compile_runtime(LumpedRadSpec{Float32}(;
         damping_turns=(1.0f8, 1.0f8, 1.0f8),
         beta=(1.0f0, 1.0f0, 1.0f0),
-        sigma=(1.0f0, 1.0f0, 1.0f0),
+        emit=(1.0f0, 1.0f0, 1.0f0) .^ 2 ./ (1.0f0, 1.0f0, 1.0f0),
         rng_id=1,
     ))
     @test long_turn.damping[1] == 1.0f0
@@ -9236,7 +9236,7 @@ end
     @test long_turn.excitation[1] > 0.0f0
 
     infinite_turn = compile_runtime(LumpedRadSpec(;
-        damping_turns=(Inf, Inf, Inf), sigma=(1.0, 1.0, 1.0), rng_id=1,
+        damping_turns=(Inf, Inf, Inf), emit=(1.0, 1.0, 1.0) .^ 2, rng_id=1,
     ))
     @test infinite_turn.damping == (1.0, 1.0, 1.0)
     @test infinite_turn.excitation == ntuple(_ -> 0.0, 9)
@@ -9248,9 +9248,9 @@ end
     @test_throws ArgumentError compile_runtime(
         LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), beta=(1.0, 0.0, 1.0)))
     @test_throws ArgumentError compile_runtime(
-        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, -1.0, 1.0)))
+        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, -1.0, 1.0)))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
     @test_throws ArgumentError compile_runtime(
-        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, Inf, 1.0)))
+        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, Inf, 1.0)))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
 end
 
 function covariance_xpxypy(A, B, Q)
@@ -9279,7 +9279,7 @@ end
     if CUDA_TESTS_ACTIVE
         set_global_rng!(seed=777, method=:philox)
         spec = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                             alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+                             alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
                              rng_id=0x1234)
         elem = compile_runtime(spec)
         n = 4096
@@ -9322,7 +9322,7 @@ end
         # Statistical sanity retained from the row's measurement: pure
         # diffusion variance grows as turns * exc^2.
         spec_d = LumpedRadSpec(damping_turns=(1e18, 1e18, 1e18), beta=(1.0, 1.0, 1.0),
-                               alpha=(0.0, 0.0, 0.0), sigma=(1.0e-3, 1.0e-3, 1.0e-3),
+                               alpha=(0.0, 0.0, 0.0), emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0),
                                tracking_method=Diffusion6DMap(), rng_id=0x77)
         elem_d = compile_runtime(spec_d)
         gz = Phase6DRep(map(_ -> Octopus.CUDA.zeros(Float64, 200_000), 1:6)...)
@@ -9391,7 +9391,7 @@ end
         CU = Octopus.CUDA
         set_global_rng!(seed=777, method=:philox)
         rad = compile_runtime(LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                                            alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+                                            alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
                                             rng_id=0x1234))
         n = 4096
         gdev() = begin
@@ -10463,7 +10463,7 @@ end
     @test Octopus._thin_strong_beam_track(thin_op, q...) == Octopus._track_gaussian_strong_beam_with_luminosity(one, q...)   # kick and luminosity
     pol = CPUThreadsExecutionPolicy()
     mk(policy) = (set_global_rng!(seed=20261122, method=:philox);
-                  Beam(400, policy, Float64; beta=(0.8, 0.072, 90.0), sigma=(95e-6, 8.5e-6, 0.06), rng_id=2061,
+                  Beam(400, policy, Float64; beta=(0.8, 0.072, 90.0), emit=(95e-6, 8.5e-6, 0.06) .^ 2 ./ (0.8, 0.072, 90.0), rng_id=2061,
                        charge=1.0, mc2=PMASS_EV, E0=275e9, npart=1e11))
     coords(b) = vcat(collect(b.rep.x), collect(b.rep.px), collect(b.rep.y), collect(b.rep.py), collect(b.rep.z), collect(b.rep.pz))
     run(spec, policy) = (b = mk(policy);
@@ -14726,7 +14726,7 @@ end
     cpu = CPUThreadsExecutionPolicy()
     crab64 = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(1.0e-3, 0.0), phase=(0.1, 0.2))
     rf64 = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)
-    rad64 = LumpedRadSpec{Float64}(damping_turns=(100.0, 100.0, 50.0), sigma=(1.0e-3, 1.0e-3, 1.0e-3), rng_id=4107)
+    rad64 = LumpedRadSpec{Float64}(damping_turns=(100.0, 100.0, 50.0), emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2, rng_id=4107)
     refusal(spec, rep, policy) = try
         execute!(TrackingTask((spec,); policy=policy), rep; turns=1)
         nothing
@@ -15355,7 +15355,7 @@ end
     # (g) The strong-strong twin refuses a mismatched magnet by name, per line,
     # and tracks the typed line.
     mkb(T, id) = Beam(64, cpu, T; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                      sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, charge=-1.0, mc2=EMASS_EV,
+                      sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, charge=-1.0, mc2=EMASS_EV,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                       E0=10.0e9, npart=1.7e11, rng_id=id)
     err_ss = attempt(() -> execute!(StrongStrongTask((StrongStrongCollision(:ip), DriftSpec(L=1.0)),
                                                      (StrongStrongCollision(:ip), DriftSpec{Float32}(L=1.0))),
@@ -15575,7 +15575,7 @@ end
         @test mark(Octopus._cross_backend_rounding(rf_off(100.0))) == "----u-"
         @test mark(Octopus._cross_backend_rounding(rf_off(0.5; L=0.5))) == "u-u-u-"
         @test mark(class_of(Linear6DSpec(matrix=zpz_map))) == "----u-"                         # one coupled row
-        @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), sigma=(1.0e-4, 8.0e-5, 1.0e-2)))) == "uuuuuu"
+        @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2))) == "uuuuuu"
         @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false))) == "------"
         @test mark(class_of(CrabDispersionSpec(zeta1=0.0))) == "------"
         @test mark(class_of(XYCouplingSpec(r1=0.01, r2=-0.003, r3=0.002, r4=0.004))) == "uuuu--"
@@ -15635,7 +15635,7 @@ end
                                           strength_noise=WhiteNoise(5.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)))),
         ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
                                                  phase_noise=(WhiteNoise(2.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)), nothing))),
-        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), sigma=(1.0e-4, 8.0e-5, 1.0e-2))),
+        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
         ("strong beam chromatic", Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift())),
         # The :exact option measured by the gate for the first time (2026-10-18 audit F-120; fix batch 3, unit I): the
         # forward drift's `1 + pz - ps` read pz 1024 ulps at 1 turn and 2048 at 3 against this round class of 8.
@@ -15990,7 +15990,7 @@ end
     inert = (
         LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), tracking_method=Diffusion6DMap(), rng_id=0x4a95),
         LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), is_damping=false, rng_id=0x4a96),
-        LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), is_damping=false, sigma=(1.0e-3, 1.0e-3, 1.0e-3),
+        LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), is_damping=false, emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2,
                       tracking_method=Damping6DMap(), rng_id=0x4a97),
     )
     for spec in inert
@@ -16000,7 +16000,7 @@ end
     end
     # A request that can run is silent, and so is an explicit request for
     # nothing (both flags false): neither is a surprise.
-    live = LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), sigma=(1.0e-3, 1.0e-3, 1.0e-3), rng_id=0x4a98)
+    live = LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2, rng_id=0x4a98)
     @test_logs min_level=Base.CoreLogging.Warn compile_runtime(live)
     @test_logs min_level=Base.CoreLogging.Warn compile_runtime(LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3),
                                                                     is_damping=false, is_excitation=false, rng_id=0x4a99))
@@ -16021,7 +16021,7 @@ end
     ctx = TrackingContext(turn=3, seed=0x1234, rng_method=:philox)
     @test ex(ctx, 7, coords...) == ex(ctx, 7, coords...)
     @test ex(ctx, 7, coords...) != coords
-    diff = compile_runtime(LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), sigma=(1.0e-3, 1.0e-3, 1.0e-3),
+    diff = compile_runtime(LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2,
                                          tracking_method=Diffusion6DMap(), rng_id=0x4a9b))
     @test_throws ArgumentError diff(coords...)
     damp = compile_runtime(LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), rng_id=0x4a9a))
@@ -17249,7 +17249,7 @@ end
     if CUDA_TESTS_ACTIVE
         set_global_rng!(seed=7, method=:philox)
         b = Beam(256, CUDAExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7),
-                 alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0,
+                 alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                  rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
         resolved(t) = Octopus._resolve_execution_policy(
             CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=t)), b.rep)
@@ -17304,7 +17304,7 @@ end
     if CUDA_TESTS_ACTIVE
         set_global_rng!(seed=7, method=:philox)
         b = Beam(64, CUDAExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7),
-                 alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0,
+                 alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                  rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
         pol = Octopus._resolve_execution_policy(
             CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)), b.rep)
@@ -18499,7 +18499,7 @@ end
     beam = compile_runtime(elliptic())
     drift = compile_runtime(DriftSpec(L=0.5))
     rad = compile_runtime(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0),
-                                        sigma=(1.0e-4, 8.0e-5, 1.0e-2)))
+                                        emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2))
     # (a) The predicate forwards through every wrapper, by name, in BOTH forms.
     # The two forms differ for `LumpedRad` (true contextless, so a context is
     # built; false with one, so it fuses), and a wrapper must carry that
@@ -19300,16 +19300,16 @@ end
         # field; the coordinate arrays are compared whole. npart stays flat on
         # both sides; r0 is derived on both (R3, 2026-11-26), the reference's
         # and the flat mc2's derivation being one expression.
-        flat = Beam(256, CPUThreadsBackend; rng_id=rid, sigma=(1.0e-3, 1.0e-3, 1.0e-2),
+        flat = Beam(256, CPUThreadsBackend; rng_id=rid, emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2,
                     charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
-        viaref = Beam(256, CPUThreadsBackend; rng_id=rid, sigma=(1.0e-3, 1.0e-3, 1.0e-2),
+        viaref = Beam(256, CPUThreadsBackend; rng_id=rid, emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2,
                       reference=ref, npart=1.0e11)
         @test Octopus._beam_scalars(viaref) === Octopus._beam_scalars(flat) && flat.reference == ref && flat.reference_spelling === :flat
         @test Octopus._beam_scalars(flat) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)   # non-trivial
         @test coordinate_arrays(viaref) == coordinate_arrays(flat)
         # Anti-vacuity: a reference of another energy changes the parameters
         # and nothing else (the reference never touches the draw).
-        viaother = Beam(256, CPUThreadsBackend; rng_id=rid, sigma=(1.0e-3, 1.0e-3, 1.0e-2),
+        viaother = Beam(256, CPUThreadsBackend; rng_id=rid, emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2,
                         reference=other, npart=1.0e11)
         @test Octopus._beam_scalars(viaother) !== Octopus._beam_scalars(flat) && Octopus._beam_scalars(viaother).E0 == 100.0e9
         @test coordinate_arrays(viaother) == coordinate_arrays(flat)
@@ -19369,7 +19369,7 @@ end
         line = (DriftSpec(L=1.0), ThinRFCavitySpec(400.0e6; strength=0.01, beta0=b0, gamma0=g0), DriftSpec(L=1.0))
         task = TrackingTask(line)
         tracked = Beam(64, CPUThreadsExecutionPolicy(threads=1); rng_id=rid,
-                       sigma=(1.0e-3, 1.0e-3, 1.0e-2), reference=ref)
+                       emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2, reference=ref)
         before = deepcopy(coordinate_arrays(tracked))
         execute!(task, tracked; turns=2)
         @test Octopus._beam_scalars(tracked).E0 == 275.0e9 && coordinate_arrays(tracked) != before   # it ran, on a reference-built beam
@@ -20305,7 +20305,7 @@ end
         mkip(; kw...) = StrongStrongCollision(:md6; poisson_solver=GaussianPoissonSolver(; kw...))
         task(ip=mkip()) = StrongStrongTask((DriftSpec(L=0.1), ip), (DriftSpec(L=0.1), ip); policy=cpu)
         good(id; kw...) = Beam(64, cpu; rng_id=id, beta=(0.5, 0.5, 10.0), alpha=(0.0, 0.0, 0.0),
-                               sigma=(1.0e-4, 1.0e-4, 1.0e-2), cutoff=5.0, kw...)
+                               sigma=(1.0e-4, 1.0e-4, 1.0e-2), cutoff=5.0, kw...)  # sigma kept: the keywords are splatted, beta unknown to the table (API migration stage 7 table)
         e_ref = ReferenceParticle(:electron; E0=10.0e9)
         b1 = good(rid; reference=e_ref, npart=1.7e11)
         b2 = good(rid2; reference=ref, npart=0.7e11)
@@ -20494,7 +20494,7 @@ end
     # The strong-strong task still pairs the markers (its pins elsewhere); its
     # binding receipt carries the count per line.
     audit_ss = ExecutionAudit()
-    mkb(id) = Beam(32, cpu; rng_id=id, sigma=(1.0e-4, 1.0e-4, 1.0e-2), reference=ReferenceParticle(:proton; E0=275.0e9), npart=1.0e11)
+    mkb(id) = Beam(32, cpu; rng_id=id, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2, reference=ReferenceParticle(:proton; E0=275.0e9), npart=1.0e11)
     with_execution_audit(audit_ss) do
         execute!(StrongStrongTask(with1, with1; policy=cpu), mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)),
                  mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_001)); turns=1)
@@ -20506,7 +20506,7 @@ end
         gpu = CUDAExecutionPolicy()
         function tracked_gpu(elements)
             set_global_rng!(seed=20261126, method=:philox)
-            b = Beam(64, gpu, Float64; rng_id=7, sigma=(1.0e-4, 1.0e-4, 1.0e-2))
+            b = Beam(64, gpu, Float64; rng_id=7, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2)
             execute!(TrackingTask(elements; policy=gpu), b; turns=5)
             return map(a -> Array(a), coordinate_arrays(b))
         end
@@ -21654,7 +21654,7 @@ end
     end
 end
 
-@testset "Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name" begin
+@testset "Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine" begin
     # The knob-free DBA ring of the stage 2 Lattice testset, closed by a thin
     # RF cavity, as a bare spec tuple and as a one-lattice machine.
     beta0, gamma0 = reference_beta_gamma(3.0e9, PMASS_EV)
@@ -21669,9 +21669,19 @@ end
     machine = Machine(lattice)
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
 
-    # The task sees exactly the placements the lattice's line gives (D15, one site).
-    @test all(x === y for (x, y) in zip(Octopus._element_tuple(machine), Octopus._element_tuple(lattice))) &&
-          length(Octopus._element_tuple(machine)) == 10
+    # A Machine is not a line (API migration stage 7, ruling 46): until stage 5 a one-lattice machine was
+    # accepted where a line is, stage 5 deprecated the spelling, stage 7 refuses it by name at the one site
+    # every task's line input arrives (`_element_tuple`), naming the machine, its count and names, both
+    # replacements and the stage; the same refusal for one lattice as for several (below).
+    let m = msg(() -> TrackingTask(machine))
+        @test startswith(m, "ArgumentError: a Machine is not a line: Machine(\"md3a_DBA\") holds 1 lattice (\"md3a_DBA\")") &&
+              occursin("TrackingTask(machine[:NAME]; machine = machine)", m) &&
+              occursin("TrackingTask(machine[:md3a_DBA]; machine = machine)", m) && occursin("API migration stage 7", m)
+        @test msg(() -> Octopus._element_tuple(machine)) == m
+    end
+    # The explicit selection sees exactly the placements the lattice's line gives (D15, one site).
+    @test all(x === y for (x, y) in zip(Octopus._element_tuple(machine[:md3a_DBA]), Octopus._element_tuple(lattice))) &&
+          length(Octopus._element_tuple(lattice)) == 10
     # Identically built beams (the global seed reset before each build, one
     # explicit stream id) track bitwise alike through the machine and through
     # the bare tuple; anti-vacuity: a fresh build of the same beam differs
@@ -21679,7 +21689,7 @@ end
     mkb() = begin
         set_global_rng!(seed=20261125, method=:philox)
         Beam(64, CPUThreadsBackend, Float64; beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-             sigma=(1.0e-4, 1.0e-4, 1.0e-3), rng_id=4101, reference=proton)
+             emit=(1.0e-4, 1.0e-4, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0), rng_id=4101, reference=proton)
     end
     coords(b) = [collect(getproperty(b.rep, f)) for f in (:x, :px, :y, :py, :z, :pz)]
     let bm = mkb(), bt = mkb()
@@ -21706,10 +21716,10 @@ end
     # consumer, and the remedies.
     two = Machine("md3a_TWO"; lattices=(lattice, Lattice(BeamLine("md3a_DBA2", specs...))))
     let m = msg(() -> TrackingTask(two))
-        @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("TrackingTask", m) &&
-              occursin("holds 2 lattices (\"md3a_DBA\", \"md3a_DBA2\")", m) &&
-              occursin("machine[:md3a_DBA]", m) &&
-              occursin("StrongStrongTask(machine[:md3a_DBA], machine[:md3a_DBA2]; machine = machine)", m)
+        @test startswith(m, "ArgumentError: a Machine is not a line: Machine(\"md3a_TWO\") holds 2 lattices (\"md3a_DBA\", \"md3a_DBA2\")") &&
+              occursin("TrackingTask(machine[:md3a_DBA]; machine = machine)", m) &&
+              occursin("StrongStrongTask(machine[:md3a_DBA], machine[:md3a_DBA2]; machine = machine)", m) &&
+              occursin("API migration stage 7", m)
     end
     let m = msg(() -> one_turn_matrix(two))
         @test startswith(m, "ArgumentError: Machine(\"md3a_TWO\"):") && occursin("one_turn_matrix takes one line", m) && occursin("machine[:", m)
@@ -21786,7 +21796,7 @@ end
     mkb(rng_id, charge, mc2, E0, beta) = begin
         set_global_rng!(seed=20261125, method=:philox)
         Beam(200, CPUThreadsExecutionPolicy(), Float64; beta=beta, alpha=(0.0, 0.0, 0.0),
-             sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ beta, cutoff=5.0, rng_id=rng_id,
              charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     beams() = (mkb(4111, -1.0, EMASS_EV, 10.0e9, (0.55, 0.056, 12.7)), mkb(4112, 1.0, PMASS_EV, 275.0e9, (0.8, 0.072, 90.9)))
@@ -21836,7 +21846,11 @@ end
               occursin("StrongStrongTask(machine[:B1], machine[:B2]; machine = machine", m)
     end
     let m = msg(() -> StrongStrongTask(machine, :B1, :B9))
-        @test startswith(m, "ArgumentError: Machine(\"md3a_EIC\"):") && occursin("no lattice named \"B9\"", m) && occursin("\"B1\", \"B2\"", m)
+        # The three-argument Machine form is refused as a form since API migration stage 7 (ruling 46), before
+        # any name is looked up; an unknown name reaches `machine[:B9]`'s own refusal on the explicit form.
+        @test startswith(m, "ArgumentError: StrongStrongTask(machine, :B1, :B9):") && occursin("API migration stage 7", m) &&
+              occursin("\"B1\", \"B2\"", m)
+        @test occursin("no lattice named \"B9\"", msg(() -> StrongStrongTask(machine[:B1], machine[:B9]; machine=machine)))
     end
     let t = StrongStrongTask(machine["B1"], machine[:B1]; machine=machine)
         @test all(spec(e) === s for (e, s) in zip(t.line1, tuple1)) && all(spec(e) === s for (e, s) in zip(t.line2, tuple1))
@@ -21845,7 +21859,7 @@ end
     # lines as it walks the tuples: one LumpedRadSpec object placed in both
     # lattices warns by rng_id through the machine form as through the tuple form.
     let rad = LumpedRadSpec(; damping_turns=(1.0, 1.0, 1.0), beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-                            sigma=(1.0e-4, 1.0e-5, 1.0e-2), rng_id=4113),
+                            emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (1.0, 1.0, 1.0), rng_id=4113),
         mrad = Machine("md3a_RAD"; lattices=(Lattice(BeamLine("R1", ip, l6a, rad)),
                                               Lattice(BeamLine("R2", ip, l6b, rad))))
         @test_logs (:warn, r"radiation placements share an rng_id") StrongStrongTask(mrad[:R1], mrad[:R2]; machine=mrad)
@@ -22458,7 +22472,7 @@ end
     e_tcca = ThinCrabCavitySpec{3}(ele.crab_frequency; strengthX=e_kick, strengthY=(0.0, 0.0, 0.0), phase=(0.0, 0.0, 0.0))
     e_one_turn = Linear6DSpec{Float64}(ele_ip, ele_ip; dmu=2pi .* ele.tune)
     e_chrom = ChromaticityKickSpec{Float64}(; xi=ele.chromaticity, optics=ele_ip)
-    e_rad = LumpedRadSpec{Float64}(; damping_turns=ele.radiation_damping_turns, optics=ele_ip, sigma=ele.sigma,
+    e_rad = LumpedRadSpec{Float64}(; damping_turns=ele.radiation_damping_turns, optics=ele_ip, emit=ele.sigma .^ 2 ./ ele_ip.twiss.beta,
                                    is_damping=true, is_excitation=true, rng_id=0x4d444210)
     p_tccb2ip = Linear6DSpec{Float64}(pro_crab, pro_ip; dmu=(pi / 2.0, 0.0, 0.0))
     p_tccb2ip_inv = Linear6DSpec{Float64}(matrix=inv(Matrix(Linear6D(p_tccb2ip))))
@@ -22557,7 +22571,7 @@ end
     end
     mkb(rng_id, p, optics, ref) = begin
         set_global_rng!(seed=20261125, method=:philox)
-        Beam(200, CPUThreadsExecutionPolicy(), Float64; optics=optics, sigma=p.sigma, cutoff=p.cutoff, rng_id=rng_id,
+        Beam(200, CPUThreadsExecutionPolicy(), Float64; optics=optics, emit=p.sigma .^ 2 ./ optics.twiss.beta, cutoff=p.cutoff, rng_id=rng_id,
              reference=ref, npart=p.n_particle)
     end
     beams() = (mkb(0x4d444221, ele, ele_ip, ele_ref), mkb(0x4d444222, pro, pro_ip, pro_ref))
@@ -22790,7 +22804,7 @@ end
     mkb(rng_id, charge, mc2, E0, beta) = begin
         set_global_rng!(seed=20261125, method=:philox)
         Beam(100, CPUThreadsExecutionPolicy(), Float64; beta=beta, alpha=(0.0, 0.0, 0.0),
-             sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ beta, cutoff=5.0, rng_id=rng_id,
              charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     ps = joinpath(dir, "ss.h5")
@@ -23221,13 +23235,17 @@ end
     lb = Lattice(BeamLine("md5b_KB", ip, l6b))
     machine = Machine("md5b_KM"; lattices=(la, lb))
     forms = (() -> StrongStrongTask((ip, l6a), (ip, l6b); md5b_bogus=1),
-             () -> StrongStrongTask(la, lb; md5b_bogus=1),
-             () -> StrongStrongTask(machine, :md5b_KA, :md5b_KB; md5b_bogus=1),
-             () -> StrongStrongTask(machine; md5b_bogus=1))
+             () -> StrongStrongTask(la, lb; md5b_bogus=1))
     for f in forms
         m = msg(f)
         @test startswith(m, "ArgumentError: StrongStrongTask: unknown keyword `md5b_bogus`")
         @test !occursin("_strong_strong_task", m) && occursin("policy", m) && occursin("artifact", m)
+    end
+    # The Machine forms were removed in API migration stage 7 (ruling 46): they refuse as forms, whatever
+    # keywords they are given, before any keyword roster is consulted.
+    for f in (() -> StrongStrongTask(machine, :md5b_KA, :md5b_KB; md5b_bogus=1), () -> StrongStrongTask(machine; md5b_bogus=1))
+        m = msg(f)
+        @test startswith(m, "ArgumentError: StrongStrongTask(machine") && occursin("API migration stage 7", m)
     end
     # The roster is the builder's own keyword list; a known keyword still passes every form
     # (anti-vacuity), and a retired one still throws its own precise message, not this one.
@@ -26873,7 +26891,7 @@ end
     dr = DriftSpec(L=100.0)
     mk(id) = Beam(64, cpu, Float64; charge=1.0, mc2=PMASS_EV, E0=E0,
                   npart=1.0e11, rng_id=id, beta=(1.0, 1.0, 1.0e-2 / 1.0e-3),
-                  alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2), cutoff=3.0)
+                  alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 1.0e-2 / 1.0e-3), cutoff=3.0)
     blocks = Octopus._strong_strong_runtime_blocks(StrongStrongTask((ip, dr, cav()), (ip, dr, cav())), 1)
     cav_ss = only(e for e in Octopus._strong_strong_physics_line(blocks) if e isa Octopus.ThinRFCavity)
     cav_tt = only(e.element for e in Octopus._runtime_entries(TrackingTask((dr, cav())))
@@ -26928,7 +26946,7 @@ end
     ap = ApertureSpec(x_limit=2.0e-3, name="COLL_A")
     mk8(id) = Beam(8, cpu, Float64; charge=1.0, mc2=PMASS_EV, E0=275.0e9,
                    npart=1.0e11, rng_id=id, beta=(0.8, 0.072, 6.0e-2 / 6.6e-4),
-                   alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0)
+                   alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0)
     outside!(b) = (b.rep.x[1] = 5.0e-3; b.rep.x[2] = -3.0e-3; b)
     line1 = (ap, ip)
     line2 = (DriftSpec(L=1.0), ip)
@@ -27060,14 +27078,14 @@ end
         gpu = CUDAExecutionPolicy()
         mkg(id) = Beam(64, gpu, Float64; charge=1.0, mc2=PMASS_EV, E0=E0,
                        npart=1.0e11, rng_id=id, beta=(1.0, 1.0, 1.0e-2 / 1.0e-3),
-                       alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2), cutoff=3.0)
+                       alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 1.0e-2 / 1.0e-3), cutoff=3.0)
         ag = mkg(rid + 1); execute!(TrackingTask((dr, cav()); policy=gpu), ag; turns=1)
         g1 = mkg(rid + 1); g2 = mkg(rid + 2)
         execute!(StrongStrongTask((ip, dr, cav()), (ip, dr, cav()); policy=gpu), g1, g2; turns=1)
         @test coords(ag) == coords(g1)
         mk8g(id) = Beam(8, gpu, Float64; charge=1.0, mc2=PMASS_EV, E0=275.0e9,
                         npart=1.0e11, rng_id=id, beta=(0.8, 0.072, 6.0e-2 / 6.6e-4),
-                        alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0)
+                        alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0)
         g1 = mk8g(rid + 1)
         Octopus.CUDA.@allowscalar begin
             g1.rep.x[1] = 5.0e-3
@@ -27181,7 +27199,7 @@ end
         # line; silent under one seed and again once the seed is restored.
         ip = StrongStrongCollision(:ip)
         mkb(rng_id, charge, mc2, E0) = Beam(64, CPUThreadsExecutionPolicy(), Float64;
-            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3),
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7),
             cutoff=5.0, rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         set_global_rng!(seed=1001, method=:philox)
         b1, b2 = mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)
@@ -27478,7 +27496,7 @@ end
     mkp() = Phase6DRep([1.0e-4], [0.0], [3.0e-5], [0.0], [1.0e-2], [0.0])
     ip = StrongStrongCollision(:ip)
     mkb(rng_id, charge, mc2, E0; policy=CPUThreadsExecutionPolicy()) = Beam(64, policy, Float64;
-        beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3),
+        beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7),
         cutoff=5.0, rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     # The suite's fresh-explicit-id convention: above the counter, above every
     # literal id, and clear of what another test claimed in the same band.
@@ -27912,7 +27930,7 @@ end
             set_global_rng!(seed=5, method=:philox)
             Beam(64, CPUThreadsExecutionPolicy(), Float64;
                  beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                 sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+                 emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
                  charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         end
         task = StrongStrongTask((ip, hetero..., l6a), (ip, hetero..., l6b))
@@ -28211,7 +28229,7 @@ end
         set_global_rng!(seed=5, method=:philox)
         Beam(64, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     snap(b) = Tuple(copy(a) for a in coordinate_arrays(b.rep))
@@ -28289,7 +28307,7 @@ end
         set_global_rng!(seed=5, method=:philox)
         Beam(300, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     beams() = (mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9))
@@ -29282,7 +29300,7 @@ end
         # device half cannot be vacuous in a short process.
         let sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
             mkb(pol) = Beam(2000, pol, Float64; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             for solver in (PICPoissonSolver(; slicing=sl, grid=(16, 16)),
                            GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16)),
@@ -29950,7 +29968,7 @@ end
     # matching slice of an undivided run: that is what the offset buys.
     line = (compile_runtime(LumpedRadSpec{Float64}(
                 damping_turns=(4000.0, 4000.0, 2000.0), beta=(1.0, 1.0, 1.0),
-                alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-5, 1.0e-3),
+                alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-5, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0),
                 is_damping=true, is_excitation=true, rng_id=101)),)
     mkrep(n, from) = begin
         s(a, ph) = [a * sin(0.7 * (from + i) + ph) for i in 1:n]
@@ -30007,7 +30025,7 @@ end
     L6(dmu) = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
     rad(id) = LumpedRadSpec{Float64}(damping_turns=(4000.0, 4000.0, 2000.0),
                                      beta=(1.0, 1.0, 1.0), alpha=(0.0, 0.0, 0.0),
-                                     sigma=(1.0e-4, 1.0e-5, 1.0e-3),
+                                     emit=(1.0e-4, 1.0e-5, 1.0e-3) .^ 2 ./ (1.0, 1.0, 1.0),
                                      is_damping=true, is_excitation=true, rng_id=id)
     solver() = GaussianPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
                                      slicing=LongitudinalSlicing(nslices=5, method=:equal_area))
@@ -32708,7 +32726,7 @@ end
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         sl512 = LongitudinalSlicing(nslices=3, method=:normal_quantile)
         mkb(pol) = Beam(4000, pol, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         run512(solver) = begin
             pol = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=512))
@@ -32882,10 +32900,10 @@ end
             pol = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128))
             set_global_rng!(seed=4242, method=:philox)
             e = Beam(8000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                     sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1, charge=-1.0,
+                     emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1, charge=-1.0,
                      mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(8000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                     sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2, charge=1.0,
+                     emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2, charge=1.0,
                      mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             e.rep.x .+= offset; e.rep.y .+= offset
             p.rep.x .+= offset; p.rep.y .+= offset
@@ -32946,7 +32964,7 @@ end
         device_max = CUDA.attribute(CUDA.device(), CUDA.DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK)
         sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
         mkb(pol) = Beam(4000, pol, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         default_route = function (solver, threads)
             pol = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=threads))
@@ -33505,7 +33523,7 @@ end
         damping_turns=(20.0, 25.0, 30.0),
         beta=(0.7, 0.9, 1.1),
         alpha=(0.2, -0.1, 0.05),
-        sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+        emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
         rng_id=0x77,
         x_offset=1.0e-4)
     mk() = Phase6DRep([1.0e-3], [1.0e-4], [-0.5e-3], [2.0e-4], [1.0e-3], [1.0e-4])
@@ -33519,7 +33537,7 @@ end
     @test run_once() == run_once()          # F13: bit-repeatable through the wrapper
 
     plain = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                          alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3),
+                          alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
                           rng_id=0x78)
     @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(
         (plain, DriftSpec(L=1.0), plain))   # F14: duplicate placement warns
@@ -33530,9 +33548,9 @@ end
     # (`_effective_spec`; 2026-10-13 neighbour audit, U1-2, the sibling of the
     # turn-modulation case: every `LineEntry` collector read the raw spec).
     rad_a = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                          alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3))
+                          alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1))
     rad_b = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
-                          alpha=(0.2, -0.1, 0.05), sigma=(1.2e-3, 0.8e-3, 2.0e-3))
+                          alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1))
     @test_logs TrackingTask((rad_a, DriftSpec(L=1.0), rad_b))
     shared_rad = BeamLine("R", rad_a, DriftSpec(L=1.0), rad_b)
     for i in (1, 3)
@@ -33732,7 +33750,7 @@ if _lane_gate("Lattice cells track and stay symplectic")
     # this pins the whole class: compile, run, and agree with the CPU.
     lumped = LumpedRadSpec{Float64}(;
         damping_turns=(4000.0, 4000.0, 2000.0), beta=(0.8, 0.072, 90.0),
-        alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), rng_id=103)
+        alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), rng_id=103)
     stochastic_gpu = validate(ElementTrackingBackendConsistencyContract(;
         line=(lumped,), n_particles=256, turns=2,
         backend_a=CPUThreadsBackend, backend_b=CUDABackend,
@@ -34333,12 +34351,12 @@ end
     initial1, initial2 = test_beam(rep1), test_beam(rep2)
     radiation1 = LumpedRadSpec(
         damping_turns=(30.0, 35.0, 40.0),
-        beta=(0.8, 1.1, 1.2), sigma=(1.0e-3, 0.8e-3, 2.0e-3),
+        beta=(0.8, 1.1, 1.2), emit=(1.0e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.8, 1.1, 1.2),
         rng_id=0x201,
     )
     radiation2 = LumpedRadSpec(
         damping_turns=(32.0, 37.0, 42.0),
-        beta=(0.9, 1.0, 1.3), sigma=(0.9e-3, 0.7e-3, 2.2e-3),
+        beta=(0.9, 1.0, 1.3), emit=(0.9e-3, 0.7e-3, 2.2e-3) .^ 2 ./ (0.9, 1.0, 1.3),
         rng_id=0x202,
     )
     solver = GaussianPoissonSolver(
@@ -34431,7 +34449,7 @@ end
     mkb(pol) = begin
         set_global_rng!(seed=5, method=:philox)
         Beam(n, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-             sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, rng_id=1, charge=-1.0,
+             emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1, charge=-1.0,
              mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
     end
     b = mkb(CPUThreadsBackend)
@@ -34496,10 +34514,10 @@ end
         mkpair(pol; poison=false) = begin
             set_global_rng!(seed=31, method=:philox)
             e = Beam(400, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, rng_id=1, charge=-1.0,
+                emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1, charge=-1.0,
                 mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
             p = Beam(400, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(9.0e-5, 8.0e-6, 6.0e-2), cutoff=5.0, rng_id=2, charge=1.0,
+                emit=(9.0e-5, 8.0e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2, charge=1.0,
                 mc2=PMASS_EV, E0=275.0e9, npart=7.0e10)
             if poison
                 x = Array(e.rep.x); y = Array(e.rep.y); pz = Array(e.rep.pz)
@@ -34665,7 +34683,7 @@ end
               Set(nameof.(Octopus._concrete_octopus_subtypes(Octopus.AbstractPoissonSolver)))
         mkb(id, q, m, E) = (set_global_rng!(seed=4242, method=:philox);
                             Beam(64, CPUThreadsExecutionPolicy(), Float64; beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                                 sigma=(106.0e-6, 9.5e-6, 1.0e-2), cutoff=5.0, rng_id=id, charge=q, mc2=m, E0=E, npart=1.7e11))
+                                 emit=(106.0e-6, 9.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=id, charge=q, mc2=m, E0=E, npart=1.7e11))
         for (name, build) in solvers
             # At the CONSUMER BOUNDARY (2026-10-18 audit F-219/U36-6: the lines
             # this replaces compared the file-writing gate with the solver's
@@ -34707,7 +34725,7 @@ end
         shared = PredicateSchedule(ctx -> (push!(consulted, (run_id[], ctx.turn)); true))
         mkb6(id, q, m, E) = (set_global_rng!(seed=4242, method=:philox);
                              Beam(64, CPUThreadsExecutionPolicy(), Float64; beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                                  sigma=(106.0e-6, 9.5e-6, 1.0e-2), cutoff=5.0, rng_id=id, charge=q, mc2=m, E0=E, npart=1.7e11))
+                                  emit=(106.0e-6, 9.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=id, charge=q, mc2=m, E0=E, npart=1.7e11))
         ip6 = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver(
             slicing=LongitudinalSlicing(nslices=2, method=:equal_area), luminosity_schedule=shared))
         taskA = StrongStrongTask((ip6,), (ip6,))
@@ -35163,7 +35181,7 @@ end
     @test keys(table) == (:equal_area, :equal_count, :equal_width, :normal_quantile, :specified)
     set_global_rng!(seed=4242, method=:philox)
     rep = Beam(400, CPUThreadsExecutionPolicy(), Float64; beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-               sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, rng_id=1).rep
+               emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=1).rep
     for (canonical, aliases) in pairs(table)
         @test first(aliases) === canonical
         positions = canonical === :specified ? [-0.6, 0.0, 0.6] : Float64[]
@@ -35292,7 +35310,7 @@ end
             set_global_rng!(seed=5, method=:philox)
             Beam(512, policy, Float64;
                 beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9,
                 npart=1.0e10)
         end
@@ -35678,7 +35696,7 @@ end
 aperture_beam(n; seed=7) = begin
     set_global_rng!(seed=seed, method=:philox)
     Beam(n, CPUThreadsBackend, Float64; beta=(0.5, 0.5, 10.0), alpha=(0.0, 0.0, 0.0),
-         sigma=(1.0e-3, 1.0e-3, 1.0e-2), cutoff=4.0, rng_id=1,
+         emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2 ./ (0.5, 0.5, 10.0), cutoff=4.0, rng_id=1,
          charge=-1.0, mc2=EMASS_EV, E0=1.0e10, npart=1.0e11)
 end
 
@@ -36640,7 +36658,7 @@ end
         mk() = begin
             set_global_rng!(seed=11, method=:philox)
             Beam(n, CPUThreadsBackend, Float64; beta=(0.5, 0.5, 10.0), alpha=(0.0, 0.0, 0.0),
-                 sigma=(1.0e-3, 1.0e-3, 1.0e-2), cutoff=4.0, rng_id=1,
+                 emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2 ./ (0.5, 0.5, 10.0), cutoff=4.0, rng_id=1,
                  charge=-1.0, mc2=EMASS_EV, E0=1.0e10, npart=1.0e11)
         end
         line = (compile_runtime(SolenoidSpec(L=1.3, ks=1.7)),
@@ -36819,11 +36837,11 @@ end
         set_global_rng!(seed=42, method=:philox)
         e = Beam(2000, CPUThreadsBackend, Float64;
             beta=(0.55, 0.056, 0.7e-2 / 5.5e-4), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 0.7e-2), cutoff=5.0, rng_id=1,
+            emit=(106.0e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 0.7e-2 / 5.5e-4), cutoff=5.0, rng_id=1,
             charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7203e11)
         p = Beam(2000, CPUThreadsBackend, Float64;
             beta=(0.8, 0.072, 6.0e-2 / 6.6e-4), alpha=(0.0, 0.0, 0.0),
-            sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+            emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0, rng_id=2,
             charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.6881e11)
         return e, p
     end
@@ -36978,7 +36996,7 @@ end
     end
     mkb(rng_id, q, m, E) = begin
         Beam(10_000, Octopus.CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=rng_id, charge=q, mc2=m, E0=E, npart=1.0e11)
     end
     runtol(tol) = begin
@@ -37092,10 +37110,10 @@ end
     function round_pair()
         set_global_rng!(seed=11, method=:philox)
         e = Beam(8000, CPUThreadsBackend, Float64;
-            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2),
+            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0),
             cutoff=5.0, rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(8000, CPUThreadsBackend, Float64;
-            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2),
+            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0),
             cutoff=5.0, rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
         return e, p
     end
@@ -37130,10 +37148,10 @@ end
     function round_pair()
         set_global_rng!(seed=7, method=:philox)
         e = Beam(8000, CPUThreadsBackend, Float64;
-            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2),
+            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0),
             cutoff=5.0, rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(8000, CPUThreadsBackend, Float64;
-            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 1.0e-2),
+            beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0),
             cutoff=5.0, rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
         return e, p
     end
@@ -37250,10 +37268,10 @@ end
     mkpair() = begin
         set_global_rng!(seed=77, method=:philox)
         e = Beam(6000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(6000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -37320,10 +37338,10 @@ end
     mkpair() = begin
         set_global_rng!(seed=91, method=:philox)
         e = Beam(6000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(6000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -37420,10 +37438,10 @@ end
     mkpair() = begin
         set_global_rng!(seed=53, method=:philox)
         e = Beam(6000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(6000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -37530,10 +37548,10 @@ end
     mkpair() = begin
         set_global_rng!(seed=64, method=:philox)
         e = Beam(6000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(6000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -37892,10 +37910,10 @@ if _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
         mk(pol) = begin
             set_global_rng!(seed=91, method=:philox)
             e = Beam(8000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(8000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
@@ -37942,10 +37960,10 @@ end # _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
     mk() = begin
         set_global_rng!(seed=91, method=:philox)
         e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
@@ -38262,10 +38280,10 @@ end
     # must never shrink the box relative to the undrifted sizing.
     set_global_rng!(seed=13, method=:philox)
     e = Beam(4000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-        alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+        alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
         rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
     p = Beam(4000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-        alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+        alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
         rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
     for d in (2.0, 4.0, 8.0, 16.0)
         solver = SpectralPoissonSolver(; grid=(32, 64), domain_factor=d)
@@ -38296,10 +38314,10 @@ end
     mkbeams() = begin
         set_global_rng!(seed=31, method=:philox)
         e = Beam(2000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(2000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -38369,10 +38387,10 @@ end
     mkbeams() = begin
         set_global_rng!(seed=31, method=:philox)
         e = Beam(2000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(2000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         return e, p
     end
@@ -38424,12 +38442,12 @@ end
     set_global_rng!(seed=17, method=:philox)
     e0 = Beam(1200, CPUThreadsBackend, Float64;
         beta=(0.55, 0.056, 12.0), alpha=(0.0, 0.0, 0.0),
-        sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+        emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=10.0e9,
         npart=1.7e11)
     p0 = Beam(1200, CPUThreadsBackend, Float64;
         beta=(0.8, 0.072, 90.0), alpha=(0.0, 0.0, 0.0),
-        sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+        emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0, rng_id=2,
         charge=1.0, mc2=PMASS_EV, E0=275.0e9,
         npart=0.7e11)
     clone_beam(b) = begin
@@ -38463,10 +38481,10 @@ end
     rms(v) = sqrt(sum(abs2, v) / length(v))
     set_global_rng!(seed=23, method=:philox)
     er = Beam(3000, CPUThreadsBackend, Float64; beta=(1.0, 1.0, 10.0),
-        alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 7.0e-3), cutoff=5.0, rng_id=1,
+        alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 7.0e-3) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
     pr = Beam(3000, CPUThreadsBackend, Float64; beta=(1.0, 1.0, 10.0),
-        alpha=(0.0, 0.0, 0.0), sigma=(1.0e-4, 1.0e-4, 6.0e-3), cutoff=5.0, rng_id=2,
+        alpha=(0.0, 0.0, 0.0), emit=(1.0e-4, 1.0e-4, 6.0e-3) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=2,
         charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
     sr = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
     spec_e, spec_p = clone_beam(er), clone_beam(pr)
@@ -38882,10 +38900,10 @@ end
         function beams()
             set_global_rng!(seed=11, method=:philox)
             e = Beam(2000, CUDAExecutionPolicy(), Float64; beta=(1.0, 1.0, 10.0),
-                     alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 1.0e-2), cutoff=5.0,
+                     alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0,
                      rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(2000, CUDAExecutionPolicy(), Float64; beta=(1.0, 1.0, 10.0),
-                     alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 1.0e-2), cutoff=5.0,
+                     alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0,
                      rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
             return e, p
         end
@@ -39331,10 +39349,10 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         mkpair(backend) = begin
             set_global_rng!(seed=77, method=:philox)
             e = Beam(6000, backend, Float64; beta=(0.55, 0.056, 12.0),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(6000, backend, Float64; beta=(0.8, 0.072, 90.0),
-                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
                 rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             return e, p
         end
@@ -39368,10 +39386,10 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         mkpair(backend) = begin
             set_global_rng!(seed=31, method=:philox)
             e = Beam(4000, backend, Float64; beta=(0.55, 0.056, 12.0),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(4000, backend, Float64; beta=(0.8, 0.072, 90.0),
-                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
                 rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             return e, p
         end
@@ -39558,11 +39576,11 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             set_global_rng!(seed=11, method=:philox)
             e = Beam(4000, CPUThreadsBackend, Float64;
                 beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 1.0e-2), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(4000, CPUThreadsBackend, Float64;
                 beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 1.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
             return e, p
         end
@@ -39779,11 +39797,11 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             set_global_rng!(seed=19, method=:philox)
             e = Beam(6000, CPUThreadsBackend, Float64;
                 beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 0.7e-2), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(6000, CPUThreadsBackend, Float64;
                 beta=(0.8, 0.072, 90.0), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             return e, p
         end
@@ -40796,7 +40814,7 @@ end
     @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=:mdc2)))
     @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
     # The strong-strong task, at its compile.
-    mkb(id) = Beam(32, cpu; rng_id=id, sigma=(1.0e-4, 1.0e-4, 1.0e-2), reference=ReferenceParticle(:proton; E0=2.5e9), npart=1.0e11)
+    mkb(id) = Beam(32, cpu; rng_id=id, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2, reference=ReferenceParticle(:proton; E0=2.5e9), npart=1.0e11)
     ip() = StrongStrongCollision(:mdc2_ip; poisson_solver=GaussianPoissonSolver())
     ss = StrongStrongTask(BeamLine("a", D, ring, ip(), cav, ramp), BeamLine("b", D, ring, ip(), cav); policy=cpu)
     @test occursin("supported by TrackingTask only", msg(() -> execute!(ss, mkb(O._unheld_rng_id(O.next_rng_id!() + 3_000_000)),
@@ -40928,7 +40946,7 @@ end
         steps = [2.5e9, 2.7e9, 2.9e9, 2.9e9, 3.4e9]
         function run_on(policy)
             set_global_rng!(seed=20261127, method=:philox)
-            b = Beam(256, policy, Float64; rng_id=13, sigma=(1.0e-4, 1.0e-4, 1.0e-2))
+            b = Beam(256, policy, Float64; rng_id=13, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2)
             set_knob!("mdc4g.E0", 2.5e9)
             execute!(TrackingTask((DriftSpec(L=0.0), ReferenceRamp(steps; reference=refg)); policy=policy), b; turns=5)
             return map(a -> Array(a), coordinate_arrays(b))
@@ -40937,7 +40955,7 @@ end
         @test host == dev                                         # two multiplications and one fma per particle: bit for bit
         @test knob_value("mdc4g.E0") == 3.4e9
         set_global_rng!(seed=20261127, method=:philox)
-        b0 = map(copy, coordinate_arrays(Beam(256, cpu, Float64; rng_id=13, sigma=(1.0e-4, 1.0e-4, 1.0e-2))))
+        b0 = map(copy, coordinate_arrays(Beam(256, cpu, Float64; rng_id=13, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2)))
         rho = O._ramp_p0c_from_knob(refg, 2.5e9) / O._ramp_p0c_from_knob(refg, 3.4e9)
         @test host[1] == b0[1] && host[3] == b0[3] && host[5] == b0[5]          # x, y, z untouched
         @test isapprox(host[2], rho .* b0[2]; rtol=1.0e-14) && isapprox(host[4], rho .* b0[4]; rtol=1.0e-14)
@@ -41704,10 +41722,10 @@ end
         mk(pol) = begin
             set_global_rng!(seed=91, method=:philox)
             e = Beam(6000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(6000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
@@ -41765,10 +41783,10 @@ end
         build(solver) = begin
             set_global_rng!(seed=7, method=:philox)
             be = Beam(4000, CUDAExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             bp = Beam(4000, CUDAExecutionPolicy(), Float64; beta=(0.8, 0.072, 90.9),
-                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
                 rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             L6(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
                                              alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
@@ -41823,10 +41841,10 @@ end
         mk(pol) = begin
             set_global_rng!(seed=91, method=:philox)
             e = Beam(5000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(5000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
@@ -41951,10 +41969,10 @@ end
         mk(pol) = begin
             set_global_rng!(seed=91, method=:philox)
             e = Beam(4000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(4000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
@@ -42032,10 +42050,10 @@ if _lane_gate("PIC green_type=:lattice")
     mk() = begin
         set_global_rng!(seed=91, method=:philox)
         e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
@@ -42064,10 +42082,10 @@ if _lane_gate("PIC green_type=:lattice")
         mkp(pol) = begin
             set_global_rng!(seed=91, method=:philox)
             e = Beam(3000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=1,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=1,
                 charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(3000, pol, Float64; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
-                sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0, rng_id=2,
+                emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0, rng_id=2,
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
@@ -42266,10 +42284,10 @@ if _lane_gate("Green-cache expansion preserves the grid alignment its kernels re
     mk() = begin
         set_global_rng!(seed=91, method=:philox)
         e = Beam(2000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(2000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
@@ -42688,10 +42706,10 @@ end
             mkb(backend) = begin
                 set_global_rng!(seed=91, method=:philox)
                 e = Beam(3000, backend, Float64; beta=(0.55, 0.056, 12.7),
-                    alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                    alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                     rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
                 p = Beam(3000, backend, Float64; beta=(0.8, 0.072, 90.9),
-                    alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+                    alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
                     rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
                 (e, p)
             end
@@ -42746,7 +42764,7 @@ end
         mkf32() = begin
             set_global_rng!(seed=4242, method=:philox)
             Beam(20_000, Octopus.CPUThreadsBackend, Float32; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         end
         solver = GaussianPoissonSolver(; slicing=LongitudinalSlicing(
@@ -42778,10 +42796,10 @@ end
         mkpair() = begin
             set_global_rng!(seed=4242, method=:philox)
             e2 = Beam(4000, Octopus.CPUThreadsBackend, Float32; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p2 = Beam(4000, Octopus.CPUThreadsBackend, Float32; beta=(0.8, 0.072, 90.9),
-                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                 rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (Octopus._strong_strong_contract_beam(e2, Octopus.CUDABackend),
              Octopus._strong_strong_contract_beam(p2, Octopus.CUDABackend))
@@ -42815,10 +42833,10 @@ end
         pair(T, n) = begin
             set_global_rng!(seed=4242, method=:philox)
             e = Beam(n, CPUThreadsBackend, T; beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                     sigma=(1.0e-6, 1.0e-6, 1.0e-2), cutoff=5.0, rng_id=1, charge=-1.0,
+                     emit=(1.0e-6, 1.0e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=1, charge=-1.0,
                      mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p = Beam(n, CPUThreadsBackend, T; beta=(1.0, 1.0, 10.0), alpha=(0.0, 0.0, 0.0),
-                     sigma=(1.0e-6, 1.0e-6, 1.0e-2), cutoff=5.0, rng_id=2, charge=1.0,
+                     emit=(1.0e-6, 1.0e-6, 1.0e-2) .^ 2 ./ (1.0, 1.0, 10.0), cutoff=5.0, rng_id=2, charge=1.0,
                      mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
             (Octopus._strong_strong_contract_beam(e, Octopus.CUDABackend),
              Octopus._strong_strong_contract_beam(p, Octopus.CUDABackend))
@@ -42874,10 +42892,10 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
     mkbn(::Type{T}) where {T} = begin
         set_global_rng!(seed=4242, method=:philox)
         e = Beam(8000, Octopus.CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(8000, Octopus.CPUThreadsBackend, T; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
@@ -42942,7 +42960,7 @@ end # _lane_gate("PIC-family luminosity returns Float64 on every backend and pre
     # across the flip on every route.
     mkgb(rng_id, q, m, E) = begin
         Beam(6000, Octopus.CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=rng_id, charge=q, mc2=m, E0=E, npart=1.0e11)
     end
     runflip(when, backend, kw) = begin
@@ -43151,10 +43169,10 @@ end
     if CUDA_TESTS_ACTIVE
         set_global_rng!(seed=51, method=:philox)
         e = Beam(4000, Octopus.CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.0e11)
         p = Beam(4000, Octopus.CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
         eg = Octopus._strong_strong_contract_beam(e, Octopus.CUDABackend)
         pg = Octopus._strong_strong_contract_beam(p, Octopus.CUDABackend)
@@ -43285,7 +43303,7 @@ end
         for T in (Float64, Float32)
             set_global_rng!(seed=4242, method=:philox)
             e = Beam(50_000, Octopus.CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,
+                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             eg = Octopus._strong_strong_contract_beam(e, Octopus.CUDABackend)
             for method in (:normal_quantile, :equal_area, :equal_width,
@@ -43315,7 +43333,7 @@ end
         # rounding).
         mk32(rng_id, charge, mc2, E0, betas, sigmas, npart) = begin
             Beam(20_000, Octopus.CPUThreadsBackend, Float32; beta=betas,
-                alpha=(0.0, 0.0, 0.0), sigma=sigmas, cutoff=5.0, rng_id=rng_id,
+                alpha=(0.0, 0.0, 0.0), sigma=sigmas, cutoff=5.0, rng_id=rng_id,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
                 charge=charge, mc2=mc2, E0=E0, npart=npart)
         end
         basepair() = begin

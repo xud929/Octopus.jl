@@ -173,7 +173,6 @@ end
 # The deprecation records of a log capture.
 _ei_deprecations(logs) = filter(l -> l.level == Base.CoreLogging.Warn && occursin(r"deprecated spellings? of", string(l.message)), logs)
 # A small lattice for the retired task constructors' probes (API migration stage 5): a fresh object per call.
-_ei_ret_lattice(name) = Lattice(BeamLine(name, DriftSpec(L=1.0)))
 
 # Every compiled field of a radiation element but its stream.
 _ei_physics(op) = _ei_fields(op)[1:end-1]
@@ -661,28 +660,18 @@ end
         :Beam_sigma => () -> Beam(16, CPUThreadsBackend; beta=_EI_BETA, sigma=_EI_SIGMA),
         :LumpedRadSpec_sigma => () -> LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), sigma=_EI_SIGMA),
         :Beam_params => () -> Beam(Phase6DRep(([1.0e-3, 2.0e-3] for _ in 1:6)...), CPUThreadsBackend).params,
-        # API migration stage 5 (ruling 31): the Machine-taking task constructors.
-        :TrackingTask_machine => () -> TrackingTask(Machine("EI_RET1"; lattices=(_ei_ret_lattice("EI_RET_W"),))),
-        :StrongStrongTask_machine => () -> StrongStrongTask(Machine("EI_RET2"; lattices=(_ei_ret_lattice("EI_RET_A"),
-                                                                                        _ei_ret_lattice("EI_RET_B")))),
-        :StrongStrongTask_machine_names => () -> StrongStrongTask(Machine("EI_RET3"; lattices=(_ei_ret_lattice("EI_RET_C"),
-                                                                                              _ei_ret_lattice("EI_RET_D"))),
-                                                                  :EI_RET_C, :EI_RET_D),
-        :StrongStrongTask_machines => () -> StrongStrongTask(Machine(_ei_ret_lattice("EI_RET_E")),
-                                                             Machine(_ei_ret_lattice("EI_RET_F"))),
+        # The four Machine-taking task constructors stage 5 retired left the table in API migration stage 7
+        # (ruling 46; refused by name, pinned in test/suite/task_selection.jl).
     )
     table = Octopus._DEPRECATIONS
     @test Set(keys(table)) == Set(keys(probes))                         # the tripwire: one probe per entry
     spelled = Dict(:slice_offsets => "slice_voffset", :Beam_sigma => "`sigma`", :LumpedRadSpec_sigma => "`sigma`",
-                   :Beam_params => "`params`", :TrackingTask_machine => "`TrackingTask(machine)`",
-                   :StrongStrongTask_machine => "`StrongStrongTask(machine)`",
-                   :StrongStrongTask_machine_names => "`StrongStrongTask(machine, :A, :B)`",
-                   :StrongStrongTask_machines => "a `Machine` given as a `StrongStrongTask` line")
+                   :Beam_params => "`params`")
     for (k, build) in probes
         @testset let spelling = k
             logs, value = Test.collect_test_logs(() -> (build(); build()))
             dep = _ei_deprecations(logs)
-            @test value isa Union{ElementSpec,Beam,BeamParams,TrackingTask,StrongStrongTask}   # the spelling stays alive
+            @test value isa Union{ElementSpec,Beam,BeamParams}   # the spelling stays alive
             @test length(dep) == 1                                       # built twice, warned once
             msg = isempty(dep) ? "" : string(dep[1].message)
             @test occursin(first(table[k].replacement, 30), msg)         # names its replacement

@@ -261,8 +261,9 @@ end
     # `analyses`) and the two retired spellings that throw by name (`loss_log`,
     # `luminosity`). A new keyword lands here red until it has a schema entry
     # or a stated reason.
-    # A splat (`kwargs...`, the retired `TrackingTask(machine; kwargs...)` of API migration stage 5) names no
-    # keyword: it forwards to the lattice form, whose keywords are collected here.
+    # A splat (`kwargs...`) names no keyword: a forwarding or refusing method's keywords are the form's it
+    # forwards to (the retired `TrackingTask(machine; kwargs...)` of API migration stage 5 was one, removed in
+    # stage 7), so only named keywords are collected here.
     task_kwargs = Set(k for m in methods(TrackingTask) for k in Base.kwarg_decl(m) if !endswith(string(k), "..."))
     @test Set(keys(tracking_task_option_schema())) ⊆ task_kwargs
     @test setdiff(task_kwargs, keys(tracking_task_option_schema())) ==

@@ -254,9 +254,9 @@ ruling 30): `TrackingTask(machine[:HSR]; machine = machine)` selects the
 lattice by name and keeps the machine, its other lattices and its saved data
 with the task. The lattice must be one of the machine's by identity; a lattice
 it does not hold, or a task built from a tuple, a vector or a bare line, is
-refused by name. `TrackingTask(machine)` of a one-lattice machine is a
-deprecated spelling (ruling 31; it warns once per process) that forwards to
-that selection.
+refused by name. `TrackingTask(machine)`, the Machine-taking spelling stage 5
+retired, was removed in API migration stage 7 (ruling 46): a `Machine` where a
+line is expected is refused by name with both replacements.
 
 A `StrongStrongCollision` marker in `elements` -- bare, placed through a
 `BeamLine` or inside a line kept whole -- is INERT here (R2 of
@@ -361,22 +361,6 @@ function TrackingTask(elements;
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
                         provenance, _description_boundaries(elements), Ref{Any}(nothing),
                         _has_accelerating_cavity(element_tuple), _task_source_lattice(elements))
-end
-
-# The retired Machine-taking spelling (API migration stage 5, ruling 31), forwarded exactly to the
-# explicit selection with the machine as provenance: the one lattice a one-lattice machine holds
-# (a machine of several is refused by name, as before), and the machine itself as the task's
-# `machine`, which is what this spelling recorded.
-function TrackingTask(machine::Machine; kwargs...)
-    haskey(kwargs, :machine) && throw(ArgumentError(
-        "TrackingTask(machine; machine = ...): the machine is given twice; select the lattice and keep the " *
-        "machine as provenance, TrackingTask(machine[:NAME]; machine = machine)"))
-    lattice = _machine_only_lattice(machine, "TrackingTask (one line; analyze and one_turn_matrix likewise)")
-    # Built first, so every refusal of the explicit form precedes the warning (a retired spelling warns
-    # only when it built a task).
-    task = TrackingTask(lattice; machine=machine, kwargs...)
-    _deprecated(:TrackingTask_machine; detail="TrackingTask(machine[:$(_lattice_name(lattice))]; machine = machine)")
-    return task
 end
 
 """
@@ -1035,40 +1019,53 @@ _element_tuple(::Nothing) = throw(ArgumentError(
 # placements the bare line gives, so `TrackingTask(lattice)` and
 # `TrackingTask(lattice.line)` compile one and the same runtime line.
 _element_tuple(lattice::Lattice) = _element_tuple(getfield(lattice, :line))
-# A machine of ONE lattice hands the task that lattice's line (design D5: a
-# bare lattice is a one-lattice machine implicitly, and the explicit
-# one-lattice machine is accepted wherever the lattice is); a machine of
-# several is refused by name in `_machine_only_lattice`, since a TrackingTask
-# tracks one line, with the remedy (`machine[:NAME]`, or
-# `StrongStrongTask(machine[:A], machine[:B]; machine = machine)` for a pair).
-_element_tuple(machine::Machine) =
-    _element_tuple(_machine_only_lattice(machine, "TrackingTask (one line; analyze and one_turn_matrix likewise)"))
+# A Machine is not a line (API migration stage 7, ruling 46). The retired spellings that handed one in
+# -- `TrackingTask(machine)`, and a one-lattice Machine given as a StrongStrongTask line -- are refused
+# here by name, the one site every task's line input arrives at, with both replacements. The analysis
+# conveniences (`analyze(analysis, machine)`, `one_turn_matrix(machine)`) keep taking a one-lattice
+# machine through `_machine_only_lattice`, which the design does not retire.
+_element_tuple(machine::Machine) = throw(ArgumentError(
+    "a Machine is not a line: $(_machine_holds(machine)). Select the lattice by name and keep the machine as the " *
+    "task's provenance, TrackingTask(machine[:NAME]; machine = machine) for one line or " *
+    "StrongStrongTask(machine[:A], machine[:B]; machine = machine) for a pair$(_machine_pair_hint(machine)). " *
+    "API migration stage 7 removed TrackingTask(machine) and a Machine given as a StrongStrongTask line " *
+    "(deprecated spellings since stage 5)"))
+# `Machine("NAME") holds N lattice(s) ("A", "B")`, the former refusals' wording, and the concrete pair selection
+# a machine's first two lattices give (one lattice twice: two beams in one ring).
+function _machine_holds(machine::Machine)
+    names = _machine_names(machine)
+    "Machine($(repr(getfield(machine, :name)))) holds $(length(names)) lattice$(length(names) == 1 ? "" : "s") " *
+        "($(join(map(repr, names), ", ")))"
+end
+function _machine_pair_hint(machine::Machine)
+    names = _machine_names(machine)
+    isempty(names) && return ""
+    a, b = names[1], names[min(2, end)]
+    " (here StrongStrongTask(machine[:$(a)], machine[:$(b)]; machine = machine), or TrackingTask(machine[:$(a)]; machine = machine))"
+end
 
 """
     _task_machine(elements) -> Union{Nothing,Machine}
 
 The machine a `TrackingTask`'s `machine` field records, by the spelling of its
 input (design D14): a `Lattice` is the implicit one-lattice machine
-`Machine(lattice)`, a `Machine` is itself (the one-lattice machine
-`_element_tuple` accepted), and a tuple, a vector or a bare line is `nothing`,
+`Machine(lattice)`, and a tuple, a vector or a bare line is `nothing`,
 since none carries a lattice's context (name, reference, knob roots, numeric
-type) for the snapshot to hold. Called after `_element_tuple`, whose refusals
-(a machine of several lattices) come first.
+type) for the snapshot to hold. Called after `_element_tuple`, whose refusal
+of a `Machine` given as a line (API migration stage 7) comes first.
 """
 _task_machine(::Any) = nothing
 _task_machine(lattice::Lattice) = Machine(lattice)
-_task_machine(machine::Machine) = machine
 
 """
     _task_source_lattice(input) -> Union{Nothing,Lattice}
 
-A task's source-lattice slot (API migration stage 5): the `Lattice` the input is, the one lattice
-of a one-lattice `Machine` given as a line (the retired route, ruling 31), and `nothing` for a
-tuple, a vector, a bare line or an element, which carry no default beam.
+A task's source-lattice slot (API migration stage 5): the `Lattice` the input is, and `nothing` for a
+tuple, a vector, a bare line or an element, which carry no default beam (a `Machine` given as a line
+is refused by `_element_tuple` before this is read; API migration stage 7).
 """
 _task_source_lattice(::Any) = nothing
 _task_source_lattice(lattice::Lattice) = lattice
-_task_source_lattice(machine::Machine) = _machine_only_lattice(machine, "a task's line")
 
 """
     _task_provenance(input, machine, who) -> Union{Nothing,Machine}

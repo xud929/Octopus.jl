@@ -67,6 +67,12 @@ tested on the type) and stops by name on a tree without it, never falling back t
 call. The attached route's records carry `route = "attached"`, a key the comparator does not read;
 explicit records keep their key set.
 
+API migration stage 7 (rulings 48 and 52): each repeat control takes the record's output route (its artifact
+in a temporary directory) and records its artifact observables (`controls[*].outputs`) beside its digests, so
+`api_migration_compare.py --device-floors` can judge a non-deterministic device record's outputs by that
+record's own measured floor; and the environment file is among the records a used `out=` refuses
+(`record_stems`), one directory being one run. Both are additions to the record; no recorded value changes.
+
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra, Statistics
@@ -486,7 +492,11 @@ function numerical(T,case,output)
                           receipts,initial_hashes,final;turns,what=label)
     controls=Any[]
     for repeat in 1:parse(Int,CONFIG["repeats"])
-        control,bs=fixture(T,case,false,label*"_control$(repeat)")
+        # Stage 7 (ruling 48): a control takes the record's OUTPUT ROUTE too (its artifact in a temporary
+        # directory, as the policy control's), so its artifact observables are recorded beside its digests
+        # and the comparator can measure each record's own output floor on a device whose reductions are
+        # not deterministic. Before stage 7 every control ran output-free.
+        control,bs=fixture(T,case,output,label*"_control$(repeat)";artifact_dir=output ? mktempdir() : OUT)
         control_initial=map(b->digest_arrays(host_arrays(b)),bs)
         assert_same_initial(initial_hashes,control_initial,"control $(repeat) of $(label)")
         # Alternate whole and split windows, always from the same particles and seed.
@@ -499,9 +509,11 @@ function numerical(T,case,output)
         snapshots=map(host_arrays,bs)
         diffs=[maximum_difference(a,b) for (a,b) in zip(final,snapshots)]
         hashes=map(digest_arrays,snapshots)
+        control_outputs=output && RANK==0 ? read(TaskOutput(control.artifact.path),:all) : nothing
         # Output changes plan shape; compare its actual coordinates too.
         (!GPU || startswith(case,"ws_") || startswith(case,"GaussianPoissonSolver")) && @assert all(iszero,diffs)
-        push!(controls,(;repeat,split=isodd(repeat)&&turns>1,initial_digests=control_initial,differences=diffs,digests=hashes,next_turn=control.next_turn[]))
+        push!(controls,(;repeat,split=isodd(repeat)&&turns>1,initial_digests=control_initial,differences=diffs,digests=hashes,
+                         next_turn=control.next_turn[],outputs=control_outputs))
     end
     write_record(joinpath(OUT,label*".toml"),(;case,precision=string(T),output,initial_hashes,final_hashes,
         initial_state,final_state=map(physical_state,beams),turns,next_turn=task.next_turn[],receipts,losses,outputs,controls,
@@ -670,6 +682,10 @@ function record_stems(types,cases)
             append!(stems,[join((case,string(T),o,"rank$(r)"),"_") for o in ("bare","artifact")])
         end
     end
+    # Stage 7 (R1-4 of the stage-0 review): the environment file every run rewrites is a record too, so a
+    # directory already holding one is refused whatever cases it holds (one directory, one run); before,
+    # a second run of OTHER cases into a used out= described the whole directory by its own environment.
+    append!(stems,["environment_rank$(r)" for r in 0:RANKS-1])
     stems
 end
 existing_record_files(directory,stems)=
@@ -689,6 +705,13 @@ function fresh_record_controls()
         @assert refuse_existing_records(dir,["x_Float64_artifact_rank0"])===nothing
         message=caught(()->refuse_existing_records(dir,["x_Float64_bare_rank0"]))
         @assert message!==nothing
+        # R1-4: a directory holding only another run's environment file is refused by the stems this run
+        # derives (record_stems carries the environment stem), and accepted by the former record-only stems.
+        touch(joinpath(dir,"environment_rank0.toml"))
+        @assert refuse_existing_records(dir,["y_Float64_artifact_rank0"])===nothing
+        environment_message=caught(()->refuse_existing_records(dir,["y_Float64_artifact_rank0","environment_rank0"]))
+        @assert environment_message!==nothing && occursin("environment_rank0.toml",environment_message)
+        @assert "environment_rank0" in record_stems((Float64,),["y"])
         message
     end
 end

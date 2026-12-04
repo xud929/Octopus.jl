@@ -1,0 +1,87 @@
+COUNT StrongStrongTask  docs          KEEP                                      2
+COUNT StrongStrongTask  docs/history  KEEP                                      83
+COUNT StrongStrongTask  docs/history  RETIRE:StrongStrongTask(machine,:A,:B)    1
+COUNT StrongStrongTask  docs/history  RETIRE?:StrongStrongTask(machine-as-line) 1
+COUNT StrongStrongTask  docs/history  RETIRE?:StrongStrongTask(one-arg)         1
+COUNT StrongStrongTask  examples      KEEP                                      1
+COUNT StrongStrongTask  profiling     KEEP                                      8
+COUNT StrongStrongTask  profiling     RETIRE:StrongStrongTask(machine,:A,:B)    1
+COUNT StrongStrongTask  src           KEEP                                      16
+COUNT StrongStrongTask  src           RETIRE?:StrongStrongTask(one-arg)         1
+COUNT StrongStrongTask  test          KEEP                                      177
+COUNT StrongStrongTask  test          RETIRE:StrongStrongTask(machine,:A,:B)    7
+COUNT StrongStrongTask  test          RETIRE?:StrongStrongTask(machine-as-line) 5
+COUNT StrongStrongTask  test          RETIRE?:StrongStrongTask(one-arg)         6
+COUNT StrongStrongTask  validation    KEEP                                      20
+COUNT TrackingTask      docs          KEEP                                      2
+COUNT TrackingTask      docs/history  KEEP                                      267
+COUNT TrackingTask      docs/history  RETIRE:TrackingTask(machine)              2
+COUNT TrackingTask      examples      KEEP                                      6
+COUNT TrackingTask      profiling     KEEP                                      7
+COUNT TrackingTask      profiling     RETIRE:TrackingTask(machine)              1
+COUNT TrackingTask      src           KEEP                                      22
+COUNT TrackingTask      test          KEEP                                      577
+COUNT TrackingTask      test          RETIRE:TrackingTask(machine)              14
+COUNT TrackingTask      validation    KEEP                                      21
+COUNT execute!          docs          EXECUTE(task,x)                           1
+COUNT execute!          docs/history  EXECUTE(task)                             6
+COUNT execute!          docs/history  EXECUTE(task,x)                           278
+COUNT execute!          docs/history  EXECUTE(task,x,y)                         69
+COUNT execute!          docs/history  SPLAT                                     93
+COUNT execute!          examples      EXECUTE(task)                             1
+COUNT execute!          examples      EXECUTE(task,x)                           9
+COUNT execute!          profiling     EXECUTE(task)                             1
+COUNT execute!          profiling     EXECUTE(task,x)                           2
+COUNT execute!          profiling     EXECUTE(task,x,y)                         7
+COUNT execute!          profiling     SPLAT                                     1
+COUNT execute!          src           EXECUTE(task)                             2
+COUNT execute!          src           EXECUTE(task,x)                           28
+COUNT execute!          src           EXECUTE(task,x,y)                         20
+COUNT execute!          test          EXECUTE(task)                             28
+COUNT execute!          test          EXECUTE(task,x)                           605
+COUNT execute!          test          EXECUTE(task,x,y)                         148
+COUNT execute!          test          SPLAT                                     4
+COUNT execute!          validation    EXECUTE(task)                             1
+COUNT execute!          validation    EXECUTE(task,x)                           24
+COUNT execute!          validation    EXECUTE(task,x,y)                         20
+COUNT execute!          validation    SPLAT                                     7
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census5c_prelude.jl:46	StrongStrongTask(m2, :CA, :CB)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	profiling/machine_description_parity.jl:437	StrongStrongTask(machine, :ESR, :HSR; policy = policy)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_CALL,SYMBOL,SYMBOL	test/suite/emittance_interface.jl:668	StrongStrongTask(Machine("EI_RET3"; lattices = (_ei_ret_lattice("EI_RET_C"), _ei_ret_lattice("EI_RET_D"))), :EI_RET_C, :EI_RET_D)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/legacy.jl:21838	StrongStrongTask(machine, :B1, :B9)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/legacy.jl:23225	StrongStrongTask(machine, :md5b_KA, :md5b_KB; md5b_bogus = 1)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/task_selection.jl:683	StrongStrongTask(m2, :TS_RET_A, :TS_RET_B)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/task_selection.jl:724	StrongStrongTask(m2, :TS_RET_A, :TS_RET_B)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/task_selection.jl:734	StrongStrongTask(m2, :TS_RET_A, :TS_NONE)
+ROW StrongStrongTask	RETIRE:StrongStrongTask(machine,:A,:B)	MACHINE_VAR,SYMBOL,SYMBOL	test/suite/task_selection.jl:735	StrongStrongTask(m2, :TS_RET_A, :TS_RET_B; machine = m2)
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	MACHINE_CALL,MACHINE_CALL	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census5c_prelude.jl:46	StrongStrongTask(Machine(l("CE")), Machine(l("CF")))
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	MACHINE_CALL,MACHINE_CALL	test/suite/emittance_interface.jl:671	StrongStrongTask(Machine(_ei_ret_lattice("EI_RET_E")), Machine(_ei_ret_lattice("EI_RET_F")))
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	MACHINE_CALL,MACHINE_CALL	test/suite/task_selection.jl:705	StrongStrongTask(Machine(la), Machine(lb); artifact = memory())
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	MACHINE_CALL,VAR	test/suite/task_selection.jl:707	StrongStrongTask(Machine(la), lb; artifact = memory())
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	VAR,MACHINE_CALL	test/suite/task_selection.jl:709	StrongStrongTask(la, Machine(lb); artifact = memory())
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(machine-as-line)	MACHINE_CALL,MACHINE_CALL	test/suite/task_selection.jl:711	StrongStrongTask(Machine(la), Machine(la); artifact = memory())
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_VAR	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census5c_prelude.jl:46	StrongStrongTask(m2)
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	EXPR(::)	src/tasks/strongstrong/interface.jl:2928	StrongStrongTask(machine::Machine; kwargs...)
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_CALL	test/suite/emittance_interface.jl:666	StrongStrongTask(Machine("EI_RET2"; lattices = (_ei_ret_lattice("EI_RET_A"), _ei_ret_lattice("EI_RET_B"))))
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_CALL	test/suite/legacy.jl:21829	StrongStrongTask(Machine(lat1))
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_CALL	test/suite/legacy.jl:21834	StrongStrongTask(Machine("md3a_3"; lattices = (lat1, lat2, lat3)))
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_VAR	test/suite/legacy.jl:23226	StrongStrongTask(machine; md5b_bogus = 1)
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_VAR	test/suite/task_selection.jl:685	StrongStrongTask(m2)
+ROW StrongStrongTask	RETIRE?:StrongStrongTask(one-arg)	MACHINE_VAR	test/suite/task_selection.jl:733	StrongStrongTask(m1)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_CALL	docs/history/api_migration_stages5_6_2026_12_03_evidence/stage5/census5c_prelude.jl:45	TrackingTask(Machine("CENSUS1"; lattices = (l("CW"),)))
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	docs/history/audit_api_migration_stage4_review_2026_12_02.md:10 (block 1)	TrackingTask(m1; policy = cpu)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	profiling/machine_description_parity.jl:440	TrackingTask(machine; policy = policy)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/beam_reference.jl:712	TrackingTask(eic; policy = cpu)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_CALL	test/suite/emittance_interface.jl:665	TrackingTask(Machine("EI_RET1"; lattices = (_ei_ret_lattice("EI_RET_W"),)))
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:8589	TrackingTask(two; artifact = art(), luminosity_tracking = :fused)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:17904	TrackingTask(two)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:20485	TrackingTask(lat; policy = cpu)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:21708	TrackingTask(two)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:22897	TrackingTask(lat)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:22898	TrackingTask(lat)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:22900	TrackingTask(lat; machine = m)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/legacy.jl:40862	TrackingTask(lat; policy = cpu, artifact = art)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/task_selection.jl:681	TrackingTask(m1)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/task_selection.jl:728	TrackingTask(m1)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/task_selection.jl:733	TrackingTask(m2)
+ROW TrackingTask	RETIRE:TrackingTask(machine)	MACHINE_VAR	test/suite/task_selection.jl:736	TrackingTask(m1; machine = m1)

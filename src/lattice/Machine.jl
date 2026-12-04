@@ -68,8 +68,9 @@ machine as its provenance, `StrongStrongTask(machine[:ESR], machine[:HSR];
 machine = machine)` (beam 1 with the first; the same lattice twice is legal:
 two beams in one ring) and `TrackingTask(machine[:ESR]; machine = machine)`
 (API migration stage 5; the Machine-taking forms `TrackingTask(machine)`,
-`StrongStrongTask(machine)` and `StrongStrongTask(machine, :A, :B)` are
-deprecated, warn once per process and forward to these); `analyze(analysis, machine)` and
+`StrongStrongTask(machine)`, `StrongStrongTask(machine, :A, :B)` and a `Machine`
+given as a task's line were removed in stage 7 and are refused by name with
+these as the remedy); `analyze(analysis, machine)` and
 `one_turn_matrix(machine)` take a one-lattice machine through the one site a
 `Lattice` enters by, and a machine of several lattices handed where one line
 is wanted is refused by name with the remedy (`machine[:NAME]`). In every case the task sees exactly

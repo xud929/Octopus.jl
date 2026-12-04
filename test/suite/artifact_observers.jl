@@ -285,7 +285,7 @@ end
         set_global_rng!(seed=5, method=:philox)
         Beam(64, CPUThreadsExecutionPolicy(), Float64;
              beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-             sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
              charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     ip = StrongStrongCollision(:ip)
@@ -1338,7 +1338,7 @@ end
         set_global_rng!(seed=5, method=:philox)
         Beam(64, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
@@ -1452,7 +1452,7 @@ end
         # the same task's next execute! and a fresh task on the same path
         # are not wedged by an open handle.
         mkb(rng_id, charge, mc2, E0) = Beam(64, CPUThreadsExecutionPolicy(), Float64;
-            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3),
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7),
             cutoff=5.0, rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         b1, b2 = mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)
         p_dss = joinpath(dir, "dup_ss.h5")
@@ -1564,7 +1564,7 @@ end
             set_global_rng!(seed=5, method=:philox)
             Beam(64, CPUThreadsExecutionPolicy(), Float64;
                 beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
                 charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         end
         L6s(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
@@ -1901,7 +1901,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
         set_global_rng!(seed=5, method=:philox)
         Beam(64, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
@@ -2398,7 +2398,7 @@ Octopus.observe!(o::_MemArtifactThrowAtTurn, ctx::Octopus.TrackingContext, rep) 
             set_global_rng!(seed=5, method=:philox)
             Beam(64, CPUThreadsExecutionPolicy(), Float64;
                  beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                 sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+                 emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
                  charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         end
         rid = Octopus.next_rng_id!() + 3_000_000
@@ -2570,7 +2570,7 @@ end
         @test wt.artifact.file === nothing && wt.artifact.lock_line === nothing
         @test !isfile(lockof(p_dup))
         mkb(rng_id, charge, mc2, E0) = Beam(64, CPUThreadsExecutionPolicy(), Float64;
-            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3),
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7),
             cutoff=5.0, rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         b1, b2 = mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)
         ip = StrongStrongCollision(:ip)
@@ -2906,7 +2906,7 @@ end
             set_global_rng!(seed=5, method=:philox)
             Beam(64, CPUThreadsExecutionPolicy(), Float64;
                 beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0, rng_id=rng_id,
+                emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
                 charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
         end
         ip = StrongStrongCollision(:ip)

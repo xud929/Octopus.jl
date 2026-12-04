@@ -30,10 +30,15 @@ const ALPHA_ZERO_Z = (ALPHA_XY..., 0.0)
 const ALPHA_Z = 0.4
 const EMIT = ntuple(i -> SIGMA[i]^2 / BETA[i], 3)
 
-function make_beam(backend, alpha; sigma=SIGMA, emit=nothing)
+# One size keyword per arm (API migration stage 7, ruling 47): the `sigma` arm is this script's subject, the
+# deprecated spelling kept here by the ruling and listed by the stage-7 record (`sigma` beside `emit` is refused
+# by `Beam` since stage 3, so the two arms are two calls); the `emit` arm is the migrated spelling the
+# consistency check compares it with (`EMIT = SIGMA .^ 2 ./ BETA`, bitwise round trip in Float64).
+function make_beam(backend, alpha; sigma=nothing, emit=nothing)
+    (sigma === nothing) == (emit === nothing) && throw(ArgumentError("make_beam: give exactly one of sigma and emit"))
     set_global_rng!(seed=0x12345678, method=:philox)
-    return Beam(N, backend, Float64; beta=BETA, alpha, sigma, emit,
-                cutoff=Inf, rng_id=17)
+    sigma === nothing && return Beam(N, backend, Float64; beta=BETA, alpha, emit, cutoff=Inf, rng_id=17)
+    return Beam(N, backend, Float64; beta=BETA, alpha, sigma, cutoff=Inf, rng_id=17)  # sigma kept: the script's subject (API migration stage 7 table)
 end
 
 function arrays_on_cpu(beam)
@@ -63,18 +68,18 @@ function legacy_sigma_reference()
 end
 
 function check_backend(backend)
-    legacy = arrays_on_cpu(make_beam(backend, ALPHA_XY))
-    shared = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z))
+    legacy = arrays_on_cpu(make_beam(backend, ALPHA_XY; sigma=SIGMA))
+    shared = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; sigma=SIGMA))
     legacy == shared || error("legacy and three-plane alpha differ on $(backend)")
     legacy == legacy_sigma_reference() ||
         error("alpha_z=0 differs from the previous sigma normalization on $(backend)")
 
-    sigma_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z))
-    emit_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; sigma=nothing, emit=EMIT))
+    sigma_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; sigma=SIGMA))
+    emit_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; emit=EMIT))
     all(isapprox.(sigma_beam, emit_beam; rtol=2eps(Float64), atol=0.0)) ||
         error("sigma and emittance construction differ on $(backend)")
 
-    tilted = arrays_on_cpu(make_beam(backend, (ALPHA_XY..., ALPHA_Z)))
+    tilted = arrays_on_cpu(make_beam(backend, (ALPHA_XY..., ALPHA_Z); sigma=SIGMA))
     expected_pz = shared[6] .- (ALPHA_Z / BETA[3]) .* shared[5]
     isapprox(tilted[6], expected_pz; rtol=4eps(Float64), atol=4eps(Float64)) ||
         error("longitudinal alpha normalization is incorrect on $(backend)")

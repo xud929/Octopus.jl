@@ -1,0 +1,83 @@
+Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+Task selection: the lattice's beam slot admits nothing and any Beam without specializing, and only the slot is replaceable
+Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty
+Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine
+Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them
+Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment
+Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam
+Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder
+Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task
+Task selection: the default route adds no per-turn cost: its allocation slope equals the explicit route's on a heterogeneous line and on a large line
+Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime
+Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs
+Task selection: the admission table is empty late in the suite
+Observer finalizers, BPM noise keys, and the schedule planner
+The run artifact records the realised turn modulation
+Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns
+Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader
+BPM reads a device number, not the truth
+Beam reference: a snapshot is written in format 3, its lattice tables carry no reference, and design references round-trip as saved data, standalone and in both split bundles
+Beam reference: a Lattice carries no reference: the former option is refused by name with both remedies on every spelling, and the record, its derived copy, equality, hash and show hold none
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent
+every public configuration schema is exported
+Element constructors: the crab cavity infers N from every supplied harmonic collection, agrees with an explicit N and materializes it
+Element constructors: the raw crab spec is held to its schema at compile
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child
+Lattice identity: the name follows a renamed top line and the machine revalidates its keys
+Lattice identity: an admitted task keeps its rebuild rule, and a top-line rename is not structural
+TrackingTask records per-turn timings on BOTH of its turn loops
+Turn modulation: rules, wrapper and the pure hook
+Turn modulation: the RF cavity by the same wrap
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form
+Reference particle: Beam takes the reference in place of charge, mc2 and E0
+BeamLine composes, addresses and tracks
+Machine description: the beam derives its classical radius and carries its reference; the strong-strong preflight refuses a zero or defaulted kick factor by name
+Machine description: a collision marker in a single-beam line is inert, counted, never an error
+Machine description: the accelerating-cavity flag is fixed at construction, EveryNSteps prints stop only when given, and a bad moment name is refused by name
+Machine description: a Lattice wraps a line and is accepted where the line is
+Machine description: the numeric-type tripwire follows the compile rule
+Machine description: the shipped DBA lattice module builds an equal lattice when included twice
+Machine description: a one-lattice machine is accepted where a line is and a machine of several is refused by name
+Machine description: StrongStrongTask takes a machine and compiles the runtime the tuple spelling compiles
+Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds
+Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime
+Machine description: the run artifact embeds the machine snapshot and reads it back
+Machine description: the task records the machine it was given, by spelling
+Machine description: with_overrides derives a lattice without touching the source
+Machine description audit: StrongStrongTask refuses an unknown keyword by its own name on the line and machine forms
+Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair
+Machine description audit: a lattice whose observers have run is still equal to its pristine twin
+Machine description: the @elements block builds the hand-written lattice
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling
+Turn modulation: CPU/CUDA identity and the device conversion
+Machine description: the friendly constructors accept knob expressions (D10)
+Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)
+Reference ramp: every misplacement and mismatch is refused by name
+Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions
+Knob control
+Machine composition: bulk saved data and split bundles retain the same values
+Machine composition: structural nesting reaches unchanged CPU tracking consumers
+Machine composition: saved-data mutations reach each artifact window
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds
+Machine composition: reflection and knob reports follow full retained occurrences
+Machine composition: admitted nested placements observe source override mutations
+Machine composition: structural nesting preserves available CUDA consumers
+Reference preparation: the run artifact records each execute!'s design, initial, current and construction references per beam, blessed row by row, and the receipt appears only when a reference can move
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels
+Task selection: the retired Machine-taking task constructors warn once, name their replacement, keep their refusals and build exactly the explicit task
+No method grows a Core.Box outside the argued allowlist
+No docstring is detached by comment lines
+Every export is documented
+The module precompiles without overwriting its own methods
+Architecture integrity
+Every exported API name appears in the registry snapshot
+Metadata queries and the validator check declarations, not themselves
+The U12-8 probe leaves the drift's class form as it found it
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red

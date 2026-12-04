@@ -13,6 +13,12 @@ typed on `Beam` cannot take); the five typed values the consumer reads are the s
 trees storing T(exit_energy) for its E0, so the recorded numbers are unchanged. The typed E0 is
 read through `typed_params`, the `params` field where the tree's `Beam` stores one and the derived
 view's internal `_beam_scalars` where it does not (stage 4B-3 on): one spelling on every tree.
+API migration stage 7 (ruling 50): each case also records `map_exit_E0_chain`, the chain's exit energy as the
+executor's transition derives it since stage 6 -- `_accelerating_exit_pair` on the compiled values converted
+to Float64, times the reference's `mc2` (a function both trees hold) -- so the new tree's
+`recorded_reference_E0` has an exact expectation in both precisions (`map_exit_E0`, `Float64(gamma1) * mc2`,
+differs from it by the Float32 rounding of the compiled `gamma1` in a Float32 record). A recorded addition;
+no recorded value changes.
 =#
 using Octopus, TOML, SHA
 const OUTDIR=abspath(isempty(ARGS) ? "result/api-acceleration" : only(ARGS))
@@ -38,6 +44,8 @@ for T in (Float32,Float64)
     acc=ThinAcceleratingCavitySpec{T}(1.3e9;reference=REF1,voltage=1e8)
     runtime=compile_runtime(acc)
     exit_energy=Float64(runtime.gamma1)*REF1.mc2
+    exit_energy_chain=Octopus._accelerating_exit_pair(Float64(runtime.strength),Float64(runtime.phase),
+                                                      Float64(runtime.beta0),Float64(runtime.gamma0))[2]*REF1.mc2
     strong=GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.0,1.0),sigma=(1e-3,1e-3),ns=1,sigz=1e-2)
     b1,b2=make_beams(T)
     initial=coords(b1)
@@ -52,7 +60,7 @@ for T in (Float32,Float64)
     @assert used!=live
     ws_record=Dict("initial"=>initial,"final"=>coords(b1),"used_kbb"=>used,"counterfactual_live_kbb"=>live,
         "ratio_frozen_to_live"=>used/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,
-        "map_exit_E0"=>exit_energy,"map_gamma1"=>runtime.gamma1,"map_beta1"=>runtime.beta1,"map_rho"=>runtime.rho,
+        "map_exit_E0"=>exit_energy,"map_exit_E0_chain"=>exit_energy_chain,"map_gamma1"=>runtime.gamma1,"map_beta1"=>runtime.beta1,"map_rho"=>runtime.rho,
         "next_turn"=>ws.next_turn[],"scale_receipt"=>repr(weak;context=:limit=>false))
     b1,b2=make_beams(T)
     initial_ss=[coords(b1),coords(b2)]
@@ -72,7 +80,7 @@ for T in (Float32,Float64)
     ss_record=Dict("initial"=>initial_ss,"final"=>[coords(b1),coords(b2)],"used_kbb1"=>collision.kbb1,
         "used_kbb2"=>collision.kbb2,"counterfactual_live_kbb1"=>live_ss,"ratio_frozen_to_live"=>collision.kbb1/live_ss,
         "recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,"map_exit_E0"=>exit_energy,
-        "next_turn"=>ss.next_turn[],"collision_receipt"=>repr(collision))
+        "map_exit_E0_chain"=>exit_energy_chain,"next_turn"=>ss.next_turn[],"collision_receipt"=>repr(collision))
     b1,b2=make_beams(T)
     repeated=StrongStrongTask((acc,ip),(ip,);policy=CPU)
     err=try execute!(repeated,b1,b2;turns=2);nothing catch error;error end

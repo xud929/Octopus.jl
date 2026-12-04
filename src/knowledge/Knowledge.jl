@@ -1841,7 +1841,9 @@ _silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRE
 # docs/design/api_reference_and_task_interfaces.md): the strong beam's of
 # docs/design/strong_beam_element.md, stage 2, the decoupled size `sigma`
 # of the Gaussian beam and of the radiation element, retired for `emit` by the
-# migration's stage 3, and the beam's `params`, a derived view since stage 4. Each stays fully functional for existing scripts and
+# migration's stage 3, and the beam's `params`, a derived view since stage 4 (the
+# four Machine-taking task spellings stage 5 retired left the table in stage 7,
+# removed with a refusal by name, ruling 46). Each stays fully functional for existing scripts and
 # warns ONCE per process through `_deprecated`, naming its replacement, with a
 # visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
 # --depwarn=yes, and the point is that a reader learns the new form). Each
@@ -1886,28 +1888,6 @@ const _DEPRECATIONS = (
                       "beam) and beam.npart (the population); `params` is a view derived from them in the coordinate " *
                       "type, no longer a field of Beam",
         source = "docs/design/api_reference_and_task_interfaces.md, stage 4"),
-    TrackingTask_machine = (what = "`TrackingTask(machine)`", plural = false,
-        subject = "a tracking task's lattice selection",
-        replacement = "TrackingTask(machine[:NAME]; machine = machine), the lattice selected by name and the machine " *
-                      "kept as the task's provenance (its artifact snapshot and saved data); the final interface never " *
-                      "chooses by a machine's lattice count",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
-    StrongStrongTask_machine = (what = "`StrongStrongTask(machine)`", plural = false,
-        subject = "a strong-strong task's lattice selection",
-        replacement = "StrongStrongTask(machine[:A], machine[:B]; machine = machine), the two lattices selected by name " *
-                      "in beam order and the machine kept as the task's provenance; the final interface never chooses by " *
-                      "a machine's lattice count or declaration order",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
-    StrongStrongTask_machine_names = (what = "`StrongStrongTask(machine, :A, :B)`", plural = false,
-        subject = "a strong-strong task's lattice selection",
-        replacement = "StrongStrongTask(machine[:A], machine[:B]; machine = machine), the same two lattices selected by " *
-                      "name and the machine kept as the task's provenance",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
-    StrongStrongTask_machines = (what = "a `Machine` given as a `StrongStrongTask` line", plural = false,
-        subject = "a strong-strong task's lattice selection",
-        replacement = "the lattice selected by name, StrongStrongTask(machine1[:A], machine2[:B]); a one-lattice " *
-                      "machine stands for its lattice only by its count, which the final interface never reads",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 5 (ruling 31)"),
 )
 function _deprecated(spelling::Symbol; detail::AbstractString="")
     _SILENCE_DEPRECATIONS[] && return nothing
