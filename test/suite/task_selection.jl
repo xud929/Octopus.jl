@@ -704,6 +704,20 @@ end
     # The table and its tripwire hold the seven remaining entries: the removed spellings have no record.
     @test !any(k -> occursin("Task_machine", String(k)), keys(Octopus._DEPRECATIONS))
     @test length(Octopus._DEPRECATIONS) == 7
+    # The by-count helper under the "task admission" label went with the forms (the stage-7 review's lead U1-1,
+    # the 7D correction batch): `_description_boundaries` has no `::Machine` method, a machine falling to the
+    # generic `nothing` as any non-line input does, and the task path refuses a machine before the helper is
+    # reached (`_element_tuple`, above). Red on the unfixed tree: the method existed and answered the one-lattice
+    # machine by its count, the two-lattice one with an ArgumentError naming "task admission".
+    @test which(Octopus._description_boundaries, Tuple{Machine}) === which(Octopus._description_boundaries, Tuple{Int})
+    @test Octopus._description_boundaries(m2) === nothing
+    @test Octopus._description_boundaries(m1) === nothing
+    # A Machine inside a task's element tuple meets the stage-2 child refusal, whose second remedy names the
+    # explicit selection and no longer the removed `TrackingTask(machine)` route (the review's lead U1-2).
+    child = _ts_msg(() -> TrackingTask((Machine(w),)))
+    @test startswith(child, "ArgumentError") && occursin("is not a child", child) && occursin("TS_RM_W", child)
+    @test occursin("TrackingTask(machine[:NAME]; machine = machine)", child)
+    @test !occursin("where a task takes one", child)
     # What remains: the explicit selection with the machine as provenance builds and tracks.
     t = TrackingTask(w; machine=m1)
     @test t.machine === m1 && t.source_lattice === w

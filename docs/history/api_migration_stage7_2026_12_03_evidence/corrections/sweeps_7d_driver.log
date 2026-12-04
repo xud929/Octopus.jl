@@ -1,0 +1,12 @@
+  k_coasting_solve_residual                    0.003986  c=8     F1 DBA cell (tuple)
+  k_mais_ripken_m5                             0.003295  c=8     F6b dense 4x4 map 5
+  r_k14_zz_identity                            0.003257  c=8     F6a dense 6x6 map 14
+  c_d3_determinant                             0.0004403 c=8     F6a dense 6x6 map 14
+  k_covariance_psd                             0.0       c=8     F4 DBA + RF
+  c_line_equals_matrix                         0.0       c=8     F2 DBA cell (BeamLine)
+  k_covariance_symmetry                        0.0       c=8     F4 DBA + RF
+Test Summary:                                                                                    | Pass  Total     Time
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red |  179    179  1m33.6s
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+end: 2026-12-04 01:40:18 EST

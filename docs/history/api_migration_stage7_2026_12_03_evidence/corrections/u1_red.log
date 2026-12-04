@@ -1,0 +1,103 @@
+start: 2026-12-04 01:29:51 EST  head: 958ae2f  titles: 3
+=== extracted: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) (task_selection.jl) ===
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:43
+  Expression: which(Octopus._description_boundaries, Tuple{Machine}) === which(Octopus._description_boundaries, Tuple{Int})
+   Evaluated: _description_boundaries(machine::Machine) @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/composition.jl:39 === _description_boundaries(object) @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/composition.jl:37
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:43 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Error During Test at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:44
+  Test threw exception
+  Expression: Octopus._description_boundaries(m2) === nothing
+  ArgumentError: Machine("TS_RM"): task admission takes one line, but the machine holds 2 lattices ("TS_RM_A", "TS_RM_B"). Name the lattice meant: machine[:TS_RM_A] (a task keeps the machine and its saved data as provenance with TrackingTask(machine[:TS_RM_A]; machine = machine)), or pair two of them with StrongStrongTask(machine[:TS_RM_A], machine[:TS_RM_B]; machine = machine)
+  Stacktrace:
+   [1] _machine_only_lattice(machine::Machine, consumer::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/Machine.jl:278
+   [2] _description_boundaries(machine::Machine)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/composition.jl:39
+   [3] top-level scope
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:44 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:50
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", child)
+   Evaluated: occursin("TrackingTask(machine[:NAME]; machine = machine)", "ArgumentError: a task's elements: Machine(\"TS_RM_W\") is not a child: a machine holds lattices; use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one")
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:50 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7): Test Failed at task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:51
+  Expression: !(occursin("where a task takes one", child))
+   Evaluated: !(occursin("where a task takes one", "ArgumentError: a task's elements: Machine(\"TS_RM_W\") is not a child: a machine holds lattices; use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one"))
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)]:51 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                              | Pass  Fail  Error  Total   Time
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) |   78     3      1     82  24.4s
+RNG of the outermost testset: Xoshiro(0xd6cdf374a275f49a, 0x4e71f17b692ff7f6, 0xc41d076768b87cf6, 0x18d1d1f768fb3f27, 0x4471aaafc87f075b)
+!!! block failed: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) -- Some tests did not pass: 78 passed, 3 failed, 1 errored, 0 broken.
+=== extracted: Lattice identity: every malformed construction is refused by name with its remedy (lattice_identity.jl) ===
+Lattice identity: every malformed construction is refused by name with its remedy: Test Failed at lattice_identity.jl[Lattice identity: every malformed construction is refused by name with its remedy]:87
+  Expression: _li_misses(f, fragments) == ""
+   Evaluated: "ArgumentError: Lattice(\"R\"): Machine(\"LI_RING\") is not a child: a machine holds lattices; use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one  [missing: TrackingTask(machine[:NAME]; machine = machine)]" == ""
+
+Stacktrace:
+ [1] top-level scope
+   @ lattice_identity.jl[Lattice identity: every malformed construction is refused by name with its remedy]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ lattice_identity.jl[Lattice identity: every malformed construction is refused by name with its remedy]:87 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                     | Pass  Fail  Total  Time
+Lattice identity: every malformed construction is refused by name with its remedy |   62     1     63  3.6s
+RNG of the outermost testset: Xoshiro(0xd6cdf374a275f49a, 0x4e71f17b692ff7f6, 0xc41d076768b87cf6, 0x18d1d1f768fb3f27, 0x4471aaafc87f075b)
+!!! block failed: Lattice identity: every malformed construction is refused by name with its remedy -- Some tests did not pass: 62 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child (lattice_identity.jl) ===
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child: Test Failed at lattice_identity.jl[Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child]:28
+  Expression: occursin("TrackingTask(machine[:NAME]; machine = machine)", m) && !(occursin("where a task takes one", m))
+
+Stacktrace:
+ [1] top-level scope
+   @ lattice_identity.jl[Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ lattice_identity.jl[Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child]:28 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                               | Pass  Fail  Total  Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   20     1     21  2.1s
+RNG of the outermost testset: Xoshiro(0xd6cdf374a275f49a, 0x4e71f17b692ff7f6, 0xc41d076768b87cf6, 0x18d1d1f768fb3f27, 0x4471aaafc87f075b)
+!!! block failed: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child -- Some tests did not pass: 20 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 3 ===
+  FAILED: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+  FAILED: Lattice identity: every malformed construction is refused by name with its remedy
+  FAILED: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child
+exit: 1
+end: 2026-12-04 01:30:31 EST

@@ -261,6 +261,10 @@ end
     end
     @test occursin(".line", _li_msg(() -> TrackingTask(Any[q, lat])))
     @test occursin(".line", _li_msg(() -> StrongStrongTask((lat,), ())))
+    # The machine's second remedy names the explicit selection since API migration stage 7 removed the
+    # `TrackingTask(machine)` route it used to name (the stage-7 review's lead U1-2).
+    m = _li_msg(() -> BeamLine("LI_HOST", q, Machine(lat)))
+    @test occursin("TrackingTask(machine[:NAME]; machine = machine)", m) && !occursin("where a task takes one", m)
     # D2: a hole among ready-made placements is omitted; their paths stay as given.
     src = BeamLine("LI_SRC", q, DriftSpec(; name="D", L=0.5))
     @test _li_paths(BeamLine(; name="LI_KW", entries=Any[src[1], nothing, src[2]])) == ["LI_SRC/QF", "LI_SRC/D"]
@@ -358,7 +362,9 @@ end
         (() -> Lattice("R", lat), ("is not a child", ".line")),
         (() -> Lattice("R", (q, lat)), ("is not a child", ".line")),
         (() -> Lattice("R"; line=lat), ("is not a child", ".line")),
-        (() -> Lattice("R", Machine(lat)), ("Machine(\"LI_RING\")", "is not a child", ".line")),
+        # ... the machine's second remedy names the explicit selection, not the removed `TrackingTask(machine)`
+        # route (API migration stage 7, the review's lead U1-2).
+        (() -> Lattice("R", Machine(lat)), ("Machine(\"LI_RING\")", "is not a child", ".line", "TrackingTask(machine[:NAME]; machine = machine)")),
         # X9, X10, D8: build options on adoption; unknown options; line parameters.
         (() -> Lattice(ring; expand=false), ("adoption", "`expand`", "Lattice(\"NAME\", line; expand")),
         (() -> Lattice(; line=ring, tags=(:a,)), ("adoption", "`tags`")),

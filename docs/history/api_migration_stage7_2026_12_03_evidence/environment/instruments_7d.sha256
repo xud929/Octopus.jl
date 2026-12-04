@@ -1,0 +1,3 @@
+# 7D correction batch (2026-12-04): the two instrument texts edited by the batch, at HEAD and copied into the 7e0b74a archive
+43c4b66c844ce751f7e02f1fcbf95d46a5ab3fe54378a2c8d9483ad7f4ee332d  validation/api_migration_existing_driver.jl  (archive copy: 43c4b66c844ce751f7e02f1fcbf95d46a5ab3fe54378a2c8d9483ad7f4ee332d)
+4a7b58c9b0bb8c8609aa9b19458d65e9f1baed1bca8b929259d9283566dec8d7  validation/api_migration_compare.py  (archive copy: 4a7b58c9b0bb8c8609aa9b19458d65e9f1baed1bca8b929259d9283566dec8d7)

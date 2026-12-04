@@ -1,0 +1,12 @@
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                               | Pass  Fail  Total  Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   20     1     21  2.1s
+RNG of the outermost testset: Xoshiro(0xd6cdf374a275f49a, 0x4e71f17b692ff7f6, 0xc41d076768b87cf6, 0x18d1d1f768fb3f27, 0x4471aaafc87f075b)
+!!! block failed: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child -- Some tests did not pass: 20 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 3 ===
+  FAILED: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7)
+  FAILED: Lattice identity: every malformed construction is refused by name with its remedy
+  FAILED: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child
+exit: 1
+end: 2026-12-04 01:30:31 EST

@@ -1,0 +1,1 @@
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent

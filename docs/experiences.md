@@ -121,6 +121,17 @@ measured in that session's scratch and is recorded only here (stated
   name was wrong ("the TBA+sext finite-difference matrix" for a value that
   belonged to a 1e-10 entry perturbation), while the number beside it was
   right. Carry the name with the value and print the argmax's own name.
+- A derivation by regex is a hand-copy of the grammar, and a tripwire that
+  shares its blindness cannot fire. API migration stage 7 (2026-12-03) made
+  the existing-driver wrapper derive its recorded symbols from the driver's
+  text, `^\s*const NAME =`, with a parser-based tripwire that kept only
+  `inner.args[1] isa Symbol`; the drivers' `const BENCH_RANK, BENCH_RANKS =
+  let ... end` is an `Expr(:tuple)` on the left, so the derivation dropped
+  both names and the tripwire, blind to the same form, passed (the stage-7
+  review's lead U4-1, measured on the live tree). Derive through the parser,
+  keep the regex as the lower bound the parser must contain, and make the
+  tripwire compare the recorded set with the parsed set, so a dropped name
+  fails whatever form declared it.
 
 ### A RULE gets hand-copied too, and the missing copy is the last one written
 
@@ -2662,7 +2673,13 @@ proton ramp into a refusal on the electron ring's entry, because the check as
 first translated compared every saved reference instead of the one the task's
 lattice owns (amendment 27). Before a remedy is printed, build what it says to
 build and run it through the check that printed it; and when a check loses its
-subject, let the route that lost it say so once rather than pass.
+subject, let the route that lost it say so once rather than pass. Second instance
+(API migration stage 7, review lead U1-2, 2026-12-04): the stage-2 refusal of a
+`Machine` given as a line's child kept its second remedy, "or give the machine
+itself where a task takes one", after stage 7 removed `TrackingTask(machine)`; the
+removal's re-walk grepped the retired spellings and the remedy spelled none of
+them. A removal re-reads every remedy that names the removed route, and the pin
+of a refusal's text covers its remedy, not only its subject.
 
 ## A claim at a choke point must know the holder's own id
 
@@ -3291,6 +3308,27 @@ How to apply: a check that reads a shared directory and is followed by a write i
 moment the write comes soon after the check; put a collective between them, and run the MPI arm before calling
 a divided-run surface verified, because it is the only control that can see a rank race (the stage-7 record,
 "7B", rows 6-10).
+
+## A grep for spellings misses a helper that embodies the retired rule
+
+Stage 7 of the API migration (2026-12-03) removed the task spellings that selected a machine's lattice by its
+count, re-walked stages 1-6 by grepping every retired spelling (341 textual hits, each classified) and found
+no live call. The stage's review (2026-12-04, lead U1-1) found what the grep could not: a helper,
+`_description_boundaries(::Machine)`, that selected the lattice by count through `_machine_only_lattice(machine,
+"task admission")`, left alive under the label of an admission that no longer admitted a machine, dead on the
+task path since the refusal moved ahead of it and answering a direct call by the retired rule. Its text held no
+retired spelling, so no grep for spellings could see it; a `::Machine` method listing (34 hits in `src/`) read
+against the design's rule did (the review's U1 unit). The 7D correction batch removed it, pinned the generic
+fallback (`which(_description_boundaries, Tuple{Machine})` is the `::Any` method) beside the refusal testset,
+and the re-walk table gained a class, `helper-rule`, for a hit found by reading the methods rather than the
+spellings.
+
+How to apply: when a rule is retired (a selection by count, an implicit default, a forwarding), the re-walk
+greps the spellings AND lists every method dispatching on the type the rule took (`grep -rn "::Machine" src/`),
+reading each against the rule; a helper whose consumer string names the retired route ("task admission") is
+the tell. A remedy string is part of the same walk: the stage-2 child refusal still sent a user to "give the
+machine itself where a task takes one", a route stage 7 had just refused (lead U1-2; the "remedy is a route"
+lesson above).
 
 ## Standing decisions, deliberately not being done
 

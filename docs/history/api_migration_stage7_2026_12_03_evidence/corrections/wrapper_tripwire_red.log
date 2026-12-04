@@ -1,0 +1,21 @@
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+┌ Warning: the `Beam` property `params` is a deprecated spelling of the beam's physical values, kept for existing scripts; prefer beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only beam) and beam.npart (the population); `params` is a view derived from them in the coordinate type, no longer a field of Beam (docs/design/api_reference_and_task_interfaces.md, stage 4; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+ERROR: LoadError: api_migration_existing_driver: the recorded symbols miss the driver's const declarations ["BENCH_RANK"]; the derivation dropped a name
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_injected.jl:147
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [5] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_injected.jl:142
+WS-BENCH rank=0 ranks=1 n_macro=2000 local_n=2000 turns/window=2 windows=1 julia_threads=4
+  rank 0 window 1: 0.0215 s/turn   gc 0.0%   util 40.7%   alloc 0.001 GiB/turn   (idle threads spinning: util inflated)
+WS-RESULT rank=0 ranks=1 threads=4 n_macro=2000 s_per_turn_median=0.0215 min=0.0215 max=0.0215
+WS-DIGEST rank=0 0xe066a6e948470724  (after 4 total turns)

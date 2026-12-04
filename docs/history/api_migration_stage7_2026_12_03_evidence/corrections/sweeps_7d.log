@@ -1,0 +1,99 @@
+start: 2026-12-04 01:35:49 EST  head: 958ae2f  titles: 10
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:425
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   50     50  2m07.4s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  1.7s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.4s
+=== extracted: The module precompiles without overwriting its own methods (core.jl) ===
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  31.6s
+=== extracted: Every exported API name appears in the registry snapshot (core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+=== extracted: Metadata queries and the validator check declarations, not themselves (core.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   23     23  3.5s
+=== extracted: The U12-8 probe leaves the drift's class form as it found it (core.jl) ===
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+=== extracted: every public configuration schema is exported (core.jl) ===
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+=== extracted: Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red (legacy.jl) ===
+stage 6 identity pins: ratio at the frozen c | c | argmax fixture (host sapphirerapids, cpu_target native, OPENBLAS_CORETYPE auto; rows above the re-open threshold 0.25: 0)
+  k_longitudinal_block_symplecticity           0.1317    c=16    F4 DBA + RF
+  c_d8_round_trip                              0.125     c=8     F5 DBA + RF + crab
+  c_m1_twiss_from_normalizer                   0.09624   c=8     F3 detuned FODO
+  k_trace_cubic                                0.09068   c=512   F6a dense 6x6 map 11
+  k_k8_residual                                0.08308   c=8     F6a dense 6x6 map 11
+  c_normal_mode_tunes                          0.08295   c=16    F6a dense 6x6 map 19
+  c_tune_consistency                           0.08238   c=16    F6a dense 6x6 map 19
+  c_d14_graph_invariance                       0.08069   c=16    F6a dense 6x6 map 2
+  c_projector_sum                              0.07983   c=64    F6b dense 4x4 map 4
+  r_separation_off_diagonal_k5                 0.0794    c=128   F6a dense 6x6 map 17
+  c_projector_idempotence                      0.07888   c=8     F6b dense 4x4 map 4
+  c_covariance_closure_caller                  0.07794   c=64    F6a dense 6x6 map 19
+  k_frame_u_difference                         0.07592   c=8     F6a dense 6x6 map 20
+  c_scaling_invariance                         0.07467   c=8     F6b dense 4x4 map 1
+  k_k13_residual                               0.07128   c=32    F6a dense 6x6 map 19
+  r_frame_reconstruction_i1                    0.0692    c=64    F8 coasting map
+  k_ohmi_chart_change_block_symplecticity      0.06683   c=8     F6a dense 6x6 map 12
+  k_k7_difference                              0.06346   c=64    F6a dense 6x6 map 17
+  c_covariance_symmetry_caller                 0.06146   c=8     F8 coasting map
+  k_transverse_block_symplecticity             0.06095   c=16    F6a dense 6x6 map 10
+  c_e8_reconstruction_caller                   0.06088   c=32    F6a dense 6x6 map 19
+  k_ohmi_graph_difference                      0.05918   c=8     F6a dense 6x6 map 2
+  r_primary_route_invariance_i1                0.05887   c=32    F6a dense 6x6 map 2
+  r_covariance_closure                         0.05642   c=8     F6a dense 6x6 map 19
+  r_u6_symplecticity                           0.05635   c=32    F6a dense 6x6 map 16
+  k_ohmi_symplecticity                         0.05621   c=8     F6a dense 6x6 map 6
+  k_ohmi_separated_off_diagonal                0.05613   c=512   F6a dense 6x6 map 17
+  r_frame_symplecticity_e7                     0.05448   c=64    F6b dense 4x4 map 4
+  k_u6_column_sums                             0.05356   c=8     F6a dense 6x6 map 16
+  c_physical_normalizer_symplecticity          0.05166   c=64    F6b dense 4x4 map 4
+  c_k4_block_diagonality                       0.05164   c=512   F6a dense 6x6 map 17
+  c_caller_symplecticity                       0.05047   c=8     F6b dense 4x4 map 5
+  k_covariance_decomposition                   0.04564   c=16    F6a dense 6x6 map 3
+  k_frame_normalization                        0.04132   c=16    F6a dense 6x6 map 18
+  k_frame_row_sums                             0.04131   c=8     F6a dense 6x6 map 18
+  k_route_agreement                            0.03964   c=8     F6a dense 6x6 map 9
+  r_u6_reconstruction                          0.03864   c=64    F6a dense 6x6 map 12
+  k_frame_column_sums                          0.0378    c=16    F6a dense 6x6 map 20
+  k_u6_row_sums                                0.02919   c=8     F6a dense 6x6 map 18
+  k_separation_inverse                         0.02761   c=8     F6a dense 6x6 map 17
+  c_d3_symplecticity                           0.02757   c=8     F6a dense 6x6 map 20
+  k_separation_symplecticity                   0.02698   c=8     F6a dense 6x6 map 20
+  k_ohmi_chart_change_off_diagonal             0.02207   c=8     F6a dense 6x6 map 15
+  k_m5_residual_6d                             0.01467   c=8     F6a dense 6x6 map 12
+  c_x2_graph_readout                           0.014     c=8     F6a dense 6x6 map 14
+  c_d24_coasting_caller                        0.01292   c=8     F8 coasting map
+  c_normal_mode_kappa                          0.01209   c=8     F8 coasting map
+  k_kappa_sz_minus_h                           0.01006   c=8     F5 DBA + RF + crab
+  r_triple_consistency_k7                      0.006812  c=8     F6a dense 6x6 map 17
+  k_coasting_symplectic_consistency            0.00629   c=8     F1 DBA cell (tuple)
+  c_matched_covariance_accessor                0.004373  c=8     F6a dense 6x6 map 20
+  k_coasting_solve_residual                    0.003986  c=8     F1 DBA cell (tuple)
+  k_mais_ripken_m5                             0.003295  c=8     F6b dense 4x4 map 5
+  r_k14_zz_identity                            0.003257  c=8     F6a dense 6x6 map 14
+  c_d3_determinant                             0.0004403 c=8     F6a dense 6x6 map 14
+  k_covariance_psd                             0.0       c=8     F4 DBA + RF
+  c_line_equals_matrix                         0.0       c=8     F2 DBA cell (BeamLine)
+  k_covariance_symmetry                        0.0       c=8     F4 DBA + RF
+Test Summary:                                                                                    | Pass  Total     Time
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red |  179    179  1m33.6s
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+end: 2026-12-04 01:40:18 EST

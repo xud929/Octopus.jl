@@ -1,0 +1,9 @@
+┌ Warning: the `LumpedRadSpec` keyword `sigma` is a deprecated spelling of the radiation element's equilibrium decoupled rms sizes, kept for existing scripts; prefer emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium emittances, stored and kept under a beta override; omit both for damping only (a negative sigma, the old off switch, has no emit spelling) (docs/design/api_reference_and_task_interfaces.md, stage 3; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+┌ Warning: the `Beam` property `params` is a deprecated spelling of the beam's physical values, kept for existing scripts; prefer beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only beam) and beam.npart (the population); `params` is a view derived from them in the coordinate type, no longer a field of Beam (docs/design/api_reference_and_task_interfaces.md, stage 4; this message prints once per process)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:1896
+WS-BENCH rank=0 ranks=1 n_macro=2000 local_n=2000 turns/window=2 windows=1 julia_threads=4
+  rank 0 window 1: 0.0207 s/turn   gc 0.0%   util 42.3%   alloc 0.001 GiB/turn   (idle threads spinning: util inflated)
+WS-RESULT rank=0 ranks=1 threads=4 n_macro=2000 s_per_turn_median=0.0207 min=0.0207 max=0.0207
+WS-DIGEST rank=0 0xe066a6e948470724  (after 4 total turns)
+API-EXISTING-DRIVER COMPLETE profiling/benchmark_track_cpu.jl

@@ -1,0 +1,12 @@
+=== extracted: Task selection: the admission table is empty late in the suite (task_selection.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+Task selection: the admission table is empty late in the suite |    1      1  0.0s
+=== extracted: Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine (legacy.jl) ===
+Test Summary:                                                                                                                                              | Pass  Total   Time
+Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine |   13     13  33.7s
+=== extracted: Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent (beam_reference.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent |   15     15  9.1s
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+end: 2026-12-04 01:34:49 EST

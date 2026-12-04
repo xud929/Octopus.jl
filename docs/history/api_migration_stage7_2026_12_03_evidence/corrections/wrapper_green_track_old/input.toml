@@ -1,0 +1,21 @@
+default_threads = 4
+driver = "profiling/benchmark_track_cpu.jl"
+driver_sha256 = "02a850830228c9cc961318818d85c731bf8b6ecdb0b0db0429d9bcfd155bf829"
+interactive_threads = 1
+julia = "1.12.4"
+source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+wrapper_sha256 = "43c4b66c844ce751f7e02f1fcbf95d46a5ab3fe54378a2c8d9483ad7f4ee332d"
+
+[environment]
+OCTOPUS_BENCH_N_MACRO = "2000"
+OCTOPUS_BENCH_TURNS = "2"
+OCTOPUS_BENCH_WINDOWS = "1"
+
+[switches]
+OCTOPUS_BENCH_ALLOC_PROFILE = "default:\"0\""
+OCTOPUS_BENCH_ARTIFACT = "default:\"0\""
+OCTOPUS_BENCH_MPI = "default:\"0\""
+OCTOPUS_BENCH_N_MACRO = "2000"
+OCTOPUS_BENCH_TURNS = "2"
+OCTOPUS_BENCH_TURN_SERIES = "default:\"0\""
+OCTOPUS_BENCH_WINDOWS = "1"

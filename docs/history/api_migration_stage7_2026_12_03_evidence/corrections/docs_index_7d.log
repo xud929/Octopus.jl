@@ -1,0 +1,10 @@
+docs           = /cfs/ad/dxu/Library/Julia/Octopus/docs
+files walked   = 1475 (top-level README.md excluded)
+link targets   = 275
+wholesale      = 17 markers
+unindexed      = 0   # core.jl:122 @test isempty(unindexed)
+dangling       = 0   # core.jl:126 @test isempty(dangling)
+stale          = 0   # core.jl:128 @test isempty(stale)
+history ok     = true   # core.jl:131 @test !("history" in wholesale)
+wholesale ok   = true   # core.jl:132 @test !isempty(wholesale)
+VERDICT: index rule holds

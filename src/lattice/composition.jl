@@ -34,10 +34,13 @@ end
 # Admission fixes the tuple's assembly boundaries. A later parent alignment
 # cannot be applied to its former leaves independently without changing the
 # physics. Keep leaf overrides live, but refuse that boundary change clearly.
+# A Machine has no method here: a task refuses a machine where a line is wanted
+# before this walk (`_element_tuple(::Machine)`, API migration stage 7, ruling
+# 46), and the by-count selection a `::Machine` method made through
+# `_machine_only_lattice(machine, "task admission")` went with the forms it
+# served (the stage-7 review's lead U1-1).
 _description_boundaries(object) = nothing
 _description_boundaries(lattice::Lattice) = _description_boundaries(lattice.line)
-_description_boundaries(machine::Machine) =
-    _description_boundaries(_machine_only_lattice(machine, "task admission"))
 function _description_boundaries(line::ElementSpec{:line})
     _line_has_own_state(line) && return nothing
     out = Tuple{LineEntry,String,Any}[]

@@ -984,8 +984,16 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   task spellings removed with one refusal by name; every non-frozen `sigma` site moved
   where its round trip is bitwise and kept, listed, where it is not; the stages 1-6
   re-walk; the regenerated old-tree arms of `7e0b74a` compared with the final tree through
-  the declarations; the one interleaved timing run; what the stage did not verify;
+  the declarations; the one interleaved timing run; the review's ten leads and the 7D
+  correction batch (the wrapper's `const` derivation through the parser, the anchored and
+  per-record declarations, the dead by-count helper removed, the child refusal's remedy, the
+  record's and README's corrections); what the stage did not verify;
   [the censuses, tables, comparator outputs and run ledger](history/api_migration_stage7_2026_12_03_evidence/README.md).
+- [`audit_api_migration_stage7_review_2026_12_04.md`](history/audit_api_migration_stage7_review_2026_12_04.md) —
+  the independent neighbour review of API migration stage 7 (the completed
+  migration and the final comparisons, `439e831` and `d72832c`), by a separate
+  Claude Fable 5.1 agent: its leads, phase-2 measurements and the coordinator's
+  dispositions (the stage's record above carries the correction batch).
 - [`audit_api_migration_stage5_review_2026_12_03.md`](history/audit_api_migration_stage5_review_2026_12_03.md) —
   the independent neighbour review of API migration stage 5 (default beams on
   the lattice and explicit task selection, `f0c0145`), by a separate Claude

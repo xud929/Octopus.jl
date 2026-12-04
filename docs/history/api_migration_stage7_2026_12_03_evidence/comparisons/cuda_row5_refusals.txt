@@ -1,0 +1,56 @@
+# Row 5 (NEW CUDA explicit vs row 4 OLD CUDA explicit, ruling 48, factor 2): the three refused records, and the row-4 control vs the stage-0 archive
+refused leaves: 3
+
+== GaussianPICPoissonSolver_Float32_artifact_rank0.toml leaf /moments/beam1/m100010: d=2.867e-15 floor_old=1.307e-15 floor_new=1.142e-15 ratio=2.194 (bound 2.0)
+   OLD run      [6.277280608243774e-07, 4.326952601491815e-07, 4.1035346435629677e-07]
+   OLD control1 [6.277280608243774e-07, 4.326952601491815e-07, 4.103534642741575e-07]  diff_vs_run=[0.0, 0.0, 8.213927305453206e-17]
+   OLD control2 [6.277280608243774e-07, 4.326952601491815e-07, 4.1035346341121145e-07]  diff_vs_run=[0.0, 0.0, 9.450853224097805e-16]
+   OLD control3 [6.277280608243774e-07, 4.3269525939981735e-07, 4.103534630494544e-07]  diff_vs_run=[0.0, 7.493641721448079e-16, 1.306842347451574e-15]
+   OLD turn1: mean=6.277281e-07 sd=0.000e+00 min=6.277281e-07 max=6.277281e-07 n=4
+   OLD turn2: mean=4.326953e-07 sd=3.245e-16 min=4.326953e-07 max=4.326953e-07 n=4
+   OLD turn3: mean=4.103535e-07 sd=5.581e-16 min=4.103535e-07 max=4.103535e-07 n=4
+   NEW run      [6.277280608243774e-07, 4.326952601491815e-07, 4.103534614891757e-07]
+   NEW control1 [6.277280608243774e-07, 4.3269525939981735e-07, 4.1035346263113286e-07]  diff_vs_run=[0.0, 7.493641721448079e-16, 1.1419571669335981e-15]
+   NEW control2 [6.277280608243774e-07, 4.326952601491815e-07, 4.1035346243426106e-07]  diff_vs_run=[0.0, 0.0, 9.450853753493397e-16]
+   NEW control3 [6.277280608243774e-07, 4.326952601491815e-07, 4.1035346122846207e-07]  diff_vs_run=[0.0, 0.0, 2.6071361773088064e-16]
+   NEW turn1: mean=6.277281e-07 sd=0.000e+00 min=6.277281e-07 max=6.277281e-07 n=4
+   NEW turn2: mean=4.326953e-07 sd=3.245e-16 min=4.326953e-07 max=4.326953e-07 n=4
+   NEW turn3: mean=4.103535e-07 sd=5.982e-16 min=4.103535e-07 max=4.103535e-07 n=4
+
+== PICPoissonSolver_explicit_Float32_artifact_rank0.toml leaf /moments/beam2/m000011: d=2.381e-14 floor_old=6.143e-15 floor_new=8.667e-15 ratio=2.748 (bound 2.0)
+   OLD run      [-9.772152679996949e-08, -9.775332418990369e-08, -9.574681818347802e-08]
+   OLD control1 [-9.772152420098448e-08, -9.77533288730491e-08, -9.57468243260665e-08]  diff_vs_run=[2.598985007203811e-15, 4.6831454140045976e-15, 6.1425884760796774e-15]
+   OLD control2 [-9.772152701415633e-08, -9.775332480365276e-08, -9.574681795515234e-08]  diff_vs_run=[2.1418683909203077e-16, 6.137490753870415e-16, 2.2832568510116697e-16]
+   OLD control3 [-9.772152913628532e-08, -9.775332268187447e-08, -9.574681770540527e-08]  diff_vs_run=[2.3363158286257365e-15, 1.5080292160367213e-15, 4.780727540290564e-16]
+   OLD turn1: mean=-9.772153e-08 sd=1.751e-15 min=-9.772153e-08 max=-9.772152e-08 n=4
+   OLD turn2: mean=-9.775333e-08 sd=2.291e-15 min=-9.775333e-08 max=-9.775332e-08 n=4
+   OLD turn3: mean=-9.574682e-08 sd=2.767e-15 min=-9.574682e-08 max=-9.574682e-08 n=4
+   NEW run      [-9.772153078820694e-08, -9.775330213974703e-08, -9.574679436879291e-08]
+   NEW control1 [-9.772152604589505e-08, -9.775330743783789e-08, -9.574680258086262e-08]  diff_vs_run=[4.742311896215062e-15, 5.298090857255187e-15, 8.212069709260318e-15]
+   NEW control2 [-9.772152212112825e-08, -9.77533059411743e-08, -9.574679900809592e-08]  diff_vs_run=[8.667078695812816e-15, 3.8014272748885115e-15, 4.639303001889605e-15]
+   NEW control3 [-9.772152835913734e-08, -9.775330755499129e-08, -9.574680015561374e-08]  diff_vs_run=[2.4290696024145572e-15, 5.415244262122615e-15, 5.786820821007919e-15]
+   NEW turn1: mean=-9.772153e-08 sd=3.194e-15 min=-9.772153e-08 max=-9.772152e-08 n=4
+   NEW turn2: mean=-9.775331e-08 sd=2.190e-15 min=-9.775331e-08 max=-9.775330e-08 n=4
+   NEW turn3: mean=-9.574680e-08 sd=2.983e-15 min=-9.574680e-08 max=-9.574679e-08 n=4
+
+== SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml leaf /moments/beam2/m000101: d=8.657e-16 floor_old=3.001e-16 floor_new=4.095e-16 ratio=2.114 (bound 2.0)
+   OLD run      [-2.2263654448743385e-10, -1.5202121726834668e-09, -1.6882877430164833e-09]
+   OLD control1 [-2.2263636743890764e-10, -1.520211982323838e-09, -1.6882874437321727e-09]  diff_vs_run=[1.7704852620690932e-16, 1.9035962878463382e-16, 2.99284310608351e-16]
+   OLD control2 [-2.2263641132727644e-10, -1.5202119467937723e-09, -1.688287517140709e-09]  diff_vs_run=[1.3316015741049855e-16, 2.2588969444547995e-16, 2.258757742365416e-16]
+   OLD control3 [-2.2263655681825853e-10, -1.5202121799715194e-09, -1.6882874428850363e-09]  diff_vs_run=[1.2330824689063172e-17, 7.28805263073015e-18, 3.001314469531819e-16]
+   OLD turn1: mean=-2.226365e-10 sd=8.223e-17 min=-2.226366e-10 max=-2.226364e-10 n=4
+   OLD turn2: mean=-1.520212e-09 sd=1.067e-16 min=-1.520212e-09 max=-1.520212e-09 n=4
+   OLD turn3: mean=-1.688288e-09 sd=1.229e-16 min=-1.688288e-09 max=-1.688287e-09 n=4
+   NEW run      [-2.2263631841929093e-10, -1.5202116539167428e-09, -1.6882868773399376e-09]
+   NEW control1 [-2.2263636166971678e-10, -1.5202117263982578e-09, -1.688287213516354e-09]  diff_vs_run=[4.3250425859807885e-17, 7.248151505932123e-17, 3.361764164153203e-16]
+   NEW control2 [-2.22636372465606e-10, -1.5202120634401976e-09, -1.6882870279770181e-09]  diff_vs_run=[5.4046315075665993e-17, 4.0952345480371855e-16, 1.5063708049353362e-16]
+   NEW control3 [-2.2263632758897234e-10, -1.520211776921733e-09, -1.6882872769206879e-09]  diff_vs_run=[9.169681418942419e-18, 1.2300499032885453e-16, 3.995807502514809e-16]
+   NEW turn1: mean=-2.226363e-10 sd=2.259e-17 min=-2.226364e-10 max=-2.226363e-10 n=4
+   NEW turn2: mean=-1.520212e-09 sd=1.554e-16 min=-1.520212e-09 max=-1.520212e-09 n=4
+   NEW turn3: mean=-1.688287e-09 sd=1.573e-16 min=-1.688287e-09 max=-1.688287e-09 n=4
+
+== row 4 (regenerated OLD CUDA arm) vs the stage-0 baseline_cuda archive (--device-floors, factor 2, --report-only) ==
+deterministic: 16 all coordinates exact: True values_equal: 16
+non-deterministic: 24 initial exact: True final ratios: [0.25, 0.25, 0.25, 0.281, 0.5, 0.5, 0.5, 0.5, 0.568, 0.667, 0.667, 0.807, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] final_accepted: 24 outputs_accepted: 14 archive output floors recorded: {'{"new": true, "old": false}', '{"new": false, "old": false}'}
+not outputs_accepted: [('GaussianPICPoissonSolver_Float32_artifact_rank0.toml', [('/moments/beam2/m001100', 2.373), ('/moments/beam2/m002000', 2.432)]), ('GaussianPICPoissonSolver_Float64_artifact_rank0.toml', [('/moments/beam1/m000100', 4.0), ('/moments/beam1/m000110', inf)]), ('GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml', [('/losses/beam_1/py', inf), ('/moments/beam2/m000020', 2.176), ('/moments/beam2/m001001', 3.259)]), ('GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml', [('/moments/beam2/m000200', inf)]), ('PICPoissonSolver_Float32_artifact_rank0.toml', [('/moments/beam2/m110000', 2.547)]), ('PICPoissonSolver_Float64_artifact_rank0.toml', [('/moments/beam1/m001100', inf), ('/moments/beam2/m000200', inf)]), ('PICPoissonSolver_explicit_Float32_artifact_rank0.toml', [('/losses/beam_1/pz', inf), ('/moments/beam2/m000011', 2.072), ('/moments/beam2/m000020', 3.443), ('/moments/beam2/m010000', 2.013), ('/moments/beam2/m010001', 2.793), ('/moments/beam2/m100001', 2.52)]), ('PICPoissonSolver_explicit_Float64_artifact_rank0.toml', [('/moments/beam1/m000100', 3.75)]), ('SpectralPoissonSolver_Float32_artifact_rank0.toml', [('/moments/beam1/m010001', 3.248), ('/moments/beam1/m100001', 3.391), ('/moments/beam1/m100100', 2.243), ('/moments/beam1/m101000', 2.013), ('/moments/beam1/m110000', 2.146), ('/moments/beam2/m000002', 2.09)]), ('SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml', [('/moments/beam1/m000011', 3.665), ('/moments/beam1/m002000', 3.231), ('/moments/beam2/m000020', 2.393), ('/moments/beam2/m000101', 2.673), ('/moments/beam2/m001010', 4.662)])]
+compiled projection: {'missing_on_one_side'} (the archive predates the projection); configuration differences: the archive's `append = true` receipt in 20 artifact records

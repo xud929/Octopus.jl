@@ -1,0 +1,80 @@
+start: 2026-12-04 01:31:21 EST  head: 958ae2f  titles: 21
+Precompiling packages...
+  29599.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 32 seconds. 156 already precompiled.
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns; fewer than 32 sinusoids is a deterministic waveform rather than noise (widen the band or lengthen the table)
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/turn_modulated.jl:509
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns; fewer than 32 sinusoids is a deterministic waveform rather than noise (widen the band or lengthen the table)
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/turn_modulated.jl:509
+=== extracted: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) (task_selection.jl) ===
+Test Summary:                                                                                                                                              | Pass  Total   Time
+Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) |   82     82  22.5s
+=== extracted: Lattice identity: every malformed construction is refused by name with its remedy (lattice_identity.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Lattice identity: every malformed construction is refused by name with its remedy |   63     63  3.5s
+=== extracted: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child (lattice_identity.jl) ===
+Test Summary:                                                                                               | Pass  Total  Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   21     21  2.2s
+=== extracted: Task selection: the lattice's beam slot admits nothing and any Beam without specializing, and only the slot is replaceable (task_selection.jl) ===
+Test Summary:                                                                                                              | Pass  Total  Time
+Task selection: the lattice's beam slot admits nothing and any Beam without specializing, and only the slot is replaceable |   18     18  0.7s
+=== extracted: Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty (task_selection.jl) ===
+Test Summary:                                                                                                                                   | Pass  Total  Time
+Task selection: a lattice's attachment is excluded from equality, hash and snapshots, reads back as nothing, and a derived lattice starts empty |   12     12  7.5s
+=== extracted: Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine (task_selection.jl) ===
+Test Summary:                                                                                                                | Pass  Total  Time
+Task selection: each task retains its ordered source-lattice slots, the objects it was built from, never chosen by a machine |    9      9  0.6s
+=== extracted: Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them (task_selection.jl) ===
+Test Summary:                                                                                                                                                                        | Pass  Total   Time
+Task selection: the machine option is provenance only, refused for a lattice it does not hold, embedded by the artifact, carried by the run-artifact receipt, and inert without them |   26     26  24.3s
+=== extracted: Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment (task_selection.jl) ===
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment |    7      7  0.6s
+=== extracted: Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run (task_selection.jl) ===
+Test Summary:                                                                                                                                                                    | Pass  Total  Time
+Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run |   16     16  1.2s
+=== extracted: Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows (task_selection.jl) ===
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   24     24  9.4s
+=== extracted: Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam (task_selection.jl) ===
+Test Summary:                                                                                           | Pass  Total  Time
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam |    4      4  3.1s
+=== extracted: Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched (task_selection.jl) ===
+Test Summary:                                                                                                                                                       | Pass  Total  Time
+Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched |   10     10  4.7s
+=== extracted: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position (task_selection.jl) ===
+Test Summary:                                                                                                                                                                 | Pass  Total  Time
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position |    6      6  4.0s
+=== extracted: Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                            | Pass  Total  Time
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder |   14     14  2.2s
+=== extracted: Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task (task_selection.jl) ===
+Test Summary:                                                                                                                               | Pass  Total  Time
+Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task |    8      8  4.2s
+=== extracted: Task selection: the default route adds no per-turn cost: its allocation slope equals the explicit route's on a heterogeneous line and on a large line (task_selection.jl) ===
+Test Summary:                                                                                                                                         | Pass  Total   Time
+Task selection: the default route adds no per-turn cost: its allocation slope equals the explicit route's on a heterogeneous line and on a large line |    6      6  17.8s
+=== extracted: Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime (task_selection.jl) ===
+Test Summary:                                                                                                         | Pass  Total  Time
+Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime |    4      4  1.4s
+=== extracted: Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs (task_selection.jl) ===
+Test Summary:                                                                                                           | Pass  Total   Time
+Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs |   60     60  13.6s
+=== extracted: Task selection: the admission table is empty late in the suite (task_selection.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+Task selection: the admission table is empty late in the suite |    1      1  0.0s
+=== extracted: Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine (legacy.jl) ===
+Test Summary:                                                                                                                                              | Pass  Total   Time
+Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine |   13     13  33.7s
+=== extracted: Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent (beam_reference.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+Beam reference: the ramp's run check compares the design reference saved for the lattice the task tracks, a lattice task with none warns once naming the data-preserving route, and a tuple task stays silent |   15     15  9.1s
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+end: 2026-12-04 01:34:49 EST

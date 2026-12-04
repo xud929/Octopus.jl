@@ -488,3 +488,68 @@ LUM-ANCHOR phi=2.500130216471869 R_cont=0.37137400077278276 R_disc=0.36925747596
 [compare_23_parity_ss] exit=1 2026-12-04T05:00:23Z api_migration_compare_toml.py timing/parity_ss_old1 timing/parity_ss_new1 --declare --instrument existing_driver --ignore times,seconds,series,allocated,allocs,cpus,gcs,median,sorted,med_i,source,OCTOPUS_RESULT_DIR -> comparisons/compare_23_parity_ss.json
 [compare_23_parity_ss_controls] exit=0/0 2026-12-04T05:00:48Z same-tree controls old1 vs old2, new1 vs new2 (--report-unmet-declarations; read unexplained) -> comparisons/compare_23_parity_ss_{old1_vs_old2,new1_vs_new2}.json
 [7b7c_close] 2026-12-04T05:02:53Z 7B/7C closed: the record's 7B and 7C sections assembled from b/record_7b_rows.md, the README extended, the collector run for the manifest; the per-row facts in result/api_migration_2026_12_01/stage7_handoff_for_7d.md
+[compare_2_old_declarations_red] exit=1 2026-12-04T06:21:32Z api_migration_compare.py arms/old_cpu4_explicit arms/new_cpu4_explicit --declare d/declarations_history/declarations_055db87d.json (the pre-7D file: the load check must refuse the unanchored r36) -> d/compare_2_old_declarations_red.log
+[compare_2] exit=0 2026-12-04T06:21:34Z api_migration_compare.py arms/old_cpu4_explicit arms/new_cpu4_explicit --declare declarations.json  (7D rerun: r36 anchored, r30 per record; the first output kept as compare_2_before_anchor.json) -> comparisons/compare_2.json
+[compare_3_vs_1] exit=0 2026-12-04T06:21:36Z api_migration_compare.py arms/old_cpu4_explicit arms/new_cpu4_attached --declare declarations.json  (7D rerun: r36 anchored, r30 per record; the first output kept as compare_3_vs_1_before_anchor.json) -> comparisons/compare_3_vs_1.json
+[compare_5] exit=1 2026-12-04T06:21:38Z api_migration_compare.py arms/old_cuda_explicit arms/new_cuda_explicit --declare declarations.json --device-floors /tmp/claude-320114/api_migration/stage7_plan_probe/baseline_cuda --tolerance-factor 2 (7D rerun: r36 anchored, r30 per record; the first output kept as compare_5_before_anchor.json) -> comparisons/compare_5.json
+[compare_7] exit=0 2026-12-04T06:21:42Z api_migration_compare.py arms/old_mpi2_explicit arms/new_mpi2_explicit --declare declarations.json  (7D rerun: r36 anchored, r30 per record; the first output kept as compare_7_before_anchor.json) -> comparisons/compare_7.json
+[compare_8_vs_6] exit=0 2026-12-04T06:21:46Z api_migration_compare.py arms/old_mpi2_explicit arms/new_mpi2_attached --declare declarations.json  (7D rerun: r36 anchored, r30 per record; the first output kept as compare_8_vs_6_before_anchor.json) -> comparisons/compare_8_vs_6.json
+[compare_10] exit=0 2026-12-04T06:21:50Z api_migration_compare.py arms/old_mpi3_explicit arms/new_mpi3_explicit --declare declarations.json  (7D rerun: r36 anchored, r30 per record; the first output kept as compare_10_before_anchor.json) -> comparisons/compare_10.json
+[compare_2_probe_wrong_machine] exit=1 2026-12-04T06:21:53Z api_migration_compare.py arms/old_cpu4_explicit d/probe_wrong_machine (row 2's NEW arm copied, ws_explicit_Float64_artifact_rank0.toml's machine = "WRONG_NAME") --declare declarations.json (U4-3: a wrong name must fail) -> d/compare_2_probe_wrong_machine.json
+cf8b4cd317434f1bb0af9c1e908c9b6614981b3a3a68978a5a6ef7e11db5fb9c  validation/api_migration_existing_driver.jl
+[d_q1_tuple_const] start 2026-12-04T06:22:55Z head 958ae2f dirty 21 load 0.88 1.00 1.18 cmd: julia --startup-file=no -e e = Meta.parseall("const A, B = 1, 2").args[end]; println(e.head, " ", typeof(e.args[1].args[1]), " ", e.args[1].args[1])
+[d_q1_tuple_const] exit=0 wall_s=.684586224 end 2026-12-04T06:22:56Z log=result/api_migration_2026_12_01/stage7/d/q1_tuple_const.log
+const Expr (A, B)
+[d_wrapper_red_unfixed] start 2026-12-04T06:22:56Z head 958ae2f dirty 21 load 0.88 1.00 1.18 cmd: env OCTOPUS_BENCH_N_MACRO=2000 OCTOPUS_BENCH_TURNS=2 OCTOPUS_BENCH_WINDOWS=1 julia --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_track_cpu.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_red_unfixed
+[d_wrapper_red_unfixed] exit=0 wall_s=37.363457130 end 2026-12-04T06:23:33Z log=result/api_migration_2026_12_01/stage7/d/wrapper_red_unfixed.log
+[d_wrapper_red_unfixed] BENCH_RANK lines: 0; recorded_consts = ["BENCH_ARTIFACT", "BENCH_MPI", "N_MACRO", "TURNS", "TURN_SERIES", "WINDOWS"]
+[d_wrapper_parse] start 2026-12-04T06:25:58Z head 958ae2f dirty 24 load 0.58 0.92 1.12 cmd: julia --startup-file=no -e ex = Meta.parseall(read(ARGS[1], String)); bad = [e for e in ex.args if e isa Expr && e.head in (:error, :incomplete)]; println("parsed ", length(ex.args), " top-level expressions, bad ", length(bad)); isempty(bad) || exit(1) validation/api_migration_existing_driver.jl
+[d_wrapper_parse] exit=0 wall_s=.375125731 end 2026-12-04T06:25:58Z log=result/api_migration_2026_12_01/stage7/d/wrapper_parse.log
+parsed 74 top-level expressions, bad 0
+[d_wrapper_green_track] start 2026-12-04T06:25:58Z head 958ae2f dirty 24 load 0.58 0.92 1.12 cmd: env OCTOPUS_BENCH_N_MACRO=2000 OCTOPUS_BENCH_TURNS=2 OCTOPUS_BENCH_WINDOWS=1 julia --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_track_cpu.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_green_track
+[d_wrapper_green_track] exit=0 wall_s=37.298439446 end 2026-12-04T06:26:35Z log=result/api_migration_2026_12_01/stage7/d/wrapper_green_track.log
+[d_wrapper_green_track] BENCH_RANK = 0;BENCH_RANKS = 1;recorded_consts = ["BENCH_ARTIFACT", "BENCH_MPI", "BENCH_RANK", "BENCH_RANKS", "N_MACRO", "TURNS", "TURN_SERIES", "WINDOWS"];repr_consts = [];
+[d_wrapper_green_collide] start 2026-12-04T06:26:36Z head 958ae2f dirty 24 load 0.93 0.98 1.13 cmd: env OCTOPUS_BENCH_SOLVER=gaussian OCTOPUS_BENCH_N_ELE=2048 OCTOPUS_BENCH_N_PRO=1024 OCTOPUS_BENCH_SLICES=3 OCTOPUS_BENCH_GRID=32 OCTOPUS_BENCH_REPEATS=2 julia --project=. --threads=4 validation/api_migration_existing_driver.jl profiling/benchmark_collide_cpu.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_green_collide
+[d_wrapper_green_collide] exit=0 wall_s=27.352935848 end 2026-12-04T06:27:03Z log=result/api_migration_2026_12_01/stage7/d/wrapper_green_collide.log
+[d_wrapper_green_collide] BENCH_RANK = 0;BENCH_RANKS = 1;BENCH_RESOLVED = "Octopus.ResolvedCPUExecutionPolicy(4, nothing)";recorded_consts = ["BATCH_MODE", "BENCH_LABEL", "BENCH_MPI", "BENCH_RANK", "BENCH_RANKS", "BENCH_RESOLVED", "DOPROF", "ELE", "GRID", "NSLICES", "N_ELE", "N_PRO", "PIC_LOOP", "PRO", "REPEATS", "SOLVER", "TAG", "TSV"];repr_consts = ["BENCH_RESOLVED"];skipped_globals = ["bench_task::StrongStrongTask", "slicing::LongitudinalSlicing", "solver::GaussianPoissonSolver"];
+[d_wrapper_tripwire_red] start 2026-12-04T06:27:03Z head 958ae2f dirty 24 load 1.13 1.02 1.14 cmd: env OCTOPUS_BENCH_N_MACRO=2000 OCTOPUS_BENCH_TURNS=2 OCTOPUS_BENCH_WINDOWS=1 julia --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_injected.jl profiling/benchmark_track_cpu.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_tripwire_red
+[d_wrapper_tripwire_red] exit=1 wall_s=39.290826483 end 2026-12-04T06:27:43Z log=result/api_migration_2026_12_01/stage7/d/wrapper_tripwire_red.log
+[d_wrapper_tripwire_red] ERROR: LoadError: api_migration_existing_driver: the recorded symbols miss the driver's const declarations ["BENCH_RANK"]; the derivation dropped a name
+[d_wrapper_green_track_old] start 2026-12-04T06:27:43Z head 958ae2f dirty 24 load 1.45 1.13 1.18 cmd: env OCTOPUS_BENCH_N_MACRO=2000 OCTOPUS_BENCH_TURNS=2 OCTOPUS_BENCH_WINDOWS=1 julia --project=/tmp/claude-320114/api_migration/old_7e0b74a --threads=4 /tmp/claude-320114/api_migration/old_7e0b74a/validation/api_migration_existing_driver.jl profiling/benchmark_track_cpu.jl /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/wrapper_green_track_old
+[d_wrapper_green_track_old] exit=0 wall_s=35.896813903 end 2026-12-04T06:28:19Z log=result/api_migration_2026_12_01/stage7/d/wrapper_green_track_old.log
+[d_wrapper_green_track_old] BENCH_RANK = 0;BENCH_RANKS = 1;recorded_consts = ["BENCH_ARTIFACT", "BENCH_MPI", "BENCH_RANK", "BENCH_RANKS", "N_MACRO", "TURNS", "TURN_SERIES", "WINDOWS"]; source=source = "/tmp/claude-320114/api_migration/old_7e0b74a/src/Octopus.jl"
+[compare_wrapper_smoke_old_vs_new] exit=0 2026-12-04T06:28:19Z api_migration_compare_toml.py d/wrapper_green_track_old d/wrapper_green_track --declare --instrument existing_driver --ignore <row 23's timing keys>,source -> d/compare_wrapper_smoke_old_vs_new.json
+[d_u1_red] src state: no src diff
+[d_u1_red] start 2026-12-04T06:29:51Z head 958ae2f dirty 26 load 1.80 1.25 1.21 cmd: bash /tmp/claude-320114/api_migration/run_extracted.sh /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/titles_u1_red.txt /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/u1_red.log
+[d_u1_red] exit=0 wall_s=40.156015225 end 2026-12-04T06:30:31Z log=result/api_migration_2026_12_01/stage7/d/u1_red_driver.log
+Test Summary:                                                                                                                                              | Pass  Fail  Error  Total   Time
+!!! block failed: Task selection: a Machine where a line is expected is refused by name, nothing built, no warning (the Machine-taking task constructors removed in stage 7) -- Some tests did not pass: 78 passed, 3 failed, 1 errored, 0 broken.
+Test Summary:                                                                     | Pass  Fail  Total  Time
+!!! block failed: Lattice identity: every malformed construction is refused by name with its remedy -- Some tests did not pass: 62 passed, 1 failed, 0 errored, 0 broken.
+Test Summary:                                                                                               | Pass  Fail  Total  Time
+!!! block failed: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child -- Some tests did not pass: 20 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 3 ===
+exit: 1
+[d_u1_green] src state:  2 files changed, 11 insertions(+), 4 deletions(-)
+[d_u1_green] start 2026-12-04T06:31:21Z head 958ae2f dirty 28 load 1.48 1.32 1.24 cmd: bash /tmp/claude-320114/api_migration/run_extracted.sh /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/titles_u1_green.txt /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/u1_green.log
+[d_u1_green] exit=0 wall_s=208.098161671 end 2026-12-04T06:34:49Z log=result/api_migration_2026_12_01/stage7/d/u1_green_driver.log
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+[d_sweeps] start 2026-12-04T06:35:49Z head 958ae2f dirty 28 load 1.36 1.83 1.54 cmd: bash /tmp/claude-320114/api_migration/run_extracted.sh /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/titles_sweeps_7d.txt /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/d/sweeps_7d.log
+[d_sweeps] exit=0 wall_s=269.189229571 end 2026-12-04T06:40:18Z log=result/api_migration_2026_12_01/stage7/d/sweeps_7d_driver.log
+=== extracted run finished; failed blocks: 0 ===
+exit: 0
+[d_metrics7] start 2026-12-04T06:40:19Z head 958ae2f dirty 31 load 2.07 1.86 1.62 cmd: julia --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/result/api_migration_2026_12_01/stage7/metrics7.jl 7d write
+[d_metrics7] exit=0 wall_s=134.003626690 end 2026-12-04T06:42:33Z log=result/api_migration_2026_12_01/stage7/d/metrics7_7d.log
+validate_configuration_metadata: true
+validate_element_metadata passed: true errors: 0 default_pairs: 664 defaults_checked: 664
+snapshot equal: true
+snapshot written; git diff --stat:
+_DEPRECATIONS entries: 7 keys: Beam_params, Beam_sigma, LumpedRadSpec_sigma, ThinStrongBeamSpec, hvoffset, mean, slice_offsets
+[d_docs_index] start 2026-12-04T06:43:09Z head 958ae2f dirty 31 load 1.72 1.93 1.70 cmd: julia --startup-file=no /tmp/claude-320114/api_migration/check_docs_index.jl
+[d_docs_index] exit=0 wall_s=.766470191 end 2026-12-04T06:43:10Z log=result/api_migration_2026_12_01/stage7/d/docs_index_7d.log
+unindexed      = 0   # core.jl:122 @test isempty(unindexed)
+dangling       = 0   # core.jl:126 @test isempty(dangling)
+stale          = 0   # core.jl:128 @test isempty(stale)
+VERDICT: index rule holds
+[7d_close] 2026-12-04T06:43:39Z 7D closed by the correction batch: the review's nine FIX leads (U4-1, U7-1..4, U4-2, U4-3, U1-1, U1-2) red then green, the record's sections 'The review and its dispositions', 'The correction batch', 'The stage's lane' and 'What stage 7 did not verify', the Runs table regenerated from this ledger, the evidence collected by b/collect_evidence_7b.sh (corrections/ group), the final lane and the full gate the coordinator's

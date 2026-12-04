@@ -7,12 +7,18 @@
 # header owns them; their string-literal read sites are recorded by derivation.
 #
 # API migration stage 7 (ruling 52, stage-0 review lead R2-1): the recorded symbols are DERIVED from the
-# driver's text, every `const NAME = ...` and every column-0 global assignment `NAME = ...` it holds, plus
-# the one hand-list of result bindings the drivers leave in Main (API_RESULT_BINDINGS); a tripwire
-# re-derives the `const` names through the parser and refuses a recorded set that misses one, so a dropped
-# `const` fails instead of leaving no trace. Every OCTOPUS_* switch the driver reads is recorded with the
-# value it resolved to, `default:<literal>` where the environment did not set it (`switches`); the former
-# `environment` table (variables present in ENV) is kept for the earlier records' readers.
+# driver's text: every `const` declaration, read from the PARSED text (7D, the stage-7 review's lead U4-1:
+# a tuple declaration `const A, B = ...` yields every name, a `const` inside a top-level `if` block is seen,
+# a `::T` annotation is stripped), every column-0 global assignment `NAME = ...`, plus the one hand-list of
+# result bindings the drivers leave in Main (API_RESULT_BINDINGS). A `const` is recorded whatever its value
+# holds: plain data by value, a composite object (the resolved execution policy, for one) by its `repr`, as
+# stage 0's hand list recorded `BENCH_RESOLVED`; a column-0 global is recorded when it is plain data and
+# listed under `skipped_globals` otherwise. Two tripwires: the regex derivation of the `const` names (blind
+# to the tuple form by construction) must be contained in the parser's, and every parsed `const` defined
+# after the include must be in the record, so a dropped `const` fails instead of leaving no trace. Every
+# OCTOPUS_* switch the driver reads is recorded with the value it resolved to, `default:<literal>` where the
+# environment did not set it (`switches`); the former `environment` table (variables present in ENV) is
+# kept for the earlier records' readers.
 using Octopus, TOML, SHA
 length(ARGS)==2 || error("give repository-relative driver path and evidence directory")
 const API_DRIVER_ROOT=dirname(dirname(pathof(Octopus)))
@@ -34,23 +40,33 @@ const API_DRIVER_TEXT=read(API_DRIVER_PATH,String)
 const API_DRIVER_ENV_NAMES=Set(m.captures[1] for m in eachmatch(r"\"(OCTOPUS_[A-Z0-9_]+)\"",API_DRIVER_TEXT))
 # The result bindings a driver leaves in Main without `const` (the one hand-list; everything else is derived).
 const API_RESULT_BINDINGS=(:times,:seconds,:allocated,:digests,:lums,:gcs,:cpus,:allocs,:series)
-# Derived from the text: `const NAME =` anywhere at a line's start (indentation allowed), and column-0
-# global assignments `NAME = value` (a loop variable or a function definition `f(x) = ...` does not match).
-api_driver_const_names(text)=Symbol[Symbol(m.captures[1]) for m in eachmatch(r"^\s*const\s+([A-Za-z_][A-Za-z0-9_]*)\s*="m,text)]
+# Derived from the text by regex: `const NAME =` anywhere at a line's start (indentation allowed; blind to the
+# tuple form `const A, B = ...`, which is why it is the tripwire's lower bound and not the derivation), and
+# column-0 global assignments `NAME = value` (a loop variable or a function definition `f(x) = ...` does not match).
+api_driver_const_names_textual(text)=Symbol[Symbol(m.captures[1]) for m in eachmatch(r"^\s*const\s+([A-Za-z_][A-Za-z0-9_]*)\s*="m,text)]
 api_driver_global_names(text)=Symbol[Symbol(m.captures[1]) for m in eachmatch(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)"m,text)]
-# The tripwire's independent derivation: the parser's top-level `const` expressions.
-function api_driver_parsed_const_names(text)
-    names=Symbol[]
-    ex=Meta.parseall(text)
-    for e in ex.args
-        e isa Expr && e.head===:const || continue
-        inner=e.args[1]
-        if inner isa Expr && inner.head===:(=) && inner.args[1] isa Symbol
-            push!(names,inner.args[1])
-        end
+# The derivation: the parser's `const` expressions at the top level and inside top-level `if`/`begin` blocks
+# (a `const` is global by construction), every name of a tuple left-hand side, a `::T` annotation stripped.
+api_driver_lhs_names!(names,lhs::Symbol)=push!(names,lhs)
+function api_driver_lhs_names!(names,lhs::Expr)
+    if lhs.head===:tuple
+        foreach(a->api_driver_lhs_names!(names,a),lhs.args)
+    elseif lhs.head===:(::)
+        api_driver_lhs_names!(names,lhs.args[1])
     end
     names
 end
+function api_driver_collect_consts!(names,ex)
+    ex isa Expr || return names
+    if ex.head===:const
+        inner=ex.args[1]
+        inner isa Expr && inner.head===:(=) && api_driver_lhs_names!(names,inner.args[1])
+    elseif ex.head in (:toplevel,:block,:if,:elseif)
+        foreach(a->api_driver_collect_consts!(names,a),ex.args)
+    end
+    names
+end
+api_driver_const_names(text)=unique(api_driver_collect_consts!(Symbol[],Meta.parseall(text)))
 # Every switch read site with its default text: get(ENV, "OCTOPUS_X", <default>) and env_int/env_bool("OCTOPUS_X", <default>).
 function api_driver_switches(text)
     found=Dict{String,String}()
@@ -71,28 +87,43 @@ const API_DRIVER_INPUT=Dict("driver"=>relpath(API_DRIVER_PATH,API_DRIVER_ROOT),
 open(io->TOML.print(io,API_DRIVER_INPUT;sorted=true),joinpath(API_DRIVER_OUT,"input.toml"),"w")
 include(API_DRIVER_PATH)
 api_result=Dict{String,Any}()
-# The recorded symbols: the derived `const` and global names that are defined after the include and are not
-# the beams recorded below (a Beam's repr is not its record) nor functions or modules, plus the result bindings.
-const API_DERIVED_NAMES=unique(vcat(api_driver_const_names(API_DRIVER_TEXT),api_driver_global_names(API_DRIVER_TEXT)))
-# Plain data is recorded: numbers, strings, symbols, nothing, tuples, named tuples, vectors and dicts of
-# plain data, and an execution policy (its repr is its parameters). A composite object (a task, an element
-# spec, a line) is not: its repr carries a Dict's order or the object's internals, which differ between two
-# trees by construction; such a global is listed under `skipped_globals` with its type, never silently.
+# The recorded symbols: the derived `const` names (the parser's), the derived column-0 global names and the
+# result bindings that are defined after the include and are not the beams recorded below (a Beam's repr is
+# not its record) nor functions, modules or types.
+const API_CONST_NAMES=api_driver_const_names(API_DRIVER_TEXT)
+const API_GLOBAL_NAMES=setdiff(unique(vcat(api_driver_global_names(API_DRIVER_TEXT),collect(API_RESULT_BINDINGS))),API_CONST_NAMES)
+# Plain data is recorded by value: numbers, strings, symbols, nothing, tuples, named tuples, vectors and dicts
+# of plain data, and an execution policy (its repr is its parameters). A `const` whose value is a composite
+# object (the resolved execution policy `BENCH_RESOLVED` of the collide driver, for one) is recorded by its
+# `repr`, as stage 0's hand list recorded it, and listed under `repr_consts`. A column-0 GLOBAL holding a
+# composite object (a task, an element spec, a line) is not recorded: its repr carries a Dict's order or the
+# object's internals, which differ between two trees by construction; it is listed under `skipped_globals`
+# with its type, never silently.
 api_plain(x)=x===nothing || x isa Union{Number,AbstractString,Symbol} ||
     (x isa Union{Tuple,AbstractVector} && all(api_plain,x)) || (x isa NamedTuple && all(api_plain,values(x))) ||
     (x isa AbstractDict && all(api_plain,values(x))) || x isa Octopus.AbstractExecutionPolicy
+api_not_data(x)=x isa Beam || x isa Function || x isa Module || x isa Type
 api_recordable(x)=api_plain(x) && !(x isa Beam)
 skipped_globals=String[]
-for symbol in unique(vcat(API_DERIVED_NAMES,collect(API_RESULT_BINDINGS)))
+repr_consts=String[]
+for symbol in API_CONST_NAMES
+    isdefined(Main,symbol) || continue
+    value=getfield(Main,symbol)
+    api_not_data(value) && continue
+    api_result[String(symbol)]=api_driver_value(value)
+    api_plain(value) || push!(repr_consts,String(symbol))
+end
+for symbol in API_GLOBAL_NAMES
     isdefined(Main,symbol) || continue
     value=getfield(Main,symbol)
     if api_recordable(value)
         api_result[String(symbol)]=api_driver_value(value)
-    elseif !(value isa Beam || value isa Function || value isa Module || value isa Type)
+    elseif !api_not_data(value)
         push!(skipped_globals,"$(symbol)::$(typeof(value).name.name)")
     end
 end
 api_result["skipped_globals"]=sort(skipped_globals)
+api_result["repr_consts"]=sort(repr_consts)
 for symbol in (:beam,:beam_ele,:beam_pro)
     isdefined(Main,symbol) || continue
     b=getfield(Main,symbol)
@@ -105,11 +136,15 @@ for symbol in (:beam,:beam_ele,:beam_pro)
     indices=api_result[String(symbol)]["sample_indices"]
     api_result[String(symbol)]["coordinate_sample"]=[a[indices] for a in arrays]
 end
-# The tripwire (R2-1): every `const` the parser finds that is defined in Main and recordable is recorded.
-let parsed=api_driver_parsed_const_names(API_DRIVER_TEXT)
-    expected=[String(s) for s in parsed if isdefined(Main,s) && api_recordable(getfield(Main,s))]
+# The tripwires (R2-1; 7D): the regex's `const` names are contained in the parser's (the parser sees every
+# form the regex sees, and the tuple form besides), and every parsed `const` that is defined in Main and is
+# data is in the record.
+let parsed=API_CONST_NAMES, textual=api_driver_const_names_textual(API_DRIVER_TEXT)
+    unseen=setdiff(textual,parsed)
+    isempty(unseen) || error("api_migration_existing_driver: the parser's derivation misses const declarations the text shows $(unseen)")
+    expected=[String(s) for s in parsed if isdefined(Main,s) && !api_not_data(getfield(Main,s))]
     missing=[s for s in expected if !haskey(api_result,s)]
-    isempty(missing) || error("api_migration_existing_driver: the recorded symbols miss the driver's const declarations $(missing); the derivation dropped a switch")
+    isempty(missing) || error("api_migration_existing_driver: the recorded symbols miss the driver's const declarations $(missing); the derivation dropped a name")
     api_result["recorded_consts"]=sort(expected)
     api_result["recorded_globals"]=sort([String(s) for s in api_driver_global_names(API_DRIVER_TEXT) if haskey(api_result,String(s))])
 end

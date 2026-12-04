@@ -312,11 +312,15 @@ function _machine_names(machine::Machine)
 end
 
 # A Machine holds lattices; it is never a child of a line (coordinator ruling 2
-# at stage 2), refused where children are admitted.
+# at stage 2), refused where children are admitted. The second remedy names the
+# explicit selection: the `TrackingTask(machine)` route it named until API
+# migration stage 7 is refused by name since then (the stage-7 review's lead
+# U1-2; a remedy is read against the guards on the route it sends the user into).
 _is_record(::Machine) = true
 _refuse_record_child(machine::Machine, who::AbstractString) = throw(ArgumentError(
     "$(who): Machine($(repr(getfield(machine, :name)))) is not a child: a machine holds lattices; " *
-    "use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one"))
+    "use one lattice's line, `machine[:NAME].line`, or select the lattice a task tracks, " *
+    "TrackingTask(machine[:NAME]; machine = machine)"))
 
 # The readers: the lattice names are the keys, in declaration order.
 survey(machine::Machine) = survey(_machine_only_lattice(machine, "survey"))

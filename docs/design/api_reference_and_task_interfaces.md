@@ -1,11 +1,17 @@
 # Element constructors, beam references and task interfaces
 
-**Decision date: 2026-11-30. Status: agreed direction, implementation pending.**
-The owner requested this design note first, with implementation in a later
-campaign. The [implementation row](../todo.md) remains open until the stages
-below land with their evidence. The [design review](../history/audit_api_reference_and_task_design_2026_11_30.md)
-records the source investigation and the checks of this documentation batch.
-Examples of new interfaces below are proposed interfaces, not current APIs.
+**Decision date: 2026-11-30. Status: implemented through stage 7 (2026-12-04);
+the batch's full gate and push follow.** The owner requested this design note
+first, with implementation in a later campaign; the implementation ran as the
+staged campaign of 2026-12-01 to 2026-12-04 (the stage records
+`api_migration_*` under `docs/history/`), and the rulings sections at the end
+of this note record the decisions taken during it. The
+[implementation row](../todo.md) closes with the batch. The
+[design review](../history/audit_api_reference_and_task_design_2026_11_30.md)
+records the source investigation and the checks of the documentation batch.
+The interface examples below were written as proposals before the
+implementation; where a ruling changed a spelling, the ruling governs and the
+stage records show the landed form.
 
 The changes make construction consistent, give a live beam one authoritative
 reference, and make tasks select their lattices explicitly. They must preserve

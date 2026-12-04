@@ -1,0 +1,10 @@
+Architecture integrity
+No method grows a Core.Box outside the argued allowlist
+No docstring is detached by comment lines
+Every export is documented
+The module precompiles without overwriting its own methods
+Every exported API name appears in the registry snapshot
+Metadata queries and the validator check declarations, not themselves
+The U12-8 probe leaves the drift's class form as it found it
+every public configuration schema is exported
+Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red

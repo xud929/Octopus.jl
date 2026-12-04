@@ -1,0 +1,3 @@
+fixture	old_arms	new_arms	n_old	n_new	med_old	med_new	shift_pct	spread_pct	verdict
+track_artifact	4	4	28	28	0.0289324	0.0310253	7.23378	17.3332	noise
+collide_gaussian	4	4	28	28	0.0450329	0.0433177	-3.80879	22.1174	noise

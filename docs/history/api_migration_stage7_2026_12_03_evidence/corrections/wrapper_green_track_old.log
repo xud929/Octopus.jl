@@ -1,0 +1,5 @@
+WS-BENCH rank=0 ranks=1 n_macro=2000 local_n=2000 turns/window=2 windows=1 julia_threads=4
+  rank 0 window 1: 0.0177 s/turn   gc 0.0%   util 42.4%   alloc 0.001 GiB/turn   (idle threads spinning: util inflated)
+WS-RESULT rank=0 ranks=1 threads=4 n_macro=2000 s_per_turn_median=0.0177 min=0.0177 max=0.0177
+WS-DIGEST rank=0 0xe066a6e948470724  (after 4 total turns)
+API-EXISTING-DRIVER COMPLETE profiling/benchmark_track_cpu.jl

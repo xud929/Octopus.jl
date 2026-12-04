@@ -9,7 +9,8 @@
     "prediction and fails by default. Sources: the 5+6 pair record's table 'The stage-7 declarations, in one",
     "place' (13 rows), ruling 30 (the machine field), ruling 19 (the reference string of flat-keyword beams).",
     "`toml_declarations` entries carry an `instrument` tag (ramp, acceleration, existing_driver); the TOML comparator selects by --instrument so a declaration of another instrument is not an unmet prediction.",
-    "7B (coordinator's ruling of 2026-12-04 on rows 12 and 14): the instrument-addition prediction r6A2_construction_E0_row moved to declarations_archive_only.json, the file for comparisons against the stage-0 ARCHIVES (whose instrument predates the addition); a regenerated OLD arm carries the row too, so it is no difference between the trees."
+    "7B (coordinator's ruling of 2026-12-04 on rows 12 and 14): the instrument-addition prediction r6A2_construction_E0_row moved to declarations_archive_only.json, the file for comparisons against the stage-0 ARCHIVES (whose instrument predates the addition); a regenerated OLD arm carries the row too, so it is no difference between the trees.",
+    "7D (the stage-7 review's leads U4-2 and U4-3, the coordinator's dispositions of 2026-12-04): r36's compiled-text normalizer anchored to the `TurnModulated{` type name (the comparator refuses an unanchored one at load), and r30's expected value declared per record glob (`ring1` for the wrapper-free tracking records, `ring1+ring2` for the strong-strong ones); rows 2, 3-vs-1, 5, 7, 8-vs-6 and 10 rerun with this file, the earlier outputs kept as compare_<row>_before_anchor.json."
   ],
   "declarations": [
     {
@@ -22,13 +23,27 @@
       "old": "absent",
       "new": "present",
       "new_value": {
-        "type": "string_or_nothing"
+        "type": "string_by_record",
+        "values": [
+          {
+            "records": [
+              "ws_*_artifact_rank*.toml"
+            ],
+            "equals": "ring1"
+          },
+          {
+            "records": [
+              "*PoissonSolver*_artifact_rank*.toml"
+            ],
+            "equals": "ring1+ring2"
+          }
+        ]
       },
       "records": [
         "*_artifact_rank*.toml"
       ],
-      "reason": "the :run_artifact_output receipt gains `machine`, the recorded machine's name (`nothing` without one): the option's consumer record (table row 1; 20 of 40 records, every record with an artifact)",
-      "source": "ruling 30; landed by 5B-1 (f0c0145)"
+      "reason": "the :run_artifact_output receipt gains `machine`, the recorded machine's name: the option's consumer record (table row 1; 20 of 40 records, every record with an artifact). The name is known per record (7D, review lead U4-3): the instrument's tracking cases run the one-lattice machine `ring1` and its strong-strong cases the two-lattice `ring1+ring2`, so the value is declared per record glob and a wrong name fails",
+      "source": "ruling 30; landed by 5B-1 (f0c0145); the value per record declared by the 7D correction batch (2026-12-04)"
     },
     {
       "id": "r38_strong_beam_scale_E0_current",
@@ -69,8 +84,8 @@
       "kind": "compiled_text",
       "normalize": [
         {
-          "pattern": ", Nothing\\}",
-          "repl": "}"
+          "pattern": "TurnModulated\\{((?:[^{}]|\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\})*), Nothing\\}",
+          "repl": "TurnModulated{\\1}"
         },
         {
           "pattern": ", :dependence => nothing",
@@ -80,8 +95,8 @@
       "records": [
         "*_rank*.toml"
       ],
-      "reason": "the compiled-operation projection names `TurnModulated{E,R,Nothing}` where it named `TurnModulated{E,R}` and carries the wrapper's fourth field `:dependence => nothing` on every unprepared element (table row 13; every record's line holds a noise-wrapped cavity)",
-      "source": "ruling 36; landed by 6C-1"
+      "reason": "the compiled-operation projection names `TurnModulated{E,R,Nothing}` where it named `TurnModulated{E,R}` and carries the wrapper's fourth field `:dependence => nothing` on every unprepared element (table row 13; every record's line holds a noise-wrapped cavity). The first pattern is anchored to the `TurnModulated{` type name with balanced braces inside it (7D, review lead U4-2): a `, Nothing}` of any other type name (`Tuple{Nothing, Nothing}` among the projections' 904) stays a difference",
+      "source": "ruling 36; landed by 6C-1; the normalizer anchored by the 7D correction batch (2026-12-04)"
     }
   ],
   "toml_declarations": [

@@ -161,11 +161,22 @@ def load_declarations(path):
                 raise SystemExit(f"declaration {d['id']}: {d['kind']} predicts presence on exactly one side")
             if d["kind"] == "output_key" and "key" not in d:
                 raise SystemExit(f"declaration {d['id']}: output_key needs `key`")
+        if d["kind"] == "receipt_field" and (d.get("new_value") or {}).get("type") == "string_by_record":
+            entries_by_record = d["new_value"].get("values")
+            if not entries_by_record or not all(isinstance(e.get("records"), list) and e["records"] and isinstance(e.get("equals"), str)
+                                                for e in entries_by_record):
+                raise SystemExit(f"declaration {d['id']}: string_by_record needs `values`, a list of {{records: [globs], equals: string}}")
         if d["kind"] == "compiled_text":
             if not d.get("normalize"):
                 raise SystemExit(f"declaration {d['id']}: compiled_text needs `normalize`, a list of pattern/repl")
             for n in d["normalize"]:
                 re.compile(n["pattern"])
+            # The normalizer equates the declared text only (stage-7 review lead U4-2): one that strips a
+            # `, Nothing}` of ANY type name would hide an unrelated insertion, so a probe of another name must
+            # stay a difference.
+            if normalize_text("Foo{X, Nothing}", d["normalize"]) == normalize_text("Foo{X}", d["normalize"]):
+                raise SystemExit(f"declaration {d['id']}: the compiled_text normalizer is not anchored to the declared type "
+                                 f"name: it equates Foo{{X, Nothing}} with Foo{{X}}")
     return entries
 
 
@@ -195,8 +206,9 @@ def drop_path(values, path):
     return copy
 
 
-def value_expectation_holds(expect, value, values):
-    """A `new_value` expectation of a receipt_field declaration."""
+def value_expectation_holds(expect, value, values, record_name=None):
+    """A `new_value` expectation of a receipt_field declaration (`record_name`: the record file's name, read
+    by the per-record kinds)."""
     if expect is None:
         return True
     if "type" in expect:
@@ -207,6 +219,11 @@ def value_expectation_holds(expect, value, values):
             return isinstance(value, str) and value != "nothing"
         if kind == "number":
             return isinstance(value, (int, float)) and not isinstance(value, bool)
+        if kind == "string_by_record":
+            # The expected string per record glob (stage-7 review lead U4-3): exactly one entry's globs name the
+            # record and the value equals its `equals`; a record no entry names, or two name, holds nothing.
+            hits = [e for e in expect["values"] if any(fnmatch.fnmatch(record_name or "", g) for g in e["records"])]
+            return len(hits) == 1 and isinstance(value, str) and value == hits[0]["equals"]
         raise SystemExit(f"unknown new_value type {kind}")
     if "equals" in expect:
         return same(value, expect["equals"])
@@ -216,7 +233,7 @@ def value_expectation_holds(expect, value, values):
     raise SystemExit(f"unknown new_value expectation {expect}")
 
 
-def receipt_field_status(decl, a, b):
+def receipt_field_status(decl, a, b, record_name=None):
     """matched when the field's presence changes as declared in every receipt of the consumer on each side
     and the declared value expectation holds; unmet when the record applies and the change is not there."""
     sides = {}
@@ -231,7 +248,7 @@ def receipt_field_status(decl, a, b):
         if name == "new" and want:
             for r in receipts:
                 found, value = get_path(r["values"], decl["path"])
-                if not value_expectation_holds(decl.get("new_value"), value, r["values"]):
+                if not value_expectation_holds(decl.get("new_value"), value, r["values"], record_name):
                     return "unmet", f"new value {value!r} does not satisfy {decl.get('new_value')}"
         sides[name] = receipts
     return "matched", None
@@ -541,7 +558,7 @@ def compare(old, new, decls=(), device=None, factor=2.0):
         declared = []
         for d in record_decls:
             if d["kind"] == "receipt_field":
-                status, detail = receipt_field_status(d, a, b)
+                status, detail = receipt_field_status(d, a, b, name)
             elif d["kind"] == "receipt_consumer":
                 status, detail = receipt_consumer_status(d, a, b)
             elif d["kind"] == "output_key":
@@ -671,14 +688,36 @@ def self_controls():
     assert receipt_field_status(machine, b, b)[0] == "unmet"                    # present on both: no change
     assert receipt_field_status(machine, a, ra({"append": False, "machine": 3}))[0] == "unmet"   # the wrong shape
     assert not configuration(a, ra({"append": True, "machine": "ring1"}), [machine])["equal"]   # an undeclared field
+    # A value expected per record glob (stage-7 review lead U4-3): the right name matches, a wrong name, the other
+    # class's name and a record no entry names are unmet.
+    by_record = {**machine, "id": "t2", "new_value": {"type": "string_by_record", "values": [
+        {"records": ["ws_*_artifact_rank*.toml"], "equals": "ring1"},
+        {"records": ["*PoissonSolver*_artifact_rank*.toml"], "equals": "ring1+ring2"}]}}
+    assert receipt_field_status(by_record, a, b, "ws_explicit_Float64_artifact_rank0.toml") == ("matched", None)
+    assert receipt_field_status(by_record, a, ra({"append": False, "machine": "ring1+ring2"}),
+                                "PICPoissonSolver_Float32_artifact_rank1.toml") == ("matched", None)
+    assert receipt_field_status(by_record, a, b, "PICPoissonSolver_Float32_artifact_rank1.toml")[0] == "unmet"   # the other class's name
+    assert receipt_field_status(by_record, a, ra({"append": False, "machine": "WRONG"}), "ws_explicit_Float64_artifact_rank0.toml")[0] == "unmet"
+    assert receipt_field_status(by_record, a, b, "other_artifact_rank0.toml")[0] == "unmet"                       # no entry names it
+    wrong = ra({"append": False, "machine": "WRONG"})          # as the record loop gates it: an unmet declaration relaxes nothing
+    active = [by_record] if receipt_field_status(by_record, a, wrong, "ws_explicit_Float64_artifact_rank0.toml")[0] in ("matched", "pending") else []
+    assert active == [] and not configuration(a, wrong, active)["equal"]
     count = {"id": "c", "kind": "receipt_count", "consumer": "knob_resolution", "direction": "fewer_in_new",
              "records": ["*"], "reason": "test", "source": "test"}
     def kr(n):
         return {"receipts": [{"consumer": "knob_resolution", "backend": "nothing", "values": {"element": "rf"}}] * n}
     assert configuration(kr(5), kr(3), [count])["attributed"] and not configuration(kr(3), kr(5), [count])["equal"]
-    normalizer = [{"pattern": r", Nothing\}", "repl": "}"}, {"pattern": r", :dependence => nothing", "repl": ""}]
+    # The compiled-text normalizer, anchored to the declared type name with balanced braces inside it (stage-7
+    # review lead U4-2): the declared insertion is equated, a `, Nothing}` of another type name is not.
+    normalizer = [{"pattern": r"TurnModulated\{((?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*), Nothing\}",
+                   "repl": r"TurnModulated{\1}"}, {"pattern": r", :dependence => nothing", "repl": ""}]
     assert normalize_text("TurnModulated{A, B, Nothing}, :dependence => nothing", normalizer) == "TurnModulated{A, B}"
+    assert normalize_text("TurnModulated{A{B{C, Nothing}}, Tuple{Nothing, Nothing}, Nothing}", normalizer) == \
+        "TurnModulated{A{B{C, Nothing}}, Tuple{Nothing, Nothing}}"
     assert normalize_text("TurnModulated{A, C}", normalizer) != normalize_text("TurnModulated{A, B}", normalizer)
+    assert normalize_text("Tuple{Nothing, Nothing}", normalizer) == "Tuple{Nothing, Nothing}"            # another name: untouched
+    assert normalize_text("Foo{X, Nothing}", normalizer) != normalize_text("Foo{X}", normalizer)        # ... and still a difference
+    assert normalize_text("Foo{X, Nothing}", [{"pattern": r", Nothing\}", "repl": "}"}]) == "Foo{X}"   # the unanchored form's over-reach, the shape load_declarations refuses
     # Device floors: the partition and the bound.
     def rec(controls, final):
         return {"controls": controls, "outputs": {"luminosity": {"ip": {"value": final}}}}

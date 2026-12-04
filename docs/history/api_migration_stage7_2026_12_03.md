@@ -62,6 +62,21 @@ fingerprint exact across the arms, the ramp validator passing on all four arms w
 instrument texts (the preservation instrument's fix; the parity driver frozen on OLD) ride this batch, each by the
 coordinator's ruling and each recorded below with the comparisons it changed.
 
+Sub-batch 7D, 2026-12-04, on `958ae2f` (`d72832c` with its evidence whitespace normalized). The stage's fast lane
+(attempt 1, the coordinator's: exit 0, 668 testset summaries, 164,129 passes, 0 failures, 0 errors, 4 broken marks in
+the three pre-existing Broken rows, 20 LANE SKIP lines) found nothing to correct; the independent review found ten
+leads, none blocking, two Moderate, all confirmed in its Julia window and all disposed FIX. The correction batch
+closed nine of them red-then-green (the coordinator the tenth, the design note's status line): the wrapper derives
+its `const` names through the parser (the drivers' tuple form `const BENCH_RANK, BENCH_RANKS` recorded, a composite
+`const` by `repr`, the tripwire on the recorded set; the 7C observations left as they are, their gap stated), `r36`'s
+normalizer anchored to the type name and `r30`'s machine name declared per record with the six comparisons rerun to
+the same statuses and counts and a wrong name shown to fail, the dead by-count helper `_description_boundaries(::Machine)`
+removed and the child refusal's remedy pointed at the explicit selection (red on the unfixed source with the review's
+texts, 21 blocks green), the four cited files brought into the evidence directory, and three sentences of this record
+and the README corrected in place, each saying so. The batch's checks (the sweeps, both validators, the snapshot's
+rewrite, the docs index replica, `git diff --check`) are in "The correction batch"; the final lane and the batch's
+full gate are the coordinator's.
+
 ## 7A-0: the instruments final, before any arm
 
 The comparisons of 7B rest on five instrument edits, each red then green, and each run on the unchanged
@@ -341,8 +356,14 @@ and the stage-6 identity contract, extracted on the final tree (`sweeps_final.lo
 ## 7B: the comparisons (rulings 48, 49, 50, 53, 54)
 
 The matrix of the plan's section 3 (rows 1-23 and P) on HEAD `439e831`, the 7A commit, against the `7e0b74a`
-archive carrying the final instruments; the working tree was clean throughout (`dirty 0` on every 7B ledger
-line). Before any arm the seven instruments and the five frozen files were hashed at HEAD and in the archive
+archive carrying the final instruments; the working tree carried no source edit but one: the ledger's `dirty`
+field (the count of `git status --short` lines at launch) reads 0 on the first 7B launch (`new_cpu4_explicit`,
+00:22Z), 1 to 5 through the arms, the diagnosis processes and the rows 6-10 fix (02:20Z on), and 62 to 63 through
+7C's parity reruns (the untracked evidence files and this record's edits; 105 launch lines, range 0 to 63), and what
+changed in the tree during 7B is the one instrument fix (`validation/api_migration_preservation.jl`, the `barrier()`
+after the refusal, below), this record and the evidence directory, `docs/todo.md`, `docs/experiences.md` and the
+design note's amendment 58; no `src/` file (`git diff --stat 439e831..d72832c -- src/` is empty; corrected at 7D
+from "clean throughout, `dirty 0` on every 7B ledger line", review lead U7-2). Before any arm the seven instruments and the five frozen files were hashed at HEAD and in the archive
 (`environment/instruments_7b_check.sha256`, 2026-12-04T00:25Z): byte-identical, every one, so 7A's OLD arms
 `old_cpu4_explicit` (row 1), `old_ramp_cpu` (row 11) and `old_accel` (row 15) are reused as they stand, the
 instrument that wrote them being the text that runs on the NEW tree (plan section 4, rule 1), and no OLD arm was
@@ -594,7 +615,10 @@ their OLD arms.
 <driver> <out>` from the tree's root (the archive's wrapper copy byte-identical to HEAD's), the live check before each
 (none refused), the binding read back under `numactl` at every launch (`cpus=64`, node 0's 0-31 and 64-95; `membind=0`;
 `timing/binding.txt` with `lscpu` once), the load average and the NFS client's WRITE and GETATTR rates of `/cfs/ad`
-over five seconds before each launch in `timing/launch_conditions.tsv`: load1 1.38 to 2.87 at launch (the host carried
+over five seconds before each launch in `timing/launch_conditions.tsv`: load1 1.38 to 3.38 at launch over the 52
+launches (1.38 to 2.87 over the first 36; the parity reruns and the `_r2` reruns reached 3.28, 3.35 and 3.38, the
+three largest, at `parity_ws old1`, `parity_ss old2` and `parity_ss new2`; the range corrected at 7D, review lead
+U7-3) (the host carried
 a base load near 1 from other users' processes all night, and the previous arm's tail; no Julia or launcher of anyone
 else, by the live check), WRITE at most 1209 ops/s at 176 ms execute (one launch, `parity_ss new2`) and otherwise under
 1 ops/s, GETATTR 5 to 6 ops/s at 0.2 to 3.5 ms. Stage 0's sizes: `benchmark_track_cpu.jl` `N_MACRO=32768 TURNS=7
@@ -635,9 +659,240 @@ stepping 4.50e-03 and 4.62e-03 against 4.66e-04 and 4.77e-04 (overhead 3.96e-03 
 tree, as the stage-6 record measured.
 <!-- 7B rows: end -->
 
+## The review and its dispositions
+
+The independent review (`octopus-api-review`, a distinct agent; its report
+[`audit_api_migration_stage7_review_2026_12_04.md`](audit_api_migration_stage7_review_2026_12_04.md), frozen with
+this commit) read `d72832c` source-only while the stage's fast lane ran (phase 1: seven reading units, the `src/`
+hunks line by line, the round-trip table re-derived in Python, 216 of 216 valued rows agreeing, all 171 moved
+hunks cross-checked, the row-2 comparison re-run from the stored arms, the store verified 542 of 542), then
+measured its leads in the Julia window the coordinator opened after the lane (phase 2, Q1-Q5, one process at a
+time: the parser's tuple form, the table script's `--moved` check reproducing `ok=170 ... mismatched=0`, the
+kept sites' Float32 round trip in Julia's arithmetic, the refusal texts on the live tree, the wrapper on the live
+tree). Ten leads, none blocking the stage's physics claims, two Moderate; nothing refuted, nothing unmeasured.
+The coordinator's dispositions (the report's last heading): every lead FIX, nine by this correction batch and one
+(U7-5) by the coordinator in the working tree before it.
+
+| Lead | Severity | Finding, as measured | Disposition | Closed by |
+|---|---|---|---|---|
+| U4-1 | Moderate | the wrapper's regex derivation `^\s*const NAME =` and its parser tripwire (`inner.args[1] isa Symbol`) both skip the drivers' tuple form `const BENCH_RANK, BENCH_RANKS = let`, so stage 7's records dropped two names stage 0 recorded, without a trace (Q1: the left-hand side is an `Expr`; Q5: the live tree's record lists six `recorded_consts`, no `BENCH_RANK`, the tripwire passing), and the resolved policy `BENCH_RESOLVED` (stage 0's receipt of the consumed worker count) is skipped as a composite | FIX: the derivation through the parser, a composite `const` by `repr`, the tripwire on the recorded set; the 7C observations not regenerated, the gap stated | the batch, below |
+| U7-1 | Moderate | `timing/stage0_reference_medians.tsv`, `timing/timing_reruns_combined.tsv`, `comparisons/cuda_row5_refusals.txt` cited by the record and `timing/run_all_fixtures.sh` listed by the README existed in git-ignored scratch only (`MISSING` four times; 0 manifest entries) | FIX: copied into the evidence directory, whitespace-clean, listed; the collector's lists extended | the batch, below |
+| U7-2 | Minor | "the working tree was clean throughout (`dirty 0` on every 7B ledger line)" against the ledger's `dirty` 0, 1, 4, 5, 62 on the 7B launches | FIX: the sentence states the measured range and what changed | the batch, below |
+| U7-3 | Minor | "load1 1.38 to 2.87" described the first 36 launches; the 16 reruns reached 3.38 | FIX: the range extended | the batch, below |
+| U7-4 | Minor | the README's "the declarations file changed once at 7B" against the record's two changes (`4ba78d61…` to `055db87d…`) | FIX: the sentence corrected; the third change recorded with its hash | the batch, below |
+| U4-2 | Minor | `r36`'s normalizer `, Nothing\}` -> `}` unanchored, equating `Foo{X, Nothing}` with `Foo{X}` for any type name (904 such occurrences per side outside `TurnModulated`); measured to have hidden nothing on rows 2, 3, 5 (40 of 40 pairs equal under an anchored normalizer too) | FIX: anchored to `TurnModulated{` with balanced braces; rows 2, 3-vs-1, 5, 7, 8-vs-6, 10 rerun, the first outputs kept | the batch, below |
+| U4-3 | Minor | `r30`'s `new_value` `string_or_nothing` accepted any string where the expected name is known per record (`ring1` for the four tracking artifact records, `ring1+ring2` for the sixteen strong-strong ones) | FIX: the value declared per record glob; a wrong name shown to fail; the same rows rerun | the batch, below |
+| U1-1 | Minor | `_description_boundaries(::Machine)` (`src/lattice/composition.jl:39`) selected by count through `_machine_only_lattice(machine, "task admission")`, dead on the task path since ruling 46, answering a direct call (Q4a: the two-lattice machine threw the "task admission" ArgumentError) | FIX: removed; pinned beside the refusal testset; a re-walk row and a lesson | the batch, below |
+| U1-2 | Minor | the stage-2 child refusal's remedy "or give the machine itself where a task takes one" names a route every task refuses since stage 7 (Q4c, Q4d: the remedy's route threw the `_element_tuple` refusal) | FIX: the remedy names `TrackingTask(machine[:NAME]; machine = machine)`; the pins updated | the batch, below |
+| U7-5 | Minor | the design note's status line "agreed direction, implementation pending" after stages 0-7 landed | FIXED by the coordinator in the working tree before the batch (the status paragraph names the stage records and the rulings sections) | the coordinator |
+
+The review's areas found sound (U1 the removals, U2 the sigma moves, U3 the re-walk, U4 the instruments, U5 the
+comparisons, U6 the timing run, U7 the ledger) and its "routes not verified" are read into "What stage 7 did not
+verify" below.
+
+## The correction batch (2026-12-04; `octopus-api-late`, a fresh worker)
+
+Under `result/api_migration_2026_12_01/stage7_corrections_brief.md` and the dispositions above, on HEAD `958ae2f`
+(the whitespace follow-up of `d72832c`) with the coordinator's review entry and the report in the working tree.
+Every Julia launch went through the stage's runner (`chains/lib.sh`: the executable-level live check
+`ps -C julia,mpiexec,mpiexec.hydra`, the 14 defunct `Zs` entries not counted, one process at a time) and is in
+the ledger with its start, exit and wall; the Python comparisons are in the ledger by their exit and output.
+Logs under `result/api_migration_2026_12_01/stage7/d/` (the small ones copied into `corrections/` here); every
+number below is copied from a log. Each fix was shown red first, by the reviewer's phase-2 measurement or its
+re-derivation on the unfixed tree, and green on the fixed one.
+
+**U7-1, the four cited files.** `timing/stage0_reference_medians.tsv` (14 lines), `timing/timing_reruns_combined.tsv`
+(3), `timing/run_all_fixtures.sh` (16) and `comparisons/cuda_row5_refusals.txt` (56) copied from the scratch into
+the evidence directory, no trailing whitespace in any (`grep -cE '[[:space:]]+$'` 0 each, every file ending in a
+newline), listed in the README's timing and comparisons groups; `chains/collect_evidence_7b.sh` copies them on a
+regeneration (`*.txt` added to the comparisons copy, the three timing files to its list). The numbers they carry
+are the ones the record's 7C table quotes (the reviewer re-derived the eight stage-0 medians from the archives,
+8 of 8 agreeing).
+
+**U7-2, U7-3, U7-4, the record's and the README's sentences.** The 7B sentence "the working tree was clean
+throughout (`dirty 0` on every 7B ledger line)" now states the ledger's measured field: 0 on the first 7B launch,
+1 to 5 through the arms, the diagnosis processes and the rows 6-10 fix, 62 to 63 through 7C's parity reruns (105
+launch lines from `new_cpu4_explicit` to `timing_collide_gaussian_r2_old2`, range 0 to 63), and what changed in
+the tree during 7B: the one instrument fix, this record, the evidence directory, `docs/todo.md`, `docs/experiences.md`
+and the design note's amendment 58, no `src/` file (`git diff --stat 439e831..d72832c -- src/` is empty; the stage's
+diff outside `docs/history/` is four files, `docs/design/api_reference_and_task_interfaces.md`, `docs/experiences.md`,
+`docs/todo.md`, `validation/api_migration_preservation.jl`). The 7C conditions sentence reads load1 1.38 to 3.38
+over the 52 launches (`awk` over `timing/launch_conditions.tsv`: 52 rows, min 1.38, max 3.38; the three largest
+3.28 `parity_ws old1`, 3.35 `parity_ss old2`, 3.38 `parity_ss new2`), the first 36 having spanned 1.38 to 2.87.
+The README's "changed once" sentence now states the three changes of the declarations file with their hashes:
+`0373b737…` to `4ba78d61…` (`r41` narrowed) to `055db87d…` (`r6A2` split off) at 7B, and `055db87d…` to
+`e9feb562ce426571ed159b4460b2ab2002938fbb712bc503605c07e5ded392cb` at 7D (U4-2 and U4-3, below). Each corrected
+sentence says it was corrected and from what.
+
+**U4-2 and U4-3, the declarations and the comparator** (`comparisons/declarations.json`,
+`validation/api_migration_compare.py`; the declarations file's third change). `r36_compiled_turnmodulated_dependence`'s
+first normalizer is `TurnModulated\{((?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*), Nothing\}` ->
+`TurnModulated{\1}`: anchored to the type name, the parameter list matched with balanced braces to four levels
+(the projections nest three: `TurnModulated{ThinCrabCavity{2, Symplectic6DMap, Float32}, Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float32}, Nothing}, Tuple{Nothing, Nothing}}, Nothing}`),
+so a `, Nothing}` of any other type name stays a difference; measured before the reruns on the stored rows 1 and 2
+(Python, `d1`'s probe): 40 of 40 projection pairs equal under the anchored normalizer as under the generic one, 416
+`TurnModulated{..., Nothing}` matches on the NEW side, the 904 `, Nothing}` of other names per side untouched. The
+comparator refuses an unanchored normalizer at load (`load_declarations`: a `compiled_text` entry that equates
+`Foo{X, Nothing}` with `Foo{X}` is refused by name), and its self-controls, run on every invocation, gained the
+anchored normalizer's equalities, `Tuple{Nothing, Nothing}` untouched, `Foo{X, Nothing}` still a difference and
+the unanchored form's over-reach shown. `r30_run_artifact_output_machine`'s `new_value` is `string_by_record`:
+`ring1` for `ws_*_artifact_rank*.toml` (the instrument's tracking cases run the one-lattice machine), `ring1+ring2`
+for `*PoissonSolver*_artifact_rank*.toml` (the strong-strong cases, the two-lattice machine); a record no entry
+names, or a value other than its entry's, holds nothing, so the declaration is unmet there and the difference
+unattributed. `value_expectation_holds` and `receipt_field_status` take the record's name for it; the self-controls
+gained the right name matched, the other class's name, a wrong name and an unnamed record unmet, and the gate the
+record loop applies (an unmet declaration relaxes nothing). Measured on every NEW arm's artifact records: 40 `ws_*`
+records carry `machine = "ring1"` and 160 strong-strong ones `"ring1+ring2"` (CPU, CUDA and every MPI rank), the OLD
+arms' 140 carry none.
+Red, the load check: `api_migration_compare.py arms/old_cpu4_explicit arms/new_cpu4_explicit --declare` the pre-7D
+file `055db87d…` (`d/declarations_history/declarations_055db87d.json`, from `git show HEAD:`), exit 1,
+`declaration r36_compiled_turnmodulated_dependence: the compiled_text normalizer is not anchored to the declared type name: it equates Foo{X, Nothing} with Foo{X}`
+(`d/compare_2_old_declarations_red.log`). Red, the wrong name: the row-2 arm copied to `d/probe_wrong_machine/`
+with `ws_explicit_Float64_artifact_rank0.toml`'s `machine = "ring1"` made `"WRONG_NAME"` (one line changed), against
+row 1 through the new file: exit 1, `status = different`, `configuration_status = different`, `declarations_status
+= unmet`, `r30` matched 19, unmet 1 (`new value 'WRONG_NAME' does not satisfy {'type': 'string_by_record', ...}`,
+the record named), the record's configuration unequal with the `run_artifact_output` receipt unattributed
+(`d/compare_2_probe_wrong_machine.json`, `compare_reruns_summary.txt`). Green, the six reruns through the new file
+(the first outputs copied beside them as `compare_<row>_before_anchor.json`, evidence directory and scratch; the
+same commands as the ledger's): row 2 and row 3-vs-1 `exact_after_declarations`, physics `exact`, configuration
+`exact`, declarations met, `r30` 20 / 20, `r38` 8 / 8, `r41` 20 / 20, `r36` 40 / 40, exit 0; row 5 `different`
+(the floor rule's verdict as before: 16 deterministic and 24 non-deterministic records, the three Float32 artifact
+records refused on one moment leaf each, `GaussianPICPoissonSolver_Float32_artifact`,
+`PICPoissonSolver_explicit_Float32_artifact`, `SpectralPoissonSolver_explicit_Float32_artifact`), declarations met
+20 / 8 / 20 / 40, exit 1; rows 7, 8-vs-6, 10 `exact_after_declarations`, `r30` 40 / 40 / 60, `r38` 16 / 16 / 24,
+`r41` 20 / 20 / 20, `r36` 80 / 80 / 120, exit 0. The structural diff of each rerun against its first output
+(`d/compare_reruns_structural_diff.txt`, every key but `provenance`): the differences are the declarations' own
+`reason` and `source` texts as the output copies them (five keys for rows 2, 3-vs-1 and 5, whose first outputs
+predate `r41`'s narrowing, four for rows 7, 8-vs-6 and 10) and nothing else; every status, count, case row and
+device class equal; `provenance.declarations.sha256` `0373b737`/`4ba78d61` -> `e9feb562`.
+
+**U4-1, the wrapper** (`validation/api_migration_existing_driver.jl`; the fixed text `43c4b66c…` at HEAD and in the
+`7e0b74a` archive, `environment/instruments_7d.sha256`). The recorded `const` names are derived from the PARSED
+driver text: `Meta.parseall`, every `Expr(:const, Expr(:(=), lhs, rhs))` at the top level and inside a top-level
+`if`/`elseif`/`begin` block (a `const` is global by construction; the parity driver declares `MPI_RANK` and
+`MPI_NRANKS` inside an `if`), every name of a tuple left-hand side, a `::T` annotation stripped. A `const` is
+recorded whatever it holds: plain data by value, a composite object by its `repr` (as stage 0's hand list recorded
+`BENCH_RESOLVED`), listed under the new key `repr_consts`; a column-0 global keeps the plain-data rule with
+`skipped_globals`. Two tripwires replace the one that shared the derivation's blindness: the regex derivation
+(`^\s*const NAME =`, kept as `api_driver_const_names_textual`) must be contained in the parser's, and every parsed
+`const` defined in Main that is data (not a `Beam`, a `Function`, a `Module` or a `Type`) must be in the record.
+Red (the reviewer's Q1 and Q5, repeated here on the unfixed text `cf8b4cd3…`): `julia --startup-file=no -e
+'e = Meta.parseall("const A, B = 1, 2").args[end]; println(e.head, " ", typeof(e.args[1].args[1]), " ", e.args[1].args[1])'`
+prints `const Expr (A, B)` (`d_q1_tuple_const`); `benchmark_track_cpu.jl` at `N_MACRO=2000 TURNS=2 WINDOWS=1`
+through the unfixed wrapper (`d_wrapper_red_unfixed`, 37.4 s, exit 0): `recorded_consts = ["BENCH_ARTIFACT",
+"BENCH_MPI", "N_MACRO", "TURNS", "TURN_SERIES", "WINDOWS"]`, 0 lines naming `BENCH_RANK`, the tripwire passing.
+Green (the fixed text; `d_wrapper_parse` first, bare Julia: 74 top-level expressions, 0 `:error`/`:incomplete`):
+the same track smoke (`d_wrapper_green_track`, 37.3 s, exit 0) records `BENCH_RANK = 0`, `BENCH_RANKS = 1`,
+`recorded_consts` of eight names (the six and the two), `repr_consts = []`; the collide driver at
+`SOLVER=gaussian N_ELE=2048 N_PRO=1024 SLICES=3 GRID=32 REPEATS=2` (`d_wrapper_green_collide`, 27.4 s, exit 0)
+records `BENCH_RANK = 0`, `BENCH_RANKS = 1`, `BENCH_RESOLVED = "Octopus.ResolvedCPUExecutionPolicy(4, nothing)"`
+(the resolved worker count of the four default threads, the R1-1 class), `repr_consts = ["BENCH_RESOLVED"]`,
+`skipped_globals = ["bench_task::StrongStrongTask", "slicing::LongitudinalSlicing", "solver::GaussianPoissonSolver"]`;
+the disposition's "a smoke of `benchmark_track_cpu.jl` recording `BENCH_RANK`, `BENCH_RANKS`, `BENCH_RESOLVED`"
+cannot hold in one driver, `BENCH_RESOLVED` being the collide driver's (`benchmark_collide_cpu.jl:254`), so both
+drivers ran. The tripwire shown red (`d_wrapper_tripwire_red`, 39.3 s, exit 1): a copy of the fixed wrapper
+(`d/wrapper_injected.jl`, the marker `INJECTED-DEFECT`) dropping `BENCH_RANK` from the recording loop fails with
+`api_migration_existing_driver: the recorded symbols miss the driver's const declarations ["BENCH_RANK"]; the derivation dropped a name`.
+The one-spelling rule: the fixed text copied into the archive and run there (`d_wrapper_green_track_old`, 35.9 s,
+exit 0, `source = ".../old_7e0b74a/src/Octopus.jl"`): the same eight `recorded_consts`, `BENCH_RANK = 0`,
+`BENCH_RANKS = 1`; the two trees' smokes through `compare_toml.py --instrument existing_driver` with row 23's
+ignored keys (`compare_wrapper_smoke_old_vs_new`, exit 0): 2 files, `exact_after_declarations`, 0 unexplained.
+The 7C observations are NOT regenerated (the coordinator's disposition): they predate the fix and lack
+`BENCH_RANK`, `BENCH_RANKS` (every fixture) and `BENCH_RESOLVED` (the four collide fixtures), whose values are fixed
+by construction for those launches (no launcher, so rank 0 of 1; the resolved worker policy of the four default
+threads the wrapper did record, `default_threads = 4` in every `input.toml`, and the collide smoke's
+`ResolvedCPUExecutionPolicy(4, nothing)` under the same threads); the timing judgement rests on the sizes, repeats
+and threads the observations record, none of which the fix changes. Consequence stated, not measured: a `const`
+holding a line or a lattice (the parity driver's `SS_ELE`, `WS_P`) will from now on be recorded by `repr`, which a
+row-23 comparison of that fixture reads as a value, so a future regeneration of the parity fixtures may show such
+keys as differences if their `repr` differs between trees; the fixtures were not regenerated here.
+
+**U1-1 and U1-2, the dead by-count helper and the child refusal's remedy** (`src/lattice/composition.jl`,
+`src/lattice/Machine.jl`; the pins in `test/suite/task_selection.jl` and `test/suite/lattice_identity.jl`). Every
+caller grepped first: `_description_boundaries` is called from `src/tasks/Tasks.jl:362` and
+`src/tasks/strongstrong/interface.jl:2820` with the task's line input, after `_element_tuple` has refused a
+`Machine` (`Tasks.jl:340`, `interface.jl:2752-2753`), and from no test, validation, profiling or example file; the
+remedy tail "where a task takes one" is pinned nowhere (`lattice_identity.jl:356-361` and the `Composition holes`
+block pin "is not a child", ".line" and the machine's name, all kept by the new text). The `::Machine` method is
+gone from `composition.jl` (the comment says why; a machine falls to the generic `nothing` as any non-line input
+does; the brief's "a `MethodError`" cannot be, the `::Any` fallback being the helper's contract for a tuple); the
+`_refuse_record_child(::Machine, who)` text ends `use one lattice's line, `machine[:NAME].line`, or select the
+lattice a task tracks, TrackingTask(machine[:NAME]; machine = machine)`. After the edits no `src/` text names
+"task admission" as a consumer label (the phrase remains in three docstrings about the key re-check) and none
+holds the old remedy. The pins: the refusal testset of `task_selection.jl` asserts
+`which(_description_boundaries, Tuple{Machine}) === which(_description_boundaries, Tuple{Int})`,
+`_description_boundaries(m2) === nothing` and `(m1) === nothing`, then `TrackingTask((Machine(w),))`'s message
+(`is not a child`, the machine named, the new remedy present, the old absent); `lattice_identity.jl`'s
+constructor-table row for `Lattice("R", Machine(lat))` requires the new remedy fragment, and its `Composition holes`
+block pins the `BeamLine("LI_HOST", q, Machine(lat))` route the same way.
+Red (`d_u1_red`, 40.2 s, the edited pins against the unfixed source, `git diff --stat -- src/` empty; three blocks
+extracted, `d/u1_red.log`, exit 1, 3 failed blocks): the refusal testset 78 passed, 3 failed, 1 errored of 82:
+`which(...)` evaluated `_description_boundaries(machine::Machine) @ Octopus .../src/lattice/composition.jl:39 ===
+_description_boundaries(object) @ Octopus .../composition.jl:37`; `_description_boundaries(m2)` errored
+`ArgumentError: Machine("TS_RM"): task admission takes one line, but the machine holds 2 lattices ("TS_RM_A",
+"TS_RM_B"). Name the lattice meant: machine[:TS_RM_A] ...` (the reviewer's Q4a text); the two remedy pins failed on
+`"... use one lattice's line, `machine[:NAME].line`, or give the machine itself where a task takes one"` (Q4c's text);
+"Lattice identity: every malformed construction is refused by name with its remedy" 62 passed, 1 failed
+(`[missing: TrackingTask(machine[:NAME]; machine = machine)]`); "Composition holes: ..." 20 passed, 1 failed.
+Green (`d_u1_green`, 208.1 s with the recompile, 21 blocks extracted, `d/u1_green.log`, 0 failed blocks, exit 0,
+419 of 419 assertions): the three red blocks 82 / 82, 63 / 63, 21 / 21; the other sixteen `task_selection.jl`
+blocks (18, 12, 9, 26, 7, 16, 24, 4, 10, 6, 14, 8, 6, 4, 60, 1); `legacy.jl`'s "Machine description: a Machine
+where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice
+machine" 13 / 13; `beam_reference.jl`'s ramp run-check block with the two-lattice refusal probe 15 / 15. The re-walk
+table (`rewalk/retired_spellings.tsv`) gained a row of a new class, `helper-rule` (342 rows: the 341 textual hits
+and this one, found by the review's reading of the `::Machine` methods, not by the grep); the lesson is in
+`docs/experiences.md` ("A grep for spellings misses a helper that embodies the retired rule"), and the remedy's
+instance is added to the "remedy is a route" lesson there, which this fix cites.
+
+**Closing checks on the batch's tree** (`d/d6_close_checks.sh`, `d/d7_docs_index.sh`; one Julia process at a time;
+every run's start, exit and wall in the ledger, the `d_*` rows of the Runs table):
+
+| Check | Exit | Wall | Result | Log (`result/api_migration_2026_12_01/stage7/d/`) |
+|---|---|---|---|---|
+| every touched testset extracted (the U1 green run: 21 blocks, the three edited blocks, every other `task_selection.jl` block, the `legacy.jl` refusal block, the `beam_reference.jl` ramp block) | 0 | 208.1 s | 0 failed blocks, 419 of 419 assertions (the three edited blocks 82, 63, 21) | `u1_green.log` |
+| the source sweeps extracted, Architecture integrity first (10 blocks) | 0 | 269.2 s | 0 failed blocks, 314 of 314: Architecture integrity 50, Core.Box 5, detached docstrings 11, exports documented 1, overwrite-free precompile 5, snapshot export list 17, metadata queries 23, U12-8 2, schemas exported 21, the stage-6 identity contract 179 | `sweeps_7d.log` |
+| `metrics7.jl 7d write`: both metadata validators, the snapshot's equality and rewrite | 0 | 134.0 s | `validate_configuration_metadata` true; `validate_element_metadata` passed, 0 errors, 664 default pairs, 664 checked; `snapshot equal: true`; rewritten, `git diff --stat -- docs/registry_snapshot.md` empty; `_DEPRECATIONS` 7 entries (`Beam_params, Beam_sigma, LumpedRadSpec_sigma, ThinStrongBeamSpec, hvoffset, mean, slice_offsets`) | `metrics7_7d.log` |
+| the docs index replica (`check_docs_index.jl`, bare Julia, the rule of `core.jl` copied) | 0 | 0.8 s | `VERDICT: index rule holds`: 1475 files walked, 275 link targets, 17 wholesale markers, 0 unindexed, 0 dangling, 0 stale | `docs_index_7d.log` |
+| the wrapper smokes (U4-1 green, above) | 0 | 37.3 s, 27.4 s, 35.9 s | the three names recorded on both trees; the two trees' smokes `exact_after_declarations`, 0 unexplained | `wrapper_green_*.log`, `compare_wrapper_smoke_old_vs_new.json` |
+| the comparator reruns (U4-2, U4-3, above) | 0, 0, 1, 0, 0, 0 | seconds each | the same statuses and counts as the first outputs; the load check and the wrong-name probe exit 1 | `compare_reruns_summary.txt`, `compare_reruns_structural_diff.txt` |
+| `git diff --check` on every tracked edit, and a trailing-whitespace census of every untracked evidence file | 0 | - | 0 lines; 0 files (the copied logs normalized by the collector as the coordinator normalized 7A's) | `diff_check_7d.txt` |
+
+**Neighbour re-walk of the batch's edits (read on the final tree).** The helper: `_description_boundaries`'s
+remaining methods (`::Any`, `::Lattice`, `::ElementSpec{:line}`) and both callers unchanged; both task families
+reach the walk with the line input after the refusal, the MPI admission and the large-line fallback read the
+task's stored boundaries (`_check_description_boundaries`) and never build them from a machine; `_description_line(::Machine)`,
+`survey(::Machine)` and the `one_turn_matrix` conveniences keep `_machine_only_lattice` under their own labels
+(the design keeps them). The remedy: `_refuse_record_child(::Lattice, who)` (`Lattice.jl:224-226`) still says
+"give the lattice itself where a task or an analysis takes one", true (a task takes a `Lattice`); the `Machine`
+docstring (`Machine.jl:66-72`) and `docs/public_api.md:390-393` already name the explicit selection. The wrapper:
+`API_CONST_NAMES` and `API_GLOBAL_NAMES` are disjoint (`setdiff`), the result bindings stay in the global rule,
+`api_driver_value` unchanged (a composite `const`'s `repr` is its existing fallthrough), the switches table and
+the beam records untouched; the collide driver's `BENCH_RESOLVED` is the one composite `const` of the two
+production drivers, the parity driver's lines and points are composites recorded by `repr` from now on (stated
+above). The comparator: `string_by_record` is read by `receipt_field_status` alone, the TOML comparator has no
+`new_value` kinds, the load check applies to every `compiled_text` entry (`declarations_archive_only.json` holds
+none). CUDA: nothing reachable from a kernel changed (two host-side lattice methods, a test, two instruments).
+
+**Files of the batch** (`git status`, outside `docs/history/`): `src/lattice/composition.jl`,
+`src/lattice/Machine.jl`, `test/suite/task_selection.jl`, `test/suite/lattice_identity.jl`,
+`validation/api_migration_existing_driver.jl`, `validation/api_migration_compare.py`, `docs/todo.md`,
+`docs/experiences.md`, `docs/README.md` (the record's entry); under `docs/history/`: this record and its evidence
+directory only (the review report and the design note are the coordinator's); no commit, no lane.
+
+## The stage's lane
+
+The fast lane at CI settings on the stage's tree (`julia --project=. --threads=4 -e 'using Pkg;
+Pkg.test(test_args=["lane=fast"], julia_args=["--threads=4"])'`), the coordinator's launches and receipts; the
+final lane runs on the tree the closing commit carries, after this batch.
+
+| Attempt | Tree | Start (UTC) | End | Exit | Testsets | Passes | Failures | Errors | Broken | LANE SKIP lines | Log | Found |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `d72832c`, `dirty=2` (the review skeleton and the `docs/README.md` entry), worktree-id `9dc40081` | 2026-12-04T05:09:21Z | 06:04:19Z | 0, "tests passed" | 668 summaries (665 rows parsed from the log with 163,971 passes, three rows displaced by interleaved stderr: "Machine description: the class form derives a spec from a template ..." 144, "A launch the device accepts but the kernel cannot run" 6, "Task selection: a StrongStrongTask cannot execute concurrently or recursively ..." 8) | 164,129 | 0 | 0 | 4 marks in the three pre-existing Broken rows | 20 | `result/api_migration_2026_12_01/fast_lane_stage7.log` | nothing to correct |
+| final | `958ae2f` plus the correction batch and the review report (`dirty=37`), worktree-id `cb3950e1`; the closing commit's tree differs from it by this row only | 2026-12-04T06:50:45Z | 07:41:53Z | 0, "tests passed" | 668 summaries (665 rows parsed from the log with 163,978 passes; the same three rows displaced by interleaved stderr as in attempt 1: 144, 6 and 8, read from their own lines at log lines 921, 1461 and 2313) | 164,136 | 0 | 0 | 4 marks in the three pre-existing rows | 20 | `result/api_migration_2026_12_01/fast_lane_stage7_final.log` | nothing: the corrected tree is green; 17 `task_selection.jl`, 11 `reference_preparation.jl` and 7 `lattice_identity.jl` testsets ran |
+
 ## Runs
 
-Every launch of 7A, 7B and 7C, from `runs/runs.txt` (the ledger also holds the non-launch lines: the patch applications, the title counts, the comparator lines with their exits, the attempts moved aside and the corrections beside them): 188 rows, start (UTC), exit, wall, log; a label that appears twice is a rerun after a correction (the first attempt's line kept).
+Every launch of 7A, 7B, 7C and 7D (the correction batch's `d_*` labels), from `runs/runs.txt` (the ledger also holds the non-launch lines: the patch applications, the title counts, the comparator lines with their exits, the attempts moved aside and the corrections beside them): 200 rows, start (UTC), exit, wall, log; a label that appears twice is a rerun after a correction (the first attempt's line kept).
 
 | run | start (UTC) | exit | wall s | log (under `result/api_migration_2026_12_01/stage7/`) |
 |---|---|---|---|---|
@@ -829,29 +1084,56 @@ Every launch of 7A, 7B and 7C, from `runs/runs.txt` (the ledger also holds the n
 | `timing_collide_gaussian_r2_new1` | 2026-12-04T04:54:43Z | 0 | 28.4 | `timing/collide_gaussian_r2_new1.log` |
 | `timing_collide_gaussian_r2_new2` | 2026-12-04T04:55:17Z | 0 | 31.2 | `timing/collide_gaussian_r2_new2.log` |
 | `timing_collide_gaussian_r2_old2` | 2026-12-04T04:55:53Z | 0 | 28.3 | `timing/collide_gaussian_r2_old2.log` |
+| `d_q1_tuple_const` | 2026-12-04T06:22:55Z | 0 | 0.7 | `d/q1_tuple_const.log` |
+| `d_wrapper_red_unfixed` | 2026-12-04T06:22:56Z | 0 | 37.4 | `d/wrapper_red_unfixed.log` |
+| `d_wrapper_parse` | 2026-12-04T06:25:58Z | 0 | 0.4 | `d/wrapper_parse.log` |
+| `d_wrapper_green_track` | 2026-12-04T06:25:58Z | 0 | 37.3 | `d/wrapper_green_track.log` |
+| `d_wrapper_green_collide` | 2026-12-04T06:26:36Z | 0 | 27.4 | `d/wrapper_green_collide.log` |
+| `d_wrapper_tripwire_red` | 2026-12-04T06:27:03Z | 1 | 39.3 | `d/wrapper_tripwire_red.log` |
+| `d_wrapper_green_track_old` | 2026-12-04T06:27:43Z | 0 | 35.9 | `d/wrapper_green_track_old.log` |
+| `d_u1_red` | 2026-12-04T06:29:51Z | 0 | 40.2 | `d/u1_red_driver.log` |
+| `d_u1_green` | 2026-12-04T06:31:21Z | 0 | 208.1 | `d/u1_green_driver.log` |
+| `d_sweeps` | 2026-12-04T06:35:49Z | 0 | 269.2 | `d/sweeps_7d_driver.log` |
+| `d_metrics7` | 2026-12-04T06:40:19Z | 0 | 134.0 | `d/metrics7_7d.log` |
+| `d_docs_index` | 2026-12-04T06:43:09Z | 0 | 0.8 | `d/docs_index_7d.log` |
 
-## What 7B and 7C did not verify
+## What stage 7 did not verify
 
-- The full lane and the full gate on the 7B/7C tree: the coordinator's (ruling 55). 7B changed one instrument
-  (`validation/api_migration_preservation.jl`, the `barrier()` after the refusal) and the suite's CUDA-arm testset
-  runs that instrument's `GATE-CUDA-ARM` form; neither the lane nor the gate ran here. 7A's suite evidence (the
-  `only=` runs, the extracted sweeps) predates the fix.
-- The roster's declined arms (ruling 49): the CUDA attached arm (row 5b), `baseline_cpu1`, `baseline_cpu1pool1`, the
-  micro-fixture timing arms; a CUDA ramp with a companion phase program; `unsafe_wrap` at an interior address.
-- Row 5's floor-rule verdict is `different` on three Float32 artifact records; the diagnosis (amendment 58) ran at
-  `precision=32`, the refused records' precision, so the Float64 records rest on the floor rule alone (all within
-  `2 F_r`, every output leaf inside 2x its floor).
+(Replacing the 7B/7C list of the same name, extended at 7D with the review's "routes not verified" and the
+correction batch's own.)
+
+- The full lane on the 7D tree and the full gate (CUDA active) on the batch's final tree, and the push: the
+  coordinator's (ruling 55). The lane's attempt 1 ran on `d72832c` before this batch; the batch changed two
+  `src/` methods (host-side), two suite files, two instruments and the ledgers, so the final lane is owed on the
+  closing commit's tree (the bracketed row above). The suite's CUDA-arm testset runs the preservation instrument's
+  `GATE-CUDA-ARM` form, which only the full gate reaches.
+- The examples' suite testset (full lane only); the roster's declined arms (ruling 49): the CUDA attached arm (row
+  5b), `baseline_cpu1`, `baseline_cpu1pool1`, the micro-fixture timing arms; a CUDA ramp with a companion phase
+  program; `unsafe_wrap` at an interior address; the five long validation studies 7A parsed and did not run, and
+  the deprecated `sigma` route beyond its pins.
+- Row 5's floor-rule verdict is `different` on three Float32 artifact records (unchanged by the 7D rerun); the
+  diagnosis (amendment 58) ran at `precision=32`, so the Float64 records rest on the floor rule alone (all within
+  `2 F_r`, every output leaf inside 2x its floor). The CUDA arms were not rerun at 7D; the rerun of row 5 is the
+  comparator over the stored arms.
 - The parity OLD arms ran the archive's frozen driver (three and four routes), so the `attached` route is measured
-  on the NEW tree only; the frozen driver's `ss` case names its tuple route `tuples`.
-- 7C's one interleaved run: judged on 14 + 14 per-repeat times per fixture on a host carrying a base load near 1
-  from other users' processes all night; two fixtures were rerun once as disturbed and both runs are reported, neither
-  replacing the other; the ramp fixture is reported, not judged (ruling 51). No fixture ran at the production sizes
-  (owner item 2 retired the micro-fixture matrix; the production point is the owner's).
-- Row 23 for the ramp fixture: `r19` has no beam to match (reported unmet by construction); the parity fixtures' row
-  23 compares the shared routes' digests, the attached route having no OLD side.
-- The declarations file changed twice during 7B by the coordinator's rulings (`r41` narrowed, `r6A2` split off);
-  7A's row-1 control and the two archive controls of 7B (rows 4 and 13 against the stage-0 archives) ran with the
-  earlier file and stand as run, their outputs' provenance naming its hash.
-- The moved scripts 7A parsed and did not run (its list above), the deprecated `sigma` route beyond its pins, and
-  the examples' suite testset (full lane only): unchanged from 7A.
+  on the NEW tree only; the two large row-23 parity outputs (`comparisons_large/` in the store) were read by the
+  record and `matrix.md`, not re-derived by the reviewer; the MPI per-rank coordinates beyond one attached record
+  were not compared by the reviewer; the barrier under a rank-asymmetric refusal is argued from identical inputs
+  on every rank, not run.
+- 7C's one interleaved run: judged on 14 + 14 per-repeat times per fixture on a host with a base load near 1; no
+  fixture ran at the production sizes; the ramp fixture is reported, not judged (ruling 51). The 7C observations
+  predate the U4-1 fix and lack `BENCH_RANK`, `BENCH_RANKS` (every fixture) and `BENCH_RESOLVED` (the collide
+  fixtures); their values are fixed by construction for those launches (rank 0 of 1; the resolved policy of the four
+  default threads recorded as `default_threads = 4`), and the fixed wrapper's smokes on both trees stand beside them;
+  they were not regenerated (the coordinator's disposition).
+- Row 23 for the ramp fixture: `r19` has no beam to match (reported unmet by construction); the parity fixtures'
+  row 23 compares the shared routes' digests, the attached route having no OLD side; a regeneration of the parity
+  fixtures through the fixed wrapper will record the drivers' composite `const`s (lines, points) by `repr`, a
+  consequence stated in the U4-1 paragraph and not measured.
+- The declarations file changed three times (`r41` narrowed and `r6A2` split off at 7B, `r36` anchored and `r30`
+  per record at 7D); 7A's row-1 control and the two archive controls (rows 4 and 13 against the stage-0 archives)
+  ran with the first file and stand as run, their outputs' provenance naming its hash; rows 12, 14, 16 and 23 read
+  the TOML declarations, which 7D did not change, and were not rerun.
 - The fused-tuple limitation (row 22) is re-measured, not addressed; the row stays open for the owner.
+- The correction batch's own checks are the extracted blocks, the sweeps, the validators, the snapshot, the docs
+  index replica and the comparator reruns listed above; the batch ran no arm and no lane.

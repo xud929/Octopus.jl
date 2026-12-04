@@ -1,0 +1,14 @@
+stage0_fixture	route	n	median_s	min_s	max_s	size	default_threads
+existing_track_bare	-	7	0.0281743	0.0279715	0.0323198	32768	4
+existing_track_artifact	-	7	0.0267708	0.0265482	0.0355763	32768	4
+existing_collide_pic	-	7	0.054563	0.0477452	0.179431	16384	4
+existing_collide_gaussian_pic	-	7	0.1239	0.116228	0.193704	16384	4
+existing_collide_spectral	-	7	0.307127	0.277811	0.35198	16384	4
+existing_collide_gaussian	-	7	0.0444015	0.0358298	0.113226	16384	4
+existing_parity_ws	control	7	0.0132459	0.00923254	0.0145461	8192	4
+existing_parity_ws	lattice	7	0.0137875	0.00980936	0.0145469	8192	4
+existing_parity_ws	machine	7	0.0133619	0.0114199	0.0156914	8192	4
+existing_parity_ws	tuple	7	0.0131232	0.0083168	0.0139688	8192	4
+existing_parity_ss	control	7	1.28	1.25949	1.34936	8192	4
+existing_parity_ss	machine	7	1.29057	1.27956	1.3815	8192	4
+existing_parity_ss	tuples	7	1.26785	1.25357	1.35614	8192	4
