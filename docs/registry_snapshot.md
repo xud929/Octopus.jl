@@ -87,7 +87,7 @@ constructor names remain the user-facing way to build those specs.
   - Runtime mappings: `Radiation6DMap => LumpedRad`, `Damping6DMap => LumpedRad`, `Diffusion6DMap => LumpedRad`
   - Construction metadata: `parameter_schema`, `example_spec`, `construction_help`
 
-- `ElementSpec{:thin_strong_beam}` via `ThinStrongBeamSpec`
+- `ElementSpec{:thin_strong_beam}` via (the stored kernel of `GaussianStrongBeamSpec`, not a line element)
   - Physics keywords: `:beam_beam`, `:nonlinear_interaction`
   - Supported tracking methods: `WeakStrongBeamBeamMap`
   - Required contracts: `ElementTrackingBackendConsistencyContract`
@@ -319,7 +319,6 @@ constructor names remain the user-facing way to build those specs.
 
 - `AbstractGPUExecutionPolicy`
 - `CUDAExecutionPolicy`
-- `GPUExecutionPolicy`
 - `CPUThreadsExecutionPolicy`
 - `MultiProcessExecutionPolicy`
 - `PlaceholderPolicy`

@@ -933,6 +933,15 @@ and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`api_cleanup_2026_12_05.md`](history/api_cleanup_2026_12_05.md) —
+  plan step 2, the API cleanup: every replaced spelling removed and refused by
+  name with its replacement (the deprecation table, its warning and the
+  validators' silencing scope gone with the last entries), the thin cavities'
+  single reference input (`gamma0` or the energy, `beta0` derived at compile),
+  the prepared ramp route's boxed plan segment, `configuration_report(task)`,
+  the refused claim on another kind's constructor type, `:thin_strong_beam` kept
+  as the Gaussian strong beam's stored kernel only, and the strong-strong
+  example's distinct stream ids with its old and new fingerprints.
 - [`parallel_gate_stage1_2026_12_05.md`](history/parallel_gate_stage1_2026_12_05.md) —
   the parallel gate's stage 1: the `mpi` and `examples_validation` areas
   peeled (the CUDA arm a file of its own), the driver (`parallel=`, every
