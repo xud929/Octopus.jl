@@ -41,6 +41,15 @@ spelling changes between the arms. A route `attached` joins on a tree whose
 beams attached to them and `execute!(task; turns)` called, which must track the
 attached objects; on an older tree it is reported skipped by name.
 
+API cleanup (plan step 2, owner decision 6, 2026-12-05): the `Beam` and `LumpedRadSpec` keyword `sigma` is
+removed and refused by name, so the beams and the radiation elements take `emit = sigma .^ 2 ./
+o.twiss.beta` of their optics point (each of the three sizes round-trips bit for bit in Float64, so the
+coordinates and digests are those of the `sigma` spelling); and the driver's version-gated fallbacks are
+removed -- the Machine-taking task spellings (refused since API migration stage 7), the lattice
+`reference` (refused since stage 4C) and the attached route's field test -- so the `machine` routes spell
+the explicit selection with the machine as provenance and the `attached` route always runs. This live copy
+runs on the current tree; an older tree's arm is regenerated from git's frozen copy, as the stage-2 arm was.
+
 Each case also runs a CONTROL: the tuple spelling built a second time, which
 differs from the tuple route in nothing. Its difference from the tuple route
 is the floor every other route is read against: zero on CPU threads and for
@@ -317,7 +326,8 @@ function ss_elements()
                 Linear6DSpec{Float64}(SS_ELE.ip, SS_ELE.ip; dmu = 2pi .* ele.tune),
                 ChromaticityKickSpec{Float64}(; xi = ele.chromaticity, optics = SS_ELE.ip),
                 LumpedRadSpec{Float64}(; damping_turns = ele.radiation_damping_turns, optics = SS_ELE.ip,
-                                         sigma = ele.sigma, is_damping = true, is_excitation = true, rng_id = 3))
+                                         emit = ele.sigma .^ 2 ./ SS_ELE.ip.twiss.beta, is_damping = true,
+                                         is_excitation = true, rng_id = 3))
     proton = (inverse(p_tccb2ip), cavity(pro, p_strength), p_tccb2ip, lb, ip, rlb,
               p_ip2tcca, cavity(pro, p_strength), inverse(p_ip2tcca),
               Linear6DSpec{Float64}(SS_PRO.ip, SS_PRO.ip; dmu = 2pi .* pro.tune),
@@ -329,18 +339,17 @@ end
 function ss_beams()
     set_global_rng!(seed = SEED, method = :philox)
     ele, pro = SS.electron, SS.proton
-    electron = Beam(N_MACRO, policy, Float64; optics = SS_ELE.ip, sigma = ele.sigma, cutoff = ele.cutoff,
+    electron = Beam(N_MACRO, policy, Float64; optics = SS_ELE.ip, emit = ele.sigma .^ 2 ./ SS_ELE.ip.twiss.beta, cutoff = ele.cutoff,
                     rng_id = 1, reference = SS_ELE.ref, npart = ele.n_particle)
-    proton = Beam(N_MACRO, policy, Float64; optics = SS_PRO.ip, sigma = pro.sigma, cutoff = pro.cutoff,
+    proton = Beam(N_MACRO, policy, Float64; optics = SS_PRO.ip, emit = pro.sigma .^ 2 ./ SS_PRO.ip.twiss.beta, cutoff = pro.cutoff,
                   rng_id = 2, reference = SS_PRO.ref, npart = pro.n_particle)
     return (electron, proton)
 end
 
-# The lattice of one ring: with its reference where the tree's `Lattice` stores
-# one, and without it where the field is gone (API migration stage 4, plan 2.6;
-# tested on the type, never on a version). The beams carry the reference
-# either way, so the routes track the same physics on both trees.
-parity_lattice(line, ref) = :reference in fieldnames(Lattice) ? Lattice(line; reference = ref) : Lattice(line)
+# The lattice of one ring: the line adopted, with no reference (the beams carry
+# it since API migration stage 4; the header's API-cleanup paragraph). `ref` is
+# kept for the call sites.
+parity_lattice(line, ref) = Lattice(line)
 
 # The routes: the bare tuples, the control (the tuples built again), and the
 # machine description -- each ring a BeamLine of its elements, a Lattice
@@ -357,12 +366,10 @@ function ss_routes()
     routes = NamedTuple[(name = "tuples", task = StrongStrongTask(tuples.electron, tuples.proton; policy = policy)),
               (name = "control", task = StrongStrongTask(control.electron, control.proton; policy = policy)),
               (name = "machine", task = parity_ss_machine_task(machine))]
-    if ATTACHMENT
-        own = ss_elements()
-        lattices = (parity_lattice(BeamLine("ESR", own.electron...), SS_ELE.ref),
-                    parity_lattice(BeamLine("HSR", own.proton...), SS_PRO.ref))
-        push!(routes, (name = "attached", task = StrongStrongTask(lattices...; policy = policy), lattices = lattices))
-    end
+    own = ss_elements()
+    lattices = (parity_lattice(BeamLine("ESR", own.electron...), SS_ELE.ref),
+                parity_lattice(BeamLine("HSR", own.proton...), SS_PRO.ref))
+    push!(routes, (name = "attached", task = StrongStrongTask(lattices...; policy = policy), lattices = lattices))
     return routes
 end
 
@@ -415,7 +422,7 @@ function ws_elements()
             Linear6DSpec{Float64}(WS_P.ip, WS_P.ip; dmu = 2pi .* WS.tune),
             ChromaticityKickSpec{Float64}(; xi = WS.chromaticity, optics = WS_P.ip),
             LumpedRadSpec{Float64}(; damping_turns = WS.damping_turns, optics = WS_P.ip,
-                                     sigma = (wb.sigx, wb.sigy, wb.sigz), is_damping = false,
+                                     emit = (wb.sigx, wb.sigy, wb.sigz) .^ 2 ./ WS_P.ip.twiss.beta, is_damping = false,
                                      is_excitation = true, rng_id = 2))
 end
 
@@ -429,16 +436,11 @@ end
 
 ws_lattice() = parity_lattice(BeamLine("HSR", ws_elements()...), WS_P.ref)
 
-# The machine routes (header, stage 5): the explicit selection with the machine
-# as provenance where the task has the source-lattice slot, the retired
-# Machine-taking spellings otherwise; and whether the attached route exists.
-const SELECTION = hasfield(TrackingTask, :source_lattice)
-const ATTACHMENT = :beam in fieldnames(Lattice)
-parity_ss_machine_task(machine) = SELECTION ?
-    StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine, policy = policy) :
-    StrongStrongTask(machine, :ESR, :HSR; policy = policy)
-parity_ws_machine_task(machine) = SELECTION ?
-    TrackingTask(machine[:HSR]; machine = machine, policy = policy) : TrackingTask(machine; policy = policy)
+# The machine routes (header, stage 5 and the API cleanup): the explicit
+# selection with the machine as provenance.
+parity_ss_machine_task(machine) =
+    StrongStrongTask(machine[:ESR], machine[:HSR]; machine = machine, policy = policy)
+parity_ws_machine_task(machine) = TrackingTask(machine[:HSR]; machine = machine, policy = policy)
 
 # The routes: the tuple, the control (the tuple built again), the Lattice, and
 # the one-lattice Machine made explicit (the task takes it where a line is).
@@ -448,10 +450,8 @@ function ws_routes()
               (name = "control", task = TrackingTask(ws_elements(); policy = policy)),
               (name = "lattice", task = TrackingTask(ws_lattice(); policy = policy)),
               (name = "machine", task = parity_ws_machine_task(Machine(ws_lattice())))]
-    if ATTACHMENT
-        lattice = ws_lattice()
-        push!(routes, (name = "attached", task = TrackingTask(lattice; policy = policy), lattices = (lattice,)))
-    end
+    lattice = ws_lattice()
+    push!(routes, (name = "attached", task = TrackingTask(lattice; policy = policy), lattices = (lattice,)))
     return routes
 end
 
@@ -480,7 +480,6 @@ end
 routes = CASE === :ss ? ss_routes() : ws_routes()
 make_beams = CASE === :ss ? ss_beams : ws_beams
 route_names = join((r.name for r in routes), ",")
-ROOT && !ATTACHMENT && println("PARITY-ROUTE attached skipped: this tree's Lattice has no beam slot (API migration stage 5)")
 ROOT && println("machine description parity: case=", CASE, " backend=", BACKEND, " policy=", nameof(typeof(policy)),
                 " n_macro=", N_MACRO, " turns=", TURNS, " repeats=", REPEATS, " julia_threads=", Threads.nthreads(),
                 " mpi_ranks=", MPI_NRANKS, " routes=", route_names)

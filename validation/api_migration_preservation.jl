@@ -75,6 +75,17 @@ record's own measured floor; and the environment file is among the records a use
 Stage 7B (rows 6-10 of its matrix): the refusal is followed by a collective, so under a launcher every rank refuses
 before any rank writes its environment file (the R1-4 stems had made the check rank-sensitive; see `main()`).
 
+API cleanup (plan step 2, owner decision 6, 2026-12-05): the `Beam` and `LumpedRadSpec` keyword `sigma` and the
+`Beam` property `params` are removed and refused by name. The beams and the radiation elements take
+`emit = sigma .^ 2 ./ o.twiss.beta` of their optics point (every size here is a power of two over betas
+(2, 4, 8), so the size round-trips bit for bit in both precisions and no recorded coordinate or compiled field
+changes); `beam_scalars` reads the derived view's `_beam_scalars` alone; and `preservation_lattice` adopts the
+line, `Lattice(line; ...)`, with no reference (the stage-2 and stage-4 branches served 7e0b74a through stage
+4B-2, the second through a lattice `reference` refused since stage 4C). This live copy therefore runs on the
+current tree only (on a tree before stage 3 `LumpedRadSpec` did not read `emit`); an archive tree's arm is
+regenerated with the copy recorded beside its record (the stage-0 evidence keeps the drivers by hash,
+docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/).
+
 GATE-CUDA-ARM: args backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics out=@TMP@ ; verdict "API-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra, Statistics
@@ -139,13 +150,8 @@ ROUTE=="attached" && !(:beam in fieldnames(Lattice)) &&
     error("route=attached needs the stage-5 attachment: this tree's Lattice has no beam field")
 mkpath(OUT)
 const SEED = 123456789
-# One spelling on every tree (the header's stage-2 paragraph): adopt where the
-# adoption method exists, else the pre-stage-2 keyword form; same line, same name.
-function preservation_lattice(name,line;kwargs...)
-    # Stage 4 (header): the reference goes to the lattice only where its record has the field.
-    kw=:reference in fieldnames(Lattice) ? values(kwargs) : Base.structdiff(values(kwargs),NamedTuple{(:reference,)})
-    hasmethod(Lattice,Tuple{ElementSpec{:line}}) ? Lattice(line;kw...) : Lattice(name;line=line,kw...)
-end
+# The adoption spelling (the header's API-cleanup paragraph; `name` is the line's own, kept for the call sites).
+preservation_lattice(name,line;kwargs...)=Lattice(line;kwargs...)
 function current_affinity()
     Sys.islinux() || error("per-thread affinity measurement requires Linux")
     mask=zeros(UInt8,128)
@@ -217,8 +223,8 @@ function toml_value(x)
     return repr(x; context=:limit=>false)
 end
 write_record(path, value) = open(io -> TOML.print(io,toml_value(value); sorted=true),path,"w")
-# Stage 4 (header): the typed physical values, from the field where the record stores one.
-beam_scalars(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
+# The typed physical values, the derived view (the header's API-cleanup paragraph).
+beam_scalars(b)=Octopus._beam_scalars(b)
 function physical_state(b)
     p=beam_scalars(b)
     (; coordinate_type=string(eltype(first(coordinate_arrays(b)))), local_n=length(b.rep),
@@ -247,8 +253,9 @@ end
 function make_beam(T,which,n;policy=POLICY)
     ref=which==1 ? ReferenceParticle(:proton;E0=275e9) : ReferenceParticle(:electron;E0=10.123e9)
     sig=which==1 ? (2.0^-10,2.0^-11,2.0^-6) : (2.0^-11,2.0^-12,2.0^-7)
+    o=optics(T,which)
     Beam(n,policy,T; reference=ref,npart=which==1 ? 6.881e10 : 1.7203e11,
-         optics=optics(T,which),sigma=sig,rng_id=UInt64(81000+which))
+         optics=o,emit=sig .^ 2 ./ o.twiss.beta,rng_id=UInt64(81000+which))
 end
 function ordinary_line(T,which,ref)
     o=optics(T,which)
@@ -259,7 +266,7 @@ function ordinary_line(T,which,ref)
      ThinRFCavitySpec{T}(1.0e8;strength=2e-7,reference=ref,phase=0.02,
         phase_noise=WhiteNoise(T(1e-4);rng_id=UInt64(83000+which))),
      Linear6DSpec{T}(o,advance_phase(o,(0.13,0.17,-0.019))),
-     LumpedRadSpec{T}(;damping_turns=(4000,5000,2000),optics=o,sigma=sig,
+     LumpedRadSpec{T}(;damping_turns=(4000,5000,2000),optics=o,emit=sig .^ 2 ./ o.twiss.beta,
         rng_id=UInt64(84000+which)))
 end
 function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy=POLICY,artifact_dir=OUT)
@@ -277,7 +284,7 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
         elems=(l1...,strong)
         output && (elems=(elems...,ScheduledObserver(MomentObserver(;name="beam1",orders=1:2))))
         line=BeamLine("ring1",elems...)
-        lattice=preservation_lattice("ring1",line;reference=b1.reference,eltype=T)
+        lattice=preservation_lattice("ring1",line;eltype=T)
         return TrackingTask(lattice;policy,artifact,loss_report=false),(b1,)
     end
     explicit=endswith(case,"_explicit")
@@ -295,8 +302,8 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
         line2=BeamLine("ring2",ordinary_line(T,2,b2.reference)...,ip,
                        ScheduledObserver(MomentObserver(;name="beam2",orders=1:2)))
     end
-    lat1=preservation_lattice("ring1",line1;reference=b1.reference,eltype=T)
-    lat2=preservation_lattice("ring2",line2;reference=b2.reference,eltype=T)
+    lat1=preservation_lattice("ring1",line1;eltype=T)
+    lat2=preservation_lattice("ring2",line2;eltype=T)
     StrongStrongTask(lat1,lat2;policy,artifact,diagnostics=StrongStrongDiagnostics(cache_stats=!quiet)),(b1,b2)
 end
 # One execution spelling on every tree (the header's stage-5 paragraph).

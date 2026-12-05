@@ -469,6 +469,21 @@ package mode and preserves its raw repetitions, source hash, configuration
 globals and final coordinate fingerprints; pass the driver path and an output
 directory as its two arguments.
 
+Since the API cleanup (plan step 2, owner decision 6, 2026-12-05) the four
+instruments above and `profiling/machine_description_parity.jl` are live
+copies of the current tree: the removed `sigma` keyword of `Beam` and
+`LumpedRadSpec` moved to `emit = sigma .^ 2 ./ beta` at every site (each size
+round-trips bit for bit there, so no recorded value moves), the removed `Beam`
+property `params` to the derived view `Octopus._beam_scalars`, and the
+version-gated fallbacks whose archive branch spelled a removed or refused form
+(the `params` field, a lattice `reference`, the Machine-taking task
+constructors, the pre-adoption `Lattice` form) are gone. An archive tree's arm
+is regenerated with the instrument copy recorded beside its record (the stage-0
+evidence keeps the drivers by hash,
+`docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/`), not with
+these copies, whose `emit` spelling a tree before API migration stage 3 does not
+read for the radiation element.
+
 ## Reference Ramp
 
 `reference_ramp.jl` measures targets 2 and 3b of
@@ -900,9 +915,14 @@ performance regression measurements are recorded in
 ## Beam Optics Interface Consistency
 
 `beam_optics_interface_consistency.jl` checks the shared three-plane
-`beta`/`alpha` Beam interface, exact compatibility with legacy two-component
-alpha input when `alpha_z=0`, sigma/emittance equivalence, and longitudinal
-covariance.
+`beta`/`alpha` Beam interface: an `emit` beam with `alpha_z=0` equals the
+emittance normalization of its own standardized draw bit for bit, a nonzero
+`alpha_z` adds exactly `-alpha_z*z/beta_z` to pz (the longitudinal
+covariance), and the two spellings the API cleanup removed (owner decision 6,
+2026-12-05), the `Beam` keyword `sigma` and a two-component `alpha`, are
+refused by name with their replacements. Until that cleanup it also checked
+the legacy two-component alpha against `(alpha_x, alpha_y, 0)` and sigma
+against emit; those comparisons ended with the removed spellings.
 
 It runs that same set of checks **on each backend separately**, on CUDA as well
 when a device is available. It does not compare CPU arrays against CUDA arrays:

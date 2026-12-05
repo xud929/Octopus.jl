@@ -15,6 +15,12 @@ API migration stage 4 (plan 2.6): the saved typed E0 is read through `typed_para
 field where the tree's `Beam` stores one (7e0b74a through stage 4B-2) and the derived view's
 internal `_beam_scalars` where it does not (stage 4B-3 on); tested on the type at run time, never
 on a version, so one spelling runs on every tree and no recorded value or key changes.
+API cleanup (plan step 2, owner decision 6, 2026-12-05): the `Beam` keyword `sigma` and property `params`
+are removed and refused by name. The beam takes `emit = sigma .^ 2 ./ beta` at the unit default beta, `.^ 2`
+alone (each size round-trips bit for bit in both precisions, so every recorded coordinate is unchanged), and
+`typed_params` reads the derived view's `_beam_scalars` alone: the field branch served the trees before stage
+4B-3, which this live copy no longer runs on (an archive tree's arm is regenerated with the copy recorded
+beside its record).
 GATE-CUDA-ARM: args backend=cuda precision=both turns=3 n=17 out=@TMP@ ; verdict "API-RAMP-PRESERVATION COMPLETE"
 =#
 using Octopus, SHA, TOML, LinearAlgebra
@@ -38,14 +44,14 @@ mkpath(DEST)
 @knob api_migration_ramp.E0=2.5e9
 const REF=ReferenceParticle(:proton;E0=@knob_expr(api_migration_ramp.E0))
 arrays(b)=map(a->Array(a),coordinate_arrays(b))
-typed_params(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
+typed_params(b)=Octopus._beam_scalars(b)
 function digest(state)
     io=IOBuffer();foreach(a->write(io,reinterpret(UInt8,a)),state);bytes2hex(sha256(take!(io)))
 end
 function setup(T,case,flat)
     set_knob!("api_migration_ramp.E0",2.5e9)
     set_global_rng!(seed=123456789,method=:philox)
-    b=Beam(NM,EXECUTION,T;reference=REF,npart=6.881e10,sigma=(1e-4,5e-5,1e-2),rng_id=87100)
+    b=Beam(NM,EXECUTION,T;reference=REF,npart=6.881e10,emit=(1e-4,5e-5,1e-2).^2,rng_id=87100)
     program=[2.5e9+(flat ? 0.0 : 1e5*i) for i in 0:NTURNS]
     ramp=ReferenceRamp(program;reference=REF,name="preservation")
     M=Matrix{T}(I,6,6);M[5,6]=-20.0

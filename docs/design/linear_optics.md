@@ -6,10 +6,10 @@ stage 3 and the coordinator rulings at its end): a beam size is given as
 `emit`, the geometric rms emittances of the point's decoupled modes in its
 mode order (the convention now stated on `?LinearOptics`), on `Beam` and on
 `LumpedRadSpec` alike; the radiation element stores `emit` and derives its
-excitation amplitudes at compile; `sigma` is the deprecated spelling on both
-(one warning per process, refused beside `emit`), and an omitted
-`is_excitation` follows the emittance. The `sigma` spellings below record the
-design at its date.
+excitation amplitudes at compile; `sigma`, the deprecated spelling on both
+until then, was removed in the API cleanup (owner decision 6, 2026-12-05) and
+is refused by name, and an omitted `is_excitation` follows the emittance. The
+`sigma` spellings below record the design at its date.
 
 > **Status: designed 2026-11-16 to 2026-11-21 in owner discussion; the owner
 > authorised implementation on 2026-11-21 ("a tech note first, then

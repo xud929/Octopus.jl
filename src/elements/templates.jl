@@ -19,9 +19,10 @@ The MAD-X class form (`Q: QUADRUPOLE, L = 1.0; QF: Q, K1 = 1.0;` R11 of
 friendly constructor, generated over the registry: a new spec derived from a
 template of the SAME kind. Semantics: start from the template's stored
 parameters; a keyword replaces its key, and a keyword of an exclusive pair also
-drops the template's other member (the radiation element's `emit` and its
-deprecated `sigma`, `_CLASS_FORM_EXCLUSIVE`; a deprecated member inherited from
-the template does not warn); a named strength replaces its slot in
+drops the template's other member (the radiation element's `emit` and the
+`sigma` an older tree stored, `_CLASS_FORM_EXCLUSIVE`; that keyword was removed
+in the API cleanup, so a stored `sigma` the derivation would pass on, no `emit`
+given, is refused by name); a named strength replaces its slot in
 the stored tuple (`k1` sets `kn[2]`, `k2` `kn[3]`, `k1s` `ks[2]`; the thin
 kinds' `knl`/`ksl`, the solenoid's `kn`/`kskew`), instead of the "both
 spellings set" refusal, because overriding the template's value is the point;
@@ -113,28 +114,37 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
         delete!(merged, :h)
         delete!(merged, :b0)
     end
-    # An exclusive pair (`_CLASS_FORM_EXCLUSIVE`): a keyword given for one
-    # member replaces the template's other, and a deprecated member inherited
-    # from the template is not the caller's spelling, so it does not warn.
-    inherited_deprecated = false
+    # An exclusive pair (`_CLASS_FORM_EXCLUSIVE`): a keyword given for the
+    # current member replaces the template's stored other one. That other one
+    # is the stored form of a keyword removed in the API cleanup (owner
+    # decision 6, 2026-12-05): given as a keyword it reaches the constructor,
+    # which refuses it by name; inherited from the template with no
+    # replacement given, it is refused here, by name, before anything is built
+    # (until the cleanup it was passed on, the deprecation silenced).
     pair = get(_CLASS_FORM_EXCLUSIVE, kind, nothing)
     if pair !== nothing
-        current, deprecated = pair
-        haskey(kw, current) && delete!(merged, deprecated)
-        haskey(kw, deprecated) && delete!(merged, current)
-        inherited_deprecated = haskey(merged, deprecated) && !haskey(kw, deprecated)
+        current, removed, remedy = pair
+        haskey(kw, current) && delete!(merged, removed)
+        haskey(merged, removed) && !haskey(kw, removed) && throw(ArgumentError(
+            "$(who)(template; ...): the template stores `$(removed)` (an older tree's spec or snapshot), whose " *
+            "$(who) keyword was removed in the API cleanup (owner decision 6, 2026-12-05), and the derivation " *
+            "would pass it on; give $(remedy)"))
     end
     for (k, v) in kw
         merged[k] = v
     end
-    return inherited_deprecated ? _silence_deprecations(() -> ctor(; merged...)) : ctor(; merged...)
+    return ctor(; merged...)
 end
 
-# The class form's exclusive pairs, `kind => (current, deprecated)`: two
+# The class form's exclusive pairs, `kind => (current, removed, remedy)`: two
 # stored spellings of one quantity, of which a spec holds at most one (API
-# migration stage 3: the radiation element's `emit` and its deprecated
-# `sigma`, refused together by the constructor and the compile).
-const _CLASS_FORM_EXCLUSIVE = Dict{Symbol,Tuple{Symbol,Symbol}}(:lumped_radiation => (:emit, :sigma))
+# migration stage 3: the radiation element's `emit` and its `sigma`, refused
+# together by the compile), the second the stored form of a keyword removed in
+# the API cleanup, and the remedy the class form's refusal writes out.
+const _CLASS_FORM_EXCLUSIVE = Dict{Symbol,Tuple{Symbol,Symbol,String}}(:lumped_radiation => (:emit, :sigma,
+    "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), which replaces the stored sigma; " *
+    "a stored sigma = (-1, -1, -1), the old off switch, is a damping-only element: build it anew with " *
+    "LumpedRadSpec(; ...) and no emit"))
 
 # `RBendSpec(template::ElementSpec{:sbend}; name, kwargs...)`: the class form
 # of the RBEND alias (`register_friendly_alias!`; an RBEND is an

@@ -19,6 +19,12 @@
 # OCTOPUS_* switch the driver reads is recorded with the value it resolved to, `default:<literal>` where the
 # environment did not set it (`switches`); the former `environment` table (variables present in ENV) is
 # kept for the earlier records' readers.
+#
+# API cleanup (plan step 2, owner decision 6, 2026-12-05): the `Beam` property `params` is removed and
+# refused by name, so a beam's `params` entry is `repr(Octopus._beam_scalars(b))`, the BeamParams view the
+# removed property returned (the same value, the same key). This live copy runs on the current tree; an
+# archive tree's arm is regenerated with the copy recorded beside its record (the stage-0 evidence keeps
+# the drivers by hash, docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/).
 using Octopus, TOML, SHA
 length(ARGS)==2 || error("give repository-relative driver path and evidence directory")
 const API_DRIVER_ROOT=dirname(dirname(pathof(Octopus)))
@@ -132,7 +138,7 @@ for symbol in (:beam,:beam_ele,:beam_pro)
     api_result[String(symbol)]=Dict("n_global"=>b.n_global,"local_n"=>length(b.rep),
         "coordinate_sha256"=>[bytes2hex(sha256(reinterpret(UInt8,a))) for a in arrays],
         "sample_indices"=>unique(round.(Int,range(1,length(first(arrays));length=min(64,length(first(arrays)))))),
-        "reference"=>repr(b.reference),"params"=>repr(b.params))
+        "reference"=>repr(b.reference),"params"=>repr(Octopus._beam_scalars(b)))
     indices=api_result[String(symbol)]["sample_indices"]
     api_result[String(symbol)]["coordinate_sample"]=[a[indices] for a in arrays]
 end

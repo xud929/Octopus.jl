@@ -32,12 +32,13 @@ omitted; its default is zero.
 
 Since API migration stage 4 this is no field of [`Beam`](@ref) and no second
 record: a beam holds its [`ReferenceParticle`](@ref) (`beam.reference`) and its
-population (`beam.npart`), and the deprecated `beam.params` returns this type
-as a view derived from them in the beam's coordinate type `T` -- `T(x)` of the
-reference's `charge`, `mc2`, `E0` and `r0` and `T(npart)`, zeros but `npart`
-for a coordinate-only beam, exactly the values the stored record held -- with
-one warning per process naming `beam.reference` and `beam.npart`. The
-constructors stay for compatibility. Through a beam `r0` is never an input but
+population (`beam.npart`); the scale consumers read this type as a view
+derived from them in the beam's coordinate type `T` (`_beam_scalars`) --
+`T(x)` of the reference's `charge`, `mc2`, `E0` and `r0` and `T(npart)`, zeros
+but `npart` for a coordinate-only beam, exactly the values the stored record
+held. The property `beam.params` that returned it was removed in the API
+cleanup (owner decision 6, 2026-12-05) and is refused by name, naming
+`beam.reference` and `beam.npart`. The constructors stay. Through a beam `r0` is never an input but
 derived from the rest energy as `RE * ME0 / mc2` (R3 of
 `docs/design/machine_description_followups.md`, 2026-11-26: the value every
 script used to type), which the reference carries; a synthetic kick scale
@@ -632,8 +633,9 @@ The record is mutable so that the beam's reference can advance together with
 its coordinates' normalization at a completed boundary of an execution (stage
 6 of the migration); `rep`, `construction_reference`, `npart`, `npart_given`,
 `n_global` and `reference_spelling` are constant, and a bare
-`beam.reference = x` is refused by name. `beam.params`, the record's form before stage 4, is a deprecated
-view derived from these fields: a [`BeamParams`](@ref) in the coordinate type.
+`beam.reference = x` is refused by name. `beam.params`, the record's form before stage 4 and then a deprecated
+view derived from these fields, was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused
+by name: read `beam.reference` and `beam.npart`.
 Build a beam with `Beam(N, policy_or_backend, FloatT; ...)` (drawn), the
 no-count grid form, or `Beam(rep, backend; reference, npart)` over an
 existing representation.
@@ -705,16 +707,17 @@ function _transition_reference!(beam::Beam, ref::ReferenceParticle)
     return beam
 end
 
-# `beam.params` is the deprecated derived view (API migration stage 4, ruling
-# 12): one visible warning per process naming the replacements, silent in the
-# validators' scope (`_silence_deprecations`), and no property name, so
-# `hasproperty(beam, :params)` is false. Every other property is a field.
-Base.getproperty(beam::Beam, s::Symbol) = s === :params ? _beam_params_view(beam) : getfield(beam, s)
+# `beam.params`, the derived view deprecated in API migration stage 4 (ruling
+# 12), was removed in the API cleanup (owner decision 6, 2026-12-05): refused
+# by name with its replacements, and no property name, so
+# `hasproperty(beam, :params)` is false. Every other property is a field. The
+# scale consumers read the view through `_beam_scalars`.
+Base.getproperty(beam::Beam, s::Symbol) = s === :params ? _beam_params_removed() : getfield(beam, s)
 Base.propertynames(::Beam, private::Bool=false) = fieldnames(Beam)
-function _beam_params_view(beam::Beam)
-    _deprecated(:Beam_params)
-    return _beam_scalars(beam)
-end
+@noinline _beam_params_removed() = throw(ArgumentError(
+    "the `Beam` property `params` was removed in the API cleanup (owner decision 6, 2026-12-05); read " *
+    "beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only beam) and " *
+    "beam.npart (the population)"))
 # A bare assignment of the reference is refused by name: the reference changes
 # only together with the coordinates' normalization, through the executor's
 # transition (`_transition_reference!`, stage 6). The constant fields refuse
@@ -849,8 +852,7 @@ end
          coupling=zeros(4), R=nothing, C=nothing, mode=XY_MODEA,
          eta=zeros(4), zeta=zeros(4), optics=nothing, initial_offset=zeros(6),
          cutoff=5, rng=nothing, seed=nothing, rng_id=0,
-         reference=nothing, npart=N,    # or the flat charge, mc2 and E0, all three
-         sigma=nothing)    # deprecated: emit = sigma .^ 2 ./ beta
+         reference=nothing, npart=N)    # or the flat charge, mc2 and E0, all three
 
 Construct a beam of `N` macroparticles with randomized six-dimensional
 coordinates on the CPU threaded backend or the CUDA backend. The keywords fall
@@ -908,8 +910,8 @@ the macro-particle count, makes the force the population's fraction too weak
 with nothing else saying so. The rule reads `beam.reference_spelling`, so a
 flat beam keeps its warning although it now carries a reference. The
 consumers read the physical values in the coordinate type, `FloatT(x)` of the
-reference and of `npart`, exactly as before stage 4; `beam.params` (a
-deprecated view, [`BeamParams`](@ref)) returns them. Every form of the
+reference and of `npart`, exactly as before stage 4 (the removed property
+`beam.params` returned them; read `beam.reference` and `beam.npart`). Every form of the
 constructor takes `reference`, the bounded and grid forms included; it is a
 beam-parameter keyword, so it is documented here and not in
 [`beam_initialization_option_schema`](@ref), which enumerates the
@@ -962,7 +964,7 @@ Each entry must be a finite, nonnegative real number, as given and in
 name before the policy is activated or a stream is taken (API migration
 stage 3; until then a negative entry raised a `DomainError` after both, and
 `NaN` or `Inf` built non-finite coordinates in silence). Zero is a zero-size
-plane. With neither `emit` nor `sigma` the decoupled position sizes are 1;
+plane. Without `emit` the decoupled position sizes are 1;
 `emit = 1 ./ beta` builds the same beam to rounding, not bit for bit: the scale
 `sqrt(beta * emit)` misses 1 for 13.9 % of log-uniform betas in Float64, and in
 Float32 for 22.2 % when `1 ./ beta` is formed in Float64 (13.9 % when formed in
@@ -1017,17 +1019,13 @@ cross-backend claim.
 
 # Compatibility
 
-`sigma=(σx,σy,σz)`, the decoupled rms sizes `sqrt(β ε)`, is the
-deprecated spelling of the size (API migration stage 3). It builds exactly the
-beam it always built and warns once per process, naming its replacement
-`emit = sigma .^ 2 ./ beta` (with `optics = o`, `./ o.twiss.beta`), which
-builds the same beam to rounding; giving it beside `emit` is refused by name
-(until the 2026-10-18 audit, F-185, `emit` silently won).
-A legacy two-component `alpha=(αx,αy)` is accepted
-temporarily and interpreted as `(αx,αy,0)`. `beam.params` is a deprecated view
-([`BeamParams`](@ref)) of the reference and the population in the coordinate
-type (API migration stage 4), warned once per process; `seed` is the
-deprecated spelling named under the policy.
+Removed in the API cleanup (owner decision 6, 2026-12-05) and refused by name
+before anything is drawn, claimed or activated: `sigma=(σx,σy,σz)`, the
+decoupled rms sizes `sqrt(β ε)` (deprecated since API migration stage 3; give
+`emit = sigma .^ 2 ./ beta`, with `optics = o` `./ o.twiss.beta`, the same beam
+to rounding), a two-component `alpha=(αx,αy)` (give `(αx, αy, 0)`, what it
+read), and the property `beam.params` (read `beam.reference` and
+`beam.npart`). `seed` is the deprecated spelling named under the policy.
 """
 function Beam(N::Integer, policy::AbstractExecutionPolicy, FloatT::Type{RT}=Float64; kwargs...) where {RT<:Real}
     # Checked here as well as in the backend-tag method below, so the refusal
@@ -1160,6 +1158,11 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
               initial_offset=zeros(RT, 6),
               execution_policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
               kwargs...) where {BTAG<:AbstractExecutionBackend,RT<:Real}
+    # The removed spellings (the API cleanup, owner decision 6, 2026-12-05) are
+    # refused by name first, before any keyword is read, anything is drawn or
+    # claimed, or the policy is activated.
+    sigma === nothing || _beam_sigma_removed()
+    _refuse_two_component_alpha(alpha)
 	_require_sampling_float(RT)
     # The optics keywords arrive as `nothing` when not given (2026-11-21
     # neighbour audit U1-2: value defaults could not tell an explicit
@@ -1191,7 +1194,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
     mode = something(mode, XY_MODEA)
 	if distribution === :uniform || distribution === :grid
         return _bounded_beam(N, BTAG, RT; distribution, lower, upper, grid_size, grid_step,
-            beta, alpha, sigma, emit, zeta, eta, coupling, R, C, mode, cutoff,
+            beta, alpha, emit, zeta, eta, coupling, R, C, mode, cutoff,
             rng, seed, rng_id, initial_offset, execution_policy, kwargs...)
     end
     distribution === :gaussian || throw(ArgumentError(
@@ -1207,17 +1210,13 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	# audit F-187/U27-3: a construction refused for `beta=(1.0, 2.0)` had
 	# consumed a stream and shifted every later auto-assigned consumer).
 	β = _tuple_typed(beta, 3, RT; keyword=:beta)
-	α = _beam_alpha(alpha, RT)
-	normalization = _beam_normalization(sigma, emit, RT)
+	α = _tuple_typed(alpha, 3, RT; keyword=:alpha)
+	normalization = _beam_normalization(emit, RT)
 	r = _beam_coupling_coefficients(coupling, R, C, RT)
 	η = _tuple_typed(eta, 4, RT; keyword=:eta)
 	ζ = _tuple_typed(zeta, 4, RT; keyword=:zeta)
 	offset = _tuple_typed(initial_offset, 6, RT; keyword=:initial_offset)
 	_check_beam_sampling(cutoff, seed, rng_id)
-	# The deprecated size spelling warns once per process, after every keyword
-	# has been validated (a refused call prints the refusal alone) and before
-	# any effect (API migration stage 3).
-	normalization[1] === :sigma && _deprecated(:Beam_sigma)
     shard = _prepare_beam_initialization(execution_policy, Int(N))
 	# The counter path draws, standardizes and normalizes on the HOST for either
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
@@ -1231,7 +1230,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	if normalization[1] === :emit
 		_normalize_emit!(rep, β, α, normalization[2])
 	else
-		_normalize_sigma!(rep, β, α, normalization[2])    # :sigma, or :unit's (1, 1, 1)
+		_normalize_sigma!(rep, β, α, normalization[2])    # :unit's (1, 1, 1)
 	end
 	rep = _rep_on_backend(BTAG, rep)
 	_apply_initial_maps!(rep, BTAG, RT;
@@ -1324,19 +1323,18 @@ function _beam_box_bounds(lower, upper, ::Type{T}) where {T}
     return lo, hi
 end
 
-function _check_bounded_beam_optics(; beta, alpha, sigma, emit, zeta, eta,
+function _check_bounded_beam_optics(; beta, alpha, emit, zeta, eta,
                                    coupling, R, C, mode, cutoff, initial_offset)
     # Compare requests BEFORE FloatT conversion: rounding an inactive value to
     # its default is still silently ignoring the requested configuration.
     for (key, value, n, neutral) in ((:beta, beta, 3, 1), (:alpha, alpha, 3, 0),
             (:zeta, zeta, 4, 0), (:eta, eta, 4, 0), (:coupling, coupling, 4, 0),
             (:initial_offset, initial_offset, 6, 0))
-        valid_shape = (value isa Tuple || value isa AbstractVector) &&
-            (length(value) == n || (key === :alpha && length(value) == 2))
+        valid_shape = (value isa Tuple || value isa AbstractVector) && length(value) == n
         valid_shape && all(x -> x == neutral, value) || throw(ArgumentError(
             "Beam $(key) is Gaussian-only; bounded distributions require its neutral default"))
     end
-    for (key, value) in pairs((; sigma, emit, R, C))
+    for (key, value) in pairs((; emit, R, C))
         value === nothing || throw(ArgumentError("Beam $(key) is Gaussian-only"))
     end
     mode === XY_MODEA || throw(ArgumentError("Beam mode is Gaussian-only; bounded distributions require XY_MODEA"))
@@ -1426,7 +1424,7 @@ function _uniform_box_rep(::Type{T}, n, lo, hi; rng, seed, rng_id) where {T}
 end
 
 function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
-        grid_size, grid_step, beta, alpha, sigma, emit, zeta, eta, coupling,
+        grid_size, grid_step, beta, alpha, emit, zeta, eta, coupling,
         R, C, mode, cutoff, rng, seed, rng_id, initial_offset, execution_policy,
         kwargs...) where {BTAG<:AbstractExecutionBackend,T}
     T in (Float32, Float64) || throw(ArgumentError("Beam bounded distributions require Float32 or Float64"))
@@ -1434,7 +1432,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         "Beam distribution=:grid derives its count; omit the positional particle count"))
     distribution === :uniform && N === nothing && throw(ArgumentError(
         "Beam distribution=:uniform requires a positional particle count"))
-    _check_bounded_beam_optics(; beta, alpha, sigma, emit, zeta, eta, coupling,
+    _check_bounded_beam_optics(; beta, alpha, emit, zeta, eta, coupling,
         R, C, mode, cutoff, initial_offset)
     lo, hi = _beam_box_bounds(lower, upper, T)
     if distribution === :uniform
@@ -1483,33 +1481,35 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
     return beam
 end
 
-function _beam_alpha(alpha, ::Type{T}) where {T}
-	if length(alpha) == 2
-		Base.depwarn("two-component Beam alpha is deprecated; pass (alpha_x, alpha_y, alpha_z)", :Beam)
-		return (T(alpha[1]), T(alpha[2]), zero(T))
-	end
-	return _tuple_typed(alpha, 3, T; keyword=:alpha)
+# The spellings removed in the API cleanup (owner decision 6, 2026-12-05),
+# refused by name with the replacement written out: the size `sigma`
+# (deprecated for `emit` since API migration stage 3) and a two-component
+# `alpha` (read as `(αx, αy, 0)` behind a silent `Base.depwarn`). Both are
+# called first in `_initialize_beam`, so the bounded forms refuse them too.
+@noinline _beam_sigma_removed() = throw(ArgumentError(
+    "the `Beam` keyword `sigma` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *
+    "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of " *
+    "the decoupled modes (see ?LinearOptics), which builds the beam sigma built to rounding"))
+function _refuse_two_component_alpha(alpha)
+	(alpha isa Tuple || alpha isa AbstractVector) && length(alpha) == 2 && throw(ArgumentError(
+		"a two-component `Beam` `alpha` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *
+		"the three components, alpha = (alpha_x, alpha_y, alpha_z): alpha_z = 0 is what the two-component form " *
+		"read; got alpha = $(repr(alpha))"))
+	return nothing
 end
 
 """
-The beam-size request as `(:emit, ε)`, `(:sigma, σ)` (the deprecated spelling,
-API migration stage 3) or `(:unit, (1, 1, 1))` (neither given: unit decoupled
-position sizes, built by `_normalize_sigma!` exactly as before): `sigma` and
-`emit` spell the same three numbers (`σ = sqrt(β ε)`), so both at once is a
-contradiction refused by name (2026-10-18 audit F-185/U27-1: `emit` won
-silently, so `sigma=1e-3` beside `emit=1e-8` built a 1e-4 beam). `emit` is
-checked by `_beam_emittance`; `sigma` keeps its legacy admission (D3-6).
+The beam-size request as `(:emit, ε)` or `(:unit, (1, 1, 1))` (no `emit`: unit
+decoupled position sizes, built by `_normalize_sigma!` exactly as before).
+`emit` is checked by `_beam_emittance`. The size `sigma`, its deprecated
+spelling since API migration stage 3, was removed in the API cleanup (owner
+decision 6, 2026-12-05) and is refused by name before this is reached
+(`_beam_sigma_removed`), so the old "sigma or emit, not both" refusal
+(2026-10-18 audit F-185/U27-1) has nothing left to refuse.
 """
-function _beam_normalization(sigma, emit, ::Type{T}) where {T}
-	if sigma !== nothing && emit !== nothing
-		throw(ArgumentError(
-			"Beam accepts sigma or emit, not both: sigma=$(sigma) and emit=$(emit) were given " *
-			"together. sigma=(σx, σy, σz) sets the rms sizes directly, emit=(εx, εy, εz) sets " *
-			"them as sqrt(β ε); drop one."))
-	end
+function _beam_normalization(emit, ::Type{T}) where {T}
 	emit === nothing || return (:emit, _beam_emittance(emit, T))
-	sigma === nothing && return (:unit, ntuple(_ -> one(T), 3))
-	return (:sigma, _tuple_typed(sigma, 3, T; keyword=:sigma))
+	return (:unit, ntuple(_ -> one(T), 3))
 end
 
 """

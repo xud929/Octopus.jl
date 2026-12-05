@@ -2574,15 +2574,15 @@ end
     # --- Beam: optics form == flat form bit for bit under one seed; refusals before any draw --------------
     for (opt, flatkw) in ((od, (; beta=β, alpha=α, coupling=R, eta=η, zeta=ζ)), (LinearOptics(t2), (; beta=β, alpha=α, coupling=R, mode=XY_MODEB)))
         bo = Beam(300, CPUThreadsBackend, Float64; optics=opt, emit=(1e-4, 1e-5, 0.01) .^ 2 ./ opt.twiss.beta, rng_id=1023)
-        bf = Beam(300, CPUThreadsBackend, Float64; sigma=(1e-4, 1e-5, 0.01), rng_id=1023, flatkw...)  # sigma kept: beta arrives through a keyword splat, no expression form on the call (API migration stage 7 table)
+        bf = Beam(300, CPUThreadsBackend, Float64; emit=(1e-4, 1e-5, 0.01) .^ 2 ./ flatkw.beta, rng_id=1023, flatkw...)
         @test all(getproperty(bo.rep, f) == getproperty(bf.rep, f) for f in (:x, :px, :y, :py, :z, :pz))
     end
     next_before = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
     for kw in ((; beta=(2.0, 2.0, 2.0)), (; alpha=(0.1, 0.0, 0.0)), (; coupling=(0.1, 0.0, 0.0, 0.0)), (; R=(0.0, 0.0, 0.0, 0.0)),
                (; C=(0.0, 0.0, 0.0, 0.0)), (; mode=XY_MODEB), (; eta=(0.1, 0.0, 0.0, 0.0)), (; zeta=(0.1, 0.0, 0.0, 0.0)))
-        @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), kw...)  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+        @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), emit=(1e-8, 1e-10, 1e-4), kw...)
     end
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=(β, α), sigma=(1e-4, 1e-5, 0.01))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=(β, α), emit=(1e-8, 1e-10, 1e-4))
     @test_throws ArgumentError Beam(10, CPUThreadsBackend; distribution=:uniform, lower=ntuple(_ -> -1.0, 6), upper=ntuple(_ -> 1.0, 6), optics=LinearOptics(t1))
     @test Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1) == next_before + 1                            # one id taken by the probe itself, none by the refusals
     # --- D8 -> D14: XY_UNDEF retired 2026-11-21; zero coefficients in form 1 are the identity (form 2: the plane exchange)
@@ -2648,9 +2648,9 @@ end
     @test_throws ArgumentError compile_runtime(Linear6DSpec(; beta1=β, dmu=(0.1, 0.2, 0.3), particle_tunes=(nux=0.1,),
                                                             R1=(1.5, 0.0, 0.0, 1.0)))                      # det C >= 1, by name
     # --- audit U1-2 (2026-11-21): an explicit default-valued flat keyword beside optics is still two forms -
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), beta=(1.0, 1.0, 1.0))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), mode=XY_MODEA)  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
-    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), sigma=(1e-4, 1e-5, 0.01), coupling=(0.0, 0.0, 0.0, 0.0))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), emit=(1e-8, 1e-10, 1e-4), beta=(1.0, 1.0, 1.0))
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), emit=(1e-8, 1e-10, 1e-4), mode=XY_MODEA)
+    @test_throws ArgumentError Beam(10, CPUThreadsBackend; optics=LinearOptics(t1), emit=(1e-8, 1e-10, 1e-4), coupling=(0.0, 0.0, 0.0, 0.0))
     # --- metadata: the help of every consumer names the object form ------------------------------------
     for kind in (:linear6d, :chromaticity_kick, :lumped_radiation, :thin_strong_beam)
         io = IOBuffer(); element_help(io, kind)
@@ -9192,7 +9192,7 @@ end
             damping_turns=(10.0, 20.0, 30.0),
             beta=(0.7, 0.9, 1.1),
             alpha=(0.2, -0.1, 0.05),
-            sigma=(1.2e-3, 0.8e-3, 2.0e-3),  # sigma kept: the keywords are splatted, beta unknown to the table (API migration stage 7 table)
+            emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
             zeta=(0.01, -0.02, 0.03, -0.04),
             eta=(0.05, -0.06, 0.07, -0.08),
             R=(0.01, 0.02, -0.015, 0.005),
@@ -9248,9 +9248,9 @@ end
     @test_throws ArgumentError compile_runtime(
         LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), beta=(1.0, 0.0, 1.0)))
     @test_throws ArgumentError compile_runtime(
-        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, -1.0, 1.0)))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), emit=(1.0, -1.0, 1.0)))
     @test_throws ArgumentError compile_runtime(
-        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), sigma=(1.0, Inf, 1.0)))  # sigma kept: a refusal probe, the call throws before the size is read (API migration stage 7 table)
+        LumpedRadSpec(damping_turns=(10.0, 20.0, 30.0), emit=(1.0, Inf, 1.0)))
 end
 
 function covariance_xpxypy(A, B, Q)
@@ -15376,7 +15376,7 @@ end
     # (g) The strong-strong twin refuses a mismatched magnet by name, per line,
     # and tracks the typed line.
     mkb(T, id) = Beam(64, cpu, T; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-                      sigma=(1.0e-4, 1.0e-5, 1.0e-2), cutoff=5.0, charge=-1.0, mc2=EMASS_EV,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                      emit=(1.0e-4, 1.0e-5, 1.0e-2) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, charge=-1.0, mc2=EMASS_EV,
                       E0=10.0e9, npart=1.7e11, rng_id=id)
     err_ss = attempt(() -> execute!(StrongStrongTask((StrongStrongCollision(:ip), DriftSpec(L=1.0)),
                                                      (StrongStrongCollision(:ip), DriftSpec{Float32}(L=1.0))),
@@ -19149,7 +19149,9 @@ end
     mk(; kw...) = Beam(2000, CPUThreadsBackend; beta=(1.0, 1.0, 1.0), rng_id=rid, kw...)
     err, msg = refusal(() -> mk(sigma=(1.0e-3, 1.0e-3, 1.0e-3), emit=(1.0e-8, 1.0e-8, 1.0e-8)))
     @test err isa ArgumentError
-    @test occursin("sigma", msg) && occursin("emit", msg) && occursin("not both", msg)
+    # Since the API cleanup (owner decision 6, 2026-12-05) the keyword `sigma` is refused by name whatever
+    # stands beside it, so the pair's "not both" refusal became the removal's.
+    @test occursin("the `Beam` keyword `sigma` was removed in the API cleanup", msg) && occursin("emit = sigma .^ 2 ./ beta", msg)
     # The policy entry point forwards the keywords and refuses the same way.
     @test_throws ArgumentError Beam(16, CPUThreadsExecutionPolicy();
                                     sigma=(1.0e-3, 1.0e-3, 1.0e-3), emit=(1.0e-8, 1.0e-8, 1.0e-8))
@@ -19157,7 +19159,7 @@ end
     # standardized to unit rms before scaling, so this is a rounding-level
     # statement (1e-12 relative), not a sampling one; on da40d39 the first
     # line read 1e-4 when `emit` was given beside it.
-    @test beam_statistics(mk(sigma=(1.0e-3, 1.0e-3, 1.0e-3))).rms[1] ≈ 1.0e-3 rtol=1.0e-12
+    @test beam_statistics(mk(emit=(1.0e-3, 1.0e-3, 1.0e-3) .^ 2)).rms[1] ≈ 1.0e-3 rtol=1.0e-12
     @test beam_statistics(mk(emit=(1.0e-8, 1.0e-8, 1.0e-8))).rms[1] ≈ 1.0e-4 rtol=1.0e-12
     # The coupling coefficients: `coupling`, `R` and `C` name the same four
     # numbers. Two of them together are refused; each alone builds the same
@@ -20286,7 +20288,7 @@ end
         mkip(; kw...) = StrongStrongCollision(:md6; poisson_solver=GaussianPoissonSolver(; kw...))
         task(ip=mkip()) = StrongStrongTask((DriftSpec(L=0.1), ip), (DriftSpec(L=0.1), ip); policy=cpu)
         good(id; kw...) = Beam(64, cpu; rng_id=id, beta=(0.5, 0.5, 10.0), alpha=(0.0, 0.0, 0.0),
-                               sigma=(1.0e-4, 1.0e-4, 1.0e-2), cutoff=5.0, kw...)  # sigma kept: the keywords are splatted, beta unknown to the table (API migration stage 7 table)
+                               emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2 ./ (0.5, 0.5, 10.0), cutoff=5.0, kw...)
         e_ref = ReferenceParticle(:electron; E0=10.0e9)
         b1 = good(rid; reference=e_ref, npart=1.7e11)
         b2 = good(rid2; reference=ref, npart=0.7e11)
@@ -40042,7 +40044,7 @@ end
         mkf32() = begin
             set_global_rng!(seed=4242, method=:philox)
             Beam(20_000, Octopus.CPUThreadsBackend, Float32; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         end
         solver = GaussianPoissonSolver(; slicing=LongitudinalSlicing(
@@ -40074,10 +40076,10 @@ end
         mkpair() = begin
             set_global_rng!(seed=4242, method=:philox)
             e2 = Beam(4000, Octopus.CPUThreadsBackend, Float32; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             p2 = Beam(4000, Octopus.CPUThreadsBackend, Float32; beta=(0.8, 0.072, 90.9),
-                alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
                 rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (Octopus._strong_strong_contract_beam(e2, Octopus.CUDABackend),
              Octopus._strong_strong_contract_beam(p2, Octopus.CUDABackend))
@@ -40170,10 +40172,10 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
     mkbn(::Type{T}) where {T} = begin
         set_global_rng!(seed=4242, method=:philox)
         e = Beam(8000, Octopus.CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
-            alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
         p = Beam(8000, Octopus.CPUThreadsBackend, T; beta=(0.8, 0.072, 90.9),
-            alpha=(0.0, 0.0, 0.0), sigma=(95.0e-6, 8.5e-6, 6.0e-2), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
@@ -40581,7 +40583,7 @@ end
         for T in (Float64, Float32)
             set_global_rng!(seed=4242, method=:philox)
             e = Beam(50_000, Octopus.CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
-                alpha=(0.0, 0.0, 0.0), sigma=(106.0e-6, 9.5e-6, 7.0e-3), cutoff=5.0,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
                 rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
             eg = Octopus._strong_strong_contract_beam(e, Octopus.CUDABackend)
             for method in (:normal_quantile, :equal_area, :equal_width,
@@ -40611,7 +40613,7 @@ end
         # rounding).
         mk32(rng_id, charge, mc2, E0, betas, sigmas, npart) = begin
             Beam(20_000, Octopus.CPUThreadsBackend, Float32; beta=betas,
-                alpha=(0.0, 0.0, 0.0), sigma=sigmas, cutoff=5.0, rng_id=rng_id,  # sigma kept: the emit round trip misses by up to 1 ulp (per plane in the table) (API migration stage 7 table)
+                alpha=(0.0, 0.0, 0.0), emit=sigmas .^ 2 ./ betas, cutoff=5.0, rng_id=rng_id,
                 charge=charge, mc2=mc2, E0=E0, npart=npart)
         end
         basepair() = begin

@@ -65,10 +65,10 @@ pro = (charge = 1.0, mass = PMASS_EV, energy = 275.0e9, n_particle = 0.6881e11, 
 ele_ip = LinearOptics(; beta = (ele.beta_star..., ele.sigma[3] / ele.sigd))
 pro_ip = LinearOptics(; beta = (pro.beta_star..., pro.sigma[3] / pro.sigd))
 
-beam_ele = Beam(NE, policy, Float64; optics = ele_ip, sigma = ele.sigma, cutoff = ele.cutoff,  # sigma kept: unvalued by the table (API migration stage 7 table)
+beam_ele = Beam(NE, policy, Float64; optics = ele_ip, emit = ele.sigma .^ 2 ./ ele_ip.twiss.beta, cutoff = ele.cutoff,
     rng_id = 1, charge = ele.charge, mc2 = ele.mass, E0 = ele.energy,
     npart = ele.n_particle)
-beam_pro = Beam(NP, policy, Float64; optics = pro_ip, sigma = pro.sigma, cutoff = pro.cutoff,  # sigma kept: unvalued by the table (API migration stage 7 table)
+beam_pro = Beam(NP, policy, Float64; optics = pro_ip, emit = pro.sigma .^ 2 ./ pro_ip.twiss.beta, cutoff = pro.cutoff,
     rng_id = 2, charge = pro.charge, mc2 = pro.mass, E0 = pro.energy,
     npart = pro.n_particle)
 
@@ -86,7 +86,7 @@ end
 ele_one_turn = Linear6DSpec{Float64}(ele_ip, ele_ip; dmu = 2pi .* ele.tune)
 pro_one_turn = Linear6DSpec{Float64}(pro_ip, pro_ip; dmu = 2pi .* pro.tune)
 ele_rad = LumpedRadSpec{Float64}(; damping_turns = ele.damping_turns, optics = ele_ip,
-    sigma = ele.sigma, is_damping = true, is_excitation = true, rng_id = 3)  # sigma kept: unvalued by the table (API migration stage 7 table)
+    emit = ele.sigma .^ 2 ./ ele_ip.twiss.beta, is_damping = true, is_excitation = true, rng_id = 3)
 ip = StrongStrongCollision(:ip; poisson_solver = solver)
 
 le = Any[]; lp = Any[]

@@ -4,18 +4,21 @@
 # `Beam(N, policy; optics = o, emit = eps)` and the radiation element's is
 # `LumpedRadSpec(; damping_turns, optics = o, emit = eps)`: `emit` holds the geometric rms
 # emittances of the three decoupled modes of the `LinearOptics` point, in its mode order, and
-# the decoupled position variance of mode i is `beta[i] * emit[i]`. `sigma` is the deprecated
-# spelling of both: it keeps its legacy path and arithmetic, warns once per process, and is
-# refused beside `emit`. The radiation element stores `emit` and derives its excitation
-# amplitudes at compile; an omitted `is_excitation` follows the emittance. One table holds
-# every deprecated spelling of the campaign, and the testset "every deprecated spelling of the
-# campaign warns once ..." here is its one tripwire.
+# the decoupled position variance of mode i is `beta[i] * emit[i]`. `sigma`, the deprecated
+# spelling of both since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
+# and is refused by name; a radiation spec an older tree or snapshot STORED with `sigma` still
+# compiles exactly as before and is refused beside `emit`. The radiation element stores `emit`
+# and derives its excitation amplitudes at compile; an omitted `is_excitation` follows the
+# emittance. One table holds every deprecated spelling of the campaign, and the testset "every
+# deprecated spelling of the campaign warns once ..." here is its one tripwire.
 # Every helper carries the `_ei_` prefix.
 
 # Pins computed on the unchanged source (ae2c764, Julia 1.12.4) by
 # result/api_migration_2026_12_01/stage3/head_pins.jl: the compiled fields (`_ei_fields`) of legacy
 # radiation spellings on the explicit streams `_EI_ID0 + k`. A legacy spelling must keep compiling
-# exactly these. They hold in any process: the compile forms them from the stored numbers with no
+# exactly these; since the API cleanup removed the keyword `sigma` (owner decision 6), the `sigma`
+# labels are the specs that keyword stored, built in its stored form (`_ei_stored_sigma`), the form an
+# older tree's spec or snapshot holds. They hold in any process: the compile forms them from the stored numbers with no
 # reduction (measured identical under `--check-bounds=yes` and without it). The beams are pinned
 # differently, against their own standardized draw (`_ei_expected_beam`): the draw's standardizing
 # sums are `@simd` reductions, which a process without `--check-bounds=yes` vectorizes (reassociating
@@ -83,8 +86,8 @@ const _EI_RAD_FLAT = (damping_turns=(10.0, 20.0, 30.0), beta=(0.7, 0.9, 1.1), al
 function _ei_head_beam(label)
     T = endswith(label, "f32") ? Float32 : Float64
     return _ei_with_rng() do
-        label in ("sigma_f64", "sigma_f32") ?
-            Beam(1000, CPUThreadsBackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, sigma=_EI_SIGMA,
+        label in ("emit_sigma_f64", "emit_sigma_f32") ?
+            Beam(1000, CPUThreadsBackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, emit=_EI_SIGMA .^ 2 ./ _EI_BETA,
                  rng_id=_EI_ID0 + (T === Float64 ? 1 : 2)) :
         label in ("default_f64", "default_f32") ?
             Beam(1000, CPUThreadsBackend, T; beta=(2.0, 3.0, 5.0), alpha=(0.1, 0.2, 0.0),
@@ -95,12 +98,14 @@ function _ei_head_beam(label)
 end
 # The beam `_ei_head_beam(label)` builds, recomputed from its own standardized draw by the normalization
 # of ae2c764's `_normalize_sigma!` -- per plane px = (s / beta) * (px - alpha * x), then x = s * x, in the
-# coordinate type -- with s = 1 for no size keyword, the given sigma, or sqrt(beta * emit) formed in T
-# (`_normalize_emit!`). None of these fixtures has an initial map or an offset. Process-independent: both
+# coordinate type -- with s = 1 for no size keyword or sqrt(beta * emit) formed in T (`_normalize_emit!`);
+# the `emit_sigma` labels are the former `sigma` fixtures (`emit = _EI_SIGMA .^ 2 ./ _EI_BETA` since the
+# API cleanup removed the keyword), whose s is the old size to rounding. None of these fixtures has an initial map or an offset. Process-independent: both
 # sides take the same draw.
 function _ei_expected_beam(label)
     T = endswith(label, "f32") ? Float32 : Float64
-    id, beta, alpha, s = label in ("sigma_f64", "sigma_f32") ? (_EI_ID0 + (T === Float64 ? 1 : 2), _EI_BETA, _EI_ALPHA, map(T, _EI_SIGMA)) :
+    id, beta, alpha, s = label in ("emit_sigma_f64", "emit_sigma_f32") ?
+        (_EI_ID0 + (T === Float64 ? 1 : 2), _EI_BETA, _EI_ALPHA, map((b, e) -> sqrt(T(b) * T(e)), _EI_BETA, _EI_SIGMA .^ 2 ./ _EI_BETA)) :
         label in ("default_f64", "default_f32") ? (_EI_ID0 + (T === Float64 ? 3 : 4), (2.0, 3.0, 5.0), (0.1, 0.2, 0.0), (one(T), one(T), one(T))) :
         label == "emit_f32" ? (_EI_ID0 + 7, _EI_BETA, (0.0, 0.0, 0.0), map((b, e) -> sqrt(T(b) * T(e)), _EI_BETA, _EI_EMIT)) :
         error("no recomputed beam $(label)")
@@ -116,16 +121,26 @@ end
 function _ei_head_radiation(label)
     id = _EI_ID0 + Dict("rad_sigma_f64" => 11, "rad_sigma_f32" => 12, "rad_default" => 13, "rad_optics2_sigma" => 14,
                         "rad_zero_sigma" => 15, "rad_sentinel" => 16, "rad_diffusion_sigma" => 17)[label]
-    label == "rad_sigma_f64" && return LumpedRadSpec{Float64}(; _EI_RAD_FLAT..., sigma=(1.2e-3, 0.8e-3, 2.0e-3), rng_id=id)
-    label == "rad_sigma_f32" && return LumpedRadSpec{Float32}(; _EI_RAD_FLAT..., sigma=(1.2e-3, 0.8e-3, 2.0e-3), rng_id=id)
+    label == "rad_sigma_f64" && return _ei_stored_sigma(LumpedRadSpec{Float64}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
+    label == "rad_sigma_f32" && return _ei_stored_sigma(LumpedRadSpec{Float32}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
     label == "rad_default" && return LumpedRadSpec(; damping_turns=(1000.0, 1000.0, 500.0), rng_id=id)
-    label == "rad_optics2_sigma" && return LumpedRadSpec(; damping_turns=(4000.0, 5000.0, 2000.0), optics=_ei_point(2),
-                                                           sigma=_EI_SIGMA, rng_id=id)
-    label == "rad_zero_sigma" && return LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0),
-                                                        sigma=(0.0, 0.0, 0.0), rng_id=id)
-    label == "rad_sentinel" && return LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), sigma=(-1.0, -1.0, -1.0), rng_id=id)
-    return LumpedRadSpec(; damping_turns=(100.0, 200.0, 50.0), beta=(1.0, 2.0, 3.0), alpha=(0.1, 0.2, 0.0),
-                         sigma=(1.0e-3, 2.0e-3, 3.0e-3), tracking_method=Diffusion6DMap(), rng_id=id)
+    label == "rad_optics2_sigma" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(4000.0, 5000.0, 2000.0),
+                                                                           optics=_ei_point(2), rng_id=id), _EI_SIGMA)
+    label == "rad_zero_sigma" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0),
+                                                                        rng_id=id), (0.0, 0.0, 0.0))
+    label == "rad_sentinel" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), rng_id=id), (-1.0, -1.0, -1.0))
+    return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 200.0, 50.0), beta=(1.0, 2.0, 3.0), alpha=(0.1, 0.2, 0.0),
+                                          tracking_method=Diffusion6DMap(), rng_id=id), (1.0e-3, 2.0e-3, 3.0e-3))
+end
+# A radiation spec as a tree before the API cleanup stored it through the removed keyword `sigma`: the
+# friendly spec's parameters with its emittance, if any, replaced by the size `s` in the spec's numeric type,
+# the dictionary that constructor stored (`_fixed_tuple(sigma, 3, T)` in place of `emit`), held raw as an
+# older tree's spec or snapshot table holds it.
+function _ei_stored_sigma(spec, s)
+    p = copy(Octopus.params(spec))
+    delete!(p, :emit)
+    p[:sigma] = map(Octopus.numeric_type(spec), s)
+    return ElementSpec{:lumped_radiation}(p)
 end
 
 # The coordinates as a 6 x n Float64 matrix, and their population second moments about the
@@ -267,9 +282,9 @@ end
 @testset "Emittance interface: the unit default and the emit path build the unchanged source's beams, in silence" begin
     # Neither size keyword: unit decoupled position sizes, `_normalize_sigma!` with (1, 1, 1), bit for bit
     # ae2c764's normalization of the beam's own draw (`_ei_expected_beam`; the trees are compared by the
-    # stage-0 instrument, exact), typed and untyped, and no warning (nobody spelled sigma). The emit path
-    # keeps its arithmetic too.
-    for label in ("default_f64", "default_f32", "emit_f32")
+    # stage-0 instrument, exact), typed and untyped, and no warning. The emit path keeps its arithmetic too,
+    # the former sigma fixtures included (`emit_sigma_*`, moved to emit by the API cleanup).
+    for label in ("default_f64", "default_f32", "emit_f32", "emit_sigma_f64", "emit_sigma_f32")
         @testset let label = label
             logs, b = Test.collect_test_logs(() -> _ei_head_beam(label))
             @test map(Array, coordinate_arrays(b)) == _ei_expected_beam(label)
@@ -288,36 +303,89 @@ end
     end
 end
 
-@testset "Emittance interface: Beam sigma is the deprecated spelling, builds the unchanged source's beam and warns once" begin
-    # Deprecate and keep (D3-6): `sigma` keeps its path and arithmetic bit for bit, warns once per process
-    # naming `emit = sigma .^ 2 ./ beta`, is silent inside the validators' scope, and a refused call prints
-    # the refusal and nothing else. Unfixed (ae2c764) it warned nothing.
-    logs, _ = Test.collect_test_logs(() -> (_ei_head_beam("sigma_f64"); _ei_head_beam("sigma_f32")))
-    dep = _ei_deprecations(logs)
-    @test length(dep) == 1                                                # two builds, one warning
-    @test length(dep) == 1 && occursin("`Beam` keyword `sigma`", string(dep[1].message)) &&
-          occursin("emit = sigma .^ 2 ./ beta", string(dep[1].message))
-    for label in ("sigma_f64", "sigma_f32")
-        @testset let label = label
-            quiet, b = Test.collect_test_logs(() -> Octopus._silence_deprecations(() -> _ei_head_beam(label)))
-            @test map(Array, coordinate_arrays(b)) == _ei_expected_beam(label)
-            @test isempty(_ei_deprecations(quiet))
+@testset "Emittance interface: the Beam and LumpedRadSpec keyword sigma is refused by name with emit written out, before any stream, claim or policy effect, and in silence" begin
+    # The API cleanup (owner decision 6, 2026-12-05, docs/history/owner_decisions_2026_12_05.md): the size
+    # `sigma`, deprecated for `emit` since API migration stage 3, is removed from both constructors and refused
+    # by name, the replacement `emit = sigma .^ 2 ./ beta` written out; nothing is built and nothing warns
+    # before the refusal. Unfixed (45cd7cf) both built with a once-per-process deprecation warning.
+    stamp = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+    policy = _EICountingPolicy(Ref(0))
+    box = (; lower=ntuple(_ -> -1.0, 6), upper=ntuple(_ -> 1.0, 6))
+    beam_calls = ("untyped" => () -> Beam(16, CPUThreadsBackend; beta=_EI_BETA, sigma=_EI_SIGMA),
+                  "Float32" => () -> Beam(16, CPUThreadsBackend, Float32; beta=_EI_BETA, sigma=_EI_SIGMA),
+                  "policy" => () -> Beam(16, policy; beta=_EI_BETA, alpha=_EI_ALPHA, sigma=_EI_SIGMA),
+                  "optics" => () -> Beam(16, CPUThreadsBackend; optics=_ei_point(2), sigma=_EI_SIGMA),
+                  "beside emit" => () -> Beam(16, policy; sigma=_EI_SIGMA, emit=_EI_EMIT),
+                  "unit default" => () -> Beam(16, policy; sigma=(1.0, 1.0, 1.0)),
+                  "uniform" => () -> Beam(16, policy; sigma=_EI_SIGMA, distribution=:uniform, box...),
+                  "grid" => () -> Beam(policy; sigma=_EI_SIGMA, grid_size=ntuple(_ -> 2, 6), box...))
+    rad = (; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0))
+    template = LumpedRadSpec(; rad..., emit=_EI_EMIT, name="EI_RM_TPL", rng_id=_EI_ID0 + 80)
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    rad_calls = ("untyped" => () -> LumpedRadSpec(; rad..., sigma=_EI_SIGMA),
+                 "Float32" => () -> LumpedRadSpec{Float32}(; rad..., sigma=_EI_SIGMA),
+                 "optics" => () -> LumpedRadSpec(; damping_turns=rad.damping_turns, optics=_ei_point(2), sigma=_EI_SIGMA),
+                 "sentinel" => () -> LumpedRadSpec(; rad..., sigma=(-1.0, -1.0, -1.0)),
+                 "beside emit" => () -> LumpedRadSpec(; rad..., emit=_EI_EMIT, sigma=_EI_SIGMA),
+                 "malformed" => () -> LumpedRadSpec(; rad..., sigma=(1.0e-4, 1.0e-5)),
+                 "explicit stream" => () -> LumpedRadSpec{Float64}(; rad..., sigma=_EI_SIGMA, rng_id=rid),
+                 "class form" => () -> LumpedRadSpec(template; name="EI_RM_CF", sigma=_EI_SIGMA))
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
+    for (who, calls) in (("Beam", beam_calls), ("LumpedRadSpec", rad_calls)), (label, f) in calls
+        @testset let spelling = "$(who) sigma, $(label)"
+            logs, msg = Test.collect_test_logs(() -> _ei_refusal(f))
+            @test startswith(msg, "ArgumentError: the `$(who)` keyword `sigma` was $(stamp)")
+            @test occursin("give emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta)", msg)
+            who == "LumpedRadSpec" && @test occursin("omit emit for damping only", msg)
+            @test isempty(logs)                                           # nothing warns before the refusal
         end
     end
-    # A refused call warns nothing: both sizes, a bad keyword beside sigma, a bounded distribution.
-    for f in (() -> Beam(16, CPUThreadsBackend; sigma=_EI_SIGMA, emit=_EI_EMIT),
-              () -> Beam(16, CPUThreadsBackend; sigma=_EI_SIGMA, beta=(1.0, 2.0)),
-              () -> Beam(16, CPUThreadsBackend; sigma=_EI_SIGMA, distribution=:uniform,
-                         lower=ntuple(_ -> -1.0, 6), upper=ntuple(_ -> 1.0, 6)))
-        logs, msg = Test.collect_test_logs(() -> _ei_refusal(f))
-        @test startswith(msg, "ArgumentError: Beam") && isempty(_ei_deprecations(logs))
+    @test Octopus.next_rng_id!() == would_be                              # no automatic stream taken
+    @test !Octopus._rng_id_held(rid)                                      # no explicit one claimed
+    @test policy.activations[] == 0                                       # the policy never activated
+    @test Octopus.params(template)[:emit] === _EI_EMIT                    # the class form's template untouched
+    # The moved fixture: the former `sigma` beams of the pins are `emit = _EI_SIGMA .^ 2 ./ _EI_BETA` now. Their
+    # decoupled scales sqrt(beta * emit), formed in T, are the old sizes to rounding: bit for bit in Float64,
+    # one ulp off in Float32's third plane (the move declared in the cleanup's record).
+    e = _EI_SIGMA .^ 2 ./ _EI_BETA
+    @test map((b, x) -> sqrt(b * x), _EI_BETA, e) === _EI_SIGMA
+    s32 = map((b, x) -> sqrt(Float32(b) * Float32(x)), _EI_BETA, e)
+    @test s32[1:2] === map(Float32, _EI_SIGMA[1:2]) && s32[3] === nextfloat(Float32(_EI_SIGMA[3]))
+end
+
+@testset "Emittance interface: a two-component Beam alpha is refused by name with the three-component form written out, on every distribution, before any effect" begin
+    # The API cleanup (owner decision 6, 2026-12-05): `alpha = (alpha_x, alpha_y)`, read as (alpha_x, alpha_y, 0)
+    # behind a silent Base.depwarn since before the API migration, is removed and refused by name. Unfixed
+    # (45cd7cf) the Gaussian form built with alpha_z = 0 and the bounded forms accepted a neutral (0, 0).
+    stamp = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+    policy = _EICountingPolicy(Ref(0))
+    box = (; lower=ntuple(_ -> -1.0, 6), upper=ntuple(_ -> 1.0, 6))
+    calls = ("Gaussian" => () -> Beam(16, policy; beta=_EI_BETA, alpha=(0.3, -0.2), emit=_EI_EMIT),
+             "Float32" => () -> Beam(16, CPUThreadsBackend, Float32; alpha=(0.3, -0.2)),
+             "neutral" => () -> Beam(16, policy; alpha=(0.0, 0.0)),
+             "vector" => () -> Beam(16, policy; alpha=[0.3, -0.2]),
+             "uniform" => () -> Beam(16, policy; alpha=(0.0, 0.0), distribution=:uniform, box...),
+             "grid" => () -> Beam(policy; alpha=(0.0, 0.0), grid_size=ntuple(_ -> 2, 6), box...))
+    would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
+    for (label, f) in calls
+        @testset let spelling = label
+            logs, msg = Test.collect_test_logs(() -> _ei_refusal(f))
+            @test startswith(msg, "ArgumentError: a two-component `Beam` `alpha` was $(stamp)")
+            @test occursin("give the three components, alpha = (alpha_x, alpha_y, alpha_z)", msg) &&
+                  occursin("alpha_z = 0 is what the two-component form read", msg)
+            @test isempty(logs)
+        end
     end
-    @test occursin("not both", _ei_refusal(() -> Beam(16, CPUThreadsBackend; sigma=_EI_SIGMA, emit=_EI_EMIT)))
+    @test Octopus.next_rng_id!() == would_be && policy.activations[] == 0
+    # Three components build; any other length is the generic shape refusal naming the keyword.
+    @test Beam(16, CPUThreadsBackend; alpha=(0.3, -0.2, 0.0)) isa Beam
+    @test startswith(_ei_refusal(() -> Beam(16, CPUThreadsBackend; alpha=(0.1, 0.2, 0.3, 0.4))),
+                     "ArgumentError: Beam keyword alpha expects 3 values, got 4")
 end
 
 @testset "Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement" begin
     # The spec stores the emittance, and the compile forms sigma = sqrt(beta * emit) in the element's type T
-    # before the unchanged `_radiation_excitation`. So emit and the legacy sigma = sqrt.(T.(beta) .* T.(emit)),
+    # before the unchanged `_radiation_excitation`. So emit and a stored sigma = sqrt.(T.(beta) .* T.(emit)),
     # formed in T, compile to one element (an identity of the code: a Float64 sqrt handed to a Float32
     # element is another rounding), and a beta override on an emit placement keeps the emittance where a
     # sigma placement keeps the size. Unfixed (ae2c764) emit was an unread keyword: no excitation at all.
@@ -327,8 +395,7 @@ end
             spec = LumpedRadSpec{T}(; _EI_RAD_FLAT..., emit=e)
             p = Octopus.params(spec)
             @test p[:emit] === map(T, e) && !haskey(p, :sigma) && !haskey(p, :is_excitation)
-            legacy = Octopus._silence_deprecations(() -> LumpedRadSpec{T}(; _EI_RAD_FLAT...,
-                                                       sigma=map((b, x) -> sqrt(T(b) * T(x)), _EI_RAD_FLAT.beta, e)))
+            legacy = _ei_stored_sigma(LumpedRadSpec{T}(; _EI_RAD_FLAT...), map((b, x) -> sqrt(T(b) * T(x)), _EI_RAD_FLAT.beta, e))
             op = compile_runtime(spec)
             @test _ei_physics(op) === _ei_physics(compile_runtime(legacy))
             @test op.is_excitation && all(!iszero, op.excitation)
@@ -345,8 +412,7 @@ end
     # of each plane, divided by the new beta, is the stored emit), the sigma placement keeps its size.
     beta2 = (4.0, 0.5, 9.0)
     e_spec = LumpedRadSpec(; _EI_RAD_FLAT..., emit=e, name="EI_RE")
-    s_spec = Octopus._silence_deprecations(() -> LumpedRadSpec(; _EI_RAD_FLAT..., name="EI_RS",
-                                                     sigma=map((b, x) -> sqrt(b * x), _EI_RAD_FLAT.beta, e)))
+    s_spec = _ei_stored_sigma(LumpedRadSpec(; _EI_RAD_FLAT..., name="EI_RS"), map((b, x) -> sqrt(b * x), _EI_RAD_FLAT.beta, e))
     ents = line_entries(BeamLine("EI_PLACE", e_spec, s_spec))
     ents[1].beta = beta2
     ents[2].beta = beta2
@@ -464,7 +530,7 @@ end
     bad = ((; damping_turns=(1.0, 2.0)) => "damping_turns", (; beta=(1.0, 2.0)) => "beta",
            (; alpha=(0.1, 0.2, 0.3, 0.4)) => "alpha", (; zeta=(0.0, 0.0, 0.0)) => "zeta",
            (; eta=(0.0, 0.0)) => "eta", (; R=(0.0, 0.0, 0.0, 0.0, 0.0)) => "R",
-           (; sigma=(1.0e-4, 1.0e-5)) => "sigma", (; emit=(1.0e-8, 1.0e-9)) => "emit")
+           (; emit=(1.0e-8, 1.0e-9)) => "emit")    # `sigma`'s row left with the keyword (the API cleanup)
     would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
     for (kw, name) in bad
         @testset let keyword = name
@@ -499,18 +565,19 @@ end
     @test Octopus.next_rng_id!() == would_be
 end
 
-@testset "Emittance interface: the legacy sigma route compiles the unchanged source's radiation elements, and old snapshots read as before" begin
+@testset "Emittance interface: a stored sigma compiles the unchanged source's radiation elements, and old snapshots read as before" begin
     # Pinned on ae2c764 (head_pins.jl): the legacy spellings -- flat and optics (form 2), untyped and Float32,
-    # the sentinel, zeros, positive sizes, Diffusion6DMap -- compile to the same fields, stream included.
+    # the sentinel, zeros, positive sizes, Diffusion6DMap -- compile to the same fields, stream included; since
+    # the API cleanup removed the keyword `sigma` they are built in the form it stored (`_ei_stored_sigma`).
     for (label, pin) in _EI_HEAD_RADIATION
         @testset let label = label
-            spec = Octopus._silence_deprecations(() -> _ei_head_radiation(label))
+            spec = _ei_head_radiation(label)
             @test _ei_fields(compile_runtime(spec)) === pin
         end
     end
     # The legacy refusals stand: a mixed-sign size, a non-finite one.
     for s in ((1.0, -1.0, 1.0), (1.0, Inf, 1.0))
-        spec = Octopus._silence_deprecations(() -> LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), sigma=s, rng_id=_EI_ID0 + 51))
+        spec = _ei_stored_sigma(LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), rng_id=_EI_ID0 + 51), s)
         msg = _ei_refusal(() -> compile_runtime(spec))
         @test occursin("sigma", msg) && !startswith(msg, "NOT AN") && msg != "ACCEPTED"
     end
@@ -527,19 +594,19 @@ end
     @test isempty(_ei_deprecations(logs))
 end
 
-@testset "Emittance interface: emit and the deprecated sigma are one exclusive pair on every route, and the class form replaces one with the other" begin
-    # Two spellings of one quantity are never two sources of truth: both at once are refused by name on the
-    # two friendly forms, at compile for the raw form, a placement override and a snapshot table; the class
-    # form, whose point is to replace the template's value, replaces the pair's other member instead.
-    # Unfixed (ae2c764) every route accepted both and read sigma alone, and `emit` was no override key.
+@testset "Emittance interface: emit and a stored sigma are one exclusive pair on every route, and the class form replaces the stored sigma with emit" begin
+    # Two spellings of one quantity are never two sources of truth: both at once are refused by name at
+    # compile for the raw form, a placement override and a snapshot table (the friendly forms refuse the
+    # keyword `sigma` itself since the API cleanup, owner decision 6); the class form, whose point is to
+    # replace the template's value, replaces a stored sigma with a given emit, and refuses by name to pass a
+    # stored sigma on. Unfixed (ae2c764) every route accepted both and read sigma alone, and `emit` was no
+    # override key.
     base = (; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0))
     both(msg) = occursin("emit", msg) && occursin("sigma", msg) && !startswith(msg, "NOT AN") && msg != "ACCEPTED"
-    @test both(_ei_refusal(() -> LumpedRadSpec(; base..., emit=_EI_EMIT, sigma=_EI_SIGMA)))
-    @test both(_ei_refusal(() -> LumpedRadSpec{Float32}(; base..., emit=_EI_EMIT, sigma=_EI_SIGMA)))
     @test both(_ei_refusal(() -> compile_runtime(ElementSpec{:lumped_radiation}(; base..., emit=_EI_EMIT, sigma=_EI_SIGMA,
                                                                                 rng_id=_EI_ID0 + 52))))
     e_spec = LumpedRadSpec(; base..., emit=_EI_EMIT, name="EI_PE")
-    s_spec = Octopus._silence_deprecations(() -> LumpedRadSpec(; base..., sigma=_EI_SIGMA, name="EI_PS"))
+    s_spec = _ei_stored_sigma(LumpedRadSpec(; base..., name="EI_PS"), _EI_SIGMA)
     ents = line_entries(BeamLine("EI_PAIR", e_spec, s_spec))
     @test _ei_refusal(() -> (ents[1].sigma = _EI_SIGMA; ents[2].emit = _EI_EMIT; nothing)) == "ACCEPTED"
     @test both(_ei_refusal(() -> compile_runtime(ents[1])))
@@ -549,17 +616,22 @@ end
     @test edited != text
     @test both(_ei_refusal(() -> compile_runtime(only(filter(e -> e.spec isa ElementSpec{:lumped_radiation},
                                                              collect(line_entries(only(parse_machine(edited).lattices).line)))))))
-    # The class form: a given emit replaces the template's sigma, and the result is the spec built directly; a
-    # given sigma replaces the template's emit and warns (the caller spelled it); a sigma inherited from the
-    # template is not the caller's spelling and does not warn.
+    # The class form: a given emit replaces the template's stored sigma, and the result is the spec built
+    # directly, in silence; a given sigma is the removed keyword, refused by name (the friendly constructor's
+    # refusal); a stored sigma the derivation would pass on, no emit given, is refused by name with the remedy
+    # (until the cleanup it was passed on, its warning silenced), and nothing is built or claimed.
     logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(s_spec; name="EI_DE", emit=_EI_EMIT, rng_id=_EI_ID0 + 53))
     @test Octopus.params(derived) == Octopus.params(LumpedRadSpec(; base..., name="EI_DE", emit=_EI_EMIT, rng_id=_EI_ID0 + 53))
-    @test isempty(_ei_deprecations(logs))
-    logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(e_spec; name="EI_DS", sigma=_EI_SIGMA, rng_id=_EI_ID0 + 54))
-    @test Octopus.params(derived)[:sigma] == _EI_SIGMA && !haskey(Octopus.params(derived), :emit)
-    @test length(_ei_deprecations(logs)) == 1
-    logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(s_spec; name="EI_DK", rng_id=_EI_ID0 + 55))
-    @test Octopus.params(derived)[:sigma] == _EI_SIGMA && isempty(_ei_deprecations(logs))
+    @test isempty(logs)
+    logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(e_spec; name="EI_DS", sigma=_EI_SIGMA, rng_id=_EI_ID0 + 54)))
+    @test startswith(msg, "ArgumentError: the `LumpedRadSpec` keyword `sigma` was removed in the API cleanup") && isempty(logs)
+    @test !Octopus._rng_id_held(_EI_ID0 + 54)
+    logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(s_spec; name="EI_DK", rng_id=_EI_ID0 + 55)))
+    @test startswith(msg, "ArgumentError: LumpedRadSpec(template; ...): the template stores `sigma` (an older tree's spec " *
+                          "or snapshot), whose LumpedRadSpec keyword was removed in the API cleanup (owner decision 6, " *
+                          "2026-12-05), and the derivation would pass it on; give emit = sigma .^ 2 ./ beta")
+    @test occursin("a stored sigma = (-1, -1, -1), the old off switch, is a damping-only element", msg) && isempty(logs)
+    @test !Octopus._rng_id_held(_EI_ID0 + 55)
 end
 
 @testset "Emittance interface: the pair refusal's remedy names the class form, the route that replaces a stored sigma, and reads the stored sentinel as excitation off" begin
@@ -590,15 +662,15 @@ end
 @testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks inside its rounding class" begin
     if CUDA_TESTS_ACTIVE
         # The counter path draws, standardizes and normalizes on the host for either backend (F-189), so the
-        # device beam is the host beam bit for bit, emit and the legacy sigma alike, for any Twiss; only the
+        # device beam is the host beam bit for bit, for any emit and any Twiss; only the
         # initial coupling and dispersion maps run on the device, in their kernels' own classes ("A CUDA beam
         # is the CPU beam of the same seed and stream, bit for bit"), so this fixture has none.
         for T in (Float64, Float32)
-            for kw in ((; emit=_EI_EMIT), (; sigma=_EI_SIGMA))
-                cpu = Octopus._silence_deprecations(() -> _ei_with_rng(() ->
-                    Beam(4096, CPUThreadsBackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, cutoff=Inf, rng_id=_EI_ID0 + 60, kw...)))
-                gpu = Octopus._silence_deprecations(() -> _ei_with_rng(() ->
-                    Beam(4096, CUDABackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, cutoff=Inf, rng_id=_EI_ID0 + 60, kw...)))
+            for kw in ((; emit=_EI_EMIT), (; emit=_EI_SIGMA .^ 2 ./ _EI_BETA))    # the second the former sigma arm
+                cpu = _ei_with_rng(() ->
+                    Beam(4096, CPUThreadsBackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, cutoff=Inf, rng_id=_EI_ID0 + 60, kw...))
+                gpu = _ei_with_rng(() ->
+                    Beam(4096, CUDABackend, T; beta=_EI_BETA, alpha=_EI_ALPHA, cutoff=Inf, rng_id=_EI_ID0 + 60, kw...))
                 @test gpu.rep.x isa Octopus.CUDA.CuArray
                 @test map(Array, coordinate_arrays(gpu)) == map(Array, coordinate_arrays(cpu))
             end
@@ -623,19 +695,20 @@ end
     end
 end
 
-@testset "Emittance interface: the radiation element's metadata and help name emit, its convention and the deprecated sigma" begin
+@testset "Emittance interface: the radiation element's metadata and help name emit, its convention and the stored-only sigma" begin
     # The three parameters the stage changes carry their declarations: emit (absent by default, the
-    # convention in its meaning), sigma (deprecated, absent by default, D3-2), is_excitation (absent by
+    # convention in its meaning), sigma (absent by default, D3-2; its keyword removed in the API cleanup,
+    # owner decision 6, so the parameter is read only where an older tree stored it), is_excitation (absent by
     # default, D3-1: follow the emittance). The effectiveness sweep cannot see a stochastic amplitude, so
     # emit is exempt there with its reason, and pinned at the consumer boundary above.
     meta = Octopus.element_meta(:lumped_radiation).parameters
     @test meta[:emit].default === nothing && !meta[:emit].required && meta[:emit].type == Union{Nothing,Tuple{Vararg{Real}}}
     @test meta[:emit].unit == "m" && occursin("m rad", meta[:emit].meaning)   # the unit vocabulary is "", Hz, m, rad
     @test all(w -> occursin(w, meta[:emit].meaning), ("geometric", "decoupled", "LinearOptics", "beta[i] * emit[i]", "sigma"))
-    @test meta[:sigma].default === nothing && startswith(meta[:sigma].meaning, "DEPRECATED")
+    @test meta[:sigma].default === nothing && startswith(meta[:sigma].meaning, "STORED FORM ONLY: the keyword sigma of LumpedRadSpec was removed")
     @test meta[:is_excitation].default === nothing && meta[:is_excitation].type == Union{Nothing,Bool}
     for help in (sprint(io -> element_help(io, LumpedRadSpec)), sprint(io -> element_help(io, :lumped_radiation)))
-        @test occursin("emit", help) && occursin("geometric", help) && occursin("DEPRECATED", help)
+        @test occursin("emit", help) && occursin("geometric", help) && occursin("STORED FORM ONLY", help) && !occursin("DEPRECATED", help)
     end
     @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :emit))
     @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :sigma))
@@ -657,16 +730,14 @@ end
                                                                  slice_voffset=(1e-7, 2e-7, 3e-7)),
         :mean => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
                                                         mean=(1e-6, 2e-6, -1e-6, 1e-6, 0.0, 0.0)),
-        :Beam_sigma => () -> Beam(16, CPUThreadsBackend; beta=_EI_BETA, sigma=_EI_SIGMA),
-        :LumpedRadSpec_sigma => () -> LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), sigma=_EI_SIGMA),
-        :Beam_params => () -> Beam(Phase6DRep(([1.0e-3, 2.0e-3] for _ in 1:6)...), CPUThreadsBackend).params,
+        # `Beam_sigma`, `LumpedRadSpec_sigma` and `Beam_params` left the table in the API cleanup (owner decision
+        # 6, 2026-12-05; refused by name, pinned in this file and in test/suite/beam_reference.jl).
         # The four Machine-taking task constructors stage 5 retired left the table in API migration stage 7
         # (ruling 46; refused by name, pinned in test/suite/task_selection.jl).
     )
     table = Octopus._DEPRECATIONS
     @test Set(keys(table)) == Set(keys(probes))                         # the tripwire: one probe per entry
-    spelled = Dict(:slice_offsets => "slice_voffset", :Beam_sigma => "`sigma`", :LumpedRadSpec_sigma => "`sigma`",
-                   :Beam_params => "`params`")
+    spelled = Dict(:slice_offsets => "slice_voffset")
     for (k, build) in probes
         @testset let spelling = k
             logs, value = Test.collect_test_logs(() -> (build(); build()))

@@ -109,10 +109,11 @@ excitation's equilibrium is `emit`, the geometric rms emittances of the
 decoupled modes (API migration stage 3), stored on the spec and turned into
 the excitation amplitudes at compile with the placement's beta
 (`sigma = sqrt(beta * emit)`); each entry finite and nonnegative, absent
-meaning damping only. The deprecated `sigma` spelling keeps its rule
-(nonnegative in all planes to enable excitation, negative in all planes to
-disable it) and is refused beside `emit`, as an explicit `is_excitation = true`
-without either is. Invalid combinations are rejected during runtime
+meaning damping only. The keyword `sigma` was removed in the API cleanup
+(owner decision 6, 2026-12-05) and is refused by name; a spec an older tree or
+snapshot stored with `sigma` keeps its rule (nonnegative in all planes to
+enable excitation, negative in all planes to disable it) and is refused beside
+`emit`, as an explicit `is_excitation = true` without either is. Invalid combinations are rejected during runtime
 compilation rather than silently disabling radiation.
 The excitation variance uses `-expm1(-2/damping_turns)` so long damping times
 remain representable in `Float32` even when the stored damping multiplier
@@ -509,9 +510,11 @@ forgets every holder.
 
 Beam optics use three-plane tuples `beta=(beta_x,beta_y,beta_z)` and
 `alpha=(alpha_x,alpha_y,alpha_z)`, consistently with `Linear6DSpec` and
-`LumpedRadSpec`. Emittance-based initialization (and the deprecated
-sigma-based one) applies the same Twiss correlation in all three planes. A two-component Beam `alpha` remains a
-temporary compatibility input and implies `alpha_z=0`. `ChromaticityKickSpec`
+`LumpedRadSpec`. Emittance-based initialization applies the same Twiss
+correlation in all three planes. A two-component Beam `alpha` and the Beam
+keyword `sigma` were removed in the API cleanup (owner decision 6, 2026-12-05)
+and are refused by name: give `(alpha_x, alpha_y, 0)` and
+`emit = sigma .^ 2 ./ beta`. `ChromaticityKickSpec`
 accepts either two- or three-plane optics tuples but consumes only their first
 two components: its transverse phase advances depend on `pz`, while its `z`
 update completes the six-dimensional symplectic map.

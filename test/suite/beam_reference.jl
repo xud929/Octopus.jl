@@ -42,8 +42,8 @@ end
 
 @testset "Beam reference: Beam(rep, backend) refuses another backend's storage, the drawing keywords and a multi-process policy, by name" begin
     rep = _br_rep(8)
-    m = _br_msg(() -> Beam(rep, CPUThreadsBackend; sigma=(1.0, 1.0, 1.0), rng_id=5))
-    @test occursin("Beam(rep, backend) adopts an existing representation", m) && occursin("sigma, rng_id", m) &&
+    m = _br_msg(() -> Beam(rep, CPUThreadsBackend; emit=(1.0, 1.0, 1.0), rng_id=5))
+    @test occursin("Beam(rep, backend) adopts an existing representation", m) && occursin("emit, rng_id", m) &&
           occursin("Beam(N, backend, T; ...)", m)
     @test occursin("`r0` is not an input", _br_msg(() -> Beam(rep, CPUThreadsBackend; r0=1.0)))   # R3, as everywhere
     @test occursin("cannot be given beside it",
@@ -138,21 +138,32 @@ end
     end
 end
 
-@testset "Beam reference: params is a deprecated view derived from the reference and the population in the coordinate type, warned once and silent in the validators' scope" begin
+@testset "Beam reference: the removed property params is refused by name with beam.reference and beam.npart written out, in silence" begin
+    # The API cleanup (owner decision 6, 2026-12-05, docs/history/owner_decisions_2026_12_05.md): `beam.params`,
+    # the deprecated derived view since API migration stage 4, is removed and refused by name. Unfixed (45cd7cf)
+    # it returned the BeamParams view with a once-per-process deprecation warning. The replacements answer, and
+    # the internal view the scale consumers read (`_beam_scalars`) is unchanged.
     ref = ReferenceParticle(:proton; E0=275.0e9)
     b64 = Beam(_br_rep(8), CPUThreadsBackend; reference=ref, npart=1.0e11)
     b32 = Beam(_br_rep(8; T=Float32), CPUThreadsBackend; reference=ref, npart=1.0e11)
     none32 = Beam(_br_rep(8; T=Float32), CPUThreadsBackend)
-    logs, v = Test.collect_test_logs(() -> (b64.params; b64.params))
-    dep = filter(l -> occursin(r"deprecated spellings? of", string(l.message)), logs)
-    @test length(dep) == 1                                                  # read twice, warned once
-    msg = isempty(dep) ? "" : string(dep[1].message)
-    @test occursin("`params`", msg) && occursin("beam.reference", msg) && occursin("beam.npart", msg)
-    @test v === Octopus._beam_scalars(b64) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)
-    quiet, v32 = Test.collect_test_logs(() -> Octopus._silence_deprecations(() -> (b32.params, none32.params)))
-    @test isempty(filter(l -> occursin("deprecated", string(l.message)), quiet))
-    @test v32[1] === BeamParams{Float32}(1.0f0, Float32(PMASS_EV), Float32(275.0e9), Float32(RE * ME0 / PMASS_EV), Float32(1.0e11))
-    @test v32[2] === BeamParams{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0, 8.0f0)
+    for (label, b) in (("Float64", b64), ("Float32", b32), ("coordinate-only", none32))
+        @testset let beam = label
+            for read in (() -> b.params, () -> getproperty(b, :params))
+                logs, m = Test.collect_test_logs(() -> _br_msg(read))
+                @test startswith(m, "ArgumentError: the `Beam` property `params` was removed in the API cleanup " *
+                                    "(owner decision 6, 2026-12-05)")
+                @test occursin("read beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a " *
+                               "coordinate-only beam) and beam.npart (the population)", m)
+                @test isempty(logs)
+            end
+            @test !hasproperty(b, :params) && !(:params in propertynames(b))
+        end
+    end
+    @test b64.reference === ref && b32.reference === ref && none32.reference === nothing
+    @test Octopus._beam_scalars(b64) === BeamParams{Float64}(1.0, PMASS_EV, 275.0e9, RE * ME0 / PMASS_EV, 1.0e11)
+    @test Octopus._beam_scalars(b32) === BeamParams{Float32}(1.0f0, Float32(PMASS_EV), Float32(275.0e9), Float32(RE * ME0 / PMASS_EV), Float32(1.0e11))
+    @test Octopus._beam_scalars(none32) === BeamParams{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0, 8.0f0)
     @test b64.npart === 1.0e11 && b32.npart === 1.0e11 && none32.npart === 8.0  # the population as given, in Float64
 end
 

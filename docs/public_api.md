@@ -83,8 +83,10 @@ physical factor refuses it by name unless its scales are explicit (`kbb1`,
 `kbb2`, `luminosity_scale` on a strong-strong solver; `kbb`, `klum` on a
 strong beam). The record is `beam.reference` and `beam.npart` (the
 population as given, `Float64`; `beam.npart_given`, `beam.n_global`); a bare
-`beam.reference = x` is refused by name, and `beam.params` is a deprecated
-view, a [`BeamParams`](@ref) of the values in the coordinate type. Since API
+`beam.reference = x` is refused by name, and `beam.params`, the view of the
+values in the coordinate type deprecated since stage 4, was removed in the API
+cleanup (owner decision 6, 2026-12-05) and is refused by name, naming
+`beam.reference` and `beam.npart`. Since API
 migration stage 6 (ruling 38) `beam.reference` is the beam's CURRENT
 reference, moved by the executor alone: at a completed window boundary of a
 ramped line (the program's energy for the next turn) and after a single pass
@@ -161,9 +163,10 @@ on `?LinearOptics`). A negative, non-finite, `Bool` or non-numeric entry is
 refused by name before any stream or policy effect; zero is a zero-size plane;
 with no size keyword the decoupled sizes are 1. The radiation element takes
 its equilibrium emittance the same way (`LumpedRadSpec(; optics=o, emit)`).
-Compatibility: `sigma = (sx, sy, sz)`, the decoupled rms sizes, is deprecated
-on both (one warning per process): `emit = sigma .^ 2 ./ o.twiss.beta` builds
-the same beam to rounding, and the two together are refused by name.
+The size `sigma = (sx, sy, sz)`, the decoupled rms sizes, deprecated on both
+since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
+and is refused by name on both: `emit = sigma .^ 2 ./ o.twiss.beta` builds the
+same beam to rounding.
 
 ## Construct Elements
 

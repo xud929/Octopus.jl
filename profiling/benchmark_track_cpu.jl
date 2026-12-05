@@ -163,7 +163,7 @@ gsb = GaussianStrongBeamSpec{Float64}(; charge = strong.charge, npart = strong.n
 strong.hvoffset === nothing || offset_slices!(gsb, strong.hvoffset)
 radiation = LumpedRadSpec{Float64}(; damping_turns = rad.damping_turns,
     beta = (wb.beta_x, wb.beta_y, beta_z), alpha = rad.alpha,
-    sigma = (wb.sigx, wb.sigy, wb.sigz), zeta = rad.zeta, eta = rad.eta,
+    emit = (wb.sigx, wb.sigy, wb.sigz) .^ 2 ./ (wb.beta_x, wb.beta_y, beta_z), zeta = rad.zeta, eta = rad.eta,
     R = rad.coupling, is_damping = rad.is_damping,
     is_excitation = rad.is_excitation, rng_id = 2)
 

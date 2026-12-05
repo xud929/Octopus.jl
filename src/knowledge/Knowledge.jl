@@ -1871,23 +1871,6 @@ const _DEPRECATIONS = (
         replacement = "center = (x, y, z) and angle = (px, py, pz); mean now sets the strong beam's centroid and angle in every " *
                       "case (until stage 2 it was read only beside a 6 x 6 covariance)",
         source = "docs/design/strong_beam_element.md, stage 2"),
-    Beam_sigma = (what = "the `Beam` keyword `sigma`", plural = false,
-        subject = "the Gaussian beam's decoupled rms sizes",
-        replacement = "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms " *
-                      "emittances of the decoupled modes (see ?LinearOptics); the same beam to rounding",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 3"),
-    LumpedRadSpec_sigma = (what = "the `LumpedRadSpec` keyword `sigma`", plural = false,
-        subject = "the radiation element's equilibrium decoupled rms sizes",
-        replacement = "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms " *
-                      "equilibrium emittances, stored and kept under a beta override; omit both for damping only " *
-                      "(a negative sigma, the old off switch, has no emit spelling)",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 3"),
-    Beam_params = (what = "the `Beam` property `params`", plural = false,
-        subject = "the beam's physical values",
-        replacement = "beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only " *
-                      "beam) and beam.npart (the population); `params` is a view derived from them in the coordinate " *
-                      "type, no longer a field of Beam",
-        source = "docs/design/api_reference_and_task_interfaces.md, stage 4"),
 )
 function _deprecated(spelling::Symbol; detail::AbstractString="")
     _SILENCE_DEPRECATIONS[] && return nothing

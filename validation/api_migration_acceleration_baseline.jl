@@ -19,6 +19,12 @@ to Float64, times the reference's `mc2` (a function both trees hold) -- so the n
 `recorded_reference_E0` has an exact expectation in both precisions (`map_exit_E0`, `Float64(gamma1) * mc2`,
 differs from it by the Float32 rounding of the compiled `gamma1` in a Float32 record). A recorded addition;
 no recorded value changes.
+API cleanup (plan step 2, owner decision 6, 2026-12-05): the `Beam` keyword `sigma` and property `params` are
+removed and refused by name. The beams take `emit = sigma .^ 2 ./ beta` at the unit default beta, `.^ 2` alone
+(each size round-trips bit for bit in both precisions, so every recorded coordinate is unchanged), and
+`typed_params` reads the derived view's `_beam_scalars` alone: the field branch served the trees before stage
+4B-3, which this live copy no longer runs on (its emit spelling needs the current tree; an archive tree's arm is
+regenerated with the copy recorded beside its record).
 =#
 using Octopus, TOML, SHA
 const OUTDIR=abspath(isempty(ARGS) ? "result/api-acceleration" : only(ARGS))
@@ -27,11 +33,11 @@ const CPU=CPUThreadsExecutionPolicy(threads=4)
 const REF1=ReferenceParticle(:proton;E0=2.5e9)
 const REF2=ReferenceParticle(:electron;E0=10e9)
 coords(b)=collect(map(a->Array(a),coordinate_arrays(b)))
-typed_params(b)=hasfield(typeof(b),:params) ? b.params : Octopus._beam_scalars(b)
+typed_params(b)=Octopus._beam_scalars(b)
 function make_beams(T)
     set_global_rng!(seed=123456789,method=:philox)
-    (Beam(17,CPU,T;reference=REF1,npart=1e10,sigma=(1e-3,5e-4,1e-2),rng_id=88101),
-     Beam(23,CPU,T;reference=REF2,npart=2e10,sigma=(1e-3,7e-4,2e-2),rng_id=88102))
+    (Beam(17,CPU,T;reference=REF1,npart=1e10,emit=(1e-3,5e-4,1e-2).^2,rng_id=88101),
+     Beam(23,CPU,T;reference=REF2,npart=2e10,emit=(1e-3,7e-4,2e-2).^2,rng_id=88102))
 end
 function execute_audited(task,beams;turns=1)
     audit=ExecutionAudit()
@@ -74,7 +80,7 @@ for T in (Float32,Float64)
     # energy, its distribution b1's own; it is never tracked and no map changes.
     exit_reference=ReferenceParticle(;charge=REF1.charge,mc2=REF1.mc2,E0=exit_energy)
     hypothetical=Beam(17,CPU,T;reference=exit_reference,npart=Float64(typed_params(b1).npart),
-                      sigma=(1e-3,5e-4,1e-2),rng_id=88101)
+                      emit=(1e-3,5e-4,1e-2).^2,rng_id=88101)
     live_ss=Octopus._strong_strong_kbb1(solver,hypothetical,b2)
     @assert collision.kbb1!=live_ss
     ss_record=Dict("initial"=>initial_ss,"final"=>[coords(b1),coords(b2)],"used_kbb1"=>collision.kbb1,

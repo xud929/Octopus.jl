@@ -1,8 +1,13 @@
 #=
 Validate the shared three-plane Beam optics interface. With identical counter
-RNG input, legacy `(alpha_x, alpha_y)` construction must exactly match
-`(alpha_x, alpha_y, 0)`. Sigma- and emittance-based construction must agree,
-and a nonzero longitudinal alpha must add exactly `-alpha_z*z/beta_z` to pz.
+RNG input, an `emit` beam with `alpha = (alpha_x, alpha_y, 0)` must equal, bit
+for bit, the host normalization of its own standardized draw by the scales
+`sqrt(beta * emit)`; a nonzero longitudinal alpha must add exactly
+`-alpha_z*z/beta_z` to pz. The two spellings the API cleanup removed (owner
+decision 6, 2026-12-05), the `Beam` keyword `sigma` and a two-component
+`alpha`, must be refused by name, naming their replacement. Until that cleanup
+this script compared the two removed spellings with their replacements (legacy
+alpha exactly, sigma against emit to 2 eps); that comparison ended with them.
 The checks run on CPU and CUDA when CUDA is available and write no files;
 with OCTOPUS_REQUIRE_GPU_CONTRACT=1 a missing device fails the run.
 
@@ -28,17 +33,13 @@ const SIGMA = (95.0e-6, 8.5e-6, 6.0e-2)
 const ALPHA_XY = (0.3, -0.2)
 const ALPHA_ZERO_Z = (ALPHA_XY..., 0.0)
 const ALPHA_Z = 0.4
+# The emittances of the script's sizes, `SIGMA .^ 2 ./ BETA` (the round trip `sqrt(BETA * EMIT)` returns SIGMA
+# bit for bit in Float64 for these three planes).
 const EMIT = ntuple(i -> SIGMA[i]^2 / BETA[i], 3)
 
-# One size keyword per arm (API migration stage 7, ruling 47): the `sigma` arm is this script's subject, the
-# deprecated spelling kept here by the ruling and listed by the stage-7 record (`sigma` beside `emit` is refused
-# by `Beam` since stage 3, so the two arms are two calls); the `emit` arm is the migrated spelling the
-# consistency check compares it with (`EMIT = SIGMA .^ 2 ./ BETA`, bitwise round trip in Float64).
-function make_beam(backend, alpha; sigma=nothing, emit=nothing)
-    (sigma === nothing) == (emit === nothing) && throw(ArgumentError("make_beam: give exactly one of sigma and emit"))
+function make_beam(backend, alpha)
     set_global_rng!(seed=0x12345678, method=:philox)
-    sigma === nothing && return Beam(N, backend, Float64; beta=BETA, alpha, emit, cutoff=Inf, rng_id=17)
-    return Beam(N, backend, Float64; beta=BETA, alpha, sigma, cutoff=Inf, rng_id=17)  # sigma kept: the script's subject (API migration stage 7 table)
+    return Beam(N, backend, Float64; beta=BETA, alpha, emit=EMIT, cutoff=Inf, rng_id=17)
 end
 
 function arrays_on_cpu(beam)
@@ -54,37 +55,53 @@ end
 # host's `fma`, 1 ulp from the host's two roundings), a difference of
 # arithmetic, not of physics. The counter draw depends only on the seed and
 # the stream, so the host rep is the raw material of both backends' beams.
-function legacy_sigma_reference()
+# The normalization is the emittance path's: per plane s = sqrt(beta * emit),
+# px = (s / beta) * (px - alpha * x), then x = s * x.
+function emit_reference()
     set_global_rng!(seed=0x12345678, method=:philox)
     rep = Octopus._standard_gaussian_rep(CPUThreadsBackend, Float64, N;
                                          cutoff=Inf, rng_id=17)
-    rep.px .= (SIGMA[1] / BETA[1]) .* (rep.px .- ALPHA_XY[1] .* rep.x)
-    rep.x .*= SIGMA[1]
-    rep.py .= (SIGMA[2] / BETA[2]) .* (rep.py .- ALPHA_XY[2] .* rep.y)
-    rep.y .*= SIGMA[2]
-    rep.pz .*= SIGMA[3] / BETA[3]
-    rep.z .*= SIGMA[3]
+    s = ntuple(i -> sqrt(BETA[i] * EMIT[i]), 3)
+    rep.px .= (s[1] / BETA[1]) .* (rep.px .- ALPHA_ZERO_Z[1] .* rep.x)
+    rep.x .*= s[1]
+    rep.py .= (s[2] / BETA[2]) .* (rep.py .- ALPHA_ZERO_Z[2] .* rep.y)
+    rep.y .*= s[2]
+    rep.pz .= (s[3] / BETA[3]) .* (rep.pz .- ALPHA_ZERO_Z[3] .* rep.z)
+    rep.z .*= s[3]
     return coordinate_arrays(rep)
 end
 
+# A removed spelling is refused by name with its replacement, before anything is built.
+function refusal_text(f)
+    err = try
+        f()
+        nothing
+    catch e
+        e
+    end
+    err isa ArgumentError ||
+        error("expected an ArgumentError, got $(err === nothing ? "an accepted call" : sprint(showerror, err))")
+    return sprint(showerror, err)
+end
+
 function check_backend(backend)
-    legacy = arrays_on_cpu(make_beam(backend, ALPHA_XY; sigma=SIGMA))
-    shared = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; sigma=SIGMA))
-    legacy == shared || error("legacy and three-plane alpha differ on $(backend)")
-    legacy == legacy_sigma_reference() ||
-        error("alpha_z=0 differs from the previous sigma normalization on $(backend)")
+    shared = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z))
+    shared == emit_reference() ||
+        error("alpha_z=0 differs from the emittance normalization of the beam's own draw on $(backend)")
 
-    sigma_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; sigma=SIGMA))
-    emit_beam = arrays_on_cpu(make_beam(backend, ALPHA_ZERO_Z; emit=EMIT))
-    all(isapprox.(sigma_beam, emit_beam; rtol=2eps(Float64), atol=0.0)) ||
-        error("sigma and emittance construction differ on $(backend)")
-
-    tilted = arrays_on_cpu(make_beam(backend, (ALPHA_XY..., ALPHA_Z); sigma=SIGMA))
+    tilted = arrays_on_cpu(make_beam(backend, (ALPHA_XY..., ALPHA_Z)))
     expected_pz = shared[6] .- (ALPHA_Z / BETA[3]) .* shared[5]
     isapprox(tilted[6], expected_pz; rtol=4eps(Float64), atol=4eps(Float64)) ||
         error("longitudinal alpha normalization is incorrect on $(backend)")
     tilted[1:5] == shared[1:5] ||
         error("longitudinal alpha changed unrelated coordinates on $(backend)")
+
+    m = refusal_text(() -> Beam(N, backend, Float64; beta=BETA, alpha=ALPHA_ZERO_Z, sigma=SIGMA, cutoff=Inf, rng_id=17))
+    occursin("`sigma`", m) && occursin("emit = sigma .^ 2 ./ beta", m) && occursin("removed in the API cleanup", m) ||
+        error("the removed Beam keyword sigma is not refused by name on $(backend): $(m)")
+    m = refusal_text(() -> Beam(N, backend, Float64; beta=BETA, alpha=ALPHA_XY, emit=EMIT, cutoff=Inf, rng_id=17))
+    occursin("alpha", m) && occursin("alpha_z", m) && occursin("removed in the API cleanup", m) ||
+        error("the removed two-component Beam alpha is not refused by name on $(backend): $(m)")
     println(backend, ": shared beam optics interface passed")
 end
 

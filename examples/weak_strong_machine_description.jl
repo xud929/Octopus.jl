@@ -251,9 +251,6 @@ beam = Beam(config.n_macro, policy, Float64;
     rng_id = config.beam_rng_id,
 )
 emit = get(wb, :emit, nothing)
-if emit === nothing && haskey(wb, :sigma)
-    emit = ntuple(i -> wb.sigma[i]^2 / HSRMachine.ip_point.twiss.beta[i], 3)
-end
 
 # ---------------------------------------------------------------------------
 # Output: result/<seed>/<case_name>.h5 and, beside it, the derived lattice's
