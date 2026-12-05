@@ -15901,7 +15901,7 @@ end
         ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
                                                  phase_noise=(WhiteNoise(2.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)), nothing))),
         ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
-        ("strong beam chromatic", Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift())),
+        ("strong beam chromatic", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()), ns=1)),
         # The :exact option measured by the gate for the first time (2026-10-18 audit F-120; fix batch 3, unit I): the
         # forward drift's `1 + pz - ps` read pz 1024 ulps at 1 turn and 2048 at 3 against this round class of 8.
         # One-slice Gaussians on the kernels (a bare kernel is no line element since the API cleanup; ns = 1 is
