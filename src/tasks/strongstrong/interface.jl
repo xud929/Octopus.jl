@@ -1847,8 +1847,7 @@ function configuration_report(solver::PICPoissonSolver;
         end
     end
     if selected_backend === CUDABackend
-        cuda_policy = policy isa GPUExecutionPolicy ? _legacy_cuda_policy(policy) : policy
-        generic_threads = cuda_policy isa CUDAExecutionPolicy ? cuda_policy.launch.threads : 256
+        generic_threads = policy isa CUDAExecutionPolicy ? policy.launch.threads : 256
         config = _cuda_pic_configuration(solver)
         for family in _CUDA_PIC_LAUNCH_FAMILIES
             field = Symbol(family, :_threads)
@@ -2068,11 +2067,12 @@ function validate_configuration_metadata()
     # (2026-08-05_b audit, U12-3).
     #
     # The walk RECURSES, unlike the solver and observer guards: the policy tree
-    # is two deep (CUDAExecutionPolicy and GPUExecutionPolicy sit under
-    # AbstractGPUExecutionPolicy), so a one-level `subtypes` would have walked
-    # straight past the two policies that matter most and reported clean.
+    # is two deep (CUDAExecutionPolicy sits under AbstractGPUExecutionPolicy;
+    # the deprecated GPUExecutionPolicy beside it was removed in the API
+    # cleanup, owner decision 6, 2026-12-05), so a one-level `subtypes` would
+    # have walked straight past the policy that matters most and reported clean.
     _policy_types = (CPUThreadsExecutionPolicy, MultiProcessExecutionPolicy,
-                     CUDAExecutionPolicy, GPUExecutionPolicy, PlaceholderPolicy)
+                     CUDAExecutionPolicy, PlaceholderPolicy)
     for T in _concrete_octopus_subtypes(AbstractExecutionPolicy)
         T in _policy_types || push!(errors,
             "$(T) is a concrete Octopus execution policy with no block in " *
@@ -2112,17 +2112,6 @@ function validate_configuration_metadata()
         push!(errors, "CUDA block metadata default disagrees with constructor")
     Set(fieldnames(CUDALaunchConfig)) == Set((:threads, :blocks)) ||
         push!(errors, "CUDALaunchConfig public fields changed without metadata review")
-    # The deprecated policy is constructed like any other: its `Base.depwarn`
-    # speaks once per process under `--depwarn=yes` (the gate's setting), which
-    # is the deprecation doing its job, not a defect of this check.
-    default_legacy = GPUExecutionPolicy()
-    legacy_schema = policy_option_schema(default_legacy)
-    default_legacy.threads == legacy_schema.threads.default ||
-        push!(errors, "legacy GPU thread metadata default disagrees with constructor")
-    default_legacy.blocks == legacy_schema.blocks.default ||
-        push!(errors, "legacy GPU block metadata default disagrees with constructor")
-    default_legacy.device === legacy_schema.device.default ||
-        push!(errors, "legacy GPU device metadata default disagrees with constructor")
 
     Set(keys(slicing_option_schema())) == Set(fieldnames(LongitudinalSlicing)) ||
         push!(errors, "LongitudinalSlicing fields and metadata keys disagree")
@@ -2669,6 +2658,23 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     placed_observers::NTuple{2,Vector{Any}}
 end
 
+"""
+    configuration_report(task::StrongStrongTask)
+    configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
+
+The task's configuration for the pair it would track. With no beams, the pair
+`execute!(task)` tracks: each slot's default, the attached beam of the
+`Lattice` that slot's line was built from, resolved through the one helper
+`execute!` uses, with its refusals and their text (every missing slot named at
+once; owner decision 9b, 2026-12-05); the report is then
+`configuration_report(task, beam1, beam2)` of the resolved pair: the policy
+entries for beam 1's storage, the output entry, the diagnostics, each
+collision solver's entries with its derived kick scales, and each line's
+spec-level binding.
+"""
+configuration_report(task::StrongStrongTask) =
+    _with_strong_strong_beams((b1, b2, _) -> configuration_report(task, b1, b2), task, nothing, nothing)
+
 function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
     policy = _resolve_strong_strong_policy(task, beam1, beam2)
     public_policy = task.policy === nothing ?
@@ -2964,9 +2970,28 @@ execute!(task::StrongStrongTask; turns::Integer=1, start_turn=nothing) =
 execute!(task::StrongStrongTask, beam1::Union{Nothing,Beam}; turns::Integer=1, start_turn=nothing) =
     execute!(task, beam1, nothing; turns=turns, start_turn=start_turn)
 # At least one slot is `nothing` (the Beam, Beam method is more specific): both slots are
-# resolved, each default counted in flight, before anything is judged.
+# resolved, each default counted in flight, before anything is judged (`_with_strong_strong_beams`,
+# the one resolution the report shares).
 function execute!(task::StrongStrongTask, beam1::Union{Nothing,Beam}, beam2::Union{Nothing,Beam};
                   turns::Integer=1, start_turn=nothing)
+    return _with_strong_strong_beams(task, beam1, beam2) do r1, r2, sources
+        _execute_strong_strong!(task, r1, r2, sources; turns=turns, start_turn=start_turn)
+    end
+end
+
+"""
+    _with_strong_strong_beams(f, task::StrongStrongTask, beam1, beam2) -> f(r1, r2, sources)
+
+The one resolution of a strong-strong task's ordered pair (API migration stage 5, the execution
+table; owner decision 9b, 2026-12-05), shared by `execute!(task, ...)` and
+`configuration_report(task)`: a `nothing` slot takes the attached beam of the lattice that slot's
+line was built from, both slots resolved and each default counted in flight before anything is
+judged, released on every exit. Every missing slot (a line built from a tuple, a vector or a bare
+line; a lattice with nothing attached) is named in one refusal, one text for both callers, before
+`f` runs. `sources` holds the lattice a default came from, `nothing` for an explicit beam.
+"""
+function _with_strong_strong_beams(f::F, task::StrongStrongTask, beam1::Union{Nothing,Beam},
+                                   beam2::Union{Nothing,Beam}) where {F}
     held = Lattice[]
     try
         r1 = _strong_strong_default!(held, task, 1, beam1)
@@ -2980,11 +3005,12 @@ function execute!(task::StrongStrongTask, beam1::Union{Nothing,Beam}, beam2::Uni
                 "slot $(which): lattice $(repr(_lattice_name(lattice))) has no attached beam")
         end
         isempty(missing_slots) || throw(ArgumentError(
-            "execute!(task, ...): " * join(missing_slots, "; ") * ". Attach a beam, lattice.beam = beam, or pass " *
-            "it, execute!(task, beam1, beam2), where nothing keeps a slot's default"))
+            "the default beams of execute!(task, ...) and configuration_report(task): " * join(missing_slots, "; ") *
+            ". Attach a beam, lattice.beam = beam, or pass it, execute!(task, beam1, beam2), where nothing keeps a " *
+            "slot's default, or configuration_report(task, beam1, beam2)"))
         sources = (beam1 === nothing ? task.source_lattices[1] : nothing,
                    beam2 === nothing ? task.source_lattices[2] : nothing)
-        return _execute_strong_strong!(task, r1, r2, sources; turns=turns, start_turn=start_turn)
+        return f(r1, r2, sources)
     finally
         foreach(_lattice_release!, held)
     end

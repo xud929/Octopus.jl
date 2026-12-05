@@ -17,10 +17,13 @@ if _HAS_CUDA
 		# policy twin recording `:cuda_radiation_compatibility_launch`: its own
 		# context with no `index_offset`, and a hand-spelled
 		# `min(cld(N, threads), 256)` block rule (2026-10-18 audit, F-104). Both
-		# are gone. The deprecated entry now takes the one deprecated route of
+		# are gone. The deprecated entry then took the one deprecated route of
 		# phase6d_track.jl -- measured bitwise equal to the removed kernel on
 		# 4096 particles over 3 turns (fix batch 4b, unit TR) -- and the suite
-		# pins the symbol absent.
+		# pins the symbol absent. That route, the backend-tag `track!`, was
+		# removed in the API cleanup (owner decision 6, 2026-12-05) and is
+		# refused by name; the contextless resolved-policy `track!` it called
+		# remains the internal route this asymmetry serves.
 		_requires_cuda_elementwise(elem::LumpedRad) =
 			elem.method isa Radiation6DMap || elem.method isa Diffusion6DMap
 		_requires_cuda_elementwise(elem::LumpedRad, ctx::TrackingContext) = false

@@ -359,7 +359,9 @@ launch=CUDALaunchConfig(threads=256, blocks=:auto))` for CUDA storage.
 `:auto` blocks from compiled-kernel occupancy and particle coverage; an integer
 block count remains available for reproducible tuning. PIC-family thread
 overrides live separately in `CUDAPICLaunchConfig` on `PICPoissonSolver`.
-`GPUExecutionPolicy` remains only as a deprecated CUDA compatibility adapter.
+`GPUExecutionPolicy`, the deprecated CUDA compatibility adapter, was removed in
+the API cleanup (owner decision 6, 2026-12-05): a call is refused by name with
+the `CUDAExecutionPolicy` spelling written out.
 
 The fused element tuple is a kernel argument. `@cuda` converts its arguments
 with `cudaconvert`, which is `adapt(KernelAdaptor(), x)` and recurses through
@@ -397,6 +399,11 @@ The public direct-tracking form is:
 ```julia
 track!(rep, runtime_line, turns; policy=policy, context=TrackingContext())
 ```
+
+It is the only public form: a positional policy and the backend-tag spelling
+(`track!(rep, line, turns, CPUThreadsBackend)` or `CUDABackend` with
+`threads`/`blocks`) were removed in the API cleanup (owner decision 6,
+2026-12-05) and are refused by name with this keyword form written out.
 
 `TrackingContext` carries turn and counter-RNG state. It does not select an
 execution backend or launch geometry. `TrackingTask` and `StrongStrongTask`

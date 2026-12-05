@@ -729,6 +729,70 @@ end
     # The analysis convenience is not retired (the design's last sentence of the task-selection paragraph).
     @test one_turn_matrix(m1).matrix == one_turn_matrix(w).matrix
 end
+@testset "Task selection: configuration_report(task) resolves the default beams through the helper execute! uses, gives its refusals in the same text, and the same task executes with the beams it reported (owner decision 9b)" begin
+    # Owner decision 9b (2026-12-05; the todo row "`configuration_report` of a task's default beams"):
+    # `configuration_report(task)` resolves the source lattices' attached beams as `execute!(task)` does,
+    # through ONE helper both call (`_with_default_beam`, `_with_strong_strong_beams`), so the report and
+    # the run cannot disagree about which beam a default is or when a default is missing.
+    # --- TrackingTask --------------------------------------------------------------------------------
+    lat = _ts_ws_lattice("TS_CR")
+    task = TrackingTask(lat)
+    a = _ts_beam(32, 1.0)
+    lat.beam = a
+    report = configuration_report(task)
+    @test isequal(report, configuration_report(task, a)) && isequal(report, configuration_report(task, a.rep))
+    @test lat.beam === a && _ts_empty_admission()                     # resolved, then released
+    seen = Ref{Any}(nothing)
+    Octopus._with_default_beam(b -> (seen[] = b), task)
+    @test seen[] === a                                                 # the helper's beam is the report's
+    # The executing pin: the same task, given nothing, tracks the beam the report described.
+    ref = _ts_beam(32, 1.0)
+    @test execute!(task; turns=2) === a
+    execute!(TrackingTask(lat.line), ref; turns=2)
+    @test _ts_bytes(a) == _ts_bytes(ref) && _ts_bytes(a) != _ts_bytes(_ts_beam(32, 1.0))
+    # The refusals: a lattice with nothing attached, a task built from a bare line; one text each.
+    w = _ts_ws_lattice("TS_CRW")
+    for (label, t, words) in (("no attached beam", TrackingTask(w), "lattice \"TS_CRW\" has no attached beam"),
+                              ("bare line", TrackingTask(w.line), "built from a tuple, a vector or a bare line"))
+        m_exec, m_report = _ts_msg(() -> execute!(t; turns=1)), _ts_msg(() -> configuration_report(t))
+        @testset let refusal = label
+            @test m_report == m_exec
+            @test startswith(m_report, "ArgumentError: ") && occursin(words, m_report)
+            @test occursin("configuration_report(task, beam)", m_report) && occursin("execute!(task, beam)", m_report)
+        end
+    end
+    @test w.beam === nothing && _ts_empty_admission()
+    # --- StrongStrongTask ----------------------------------------------------------------------------
+    la, lb = _ts_ss_lattices("TS_CR1", "TS_CR2")
+    st = StrongStrongTask(la, lb)
+    d1, d2 = _ts_ss_beams()
+    la.beam, lb.beam = d1, d2
+    ss_report = configuration_report(st)
+    @test isequal(ss_report, configuration_report(st, d1, d2))
+    @test la.beam === d1 && lb.beam === d2 && _ts_empty_admission()
+    pair = Ref{Any}(nothing)
+    Octopus._with_strong_strong_beams((b1, b2, sources) -> (pair[] = (b1, b2, sources)), st, nothing, nothing)
+    @test pair[][1] === d1 && pair[][2] === d2 && pair[][3] === (la, lb)
+    r1, r2 = _ts_ss_beams()
+    @test execute!(st; turns=1) === (d1, d2)
+    execute!(StrongStrongTask(la.line, lb.line), r1, r2; turns=1)
+    @test _ts_bytes(d1) == _ts_bytes(r1) && _ts_bytes(d2) == _ts_bytes(r2)
+    lc, ld = _ts_ss_lattices("TS_CR3", "TS_CR4")
+    for (label, t, words) in (("no attached beams", StrongStrongTask(lc, ld),
+                               ("slot 1: lattice \"TS_CR3\" has no attached beam", "slot 2: lattice \"TS_CR4\" has no attached beam")),
+                              ("bare first line", StrongStrongTask(lc.line, ld),
+                               ("slot 1 has no default (line 1 was built from a tuple, a vector or a bare line)",
+                                "slot 2: lattice \"TS_CR4\" has no attached beam")))
+        m_exec, m_report = _ts_msg(() -> execute!(t; turns=1)), _ts_msg(() -> configuration_report(t))
+        @testset let refusal = label
+            @test m_report == m_exec
+            @test startswith(m_report, "ArgumentError: ") && all(x -> occursin(x, m_report), words)
+            @test occursin("configuration_report(task, beam1, beam2)", m_report)
+        end
+    end
+    @test _ts_empty_admission()
+end
+
 @testset "Task selection: the admission table is empty late in the suite" begin
     # Ruling 32: pinned once late in the suite as well (this file runs last): every execute! the suite ran
     # released its storage identities and its resolved attachments.

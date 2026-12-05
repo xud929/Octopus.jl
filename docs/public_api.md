@@ -392,6 +392,19 @@ never selects); `TrackingTask(machine)`, `StrongStrongTask(machine)`,
 `StrongStrongTask` line, the Machine-taking spellings stage 5 deprecated, were
 removed in API migration stage 7: a `Machine` where a line is expected is
 refused by name with both replacements, nothing built, no warning.
+`configuration_report(task)` reports the beams `execute!(task)` would track:
+it resolves the default beams through the one helper `execute!` uses, with the
+same refusals in the same text, and equals `configuration_report(task, beam)`
+(a `TrackingTask`; `configuration_report(task, beam.rep)` is the same report)
+or `configuration_report(task, beam1, beam2)` (a `StrongStrongTask`) of the
+resolved beams (owner decision 9b, 2026-12-05).
+Removed in the API cleanup (owner decision 6, 2026-12-05) and refused by name
+with the replacement written out, nothing built, no warning: the `TrackingTask`
+keywords `actions` and `observers` (give every task-level hook through
+`hooks = (...)`), `GPUExecutionPolicy(...)` (use `CUDAExecutionPolicy(device =
+..., launch = CUDALaunchConfig(threads = ..., blocks = ...))`), and the
+backend-tag and positional-policy `track!` (use `track!(rep, elems, turns;
+policy = ..., context = ...)`).
 
 Runnable examples live in `examples/` and are self-documenting at the top of
 each source file. They are clean precedents with a small top-of-file `config`

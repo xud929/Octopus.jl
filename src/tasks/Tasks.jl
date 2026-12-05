@@ -167,6 +167,25 @@ end
 """Routes `luminosity_tracking` accepts."""
 const _LUMINOSITY_TRACKING_ROUTES = (:isolated, :fused)
 
+"""
+    configuration_report(task::TrackingTask)
+    configuration_report(task::TrackingTask, beam::Beam)
+    configuration_report(task::TrackingTask, rep::Phase6DRep)
+
+The task's configuration for the beam it would track. With no beam, the beam
+`execute!(task)` tracks: the attached beam (`lattice.beam`) of the `Lattice`
+the task was built from, resolved through the one helper `execute!(task)`
+uses, with its refusals and their text (a task built from a tuple, a vector or
+a bare line has no default; a lattice with nothing attached gives none; owner
+decision 9b, 2026-12-05). The report is then the explicit one,
+`configuration_report(task, beam)`, which is `configuration_report(task,
+beam.rep)`: the policy entries resolved for that storage, the task-level hooks
+and their schedules, the output entries, and the spec-level binding.
+"""
+configuration_report(task::TrackingTask) =
+    _with_default_beam(beam -> configuration_report(task, beam), task)
+configuration_report(task::TrackingTask, beam::Beam) = configuration_report(task, beam.rep)
+
 function configuration_report(task::TrackingTask, rep::Phase6DRep)
     policy = task.policy === nothing ?
         (_infer_backend(rep) === CPUThreadsBackend ? CPUThreadsExecutionPolicy() : CUDAExecutionPolicy()) :
@@ -241,8 +260,11 @@ segment: it rebinds a local to the rebuilt tuple each turn, and that local
 dies with the call (`docs/current_runtime.md`), so neither loop persists a
 rule's successor across `execute!` calls -- see `execute!`.
 
-The older `actions` and `observers` keywords remain accepted as compatibility
-aliases and are merged into `hooks`.
+Task-level hooks are given through `hooks` alone: the `actions` and `observers`
+keywords, its compatibility aliases, were removed in the API cleanup (owner
+decision 6, 2026-12-05) and are refused by name with `hooks = (...)` as the
+remedy, before anything is built. The task's `actions` and `observers` fields
+remain as storage: `hooks` is classified into them.
 
 `elements` may be a [`Lattice`](@ref): the task holds it, the object itself,
 in its source-lattice slot (`task.source_lattice`; `nothing` for a tuple, a
@@ -312,8 +334,8 @@ function TrackingTask(elements;
                       policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                       seed=nothing,
                       hooks=(),
-                      actions=(),
-                      observers=(),
+                      actions=nothing,       # removed in the API cleanup; throws below
+                      observers=nothing,     # removed in the API cleanup; throws below
                       contracts::Vector{DataType}=_collect_contracts(elements),
                       analyses::Vector{DataType}=_collect_analyses(elements),
                       loss_log=nothing,      # retired 2026-08-18; throws below
@@ -323,6 +345,9 @@ function TrackingTask(elements;
                       record_turn_times::Bool=false,
                       luminosity_tracking::Symbol=:isolated,
                       machine::Union{Nothing,Machine}=nothing)
+    # The compatibility aliases of `hooks` (owner decision 6, 2026-12-05): refused by name, with the
+    # call's own hooks written into the remedy, before any other check, warning or object.
+    (actions === nothing && observers === nothing) || throw(_removed_hook_keywords_refusal(actions, observers))
     luminosity === nothing || throw(ArgumentError(
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
@@ -351,7 +376,7 @@ function TrackingTask(elements;
     _warn_duplicate_radiation_streams(element_tuple)
     _warn_duplicate_particle_tune_streams(element_tuple)
     reported_sharing = _warn_duplicate_turn_modulation_streams(element_tuple)
-    action_tuple, observer_tuple = classify_task_hooks(hooks, actions, observers)
+    action_tuple, observer_tuple = classify_task_hooks(hooks)
     art = artifact === nothing ? nothing :
           artifact isa RunArtifact ? artifact : RunArtifact(String(artifact))
     return TrackingTask(element_tuple, policy, action_tuple, observer_tuple, contracts, analyses,
@@ -361,6 +386,31 @@ function TrackingTask(elements;
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
                         provenance, _description_boundaries(elements), Ref{Any}(nothing),
                         _has_accelerating_cavity(element_tuple), _task_source_lattice(elements))
+end
+
+"""
+    _removed_hook_keywords_refusal(actions, observers) -> ArgumentError
+
+The refusal of `TrackingTask(...; actions = ..., observers = ...)`, the
+compatibility aliases of `hooks` removed in the API cleanup (owner decision 6,
+2026-12-05): names the keywords the call gave and writes the replacement,
+`hooks = (...)`, with the given hooks in it (actions first, then observers, the
+order the aliases were merged in).
+"""
+function _removed_hook_keywords_refusal(actions, observers)
+    given = [string(k) for (k, v) in ((:actions, actions), (:observers, observers)) if v !== nothing]
+    items = String[]
+    for v in (actions, observers)
+        v === nothing && continue
+        append!(items, (string(nameof(typeof(h))) * "(...)" for h in (v isa Union{Tuple,AbstractVector} ? v : (v,))))
+    end
+    hooks = isempty(items) ? "()" : length(items) == 1 ? "(" * items[1] * ",)" : "(" * join(items, ", ") * ")"
+    return ArgumentError(
+        "the TrackingTask keyword$(length(given) == 1 ? "" : "s") " *
+        join(("`$(k)`" for k in given), " and ") * ", " *
+        "$(length(given) == 1 ? "a compatibility alias" : "compatibility aliases") of `hooks`, " *
+        "$(length(given) == 1 ? "was" : "were") removed in the API cleanup (owner decision 6, 2026-12-05): " *
+        "give every task-level action and observer through `hooks`, `TrackingTask(elements; hooks = $(hooks))`")
 end
 
 """
@@ -1408,21 +1458,40 @@ end
 execute!(task::TrackingTask; turns::Integer=1, start_turn=nothing) =
     execute!(task, nothing; turns=turns, start_turn=start_turn)
 
-# The default route: the source lattice's attachment, counted in flight while the call runs (a
-# replacement is refused meanwhile), then the Beam method above. The resolved value is typed
+# The default route: the source lattice's attachment, resolved by the one helper the report shares
+# (`_with_default_beam`), then the Beam method above. The resolved value is typed
 # `Union{Nothing,Beam}`; the call below is one dynamic dispatch per execute!, below which every
 # method is the one an explicit call with a concrete Beam compiles.
-function execute!(task::TrackingTask, ::Nothing; turns::Integer=1, start_turn=nothing)
+execute!(task::TrackingTask, ::Nothing; turns::Integer=1, start_turn=nothing) =
+    _with_default_beam(task) do beam
+        execute!(task, beam; turns=turns, start_turn=start_turn)
+    end
+
+"""
+    _with_default_beam(f, task::TrackingTask) -> f(beam)
+
+The one resolution of a `TrackingTask`'s default beam (API migration stage 5,
+the execution table; owner decision 9b, 2026-12-05), shared by
+`execute!(task)` and `configuration_report(task)`: the attached beam
+(`lattice.beam`) of the lattice the task was built from, counted in flight
+while `f` runs (a replacement is refused meanwhile, `_lattice_resolve!`) and
+released on every exit. A task built from a tuple, a vector or a bare line has
+no default, and a lattice with nothing attached gives none: both are refused
+by name, with one text for both callers, before `f` runs.
+"""
+function _with_default_beam(f::F, task::TrackingTask) where {F}
     lattice = task.source_lattice
     lattice === nothing && throw(ArgumentError(
-        "execute!(task): this TrackingTask was built from a tuple, a vector or a bare line, so it has no " *
-        "lattice and no default beam; pass the beam, execute!(task, beam)"))
+        "this TrackingTask was built from a tuple, a vector or a bare line, so it has no lattice and no " *
+        "default beam for execute!(task) or configuration_report(task); pass the beam, execute!(task, beam) " *
+        "or configuration_report(task, beam)"))
     beam = _lattice_resolve!(lattice)
     try
         beam === nothing && throw(ArgumentError(
-            "execute!(task): lattice $(repr(_lattice_name(lattice))) has no attached beam; attach one, " *
-            "lattice.beam = beam, or pass it, execute!(task, beam)"))
-        return execute!(task, beam; turns=turns, start_turn=start_turn)
+            "lattice $(repr(_lattice_name(lattice))) has no attached beam, the default of execute!(task) and " *
+            "configuration_report(task); attach one, lattice.beam = beam, or pass it, execute!(task, beam) or " *
+            "configuration_report(task, beam)"))
+        return f(beam)
     finally
         _lattice_release!(lattice)
     end

@@ -591,7 +591,7 @@ Octopus.apply_action!(a::_RpFailAtTurn, ctx, rep) =
         # (e) a window that fails after its prepare leaves its row blessed with completed 0 and current = initial
         #     (the reference did not move), and the continued file's next window appends its own row
         p5 = joinpath(dir, "torn.h5")
-        t5 = TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, actions=(_RpFailAtTurn(1),),
+        t5 = TrackingTask((DriftSpec(L=1.0), ring); policy=_RP_CPU, hooks=(_RpFailAtTurn(1),),
                           artifact=RunArtifact(p5; append=true))
         b5 = _rp_beam(Float64, ref)
         @test occursin("deliberate failure", _rp_msg(() -> execute!(t5, b5; turns=3))) && b5.reference === ref
@@ -900,7 +900,7 @@ Octopus.apply_action!(a::_RpKnobMove, ctx, rep) = (ctx.turn == a.at && set_knob!
         head = (DriftSpec(L=100.0), Linear6DSpec(matrix=M), QuadrupoleSpec(; L=0.4, k1=k1), cav)
         elems = hook === :line ? (head..., mover, ReferenceRamp(program; reference=ref, name="rp6l")) :
                                  (head..., ReferenceRamp(program; reference=ref, name="rp6l"))
-        task = hook === :task ? TrackingTask(elems; policy=_RP_CPU, loss_report=false, actions=(mover,)) :
+        task = hook === :task ? TrackingTask(elems; policy=_RP_CPU, loss_report=false, hooks=(mover,)) :
                                 TrackingTask(elems; policy=_RP_CPU, loss_report=false)
         b = _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9); n=32, rng_id=61081)
         audit = ExecutionAudit()

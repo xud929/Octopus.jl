@@ -28,14 +28,6 @@ function _descend_strong_beams!(acc, elem::CompositeLine)
 	return acc
 end
 
-function track!(rep, elem::ThinStrongBeam, turns, ::Type{CPUThreadsBackend})
-	Base.depwarn("backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()", :track!)
-	policy = ResolvedCPUExecutionPolicy(Threads.nthreads(:default))
-	return _with_execution_policy(policy) do
-		track!(rep, elem, turns, policy)
-	end
-end
-
 """
 Accumulate a per-particle luminosity contribution unless the particle is dead.
 
@@ -119,14 +111,6 @@ function _track_thin_strong_beam!(rep, elem::ThinStrongBeam, turns, policy, mask
 		elem.last_luminosity = _mp_chunk_fold(local_lum, grid.first_chunk)
 	end
 	return nothing
-end
-
-function track!(rep, elem::GaussianStrongBeam, turns, ::Type{CPUThreadsBackend})
-	Base.depwarn("backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()", :track!)
-	policy = ResolvedCPUExecutionPolicy(Threads.nthreads(:default))
-	return _with_execution_policy(policy) do
-		track!(rep, elem, turns, policy)
-	end
 end
 
 function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCPUExecutionPolicy)
@@ -551,7 +535,12 @@ function _refresh_gaussian_slice_buffers!(ws, elem::GaussianStrongBeam)
 	return nothing
 end
 
-function track!(rep, elem::ThinStrongBeam, turns, ::Type{CUDABackend}; threads=256, blocks=256, stream=nothing)
+# The per-element CUDA launch of a bare strong beam, reached only through the
+# resolved-policy `track!` below. Until the API cleanup (owner decision 6,
+# 2026-12-05) it was the public backend-tag method `track!(rep, elem, turns,
+# CUDABackend; threads, blocks, stream)`, the one backend-tag form that never
+# warned; that spelling is refused by name now (src/track/phase6d_track.jl).
+function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256, blocks=256, stream=nothing)
 	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
 	N = length(rep)
 	T = eltype(rep.x)
@@ -591,11 +580,11 @@ function track!(rep, elem::ThinStrongBeam, turns, policy::ResolvedCUDAExecutionP
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
 		 resolved_by=_cuda_blocks_resolved_by(policy),
 		 element=:thin, stream=stream === nothing ? :default : :explicit))
-	return track!(rep, elem, turns, CUDABackend;
+	return _track_strong_beam_cuda!(rep, elem, turns;
 		threads=policy.threads, blocks=blocks, stream=stream)
 end
 
-function track!(rep, elem::GaussianStrongBeam, turns, ::Type{CUDABackend}; threads=256, blocks=256, stream=nothing)
+function _track_strong_beam_cuda!(rep, elem::GaussianStrongBeam, turns; threads=256, blocks=256, stream=nothing)
 	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
 	N = length(rep)
 	T = eltype(rep.x)
@@ -647,7 +636,7 @@ function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecut
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
 		 resolved_by=_cuda_blocks_resolved_by(policy),
 		 element=:gaussian, stream=stream === nothing ? :default : :explicit))
-	return track!(rep, elem, turns, CUDABackend;
+	return _track_strong_beam_cuda!(rep, elem, turns;
 		threads=policy.threads, blocks=blocks, stream=stream)
 end
 

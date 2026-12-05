@@ -9265,7 +9265,7 @@ function covariance_kick_and_direct_pz(moments, S, x, y; kbb=0.7)
     return (result[2], result[4]), result[6]
 end
 
-@testset "The deprecated CUDA LumpedRad route draws from the counter RNG" begin
+@testset "The CUDA LumpedRad route draws from the counter RNG" begin
     # 2026-08-05_b audit, U14-7: `track!(rep, elem::LumpedRad, turns,
     # CUDABackend)` was the only GPU radiation path outside the counter-RNG
     # guarantee — it drew with `Random.randn(CUDA.default_rng(), ...)`, so
@@ -9276,7 +9276,12 @@ end
     # The kernel is now a thin wrapper over the same
     # `_track_lumped_rad_context` functions the fused route uses, keyed by
     # the global seed/method, 0-based turn, elem.rng_id and particle index.
+    # The removed backend-tag spelling the audit measured is refused by name
+    # since the API cleanup (owner decision 6, 2026-12-05); the keyword route
+    # below, at the removed spelling's launch geometry (256 x 256), is its
+    # replacement and carries the same counter-RNG guarantee.
     if CUDA_TESTS_ACTIVE
+        cuda256 = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256, blocks=256))
         set_global_rng!(seed=777, method=:philox)
         spec = LumpedRadSpec(damping_turns=(20.0, 25.0, 30.0), beta=(0.7, 0.9, 1.1),
                              alpha=(0.2, -0.1, 0.05), emit=(1.2e-3, 0.8e-3, 2.0e-3) .^ 2 ./ (0.7, 0.9, 1.1),
@@ -9293,8 +9298,8 @@ end
         # Reproducible: two identical runs are bitwise equal (the old route
         # was CUDA-global-RNG-state-dependent and could not be).
         g1 = gdev(); g2 = gdev()
-        track!(g1, elem, 3, Octopus.CUDABackend); Octopus.CUDA.synchronize()
-        track!(g2, elem, 3, Octopus.CUDABackend); Octopus.CUDA.synchronize()
+        track!(g1, elem, 3; policy=cuda256); Octopus.CUDA.synchronize()
+        track!(g2, elem, 3; policy=cuda256); Octopus.CUDA.synchronize()
         # every coordinate: each plane draws its own counter component (2026-10-18 audit F-159/U30-8: x, px and pz
         # were compared, y, py and z never)
         for f in (:x, :px, :y, :py, :z, :pz)
@@ -9326,7 +9331,7 @@ end
                                tracking_method=Diffusion6DMap(), rng_id=0x77)
         elem_d = compile_runtime(spec_d)
         gz = Phase6DRep(map(_ -> Octopus.CUDA.zeros(Float64, 200_000), 1:6)...)
-        track!(gz, elem_d, 16, Octopus.CUDABackend); Octopus.CUDA.synchronize()
+        track!(gz, elem_d, 16; policy=cuda256); Octopus.CUDA.synchronize()
         xs = Array(gz.x)
         mu = sum(xs) / length(xs)
         varx = sum(abs2, xs .- mu) / (length(xs) - 1)
@@ -9337,7 +9342,7 @@ end
     end
 end
 
-@testset "The CUDA elementwise walker has one implementation and the deprecated LumpedRad route runs the fused kernel (F-102, F-104)" begin
+@testset "The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104)" begin
     # 2026-10-18 audit F-102 (U20-3) and F-104 (U20-5); fix batch 4b, unit TR. Two dead or
     # duplicated copies of the CUDA tracking route lived beside the live one: a second,
     # uncalled walker `_track_line_elementwise!` / `_flush_cuda_fused_segment!` (eleven
@@ -9354,7 +9359,10 @@ end
     # per-element launch sites resolve `:auto` through `_cuda_resolve_coverage_blocks`,
     # the receipt naming the rule. The symbols stay absent (a dead twin of a routing
     # walker is where the next routing fix lands on the wrong function), and the cap rule
-    # is spelled once in src/track.
+    # is spelled once in src/track. The deprecated entry itself, the backend-tag `track!`, was
+    # removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name; the route
+    # it took, the contextless resolved-policy `track!` inside the policy's scope, is called here
+    # directly, exactly as the removed method called it.
     for sym in (:_track_line_elementwise!, :_flush_cuda_fused_segment!, :cuda_track_lumped_rad_kernel!)
         @testset let symbol = sym
             @test !isdefined(Octopus, sym)
@@ -9408,8 +9416,12 @@ end
             return rep, execution_receipts(audit)
         end
         host(r) = map(Array, coordinate_arrays(r))
-        # The deprecated entry records the fused launch, one per turn, and no other launch.
-        dep, dep_r = receipts(rep -> track!(rep, rad, 3, Octopus.CUDABackend))
+        # The contextless route records the fused launch, one per turn, and no other launch.
+        contextless(rep) = begin
+            pol = Octopus.ResolvedCUDAExecutionPolicy(CU.deviceid(CU.device(rep.x)), 256, 256)
+            Octopus._with_execution_policy(() -> track!(rep, rad, 3, pol), pol)
+        end
+        dep, dep_r = receipts(contextless)
         fused_r = filter(r -> r.consumer === :cuda_fused_launch, dep_r)
         @test length(fused_r) == 3
         @test all(r -> r.values.threads == 256 && r.values.blocks == 256 && r.values.particles == n, fused_r)
@@ -9446,7 +9458,7 @@ end
             end
         end
     else
-        @test_skip "CUDA device not available: the deprecated LumpedRad route and the per-element launch receipts are not checked"
+        @test_skip "CUDA device not available: the contextless LumpedRad route and the per-element launch receipts are not checked"
     end
 end
 
@@ -10581,8 +10593,8 @@ end
     rep32() = Phase6DRep(Float32[1e-4, -2e-4, 3e-4], Float32[1e-5, 2e-5, -1e-5], Float32[2e-5, -1e-5, 0.0],
                          Float32[-1e-5, 1e-5, 2e-5], Float32[1e-3, -1e-3, 0.0], Float32[1e-4, 0.0, -1e-4])
     a = rep32(); b = rep32()
-    track!(a, compile_runtime(Octopus._thin_strong_beam_spec(Float32; kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3))), 1, CPUThreadsBackend)
-    track!(b, compile_runtime(GaussianStrongBeamSpec{Float32}(kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3), ns=1)), 1, CPUThreadsBackend)
+    track!(a, compile_runtime(Octopus._thin_strong_beam_spec(Float32; kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3))), 1; policy=CPUThreadsExecutionPolicy())
+    track!(b, compile_runtime(GaussianStrongBeamSpec{Float32}(kbb=1f-5, beta=(1f0, 1f0), sigma=(1f-3, 1f-3), ns=1)), 1; policy=CPUThreadsExecutionPolicy())
     @test eltype(a.x) === Float32 && all(x == y for (x, y) in zip(coordinate_arrays(a), coordinate_arrays(b))) && a.px != rep32().px
 end
 
@@ -26301,9 +26313,11 @@ end
     @test validate_element_metadata().passed      # registry restored
 
     # F-169: the policy defaults are compared with CONSTRUCTED default
-    # policies, so a keyword-default drift on the CPU, the legacy GPU and the
-    # CUDA constructors is refused by name -- all three passed the validator
-    # when the schema was compared with literal copies of itself. In a CHILD
+    # policies, so a keyword-default drift on the CPU and the CUDA
+    # constructors is refused by name -- both passed the validator (with the
+    # legacy GPU policy's, whose type and check were removed in the API
+    # cleanup, owner decision 6, 2026-12-05) when the schema was compared with
+    # literal copies of itself. In a CHILD
     # PROCESS, like the two validator controls below: redefining a keyword
     # constructor on `Octopus` is a session-wide edit. The project is the
     # package's own directory, which is the same answer under `Pkg.test` and
@@ -26325,12 +26339,6 @@ end
             @eval Octopus CPUThreadsExecutionPolicy(; threads=1) = CPUThreadsExecutionPolicy(threads)
             println("CPU-DRIFT-REFUSED ", refused("CPU policy metadata threads default"))
             @eval Octopus CPUThreadsExecutionPolicy(; threads=:auto) = CPUThreadsExecutionPolicy(threads)
-            @eval Octopus GPUExecutionPolicy(; threads::Integer=128, blocks::Integer=64, device=nothing) =
-                GPUExecutionPolicy(threads, blocks, device)
-            println("GPU-DRIFT-REFUSED ", refused("legacy GPU thread metadata default",
-                                                  "legacy GPU block metadata default"))
-            @eval Octopus GPUExecutionPolicy(; threads::Integer=256, blocks::Integer=256, device=nothing) =
-                GPUExecutionPolicy(threads, blocks, device)
             @eval Octopus CUDAExecutionPolicy(; device=0, launch::CUDALaunchConfig=CUDALaunchConfig()) =
                 CUDAExecutionPolicy(device, launch)
             println("CUDA-DEVICE-DRIFT-REFUSED ", refused("CUDA device metadata default"))
@@ -26347,7 +26355,6 @@ end
         @test success(proc)
         @test occursin("CLEAN true", text)
         @test occursin("CPU-DRIFT-REFUSED true", text)
-        @test occursin("GPU-DRIFT-REFUSED true", text)
         @test occursin("CUDA-DEVICE-DRIFT-REFUSED true", text)
         @test occursin("RESTORED true", text)
     end
@@ -26367,15 +26374,14 @@ end
     #
     # The mechanism is not hypothetical, and it is pinned here on REAL types
     # rather than an injected tree: the execution-policy tree is genuinely two
-    # deep, and a one-level walk over it misses the two policies that matter
-    # most. That is the trap U12-3 fixed there, shown live.
+    # deep, and a one-level walk over it misses the policy that matters most
+    # (two until `GPUExecutionPolicy` was removed in the API cleanup, owner
+    # decision 6, 2026-12-05). That is the trap U12-3 fixed there, shown live.
     direct = subtypes(Octopus.AbstractExecutionPolicy)
     @test Octopus.AbstractGPUExecutionPolicy in direct
     @test !(Octopus.CUDAExecutionPolicy in direct)      # hidden by the abstract parent
-    @test !(Octopus.GPUExecutionPolicy in direct)
     walked = Octopus._concrete_octopus_subtypes(Octopus.AbstractExecutionPolicy)
     @test Octopus.CUDAExecutionPolicy in walked         # the recursive walk finds them
-    @test Octopus.GPUExecutionPolicy in walked
     @test !any(isabstracttype, walked)
 
     # And the walk keeps the filter it had: types defined in `Main` -- which
@@ -27448,7 +27454,7 @@ end
                 rep4() = Phase6DRep(collect(range(-1.0e-3, 1.0e-3; length=4)), zeros(4), zeros(4), zeros(4),
                                     zeros(4), zeros(4))
                 task_f = TrackingTask(hetero)
-                task_g = TrackingTask(hetero; observers=(BPMObserver("walks"),))   # any observer leaves the fast loop
+                task_g = TrackingTask(hetero; hooks=(BPMObserver("walks"),))   # any observer leaves the fast loop
                 rf, rg = rep4(), rep4()
                 for _ in 1:3
                     execute!(task_f, rf; turns=1)
@@ -29176,44 +29182,161 @@ end
 end
 
 
-@testset "The placeholder and deprecated policies actually run" begin
+@testset "The placeholder policy actually runs, and the removed GPUExecutionPolicy is refused by name" begin
     # 2026-08-05_b audit, U12-14. `PlaceholderPolicy` and the deprecated
-    # `GPUExecutionPolicy` are exported public types with real behaviour -- an
-    # error contract, a depwarn, a compatibility adapter and three
-    # `configuration_report` entries each -- and had ZERO coverage outside
-    # `src/`. `validate_configuration_metadata` reads
-    # `policy_option_schema(GPUExecutionPolicy)` but never constructs one, so
-    # the constructor, the depwarn, `backend_type`, `_legacy_cuda_policy` and
-    # `configuration_report` were executed by no gate. They are correct today;
-    # nothing would have noticed if they stopped being. (The mentions added for
-    # U12-3 name these types in a subtype set; they do not run them.)
+    # `GPUExecutionPolicy` were exported public types with real behaviour and
+    # ZERO coverage outside `src/`. The placeholder's error contract is pinned
+    # here; `GPUExecutionPolicy`, its compatibility adapter
+    # (`_legacy_cuda_policy`), its schema and its `:deprecated` report status
+    # were removed in the API cleanup (owner decision 6, 2026-12-05): the name
+    # is an exported function that refuses every call by name with the
+    # `CUDAExecutionPolicy` spelling written out (the API-cleanup refusal
+    # testset below pins its texts).
     @test_throws ErrorException backend_type(PlaceholderPolicy())
     @test_throws ErrorException execute!(
         TrackingTask((DriftSpec(L=1.0),); policy=PlaceholderPolicy()),
         Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=1)
+    @test :GPUExecutionPolicy in names(Octopus)                      # a refusal, not an UndefVarError
+    @test !(GPUExecutionPolicy isa Type)
+    @test !isdefined(Octopus, :_legacy_cuda_policy) && !isdefined(Octopus, :_LEGACY_GPU_POLICY_OPTION_SCHEMA)
+    @test Set(Octopus._concrete_octopus_subtypes(Octopus.AbstractExecutionPolicy)) ==
+          Set([CPUThreadsExecutionPolicy, MultiProcessExecutionPolicy, CUDAExecutionPolicy, PlaceholderPolicy])
+    @test CUDAExecutionPolicy <: Octopus.AbstractGPUExecutionPolicy                # the family keeps its member
+    @test :deprecated ∉ Octopus.CONFIGURATION_STATUSES
+end
 
-    # The deprecated policy must still WORK. Its `Base.depwarn` is deliberately
-    # not asserted here: depwarns are suppressed unless Julia runs with
-    # --depwarn=yes, so the assertion would pass under `Pkg.test` and fail for
-    # anyone running this file directly -- a test whose result depends on the
-    # invocation rather than on the code.
-    legacy = GPUExecutionPolicy(threads=32, blocks=5, device=0)
-    @test legacy.threads == 32
-    @test legacy.blocks == 5
-    @test backend_type(legacy) === CUDABackend
-
-    # The compatibility adapter is the whole point of keeping the type.
-    adapted = Octopus._legacy_cuda_policy(legacy)
-    @test adapted isa CUDAExecutionPolicy
-    @test adapted.device == 0
-    @test adapted.launch.threads == 32
-    @test adapted.launch.blocks == 5
-
-    byname = Dict(e.name => e for e in configuration_report(legacy))
-    @test Set(keys(byname)) == Set((:device, :threads, :blocks))
-    @test byname[:threads].requested == 32
-    @test byname[:blocks].requested == 5
-    @test byname[:device].requested == 0
+@testset "API cleanup: the backend-tag and positional-policy track!, GPUExecutionPolicy and the TrackingTask actions and observers keywords are refused by name with their replacements, nothing built, no warning (owner decision 6)" begin
+    # Owner decision 6 (2026-12-05, docs/history/owner_decisions_2026_12_05.md): a replaced
+    # spelling is removed in the batch that replaces it and refused by name with its
+    # replacement, as API migration stage 7 refused the Machine-taking task spellings. Each
+    # spelling below is judged under `collect_test_logs` (no warning may precede the refusal)
+    # and against its full message, the remedy included; then the remedy is built and run.
+    removed = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+    judged(f) = begin
+        msg = Ref("ACCEPTED")
+        logs, _ = Test.collect_test_logs(min_level=Base.CoreLogging.Debug) do
+            try
+                f()
+            catch err
+                msg[] = sprint(showerror, err)
+            end
+        end
+        return msg[], logs
+    end
+    mkrep() = Phase6DRep([1.0e-4, -2.0e-4], [1.0e-5, -3.0e-5], [0.0, 3.0e-5],
+                         [2.0e-5, 0.0], [1.0e-3, 0.0], [0.0, 1.0e-4])
+    bits(r) = map(copy, coordinate_arrays(r))
+    line = (compile_runtime(DriftSpec(L=2.0)),)
+    # --- the backend-tag and positional-policy track! -------------------------------------------
+    keyword_cpu = "`track!(rep, elems, turns; policy = CPUThreadsExecutionPolicy(), context = "
+    tracks = (
+        ("track!(rep, line, 1, CPUThreadsBackend)", r -> track!(r, line, 1, CPUThreadsBackend),
+         "ArgumentError: `track!(rep, elems, turns, CPUThreadsBackend)`, the backend-tag spelling, was $(removed): " *
+         "pass the execution policy and the context by keyword, " * keyword_cpu * "TrackingContext())`"),
+        ("track!(rep, line, 1, CPUThreadsBackend, ctx)", r -> track!(r, line, 1, CPUThreadsBackend, TrackingContext()),
+         "ArgumentError: `track!(rep, elems, turns, CPUThreadsBackend, ctx)`, the backend-tag spelling, was $(removed): " *
+         "pass the execution policy and the context by keyword, " * keyword_cpu * "ctx)`"),
+        ("track!(rep, line, 1, CUDABackend; threads=32, blocks=1)", r -> track!(r, line, 1, CUDABackend; threads=32, blocks=1),
+         "ArgumentError: `track!(rep, elems, turns, CUDABackend; threads, blocks)`, the backend-tag spelling, was $(removed): " *
+         "pass the execution policy and the context by keyword, `track!(rep, elems, turns; policy = " *
+         "CUDAExecutionPolicy(launch = CUDALaunchConfig(threads = 32, blocks = 1)), context = TrackingContext())`"),
+        ("track!(rep, line, 1, CUDABackend, ctx; stream)", r -> track!(r, line, 1, CUDABackend, TrackingContext(); stream=nothing),
+         "ArgumentError: `track!(rep, elems, turns, CUDABackend, ctx; stream)`, the backend-tag spelling, was $(removed): " *
+         "pass the execution policy and the context by keyword, `track!(rep, elems, turns; policy = " *
+         "CUDAExecutionPolicy(launch = CUDALaunchConfig(threads = 256, blocks = 256)), context = ctx)`; " *
+         "the public route takes no `stream` keyword"),
+        ("track!(rep, line, 1, CPUThreadsExecutionPolicy())", r -> track!(r, line, 1, CPUThreadsExecutionPolicy()),
+         "ArgumentError: `track!(rep, elems, turns, policy)`, an execution policy (here a CPUThreadsExecutionPolicy) " *
+         "passed positionally, was $(removed): pass it by keyword, `track!(rep, elems, turns; policy = policy, " *
+         "context = TrackingContext())`"),
+        ("track!(rep, line, 1, CUDAExecutionPolicy(), ctx)", r -> track!(r, line, 1, CUDAExecutionPolicy(), TrackingContext()),
+         "ArgumentError: `track!(rep, elems, turns, policy, ctx)`, an execution policy (here a CUDAExecutionPolicy) " *
+         "passed positionally, was $(removed): pass it by keyword, `track!(rep, elems, turns; policy = policy, " *
+         "context = ctx)`"),
+    )
+    for (spelling, call, expected) in tracks
+        r = mkrep()
+        before = bits(r)
+        m, logs = judged(() -> call(r))
+        @testset let spelling = spelling
+            @test m == expected
+            @test isempty(logs)
+            @test bits(r) == before                                      # nothing tracked
+        end
+    end
+    # The CPU remedy runs, and gives the bits the removed spelling's route gave: the contextless
+    # resolved-policy `track!` inside the policy's scope, which the removed method called.
+    r_new, r_old = mkrep(), mkrep()
+    track!(r_new, line, 1; policy=CPUThreadsExecutionPolicy(), context=TrackingContext())
+    pol = Octopus.ResolvedCPUExecutionPolicy(Threads.nthreads(:default))
+    Octopus._with_execution_policy(() -> track!(r_old, line, 1, pol), pol)
+    @test bits(r_new) == bits(r_old) && bits(r_new) != bits(mkrep())
+    # The CUDA remedy builds the launch the call asked for (no device needed to construct it).
+    remedy = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=32, blocks=1))
+    @test remedy.launch.threads == 32 && remedy.launch.blocks == 1 && remedy.device === nothing
+    # The strong beams' CUDA launch is internal now (it was the one backend-tag method that never
+    # warned): the public backend-tag form on a strong beam meets the same refusal.
+    thin = compile_runtime(GaussianStrongBeamSpec(kbb=1.0e-8, beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4), ns=1))
+    r = mkrep(); before = bits(r)
+    m, logs = judged(() -> track!(r, thin, 1, CUDABackend; threads=32, blocks=1))
+    @test startswith(m, "ArgumentError: `track!(rep, elems, turns, CUDABackend; threads, blocks)`, the backend-tag spelling") &&
+          isempty(logs) && bits(r) == before
+    @test isdefined(Octopus, :_track_strong_beam_cuda!)
+    # --- GPUExecutionPolicy ----------------------------------------------------------------------
+    gpus = (
+        ("GPUExecutionPolicy()", () -> GPUExecutionPolicy(),
+         "CUDAExecutionPolicy(device = nothing, launch = CUDALaunchConfig(threads = 256, blocks = 256))"),
+        ("GPUExecutionPolicy(threads=32, blocks=5, device=0)", () -> GPUExecutionPolicy(threads=32, blocks=5, device=0),
+         "CUDAExecutionPolicy(device = 0, launch = CUDALaunchConfig(threads = 32, blocks = 5))"),
+        ("GPUExecutionPolicy(64, 8)", () -> GPUExecutionPolicy(64, 8),
+         "CUDAExecutionPolicy(device = nothing, launch = CUDALaunchConfig(threads = 64, blocks = 8))"),
+    )
+    for (spelling, call, replacement) in gpus
+        m, logs = judged(call)
+        @testset let spelling = spelling
+            @test m == "ArgumentError: `GPUExecutionPolicy(...)` was $(removed): use `$(replacement)`"
+            @test isempty(logs)
+        end
+    end
+    built = CUDAExecutionPolicy(device = 0, launch = CUDALaunchConfig(threads = 32, blocks = 5))   # the remedy, as written
+    @test built.device == 0 && built.launch.threads == 32 && built.launch.blocks == 5
+    # --- the TrackingTask keywords actions and observers -----------------------------------------
+    # Two radiation placements sharing an rng_id: the constructor warns about them once it gets that
+    # far (the control), so an empty log shows the refusal came first.
+    rad = LumpedRadSpec(damping_turns=(1.0e3, 1.0e3, 1.0e3), emit=(1.0e-6, 1.0e-6, 1.0e-6), rng_id=0x7c01)
+    shared = (DriftSpec(L=1.0), rad, rad)
+    _, control_logs = judged(() -> TrackingTask(shared; hooks=()))
+    @test any(l -> occursin("share an rng_id", string(l.message)), control_logs)
+    obs = BPMObserver("api_cleanup_bpm")                                         # no artifact needed
+    act = ScheduledAction(BeamSwapAction(ctx -> nothing), AtTurns([500]))      # never fires in this testset
+    hooks_texts = (
+        ("actions=()", () -> TrackingTask(shared; actions=()),
+         "ArgumentError: the TrackingTask keyword `actions`, a compatibility alias of `hooks`, was $(removed): " *
+         "give every task-level action and observer through `hooks`, `TrackingTask(elements; hooks = ())`"),
+        ("observers=obs", () -> TrackingTask(shared; observers=obs),
+         "ArgumentError: the TrackingTask keyword `observers`, a compatibility alias of `hooks`, was $(removed): " *
+         "give every task-level action and observer through `hooks`, `TrackingTask(elements; hooks = (BPMObserver(...),))`"),
+        ("actions=(act,), observers=[obs]", () -> TrackingTask(shared; actions=(act,), observers=[obs]),
+         "ArgumentError: the TrackingTask keywords `actions` and `observers`, compatibility aliases of `hooks`, were $(removed): " *
+         "give every task-level action and observer through `hooks`, " *
+         "`TrackingTask(elements; hooks = (ScheduledAction(...), BPMObserver(...)))`"),
+    )
+    for (spelling, call, expected) in hooks_texts
+        m, logs = judged(call)
+        @testset let spelling = spelling
+            @test m == expected
+            @test isempty(logs)
+        end
+    end
+    # The remedy builds and runs: the hooks are classified into the task's storage fields, which
+    # `hooks` alone writes now.
+    task = TrackingTask((DriftSpec(L=1.0),); hooks=(act, obs))
+    @test length(task.actions) == 1 && task.actions[1] === act
+    @test length(task.observers) == 1 && task.observers[1].observer === obs
+    observed = TrackingTask((DriftSpec(L=1.0),); hooks=(obs,))
+    r = mkrep()
+    @test execute!(observed, r; turns=2) === r && bits(r) != bits(mkrep())
+    @test !hasmethod(Octopus.classify_task_hooks, Tuple{Any,Any,Any})   # classify_task_hooks(hooks): no alias arguments
 end
 
 
@@ -32530,7 +32653,7 @@ end
             eg = compile_runtime(spec)
             rg = Phase6DRep((Octopus.CUDA.CuArray(a)
                              for a in coordinate_arrays(mkrep()))...)
-            track!(rg, eg, 3, CUDABackend)
+            track!(rg, eg, 3; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256, blocks=256)))
             @test isapprox(Float64(eg.last_luminosity), Float64(ec.last_luminosity);
                            rtol=1.0e-12)
         end
@@ -32561,6 +32684,9 @@ end
             kill!(r) = (for i in 1:97; r.x[11i] = NaN; end; r)
             togpu(r) = Phase6DRep((Octopus.CUDA.CuArray(a)
                                    for a in coordinate_arrays(r))...)
+            # the keyword route at the removed backend-tag spelling's launch geometry
+            # (the spelling refused by name since the API cleanup, owner decision 6)
+            gpol = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256, blocks=256))
 
             # Default path: a non-finite coordinate must stay LOUD -- the sum
             # is NaN on both backends, not silently finite.
@@ -32570,7 +32696,7 @@ end
             Octopus._with_execution_policy(pol) do
                 track!(rc, ec, 1, pol)
             end
-            track!(rg, eg, 1, CUDABackend)
+            track!(rg, eg, 1; policy=gpol)
             @test isnan(Float64(ec.last_luminosity))
             @test isnan(Float64(eg.last_luminosity))
 
@@ -32582,7 +32708,7 @@ end
                 Octopus._with_execution_policy(pol) do
                     track!(rc, ec, 1, pol)
                 end
-                track!(rg, eg, 1, CUDABackend)
+                track!(rg, eg, 1; policy=gpol)
             end
             @test isfinite(Float64(eg.last_luminosity))
             @test isapprox(Float64(eg.last_luminosity), Float64(ec.last_luminosity);
@@ -32592,11 +32718,11 @@ end
             # 8 B per particle back (1.6 MB at this n); the workspace reuse
             # also keeps the per-call CuArray churn out of this number. Warm
             # first so compilation does not count.
-            track!(rg, eg, 1, CUDABackend)
-            @test @allocated(track!(rg, eg, 1, CUDABackend)) < 200_000
+            track!(rg, eg, 1; policy=gpol)
+            @test @allocated(track!(rg, eg, 1; policy=gpol)) < 200_000
             masked_alloc = allow_lost_particles(; enabled=true) do
-                track!(rg, eg, 1, CUDABackend)
-                @allocated(track!(rg, eg, 1, CUDABackend))
+                track!(rg, eg, 1; policy=gpol)
+                @allocated(track!(rg, eg, 1; policy=gpol))
             end
             @test masked_alloc < 200_000
         end
@@ -37004,7 +37130,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             expected_thin = thin(q...)
             thin_rep = Phase6DRep(
                 (Octopus.CUDA.CuArray([value]) for value in q)...)
-            track!(thin_rep, thin, 1, Octopus.CUDABackend; threads=32, blocks=1)
+            track!(thin_rep, thin, 1; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=32, blocks=1)))
             Octopus.CUDA.synchronize()
             actual_thin = Tuple(
                 Array(array)[1] for array in coordinate_arrays(thin_rep))
@@ -37021,7 +37147,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             kbb=1.0e-7, ns=3, covariance=covariance6))                       # the 6 x 6 alone describes the beam (S6)
         expected_gaussian = gaussian(q...)
         gaussian_rep = Phase6DRep((Octopus.CUDA.CuArray([value]) for value in q)...)
-        track!(gaussian_rep, gaussian, 1, Octopus.CUDABackend; threads=32, blocks=1)
+        track!(gaussian_rep, gaussian, 1; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=32, blocks=1)))
         Octopus.CUDA.synchronize()
         actual_gaussian = Tuple(
             Array(array)[1] for array in coordinate_arrays(gaussian_rep))
@@ -37914,7 +38040,7 @@ end
     @test occursin("holds 2 ReferenceRamp actions", msg(() -> run((D, ring, cav, ramp, ramp))))
     @test occursin("scheduled with EveryNSteps", msg(() -> run((D, ring, cav, ScheduledAction(ramp, EveryNSteps(step=2))))))
     @test occursin("cannot be a task-level hook", msg(() -> TrackingTask((D, ring, cav); policy=cpu, hooks=ramp)))
-    @test occursin("cannot be a task-level hook", msg(() -> TrackingTask((D, ring, cav); policy=cpu, actions=(ScheduledAction(ramp),))))
+    @test occursin("cannot be a task-level hook", msg(() -> TrackingTask((D, ring, cav); policy=cpu, hooks=(ScheduledAction(ramp),))))
     @test occursin("cannot share a line with a PhaseSpaceReset", msg(() -> run((PhaseSpaceResetSpec(), D, ring, cav, ramp))))
     tuned = Linear6DSpec(; beta1=(10.0, 5.0, 1.0), dmu=(0.7, 1.3, 0.1),
                          particle_tunes=(nux=0.7 / 2pi, nuy=1.3 / 2pi, nuz=-0.06 / 2pi))

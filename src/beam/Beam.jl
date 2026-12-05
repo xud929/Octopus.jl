@@ -445,7 +445,7 @@ function _resolve_execution_policy(policy::Union{Nothing,AbstractExecutionPolicy
 			_resolved_cpu_threads(_composed_cpu_policy(policy)),
 			MultiProcessRequest(policy.ranks, policy.shard))
 	end
-	cuda_policy = policy isa GPUExecutionPolicy ? _legacy_cuda_policy(policy) : policy
+	cuda_policy = policy
 	cuda_policy isa CUDAExecutionPolicy || throw(ArgumentError(
 		"unsupported execution policy $(typeof(policy))"))
 	device = _cuda_storage_device(rep)
@@ -579,19 +579,15 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
 			ConfigurationEntry(:ranks, policy.ranks, policy.ranks, :unresolved,
 				"read from the MPI communicator at execution", :multi_process_communicator))
 	end
-	requested = policy isa GPUExecutionPolicy ? _legacy_cuda_policy(policy) : policy
-	status = policy isa GPUExecutionPolicy ? :deprecated : :resolved
-	reason_suffix = policy isa GPUExecutionPolicy ? " through deprecated compatibility adapter" : ""
 	return (
-		ConfigurationEntry(:device, requested.device, resolved.device, status,
-			"validated against CUDA particle storage" * reason_suffix, :cuda_device),
-		ConfigurationEntry(:threads, requested.launch.threads, resolved.threads, status,
-			"validated against the CUDA device limit" * reason_suffix, :cuda_fused_launch),
-		ConfigurationEntry(:blocks, requested.launch.blocks, resolved.blocks,
-			policy isa GPUExecutionPolicy ? :deprecated :
+		ConfigurationEntry(:device, policy.device, resolved.device, :resolved,
+			"validated against CUDA particle storage", :cuda_device),
+		ConfigurationEntry(:threads, policy.launch.threads, resolved.threads, :resolved,
+			"validated against the CUDA device limit", :cuda_fused_launch),
+		ConfigurationEntry(:blocks, policy.launch.blocks, resolved.blocks,
 			resolved.blocks === :auto ? :unresolved : :resolved,
 			resolved.blocks === :auto ? "resolved per compiled kernel and particle count" :
-			                            "explicit CUDA block count" * reason_suffix,
+			                            "explicit CUDA block count",
 			:cuda_fused_launch),
 	)
 end
@@ -999,8 +995,9 @@ refuse `optics` as they refuse every other optics keyword.
 # Policy
 
 `policy_or_backend` may be `CPUThreadsExecutionPolicy()`,
-`CUDAExecutionPolicy()`, a deprecated `GPUExecutionPolicy()`,
-`CPUThreadsBackend`, or `CUDABackend`; the policy form hands its policy to the
+`CUDAExecutionPolicy()`, `CPUThreadsBackend`, or `CUDABackend`
+(`GPUExecutionPolicy()` was removed in the API cleanup, owner decision 6,
+2026-12-05, and is refused by name); the policy form hands its policy to the
 backend form through the keyword `execution_policy`, which is not meant to be
 passed by hand (pass the policy as the second argument).
 If `rng` is omitted, coordinates are generated with the Octopus global counter
@@ -1029,8 +1026,8 @@ builds the same beam to rounding; giving it beside `emit` is refused by name
 A legacy two-component `alpha=(αx,αy)` is accepted
 temporarily and interpreted as `(αx,αy,0)`. `beam.params` is a deprecated view
 ([`BeamParams`](@ref)) of the reference and the population in the coordinate
-type (API migration stage 4), warned once per process; `GPUExecutionPolicy()`
-and `seed` are the deprecated spellings named under the policy.
+type (API migration stage 4), warned once per process; `seed` is the
+deprecated spelling named under the policy.
 """
 function Beam(N::Integer, policy::AbstractExecutionPolicy, FloatT::Type{RT}=Float64; kwargs...) where {RT<:Real}
     # Checked here as well as in the backend-tag method below, so the refusal

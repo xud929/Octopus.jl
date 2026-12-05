@@ -53,12 +53,12 @@ end
     # omission was live rather than theoretical.
     #
     # The walk RECURSES, and that is the load-bearing part: the policy tree is
-    # two deep (CUDAExecutionPolicy and GPUExecutionPolicy live under
-    # AbstractGPUExecutionPolicy), so a one-level `subtypes` guard would have
-    # walked past the two policies that matter most and still reported clean.
+    # two deep (CUDAExecutionPolicy lives under AbstractGPUExecutionPolicy;
+    # GPUExecutionPolicy beside it until the API cleanup, owner decision 6,
+    # 2026-12-05), so a one-level `subtypes` guard would have walked past the
+    # policy that matters most and still reported clean.
     let found = Octopus._concrete_octopus_subtypes(Octopus.AbstractExecutionPolicy)
         @test CUDAExecutionPolicy in found          # depth 2
-        @test GPUExecutionPolicy in found           # depth 2
         @test CPUThreadsExecutionPolicy in found    # depth 1
     end
     @test !isempty(Octopus._concrete_octopus_subtypes(Octopus.AbstractSchedule))
@@ -257,10 +257,11 @@ end
     # that cannot see an undeclared keyword, and S4-10 found two by hand). The
     # constructor's keywords are derived from its methods; every one is a
     # schema entry or on the stated list of non-options -- composition
-    # (`policy`, `seed`, `hooks`, `actions`, `observers`, `contracts`,
-    # `analyses`) and the two retired spellings that throw by name (`loss_log`,
-    # `luminosity`). A new keyword lands here red until it has a schema entry
-    # or a stated reason.
+    # (`policy`, `seed`, `hooks`, `contracts`, `analyses`) and the four
+    # retired spellings that throw by name (`loss_log`, `luminosity`, and
+    # `actions` and `observers`, the `hooks` aliases removed in the API
+    # cleanup, owner decision 6, 2026-12-05). A new keyword lands here red
+    # until it has a schema entry or a stated reason.
     # A splat (`kwargs...`) names no keyword: a forwarding or refusing method's keywords are the form's it
     # forwards to (the retired `TrackingTask(machine; kwargs...)` of API migration stage 5 was one, removed in
     # stage 7), so only named keywords are collected here.
@@ -782,8 +783,9 @@ end
     declared = Set(Octopus.CONFIGURATION_STATUSES)
     @test :inactive_backend in declared && :inactive_dependency in declared
     @test :resolved in declared && :unresolved in declared
-    @test :inherited in declared && :deprecated in declared
-    @test length(declared) == 6
+    @test :inherited in declared
+    @test :deprecated ∉ declared        # its one producer, GPUExecutionPolicy, was removed in the API cleanup (decision 6)
+    @test length(declared) == 5
 
     # Both directions over LIVE reports (2026-10-18 audit F-215/U34-1: a regex
     # over the source stood here, blind to `:inherited` -- assigned through a
@@ -792,11 +794,12 @@ end
     # (a solver's `slicing1/2` taken from the shared slicing), `:inactive_dependency`
     # (`grid_extent_sigma` under `:extrema`), `:inactive_backend` (a CUDA-only
     # option reported for the CPU backend), `:unresolved` (a CUDA policy's
-    # device before activation), `:deprecated` (`GPUExecutionPolicy`),
-    # `:resolved` (everything else). A declared status nothing produces, or a
-    # produced status the constant does not declare, fails by name.
+    # device before activation), `:resolved` (everything else; `:deprecated`
+    # left with `GPUExecutionPolicy`, removed in the API cleanup, owner decision
+    # 6, 2026-12-05). A declared status nothing produces, or a produced status
+    # the constant does not declare, fails by name.
     live = Dict{Symbol,Vector{String}}()
-    producers = (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy(), GPUExecutionPolicy(),
+    producers = (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy(),
                  PICPoissonSolver(grid=(16, 16)), GaussianPoissonSolver(),
                  GaussianPICPoissonSolver(grid=(16, 16)), SpectralPoissonSolver(grid=(16, 16)))
     for obj in producers, e in configuration_report(obj)

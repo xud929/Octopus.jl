@@ -72,13 +72,12 @@ Every status a [`ConfigurationEntry`](@ref) may carry.
   * `:resolved` -- the requested value is in force.
   * `:unresolved` -- still awaiting runtime information.
   * `:inherited` -- taken from an enclosing object rather than set here.
-  * `:deprecated` -- honoured, but the option is on its way out.
   * `:inactive_backend` -- meaningless on the backend in use.
   * `:inactive_dependency` -- meaningless given another option's value.
 
 Pinned against the source in the suite (2026-08-05_b audit, U12-12).
 """
-const CONFIGURATION_STATUSES = (:resolved, :unresolved, :inherited, :deprecated,
+const CONFIGURATION_STATUSES = (:resolved, :unresolved, :inherited,
                                 :inactive_backend, :inactive_dependency)
 
 """One requested/resolved configuration value and its effectiveness status."""
@@ -343,9 +342,10 @@ _composed_cpu_policy(policy::MultiProcessExecutionPolicy) =
     CPUThreadsExecutionPolicy(policy.threads)
 
 """
-Root of GPU execution policies (`CUDAExecutionPolicy` and the legacy
-`GPUExecutionPolicy`), so GPU-generic code can dispatch on the family
-without naming a vendor. (Docstring added by the 2026-08-05 audit; this and
+Root of GPU execution policies (`CUDAExecutionPolicy`; the legacy
+`GPUExecutionPolicy` beside it was removed in the API cleanup, owner decision
+6, 2026-12-05), so GPU-generic code can dispatch on the family without naming
+a vendor. (Docstring added by the 2026-08-05 audit; this and
 `ElementParameterEffectivenessContract` were the two public registry
 objects without one since part 1 of the prior audit.)
 """
@@ -397,31 +397,29 @@ CUDAExecutionPolicy(; device=nothing, launch::CUDALaunchConfig=CUDALaunchConfig(
     CUDAExecutionPolicy(device, launch)
 
 """
-    GPUExecutionPolicy(; threads=256, blocks=256, device=nothing)
+    GPUExecutionPolicy(...)
 
-Deprecated compatibility policy for the historical CUDA-only `GPU` name. New
-code should use `CUDAExecutionPolicy(launch=CUDALaunchConfig(...))`.
+Removed in the API cleanup (owner decision 6, 2026-12-05). The historical
+CUDA-only `GPU` policy was a deprecated compatibility type; every call is
+refused by name with the replacement written out,
+`CUDAExecutionPolicy(device = ..., launch = CUDALaunchConfig(threads = ..., blocks = ...))`,
+carrying the `threads`, `blocks` and `device` the call gave (256, 256 and
+`nothing` were its defaults). Nothing is built and nothing warns.
+
+The name stays an exported function, not a type, so that a script written
+against the old policy meets this refusal rather than an `UndefVarError` that
+names no replacement; it is not an execution policy and no policy walk,
+schema or report lists it.
 """
-struct GPUExecutionPolicy <: AbstractGPUExecutionPolicy
-    threads::Int
-    blocks::Int
-    device::Union{Nothing,Int}
-    function GPUExecutionPolicy(threads::Integer, blocks::Integer, device)
-        Base.depwarn(
-            "GPUExecutionPolicy is deprecated; use CUDAExecutionPolicy with CUDALaunchConfig.",
-            :GPUExecutionPolicy,
-        )
-        launch = CUDALaunchConfig(threads, blocks)
-        dev = device === nothing ? nothing : Int(device)
-        dev === nothing || dev >= 0 || throw(ArgumentError(
-            "CUDA device must be a nonnegative index or nothing; got $(repr(device))."))
-        return new(launch.threads, launch.blocks, dev)
-    end
+function GPUExecutionPolicy(args...; kwargs...)
+    threads = length(args) >= 1 ? args[1] : get(kwargs, :threads, 256)
+    blocks = length(args) >= 2 ? args[2] : get(kwargs, :blocks, 256)
+    device = length(args) >= 3 ? args[3] : get(kwargs, :device, nothing)
+    throw(ArgumentError(
+        "`GPUExecutionPolicy(...)` was removed in the API cleanup (owner decision 6, 2026-12-05): " *
+        "use `CUDAExecutionPolicy(device = $(repr(device)), launch = CUDALaunchConfig(threads = " *
+        "$(repr(threads)), blocks = $(repr(blocks))))`"))
 end
-GPUExecutionPolicy(threads::Integer, blocks::Integer) =
-    GPUExecutionPolicy(threads, blocks, nothing)
-GPUExecutionPolicy(; threads::Integer=256, blocks::Integer=256, device=nothing) =
-    GPUExecutionPolicy(threads, blocks, device)
 
 abstract type AbstractResolvedExecutionPolicy end
 
@@ -467,8 +465,8 @@ backend_type(::MultiProcessExecutionPolicy) = CPUThreadsBackend
 # repository dispatched on it -- a published abstraction documenting a
 # capability the code did not have (2026-08-05_b audit, U12-15). This is that
 # capability, and it is not invented for the occasion: `CUDAExecutionPolicy` and
-# the deprecated `GPUExecutionPolicy` had identical bodies here. A second vendor
-# policy would inherit it.
+# the deprecated `GPUExecutionPolicy` (removed in the API cleanup, owner decision
+# 6, 2026-12-05) had identical bodies here. A second vendor policy would inherit it.
 backend_type(::AbstractGPUExecutionPolicy) = CUDABackend
 backend_type(::ResolvedCPUExecutionPolicy) = CPUThreadsBackend
 backend_type(::ResolvedCUDAExecutionPolicy) = CUDABackend
@@ -1528,14 +1526,9 @@ function _active_cuda_launch(nitems::Integer)
     return (threads=policy.threads, blocks=blocks)
 end
 
-_legacy_cuda_policy(policy::GPUExecutionPolicy) = CUDAExecutionPolicy(
-    device=policy.device,
-    launch=CUDALaunchConfig(threads=policy.threads, blocks=policy.blocks),
-)
-
 """Activate allocation-time side effects associated with an execution policy."""
 activate_policy!(policy::AbstractExecutionPolicy) = policy
-function activate_policy!(policy::Union{CUDAExecutionPolicy,GPUExecutionPolicy})
+function activate_policy!(policy::CUDAExecutionPolicy)
     device = policy.device
     device === nothing && return policy
     @isdefined(_HAS_CUDA) && _HAS_CUDA || error("CUDA policy requires CUDA.jl to be available.")
@@ -1593,19 +1586,6 @@ const _CUDA_POLICY_OPTION_SCHEMA = (
         consumer=:cuda_fused_launch),
 )
 
-const _LEGACY_GPU_POLICY_OPTION_SCHEMA = (
-    device=ConfigurationOptionMeta(Union{Nothing,Int}, nothing,
-        "Deprecated CUDA device selector.";
-        supported_backends=(CUDABackend,), consumer=:cuda_device),
-    threads=ConfigurationOptionMeta(Int, 256,
-        "Deprecated fused CUDA thread-count compatibility option.";
-        supported_backends=(CUDABackend,), consumer=:cuda_fused_launch),
-    blocks=ConfigurationOptionMeta(Int, 256,
-        "Deprecated fused CUDA block-count compatibility option.";
-        supported_backends=(CUDABackend,), dependencies=(:threads,),
-        consumer=:cuda_fused_launch),
-)
-
 """
     policy_option_schema(policy_or_type) -> NamedTuple
 
@@ -1620,8 +1600,6 @@ policy_option_schema(::Type{MultiProcessExecutionPolicy}) = _MULTI_PROCESS_POLIC
 policy_option_schema(::MultiProcessExecutionPolicy) = _MULTI_PROCESS_POLICY_OPTION_SCHEMA
 policy_option_schema(::Type{CUDAExecutionPolicy}) = _CUDA_POLICY_OPTION_SCHEMA
 policy_option_schema(::CUDAExecutionPolicy) = _CUDA_POLICY_OPTION_SCHEMA
-policy_option_schema(::Type{GPUExecutionPolicy}) = _LEGACY_GPU_POLICY_OPTION_SCHEMA
-policy_option_schema(::GPUExecutionPolicy) = _LEGACY_GPU_POLICY_OPTION_SCHEMA
 policy_option_schema(::Type{PlaceholderPolicy}) = NamedTuple()
 policy_option_schema(::PlaceholderPolicy) = NamedTuple()
 
@@ -1695,20 +1673,9 @@ function configuration_report(policy::CUDAExecutionPolicy)
             :cuda_fused_launch),
     )
 end
-function configuration_report(policy::GPUExecutionPolicy)
-    return (
-        ConfigurationEntry(:device, policy.device, policy.device, :deprecated,
-            "applied through the CUDAExecutionPolicy compatibility adapter", :cuda_device),
-        ConfigurationEntry(:threads, policy.threads, policy.threads, :deprecated,
-            "applied through the CUDAExecutionPolicy compatibility adapter", :cuda_fused_launch),
-        ConfigurationEntry(:blocks, policy.blocks, policy.blocks, :deprecated,
-            "applied through the CUDAExecutionPolicy compatibility adapter", :cuda_fused_launch),
-    )
-end
 configuration_report(::PlaceholderPolicy) = ()
 
 description(::Type{PlaceholderPolicy}) = "Placeholder policy with no executable backend."
 description(::Type{CPUThreadsExecutionPolicy}) = "Runs with a bounded number of CPU logical workers."
 description(::Type{MultiProcessExecutionPolicy}) = "Runs one process per MPI rank, each with a bounded number of CPU logical workers."
 description(::Type{CUDAExecutionPolicy}) = "Runs CUDA kernels with backend-specific launch configuration."
-description(::Type{GPUExecutionPolicy}) = "Deprecated CUDA execution-policy compatibility type."

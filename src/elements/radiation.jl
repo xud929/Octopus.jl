@@ -449,9 +449,12 @@ end
 # direct `fusedTrack` were not seed-reproducible and parted from the CUDA route
 # (which has drawn through the counter RNG since U14-7) by the full excitation
 # amplitude, max |dx| = 4.5e-4 against 5.4e-20 between the two context routes
-# (F-95, U19-5). Every tracking entry point carries a context (`TrackingTask`,
-# the keyword `track!`, the CUDA backend-tag route); the CPU backend-tag route
-# without one now reaches this refusal instead of an unkeyed draw.
+# (F-95, U19-5). Every public tracking entry point carries a context
+# (`TrackingTask`, the keyword `track!`); the backend-tag routes, the CPU one
+# of which reached this refusal without one, were removed in the API cleanup
+# (owner decision 6, 2026-12-05) and are refused by name before tracking. A
+# contextless internal call (a resolved policy given positionally) still
+# reaches this refusal instead of an unkeyed draw.
 const _LUMPED_RAD_CONTEXTLESS_MSG = "lumped_radiation: stochastic excitation draws from the counter RNG, which needs the TrackingContext (seed, turn, particle index) that only context-aware tracking carries; the contextless call drew from the task-local stateful RNG, unkeyed and unreproducible, until the 2026-10-18 audit (F-95). Track through a TrackingTask, the keyword track!(rep, elems, turns; context=...), or call elem(ctx, particle_id, x, px, y, py, z, pz)"
 
 @inline function track_particle(::Radiation6DMap, elem::LumpedRad, x, px, y, py, z, pz)

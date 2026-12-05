@@ -549,7 +549,7 @@ let policy = mp_policy(threads=1)
         Octopus._mp_barrier()
     end
     task = TrackingTask(_mpi_check_radiating_line(); policy=policy, artifact=path,
-                        observers=(MomentObserver(name="m", orders=1:2),))
+                        hooks=(MomentObserver(name="m", orders=1:2),))
     execute!(task, beam; turns=3)
     if child_rank() == 0
         rows = read(MomentOutput(path; name="m"))
@@ -590,7 +590,7 @@ let policy = mp_policy(threads=1)
         Octopus._mp_barrier()
     end
     task = TrackingTask(_mpi_check_walled_line(); policy=policy, artifact=path,
-                        observers=(CoordinateSnapshotObserver(name="snap", npart=12),))
+                        hooks=(CoordinateSnapshotObserver(name="snap", npart=12),))
     allow_lost_particles() do
         execute!(task, beam; turns=2)
     end
@@ -616,7 +616,7 @@ let policy = mp_policy(threads=1)
     swap, swap_calls = _mpi_check_swap_provider(_mpi_check_build_beam(policy))
     threw = refusal_direction("task actions") do
         execute!(TrackingTask(_mpi_check_line(); policy=policy,
-                              actions=(Octopus.BeamSwapAction(swap),)),
+                              hooks=(Octopus.BeamSwapAction(swap),)),
                  _mpi_check_build_beam(policy); turns=1)
     end
     Octopus._with_execution_policy(resolved) do

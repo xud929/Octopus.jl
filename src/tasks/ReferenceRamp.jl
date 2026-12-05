@@ -59,7 +59,7 @@ Refused by name: an empty program, an entry that is not finite or not above
 bare knob, a companion of another length, a companion naming the reference's
 knob, two companions on one knob; at compile, a ramp that is not the last
 entry of the top-level line, two ramps, a ramp on a schedule other than
-`AlwaysSchedule`, a ramp as a task-level hook (`hooks=`/`actions=`, which run
+`AlwaysSchedule`, a ramp as a task-level hook (`hooks=`, whose actions run
 at the START of a turn), a ramp beside a `PhaseSpaceReset` or particle tunes,
 or in a `StrongStrongTask`; at `execute!`, before any turn, a ring cavity
 whose `beta0` or `strength` is a plain number (it would keep the
@@ -382,7 +382,7 @@ end
 _push_task_hook!(actions, observers, hook::ReferenceRamp) = _refuse_task_level_ramp()
 _push_task_hook!(actions, observers, hook::ScheduledAction{<:ReferenceRamp}) = _refuse_task_level_ramp()
 _refuse_task_level_ramp() = throw(ArgumentError(
-    "a ReferenceRamp cannot be a task-level hook (hooks=, actions=): task-level actions run at " *
+    "a ReferenceRamp cannot be a task-level hook (hooks=): task-level actions run at " *
     "the START of a turn, before the cavity's kick, and the ramp must step the reference after " *
     "the turn's last element. Place it last in the line: BeamLine(\"ring\", elements..., ramp) " *
     "or (elements..., ramp)."))

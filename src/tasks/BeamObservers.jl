@@ -528,17 +528,14 @@ _line_entry_requires_diagnostics(entry::LineObserverEntry) =
     requires_elementwise_tracking(entry.observer.observer)
 _line_entry_requires_diagnostics(entry::LineActionEntry) = false
 
-function classify_task_hooks(hooks=(), actions=(), observers=())
+# One argument since the API cleanup (owner decision 6, 2026-12-05): the
+# `actions` and `observers` aliases it merged after `hooks` were removed from
+# `TrackingTask` and are refused there by name.
+function classify_task_hooks(hooks=())
     action_items = Any[]
     observer_items = Any[]
     for hook in _hook_tuple(hooks)
         _push_task_hook!(action_items, observer_items, hook)
-    end
-    for action in _hook_tuple(actions)
-        _push_task_hook!(action_items, observer_items, action)
-    end
-    for observer in _hook_tuple(observers)
-        _push_task_hook!(action_items, observer_items, observer)
     end
     return Tuple(action_items), Tuple(observer_items)
 end

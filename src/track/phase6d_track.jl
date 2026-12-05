@@ -14,6 +14,12 @@ before each turn (design decision D5, `docs/design/turn_modulation.md`).
 Task-managed operations such as [`PhaseSpaceResetSpec`](@ref) require
 [`TrackingTask`](@ref); this entry rejects them before tracking starts,
 including when they are nested in a runtime wrapper or composite line.
+
+The policy and the context are keywords only: a positional policy and the
+backend-tag spelling (`track!(rep, elems, turns, CPUThreadsBackend)`, or
+`CUDABackend` with its `threads`/`blocks` keywords, with or without a positional
+context) were removed in the API cleanup (owner decision 6, 2026-12-05) and are
+refused by name with this keyword form written out.
 """
 function track!(rep, elems, turns; policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                 context::TrackingContext=TrackingContext())
@@ -41,10 +47,51 @@ function _shard_context(ctx::TrackingContext, rep)
 	return with_index_offset(ctx, offset)
 end
 
-function track!(rep, elems, turns, policy::AbstractExecutionPolicy;
-                context::TrackingContext=TrackingContext())
-	Base.depwarn("pass execution policy with policy= instead of as a positional argument", :track!)
-	return track!(rep, elems, turns; policy=policy, context=context)
+# The two removed spellings of the public entry (owner decision 6, 2026-12-05,
+# the API cleanup): a positional execution policy and a backend tag in the
+# policy's place. Each is refused by name with the keyword form written out,
+# before anything is resolved, activated or tracked; neither warns. A resolved
+# policy (`ResolvedCPUExecutionPolicy`, `ResolvedCUDAExecutionPolicy`) is not
+# an `AbstractExecutionPolicy`, so the internal positional methods below are
+# untouched by either refusal.
+const _API_CLEANUP_REMOVED = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+
+function track!(rep, elems, turns, policy::AbstractExecutionPolicy, ctx...; kwargs...)
+	context = isempty(ctx) ? "TrackingContext()" : "ctx"
+	throw(ArgumentError(
+		"`track!(rep, elems, turns, policy$(isempty(ctx) ? "" : ", ctx"))`, an execution policy " *
+		"(here a $(nameof(typeof(policy)))) passed positionally, was $(_API_CLEANUP_REMOVED): " *
+		"pass it by keyword, `track!(rep, elems, turns; policy = policy, context = $(context))`"))
+end
+
+function track!(rep, elems, turns, backend::Type{<:AbstractExecutionBackend}, ctx...; kwargs...)
+	throw(_backend_tag_track_refusal(backend, !isempty(ctx), kwargs))
+end
+
+"""
+    _backend_tag_track_refusal(backend, has_context, kwargs) -> ArgumentError
+
+The refusal of the removed backend-tag `track!` (owner decision 6, 2026-12-05):
+the spelling as the caller wrote it, and the keyword form that replaces it,
+with the CUDA launch geometry the call asked for (`threads`, `blocks`; 256 and
+256 were the removed form's defaults) carried into `CUDALaunchConfig`.
+"""
+function _backend_tag_track_refusal(backend, has_context::Bool, kwargs)
+	tag = string(nameof(backend))
+	context = has_context ? "ctx" : "TrackingContext()"
+	policy = if backend === CUDABackend
+		threads = get(kwargs, :threads, 256)
+		blocks = get(kwargs, :blocks, 256)
+		"CUDAExecutionPolicy(launch = CUDALaunchConfig(threads = $(threads), blocks = $(blocks)))"
+	else
+		"CPUThreadsExecutionPolicy()"
+	end
+	keywords = isempty(kwargs) ? "" : "; " * join(string.(keys(kwargs)), ", ")
+	stream = haskey(kwargs, :stream) ? "; the public route takes no `stream` keyword" : ""
+	return ArgumentError(
+		"`track!(rep, elems, turns, $(tag)$(has_context ? ", ctx" : "")$(keywords))`, the backend-tag " *
+		"spelling, was $(_API_CLEANUP_REMOVED): pass the execution policy and the context by keyword, " *
+		"`track!(rep, elems, turns; policy = $(policy), context = $(context))`$(stream)")
 end
 
 function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
@@ -353,25 +400,9 @@ function _reject_contextless_tracking(elems)
 	throw(ArgumentError(
 		"this line contains an aperture with a loss record attached, which needs " *
 		"the turn and particle index that only context-aware tracking carries. " *
-		"Pass a context (`track!(rep, elems, turns, policy, ctx)`) or run through " *
+		"Pass a context (`track!(rep, elems, turns; policy = policy, context = ctx)`) or run through " *
 		"a TrackingTask, which always does. Tracking without one would produce a " *
 		"correct run with a silently empty loss log."))
-end
-
-function track!(rep, elems, turns, ::Type{CPUThreadsBackend})
-	Base.depwarn("backend-tag track! is deprecated; pass policy=CPUThreadsExecutionPolicy()", :track!)
-	policy = ResolvedCPUExecutionPolicy(Threads.nthreads(:default))
-	return _with_execution_policy(policy) do
-		track!(rep, elems, turns, policy)
-	end
-end
-
-function track!(rep, elems, turns, ::Type{CPUThreadsBackend}, ctx::TrackingContext)
-	Base.depwarn("backend-tag track! is deprecated; pass policy= and context=", :track!)
-	policy = ResolvedCPUExecutionPolicy(Threads.nthreads(:default))
-	return _with_execution_policy(policy) do
-		track!(rep, elems, turns, policy, ctx)
-	end
 end
 
 _requires_cuda_elementwise(elem) = false
@@ -703,34 +734,9 @@ if _HAS_CUDA
 			return nothing
 		end
 
-		function track!(rep, elems, turns, ::Type{CUDABackend}; threads=256, blocks=256, stream=nothing)
-			Base.depwarn("backend-tag/CUDA-keyword track! is deprecated; pass policy=CUDAExecutionPolicy(...) instead", :track!)
-			policy = ResolvedCUDAExecutionPolicy(
-				CUDA.deviceid(CUDA.device(rep.x)), Int(threads), Int(blocks))
-			return _with_execution_policy(policy) do
-				track!(rep, elems, turns, policy; stream=stream)
-			end
-		end
-
-		function track!(rep, elems, turns, ::Type{CUDABackend}, ctx::TrackingContext; threads=256, blocks=256, stream=nothing)
-			Base.depwarn("backend-tag/CUDA-keyword track! is deprecated; pass policy= and context=", :track!)
-			policy = ResolvedCUDAExecutionPolicy(
-				CUDA.deviceid(CUDA.device(rep.x)), Int(threads), Int(blocks))
-			return _with_execution_policy(policy) do
-				track!(rep, elems, turns, policy, ctx; stream=stream)
-			end
-		end
 	end
 else
 	function cuda_track_kernel!(args...)
 		error("CUDA tracking requires CUDA.jl to be available.")
-	end
-
-	function track!(rep, elems, turns, ::Type{CUDABackend}; threads=256, blocks=256, stream=nothing)
-		error("CUDABackend requires CUDA.jl to be available.")
-	end
-
-	function track!(rep, elems, turns, ::Type{CUDABackend}, ctx::TrackingContext; threads=256, blocks=256, stream=nothing)
-		error("CUDABackend requires CUDA.jl to be available.")
 	end
 end
