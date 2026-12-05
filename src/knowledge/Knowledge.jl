@@ -417,7 +417,7 @@ end
 """
     ElementMeta(; kind, spec_type, friendly_constructor, runtime_type, runtime_types,
                  runtime_variants, variant_examples, description, keywords, tracking_methods, contracts, analyses,
-                 parameters, example, construction_help, rng_consumer=nothing)
+                 parameters, example, construction_help, rng_consumer=nothing, stored_kernel_of=nothing)
 
 Single declarative metadata record for an element kind. Human-maintained
 element metadata should live in one `ElementMeta` declaration, usually through
@@ -425,6 +425,16 @@ the `@element_spec` macro. `runtime_types` selects the default runtime per
 tracking method; `runtime_variants` declares every allowed runtime under that
 method. Non-default variants supply representative specs in `variant_examples`,
 so reflection and validation cannot silently cover only the default.
+
+`stored_kernel_of`, `nothing` for a line element, names the kind whose stored
+kernel this kind is (`:thin_strong_beam`, the per-slice kernel
+`GaussianStrongBeamSpec` stores as its `thin` parameter; the owner's ruling of
+2026-12-05, decision 11 (2) of the API cleanup): such a kind is registered,
+round-trips through `ElementSpec` and the TOML snapshot as the owner's
+parameter, and is refused by name as a standalone element wherever a spec
+enters a line or a task (`_refuse_stored_kernel`); its `friendly_constructor`
+is an internal builder, never a public name. Every registry-derived sweep that
+places or names each kind reads this field, never a list of kinds.
 """
 struct ElementMeta
     kind::Symbol
@@ -452,6 +462,10 @@ struct ElementMeta
     # id warns as the friendly constructor's claim would have. A kind declaring
     # `rng_id` without a class fails `validate_element_metadata`.
     rng_consumer::Union{Nothing,Symbol}
+    # The kind whose stored kernel this kind is, `nothing` for a line element
+    # (the owner's ruling of 2026-12-05 on `:thin_strong_beam`; see the
+    # docstring above and `_refuse_stored_kernel`).
+    stored_kernel_of::Union{Nothing,Symbol}
 end
 
 function ElementMeta(; kind::Symbol, spec_type, friendly_constructor=nothing,
@@ -460,7 +474,7 @@ function ElementMeta(; kind::Symbol, spec_type, friendly_constructor=nothing,
                      description="", keywords=Symbol[],
                      tracking_methods=DataType[], contracts=DataType[], analyses=DataType[],
                      parameters=NamedTuple(), example=nothing,
-                     construction_help="", rng_consumer=nothing)
+                     construction_help="", rng_consumer=nothing, stored_kernel_of=nothing)
     method_vec = DataType[tracking_methods...]
     runtime_map = _runtime_types_dict(runtime_type, runtime_types, method_vec)
     return ElementMeta(
@@ -482,6 +496,7 @@ function ElementMeta(; kind::Symbol, spec_type, friendly_constructor=nothing,
         example,
         String(construction_help),
         rng_consumer === nothing ? nothing : Symbol(rng_consumer),
+        stored_kernel_of === nothing ? nothing : Symbol(stored_kernel_of),
     )
 end
 
@@ -628,9 +643,16 @@ registered_element_specs() = copy(REGISTERED_ELEMENT_SPECS)
     register_element_meta!(meta)
 
 Register declarative metadata for an element kind and add its `spec_type` to
-the element registry.
+the element registry. A meta whose `friendly_constructor` another kind already
+owns is refused by name before anything is written (owner decision 10,
+2026-12-05; `_refuse_friendly_type_claim`).
 """
 function register_element_meta!(meta::ElementMeta)
+    # Refused BEFORE anything changes (owner decision 10 of 2026-12-05, record
+    # docs/history/owner_decisions_2026_12_05.md section 5.3): no container is
+    # written and no class form is installed when the meta claims a friendly
+    # constructor another kind already owns.
+    _refuse_friendly_type_claim(meta)
     # A second declaration for an already-registered kind used to win or lose
     # silently by include order (2026-08-05_b audit, U12-7). Both tables were
     # assigned unconditionally, `register_element_spec!` de-duplicates the type
@@ -659,6 +681,37 @@ function register_element_meta!(meta::ElementMeta)
     ELEMENT_META_BY_KIND[meta.kind] = meta
     _install_class_form!(meta)
     return meta
+end
+
+"""
+    _refuse_friendly_type_claim(meta::ElementMeta)
+
+The refusal `register_element_meta!` runs first, before it writes anything: a
+meta whose `friendly_constructor` is a type (or function) another kind already
+owns in `ELEMENT_META_BY_FRIENDLY_TYPE` -- the copy-paste mistake of a new
+kind declared from the drift's block with `friendly_constructor = DriftSpec`
+left in -- used to take that entry over AND rebind the owner's class form
+`(::Type{DriftSpec})(template; ...)` through `_install_class_form!`, with no
+signal at registration (the 2026-11-27 suite-split finding; record section
+5.3 of `docs/history/owner_decisions_2026_12_05.md` reproduces it: afterwards
+`DriftSpec(template; name)` refused every drift template). Refused by name now,
+naming both kinds and the type (owner decision 10, 2026-12-05). A
+re-registration of the SAME kind keeps its constructor and passes (the U12-7
+warning above speaks for it); `register_friendly_alias!` is the deliberate door
+for a second type onto one kind.
+"""
+function _refuse_friendly_type_claim(meta::ElementMeta)
+    ctor = meta.friendly_constructor
+    ctor === nothing && return nothing
+    owner = get(ELEMENT_META_BY_FRIENDLY_TYPE, ctor, nothing)
+    (owner === nothing || owner.kind === meta.kind) && return nothing
+    throw(ArgumentError(
+        "register_element_meta!: kind :$(meta.kind) declares friendly_constructor = $(ctor), which kind " *
+        ":$(owner.kind) already owns; the registration would take over $(ctor)'s registry entry and its " *
+        "class form $(ctor)(template; ...), which would then refuse every $(owner.kind) template. Refused " *
+        "before anything changed (no container written, no class form installed; owner decision 10, " *
+        "2026-12-05). Give :$(meta.kind) a constructor of its own (friendly_constructor = YourSpec), or " *
+        "friendly_constructor = nothing"))
 end
 
 """
@@ -834,6 +887,10 @@ function _element_meta_or_nothing(kind::Symbol)
     return get(ELEMENT_META_BY_KIND, kind, nothing)
 end
 
+# A friendly constructor that is a function, not a type: a stored kernel's
+# internal builder (`ElementMeta.stored_kernel_of`), looked up by identity.
+_element_meta_or_nothing(f::Function) = get(ELEMENT_META_BY_FRIENDLY_TYPE, f, nothing)
+
 function _element_meta_or_nothing(T::Type)
     meta = get(ELEMENT_META_BY_SPEC_TYPE, T, nothing)
     meta !== nothing && return meta
@@ -848,6 +905,62 @@ function _element_meta_or_nothing(T::Type)
     end
     return nothing
 end
+
+"""
+    _stored_kernel_owner(kind::Symbol) -> Union{Nothing,Symbol}
+
+The kind whose stored kernel `kind` is (`ElementMeta.stored_kernel_of`),
+`nothing` for a line element or an unregistered kind. The one source every
+guard and registry sweep reads; no list of kernel kinds is written anywhere.
+"""
+function _stored_kernel_owner(kind::Symbol)
+    meta = get(ELEMENT_META_BY_KIND, kind, nothing)
+    return meta === nothing ? nothing : meta.stored_kernel_of
+end
+
+"""
+    _refuse_stored_kernel(x, where::AbstractString)
+
+The guard of the owner's ruling of 2026-12-05 (decision 11 (2) of the API
+cleanup): a spec whose kind is another kind's stored kernel
+(`ElementMeta.stored_kernel_of`; today `:thin_strong_beam`, the kernel
+`GaussianStrongBeamSpec` stores as `thin`) is refused by name as a standalone
+element, with the owner's constructor as the remedy. Called at the two choke
+points every route into a line or a tracked sequence passes: the `LineEntry`
+constructor (`BeamLine` in both forms, `reverse`, `repeat`, `@elements`, the
+TOML reader, `with_overrides`, `Lattice` and `Machine` all place through it)
+and the tasks' `_element_tuple` (a bare spec, a tuple or a vector of them).
+Anything else passes unchanged; the kernel itself stays buildable, storable,
+compilable (`compile_runtime`, its `ThinStrongBeam` runtime is the Gaussian's
+per-slice kernel) and round-trips as the owner's parameter.
+"""
+_refuse_stored_kernel(x, where::AbstractString) = nothing
+function _refuse_stored_kernel(spec::ElementSpec{K}, where::AbstractString) where {K}
+    owner = _stored_kernel_owner(K)
+    owner === nothing && return nothing
+    throw(ArgumentError(_stored_kernel_message(K, owner, where)))
+end
+
+# The owner's public name: its friendly constructor, else its flexible form.
+function _stored_kernel_owner_name(owner::Symbol)
+    ometa = get(ELEMENT_META_BY_KIND, owner, nothing)
+    return ometa === nothing || ometa.friendly_constructor === nothing ? "ElementSpec{:$(owner)}" :
+           string(nameof(ometa.friendly_constructor))
+end
+_stored_kernel_owner_label(owner::Symbol) = "`" * _stored_kernel_owner_name(owner) * "`"
+
+function _stored_kernel_message(kind::Symbol, owner::Symbol, where::AbstractString)
+    octor = _stored_kernel_owner_name(owner)
+    return "$(where): ElementSpec{:$(kind)} is not a line element; it is the stored kernel of $(octor) " *
+           "(its `ElementSpec{:$(owner)}` element stores it as a parameter), refused as a standalone element " *
+           "in a line or a task since the API cleanup (the owner's ruling of 2026-12-05, decision 11 (2)). " *
+           _stored_kernel_remedy(Val(kind), octor)
+end
+
+# The remedy a stored-kernel refusal prints; the kernel's own file gives the
+# kind's (`src/elements/strong_beam.jl` for `:thin_strong_beam`).
+_stored_kernel_remedy(::Val, octor::AbstractString) =
+    "Build the $(octor)(...) element, which builds and stores this kernel itself"
 
 """Numerical algorithm used to propagate phase-space coordinates."""
 abstract type AbstractTrackingMethod <: AbstractOctopusObject end
@@ -1405,6 +1518,13 @@ function element_help(query; io::IO=stdout)
     isempty(desc) || println(io, "Description: ", desc)
     label == string(T) || println(io, "Friendly query: ", label)
     println(io, "Spec type: ", T)
+    let meta = _element_meta_or_nothing(T)
+        # A stored kernel (`ElementMeta.stored_kernel_of`) says so first.
+        (meta === nothing || meta.stored_kernel_of === nothing) || println(io, "Stored kernel: the stored kernel of ",
+            _stored_kernel_owner_name(meta.stored_kernel_of), " (the ElementSpec{:", meta.stored_kernel_of,
+            "} element stores it as a parameter), not a line element; a standalone one in a line or a task ",
+            "is refused by name")
+    end
     println(io, "Construction:")
     help = construction_help(T)
     println(io, isempty(help) ? "  No construction_help is registered." : _indent_lines(help, "  "))
@@ -1838,12 +1958,13 @@ const _SILENCE_DEPRECATIONS = Base.ScopedValues.ScopedValue{Bool}(false)
 _silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRECATIONS => true)
 
 # Every deprecated spelling, in one table (the API migration's ruling D3-12,
-# docs/design/api_reference_and_task_interfaces.md): the strong beam's of
-# docs/design/strong_beam_element.md, stage 2, the decoupled size `sigma`
+# docs/design/api_reference_and_task_interfaces.md): the decoupled size `sigma`
 # of the Gaussian beam and of the radiation element, retired for `emit` by the
 # migration's stage 3, and the beam's `params`, a derived view since stage 4 (the
 # four Machine-taking task spellings stage 5 retired left the table in stage 7,
-# removed with a refusal by name, ruling 46). Each stays fully functional for existing scripts and
+# removed with a refusal by name, ruling 46; the strong beam's four of
+# docs/design/strong_beam_element.md, stage 2, left it in the API cleanup,
+# owner decision 6 of 2026-12-05, refused by name in src/elements/strong_beam.jl). Each stays fully functional for existing scripts and
 # warns ONCE per process through `_deprecated`, naming its replacement, with a
 # visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
 # --depwarn=yes, and the point is that a reader learns the new form). Each
@@ -1853,24 +1974,6 @@ _silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRE
 # the campaign warns once", test/suite/emittance_interface.jl), which holds
 # one probe per entry.
 const _DEPRECATIONS = (
-    ThinStrongBeamSpec = (what = "`ThinStrongBeamSpec`", plural = false, subject = "the strong beam",
-        replacement = "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *
-                      "coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
-                      "(one slice needs no sigz)",
-        source = "docs/design/strong_beam_element.md, stage 2"),
-    hvoffset = (what = "the GaussianStrongBeamSpec constructor keyword `hvoffset`", plural = false, subject = "the strong beam",
-        replacement = "offset_slices!(spec, Dict(:dim => ..., :coef => ..., :frequency => ..., :harmonics => ...)) or " *
-                      "offset_slices(spec, ...) on the built spec",
-        source = "docs/design/strong_beam_element.md, stage 2"),
-    slice_offsets = (what = "the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
-                            "`slice_pxoffset` and `slice_pyoffset`", plural = true, subject = "the strong beam",
-        replacement = "offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); mode = :replace) " *
-                      "or offset_slices(spec, ...) on the built spec",
-        source = "docs/design/strong_beam_element.md, stage 2"),
-    mean = (what = "the GaussianStrongBeamSpec constructor keyword `mean`", plural = false, subject = "the strong beam",
-        replacement = "center = (x, y, z) and angle = (px, py, pz); mean now sets the strong beam's centroid and angle in every " *
-                      "case (until stage 2 it was read only beside a 6 x 6 covariance)",
-        source = "docs/design/strong_beam_element.md, stage 2"),
 )
 function _deprecated(spelling::Symbol; detail::AbstractString="")
     _SILENCE_DEPRECATIONS[] && return nothing
@@ -1879,6 +1982,44 @@ function _deprecated(spelling::Symbol; detail::AbstractString="")
     @warn "$(d.what) $(d.plural ? "are deprecated spellings" : "is a deprecated spelling") of $(d.subject), kept for " *
           "existing scripts; prefer $(d.replacement)$(here) ($(d.source); this message prints once per process)" maxlog=1 _id=Symbol(:deprecated_, spelling)
     return nothing
+end
+
+"""
+    _check_stored_kernel!(errors, meta::ElementMeta)
+
+The metadata validator's tripwire on `ElementMeta.stored_kernel_of` (the
+owner's ruling of 2026-12-05 on `:thin_strong_beam`): a kind that declares
+itself another kind's stored kernel names a registered owner that is itself a
+line element, its friendly constructor is an internal builder (not a type, so
+no class form is installed on it, and not exported), and its example, placed
+in a line, is refused by name at the `LineEntry` door. A line element passes.
+"""
+function _check_stored_kernel!(errors, meta::ElementMeta)
+    owner = meta.stored_kernel_of
+    owner === nothing && return errors
+    ometa = get(ELEMENT_META_BY_KIND, owner, nothing)
+    if ometa === nothing
+        push!(errors, "ElementMeta $(meta.kind) declares stored_kernel_of = $(owner), which is not a registered kind")
+    elseif ometa.stored_kernel_of !== nothing
+        push!(errors, "ElementMeta $(meta.kind) declares stored_kernel_of = $(owner), itself a stored kernel")
+    end
+    ctor = meta.friendly_constructor
+    if ctor isa Type || (ctor !== nothing && Base.isexported(@__MODULE__, nameof(ctor)))
+        push!(errors, "ElementMeta $(meta.kind) is a stored kernel but its friendly_constructor $(ctor) is a public " *
+                      "name or a type (a class form would be installed on it); a stored kernel's builder is internal")
+    end
+    example = meta.example
+    if example isa ElementSpec
+        refused = try
+            LineEntry(example, [("PROBE", 1)])
+            false
+        catch err
+            err isa ArgumentError && occursin("stored kernel", sprint(showerror, err))
+        end
+        refused || push!(errors, "ElementMeta $(meta.kind) is a stored kernel, but its example placed in a line " *
+                                 "was not refused by name at the LineEntry door")
+    end
+    return errors
 end
 
 """
@@ -1927,8 +2068,8 @@ validate_element_metadata(; throw_on_error::Bool=false) =
     _silence_deprecations(() -> _validate_element_metadata(; throw_on_error))
 
 # The body, under the deprecation-silencing scope (`_SILENCE_DEPRECATIONS`
-# above): the checks build the deprecated `:thin_strong_beam` kind through
-# `ThinStrongBeamSpec` like every other kind through its friendly constructor.
+# above): the checks build every kind through its friendly constructor, the
+# stored kernel `:thin_strong_beam` through its internal builder.
 function _validate_element_metadata(; throw_on_error::Bool=false)
     errors = String[]
     seen_kinds = Set{Symbol}()
@@ -1946,6 +2087,7 @@ function _validate_element_metadata(; throw_on_error::Bool=false)
         end
 
         meta.kind in seen_kinds && push!(errors, "duplicate ElementMeta kind $(meta.kind)")
+        _check_stored_kernel!(errors, meta)
         push!(seen_kinds, meta.kind)
         meta.spec_type === T || push!(errors, "ElementMeta $(meta.kind) spec_type does not match registry entry")
 

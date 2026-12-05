@@ -114,12 +114,15 @@ end
     b = _sbs_run(_sbs_explicit(), _sbs_beam())
     @test a.scales == b.scales == (_sbs_kbb(), _sbs_klum())
     @test length(a.lum) == 2 && all(>(0.0), a.lum) && a.lum == b.lum
-    # The deprecated thin kind takes both forms too (the internal builder: the
-    # public spelling warns, S7).
+    # The thin kind, the Gaussian's stored kernel, takes both forms too (built through
+    # its internal builder; since the API cleanup a standalone kernel is no line
+    # element, so each tracks as the kernel of an ns = 1 Gaussian given it as thin=,
+    # where the kernel's own form decides the scale).
     tp = Octopus._thin_strong_beam_spec(Float64; charge=-1.0, npart=_SBS_NS, beta=(0.55, 0.056), sigma=(95.0e-6, 8.5e-6))
     te = Octopus._thin_strong_beam_spec(Float64; kbb=_sbs_kbb(), klum=_sbs_klum(), beta=(0.55, 0.056), sigma=(95.0e-6, 8.5e-6))
     @test Octopus._strong_beam_scale_form(tp) === :physics && Octopus._strong_beam_scale_form(te) === :explicit
-    c = _sbs_run(tp, _sbs_beam()); d = _sbs_run(te, _sbs_beam())
+    c = _sbs_run(GaussianStrongBeamSpec{Float64}(; thin=tp, ns=1), _sbs_beam())
+    d = _sbs_run(GaussianStrongBeamSpec{Float64}(; thin=te, ns=1), _sbs_beam())
     @test c.scales == d.scales == (_sbs_kbb(), _sbs_klum()) && c.lum == d.lum
     if CUDA_TESTS_ACTIVE
         pc = CUDAExecutionPolicy()

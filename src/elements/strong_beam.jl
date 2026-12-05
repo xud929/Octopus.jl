@@ -121,26 +121,28 @@ function transverse_covariance(m::StrongTransverseMoments{T}) where {T}
 end
 
 """
-    ThinStrongBeamSpec{T=Float64}(; charge, npart | kbb, klum=1, beta=nothing,
-                                  alpha=(0,0), sigma=nothing,
-                                  covariance=nothing, coupling=nothing,
-                                  optics=nothing,
-                                  center=(0,0,0), angle=(0,0,0),
-                                  curvature=(0,0,0), virtual_drift=:hirata,
-                                  tracking_method=WeakStrongBeamBeamMap(),
-                                  kwargs...)
+    ThinStrongBeamSpec(...)            # removed: refused by name
+    ThinStrongBeamSpec{T}(...)         # removed: refused by name
 
-**Deprecated spelling, kept for existing scripts.** `ThinStrongBeamSpec` is the
-one-slice strong beam and stays fully functional, but the recommended
-spelling is the self-contained [`GaussianStrongBeamSpec`](@ref) with `ns = 1`
-(one slice needs no `sigz`): the strong beam as one element, design
-`docs/design/strong_beam_element.md`, stage 2. The constructor warns once per
-process, whichever of its two forms is called first, naming that replacement; nothing else
-about it changes and no feature is added to it. Its compiled runtime,
-`ThinStrongBeam`, remains the per-slice kernel of the Gaussian element, and the
-Gaussian element stores the kernel it builds as its `thin` parameter.
+**Removed in the API cleanup (owner decision 6, 2026-12-05); every form is
+refused by name with its replacement**, the self-contained
+[`GaussianStrongBeamSpec`](@ref) with `ns = 1` (one slice needs no `sigz`;
+`ns = 1` is bit for bit the one-slice kernel): the strong beam as one element,
+design `docs/design/strong_beam_element.md`, stage 2. Nothing is built and
+nothing warns before the refusal. The kind it built,
+`ElementSpec{:thin_strong_beam}`, stays ONLY as the Gaussian element's stored
+kernel (its `thin` parameter; the owner's ruling of 2026-12-05): it
+round-trips through `ElementSpec` and the TOML snapshot as that parameter, and
+a standalone one in a line or a task is refused by name. Its compiled runtime,
+`ThinStrongBeam`, remains the Gaussian element's per-slice kernel.
 
-Create an `ElementSpec{:thin_strong_beam}` for a weak-strong beam-beam
+The rest of this docstring documents the kernel's parameters, which
+`GaussianStrongBeamSpec` takes as its own (`charge`, `npart` or `kbb`, `klum`;
+`optics` or `beta`, `alpha`, `sigma`, or a 4 x 4 `covariance`; `coupling`,
+`center`, `angle`, `curvature`, `virtual_drift`, `tracking_method`) and builds
+its kernel from.
+
+The kernel, an `ElementSpec{:thin_strong_beam}`, is one weak-strong beam-beam
 interaction. Supply either the legacy uncoupled `(beta, alpha, sigma)` data or
 a symmetric `4 x 4` covariance in `(x, px, y, py)` order. `coupling` may be an
 `XYCouplingSpec`, an `XYCoupling`, or a `4 x 4` linear matrix; it transforms
@@ -203,22 +205,72 @@ Turn-dependent modulation is deliberately not part of this element. It belongs
 in a scheduled task action, keeping the runtime element a compact description
 of collision physics.
 """
-ThinStrongBeamSpec(; kwargs...) = (_strong_beam_deprecated(:ThinStrongBeamSpec); _thin_strong_beam_spec(; kwargs...))
-(::Type{ThinStrongBeamSpec{T}})(; kwargs...) where {T} =
-    (_strong_beam_deprecated(:ThinStrongBeamSpec); _thin_strong_beam_spec(T; kwargs...))
+ThinStrongBeamSpec(args...; kwargs...) = throw(ArgumentError(_removed_strong_beam_spelling(:ThinStrongBeamSpec)))
+(::Type{ThinStrongBeamSpec{T}})(args...; kwargs...) where {T} =
+    throw(ArgumentError(_removed_strong_beam_spelling(:ThinStrongBeamSpec; typed="{$(T)}")))
 
-# The deprecated spellings of the strong beam (design
-# docs/design/strong_beam_element.md, stage 2): each stays fully functional for
-# existing scripts and warns ONCE per process, naming its replacement. Their
-# entries live in the campaign's one table, `_DEPRECATIONS`
-# (src/knowledge/Knowledge.jl, ruling D3-12 of the API migration), which feeds
-# the warning and the suite's coverage tripwire; Octopus's own validators and
-# contracts, which rebuild every registered kind through its friendly
-# constructor, run under `_SILENCE_DEPRECATIONS` and the helper stays quiet
-# there. `thin =` itself is NOT a warned spelling: it is the stored form's
-# keyword, which those validators and `ElementSpec` round trips pass back;
-# building the kernel yourself through `ThinStrongBeamSpec` is what warns.
-_strong_beam_deprecated(spelling::Symbol) = _deprecated(spelling)
+# The strong beam's removed spellings (design docs/design/strong_beam_element.md,
+# stage 2, deprecated there; removed in the API cleanup, owner decision 6 of
+# 2026-12-05): each is refused by name with its replacement written out, before
+# anything is built and without a warning. `thin =` is NOT among them: it is the
+# stored form's keyword, which the validators and `ElementSpec` round trips pass
+# back. The constructor keywords are refused when given a value; `nothing`, the
+# stored form's "none" that a spec's own parameters hand back
+# (`ctor(; params(spec)...)`), passes, and the class form carries a template's
+# stored values past the constructor (`_stored_only_keys`).
+const _REMOVED_GAUSSIAN_OFFSET_KEYWORDS = (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)
+const _REMOVED_STRONG_BEAM_CLEANUP = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+function _removed_strong_beam_spelling(spelling::Symbol; typed::AbstractString="", here::AbstractString="")
+    tail = isempty(here) ? "" : "; here: $(here)"
+    spelling === :ThinStrongBeamSpec && return "`ThinStrongBeamSpec$(typed)` was $(_REMOVED_STRONG_BEAM_CLEANUP); " *
+        "write GaussianStrongBeamSpec$(typed)(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 " *
+        "covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
+        "(one slice needs no sigz; ns = 1 is bit for bit the one-slice kernel). The kind it built, " *
+        "ElementSpec{:thin_strong_beam}, is that element's stored kernel (its `thin` parameter), not a line element"
+    spelling === :hvoffset && return "the GaussianStrongBeamSpec constructor keyword `hvoffset` was " *
+        "$(_REMOVED_STRONG_BEAM_CLEANUP); write offset_slices!(spec, Dict(:dim => ..., :coef => ..., " *
+        ":frequency => ..., :harmonics => ...)) or offset_slices(spec, ...) on the built spec$(tail)"
+    spelling === :slice_offsets && return "the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, " *
+        "`slice_voffset`, `slice_pxoffset` and `slice_pyoffset` were $(_REMOVED_STRONG_BEAM_CLEANUP); write " *
+        "offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); mode = :replace) or " *
+        "offset_slices(spec, ...) on the built spec$(tail)"
+    spelling === :mean && return "the GaussianStrongBeamSpec constructor keyword `mean` was " *
+        "$(_REMOVED_STRONG_BEAM_CLEANUP); write center = (x, y, z) and angle = (px, py, pz)$(tail)"
+    throw(ArgumentError("_removed_strong_beam_spelling: no removed spelling $(repr(spelling))"))
+end
+
+# The refusal of the Gaussian constructor's removed keywords, the constructor's
+# first statement: a value given for any of them is refused by name with the
+# replacement (filled in for `mean`), before any other check or conversion.
+function _refuse_removed_gaussian_keywords(; hvoffset, mean, offsets::NamedTuple)
+    given = [String(k) for (k, v) in pairs(offsets) if v !== nothing]
+    isempty(given) || throw(ArgumentError(_removed_strong_beam_spelling(:slice_offsets;
+        here="$(join(given, ", ")) given")))
+    hvoffset === nothing || throw(ArgumentError(_removed_strong_beam_spelling(:hvoffset;
+        here="offset_slices!(spec, $(repr(hvoffset)))")))
+    if mean !== nothing
+        m = Tuple(mean)
+        here = length(m) == 6 ? "center = $((m[1], m[3], m[5])), angle = $((m[2], m[4], m[6]))" : "mean = $(repr(mean))"
+        throw(ArgumentError(_removed_strong_beam_spelling(:mean; here=here)))
+    end
+    return nothing
+end
+
+# The stored keys the Gaussian constructor no longer takes as keywords: the
+# class form (`_derive_spec`, src/elements/templates.jl) carries a template's
+# stored values for them past the constructor and stores them back as the
+# template had them (the offsets `offset_slices!` wrote, and the `hvoffset` and
+# `mean` a flexible-form or snapshot spec may store); a value given as a
+# keyword of the class form reaches the constructor and is refused there.
+_stored_only_keys(::Val{:gaussian_strong_beam}) = (_REMOVED_GAUSSIAN_OFFSET_KEYWORDS..., :hvoffset, :mean)
+
+# The stored-kernel refusal's remedy for the thin kernel (`_refuse_stored_kernel`,
+# src/knowledge/Knowledge.jl).
+_stored_kernel_remedy(::Val{:thin_strong_beam}, ::AbstractString) =
+    "Build the strong beam as one element, GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or " *
+    "beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1) (one " *
+    "slice needs no sigz), which builds this kernel and stores it as its `thin`; a kernel already built goes " *
+    "in as GaussianStrongBeamSpec(; thin = kernel, ns = 1)"
 
 # ---------------------------------------------------------------------------
 # The strong beam's two scales (design docs/design/strong_beam_element.md, S8).
@@ -439,10 +491,11 @@ function _gaussian_strong_beam_scale(spec::ElementSpec{:gaussian_strong_beam},
     return _strong_beam_scales(spec, T, spec)
 end
 
-# The implementation behind `ThinStrongBeamSpec`: Octopus's own callers (the
-# Gaussian constructor building its kernel, the contracts' probes, the
-# registry example) build the thin spec here, so the deprecation warning is
-# the user's alone. Same keywords, same stored spec, bit for bit.
+# The kernel's builder (`ThinStrongBeamSpec` until its removal in the API
+# cleanup, owner decision 6, 2026-12-05): the Gaussian constructor building
+# its kernel, the contracts' probes and the registry example build the thin
+# spec here; it is the kind's internal `friendly_constructor`
+# (`ElementMeta.stored_kernel_of`), never a public name.
 _thin_strong_beam_spec(; numeric_type=nothing, kwargs...) =
     _floor_form(_thin_strong_beam_spec(something(numeric_type, Float64); kwargs...), numeric_type)
 """
@@ -499,13 +552,13 @@ function _thin_strong_beam_spec(::Type{T}; kbb=nothing,
         # exactly); the strong beam's covariance is transverse, so a nonzero
         # dispersion is refused rather than dropped.
         optics isa LinearOptics || throw(ArgumentError(
-            "ThinStrongBeamSpec optics must be a LinearOptics; got $(typeof(optics))"))
+            "the thin strong-beam kernel: optics must be a LinearOptics; got $(typeof(optics))"))
         clash = [String(k) for (k, v) in pairs((; beta, alpha, coupling, covariance)) if v !== nothing]
         isempty(clash) || throw(ArgumentError(
-            "ThinStrongBeamSpec takes beta, alpha and coupling from the LinearOptics object given as optics; " *
+            "the thin strong-beam kernel takes beta, alpha and coupling from the LinearOptics object given as optics; " *
             join(clash, ", ") * " cannot be given beside it (give one form)"))
         (all(iszero, optics.dispersion.zeta) && all(iszero, optics.dispersion.eta)) || throw(ArgumentError(
-            "ThinStrongBeamSpec builds a transverse covariance and carries no dispersion; the LinearOptics " *
+            "the thin strong-beam kernel builds a transverse covariance and carries no dispersion; the LinearOptics " *
             "point has zeta = $(optics.dispersion.zeta), eta = $(optics.dispersion.eta), which would be dropped " *
             "silently (give a dispersion-free point, or build the covariance yourself)"))
         beta = (optics.twiss.beta[1], optics.twiss.beta[2])
@@ -517,7 +570,7 @@ function _thin_strong_beam_spec(::Type{T}; kbb=nothing,
     # refused by name like the inert longitudinal components (F-124). Zero, the
     # declared default, stays accepted so the metadata validator's default arm
     # (`alpha = (0, 0)` beside the example's covariance) holds.
-    _refuse_strong_beam_expression("ThinStrongBeamSpec", (; beta, alpha, sigma, coupling, covariance))
+    _refuse_strong_beam_expression("the thin strong-beam kernel", (; beta, alpha, sigma, coupling, covariance))
     if covariance !== nothing && alpha !== nothing && !all(iszero, _strong_tuple(alpha, 2, T))
         throw(ArgumentError("alpha = $(alpha) is not read beside an explicit covariance (the covariance carries the " *
                             "beam's correlation); give alpha = (0, 0) or omit it, or give beta/alpha/sigma instead of the covariance"))
@@ -528,7 +581,7 @@ function _thin_strong_beam_spec(::Type{T}; kbb=nothing,
     angle3 = _strong_inert_longitudinal(_strong_tuple(angle, 3, T), "angle", 3)
     curvature3 = _strong_inert_longitudinal(_strong_tuple(curvature, 3, T), "curvature", 3)
     # ONE form of the scale, or none for the Gaussian element's own kernel (S8).
-    scale = _strong_beam_scale_params(T, "ThinStrongBeamSpec"; kbb, klum, charge, npart, unscaled=_unscaled)
+    scale = _strong_beam_scale_params(T, "the thin strong-beam kernel"; kbb, klum, charge, npart, unscaled=_unscaled)
     return ElementSpec{:thin_strong_beam}(_stamp_numeric_type!(
         _spec_params(;
             scale...,
@@ -548,7 +601,8 @@ end
 # derivative outright. Float64 still satisfies it, so nothing else changes.
 """
 Runtime weak-strong beam-beam element: one thin strong-beam slice, compiled
-from `ThinStrongBeamSpec` (kind `:thin_strong_beam`). The map carries the
+from the kernel kind `:thin_strong_beam`, the per-slice kernel the Gaussian
+strong beam stores as `thin` (`GaussianStrongBeamSpec`). The map carries the
 particle to the slice collision plane through the selected virtual-drift
 model, applies the Bassetti-Erskine kick of the slice's transverse Gaussian
 moments, and returns, accumulating luminosity when `klum` is set. Runtime
@@ -602,9 +656,41 @@ function _cross_backend_rounding(op::ThinStrongBeam)
             "; the $(nameof(typeof(op.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone"))
 end
 
+"""
+    _require_complete_kernel(kernel::ElementSpec{:thin_strong_beam}, who)
+
+Todo item (2) of the knob-given values' survivors (owner decision 11 (2),
+2026-12-05): the flexible form `ElementSpec{:thin_strong_beam}(; ...)` stores
+what it is given and derives nothing, so a kernel spelled as
+`ElementSpec{:thin_strong_beam}(; kbb, sigma_x, sigma_y)` and given as a
+Gaussian's `thin =` was accepted and died at compile with
+`KeyError: key :covariance not found`. Every key the kernel's compile reads
+without a default (`_KERNEL_STORED_KEYS`) is now required by name, at the
+Gaussian constructor's `thin =` and at the compile (the snapshot reader's
+route), with the constructor that derives them as the remedy.
+"""
+function _require_complete_kernel(kernel::ElementSpec{:thin_strong_beam}, who::AbstractString)
+    stored = getfield(kernel, :params)
+    missing_keys = [String(k) for k in _KERNEL_STORED_KEYS if !haskey(stored, k) || stored[k] === nothing]
+    isempty(missing_keys) && return nothing
+    throw(ArgumentError(
+        "$(who): the kernel ElementSpec{:thin_strong_beam} stores no $(join(missing_keys, ", ")) (it stores " *
+        "$(join(sort!([String(k) for k in keys(stored)]), ", "))); the flexible form stores what it is given and " *
+        "derives nothing, and the kernel's transverse covariance and its center, angle, curvature and " *
+        "virtual_drift are what the constructor derives. Build the strong beam as one element, " *
+        "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *
+        "coupling, center, angle, curvature, virtual_drift, ns = 1), which builds its kernel, or spell every " *
+        "kernel parameter: covariance (4 x 4, (x, px, y, py)), center, angle, curvature, virtual_drift " *
+        "(e.g. HirataParaxialDrift())"))
+end
+# The keys `ThinStrongBeam(spec)` reads with `param`, without a default.
+const _KERNEL_STORED_KEYS = (:covariance, :center, :angle, :curvature, :virtual_drift)
+
 function ThinStrongBeam(spec::ElementSpec{:thin_strong_beam},
                         method::AbstractTrackingMethod=tracking_method(spec);
                         scale=nothing, owner::ElementSpec=spec)
+    _require_complete_kernel(spec, owner === spec ? "ElementSpec{:thin_strong_beam}" :
+                                   "$(_strong_beam_who(owner)): its kernel (thin)")
     covariance4 = param(spec, :covariance)
     center = param(spec, :center)
     # The flexible form `ElementSpec{:thin_strong_beam}(...)` stores what it is
@@ -613,7 +699,7 @@ function ThinStrongBeam(spec::ElementSpec{:thin_strong_beam},
     angle = _strong_inert_longitudinal(param(spec, :angle), "angle", 3)
     curvature = _strong_inert_longitudinal(param(spec, :curvature), "curvature", 3)
     # `numeric_type(spec)`, the one rule of every kind: the stored type of a
-    # `ThinStrongBeamSpec{T}`, else the Float64-floor promotion of the stored
+    # kernel built in `T` (`_thin_strong_beam_spec(T; ...)`), else the Float64-floor promotion of the stored
     # parameters.
     T = numeric_type(spec)
     moments = _strong_transverse_moments(covariance4, T)
@@ -629,7 +715,9 @@ function ThinStrongBeam(spec::ElementSpec{:thin_strong_beam},
         T(center[1]), T(center[2]), T(center[3]),
         T(angle[1]), T(angle[2]), T(angle[3]),
         T(curvature[1]), T(curvature[2]), T(curvature[3]),
-        param(spec, :virtual_drift),
+        # A flexible-form kernel may store the model as its Symbol (`:hirata`);
+        # the constructor stores the object, which passes unchanged.
+        _virtual_drift(param(spec, :virtual_drift)),
         zero(T),
     )
 end
@@ -674,9 +762,7 @@ const _ThinStrongKickSource = Union{ThinStrongBeam,ThinStrongBeamSlice}
                                       curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing,
                                       ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing,
                                       slice_center=nothing, slice_weight=nothing,
-                                      slice_hoffset=nothing, slice_voffset=nothing,
-                                      slice_pxoffset=nothing, slice_pyoffset=nothing,
-                                      hvoffset=nothing, covariance (6 x 6)=nothing, mean=nothing,
+                                      covariance (6 x 6)=nothing,
                                       tracking_method=WeakStrongBeamBeamMap(), kwargs...)
     GaussianStrongBeamSpec{T=Float64}(; thin, ns, ...)
 
@@ -688,15 +774,17 @@ parameters: its scale in one of two forms (S8, below), its transverse optics as 
 point (`optics`, with `sigma`), as the `beta`/`alpha`/`sigma` pairs or as a
 `4 x 4` `covariance` (already coupled: `coupling` is refused beside it), and
 `center`, `angle`, `curvature`, `virtual_drift`, with the meanings the kernel's
-own docstring (`ThinStrongBeamSpec`, now a deprecated spelling) gives them in
-detail. `ns = 1` is the 4D
-single-kick case, bit for bit the thin element. The second form takes the
-per-slice kernel ready-made, `thin` a `ThinStrongBeamSpec` or a compiled
-`ThinStrongBeam`, and is exclusive with the strong beam's own parameters
-(refused by name beside any of them). Both store the same spec: the kernel is
-stored as `thin` either way, which is why `thin =` stays a silent keyword (an
-`ElementSpec` round trip passes it back) while building the kernel yourself
-through `ThinStrongBeamSpec` warns once per process (stage 2). A `6 x 6`
+docstring (`?ThinStrongBeamSpec`, the removed constructor's, kept for them)
+gives them in detail. `ns = 1` is the 4D
+single-kick case, bit for bit the one-slice kernel. The second form takes the
+per-slice kernel ready-made, `thin` an `ElementSpec{:thin_strong_beam}` (the
+kernel another Gaussian element stores, or one read from a snapshot) or a
+compiled `ThinStrongBeam`, and is exclusive with the strong beam's own
+parameters (refused by name beside any of them). Both store the same spec: the
+kernel is stored as `thin` either way (an `ElementSpec` round trip passes it
+back). The kernel kind is not a line element: a standalone
+`ElementSpec{:thin_strong_beam}` in a line or a task is refused by name (the
+owner's ruling of 2026-12-05). A `6 x 6`
 `covariance` alone also describes the strong beam (S6): the kernel's stored
 transverse covariance is then its transverse block, replaced at compile by
 each slice's conditional covariance as for every `6 x 6`.
@@ -737,17 +825,17 @@ centre, while momentum dispersion is retained in the conditional within-slice
 covariance. That crab slope is the bunch's own tilt and always applies; the
 user's per-slice offsets sit on top of it, written by [`offset_slices!`](@ref)
 and [`offset_slices`](@ref) (S3) as tuples, as a function of the slice centre,
-or as the crab-RF waveform `coef (z - sum_h rel_h sin(h k z)/(h k))`, which
-`hvoffset` also takes. The constructor's `hvoffset` and `slice_*offset`
-keywords are deprecated spellings of those same stored offsets, kept for
-existing scripts (each warns once per process and adds at compile exactly as
-before); a call to either function folds a stored `hvoffset` into the explicit
-tuples. `mean` (the 6D centroid `(x, px, y, py, z, pz)`) is the deprecated
-spelling of `center = (x, y, z)` and `angle = (px, py, pz)`, kept for existing
-scripts (warns once): since stage 2 it sets the kernel's centroid and angle in
-every case, where before it was read only beside a `6 x 6` covariance and
-silently inert otherwise; beside `center` or `angle` it is refused by name
-(S5), and absent, the centroid and angle stored in `thin` stand.
+or as the crab-RF waveform `coef (z - sum_h rel_h sin(h k z)/(h k))` (a Dict
+with the keys `dim`, `coef`, `frequency`, `harmonics`). The constructor's
+`hvoffset` and `slice_*offset` keywords, and `mean` (the 6D centroid, spelled
+`center = (x, y, z)` and `angle = (px, py, pz)`), were removed in the API
+cleanup (owner decision 6, 2026-12-05): a value given for any of them is
+refused by name with that replacement, before anything is built. The stored
+spec keeps the keys (`nothing` from this constructor; the four offset tuples
+are what `offset_slices!` writes), so a snapshot written before reads back; a
+flexible-form or snapshot spec storing an `hvoffset` Dict or a `mean` is still
+read at compile (a call to either function folds a stored `hvoffset` into the
+explicit tuples).
 
 `slice_method` selects how the `ns` slice positions and weights are built from
 the Gaussian line density. The `#n` labels are the algorithm numbers of Furman,
@@ -824,17 +912,13 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                             hvoffset=nothing,
                                             tracking_method=WeakStrongBeamBeamMap(),
                                             kwargs...) where {T}
-    # Refused by name at construction, before anything is stored: an
-    # `hvoffset` Dict with a missing, misspelled or String key (F-122) and a
-    # non-zero sixth `mean` component, the strong beam's own pz, which no kick
-    # reads (F-124). The stored forms stay the user's (the Dict, the 6-tuple);
-    # the compile runs the same checks on a flexible-form spec.
-    _validated_hvoffset(hvoffset)
+    # The removed keywords (owner decision 6, 2026-12-05), refused by name
+    # before anything else is checked or built. A flexible-form or snapshot
+    # spec may still store `hvoffset` and `mean`, and the compile reads and
+    # checks them there (F-122, F-124); this constructor stores `nothing`.
+    _refuse_removed_gaussian_keywords(; hvoffset, mean,
+                                      offsets=(; slice_hoffset, slice_voffset, slice_pxoffset, slice_pyoffset))
     _refuse_strong_beam_expression("GaussianStrongBeamSpec", (; beta, alpha, sigma, coupling, covariance))
-    hvoffset === nothing || _strong_beam_deprecated(:hvoffset)
-    any(v -> v !== nothing, (slice_hoffset, slice_voffset, slice_pxoffset, slice_pyoffset)) &&
-        _strong_beam_deprecated(:slice_offsets)
-    mean6 = mean === nothing ? nothing : _strong_inert_longitudinal(_strong_tuple(mean, 6, T), "mean", 6)
     # The strong beam itself (design docs/design/strong_beam_element.md, S1):
     # its own parameters, the recommended form, or a `thin=` spec, never both;
     # the stored representation is the same `thin` either way. A covariance is
@@ -865,6 +949,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
         thin isa Union{ElementSpec{:thin_strong_beam},ThinStrongBeam} || throw(ArgumentError(
             "GaussianStrongBeamSpec thin must be an ElementSpec{:thin_strong_beam} (the kernel spec) or a compiled " *
             "ThinStrongBeam; got $(typeof(thin))"))
+        thin isa ElementSpec && _require_complete_kernel(thin, "GaussianStrongBeamSpec(; thin = ...)")
         # S8: the element-level physics form, `charge` and `npart` beside a
         # kernel that carries no scale, IS the stored representation of the
         # physics form, so the class form (`GaussianStrongBeamSpec(template;
@@ -896,9 +981,6 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
         else
             thin_scale = (; kbb=scale.kbb, klum=scale.klum)
         end
-        (mean === nothing || (center === nothing && angle === nothing)) || throw(ArgumentError(
-            "GaussianStrongBeamSpec: mean and center/angle spell the strong beam's centroid and angle twice; " *
-            "give center and angle (mean is a deprecated spelling kept for existing scripts; design S5)"))
         if optics !== nothing
             optics isa LinearOptics || throw(ArgumentError(
                 "GaussianStrongBeamSpec optics must be a LinearOptics; got $(typeof(optics))"))
@@ -975,7 +1057,6 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                                coupling=coupling, optics=optics)
         end
     end
-    mean === nothing || _strong_beam_deprecated(:mean)       # after the refusals: a refused call does not warn
     cov6v = cov6 === nothing ? nothing : _validated_covariance(cov6, 6, T)
     # A sigz given as a knob expression is checked against the covariance at
     # compile, by `_stored_sigz` on the resolved value (design D10).
@@ -991,13 +1072,16 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
             slice_width=slice_width,
             slice_center=slice_center === nothing ? nothing : _strong_tuple(slice_center, Int(ns), T),
             slice_weight=slice_weight === nothing ? nothing : _strong_tuple(slice_weight, Int(ns), T),
-            slice_hoffset=slice_hoffset === nothing ? nothing : _strong_tuple(slice_hoffset, Int(ns), T),
-            slice_voffset=slice_voffset === nothing ? nothing : _strong_tuple(slice_voffset, Int(ns), T),
-            slice_pxoffset=slice_pxoffset === nothing ? nothing : _strong_tuple(slice_pxoffset, Int(ns), T),
-            slice_pyoffset=slice_pyoffset === nothing ? nothing : _strong_tuple(slice_pyoffset, Int(ns), T),
-            mean=mean6,
+            # The stored offsets, `hvoffset` and `mean` keys stay in the stored
+            # form (the snapshot format is unchanged), `nothing` from this
+            # constructor; offset_slices! writes the four tuples.
+            slice_hoffset=nothing,
+            slice_voffset=nothing,
+            slice_pxoffset=nothing,
+            slice_pyoffset=nothing,
+            mean=nothing,
             covariance=cov6v,
-            hvoffset=hvoffset,
+            hvoffset=nothing,
             tracking_method=tracking_method,
             kwargs...,
         ), T),
@@ -1071,11 +1155,13 @@ function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
         "precision rule for every kind"))
     covariance6 = getparam(spec, :covariance, nothing)
     crab_slope = ntuple(_ -> zero(T0), 4)
-    # The deprecated `mean` (stage 2 of docs/design/strong_beam_element.md) is
-    # the kernel's centroid and angle in EVERY case: until stage 2 it was read
-    # only beside a 6 x 6 covariance and sat inert otherwise (a stored request
-    # nothing read; the probe of 2026-11-22 tracked `thin.xo == 0` with
-    # `mean[1] = 1e-6`). Its inert sixth component is refused by name as before.
+    # A stored `mean` (a flexible-form or snapshot spec's; the constructor
+    # keyword was removed in the API cleanup and the constructor stores
+    # `nothing`) is the kernel's centroid and angle in EVERY case: until stage 2
+    # of docs/design/strong_beam_element.md it was read only beside a 6 x 6
+    # covariance and sat inert otherwise (the probe of 2026-11-22 tracked
+    # `thin.xo == 0` with `mean[1] = 1e-6`). Its inert sixth component is
+    # refused by name as before.
     mean6 = getparam(spec, :mean, nothing)
     mean6 = mean6 === nothing ? nothing : _strong_inert_longitudinal(_strong_tuple(mean6, 6, T0), "mean", 6)
     if covariance6 !== nothing
@@ -1939,9 +2025,9 @@ function transverse_covariance(::Type{T}; beta=nothing,
                                covariance=nothing, coupling=nothing) where {T}
     if covariance === nothing
         beta === nothing && throw(ArgumentError(
-            "ThinStrongBeamSpec requires beta and sigma, or a 4 x 4 covariance"))
+            "transverse_covariance requires beta and sigma, or a 4 x 4 covariance"))
         sigma === nothing && throw(ArgumentError(
-            "ThinStrongBeamSpec requires beta and sigma, or a 4 x 4 covariance"))
+            "transverse_covariance requires beta and sigma, or a 4 x 4 covariance"))
         beta2 = _strong_tuple(beta, 2, T)
         alpha2 = _strong_tuple(alpha, 2, T)
         sigma2 = _strong_tuple(sigma, 2, T)
@@ -2678,9 +2764,10 @@ end
 @element_spec begin
     kind = :thin_strong_beam
     spec_type = ElementSpec{:thin_strong_beam}
-    friendly_constructor = ThinStrongBeamSpec
+    friendly_constructor = _thin_strong_beam_spec
+    stored_kernel_of = :gaussian_strong_beam
     runtime_type = ThinStrongBeam
-    description = "DEPRECATED spelling, kept for existing scripts (warns once per process): the one-slice weak-strong strong beam. Prefer GaussianStrongBeamSpec with ns = 1, the strong beam as one element (design docs/design/strong_beam_element.md, stage 2); the runtime ThinStrongBeam remains the Gaussian element's per-slice kernel."
+    description = "The stored kernel of GaussianStrongBeamSpec (its thin parameter), not a line element: one thin weak-strong beam-beam slice, which the Gaussian element builds from its own parameters and stores. A standalone ElementSpec{:thin_strong_beam} in a line or a task is refused by name (the owner's ruling of 2026-12-05); build GaussianStrongBeamSpec(...; ns = 1), bit for bit the one-slice kernel. Its runtime ThinStrongBeam is the Gaussian element's per-slice kernel; ThinStrongBeamSpec was removed in the API cleanup (owner decision 6, 2026-12-05)."
     keywords = [:beam_beam, :nonlinear_interaction]
     tracking_methods = [WeakStrongBeamBeamMap]
     contracts = [ElementTrackingBackendConsistencyContract]
@@ -2703,7 +2790,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = _thin_strong_beam_spec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3))
-    construction_help = "DEPRECATED spelling, kept for existing scripts: each public form warns once per process and names the replacement, GaussianStrongBeamSpec{T}(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns=1), the strong beam as one element (one slice needs no sigz; design docs/design/strong_beam_element.md, stage 2); no feature is added to this constructor. Friendly constructor: ThinStrongBeamSpec{T}(; charge, npart | kbb, klum=1, beta=nothing, alpha=(0,0), sigma=nothing, covariance=nothing, coupling=nothing, optics=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, tracking_method=WeakStrongBeamBeamMap(), kwargs...). The scale takes ONE of two forms (design S8): charge and npart of the strong bunch, derived at compile from the Beam the task tracks, or kbb with klum given directly. The optics= form (design D15): optics=o::LinearOptics supplies beta, alpha and coupling (its transverse projection; a point carrying dispersion is refused, and beta/alpha/coupling/covariance are refused beside optics) with sigma given separately. Otherwise supply beta/sigma or covariance; coupling transforms the uncoupled covariance. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "The stored kernel of GaussianStrongBeamSpec, not a line element (the owner's ruling of 2026-12-05): GaussianStrongBeamSpec{T}(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1) builds it from the strong beam's own parameters and stores it as thin (one slice needs no sigz; ns = 1 is bit for bit the one-slice kernel); ThinStrongBeamSpec, the constructor that built it alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name. A kernel spec reaches a user as a Gaussian element's stored thin, or read from a snapshot, and goes back in through GaussianStrongBeamSpec(; thin = kernel, ns, ...); a standalone one in a line (BeamLine, @elements, read_machine) or a task is refused by name. Its stored parameters: the scale in ONE of two forms (design S8), charge and npart of the strong bunch, derived at compile from the Beam the task tracks, or kbb with klum given directly (none at all when the Gaussian element holds the physics form); covariance, the 4 x 4 transverse covariance in (x, px, y, py) order, derived by the constructor from optics=o::LinearOptics with sigma (its transverse projection; a point carrying dispersion is refused here, the Gaussian consumes it), from beta/alpha/sigma, or given, with coupling transforming the uncoupled covariance; center, angle, curvature, virtual_drift and tracking_method. The flexible form ElementSpec{:thin_strong_beam}(; ...) stores what it is given and derives nothing: a kernel missing its covariance, center, angle, curvature or virtual_drift is refused by name at GaussianStrongBeamSpec(; thin = ...) and at the compile. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx); on the kernel they reach its compile only. name: an optional label, never read by a tracking kernel. numeric_type (every kind): the number type the kernel compiles in, the Gaussian element's own (GaussianStrongBeamSpec{T}(; ...) or numeric_type=T)."
 end
 
 @element_spec begin
@@ -2719,25 +2806,25 @@ end
     parameters = (
         charge=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8), stored on the ELEMENT so that a placement override reaches it: the strong bunch's charge in units of e; with npart, the compile derives the kick coefficient kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and the luminosity scale klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam): its charge, r0, mc2, E0, npart and whole macroparticle count), records both in the :strong_beam_scale receipt, and refuses by name a zero factor, a reference-built beam without npart, a compile outside a task, or a scale stored on the kernel too; absent in the explicit form, whose kbb and klum the kernel (thin) carries"),
         npart=ParamMeta(type=Union{Nothing,Real}, meaning="PHYSICS form of the scale (design S8): the strong bunch's population N, on the element beside charge; see charge"),
-        thin=ParamMeta(type=Union{AbstractElementSpec,ThinStrongBeam}, required=true, meaning="the per-slice kernel, a ThinStrongBeamSpec or compiled ThinStrongBeam: built by the constructor from the strong beam's own parameters (charge, npart or kbb, klum; optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift; the recommended form, design docs/design/strong_beam_element.md S1), or given through thin= (exclusive with them); the stored spec is the same either way"),
+        thin=ParamMeta(type=Union{AbstractElementSpec,ThinStrongBeam}, required=true, meaning="the per-slice kernel, an ElementSpec{:thin_strong_beam} (the stored kernel kind, not a line element) or a compiled ThinStrongBeam: built by the constructor from the strong beam's own parameters (charge, npart or kbb, klum; optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift; the recommended form, design docs/design/strong_beam_element.md S1), or given through thin= (exclusive with them); the stored spec is the same either way"),
         ns=ParamMeta(type=Integer, required=true, meaning="number of longitudinal slices"),
         slice_center=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice centers"),
         slice_weight=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice weights"),
-        slice_hoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal offsets [m], the stored form offset_slices! and offset_slices write; as a constructor keyword a DEPRECATED spelling kept for existing scripts (warns once per process): prefer the functions"),
-        slice_voffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical offsets [m], the stored form offset_slices! and offset_slices write; as a constructor keyword a DEPRECATED spelling kept for existing scripts (warns once per process): prefer the functions"),
-        slice_pxoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal-angle offsets [rad], the stored form offset_slices! and offset_slices write; as a constructor keyword a DEPRECATED spelling kept for existing scripts (warns once per process): prefer the functions"),
-        slice_pyoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical-angle offsets [rad], the stored form offset_slices! and offset_slices write; as a constructor keyword a DEPRECATED spelling kept for existing scripts (warns once per process): prefer the functions"),
+        slice_hoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal offsets [m], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
+        slice_voffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical offsets [m], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
+        slice_pxoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal-angle offsets [rad], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
+        slice_pyoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical-angle offsets [rad], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
         sigz=ParamMeta(type=Union{Nothing,Real}, meaning="strong-beam longitudinal rms size; required unless explicit slice_center and slice_weight are supplied, a 6 x 6 covariance is stored (then sqrt(cov[5,5])), or ns = 1 (one slice sits at z = 0 with weight 1 for every slice_method but :equal_width, which keeps requiring sigz and slice_width)"),
-        mean=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="DEPRECATED spelling kept for existing scripts (warns once per process): the strong beam's 6D centroid in (x, px, y, py, z, pz) order, acting as center = (x, y, z) and angle = (px, py, pz) of the kernel in every case since stage 2 (before, it was read only beside a 6 x 6 covariance); prefer center and angle, beside which it is refused by name; the sixth component must be 0 (the strong beam's own energy offset is not read by the kick; refused by name rather than accepted and ignored)"),
+        mean=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="the stored form of the strong beam's 6D centroid in (x, px, y, py, z, pz) order (nothing from the constructor; a flexible-form or snapshot spec may store it), acting as center = (x, y, z) and angle = (px, py, pz) of the kernel at compile; the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name with center and angle as the replacement; the sixth component must be 0 (the strong beam's own energy offset is not read by the kick; refused by name rather than accepted and ignored)"),
         covariance=ParamMeta(type=Union{Nothing,AbstractMatrix}, meaning="optional 6 x 6 Gaussian covariance, given or built by the constructor from a LinearOptics point carrying dispersion with sigz and sigma_delta (design S2; the constructor also takes a 4 x 4, the slice's transverse covariance, which goes into thin); slices use conditional transverse moments"),
         slice_method=ParamMeta(type=Symbol, default=:sqrt_density, meaning="longitudinal slicing rule: :sqrt_density (default, Furman #4), :equal_area (#2), :equal_area_centroid (#3), :min_cdf_area (#5), :equal_spacing_density (#1), :gauss_hermite, or :equal_width; see docs/theory/gaussian_longitudinal_slicing.md"),
         slice_width=ParamMeta(type=Union{Nothing,Real}, meaning="slice width for :equal_width; unused by every other slice_method"),
-        hvoffset=ParamMeta(type=Union{Nothing,AbstractDict}, meaning="DEPRECATED constructor spelling kept for existing scripts (warns once per process; prefer offset_slices!(spec, Dict(...)) or offset_slices, which fold a stored hvoffset into the slice_*offset tuples): crab-waveform slice offsets, a Dict with the Symbol keys dim (:x default, or :y), coef [m] (required), frequency [Hz, positive] (required), harmonics (Dict harmonic => relative amplitude, default Dict(1 => 1.0)); an unknown, misspelled or missing key is refused by name; adds at compile to the stored offsets"),
+        hvoffset=ParamMeta(type=Union{Nothing,AbstractDict}, meaning="the stored form of crab-waveform slice offsets (nothing from the constructor, whose keyword was removed in the API cleanup, owner decision 6, 2026-12-05, and is refused by name: write offset_slices!(spec, Dict(...)) or offset_slices; a flexible-form or snapshot spec may store it, and either function folds it into the slice_*offset tuples): a Dict with the Symbol keys dim (:x default, or :y), coef [m] (required), frequency [Hz, positive] (required), harmonics (Dict harmonic => relative amplitude, default Dict(1 => 1.0)); an unknown, misspelled or missing key is refused by name; adds at compile to the stored offsets"),
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=WeakStrongBeamBeamMap(), meaning="per-element tracking method"),
         _PLACEMENT_PARAMS...,
     )
     example = GaussianStrongBeamSpec(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=3, sigz=0.01)
-    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, slice_hoffset=nothing, slice_voffset=nothing, slice_pxoffset=nothing, slice_pyoffset=nothing, hvoffset=nothing, covariance (6 x 6)=nothing, mean=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ThinStrongBeamSpec, ns, ...), spells the same spec and is exclusive with the strong beam's own parameters; thin= itself is silent (the stored form's keyword), building the kernel through ThinStrongBeamSpec warns once (stage 2). A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset and slice_*offset keywords and mean are DEPRECATED spellings kept for existing scripts (each warns once per process naming its replacement; hvoffset and slice_*offset add at compile as before, mean acts as center and angle in every case since stage 2). mean beside center/angle is refused (S5). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. hvoffset: a Dict with the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, covariance (6 x 6)=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case, bit for bit the one-slice kernel. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ElementSpec{:thin_strong_beam}, ns, ...), takes a kernel ready-made (another Gaussian element's stored thin, or one read from a snapshot), spells the same spec and is exclusive with the strong beam's own parameters; ThinStrongBeamSpec, which built a kernel alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and the kernel kind is not a line element. A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset, slice_hoffset, slice_voffset, slice_pxoffset and slice_pyoffset keywords and mean were removed in the API cleanup (owner decision 6, 2026-12-05): a value given is refused by name with its replacement (offset_slices! or offset_slices; center and angle), and the stored keys stay (the four slice offset tuples are what the functions write), nothing from the constructor, read at compile when a flexible-form or snapshot spec stores them. A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. hvoffset: a Dict with the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 default_method(::Type{ElementSpec{:thin_strong_beam}}) = WeakStrongBeamBeamMap()

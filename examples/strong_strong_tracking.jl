@@ -281,13 +281,20 @@ ele_ip = LinearOptics(; beta = ele.beta, alpha = ele.alpha)
 ele_crab = LinearOptics(; beta = ele.crab_beta, alpha = ele.alpha)
 pro_ip = LinearOptics(; beta = pro.beta, alpha = pro.alpha)
 pro_crab = LinearOptics(; beta = pro.crab_beta, alpha = pro.alpha)
+# The counter-RNG stream ids are explicit and distinct, one consumer class
+# per id, by the shipped examples' one convention (the weak-strong and
+# crab-noise examples: the beam claims 1, the radiation element 2): the
+# electron beam 1, the electron ring's radiation element 2 (below), the
+# proton beam 3. Until the API cleanup (owner decision 11 (4), 2026-12-05)
+# the proton beam claimed 2, which the other examples' radiation element
+# holds, and the run warned at construction whenever they shared a process.
 beam_ele = Beam(config.n_macro_ele, policy, Float64;
     optics = ele_ip, emit = ele.emit, cutoff = ele.cutoff,
     rng_id = 1, reference = ele_ref, npart = ele.n_particle,
 )
 beam_pro = Beam(config.n_macro_pro, policy, Float64;
     optics = pro_ip, emit = pro.emit, cutoff = pro.cutoff,
-    rng_id = 2, reference = pro_ref, npart = pro.n_particle,
+    rng_id = 3, reference = pro_ref, npart = pro.n_particle,
 )
 
 slicing = LongitudinalSlicing(;
@@ -351,7 +358,7 @@ electron_one_turn = Linear6DSpec{Float64}(ele_ip, ele_ip; dmu = 2pi .* ele.tune)
 electron_chrom = ChromaticityKickSpec{Float64}(; xi = ele.chromaticity, optics = ele_ip)
 electron_rad = LumpedRadSpec{Float64}(;
     damping_turns = ele.radiation_damping_turns, optics = ele_ip,
-    emit = ele.emit, is_damping = true, is_excitation = true, rng_id = 3)
+    emit = ele.emit, is_damping = true, is_excitation = true, rng_id = 2)
 
 proton_tccb2ip = Linear6DSpec{Float64}(pro_crab, pro_ip; dmu = (pi / 2.0, 0.0, 0.0))
 proton_tccb2ip_inv = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(proton_tccb2ip))))

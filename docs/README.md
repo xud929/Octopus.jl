@@ -216,10 +216,12 @@ Procedures, one per task class, routed from the Task Routing table in
   a point's dispersion at the slice level through
   `gaussian_strong_beam_covariance`, takes the user's slice offsets through
   `offset_slices!`/`offset_slices` over the covariance's own tilt (S3), is
-  described by a 6×6 covariance alone (S6), and keeps the deprecated
+  described by a 6×6 covariance alone (S6), and kept the deprecated
   spellings (`ThinStrongBeamSpec`, the constructor's `hvoffset`/`slice_*offset`,
-  `mean`) alive for existing scripts with a once-per-process warning (S7,
-  stage 2). Measured basis: `ns = 1` reproduces the thin element bit for bit.
+  `mean`) alive with a once-per-process warning (S7, stage 2) until the API
+  cleanup removed them, refused by name (owner decision 6, 2026-12-05; the
+  `:thin_strong_beam` kind stays only as the Gaussian's stored kernel).
+  Measured basis: `ns = 1` reproduces the thin element bit for bit.
 - [`linear_optics.md`](design/linear_optics.md) — the shared linear-optics
   value object (`LinearOptics` = `EdwardsTengTwiss` + `CanonicalDispersion`
   + phases): the measured spread of the quintuple (beta, alpha, zeta, eta, R)

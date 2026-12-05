@@ -9522,7 +9522,7 @@ end
     drift_ulps = 8
     outputs = Vector{Float64}[]
     # The per-slice kernel's own runtime, built through its internal builder (the public
-    # `ThinStrongBeamSpec` is a deprecated spelling that warns; stage 2 of docs/design/strong_beam_element.md).
+    # `ThinStrongBeamSpec` was removed in the API cleanup, owner decision 6, 2026-12-05).
     for (selector, drift_type, reference) in zip(selectors, types, expected)
         element = ThinStrongBeam(Octopus._thin_strong_beam_spec(;
             kbb=1.0e-7, beta=(0.8, 1.2), alpha=(0.3, -0.2),
@@ -9814,7 +9814,7 @@ end
         beta=(0.8, 1.2), alpha=(0.3, -0.2), sigma=(1.1, 0.7))
     coupling = XYCouplingSpec{Float64}(r1=0.08, r2=0.03, r3=-0.02, r4=0.05)
     # The per-slice kernel's own runtime throughout, through its internal builder (the public
-    # `ThinStrongBeamSpec` is a deprecated spelling that warns; stage 2 of docs/design/strong_beam_element.md).
+    # `ThinStrongBeamSpec` was removed in the API cleanup, owner decision 6, 2026-12-05).
     coupled_spec = Octopus._thin_strong_beam_spec(;
         kbb=1.0e-7, beta=(0.8, 1.2), alpha=(0.3, -0.2),
         sigma=(1.1, 0.7), coupling=coupling,
@@ -10142,8 +10142,8 @@ end
     # And the waveform's Float64 constants promoted a Float32 Gaussian's offsets to Float64,
     # so its struct constructor died with a `convert` MethodError.
     # Stage 2 of docs/design/strong_beam_element.md: the waveform Dict is given through
-    # `offset_slices!` / `offset_slices` (the constructor's hvoffset keyword is a deprecated
-    # spelling, pinned by "Deprecated strong-beam spellings stay alive"); one helper,
+    # `offset_slices!` / `offset_slices` (the constructor's hvoffset keyword was removed in the API
+    # cleanup, pinned by "The strong beam's removed spellings are refused by name ..."); one helper,
     # `_validated_hvoffset`, checks it by name on every route, the flexible form's compile included.
     gsb(; kw...) = GaussianStrongBeamSpec(; kbb=1.0e-8, beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4), ns=3, sigz=0.01, kw...)
     refused(hv, needle) = begin
@@ -10192,8 +10192,9 @@ end
     # an element whose kernels took their early return for every particle -- no kick,
     # luminosity 0.0, silently.
     # Stage 2 of docs/design/strong_beam_element.md: the strong beam is spelled as the
-    # self-contained GaussianStrongBeamSpec (ns = 1 for the one-slice case); `mean`, a deprecated
-    # spelling, keeps its F-124 pin in "Deprecated strong-beam spellings stay alive".
+    # self-contained GaussianStrongBeamSpec (ns = 1 for the one-slice case); `mean`, a constructor
+    # keyword removed in the API cleanup, keeps its F-124 pin on the stored form in "The strong
+    # beam's removed spellings are refused by name ...".
     refused(f, needle) = begin
         err = try
             f()
@@ -10424,49 +10425,102 @@ end
     @test occursin("sigma_delta", txt) && occursin("thin=", txt) && occursin("ecommended", txt) && occursin("S6", txt)
 end
 
-@testset "Deprecated strong-beam spellings stay alive (docs/design/strong_beam_element.md, stage 2): ThinStrongBeamSpec, constructor hvoffset and slice_*offset, mean" begin
-    # Owner decision 2026-11-22: the old spellings are kept for existing scripts, never removed; each warns ONCE
-    # per process (`@warn ... maxlog=1`, visible, unlike Base.depwarn) naming its replacement, and builds the
-    # same spec as the recommended spelling bit for bit. This is the compatibility contract, and it stays as long
-    # as the deprecated code does. `thin=` is the stored form's keyword and silent (the validators pass it back);
-    # the kernel built through `ThinStrongBeamSpec` is what warns. Test.TestLogger counts maxlog per logger, so
-    # each collect_test_logs block sees the warning afresh however often the process has printed it.
+@testset "The strong beam's removed spellings are refused by name with their replacement, nothing built, no warning (API cleanup, owner decision 6, 2026-12-05); ns = 1 is the one-slice kernel bit for bit" begin
+    # Stage 2 of docs/design/strong_beam_element.md kept four spellings alive with a once-per-process warning;
+    # owner decision 6 (2026-12-05) removed them: `ThinStrongBeamSpec` (both forms), the GaussianStrongBeamSpec
+    # constructor keywords `hvoffset` and `slice_hoffset`/`slice_voffset`/`slice_pxoffset`/`slice_pyoffset`, and
+    # `mean`. Each is refused by name, the replacement written out, before anything is built and with no log
+    # record. `nothing` for a keyword is the stored form's "none" (a spec's own parameters handed back) and
+    # passes. The stored keys stay (the snapshot format is unchanged): a flexible-form or snapshot spec storing
+    # an `hvoffset` Dict or a `mean` still compiles as before, and the class form carries a template's stored
+    # offsets past the constructor.
     kbb = 1.0e-8; β = (0.82, 0.075); α = (0.01, -0.02); σ = (110.0e-6, 12.0e-6)
     ctr = (2.0e-6, -1.0e-6, 0.0); ang = (1.0e-5, 0.0, 0.0)
-    norm(s) = Dict(k => (k === :thin ? Octopus.params(v) : v) for (k, v) in Octopus.params(s))
-    kern(s) = Octopus.params(Octopus.params(s)[:thin])
-    quietly(f) = Test.collect_test_logs(f)[2]
-    deprecated = r"deprecated spellings? of the strong beam"
-    same(a, b) = (transverse_covariance(a.thin.moments) == transverse_covariance(b.thin.moments) && a.thin.kbb == b.thin.kbb &&
-                  (a.thin.xo, a.thin.pxo, a.thin.yo, a.thin.pyo, a.thin.zo, a.thin.pzo) ==
-                  (b.thin.xo, b.thin.pxo, b.thin.yo, b.thin.pyo, b.thin.zo, b.thin.pzo) &&
-                  a.slice_center == b.slice_center && a.slice_weight == b.slice_weight && a.slice_hoffset == b.slice_hoffset &&
-                  a.slice_voffset == b.slice_voffset && a.slice_pxoffset == b.slice_pxoffset && a.slice_pyoffset == b.slice_pyoffset)
-    # --- every spelling warns once, names its replacement and is silent inside the validators' scope: the campaign's one
-    #     deprecation table and its tripwire (API migration ruling D3-12) hold these four probes since stage 3, in
-    #     test/suite/emittance_interface.jl, "Emittance interface: every deprecated spelling of the campaign warns once ..."
-    # --- ThinStrongBeamSpec: the Gaussian element's kernel, bit for bit, typed and untyped; its optics route; its
-    #     dispersion refusal (S4); the thin kind tracks as the one-slice element ----------------------------------------
+    cleanup = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+    judged(f) = begin
+        logs, err = Test.collect_test_logs() do
+            try
+                f()
+                "ACCEPTED"
+            catch e
+                e
+            end
+        end
+        (err, logs)
+    end
+    thin_remedy = "write GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 " *
+                  "covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
+                  "(one slice needs no sigz; ns = 1 is bit for bit the one-slice kernel). The kind it built, " *
+                  "ElementSpec{:thin_strong_beam}, is that element's stored kernel (its `thin` parameter), not a line element"
+    hv_remedy = "write offset_slices!(spec, Dict(:dim => ..., :coef => ..., :frequency => ..., :harmonics => ...)) or " *
+                "offset_slices(spec, ...) on the built spec"
+    off_remedy = "write offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); " *
+                 "mode = :replace) or offset_slices(spec, ...) on the built spec"
+    hv = Dict(:dim => :x, :coef => 2.0e-4, :frequency => 4.0e8, :harmonics => Dict(1 => 4 / 3, 2 => -1 / 3))
+    m6 = (1.0e-6, 2.0e-6, -1.0e-6, 1.0e-6, 0.0, 0.0)
+    gauss(; kw...) = GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3, kw...)
+    # --- the refusals: spelling, the exact message (remedy included), no log record -----------------------------------
+    cases = [
+        ("ThinStrongBeamSpec(; ...)", () -> ThinStrongBeamSpec(; kbb=kbb, beta=β, alpha=α, sigma=σ),
+         "ArgumentError: `ThinStrongBeamSpec` was $(cleanup); " * thin_remedy),
+        ("ThinStrongBeamSpec{Float32}(; ...)", () -> ThinStrongBeamSpec{Float32}(; kbb=1f-8, beta=(1f0, 1f0), sigma=(1f-4, 1f-4)),
+         "ArgumentError: `ThinStrongBeamSpec{Float32}` was $(cleanup); " *
+         replace(thin_remedy, "write GaussianStrongBeamSpec(" => "write GaussianStrongBeamSpec{Float32}(")),
+        ("ThinStrongBeamSpec(template)", () -> ThinStrongBeamSpec(gauss().thin; name="T"),
+         "ArgumentError: `ThinStrongBeamSpec` was $(cleanup); " * thin_remedy),
+        ("hvoffset", () -> gauss(; hvoffset=hv),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keyword `hvoffset` was $(cleanup); $(hv_remedy); " *
+         "here: offset_slices!(spec, $(repr(hv)))"),
+        ("slice_hoffset", () -> gauss(; slice_hoffset=(1e-6, 2e-6, 3e-6)),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_hoffset given"),
+        ("slice_voffset", () -> gauss(; slice_voffset=(1e-7, 2e-7, 3e-7)),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_voffset given"),
+        ("slice_pxoffset + slice_pyoffset", () -> gauss(; slice_pxoffset=(0.0, 1e-6, 0.0), slice_pyoffset=(1e-5, 0.0, -1e-5)),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_pxoffset, slice_pyoffset given"),
+        ("mean", () -> gauss(; mean=m6),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keyword `mean` was $(cleanup); write center = (x, y, z) " *
+         "and angle = (px, py, pz); here: center = (1.0e-6, -1.0e-6, 0.0), angle = (2.0e-6, 1.0e-6, 0.0)"),
+        ("mean beside thin", () -> GaussianStrongBeamSpec{Float64}(; thin=gauss().thin, ns=1, mean=m6),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keyword `mean` was $(cleanup); write center = (x, y, z) " *
+         "and angle = (px, py, pz); here: center = (1.0e-6, -1.0e-6, 0.0), angle = (2.0e-6, 1.0e-6, 0.0)"),
+        ("slice_hoffset on the class form", () -> GaussianStrongBeamSpec(gauss(; name="G"); name="G2", slice_hoffset=(0.0, 0.0, 0.0)),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_hoffset given"),
+    ]
+    for (label, f, text) in cases
+        @testset let spelling = label
+            err, logs = judged(f)
+            @test err isa ArgumentError                                  # refused, nothing built
+            @test sprint(showerror, err) == text                         # the spelling, the stage, the remedy
+            @test isempty(logs)                                          # no warning before the refusal
+        end
+    end
+    @test !isdefined(Octopus, :_strong_beam_deprecated)
+    @test isempty(intersect(keys(Octopus._DEPRECATIONS), (:ThinStrongBeamSpec, :hvoffset, :slice_offsets, :mean)))
+    # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal.
+    let ex = Octopus.example_spec(ElementSpec{:gaussian_strong_beam})
+        logs, back = Test.collect_test_logs(() -> GaussianStrongBeamSpec(; Octopus.params(ex)...))
+        @test isempty(logs) && Octopus.params(back) == Octopus.params(ex)
+    end
+    # --- the kernel: the Gaussian builds it; ns = 1 is the one-slice kernel bit for bit ------------------------------
     new = GaussianStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
                                           virtual_drift=:chromatic, ns=5, sigz=7.0e-3, slice_method=:equal_area)
-    thin_t = quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang, virtual_drift=:chromatic))
-    @test Octopus.params(thin_t) == kern(new)
-    @test norm(GaussianStrongBeamSpec{Float64}(; thin=thin_t, ns=5, sigz=7.0e-3, slice_method=:equal_area)) == norm(new)          # thin= spells the same spec
-    @test !any(l -> occursin(deprecated, string(l.message)),
-               Test.collect_test_logs(() -> GaussianStrongBeamSpec{Float64}(; thin=thin_t, ns=5, sigz=7.0e-3))[1])                # ... and is itself silent
-    thin_u = quietly(() -> ThinStrongBeamSpec(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang, virtual_drift=:chromatic))
-    @test Octopus.params(thin_u) == kern(GaussianStrongBeamSpec(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
-                                                                 virtual_drift=:chromatic, ns=5, sigz=7.0e-3))
-    @test norm(GaussianStrongBeamSpec(; thin=thin_u, ns=5, sigz=7.0e-3, slice_method=:equal_area)) ==
-          norm(GaussianStrongBeamSpec(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
-                                      virtual_drift=:chromatic, ns=5, sigz=7.0e-3, slice_method=:equal_area))
+    norm(s) = Dict(k => (k === :thin ? Octopus.params(v) : v) for (k, v) in Octopus.params(s))
+    kernel = Octopus._thin_strong_beam_spec(Float64; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
+                                            virtual_drift=:chromatic)
+    @test Octopus.params(kernel) == Octopus.params(new.thin)                                         # the builder is the kernel's
+    @test norm(GaussianStrongBeamSpec{Float64}(; thin=new.thin, ns=5, sigz=7.0e-3, slice_method=:equal_area)) == norm(new)   # thin= spells the same spec
+    @test isempty(Test.collect_test_logs(() -> GaussianStrongBeamSpec{Float64}(; thin=new.thin, ns=5, sigz=7.0e-3))[1])     # ... silently
     o = LinearOptics(; beta=(β..., 90.0), alpha=(α..., 0.0), R=(0.05, 0.01, -0.02, 0.03))
-    @test Octopus.params(quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, optics=o, sigma=σ))) ==
-          kern(GaussianStrongBeamSpec{Float64}(; kbb=kbb, optics=o, sigma=σ, ns=1))
+    @test Octopus.params(Octopus._thin_strong_beam_spec(Float64; kbb=kbb, optics=o, sigma=σ)) ==
+          Octopus.params(GaussianStrongBeamSpec{Float64}(; kbb=kbb, optics=o, sigma=σ, ns=1).thin)
     od = LinearOptics(; beta=(β..., 90.0), alpha=(α..., 0.0), R=(0.05, 0.01, -0.02, 0.03),
                       zeta=(2.0e-3, 1.0e-4, 0.0, 0.0), eta=(0.3, 0.02, 0.0, 0.0))
-    @test_throws ArgumentError quietly(() -> ThinStrongBeamSpec{Float64}(; kbb=kbb, optics=od, sigma=σ))                       # S4: still refused
-    thin_op = compile_runtime(thin_t)
+    @test_throws ArgumentError Octopus._thin_strong_beam_spec(Float64; kbb=kbb, optics=od, sigma=σ)       # S4: the kernel takes no dispersion
+    thin_op = compile_runtime(kernel)                                                                # the kernel's own runtime
     one_spec = GaussianStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang, virtual_drift=:chromatic, ns=1)
     one = compile_runtime(one_spec)
     @test thin_op isa Octopus.ThinStrongBeam && one isa Octopus.GaussianStrongBeam
@@ -10481,58 +10535,218 @@ end
     run(spec, policy) = (b = mk(policy);
                          execute!(TrackingTask((spec,); policy=policy, artifact=RunArtifact(tempname() * ".h5"; storage=:memory)), b; turns=2);
                          coords(b))
-    @test run(thin_t, pol) == run(one_spec, pol)
+    kick(op, policy) = (b = mk(policy); track!(b.rep, (op,), 2; policy=policy); coords(b))
+    @test kick(thin_op, pol) == run(one_spec, pol)                    # the kernel's runtime tracks as the ns = 1 element in a task
     if CUDA_TESTS_ACTIVE
         cpol = CUDAExecutionPolicy()
-        @test run(thin_t, cpol) == run(one_spec, cpol)
+        @test kick(compile_runtime(kernel), cpol) == run(one_spec, cpol)
     else
-        @test_skip "CUDA device not available: the thin kind's tracking identity with ns = 1 is checked on the CPU only"
+        @test_skip "CUDA device not available: the kernel's tracking identity with ns = 1 is checked on the CPU only"
     end
-    # --- constructor hvoffset: the offsets offset_slices! writes, folded into the tuples by the functions ------------
-    hv = Dict(:dim => :x, :coef => 2.0e-4, :frequency => 4.0e8, :harmonics => Dict(1 => 4 / 3, 2 => -1 / 3))
-    base = GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3)
-    legacy = quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3, hvoffset=hv))
-    @test Octopus.params(legacy)[:hvoffset] === hv                                                   # stored as given, as before
-    @test same(compile_runtime(legacy), compile_runtime(offset_slices(base, hv)))                   # compiles to the functions' offsets
-    before = collect(compile_runtime(legacy).slice_hoffset)
-    @test offset_slices!(legacy, (voffset=(1e-7, 1e-7, 1e-7),)) === legacy
-    @test Octopus.getparam(legacy, :hvoffset, nothing) === nothing && collect(compile_runtime(legacy).slice_hoffset) == before   # folded
-    @test Octopus.params(legacy)[:slice_voffset] == (1e-7, 1e-7, 1e-7)
-    # --- constructor slice_*offset: the stored tuples the functions write -----------------------------------------------
-    leg2 = quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                          slice_hoffset=(1e-6, 2e-6, 3e-6), slice_pyoffset=(1e-5, 0.0, -1e-5)))
-    fn2 = offset_slices(base, (hoffset=(1e-6, 2e-6, 3e-6), pyoffset=(1e-5, 0.0, -1e-5)))
-    @test Octopus.params(leg2)[:slice_hoffset] == Octopus.params(fn2)[:slice_hoffset] &&
-          Octopus.params(leg2)[:slice_pyoffset] == Octopus.params(fn2)[:slice_pyoffset]
-    @test same(compile_runtime(leg2), compile_runtime(fn2))
-    # --- mean: center and angle in every case (regression: without a 6 x 6 it was inert, thin.xo == 0 on 9d5c6ee) ---------
-    m6 = (1.0e-6, 2.0e-6, -1.0e-6, 1.0e-6, 0.0, 0.0)
-    with_mean = compile_runtime(quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3, mean=m6)))
-    with_ca = compile_runtime(GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                              center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))
-    @test with_mean.thin.xo == 1.0e-6 && with_mean.thin.pxo == 2.0e-6 && same(with_mean, with_ca)
-    cov6 = gaussian_strong_beam_covariance(transverse_covariance(Float64; beta=β, alpha=α, sigma=σ), [7.0e-3^2 0.0; 0.0 1.0e-6];
-                                           crab_dispersion=(2.0e-3, 1.0e-4, 0.0, 0.0))
-    with_mean6 = compile_runtime(quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6, mean=m6)))
-    with_ca6 = compile_runtime(GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6,
-                                                               center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))
-    @test same(with_mean6, with_ca6)                                                                 # the 6 x 6 route, as before
+    # --- the stored forms the removed keywords wrote keep compiling ---------------------------------------------------
+    same(a, b) = (transverse_covariance(a.thin.moments) == transverse_covariance(b.thin.moments) && a.thin.kbb == b.thin.kbb &&
+                  (a.thin.xo, a.thin.pxo, a.thin.yo, a.thin.pyo, a.thin.zo, a.thin.pzo) ==
+                  (b.thin.xo, b.thin.pxo, b.thin.yo, b.thin.pyo, b.thin.zo, b.thin.pzo) &&
+                  a.slice_center == b.slice_center && a.slice_weight == b.slice_weight && a.slice_hoffset == b.slice_hoffset &&
+                  a.slice_voffset == b.slice_voffset && a.slice_pxoffset == b.slice_pxoffset && a.slice_pyoffset == b.slice_pyoffset)
+    base = gauss()
+    @test all(k -> Octopus.params(base)[k] === nothing, (:hvoffset, :mean, :slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset))
+    stored = ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)), Dict{Symbol,Any}(:hvoffset => hv)))
+    @test same(compile_runtime(stored), compile_runtime(offset_slices(base, hv)))                   # a stored hvoffset: the functions' offsets
+    before = collect(compile_runtime(stored).slice_hoffset)
+    @test offset_slices!(stored, (voffset=(1e-7, 1e-7, 1e-7),)) === stored
+    @test Octopus.getparam(stored, :hvoffset, nothing) === nothing && collect(compile_runtime(stored).slice_hoffset) == before   # folded
+    with_ca = compile_runtime(gauss(; center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))
     raw = ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)), Dict{Symbol,Any}(:mean => m6)))
-    @test same(compile_runtime(raw), with_mean)                                                      # the flexible form compiles it alike
+    @test compile_runtime(raw).thin.xo == 1.0e-6 && compile_runtime(raw).thin.pxo == 2.0e-6 && same(compile_runtime(raw), with_ca)   # a stored mean: center and angle
     refused(f, needle) = (err = try f(); nothing catch e; e end; err isa ArgumentError && occursin(needle, sprint(showerror, err)))
-    @test refused(() -> quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6,
-                                                                       mean=(0.0, 0.0, 0.0, 0.0, 0.0, 3.0e-2))), "mean[6] = 0.03 is not read")   # F-124
     @test refused(() -> compile_runtime(ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)),
                                                                                  Dict{Symbol,Any}(:mean => (0.0, 0.0, 0.0, 0.0, 0.0, 2.0e-3))))),
-                  "mean[6] = 0.002 is not read")
-    @test quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, covariance=cov6, mean=(1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0))) isa ElementSpec
-    @test_throws ArgumentError quietly(() -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, sigma=σ, center=(1e-6, 0.0, 0.0), mean=m6, ns=3, sigz=7.0e-3))   # S5: one centroid, two spellings
+                  "mean[6] = 0.002 is not read")                                                  # F-124 on the stored form
     @test Octopus._perturb_coupled_overrides(:gaussian_strong_beam, :mean, Dict{Symbol,Any}()) === nothing
+    # The class form carries a template's stored offsets past the constructor, as the template had them.
+    tmpl = offset_slices(gauss(; name="G"), (hoffset=(1e-6, 2e-6, 3e-6), pyoffset=(1e-5, 0.0, -1e-5)))
+    derived = GaussianStrongBeamSpec(tmpl; name="G2")
+    @test all(k -> Octopus.params(derived)[k] == Octopus.params(tmpl)[k], (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset))
+    @test same(compile_runtime(derived), compile_runtime(tmpl)) && Octopus.getparam(derived, :name, "") == "G2"
     # --- the help of both kinds says so ----------------------------------------------------------------------------------
     io = IOBuffer(); element_help(io, :thin_strong_beam); tt = String(take!(io))
-    @test occursin("DEPRECATED", tt) && occursin("GaussianStrongBeamSpec", tt)
+    @test occursin("Stored kernel: the stored kernel of GaussianStrongBeamSpec", tt) && occursin("not a line element", tt) &&
+          !occursin("DEPRECATED", tt)
     io = IOBuffer(); element_help(io, :gaussian_strong_beam); tg = String(take!(io))
-    @test occursin("DEPRECATED", tg) && occursin("offset_slices!", tg) && occursin("mean", tg)
+    @test occursin(cleanup, tg) && occursin("offset_slices!", tg) && !occursin("DEPRECATED", tg)
+end
+
+# A scratch constructor type for the stored-kernel tripwire's planted meta (a public type as a kernel's builder).
+abstract type _U4KernelProbeSpec end
+
+@testset "The :thin_strong_beam kind is the Gaussian strong beam's stored kernel only: a standalone one is refused by name on every route into a line or a task, and it round-trips as the kernel (owner ruling 2026-12-05)" begin
+    # The owner's ruling at the API cleanup's approval (docs/HANDOFF.md section 8, item 5; decision 11 (2)): the
+    # kind stays ONLY as GaussianStrongBeamSpec's stored kernel (its `thin` parameter); the snapshot format and the
+    # ElementSpec/TOML round trips are unchanged; a standalone one in a line is refused by name with the remedy
+    # GaussianStrongBeamSpec(...; ns = 1). Measured on the unchanged source (3e67513): every route below ACCEPTED it.
+    # The guard reads `ElementMeta.stored_kernel_of`, at the two doors every route passes: the `LineEntry`
+    # constructor and the tasks' `_element_tuple`.
+    kernel = Octopus._thin_strong_beam_spec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), name="TSB")
+    d = DriftSpec(L=1.0, name="D")
+    remedy = "Build the strong beam as one element, GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or " *
+             "beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, virtual_drift, ns = 1) (one " *
+             "slice needs no sigz), which builds this kernel and stores it as its `thin`; a kernel already built goes " *
+             "in as GaussianStrongBeamSpec(; thin = kernel, ns = 1)"
+    message(where) = "ArgumentError: $(where): ElementSpec{:thin_strong_beam} is not a line element; it is the stored " *
+                     "kernel of GaussianStrongBeamSpec (its `ElementSpec{:gaussian_strong_beam}` element stores it as a " *
+                     "parameter), refused as a standalone element in a line or a task since the API cleanup (the " *
+                     "owner's ruling of 2026-12-05, decision 11 (2)). " * remedy
+    outcome(f) = try
+        f()
+        "ACCEPTED"
+    catch e
+        sprint(showerror, e isa LoadError ? e.error : e)
+    end
+    toml = joinpath(mktempdir(), "thin_in_line.toml")
+    write(toml, """
+        format = 3
+
+        [machine]
+        name = "R"
+        knob_roots = []
+        lattices = ["R"]
+
+        [lattices.R]
+        eltype = "Float64"
+        knob_roots = []
+        line = "R"
+
+        [lattices.R.elements.D]
+        kind = "drift"
+        L = 1.0
+        name = "D"
+
+        [lattices.R.elements.TSB]
+        kind = "thin_strong_beam"
+        angle = [0.0, 0.0, 0.0]
+        center = [0.0, 0.0, 0.0]
+        covariance = { matrix = [[1.0e-6, 0.0, 0.0, 0.0], [0.0, 1.0e-6, 0.0, 0.0], [0.0, 0.0, 1.0e-6, 0.0], [0.0, 0.0, 0.0, 1.0e-6]] }
+        curvature = [0.0, 0.0, 0.0]
+        kbb = 0.0001
+        klum = 1.0
+        name = "TSB"
+        tracking_method = { type = "WeakStrongBeamBeamMap" }
+        virtual_drift = { type = "HirataParaxialDrift" }
+
+        [lattices.R.lines.R]
+        members = [
+          { ref = "D", path = "R/D" },
+          { ref = "TSB", path = "R/TSB" },
+        ]
+        """)
+    routes = [
+        ("BeamLine positional", () -> BeamLine("L", d, kernel), "a line placement"),
+        ("BeamLine nested", () -> BeamLine("L", d, (d, [kernel])), "a line placement"),
+        ("BeamLine(; entries)", () -> BeamLine(; name="L", entries=[LineEntry(kernel, [("TSB", 1)])]), "a line placement"),
+        ("LineEntry", () -> LineEntry(kernel, [("TSB", 1)]), "a line placement"),
+        ("Lattice", () -> Lattice(BeamLine("L", d, kernel)), "a line placement"),
+        ("@elements, top level", () -> @eval(@elements begin
+             X = thin_strong_beam(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3))
+             RING = line(X)
+         end), "@elements: `thin_strong_beam(...)`"),
+        ("@elements, keyword value", () -> @eval(@elements begin
+             G = gaussian_strong_beam(thin = thin_strong_beam(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3)), ns = 1)
+         end), "@elements: `thin_strong_beam(...)`"),
+        ("read_machine", () -> read_machine(toml), "a line placement"),
+        ("TrackingTask(spec)", () -> TrackingTask(kernel), "a task's elements"),
+        ("TrackingTask(tuple)", () -> TrackingTask((d, kernel)), "a task's elements"),
+        ("TrackingTask(nested)", () -> TrackingTask((d, (d, kernel))), "a task's elements"),
+        ("TrackingTask(vector)", () -> TrackingTask([d, kernel]), "a task's elements"),
+        ("StrongStrongTask line", () -> StrongStrongTask((d, kernel), (d,)), "a task's elements"),
+    ]
+    for (label, f, where) in routes
+        @testset let route = label
+            # The reader appends the file it read ("\nEntry file: <path>", its own context line).
+            @test replace(outcome(f), r"\nEntry file: [^\n]*$" => "") == message(where)
+        end
+    end
+    @test endswith(outcome(() -> read_machine(toml)), "\nEntry file: $(toml)")
+    # The kernel itself: built, compiled (the Gaussian's per-slice runtime), stored, round-tripped.
+    @test compile_runtime(kernel) isa Octopus.ThinStrongBeam
+    g = GaussianStrongBeamSpec(; thin=kernel, ns=1, name="G")
+    lat = Lattice(BeamLine("R", d, g))
+    @test outcome(() -> with_overrides(lat, "R/G" => (thin = kernel,))) == "ACCEPTED"           # an override of the stored kernel
+    path = joinpath(mktempdir(), "g.toml")
+    write_machine(path, lat)
+    back = read_machine(path)[:R]
+    @test back == lat && Octopus.params(back.line[2].spec.thin) == Octopus.params(g.thin)
+    ex = read_machine(joinpath(pkgdir(Octopus), "examples", "weak_strong_machine_description.toml"))[:HSR]
+    gsb = only(e.spec for e in ex.line if e.spec isa ElementSpec{:gaussian_strong_beam})
+    @test gsb.thin isa ElementSpec{:thin_strong_beam}                                              # the example's line 128 reads back
+    # The registry: the kind is declared a stored kernel, derived from its meta, not from a list.
+    kernels = sort!([k for (k, m) in Octopus.ELEMENT_META_BY_KIND if m.stored_kernel_of !== nothing])
+    @test kernels == [:thin_strong_beam] && Octopus.ELEMENT_META_BY_KIND[:thin_strong_beam].stored_kernel_of === :gaussian_strong_beam
+    for k in kernels
+        meta = Octopus.ELEMENT_META_BY_KIND[k]
+        @test !(meta.friendly_constructor isa Type) && !Base.isexported(Octopus, nameof(meta.friendly_constructor))
+        @test startswith(outcome(() -> LineEntry(meta.example, [("K", 1)])), "ArgumentError: a line placement: ElementSpec{:$(k)} is not a line element")
+        @test startswith(outcome(() -> TrackingTask(meta.example)), "ArgumentError: a task's elements: ElementSpec{:$(k)} is not a line element")
+    end
+    @test occursin("- `ElementSpec{:thin_strong_beam}` via (the stored kernel of `GaussianStrongBeamSpec`, not a line element)",
+                   registry_snapshot_markdown())
+    @test validate_element_metadata().passed
+    # The validator's tripwire reads the field: a planted kernel meta whose builder is a public type and whose owner
+    # is not registered fails it, and its example placed in a line is refused through the same field.
+    probe_type = _U4KernelProbeSpec
+    try
+        Octopus.register_element_meta!(Octopus.ElementMeta(;
+            kind=:u4_kernel_probe, spec_type=ElementSpec{:u4_kernel_probe}, friendly_constructor=probe_type,
+            stored_kernel_of=:no_such_owner, runtime_type=Octopus.LatticeMagnet,
+            example=ElementSpec{:u4_kernel_probe}(Dict{Symbol,Any}(:L => 1.0))))
+        r = validate_element_metadata()
+        @test !r.passed
+        @test any(e -> occursin("u4_kernel_probe declares stored_kernel_of = no_such_owner, which is not a registered kind", e), r.errors)
+        @test any(e -> occursin("u4_kernel_probe is a stored kernel but its friendly_constructor", e), r.errors)
+        @test startswith(outcome(() -> LineEntry(ElementSpec{:u4_kernel_probe}(Dict{Symbol,Any}(:L => 1.0)), [("K", 1)])),
+                         "ArgumentError: a line placement: ElementSpec{:u4_kernel_probe} is not a line element; it is the stored kernel of ElementSpec{:no_such_owner}")
+    finally
+        delete!(Octopus.ELEMENT_META_BY_KIND, :u4_kernel_probe)
+        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, ElementSpec{:u4_kernel_probe})
+        delete!(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, probe_type)
+        filter!(t -> t !== ElementSpec{:u4_kernel_probe}, Octopus.REGISTERED_ELEMENT_SPECS)
+    end
+    @test validate_element_metadata().passed                                                       # registry restored
+end
+
+@testset "A flexible-form kernel missing what the constructor derives is refused by name at thin= and at the compile (todo: the knob-given values' survivor (2))" begin
+    # Re-measured 2026-11-27 and on 3e67513: `GaussianStrongBeamSpec(; thin = ElementSpec{:thin_strong_beam}(; kbb,
+    # sigma_x, sigma_y), ns = 1)` constructed, and its compile died with "KeyError: key :covariance not found". The
+    # flexible form stores what it is given and derives nothing; the keys the kernel's compile reads without a
+    # default are required by name, with the constructor as the remedy, on the constructor route and on the
+    # snapshot reader's (flexible Gaussian) route.
+    flex = ElementSpec{:thin_strong_beam}(Dict{Symbol,Any}(:kbb => 1e-4, :sigma_x => 1e-3, :sigma_y => 1e-3))
+    tail = "the kernel ElementSpec{:thin_strong_beam} stores no covariance, center, angle, curvature, virtual_drift " *
+           "(it stores kbb, sigma_x, sigma_y); the flexible form stores what it is given and derives nothing, and " *
+           "the kernel's transverse covariance and its center, angle, curvature and virtual_drift are what the " *
+           "constructor derives. Build the strong beam as one element, GaussianStrongBeamSpec(; charge, npart (or " *
+           "kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, coupling, center, angle, curvature, " *
+           "virtual_drift, ns = 1), which builds its kernel, or spell every kernel parameter: covariance (4 x 4, " *
+           "(x, px, y, py)), center, angle, curvature, virtual_drift (e.g. HirataParaxialDrift())"
+    shown(f) = try
+        f()
+        "ACCEPTED"
+    catch e
+        sprint(showerror, e)
+    end
+    @test shown(() -> GaussianStrongBeamSpec(; thin=flex, ns=1)) == "ArgumentError: GaussianStrongBeamSpec(; thin = ...): " * tail
+    raw = ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(:thin => flex, :ns => 1, :name => "RAW"))
+    # The compile hands the kernel the element's numeric type first (`_with_numeric_type`), so it lists that too.
+    @test shown(() -> compile_runtime(raw)) == "ArgumentError: GaussianStrongBeam `RAW`: its kernel (thin): " *
+                                                replace(tail, "(it stores kbb, sigma_x" => "(it stores kbb, numeric_type, sigma_x")
+    @test shown(() -> compile_runtime(flex)) == "ArgumentError: ElementSpec{:thin_strong_beam}: " * tail
+    # Spelled out, the flexible kernel compiles to the constructor's (a Symbol model included).
+    built = GaussianStrongBeamSpec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=1)
+    spelled = ElementSpec{:thin_strong_beam}(Dict{Symbol,Any}(:kbb => 1e-4, :klum => 1.0, :covariance => built.thin.covariance,
+                                                               :center => (0.0, 0.0, 0.0), :angle => (0.0, 0.0, 0.0),
+                                                               :curvature => (0.0, 0.0, 0.0), :virtual_drift => :hirata))
+    q = (1.0e-4, 1.0e-5, 2.0e-5, -1.0e-5, 1.0e-3, 1.0e-4)
+    @test compile_runtime(GaussianStrongBeamSpec(; thin=spelled, ns=1))(q...) == compile_runtime(built)(q...)
 end
 
 @testset "Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3" begin
@@ -10540,8 +10754,6 @@ end
     # section 4 quotes the unfixed outputs); every assertion below fails there for the lead's reason.
     kbb = 1.0e-8; β = (0.82, 0.075); α = (0.01, -0.02); σ = (110.0e-6, 12.0e-6)
     refused(f, needle) = (err = try f(); nothing catch e; e end; err isa ArgumentError && occursin(needle, sprint(showerror, err)))
-    quietly(f) = Test.collect_test_logs(f)[2]
-    deprecated = r"deprecated spellings? of the strong beam"
     C = [4e-6 0 0 0; 0 4e-6 0 0; 0 0 1e-6 0; 0 0 0 1e-6]
     # --- U1-1: a nonzero alpha beside an explicit covariance was accepted and read by nothing (params equal unfixed) ---
     @test refused(() -> GaussianStrongBeamSpec(kbb=1e-4, covariance=C, alpha=(0.3, -0.2), ns=1), "alpha = (0.3, -0.2) is not read")
@@ -10569,11 +10781,11 @@ end
     # --- U1-7: thin= takes the kernel spec or a compiled kernel, refused by name otherwise ------------------------------
     @test refused(() -> GaussianStrongBeamSpec(thin=42, ns=1), "thin must be an ElementSpec{:thin_strong_beam}")
     @test refused(() -> GaussianStrongBeamSpec(thin=DriftSpec(L=1.0), ns=1), "thin must be an ElementSpec{:thin_strong_beam}")
-    # --- the mean deprecation warning follows the refusals: a call refused for S5 prints none ---------------------------
-    logs, _ = Test.collect_test_logs(() -> try
-        GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, sigma=σ, center=(1e-6, 0.0, 0.0), mean=(1e-6, 0.0, 0.0, 0.0, 0.0, 0.0), ns=3, sigz=7e-3)
-    catch; end)
-    @test !any(l -> occursin(deprecated, string(l.message)), logs)
+    # --- mean beside center (S5): since the API cleanup the removed keyword is refused by name first, with no warning ---
+    logs, _ = Test.collect_test_logs(() -> @test refused(() ->
+        GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, sigma=σ, center=(1e-6, 0.0, 0.0), mean=(1e-6, 0.0, 0.0, 0.0, 0.0, 0.0), ns=3, sigz=7e-3),
+        "the GaussianStrongBeamSpec constructor keyword `mean` was removed in the API cleanup"))
+    @test isempty(logs)
     # --- U2-1: one slice is the thin kernel and keeps its rounding bound -------------------------------------------------
     class_of(spec) = Octopus._cross_backend_rounding(compile_runtime(spec))
     @test class_of(GaussianStrongBeamSpec(kbb=1e-8, beta=(1.0, 1.0), sigma=(1e-4, 1e-4), ns=1)).ulp_bound == 8
@@ -10584,8 +10796,10 @@ end
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=o, beta=(1.0, 1.0), sigma=(1e-3, 1e-3)), "cannot be given beside it")
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=o, coupling=XYCouplingSpec(r1=0.1), sigma=(1e-3, 1e-3)), "cannot be given beside it")
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=((1.0, 1.0), (0.0, 0.0)), sigma=(1e-3, 1e-3)), "optics must be a LinearOptics")
-    # --- U3-2: a non-Dict hvoffset is refused by name on the constructor route and at the flexible form's compile ----------
-    @test refused(() -> quietly(() -> GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01, hvoffset=(1.0e-6, -2.0e-6))), "must be a Dict")
+    # --- U3-2: a non-Dict hvoffset is refused by name at the flexible form's compile; the constructor keyword itself was
+    #     removed in the API cleanup and is refused as that, before its value is read ------------------------------------
+    @test refused(() -> GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01, hvoffset=(1.0e-6, -2.0e-6)),
+                  "the GaussianStrongBeamSpec constructor keyword `hvoffset` was removed in the API cleanup")
     kernel = Octopus.params(GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01))[:thin]
     @test refused(() -> compile_runtime(ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(
                       :thin => kernel, :ns => 3, :sigz => 0.01, :hvoffset => (1.0e-6, -2.0e-6)))), "must be a Dict")
@@ -15089,8 +15303,12 @@ end
     # since fix I), a Float32 beam tracks through it on the CPU with Float32
     # coordinates, and the two mismatches are refused by name, the remedy
     # naming this kind's typed form.
+    # A stored kernel (`ElementMeta.stored_kernel_of`; the API cleanup's ruling of 2026-12-05) is no line
+    # element and has no public typed form: its precision is its owner's, pinned through the owner here.
+    is_kernel(kind) = Octopus.ELEMENT_META_BY_KIND[kind].stored_kernel_of !== nothing
+    @test any(is_kernel, kinds) && all(k -> !is_kernel(Octopus.ELEMENT_META_BY_KIND[k].stored_kernel_of), filter(is_kernel, kinds))
     for kind in kinds
-        kind === :line && continue
+        (kind === :line || is_kernel(kind)) && continue
         meta = Octopus.ELEMENT_META_BY_KIND[kind]
         ctor = meta.friendly_constructor
         example = example_spec(ElementSpec{kind})
@@ -15168,6 +15386,7 @@ end
     if CUDA_TESTS_ACTIVE
         gpu = CUDAExecutionPolicy()
         for kind in kinds
+            is_kernel(kind) && continue                             # tracked through its owner (part (b))
             example = example_spec(ElementSpec{kind})
             typed = kind === :line ? line32 : attempt(() -> typed_example(kind, Float32))
             if typed isa Exception                                  # reported by part (b)
@@ -15600,7 +15819,7 @@ end
         @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false))) == "------"
         @test mark(class_of(CrabDispersionSpec(zeta1=0.0))) == "------"
         @test mark(class_of(XYCouplingSpec(r1=0.01, r2=-0.003, r3=0.002, r4=0.004))) == "uuuu--"
-        # The deprecated thin kind keeps its class while its runtime exists (built through the internal builder; stage 2).
+        # The thin kind, the Gaussian's stored kernel, keeps its class while its runtime exists (built through the internal builder).
         @test mark(class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))) == "uuuuuu"
         @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3))).ulp_bound == 8          # round
         @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(110.0e-6, 12.0e-6))).ulp_bound == 2048  # elliptic: the Bassetti-Erskine cancellation
@@ -18507,8 +18726,8 @@ end
     # round beam (class 8, measured 2-3) and the elliptic beam rides the
     # misaligned shapes, which hold (66-630 ulps); see the fix M report.
     eye = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
-    # The thin kind's own wrapped route (its public constructor is a deprecated spelling that warns:
-    # the internal builder, stage 2), the Gaussian in its self-contained form.
+    # The thin kind's own wrapped route (its public constructor was removed in the API cleanup:
+    # the internal builder), the Gaussian in its self-contained form.
     elliptic(; kw...) = Octopus._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075),
                                                        alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6), kw...)
     round_beam(; kw...) = Octopus._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(1.0, 1.0),
@@ -22067,11 +22286,21 @@ end
     deferred = Symbol[]
     without_example = Symbol[]
     round_tripped = Symbol[]
+    kernels = Symbol[]
     dir = mktempdir()
     for k in sort(collect(keys(Octopus.ELEMENT_META_BY_KIND)); by = string)
         k === :line && continue
         ex = Octopus.ELEMENT_META_BY_KIND[k].example
         ex === nothing && (push!(without_example, k); continue)
+        # A stored kernel (`ElementMeta.stored_kernel_of`, the API cleanup's ruling of 2026-12-05) is no line
+        # element: refused by name in a line, it round-trips inside its owner's example, which holds one.
+        owner = Octopus.ELEMENT_META_BY_KIND[k].stored_kernel_of
+        if owner !== nothing
+            push!(kernels, k)
+            @test occursin("is not a line element", something(msg(() -> BeamLine("K", ex)), ""))
+            @test holds(Octopus.ELEMENT_META_BY_KIND[owner].example, ElementSpec{k})
+            continue
+        end
         lat = Lattice(BeamLine("K", ex); eltype = Octopus.numeric_type(ex))
         m = Machine(lat)
         err = msg(() -> machine_toml(m))
@@ -22099,9 +22328,9 @@ end
     end
     isempty(without_example) || println("kinds without an example, not round-tripped: ", join(without_example, ", "))
     @test refused_by_function == Symbol[]
-    @test issubset(deferred, [:gaussian_strong_beam, :thin_strong_beam])
-    @test length(round_tripped) + length(deferred) + length(refused_by_function) + length(without_example) + 1 ==
-          length(Octopus.ELEMENT_META_BY_KIND)
+    @test issubset(deferred, [:gaussian_strong_beam])
+    @test length(round_tripped) + length(deferred) + length(refused_by_function) + length(without_example) +
+          length(kernels) + 1 == length(Octopus.ELEMENT_META_BY_KIND)
     @test length(round_tripped) >= 29
     # Anti-vacuity: the comparison reads the parameters, so a changed example
     # is not equal to the reloaded original.
@@ -25971,9 +26200,23 @@ end
     expanded = Symbol[]
     built = Symbol[]
     without_ctor = Symbol[]
+    kernels = Symbol[]
     for (k, meta) in sort!(collect(Octopus.ELEMENT_META_BY_KIND); by = first)
         if meta.friendly_constructor === nothing
             push!(without_ctor, k)
+            continue
+        end
+        # A stored kernel (`ElementMeta.stored_kernel_of`, the API cleanup's ruling of 2026-12-05): its kind-call is
+        # refused by name at the rewrite, the remedy its owner's constructor.
+        if meta.stored_kernel_of !== nothing
+            msg = try
+                Octopus._elements_rewrite_statement(:(X = $k()), :Float64)
+                "no refusal"
+            catch err
+                sprint(showerror, err)
+            end
+            @test startswith(msg, "ArgumentError: @elements: `$(k)(...)`: ElementSpec{:$(k)} is not a line element")
+            push!(kernels, k)
             continue
         end
         st = Octopus._elements_rewrite_statement(:(X = $k()), :Float64)
@@ -26003,6 +26246,7 @@ end
     end
     @test length(without_ctor) == count(mm -> mm.friendly_constructor === nothing, values(Octopus.ELEMENT_META_BY_KIND))
     @test :line in expanded && length(built) >= 30
+    @test !isempty(kernels) && length(expanded) + length(kernels) + length(without_ctor) == length(Octopus.ELEMENT_META_BY_KIND)
 end
 
 @testset "Machine description: @elements refuses a kind without a friendly constructor by name" begin
@@ -26079,7 +26323,8 @@ end
                             runtime_types, runtime_variants, variant_examples,
                             description, keywords, tracking_methods,
                             m.contracts, m.analyses, parameters, example, construction_help,
-                            m.rng_consumer)   # the stream class kept (R8b, 2026-11-26)
+                            m.rng_consumer,   # the stream class kept (R8b, 2026-11-26)
+                            m.stored_kernel_of)   # the stored-kernel declaration kept (API cleanup, 2026-12-05)
     withmeta(p; required=p.required, unit=p.unit, default=p.default, meaning=p.meaning,
              alternatives=p.alternatives, type=p.type) =
         ParamMeta(required, unit, default, meaning, alternatives, type)   # the declared type kept (R8d, 2026-11-26)
@@ -28533,7 +28778,9 @@ end
     @test find_entries(cell, QuadrupoleSpec) == [1, 3]
     @test find_entries(cell, QuadrupoleSpec) == find_entries(cell, ElementSpec{:quadrupole})
     @test find_entries(cell, DriftSpec) == [2]
-    friendly = [(F, m.spec_type) for (F, m) in Octopus.ELEMENT_META_BY_FRIENDLY_TYPE if m.kind !== :line]
+    # A stored kernel (`ElementMeta.stored_kernel_of`, the API cleanup) is no line element and its builder no public type.
+    friendly = [(F, m.spec_type) for (F, m) in Octopus.ELEMENT_META_BY_FRIENDLY_TYPE
+                if m.kind !== :line && m.stored_kernel_of === nothing]
     @test length(friendly) >= 25
     all_line = BeamLine("ALL", unique(example_spec(S) for (_, S) in friendly)...)
     for (F, S) in friendly

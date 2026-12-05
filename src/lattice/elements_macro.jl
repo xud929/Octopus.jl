@@ -134,6 +134,11 @@ function _elements_kind_constructor(head, registry=ELEMENT_META_BY_KIND)
     head isa Symbol || return nothing
     meta = get(registry, head, nothing)
     meta === nothing && return nothing
+    # A stored kernel (`ElementMeta.stored_kernel_of`) is not a line element:
+    # its kind-call is refused by name here, as `LineEntry` refuses the spec.
+    owner = meta.stored_kernel_of
+    owner === nothing || throw(ArgumentError(_stored_kernel_message(head, owner,
+        "@elements: `$(head)(...)`")))
     ctor = meta.friendly_constructor
     ctor === nothing && throw(ArgumentError(
         "@elements: the element kind `$(head)` declares no friendly constructor, so " *
@@ -241,6 +246,9 @@ end
 
 """The reserved-position refusal for `kind`, naming the remedy: bind at the top level, or spell the constructor (`meta.friendly_constructor`, else the flexible form)."""
 function _elements_reserved_position_message(kind::Symbol, meta)
+    # A stored kernel has no constructor to spell (its builder is internal).
+    meta.stored_kernel_of === nothing ||
+        return _stored_kernel_message(kind, meta.stored_kernel_of, "@elements: `$(kind)(...)`")
     ctor = meta.friendly_constructor
     spelled = ctor === nothing ? "ElementSpec{:$(kind)}(; ...)" : "$(nameof(ctor))(...)"
     return "@elements: `$(kind)(...)` sits at a position the block does not rewrite (a keyword " *

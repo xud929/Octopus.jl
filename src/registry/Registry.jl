@@ -122,7 +122,9 @@ function registry_snapshot_markdown(reg::OctopusRegistry=build_registry())
         # `friendly_constructor = nothing` is explicitly permitted by
         # ElementMeta; the snapshot must report it, not crash on `nameof`
         # (audit part 7, K6).
-        friendly = meta.friendly_constructor === nothing ?
+        friendly = meta.stored_kernel_of !== nothing ?
+            "(the stored kernel of " * _stored_kernel_owner_label(meta.stored_kernel_of) * ", not a line element)" :
+            meta.friendly_constructor === nothing ?
             "(no friendly constructor)" : "`" * string(nameof(meta.friendly_constructor)) * "`"
         println(io, "- `", _type_string(meta.spec_type), "` via ", friendly)
         println(io, "  - Physics keywords: ", _markdown_type_list(meta.keywords; symbol=true))

@@ -56,6 +56,13 @@ struct LineEntry
     path::Vector{Tuple{String,Int}}
     tags::Set{Symbol}
     overrides::Dict{Symbol,Any}
+    # Every placement is built here, whichever route builds the line, so a
+    # stored kernel (`ElementMeta.stored_kernel_of`; the owner's ruling of
+    # 2026-12-05 on `:thin_strong_beam`) is refused by name at this one door.
+    function LineEntry(spec, path, tags, overrides)
+        _refuse_stored_kernel(spec, "a line placement")
+        return new(spec, path, tags, overrides)
+    end
 end
 
 LineEntry(spec, path) = LineEntry(spec, path, Set{Symbol}(), Dict{Symbol,Any}())
@@ -478,6 +485,19 @@ function _refuse_record_children(xs, who::AbstractString)
 end
 _throw_first_record(x, who) = _refuse_record_child(x, who)
 _throw_first_record(xs::Union{Tuple,AbstractVector}, who) = foreach(x -> _throw_first_record(x, who), xs)
+
+# A stored kernel among a task's elements (the owner's ruling of 2026-12-05;
+# `_refuse_stored_kernel`, src/knowledge/Knowledge.jl), refused by name at the
+# tasks' funnel `_element_tuple` as `LineEntry` refuses it in a line: walked
+# like the records above, through the same linear host walk for large tuples.
+_holds_stored_kernel(x) = x isa ElementSpec ? _stored_kernel_owner(kind(x)) !== nothing :
+    (x isa Tuple ? _any_host_bounded(_holds_stored_kernel, x) : x isa AbstractVector && any(_holds_stored_kernel, x))
+function _refuse_stored_kernel_children(xs, who::AbstractString)
+    _holds_stored_kernel(xs) || return nothing
+    _throw_first_stored_kernel(xs, who)
+end
+_throw_first_stored_kernel(x, who) = _refuse_stored_kernel(x, who)
+_throw_first_stored_kernel(xs::Union{Tuple,AbstractVector}, who) = foreach(x -> _throw_first_stored_kernel(x, who), xs)
 
 """
 Reflection: **order only**, which is what MAD-X and Bmad both mean by it. It does

@@ -703,7 +703,7 @@ end
     end
     # The table and its tripwire hold the seven remaining entries: the removed spellings have no record.
     @test !any(k -> occursin("Task_machine", String(k)), keys(Octopus._DEPRECATIONS))
-    @test length(Octopus._DEPRECATIONS) == 7
+    @test length(Octopus._DEPRECATIONS) == 3   # the strong beam's four left in the API cleanup (owner decision 6, 2026-12-05)
     # The by-count helper under the "task admission" label went with the forms (the stage-7 review's lead U1-1,
     # the 7D correction batch): `_description_boundaries` has no `::Machine` method, a machine falling to the
     # generic `nothing` as any non-line input does, and the task path refuses a machine before the helper is

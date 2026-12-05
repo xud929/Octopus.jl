@@ -63,7 +63,8 @@ sharpened:
   - `StrongStrongCollision` declares its luminosity channel — it already
     owns the compute schedule (`luminosity_schedule`, since evaluation
     costs real solver work), and the declaration belongs beside it;
-  - `ThinStrongBeamSpec`/`GaussianStrongBeamSpec` declare the weak-strong
+  - `GaussianStrongBeamSpec` (and, until the API cleanup of 2026-12-05,
+    `ThinStrongBeamSpec`, removed there) declare the weak-strong
     luminosity channel — they already carry `last_luminosity` and `klum`,
     i.e. they were the producers all along;
   - apertures declare the loss channel (they already do, through

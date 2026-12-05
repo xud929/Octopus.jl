@@ -715,21 +715,14 @@ end
 end
 
 @testset "Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope" begin
-    # One table, `_DEPRECATIONS`, holds every deprecated spelling of the API migration (D3-12) beside the
-    # strong beam's of docs/design/strong_beam_element.md, stage 2, whose probes moved here from legacy.jl;
+    # One table, `_DEPRECATIONS`, holds every deprecated spelling of the API migration (D3-12); the strong
+    # beam's four of docs/design/strong_beam_element.md, stage 2, left it in the API cleanup (owner decision
+    # 6, 2026-12-05), refused by name and pinned in legacy.jl ("The strong beam's removed spellings ...");
     # one probe per entry, so a new entry fails the tripwire until its probe lands. Each spelling stays
     # alive and warns ONCE per process (`@warn ... maxlog=1`, visible, unlike Base.depwarn); Test.TestLogger
     # counts maxlog per logger, so each collect_test_logs block sees the warning afresh. Octopus's own
     # validators rebuild every kind through its friendly constructor and run silent.
-    kbb = 1.0e-8; β = (0.82, 0.075); α = (0.01, -0.02); σ = (110.0e-6, 12.0e-6)
     probes = Dict(
-        :ThinStrongBeamSpec => () -> ThinStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ),
-        :hvoffset => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                            hvoffset=Dict(:dim => :x, :coef => 1.0e-6, :frequency => 1.97e8)),
-        :slice_offsets => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                                 slice_voffset=(1e-7, 2e-7, 3e-7)),
-        :mean => () -> GaussianStrongBeamSpec{Float64}(; kbb=kbb, beta=β, alpha=α, sigma=σ, ns=3, sigz=7.0e-3,
-                                                        mean=(1e-6, 2e-6, -1e-6, 1e-6, 0.0, 0.0)),
         # `Beam_sigma`, `LumpedRadSpec_sigma` and `Beam_params` left the table in the API cleanup (owner decision
         # 6, 2026-12-05; refused by name, pinned in this file and in test/suite/beam_reference.jl).
         # The four Machine-taking task constructors stage 5 retired left the table in API migration stage 7
@@ -737,7 +730,7 @@ end
     )
     table = Octopus._DEPRECATIONS
     @test Set(keys(table)) == Set(keys(probes))                         # the tripwire: one probe per entry
-    spelled = Dict(:slice_offsets => "slice_voffset")
+    spelled = Dict{Symbol,String}()
     for (k, build) in probes
         @testset let spelling = k
             logs, value = Test.collect_test_logs(() -> (build(); build()))

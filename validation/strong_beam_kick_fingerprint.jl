@@ -54,10 +54,11 @@ mkrep(n) = begin
                s(1.0e-5, 1.2), s(1.0e-3, 2.1), s(1.0e-4, 2.5))
 end
 const N = 4000
-# The strong beam's parameters once. The two "thin" cases build the per-slice kernel as a line
-# element through its internal builder (the public `ThinStrongBeamSpec` is a deprecated spelling
-# that warns, stage 2 of docs/design/strong_beam_element.md; the kind and its digests remain); the
-# "gsb" cases are the self-contained element. Stage 2 respelled "gsb 6x6 covariance hirata"'s
+# The strong beam's parameters once. The two "thin" cases compile the per-slice kernel alone
+# through its internal builder and track its runtime directly (the public `ThinStrongBeamSpec` was
+# removed in the API cleanup, owner decision 6, 2026-12-05; the kind stays the Gaussian element's
+# stored kernel, its runtime the per-slice kernel, and its digests remain); the "gsb" cases are the
+# self-contained element. Stage 2 respelled "gsb 6x6 covariance hirata"'s
 # `mean` as center/angle and "gsb hirata hvoffset"'s hvoffset as `offset_slices`: same digests.
 const KICK = (; kbb=1.0e-4, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(115.0e-6, 13.0e-6))
 thin(; kw...) = Octopus._thin_strong_beam_spec(Float64; KICK..., kw...)

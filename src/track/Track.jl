@@ -190,7 +190,10 @@ function _typed_form_names(op)
         meta.friendly_constructor === nothing && continue
         any(rt -> rt isa Type && Base.unwrap_unionall(rt).name.wrapper === W,
             _declared_runtime_types(meta)) || continue
-        push!(names, string(nameof(meta.friendly_constructor)))
+        # A stored kernel's builder is internal: the owner's constructor is
+        # the typed form a user writes (`ElementMeta.stored_kernel_of`).
+        push!(names, meta.stored_kernel_of === nothing ? string(nameof(meta.friendly_constructor)) :
+                     _stored_kernel_owner_name(meta.stored_kernel_of))
     end
     return sort!(unique!(names))
 end

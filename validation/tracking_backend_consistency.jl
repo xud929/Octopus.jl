@@ -135,11 +135,13 @@ line = (
         eta=(0.001, 0.0, -0.001, 0.0),
         R=(0.001, -0.0005, 0.0003, 0.0007),
     ),
-    # The thin kind, through its internal builder: its public constructor is a
-    # deprecated spelling that warns (stage 2 of docs/design/strong_beam_element.md),
-    # while the kind, its CPU route and its wrapped CUDA route below remain and are
-    # measured here.
-    Octopus._thin_strong_beam_spec(Float64;
+    # The one-slice strong beam: until the API cleanup (owner decision 6 and the
+    # ruling of 2026-12-05) the bare thin kind, built through its internal
+    # builder; the kind is now only the Gaussian element's stored kernel and a
+    # standalone one in a line is refused by name, so the one-slice case is the
+    # Gaussian with ns = 1, bit for bit the one-slice kernel (its CPU route and
+    # its wrapped CUDA route below are the kernel's, measured here).
+    GaussianStrongBeamSpec{Float64}(;
         kbb=1.0e-8,
         klum=1.0,
         beta=(0.82, 0.075),
@@ -147,6 +149,7 @@ line = (
         sigma=(110.0e-6, 12.0e-6),
         center=(2.0e-6, -1.0e-6, 0.0),
         angle=(0.0, 0.0, 0.0),
+        ns=1,
     ),
     GaussianStrongBeamSpec{Float64}(;
         kbb=8.0e-9,
@@ -166,8 +169,8 @@ line = (
     # lifted out through the wrapper and tracked by the wrapped-strong-beam
     # kernel (`_track_cuda_wrapped_strong_beam!`, src/track/strong_beam_track.jl),
     # which this instance exercises in the line and alone (the per-kind arm
-    # below, tagged "(misaligned)"). The bare instance above, translated.
-    Octopus._thin_strong_beam_spec(Float64;
+    # below, tagged "(misaligned)"). The one-slice instance above, translated.
+    GaussianStrongBeamSpec{Float64}(;
         kbb=1.0e-8,
         klum=1.0,
         beta=(0.82, 0.075),
@@ -175,6 +178,7 @@ line = (
         sigma=(110.0e-6, 12.0e-6),
         center=(2.0e-6, -1.0e-6, 0.0),
         angle=(0.0, 0.0, 0.0),
+        ns=1,
         x_offset=1.0e-4,
     ),
     LumpedRadSpec{Float64}(;
@@ -289,6 +293,13 @@ end
 # SymplecticityContract applies to its case list: a kind that declares the
 # contract and is missing from these lines is a silent coverage gap.
 let covered = Set(Octopus.kind(spec) for spec in (line..., single_pass_line..., reset_line...))
+    # A stored kernel (`ElementMeta.stored_kernel_of`; `:thin_strong_beam` since
+    # the API cleanup) is no line element: it is covered through its owner's
+    # instances, derived from the declaration, never listed.
+    for T in Octopus.registered_element_specs()
+        meta = Octopus._element_meta_or_nothing(T)
+        meta !== nothing && meta.stored_kernel_of in covered && push!(covered, meta.kind)
+    end
     declaring = Symbol[]
     for T in Octopus.registered_element_specs()
         meta = Octopus._element_meta_or_nothing(T)

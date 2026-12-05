@@ -129,6 +129,22 @@ design (2026-11-21):
   builder; one compatibility testset pins every deprecated spelling (warns
   once, silent in the scope, same spec bit for bit, the thin kind tracking
   as `ns = 1` on CPU and CUDA) for as long as the code exists.
+  **Superseded by the API cleanup (owner decision 6, 2026-12-05; record
+  `../history/owner_decisions_2026_12_05.md`).** The four spellings are
+  removed and refused by name with their replacement, before anything is
+  built and with no warning: `ThinStrongBeamSpec` (both forms) names
+  `GaussianStrongBeamSpec(...; ns = 1)`, the constructor's `hvoffset` and
+  `slice_*offset` name `offset_slices!`/`offset_slices`, `mean` names
+  `center` and `angle`. A keyword given `nothing` (the stored form's "none")
+  passes, and the stored keys stay (`nothing` from the constructor), so the
+  snapshot format is unchanged and a flexible-form or snapshot spec storing an
+  `hvoffset` or a `mean` still compiles; the class form carries a template's
+  stored offsets past the constructor. The owner's ruling of the same day
+  (decision 11 (2)): the `:thin_strong_beam` kind stays ONLY as the Gaussian's
+  stored kernel (`ElementMeta.stored_kernel_of`); a standalone one in a line
+  or a task is refused by name at the `LineEntry` constructor and the tasks'
+  `_element_tuple`, and the flexible form of a kernel missing what the
+  constructor derives is refused by name at `thin =` and at the compile.
 - **S8 The scale is the bunch's, derived from the beam the task tracks
   (owner, 2026-11-27).** `kbb = charge_weak * charge * npart * r0_weak *
   mc2_weak / E0_weak` and `klum = npart * npart_weak / n_macro` fold the

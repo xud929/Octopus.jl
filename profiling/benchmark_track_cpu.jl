@@ -159,7 +159,7 @@ gsb = GaussianStrongBeamSpec{Float64}(; charge = strong.charge, npart = strong.n
     virtual_drift = strong.virtual_drift, ns = strong.z_slices,
     sigz = strong.sigma[3], slice_method = strong.slice_method)
 # The crab-crossing waveform, when asked for, through the offset function (the
-# constructor's hvoffset keyword is a deprecated spelling; design S7).
+# constructor's hvoffset keyword was removed in the API cleanup; design S7).
 strong.hvoffset === nothing || offset_slices!(gsb, strong.hvoffset)
 radiation = LumpedRadSpec{Float64}(; damping_turns = rad.damping_turns,
     beta = (wb.beta_x, wb.beta_y, beta_z), alpha = rad.alpha,

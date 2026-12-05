@@ -37,7 +37,7 @@ pass over `src/elements/linear6d.jl`, `linear_maps.jl`,
 | `Beam` | `beta, alpha, sigma|emit, coupling|R|C, mode, eta, zeta` | `(r1..r4)` of `XYCoupling` | both, through `mode` |
 | `ChromaticityKickSpec` | `xi, beta, alpha, zeta, eta, R` | `(r1..r4)`; `XYCoupling(R..., XY_MODEA)` hard-coded (chromaticity_kick.jl:116) | form 1 only |
 | `LumpedRadSpec` | `damping_turns, beta, alpha, sigma, zeta, eta, R` | `(r1..r4)`; `XY_MODEA` hard-coded (radiation.jl:205) | form 1 only |
-| `ThinStrongBeamSpec` | `beta, alpha, sigma, covariance, coupling` | an `XYCouplingSpec`, an `XYCoupling` or a 4x4 matrix, never a tuple (strong_beam.jl:1488-1510) | both, through the spec's mode; no dispersion |
+| `ThinStrongBeamSpec` (removed in the API cleanup, 2026-12-05; today the Gaussian's kernel builder) | `beta, alpha, sigma, covariance, coupling` | an `XYCouplingSpec`, an `XYCoupling` or a 4x4 matrix, never a tuple (strong_beam.jl:1488-1510) | both, through the spec's mode; no dispersion |
 
 The same four numbers given as `Linear6DSpec`'s `R1` and as `Beam`'s `R`
 build different coupling maps unless they are zero: `C = lambda adj(R)`,
@@ -204,7 +204,8 @@ per call.
   `Linear6DSpec(o1, o2)`, `ChromaticityKickSpec(; optics)`,
   `LumpedRadSpec(; optics)`, `GaussianStrongBeamSpec(; optics)` (since
   2026-11-22 the strong beam's recommended spelling; `ThinStrongBeamSpec(; optics)`
-  is deprecated and kept, `strong_beam_element.md` S7),
+  was deprecated and kept, `strong_beam_element.md` S7, then removed in the API
+  cleanup of 2026-12-05),
   `XYCouplingSpec(o.twiss)`), and a point built by `linear_optics(result)`
   feeds them directly. The flat keywords remain as the stored representation
   (what `params(spec)` holds and the raw `ElementSpec{kind}(; ...)` form

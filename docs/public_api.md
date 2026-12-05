@@ -249,8 +249,12 @@ are the Edwards-Teng coupling BLOCK `C = adj(R)/sqrt(1 + det R)` (with
 reaching them only through the point (D11);
 `GaussianStrongBeamSpec(; optics)` consumes a dispersive point at the slice
 level (with `sigz` and `sigma_delta`, design `design/strong_beam_element.md`
-S2); the deprecated `ThinStrongBeamSpec`, kept for existing scripts and
-warning once per process, is transverse and refuses one.
+S2); the Gaussian's per-slice kernel is transverse and refuses one
+(`ThinStrongBeamSpec`, which built that kernel alone, was removed in the API
+cleanup, owner decision 6 of 2026-12-05, and is refused by name with
+`GaussianStrongBeamSpec(...; ns = 1)` as the replacement; the kernel kind
+`:thin_strong_beam` stays only as the Gaussian's stored `thin` and a standalone
+one in a line or a task is refused by name).
 
 
 The two cavities take a reference particle (the one the beam is built on) in

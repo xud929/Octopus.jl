@@ -53,7 +53,10 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
     who = string(nameof(ctor))
     if K !== kind
         tmeta = _element_meta_or_nothing(K)
-        tctor = tmeta === nothing || tmeta.friendly_constructor === nothing ? nothing :
+        # A stored kernel (`ElementMeta.stored_kernel_of`) has no public
+        # constructor to name: its internal builder is not a class form.
+        tctor = tmeta === nothing || tmeta.friendly_constructor === nothing ||
+                tmeta.stored_kernel_of !== nothing ? nothing :
                 string(nameof(tmeta.friendly_constructor))
         throw(ArgumentError(
             "$(who)(template; ...): the template is a $(K) spec, not a $(kind); the class form " *
@@ -133,8 +136,26 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
     for (k, v) in kw
         merged[k] = v
     end
-    return ctor(; merged...)
+    # The stored keys the kind's constructor no longer takes as keywords
+    # (`_stored_only_keys`; the Gaussian strong beam's offsets, `hvoffset` and
+    # `mean`, removed in the API cleanup): a template's stored value is carried
+    # past the constructor and stored back as the template had it; a keyword
+    # given here reaches the constructor and is refused there by name.
+    carried = Dict{Symbol,Any}()
+    for key in _stored_only_keys(Val(kind))
+        haskey(kw, key) && continue
+        value = get(merged, key, nothing)
+        value === nothing || (carried[key] = pop!(merged, key))
+    end
+    built = ctor(; merged...)
+    isempty(carried) && return built
+    return ElementSpec{kind}(merge!(copy(getfield(built, :params)), carried))
 end
+
+# The stored keys a kind's constructor no longer takes as keywords, which the
+# class form carries from the template past it (see `_derive_spec`): none for
+# every kind but the Gaussian strong beam (src/elements/strong_beam.jl).
+_stored_only_keys(::Val) = ()
 
 # The class form's exclusive pairs, `kind => (current, removed, remedy)`: two
 # stored spellings of one quantity, of which a spec holds at most one (API

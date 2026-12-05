@@ -2610,15 +2610,16 @@ function _symplecticity_contract_cases()
         2.4e-9    2.0e-10  6.4e-9  -6.0e-10
        -3.0e-10   1.5e-9  -6.0e-10  2.25e-8
     ]
-    # One builder, three drifts: `ThinStrongBeamSpec` documents all three named
+    # One builder, three drifts: the kernel's docstring (`?ThinStrongBeamSpec`) documents all three named
     # virtual drifts as "exact flows of their own Hamiltonian, so all three are
     # symplectic", and only `:hirata` was ever checked. Measured residuals are
     # identical across the three (7.908e-8 at step 3e-7, scaling as step^2), so
     # the shared Gaussian kick sets the truncation floor and the drift choice
     # adds nothing to it.
-    # The thin kind through its internal builder (its public constructor is a
-    # deprecated spelling that warns; the kind and its runtime remain), the
-    # Gaussian in its self-contained form (stage 2).
+    # The thin kind through its internal builder (its public constructor was
+    # removed in the API cleanup; the kind stays as the Gaussian's stored
+    # kernel and its runtime as the per-slice kernel), the Gaussian in its
+    # self-contained form (stage 2).
     thin_with(drift) = ThinStrongBeam(_thin_strong_beam_spec(Float64;
         kbb=1.0e-8, covariance=covariance, center=(2.0e-5, -1.0e-5, 3.0e-4),
         angle=(3.0e-4, -2.0e-4, 0.0), virtual_drift=drift))
@@ -4748,8 +4749,10 @@ validate(contract::ElementParameterEffectivenessContract; kwargs...) =
     _silence_deprecations(() -> _validate_element_parameter_effectiveness(contract; kwargs...))
 
 # The body, under the deprecation-silencing scope (`_SILENCE_DEPRECATIONS`,
-# src/knowledge/Knowledge.jl): the sweep builds every kind, the deprecated
-# `:thin_strong_beam` included, through its friendly constructor.
+# src/knowledge/Knowledge.jl): the sweep builds every kind through its friendly
+# constructor, the stored kernel `:thin_strong_beam` through its internal
+# builder, and compiles it alone (`compile_runtime`; the kernel is refused only
+# as a standalone element in a line or a task, `_refuse_stored_kernel`).
 function _validate_element_parameter_effectiveness(contract::ElementParameterEffectivenessContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
     u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)

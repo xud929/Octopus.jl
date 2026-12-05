@@ -52,8 +52,7 @@ _mpi_check_radiating_line() = (
 """The strong-beam element whose luminosity fold spans ranks."""
 _mpi_check_strong_beam() = Octopus.compile_runtime(
     Octopus.GaussianStrongBeamSpec{Float64}(
-        thin=Octopus.ThinStrongBeamSpec{Float64}(
-            kbb=1.0e-4, klum=1.0, beta=(1.0, 1.0), sigma=(1.06e-4, 9.5e-6)),
+        kbb=1.0e-4, klum=1.0, beta=(1.0, 1.0), sigma=(1.06e-4, 9.5e-6),
         ns=5, sigz=1.0e-3, slice_method=:equal_area))
 
 """Build the beam the way a user would, under whichever policy is in force.

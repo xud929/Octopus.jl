@@ -1037,7 +1037,7 @@ function _attach_loss_record(elem::Aperture{F,M,R,T}, record, id) where {F,M,R,T
         elem.alive, record, Int32(id))
 end
 
-_element_tuple(element::AbstractElementSpec) = (element,)
+_element_tuple(element::AbstractElementSpec) = (_refuse_stored_kernel(element, "a task's elements"); (element,))
 # A line hands the task its placements. One carrying state of its own -- a
 # misaligned cryostat -- stays whole, because the wrap has to enclose it; a
 # hook inside it is refused by name here, at construction (F-81).
@@ -1053,10 +1053,12 @@ end
 # beam_line.jl). A hole-free tuple is returned as itself.
 function _element_tuple(elements::Tuple)
     _refuse_record_children(elements, "a task's elements")
+    _refuse_stored_kernel_children(elements, "a task's elements")
     return _omit_nothing(elements)
 end
 function _element_tuple(elements::AbstractVector)
     _refuse_record_children(elements, "a task's elements")
+    _refuse_stored_kernel_children(elements, "a task's elements")
     return Tuple(_omit_nothing(elements))
 end
 # A bare `nothing` is not a sequence (coordinator ruling D1 at stage 2).

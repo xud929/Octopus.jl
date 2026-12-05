@@ -243,9 +243,8 @@ before the point), each consumer flattening it into its own parameters: `Linear6
 (a transfer between two points), `Beam(N, policy; optics = o, emit)`
 (a matched beam), `ChromaticityKickSpec(; xi, optics = o)`,
 `LumpedRadSpec(; damping_turns, optics = o, emit)`, `GaussianStrongBeamSpec(; kbb,
-optics = o, sigma, ns, sigz)` (a dispersive point there needs `sigma_delta`;
-the deprecated `ThinStrongBeamSpec(; kbb, optics = o, sigma)` still refuses
-one), and [`linear_optics`](@ref) builds one from a
+optics = o, sigma, ns, sigz)` (a dispersive point there needs `sigma_delta`),
+and [`linear_optics`](@ref) builds one from a
 `TwissDispersionResult`. The object form and the flat keywords produce the
 same spec or beam exactly; giving both is refused by name.
 

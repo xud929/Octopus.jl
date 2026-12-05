@@ -490,6 +490,14 @@ end
     @test symdiff(caches(cachedir.(DEPOT_PATH)), before) == Set()          # and left this process's images alone
     rm(probe_depot; recursive=true, force=true)
 end
+# The U12-8 control's scratch friendly constructor (owner decision 10, 2026-12-05): a type of its own that
+# BUILDS THE WRONG ELEMENT (a drift), so the control no longer claims `DriftSpec`, which
+# `register_element_meta!` now refuses before anything changes.
+# One definition (an inner constructor), so the extracted runner, which takes a definition by its name
+# once, carries the constructor with the type.
+struct _U12_8ProbeSpec
+    _U12_8ProbeSpec(; kwargs...) = DriftSpec(; kwargs...)
+end
 @testset "Metadata queries and the validator check declarations, not themselves" begin
     # Audit part 7, K2/K3/K5/K6/K8.
 
@@ -600,42 +608,37 @@ end
     #
     # The pair that replaced them must reject the defect the old three passed:
     # a friendly constructor whose table binding is perfectly consistent but
-    # which BUILDS THE WRONG ELEMENT. `DriftSpec` builds `ElementSpec{:drift}`;
+    # which BUILDS THE WRONG ELEMENT. `_U12_8ProbeSpec` builds `ElementSpec{:drift}`;
     # declaring it as the friendly constructor of another kind is exactly that.
-    let saved = get(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, DriftSpec, nothing)
-        try
-            Octopus.register_element_meta!(Octopus.ElementMeta(;
-                kind=:u12_8_probe, spec_type=ElementSpec{:u12_8_probe},
-                runtime_type=Octopus.LatticeMagnet,
-                friendly_constructor=DriftSpec,
-                example=ElementSpec{:u12_8_probe}(Dict{Symbol,Any}(:L => 1.0))))
-            r = validate_element_metadata()
-            @test !r.passed
-            # (2) what the constructor BUILDS -- the non-circular half.
-            @test any(e -> occursin("u12_8_probe", e) &&
-                           occursin("builds drift, not the declared", e), r.errors)
-            # (1) the table binding: drift's own friendly type now resolves to
-            # the probe's meta, which is the rebinding hazard stated honestly.
-            @test any(e -> occursin("resolves to ElementMeta u12_8_probe", e), r.errors)
-        finally
-            delete!(Octopus.ELEMENT_META_BY_KIND, :u12_8_probe)
-            T = ElementSpec{:u12_8_probe}
-            delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, T)
-            filter!(t -> t !== T, Octopus.REGISTERED_ELEMENT_SPECS)
-            # Restore drift's LEGITIMATE binding, which registering the probe
-            # overwrote. A plain `delete!` here leaves the registry broken for
-            # every later testset -- measured while writing this control.
-            saved === nothing ?
-                delete!(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, DriftSpec) :
-                (Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec] = saved)
-            # And the drift's CLASS FORM, a method the registration `@eval`s
-            # (`_install_class_form!`, since 2026-11-26) that no container
-            # holds: registering the probe rebound `DriftSpec(template; ...)`
-            # to derive a `u12_8_probe`, and this restore left it so until
-            # 2026-11-27 (the testset after this one is the control).
-            saved === nothing || Octopus._install_class_form!(saved)
-        end
+    # Until 2026-12-05 the control declared `DriftSpec` itself, which took over the
+    # drift's registry entry and class form (the restore below had to reinstall
+    # both); owner decision 10 refuses that claim at registration, so the control
+    # has a scratch type of its own, and the table-binding half (1) is reached the
+    # way it still can be, by `register_friendly_alias!` onto another kind.
+    try
+        Octopus.register_element_meta!(Octopus.ElementMeta(;
+            kind=:u12_8_probe, spec_type=ElementSpec{:u12_8_probe},
+            runtime_type=Octopus.LatticeMagnet,
+            friendly_constructor=_U12_8ProbeSpec,
+            example=ElementSpec{:u12_8_probe}(Dict{Symbol,Any}(:L => 1.0))))
+        r = validate_element_metadata()
+        @test !r.passed
+        # (2) what the constructor BUILDS -- the non-circular half.
+        @test any(e -> occursin("u12_8_probe", e) &&
+                       occursin("builds drift, not the declared", e), r.errors)
+        # (1) the table binding: the probe's type aliased onto the drift now
+        # resolves to the drift's meta, the rebinding hazard stated honestly.
+        Octopus.register_friendly_alias!(_U12_8ProbeSpec, :drift)
+        r = validate_element_metadata()
+        @test any(e -> occursin("friendly_constructor _U12_8ProbeSpec resolves to ElementMeta drift", e), r.errors)
+    finally
+        delete!(Octopus.ELEMENT_META_BY_KIND, :u12_8_probe)
+        T = ElementSpec{:u12_8_probe}
+        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, T)
+        filter!(t -> t !== T, Octopus.REGISTERED_ELEMENT_SPECS)
+        delete!(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, _U12_8ProbeSpec)
     end
+    @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec].kind === :drift   # never touched
     @test validate_element_metadata().passed      # registry restored again
 end
 
@@ -654,6 +657,50 @@ end
     d = DriftSpec(DriftSpec(L=1.0); name="u12_8_after")
     @test Octopus.kind(d) === :drift && getparam(d, :name) == "u12_8_after"
     @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec].kind === :drift
+end
+# Owner decision 10 (2026-12-05; record docs/history/owner_decisions_2026_12_05.md, section 5.3): a kind
+# declaring a friendly constructor another kind owns is refused at registration, before anything changes --
+# no container written, no class form installed -- and the message names both kinds and the type. Measured
+# on the unchanged source (3e67513): the registration passed silently, `ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec]`
+# named the new kind and `DriftSpec(template; name)` refused every drift template.
+@testset "register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10)" begin
+    snapshot() = (kinds=copy(Octopus.ELEMENT_META_BY_KIND), specs=copy(Octopus.ELEMENT_META_BY_SPEC_TYPE),
+                  friendly=copy(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE), registered=copy(Octopus.REGISTERED_ELEMENT_SPECS),
+                  drift_methods=length(methods(DriftSpec)))
+    before = snapshot()
+    logs, err = Test.collect_test_logs() do
+        try
+            Octopus.register_element_meta!(Octopus.ElementMeta(;
+                kind=:my_kicker, spec_type=ElementSpec{:my_kicker},
+                friendly_constructor=DriftSpec,              # the copy-paste mistake of record section 5.3
+                tracking_methods=[Symplectic6DMap], example=nothing))
+            nothing
+        catch e
+            e
+        end
+    end
+    @test err isa ArgumentError
+    @test sprint(showerror, err) ==
+          "ArgumentError: register_element_meta!: kind :my_kicker declares friendly_constructor = DriftSpec, which kind " *
+          ":drift already owns; the registration would take over DriftSpec's registry entry and its class form " *
+          "DriftSpec(template; ...), which would then refuse every drift template. Refused before anything changed " *
+          "(no container written, no class form installed; owner decision 10, 2026-12-05). Give :my_kicker a " *
+          "constructor of its own (friendly_constructor = YourSpec), or friendly_constructor = nothing"
+    @test isempty(logs)
+    after = snapshot()
+    @test after.kinds == before.kinds && after.specs == before.specs && after.friendly == before.friendly &&
+          after.registered == before.registered && after.drift_methods == before.drift_methods
+    # The same kind keeps its own type: the check passes it (a re-registration is the U12-7 warning's to judge).
+    @test Octopus._refuse_friendly_type_claim(Octopus.ELEMENT_META_BY_KIND[:drift]) === nothing
+end
+# ... and checked from OUTSIDE that block (the class form is an `@eval`ed method, a world-age matter inside it).
+@testset "A refused friendly-type claim leaves the drift's class form and the registry as it found them" begin
+    template = DriftSpec(L=1.0)
+    d = DriftSpec(template; name="d_after")
+    @test Octopus.kind(d) === :drift && getparam(d, :name) == "d_after" && getparam(d, :L) == 1.0
+    @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec].kind === :drift
+    @test !haskey(Octopus.ELEMENT_META_BY_KIND, :my_kicker) && !(ElementSpec{:my_kicker} in Octopus.REGISTERED_ELEMENT_SPECS)
+    @test validate_element_metadata().passed
 end
 @testset "No docstring is detached by comment lines" begin
     # 2026-08-05_b audit, U12-9. On Julia 1.12 a string literal followed by

@@ -156,8 +156,12 @@ _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
     # let a keyword of the same name win silently; `ThinRFCavitySpec(f; harmon = h)`
     # stored both and compiled.
     counter0 = Octopus._GLOBAL_RNG_ID_COUNTER[]
-    kinds = sort!([k for (k, m) in Octopus.ELEMENT_META_BY_KIND if k !== :line && m.friendly_constructor isa Type])
-    @test length(kinds) == length(Octopus.ELEMENT_META_BY_KIND) - 1 && length(kinds) >= 34
+    # Every kind but the line and the stored kernels (`ElementMeta.stored_kernel_of`, whose builder is internal:
+    # `:thin_strong_beam` since the API cleanup) has a public constructor type; derived, never listed.
+    kernels = count(m -> m.stored_kernel_of !== nothing, values(Octopus.ELEMENT_META_BY_KIND))
+    kinds = sort!([k for (k, m) in Octopus.ELEMENT_META_BY_KIND if k !== :line && m.stored_kernel_of === nothing])
+    @test all(k -> Octopus.ELEMENT_META_BY_KIND[k].friendly_constructor isa Type, kinds)
+    @test kernels >= 1 && length(kinds) == length(Octopus.ELEMENT_META_BY_KIND) - 1 - kernels && length(kinds) >= 33
     # The comparator separates a moved value and a moved type (anti-vacuity).
     q = Octopus.params(QuadrupoleSpec(; L=1.0, k1=0.1))
     @test _ec_same_params(q, Octopus.params(QuadrupoleSpec(; L=1.0, k1=0.1)))
