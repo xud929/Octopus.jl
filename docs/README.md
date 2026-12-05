@@ -936,10 +936,11 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   peeled (the CUDA arm a file of its own), the driver (`parallel=`, every
   suite file a worker with the test process's settings and a `TMPDIR` of its
   own, the accounting: verdicts, settings, exactly once), its self-test and
-  the eight injected defects that turn it red, the gate-level run with a
+  the fifteen injected defects that turn it red, the gate-level run with a
   failing, a crashed, a hung and a missing worker, the MPI launches and the
   example scripts side by side, the two order dependencies running a file
-  alone found, the log comparator, and the gates on one tree.
+  alone found, the independent review's eleven findings and their fixes, the
+  log comparator, and the gates on one tree.
 - [`owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md) —
   the owner's decisions of 2026-12-04/05 on every `todo.md` item that waited
   on the owner, the four questions the owner raised (`green_cache`, the noise

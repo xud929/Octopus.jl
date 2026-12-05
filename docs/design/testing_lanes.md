@@ -203,34 +203,44 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   `Pkg.test` gives the test process and `julia_cmd` does not reproduce, `--warn-overwrite=yes`
   and the threads; it inherits the test process's environment (the test environment's load
   path) and working directory, and includes its file through the driver's include, which
-  brackets every testset unit -- a top-level `@testset`, a lane-gated block, or any top-level
-  block that runs a `@testset` -- with lines in a report the parent reads, flushed line by
-  line, and stops at its first red testset as the sequential suite does. Each worker has a
+  makes every testset unit -- a top-level `@testset`, a lane-gated block, or any top-level
+  block that runs a `@testset` -- three top-level statements: a line in a report the parent
+  reads, the unit itself, evaluated exactly as `include` evaluates it (never inside a `try` or a
+  call, which would make its globals locals: the review's F1, record section 2b), and its
+  outcome line; it stops at its first red testset as the sequential suite does. A housekeeping
+  task flushes its output every five seconds and stops its group if its parent dies. Each worker has a
   directory of its own (log, report) and its own `TMPDIR`, so nothing it or its children write
   under `tempdir()` meets another worker's files; the repository's `result/<seed>/` has one
   writer, the examples worker (the in-process strong-strong example testset writes into a
   directory of its own since stage 1). A worker runs in a process group of its own.
 - **What the parent asserts** (the testset "Parallel gate: every worker ran its file to the end
   under this process's settings, and every testset ran exactly once"): each worker ended
-  cleanly -- not failed, not crashed (a signal the driver did not send), not stopped for
-  silence (no change to its log or report for the idle limit; the stop takes its whole process
-  group, SIGTERM, then SIGKILL after 30 s), not missing (exited 0 without its complete report);
+  cleanly -- not failed, not crashed (a signal the driver did not send), not stopped (no change
+  to its log or report for the idle limit, or past the six-hour wall limit; the stop takes its
+  whole process group, SIGTERM, then SIGKILL after 30 s), not missing (exited 0 without its
+  complete report), what it left in its group stopped and reported;
   it ran under the parent's settings (every integer field of `Base.JLOptions`, the thread
   layout, the load and depot paths, the active project, the working directory, where Octopus
   loaded from, whether CUDA is active: held equal, any difference named); each testset unit of
   the selected files was reported exactly once, by the worker of its own file, under its own
-  title and kind; and every file that ended evaluated all its top-level expressions. Exactly
+  title and kind; every file that ended evaluated all its top-level expressions; and every file
+  the workers read was unchanged on disk from start to end. Exactly
   once is a property of top-level expressions: a testset inside a block may run zero times (no
   device) or several (a loop), so its counts join its block's, and the log comparison below
   holds the printed rows of two runs equal one by one. The worker logs are printed whole in
   include order, then one summary row per worker.
 - **Shown failing.** The driver's self-test in `core.jl` ("The parallel gate's driver reports a
   failing, a crashed, a hung and a missing worker, ...") runs on every lane and selection:
-  synthetic workers fail, crash, fall silent (one leaving a child, one ignoring SIGTERM), exit
-  0 without a report and keep going past a red testset, and fabricated reports break each
-  accounting rule. Eight injected driver defects each turned it red at the assertion naming the
-  defect, and one gate-level run with four injected workers ended red with each worker's
-  verdict named (record, section 3).
+  synthetic workers fail, crash, fall silent (one leaving a child, one ignoring SIGTERM), keep
+  printing past the wall limit, exit 0 with or without a child left behind, keep going past a
+  red testset, run in the fast lane, and lose their parent; their passing file holds the forms a
+  wrapper could change (a block assigning a global, defining a function and a `const`, a `let`
+  with a `return`); fabricated reports break each accounting rule. Fifteen injected driver
+  defects each turned it red at the assertion naming the defect, and a gate-level run with four
+  injected workers ended red with each worker's verdict named (record, section 3). An
+  independent review of the failure handling found eleven ways the first version could be
+  wrong, the worst a red suite read as green through a scope change; all are fixed or recorded
+  (record, section 2b).
 - **What running a file alone found.** A worker runs its file without `core.jl` in front of it,
   an order the sequential suite never had. The first full parallel run stopped `legacy.jl` at
   one stream-id pin that took the RNG counter plus an offset as unheld, and the counter's

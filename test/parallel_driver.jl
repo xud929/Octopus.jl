@@ -9,31 +9,40 @@ failure paths below are the least-run code of the gate, and they run first.
 
 Three parts, no dependency on Octopus (a plain `include`):
 
-- WORKER. `pw_include(path, report)` includes a suite file exactly as
-  `include` does, through a `mapexpr` that brackets each testset UNIT -- a
-  top-level `@testset`, a lane-gated `if _lane_gate("...")` block, or any
-  other top-level block that runs a `@testset` (an `if CUDA_TESTS_ACTIVE`
-  block, a `for` over backends; `pw_testset_unit`) -- with a `start` line and
-  an outcome line in the worker's REPORT: `done` with the unit's
-  pass/fail/error/broken counts, summed over every testset the unit runs at
-  the top of the testset stack, `skip` (a lane-gated block the lane skipped),
-  or `fail` (those sums with the counts of the `TestSetException` that
-  stopped it, which is rethrown, so a worker stops at its first red testset
-  exactly as the sequential suite does). Every top-level expression is
-  counted, and the count is written when the file ends (`file-complete`). The report is a
-  file of tab-separated, escaped fields, one event per line, flushed as
-  written: a worker that dies leaves everything up to its death on disk, and
-  nothing travels through a merged stdout ("A launcher's merged stdout is not
-  a data channel", docs/experiences.md). The worker also records the facts of
-  its process (`pw_process_facts`) for the parent to hold equal to its own.
-- PARENT. `pw_run(items; slots, idle_limit)` starts the workers in the order
-  given (the caller orders them slowest first), each in a process group of
-  its own (`detach = true`) with its own directory (log, report, and the
-  `TMPDIR` the caller's command sets), watches each worker's report and log
-  for progress, and stops a worker whose files have not moved for
-  `idle_limit` seconds: SIGTERM to its whole group, SIGKILL after `grace`.
-  An interrupted or exiting parent takes its live workers' groups down with
-  it. One `PWResult` per item, in item order.
+- WORKER. `pw_include(path, report)` includes a suite file as `include`
+  does, each testset UNIT -- a top-level `@testset`, a lane-gated
+  `if _lane_gate("...")` block, or any other top-level block that runs a
+  `@testset` (an `if CUDA_TESTS_ACTIVE` block, a `for` over backends;
+  `pw_testset_unit`) -- made three top-level statements: a `start` line in
+  the worker's REPORT, the unit itself, evaluated exactly as `include`
+  evaluates it, and its outcome line: `done` with its pass/fail/error/broken
+  counts, summed over every testset it runs at the top of the testset stack,
+  `skip` (a lane gate that answered false), or `fail` (those sums with the
+  counts of the `TestSetException` that stopped the file, which is rethrown,
+  so a worker stops at its first red testset exactly as the sequential suite
+  does). The unit is never put inside a `try` or a call: that would turn its
+  assignments, definitions and `const`s from global to local (the 2026-12-05
+  review, F1). Only each `@testset` call inside it is wrapped, in a counting
+  call, and a lane gate's condition, in a call recording its answer. Every
+  top-level expression is counted, and the count is written when the file
+  ends (`file-complete`). The report is a file of tab-separated, escaped
+  fields, one event per line, flushed as written: a worker that dies leaves
+  everything up to its death on disk, and nothing travels through a merged
+  stdout ("A launcher's merged stdout is not a data channel",
+  docs/experiences.md). The worker also records the facts of its process
+  (`pw_process_facts`) for the parent to hold equal to its own, and runs a
+  housekeeping task (`pw_worker_housekeeping`): its output flushed every
+  few seconds, its group stopped if its parent dies.
+- PARENT. `pw_run(items; slots, idle_limit, max_wall)` starts the workers in
+  the order given (the caller orders them slowest first), each in a process
+  group of its own (`detach = true`) with its own directory (log, report,
+  and the `TMPDIR` the caller's command sets), watches each worker's report
+  and log for progress, and stops a worker whose files have not moved for
+  `idle_limit` seconds or that has run for `max_wall`: SIGTERM to its whole
+  group, SIGKILL after `grace`. What a worker leaves in its group when it
+  ends is stopped the same way and reported. An interrupted or exiting
+  parent takes its live workers' groups down with it, SIGTERM first. One
+  `PWResult` per item, in item order.
 - ACCOUNTING. `pw_verdict(result)`: `:ok`, `:failed` (non-zero exit),
   `:crashed` (a signal the driver did not send), `:hung` (stopped by the
   driver), `:missing` (never started, or exited 0 without a complete
@@ -54,7 +63,7 @@ using Test
 
 # ---- the report: one event per line, tab-separated, every field escaped ----
 
-const _PW_EVENTS = ("worker", "fact", "tmpdir", "start", "done", "skip", "fail", "file-complete", "complete")
+const _PW_EVENTS = ("worker", "fact", "tmpdir", "start", "done", "skip", "fail", "file-complete", "lane-skip", "complete")
 
 """
     pw_write(io, event, fields...)
@@ -134,10 +143,16 @@ end
 mutable struct PWReport
     io::IOStream
     file::String
+    k::Int                 # the open unit: its position among the file's top-level expressions,
+    kind::Symbol           # its kind and title (`suite_units`'s)
+    title::String
+    open::Bool
+    gate::Any              # what a lane-gated unit's `_lane_gate` returned (`nothing` before it ran)
     t0::Float64
-    acc::Vector{Int}      # the current unit's pass, fail, error, broken, summed over its testsets
-    ran::Int              # the testsets the current unit has run to the end
-    failed::Bool          # the current unit wrote its `fail` line (a keep-going worker runs on)
+    acc::Vector{Int}       # the open unit's pass, fail, error, broken, over its top-level testsets
+    ran::Int               # the testsets the open unit has run to the end at the top of the stack
+    red::Int               # the open unit's red testsets a keep-going worker ran past
+    failed::Int            # the file's units that ended red
 end
 
 """
@@ -153,11 +168,11 @@ function pw_open_report(path::AbstractString, file::AbstractString, facts)
         pw_write(io, "fact", k, v)
     end
     pw_write(io, "tmpdir", tempdir())
-    return PWReport(io, String(file), time(), zeros(Int, 4), 0, false)
+    return PWReport(io, String(file), 0, :none, "", false, nothing, time(), zeros(Int, 4), 0, 0, 0)
 end
 
-# The counts a top-level testset unit produced: a `DefaultTestSet` (its own
-# and its children's), the vector a `@testset for` returns, else `nothing`.
+# The counts a top-level testset produced: a `DefaultTestSet` (its own and its
+# children's), the vector a `@testset for` returns, else `nothing`.
 function _pw_counts(v)
     if v isa Test.DefaultTestSet
         c = Test.get_test_counts(v)
@@ -171,15 +186,23 @@ end
 
 function _pw_unit_start(rep::PWReport, k::Int, kind::Symbol, title::String)
     pw_write(rep.io, "start", rep.file, k, kind, title)
+    rep.k, rep.kind, rep.title, rep.open, rep.gate = k, kind, title, true, nothing
     rep.t0 = time()
     fill!(rep.acc, 0)
     rep.ran = 0
-    rep.failed = false
+    rep.red = 0
     return nothing
 end
 
-# A testset the unit ran at the top of the stack, ended: its counts join the unit's.
+# What a lane-gated unit's gate returned, recorded as the unit runs: the
+# unit's `skip` is the gate's answer, not a guess from what the block printed.
+_pw_gate(rep::PWReport, open) = (rep.gate = open; open)
+
+# A testset of the open unit ended: its counts join the unit's when it ran at
+# the top of the testset stack (a `@testset` in a function the unit defines and
+# another testset calls is counted inside that testset, not twice).
 function _pw_add_counts(rep::PWReport, value)
+    Test.get_testset_depth() == 0 || return value
     c = _pw_counts(value)
     if c !== nothing
         rep.acc .+= c
@@ -188,43 +211,72 @@ function _pw_add_counts(rep::PWReport, value)
     return value
 end
 
-function _pw_unit_done(rep::PWReport, k::Int, kind::Symbol, title::String, value)
-    rep.failed && return value          # its `fail` line is its one outcome
-    dt = round(time() - rep.t0; digits=2)
-    if kind === :gated && value === nothing && rep.ran == 0
-        pw_write(rep.io, "skip", rep.file, k, kind, title, 0, 0, 0, 0, dt)
-    else
-        pw_write(rep.io, "done", rep.file, k, kind, title, rep.acc..., dt, rep.ran)
-    end
-    return value
+# A keep-going worker's red testset at the top of the stack: its counts join
+# the unit's, the unit will end red, and the file runs on. Anything else is
+# not handled here (the caller rethrows).
+function _pw_red_testset(rep::PWReport, err)
+    (err isa Test.TestSetException && Test.get_testset_depth() == 0) || return false
+    rep.acc .+= (err.pass, err.fail, err.error, err.broken)
+    rep.red += 1
+    return true
 end
 
-# On the failure path, so it renders nothing (an error whose rendering is not
-# known to return is recorded by type, docs/experiences.md, "Code that runs
-# only on the failure path is the least-tested code").
-function _pw_unit_failed(rep::PWReport, k::Int, kind::Symbol, title::String, err)
-    rep.failed = true
+function _pw_unit_done(rep::PWReport)
     dt = round(time() - rep.t0; digits=2)
-    if err isa Test.TestSetException
-        pw_write(rep.io, "fail", rep.file, k, kind, title, (rep.acc .+ (err.pass, err.fail, err.error, err.broken))...,
-                 dt, rep.ran)
+    if rep.red > 0
+        pw_write(rep.io, "fail", rep.file, rep.k, rep.kind, rep.title, rep.acc..., dt, rep.ran)
+        rep.failed += 1
+    elseif rep.kind === :gated && rep.gate === false
+        pw_write(rep.io, "skip", rep.file, rep.k, rep.kind, rep.title, 0, 0, 0, 0, dt, 0)
     else
-        pw_write(rep.io, "fail", rep.file, k, kind, title, rep.acc..., dt, rep.ran, "threw $(typeof(err))")
+        pw_write(rep.io, "done", rep.file, rep.k, rep.kind, rep.title, rep.acc..., dt, rep.ran)
+    end
+    rep.open = false
+    return nothing
+end
+
+# The file stopped inside the open unit (its red testset's `TestSetException`,
+# or any other error, wrapped by `include` in a `LoadError`). On the failure
+# path, so it renders nothing: an error is recorded by type (docs/experiences.md,
+# "Code that runs only on the failure path is the least-tested code").
+function _pw_unit_failed(rep::PWReport, err)
+    rep.open || return nothing
+    rep.open = false
+    rep.failed += 1
+    e = err
+    while e isa LoadError
+        e = e.error
+    end
+    dt = round(time() - rep.t0; digits=2)
+    if e isa Test.TestSetException
+        pw_write(rep.io, "fail", rep.file, rep.k, rep.kind, rep.title,
+                 (rep.acc .+ (e.pass, e.fail, e.error, e.broken))..., dt, rep.ran)
+    else
+        pw_write(rep.io, "fail", rep.file, rep.k, rep.kind, rep.title, rep.acc..., dt, rep.ran, "threw $(typeof(e))")
     end
     return nothing
 end
 
-# The `@testset` calls an expression runs at the top of the testset stack:
-# every one no other `@testset` call encloses, quoted code left alone (it is
-# data). `pw_testset_unit` asks whether there is one; the worker wraps each so
-# its counts join its unit's.
+# The `@testset` calls an expression holds outside any other `@testset` call,
+# quoted code left alone (it is data). `pw_testset_unit` asks whether there is
+# one; the worker wraps each in a counting call -- a call argument, which opens
+# no scope -- and, keep going, in a `try` that records a red one and runs on.
 _pw_is_testset_call(ex) = ex isa Expr && ex.head === :macrocall && ex.args[1] === Symbol("@testset")
 _pw_holds_testset(ex) = _pw_is_testset_call(ex) ||
     (ex isa Expr && ex.head !== :quote && any(_pw_holds_testset, ex.args))
-function _pw_wrap_testsets(ex, rep::PWReport)
-    _pw_is_testset_call(ex) && return :($(_pw_add_counts)($rep, $ex))
+function _pw_wrap_testsets(ex, rep::PWReport, keep_going::Bool)
+    if _pw_is_testset_call(ex)
+        call = :($(_pw_add_counts)($rep, $ex))
+        keep_going || return call
+        return :(try
+                     $call
+                 catch _pw_err
+                     $(_pw_red_testset)($rep, _pw_err) || rethrow()
+                     nothing
+                 end)
+    end
     (ex isa Expr && ex.head !== :quote) || return ex
-    return Expr(ex.head, (_pw_wrap_testsets(a, rep) for a in ex.args)...)
+    return Expr(ex.head, (_pw_wrap_testsets(a, rep, keep_going) for a in ex.args)...)
 end
 
 """
@@ -239,42 +291,77 @@ function body runs when the function is called, from a unit.
 pw_testset_unit(kind::Symbol, ex) = kind in (:testset, :gated) || (kind in (:block, :other) && _pw_holds_testset(ex))
 
 """
-    pw_include(path, rep; into = Main, keep_going = false) -> (expressions, failed)
+    pw_include(path, rep; into = Main, keep_going = false) -> (expressions, red units)
 
-Include the suite file at `path` into `into` as `include` does, each top-level
-testset unit bracketed by report lines (see the file header); a unit that
-throws is recorded and the exception rethrown. Returns the number of
-top-level expressions evaluated, which `suite_units` counts the same way (it
-and `include` both walk `Meta.parseall`'s top level), written on a
-`file-complete` line, and the number of units that failed. With
-`keep_going`, a unit's `TestSetException` is recorded and NOT rethrown, so
-the file runs on past its red testsets: a diagnostic that names every red
-unit of a file in one run (the caller must still end the process red); any
-other exception still stops the file.
+Include the suite file at `path` into `into` as `include` does. A testset unit
+becomes three top-level statements -- its `start` line, the unit itself, its
+outcome line -- so the unit is evaluated exactly as `include` evaluates it (its
+own scope, its globals, its definitions, a `return` in it), with only each
+`@testset` call inside it wrapped in a counting call, and a lane gate's
+condition in a call that records its answer. A unit that stops the file is
+recorded from the `LoadError` `include` throws, and the error is rethrown, so a
+worker stops at its first red testset as the sequential suite does. Returns the
+number of top-level expressions evaluated, which `suite_units` counts the same
+way (it and `include` both walk `Meta.parseall`'s top level), written on a
+`file-complete` line, and the number of units that ended red. With
+`keep_going`, a red testset at the top of the stack is recorded and the file
+runs on: a diagnostic that names every red unit of a file in one run (the
+caller must still end the process red); any other error still stops the file.
 """
 function pw_include(path::AbstractString, rep::PWReport; into::Module=Main, keep_going::Bool=false)
     k = Ref(0)
-    failed = Ref(0)
-    on_fail = keep_going ? :(_pw_err isa $(Test.TestSetException) ? ($failed[] += 1; nothing) : rethrow()) :
-                           :(($failed[] += 1; rethrow()))
-    Base.include(into, path) do ex
-        k[] += 1
-        kind, title = _su_classify(ex)
-        pw_testset_unit(kind, ex) || return ex
-        n = k[]
-        q = QuoteNode(kind)
-        body = _pw_wrap_testsets(ex, rep)
-        return :($(_pw_unit_done)($rep, $n, $q, $title,
-                    ($(_pw_unit_start)($rep, $n, $q, $title);
-                     try
-                         $body
-                     catch _pw_err
-                         $(_pw_unit_failed)($rep, $n, $q, $title, _pw_err)
-                         $on_fail
-                     end)))
+    try
+        Base.include(into, path) do ex
+            k[] += 1
+            kind, title = _su_classify(ex)
+            pw_testset_unit(kind, ex) || return ex
+            unit = _pw_wrap_testsets(ex, rep, keep_going)
+            if kind === :gated
+                unit = Expr(:if, :($(_pw_gate)($rep, $(unit.args[1]))), unit.args[2:end]...)
+            end
+            return Expr(:toplevel,
+                        :($(_pw_unit_start)($rep, $(k[]), $(QuoteNode(kind)), $title)),
+                        unit,
+                        :($(_pw_unit_done)($rep)))
+        end
+    catch err
+        _pw_unit_failed(rep, err)
+        rethrow()
     end
     pw_write(rep.io, "file-complete", rep.file, k[])
-    return (k[], failed[])
+    return (k[], rep.failed)
+end
+
+"""
+    pw_worker_housekeeping(parent; interval = 5.0) -> Task
+
+A worker's background task: every `interval` seconds it flushes `stdout` and
+`stderr` (block-buffered to the log file, so without it a crash loses what the
+worker printed last and the log does not move while the worker prints), and
+when its parent is gone -- its parent process id is no longer `parent`, the
+parent having died without stopping it (SIGKILL, SIGHUP, a crash) -- it stops
+its own process group, SIGTERM, then SIGKILL one interval later. On the
+interactive thread when there is one, so a busy main task cannot hold it up.
+"""
+function pw_worker_housekeeping(parent::Integer; interval::Real=5.0)
+    p, dt = Int(parent), Float64(interval)
+    return Threads.nthreads(:interactive) > 0 ? Threads.@spawn(:interactive, _pw_housekeeping(p, dt)) :
+                                                 Threads.@spawn(_pw_housekeeping(p, dt))
+end
+function _pw_housekeeping(parent::Int, interval::Float64)
+    stopping = false
+    while true
+        sleep(interval)
+        try
+            flush(stdout)
+            flush(stderr)
+        catch
+        end
+        if ccall(:getppid, Cint, ()) != parent
+            ccall(:kill, Cint, (Cint, Cint), 0, stopping ? Base.SIGKILL : Base.SIGTERM)
+            stopping = true
+        end
+    end
 end
 
 # ---- parent side ----
@@ -295,26 +382,58 @@ mutable struct PWResult
     finished::Float64
     exitcode::Int
     termsignal::Int
-    stopped_idle::Bool          # the driver stopped it for making no progress
+    stopped::Bool               # the driver stopped it
+    stop_reason::String         # "silence" (no progress for `idle_limit`) or "wall" (`max_wall`)
     idle_at_stop::Float64       # seconds without progress when it was stopped
+    leftover::Bool              # processes were left in its group after it ended, and were stopped
     launch_error::String        # non-empty when the process could not be started
     report::Vector{Vector{String}}
 end
 
-# Live workers by pid, for the exit hook: a parent that dies (SIGTERM runs
+# Live workers by pid, for the exit hook: a parent that ends (SIGTERM runs
 # `atexit` hooks, not `finally` blocks, docs/experiences.md) takes their
-# process groups down with it instead of leaving them to run on.
+# process groups down with it instead of leaving them to run on. A parent that
+# dies without its hooks (SIGKILL, SIGHUP) is noticed by each worker's own
+# housekeeping (`pw_worker_housekeeping`).
 const _PW_LIVE = Dict{Int,Base.Process}()
 const _PW_EXIT_HOOK = Ref(false)
 
 function _pw_signal_group(p::Base.Process, sig::Integer)
-    process_running(p) || return false      # never signal a group whose leader is gone: its id may be reused
+    process_running(p) || return false      # never signal through a Process the driver has reaped
     return ccall(:kill, Cint, (Cint, Cint), -getpid(p), sig) == 0
 end
 
-function _pw_kill_all_live()
-    for p in values(_PW_LIVE)
-        _pw_signal_group(p, Base.SIGKILL)
+# Whether any process is left in group `pgid` (zombies included).
+_pw_group_alive(pgid::Integer) = ccall(:kill, Cint, (Cint, Cint), -pgid, 0) == 0
+
+# Stop what is left in the group of a worker the driver has just reaped:
+# SIGTERM, then SIGKILL after `grace`. Linux does not hand out a process id
+# while it still names a process group, so while members are left the id is
+# the worker's group and nobody else's. Returns whether anything was left.
+function _pw_sweep_group(pgid::Integer; grace::Real)
+    _pw_group_alive(pgid) || return false
+    ccall(:kill, Cint, (Cint, Cint), -pgid, Base.SIGTERM)
+    t = time()
+    while _pw_group_alive(pgid) && time() - t < grace
+        sleep(0.2)
+    end
+    _pw_group_alive(pgid) && ccall(:kill, Cint, (Cint, Cint), -pgid, Base.SIGKILL)
+    return true
+end
+
+# Every live worker's group: SIGTERM (a launcher gets the chance to take down
+# what it started), then SIGKILL after `grace`.
+function _pw_stop_all_live(grace::Real=5.0)
+    pids = collect(keys(_PW_LIVE))
+    for pid in pids
+        _pw_group_alive(pid) && ccall(:kill, Cint, (Cint, Cint), -pid, Base.SIGTERM)
+    end
+    t = time()
+    while any(_pw_group_alive, pids) && time() - t < grace
+        sleep(0.2)
+    end
+    for pid in pids
+        _pw_group_alive(pid) && ccall(:kill, Cint, (Cint, Cint), -pid, Base.SIGKILL)
     end
     empty!(_PW_LIVE)
     return nothing
@@ -330,29 +449,35 @@ _pw_say(io::IO, xs...) = (println(io, xs...); flush(io); nothing)
 _pw_progress(it::PWItem, started) = max(started, isfile(pw_report_path(it)) ? mtime(pw_report_path(it)) : 0.0,
                                         isfile(pw_log_path(it)) ? mtime(pw_log_path(it)) : 0.0)
 
-# The title a worker is in now: its last `start` line without an outcome after it.
+# A unit's name in messages: its title, or its position and kind when it has none.
+_pw_unit_name(l) = isempty(l[5]) ? "unit $(l[3]) ($(l[4]))" : l[5]
+
+# The unit a worker is in now: its last `start` line without an outcome after it.
 function _pw_current_unit(lines)
     for l in Iterators.reverse(lines)
         l[1] in ("done", "skip", "fail", "file-complete", "complete") && return ""
-        l[1] == "start" && length(l) >= 5 && return l[5]
+        l[1] == "start" && length(l) >= 5 && return _pw_unit_name(l)
     end
     return ""
 end
 
 """
-    pw_run(items; slots, idle_limit, poll = 5, grace = 30, heartbeat = 600, io = stdout) -> Vector{PWResult}
+    pw_run(items; slots, idle_limit, max_wall = Inf, poll = 5, grace = 30, heartbeat = 600, io = stdout) -> Vector{PWResult}
 
 Run every item's command as a worker, at most `slots` at a time, in the
-order given; see the file header. Progress lines go to `io`: a worker's
-start and end, and every `heartbeat` seconds the workers still running with
-the testset each is in.
+order given; see the file header. A worker is stopped when its log and
+report have not moved for `idle_limit` seconds, or when it has run for
+`max_wall` seconds (a hang that keeps printing); what it leaves in its
+process group when it ends is stopped too. Progress lines go to `io`: a
+worker's start and end, and every `heartbeat` seconds the workers still
+running with the testset each is in.
 """
-function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real, poll::Real=5.0,
-                grace::Real=30.0, heartbeat::Real=600.0, io::IO=stdout)
+function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real, max_wall::Real=Inf,
+                poll::Real=5.0, grace::Real=30.0, heartbeat::Real=600.0, io::IO=stdout)
     slots >= 1 || error("pw_run: slots must be at least 1")
     allunique(it.name for it in items) || error("pw_run: two items share a name")
     if !_PW_EXIT_HOOK[]
-        atexit(_pw_kill_all_live)
+        atexit(_pw_stop_all_live)
         _PW_EXIT_HOOK[] = true
     end
     queue = collect(items)
@@ -366,7 +491,7 @@ function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real,
             while !isempty(queue) && length(active) < slots
                 it = popfirst!(queue)
                 mkpath(joinpath(it.dir, "tmp"))
-                r = PWResult(it, 0, time(), NaN, -1, 0, false, 0.0, "", Vector{Vector{String}}())
+                r = PWResult(it, 0, time(), NaN, -1, 0, false, "", 0.0, false, "", Vector{Vector{String}}())
                 log = open(pw_log_path(it), "w")
                 try
                     # A process group of its own, whatever the caller's command says, so
@@ -390,6 +515,9 @@ function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real,
                     close(log)
                     delete!(_PW_LIVE, r.pid)
                     delete!(active, name)
+                    r.leftover = _pw_sweep_group(r.pid; grace=grace)
+                    r.leftover && _pw_say(io, "PARALLEL GATE [", stamp(), "]: ", name,
+                                          " left processes in its process group: stopped them")
                     r.finished = time()
                     r.exitcode = p.exitcode
                     r.termsignal = p.termsignal
@@ -400,12 +528,16 @@ function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real,
                             _pw_minutes(r.finished - r.started))
                 elseif isnan(term_at)
                     idle = time() - _pw_progress(r.item, r.started)
-                    if idle > idle_limit
-                        r.stopped_idle = true
+                    wall = time() - r.started
+                    if idle > idle_limit || wall > max_wall
+                        r.stopped = true
+                        r.stop_reason = idle > idle_limit ? "silence" : "wall"
                         r.idle_at_stop = idle
                         current = _pw_current_unit(pw_read_report(pw_report_path(r.item)))
-                        _pw_say(io, "PARALLEL GATE [", stamp(), "]: ", name, " made no progress for ",
-                                _pw_minutes(idle), isempty(current) ? "" : " inside \"$(current)\"",
+                        _pw_say(io, "PARALLEL GATE [", stamp(), "]: ", name,
+                                r.stop_reason == "silence" ? " made no progress for $(_pw_minutes(idle))" :
+                                                             " ran past the wall limit of $(_pw_minutes(max_wall))",
+                                isempty(current) ? "" : " inside \"$(current)\"",
                                 ": stopping its process group (SIGTERM, then SIGKILL after ", grace, " s)")
                         _pw_signal_group(p, Base.SIGTERM)
                         active[name] = (p, r, log, time())
@@ -427,9 +559,8 @@ function pw_run(items::AbstractVector{PWItem}; slots::Integer, idle_limit::Real,
             (isempty(queue) && isempty(active)) || sleep(poll)
         end
     catch
-        for (_, (p, r, log, _)) in active
-            _pw_signal_group(p, Base.SIGKILL)
-            delete!(_PW_LIVE, r.pid)
+        _pw_stop_all_live()
+        for (_, (_, _, log, _)) in active
             close(log)
         end
         rethrow()
@@ -443,13 +574,13 @@ end
     pw_verdict(r) -> Symbol
 
 `:missing` (never started, or exited 0 without its `worker` and `complete`
-lines), `:hung` (stopped by the driver for making no progress), `:crashed`
-(ended by a signal the driver did not send), `:failed` (non-zero exit), or
-`:ok`.
+lines), `:hung` (stopped by the driver: no progress for the idle limit, or
+past the wall limit), `:crashed` (ended by a signal the driver did not send),
+`:failed` (non-zero exit), or `:ok`.
 """
 function pw_verdict(r::PWResult)
     isempty(r.launch_error) || return :missing
-    r.stopped_idle && return :hung
+    r.stopped && return :hung
     r.termsignal != 0 && return :crashed
     r.exitcode != 0 && return :failed
     events = Set(l[1] for l in r.report)
@@ -483,12 +614,17 @@ its file's, so every block and definition was evaluated too.
 function pw_exactly_once(expected, results; lane_full::Bool, totals=nothing)
     violations = String[]
     if totals !== nothing
-        for r in results, l in r.report
-            l[1] == "file-complete" || continue
-            n = length(l) >= 3 ? tryparse(Int, l[3]) : nothing
-            want = get(totals, r.item.name, nothing)
-            n == want || push!(violations, "$(r.item.name): the file ended after $(n === nothing ? "?" : n) " *
-                                           "top-level expressions, the parser counts $(want === nothing ? "?" : want)")
+        for r in results
+            events = [l[1] for l in r.report]
+            "complete" in events && !("file-complete" in events) &&
+                push!(violations, "$(r.item.name): the worker completed without a file-complete line")
+            for l in r.report
+                l[1] == "file-complete" || continue
+                n = length(l) >= 3 ? tryparse(Int, l[3]) : nothing
+                want = get(totals, r.item.name, nothing)
+                n == want || push!(violations, "$(r.item.name): the file ended after $(n === nothing ? "?" : n) " *
+                                               "top-level expressions, the parser counts $(want === nothing ? "?" : want)")
+            end
         end
     end
     seen = Dict{Tuple{String,Int},Vector{Tuple{String,Vector{String}}}}()
@@ -559,23 +695,23 @@ end
     pw_outcomes(r) -> NamedTuple
 
 The worker's outcome lines summed: units done, skipped and failed, the
-pass/fail/error/broken counts, the title of the unit it was in when its
-report ended without an outcome (`open`, `""` when there is none) and of
-the unit that failed (`red`, `""` when none did).
+pass/fail/error/broken counts, the unit it was in when its report ended
+without an outcome (`open`, `""` when there is none) and every unit that
+ended red (`red`, joined by "; ", `""` when none did).
 """
 function pw_outcomes(r::PWResult)
     n = Dict("done" => 0, "skip" => 0, "fail" => 0)
     c = [0, 0, 0, 0]
-    red = ""
+    reds = String[]
     for l in r.report
         haskey(n, l[1]) || continue
         n[l[1]] += 1
-        l[1] == "fail" && length(l) >= 5 && (red = l[5])
+        l[1] == "fail" && length(l) >= 5 && push!(reds, _pw_unit_name(l))
         for i in 1:4
             v = length(l) >= 5 + i ? tryparse(Int, l[5 + i]) : nothing
             v === nothing || (c[i] += v)
         end
     end
     return (done=n["done"], skip=n["skip"], fail=n["fail"], pass=c[1], failed=c[2], errored=c[3],
-            broken=c[4], open=_pw_current_unit(r.report), red=red)
+            broken=c[4], open=_pw_current_unit(r.report), red=join(reds, "; "))
 end

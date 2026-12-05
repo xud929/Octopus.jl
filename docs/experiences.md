@@ -3384,6 +3384,23 @@ adds `--warn-overwrite` and `--threads` to `julia_cmd()` and proves the match by
 settings for the parent to compare; a child that is only a script under the gate's flags
 (the examples, the CUDA arm) says which flags it takes.
 
+## A wrapper around top-level code is a scope
+
+The parallel gate's first worker (stage 1, 2026-12-05, record
+[`history/parallel_gate_stage1_2026_12_05.md`](history/parallel_gate_stage1_2026_12_05.md),
+section 2b) recorded each top-level unit's outcome by evaluating it inside a `try` inside a call
+argument. In a file, a top-level `if` or `begin` block has no scope of its own; inside a `try`
+it has a soft local one, so an assignment to a global became a new local (Julia warns, and the
+suite reads warnings as noise), a function the block defined became a closure, and a `const`
+became a syntax error. The independent review built a suite that is red in order and green in
+the worker; `legacy.jl`'s CUDA block already ran its helpers as closures, green only because
+every use sat inside the block. Every run of the gate had been green. **Why:** recording an
+outcome by wrapping the code that produces it changes the code. **How to apply:** record
+around top-level code with separate top-level statements (`Expr(:toplevel, before, code,
+after)` from a `mapexpr`), catch its failure outside (around `include`), and wrap only what is
+already its own scope (here each `@testset` call); test the wrapper with the forms it could
+change (a global assigned in a block, a definition and a `const` used after it, a `return`).
+
 ## Exactly once is a property of what the parser can see
 
 The parallel gate holds every testset to running exactly once, and the parser sees top-level

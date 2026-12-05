@@ -82,12 +82,17 @@ const _KEEP_GOING = let v = _one_arg("keep_going")
 end
 const _WORKER_FILE = _one_arg("worker")
 const _WORKER_REPORT = _one_arg("report")
+const _WORKER_PARENT = let v = _one_arg("parent")
+    n = v === nothing ? nothing : tryparse(Int, v)
+    v === nothing || n !== nothing || error("parent= takes a process id, got $(repr(v))")
+    n
+end
 for a in ARGS
-    any(k -> startswith(a, k * "="), ("lane", "only", "parallel", "idle_limit", "keep_going", "worker", "report")) ||
+    any(k -> startswith(a, k * "="), ("lane", "only", "parallel", "idle_limit", "keep_going", "worker", "report", "parent")) ||
         error("unknown test argument $(repr(a)); valid: lane=full|fast, only=<suite file>[,<suite file>], parallel=<workers>, idle_limit=<seconds>, keep_going=true")
 end
-(_WORKER_FILE === nothing) == (_WORKER_REPORT === nothing) ||
-    error("worker= and report= come together: they are the parallel driver's arguments to a worker")
+(_WORKER_FILE === nothing) == (_WORKER_REPORT === nothing) == (_WORKER_PARENT === nothing) ||
+    error("worker=, report= and parent= come together: they are the parallel driver's arguments to a worker")
 _WORKER_FILE === nothing || (_PARALLEL === nothing && _ONLY_FILES === nothing) ||
     error("worker= runs one file as the parallel driver's worker; it takes no parallel= or only=")
 _IDLE_LIMIT_ARG === nothing || _PARALLEL !== nothing ||
@@ -201,15 +206,19 @@ if _WORKER_FILE === nothing
 end
 end # _WORKER_FILE === nothing
 
-# A worker of the parallel gate stops when its report has not moved for this
-# long: its log and report move with every testset it starts or ends and every
-# line it prints, so the limit bounds SILENCE, not length. Two hours: the
-# longest silent stretch a top-level testset has (the MPI seam's launches,
-# 1800 s each under their own watchdog; the CUDA arm's scripts, 900 s each)
-# several times over, for the three- to fourfold stretch a saturated NFS mount
-# has put on a healthy gate (docs/experiences.md, "A gate's wall time is not
-# the suite's time"). A stop is a red verdict naming the testset it was in.
+# A worker of the parallel gate is stopped when its log and report have not
+# moved for this long: the report moves with every testset unit it starts or
+# ends, the log within five seconds of every line it prints (its housekeeping
+# flushes it), so the limit bounds SILENCE, not length. Two hours: the longest
+# silent stretch a top-level testset has (the MPI seam's launches, 1800 s each
+# under their own watchdog; the CUDA arm's scripts, 900 s each) several times
+# over, for the three- to fourfold stretch a saturated NFS mount has put on a
+# healthy gate (docs/experiences.md, "A gate's wall time is not the suite's
+# time"). A worker is also stopped after six hours whatever it prints (a hang
+# that keeps printing; `legacy.jl`, the longest, takes under one). A stop is a
+# red verdict naming the testset it was in.
 const _PW_IDLE_LIMIT = something(_IDLE_LIMIT_ARG, 2 * 3600.0)
+const _PW_WALL_LIMIT = 6 * 3600.0
 
 # The parallel parent: every selected file as a worker, slowest first, each
 # with this process's flags (`Base.julia_cmd()` plus the two Pkg.test sets
@@ -225,13 +234,26 @@ function _pw_parent_run()
     # so a file's count of them orders it and its size breaks ties.
     order = sort(_SELECTED_FILES; rev=true,
                  by=f -> (count(u -> u.kind === :gated, units[f]), filesize(joinpath(_suite_dir(), f))))
+    # The settings `Base.julia_cmd()` does not carry, from this process's own
+    # options: what `Pkg.test` sets (the overwrite warnings, the threads) and
+    # what a caller's `julia_args` may (the GC threads, the heap hint, a
+    # project); the workers' facts are held equal to this process's below.
+    opts = Base.JLOptions()
     flags = String[]
-    Base.JLOptions().warn_overwrite == 1 && push!(flags, "--warn-overwrite=yes")
+    opts.warn_overwrite == 1 && push!(flags, "--warn-overwrite=yes")
     push!(flags, "--threads=$(Threads.nthreads(:default)),$(Threads.nthreads(:interactive))")
+    (opts.nmarkthreads > 0 || opts.nsweepthreads > 0) && push!(flags, "--gcthreads=$(opts.nmarkthreads),$(opts.nsweepthreads)")
+    opts.heap_size_hint > 0 && push!(flags, "--heap-size-hint=$(opts.heap_size_hint)")
+    opts.project == C_NULL || push!(flags, "--project=$(unsafe_string(opts.project))")
+    # Every file the workers read, by content, to hold them unchanged while the
+    # gate runs (a queued worker reads its file up to an hour after the start).
+    read_files = vcat(@__FILE__, joinpath(@__DIR__, "parallel_driver.jl"), joinpath(@__DIR__, "suite_structure.jl"),
+                      joinpath(_suite_dir(), "common.jl"), [joinpath(_suite_dir(), f) for f in _SELECTED_FILES])
+    content_at_start = Dict(f => hash(read(f)) for f in read_files)
     items = PWItem[]
     for (i, f) in enumerate(order)
         dir = joinpath(run_dir, string(lpad(i, 2, '0'), "_", f[1:end-3]))
-        args = ["worker=$(f)", "report=$(joinpath(dir, "report.tsv"))", "lane=$(_TEST_LANE)"]
+        args = ["worker=$(f)", "report=$(joinpath(dir, "report.tsv"))", "parent=$(getpid())", "lane=$(_TEST_LANE)"]
         _KEEP_GOING && push!(args, "keep_going=true")
         cmd = addenv(Cmd(`$(Base.julia_cmd()) $(flags) $(@__FILE__) $(args)`; dir=pwd()),
                      "TMPDIR" => joinpath(dir, "tmp"))
@@ -240,12 +262,13 @@ function _pw_parent_run()
     printstyled("\n=== PARALLEL GATE: $(length(items)) suite files, at most $(_PARALLEL) workers at a time, lane=$(_TEST_LANE) ===\n";
                 bold=true)
     println("  order (slowest first): ", join(order, ", "))
-    println("  a worker silent for ", _PW_IDLE_LIMIT, " s is stopped", _IDLE_LIMIT_ARG === nothing ? "" : " (idle_limit=)")
+    println("  a worker silent for ", _PW_IDLE_LIMIT, " s is stopped", _IDLE_LIMIT_ARG === nothing ? "" : " (idle_limit=)",
+            ", and one running for ", _PW_WALL_LIMIT, " s")
     _KEEP_GOING && printstyled("  keep_going=true: a DIAGNOSTIC run, each worker past its red testsets; it is never a gate\n";
                                color=:yellow, bold=true)
     println("  run directory: ", run_dir)
     t0 = time()
-    results = pw_run(items; slots=_PARALLEL, idle_limit=_PW_IDLE_LIMIT)
+    results = pw_run(items; slots=_PARALLEL, idle_limit=_PW_IDLE_LIMIT, max_wall=_PW_WALL_LIMIT)
     wall = time() - t0
     byname = Dict(r.item.name => r for r in results)
     # The logs, whole, in include order: the gate's log reads as a sequential
@@ -268,15 +291,22 @@ function _pw_parent_run()
                 lpad(o.errored, 9), lpad(o.broken, 8))
         isempty(o.red) || println("      failed in: ", o.red)
         isempty(o.open) || println("      ended inside: ", o.open)
+        r.stopped && println("      stopped by the driver: ", r.stop_reason)
+        r.leftover && println("      left processes in its process group, stopped")
     end
     expected = pw_expected_units(units)
     violations = pw_exactly_once(expected, results; lane_full=_lane_full(),
                                  totals=Dict(f => length(u) for (f, u) in units))
+    for f in read_files
+        hash(read(f)) == content_at_start[f] || push!(violations, "$(f) changed on disk while the gate ran")
+    end
     parent_facts = _octopus_facts()
     mismatches = Dict(r.item.name => pw_fact_mismatches(parent_facts, r) for r in results
                       if any(l -> l[1] == "worker", r.report))
     println("  testset units expected: ", length(expected), "; exactly-once violations: ", length(violations))
-    clean = all(r -> pw_verdict(r) === :ok, results) && isempty(violations) && all(isempty, values(mismatches))
+    tmpdirs = [pw_tmpdir(r) for r in results]
+    tmp_ok = all(r -> pw_tmpdir(r) == joinpath(r.item.dir, "tmp"), results) && allunique(tmpdirs) && !(tempdir() in tmpdirs)
+    clean = all(r -> pw_verdict(r) === :ok, results) && isempty(violations) && all(isempty, values(mismatches)) && tmp_ok
     if clean
         rm(run_dir; recursive=true, force=true)
         println("  every worker ok: run directory removed (the logs are above)")
@@ -291,6 +321,7 @@ end
 # parent none, its workers include them.
 if _WORKER_FILE !== nothing
     _PW_WORKER = pw_open_report(_WORKER_REPORT, _WORKER_FILE, _octopus_facts())
+    pw_worker_housekeeping(_WORKER_PARENT)
     _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING)
 elseif _PARALLEL !== nothing
     _PW = _pw_parent_run()
@@ -311,7 +342,7 @@ if _PARALLEL !== nothing
     for r in _PW.results
         @testset let file = r.item.name
             verdict = pw_verdict(r)
-            verdict === :ok || @info "PARALLEL GATE: a worker did not end cleanly" file verdict exitcode=r.exitcode termsignal=r.termsignal stopped_for_silence=r.stopped_idle failed_in=pw_outcomes(r).red ended_inside=pw_outcomes(r).open log=pw_log_path(r.item) run_dir=_PW.run_dir
+            verdict === :ok || @info "PARALLEL GATE: a worker did not end cleanly" file verdict exitcode=r.exitcode termsignal=r.termsignal stopped=r.stopped stop_reason=r.stop_reason left_processes=r.leftover failed_in=pw_outcomes(r).red ended_inside=pw_outcomes(r).open log=pw_log_path(r.item) run_dir=_PW.run_dir
             @test verdict === :ok
             if haskey(_PW.mismatches, file)
                 mism = _PW.mismatches[file]
@@ -346,6 +377,9 @@ end
 # A worker's last line: its file ran to the end and its image pin held. A
 # keep-going worker whose file had red testsets ends red all the same.
 if _WORKER_FILE !== nothing
+    for name in _LANE_SKIPPED                     # nested gates too: the parent's banner names them all
+        pw_write(_PW_WORKER.io, "lane-skip", _WORKER_FILE, name)
+    end
     pw_write(_PW_WORKER.io, "complete", _WORKER_FILE)
     close(_PW_WORKER.io)
     _PW_WORKER_COUNTS[2] > 0 && (println("KEEP GOING: ", _PW_WORKER_COUNTS[2], " red testset unit(s) in ", _WORKER_FILE); exit(1))
@@ -355,7 +389,7 @@ end
 # skipped check only stops counting when the skip is visible. Silence here
 # would be the F2 failure mode. A parallel parent names what its workers
 # skipped; a worker leaves the banners to its parent.
-_PARALLEL === nothing || append!(_LANE_SKIPPED, [l[5] for r in _PW.results for l in r.report if l[1] == "skip"])
+_PARALLEL === nothing || append!(_LANE_SKIPPED, [l[3] for r in _PW.results for l in r.report if l[1] == "lane-skip"])
 if !_lane_full() && _WORKER_FILE === nothing
     printstyled("\n=== $(uppercase(_TEST_LANE)) LANE: $(length(_LANE_SKIPPED)) heavyweight sections SKIPPED ===\n";
                 color=:yellow, bold=true)

@@ -872,26 +872,86 @@ end
 # section 6) on synthetic workers, in every run: its failure paths are the gate's
 # least-run code, and a gate that cannot report a dead worker silences every other
 # check. Real julia workers run three small suite files through the driver's own
-# include (one passes; one fails its second testset, so its third never runs; one
-# kills itself inside a testset); shell workers, which start at once, are stopped
-# for silence (one with a child process of its own, which must die with it, one
-# that ignores SIGTERM, which takes the SIGKILL) or exit 0 without a report. Then
-# the accounting on fabricated reports: each violation of the exactly-once rule
-# and of the settings rule is named, and a clean set names none.
+# include: one passes, its blocks holding the forms a wrapper could change (a block
+# assigning a global, defining a function and a const used after it, a `return`
+# inside a `let`, a lane-gated block that runs no testset; the 2026-12-05 review,
+# F1, F2, F9); one fails its second testset, so its third never runs; one kills
+# itself inside a testset; the failing one again with `keep_going`, and the
+# passing one again with every lane gate closed, as the fast lane runs it. Shell
+# workers, which start at once, are stopped for silence (one with a child process
+# of its own, which must die with it, one that ignores SIGTERM, which takes the
+# SIGKILL), stopped at the wall limit while printing (F7), exit 0 without a report,
+# or exit 0 leaving a child in their group, which the driver stops (F3). A worker
+# whose parent dies stops itself, after its housekeeping flushed what it printed
+# (F4, F6). Then the accounting on fabricated reports: each violation of the
+# exactly-once rule and of the settings rule is named, and a clean set names none.
 @testset "The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once" begin
     testdir = joinpath(pkgdir(Octopus), "test")
     mktempdir() do dir
         write(joinpath(dir, "worker.jl"), """
             include($(repr(joinpath(testdir, "suite_structure.jl"))))
             include($(repr(joinpath(testdir, "parallel_driver.jl"))))
-            _lane_gate(name) = true
+            _lane_gate(name) = get(ARGS, 3, "") != "fast"
             rep = pw_open_report(ARGS[2], basename(ARGS[1]), pw_process_facts())
             n, failed = pw_include(ARGS[1], rep; keep_going=get(ARGS, 3, "") == "keep_going")
             pw_write(rep.io, "complete", basename(ARGS[1]))
             failed > 0 && exit(1)
             """)
         suites = Dict(
-            "ok.jl" => "@testset \"ok one\" begin\n    @test true\n    @test_broken false\nend\nif _lane_gate(\"ok gated\")\n@testset \"ok gated\" begin\n    @test 1 == 1\nend\nend\n@testset \"ok loop \$i\" for i in 1:2\n    @test i > 0\nend\nconst OK_K = 2\nfor b in (:x, :y)\n    @testset \"ok block \$b\" begin\n        @test b in (:x, :y)\n        @test OK_K == 2\n    end\nend\n",
+            "ok.jl" => raw"""
+                @testset "ok one" begin
+                    @test true
+                    @test_broken false
+                end
+                if _lane_gate("ok gated")
+                @testset "ok gated" begin
+                    @test 1 == 1
+                end
+                end
+                @testset "ok loop $i" for i in 1:2
+                    @test i > 0
+                end
+                const OK_K = 2
+                for b in (:x, :y)
+                    @testset "ok block $b" begin
+                        @test b in (:x, :y)
+                        @test OK_K == 2
+                    end
+                end
+                ok_x = 1
+                if true
+                    ok_x = 2
+                    @testset "ok assigns a global" begin
+                        @test ok_x == 2
+                    end
+                end
+                @testset "ok reads the global after the block" begin
+                    @test ok_x == 2
+                end
+                if true
+                    ok_helper() = 7
+                    const OK_CONST = 3
+                    @testset "ok defines inside a block" begin
+                        @test ok_helper() == 7
+                    end
+                end
+                @testset "ok uses the block's definitions after it" begin
+                    @test ok_helper() == 7 && OK_CONST == 3
+                end
+                let
+                    @testset "ok inside a let" begin
+                        @test true
+                    end
+                    true && return
+                end
+                if _lane_gate("ok gated, nothing to run")
+                    for b in Symbol[]
+                        @testset "never $b" begin
+                            @test false
+                        end
+                    end
+                end
+                """,
             "fail.jl" => "@testset \"fail one\" begin\n    @test true\nend\n@testset \"fail two\" begin\n    @test 1 == 2\n    @test true\nend\n@testset \"fail three\" begin\n    @test true\nend\n",
             "crash.jl" => "@testset \"crash one\" begin\n    @test true\nend\n@testset \"crash two\" begin\n    ccall(:kill, Cint, (Cint, Cint), getpid(), 9)\n    sleep(60)\nend\n")
         for (f, text) in suites
@@ -902,57 +962,95 @@ end
                    joinpath(dir, name[1:end-3]))
         out = IOBuffer()
         rj = pw_run([julia_item("ok.jl"), julia_item("fail.jl"), julia_item("crash.jl"),
-                     julia_item("fail.jl", "fail_kg.jl", ["keep_going"])]; slots=4, idle_limit=600, poll=0.2,
-                    heartbeat=0, io=out)
+                     julia_item("fail.jl", "fail_kg.jl", ["keep_going"]), julia_item("ok.jl", "ok_fast.jl", ["fast"])];
+                    slots=5, idle_limit=600, poll=0.2, heartbeat=0, io=out)
         byname = Dict(r.item.name => r for r in rj)
         @test [pw_verdict(byname[f]) for f in ("ok.jl", "fail.jl", "crash.jl")] == [:ok, :failed, :crashed]
         @test byname["crash.jl"].termsignal == 9
-        # The outcome lines carry the counts the testsets produced: two plus one
-        # broken, one, and the loop's two; the red unit's TestSetException counts.
+        # The outcome lines carry the counts the testsets produced, each unit's
+        # summed over the testsets it ran, and the unit's kind; the blocks ran as
+        # `include` runs them (their global, function and const reached the units
+        # after them), the `let` with a `return` ended with its line, and the gate
+        # that opened on nothing is done, not skipped.
         lines(f, ev) = [l for l in byname[f].report if l[1] == ev]
         @test [l[5:9] for l in lines("ok.jl", "done")] ==
               [["ok one", "1", "0", "0", "1"], ["ok gated", "1", "0", "0", "0"], ["", "2", "0", "0", "0"],
-               ["", "4", "0", "0", "0"]]                      # the block's two testsets, summed
-        @test [l[4] for l in lines("ok.jl", "done")] == ["testset", "gated", "testset", "block"]
+               ["", "4", "0", "0", "0"], ["", "1", "0", "0", "0"], ["ok reads the global after the block", "1", "0", "0", "0"],
+               ["", "1", "0", "0", "0"], ["ok uses the block's definitions after it", "1", "0", "0", "0"],
+               ["", "1", "0", "0", "0"], ["ok gated, nothing to run", "0", "0", "0", "0"]]
+        @test [l[4] for l in lines("ok.jl", "done")] ==
+              ["testset", "gated", "testset", "block", "block", "testset", "block", "testset", "block", "gated"]
         @test [l[5:9] for l in lines("fail.jl", "fail")] == [["fail two", "1", "1", "0", "0"]]
         @test pw_outcomes(byname["crash.jl"]).open == "crash two"
         # Keep going: the same red file runs on to its third testset and still ends red.
         @test pw_verdict(byname["fail_kg.jl"]) === :failed
         @test [l[1] for l in byname["fail_kg.jl"].report if l[1] in ("done", "fail")] == ["done", "fail", "done"]
         @test pw_outcomes(byname["fail_kg.jl"]).red == "fail two"
-        @test lines("ok.jl", "file-complete") == [["file-complete", "ok.jl", "5"]]   # the const is counted, not bracketed
+        # The fast lane: each lane gate that answered false is its unit's `skip`.
+        @test pw_verdict(byname["ok_fast.jl"]) === :ok
+        @test [l[5] for l in byname["ok_fast.jl"].report if l[1] == "skip"] == ["ok gated", "ok gated, nothing to run"]
+        @test lines("ok.jl", "file-complete") == [["file-complete", "ok.jl", "12"]]   # the consts and the global counted, not bracketed
         # Exactly once over these three: the failed worker's third testset and the
         # crashed worker's second are the units that never reported.
         units = Dict(f => suite_units(suites[f]; filename=f) for f in keys(suites))
         expected = pw_expected_units(units)
-        @test length(expected) == 9
+        @test length(expected) == 15
         totals = Dict(f => length(u) for (f, u) in units)
         @test pw_exactly_once(expected, rj[1:3]; lane_full=true, totals=totals) ==
               ["not run: crash.jl unit 2 \"crash two\"", "not run: fail.jl unit 3 \"fail three\""]
-        # Silence: shell workers start at once, so a short limit cannot catch a slow
-        # start. The first leaves a child of its own; the second ignores SIGTERM.
+        # Silence, the wall limit, a missing report, a leftover child: shell workers
+        # start at once, so a short limit cannot catch a slow start.
         shell_item(name, script) = PWItem(name, Cmd(`sh -c $(script)`; dir=dir), joinpath(dir, name))
         child_pid_file = joinpath(dir, "child.pid")
+        orphan_pid_file = joinpath(dir, "orphan.pid")
         report_line = "printf 'worker\\t%s\\t1\\nstart\\t%s\\t1\\ttestset\\tsilent\\n'"
         rs = pw_run([shell_item("hang.jl", "$(report_line) hang.jl hang.jl > hang.jl/report.tsv; sleep 3600 & echo \$! > $(child_pid_file); wait"),
                      shell_item("stubborn.jl", "trap '' TERM; $(report_line) stubborn.jl stubborn.jl > stubborn.jl/report.tsv; while :; do sleep 1; done"),
-                     shell_item("missing.jl", "exit 0")];
-                    slots=3, idle_limit=2, poll=0.2, grace=2, heartbeat=0, io=out)
+                     shell_item("chatty.jl", "$(report_line) chatty.jl chatty.jl > chatty.jl/report.tsv; while :; do echo still printing; sleep 0.2; done"),
+                     shell_item("missing.jl", "exit 0"),
+                     shell_item("orphan.jl", "sleep 300 & echo \$! > $(orphan_pid_file); exit 0")];
+                    slots=5, idle_limit=2, max_wall=6, poll=0.2, grace=2, heartbeat=0, io=out)
         bys = Dict(r.item.name => r for r in rs)
-        @test [pw_verdict(bys[f]) for f in ("hang.jl", "stubborn.jl", "missing.jl")] == [:hung, :hung, :missing]
-        @test bys["hang.jl"].stopped_idle && bys["hang.jl"].idle_at_stop >= 2
+        @test [pw_verdict(bys[f]) for f in ("hang.jl", "stubborn.jl", "chatty.jl", "missing.jl", "orphan.jl")] ==
+              [:hung, :hung, :hung, :missing, :missing]
+        @test bys["hang.jl"].stopped && bys["hang.jl"].stop_reason == "silence" && bys["hang.jl"].idle_at_stop >= 2
+        @test bys["chatty.jl"].stop_reason == "wall"              # it printed all along, so silence never caught it
         @test bys["stubborn.jl"].termsignal == 9                 # TERM ignored: the KILL after the grace
         @test pw_outcomes(bys["hang.jl"]).open == "silent"
-        # The group stop took the shell's child too (Linux: a gone or zombie /proc entry).
-        child = parse(Int, strip(read(child_pid_file, String)))
-        child_gone() = !isdir("/proc/$(child)") || occursin(r"\) Z ", try read("/proc/$(child)/stat", String) catch; ") Z " end)
-        @test timedwait(child_gone, 10.0; pollint=0.1) === :ok
+        @test bys["orphan.jl"].leftover && !bys["missing.jl"].leftover
+        # The stops took the children too (Linux: a gone or zombie /proc entry).
+        gone(pid) = !isdir("/proc/$(pid)") || occursin(r"\) Z ", try read("/proc/$(pid)/stat", String) catch; ") Z " end)
+        for f in (child_pid_file, orphan_pid_file)
+            pid = parse(Int, strip(read(f, String)))
+            @test timedwait(() -> gone(pid), 10.0; pollint=0.1) === :ok
+        end
         @test isempty(bys["missing.jl"].report)
         log_text = String(take!(out))
-        @test occursin("hang.jl made no progress", log_text) && occursin("stubborn.jl made no progress", log_text)
+        @test occursin("hang.jl made no progress", log_text) && occursin("chatty.jl ran past the wall limit", log_text)
+        @test occursin("orphan.jl left processes in its process group", log_text)
+        # A worker whose parent dies stops its own group; before that, its
+        # housekeeping flushed what it printed into its (block-buffered) log.
+        hk = joinpath(dir, "hk.jl")
+        write(hk, """
+            include($(repr(joinpath(testdir, "suite_structure.jl"))))
+            include($(repr(joinpath(testdir, "parallel_driver.jl"))))
+            pw_worker_housekeeping(parse(Int, ARGS[1]); interval=0.5)
+            println("HK alive")
+            sleep(300)
+            """)
+        hk_log, hk_pid = joinpath(dir, "hk.log"), joinpath(dir, "hk.pid")
+        jl = join(Base.shell_escape.(vcat(Base.julia_cmd().exec, "--startup-file=no", hk)), ' ')
+        shp = run(Cmd(`sh -c $("$(jl) \$\$ > $(hk_log) 2>&1 & echo \$! > $(hk_pid); sleep 300")`; detach=true); wait=false)
+        shpid = getpid(shp)
+        @test timedwait(() -> isfile(hk_log) && occursin("HK alive", read(hk_log, String)), 120.0; pollint=0.2) === :ok
+        hpid = parse(Int, strip(read(hk_pid, String)))
+        @test !gone(hpid)                                       # the line came by the flush, not at exit
+        kill(shp)                                               # its parent dies without stopping it
+        @test timedwait(() -> gone(hpid), 30.0; pollint=0.2) === :ok
+        _pw_group_alive(shpid) && ccall(:kill, Cint, (Cint, Cint), -shpid, 9)   # nothing left behind
         # Fabricated reports: each violation named, a clean set none.
         item(f) = PWItem(f, `true`, dir)
-        res(f, ls...) = PWResult(item(f), 1, 0.0, 1.0, 0, 0, false, 0.0, "", [collect(String, l) for l in ls])
+        res(f, ls...) = PWResult(item(f), 1, 0.0, 1.0, 0, 0, false, "", 0.0, false, "", [collect(String, l) for l in ls])
         exp2 = [(file="a.jl", k=1, kind="testset", title="A"), (file="a.jl", k=3, kind="gated", title="G"),
                 (file="b.jl", k=2, kind="testset", title="B")]
         clean = [res("a.jl", ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
@@ -962,6 +1060,9 @@ end
         short = [res("a.jl", clean[1].report..., ["file-complete", "a.jl", "2"]), clean[2]]
         @test pw_exactly_once(exp2, short; lane_full=true, totals=Dict("a.jl" => 3, "b.jl" => 2)) ==
               ["a.jl: the file ended after 2 top-level expressions, the parser counts 3"]
+        nofc = [res("a.jl", clean[1].report..., ["complete", "a.jl"]), clean[2]]
+        @test pw_exactly_once(exp2, nofc; lane_full=true, totals=Dict("a.jl" => 3, "b.jl" => 2)) ==
+              ["a.jl: the worker completed without a file-complete line"]
         skipped = [res("a.jl", ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
                                ("skip", "a.jl", "3", "gated", "G", "0", "0", "0", "0", "0.0")), clean[2]]
         @test pw_exactly_once(exp2, skipped; lane_full=false) == String[]
@@ -976,6 +1077,7 @@ end
                      "reported by the worker of b.jl, not of a.jl: a.jl unit 3 \"G\"",
                      "reported under the title \"B2\": b.jl unit 2 \"B\"",
                      "reported but not expected: a.jl unit 9 \"X\", by a.jl"])
+        @test pw_outcomes(res("a.jl", ("start", "a.jl", "5", "block", ""))).open == "unit 5 (block)"   # an untitled unit is named
         facts = ["VERSION" => "1", "threads" => "4,1"]
         @test pw_fact_mismatches(facts, res("a.jl", ("worker", "a.jl", "7"), ("fact", "VERSION", "1"), ("fact", "threads", "4,1"))) == String[]
         @test pw_fact_mismatches(facts, res("a.jl", ("worker", "a.jl", "7"), ("fact", "VERSION", "1"), ("fact", "threads", "4,0"))) ==
