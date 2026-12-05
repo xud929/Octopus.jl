@@ -95,12 +95,15 @@ submodules. Every directory under `src/` has a bullet below; the suite checks.
 - `src/examples/`: the `Example` objects and the examples catalogue.
 - `ext/`: package extensions for the `[weakdeps]`, the one sanctioned
   boundary outside the module; core keeps a serial passthrough.
-- `test/runtests.jl`: the suite's driver (the lanes, `only=`, the layout
-  tripwire, the include list); `test/suite/`: the suite's files, `core.jl`
+- `test/runtests.jl`: the suite's driver (the lanes, `only=`,
+  `parallel=`, the layout tripwire, the include list);
+  `test/parallel_driver.jl` runs suite files as worker processes and
+  accounts for them; `test/suite/`: the suite's files, `core.jl`
   the structural sweeps every run executes, one file per area, `common.jl`
   the helpers two files share; `test/suite_structure.jl` the one parser of a
   suite file; `test/move_testsets.jl` moves blocks between files;
-  `test/run_extracted_testsets.jl` runs one block. `test/examples/`:
+  `test/run_extracted_testsets.jl` runs one block; `test/compare_gate_logs.jl`
+  holds two gate logs equal testset by testset. `test/examples/`:
   developer harnesses. `examples/`: clean precedents. `validation/`:
   numerical checks and their `README.md`. `profiling/`: opt-in benchmark
   drivers. `result/`: git-ignored run output, never evidence.
@@ -158,15 +161,21 @@ julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["lane=fast"], j
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=<file>"], julia_args=["--threads=4"])'
 # full gate at CI settings: the finish line for every class but one
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
+# the same full gate, each suite file a worker process, four at a time (opt-in until stage 2)
+julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])'
 ```
 
 The full gate is the finish line for every class below except the first,
 whose membership is read from `git diff --name-only`, never claimed. The
 fast lane skips heavyweight sections loudly and earns no authority
 elsewhere; an `only=` run names the suite files it did not run and earns
-none either. CI has no GPU, so green CI covers CPU testsets only. Targeted
-checks run before the gate, never instead of it. Receipts:
-`docs/design/testing_lanes.md`, section 3.
+none either. The parallel form is the full gate when its accounting testset
+is green: the same testsets under the same settings, each exactly once,
+shown equivalent to the sequential form on one tree
+(`docs/design/testing_lanes.md`, section 6); `keep_going=true` makes it a
+diagnostic, never a gate; CI runs the sequential form. CI has no GPU, so
+green CI covers CPU testsets only. Targeted checks run before the gate, never
+instead of it. Receipts: `docs/design/testing_lanes.md`, section 3.
 
 | Change class | Targeted checks | Gate |
 |---|---|---|

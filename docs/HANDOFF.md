@@ -1,8 +1,8 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-05 by the session that recorded the owner's
-decisions ([record](history/owner_decisions_2026_12_05.md)). Rules:
-[`guides/session_handoff.md`](guides/session_handoff.md).
+**Status: approved** (2026-12-05, as written; the answers are in section 8). Written 2026-12-05
+by the session that recorded the owner's decisions ([record](history/owner_decisions_2026_12_05.md)).
+Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
 
@@ -113,5 +113,24 @@ push" unchanged) and decision 22 (the order). Questions for the owner at approva
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and
-the answers to section 6.)*
+**Approved as written** by the owner on 2026-12-05, with the setup of section 4: the session
+coordinates, one helper agent at high effort does the two peels, an independent reviewer at xhigh
+reads the driver's failure handling at the end. The answers to section 6:
+
+1. **Opt-in until stage 2.** The parallel gate is `test_args=["parallel=N"]`; `Pkg.test()` stays
+   sequential by default, and the default flips in stage 2. AGENTS.md's matrix gains the parallel
+   command beside the sequential one; its exact text goes to the owner before it lands.
+2. **Four workers** (the rest of `legacy.jl`, the MPI area, the examples, the CUDA arm), with the
+   MPI seam's six launches and the example scripts side by side inside their workers. Asked with
+   the session's note that, by the record's section 5.1, what stays in `legacy.jl` after the two
+   peels is about 45 minutes of testset time, so that worker bounds stage 1's wall clock whatever
+   the layout, and the side-by-side launches pay off mainly in stage 2.
+3. **The push:** `f55c385` rides with stage 1's push, after that batch's full gate, on the owner's
+   word.
+
+Verified at the session's start (2026-12-05): every claim of section 1 held; `git ls-remote`
+showed `origin`'s `main` at `47a3d71`; the GPU was idle and the 21 testsets of the two areas were
+each in `legacy.jl` once. Noted for the next handoff: the running-jobs check
+`pgrep -af 'Pkg.test|runtests.jl|mpiexec'` matches the shell that runs it when a tool wraps the
+command in `zsh -c`, so it never prints nothing; write the pattern so it cannot match itself
+(`'[P]kg.test|[r]untests.jl|[m]piexec'`).

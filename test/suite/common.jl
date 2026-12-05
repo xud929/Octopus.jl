@@ -18,7 +18,7 @@
 # single-file suite as it stood on 2026-11-27, in its original order,
 # regrouped into area files one peel at a time. The driver's tripwire holds
 # this list equal to the directory's contents.
-const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl", "reference_preparation.jl"]
+const _SUITE_FILES = ["core.jl", "legacy.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl", "reference_preparation.jl", "mpi.jl", "examples_validation.jl", "cuda_validation.jl"]
 _suite_dir() = joinpath(pkgdir(Octopus), "test", "suite")
 # Every file of the suite by its package path -- the driver, this file, then
 # `_SUITE_FILES` in order -- and the suite's text as one vector of lines: what
@@ -61,6 +61,12 @@ _suite_text() = join(_suite_lines(), "\n")
 # red run's summary says nothing about them: fix the first failure and rerun
 # before drawing any physics conclusion from what did pass.
 const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
+
+# How many script subprocesses a testset runs at once (the CUDA arm's
+# scripts, the example scripts): a few on a node with cores to spare, one at a
+# time on a small machine (CI's four cores), so the wall falls towards the
+# sum of the scripts' own times over the count with no verdict changing.
+_subprocess_slots() = clamp(Sys.CPU_THREADS ÷ (4 * Threads.nthreads()), 1, 4)
 
 # Two `ReferenceParticle`s describing one physical reference whatever key each
 # was typed with (API migration ruling 17, design D4-14): TEST SUPPORT ONLY, no

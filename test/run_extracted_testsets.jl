@@ -44,6 +44,7 @@ const _HAS_CUDA = Octopus._HAS_CUDA
 _lane_full() = true
 _lane_gate(name::AbstractString) = true
 include(joinpath(@__DIR__, "suite_structure.jl"))
+include(joinpath(@__DIR__, "parallel_driver.jl"))      # the driver core.jl's self-test drives, as the driver includes it
 include(joinpath(@__DIR__, "suite", "common.jl"))      # _SUITE_FILES, CUDA_TESTS_ACTIVE, the shared helpers
 let prelude = get(ENV, "OCTOPUS_EXTRACT_PRELUDE", "")
     isempty(prelude) || (println("=== prelude: ", prelude, " ==="); Base.include(Main, prelude))

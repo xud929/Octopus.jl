@@ -61,6 +61,12 @@ julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["lane=fast"], j
 # markdown-only (AGENTS.md matrix)
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
 
+# the same full gate, each suite file a worker process, four at a time
+# (opt-in until the parallel gate's stage 2; the full gate when its accounting
+# testset is green, AGENTS.md); add "keep_going=true" for a diagnostic that
+# names every red testset of every file in one run, never a gate
+julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])'
+
 # backend consistency: after changing generic, fused, stochastic or CUDA
 # tracking, or an element implementation the contract covers
 julia --project=. validation/tracking_backend_consistency.jl
@@ -127,6 +133,19 @@ classes, each paid for by a recorded incident, are the matrix in
 `../design/testing_lanes.md`, section 3; `AGENTS.md` carries the compact
 form.
 
+The parallel form (`parallel=4`, since 2026-12-05) runs the same suite files
+as worker processes, slowest first, each with the test process's flags,
+threads and load path and a `TMPDIR` of its own, and ends with an accounting
+testset: every worker ended cleanly under the parent's settings, and every
+testset unit ran exactly once (`../design/testing_lanes.md`, section 6). It
+prints each worker's log whole, in include order, then one summary row per
+worker; a red worker is named with its verdict (failed, crashed, hung,
+missing) and the testset it was in, and the run directory is kept for
+diagnosis. A worker runs its file without `core.jl` in front of it, so a
+testset that leaned on what an earlier file left in the process fails there
+first: run `keep_going=true` to see every such testset of a file in one
+pass, then fix each so it asks for what it needs.
+
 When a full gate dies with `received signal: 11` and no Julia stack trace,
 do three things before concluding anything (F-244, 2026-10-19: four such
 deaths in twelve runs at one testset, none in the last six): re-run the arm once; run it under
@@ -144,7 +163,9 @@ probe replaced the test process's package image, and libunwind walked the old
 image at the new build's offset (`../history/ci_segfault_root_cause_2026_11_28.md`;
 the driver's last testset now pins every mapped image in place, and CI posts a
 crashed run's core as annotations through `.github/ci_core_report.sh`).
-Never run two suites at once on one machine, in any two worktrees: a gate, a
+Never run two suites at once on one machine, in any two worktrees (a
+parallel gate is one suite: its workers are its own, each with a `TMPDIR`
+of its own, and two parallel gates are two suites): a gate, a
 launcher child and a rank scan get the depot to themselves
 (`../experiences.md`, "Nothing that recompiles may run while a gate or a
 launcher does"). Until the 2026-10-19 fix batch the MPI seam child also wrote

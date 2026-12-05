@@ -16,7 +16,7 @@ the GPU machine's gate runs it: three committed scripts died on the 2026-08-18
 retirement of a constructor and nothing executing noticed for two months
 (comprehensive audit 2026-10-18, A-4, F-200, F-236). Since 2026-10-20 the full
 lane's last testset, "CUDA-requiring validation scripts run in the gate's CUDA
-arm" (the suite, `test/suite/legacy.jl`), runs every CUDA-capable script of `validation/` and
+arm" (the suite, `test/suite/cuda_validation.jl` since 2026-12-05), runs every CUDA-capable script of `validation/` and
 `profiling/` in a subprocess at a reduced size when the test process has a
 device, and records a visible skip naming them when it has none (CI). The
 subprocess loads Octopus as a package (`-L` with `using Octopus`, so each

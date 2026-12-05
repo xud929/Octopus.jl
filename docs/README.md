@@ -101,9 +101,11 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   is the `_lane_gate` call sites in `test/suite/`, 17 titles at
   2026-10-22), the loud-skip accounting rules, the
   decision matrix for change classes where only the full gate (CUDA active)
-  counts, and since 2026-11-27 the suite's files under `test/suite/` with the
-  `only=<file>` selection and its layout tripwire. The fast lane and an
-  `only=` run are checkpoints, never a finish line.
+  counts, since 2026-11-27 the suite's files under `test/suite/` with the
+  `only=<file>` selection and its layout tripwire, and since 2026-12-05 the
+  parallel gate (`parallel=4`: every suite file a worker process, accounted
+  for exactly once; the full gate when its accounting is green). The fast
+  lane and an `only=` run are checkpoints, never a finish line.
 - [`multi_process_policy.md`](design/multi_process_policy.md) — the
   multi-process execution policy: why the resolved state is a slot on the CPU
   policy rather than a wrapper around it, why resolution is pure while
@@ -929,6 +931,15 @@ and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`parallel_gate_stage1_2026_12_05.md`](history/parallel_gate_stage1_2026_12_05.md) —
+  the parallel gate's stage 1: the `mpi` and `examples_validation` areas
+  peeled (the CUDA arm a file of its own), the driver (`parallel=`, every
+  suite file a worker with the test process's settings and a `TMPDIR` of its
+  own, the accounting: verdicts, settings, exactly once), its self-test and
+  the eight injected defects that turn it red, the gate-level run with a
+  failing, a crashed, a hung and a missing worker, the MPI launches and the
+  example scripts side by side, the two order dependencies running a file
+  alone found, the log comparator, and the gates on one tree.
 - [`owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md) —
   the owner's decisions of 2026-12-04/05 on every `todo.md` item that waited
   on the owner, the four questions the owner raised (`green_cache`, the noise

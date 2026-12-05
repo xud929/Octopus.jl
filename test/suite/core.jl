@@ -867,3 +867,131 @@ end
         @test !isempty(Octopus.description(T))
     end
 end
+
+# The parallel gate's driver (test/parallel_driver.jl; docs/design/testing_lanes.md,
+# section 6) on synthetic workers, in every run: its failure paths are the gate's
+# least-run code, and a gate that cannot report a dead worker silences every other
+# check. Real julia workers run three small suite files through the driver's own
+# include (one passes; one fails its second testset, so its third never runs; one
+# kills itself inside a testset); shell workers, which start at once, are stopped
+# for silence (one with a child process of its own, which must die with it, one
+# that ignores SIGTERM, which takes the SIGKILL) or exit 0 without a report. Then
+# the accounting on fabricated reports: each violation of the exactly-once rule
+# and of the settings rule is named, and a clean set names none.
+@testset "The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once" begin
+    testdir = joinpath(pkgdir(Octopus), "test")
+    mktempdir() do dir
+        write(joinpath(dir, "worker.jl"), """
+            include($(repr(joinpath(testdir, "suite_structure.jl"))))
+            include($(repr(joinpath(testdir, "parallel_driver.jl"))))
+            _lane_gate(name) = true
+            rep = pw_open_report(ARGS[2], basename(ARGS[1]), pw_process_facts())
+            n, failed = pw_include(ARGS[1], rep; keep_going=get(ARGS, 3, "") == "keep_going")
+            pw_write(rep.io, "complete", basename(ARGS[1]))
+            failed > 0 && exit(1)
+            """)
+        suites = Dict(
+            "ok.jl" => "@testset \"ok one\" begin\n    @test true\n    @test_broken false\nend\nif _lane_gate(\"ok gated\")\n@testset \"ok gated\" begin\n    @test 1 == 1\nend\nend\n@testset \"ok loop \$i\" for i in 1:2\n    @test i > 0\nend\nconst OK_K = 2\nfor b in (:x, :y)\n    @testset \"ok block \$b\" begin\n        @test b in (:x, :y)\n        @test OK_K == 2\n    end\nend\n",
+            "fail.jl" => "@testset \"fail one\" begin\n    @test true\nend\n@testset \"fail two\" begin\n    @test 1 == 2\n    @test true\nend\n@testset \"fail three\" begin\n    @test true\nend\n",
+            "crash.jl" => "@testset \"crash one\" begin\n    @test true\nend\n@testset \"crash two\" begin\n    ccall(:kill, Cint, (Cint, Cint), getpid(), 9)\n    sleep(60)\nend\n")
+        for (f, text) in suites
+            write(joinpath(dir, f), text)
+        end
+        julia_item(f, name=f, extra=String[]) =
+            PWItem(name, Cmd(`$(Base.julia_cmd()) --startup-file=no $(joinpath(dir, "worker.jl")) $(joinpath(dir, f)) $(joinpath(dir, name[1:end-3], "report.tsv")) $(extra)`; dir=dir),
+                   joinpath(dir, name[1:end-3]))
+        out = IOBuffer()
+        rj = pw_run([julia_item("ok.jl"), julia_item("fail.jl"), julia_item("crash.jl"),
+                     julia_item("fail.jl", "fail_kg.jl", ["keep_going"])]; slots=4, idle_limit=600, poll=0.2,
+                    heartbeat=0, io=out)
+        byname = Dict(r.item.name => r for r in rj)
+        @test [pw_verdict(byname[f]) for f in ("ok.jl", "fail.jl", "crash.jl")] == [:ok, :failed, :crashed]
+        @test byname["crash.jl"].termsignal == 9
+        # The outcome lines carry the counts the testsets produced: two plus one
+        # broken, one, and the loop's two; the red unit's TestSetException counts.
+        lines(f, ev) = [l for l in byname[f].report if l[1] == ev]
+        @test [l[5:9] for l in lines("ok.jl", "done")] ==
+              [["ok one", "1", "0", "0", "1"], ["ok gated", "1", "0", "0", "0"], ["", "2", "0", "0", "0"],
+               ["", "4", "0", "0", "0"]]                      # the block's two testsets, summed
+        @test [l[4] for l in lines("ok.jl", "done")] == ["testset", "gated", "testset", "block"]
+        @test [l[5:9] for l in lines("fail.jl", "fail")] == [["fail two", "1", "1", "0", "0"]]
+        @test pw_outcomes(byname["crash.jl"]).open == "crash two"
+        # Keep going: the same red file runs on to its third testset and still ends red.
+        @test pw_verdict(byname["fail_kg.jl"]) === :failed
+        @test [l[1] for l in byname["fail_kg.jl"].report if l[1] in ("done", "fail")] == ["done", "fail", "done"]
+        @test pw_outcomes(byname["fail_kg.jl"]).red == "fail two"
+        @test lines("ok.jl", "file-complete") == [["file-complete", "ok.jl", "5"]]   # the const is counted, not bracketed
+        # Exactly once over these three: the failed worker's third testset and the
+        # crashed worker's second are the units that never reported.
+        units = Dict(f => suite_units(suites[f]; filename=f) for f in keys(suites))
+        expected = pw_expected_units(units)
+        @test length(expected) == 9
+        totals = Dict(f => length(u) for (f, u) in units)
+        @test pw_exactly_once(expected, rj[1:3]; lane_full=true, totals=totals) ==
+              ["not run: crash.jl unit 2 \"crash two\"", "not run: fail.jl unit 3 \"fail three\""]
+        # Silence: shell workers start at once, so a short limit cannot catch a slow
+        # start. The first leaves a child of its own; the second ignores SIGTERM.
+        shell_item(name, script) = PWItem(name, Cmd(`sh -c $(script)`; dir=dir), joinpath(dir, name))
+        child_pid_file = joinpath(dir, "child.pid")
+        report_line = "printf 'worker\\t%s\\t1\\nstart\\t%s\\t1\\ttestset\\tsilent\\n'"
+        rs = pw_run([shell_item("hang.jl", "$(report_line) hang.jl hang.jl > hang.jl/report.tsv; sleep 3600 & echo \$! > $(child_pid_file); wait"),
+                     shell_item("stubborn.jl", "trap '' TERM; $(report_line) stubborn.jl stubborn.jl > stubborn.jl/report.tsv; while :; do sleep 1; done"),
+                     shell_item("missing.jl", "exit 0")];
+                    slots=3, idle_limit=2, poll=0.2, grace=2, heartbeat=0, io=out)
+        bys = Dict(r.item.name => r for r in rs)
+        @test [pw_verdict(bys[f]) for f in ("hang.jl", "stubborn.jl", "missing.jl")] == [:hung, :hung, :missing]
+        @test bys["hang.jl"].stopped_idle && bys["hang.jl"].idle_at_stop >= 2
+        @test bys["stubborn.jl"].termsignal == 9                 # TERM ignored: the KILL after the grace
+        @test pw_outcomes(bys["hang.jl"]).open == "silent"
+        # The group stop took the shell's child too (Linux: a gone or zombie /proc entry).
+        child = parse(Int, strip(read(child_pid_file, String)))
+        child_gone() = !isdir("/proc/$(child)") || occursin(r"\) Z ", try read("/proc/$(child)/stat", String) catch; ") Z " end)
+        @test timedwait(child_gone, 10.0; pollint=0.1) === :ok
+        @test isempty(bys["missing.jl"].report)
+        log_text = String(take!(out))
+        @test occursin("hang.jl made no progress", log_text) && occursin("stubborn.jl made no progress", log_text)
+        # Fabricated reports: each violation named, a clean set none.
+        item(f) = PWItem(f, `true`, dir)
+        res(f, ls...) = PWResult(item(f), 1, 0.0, 1.0, 0, 0, false, 0.0, "", [collect(String, l) for l in ls])
+        exp2 = [(file="a.jl", k=1, kind="testset", title="A"), (file="a.jl", k=3, kind="gated", title="G"),
+                (file="b.jl", k=2, kind="testset", title="B")]
+        clean = [res("a.jl", ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
+                             ("done", "a.jl", "3", "gated", "G", "1", "0", "0", "0", "0.1")),
+                 res("b.jl", ("done", "b.jl", "2", "testset", "B", "1", "0", "0", "0", "0.1"))]
+        @test pw_exactly_once(exp2, clean; lane_full=true) == String[]
+        short = [res("a.jl", clean[1].report..., ["file-complete", "a.jl", "2"]), clean[2]]
+        @test pw_exactly_once(exp2, short; lane_full=true, totals=Dict("a.jl" => 3, "b.jl" => 2)) ==
+              ["a.jl: the file ended after 2 top-level expressions, the parser counts 3"]
+        skipped = [res("a.jl", ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
+                               ("skip", "a.jl", "3", "gated", "G", "0", "0", "0", "0", "0.0")), clean[2]]
+        @test pw_exactly_once(exp2, skipped; lane_full=false) == String[]
+        @test pw_exactly_once(exp2, skipped; lane_full=true) == ["skipped in the full lane: a.jl unit 3 \"G\""]
+        bad = [res("a.jl", ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
+                           ("done", "a.jl", "1", "testset", "A", "1", "0", "0", "0", "0.1"),
+                           ("done", "a.jl", "9", "testset", "X", "1", "0", "0", "0", "0.1")),
+               res("b.jl", ("done", "a.jl", "3", "gated", "G", "1", "0", "0", "0", "0.1"),
+                           ("done", "b.jl", "2", "testset", "B2", "1", "0", "0", "0", "0.1"))]
+        @test pw_exactly_once(exp2, bad; lane_full=true) ==
+              sort!(["reported 2 times: a.jl unit 1 \"A\", by a.jl, a.jl",
+                     "reported by the worker of b.jl, not of a.jl: a.jl unit 3 \"G\"",
+                     "reported under the title \"B2\": b.jl unit 2 \"B\"",
+                     "reported but not expected: a.jl unit 9 \"X\", by a.jl"])
+        facts = ["VERSION" => "1", "threads" => "4,1"]
+        @test pw_fact_mismatches(facts, res("a.jl", ("worker", "a.jl", "7"), ("fact", "VERSION", "1"), ("fact", "threads", "4,1"))) == String[]
+        @test pw_fact_mismatches(facts, res("a.jl", ("worker", "a.jl", "7"), ("fact", "VERSION", "1"), ("fact", "threads", "4,0"))) ==
+              ["threads: parent \"4,1\", worker \"4,0\""]
+        @test pw_fact_mismatches(facts, res("a.jl", ("worker", "a.jl", "7"), ("fact", "VERSION", "1"))) ==
+              ["threads: parent \"4,1\", worker (none)"]
+        # The report's fields survive any text, and a torn last line is counted, not dropped.
+        path = joinpath(dir, "escape.tsv")
+        title = "tab\there, newline\nhere, back\\slash, \"quoted\", unicode β"
+        open(path, "w") do io
+            pw_write(io, "start", "e.jl", 1, :testset, title)
+            write(io, "done\te.jl\t1\ttestset\tbroken\\")
+        end
+        back = pw_read_report(path)
+        @test back[1] == ["start", "e.jl", "1", "testset", title]
+        @test length(back) == 2 && back[end][1] == "torn"
+        @test_throws ErrorException pw_write(IOBuffer(), "no-such-event")
+    end
+end

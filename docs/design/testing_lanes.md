@@ -1,12 +1,14 @@
 # Test Lanes: the Fast Checkpoint and the Full Gate
 
 > **Status: implemented (2026-08-13); the suite split into files with
-> `only=<file>` selection on 2026-11-27.** Mechanism in `test/runtests.jl`
-> (the driver: the lane preamble, `only=`, the layout tripwire, the
-> accounting banners) and the `_lane_gate` guards inside the files of
-> `test/suite/`. This note records the measurements that shaped the lanes,
-> the decision matrix for when the full gate is mandatory, the rules that
-> keep a partial run honest, and (section 5) the split's state.
+> `only=<file>` selection on 2026-11-27; the parallel gate's stage 1 on
+> 2026-12-05 (section 6).** Mechanism in `test/runtests.jl` (the driver: the
+> lane preamble, `only=`, `parallel=`, the layout tripwire, the accounting
+> banners), `test/parallel_driver.jl` (the workers and their accounting) and
+> the `_lane_gate` guards inside the files of `test/suite/`. This note
+> records the measurements that shaped the lanes, the decision matrix for
+> when the full gate is mandatory, the rules that keep a partial run honest,
+> (section 5) the split's state, and (section 6) the parallel gate.
 
 ## 1. What exists
 
@@ -37,6 +39,12 @@
   the parser they are read through (`test/suite_structure.jl`), the mover
   (`test/move_testsets.jl`) and the measurements are in
   [`../history/suite_split_2026_11_27.md`](../history/suite_split_2026_11_27.md).
+
+- **`parallel=<N>`** (`Pkg.test(test_args=["parallel=4"])`, since
+  2026-12-05): the selected files (every one, or `core.jl` plus an `only=`
+  selection) as worker processes, at most N at a time, each exactly once,
+  accounted for by the parent; with `lane=full` it is the full gate
+  (`AGENTS.md`, owner decision 2026-12-05). Section 6.
 
 An unknown lane name, an unknown file name or any other argument is an
 **error**, never a silent fall-through to full: a typo must not produce a
@@ -72,8 +80,9 @@ can check: when a new testset lands, the question "does it belong behind a
 gate?" is part of its review, and this note's numbers are the precedent.
 
 Added 2026-10-20 (fix batch 2 of the 2026-10-18 comprehensive audit), the
-last section of the file: "CUDA-requiring validation scripts run in the gate's
-CUDA arm". It runs every CUDA-capable script of `validation/` and `profiling/`
+last section of the file (a file of its own, `test/suite/cuda_validation.jl`,
+since 2026-12-05, still the last the sequential suite includes): "CUDA-requiring
+validation scripts run in the gate's CUDA arm". It runs every CUDA-capable script of `validation/` and `profiling/`
 in a subprocess at the reduced size its own `GATE-CUDA-ARM:` header line
 declares, asserting exit 0 and the script's verdict token, when the test
 process has a device; on a CPU-only process (CI) it prints the scripts it did
@@ -154,8 +163,10 @@ script, the CUDA validation arm) holding 44 of them.
   (`artifact_observers.jl`, 23 testsets with their 12 fixtures) are peeled,
   and a new area lands as its own file from the start
   (`strong_beam_scales.jl`, the derived-scale campaign of 2026-11-27);
-  `legacy.jl` holds the other 451 testsets and 17 lane-gated blocks in the
-  single file's order. Each further peel moves one area by title through
+  `legacy.jl` held the other 451 testsets and 17 lane-gated blocks in the
+  single file's order, and since the parallel gate's stage 1 (2026-12-05:
+  `mpi.jl`, `examples_validation.jl`, `cuda_validation.jl` peeled) holds 434
+  and 13. Each further peel moves one area by title through
   `test/move_testsets.jl`, with its helpers, under the layout tripwire, as
   its own gated push; the open row of `../todo.md` lists the areas with the
   weights a keyword pass over the gate log gave them. Hidden order
@@ -165,3 +176,78 @@ script, the CUDA validation arm) holding 44 of them.
 - **Not built, still:** running the three subprocess-bound sections beside
   the in-process suite, the one lever left on the gate's own length. The
   split shortens every checkpoint before the gate and nothing after it.
+  (Built 2026-12-05 as the parallel gate, section 6.)
+
+## 6. The parallel gate: stage 1 (2026-12-05)
+
+Owner decision 2 of [`../history/owner_decisions_2026_12_05.md`](../history/owner_decisions_2026_12_05.md):
+the same checks, side by side, in two stages. Stage 1 landed on 2026-12-05; the record with
+its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history/parallel_gate_stage1_2026_12_05.md).
+
+- **How it runs.** `Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])` runs every
+  selected suite file as a worker process of its own, at most four at a time, slowest first.
+  The order is derived, not listed: a file's count of lane-gated blocks (the suite's own
+  record of its measured heavyweights, section 2), then its size, so the rest of `legacy.jl`,
+  `mpi.jl`, `examples_validation.jl` and `cuda_validation.jl` lead. `core.jl` is a worker like
+  any other, so no testset runs twice. `parallel=` combines with `lane=` and `only=`;
+  `idle_limit=<seconds>` replaces the default stop of a silent worker (two hours) for a
+  demonstration; `keep_going=true` is a diagnostic in which each worker runs its file on past
+  its red testsets, recording each, so one run names every red unit of a file (the run still
+  ends red, and it is never a gate). The driver is `test/parallel_driver.jl`;
+  `test/runtests.jl` holds the modes. Opt-in until stage 2 (owner, 2026-12-05): plain
+  `Pkg.test()` stays sequential and CI runs the sequential form; with `lane=full` and its
+  accounting testset green the parallel form IS the full gate (`AGENTS.md`, the matrix; owner,
+  2026-12-05).
+- **A worker is the sequential run of its one file.** Its command is `Base.julia_cmd()` (bounds
+  checks, deprecation warnings, debug level, image, CPU target) with the two settings
+  `Pkg.test` gives the test process and `julia_cmd` does not reproduce, `--warn-overwrite=yes`
+  and the threads; it inherits the test process's environment (the test environment's load
+  path) and working directory, and includes its file through the driver's include, which
+  brackets every testset unit -- a top-level `@testset`, a lane-gated block, or any top-level
+  block that runs a `@testset` -- with lines in a report the parent reads, flushed line by
+  line, and stops at its first red testset as the sequential suite does. Each worker has a
+  directory of its own (log, report) and its own `TMPDIR`, so nothing it or its children write
+  under `tempdir()` meets another worker's files; the repository's `result/<seed>/` has one
+  writer, the examples worker (the in-process strong-strong example testset writes into a
+  directory of its own since stage 1). A worker runs in a process group of its own.
+- **What the parent asserts** (the testset "Parallel gate: every worker ran its file to the end
+  under this process's settings, and every testset ran exactly once"): each worker ended
+  cleanly -- not failed, not crashed (a signal the driver did not send), not stopped for
+  silence (no change to its log or report for the idle limit; the stop takes its whole process
+  group, SIGTERM, then SIGKILL after 30 s), not missing (exited 0 without its complete report);
+  it ran under the parent's settings (every integer field of `Base.JLOptions`, the thread
+  layout, the load and depot paths, the active project, the working directory, where Octopus
+  loaded from, whether CUDA is active: held equal, any difference named); each testset unit of
+  the selected files was reported exactly once, by the worker of its own file, under its own
+  title and kind; and every file that ended evaluated all its top-level expressions. Exactly
+  once is a property of top-level expressions: a testset inside a block may run zero times (no
+  device) or several (a loop), so its counts join its block's, and the log comparison below
+  holds the printed rows of two runs equal one by one. The worker logs are printed whole in
+  include order, then one summary row per worker.
+- **Shown failing.** The driver's self-test in `core.jl` ("The parallel gate's driver reports a
+  failing, a crashed, a hung and a missing worker, ...") runs on every lane and selection:
+  synthetic workers fail, crash, fall silent (one leaving a child, one ignoring SIGTERM), exit
+  0 without a report and keep going past a red testset, and fabricated reports break each
+  accounting rule. Eight injected driver defects each turned it red at the assertion naming the
+  defect, and one gate-level run with four injected workers ended red with each worker's
+  verdict named (record, section 3).
+- **What running a file alone found.** A worker runs its file without `core.jl` in front of it,
+  an order the sequential suite never had. The first full parallel run stopped `legacy.jl` at
+  one stream-id pin that took the RNG counter plus an offset as unheld, and the counter's
+  position was what `core.jl` had left (now asked of the registry, `_unheld_rng_id`); a
+  keep-going run of `legacy.jl` alone then found no other red unit but the strong-strong example
+  testset whose `result_dir` redirect had missed the example's `input` block, caught by the
+  redirect's own read-back assertion (record, section 2).
+- **Inside the workers, side by side.** The MPI seam's six launches (each its own launcher,
+  receipt directory and artifact directory, F-223), and the example scripts and harnesses
+  (`_subprocess_slots()` at a time, the CUDA arm's rule, now one function in `common.jl`; an
+  1800 s watchdog per script, which the examples lacked).
+- **Equivalence, repeats and time.** [the sequential full gate and three parallel full gates
+  on one tree, the comparator's verdict for each pair and the wall times: measured after the
+  commit that carries this section, filled by the gate-record commit from the logs.] The
+  instrument is `test/compare_gate_logs.jl`, which reads the two logs only (not the driver's
+  reports): every top-level testset of the suite prints exactly once in each log, and the
+  printed rows, as a multiset of title and counts, are equal.
+- **Stage 2** (plan step 3): the other eight peels of `legacy.jl` in one batch with one gate,
+  every file a worker, CI split into parallel jobs, the suite's RNG save and restore (U33-5),
+  and the default flipped.

@@ -1,0 +1,121 @@
+#=
+Compare two gate logs testset by testset: the equivalence instrument of the
+parallel gate (stage 1, 2026-12-05; docs/design/testing_lanes.md, section 6).
+
+    julia --startup-file=no test/compare_gate_logs.jl <log A> <log B>
+
+Reads every top-level "Test Summary:" block of each log -- the header line
+names the columns (Pass, Fail, Error, Broken, Total, Time), the first row
+under it is the testset that printed it, its title cut at the header's `|`
+-- and holds the two logs equal:
+
+- every top-level `@testset` and lane-gated block of the suite's files
+  (`test/suite/*.jl`, through the parser, `test/suite_structure.jl`) prints
+  exactly once in each log, under its title;
+- every printed row is matched: the rows of the two logs, as a multiset of
+  (title, pass, fail, error, broken), are equal. A testset a block runs
+  zero times (no device), several times (a loop) or under an interpolated
+  title is held to the same multiplicity and counts in the other log, which
+  is all a parser can promise about it;
+- the driver's own testsets (the layout tripwire, the image pin, the
+  parallel accounting) are listed with their counts and left out, since a
+  parallel run prints them once per process.
+
+Exit 0 when everything above holds, 1 otherwise, with every difference
+printed. It reads the logs only: it does not use the parallel driver's
+reports, so it cannot share their blind spots, and it reads what the two
+runs printed, which is what a gate's record quotes.
+=#
+
+include(joinpath(@__DIR__, "suite_structure.jl"))
+
+const _DRIVER_TITLES = (
+    "Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers",
+    "The run left every package image this process mapped in place",
+    "Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once",
+)
+
+strip_ansi(s) = replace(s, r"\e\[[0-9;]*m" => "")
+
+"""
+    summary_rows(path) -> Vector{NamedTuple}
+
+The top-level rows of every Test Summary block of a log, as
+`(title, pass, fail, error, broken, total)`.
+"""
+function summary_rows(path)
+    lines = [strip_ansi(l) for l in eachline(path)]
+    rows = NamedTuple[]
+    i = 1
+    while i <= length(lines)
+        h = lines[i]
+        if startswith(h, "Test Summary:") && occursin('|', h) && i < length(lines)
+            bar = findfirst('|', h)
+            cols = split(strip(h[nextind(h, bar):end]))
+            row = lines[i + 1]
+            if length(row) >= bar && row[bar] == '|'
+                title = rstrip(row[1:prevind(row, bar)])
+                nums = split(strip(row[nextind(row, bar):end]))
+                vals = Dict{String,Int}()
+                for (c, v) in zip(cols, nums)
+                    n = tryparse(Int, v)
+                    n === nothing || (vals[c] = n)
+                end
+                push!(rows, (title=String(title), pass=get(vals, "Pass", 0), fail=get(vals, "Fail", 0),
+                             error=get(vals, "Error", 0), broken=get(vals, "Broken", 0),
+                             total=get(vals, "Total", 0)))
+            end
+            i += 2
+        else
+            i += 1
+        end
+    end
+    return rows
+end
+
+function main(args)
+    length(args) == 2 || error("usage: julia --startup-file=no test/compare_gate_logs.jl <log A> <log B>")
+    suite = joinpath(@__DIR__, "suite")
+    top = Set{String}()
+    for f in sort(readdir(suite)), u in suite_units(read(joinpath(suite, f), String); filename=f)
+        u.kind in (:testset, :gated) && !isempty(u.name) && push!(top, u.name)
+    end
+    bad = String[]
+    logs = Dict{String,Dict{String,Vector{NTuple{4,Int}}}}()
+    for path in args
+        rows = summary_rows(path)
+        by = Dict{String,Vector{NTuple{4,Int}}}()
+        for r in rows
+            r.title in _DRIVER_TITLES && continue
+            push!(get!(by, r.title, NTuple{4,Int}[]), (r.pass, r.fail, r.error, r.broken))
+        end
+        logs[path] = by
+        println(path, ": ", length(rows), " top-level summary rows, ", length(by), " distinct suite titles")
+        for t in _DRIVER_TITLES
+            n = count(r -> r.title == t, rows)
+            n == 0 || println("  driver testset, ", n, " row(s): ", t[1:min(end, 60)], " ...")
+        end
+        for t in sort(collect(top))
+            n = length(get(by, t, []))
+            n == 1 || push!(bad, "$(path): top-level title prints $(n) times: $(repr(t))")
+        end
+    end
+    A, B = logs[args[1]], logs[args[2]]
+    for t in sort(collect(union(keys(A), keys(B))))
+        ca, cb = sort(get(A, t, NTuple{4,Int}[])), sort(get(B, t, NTuple{4,Int}[]))
+        ca == cb || push!(bad, "rows differ for $(repr(t)): $(ca) against $(cb) (pass, fail, error, broken)")
+    end
+    total(by) = reduce((x, y) -> x .+ y, (c for v in values(by) for c in v); init=(0, 0, 0, 0))
+    println("top-level suite titles: ", length(top), "; distinct printed titles compared: ",
+            length(union(keys(A), keys(B))), "; rows: ", sum(length, values(A)), " against ", sum(length, values(B)))
+    println("summed (pass, fail, error, broken): ", total(A), " against ", total(B))
+    if isempty(bad)
+        println("EQUIVALENT: every top-level testset printed once in each log, and the printed rows match one for one")
+        return 0
+    end
+    println("DIFFERENCES (", length(bad), "):")
+    foreach(l -> println("  ", l), bad)
+    return 1
+end
+
+exit(main(ARGS))

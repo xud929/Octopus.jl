@@ -3354,6 +3354,48 @@ the same host, a heartbeat across hosts). The measurement was taken with the pro
 `sleep`: before relying on the hook, measure the busy states too (a CPU turn in progress, a
 CUDA kernel, an MPI wait).
 
+## A file run alone is an order the suite never had
+
+The parallel gate's stage 1 (2026-12-05, record
+[`history/parallel_gate_stage1_2026_12_05.md`](history/parallel_gate_stage1_2026_12_05.md))
+runs each suite file as a worker of its own, so `legacy.jl` ran for the first time without
+`core.jl` in front of it. Its first full run stopped at a stream-id pin that took "the counter
+plus 100" as an id nobody holds: after `core.jl`'s claims the counter sat above every literal id
+the suite claims, alone it sat lower, and plus 100 landed on one an earlier testset of the same
+file claims. The 2026-10-16 lesson above ("A 'fresh id above the counter' is a hand-copy of the
+counter's semantics") had moved five sites to `_unheld_rng_id`; this was a sixth, green in every
+order the suite had run in. **Why:** a pin that reads process-wide state (a counter, a registry,
+a cache) reads what the code before it left, and a split moves that code into another process.
+**How to apply:** when a split changes what runs before a file, run the file alone with
+`keep_going=true` before the gate, so one pass names every such pin (here it named this one and
+nothing else); fix each to ask for what it needs rather than to compute it from where the
+process happens to be.
+
+## `Base.julia_cmd()` is not the test process's command line
+
+`Base.julia_cmd()` rebuilds the flags it knows from `Base.JLOptions()` (bounds checks,
+deprecation warnings, debug level, image, CPU target, coverage), and not `--warn-overwrite`,
+which `Pkg.test` sets, nor the thread layout (measured on Julia 1.12.4, `base/util.jl`). A child
+built from it alone is a different run of the suite: one without the overwrite warnings, on one
+thread. The parallel gate's workers add both, and each records every integer field of its
+`JLOptions` with its threads, load and depot paths, project and working directory, which the
+parent holds equal to its own. **How to apply:** a child that must BE the test process again
+adds `--warn-overwrite` and `--threads` to `julia_cmd()` and proves the match by recording its
+settings for the parent to compare; a child that is only a script under the gate's flags
+(the examples, the CUDA arm) says which flags it takes.
+
+## Exactly once is a property of what the parser can see
+
+The parallel gate holds every testset to running exactly once, and the parser sees top-level
+expressions, not testsets: three of the suite's units hold several (a lane-gated block of
+`madx_ptc.jl` with eight, an `if CUDA_TESTS_ACTIVE` block of `legacy.jl` with sixteen, a loop of
+two), and a testset inside a block may run zero times (no device) or several (a loop). A rule
+stated per testset would have been false on CI and on every loop. **How to apply:** state the
+rule over the units the parser enumerates (each reported once, by its own worker, and each file's
+count of top-level expressions evaluated), count a unit's inner testsets into it, and compare
+two runs' printed rows one for one for what the units hide; the first small parallel run, whose
+rows did not all match a unit, is what showed the gap.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

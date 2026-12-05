@@ -27,6 +27,24 @@
 # earns no authority anywhere else, and the two combine (`lane=fast` inside
 # the selected files).
 #
+# Parallel. `Pkg.test(test_args=["parallel=<N>"])` runs the same suite files
+# as worker processes, at most N at a time, slowest first, each in a
+# directory and `TMPDIR` of its own, with this process's flags, threads and
+# load path (stage 1 of the parallel gate, 2026-12-05; docs/design/
+# testing_lanes.md, section 6; the driver is `test/parallel_driver.jl`). A
+# worker runs its one file through the driver's include (`worker=<file>
+# report=<path>`, the driver's own arguments to its workers, never typed by
+# hand), without `core.jl` in front of it: `core.jl` is a worker of its own,
+# so every testset runs exactly once. This process runs the layout tripwire,
+# the workers, then the accounting: each worker's end, its settings against
+# this process's, and every testset of the selected files reported exactly
+# once. It combines with `lane=` and `only=`. `idle_limit=<seconds>` (with
+# `parallel=` only) replaces the default limit on a worker's silence, for a
+# demonstration of the stop; the banner prints the limit in force.
+# `keep_going=true` (with `parallel=` only) is a DIAGNOSTIC: each worker runs
+# its file on past its red testsets, recording each, so one run names every
+# red unit of every file; the run still ends red, and it is never a gate.
+#
 # An unknown lane, an unknown file name, or any other argument is an error,
 # never a silent fallback to full -- a typo must not produce a vacuous verdict.
 # ---------------------------------------------------------------------------
@@ -43,10 +61,39 @@ const _ONLY_FILES = let
     length(onlys) > 1 && error("multiple only= arguments: $(onlys)")
     isempty(onlys) ? nothing : String.(filter(!isempty, strip.(split(onlys[1], ','))))
 end
-for a in ARGS
-    startswith(a, "lane=") || startswith(a, "only=") ||
-        error("unknown test argument $(repr(a)); valid: lane=full|fast, only=<suite file>[,<suite file>]")
+_one_arg(key) = let vals = [String(split(a, '='; limit=2)[2]) for a in ARGS if startswith(a, key * "=")]
+    length(vals) > 1 && error("multiple $(key)= arguments: $(vals)")
+    isempty(vals) ? nothing : vals[1]
 end
+const _PARALLEL = let p = _one_arg("parallel")
+    n = p === nothing ? nothing : tryparse(Int, p)
+    p === nothing || (n !== nothing && n >= 1) ||
+        error("parallel= takes a worker count of at least 1, got $(repr(p))")
+    n
+end
+const _IDLE_LIMIT_ARG = let v = _one_arg("idle_limit")
+    x = v === nothing ? nothing : tryparse(Float64, v)
+    v === nothing || (x !== nothing && x > 0) || error("idle_limit= takes a positive number of seconds, got $(repr(v))")
+    x
+end
+const _KEEP_GOING = let v = _one_arg("keep_going")
+    v === nothing || v in ("true", "false") || error("keep_going= takes true or false, got $(repr(v))")
+    v == "true"
+end
+const _WORKER_FILE = _one_arg("worker")
+const _WORKER_REPORT = _one_arg("report")
+for a in ARGS
+    any(k -> startswith(a, k * "="), ("lane", "only", "parallel", "idle_limit", "keep_going", "worker", "report")) ||
+        error("unknown test argument $(repr(a)); valid: lane=full|fast, only=<suite file>[,<suite file>], parallel=<workers>, idle_limit=<seconds>, keep_going=true")
+end
+(_WORKER_FILE === nothing) == (_WORKER_REPORT === nothing) ||
+    error("worker= and report= come together: they are the parallel driver's arguments to a worker")
+_WORKER_FILE === nothing || (_PARALLEL === nothing && _ONLY_FILES === nothing) ||
+    error("worker= runs one file as the parallel driver's worker; it takes no parallel= or only=")
+_IDLE_LIMIT_ARG === nothing || _PARALLEL !== nothing ||
+    error("idle_limit= limits a parallel worker's silence; it needs parallel=")
+!_KEEP_GOING || _PARALLEL !== nothing || _WORKER_FILE !== nothing ||
+    error("keep_going=true lets a parallel worker run past its red testsets; it needs parallel=")
 const _LANE_SKIPPED = String[]
 _lane_full() = _TEST_LANE == "full"
 function _lane_gate(name::AbstractString)
@@ -79,6 +126,7 @@ using Symbolics
 using MPICH_jll
 
 include(joinpath(@__DIR__, "suite_structure.jl"))
+include(joinpath(@__DIR__, "parallel_driver.jl"))
 include(joinpath(@__DIR__, "suite", "common.jl"))
 
 # Every package image this process has mapped, by file (2026-11-28; record
@@ -98,8 +146,13 @@ _package_image_files() = Dict(path => (stat(path).inode, stat(path).size)
     if isfile(path))
 const _PACKAGE_IMAGES_AT_START = _package_image_files()
 
-# The files this run includes: every one, or `core.jl` plus the selection.
-const _SELECTED_FILES = if _ONLY_FILES === nothing
+# The files this run includes: every one, or `core.jl` plus the selection; a
+# parallel worker, its one file.
+const _SELECTED_FILES = if _WORKER_FILE !== nothing
+    _WORKER_FILE in _SUITE_FILES ||
+        error("worker=$(repr(_WORKER_FILE)) is not a suite file; valid: " * join(_SUITE_FILES, ", "))
+    [_WORKER_FILE]
+elseif _ONLY_FILES === nothing
     copy(_SUITE_FILES)
 else
     valid = [f[1:end-3] for f in _SUITE_FILES]
@@ -109,6 +162,14 @@ else
     [f for f in _SUITE_FILES if f == "core.jl" || f[1:end-3] in _ONLY_FILES]
 end
 
+# The facts a parallel worker shares with its parent beyond the process's own
+# (`pw_process_facts`): where Octopus was loaded from, and whether CUDA is
+# active -- a worker without the device would skip the CUDA testsets the
+# parent's run claims.
+_octopus_facts() = vcat(pw_process_facts(),
+                        ["pathof(Octopus)" => string(pathof(Octopus)),
+                         "CUDA_TESTS_ACTIVE" => string(CUDA_TESTS_ACTIVE)])
+
 # The layout the split rests on, checked before any suite file runs, in every
 # lane and every selection: the directory IS the include list (a file nobody
 # includes is a check that never runs, the F2 failure mode); every block
@@ -117,6 +178,8 @@ end
 # a helper another file defines, `common.jl` excepted -- the property that
 # lets an `only=` run execute a file in the state the full lane gives it. The
 # rule is shown failing on a synthetic pair before it is applied to the tree.
+# A parallel worker skips it: its parent ran it on the same tree.
+if _WORKER_FILE === nothing
 @testset "Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers" begin
     files = vcat("common.jl", _SUITE_FILES)
     on_disk = sort(filter(f -> endswith(f, ".jl"), readdir(_suite_dir())))
@@ -136,14 +199,141 @@ end
     isempty(violations) || @info "SUITE LAYOUT: the files below are not self-contained" violations
     @test isempty(violations)
 end
+end # _WORKER_FILE === nothing
 
-for f in _SELECTED_FILES
-    include(joinpath(_suite_dir(), f))
+# A worker of the parallel gate stops when its report has not moved for this
+# long: its log and report move with every testset it starts or ends and every
+# line it prints, so the limit bounds SILENCE, not length. Two hours: the
+# longest silent stretch a top-level testset has (the MPI seam's launches,
+# 1800 s each under their own watchdog; the CUDA arm's scripts, 900 s each)
+# several times over, for the three- to fourfold stretch a saturated NFS mount
+# has put on a healthy gate (docs/experiences.md, "A gate's wall time is not
+# the suite's time"). A stop is a red verdict naming the testset it was in.
+const _PW_IDLE_LIMIT = something(_IDLE_LIMIT_ARG, 2 * 3600.0)
+
+# The parallel parent: every selected file as a worker, slowest first, each
+# with this process's flags (`Base.julia_cmd()` plus the two Pkg.test sets
+# that it does not reproduce, `--warn-overwrite` and the threads), this
+# process's environment and working directory, and a TMPDIR of its own; then
+# the workers' logs in include order and a summary. The accounting is asserted
+# by the testset after the call.
+function _pw_parent_run()
+    run_dir = mktempdir(; prefix="octopus_parallel_gate_", cleanup=false)
+    units = Dict(f => suite_units(read(joinpath(_suite_dir(), f), String); filename=f) for f in _SELECTED_FILES)
+    # Slowest first. The lane-gated blocks are the suite's own record of its
+    # measured heavyweight sections (docs/design/testing_lanes.md, section 2),
+    # so a file's count of them orders it and its size breaks ties.
+    order = sort(_SELECTED_FILES; rev=true,
+                 by=f -> (count(u -> u.kind === :gated, units[f]), filesize(joinpath(_suite_dir(), f))))
+    flags = String[]
+    Base.JLOptions().warn_overwrite == 1 && push!(flags, "--warn-overwrite=yes")
+    push!(flags, "--threads=$(Threads.nthreads(:default)),$(Threads.nthreads(:interactive))")
+    items = PWItem[]
+    for (i, f) in enumerate(order)
+        dir = joinpath(run_dir, string(lpad(i, 2, '0'), "_", f[1:end-3]))
+        args = ["worker=$(f)", "report=$(joinpath(dir, "report.tsv"))", "lane=$(_TEST_LANE)"]
+        _KEEP_GOING && push!(args, "keep_going=true")
+        cmd = addenv(Cmd(`$(Base.julia_cmd()) $(flags) $(@__FILE__) $(args)`; dir=pwd()),
+                     "TMPDIR" => joinpath(dir, "tmp"))
+        push!(items, PWItem(f, cmd, dir))
+    end
+    printstyled("\n=== PARALLEL GATE: $(length(items)) suite files, at most $(_PARALLEL) workers at a time, lane=$(_TEST_LANE) ===\n";
+                bold=true)
+    println("  order (slowest first): ", join(order, ", "))
+    println("  a worker silent for ", _PW_IDLE_LIMIT, " s is stopped", _IDLE_LIMIT_ARG === nothing ? "" : " (idle_limit=)")
+    _KEEP_GOING && printstyled("  keep_going=true: a DIAGNOSTIC run, each worker past its red testsets; it is never a gate\n";
+                               color=:yellow, bold=true)
+    println("  run directory: ", run_dir)
+    t0 = time()
+    results = pw_run(items; slots=_PARALLEL, idle_limit=_PW_IDLE_LIMIT)
+    wall = time() - t0
+    byname = Dict(r.item.name => r for r in results)
+    # The logs, whole, in include order: the gate's log reads as a sequential
+    # one does, every testset's summary row in it.
+    for f in _SELECTED_FILES
+        r = byname[f]
+        printstyled("\n===== worker log: $(f) ($(pw_verdict(r)), $(_pw_minutes(r.finished - r.started))) =====\n"; bold=true)
+        isfile(pw_log_path(r.item)) && write(stdout, read(pw_log_path(r.item)))
+        printstyled("===== end of worker log: $(f) =====\n"; bold=true)
+    end
+    printstyled("\n=== PARALLEL GATE SUMMARY: $(length(results)) workers, at most $(_PARALLEL) at a time, wall $(_pw_minutes(wall)) ===\n";
+                bold=true)
+    println("  ", rpad("file", 28), rpad("verdict", 9), lpad("wall", 10), lpad("done", 6), lpad("skip", 6),
+            lpad("fail", 6), lpad("pass", 9), lpad("failed", 8), lpad("errored", 9), lpad("broken", 8))
+    for f in _SELECTED_FILES
+        r = byname[f]
+        o = pw_outcomes(r)
+        println("  ", rpad(f, 28), rpad(string(pw_verdict(r)), 9), lpad(_pw_minutes(r.finished - r.started), 10),
+                lpad(o.done, 6), lpad(o.skip, 6), lpad(o.fail, 6), lpad(o.pass, 9), lpad(o.failed, 8),
+                lpad(o.errored, 9), lpad(o.broken, 8))
+        isempty(o.red) || println("      failed in: ", o.red)
+        isempty(o.open) || println("      ended inside: ", o.open)
+    end
+    expected = pw_expected_units(units)
+    violations = pw_exactly_once(expected, results; lane_full=_lane_full(),
+                                 totals=Dict(f => length(u) for (f, u) in units))
+    parent_facts = _octopus_facts()
+    mismatches = Dict(r.item.name => pw_fact_mismatches(parent_facts, r) for r in results
+                      if any(l -> l[1] == "worker", r.report))
+    println("  testset units expected: ", length(expected), "; exactly-once violations: ", length(violations))
+    clean = all(r -> pw_verdict(r) === :ok, results) && isempty(violations) && all(isempty, values(mismatches))
+    if clean
+        rm(run_dir; recursive=true, force=true)
+        println("  every worker ok: run directory removed (the logs are above)")
+    else
+        println("  run directory KEPT for diagnosis: ", run_dir)
+    end
+    return (; results, expected, violations, mismatches, parent_facts, wall, run_dir)
 end
+
+# The included files: every selected one in order; a worker's one file through
+# the driver's include, its testset units bracketed in its report; the parallel
+# parent none, its workers include them.
+if _WORKER_FILE !== nothing
+    _PW_WORKER = pw_open_report(_WORKER_REPORT, _WORKER_FILE, _octopus_facts())
+    _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING)
+elseif _PARALLEL !== nothing
+    _PW = _pw_parent_run()
+else
+    for f in _SELECTED_FILES
+        include(joinpath(_suite_dir(), f))
+    end
+end
+
+# The parallel gate's accounting (docs/design/testing_lanes.md, section 6):
+# each worker ended cleanly (no failure, no signal, not stopped for silence,
+# not missing its report), under this process's settings and a TMPDIR of its
+# own; every testset unit of the selected files was reported exactly once by
+# the worker of its file; and one worker ran per selected file. Its rows name
+# the file, so a red one says which worker.
+if _PARALLEL !== nothing
+@testset "Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once" begin
+    for r in _PW.results
+        @testset let file = r.item.name
+            verdict = pw_verdict(r)
+            verdict === :ok || @info "PARALLEL GATE: a worker did not end cleanly" file verdict exitcode=r.exitcode termsignal=r.termsignal stopped_for_silence=r.stopped_idle failed_in=pw_outcomes(r).red ended_inside=pw_outcomes(r).open log=pw_log_path(r.item) run_dir=_PW.run_dir
+            @test verdict === :ok
+            if haskey(_PW.mismatches, file)
+                mism = _PW.mismatches[file]
+                isempty(mism) || @info "PARALLEL GATE: a worker ran under other settings than this process" file mism
+                @test isempty(mism)
+                @test pw_tmpdir(r) == joinpath(r.item.dir, "tmp")
+            end
+        end
+    end
+    tmpdirs = [t for t in pw_tmpdir.(_PW.results) if t !== nothing]
+    @test allunique(tmpdirs) && !(tempdir() in tmpdirs)
+    isempty(_PW.violations) || @info "PARALLEL GATE: testset units not reported exactly once" n=length(_PW.violations) first_fifty=first(_PW.violations, 50)
+    @test isempty(_PW.violations)
+    @test sort([r.item.name for r in _PW.results]) == sort(_SELECTED_FILES)
+    @test length(_PW.expected) > 0
+end
+end # _PARALLEL !== nothing
 
 # The class pin of the package-image snapshot taken above: nothing this run did
 # -- a testset, a probe, a child process -- may replace or remove, on disk, an
-# image this process has mapped. Runs in every lane and every selection.
+# image this process has mapped. Runs in every lane and every selection, and in
+# every process of a parallel run.
 @testset "The run left every package image this process mapped in place" begin
     @test any(p -> occursin(joinpath("compiled", "v$(VERSION.major).$(VERSION.minor)", "Octopus"), p),
               keys(_PACKAGE_IMAGES_AT_START))                     # the snapshot holds Octopus's own image
@@ -153,10 +343,20 @@ end
     @test isempty(moved)
 end
 
+# A worker's last line: its file ran to the end and its image pin held. A
+# keep-going worker whose file had red testsets ends red all the same.
+if _WORKER_FILE !== nothing
+    pw_write(_PW_WORKER.io, "complete", _WORKER_FILE)
+    close(_PW_WORKER.io)
+    _PW_WORKER_COUNTS[2] > 0 && (println("KEEP GOING: ", _PW_WORKER_COUNTS[2], " red testset unit(s) in ", _WORKER_FILE); exit(1))
+end
+
 # Lane and selection accounting (docs/design/testing_lanes.md, section 4): a
 # skipped check only stops counting when the skip is visible. Silence here
-# would be the F2 failure mode.
-if !_lane_full()
+# would be the F2 failure mode. A parallel parent names what its workers
+# skipped; a worker leaves the banners to its parent.
+_PARALLEL === nothing || append!(_LANE_SKIPPED, [l[5] for r in _PW.results for l in r.report if l[1] == "skip"])
+if !_lane_full() && _WORKER_FILE === nothing
     printstyled("\n=== $(uppercase(_TEST_LANE)) LANE: $(length(_LANE_SKIPPED)) heavyweight sections SKIPPED ===\n";
                 color=:yellow, bold=true)
     for name in _LANE_SKIPPED
