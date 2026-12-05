@@ -1,13 +1,14 @@
 # The API cleanup: every replaced spelling removed, the thin cavities' single reference input (2026-12-05)
 
-**Status (2026-12-05).** Plan step 2 of the owner's decisions of 2026-12-04/05
+**Status (2026-12-05): done, gated green (section 6).** Plan step 2 of the owner's decisions of 2026-12-04/05
 ([record](owner_decisions_2026_12_05.md), decisions 6, 4, 5, 9b, 10, 11 (1, 2, 4)), carried out
 under the handoff the owner approved on 2026-12-05 in one interview (`../HANDOFF.md`, section 8;
 committed as `3e67513`). Four implementation units in worktrees, one integrator, an independent
 neighbour review in two halves, one fix commit for its leads, one gate (section 6). Commits: the
 units `835467a` (U2), `8e927f6` (U1), `a2e681c` (U4), `05a3d46` (U3); the integration `05f5f66`
 (the deprecation machinery and the `Beam` keyword `seed`) and `5be9a7a` (the registry snapshot);
-the review's fixes and this record's ledger in the commit after them.
+the review's fixes with this record and the ledger `716c52a`; two test commits the diagnostic run
+and a CUDA check found, `d63c51f` and `1593416`; the gate on `1593416`, green (section 6).
 
 ## 1. What landed
 
@@ -225,7 +226,36 @@ chain check's tolerance follows the cavities' type (lead R2-4).
 
 ## 6. Checkpoints and the gate
 
-*(Filled from the logs by the gate-record commit.)*
+- **The diagnostic run** (`keep_going=true`, parallel, CUDA active, on `5be9a7a`, the merged units
+  before the review's fixes; `result/gates/cleanup/keepgoing1.log`): 50.5 min; twenty of the 21
+  files ended `ok`; `legacy.jl` ran to its end red in three testsets: review lead R1-1's `seed` pin,
+  and two CUDA-only testsets that still placed a bare `:thin_strong_beam` kernel in a task or a line
+  ("Cross-backend rounding classes declared per kind and checked by measurement ..." and "CUDA tracks
+  a wrapped strong beam elementwise ..."), which no unit's CPU run could reach. Fixed in `716c52a`
+  and `d63c51f` (each now places the kernel as a one-slice Gaussian, bit for bit the kernel, the
+  per-kind loop deriving the exception from `stored_kernel_of`); a third fixture of the first
+  testset, behind its first error, was found by the CUDA check below and fixed in `1593416`.
+- **Extracted checkpoints.** On the fix branch, CPU: 98 testsets (every testset of the cleanup,
+  of the review's leads and of the touched files), 96 green, one test bug of `716c52a` fixed and
+  green (210 of 210), one the extracted runner's known second-method limitation
+  (`strong_beam_scales.jl`, green under the driver). On `d63c51f`/`1593416`, CUDA active, under the
+  host lock: "Cross-backend rounding classes ..." 213 of 213, "CUDA tracks a wrapped strong beam
+  ..." 96 of 96, "CUDA last_luminosity is the final turn's value, as on CPU" 4 of 4 (lead R1-13's
+  one-launch route), "Metadata queries and the validator check declarations, not themselves" 27 of
+  27 (the U12-8 control with lead R2-5), "Architecture integrity" 49 of 49 (the snapshot).
+- **The gate**: `Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])` on `1593416`
+  (tree `7a379a8`, porcelain 0), CUDA active, 2026-12-05 22:07:53 to 23:00:39 UTC, **52.8 min,
+  exit 0** (`result/gates/cleanup/gate1.log`): the 21 workers ended `ok`; the accounting testset 67
+  of 67, 686 testset units expected, 0 exactly-once violations; `legacy.jl` the critical path at
+  51.4 min, `cuda_validation.jl` 11.9 min. The log comparator against the last pushed tree's gate
+  (P4 of the parallel gate's stage 1, on `e560932`; `result/gates/cleanup/cmp_P4_gate1.txt`) reads
+  707 top-level rows with (pass, fail, error, broken) = (168051, 0, 0, 3) against 693 with
+  (167764, 0, 0, 3); its 80 differences are this batch's added, renamed and removed testsets, the
+  two trees being different (no equivalence is claimed).
+- **After the gate**: this section, the closure line of `../todo.md` and the next handoff are one
+  markdown-only commit; the matrix's gate for it is the fast lane on the final tree, run before the
+  push (the owner authorized the push after a green full gate at the session's interview). The
+  push's CI run is recorded at the next ledger touch.
 
 ## 7. Not verified, and what remains
 

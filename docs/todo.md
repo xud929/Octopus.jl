@@ -13,7 +13,7 @@ When an item below closes: move its row (with the closing measurements) to the
 archive under a dated note, and if it taught something reusable, add the
 lesson to `experiences.md`.
 
-Latest implementation closure: [2026-12-04: the API migration, stages 0 to 7](history/api_migration_stage7_2026_12_03.md), its full gate green on `ed448cb` (the record's "The batch's full gate") and pushed as `47a3d71` (CI run 509 green). The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
+Latest implementation closure: [2026-12-05: the API cleanup, plan step 2](history/api_cleanup_2026_12_05.md), its full gate green on `1593416` (parallel form, CUDA active; the record's section 6), the push to follow a green fast lane on the record's markdown-only commit; its CI run is recorded at the next ledger touch. The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
 
 ## Open, most actionable first
 
