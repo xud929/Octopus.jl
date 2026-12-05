@@ -15904,8 +15904,10 @@ end
         ("strong beam chromatic", Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift())),
         # The :exact option measured by the gate for the first time (2026-10-18 audit F-120; fix batch 3, unit I): the
         # forward drift's `1 + pz - ps` read pz 1024 ulps at 1 turn and 2048 at 3 against this round class of 8.
-        ("strong beam exact", Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift())),
-        ("strong beam elliptic", Octopus._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6))),
+        # One-slice Gaussians on the kernels (a bare kernel is no line element since the API cleanup; ns = 1 is
+        # bit for bit the kernel).
+        ("strong beam exact", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift()), ns=1)),
+        ("strong beam elliptic", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)), ns=1)),
         ("chromaticity kick with zeta", ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), alpha=(0.01, -0.02), zeta=(0.002, -0.001, 0.0, 0.0),
                                                              eta=(0.001, 0.0, -0.001, 0.0), R=(0.001, -0.0005, 0.0003, 0.0007))),
         ("linear6d z-pz row", Linear6DSpec(matrix=zpz_map)),
@@ -15964,8 +15966,16 @@ end
                 push!(measured, (class, agreement))
                 return agreement
             end
+            # A stored kernel (`ElementMeta.stored_kernel_of`, the API cleanup) is no line element: it is
+            # measured inside its owner as one slice, bit for bit the kernel (derived from the flag; an owner
+            # this measurement does not know fails by name).
+            as_line_element(kind, spec) = let owner = Octopus.ELEMENT_META_BY_KIND[kind].stored_kernel_of
+                owner === nothing ? spec :
+                owner === :gaussian_strong_beam ? GaussianStrongBeamSpec(; thin=spec, ns=1) :
+                error("a stored kernel of :$(owner): teach the cross-backend measurement its owner")
+            end
             for kind in kinds
-                measure(string(kind), example_spec(ElementSpec{kind}))
+                measure(string(kind), as_line_element(kind, example_spec(ElementSpec{kind})))
             end
             for (label, spec) in fixtures
                 measure(label, spec)
@@ -18764,6 +18774,9 @@ end
     sliced(; kw...) = GaussianStrongBeamSpec(kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02),
                                              sigma=(110.0e-6, 12.0e-6), ns=3, sigz=7.0e-3,
                                              slice_method=:equal_area; kw...)
+    # A kernel in a line or a task is refused since the API cleanup (the owner's ruling of 2026-12-05): there
+    # the shapes place it as a one-slice Gaussian, bit for bit the kernel; bare `track!` keeps the kernel.
+    one_slice(kernel; kw...) = GaussianStrongBeamSpec(; thin=kernel, ns=1, kw...)
     ctx0 = Octopus.TrackingContext()
     beam = compile_runtime(elliptic())
     drift = compile_runtime(DriftSpec(L=0.5))
@@ -18816,13 +18829,13 @@ end
         # class. The receipt names the route the run took: the wrapped kernel
         # per turn, with the wrapper and its beam count, for a frame wrapper;
         # the bare thin launch for the sub-line walked member by member.
-        shapes = (("misaligned thin", elliptic(x_offset=1.0e-4), Octopus.MisalignedElement),
+        shapes = (("misaligned one-slice", one_slice(elliptic(); x_offset=1.0e-4), Octopus.MisalignedElement),
                   ("misaligned sliced", sliced(x_offset=1.0e-4), Octopus.MisalignedElement),
-                  ("ref-tilted thin", elliptic(ref_tilt=0.3), Octopus.RefTilted),
+                  ("ref-tilted one-slice", one_slice(elliptic(); ref_tilt=0.3), Octopus.RefTilted),
                   ("sub-line, round beam between drifts",
-                   BeamLine("ip", DriftSpec(L=0.5), round_beam(), DriftSpec(L=0.5)), Octopus.CompositeLine),
+                   BeamLine("ip", DriftSpec(L=0.5), one_slice(round_beam()), DriftSpec(L=0.5)), Octopus.CompositeLine),
                   ("misaligned sub-line, elliptic beam between drifts",
-                   BeamLine("ipm", DriftSpec(L=0.5), elliptic(), DriftSpec(L=0.5); x_offset=1.0e-4), Octopus.MisalignedElement))
+                   BeamLine("ipm", DriftSpec(L=0.5), one_slice(elliptic()), DriftSpec(L=0.5); x_offset=1.0e-4), Octopus.MisalignedElement))
         println("wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (measured B or ulps of scale / declared):")
         for (label, spec, W) in shapes
             elem = compile_runtime(spec)
@@ -18843,7 +18856,7 @@ end
                 @test isempty(violations)
                 @test length(launches) == 3
                 if W === Octopus.CompositeLine
-                    @test all(r -> r.values.element === :thin, launches)
+                    @test all(r -> r.values.element === :gaussian, launches)   # the one-slice beam's bare launch
                 else
                     @test all(r -> r.values.element === :wrapped && r.values.wrapper === nameof(W) &&
                                    r.values.strong_beams == 1, launches)
@@ -18889,13 +18902,13 @@ end
         # beam reads ulp-class coordinates, so rtol = 1e-12 (measured 1.3e-16
         # and 1.2e-14). The first beam sees the translated, untouched bunch, so
         # its number is the lone misaligned beam's to the bit.
-        two = BeamLine("two", elliptic(), DriftSpec(L=0.3), elliptic(kbb=2.0e-8); x_offset=1.0e-4)
+        two = BeamLine("two", one_slice(elliptic()), DriftSpec(L=0.3), one_slice(elliptic(kbb=2.0e-8)); x_offset=1.0e-4)
         elem2 = compile_runtime(two)
         rep2 = devrep()
         track!(rep2, (elem2,), 1; policy=CUDAExecutionPolicy())
         CU.synchronize()
         beams2 = Octopus._collect_strong_beams!(Any[], elem2)
-        lone = compile_runtime(elliptic(x_offset=1.0e-4))
+        lone = compile_runtime(one_slice(elliptic(); x_offset=1.0e-4))
         repl = devrep()
         track!(repl, (lone,), 1; policy=CUDAExecutionPolicy())
         CU.synchronize()
