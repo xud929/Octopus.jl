@@ -3413,6 +3413,18 @@ count of top-level expressions evaluated), count a unit's inner testsets into it
 two runs' printed rows one for one for what the units hide; the first small parallel run, whose
 rows did not all match a unit, is what showed the gap.
 
+## A merged log interleaves its streams
+
+The equivalence comparator's first version took the line after each "Test Summary:" header as
+the row. A gate log holds stdout and stderr in one file; stdout is block-buffered and stderr is
+not, so a line written to stderr while a summary block was open lands between the header and its
+row. The sequential log of 2026-12-05 held two (a logged `[ Info:` line, a Julia 1.12 world-age
+warning): the comparator missed both rows and named two equivalent runs different, while the
+three parallel logs held none. **How to apply:** a reader of a merged log keys on the content it
+wants (here the header's column, counts after it, before the next header), never on line
+adjacency; and an instrument's first disagreement is checked against the raw log before it is
+read as a finding about the runs.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

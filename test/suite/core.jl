@@ -885,6 +885,8 @@ end
 # whose parent dies stops itself, after its housekeeping flushed what it printed
 # (F4, F6). Then the accounting on fabricated reports: each violation of the
 # exactly-once rule and of the settings rule is named, and a clean set names none.
+# Last, the log comparator (test/compare_gate_logs.jl) finds a summary's row under
+# the stderr lines a merged log puts between the row and its header.
 @testset "The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once" begin
     testdir = joinpath(pkgdir(Octopus), "test")
     mktempdir() do dir
@@ -1095,5 +1097,24 @@ end
         @test back[1] == ["start", "e.jl", "1", "testset", title]
         @test length(back) == 2 && back[end][1] == "torn"
         @test_throws ErrorException pw_write(IOBuffer(), "no-such-event")
+        # The log comparator (test/compare_gate_logs.jl), the equivalence instrument,
+        # reads stdout and stderr together; stdout is block-buffered, so a warning can
+        # land between a summary's header and its row (the sequential gate log of
+        # 2026-12-05 held two, which its first version missed). The row is still found
+        # under its header, and a stray `|` line without counts is not taken for it.
+        cgl = Module(:CompareGateLogs)
+        Core.eval(cgl, :(include(path) = Base.include($(cgl), path)))
+        Base.include(cgl, joinpath(testdir, "compare_gate_logs.jl"))
+        summary_header(cols) = "Test Summary: | " * cols
+        logpath = joinpath(dir, "gate.log")
+        write(logpath, join([summary_header("Pass  Total  Time"),
+                             rpad("first", 14) * "|    3      3  0.1s",
+                             summary_header("Pass  Broken  Total  Time"),
+                             "┌ Warning: written while the block was open",
+                             "└ @ Main a.jl:1",
+                             rpad("a table", 14) * "| of words",
+                             "\e[1m" * rpad("second", 14) * "\e[22m|    2       1      3  0.2s"], "\n"))
+        @test [(r.title, r.pass, r.fail, r.broken, r.total) for r in Base.invokelatest(() -> cgl.summary_rows(logpath))] ==
+              [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3)]
     end
 end

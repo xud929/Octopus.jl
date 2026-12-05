@@ -1,10 +1,12 @@
 # The parallel gate, stage 1: the same checks, side by side (2026-12-05)
 
 **Status (2026-12-05).** Implemented in two commits: the work (`69b1c1f`), and the fixes of
-the independent review that followed it (section 2b), which carries this version of the record.
-The gates on the second commit's tree -- the sequential full gate and three parallel full gates,
-CUDA active, with their comparison -- are section 4, filled by the gate-record commit from the
-logs. Plan step 1 of the owner's decisions of 2026-12-04/05
+the independent review that followed it (`ac447de`, section 2b). The gates on the second
+commit's tree -- the sequential full gate and three parallel full gates, CUDA active, all green,
+each parallel log equivalent to the sequential one -- are section 4, filled by the gate-record
+commit from the logs. That commit also fixes the log comparator, whose first version misread a
+merged log (section 4), so the pushed tree has a parallel full gate of its own, recorded by the
+commit after it. Plan step 1 of the owner's decisions of 2026-12-04/05
 ([record](owner_decisions_2026_12_05.md), decision 2), carried out under the handoff the
 owner approved as written on 2026-12-05 (`../HANDOFF.md`, section 8): the parallel mode opt-in
 until stage 2, four workers with the MPI seam's launches and the example scripts side by side
@@ -240,10 +242,59 @@ gate (P1, below) and the gates moved to the fixed tree. Each finding, its dispos
 
 ## 4. Equivalence, repeats and time
 
-[the sequential full gate and three parallel full gates on the tree of the commit that carries
-this record, CUDA active: each log's exit, rows, passes, failures, errors, broken marks and wall
-time; `test/compare_gate_logs.jl` on the sequential log against each parallel log; filled by
-the gate-record commit from the logs.]
+All four on `ac447de` (tree `0db73ea8`, the working tree clean at each start by the chain's
+own `git status --porcelain` count), the full lane at CI settings (four threads), CUDA active,
+one after another on the GPU node with no other suite running, by
+`result/gates/pgate1/chain_c2.sh`; logs `gate2_{P1,S1,P2,P3}.log` under the git-ignored
+`result/gates/pgate1/`.
+
+| Run | Form | UTC | Wall | `legacy.jl` | `mpi.jl` | `cuda_validation.jl` | `examples_validation.jl` | `core.jl` |
+|---|---|---|---|---|---|---|---|---|
+| P1 | `parallel=4` | 13:30:51 to 14:26:23 | 55.5 | 54.8 | 17.4 | 11.2 | 5.8 | 3.7 |
+| S1 | sequential | 14:26:23 to 15:59:06 | 92.7 | | | | | |
+| P2 | `parallel=4` | 15:59:06 to 16:51:36 | 52.5 | 51.8 | 16.3 | 11.6 | 6.1 | 3.8 |
+| P3 | `parallel=4` | 16:51:36 to 17:43:40 | 52.1 | 51.3 | 16.3 | 11.7 | 5.9 | 3.8 |
+
+Minutes. The wall is the log's clock from the `Pkg.test` launch to its exit; the file columns
+are the driver's table, each worker's own clock.
+
+- **Each log:** exit 0, "tests passed"; no `LANE SKIP` line and no section skipped by name; the
+  CUDA arm 247 of 247, the multi-process seam under the MPI launcher 2688 of 2688, the example
+  scripts 28 of 28.
+- **Each parallel run:** the 21 workers `ok`, 672 testset units expected, 0 exactly-once
+  violations, the accounting testset 67 of 67, the run directory removed.
+- **Equivalence.** `julia --startup-file=no test/compare_gate_logs.jl gate2_S1.log gate2_Pn.log`
+  for n = 1, 2, 3: EQUIVALENT each time, exit 0. The 670 top-level suite titles each print once
+  in each log; 693 distinct printed titles, 693 rows against 693, the summed (pass, fail, error,
+  broken) (167,763, 0, 0, 3) on both sides. The driver's own testsets are left out: the layout
+  tripwire prints once in every log, the image pin once in S1 and 22 times in each parallel log
+  (the parent and its 21 workers), the accounting once in each parallel log. Each parallel run
+  being equivalent to S1, the three are equivalent to each other: the repeats found no flaky
+  row.
+- **The instrument's own defect.** Its first version took the line after each summary header as
+  the row. S1's log holds stderr lines between two headers and their rows (stdout is
+  block-buffered, stderr is not): a logged `[ Info:` line above "Every collective the MPI
+  extension implements is clocked under its receipt kind", and a Julia 1.12 world-age warning
+  above "Machine description: read_lattice reads a one-lattice snapshot and read_machine
+  assembles a machine from several files". It missed both rows and named S1 and P1 different.
+  The parallel logs held no such line. Fixed in the commit that carries this section: the row is
+  the first line after the header with a `|` in the header's column and counts after it, before
+  the next header; the file runs `main` only as a program, so the suite can include it. Red then
+  green: a check at the end of `core.jl`'s driver self-test returns one row of two on the first
+  version and passes on the fix; and the fixed comparator, given a copy of P1's log with one
+  row's pass count lowered by one and another row removed, prints DIFFERENCES (3), naming both,
+  exit 1. Receipts: `cmp_S1_P1.txt`, `cmp_S1_P2.txt`, `cmp_S1_P3.txt`, `cmp_red_tampered.txt`,
+  `cmp_regression_red_green.txt` beside the logs.
+- **Time.** The parallel gate took 52.1 to 55.5 min against the sequential 92.7 on the same tree,
+  `legacy.jl` the critical path (51.3 to 54.8 min in its worker); the stage's target was about
+  50. The sequential form itself fell from the 119 min of `ed448cb` (owner decisions record,
+  section 5.1) to 92.7, mostly because the MPI seam's six launches and the example scripts now
+  run side by side inside their files in either form (about 30 min between them, section 1's
+  measurements), on a tree that also grew.
+- **The pushed tree.** The comparator's fix and its check change `test/compare_gate_logs.jl` and
+  `test/suite/core.jl`, so the tree of the commit carrying this section is not the one gated
+  above; its gate is P4, a parallel full gate on that tree, recorded below by the commit after
+  it.
 
 ## 5. Checkpoints
 
@@ -274,7 +325,12 @@ logs under the git-ignored `result/gates/pgate1/`.
 
 ## 6. Not verified, and what remains
 
-- [the gates: section 4.]
+- The four runs of section 4 establish the equivalence on `ac447de`; the pushed tree's gate is
+  P4, at the end of section 4.
+- Found in the logs, outside this stage: `legacy.jl`'s testset "The standalone theory script's
+  constants match the framework's" reads a binding its sandbox module defined after the
+  testset's world began (`getfield(sandbox, fname)`), and Julia 1.12 warns twice per run that
+  this "will error in future versions of Julia"; a fix in the hygiene row of `todo.md`.
 - CI runs the sequential form only; nothing here changes it before stage 2.
 - The worker order is a derived proxy; measured per-file times would order better (stage 2,
   where every file is a worker).

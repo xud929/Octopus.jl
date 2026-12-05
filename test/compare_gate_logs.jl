@@ -41,33 +41,31 @@ strip_ansi(s) = replace(s, r"\e\[[0-9;]*m" => "")
     summary_rows(path) -> Vector{NamedTuple}
 
 The top-level rows of every Test Summary block of a log, as
-`(title, pass, fail, error, broken, total)`.
+`(title, pass, fail, error, broken, total)`. The row is the first line after
+the header with a `|` in the header's column and numbers after it, before the
+next header: a log that holds stdout and stderr together can carry stderr's
+lines between the two (stdout is block-buffered, so a warning written while
+the block was open lands between the header and its row), while stdout's own
+order is kept.
 """
 function summary_rows(path)
     lines = [strip_ansi(l) for l in eachline(path)]
     rows = NamedTuple[]
-    i = 1
-    while i <= length(lines)
-        h = lines[i]
-        if startswith(h, "Test Summary:") && occursin('|', h) && i < length(lines)
-            bar = findfirst('|', h)
-            cols = split(strip(h[nextind(h, bar):end]))
-            row = lines[i + 1]
-            if length(row) >= bar && row[bar] == '|'
-                title = rstrip(row[1:prevind(row, bar)])
-                nums = split(strip(row[nextind(row, bar):end]))
-                vals = Dict{String,Int}()
-                for (c, v) in zip(cols, nums)
-                    n = tryparse(Int, v)
-                    n === nothing || (vals[c] = n)
-                end
-                push!(rows, (title=String(title), pass=get(vals, "Pass", 0), fail=get(vals, "Fail", 0),
-                             error=get(vals, "Error", 0), broken=get(vals, "Broken", 0),
-                             total=get(vals, "Total", 0)))
-            end
-            i += 2
-        else
-            i += 1
+    for (i, h) in enumerate(lines)
+        startswith(h, "Test Summary:") && occursin('|', h) || continue
+        bar = findfirst('|', h)
+        cols = split(strip(h[nextind(h, bar):end]))
+        for j in i+1:length(lines)
+            row = lines[j]
+            startswith(row, "Test Summary:") && break
+            (length(row) >= bar && isvalid(row, bar) && row[bar] == '|') || continue
+            nums = split(strip(row[nextind(row, bar):end]))
+            length(nums) == length(cols) && all(v -> tryparse(Int, v) !== nothing, nums[1:end-1]) || continue
+            vals = Dict{String,Int}(c => parse(Int, v) for (c, v) in zip(cols[1:end-1], nums[1:end-1]))
+            push!(rows, (title=String(rstrip(row[1:prevind(row, bar)])), pass=get(vals, "Pass", 0),
+                         fail=get(vals, "Fail", 0), error=get(vals, "Error", 0), broken=get(vals, "Broken", 0),
+                         total=get(vals, "Total", 0)))
+            break
         end
     end
     return rows
@@ -118,4 +116,7 @@ function main(args)
     return 1
 end
 
-exit(main(ARGS))
+# Run as a program; included (the suite's check of `summary_rows`), it only defines.
+if abspath(PROGRAM_FILE) == @__FILE__
+    exit(main(ARGS))
+end

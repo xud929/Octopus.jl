@@ -940,7 +940,9 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   failing, a crashed, a hung and a missing worker, the MPI launches and the
   example scripts side by side, the two order dependencies running a file
   alone found, the independent review's eleven findings and their fixes, the
-  log comparator, and the gates on one tree.
+  log comparator and its first version's misreading of a merged log, and the
+  gates on one tree: the sequential full gate and three parallel ones, each
+  equivalent to it.
 - [`owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md) —
   the owner's decisions of 2026-12-04/05 on every `todo.md` item that waited
   on the owner, the four questions the owner raised (`green_cache`, the noise

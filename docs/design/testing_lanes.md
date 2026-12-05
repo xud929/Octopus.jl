@@ -252,10 +252,10 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   receipt directory and artifact directory, F-223), and the example scripts and harnesses
   (`_subprocess_slots()` at a time, the CUDA arm's rule, now one function in `common.jl`; an
   1800 s watchdog per script, which the examples lacked).
-- **Equivalence, repeats and time.** [the sequential full gate and three parallel full gates
-  on one tree, the comparator's verdict for each pair and the wall times: measured after the
-  commit that carries this section, filled by the gate-record commit from the logs.] The
-  instrument is `test/compare_gate_logs.jl`, which reads the two logs only (not the driver's
+- **Equivalence, repeats and time.** On `ac447de`, CUDA active: the sequential full gate in
+  92.7 min and three parallel full gates in 52.1 to 55.5 (`legacy.jl` the critical path), each
+  parallel log equivalent to the sequential one, 693 rows against 693 with 167,763 passes and 3
+  broken marks on both sides (record, section 4). The is `test/compare_gate_logs.jl`, which reads the two logs only (not the driver's
   reports): every top-level testset of the suite prints exactly once in each log, and the
   printed rows, as a multiset of title and counts, are equal.
 - **Stage 2** (plan step 3): the other eight peels of `legacy.jl` in one batch with one gate,
