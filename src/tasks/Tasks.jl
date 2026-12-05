@@ -169,10 +169,12 @@ const _LUMINOSITY_TRACKING_ROUTES = (:isolated, :fused)
 
 """
     configuration_report(task::TrackingTask)
+    configuration_report(task::TrackingTask, nothing)
     configuration_report(task::TrackingTask, beam::Beam)
     configuration_report(task::TrackingTask, rep::Phase6DRep)
 
-The task's configuration for the beam it would track. With no beam, the beam
+The task's configuration for the beam it would track. With no beam (or
+`nothing`, as `execute!(task, nothing)` takes it), the beam
 `execute!(task)` tracks: the attached beam (`lattice.beam`) of the `Lattice`
 the task was built from, resolved through the one helper `execute!(task)`
 uses, with its refusals and their text (a task built from a tuple, a vector or
@@ -185,6 +187,7 @@ and their schedules, the output entries, and the spec-level binding.
 configuration_report(task::TrackingTask) =
     _with_default_beam(beam -> configuration_report(task, beam), task)
 configuration_report(task::TrackingTask, beam::Beam) = configuration_report(task, beam.rep)
+configuration_report(task::TrackingTask, ::Nothing) = configuration_report(task)   # as `execute!(task, nothing)`
 
 function configuration_report(task::TrackingTask, rep::Phase6DRep)
     policy = task.policy === nothing ?
@@ -347,7 +350,7 @@ function TrackingTask(elements;
                       machine::Union{Nothing,Machine}=nothing)
     # The compatibility aliases of `hooks` (owner decision 6, 2026-12-05): refused by name, with the
     # call's own hooks written into the remedy, before any other check, warning or object.
-    (actions === nothing && observers === nothing) || throw(_removed_hook_keywords_refusal(actions, observers))
+    (actions === nothing && observers === nothing) || throw(_removed_hook_keywords_refusal(actions, observers, hooks))
     luminosity === nothing || throw(ArgumentError(
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
@@ -389,18 +392,20 @@ function TrackingTask(elements;
 end
 
 """
-    _removed_hook_keywords_refusal(actions, observers) -> ArgumentError
+    _removed_hook_keywords_refusal(actions, observers, hooks = ()) -> ArgumentError
 
 The refusal of `TrackingTask(...; actions = ..., observers = ...)`, the
 compatibility aliases of `hooks` removed in the API cleanup (owner decision 6,
 2026-12-05): names the keywords the call gave and writes the replacement,
-`hooks = (...)`, with the given hooks in it (actions first, then observers, the
-order the aliases were merged in).
+`hooks = (...)`, with every hook the call gave in it (its own `hooks` first,
+then the actions, then the observers, the order the aliases were merged in).
 """
-function _removed_hook_keywords_refusal(actions, observers)
+function _removed_hook_keywords_refusal(actions, observers, hooks=())
     given = [string(k) for (k, v) in ((:actions, actions), (:observers, observers)) if v !== nothing]
     items = String[]
-    for v in (actions, observers)
+    # The removed merge's order: the call's own `hooks`, then `actions`, then `observers` (the
+    # neighbour review's lead R1-4: the remedy must keep the hooks the call already gave).
+    for v in (hooks, actions, observers)
         v === nothing && continue
         append!(items, (string(nameof(typeof(h))) * "(...)" for h in (v isa Union{Tuple,AbstractVector} ? v : (v,))))
     end
@@ -409,7 +414,7 @@ function _removed_hook_keywords_refusal(actions, observers)
         "the TrackingTask keyword$(length(given) == 1 ? "" : "s") " *
         join(("`$(k)`" for k in given), " and ") * ", " *
         "$(length(given) == 1 ? "a compatibility alias" : "compatibility aliases") of `hooks`, " *
-        "$(length(given) == 1 ? "was" : "were") removed in the API cleanup (owner decision 6, 2026-12-05): " *
+        "$(length(given) == 1 ? "was" : "were") $(_REMOVED_IN_API_CLEANUP): " *
         "give every task-level action and observer through `hooks`, `TrackingTask(elements; hooks = $(hooks))`")
 end
 
@@ -3329,8 +3334,11 @@ element, `beta0`, `gamma0`, `strength` and `phase` as the kick uses them; until
 then the walk read the specs and refused a knob expression with the eager
 conversion error, todo row 31) and refuses a lattice whose declarations do not
 compose: cavity `i+1`'s entry `γ₀` must be cavity `i`'s derived exit `γ₁` to
-within 1e-10 relative (the tolerance the removed construction pair check also
-used). Nothing is assigned — the line validates
+within 1e-10 relative plus four units of roundoff of the less precise of the
+two cavities' types (`eps(Float32)` for an all-Float32 linac, whose entry
+`γ₀` is rounded to Float32: a fixed 1e-10 was the rounding lottery decision 4
+of 2026-12-05 removed at construction; the API cleanup's neighbour review,
+lead R2-4). Nothing is assigned — the line validates
 what the elements declare, which is the energy half of the survey channel in
 the ownership the design note chose (declare-and-check, not store-and-repair).
 The two walks are matched one to one: the survey bind just counted both kinds
@@ -3357,13 +3365,15 @@ function _validate_reference_chain(entries::Tuple, elements)
     # note exists to make unrepresentable.
     running = nothing
     prev_s = 0.0
+    prev_eps = 0.0
     for (i, (s, L, ent)) in enumerate(events)
         op = compiled[i]
         ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
         g0 = Float64(op.gamma0)
+        op_eps = Float64(eps(float(typeof(real(op.gamma0)))))
         if running !== nothing
             rel = abs(g0 - running) / running
-            rel <= 1.0e-10 || throw(ArgumentError(_reference_chain_break_message(
+            rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(_reference_chain_break_message(
                 ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(_event_spec(ent)))))
         end
         if ckind === :accelerating
@@ -3376,6 +3386,7 @@ function _validate_reference_chain(entries::Tuple, elements)
             running = g0
         end
         prev_s = s
+        prev_eps = op_eps
     end
     return nothing
 end

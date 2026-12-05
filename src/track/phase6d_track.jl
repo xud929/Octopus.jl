@@ -54,13 +54,12 @@ end
 # policy (`ResolvedCPUExecutionPolicy`, `ResolvedCUDAExecutionPolicy`) is not
 # an `AbstractExecutionPolicy`, so the internal positional methods below are
 # untouched by either refusal.
-const _API_CLEANUP_REMOVED = "removed in the API cleanup (owner decision 6, 2026-12-05)"
 
 function track!(rep, elems, turns, policy::AbstractExecutionPolicy, ctx...; kwargs...)
 	context = isempty(ctx) ? "TrackingContext()" : "ctx"
 	throw(ArgumentError(
 		"`track!(rep, elems, turns, policy$(isempty(ctx) ? "" : ", ctx"))`, an execution policy " *
-		"(here a $(nameof(typeof(policy)))) passed positionally, was $(_API_CLEANUP_REMOVED): " *
+		"(here a $(nameof(typeof(policy)))) passed positionally, was $(_REMOVED_IN_API_CLEANUP): " *
 		"pass it by keyword, `track!(rep, elems, turns; policy = policy, context = $(context))`"))
 end
 
@@ -90,7 +89,7 @@ function _backend_tag_track_refusal(backend, has_context::Bool, kwargs)
 	stream = haskey(kwargs, :stream) ? "; the public route takes no `stream` keyword" : ""
 	return ArgumentError(
 		"`track!(rep, elems, turns, $(tag)$(has_context ? ", ctx" : "")$(keywords))`, the backend-tag " *
-		"spelling, was $(_API_CLEANUP_REMOVED): pass the execution policy and the context by keyword, " *
+		"spelling, was $(_REMOVED_IN_API_CLEANUP): pass the execution policy and the context by keyword, " *
 		"`track!(rep, elems, turns; policy = $(policy), context = $(context))`$(stream)")
 end
 

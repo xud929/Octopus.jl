@@ -10500,6 +10500,12 @@ end
     end
     @test !isdefined(Octopus, :_strong_beam_deprecated)
     @test !isdefined(Octopus, :_DEPRECATIONS)                    # the table left with its last entries
+    # The removed name's type-level help says it was removed and shows the kernel's page (lead R2-6; unfixed,
+    # 5be9a7a, a page for a kind ":ThinStrongBeamSpec" with no construction help and no removal notice).
+    let help = sprint(io -> element_help(io, ThinStrongBeamSpec))
+        @test startswith(help, "`ThinStrongBeamSpec` was removed in the API cleanup") &&
+              occursin("Element kind: :thin_strong_beam", help) && !occursin(":ThinStrongBeamSpec", help)
+    end
     # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal.
     let ex = Octopus.example_spec(ElementSpec{:gaussian_strong_beam})
         logs, back = Test.collect_test_logs(() -> GaussianStrongBeamSpec(; Octopus.params(ex)...))
@@ -10660,6 +10666,19 @@ abstract type _U4KernelProbeSpec end
         ("TrackingTask(vector)", () -> TrackingTask([d, kernel]), "a task's elements"),
         ("StrongStrongTask line", () -> StrongStrongTask((d, kernel), (d,)), "a task's elements"),
     ]
+    # The compiled kernel is the same standalone element (the neighbour review's lead R2-1: unfixed, 5be9a7a,
+    # `TrackingTask((d, compile_runtime(kernel)))` built and tracked it and `StrongStrongTask` constructed).
+    rk = compile_runtime(kernel)
+    for (label, f) in (("TrackingTask(compiled)", () -> TrackingTask((d, rk))),
+                       ("TrackingTask(compiled, nested)", () -> TrackingTask((d, (rk,)))),
+                       ("TrackingTask(compiled, vector)", () -> TrackingTask(Any[d, rk])),
+                       ("StrongStrongTask(compiled)", () -> StrongStrongTask((d, rk), (d,))))
+        @testset let route = label
+            @test startswith(outcome(f), "ArgumentError: a task's elements: a compiled ThinStrongBeam, the runtime of " *
+                                         "ElementSpec{:thin_strong_beam}, is not a line element")
+        end
+    end
+    @test outcome(() -> TrackingTask((d, compile_runtime(GaussianStrongBeamSpec(; thin=rk, ns=1))))) == "ACCEPTED"   # the remedy
     for (label, f, where) in routes
         @testset let route = label
             # The reader appends the file it read ("\nEntry file: <path>", its own context line).
@@ -10735,6 +10754,12 @@ end
         sprint(showerror, e)
     end
     @test shown(() -> GaussianStrongBeamSpec(; thin=flex, ns=1)) == "ArgumentError: GaussianStrongBeamSpec(; thin = ...): " * tail
+    # A key stored as `nothing` is reported missing, not also listed among the stored ones (the neighbour review's
+    # lead R2-7; unfixed, 5be9a7a, "stores no virtual_drift (it stores ..., virtual_drift)").
+    nod = ElementSpec{:thin_strong_beam}(Dict{Symbol,Any}(:covariance => [1e-6 0 0 0; 0 1e-6 0 0; 0 0 1e-6 0; 0 0 0 1e-6],
+        :center => (0.0, 0.0, 0.0), :angle => (0.0, 0.0, 0.0), :curvature => (0.0, 0.0, 0.0), :virtual_drift => nothing))
+    @test occursin("stores no virtual_drift (it stores angle, center, covariance, curvature);",
+                   shown(() -> GaussianStrongBeamSpec(; thin=nod, ns=1)))
     raw = ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(:thin => flex, :ns => 1, :name => "RAW"))
     # The compile hands the kernel the element's numeric type first (`_with_numeric_type`), so it lists that too.
     @test shown(() -> compile_runtime(raw)) == "ArgumentError: GaussianStrongBeam `RAW`: its kernel (thin): " *
@@ -19698,12 +19723,18 @@ end
         @test rand(stateful) != rand(MersenneTwister(991))
         @test Octopus.next_rng_id!() == would_be
 
-        # A per-beam seed override still warns and reaches the draw.
+        # The per-beam seed override is removed (the API cleanup, owner decision 6, 2026-12-05; until then
+        # it warned and drew what the global seed draws, which this block pinned): refused by name before a
+        # stream is taken, the global seed being the route (test/suite/beam_reference.jl pins every form).
         set_global_rng!(seed=20261029, method=:philox)
-        seeded = @test_logs (:warn, r"seed keyword is deprecated") Beam(17, CPUThreadsBackend;
-            distribution=:uniform, lower=lower, upper=upper, seed=991, rng_id=rid)
+        counter = Octopus.next_rng_id!()
+        err = try; Beam(17, CPUThreadsBackend; distribution=:uniform, lower=lower, upper=upper, seed=991, rng_id=rid); nothing; catch e; e; end
+        @test err isa ArgumentError && startswith(sprint(showerror, err), "ArgumentError: the `Beam` keyword `seed` was removed in the API cleanup")
+        @test Octopus.next_rng_id!() == counter + 1
         set_global_rng!(seed=991, method=:philox)
-        @test coordinate_arrays(seeded) == coordinate_arrays(Beam(17, CPUThreadsBackend;
+        reseeded = Beam(17, CPUThreadsBackend; distribution=:uniform, lower=lower, upper=upper, rng_id=rid)
+        set_global_rng!(seed=991, method=:philox)
+        @test coordinate_arrays(reseeded) == coordinate_arrays(Beam(17, CPUThreadsBackend;
             distribution=:uniform, lower=lower, upper=upper, rng_id=rid))
     finally
         set_global_rng!(seed=old_seed, method=old_method)
@@ -29576,6 +29607,12 @@ end
          "ArgumentError: the TrackingTask keywords `actions` and `observers`, compatibility aliases of `hooks`, were $(removed): " *
          "give every task-level action and observer through `hooks`, " *
          "`TrackingTask(elements; hooks = (ScheduledAction(...), BPMObserver(...)))`"),
+        # The call's own hooks stay in the remedy, first (the neighbour review's lead R1-4: unfixed, 5be9a7a,
+        # the remedy read `hooks = (BPMObserver(...),)` and, built as written, dropped the given action).
+        ("hooks=(act,), observers=obs", () -> TrackingTask(shared; hooks=(act,), observers=obs),
+         "ArgumentError: the TrackingTask keyword `observers`, a compatibility alias of `hooks`, was $(removed): " *
+         "give every task-level action and observer through `hooks`, " *
+         "`TrackingTask(elements; hooks = (ScheduledAction(...), BPMObserver(...)))`"),
     )
     for (spelling, call, expected) in hooks_texts
         m, logs = judged(call)
@@ -32909,9 +32946,19 @@ end
             eg = compile_runtime(spec)
             rg = Phase6DRep((Octopus.CUDA.CuArray(a)
                              for a in coordinate_arrays(mkrep()))...)
-            track!(rg, eg, 3; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256, blocks=256)))
+            # The resolved route with turns = 3 in ONE launch, the in-kernel turn loop the defect lived in
+            # (the API cleanup's neighbour review, lead R1-13: the public keyword route walks a bare strong
+            # beam one turn per launch, so it could no longer see an accumulation inside the kernel; the
+            # removed backend-tag spelling had been this pin's one-launch route).
+            gpol = Octopus.ResolvedCUDAExecutionPolicy(Octopus.CUDA.deviceid(Octopus.CUDA.device(rg.x)), 256, 256)
+            Octopus._with_execution_policy(() -> track!(rg, eg, 3, gpol), gpol)
             @test isapprox(Float64(eg.last_luminosity), Float64(ec.last_luminosity);
                            rtol=1.0e-12)
+            # ... and the public route agrees with it (three one-turn launches).
+            ep = compile_runtime(spec)
+            rp = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(mkrep()))...)
+            track!(rp, ep, 3; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256, blocks=256)))
+            @test isapprox(Float64(ep.last_luminosity), Float64(ec.last_luminosity); rtol=1.0e-12)
         end
     else
         @test_skip "CUDA device not available"

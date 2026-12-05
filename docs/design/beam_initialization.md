@@ -84,7 +84,9 @@ Clamp only final affine-rounding overshoots to these bounds; this is not
 Gaussian truncation or sample standardization.
 
 Retain the existing explicit `rng` override and deprecated `seed` behavior
-for random beams. Counter draws are formed on the host and copied to the
+for random beams (the `seed` keyword was removed in the API cleanup, owner
+decision 6, 2026-12-05, and is refused by name with `set_global_rng!(seed = ...)`
+and `rng_id`; record `../history/api_cleanup_2026_12_05.md`). Counter draws are formed on the host and copied to the
 requested backend, making CPU and CUDA construction identical. Explicit RNGs
 carry no cross-backend reproducibility promise. An explicit RNG may draw on
 its native storage; copy its draws to the host before affine mapping.

@@ -613,8 +613,8 @@ end
     # Until 2026-12-05 the control declared `DriftSpec` itself, which took over the
     # drift's registry entry and class form (the restore below had to reinstall
     # both); owner decision 10 refuses that claim at registration, so the control
-    # has a scratch type of its own, and the table-binding half (1) is reached the
-    # way it still can be, by `register_friendly_alias!` onto another kind.
+    # has a scratch type of its own, and the table-binding half (1) is staged in
+    # the table itself, since the alias door refuses it too (lead R2-5).
     try
         Octopus.register_element_meta!(Octopus.ElementMeta(;
             kind=:u12_8_probe, spec_type=ElementSpec{:u12_8_probe},
@@ -626,9 +626,16 @@ end
         # (2) what the constructor BUILDS -- the non-circular half.
         @test any(e -> occursin("u12_8_probe", e) &&
                        occursin("builds drift, not the declared", e), r.errors)
-        # (1) the table binding: the probe's type aliased onto the drift now
-        # resolves to the drift's meta, the rebinding hazard stated honestly.
-        Octopus.register_friendly_alias!(_U12_8ProbeSpec, :drift)
+        # (1) the table binding. The alias door refuses handing the probe's type
+        # to the drift (the API cleanup's neighbour review, lead R2-5: until then it
+        # rebound silently, which is how this control staged the hazard), so the
+        # rebinding is staged in the table itself, and the validator still names it.
+        before = Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[_U12_8ProbeSpec]
+        alias_err = try; Octopus.register_friendly_alias!(_U12_8ProbeSpec, :drift); nothing; catch e; e; end
+        @test alias_err isa ArgumentError && occursin("is the friendly constructor of kind :u12_8_probe", sprint(showerror, alias_err))
+        @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[_U12_8ProbeSpec] === before        # nothing changed
+        @test Octopus.register_friendly_alias!(RBendSpec, :sbend).kind === :sbend      # the shipped alias, a no-op
+        Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[_U12_8ProbeSpec] = Octopus.element_meta(:drift)
         r = validate_element_metadata()
         @test any(e -> occursin("friendly_constructor _U12_8ProbeSpec resolves to ElementMeta drift", e), r.errors)
     finally

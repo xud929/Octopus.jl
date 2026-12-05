@@ -166,7 +166,10 @@ its equilibrium emittance the same way (`LumpedRadSpec(; optics=o, emit)`).
 The size `sigma = (sx, sy, sz)`, the decoupled rms sizes, deprecated on both
 since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
 and is refused by name on both: `emit = sigma .^ 2 ./ o.twiss.beta` builds the
-same beam to rounding.
+same beam to rounding. The beam's per-draw `seed`, deprecated for the global
+seed, was removed in the same cleanup and is refused by name: seed the counter
+RNG once per process, `set_global_rng!(seed = ...)`, and give each beam its own
+stream with `rng_id`.
 
 ## Construct Elements
 
@@ -974,7 +977,7 @@ this stage (design D10; `docs/knob_control.md`, section 2): a number is
 converted, an expression is kept, and the folds build expression nodes, so
 `k1 = @knob_expr(ring.qf_k1)` above stores the expression in `kn`; a
 derivation the tree cannot express still refuses by name with the
-flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle`, `curvature` and `mean`, the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The
+flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle` and `curvature` (and of the stored `mean`, whose constructor keyword the API cleanup removed), the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The
 `ReferenceParticle` is the object the beam and the cavities take: `Beam(N,
 policy; reference = ref)` in place of `charge`, `mc2`, `E0`, and
 `thin_rf_cavity(f; voltage = V, reference = ref)` in place of `e0`, `mc2`,
@@ -985,7 +988,7 @@ the record stores the derived `p0c`, `gamma0`, `beta0`, `brho` and `r0`,
 takes a species preset and any of four energy spellings with the typed key
 kept, and the beam's `r0` comes from it, R3 and R4 of
 `design/machine_description_followups.md`); no task yet
-compares the beam's reference with a cavity's stored pair at compile, the
+compares the beam's reference with a cavity's reference at compile, the
 compile-path half of D12 (`todo.md`). A lattice carries no reference since
 API migration stage 4C (2026-12-02; `docs/design/api_reference_and_task_interfaces.md`,
 ruling 13): the beam carries the live one, a design reference is saved data of

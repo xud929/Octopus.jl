@@ -130,7 +130,9 @@ The reference velocity from the Lorentz factor, `√((γ-1)(γ+1))/γ`, the form
 and the operation order of [`reference_beta`](@ref) (which is this function
 on `E0/mc2`), and the ONE refusal of a reference below its rest energy: a
 `gamma0` below 1 (or NaN) is refused by name, never handed to `sqrt` (whose
-`DomainError` names nothing). `source` names the element whose compile reads
+`DomainError` names nothing); for a cavity (`source` given) the reference
+must also move, so `gamma0 = 1` (at rest) and a non-finite `gamma0` are refused
+too, as `ReferenceParticle` refuses them. `source` names the element whose compile reads
 the value (the thin cavities derive `beta0` from `gamma0` here, owner decision
 4 of 2026-12-05: `beta0` is never an input, it is derived at compile, and a
 knob-given energy is checked when it resolves, decision 11 (1)); `energy`, a
@@ -141,7 +143,23 @@ function _beta_from_gamma(g; source=nothing, energy=nothing)
     # suite's derivative sweep seeds `e0`, `mc2` and `gamma0`) is admitted by
     # its value part; a real `g` is compared as before.
     real(g) >= 1 || throw(ArgumentError(_gamma_below_one_message(g, source, energy)))
-    return sqrt((g - 1) * (g + 1)) / g
+    beta = sqrt((g - 1) * (g + 1)) / g
+    # A cavity's reference (`source` given) is a MOVING particle of finite energy: at rest (gamma0 = 1,
+    # beta0 = 0) the voltage route's strength and the map divide by beta0, and a non-finite gamma0 (or one
+    # whose (g - 1)(g + 1) overflows) derives a NaN or infinite beta0; either tracked every particle to NaN.
+    # Refused by name, as `ReferenceParticle` refuses the same reference (the API cleanup's neighbour
+    # review, lead R2-3: the removed pair check had refused these as a side effect).
+    source === nothing || (isfinite(real(g)) && real(g) > 1 && isfinite(real(beta)) && real(beta) > 0) ||
+        throw(ArgumentError(_cavity_reference_degenerate_message(g, beta, source, energy)))
+    return beta
+end
+
+function _cavity_reference_degenerate_message(g, beta, source, energy)
+    from = energy === nothing ? "" : " (E0/mc2 with E0 = $(energy[1]) eV and mc2 = $(energy[2]) eV)"
+    return "$(source): gamma0 = $(g)$(from) derives beta0 = $(beta): a cavity's reference must be a moving " *
+           "particle of finite energy, gamma0 finite and above 1 (a reference at rest has beta0 = 0, which " *
+           "divides the cavity's map; a non-finite one tracks every particle to NaN). ReferenceParticle " *
+           "refuses the same reference: E0 must exceed mc2"
 end
 
 function _gamma_below_one_message(g, source, energy)

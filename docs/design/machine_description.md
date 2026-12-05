@@ -411,7 +411,8 @@ left out is in section 2's last decision.
   above stays open.
   *(Superseded in part 2026-12-02 by API migration stage 4: the lattice no
   longer carries the entrance reference; the beam's `reference` is its one
-  physical record, `BeamParams` a deprecated view derived from it, and a
+  physical record, `BeamParams` a deprecated view derived from it (its public
+  route, `beam.params`, removed in the API cleanup of 2026-12-05), and a
   design reference is saved machine data. See the note's opening paragraphs.)*
   *(Superseded in part 2026-12-02 by API migration stage 6, ruling 36: the
   cavities' voltage route no longer flattens the reference into the stored

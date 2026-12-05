@@ -156,8 +156,13 @@ specs_rolled_fodo(theta; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, kd=-1.
     (_quad(0.2, 1.0; nst, order=integrator_order, tilt=theta), _drift(1.0),
      _quad(0.2, kd; nst, order=integrator_order, tilt=theta), _drift(1.0))
 "W1: the lone 400 MHz cavity, strength 0.02, at the pinned beam (cavity_gamma0 moves it, D19); C = 0."
-specs_W1(; cavity_gamma0=BENCH_GAMMA0, kw...) =
-    (_rf(RF_STRENGTH; cavity_gamma0),)
+function specs_W1(; cavity_gamma0=BENCH_GAMMA0, kw...)
+    # The cell builders are called with one keyword set; the removed cavity_beta0 must not vanish in `kw`
+    # (the API cleanup's neighbour review, lead R2-7: the cavities take gamma0 alone since 2026-12-05).
+    haskey(kw, :cavity_beta0) && throw(ArgumentError("specs_W1: cavity_beta0 was removed in the API cleanup; " *
+        "give cavity_gamma0 alone (beta0 is derived at compile)"))
+    return (_rf(RF_STRENGTH; cavity_gamma0),)
+end
 "W2: the lone quadrupole L=0.2, K1=1, tilt=pi/4; C = 0.2."
 specs_W2(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER) =
     (_quad(0.2, 1.0; nst, order=integrator_order, tilt=pi / 4),)

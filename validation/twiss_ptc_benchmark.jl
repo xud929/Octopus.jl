@@ -453,8 +453,8 @@ cos_turns(mu_turns::Real) = cos(2pi * mu_turns)
 # ---------------------------------------------------------------- B1 5D layer (icase=5 rows) and B3 index order
 """
 The Octopus twin of a table row (bare compile), by fixture id. The cavity
-rows (B4, B4K, G6_*) are compiled with cavity_gamma0 (beta0 = PTC_BETA0 derived),
-cavity_gamma0 = PTC_GAMMA0, the beam PTC ran its cavity at (stage 8 decision D19);
+rows (B4, B4K, G6_*) are compiled with cavity_gamma0 = PTC_GAMMA0 (beta0 = PTC_BETA0
+derived at compile), the beam PTC ran its cavity at (stage 8 decision D19);
 the cavity-free rows have no beam dependence in the bare compile.
 """
 function octopus_twin(id::AbstractString; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER)

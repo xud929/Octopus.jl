@@ -416,7 +416,7 @@ function GPUExecutionPolicy(args...; kwargs...)
     blocks = length(args) >= 2 ? args[2] : get(kwargs, :blocks, 256)
     device = length(args) >= 3 ? args[3] : get(kwargs, :device, nothing)
     throw(ArgumentError(
-        "`GPUExecutionPolicy(...)` was removed in the API cleanup (owner decision 6, 2026-12-05): " *
+        "`GPUExecutionPolicy(...)` was $(_REMOVED_IN_API_CLEANUP): " *
         "use `CUDAExecutionPolicy(device = $(repr(device)), launch = CUDALaunchConfig(threads = " *
         "$(repr(threads)), blocks = $(repr(blocks))))`"))
 end

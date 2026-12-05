@@ -1003,7 +1003,8 @@ end
         ElementSpec{:thin_rf_cavity}(; frequency=4.0e8, strength=1.0e-4, gamma0=g, e0=275.0e9))))
     @test occursin("`mc2` without `e0`", _rp_msg(() -> compile_runtime(
         ElementSpec{:thin_rf_cavity}(; frequency=4.0e8, voltage=1.0e6, mc2=P); reference=ReferenceParticle(:proton; E0=275.0e9))))
-    # (g) the one input: gamma0 >= 1 is the only check on it, and the compiled pair is derived, the reference's
+    # (g) the one input: a moving reference is the only check on it (gamma0 >= 1 here; = 1 and non-finite in the
+    #     testset on a reference at rest), and the compiled pair is derived, the reference's
     #     own bit for bit on every Float64 spelling; the stored form holds no beta0
     @test occursin("ThinRFCavitySpec: gamma0 = 0.5 is below 1", _rp_msg(() -> ThinRFCavitySpec(4.0e8; strength=1.0e-4, gamma0=0.5)))
     @test occursin("needs `gamma0` beside `strength`", _rp_msg(() -> ThinRFCavitySpec(4.0e8; strength=1.0e-4)))
@@ -1070,6 +1071,54 @@ end
     # the unsourced refusal of `reference_beta` itself keeps its text
     @test _rp_msg(() -> reference_beta(1.0e8, PMASS_EV)) ==
           "ArgumentError: reference gamma must be at least 1; got E0/mc2 = $(g). E0 is the TOTAL energy, not the kinetic energy"
+end
+
+@testset "Reference preparation: a thin cavity's reference at rest or non-finite is refused by name, as ReferenceParticle refuses it" begin
+    # The API cleanup's neighbour review, lead R2-3: with the pair checks removed (decision 4), gamma0 = 1 (or e0
+    # == mc2) and a non-finite reference constructed, compiled (strength Inf, beta0 0 or NaN) and tracked every
+    # particle to NaN; the removed pair check had refused them as a side effect. Unfixed (5be9a7a) each row
+    # below read "ACCEPTED". The reference must move and be finite, as ReferenceParticle's own rule says.
+    rows = (("strength, gamma0 = 1", () -> ThinRFCavitySpec(4.0e8; strength=1.0e-4, gamma0=1.0)),
+            ("voltage, e0 == mc2", () -> ThinRFCavitySpec(4.0e8; voltage=1.0e6, e0=PMASS_EV, mc2=PMASS_EV)),
+            ("strength, gamma0 = Inf", () -> ThinRFCavitySpec(4.0e8; strength=1.0e-4, gamma0=Inf)),
+            ("strength, gamma0 = 1e200 (beta0 overflows)", () -> ThinRFCavitySpec(4.0e8; strength=1.0e-4, gamma0=1.0e200)),
+            ("voltage, e0 = Inf", () -> ThinRFCavitySpec(4.0e8; voltage=1.0e6, e0=Inf, mc2=PMASS_EV)),
+            ("accelerating, gamma0 = 1", () -> ThinAcceleratingCavitySpec(1.3e9; strength=1.0e-4, gamma0=1.0)),
+            ("accelerating, e0 == mc2", () -> ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e6, e0=EMASS_EV, mc2=EMASS_EV)))
+    for (label, f) in rows
+        @testset let row = label
+            m = _rp_msg(f)
+            @test startswith(m, "ArgumentError: ") && occursin("a cavity's reference must be a moving particle of finite energy", m)
+        end
+    end
+    # ... and the same refusal reaches the compile of a knob reference that resolves to rest.
+    @knob rpr23.E0 = 2.5e9
+    spec = ThinRFCavitySpec(4.0e8; voltage=1.0e6, e0=@knob_expr(rpr23.E0), mc2=PMASS_EV)
+    set_knob!("rpr23.E0", PMASS_EV)
+    @test occursin("a cavity's reference must be a moving particle of finite energy", _rp_msg(() -> compile_runtime(spec)))
+    set_knob!("rpr23.E0", 2.5e9)
+    @test compile_runtime(spec).gamma0 == 2.5e9 / PMASS_EV                               # the control compiles
+    # A reference just above rest still constructs (the bound is strict, not wider).
+    @test ThinRFCavitySpec(4.0e8; strength=1.0e-4, gamma0=1.0 + 1.0e-6) isa ElementSpec
+end
+
+@testset "Reference preparation: an all-Float32 accelerating chain executes; the chain check's tolerance is the cavities' own roundoff" begin
+    # The API cleanup's neighbour review, lead R2-4: decision 4 let an all-Float32 cavity construct, and the
+    # line's reference-chain check then refused two consistent ones at execute! by its fixed 1e-10 (rel 9.6e-8,
+    # under one Float32 eps: the entry gamma0 of the second is rounded to Float32). Unfixed (5be9a7a) the
+    # Float32 row was refused "cavity reference chain broken"; a real break (twice the gain) still is, in both types.
+    for T in (Float64, Float32)
+        m = T(EMASS_EV); E1 = T(2.5e9); V = T(1.0e8)
+        chain(E2) = TrackingTask((ThinAcceleratingCavitySpec{T}(T(1.3e9); voltage=V, e0=E1, mc2=m, name="RP24_A1"),
+                                  DriftSpec{T}(L=T(1.0), name="RP24_D"),
+                                  ThinAcceleratingCavitySpec{T}(T(1.3e9); voltage=V, e0=E2, mc2=m, name="RP24_A2")))
+        beam() = Beam(8, CPUThreadsExecutionPolicy(), T; charge=1, mc2=EMASS_EV, E0=Float64(E1), emit=(1e-9, 1e-9, 1e-6),
+                      beta=(1.0, 1.0, 1.0), rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000))
+        @testset let type = T
+            @test _rp_msg(() -> execute!(chain(E1 + V), beam(); turns=1)) == "ACCEPTED"
+            @test occursin("cavity reference chain broken", _rp_msg(() -> execute!(chain(E1 + 2V), beam(); turns=1)))
+        end
+    end
 end
 
 # Two actions of different types and some size: a plan of mixed segments, as a ramped line's is.

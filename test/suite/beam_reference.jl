@@ -194,8 +194,26 @@ end
             @test Octopus.next_rng_id!() == before + 1                           # no stream taken by the refusal
         end
     end
-    # The replacement the message writes out builds the beam the removed keyword built: the global seed and
-    # the explicit stream fix the draw, bit for bit.
+    # The representation form refuses the removed keywords in their own words, not by sending the caller to
+    # `Beam(N, ...)`, which refuses them too (lead R1-8; unfixed, 5be9a7a, its generic "cannot be given").
+    @test startswith(_br_msg(() -> Beam(_br_rep(8), CPUThreadsBackend; seed=7)), "ArgumentError: the `Beam` keyword `seed` was removed")
+    @test startswith(_br_msg(() -> Beam(_br_rep(8), CPUThreadsBackend; sigma=(1.0, 1.0, 1.0))), "ArgumentError: the `Beam` keyword `sigma` was removed")
+    @test startswith(_br_msg(() -> Beam(_br_rep(8), CPUThreadsBackend; alpha=(0.0, 0.0))), "ArgumentError: a two-component `Beam` `alpha` was removed")
+    # A user moving `seed = 7` to `rng = 7` is refused by name before the policy is activated (the neighbour
+    # review's lead R1-6; unfixed, 5be9a7a, a MethodError from `randn` after the activation, a CUDA error on a
+    # CUDA policy); the uniform form refused it already, in its own words.
+    for (label, f) in ("backend tag" => () -> Beam(16, CPUThreadsBackend; rng=7),
+                       "policy" => () -> Beam(16, CPUThreadsExecutionPolicy(); rng=7))
+        @testset let form = label
+            @test startswith(_br_msg(f), "ArgumentError: Beam rng must be an AbstractRNG or nothing; got 7")
+        end
+    end
+    # A seed the removed keyword itself refused (negative, non-integer) gets the remedy without a value that
+    # set_global_rng! would refuse in turn (lead R1-10).
+    @test occursin("set_global_rng!(seed = <a non-negative integer>)", _br_msg(() -> Beam(16, CPUThreadsBackend; seed=-1)))
+    # The remedy the message writes out is deterministic: the global seed and the explicit stream fix the
+    # draw, bit for bit. (That it draws what the removed keyword drew was pinned until the removal, by the
+    # "Uniform Beam samples the requested box ..." testset of legacy.jl; it is not re-derivable here.)
     old_seed, old_method = global_rng_seed(), global_rng_method()
     try
         set_global_rng!(seed=7, method=:philox)

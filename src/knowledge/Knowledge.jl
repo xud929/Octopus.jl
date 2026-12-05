@@ -707,8 +707,9 @@ function _refuse_friendly_type_claim(meta::ElementMeta)
     (owner === nothing || owner.kind === meta.kind) && return nothing
     throw(ArgumentError(
         "register_element_meta!: kind :$(meta.kind) declares friendly_constructor = $(ctor), which kind " *
-        ":$(owner.kind) already owns; the registration would take over $(ctor)'s registry entry and its " *
-        "class form $(ctor)(template; ...), which would then refuse every $(owner.kind) template. Refused " *
+        ":$(owner.kind) already owns; the registration would take over $(ctor)'s registry entry" *
+        (ctor isa Type ? " and its class form $(ctor)(template; ...), which would then refuse every $(owner.kind) template" :
+                         ", so every type-level query of $(ctor) would answer for :$(meta.kind)") * ". Refused " *
         "before anything changed (no container written, no class form installed; owner decision 10, " *
         "2026-12-05). Give :$(meta.kind) a constructor of its own (friendly_constructor = YourSpec), or " *
         "friendly_constructor = nothing"))
@@ -746,9 +747,21 @@ faces. Without the alias, type-level queries (`element_help(RBendSpec)`,
 `required_contracts(RBendSpec)`) silently miss the registry and report an
 empty, confident answer about a validated element (audit part 7, K1); the
 *instance* always resolved correctly through its kind.
+
+A type another kind already owns is refused by name before anything changes,
+as `register_element_meta!` refuses it (owner decision 10, 2026-12-05; the API
+cleanup's neighbour review, lead R2-5: the alias was the second door to the
+same takeover). Re-aliasing a type to the kind it already answers for is a
+no-op.
 """
 function register_friendly_alias!(T, query)
     meta = element_meta(query)
+    owner = get(ELEMENT_META_BY_FRIENDLY_TYPE, T, nothing)
+    (owner === nothing || owner.kind === meta.kind) || throw(ArgumentError(
+        "register_friendly_alias!: $(T) is the friendly constructor of kind :$(owner.kind), and the alias " *
+        "would hand it to kind :$(meta.kind), so that element_help($(T)), parameter_schema($(T)) and every " *
+        "type-level query would answer for :$(meta.kind). Refused before anything changed (owner decision 10, " *
+        "2026-12-05); alias a constructor type of its own"))
     ELEMENT_META_BY_FRIENDLY_TYPE[T] = meta
     return meta
 end
@@ -934,7 +947,29 @@ Anything else passes unchanged; the kernel itself stays buildable, storable,
 compilable (`compile_runtime`, its `ThinStrongBeam` runtime is the Gaussian's
 per-slice kernel) and round-trips as the owner's parameter.
 """
-_refuse_stored_kernel(x, where::AbstractString) = nothing
+function _refuse_stored_kernel(x, where::AbstractString)
+    # A compiled kernel (a runtime type a stored-kernel meta declares) is the same standalone element (the
+    # API cleanup's neighbour review, lead R2-1: a task tuple takes compiled runtimes, and the guard read
+    # specs only). Derived from the metas, as the spec arm is; no runtime type is listed here.
+    k = _stored_kernel_runtime_kind(x)
+    k === nothing && return nothing
+    owner = _stored_kernel_owner(k)
+    octor = _stored_kernel_owner_name(owner)
+    throw(ArgumentError(
+        "$(where): a compiled $(nameof(typeof(x))), the runtime of ElementSpec{:$(k)}, is not a line element; it " *
+        "is the per-slice kernel of $(octor), refused as a standalone element in a line or a task since the API " *
+        "cleanup (the owner's ruling of 2026-12-05, decision 11 (2)). Build $(octor)(; thin = kernel, ns = 1), " *
+        "which stores it and tracks it as one slice"))
+end
+# The stored-kernel kind whose declared runtime `x` is, `nothing` for anything else.
+function _stored_kernel_runtime_kind(x)
+    x isa AbstractElementSpec && return nothing
+    for (k, meta) in ELEMENT_META_BY_KIND
+        meta.stored_kernel_of === nothing && continue
+        any(T -> T isa Type && x isa T, _declared_runtime_types(meta)) && return k
+    end
+    return nothing
+end
 function _refuse_stored_kernel(spec::ElementSpec{K}, where::AbstractString) where {K}
     owner = _stored_kernel_owner(K)
     owner === nothing && return nothing
@@ -1946,6 +1981,11 @@ function _check_method_answers!(errors, T, meta, example)
     end
     return errors
 end
+
+# The stamp every refusal of a spelling removed in the API cleanup carries, one
+# string for every message (the neighbour review's lead R1-12: two constants and
+# eight literals had spelled it by hand).
+const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2026-12-05)"
 
 # No deprecated spelling remains: since the API cleanup (owner decision 6,
 # 2026-12-05) a replaced spelling is removed in the batch that replaces it and

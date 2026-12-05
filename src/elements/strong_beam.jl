@@ -208,6 +208,13 @@ of collision physics.
 ThinStrongBeamSpec(args...; kwargs...) = throw(ArgumentError(_removed_strong_beam_spelling(:ThinStrongBeamSpec)))
 (::Type{ThinStrongBeamSpec{T}})(args...; kwargs...) where {T} =
     throw(ArgumentError(_removed_strong_beam_spelling(:ThinStrongBeamSpec; typed="{$(T)}")))
+# The type-level help of the removed name prints the removal and the kernel's own page, not a page for a kind
+# `:ThinStrongBeamSpec` that does not exist (the API cleanup's neighbour review, lead R2-6).
+function element_help(query::Type{<:ThinStrongBeamSpec}; io::IO=stdout)
+    println(io, _removed_strong_beam_spelling(:ThinStrongBeamSpec))
+    println(io)
+    return element_help(:thin_strong_beam; io=io)
+end
 
 # The strong beam's removed spellings (design docs/design/strong_beam_element.md,
 # stage 2, deprecated there; removed in the API cleanup, owner decision 6 of
@@ -219,23 +226,22 @@ ThinStrongBeamSpec(args...; kwargs...) = throw(ArgumentError(_removed_strong_bea
 # (`ctor(; params(spec)...)`), passes, and the class form carries a template's
 # stored values past the constructor (`_stored_only_keys`).
 const _REMOVED_GAUSSIAN_OFFSET_KEYWORDS = (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)
-const _REMOVED_STRONG_BEAM_CLEANUP = "removed in the API cleanup (owner decision 6, 2026-12-05)"
 function _removed_strong_beam_spelling(spelling::Symbol; typed::AbstractString="", here::AbstractString="")
     tail = isempty(here) ? "" : "; here: $(here)"
-    spelling === :ThinStrongBeamSpec && return "`ThinStrongBeamSpec$(typed)` was $(_REMOVED_STRONG_BEAM_CLEANUP); " *
+    spelling === :ThinStrongBeamSpec && return "`ThinStrongBeamSpec$(typed)` was $(_REMOVED_IN_API_CLEANUP); " *
         "write GaussianStrongBeamSpec$(typed)(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 " *
         "covariance, coupling, center, angle, curvature, virtual_drift, ns = 1), the strong beam as one element " *
         "(one slice needs no sigz; ns = 1 is bit for bit the one-slice kernel). The kind it built, " *
         "ElementSpec{:thin_strong_beam}, is that element's stored kernel (its `thin` parameter), not a line element"
     spelling === :hvoffset && return "the GaussianStrongBeamSpec constructor keyword `hvoffset` was " *
-        "$(_REMOVED_STRONG_BEAM_CLEANUP); write offset_slices!(spec, Dict(:dim => ..., :coef => ..., " *
+        "$(_REMOVED_IN_API_CLEANUP); write offset_slices!(spec, Dict(:dim => ..., :coef => ..., " *
         ":frequency => ..., :harmonics => ...)) or offset_slices(spec, ...) on the built spec$(tail)"
     spelling === :slice_offsets && return "the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, " *
-        "`slice_voffset`, `slice_pxoffset` and `slice_pyoffset` were $(_REMOVED_STRONG_BEAM_CLEANUP); write " *
+        "`slice_voffset`, `slice_pxoffset` and `slice_pyoffset` were $(_REMOVED_IN_API_CLEANUP); write " *
         "offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., pyoffset = ...); mode = :replace) or " *
         "offset_slices(spec, ...) on the built spec$(tail)"
     spelling === :mean && return "the GaussianStrongBeamSpec constructor keyword `mean` was " *
-        "$(_REMOVED_STRONG_BEAM_CLEANUP); write center = (x, y, z) and angle = (px, py, pz)$(tail)"
+        "$(_REMOVED_IN_API_CLEANUP); write center = (x, y, z) and angle = (px, py, pz)$(tail)"
     throw(ArgumentError("_removed_strong_beam_spelling: no removed spelling $(repr(spelling))"))
 end
 
@@ -675,7 +681,7 @@ function _require_complete_kernel(kernel::ElementSpec{:thin_strong_beam}, who::A
     isempty(missing_keys) && return nothing
     throw(ArgumentError(
         "$(who): the kernel ElementSpec{:thin_strong_beam} stores no $(join(missing_keys, ", ")) (it stores " *
-        "$(join(sort!([String(k) for k in keys(stored)]), ", "))); the flexible form stores what it is given and " *
+        "$(join(sort!([String(k) for (k, v) in stored if v !== nothing]), ", "))); the flexible form stores what it is given and " *
         "derives nothing, and the kernel's transverse covariance and its center, angle, curvature and " *
         "virtual_drift are what the constructor derives. Build the strong beam as one element, " *
         "GaussianStrongBeamSpec(; charge, npart (or kbb, klum), optics or beta/alpha/sigma or a 4 x 4 covariance, " *

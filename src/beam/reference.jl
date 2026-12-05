@@ -65,16 +65,21 @@ number; two or more energy spellings, or none; a numeric `E0` not above `mc2`
 a `gamma0` not above 1, a non-positive or non-finite `p0c` or `brho`, or an
 energy that is neither a number nor a knob expression; a species outside the
 presets; `charge` or `mc2` given beside a species. A knob-given energy is
-checked only when it resolves (the bare `DomainError` of the derived tree's
-`sqrt`, the open row of `todo.md`).
+checked only when it resolves: a beam built on it refuses one not above `mc2`
+by name, and a cavity's compile refuses it by name (`reference_beta`'s guard,
+owner decision 11 (1), the API cleanup of 2026-12-05); only a direct read of
+the derived tree (`ref.beta0` with the knob below rest) still meets the bare
+`DomainError` of its `sqrt`.
 
 Consumers: a machine saves one as design data, `data[:design_references][:NAME]`
 (a knob-given energy must read knobs under the machine's or its lattices'
 declared roots, checked when the snapshot is written and read; a [`Lattice`](@ref)
 carried it until API migration stage 4C);
 `Beam(N, policy; reference = ref)` takes `charge`, `mc2`, `E0` and `r0` from
-it (resolving a knob-given energy at construction); the cavities take `beta0`
-and `gamma0` (`thin_rf_cavity(f; voltage = V, reference = ref)`).
+it (resolving a knob-given energy at construction); the thin cavities take its
+energy (`thin_rf_cavity(f; voltage = V, reference = ref)`, `charge`, `mc2`
+and `E0`), deriving `gamma0` and `beta0` at compile (the API cleanup,
+2026-12-05: `beta0` is no input).
 """
 struct ReferenceParticle{E}
     charge::Float64

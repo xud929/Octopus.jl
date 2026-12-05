@@ -3434,6 +3434,50 @@ wants (here the header's column, counts after it, before the next header), never
 adjacency; and an instrument's first disagreement is checked against the raw log before it is
 read as a finding about the runs.
 
+## A census of deprecated spellings that reads one table misses the one that warns by hand
+
+The API cleanup (2026-12-05, record [`history/api_cleanup_2026_12_05.md`](history/api_cleanup_2026_12_05.md))
+was asked to remove "every replaced spelling", and the owner's list was the deprecation table's seven
+entries and the four `Base.depwarn` calls. The integration's grep of `src/` for the word `deprecat` found an
+eighth: the `Beam` keyword `seed`, which warned "deprecated" through a bare `@warn` in `_resolve_rng` and so
+was in neither list. The decision's rule removed it too. **How to apply:** a census of deprecated spellings
+greps the word and the warning sites, not only the registry built to hold them; a spelling a later author
+deprecated by hand is invisible to the table, and the same census also turned up a path the comments call
+deprecated and the docstring calls a convenience (the explicit `rng`, an owner question).
+
+## Units removing spellings in parallel decide the stored form each their own way
+
+The same batch removed spellings in four worktree units, and each met the same question underneath its
+keyword: what happens to the STORED form an older snapshot, a raw spec or an override still carries. Unit U3
+refused the cavities' `beta0` on every route, old snapshots included; units U1 and U4 kept the radiation
+`sigma` and the strong beam's `mean` and `hvoffset` readable wherever a spec stores them, so old snapshots
+load, and with them the assignment and override routes, where the stored keys still act as new input. Each
+answer was defensible; together they are two rules for one question, and only the neighbour review, reading
+all four, saw it (leads R1-5, R2-2). **How to apply:** when a fan-out removes or changes several spellings,
+the coordinator decides the stored-form rule (snapshot, flexible form, overrides) once, before the units
+start, and writes it into every brief; a question the decision record does not answer goes to the owner at
+the interview, not to each unit separately.
+
+## A removed check takes its side effects with it
+
+Decision 4 removed the thin cavities' `beta0`/`gamma0` pair check, and the batch kept the one value check
+the decision named, `gamma0 >= 1`. The removed check had also refused, as a side effect, a reference at rest
+(`beta0 = 0` gave a NaN residual) and a non-finite energy; without it `ThinRFCavitySpec(f; voltage, e0 = mc2,
+mc2)` compiled to an infinite strength and tracked every particle to NaN (review lead R2-3). **How to
+apply:** before deleting a consistency check, list the inputs it refused (run it on the edge values: zero,
+one, infinity, NaN, overflow), and give each one that is still wrong a refusal of its own; the decision's
+statement of what stays is the minimum, not an inventory.
+
+## A pin re-pointed off a removed spelling can lose the path it was written for
+
+The backend-tag `track!` was the one public spelling that launched a strong beam's CUDA kernel with `turns =
+3` in one launch. A pin from 2026-08 ("CUDA last_luminosity is the final turn's value") existed to catch an
+accumulation inside that in-kernel turn loop; when the spelling was removed, the pin moved to the keyword
+route, which walks a bare strong beam one turn per launch, and the pin could no longer fail for its defect
+(review lead R1-13). **How to apply:** when a removal moves a test to the replacement spelling, re-read what
+the test was written to catch and check that the replacement reaches the same code path; if it does not,
+point the test at the internal route that does, as the radiation testset beside it already did.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

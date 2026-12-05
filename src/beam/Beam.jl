@@ -710,7 +710,7 @@ end
 Base.getproperty(beam::Beam, s::Symbol) = s === :params ? _beam_params_removed() : getfield(beam, s)
 Base.propertynames(::Beam, private::Bool=false) = fieldnames(Beam)
 @noinline _beam_params_removed() = throw(ArgumentError(
-    "the `Beam` property `params` was removed in the API cleanup (owner decision 6, 2026-12-05); read " *
+    "the `Beam` property `params` was $(_REMOVED_IN_API_CLEANUP); read " *
     "beam.reference (the ReferenceParticle: charge, mc2, E0, r0, ...; nothing for a coordinate-only beam) and " *
     "beam.npart (the population)"))
 # A bare assignment of the reference is refused by name: the reference changes
@@ -799,6 +799,11 @@ keeps each rank's shard of one whole beam. This replaces the positional
 """
 function Beam(rep::Phase6DRep, backend::Type{BTAG}; kwargs...) where {BTAG<:AbstractExecutionBackend}
     extra = [k for k in keys(kwargs) if !(k in (:reference, :charge, :mc2, :E0, :npart, :r0))]
+    # A removed spelling is refused in its own words first, not sent to `Beam(N, ...)`, which refuses it too
+    # (the API cleanup's neighbour review, lead R1-8).
+    haskey(kwargs, :sigma) && _beam_sigma_removed()
+    haskey(kwargs, :seed) && _beam_seed_removed(kwargs[:seed])
+    haskey(kwargs, :alpha) && _refuse_two_component_alpha(kwargs[:alpha])
     isempty(extra) || throw(ArgumentError(
         "Beam(rep, backend) adopts an existing representation and takes only its physics: reference " *
         "(or charge, mc2 and E0) and npart; " * join(string.(extra), ", ") * " cannot be given: the " *
@@ -1215,6 +1220,11 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	ζ = _tuple_typed(zeta, 4, RT; keyword=:zeta)
 	offset = _tuple_typed(initial_offset, 6, RT; keyword=:initial_offset)
 	_check_beam_sampling(cutoff, rng_id)
+	# The explicit `rng`, judged before the policy is activated, as the uniform form judges it (the
+	# API cleanup's neighbour review, lead R1-6: a non-RNG reached `randn` after the activation).
+	rng === nothing || rng isa AbstractRNG || throw(ArgumentError(
+		"Beam rng must be an AbstractRNG or nothing; got $(repr(rng)) (the counter RNG is seeded once per " *
+		"process with set_global_rng!(seed = ...), and each beam's stream is chosen with rng_id)"))
     shard = _prepare_beam_initialization(execution_policy, Int(N))
 	# The counter path draws, standardizes and normalizes on the HOST for either
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
@@ -1487,16 +1497,17 @@ end
 # `Base.depwarn`). All three are called first in `_initialize_beam`, so the
 # bounded forms refuse them too.
 @noinline _beam_sigma_removed() = throw(ArgumentError(
-    "the `Beam` keyword `sigma` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *
+    "the `Beam` keyword `sigma` was $(_REMOVED_IN_API_CLEANUP); give " *
     "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of " *
     "the decoupled modes (see ?LinearOptics), which builds the beam sigma built to rounding"))
 _beam_seed_removed(seed) = throw(ArgumentError(
-    "the `Beam` keyword `seed` was removed in the API cleanup (owner decision 6, 2026-12-05); seed the " *
-    "counter RNG once per process, set_global_rng!(seed = $(seed)), before building the beam, and give each " *
-    "beam its own stream with rng_id"))
+    "the `Beam` keyword `seed` was $(_REMOVED_IN_API_CLEANUP); seed the " *
+    "counter RNG once per process, set_global_rng!(seed = " *
+    (seed isa Integer && seed >= 0 ? string(seed) : "<a non-negative integer>") * "), before building the beam, " *
+    "and give each beam its own stream with rng_id"))
 function _refuse_two_component_alpha(alpha)
 	(alpha isa Tuple || alpha isa AbstractVector) && length(alpha) == 2 && throw(ArgumentError(
-		"a two-component `Beam` `alpha` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *
+		"a two-component `Beam` `alpha` was $(_REMOVED_IN_API_CLEANUP); give " *
 		"the three components, alpha = (alpha_x, alpha_y, alpha_z): alpha_z = 0 is what the two-component form " *
 		"read; got alpha = $(repr(alpha))"))
 	return nothing

@@ -496,7 +496,8 @@ _throw_first_record(xs::Union{Tuple,AbstractVector}, who) = foreach(x -> _throw_
 # tasks' funnel `_element_tuple` as `LineEntry` refuses it in a line: walked
 # like the records above, through the same linear host walk for large tuples.
 _holds_stored_kernel(x) = x isa ElementSpec ? _stored_kernel_owner(kind(x)) !== nothing :
-    (x isa Tuple ? _any_host_bounded(_holds_stored_kernel, x) : x isa AbstractVector && any(_holds_stored_kernel, x))
+    (x isa Tuple ? _any_host_bounded(_holds_stored_kernel, x) : x isa AbstractVector ? any(_holds_stored_kernel, x) :
+     _stored_kernel_runtime_kind(x) !== nothing)     # a compiled kernel (lead R2-1)
 function _refuse_stored_kernel_children(xs, who::AbstractString)
     _holds_stored_kernel(xs) || return nothing
     _throw_first_stored_kernel(xs, who)

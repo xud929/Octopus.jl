@@ -2660,20 +2660,31 @@ end
 
 """
     configuration_report(task::StrongStrongTask)
+    configuration_report(task::StrongStrongTask, beam1, beam2 = nothing)
     configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
 
-The task's configuration for the pair it would track. With no beams, the pair
-`execute!(task)` tracks: each slot's default, the attached beam of the
-`Lattice` that slot's line was built from, resolved through the one helper
-`execute!` uses, with its refusals and their text (every missing slot named at
-once; owner decision 9b, 2026-12-05); the report is then
+The task's configuration for the pair it would track. With no beams, or with
+`nothing` in a slot, the pair `execute!` tracks for the same arguments: each
+`nothing` slot's default, the attached beam of the `Lattice` that slot's line
+was built from, resolved through the one helper `execute!` uses, with its
+refusals and their text (every missing slot named at once; the same Beam in
+both slots and shared coordinate storage refused as `execute!` refuses them;
+owner decision 9b, 2026-12-05); the report is then
 `configuration_report(task, beam1, beam2)` of the resolved pair: the policy
 entries for beam 1's storage, the output entry, the diagnostics, each
 collision solver's entries with its derived kick scales, and each line's
 spec-level binding.
 """
-configuration_report(task::StrongStrongTask) =
-    _with_strong_strong_beams((b1, b2, _) -> configuration_report(task, b1, b2), task, nothing, nothing)
+configuration_report(task::StrongStrongTask) = configuration_report(task, nothing, nothing)
+configuration_report(task::StrongStrongTask, beam1::Union{Nothing,Beam}) = configuration_report(task, beam1, nothing)
+# At least one slot is `nothing` (the Beam, Beam method below is more specific): the slot forms of
+# `execute!`, resolved by the same helper, with the same pair refusals before the report is built.
+function configuration_report(task::StrongStrongTask, beam1::Union{Nothing,Beam}, beam2::Union{Nothing,Beam})
+    return _with_strong_strong_beams(task, beam1, beam2) do b1, b2, sources
+        _refuse_strong_strong_pair(b1, b2, sources)
+        configuration_report(task, b1, b2)
+    end
+end
 
 function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
     policy = _resolve_strong_strong_policy(task, beam1, beam2)
@@ -3074,10 +3085,10 @@ function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams:
     return nothing
 end
 
-# The one place a StrongStrongTask receives its resolved pair (ruling 35): the pair refusals,
-# then the per-task guard and the storage admission, then the window.
-function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
-                                 turns::Integer=1, start_turn=nothing)
+# The pair refusals of a resolved strong-strong pair: one Beam in both slots, or two beams sharing
+# coordinate storage. Run by `_execute_strong_strong!` and by the report's slot forms (owner decision
+# 9b: the report gives `execute!`'s refusals in their text).
+function _refuse_strong_strong_pair(beam1::Beam, beam2::Beam, sources)
     beam1 === beam2 && throw(ArgumentError(
         "execute!(task, ...): slot 1 ($(_strong_strong_source(sources[1]))) and slot 2 " *
         "($(_strong_strong_source(sources[2]))) are the same Beam; a strong-strong collision tracks two beams: " *
@@ -3088,6 +3099,14 @@ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Bea
         "($(_strong_strong_source(sources[2]))) share coordinate storage (" *
         join(("$(a) of slot 1 with $(b) of slot 2" for (a, b) in shared), ", ") * "): one buffer is one beam, " *
         "whatever views, reshapes or reinterpretations of it are taken; build each beam on its own arrays"))
+    return nothing
+end
+
+# The one place a StrongStrongTask receives its resolved pair (ruling 35): the pair refusals,
+# then the per-task guard and the storage admission, then the window.
+function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
+                                 turns::Integer=1, start_turn=nothing)
+    _refuse_strong_strong_pair(beam1, beam2, sources)
     # One observer object in both lines (ruling 33), refused here beside the slot and aliasing refusals: before the
     # per-task guard, the admission and the window's mutations (the luminosity-schedule epoch, the timing vectors,
     # the policy activation, the `:strong_strong_diagnostics` receipt, both compiles and their loss-record binding),

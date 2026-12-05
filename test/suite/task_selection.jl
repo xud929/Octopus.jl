@@ -791,6 +791,29 @@ end
         end
     end
     @test _ts_empty_admission()
+    # The slot forms (the neighbour review of the API cleanup, leads R1-2 and R1-3): `nothing` keeps a slot's
+    # default in the report as in `execute!`, and the pair refusals `execute!` gives a resolved pair -- one Beam
+    # attached to both lattices, two beams sharing coordinate storage -- the report gives in the same text.
+    # Unfixed (5be9a7a) the slot forms were MethodErrors and the shared-Beam report returned a report.
+    @test isequal(configuration_report(st, d1, nothing), ss_report) && isequal(configuration_report(st, nothing, d2), ss_report)
+    @test isequal(configuration_report(st, d1), ss_report)
+    @test isequal(configuration_report(task, nothing), report)
+    @test _ts_empty_admission()
+    le, lf = _ts_ss_lattices("TS_CR5", "TS_CR6")
+    same = first(_ts_ss_beams())
+    le.beam = lf.beam = same
+    e1, e2 = _ts_ss_beams()
+    twin = Beam(e2.rep, CPUThreadsBackend)                     # e2's coordinate storage, another Beam
+    for (label, t, args, words) in (("one Beam attached to both lattices", StrongStrongTask(le, lf), (), "are the same Beam"),
+                                    ("shared storage, one slot defaulted", StrongStrongTask(lc, ld), (e2, nothing), "share coordinate storage"))
+        label == "shared storage, one slot defaulted" && (ld.beam = twin)
+        m_exec, m_report = _ts_msg(() -> execute!(t, args...; turns=1)), _ts_msg(() -> configuration_report(t, args...))
+        @testset let refusal = label
+            @test m_report == m_exec
+            @test startswith(m_report, "ArgumentError: ") && occursin(words, m_report)
+        end
+    end
+    @test _ts_empty_admission()
 end
 
 @testset "Task selection: the admission table is empty late in the suite" begin

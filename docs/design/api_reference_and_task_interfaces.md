@@ -933,7 +933,9 @@ reviewers; a condition is part of the stage's acceptance.
     parity driver's `attached` route, each keeping one spelling that builds on 7e0b74a; no
     new receipt for the resolution (the artifact's existing initialization receipts identify
     the beam, pinned identical between the attached and the explicit route of one beam); no
-    `configuration_report(task)` without beams.
+    `configuration_report(task)` without beams. (Superseded by owner decision 9b, 2026-12-05:
+    `configuration_report(task)` resolves the default beams through the helper `execute!` uses,
+    record `../history/api_cleanup_2026_12_05.md`.)
 35. Stage 5 lands what stage 6 needs (D6-13): the executor receives the resolved Beam at
     one place, the new-beam validations (including stage 6's entrance check, ruling 40) run
     before `next_turn`, coordinates, references, loss owners, artifacts or receipts move, and

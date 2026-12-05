@@ -130,7 +130,7 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
         haskey(kw, current) && delete!(merged, removed)
         haskey(merged, removed) && !haskey(kw, removed) && throw(ArgumentError(
             "$(who)(template; ...): the template stores `$(removed)` (an older tree's spec or snapshot), whose " *
-            "$(who) keyword was removed in the API cleanup (owner decision 6, 2026-12-05), and the derivation " *
+            "$(who) keyword was $(_REMOVED_IN_API_CLEANUP), and the derivation " *
             "would pass it on; give $(remedy)"))
     end
     for (k, v) in kw

@@ -34,8 +34,8 @@ strength * E_total, lag = 0.5, at PTC's EFFECTIVE beam (stage 8 decision D19: PT
 evaluates the cavity at its internal proton mass PTC_INTERNAL_PROTON_MASS_GEV
 whatever the deck says, so beta0_ptc = PTC_BETA0 of the shared module): gated
 at 1e-10 are |RE65_flipped - strength (2 pi f/c)/PTC_BETA0^2|, RE65_flipped
-against the Octopus bare W1 twin compiled with cavity_gamma0 (beta0 = PTC_BETA0 derived),
-cavity_gamma0 = PTC_GAMMA0, and that twin against the formula; RECORDED (not
+against the Octopus bare W1 twin compiled with cavity_gamma0 = PTC_GAMMA0 (beta0 =
+PTC_BETA0 derived at compile), and that twin against the formula; RECORDED (not
 gated) is RE65_flipped against the formula at the HEADER beta0 (the PTC
 internal-mass effect, 3.467e-10). RE65_flipped = -RE65 as printed. If the
 first gated line misses, the 6D rows are ABORTED (not written) and the
@@ -449,7 +449,7 @@ function header_lines(version, w1_ok, ladder_order)
         "witness rows: S0 (drift 10 m) and S0_pt (pt=1e-3 initial condition) and W1 (lone cavity 60 MV 400 MHz lag=0.5 followed by a 0.2 m drift), icase=6, closed_orbit=false, betx=bety=betz=1",
         "beam: $(BENCH_MADX_BEAM) beta0 = $(g17(BENCH_BETA0_PIN)) gamma0 = $(g17(BENCH_GAMMA0_PIN)) (stage 8 decision D13; beta0_header = PC/ENERGY of each TFS header, asserted to 1e-12)",
         "PTC-effective beam (stage 8 decision D19): PTC evaluates the cavity kick at its internal proton mass $(g17(PTC_INTERNAL_PROTON_MASS_GEV)) GeV whatever the deck mass says (measured 2026-09-15 on the W1 kick); beta0_ptc = $(g17(PTC_BETA0)), gamma0_ptc = $(g17(PTC_GAMMA0)) (derived from E_total 3.0 GeV); with time=false only the cavity rows see it",
-        "twin rule: the Octopus twins of the cavity rows (W1, B4, B4K, G6_2.0MV, G6_0.2MV) are compiled with cavity_beta0 = beta0_ptc, cavity_gamma0 = gamma0_ptc (the like-for-like beam PTC ran); the header beam above is the deck's and the D13 pin",
+        "twin rule: the Octopus twins of the cavity rows (W1, B4, B4K, G6_2.0MV, G6_0.2MV) are compiled with cavity_gamma0 = gamma0_ptc, beta0_ptc derived at compile (the like-for-like beam PTC ran; until the API cleanup of 2026-12-05 the twins were given the pair); the header beam above is the deck's and the D13 pin",
         "coordinates: (X,PX,Y,PY,T,PT) with coordinate 6 = delta = dp/p0; RE rows in the ptc_track T orientation (row 5 = +path-length excess); optics columns *_start are the periodic values at LAT\$START, *_end are cumulative at LAT\$END (RE = one-turn map, MU = tunes in units of 2 pi)",
         "conversion the reader applies: the table is AS PRINTED (stage 8 decision D7); M_oct = F RE F with F = diag(1,1,1,1,-1,1), J0 = I, no shear (the stage 8 conversion law; partner of the Octopus BARE compile)",
         "W1 witness (the stage 8 B0 witness amended by decision D19) at PTC's effective beam: $(w1_ok ? "PASS; the 6D rows B4, B4K, G6_2.0MV, G6_0.2MV are in this table from a fresh freeze" : "FAIL; the 6D rows (B4, B4K, G6_2.0MV, G6_0.2MV) were ABORTED from this table"); the formula at the header beta0 misses by 3.467e-10 and is recorded, not gated; gated witnesses that missed: $(isempty(FAILED_WITNESSES) ? "none" : join(FAILED_WITNESSES, ", "))",

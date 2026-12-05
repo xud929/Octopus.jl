@@ -17,7 +17,8 @@ Superseded in part by API migration stage 4 (2026-12-02;
 [`../design/api_reference_and_task_interfaces.md`](../design/api_reference_and_task_interfaces.md),
 stage 4): the beam's physical record is its numeric `reference` (a
 `ReferenceParticle`) and its population, and `BeamParams` a deprecated view
-derived from them; where the text below says `BeamParams` or `BeamParams.E0`,
+derived from them (its public route, `beam.params`, removed in the API
+cleanup of 2026-12-05); where the text below says `BeamParams` or `BeamParams.E0`,
 read the beam's reference and its energy, each consumer's conversion to the
 coordinate type unchanged.
 
@@ -266,7 +267,9 @@ ThinRFCavitySpec(frequency; strength, gamma0, phase=0, L=0,
 
 Both forms are accepted, and the second is what the first reduces to: `voltage`
 with `e0`/`mc2` derives the dimensionless `strength` and the `(β₀, γ₀)` pair, so
-no absolute energy is stored on the element. `charge` and the second form were
+no absolute energy is stored on the element (since API migration stage 6 the
+voltage route stores the energy and the compile does the reduction, so the
+compiled element, not the spec, is the one that carries ratios only). `charge` and the second form were
 missing from this block until the 2026-08-05_b audit (U26-13). The explicit form
 took the `(β₀, γ₀)` pair until the API cleanup and refused one that was not one
 particle — see the note on `reference_pair_residual` in §6a; it takes `γ₀`

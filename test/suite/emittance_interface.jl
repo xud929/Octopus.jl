@@ -698,7 +698,7 @@ end
 @testset "Emittance interface: the radiation element's metadata and help name emit, its convention and the stored-only sigma" begin
     # The three parameters the stage changes carry their declarations: emit (absent by default, the
     # convention in its meaning), sigma (absent by default, D3-2; its keyword removed in the API cleanup,
-    # owner decision 6, so the parameter is read only where an older tree stored it), is_excitation (absent by
+    # owner decision 6, so the parameter is read where a raw spec, a snapshot or an override stores it), is_excitation (absent by
     # default, D3-1: follow the emittance). The effectiveness sweep cannot see a stochastic amplitude, so
     # emit is exempt there with its reason, and pinned at the consumer boundary above.
     meta = Octopus.element_meta(:lumped_radiation).parameters
