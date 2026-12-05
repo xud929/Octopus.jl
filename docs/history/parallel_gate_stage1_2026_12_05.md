@@ -296,6 +296,15 @@ are the driver's table, each worker's own clock.
   above; its gate is P4, a parallel full gate on that tree, recorded below by the commit after
   it.
 
+**P4**, `parallel=4`, the full lane at CI settings, CUDA active, on `e560932` (tree `1d957d60`,
+clean; 17:48:27 to 18:40:53 UTC, 52.4 min): exit 0, "tests passed"; the 21 workers `ok`, 672
+testset units expected and 0 exactly-once violations, the accounting 67 of 67, `legacy.jl` 51.7
+min, the driver self-test 42 of 42; the CUDA arm 247 of 247, the MPI seam 2688 of 2688, the
+example scripts 28 of 28, no `LANE SKIP` line. The comparator, S1 against P4 (two trees): one
+difference, exit 1, the driver self-test's row, 41 against 42 passes, the check `e560932` added
+(receipt `cmp_S1_P4.txt`). The commit carrying this paragraph differs from P4's tree by markdown
+only; P4 is the gate of the push that carries `f55c385` to it.
+
 ## 5. Checkpoints
 
 All on the GPU node (`sapphirerapids`, 128 hardware threads, one RTX 4500 Ada), four threads,

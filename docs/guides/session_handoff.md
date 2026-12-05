@@ -66,10 +66,22 @@ The template, in this order:
 2. Verify the state it records with its commands and report every difference.
    A handoff is a claim to check, not a fact.
 3. Present a short summary to the owner: the task, the setup, the open
-   questions.
+   questions, and **every approval the session's plan will need**, asked
+   together in one interview: the handoff's questions, the push after the
+   gate, worktrees, any irreversible step the plan can foresee, any text the
+   owner approves word for word (`AGENTS.md`).
 4. **Change nothing until the owner approves.** Record the answer (approved,
    or approved with changes) in the approval section and set the status line.
-5. Then work. The approval edit is committed with the session's first commit.
+5. Then work, **to the end of the session, without stopping to ask** (owner
+   rule, 2026-12-05). A question that arises later and needs the owner -- a
+   physics decision, an approval the interview did not cover -- is recorded
+   in a `docs/todo.md` row or the next handoff's open questions and asked at
+   the next session's start; the work it blocks waits, the work it does not
+   block goes on. A step the interview did not authorize is not taken: an
+   unauthorized push stays owed in the handoff, and an irreversible step
+   (`AGENTS.md`, "Change Authorization") waits for the next interview. A red
+   gate is recorded and reported, never pushed. The approval edit is
+   committed with the session's first commit.
 
 ## Closing a handoff
 

@@ -1119,6 +1119,15 @@ each branch, starting with the default.
 - Decisions outrank stale plans: a phase list written before a decision does
   not override it — check the decision items before implementing a
   predecessor's sub-item.
+- One interview per session (owner rule, 2026-12-05): a session asks every
+  approval its plan will need -- the handoff's questions, the push after the
+  gate, any foreseeable irreversible step -- in one interview at its start,
+  then runs to its end without stopping to ask. A question that arises later
+  and needs the owner is recorded in `todo.md` or the next handoff and asked
+  at the next session's start, while the work it does not block goes on.
+  Prompted by the parallel gate's stage-1 session, which stopped twice
+  mid-way (the `AGENTS.md` text, the push word). Procedure:
+  [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## A singular optics parameterization need not mean unstable motion
 
