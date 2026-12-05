@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-05 by the session that carried out plan step 1,
+**Status: approved** (2026-12-05, with one change: decision 11 (2)'s retirement keeps the kind
+as the Gaussian element's stored kernel; section 8). Written 2026-12-05 by the session that carried out plan step 1,
 the parallel gate's stage 1 ([record](history/parallel_gate_stage1_2026_12_05.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -151,5 +152,30 @@ starts", step 5):
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and
-the answers to section 6.)*
+**Approved, 2026-12-05,** in one interview at the start of the session that carries out plan
+step 2, after its check of section 1: the state as recorded (`main` level with `origin/main` at
+`45cd7cf`, clean, the two worktrees, no jobs, the GPU idle); CI run 510 for `45cd7cf` still in
+progress at the check, recorded at the batch's record commit. One citation corrected at the
+check: the `TrackingTask` keywords `actions` and `observers` are decision 6's (record section
+2), not decision 17's, which names no aliases; the scope is unchanged.
+
+The owner's answers:
+
+1. **Units:** the four units as proposed (U1 to U4), each in a worktree the session creates and
+   retires; high effort, U3 at xhigh, the closing neighbour review at xhigh; one integrator,
+   one gate on the merged tree.
+2. **Fixtures:** none must stay put; each move of a stored value by rounding is declared in the
+   batch record.
+3. **History:** the frozen instruments' copies under `docs/history/` stay as recorded, only the
+   live copies are updated or retired. No `AGENTS.md` text change, history rewrite or discarding
+   of work is foreseen; one that arises waits for the next session's interview.
+4. **Push:** once this batch's full gate is green (the parallel form, CUDA active, its accounting
+   green), push without asking again; a red gate is recorded and reported, never pushed.
+5. **New at the check, decision 11 (2):** the "internal use" the decision anticipated exists:
+   `GaussianStrongBeamSpec` stores its per-slice kernel as `thin`, an
+   `ElementSpec{:thin_strong_beam}` that `ElementSpec` round trips and the TOML snapshot carry
+   (`examples/weak_strong_machine_description.toml` writes `thin = { kind = "thin_strong_beam",
+   ... }`). The owner's ruling: the kind stays **only as the Gaussian element's stored kernel**;
+   `ThinStrongBeamSpec` is removed and refused by name, and a standalone `:thin_strong_beam`
+   element in a line is refused by name with the remedy `GaussianStrongBeamSpec` (`ns = 1`);
+   the snapshot format and the round trips are unchanged.
