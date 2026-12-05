@@ -3329,7 +3329,8 @@ element, `beta0`, `gamma0`, `strength` and `phase` as the kick uses them; until
 then the walk read the specs and refused a knob expression with the eager
 conversion error, todo row 31) and refuses a lattice whose declarations do not
 compose: cavity `i+1`'s entry `γ₀` must be cavity `i`'s derived exit `γ₁` to
-within the reference-pair tolerance. Nothing is assigned — the line validates
+within 1e-10 relative (the tolerance the removed construction pair check also
+used). Nothing is assigned — the line validates
 what the elements declare, which is the energy half of the survey channel in
 the ownership the design note chose (declare-and-check, not store-and-repair).
 The two walks are matched one to one: the survey bind just counted both kinds
@@ -3753,12 +3754,19 @@ requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = tru
 # `update_line` so the prepared cavities rebuild their nominal from it before
 # their noise realises; `nothing` (every other run, the strong-strong loop
 # included) is the plain `update_line` path, unchanged.
+#
+# The segments are walked UNROLLED (`_foreach_unrolled`, the U9-4 pattern):
+# `for segment in plan` over a plan of mixed segment types took each segment by
+# a runtime index and boxed it every turn, an `ActionSegment` as a copy of its
+# whole action. That copy is the prepared ramp route's "16 bytes per turn"
+# (owner decision 5, 2026-12-05): the ramp's `epochs` field (review lead R6-1)
+# grew the boxed `ActionSegment{ScheduledAction{ReferenceRamp,...}}` from 120 to
+# 128 bytes and its allocation by one GC size class, 272 -> 288 bytes measured,
+# on every route of a ramped line. Unrolled, no segment is boxed.
 function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing,
                                       reference=nothing)
-    for segment in plan
-        _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream, sink=sink,
-                                        reference=reference)
-    end
+    _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream,
+                                                                 sink=sink, reference=reference), plan)
     return nothing
 end
 

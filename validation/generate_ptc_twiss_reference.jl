@@ -34,7 +34,7 @@ strength * E_total, lag = 0.5, at PTC's EFFECTIVE beam (stage 8 decision D19: PT
 evaluates the cavity at its internal proton mass PTC_INTERNAL_PROTON_MASS_GEV
 whatever the deck says, so beta0_ptc = PTC_BETA0 of the shared module): gated
 at 1e-10 are |RE65_flipped - strength (2 pi f/c)/PTC_BETA0^2|, RE65_flipped
-against the Octopus bare W1 twin compiled with cavity_beta0 = PTC_BETA0,
+against the Octopus bare W1 twin compiled with cavity_gamma0 (beta0 = PTC_BETA0 derived),
 cavity_gamma0 = PTC_GAMMA0, and that twin against the formula; RECORDED (not
 gated) is RE65_flipped against the formula at the HEADER beta0 (the PTC
 internal-mass effect, 3.467e-10). RE65_flipped = -RE65 as printed. If the
@@ -375,7 +375,7 @@ function run_witnesses(tfs::Dict{String,Any})
     # stage 8 decision D19 item 2: the three gated lines at PTC's effective beam; the abort flag keys on the first
     formula_ptc = RF_STRENGTH * k / PTC_BETA0^2
     w1 = witness_line("W1_RE65_flipped_vs_strength_k_over_PTC_BETA0^2", flipped, formula_ptc, 1e-10)
-    twin_M65 = bare_map(W1(; cavity_beta0=PTC_BETA0, cavity_gamma0=PTC_GAMMA0))[6, 5]
+    twin_M65 = bare_map(W1(; cavity_gamma0=PTC_GAMMA0))[6, 5]
     ok &= witness_line("W1_RE65_flipped_vs_Octopus_bare_twin_M65_at_PTC_beam", flipped, twin_M65, 1e-10)
     ok &= witness_line("W1_Octopus_twin_M65_vs_formula_at_PTC_BETA0", twin_M65, formula_ptc, 1e-10)
     # recorded, not gated: the same identity at the HEADER beta0 misses by 3.467e-10, the PTC internal-mass effect

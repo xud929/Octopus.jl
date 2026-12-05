@@ -2563,7 +2563,7 @@ function _compile_in_reference_context(spec::AbstractElementSpec, method, refere
     _takes_reference_context(spec) || throw(ArgumentError(
         "compile_runtime: `reference` was given for an element that declares its own reference or takes \
          none (ElementSpec{:$(kind(spec))}); the context serves the physical-input cavities alone \
-         (`voltage` with no e0, mc2, charge, beta0, gamma0 or reference). Drop the keyword, or build the \
+         (`voltage` with no e0, mc2, charge, gamma0 or reference). Drop the keyword, or build the \
          cavity as the physical-input form"))
     return Base.ScopedValues.with(_REFERENCE_CONTEXT => reference) do
         compile_runtime(spec, method)

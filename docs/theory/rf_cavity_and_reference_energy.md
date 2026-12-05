@@ -232,8 +232,12 @@ such pairs: the `SymplecticityContract`'s thin-RF-cavity case at
 `β₀ = 0.99, γ₀ = 100.0` (residual 2.0e-2 — γ₀ = 100 means β₀ = 0.99994999…),
 and the conversion round-trip test at a pair hand-typed to ten digits (residual
 -3.8e-8). `ThinRFCavitySpec` — the only place in the repository where a caller
-hands over both by hand — now refuses an inconsistent pair, and
-`reference_pair_residual(β₀, γ₀)` reports the defect. On the corrected fixture
+handed over both by hand — then refused an inconsistent pair, and
+`reference_pair_residual(β₀, γ₀)` reports the defect. Since the API cleanup
+(owner decisions 4 and 6, 2026-12-05) no caller hands over the pair: the thin
+cavities take γ₀ (or the energy) and derive β₀ from it at compile, so an
+inconsistent pair cannot be built and the construction refusal went with the
+spelling (status note in Scope A). On the corrected fixture
 the cavity measures `‖JᵀSJ - S‖ = 1.8e-13`, against 1.5e-10 for the literal
 forms on the impossible pair they were tuned against.
 
@@ -256,7 +260,7 @@ unblocks Twiss, and needs no reference machinery whatsoever.
 
 ```
 ThinRFCavitySpec(frequency; voltage, e0, mc2, charge=1, phase=0, L=0)
-ThinRFCavitySpec(frequency; strength, beta0, gamma0, phase=0, L=0,
+ThinRFCavitySpec(frequency; strength, gamma0, phase=0, L=0,
                  tracking_method=Symplectic6DMap())
 ```
 
@@ -264,8 +268,9 @@ Both forms are accepted, and the second is what the first reduces to: `voltage`
 with `e0`/`mc2` derives the dimensionless `strength` and the `(β₀, γ₀)` pair, so
 no absolute energy is stored on the element. `charge` and the second form were
 missing from this block until the 2026-08-05_b audit (U26-13). The explicit form
-refuses a `(β₀, γ₀)` pair that is not one particle — see the note on
-`reference_pair_residual` in §6a.
+took the `(β₀, γ₀)` pair until the API cleanup and refused one that was not one
+particle — see the note on `reference_pair_residual` in §6a; it takes `γ₀`
+alone now (the status note below).
 
 > **Status, API migration stage 6 (2026-12-02; ruling 36 of
 > `docs/design/api_reference_and_task_interfaces.md`).** The reduction above
@@ -282,6 +287,28 @@ refuses a `(β₀, γ₀)` pair that is not one particle — see the note on
 > current reference (or `compile_runtime(spec; reference = ...)`), refused by
 > name without either. The reference chain of §8 item 3 is validated on the
 > compiled cavities since then, so knob-built cavities compose.
+
+> **Status, the API cleanup (2026-12-05; owner decisions 4, 6 and 11 (1) of
+> `docs/history/owner_decisions_2026_12_05.md`).** Both thin cavities take ONE
+> reference input: `gamma0` beside `strength`, or the energy beside `voltage`
+> (`e0` with `mc2`), or `reference = ReferenceParticle(...)` on either. `β₀ =
+> √((γ₀-1)(γ₀+1))/γ₀` is derived when the element is compiled, in the stored
+> value's precision and then rounded to the element's type, as the voltage
+> route derives; the compiled cavity keeps both. `β₀` is no input because it is
+> ill-conditioned near the speed of light (about 0.5 % in `γ₀` at 275 GeV in
+> Float32) and because a hand-typed pair can describe two particles; the
+> `beta0` plus `gamma0` spelling and `beta0` alone are refused by name with the
+> replacement on every route into the stored reference (the constructors, the
+> flexible form, an assignment or placement override, the snapshot reader).
+> The pair checks are gone with the spelling: the construction refusal
+> (fixed tolerance 1e-10, which refused an all-Float32 pair derived from the
+> energy at 71 % of proton energies by rounding alone) and the compile's
+> re-check of its own derivation. One check stays, `γ₀ ≥ 1`, run on numbers
+> at construction and on the resolved value at compile, so a knob-given
+> energy below the rest energy is refused there by name instead of dying in
+> the derived tree's `sqrt` (`_beta_from_gamma`, the guard `reference_beta`
+> applies). A pair typed by hand moves by rounding to the derived pair: the
+> batch record declares each fixture that moved.
 
 - **Body in `TIME_ENERGY`, conjugated by §2.2**, per Step 0 above.
 - **Two dimensionless numbers, not one**: a strength and $\beta_0$ (equivalently

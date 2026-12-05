@@ -175,7 +175,10 @@ Everything the ramp needs exists but one loop check:
   and $B\rho$ as expressions over the knob, the lattice's entrance reference
   carries them, and a cavity built with `reference = ref` stores its
   `beta0`, `gamma0` and -- on the voltage route -- its `strength =
-  qV/(\beta_0 E_0)` as expressions, so its normalisation follows the knob.
+  qV/(\beta_0 E_0)` as expressions, so its normalisation follows the knob
+  (since API migration stage 6 the voltage route stores `e0` and derives the
+  rest at compile; since the API cleanup of 2026-12-05 the strength route
+  stores `gamma0` alone and derives `beta0` at compile).
   The implementation verifies this on the cavity (a probe, then a pin): a
   cavity whose strength did not follow the knob would deliver a growing
   fraction of its voltage as the energy rose.
@@ -335,8 +338,9 @@ compared with the formula evaluated at the energy of the measurement.
    program warns once by name. The refusals that landed: the placement's
    (last in the top-level line, one ramp, `AlwaysSchedule` only, never a
    task-level hook, not beside a `PhaseSpaceReset` or particle tunes, not in
-   a `StrongStrongTask`), the run's (a ring cavity whose `beta0` or
-   `strength` is a plain number, the lattice reference mismatch, a knob not
+   a `StrongStrongTask`), the run's (a ring cavity whose `e0`, or on the
+   strength route `gamma0` (`beta0` until the API cleanup of 2026-12-05) or
+   `strength`, is a plain number, the lattice reference mismatch, a knob not
    at the program's value for the window's first turn) and the
    constructor's (an empty or non-finite program, an entry at or below
    `mc2`, a companion of another length or on the reference's own knob).

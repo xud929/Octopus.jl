@@ -85,8 +85,10 @@ const BENCH_XTRACK_PARTICLES = "xt.Particles(mass0=938.27208943e6, p0c=2.8494991
 # RE65 = -0.185846588444706 bit-identically; 0.95 is honored), while the TFS
 # header still prints the deck beam. The like-for-like Octopus twin of every
 # PTC row WITH A CAVITY (W1, B4, B4K, G6) is compiled with its cavity at this
-# beam through the cavity_beta0 / cavity_gamma0 keywords below. Derived, never
-# a pinned digit; the assert only guards the derivation.
+# beam through the cavity_gamma0 keyword below (the cavity's one reference
+# input since the API cleanup, owner decision 4 of 2026-12-05: its beta0 is
+# derived at compile, bit for bit PTC_BETA0). Derived, never a pinned digit;
+# the assert only guards the derivation.
 const PTC_INTERNAL_PROTON_MASS_GEV = 0.938272081358
 const PTC_BETA0, PTC_GAMMA0 = reference_beta_gamma(BENCH_E_TOTAL_EV, PTC_INTERNAL_PROTON_MASS_GEV * 1e9)
 const PTC_BETA0_PIN = 0.94983305558539122
@@ -123,8 +125,8 @@ _quad(L, k1; nst, order, tilt=0.0) =
 _drift(L) = DriftSpec(L=L)
 _bend(L, angle; nst, order) =
     SBendSpec(L=L, h=angle / L, b0=angle / L, nst=nst, integrator_order=order)
-_rf(strength; frequency=RF_FREQUENCY_HZ, cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0) =
-    ThinRFCavitySpec(frequency; strength=strength, beta0=cavity_beta0, gamma0=cavity_gamma0)
+_rf(strength; frequency=RF_FREQUENCY_HZ, cavity_gamma0=BENCH_GAMMA0) =
+    ThinRFCavitySpec(frequency; strength=strength, gamma0=cavity_gamma0)
 _crab(strength) = ThinCrabCavitySpec{1}(RF_FREQUENCY_HZ; strengthX=(-Float64(strength),))
 
 "S0: the bare 10 m drift (the conversion witness of every code)."
@@ -153,20 +155,20 @@ specs_K2(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, tilt=0.05) =
 specs_rolled_fodo(theta; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, kd=-1.0) =
     (_quad(0.2, 1.0; nst, order=integrator_order, tilt=theta), _drift(1.0),
      _quad(0.2, kd; nst, order=integrator_order, tilt=theta), _drift(1.0))
-"W1: the lone 400 MHz cavity, strength 0.02, at the pinned beam (cavity_beta0/cavity_gamma0 move it, D19); C = 0."
-specs_W1(; cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0, kw...) =
-    (_rf(RF_STRENGTH; cavity_beta0, cavity_gamma0),)
+"W1: the lone 400 MHz cavity, strength 0.02, at the pinned beam (cavity_gamma0 moves it, D19); C = 0."
+specs_W1(; cavity_gamma0=BENCH_GAMMA0, kw...) =
+    (_rf(RF_STRENGTH; cavity_gamma0),)
 "W2: the lone quadrupole L=0.2, K1=1, tilt=pi/4; C = 0.2."
 specs_W2(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER) =
     (_quad(0.2, 1.0; nst, order=integrator_order, tilt=pi / 4),)
 "B4: the F4 recipe, U2 + cavity (+0.02) LAST; bare compile is the benchmark; C = 5.25. rf_strength is for the consumers' injected defects only."
 specs_B4(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, rf_strength=RF_STRENGTH,
-         cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0) =
-    (specs_U2(; nst, integrator_order)..., _rf(rf_strength; cavity_beta0, cavity_gamma0))
+         cavity_gamma0=BENCH_GAMMA0) =
+    (specs_U2(; nst, integrator_order)..., _rf(rf_strength; cavity_gamma0))
 "B4K: K2 + cavity, bare; C = 5.25. rf_strength is for the consumers' injected defects only."
 specs_B4K(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, tilt=0.05, rf_strength=RF_STRENGTH,
-          cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0) =
-    (specs_K2(; nst, integrator_order, tilt)..., _rf(rf_strength; cavity_beta0, cavity_gamma0))
+          cavity_gamma0=BENCH_GAMMA0) =
+    (specs_K2(; nst, integrator_order, tilt)..., _rf(rf_strength; cavity_gamma0))
 "G6 cavity frequency h beta0 c / C with C = 6 * 5.25 = 31.5 m, h = 12."
 const G6_LENGTH = G6_CELLS * 5.25
 const G6_FREQUENCY_HZ = G6_HARMONIC * BENCH_BETA0 * CLIGHT / G6_LENGTH   # 1.0847725186970942e8
@@ -180,10 +182,10 @@ strength = qV/(p0c) * beta0 = V / E_total, NOT V / p0c.
 g6_strength(volt_eV=G6_VOLT_EV) = volt_eV / BENCH_E_TOTAL_EV
 "G6: six U2 cells plus the ring cavity LAST, bare compile (the 6D partnership with PTC time=false)."
 function specs_G6(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER, volt_eV=G6_VOLT_EV,
-                  cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0)
+                  cavity_gamma0=BENCH_GAMMA0)
     cell = specs_U2(; nst, integrator_order)
     ring = Tuple(Iterators.flatten(ntuple(_ -> cell, G6_CELLS)))
-    return (ring..., _rf(g6_strength(volt_eV); frequency=G6_FREQUENCY_HZ, cavity_beta0, cavity_gamma0))
+    return (ring..., _rf(g6_strength(volt_eV); frequency=G6_FREQUENCY_HZ, cavity_gamma0))
 end
 "T6: U2 + the FLIPPED cavity (strength -0.02), meant for the TASK compile (the xtrack 6D twin)."
 specs_T6(; nst=DEFAULT_NST, integrator_order=DEFAULT_ORDER) =
@@ -227,17 +229,17 @@ K2(; kw...) = compile_cell(specs_K2(; kw...))
 rolled_fodo(theta; kw...) = compile_cell(specs_rolled_fodo(theta; kw...))
 "Rd: R(pi/4) with kd = -(1 + eps), eps in {1e-3, 1e-6} (stage 8 fixture table)."
 Rd(eps; theta=pi / 4, kw...) = compile_cell(specs_rolled_fodo(theta; kd=-(1.0 + eps), kw...))
-# W1, B4, B4K, G6 take cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0 (D19:
-# the PTC consumer passes PTC_BETA0, PTC_GAMMA0); the defaults keep the maps table rows.
-W1(; cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0, kw...) =
-    compile_cell(specs_W1(; cavity_beta0, cavity_gamma0, kw...))
+# W1, B4, B4K, G6 take cavity_gamma0=BENCH_GAMMA0 (D19:
+# the PTC consumer passes PTC_GAMMA0; beta0 is derived from it at compile); the defaults keep the maps table rows.
+W1(; cavity_gamma0=BENCH_GAMMA0, kw...) =
+    compile_cell(specs_W1(; cavity_gamma0, kw...))
 W2(; kw...) = compile_cell(specs_W2(; kw...))
-B4(; cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0, kw...) =
-    compile_cell(specs_B4(; cavity_beta0, cavity_gamma0, kw...))
-B4K(; cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0, kw...) =
-    compile_cell(specs_B4K(; cavity_beta0, cavity_gamma0, kw...))
-G6(; cavity_beta0=BENCH_BETA0, cavity_gamma0=BENCH_GAMMA0, kw...) =
-    compile_cell(specs_G6(; cavity_beta0, cavity_gamma0, kw...))
+B4(; cavity_gamma0=BENCH_GAMMA0, kw...) =
+    compile_cell(specs_B4(; cavity_gamma0, kw...))
+B4K(; cavity_gamma0=BENCH_GAMMA0, kw...) =
+    compile_cell(specs_B4K(; cavity_gamma0, kw...))
+G6(; cavity_gamma0=BENCH_GAMMA0, kw...) =
+    compile_cell(specs_G6(; cavity_gamma0, kw...))
 T6(; kw...) = compile_cell(specs_T6(; kw...))
 B5(; kw...) = compile_cell(specs_B5(; kw...))
 

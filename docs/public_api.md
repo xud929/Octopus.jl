@@ -266,7 +266,7 @@ remain accepted on their own and store the same numbers bit for bit:
 ```julia
 ref = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 275e9)
 ThinRFCavitySpec(400.8e6; voltage = 12e6, reference = ref)              # in place of e0, mc2, charge
-ThinRFCavitySpec(400.8e6; strength = 12e6 / 275e9, reference = ref)     # in place of beta0, gamma0
+ThinRFCavitySpec(400.8e6; strength = 12e6 / 275e9, reference = ref)     # in place of gamma0
 ThinAcceleratingCavitySpec(1.3e9; voltage = 25e6, reference = ref)      # the ENTRY reference
 ```
 
@@ -277,21 +277,29 @@ reference's `E0`, `mc2` and `charge` with `reference = ref`), and the compile
 derives `strength`, `beta0` and `gamma0` from them by the construction fold's
 arithmetic (`reference_beta_gamma`, `rf_strength`, in the inputs' own
 precision, rounded to the element's type), so the compiled cavity is bit for
-bit the strength-built element's; the strength route stores its three
-numbers as before, and `reference` itself is never stored. A `voltage` given
-ALONE, with none of `e0`, `mc2`, `charge`, `beta0`, `gamma0` or `reference`,
+bit the strength-built element's; the strength route stores `strength` and
+`gamma0`, and `reference` itself is never stored. Since the API cleanup (owner
+decisions 4 and 6, 2026-12-05) a thin cavity takes ONE reference input,
+`gamma0` beside `strength` or the energy beside `voltage` (or `reference`),
+and derives `beta0` from it at compile (the compiled cavity keeps both); the
+`beta0` plus `gamma0` spelling and `beta0` alone are refused by name with the
+replacement on every route (the constructors, the flexible form, an
+assignment or placement override, the snapshot reader), and `gamma0 >= 1` is
+the one check on the reference, a knob-given energy below the rest energy
+refused by name at compile. A `voltage` given
+ALONE, with none of `e0`, `mc2`, `charge`, `gamma0` or `reference`,
 is the PHYSICAL-INPUT form (ruling 42): its reference is the executing
 beam's current reference under `execute!(task, beam)` (each beam's own in a
 strong-strong task) or the compile context `compile_runtime(spec; reference =
 ref)`, refused by name without either; a cavity that declares its own
 reference refuses that keyword, `charge` beside the bare `voltage` is refused
 by name, and a knob-given context is refused (the executing beam resolves
-knobs, the keyword takes a numeric reference). Any of `beta0`, `gamma0`,
+knobs, the keyword takes a numeric reference). Any of `gamma0`,
 `e0`, `mc2`, `charge` given beside `reference`, whatever its value, is refused
 by name, as is a `reference` that is not a `ReferenceParticle`; the flat
 voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
 given on the strength route (no `voltage`) is refused by name rather than
-ignored, and the five flat keywords are read by presence, so an explicit
+ignored, and the flat keywords are read by presence, so an explicit
 `nothing` is refused by name too. `construction_help` and
 `element_help` of both kinds name the keyword. The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
@@ -970,7 +978,7 @@ flexible-form remedy (what still refuses: the RBend `chord` with an expression `
 `ReferenceParticle` is the object the beam and the cavities take: `Beam(N,
 policy; reference = ref)` in place of `charge`, `mc2`, `E0`, and
 `thin_rf_cavity(f; voltage = V, reference = ref)` in place of `e0`, `mc2`,
-`charge` (or `beta0`, `gamma0` beside `strength`), the one object spelled once
+`charge` (or `gamma0` beside `strength`), the one object spelled once
 (see "Construct Beams" and "Construct Elements"; record
 `docs/history/machine_description_reference_2026_11_25.md`; since 2026-11-26
 the record stores the derived `p0c`, `gamma0`, `beta0`, `brho` and `r0`,
@@ -1091,7 +1099,7 @@ moves to the program's record at each completed window boundary, and the
 run check compares that current reference with the program's record for the
 window's first turn (a beam normalized to another energy, or of another
 species, is refused by name; a continued window passes), refuses a cavity
-whose `e0`, `beta0` or `strength` expression reads none of the ramp's knobs,
+whose `e0`, `gamma0` or `strength` expression reads none of the ramp's knobs,
 and refuses a ramp beside an accelerating cavity at placement.
 
 ```julia

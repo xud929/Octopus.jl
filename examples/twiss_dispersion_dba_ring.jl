@@ -38,7 +38,7 @@ dispersive cell, so the crab dispersion zeta is already nonzero; set
 Structure: the ring is the module `DBARing`, declarations only, so that
 including it twice builds an equal `Lattice`: the precedent for a lattice
 module. It declares the `ReferenceParticle` (a 3 GeV proton, which the cavity
-takes as its `reference` in place of by-hand beta0, gamma0), one knob `ring.qf_k1`
+takes as its `reference` in place of a by-hand gamma0), one knob `ring.qf_k1`
 under the lattice's knob root `ring` (the focusing quadrupole's k1, which the
 friendly constructor takes as a knob expression), the elements through
 `@elements` by kind name (`quadrupole`, `drift`, `sbend`, `thin_rf_cavity`,
@@ -77,8 +77,8 @@ config = (
 # are the friendly constructors' (`sbend` builds an `SBendSpec`,
 # `thin_rf_cavity` a `ThinRFCavitySpec`); `line(...)` is the `BeamLine` the
 # lattice carries; the focusing strength sits on a knob under the lattice's
-# knob root `ring`; the cavity takes the reference particle in place of the
-# by-hand beta0, gamma0 (nothing derives the pair here).
+# knob root `ring`; the cavity takes the reference particle in place of a
+# by-hand gamma0 (its beta0 is derived at compile).
 # `analyze` compiles the lattice's line itself.
 
 module DBARing

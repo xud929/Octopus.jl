@@ -274,14 +274,14 @@ end
 """
     _identity_contract_rf_pieces(; crab=0.0) -> Tuple
 
-The thin RF cavity (400 MHz, strength 0.02, beta0/gamma0 from
-`reference_beta_gamma(3.0e9, PMASS_EV)`) and, when `crab != 0`, the thin
+The thin RF cavity (400 MHz, strength 0.02, gamma0 = `reference_gamma(3.0e9,
+PMASS_EV)`, beta0 derived from it at compile, bit for bit
+`reference_beta(3.0e9, PMASS_EV)`) and, when `crab != 0`, the thin
 crab cavity `ThinCrabCavitySpec{1}(400.0e6; strengthX=(-crab,))`, compiled;
 appended to the DBA tuple they make the bunched 6D fixtures F4 and F5.
 """
 function _identity_contract_rf_pieces(; crab::Real=0.0)
-    b0, g0 = reference_beta_gamma(3.0e9, PMASS_EV)
-    rf = compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, beta0=b0, gamma0=g0))
+    rf = compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=reference_gamma(3.0e9, PMASS_EV)))
     crab == 0 && return (rf,)
     return (rf, compile_runtime(ThinCrabCavitySpec{1}(400.0e6; strengthX=(-Float64(crab),))))
 end

@@ -198,6 +198,11 @@ untouched. The writer stays flat: a hand-written `k1 = 1.0` reads as meant and
 is written back as `kn`.
 """
 function _fold_flexible_params!(kind::Symbol, params::Dict{Symbol,Any})
+    # A thin cavity's removed `beta0` is refused by name before the spec is
+    # built (owner decision 6, 2026-12-05; `_refuse_removed_cavity_params`,
+    # src/elements/rf_cavity.jl): this is the flexible form's, the snapshot
+    # reader's and the class form's one door.
+    kind in _ONE_REFERENCE_CAVITY_KINDS && _refuse_removed_cavity_params(kind, params)
     named = get(_FOLDED_NAMED_STRENGTHS, kind, nothing)
     if named !== nothing && any(((n, s, _),) -> haskey(params, n) || haskey(params, s), named)
         nkey, skey = get(_FOLDED_TUPLE_KEYS, kind, (:kn, :ks))

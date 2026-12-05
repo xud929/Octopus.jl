@@ -149,6 +149,11 @@ assignment, where the message can say what to write instead.
 """
 function _reject_folded_override(spec, name::Symbol)
     spec isa ElementSpec || return nothing
+    # A thin cavity's `beta0` is no parameter since the API cleanup (owner
+    # decision 6, 2026-12-05): refused by name with the replacement `gamma0` on
+    # all three routes that run this guard (`spec.beta0 = v`, a placement
+    # override, `with_overrides`; src/elements/rf_cavity.jl).
+    _refuse_removed_cavity_key(spec, name)
     k = kind(spec)
     if k === :sbend && (name === :angle)
         throw(ArgumentError(

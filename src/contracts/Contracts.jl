@@ -2722,12 +2722,12 @@ function _symplecticity_contract_cases()
         # fixture was asking the contract to certify a map built on impossible
         # physics; it passed at 1.5e-10 by accident of how the old cancelling
         # forms were written. On the consistent pair the same case measures
-        # 1.8e-13 (2026-08-05_b audit, U14-4). `ThinRFCavitySpec` now refuses
-        # an inconsistent pair outright, so this fixture cannot drift back.
+        # 1.8e-13 (2026-08-05_b audit, U14-4). Since the API cleanup
+        # (owner decisions 4 and 6, 2026-12-05) the cavity takes `gamma0` alone
+        # and derives beta0 = sqrt((100 - 1)(100 + 1))/100 at compile, the
+        # number this fixture typed, bit for bit; no pair can be typed.
         (name=:ThinRFCavity,
-         element=compile_runtime(ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                                                  beta0=sqrt(99.0 * 101.0) / 100.0,
-                                                  gamma0=100.0)),
+         element=compile_runtime(ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=100.0)),
          q0=q0, tolerance=1.0e-11),
         (name=:ThinMultipole,
          element=compile_runtime(ThinMultipoleSpec(knl=(0.0, 0.05, 1.2))),
@@ -4299,19 +4299,18 @@ end
 # Parameters that are not INDEPENDENTLY variable, and the joint moves that
 # perturb them legally.
 #
-# `beta0` and `gamma0` on `:thin_rf_cavity` are two views of one reference
-# energy, constrained by `beta0^2 = (gamma0^2-1)/gamma0^2`. Moving one alone
-# builds a reference particle that cannot exist, and `ThinRFCavitySpec` now
-# refuses it. Before that refusal the generic perturbation "checked" `beta0` by
-# setting it to `0.99 + 0.13 = 1.12` -- faster than light -- so the evidence
-# that the parameter reached the map came from a value no beam can have
-# (2026-08-05_b audit, U14-4).
-#
-# The effectiveness question for a constrained pair is necessarily JOINT: there
-# is no perturbation that moves one and not the other. Both keys therefore get
-# the same joint move, and what is proved is that the reference energy reaches
-# the map -- which is the strongest true statement available here, and strictly
-# more than an exemption would say. Returns `nothing` for the ordinary case.
+# The thin cavities' reference was a constrained PAIR until the API cleanup:
+# `beta0` and `gamma0` were two views of one reference energy, `beta0^2 =
+# (gamma0^2-1)/gamma0^2`, moving one alone built a reference particle that
+# cannot exist, and the generic perturbation once "checked" `beta0` at `0.99 +
+# 0.13 = 1.12` -- faster than light (2026-08-05_b audit, U14-4); both keys got
+# one joint move along the manifold. Since owner decisions 4 and 6
+# (2026-12-05) the cavities take ONE reference input, `gamma0`, and derive
+# `beta0` at compile, so `gamma0` moves alone and `beta0` is no parameter. What
+# remains joint is the cavities' two exclusive SPELLINGS (below): the probes are
+# voltage-built, so `strength` and `gamma0` are proved through the strength
+# spelling, the voltage inputs withdrawn. Returns `nothing` for the ordinary
+# case.
 function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # A speed bounded by c needs an inward perturbation: both generic
     # candidates (+0.13, ×1.37) are superluminal at a 0.95 baseline. These
@@ -4373,18 +4372,16 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     end
     kind in (:thin_rf_cavity, :thin_accelerating_cavity) || return nothing
     # The RF cavities' two spellings are exclusive (API migration stage 6: the
-    # voltage route stores voltage, e0, mc2 and charge, the strength route its
-    # triple; both kinds' examples are voltage-built). The normalized triple is
-    # therefore proved through the strength spelling: the voltage inputs
-    # withdrawn (`_PROBE_WITHDRAWN`: absent, since an explicit `nothing` is
-    # refused there by name), the probe's own derived triple put in their
-    # place with the key under test moved -- the pair jointly, the strength
-    # alone. What is proved is that the reference pair, or the strength,
-    # reaches the map, which is what the parameter carries.
-    if key in (:strength, :beta0, :gamma0) && haskey(probe, :voltage) && haskey(probe, :e0)
-        # Own names (`b_v`, `g_v`, `s_v`): the strength-route branch below binds
-        # `g0` for its own comprehension, and a name assigned twice in one
-        # method and captured by a closure is a `Core.Box` (the suite's sweep).
+    # voltage route stores voltage, e0, mc2 and charge, the strength route
+    # `strength` and `gamma0`; both kinds' examples are voltage-built). The
+    # strength route's two inputs are therefore proved through the strength
+    # spelling: the voltage inputs withdrawn (`_PROBE_WITHDRAWN`: absent, since
+    # an explicit `nothing` is refused there by name), the probe's own derived
+    # `strength` and `gamma0` put in their place with the key under test moved
+    # (`gamma0` along `1 + factor (gamma0 - 1)`, which stays a particle; `beta0`
+    # is derived from it at compile). What is proved is that the reference, or
+    # the strength, reaches the map, which is what the parameter carries.
+    if key in (:strength, :gamma0) && haskey(probe, :voltage) && haskey(probe, :e0)
         e0_v = Float64(probe[:e0])
         mc2_v = Float64(probe[:mc2])
         charge_v = Float64(get(probe, :charge, 1))
@@ -4392,20 +4389,12 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
         s_v = rf_strength(; voltage=Float64(probe[:voltage]), e0=e0_v, charge=charge_v, beta0=b_v)
         withdraw = Dict{Symbol,Any}(:voltage => _PROBE_WITHDRAWN, :e0 => _PROBE_WITHDRAWN,
                                     :mc2 => _PROBE_WITHDRAWN, :charge => _PROBE_WITHDRAWN)
-        key === :strength && return [merge(withdraw, Dict{Symbol,Any}(:strength => s_v * factor, :beta0 => b_v, :gamma0 => g_v))
+        key === :strength && return [merge(withdraw, Dict{Symbol,Any}(:strength => s_v * factor, :gamma0 => g_v))
                                      for factor in (1.37, 3.0)]
-        return [begin
-                    g = 1 + factor * (g_v - 1)
-                    merge(withdraw, Dict{Symbol,Any}(:strength => s_v, :gamma0 => g, :beta0 => sqrt((g - 1) * (g + 1)) / g))
-                end for factor in (1.37, 3.0)]
+        return [merge(withdraw, Dict{Symbol,Any}(:strength => s_v, :gamma0 => 1 + factor * (g_v - 1)))
+                for factor in (1.37, 3.0)]
     end
-    (key === :beta0 || key === :gamma0) || return nothing
-    g0 = Float64(get(probe, :gamma0, 100.0))
-    return [begin
-                g = 1 + factor * (g0 - 1)
-                Dict{Symbol,Any}(:gamma0 => g,
-                                 :beta0 => sqrt((g - 1) * (g + 1)) / g)
-            end for factor in (1.37, 3.0)]
+    return nothing
 end
 
 # A coupled override's "not given": the key is REMOVED from the probe by
@@ -4552,8 +4541,9 @@ the same runtime as the spec built with the numbers -- the tracked probe
 vector bitwise equal, the runtime objects `==` where they are isbits and the
 kind claims no RNG stream -- and a knob move by the sweep's own perturbation
 rule (`_perturb_candidates_or_reason`; the coupled overrides of
-`_perturb_coupled_overrides` honoured, so the RF cavity's reference pair
-moves jointly) must change the recompiled runtime. A constructor that refuses
+`_perturb_coupled_overrides` honoured, so a voltage-built RF cavity's
+`strength` and `gamma0` move through the strength spelling) must change the
+recompiled runtime. A constructor that refuses
 the expression is recorded with its message, by name when the message says
 "knob expression", names the parameter and names a remedy. A parameter the constructor accepted
 and then dropped (the runtime unchanged after the move) is a FAILURE named by

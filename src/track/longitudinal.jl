@@ -121,16 +121,38 @@ whole gain is the bottom row. "The only regime this is ever used in" was also
 wrong — this repository's own 2.5 GeV proton validation case runs at γ = 2.66,
 which is what the F16 note in §5.4 is about.
 """
-function reference_beta(E0, mc2)
-    g = reference_gamma(E0, mc2)
+reference_beta(E0, mc2) = _beta_from_gamma(reference_gamma(E0, mc2))
+
+"""
+    _beta_from_gamma(gamma0; source = nothing, energy = nothing) -> beta0
+
+The reference velocity from the Lorentz factor, `√((γ-1)(γ+1))/γ`, the form
+and the operation order of [`reference_beta`](@ref) (which is this function
+on `E0/mc2`), and the ONE refusal of a reference below its rest energy: a
+`gamma0` below 1 (or NaN) is refused by name, never handed to `sqrt` (whose
+`DomainError` names nothing). `source` names the element whose compile reads
+the value (the thin cavities derive `beta0` from `gamma0` here, owner decision
+4 of 2026-12-05: `beta0` is never an input, it is derived at compile, and a
+knob-given energy is checked when it resolves, decision 11 (1)); `energy`, a
+pair `(E0, mc2)`, is quoted when the factor came from an energy.
+"""
+function _beta_from_gamma(g; source=nothing, energy=nothing)
     # `real(g)`: the bound is `Number`, so a complex-step or dual energy (the
-    # suite's derivative sweep seeds `e0` and `mc2` since API migration stage 6
-    # stores them) is admitted by its value part, as `_check_cavity_at_compile`
-    # admits the pair; a real `g` is compared as before.
-    real(g) >= 1 || throw(ArgumentError(
-        "reference gamma must be at least 1; got E0/mc2 = $(g). " *
-        "E0 is the TOTAL energy, not the kinetic energy"))
+    # suite's derivative sweep seeds `e0`, `mc2` and `gamma0`) is admitted by
+    # its value part; a real `g` is compared as before.
+    real(g) >= 1 || throw(ArgumentError(_gamma_below_one_message(g, source, energy)))
     return sqrt((g - 1) * (g + 1)) / g
+end
+
+function _gamma_below_one_message(g, source, energy)
+    source === nothing && return "reference gamma must be at least 1; got E0/mc2 = $(g). " *
+                                 "E0 is the TOTAL energy, not the kinetic energy"
+    from = energy === nothing ? "" : " (E0/mc2 with E0 = $(energy[1]) eV and mc2 = $(energy[2]) eV)"
+    return "$(source): gamma0 = $(g)$(from) is below 1: the reference is below its rest energy and is no " *
+           "particle. The reference gamma is E0/mc2 with E0 the TOTAL energy, not the kinetic energy; a " *
+           "knob-given energy or gamma0 (a reference = ReferenceParticle(...; E0 = @knob_expr(...)), e0 = " *
+           "@knob_expr(...) or gamma0 = @knob_expr(...)) is checked when it resolves, at compile: set the " *
+           "knob to a total energy above mc2"
 end
 
 """
@@ -166,30 +188,14 @@ function reference_pair_residual(beta0, gamma0)
     return (a - ibg) * (a + ibg) - 1
 end
 
-# The refusal, for constructors that take the pair directly. Construction time,
-# never per particle: `_delta_from_pt` runs inside CUDA kernels, where a throw
-# aborts the whole launch (U14-3).
-#
-# 1e-10 rather than a few ulp: a caller who writes beta0 out to ~11 digits is
-# doing something reasonable, and the resulting defect stays below the
-# symplecticity tolerances this repository holds its maps to. Beyond that the
-# map is measurably non-canonical and saying so is worth more than accepting it.
-const _REFERENCE_PAIR_TOLERANCE = 1.0e-10
-
-function _check_reference_pair(beta0, gamma0; source::AbstractString)
-    residual = reference_pair_residual(beta0, gamma0)
-    abs(real(residual)) <= _REFERENCE_PAIR_TOLERANCE || throw(ArgumentError(
-        "$(source): beta0 = $(beta0) and gamma0 = $(gamma0) are not the same " *
-        "reference particle. They must satisfy beta0^2 = (gamma0^2-1)/gamma0^2 " *
-        "exactly; this pair leaves 1/beta0^2 - 1/(beta0*gamma0)^2 - 1 = " *
-        "$(residual), and gamma0 = $(gamma0) implies beta0 = " *
-        "$(sqrt((gamma0 - 1) * (gamma0 + 1)) / gamma0). The longitudinal " *
-        "conversions rely on that identity to stay cancellation-free and are " *
-        "mutual inverses only where it holds, so an inconsistent pair gives a " *
-        "map that is not symplectic. Derive both from the energy with " *
-        "reference_beta_gamma(E0, mc2)."))
-    return nothing
-end
+# No constructor takes the pair any more (owner decisions 4 and 6,
+# 2026-12-05): the thin cavities take ONE reference input, `gamma0` or the
+# energy, and derive `beta0` from it at compile (`_beta_from_gamma`), so the
+# pair a cavity compiles is consistent to the rounding of its own derivation
+# and the construction refusal of an inconsistent pair (`_check_reference_pair`,
+# tolerance 1e-10, U14-4) went with the spelling that could build one. Its
+# fixed tolerance refused an all-Float32 pair derived from the energy at 71 %
+# of proton energies (decision record section 5.2).
 
 # `1/(β₀γ₀) = mc²/(P₀c)`. Formed once per conversion and passed down, because it
 # is the only place the rest mass enters and because the product is better

@@ -5661,7 +5661,7 @@ end
     dr = compile_runtime(DriftSpec(L=0.6))
     dba = (qd, dr, bend, dr, qf, dr, bend, dr, qd)
     b0, g0 = reference_beta_gamma(3.0e9, PMASS_EV)
-    rf = compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, beta0=b0, gamma0=g0))
+    rf = compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=g0))
     for k in (0.05, 0.3)
         crab = compile_runtime(ThinCrabCavitySpec{1}(400.0e6; strengthX=(-k,)))     # pitfall 9: the kernel's sign
         M = one_turn_matrix((dba..., rf, crab)).matrix
@@ -7429,7 +7429,7 @@ end
     # position in result.clusters.eigenvalues, not the normal_mode number). Three fixtures: h = 1.03 (the example's ring,
     # the DBA cell closed by a thin RF cavity), h = 0.05 (a betatron mode wins the z-area) and the dense stable map.
     beta0, gamma0 = reference_beta_gamma(3.0e9, PMASS_EV)
-    ring = (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)))
+    ring = (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0)))
     for M in (ring, _st4b_a_prescribed(0.05).M, _st4b_a_dense6())
         r = analyze(TwissDispersionAnalysis(strict=false), M)
         @test r.status === :degraded && isempty(r.failures)
@@ -7470,7 +7470,7 @@ end
     @test r0.status === :passed && r0.dispersion.longitudinal == 0
     @test r0.diagnostics.longitudinal_selection.reason === :coasting_structure
     rneg = analyze(TwissDispersionAnalysis(strict=false),
-                   (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=-0.02, beta0=beta0, gamma0=gamma0))))
+                   (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=-0.02, gamma0=gamma0))))
     @test rneg.status === :degraded && rneg.dispersion.longitudinal == 0
     @test rneg.diagnostics.longitudinal_selection.reason !== :coasting_structure && any(s -> occursin("unstable", s), rneg.degradations)
     # the rule constant's docstring carries the same two statements
@@ -8005,7 +8005,7 @@ end
     @test occursin("not among dispersion_routes", _st4b_a_entry(r2, :newton_max_iterations).reason)
     # --- F-197 (U21-6): tunes are reported mod 2pi; the synchrotron tune the result reports certifies its own mode
     beta0, gamma0 = reference_beta_gamma(3.0e9, PMASS_EV)
-    ring = (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)))
+    ring = (_st4b_a_dba()..., compile_runtime(ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0)))
     lmr = one_turn_matrix(ring)
     r0 = analyze(TwissDispersionAnalysis(strict=false), lmr)
     rci = analyze(TwissDispersionAnalysis(longitudinal_mode=r0.dispersion.longitudinal), lmr)
@@ -14573,7 +14573,7 @@ end
     @test err32 isa ArgumentError && occursin("Float32", sprint(showerror, err32))
     @test compile_runtime(rf(strength_noise=PinkNoise(1.0e-7; rng_id=22))) isa TurnModulated
     raw(; kw...) = ElementSpec{:thin_rf_cavity}(; frequency=400.8e6, strength=bare.strength,
-                                                beta0=bare.beta0, gamma0=bare.gamma0, kw...)
+                                                gamma0=bare.gamma0, kw...)
     @test compile_runtime(raw()) === bare
     @test_throws ArgumentError compile_runtime(raw(phase_noise=(WhiteNoise(1.0; rng_id=21),)))
     @test_throws ArgumentError compile_runtime(raw(strength_noise=0.5))
@@ -15870,7 +15870,7 @@ end
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
         ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
-        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, beta0=reference_beta(51.1e6, 0.511e6), gamma0=reference_gamma(51.1e6, 0.511e6),
+        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
                                           phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:3]; name="fixI_rf_phase"),
                                           strength_noise=WhiteNoise(5.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)))),
         ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
@@ -16942,21 +16942,23 @@ if _lane_gate("Element parameter effectiveness")
     @test !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:aperture, :name))
     @test r.metrics[:stale_exemptions] == 0
 
-    # A CONSTRAINED pair is perturbed jointly, not one field at a time.
-    # `beta0` and `gamma0` on :thin_rf_cavity are two views of one reference
-    # energy; the generic perturbation used to "check" beta0 by setting it to
-    # 0.99 + 0.13 = 1.12 -- faster than light -- and the element accepted it,
-    # so the evidence that the parameter reached the map came from a value no
-    # beam can have. Both keys now move the energy together and stay on the
-    # physical manifold, which keeps the two counts above where they were
-    # (2026-08-05_b audit, U14-4).
-    let coupled = Octopus._perturb_coupled_overrides(:thin_rf_cavity, :beta0,
-                                                     Dict{Symbol,Any}(:gamma0 => 293.09))
+    # A CONSTRAINED pair was perturbed jointly, not one field at a time:
+    # `beta0` and `gamma0` on :thin_rf_cavity were two views of one reference
+    # energy, and the generic perturbation once "checked" beta0 by setting it to
+    # 0.99 + 0.13 = 1.12 -- faster than light (2026-08-05_b audit, U14-4).
+    # Since the API cleanup (owner decisions 4 and 6, 2026-12-05) the cavities
+    # take ONE reference input, `gamma0`, and derive beta0 at compile, so there
+    # is no pair to keep on a manifold: `beta0` is no parameter (no move is
+    # offered for it), and `gamma0` moves alone, re-spelled on the strength
+    # route from a voltage-built probe, staying a particle (gamma0 > 1).
+    let probe = Dict{Symbol,Any}(:voltage => 12.0e6, :e0 => 275.0e9, :mc2 => PMASS_EV, :charge => 1)
+        @test Octopus._perturb_coupled_overrides(:thin_rf_cavity, :beta0, probe) === nothing
+        @test !haskey(Octopus.ELEMENT_META_BY_KIND[:thin_rf_cavity].parameters, :beta0)
+        coupled = Octopus._perturb_coupled_overrides(:thin_rf_cavity, :gamma0, probe)
         @test coupled !== nothing && !isempty(coupled)
         for override in coupled
-            @test haskey(override, :beta0) && haskey(override, :gamma0)
-            @test abs(reference_pair_residual(override[:beta0], override[:gamma0])) <= 1.0e-14
-            @test override[:gamma0] != 293.09          # it really moves
+            @test !haskey(override, :beta0) && haskey(override, :gamma0) && haskey(override, :strength)
+            @test override[:gamma0] > 1 && override[:gamma0] != reference_gamma(275.0e9, PMASS_EV)   # it really moves
         end
         # Ordinary parameters are untouched by the coupling hook.
         @test Octopus._perturb_coupled_overrides(:quadrupole, :k1,
@@ -17808,19 +17810,13 @@ end
             for (key, val) in sort(collect(getfield(ex, :params)); by=x -> string(x[1]))
                 val isa Real && !(val isa Bool) && !(val isa Integer) || continue
                 val == 0 && continue
-                # A constrained pair moves on its manifold. Since the machine
-                # description's stage 2 the cavity compile re-checks that
-                # `beta0` and `gamma0` are one reference particle (the knob
-                # route and the flexible form had bypassed the construction
-                # check), so a lone step of either is refused by name, as the
-                # friendly constructor refuses it. Both keys are differentiated
-                # along the manifold, gamma0 the variable and beta0 derived
-                # from it: the joint move of the effectiveness contract (U14-4).
-                pair = key in (:beta0, :gamma0) && haskey(getfield(ex, :params), :beta0) &&
-                       haskey(getfield(ex, :params), :gamma0)
-                base = pair ? float(getfield(ex, :params)[:gamma0]) : float(val)
-                seeded(v) = pair ? seed(seed(ex, :gamma0, v), :beta0, sqrt((v - 1) * (v + 1)) / v) :
-                                   seed(ex, key, v)
+                # The thin cavities' reference was a constrained pair moved on
+                # its manifold here (gamma0 the variable, beta0 derived, U14-4)
+                # until the API cleanup (owner decisions 4 and 6, 2026-12-05):
+                # `gamma0` is now their one reference input and beta0 is derived
+                # at compile, so every key is seeded alone.
+                base = float(val)
+                seeded(v) = seed(ex, key, v)
                 try
                     d = [imag(x) / H for x in compile_runtime(seeded(complex(base, H)))(u...)]
                     h = abs(base) * 1e-6
@@ -17990,7 +17986,7 @@ end
     # `compile_runtime(spec; reference)`, and a bare compile is refused by name.
     @test ThinRFCavitySpec(400.8e6; voltage=1e6) isa ElementSpec{:thin_rf_cavity}
     @test_throws ArgumentError compile_runtime(ThinRFCavitySpec(400.8e6; voltage=1e6))   # no reference in scope
-    @test_throws ArgumentError ThinRFCavitySpec(400.8e6; strength=1e-5)                  # no beta0
+    @test_throws ArgumentError ThinRFCavitySpec(400.8e6; strength=1e-5)                  # no gamma0
     @test_throws ArgumentError ThinRFCavitySpec(400.8e6)                                 # nothing at all
     @test_throws ArgumentError ThinRFCavitySpec(-1.0; voltage=1e6, e0=275e9, mc2=PMASS_EV)
     @test_throws ArgumentError ThinRFCavitySpec(400.8e6; voltage=1e6, e0=275e9,
@@ -18169,7 +18165,7 @@ end
     #     z-shears commute and add, so the linearized one-turn map is the
     #     single cavity's whatever the split, and nu_of(eta_full) is the
     #     prediction for every split.
-    cav_s(s) = ThinRFCavitySpec(freq; strength=s, beta0=b0, gamma0=g0)
+    cav_s(s) = ThinRFCavitySpec(freq; strength=s, gamma0=g0)
     r56 = ringspecs(alpha_c)[2]
     two_ring(s1, s2) = (DriftSpec(L=30.0), cav_s(s1), DriftSpec(L=70.0), r56, cav_s(s2))
     d1 = 1.0e-3
@@ -18257,7 +18253,7 @@ end
 
     # Sec. 8 item 2: zero voltage is the identity, bit for bit.
     zop = Octopus.ThinAcceleratingCavity(
-        ThinAcceleratingCavitySpec(1.3e9; strength=0.0, beta0=b0, gamma0=g0))
+        ThinAcceleratingCavitySpec(1.3e9; strength=0.0, gamma0=g0))
     cin = (1e-3, 1e-4, -2e-3, 3e-4, 5e-3, 1e-4)
     @test zop(cin...) === cin
 
@@ -18359,24 +18355,24 @@ end
     stored(spec) = getfield(spec, :params)
     twins = (
         (ThinRFCavitySpec(400e6; strength = 0.01, reference = ref),
-         ThinRFCavitySpec(400e6; strength = 0.01, beta0 = b, gamma0 = g)),
+         ThinRFCavitySpec(400e6; strength = 0.01, gamma0 = g)),
         (ThinRFCavitySpec(400e6; voltage = 2e6, reference = ref),
          ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 1)),
         (ThinAcceleratingCavitySpec(400e6; strength = 0.01, reference = ref),
-         ThinAcceleratingCavitySpec(400e6; strength = 0.01, beta0 = b, gamma0 = g)),
+         ThinAcceleratingCavitySpec(400e6; strength = 0.01, gamma0 = g)),
         (ThinAcceleratingCavitySpec(400e6; voltage = 2e6, reference = ref),
          ThinAcceleratingCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 1)),
         (ThinRFCavitySpec{Float32}(400e6; strength = 0.01, reference = ref),
-         ThinRFCavitySpec{Float32}(400e6; strength = 0.01, beta0 = b, gamma0 = g)),
+         ThinRFCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g)),
         (ThinRFCavitySpec{Float32}(400e6; voltage = 2e6, reference = ref),
          ThinRFCavitySpec{Float32}(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)),
         (ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, reference = ref),
-         ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, beta0 = b, gamma0 = g)),
+         ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g)),
         (ThinAcceleratingCavitySpec{Float32}(400e6; voltage = 2e6, reference = ref),
          ThinAcceleratingCavitySpec{Float32}(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)),
         # the harmon keyword form builds through the same derivation
         (ThinRFCavitySpec(; harmon = 7560, strength = 0.01, reference = ref),
-         ThinRFCavitySpec(; harmon = 7560, strength = 0.01, beta0 = b, gamma0 = g)),
+         ThinRFCavitySpec(; harmon = 7560, strength = 0.01, gamma0 = g)),
     )
     for (with_ref, flat) in twins
         @test stored(with_ref) == stored(flat)
@@ -18385,12 +18381,16 @@ end
     # The consumer boundary, pinned once (the other pairs follow from the stored
     # parameters being equal): the voltage-route RF cavity compiles the same.
     @test compile_runtime(twins[2][1]) == compile_runtime(twins[2][2])
-    # The strength route stores the reference's own pair, exactly, the typed form as T; the voltage route
-    # stores the reference's E0, mc2 and charge (API migration stage 6) and compiles the same pair.
-    @test Octopus.param(twins[1][1], :beta0) == b && compile_runtime(twins[2][1]).gamma0 == g
+    # The strength route stores the reference's own gamma0, exactly, at the precision given (the typed form
+    # too: its one reference input, owner decision 4 of 2026-12-05) and compiles beta0 derived from it, the
+    # reference's own beta0; the voltage route stores the reference's E0, mc2 and charge (API migration stage
+    # 6) and compiles the same pair.
+    @test Octopus.param(twins[1][1], :gamma0) === g && !hasparam(twins[1][1], :beta0) &&
+          compile_runtime(twins[1][1]).beta0 === b && compile_runtime(twins[2][1]).gamma0 == g
     @test Octopus.param(twins[2][1], :e0) == ref.E0 && Octopus.param(twins[2][1], :mc2) == ref.mc2 &&
           Octopus.param(twins[2][1], :charge) == ref.charge
-    @test compile_runtime(twins[4][1]).beta0 == b && Octopus.param(twins[5][1], :beta0) isa Float32
+    @test compile_runtime(twins[4][1]).beta0 == b && Octopus.param(twins[5][1], :gamma0) === g &&
+          compile_runtime(twins[5][1]).beta0 === Float32(b)
     # Anti-vacuity: another reference stores another pair and compiles another cavity.
     other = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 270e9)
     @test stored(ThinRFCavitySpec(400e6; strength = 0.01, reference = other)) != stored(twins[1][2])
@@ -18446,11 +18446,11 @@ end
     # once all named. The flat strength route without them is the `twins` above.
     for K in (ThinRFCavitySpec, ThinAcceleratingCavitySpec)
         for (kw, val) in ((:e0, 275e9), (:mc2, PMASS_EV), (:charge, 1))
-            err_v, msg_v = refusal(() -> K(400e6; strength = 0.01, beta0 = b, gamma0 = g, kw => val))
+            err_v, msg_v = refusal(() -> K(400e6; strength = 0.01, gamma0 = g, kw => val))
             @test err_v isa ArgumentError && occursin("`$kw` given without `voltage`", msg_v) &&
                   occursin("reference = ReferenceParticle", msg_v)
         end
-        err_3, msg_3 = refusal(() -> K(400e6; strength = 0.01, beta0 = b, gamma0 = g,
+        err_3, msg_3 = refusal(() -> K(400e6; strength = 0.01, gamma0 = g,
                                         e0 = 275e9, mc2 = PMASS_EV, charge = 1))
         @test err_3 isa ArgumentError && occursin("`e0`, `mc2`, `charge` given without `voltage`", msg_3)
         # Presence, not value, on the flat routes: an explicit `nothing` is a given
@@ -18459,8 +18459,12 @@ end
         # to a sentinel, and silently charge 1 in between).
         err_c, msg_c = refusal(() -> K(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = nothing))
         @test err_c isa ArgumentError && occursin("`charge` must be a number", msg_c) && occursin("nothing", msg_c)
-        err_b, msg_b = refusal(() -> K(400e6; strength = 0.01, beta0 = nothing, gamma0 = g))
-        @test err_b isa ArgumentError && occursin("`beta0` must be a number", msg_b)
+        err_b, msg_b = refusal(() -> K(400e6; strength = 0.01, gamma0 = nothing))
+        @test err_b isa ArgumentError && occursin("`gamma0` must be a number", msg_b)
+        # `beta0` is no keyword since the API cleanup (owner decision 6): even an explicit `nothing` is the
+        # removed spelling, refused by name before anything else is read
+        err_r0, msg_r0 = refusal(() -> K(400e6; strength = 0.01, beta0 = nothing, gamma0 = g))
+        @test err_r0 isa ArgumentError && occursin("removed in the API cleanup", msg_r0) && occursin("gamma0 = $(g)", msg_r0)
     end
 end
 
@@ -19005,15 +19009,17 @@ end
                 @test abs(got - ref) <= 1.0e-15 * abs(ref)  # was 8.9e-5 at 1e-12
             end
         end
-        # An inconsistent (beta0, gamma0) pair is REFUSED at construction, not
-        # silently reinterpreted. beta0 and gamma0 are two views of one
-        # reference energy; supplied separately they can disagree, and the
-        # cancellation-free conversions are mutual inverses only where the
-        # identity holds -- so an inconsistent pair yields a map that is not
-        # symplectic. This is not hypothetical: the SymplecticityContract's own
-        # thin-RF-cavity fixture carried `beta0=0.99, gamma0=100.0` (residual
-        # 2.0e-2, no particle at all) and the round-trip block above carried a
-        # pair hand-typed to 10 digits (residual -3.8e-8).
+        # An inconsistent (beta0, gamma0) pair cannot be built: beta0 and gamma0
+        # are two views of one reference energy, the cancellation-free
+        # conversions are mutual inverses only where the identity holds, and a
+        # pair typed by hand can disagree. This was not hypothetical: the
+        # SymplecticityContract's own thin-RF-cavity fixture carried
+        # `beta0=0.99, gamma0=100.0` (residual 2.0e-2, no particle at all) and
+        # the round-trip block above carried a pair hand-typed to 10 digits
+        # (residual -3.8e-8). Until the API cleanup the constructor refused an
+        # inconsistent pair (tolerance 1e-10); since owner decisions 4 and 6
+        # (2026-12-05) the cavity takes `gamma0` alone and DERIVES beta0 at
+        # compile, and the pair spelling, consistent or not, is refused by name.
         # "0 or one ulp" (the docstring): exactly 0 for 29.6% of proton energies
         # in [1, 300] GeV and -5.55e-16 at 275.1 GeV (2026-10-18 audit
         # F-213/U32-4), so this energy's pin is the docstring's bound, not the
@@ -19023,16 +19029,17 @@ end
             @test abs(reference_pair_residual(reference_beta_gamma(E0, mc2)...)) <= 1.0e-15
         end
         @test abs(reference_pair_residual(0.99, 100.0)) > 1.0e-2
-        @test_throws ArgumentError ThinRFCavitySpec(197.0e6; strength = 1.0e-4,
-                                                    beta0 = 0.99, gamma0 = 100.0)
-        @test_throws ArgumentError ThinRFCavitySpec(197.0e6; strength = 1.0e-4,
-                                                    beta0 = 0.9268998208, gamma0 = 2.664472)
-        # The consistent pair still constructs, and its map is symplectic to
+        for (bb, gg) in ((0.99, 100.0), (0.9268998208, 2.664472), (sqrt(99.0 * 101.0) / 100.0, 100.0))
+            err = try ThinRFCavitySpec(197.0e6; strength = 1.0e-4, beta0 = bb, gamma0 = gg); nothing catch e; e end
+            @test err isa ArgumentError && occursin("removed in the API cleanup", sprint(showerror, err)) &&
+                  occursin("gamma0 = $(gg)", sprint(showerror, err))
+        end
+        # gamma0 alone constructs, and the compile derives the beta0 the
+        # consistent fixture typed, bit for bit: its map is symplectic to
         # 1.8e-13 -- 800x better than the pre-rewrite forms managed on the
         # inconsistent fixture that used to stand here.
-        @test ThinRFCavitySpec(197.0e6; strength = 1.0e-4,
-                               beta0 = sqrt(99.0 * 101.0) / 100.0,
-                               gamma0 = 100.0) isa ElementSpec{:thin_rf_cavity}
+        @test compile_runtime(ThinRFCavitySpec(197.0e6; strength = 1.0e-4, gamma0 = 100.0)).beta0 ===
+              sqrt(99.0 * 101.0) / 100.0
 
         # The rewrite must not put a throw back on a kernel-reachable branch:
         # δ → -1 drives `1/β₀² + (2δ + δ²)` through zero, which is why the
@@ -19568,7 +19575,7 @@ end
         # reference-built beams give the flat beams' scale bit for bit, another
         # energy moves it by the energy ratio, and no energy is refused by name.
         b0, g0 = reference_beta_gamma(ref)
-        line = (DriftSpec(L=1.0), ThinRFCavitySpec(400.0e6; strength=0.01, beta0=b0, gamma0=g0), DriftSpec(L=1.0))
+        line = (DriftSpec(L=1.0), ThinRFCavitySpec(400.0e6; strength=0.01, gamma0=g0), DriftSpec(L=1.0))
         task = TrackingTask(line)
         tracked = Beam(64, CPUThreadsExecutionPolicy(threads=1); rng_id=rid,
                        emit=(1.0e-3, 1.0e-3, 1.0e-2) .^ 2, reference=ref)
@@ -20431,7 +20438,7 @@ end
     # compiles to the numeric reference's cavity bit for bit once resolved.
     rf_num = ThinRFCavitySpec(400.0e6; strength=0.01, reference=p)
     rf_kn = ThinRFCavitySpec(400.0e6; strength=0.01, reference=kp)
-    @test param(rf_kn, :beta0) isa KnobCall && param(rf_kn, :gamma0) isa KnobCall
+    @test !hasparam(rf_kn, :beta0) && param(rf_kn, :gamma0) isa KnobCall   # gamma0 its one reference input (owner decision 4)
     @test compile_runtime(rf_kn).beta0 === compile_runtime(rf_num).beta0 === p.beta0
     # (f) Since API migration stage 4C a design reference is saved data (format 3,
     # `data[:design_references]`): the energy under the typed key, read back
@@ -21177,7 +21184,7 @@ end
     qf   = ElementSpec{:quadrupole}(; L=0.35, kn=(0.0, @knob_expr(md2a_dba.kf)), nst=4, integrator_order=4)
     d    = DriftSpec(L=0.6)
     bend = SBendSpec(L=1.0, h=0.2, b0=0.2, nst=4, integrator_order=4)
-    rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
+    rf   = ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0)
     ring = BeamLine("DBA", qd, d, bend, d, qf, d, bend, d, qd, rf)
     lattice = Lattice(ring; knob_root=:md2a_dba)    # a lattice reference until API migration stage 4C
     @test lattice.name == "DBA" && lattice.line === ring
@@ -21696,7 +21703,7 @@ end
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
     by_hand(qf) = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); knob_root = :ring)
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = @knob_expr(ring.qf_k1),
                                  nst = 4, integrator_order = 4)) == l1
@@ -21864,7 +21871,7 @@ end
     qf   = QuadrupoleSpec(L=0.35, kn=(0.0, 1.5), nst=4, integrator_order=4)
     d    = DriftSpec(L=0.6)
     bend = SBendSpec(L=1.0, h=0.2, b0=0.2, nst=4, integrator_order=4)
-    rf   = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0)
+    rf   = ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0)
     specs = (qd, d, bend, d, qf, d, bend, d, qd, rf)
     proton = ReferenceParticle(charge=1.0, mc2=PMASS_EV, E0=3.0e9)
     lattice = Lattice(BeamLine("md3a_DBA", specs...))    # a lattice reference until API migration stage 4C; the beam's is `proton`
@@ -22179,7 +22186,7 @@ end
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, k1 = @knob_expr(md4a_dba.qd_k1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
     build(qf_L_override) = begin
         cell = BeamLine("CELL", D, BEND, D; x_offset = 1.0e-4)          # own state: kept whole
         ring = BeamLine("DBA_RING", QD, cell, BeamLine("QFT", QF; tags = (:cryostat,)), cell, QD, RF)
@@ -23049,7 +23056,7 @@ end
     # contents; the reload's table equals the original.
     offsets = collect(0.001:0.001:0.012)
     table = TurnTable(offsets; name="md4c_amp")
-    rf = ThinRFCavitySpec(400.0e6; strength=0.02, beta0=beta0, gamma0=gamma0, phase_noise=table)
+    rf = ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0, phase_noise=table)
     lat_t = Lattice(BeamLine("md4c_TAB", qd, d, rf))
     ptab = joinpath(dir, "table.h5")
     task_t = TrackingTask(lat_t; artifact=RunArtifact(ptab; append=true))
@@ -23202,7 +23209,7 @@ end
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
     build() = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, BeamLine("QFT", QF; tags = (:cryostat,)), D, BEND, D, QD, RF); knob_root = :md5a_ring)
     source = build()
     s_entries = line_entries(source.line)
@@ -23360,7 +23367,7 @@ end
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
     source = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF); knob_root = :md5a_ring)    # a lattice reference until API migration stage 4C
     moved = sel"DBA_RING/QD[2]" => (kn = (0.0, -1.2), nst = 8)
     variant = with_overrides(source, moved)
@@ -26037,12 +26044,12 @@ end
     end
     # No header: Float64. A positional argument (the cavity's frequency) stays in place.
     let call = single(:(@elements begin
-                RF = thin_rf_cavity(400.0e6; strength = 0.02, beta0 = 0.95, gamma0 = 3.2)
+                RF = thin_rf_cavity(400.0e6; strength = 0.02, gamma0 = 3.2)
             end)).args[2]
         @test call.args[1] === ThinRFCavitySpec
         @test call.args[3] == 400.0e6 && length(call.args) == 3
         @test kws(call) == [(:name, "RF"), (:numeric_type, :Float64),
-                            (:strength, 0.02), (:beta0, 0.95), (:gamma0, 3.2)]
+                            (:strength, 0.02), (:gamma0, 3.2)]
     end
     # Rule 2: a line is BeamLine(name, children...; kws...) with no numeric_type;
     # an explicit name goes first; a nested line child gets the default name "line".
@@ -26141,7 +26148,7 @@ end
     QF = QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, kn = (0.0, 1.5), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, beta0, gamma0)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
     hand = BeamLine("RING", QD, D, BEND, D, QF, D, BEND, D, QD, RF)
 
     m = Module()
@@ -26152,7 +26159,7 @@ end
         QF = quadrupole(L = 0.35, kn = (0.0, 1.5), nst = 4, integrator_order = 4)
         D = drift(L = 0.6)
         BEND = sbend(L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-        RF = thin_rf_cavity(400.0e6; strength = 0.02, beta0 = beta0, gamma0 = gamma0)
+        RF = thin_rf_cavity(400.0e6; strength = 0.02, gamma0 = gamma0)
         RING = line(QD, D, BEND, D, QF, D, BEND, D, QD, RF)
     end))
     # Bindings created by eval are read back through eval: the testset body runs
@@ -37936,11 +37943,11 @@ end
     # The cavities: the strength directly, and the voltage derivation as the
     # trees of reference_beta_gamma and rf_strength when e0 is a knob.
     b0, g0 = Octopus.reference_beta_gamma(275.0e9, Octopus.PMASS_EV)
-    rf_expr = ThinRFCavitySpec(4.0e8; strength=@knob_expr(md2c_ring.v), beta0=b0, gamma0=g0)
+    rf_expr = ThinRFCavitySpec(4.0e8; strength=@knob_expr(md2c_ring.v), gamma0=g0)
     @test getparam(rf_expr, :strength) == KnobRef(Symbol("md2c_ring.v"))
-    @test track(rf_expr) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
-    @test track(ThinRFCavitySpec{Float32}(4.0e8; strength=@knob_expr(md2c_ring.v), beta0=b0, gamma0=g0)) ==
-          track(ThinRFCavitySpec{Float32}(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    @test track(rf_expr) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))
+    @test track(ThinRFCavitySpec{Float32}(4.0e8; strength=@knob_expr(md2c_ring.v), gamma0=g0)) ==
+          track(ThinRFCavitySpec{Float32}(4.0e8; strength=1.0e-3, gamma0=g0))
     # The voltage route stores the knob expression as its `e0` input and the other inputs as given (API
     # migration stage 6; until then it stored the trees of reference_beta_gamma and rf_strength); the
     # compile derives the triple from the resolved input, equal to the literal call's below.
@@ -37949,11 +37956,11 @@ end
           getparam(rf_volt, :voltage) === 12.0e6 && getparam(rf_volt, :charge) === 1 &&
           !hasparam(rf_volt, :strength) && !hasparam(rf_volt, :beta0) && !hasparam(rf_volt, :gamma0)
     @test track(rf_volt) == track(ThinRFCavitySpec(4.0e8; voltage=12.0e6, e0=275.0e9, mc2=Octopus.PMASS_EV))
-    @test track(rf_expr) != track(ThinRFCavitySpec(4.0e8; strength=1.1e-3, beta0=b0, gamma0=g0))
-    @test track(ThinAcceleratingCavitySpec(4.0e8; strength=@knob_expr(md2c_ring.v), beta0=b0, gamma0=g0)) ==
-          track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    @test track(rf_expr) != track(ThinRFCavitySpec(4.0e8; strength=1.1e-3, gamma0=g0))
+    @test track(ThinAcceleratingCavitySpec(4.0e8; strength=@knob_expr(md2c_ring.v), gamma0=g0)) ==
+          track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))
     err_h = try
-        ThinRFCavitySpec(; harmon=@knob_expr(md2c_ring.v), strength=1.0e-3, beta0=b0, gamma0=g0)
+        ThinRFCavitySpec(; harmon=@knob_expr(md2c_ring.v), strength=1.0e-3, gamma0=g0)
         nothing
     catch e
         e
@@ -37962,47 +37969,47 @@ end
     @test occursin("harmon cannot be a knob expression", sprint(showerror, err_h)) && occursin("frequency", sprint(showerror, err_h))
     # The compile repeats the construction path's value checks on the values
     # it reads -- resolved knobs and the flexible form's literals alike -- by
-    # name: the frequency positive and finite, gamma0 >= 1, the pair one
-    # particle, and for the accelerating cavity an exit pair above the rest
-    # energy. (Stage 2 review of unit C, findings 3 and 4: a knob frequency of
-    # -1, a knob beta0 of 0.5 beside gamma0 = 293 and a knob strength of -5
-    # all compiled and tracked before.)
+    # name: the frequency positive and finite, gamma0 >= 1, and for the
+    # accelerating cavity an exit pair above the rest energy. (Stage 2 review
+    # of unit C, findings 3 and 4: a knob frequency of -1, a knob beta0 of 0.5
+    # beside gamma0 = 293 and a knob strength of -5 all compiled and tracked
+    # before. Since the API cleanup, owner decisions 4 and 6 of 2026-12-05, a
+    # knob beta0 cannot be built at all: beta0 is derived from gamma0 at
+    # compile, the pair spelling refused by name at construction.)
     @knob md2c2_rf.f = 4.0e8
-    @knob md2c2_rf.b::Float64
     @knob md2c2_rf.g::Float64
-    set_knob!("md2c2_rf.b", b0)                 # the @knob right-hand side is a knob expression, not a variable
-    set_knob!("md2c2_rf.g", g0)
+    set_knob!("md2c2_rf.g", g0)                 # the @knob right-hand side is a knob expression, not a variable
     @knob md2c2_rf.s = 1.0e-3
     refusal(f) = sprint(showerror, try f(); nothing catch e; e end)
-    rf_k = ThinRFCavitySpec(@knob_expr(md2c2_rf.f); strength=1.0e-3, beta0=@knob_expr(md2c2_rf.b), gamma0=@knob_expr(md2c2_rf.g))
-    @test track(rf_k) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    rf_k = ThinRFCavitySpec(@knob_expr(md2c2_rf.f); strength=1.0e-3, gamma0=@knob_expr(md2c2_rf.g))
+    @test track(rf_k) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))
     set_knob!("md2c2_rf.f", -1.0)
     @test occursin("ThinRFCavitySpec: frequency must be positive and finite, got -1.0", refusal(() -> compile_runtime(rf_k)))
     set_knob!("md2c2_rf.f", 4.0e8)
-    set_knob!("md2c2_rf.b", 0.5)
-    msg_pair = refusal(() -> compile_runtime(rf_k))
-    @test occursin("beta0 = 0.5 and gamma0 = $(g0)", msg_pair) && occursin("not the same reference particle", msg_pair)
-    set_knob!("md2c2_rf.b", b0)
-    set_knob!("md2c2_rf.g", -g0)            # satisfies the pair identity; no particle
-    @test occursin("gamma0 = $(-g0) is below 1", refusal(() -> compile_runtime(rf_k)))
+    msg_pair = refusal(() -> ThinRFCavitySpec(@knob_expr(md2c2_rf.f); strength=1.0e-3, beta0=@knob_expr(md2c2_rf.g),
+                                              gamma0=@knob_expr(md2c2_rf.g)))
+    @test occursin("the `beta0` plus `gamma0` spelling", msg_pair) && occursin("removed in the API cleanup", msg_pair)
+    set_knob!("md2c2_rf.g", -g0)            # no particle: refused by name at compile, never in a sqrt
+    @test occursin("ThinRFCavitySpec: gamma0 = $(-g0) is below 1", refusal(() -> compile_runtime(rf_k)))
     set_knob!("md2c2_rf.g", g0)
-    @test track(rf_k) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))   # restored, compiles again
-    # the flexible form: literals never checked at construction, refused at compile
-    flex_rf(; kw...) = ElementSpec{:thin_rf_cavity}(; frequency=4.0e8, strength=1.0e-3, beta0=b0, gamma0=g0, kw...)
+    @test track(rf_k) == track(ThinRFCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))   # restored, compiles again
+    # the flexible form: literals never checked at construction, refused at compile; its `beta0` refused by
+    # name at construction (the removed spelling)
+    flex_rf(; kw...) = ElementSpec{:thin_rf_cavity}(; frequency=4.0e8, strength=1.0e-3, gamma0=g0, kw...)
     @test track(flex_rf()) == track(rf_k)
     @test occursin("frequency must be positive and finite, got 0.0", refusal(() -> compile_runtime(flex_rf(frequency=0.0))))
-    @test occursin("beta0 = 0.99 and gamma0 = 100.0", refusal(() -> compile_runtime(flex_rf(beta0=0.99, gamma0=100.0))))
-    # the Float32 typed form stores the pair rounded to Float32, and the
-    # untyped form given Float32 inputs derives and stores a Float32 pair
-    # while compiling in Float64: the compile's allowance follows the stored
-    # pair's rounding, so both still compile
-    @test compile_runtime(ThinRFCavitySpec{Float32}(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0)) isa Octopus.ThinRFCavity{<:Any,Float32}
+    @test occursin("removed in the API cleanup", refusal(() -> flex_rf(beta0=0.99, gamma0=100.0)))
+    @test occursin("gamma0 = 0.5 is below 1", refusal(() -> compile_runtime(flex_rf(gamma0=0.5))))
+    # the Float32 typed form keeps gamma0 at the precision given and derives beta0 from it at compile, and the
+    # untyped form given Float32 inputs derives a Float32 pair while compiling in Float64: both compile (no
+    # pair check, owner decision 4)
+    @test compile_runtime(ThinRFCavitySpec{Float32}(4.0e8; strength=1.0e-3, gamma0=g0)) isa Octopus.ThinRFCavity{<:Any,Float32}
     @test compile_runtime(ThinRFCavitySpec(4.008f8; voltage=1.2f7, e0=2.75f11, mc2=Float32(Octopus.PMASS_EV))) isa Octopus.ThinRFCavity{<:Any,Float64}
     # the accelerating cavity: a knob strength that decelerates the reference
     # to (-1: exit gamma near 0) or past (-5: exit gamma below -1) its rest
     # energy is refused by name, at both values
-    acc_k = ThinAcceleratingCavitySpec(4.0e8; strength=@knob_expr(md2c2_rf.s), beta0=b0, gamma0=g0)
-    @test track(acc_k) == track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    acc_k = ThinAcceleratingCavitySpec(4.0e8; strength=@knob_expr(md2c2_rf.s), gamma0=g0)
+    @test track(acc_k) == track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))
     for s in (-1.0, -5.0)
         set_knob!("md2c2_rf.s", s)
         msg_acc = refusal(() -> compile_runtime(acc_k))
@@ -38010,11 +38017,11 @@ end
               occursin("strength = $(s)", msg_acc)
     end
     set_knob!("md2c2_rf.s", 1.0e-3)
-    @test track(acc_k) == track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, beta0=b0, gamma0=g0))
+    @test track(acc_k) == track(ThinAcceleratingCavitySpec(4.0e8; strength=1.0e-3, gamma0=g0))
     @test occursin("decelerates the reference below its rest energy",
-                   refusal(() -> compile_runtime(ElementSpec{:thin_accelerating_cavity}(; frequency=4.0e8, strength=-5.0, beta0=b0, gamma0=g0))))
+                   refusal(() -> compile_runtime(ElementSpec{:thin_accelerating_cavity}(; frequency=4.0e8, strength=-5.0, gamma0=g0))))
     @test occursin("gamma0 = $(-g0) is below 1",
-                   refusal(() -> compile_runtime(ElementSpec{:thin_accelerating_cavity}(; frequency=4.0e8, strength=1.0e-3, beta0=b0, gamma0=-g0))))
+                   refusal(() -> compile_runtime(ElementSpec{:thin_accelerating_cavity}(; frequency=4.0e8, strength=1.0e-3, gamma0=-g0))))
 
     # The strong beam: kbb, a centroid component and sigz as trees; the knob
     # inside the nested thin kernel resolves with its parent and moves it.

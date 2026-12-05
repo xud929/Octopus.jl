@@ -61,8 +61,9 @@ field is branched on is_determined and its reason recorded. Beam pin:
 PTC's effective beam (stage 8 decision D19, history section of benchmark B): PTC evaluates the cavity kick at its
 internal proton mass PTC_INTERNAL_PROTON_MASS_GEV = 0.938272081358 GeV
 whatever the deck says, so the Octopus twins of the cavity rows (W1, B4,
-B4K, G6_*) are compiled with cavity_beta0 = PTC_BETA0, cavity_gamma0 =
-PTC_GAMMA0 (derived in the shared module from E_total = 3.0 GeV; beta0_ptc =
+B4K, G6_*) are compiled with cavity_gamma0 =
+PTC_GAMMA0 (derived in the shared module from E_total = 3.0 GeV; their beta0, derived
+from it at compile since the API cleanup, is bit for bit beta0_ptc =
 0.94983305558539111, the D19 pin 0.94983305558539122 with residual
 1.1102230246251565e-16; 8.86e-10 above the header beta0). The W1 formula at the
 HEADER beta0 is RECORDED with its 3.467e-10 miss, not gated. On every 6D row
@@ -299,7 +300,7 @@ end
 "The W1 twin: the lone 400 MHz cavity at PTC's effective beam (D19) followed by the table's 0.2 m drift; strength scaled by the cavity_57MV defect."
 function w1_twin(volt_MV::Real, C::Real)
     strength = RF_STRENGTH * (PTC_DEFECT === :cavity_57MV ? 57.0 : volt_MV) / CAVITY_MV_NOMINAL
-    return compile_cell((_rf(strength; cavity_beta0=PTC_BETA0, cavity_gamma0=PTC_GAMMA0), _drift(C)))
+    return compile_cell((_rf(strength; cavity_gamma0=PTC_GAMMA0), _drift(C)))
 end
 
 """
@@ -334,7 +335,7 @@ function witness_rows(tab)
     Mw = ptc_to_octopus(REw; bw.beta0, bw.gamma0, bw.C)
     check_row_energy(bw.gamma0)
     note("W1 twin and every cavity twin compiled at PTC's effective beam (D19): mass ", fmt(PTC_INTERNAL_PROTON_MASS_GEV),
-         " GeV, cavity_beta0 = PTC_BETA0 = ", fmt(PTC_BETA0), ", cavity_gamma0 = PTC_GAMMA0 = ", fmt(PTC_GAMMA0),
+         " GeV, cavity beta0 (derived) = PTC_BETA0 = ", fmt(PTC_BETA0), ", cavity_gamma0 = PTC_GAMMA0 = ", fmt(PTC_GAMMA0),
          "; header beta0 ", fmt(bw.beta0), " (header - ptc = ", fmt(bw.beta0 - PTC_BETA0), "); derivation residual ", fmt(PTC_BETA0_RESIDUAL))
     # Dossier D19 (2), gated at TOL_W1: the flipped RE65 against the formula at PTC's effective beta0, against the
     # Octopus bare twin compiled at that beam, and the twin against the formula (the row the cavity_57MV defect turns red).
@@ -452,7 +453,7 @@ cos_turns(mu_turns::Real) = cos(2pi * mu_turns)
 # ---------------------------------------------------------------- B1 5D layer (icase=5 rows) and B3 index order
 """
 The Octopus twin of a table row (bare compile), by fixture id. The cavity
-rows (B4, B4K, G6_*) are compiled with cavity_beta0 = PTC_BETA0,
+rows (B4, B4K, G6_*) are compiled with cavity_gamma0 (beta0 = PTC_BETA0 derived),
 cavity_gamma0 = PTC_GAMMA0, the beam PTC ran its cavity at (stage 8 decision D19);
 the cavity-free rows have no beam dependence in the bare compile.
 """
@@ -462,10 +463,10 @@ function octopus_twin(id::AbstractString; nst=DEFAULT_NST, integrator_order=DEFA
     id == "K2" && return K2(; nst, integrator_order)
     # the cavity_57MV defect scales every cavity twin's strength by 57/60 (same scale as w1_twin)
     dscale = PTC_DEFECT === :cavity_57MV ? 57.0 / CAVITY_MV_NOMINAL : 1.0
-    id == "B4" && return B4(; nst, integrator_order, rf_strength=RF_STRENGTH * dscale, cavity_beta0=PTC_BETA0, cavity_gamma0=PTC_GAMMA0)
-    id == "B4K" && return B4K(; nst, integrator_order, rf_strength=RF_STRENGTH * dscale, cavity_beta0=PTC_BETA0, cavity_gamma0=PTC_GAMMA0)
+    id == "B4" && return B4(; nst, integrator_order, rf_strength=RF_STRENGTH * dscale, cavity_gamma0=PTC_GAMMA0)
+    id == "B4K" && return B4K(; nst, integrator_order, rf_strength=RF_STRENGTH * dscale, cavity_gamma0=PTC_GAMMA0)
     startswith(id, "G6_") && return G6(; nst, integrator_order, volt_eV=parse(Float64, replace(id[4:end], "MV" => "")) * 1e6 * dscale,
-                                       cavity_beta0=PTC_BETA0, cavity_gamma0=PTC_GAMMA0)
+                                       cavity_gamma0=PTC_GAMMA0)
     error("no Octopus twin for table row $(id)")
 end
 const COUPLED_IDS = ("K2", "B4K")

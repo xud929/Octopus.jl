@@ -206,12 +206,13 @@ line = (
     SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all,
               nst=2, ref_tilt=0.05),
     SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2),
-    # Derived pair, not hand-picked: the U14-4 reference-pair invariant rejects
-    # (0.99, 100.0), and had rejected it since 2026-08-07 -- this script was
-    # un-runnable for three days because the invariant's blast radius was not
-    # re-walked over the validations that construct cavities.
+    # Derived pair, not hand-picked: the U14-4 reference-pair invariant rejected
+    # (0.99, 100.0) from 2026-08-07 -- this script was un-runnable for three
+    # days because the invariant's blast radius was not re-walked over the
+    # validations that construct cavities. Since the API cleanup (owner
+    # decisions 4 and 6, 2026-12-05) the cavity takes gamma0 alone and derives
+    # beta0 at compile, bit for bit the reference_beta this call typed.
     ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                     beta0=reference_beta(51.1e6, 0.511e6),
                      gamma0=reference_gamma(51.1e6, 0.511e6)),
     # The two cavities WITH turn-modulation rules (2026-10-16 neighbour audit,
     # S2-1). The bare cavities above cover the kernels; these cover what a
@@ -234,7 +235,6 @@ line = (
                                            name="contract_crab_amp")),
     ),
     ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                     beta0=reference_beta(51.1e6, 0.511e6),
                      gamma0=reference_gamma(51.1e6, 0.511e6),
                      phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:turns];
                                            name="contract_rf_phase"),
@@ -271,7 +271,6 @@ line = (
 # coverage tripwire counts both lines.
 single_pass_line = (
     ThinAcceleratingCavitySpec(1.3e9; strength=2.0e-2, phase=0.1,
-                               beta0=reference_beta(51.1e6, 0.511e6),
                                gamma0=reference_gamma(51.1e6, 0.511e6)),
 )
 

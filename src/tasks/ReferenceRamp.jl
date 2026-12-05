@@ -51,8 +51,8 @@ recompile), so a staircase program recompiles at its steps only. Magnets
 given by a normalised strength (`k1 = 1.2`) are not knob-dependent and keep
 their optics along the ramp (the magnets track the beam); a cavity built on
 the reference (`ThinRFCavitySpec(; voltage, reference = ref)`) follows the
-knob through its `strength` and `beta0` expressions, and `harmon=` keeps it
-synchronous.
+knob through its stored energy `e0` (its strength and reference pair derived
+from it at compile), and `harmon=` keeps it synchronous.
 
 Refused by name: an empty program, an entry that is not finite or not above
 `mc2`, a reference whose energy is a number or an expression other than a
@@ -62,7 +62,7 @@ entry of the top-level line, two ramps, a ramp on a schedule other than
 `AlwaysSchedule`, a ramp as a task-level hook (`hooks=`, whose actions run
 at the START of a turn), a ramp beside a `PhaseSpaceReset` or particle tunes,
 or in a `StrongStrongTask`; at `execute!`, before any turn, a ring cavity
-whose `beta0` or `strength` is a plain number (it would keep the
+whose `e0`, or on the strength route `gamma0` or `strength`, is a plain number (it would keep the
 normalisation of one energy), a design reference the task's machine saves
 for the lattice the task tracks that is not the ramp's (the entry under the
 lattice's name; references saved for other lattices are not compared), and
@@ -534,8 +534,9 @@ reference is the program's record for `first_turn` within the derived bound
 of `_same_reference` (API migration stage 6, ruling 40: the entrance check; a
 continued window passes because the executor moved the field, a bare
 representation has none and no check); every ring cavity of the line follows
-the ramp's knob (its `e0` on the voltage route, its `beta0` and `strength` on
-the strength route, as knob expressions reading the ramp's knob or a
+the ramp's knob (its `e0` on the voltage route, its `gamma0` and `strength` on
+the strength route -- `gamma0` its one reference input since owner decision 4
+of 2026-12-05, `beta0` derived from it at compile -- as knob expressions reading the ramp's knob or a
 companion: a plain number would keep the normalisation of one energy while
 the reference moves, another knob's expression the normalisation of another
 energy -- the stronger guard of amendment 26, ruling 37; a physical-input
@@ -582,7 +583,8 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
     for (s, _, ent) in events
         # The voltage route stores its inputs (API migration stage 6): the
         # energy input `e0` is what must follow the knob; the strength route's
-        # `beta0` and `strength` as before.
+        # `gamma0` (its one reference input, `beta0` derived from it at compile:
+        # owner decision 4, 2026-12-05) and `strength`.
         voltage_route = getparam(ent, :voltage, nothing) !== nothing
         if voltage_route && getparam(ent, :e0, nothing) === nothing
             # The physical-input form (ruling 42) is prepared from the program's
@@ -600,13 +602,13 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
                 "is prepared."))
             continue
         end
-        for key in (voltage_route ? (:e0,) : (:beta0, :strength))
+        for key in (voltage_route ? (:e0,) : (:gamma0, :strength))
             v = getparam(ent, key, nothing)
             v isa AbstractKnobExpression || throw(ArgumentError(
                 "the ring cavity at s = $(s) m declares $(key) = $(repr(v)), a plain number, beside " *
                 "a ReferenceRamp: it would keep the normalisation of one energy while the reference " *
                 "moves. Build it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference " *
-                "= ref)) so its strength and beta0 follow the knob."))
+                "= ref)) so its strength and reference pair follow the knob."))
             # The stronger guard (amendment 26 of the design note, ruling 37):
             # the expression must read the ramp's knob or one of its companions,
             # directly or through dependent knobs; another knob's energy would
@@ -616,7 +618,7 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
                 "not depend on the ReferenceRamp's knob $(ramp.knob)" *
                 (isempty(ramp.companions) ? "" : " or its companions") * ": it would keep the normalisation " *
                 "of another knob's energy while the reference moves. Build it on the ramp's reference " *
-                "(ThinRFCavitySpec(...; voltage, reference = ref)) so its strength and beta0 follow the knob."))
+                "(ThinRFCavitySpec(...; voltage, reference = ref)) so its strength and reference pair follow the knob."))
         end
     end
     expected = _ramp_knob_value(ramp.reference, _ramp_energy(ramp, first_turn))

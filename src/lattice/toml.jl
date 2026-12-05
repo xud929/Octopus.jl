@@ -1136,7 +1136,7 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
         # narrower than Float64, or any other key holding a scalar float
         # narrower than the type the reader decodes it in (an untyped element
         # with Float32 literals: `frequency`, `phase`, `L`, which decide the
-        # rounding allowance of a Float32-derived cavity, `_rf_stored_unit`).
+        # storage type of a Float32-derived cavity's numbers).
         # Printed plain, such a value read back retyped and the element
         # compiled a different strength or was refused. A float of the
         # recovered type prints plain, as before.
@@ -1165,6 +1165,11 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
     declared = _toml_declared_keys(meta)
     for key in sort!(collect(String, keys(tbl)))
         key == "kind" && continue
+        # A thin cavity's removed `beta0` (owner decision 6, 2026-12-05) is refused by name with its
+        # replacement, ahead of the generic unknown-key refusal (src/elements/rf_cavity.jl).
+        k in _ONE_REFERENCE_CAVITY_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
+            _removed_cavity_key_message(k, :beta0, tbl[key], get(tbl, "gamma0", _UNGIVEN);
+                                        source="the snapshot's $(kname) element"))
         Symbol(key) in declared || _toml_refuse(_toml_at(ctx, key),
             "unknown key $(repr(key)) for the kind $(repr(String(kname))); its declared keys are " *
             join(sort!(map(string, collect(declared))), ", "))
@@ -1431,6 +1436,10 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
             for key in sort!(collect(String, keys(ov)))
                 sym = Symbol(key)
                 if ometa !== nothing
+                    # The removed `beta0` of a thin cavity, by name (owner decision 6; src/elements/rf_cavity.jl).
+                    kind(obj) in _ONE_REFERENCE_CAVITY_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
+                        _removed_cavity_key_message(kind(obj), sym, ov[key];
+                                                    source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
                     sym in _toml_declared_keys(ometa) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         "unknown override key $(repr(key)) for the kind $(repr(kind(obj))); its declared keys are " *
                         join(sort!(map(string, collect(_toml_declared_keys(ometa)))), ", "))
