@@ -130,7 +130,10 @@ design (2026-11-21):
   once, silent in the scope, same spec bit for bit, the thin kind tracking
   as `ns = 1` on CPU and CUDA) for as long as the code exists.
   **Superseded by the API cleanup (owner decision 6, 2026-12-05; record
-  `../history/owner_decisions_2026_12_05.md`).** The four spellings are
+  `../history/owner_decisions_2026_12_05.md`; the batch's record
+  `../history/api_cleanup_2026_12_05.md`, where the table `_DEPRECATIONS`, the
+  once-per-process warning and the `_silence_deprecations` scope left with
+  their last entries).** The four spellings are
   removed and refused by name with their replacement, before anything is
   built and with no warning: `ThinStrongBeamSpec` (both forms) names
   `GaussianStrongBeamSpec(...; ns = 1)`, the constructor's `hvoffset` and

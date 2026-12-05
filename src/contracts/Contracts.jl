@@ -4746,10 +4746,9 @@ function _expression_arm_case(T, ctor, probe, kind::Symbol, key::Symbol, moves, 
 end
 
 validate(contract::ElementParameterEffectivenessContract; kwargs...) =
-    _silence_deprecations(() -> _validate_element_parameter_effectiveness(contract; kwargs...))
+    _validate_element_parameter_effectiveness(contract; kwargs...)
 
-# The body, under the deprecation-silencing scope (`_SILENCE_DEPRECATIONS`,
-# src/knowledge/Knowledge.jl): the sweep builds every kind through its friendly
+# The body: the sweep builds every kind through its friendly
 # constructor, the stored kernel `:thin_strong_beam` through its internal
 # builder, and compiles it alone (`compile_runtime`; the kernel is refused only
 # as a standalone element in a line or a task, `_refuse_stored_kernel`).

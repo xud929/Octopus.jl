@@ -185,8 +185,8 @@ function Octopus.activate_policy!(policy::_EICountingPolicy)
     return policy
 end
 
-# The deprecation records of a log capture.
-_ei_deprecations(logs) = filter(l -> l.level == Base.CoreLogging.Warn && occursin(r"deprecated spellings? of", string(l.message)), logs)
+# The warnings of a log capture (until the API cleanup: the deprecation records only).
+_ei_warnings(logs) = filter(l -> l.level >= Base.CoreLogging.Warn, logs)   # every warning: no deprecated spelling is left to print one
 # A small lattice for the retired task constructors' probes (API migration stage 5): a fresh object per call.
 
 # Every compiled field of a radiation element but its stream.
@@ -536,7 +536,7 @@ end
         @testset let keyword = name
             logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(; base..., kw...)))
             @test startswith(msg, "ArgumentError: LumpedRadSpec: $(name) expects ")      # refused, naming the keyword
-            @test isempty(_ei_deprecations(logs))                                       # the refusal alone is printed
+            @test isempty(_ei_warnings(logs))                                       # the refusal alone is printed
         end
     end
     @test Octopus.next_rng_id!() == would_be                                            # no automatic stream taken
@@ -591,7 +591,7 @@ end
     logs, back = Test.collect_test_logs(() -> only(parse_machine(machine_toml(Machine(Lattice(BeamLine("EI_OLD", old))))).lattices))
     ent = only(filter(e -> e.spec isa ElementSpec{:lumped_radiation}, collect(line_entries(back.line))))
     @test _ei_fields(compile_runtime(ent)) === _EI_HEAD_RADIATION["rad_default"]
-    @test isempty(_ei_deprecations(logs))
+    @test isempty(_ei_warnings(logs))
 end
 
 @testset "Emittance interface: emit and a stored sigma are one exclusive pair on every route, and the class form replaces the stored sigma with emit" begin
@@ -714,39 +714,26 @@ end
     @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :sigma))
 end
 
-@testset "Emittance interface: every deprecated spelling of the campaign warns once, names its replacement and is silent in the validators' scope" begin
-    # One table, `_DEPRECATIONS`, holds every deprecated spelling of the API migration (D3-12); the strong
-    # beam's four of docs/design/strong_beam_element.md, stage 2, left it in the API cleanup (owner decision
-    # 6, 2026-12-05), refused by name and pinned in legacy.jl ("The strong beam's removed spellings ...");
-    # one probe per entry, so a new entry fails the tripwire until its probe lands. Each spelling stays
-    # alive and warns ONCE per process (`@warn ... maxlog=1`, visible, unlike Base.depwarn); Test.TestLogger
-    # counts maxlog per logger, so each collect_test_logs block sees the warning afresh. Octopus's own
-    # validators rebuild every kind through its friendly constructor and run silent.
-    probes = Dict(
-        # `Beam_sigma`, `LumpedRadSpec_sigma` and `Beam_params` left the table in the API cleanup (owner decision
-        # 6, 2026-12-05; refused by name, pinned in this file and in test/suite/beam_reference.jl).
-        # The four Machine-taking task constructors stage 5 retired left the table in API migration stage 7
-        # (ruling 46; refused by name, pinned in test/suite/task_selection.jl).
-    )
-    table = Octopus._DEPRECATIONS
-    @test Set(keys(table)) == Set(keys(probes))                         # the tripwire: one probe per entry
-    spelled = Dict{Symbol,String}()
-    for (k, build) in probes
-        @testset let spelling = k
-            logs, value = Test.collect_test_logs(() -> (build(); build()))
-            dep = _ei_deprecations(logs)
-            @test value isa Union{ElementSpec,Beam,BeamParams}   # the spelling stays alive
-            @test length(dep) == 1                                       # built twice, warned once
-            msg = isempty(dep) ? "" : string(dep[1].message)
-            @test occursin(first(table[k].replacement, 30), msg)         # names its replacement
-            @test occursin(get(spelled, k, string(k)), msg)              # names the spelling
-            quiet, _ = Test.collect_test_logs(() -> Octopus._silence_deprecations(build))
-            @test isempty(_ei_deprecations(quiet))                       # the validators' scope
-        end
+@testset "Emittance interface: no deprecated spelling remains, the deprecation machinery left with its last entries, and the metadata validator prints no deprecation" begin
+    # Until the API cleanup (owner decision 6, 2026-12-05) one table, `_DEPRECATIONS` (the API migration's
+    # D3-12), held every deprecated spelling, each warned once per process, and the validators ran under a
+    # silencing scope. Every spelling is now removed and refused by name with its replacement (pinned beside
+    # each: this file and test/suite/beam_reference.jl for the beam's and the radiation element's,
+    # legacy.jl "The strong beam's removed spellings ..." for the strong beam's, test/suite/task_selection.jl
+    # for the Machine-taking task forms), so the table, its warning and the scope are gone with them.
+    for name in (:_DEPRECATIONS, :_deprecated, :_SILENCE_DEPRECATIONS, :_silence_deprecations, :_strong_beam_deprecated)
+        @test !isdefined(Octopus, name)
     end
+    # The validator builds every kind through its friendly constructor, the stored kernel through its builder:
+    # with no silencing scope left, none of its warnings names a deprecation. (It does warn otherwise, by
+    # design: an inert radiation element under a method that cannot apply it, for one, so the pin is on the
+    # word, and the control below shows the filter reads the records it is given.)
     quiet, report = Test.collect_test_logs(() -> validate_element_metadata())
-    @test isempty(_ei_deprecations(quiet))                               # the validator itself runs silent
-    @test report.passed                                                  # ... and passes with emit declared
+    deprecations(logs) = filter(l -> l.level >= Base.CoreLogging.Warn && occursin(r"deprecat"i, string(l.message)), logs)
+    @test isempty(deprecations(quiet))
+    @test report.passed
+    control, _ = Test.collect_test_logs(() -> @warn "a Deprecated spelling (control)")
+    @test length(deprecations(control)) == 1
 end
 
 @testset "Emittance interface: the longitudinal emittance is an rms area in (z, delta), eps3 * beta0 * E0 / c in eV s" begin

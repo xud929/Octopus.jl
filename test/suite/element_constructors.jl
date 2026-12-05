@@ -169,7 +169,7 @@ _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
     @test !_ec_same_params(q, Octopus.params(QuadrupoleSpec(; L=1.0 + eps(), k1=0.1)))
     positional = Tuple{Symbol,Any,Symbol}[]
     checked = Symbol[]
-    Octopus._silence_deprecations() do
+    let
         for k in kinds
             meta = Octopus.ELEMENT_META_BY_KIND[k]
             F = meta.friendly_constructor

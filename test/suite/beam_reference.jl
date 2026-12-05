@@ -167,6 +167,47 @@ end
     @test b64.npart === 1.0e11 && b32.npart === 1.0e11 && none32.npart === 8.0  # the population as given, in Float64
 end
 
+@testset "Beam reference: the removed keyword seed is refused by name with set_global_rng! written out, on every distribution, before a stream is taken, in silence" begin
+    # The API cleanup (owner decision 6, 2026-12-05): the per-beam `seed`, which overrode the global counter
+    # seed for one beam's draw, warned "deprecated" through a bare `@warn` outside the deprecation table, so the
+    # decision's census missed it; found at the batch's integration and removed by the decision's rule. Unfixed
+    # it built the beam (with an explicit rng it warned "ignored" instead), so every row below read "ACCEPTED".
+    # A refused construction takes no stream id: the counter does not move.
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    forms = (
+        "gaussian" => () -> Beam(16, CPUThreadsBackend; seed=7),
+        "gaussian, explicit id" => () -> Beam(16, CPUThreadsBackend; seed=7, rng_id=rid),
+        "gaussian, explicit rng" => () -> Beam(16, CPUThreadsBackend; seed=7, rng=Random.MersenneTwister(1)),
+        "gaussian, policy" => () -> Beam(16, CPUThreadsExecutionPolicy(); seed=7),
+        "uniform" => () -> Beam(16, CPUThreadsBackend; distribution=:uniform, lower=zeros(6), upper=ones(6), seed=7),
+        "grid" => () -> Beam(CPUThreadsBackend; distribution=:grid, lower=zeros(6), upper=ones(6),
+                             grid_size=(2, 1, 1, 1, 1, 1), seed=7),
+    )
+    for (label, f) in forms
+        @testset let form = label
+            before = Octopus.next_rng_id!()
+            logs, m = Test.collect_test_logs(() -> _br_msg(f))
+            @test m == "ArgumentError: the `Beam` keyword `seed` was removed in the API cleanup (owner decision 6, " *
+                       "2026-12-05); seed the counter RNG once per process, set_global_rng!(seed = 7), before building " *
+                       "the beam, and give each beam its own stream with rng_id"
+            @test isempty(logs)                                                  # refused, nothing warned first
+            @test Octopus.next_rng_id!() == before + 1                           # no stream taken by the refusal
+        end
+    end
+    # The replacement the message writes out builds the beam the removed keyword built: the global seed and
+    # the explicit stream fix the draw, bit for bit.
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        set_global_rng!(seed=7, method=:philox)
+        a = Beam(16, CPUThreadsBackend; rng_id=rid)
+        set_global_rng!(seed=7, method=:philox)
+        b = Beam(16, CPUThreadsBackend; rng_id=rid)
+        @test all(i -> coordinate_arrays(a.rep)[i] == coordinate_arrays(b.rep)[i], 1:6)
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+
 @testset "Beam reference: the flat charge, mc2 and E0 build the beam's reference, spelled :flat beside :reference and :none, on every constructor" begin
     rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
     ref = ReferenceParticle(:proton; E0=275.0e9)

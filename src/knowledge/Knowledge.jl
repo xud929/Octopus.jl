@@ -1947,42 +1947,14 @@ function _check_method_answers!(errors, T, meta, example)
     return errors
 end
 
-# Octopus's own validators and contracts rebuild every registered kind through
-# its friendly constructor from the kind's stored parameters. A deprecated
-# spelling's once-per-process warning (`_deprecated`, below) is addressed to a
-# user's script, not to them, so `validate_element_metadata` and the element
-# effectiveness contract run under this scope and the helper is silent inside
-# it. The suite pins both sides: the warning fires for a user call and not
-# inside the scope.
-const _SILENCE_DEPRECATIONS = Base.ScopedValues.ScopedValue{Bool}(false)
-_silence_deprecations(f::F) where {F} = Base.ScopedValues.with(f, _SILENCE_DEPRECATIONS => true)
-
-# Every deprecated spelling, in one table (the API migration's ruling D3-12,
-# docs/design/api_reference_and_task_interfaces.md): the decoupled size `sigma`
-# of the Gaussian beam and of the radiation element, retired for `emit` by the
-# migration's stage 3, and the beam's `params`, a derived view since stage 4 (the
-# four Machine-taking task spellings stage 5 retired left the table in stage 7,
-# removed with a refusal by name, ruling 46; the strong beam's four of
-# docs/design/strong_beam_element.md, stage 2, left it in the API cleanup,
-# owner decision 6 of 2026-12-05, refused by name in src/elements/strong_beam.jl). Each stays fully functional for existing scripts and
-# warns ONCE per process through `_deprecated`, naming its replacement, with a
-# visible `@warn` (Julia's `Base.depwarn` is silent unless julia runs with
-# --depwarn=yes, and the point is that a reader learns the new form). Each
-# entry: `what`, the spelling as the warning names it, `plural`, `subject`,
-# the quantity it spells, `replacement` and `source`. The table feeds the
-# warning and the suite's one coverage tripwire ("every deprecated spelling of
-# the campaign warns once", test/suite/emittance_interface.jl), which holds
-# one probe per entry.
-const _DEPRECATIONS = (
-)
-function _deprecated(spelling::Symbol; detail::AbstractString="")
-    _SILENCE_DEPRECATIONS[] && return nothing
-    d = _DEPRECATIONS[spelling]
-    here = isempty(detail) ? "" : "; here: $(detail)"
-    @warn "$(d.what) $(d.plural ? "are deprecated spellings" : "is a deprecated spelling") of $(d.subject), kept for " *
-          "existing scripts; prefer $(d.replacement)$(here) ($(d.source); this message prints once per process)" maxlog=1 _id=Symbol(:deprecated_, spelling)
-    return nothing
-end
+# No deprecated spelling remains: since the API cleanup (owner decision 6,
+# 2026-12-05) a replaced spelling is removed in the batch that replaces it and
+# refused by name with its replacement, so the deprecate-and-keep table
+# (`_DEPRECATIONS`), its once-per-process warning and the validators' silencing
+# scope left with their last entries (docs/history/api_cleanup_2026_12_05.md;
+# the mechanics, should a period of grace ever be wanted again, are recorded in
+# docs/experiences.md, "A deprecation keeps the code, warns once, and keeps one
+# test").
 
 """
     _check_stored_kernel!(errors, meta::ElementMeta)
@@ -2065,10 +2037,9 @@ audit, F-168, F-171, F-172, F-174: each was shown validating a wrong entry
 clean before it landed).
 """
 validate_element_metadata(; throw_on_error::Bool=false) =
-    _silence_deprecations(() -> _validate_element_metadata(; throw_on_error))
+    _validate_element_metadata(; throw_on_error)
 
-# The body, under the deprecation-silencing scope (`_SILENCE_DEPRECATIONS`
-# above): the checks build every kind through its friendly constructor, the
+# The body: the checks build every kind through its friendly constructor, the
 # stored kernel `:thin_strong_beam` through its internal builder.
 function _validate_element_metadata(; throw_on_error::Bool=false)
     errors = String[]

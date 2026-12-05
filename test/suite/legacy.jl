@@ -10499,7 +10499,7 @@ end
         end
     end
     @test !isdefined(Octopus, :_strong_beam_deprecated)
-    @test isempty(intersect(keys(Octopus._DEPRECATIONS), (:ThinStrongBeamSpec, :hvoffset, :slice_offsets, :mean)))
+    @test !isdefined(Octopus, :_DEPRECATIONS)                    # the table left with its last entries
     # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal.
     let ex = Octopus.example_spec(ElementSpec{:gaussian_strong_beam})
         logs, back = Test.collect_test_logs(() -> GaussianStrongBeamSpec(; Octopus.params(ex)...))
@@ -20906,7 +20906,7 @@ end
     # has the class form, and a no-change derivation of the metadata example
     # equals it up to the name (the all-keyword form accepts every stored key).
     checked = Symbol[]
-    Octopus._silence_deprecations() do
+    let
         for k in sort!(collect(keys(Octopus.ELEMENT_META_BY_KIND)))
             meta = Octopus.ELEMENT_META_BY_KIND[k]
             ctor = meta.friendly_constructor

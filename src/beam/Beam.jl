@@ -162,13 +162,11 @@ function _alloc_randn(::Type{CPUThreadsBackend}, T, N; cutoff=Inf, rng)
 	return randn(rng, T, N)
 end
 
-function _resolve_rng(::Type{BTAG}, rng, seed, rng_id) where {BTAG<:AbstractExecutionBackend}
+function _resolve_rng(::Type{BTAG}, rng, rng_id) where {BTAG<:AbstractExecutionBackend}
 	if rng !== nothing
-		seed !== nothing && @warn "Beam seed keyword is ignored because an explicit rng was provided." seed
 		rng_id != 0 && @warn "Beam rng_id is ignored because an explicit rng was provided." rng_id
 		return rng
 	end
-	seed !== nothing && @warn "Beam seed keyword is deprecated for Octopus counter RNG; use set_global_rng!(seed=...) instead." seed
 	return nothing
 end
 
@@ -210,8 +208,7 @@ _rep_on_backend(::Type{BTAG}, rep::Phase6DRep) where {BTAG<:AbstractExecutionBac
 """
 Refuse, by name, a sampling keyword the draw could not honour: a non-positive
 `cutoff` (the clip `clamp(x, -c, c)` with `c <= 0` is garbage, or a zero beam,
-silently; `Inf` disables the cut), a negative or non-integer `seed` (the
-counter seed is a `UInt64`, and `UInt64(-1)` was an InexactError) and a
+silently; `Inf` disables the cut) and a
 non-integer or negative `rng_id` (the registry's own refusal of a negative id,
 `claim_rng_id!`, is repeated here so that it lands before anything is
 activated or drawn; a non-integer id used to reach the draw as a TypeError).
@@ -219,11 +216,9 @@ Called from `Beam` before the policy is activated and from
 `_standard_gaussian_rep` for its direct callers (2026-10-18 audit, F-187 and
 F-190).
 """
-function _check_beam_sampling(cutoff, seed, rng_id)
+function _check_beam_sampling(cutoff, rng_id)
 	(cutoff isa Real && cutoff > 0) || throw(ArgumentError(
 		"Beam cutoff must be a positive number of standard deviations (Inf disables the cut); got $(cutoff)"))
-	seed === nothing || (seed isa Integer && seed >= 0) || throw(ArgumentError(
-		"Beam seed must be a non-negative integer (the counter RNG seed is a UInt64) or nothing; got $(seed)"))
 	(rng_id isa Integer && rng_id >= 0) || throw(ArgumentError(
 		"Beam rng_id must be a non-negative integer (0 assigns a fresh stream); got $(rng_id)"))
 	return nothing
@@ -244,12 +239,12 @@ function _standardize!(values)
 end
 
 function _standard_gaussian_rep(::Type{BTAG}, ::Type{T}, N::Integer;
-                                cutoff=5, rng=nothing, seed=nothing,
+                                cutoff=5, rng=nothing,
                                 rng_id::Integer=0) where {BTAG<:AbstractExecutionBackend,T<:Real}
-	_check_beam_sampling(cutoff, seed, rng_id)
-	resolved_rng = _resolve_rng(BTAG, rng, seed, rng_id)
+	_check_beam_sampling(cutoff, rng_id)
+	resolved_rng = _resolve_rng(BTAG, rng, rng_id)
 	if resolved_rng === nothing
-		counter_seed = seed === nothing ? global_rng_seed() : UInt64(seed)
+		counter_seed = global_rng_seed()
 		counter_method = global_rng_method_code()
 		counter_rng_id = rng_id == 0 ? next_rng_id!(consumer=:beam) :
 		                               claim_rng_id!(rng_id; consumer=:beam)
@@ -851,7 +846,7 @@ end
          beta=(1,1,1), alpha=(0,0,0), emit=nothing,
          coupling=zeros(4), R=nothing, C=nothing, mode=XY_MODEA,
          eta=zeros(4), zeta=zeros(4), optics=nothing, initial_offset=zeros(6),
-         cutoff=5, rng=nothing, seed=nothing, rng_id=0,
+         cutoff=5, rng=nothing, rng_id=0,
          reference=nothing, npart=N)    # or the flat charge, mc2 and E0, all three
 
 Construct a beam of `N` macroparticles with randomized six-dimensional
@@ -1008,9 +1003,9 @@ If `rng_id == 0`, a stream id is assigned with `next_rng_id!()`; an explicit
 id is claimed with `claim_rng_id!`, which warns when an auto-assigned consumer
 or a consumer of another class (radiation, a turn-modulation rule, a BPM)
 already holds it in this process, and stays silent for another beam (the one
-policy of every stochastic consumer, 2026-10-16). `seed` overrides the global
-seed for this beam's draw and is deprecated (it warns; set the global seed
-instead). The counter path draws, standardizes and normalizes on the host for
+policy of every stochastic consumer, 2026-10-16). The draw uses the global
+seed (`set_global_rng!(seed = ...)`; the per-beam keyword `seed` was removed
+in the API cleanup and is refused by name). The counter path draws, standardizes and normalizes on the host for
 either backend and uploads once, so a CUDA beam is the CPU beam of the same
 seed and `rng_id` bit for bit before the initial maps (2026-10-18 audit,
 F-189). Passing an explicit `rng` uses that RNG as a convenience override and
@@ -1025,7 +1020,9 @@ decoupled rms sizes `sqrt(β ε)` (deprecated since API migration stage 3; give
 `emit = sigma .^ 2 ./ beta`, with `optics = o` `./ o.twiss.beta`, the same beam
 to rounding), a two-component `alpha=(αx,αy)` (give `(αx, αy, 0)`, what it
 read), and the property `beam.params` (read `beam.reference` and
-`beam.npart`). `seed` is the deprecated spelling named under the policy.
+`beam.npart`); and `seed`, which overrode the global seed for one beam's draw
+(seed the counter RNG once per process, `set_global_rng!(seed = ...)`, and give
+each beam its own stream with `rng_id`).
 """
 function Beam(N::Integer, policy::AbstractExecutionPolicy, FloatT::Type{RT}=Float64; kwargs...) where {RT<:Real}
     # Checked here as well as in the backend-tag method below, so the refusal
@@ -1162,6 +1159,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
     # refused by name first, before any keyword is read, anything is drawn or
     # claimed, or the policy is activated.
     sigma === nothing || _beam_sigma_removed()
+    seed === nothing || _beam_seed_removed(seed)
     _refuse_two_component_alpha(alpha)
 	_require_sampling_float(RT)
     # The optics keywords arrive as `nothing` when not given (2026-11-21
@@ -1195,7 +1193,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	if distribution === :uniform || distribution === :grid
         return _bounded_beam(N, BTAG, RT; distribution, lower, upper, grid_size, grid_step,
             beta, alpha, emit, zeta, eta, coupling, R, C, mode, cutoff,
-            rng, seed, rng_id, initial_offset, execution_policy, kwargs...)
+            rng, rng_id, initial_offset, execution_policy, kwargs...)
     end
     distribution === :gaussian || throw(ArgumentError(
         "Beam distribution must be :gaussian, :uniform, or :grid; got $(repr(distribution))"))
@@ -1216,7 +1214,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	η = _tuple_typed(eta, 4, RT; keyword=:eta)
 	ζ = _tuple_typed(zeta, 4, RT; keyword=:zeta)
 	offset = _tuple_typed(initial_offset, 6, RT; keyword=:initial_offset)
-	_check_beam_sampling(cutoff, seed, rng_id)
+	_check_beam_sampling(cutoff, rng_id)
     shard = _prepare_beam_initialization(execution_policy, Int(N))
 	# The counter path draws, standardizes and normalizes on the HOST for either
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
@@ -1226,7 +1224,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	# where its RNG lives and makes no such claim.
 	draw_backend = rng === nothing ? CPUThreadsBackend : BTAG
 	rep = _standard_gaussian_rep(draw_backend, RT, Int(N);
-		cutoff=cutoff, rng=rng, seed=seed, rng_id=rng_id)
+		cutoff=cutoff, rng=rng, rng_id=rng_id)
 	if normalization[1] === :emit
 		_normalize_emit!(rep, β, α, normalization[2])
 	else
@@ -1403,9 +1401,9 @@ function _beam_grid_axes(lo, hi, grid_size, grid_step, ::Type{T}) where {T}
     return axes, counts, spacing, n
 end
 
-function _uniform_box_rep(::Type{T}, n, lo, hi; rng, seed, rng_id) where {T}
-    resolved_rng = _resolve_rng(CPUThreadsBackend, rng, seed, rng_id)
-    counter_seed = seed === nothing ? global_rng_seed() : UInt64(seed)
+function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id) where {T}
+    resolved_rng = _resolve_rng(CPUThreadsBackend, rng, rng_id)
+    counter_seed = global_rng_seed()
     method = global_rng_method_code()
     stream = resolved_rng === nothing ?
         (rng_id == 0 ? next_rng_id!(consumer=:beam) : claim_rng_id!(rng_id; consumer=:beam)) : 0
@@ -1425,7 +1423,7 @@ end
 
 function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         grid_size, grid_step, beta, alpha, emit, zeta, eta, coupling,
-        R, C, mode, cutoff, rng, seed, rng_id, initial_offset, execution_policy,
+        R, C, mode, cutoff, rng, rng_id, initial_offset, execution_policy,
         kwargs...) where {BTAG<:AbstractExecutionBackend,T}
     T in (Float32, Float64) || throw(ArgumentError("Beam bounded distributions require Float32 or Float64"))
     distribution === :grid && N !== nothing && throw(ArgumentError(
@@ -1442,15 +1440,14 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         N isa Integer && !(N isa Bool) && 0 < N <= typemax(Int) || throw(ArgumentError(
             "Beam uniform particle count must be a positive Int-representable integer"))
         n = _beam_storage_count((Int(N),), T)
-        _check_beam_sampling(5, seed, rng_id)
+        _check_beam_sampling(5, rng_id)
         rng === nothing || rng isa AbstractRNG || throw(ArgumentError(
             "Beam uniform rng must be an AbstractRNG or nothing"))
         # New bounded modes validate full counter widths before claiming a stream.
-        seed === nothing || seed <= typemax(UInt64) || throw(ArgumentError("Beam seed exceeds UInt64"))
         rng_id <= typemax(UInt64) || throw(ArgumentError("Beam rng_id exceeds UInt64"))
         reference, npart, npart_given, spelling = _beam_physics(n; kwargs...)
         shard = _prepare_beam_initialization(execution_policy, n)
-        host_rep = _uniform_box_rep(T, n, lo, hi; rng, seed, rng_id)
+        host_rep = _uniform_box_rep(T, n, lo, hi; rng, rng_id)
         rep = _rep_on_backend(BTAG, host_rep)
         beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
         _record_execution!(:beam_initialization, BTAG,
@@ -1459,7 +1456,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
              n_macro=length(rep), coordinate_type=T))
         return beam
     end
-    for (key, value, default) in ((:rng, rng, nothing), (:seed, seed, nothing), (:rng_id, rng_id, 0))
+    for (key, value, default) in ((:rng, rng, nothing), (:rng_id, rng_id, 0))
         isequal(value, default) || throw(ArgumentError("Beam $(key) is inactive for distribution=:grid"))
     end
     axes, counts, spacing, grid_n = _beam_grid_axes(lo, hi, grid_size, grid_step, T)
@@ -1483,13 +1480,20 @@ end
 
 # The spellings removed in the API cleanup (owner decision 6, 2026-12-05),
 # refused by name with the replacement written out: the size `sigma`
-# (deprecated for `emit` since API migration stage 3) and a two-component
-# `alpha` (read as `(αx, αy, 0)` behind a silent `Base.depwarn`). Both are
-# called first in `_initialize_beam`, so the bounded forms refuse them too.
+# (deprecated for `emit` since API migration stage 3), the per-beam `seed`
+# (deprecated for the global seed; it warned through a bare `@warn` and was
+# found outside the deprecation table at the batch's integration) and a
+# two-component `alpha` (read as `(αx, αy, 0)` behind a silent
+# `Base.depwarn`). All three are called first in `_initialize_beam`, so the
+# bounded forms refuse them too.
 @noinline _beam_sigma_removed() = throw(ArgumentError(
     "the `Beam` keyword `sigma` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *
     "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms emittances of " *
     "the decoupled modes (see ?LinearOptics), which builds the beam sigma built to rounding"))
+_beam_seed_removed(seed) = throw(ArgumentError(
+    "the `Beam` keyword `seed` was removed in the API cleanup (owner decision 6, 2026-12-05); seed the " *
+    "counter RNG once per process, set_global_rng!(seed = $(seed)), before building the beam, and give each " *
+    "beam its own stream with rng_id"))
 function _refuse_two_component_alpha(alpha)
 	(alpha isa Tuple || alpha isa AbstractVector) && length(alpha) == 2 && throw(ArgumentError(
 		"a two-component `Beam` `alpha` was removed in the API cleanup (owner decision 6, 2026-12-05); give " *

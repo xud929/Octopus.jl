@@ -61,7 +61,10 @@ tree. Existing instruments are
 and [`reference_ramp.jl`](../../validation/reference_ramp.jl). The first two
 already exercise task-owned caches. The parity driver currently includes the
 Machine-taking constructors to be retired; preserve a runnable old-tree arm
-and change only the input spelling in its new-tree counterpart.
+and change only the input spelling in its new-tree counterpart. (Since the API
+cleanup of 2026-12-05 the live driver spells only the current forms; its
+old-tree arms are the copies frozen under `../history/`, record
+`../history/api_cleanup_2026_12_05.md`.)
 
 Cover ordinary weak-strong tracking and every registered strong-strong solver,
 using a registry-to-fixture coverage check. Include explicit and derived kick
