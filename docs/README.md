@@ -605,6 +605,10 @@ Procedures, one per task class, routed from the Task Routing table in
 - [`guides/documentation.md`](guides/documentation.md) — docstrings as the
   authority, generated and volatile documents, the `docs/` taxonomy, the
   index, and what `AGENTS.md` itself may carry.
+- [`guides/session_handoff.md`](guides/session_handoff.md) — handing work
+  between sessions of a multi-session plan: when to hand off, the tracked
+  latest handoff and the untracked archive, the template, and the owner's
+  approval before the next session changes anything (adopted 2026-12-05).
 
 ## Theory / method notes (the physics "Knowledge Layer")
 
@@ -871,6 +875,9 @@ reference material, not API docs; the implementing code links back to them.
 - [`experiences.md`](experiences.md) — the recurring lessons the completed
   work taught, distilled and grounded in their incidents, plus the standing
   deliberately-not-being-done decisions. Read it before starting a campaign.
+- [`HANDOFF.md`](HANDOFF.md) — the latest handoff between sessions, with its
+  status line (awaiting approval, approved, consumed); superseded handoffs
+  live untracked in `result/handoff/` ([guide](guides/session_handoff.md)).
 - [`history/todo_ledger_archive.md`](history/todo_ledger_archive.md) — the
   complete pre-restructure TODO, frozen verbatim: every closed row, campaign
   narrative, measurement and corrected wrong turn, with U-numbers intact so
@@ -922,6 +929,13 @@ and audits. The source code is the authority; these preserve the rationale.
 Forward-looking (not-yet-done) items live in `todo.md`, not here; the
 frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_ledger_archive.md).
 
+- [`owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md) —
+  the owner's decisions of 2026-12-04/05 on every `todo.md` item that waited
+  on the owner, the four questions the owner raised (`green_cache`, the noise
+  rules' DC component, the lock a cancelled job leaves, the crab-noise study's
+  place), the plan of record in its order, the standing rules adopted, and the
+  measurements behind them with their scripts (the gate's time, Float32 cavity
+  construction, a kind taking over `DriftSpec`, what SIGTERM runs).
 - [`audit_api_migration_stage0_2026_12_01.md`](history/audit_api_migration_stage0_2026_12_01.md) —
   stage 0 of the API migration: the implementation-start source, the
   preservation, ramp, acceleration, existing-driver and timing instruments,

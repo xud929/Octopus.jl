@@ -119,6 +119,7 @@ Verification Matrix always remain in force. Guides live in `docs/guides/`.
 | Task | Read first | Guide | Finish with |
 |---|---|---|---|
 | Understand current work or choose the next task | `docs/todo.md`; `docs/experiences.md` whole | read-only | none; an opened or closed row changes with its work |
+| Start or end a session of a multi-session plan | `docs/HANDOFF.md` (its status line) and the records it names | `session_handoff.md` | at the start, the owner's approval recorded in the handoff before any change; at the end, a new `docs/HANDOFF.md`, the superseded one copied to `result/handoff/` |
 | Run an example, harness, or script and explain the result | the script's header and `config`; the run-artifact reader in `docs/public_api.md` | read-only | none; report what the run recorded, not what you passed |
 | Audit, correctness review, or post-campaign neighbour audit | `docs/comprehensive_audit.md` in full | the protocol itself | the protocol's report, index entry, and `docs/todo.md` rows |
 | Diagnose or fix a defect | the owning `src/` file and its CPU/CUDA or thin/thick twin; the `@testset`s by name; `docs/comprehensive_audit.md` "Fix Confirmed Defects" | `development_workflow.md` | a regression test shown to fail unfixed; the neighbour audit; the matrix |
@@ -138,12 +139,15 @@ Verification Matrix always remain in force. Guides live in `docs/guides/`.
 The request determines whether files may change; this file determines how.
 Explanation and review requests are read-only unless the request asks for
 changes. An audit writes the deliverables its protocol requires and runs its
-fixing phases only when the request authorizes edits; otherwise each
-confirmed finding becomes a `docs/todo.md` row. Stop and ask before anything
+fixing phases only when the request authorizes edits; otherwise each confirmed
+finding becomes a `docs/todo.md` row. Stop and ask before anything
 irreversible: discarding uncommitted work, rewriting git history, altering an
-existing record under `docs/history/`. In a non-interactive, scheduled, or
-cloud run with no human to ask, work read-only and report the edits an
-attended session would have made. Nothing unattended writes shared history.
+existing record under `docs/history/`. A session that finds `docs/HANDOFF.md`
+awaiting approval verifies the state it records, presents it, and changes
+nothing until the owner approves; the approval is recorded in the handoff. In
+a non-interactive, scheduled, or cloud run with no human to ask, work
+read-only and report the edits an attended session would have made. Nothing
+unattended writes shared history.
 
 ## Verification Matrix
 

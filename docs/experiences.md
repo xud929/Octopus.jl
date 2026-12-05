@@ -2533,6 +2533,13 @@ before adding the warning, since they call it at load and in every gate.
 block sees the warning however often the process has printed it; assert
 "built twice, one record" there.
 
+Superseded as a default on 2026-12-05 by the owner's standing rule below: while Octopus is
+small, a replaced spelling is removed in the batch that replaces it, refused by name with its
+replacement, and every deprecated spelling of the table was scheduled for removal then
+([`history/owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md), decision
+6). The mechanics above remain the way to deprecate if the owner ever asks for a period of
+grace again.
+
 ## A gate-record commit message is filled from the log
 
 The shard option batch's gate record (`78a7d47`, 2026-11-23) reached `origin`
@@ -3330,6 +3337,23 @@ the tell. A remedy string is part of the same walk: the stage-2 child refusal st
 machine itself where a task takes one", a route stage 7 had just refused (lead U1-2; the "remedy is a route"
 lesson above).
 
+## A cancelled Julia process runs `atexit` hooks, not `finally` blocks
+
+Measured 2026-12-05 on Julia 1.12.4 ([`history/owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md),
+section 5.4): under SIGTERM, which `kill`, `timeout`, SLURM's `scancel` and its wall-time
+limit send first, Julia prints "signal 15: Terminated", runs the `atexit` hooks and exits
+without unwinding the stack, so no `finally` block runs; under SIGKILL nothing runs. The run
+artifact releases its sidecar lock in a `finally`, so every cancelled job had left its lock
+behind and the next run on that path was refused, a cost that looked like a locking defect
+and was a cleanup placed where a cancellation never reaches.
+
+**How to apply:** cleanup that must survive a cancellation (a lock, a temporary file, a
+cursor) registers an `atexit` hook as well as its `finally`; nothing survives SIGKILL, so a
+resource a dead process can leave behind also needs a liveness test (pid and start time on
+the same host, a heartbeat across hosts). The measurement was taken with the process idle in
+`sleep`: before relying on the hook, measure the busy states too (a CPU turn in progress, a
+CUDA kernel, an MPI wait).
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
@@ -3388,3 +3412,15 @@ Closed with reasons; reopen only if the stated condition changes.
   `design/machine_description_composition.md`. Resolved run snapshots stay
   self-contained and preserve the selected line hierarchy; the TOML stores
   explicit definitions and references, without a template language.
+- **A deprecation period for replaced spellings** (owner decision 2026-12-05,
+  [`history/owner_decisions_2026_12_05.md`](history/owner_decisions_2026_12_05.md),
+  decision 6). While Octopus is small, a replaced spelling is removed in the batch that
+  replaces it and refused by name with its replacement; existing scripts are migrated, not
+  kept running. Supersedes the deprecate-and-keep condition of 2026-11-22 (the lesson "A
+  deprecation keeps the code" above). Reopen if Octopus gains users whose scripts the
+  owner does not migrate.
+- **Physics studies in the Octopus ledger** (owner decision 2026-12-05, same record, section
+  4). A study that uses Octopus (the crab-noise production study is the first instance) is
+  the owner's research, not Octopus development: it gets no `todo.md` row, and the ledger
+  tracks only the tooling it needs. Same footing as the 2026-10-18 ruling on the
+  beam-beam-mediated vertical response ratio above.
