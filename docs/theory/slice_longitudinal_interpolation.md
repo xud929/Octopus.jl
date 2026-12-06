@@ -409,7 +409,7 @@ nodes are pinned to extreme macroparticles (Section 5, item 2).
 
 One additional charge deposition, forward FFT, kernel multiply, inverse FFT and
 gradient per slice pair per direction. The Green FFT is cached per slice pair
-(`green_cache=:slice_pair`) and is reused by the third plane, so the marginal
+(`green_cache=true`, spelled `:slice_pair` until plan step 5) and is reused by the third plane, so the marginal
 cost is confined to the solve itself: about $+50\%$ of the field-solve stage,
 one extra `_PICFieldWorkspace`, and $+50\%$ of the memory traffic in the particle
 loop.
@@ -776,6 +776,14 @@ built once and reused by both adjacent slices:
 `:node` trades one extra field solve for a halving of Green-FFT builds, since each
 node's mesh serves two slices. The Green FFT scales with grid size while the extra
 solve scales with particle count, so `:node` wins at large grid and loses at small.
+
+These `:node` timings predate the node route's cross-turn Green cache (plan step
+5, owner decision 19): with `green_cache = true`, the default, each node's mesh
+and Green FFT are now an entry of the persistent cache, keyed (source slice,
+node, direction) and decided at collide start, so the Green-FFT half of the
+trade above is paid only on a miss or a rebuild. Measured on the CPU at 150k
+particles per beam, 15 slices, grid 128, 8 threads: 4.60 s per collide without
+reuse, 1.54 s with it (the `green_cache = false` route unchanged at 4.6 s).
 
 #### 10.4.1 Why the longitudinal pair must share a mesh
 

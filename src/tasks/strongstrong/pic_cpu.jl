@@ -63,7 +63,8 @@ approximating it:
 
 - `:slice_pair` (the default) sizes its mesh from the two slices of its own
   pair, and the batcher preserves their relative order.
-- `:node` builds every mesh at turn start in `_pic_prebuild_node_caches!` —
+- `:node` builds (or, with the Green cache, reuses) every mesh at turn start in
+  `_pic_prebuild_node_caches!` —
   written for precisely this hazard, after lazy building made CPU and the CUDA
   wavefront route disagree by 3.8e-5.
 
@@ -204,16 +205,21 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
     plan2 = _divided_slice_plan(beam2.rep, slices2, divided)
     # Node meshes are memoized per (source slice, direction); each is shared by
     # the two field slices adjacent to that node, which is what restores exact
-    # continuity at their common boundary.
+    # continuity at their common boundary. With the Green cache on, each node's
+    # mesh and Green FFT come from the persistent cache under (source slice,
+    # node, direction), decided here at collide start (plan step 5,
+    # `_pic_node_mesh`); `node_cache` is then this collide's view of them.
     for ws in workspaces
         ws.dropped[] = 0
     end
     node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
     if node_grid
         _pic_prebuild_node_caches!(node_cache, solver, T, beam1.rep, slices1,
-                                   beam2.rep, slices2, 1, plan1.counts, divided)
+                                   beam2.rep, slices2, 1, plan1.counts, divided;
+                                   green_cache=green_cache)
         _pic_prebuild_node_caches!(node_cache, solver, T, beam2.rep, slices2,
-                                   beam1.rep, slices1, 2, plan2.counts, divided)
+                                   beam1.rep, slices1, 2, plan2.counts, divided;
+                                   green_cache=green_cache)
     end
     # Under :source_slice the mesh is sized once per (source slice, direction)
     # from the union over every field slice, so adjacent field slices reuse one
@@ -1576,10 +1582,17 @@ and `phi_L - phi_R` becomes meaningless); its **field** box covers only the two
 slices adjacent to it. Neither involves a union over the whole field beam, so
 there is no hourglass blow-up: measured cell coarsening is 1.05-1.12x against
 per-slice-pair meshes.
+
+The mesh and Green FFT of node `b` are `_pic_node_mesh`'s: fresh per call
+without the Green cache (`green_cache = nothing`), and with it the persistent
+cache's entry `(source_slice, b, direction)`, reused across turns while the one
+reuse rule accepts it for this node's boxes (plan step 5). The keywords name
+the key; the collide's prebuild passes them.
 """
 function _pic_build_node_grids!(cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                 source, center, rep, slice_indices, boundary,
-                                divided::Bool=false) where {T}
+                                divided::Bool=false; green_cache=nothing,
+                                source_slice::Int=0, direction::Int=0) where {T}
     isempty(cache) || return cache
     nb = length(boundary)
     ns = nb - 1
@@ -1655,10 +1668,54 @@ function _pic_build_node_grids!(cache::Dict, solver::PICPoissonSolver, ::Type{T}
         isfinite(fxmin) || continue
         sg, fg = _pic_interaction_grids(solver, sxmin, sxmax, symin, symax,
                                         fxmin, fxmax, fymin, fymax)
-        cache[b] = (source_grid=sg, field_grid=fg,
-                    green_fft=_pic_green_fft(solver, T, sg, fg))
+        # The unpadded boxes the request was sized from are the bounds the
+        # reuse rule checks a cached (grown) mesh against.
+        cache[b] = _pic_node_mesh(green_cache, solver, T, (source_slice, b, direction), sg, fg,
+                                  (xmin=sxmin, xmax=sxmax, ymin=symin, ymax=symax),
+                                  (xmin=fxmin, xmax=fxmax, ymin=fymin, ymax=fymax))
     end
     return cache
+end
+
+"""
+    _pic_node_mesh(green_cache, solver, T, key, source_grid, field_grid, source_bounds, field_bounds)
+
+One node's mesh pair and Green FFT, `(source_grid, field_grid, green_fft)`.
+Without the cache (`green_cache = false`, `nothing` here) the request itself
+and a fresh Green FFT, the node route as it always was. With it, the entry
+under `key = (source slice, node, direction)` of the solver's persistent cache
+(plan step 5, owner decision 19): a hit when `_pic_green_entry_usable` accepts
+it for the request and its bounds, otherwise an entry built on
+`_pic_green_cache_grids`'s pair (grown by `green_cache_growth`, the request
+itself at growth 0) and stored -- the slice-pair route's rule and counters
+(`_pic_green_cache_probe!`, `_pic_green_cache_store!`), so the cache reports
+and the cache-history comparisons read node mode too. Called at collide start
+from `_pic_build_node_grids!`, after the boxes are final (divided: after their
+exchange, so every rank takes the same decision and holds the same cache).
+
+The Green FFT is `_pic_green_fft`'s, the uncached route's own builder, so at
+growth 0 (exact reuse: the entry is the request's mesh) a hit returns the bits
+the uncached route would have computed.
+"""
+function _pic_node_mesh(green_cache, solver::PICPoissonSolver, ::Type{T}, key,
+                        source_grid, field_grid, source_bounds, field_bounds) where {T}
+    green_cache === nothing &&
+        return (source_grid=source_grid, field_grid=field_grid,
+                green_fft=_pic_green_fft(solver, T, source_grid, field_grid))
+    # Loud, not silently uncached: a cache of another element type would make
+    # the slice-pair route's `isa` test fall through without a word.
+    cache = green_cache::_PICSlicePairGreenCache{T}
+    (key[1] >= 1 && key[2] >= 1 && key[3] in (1, 2)) || throw(ArgumentError(
+        "PIC node Green cache key must be (source slice >= 1, node >= 1, direction 1 or 2); " *
+        "got $(key). _pic_prebuild_node_caches! names the source slice and the direction."))
+    entry, usable = _pic_green_cache_probe!(cache, solver, key, source_grid, field_grid,
+                                            source_bounds, field_bounds)
+    usable && return (source_grid=entry.source_grid, field_grid=entry.field_grid,
+                      green_fft=entry.green_fft)
+    cached_source, cached_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
+    green_fft = _pic_green_fft(solver, T, cached_source, cached_field)
+    _pic_green_cache_store!(cache, key, entry, cached_source, cached_field, green_fft)
+    return (source_grid=cached_source, field_grid=cached_field, green_fft=green_fft)
 end
 
 """
@@ -1680,11 +1737,19 @@ Building from the turn-start state makes the mesh a deterministic, schedule-
 independent function of the distribution, which is what a discretization choice
 should be. Particles move during the turn by far less than the 1.5-cell margin,
 and the zero-weight deposition guard counts any escapee rather than smearing it.
+
+`green_cache` (the solver's persistent `_PICSlicePairGreenCache`, or `nothing`
+under `green_cache = false`) is where each node's mesh comes from: the cache is
+consulted HERE, at turn start, under `(i, b, dir)` for every node `b` of source
+slice `i`, so the hit/miss decision is taken on the same turn-start boxes the
+mesh was always sized from (`_pic_node_mesh`), and divided on the exchanged
+ones, so every rank decides alike. A reused mesh is a grown one at a positive
+`green_cache_growth`; at growth 0 it is the request itself (exact reuse).
 """
 function _pic_prebuild_node_caches!(node_cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                     rep_src, slices_src, rep_fld, slices_fld,
                                     dir::Int, src_counts=nothing,
-                                    divided::Bool=false) where {T}
+                                    divided::Bool=false; green_cache=nothing) where {T}
     for i in eachindex(slices_src.center)
         idx = slices_src.indices[i]
         # The skip reads the slice's GLOBAL count when divided (step 4c): the
@@ -1697,7 +1762,8 @@ function _pic_prebuild_node_caches!(node_cache::Dict, solver::PICPoissonSolver, 
         # here; the per-source-slice field pass is a strided read, not a copy.
         src = _pic_extract_slice(rep_src, idx)
         _pic_build_node_grids!(nc, solver, T, src, slices_src.center[i], rep_fld,
-                               slices_fld.indices, slices_fld.boundary, divided)
+                               slices_fld.indices, slices_fld.boundary, divided;
+                               green_cache=green_cache, source_slice=i, direction=dir)
     end
     return node_cache
 end
@@ -2087,23 +2153,8 @@ function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonS
                                 cache, cache_key, source_grid, field_grid,
                                 source_bounds, field_bounds) where {T}
     if cache isa _PICSlicePairGreenCache{T} && cache_key !== nothing
-        # Explicit lock/unlock rather than `lock(cache.lock) do ... end`: the
-        # do-block form is a closure over locals this function also assigns,
-        # which is the `Core.Box` shape the permanent lowered-code sweep exists
-        # to reject.
-        local entry, usable
-        lock(cache.lock)
-        try
-            entry = get(cache.entries, cache_key, nothing)
-            usable = entry !== nothing && _pic_green_entry_usable(
-                solver, entry, source_grid, field_grid, source_bounds, field_bounds)
-            if usable
-                cache.hits += 1
-                entry.uses += 1
-            end
-        finally
-            unlock(cache.lock)
-        end
+        entry, usable = _pic_green_cache_probe!(cache, solver, cache_key, source_grid, field_grid,
+                                                source_bounds, field_bounds)
         if usable
             return entry.source_grid, entry.field_grid, entry.green_fft
         end
@@ -2113,22 +2164,67 @@ function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonS
         # batching is meant to overlap.
         expanded_source, expanded_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
         green_fft = copy(_pic_green_fft!(workspace, solver, T, expanded_source, expanded_field))
-        lock(cache.lock)
-        try
-            if entry === nothing
-                cache.misses += 1
-                cache.entries[cache_key] = _PICSlicePairGreenEntry{T}(expanded_source, expanded_field, green_fft, 1, 0)
-            else
-                cache.rebuilds += 1
-                entry.rebuilds += 1
-                cache.entries[cache_key] = _PICSlicePairGreenEntry{T}(expanded_source, expanded_field, green_fft, 1, entry.rebuilds)
-            end
-        finally
-            unlock(cache.lock)
-        end
+        _pic_green_cache_store!(cache, cache_key, entry, expanded_source, expanded_field, green_fft)
         return expanded_source, expanded_field, green_fft
     end
     return source_grid, field_grid, _pic_green_fft!(workspace, solver, T, source_grid, field_grid)
+end
+
+"""
+    _pic_green_cache_probe!(cache, solver, key, source_grid, field_grid, source_bounds, field_bounds)
+        -> (entry, usable)
+
+The hit half of the CPU Green cache's bookkeeping, shared by every route that
+reads it (the slice-pair and source-slice meshes in `_pic_slice_pair_green!`,
+the node meshes in `_pic_node_mesh`): the entry under `key` (or `nothing`) and
+whether it serves the request by the ONE reuse rule (`_pic_green_entry_usable`),
+counting a hit when it does. A miss or a rebuild is counted by
+`_pic_green_cache_store!` once the caller has built the replacement, outside
+the lock. Explicit lock/unlock rather than `lock(cache.lock) do ... end`: the
+do-block form is a closure over locals, the `Core.Box` shape the permanent
+lowered-code sweep exists to reject.
+"""
+function _pic_green_cache_probe!(cache::_PICSlicePairGreenCache, solver::PICPoissonSolver, key,
+                                 source_grid, field_grid, source_bounds, field_bounds)
+    lock(cache.lock)
+    try
+        entry = get(cache.entries, key, nothing)
+        usable = entry !== nothing && _pic_green_entry_usable(
+            solver, entry, source_grid, field_grid, source_bounds, field_bounds)
+        if usable
+            cache.hits += 1
+            entry.uses += 1
+        end
+        return entry, usable
+    finally
+        unlock(cache.lock)
+    end
+end
+
+"""
+    _pic_green_cache_store!(cache, key, entry, source_grid, field_grid, green_fft)
+
+The miss half of `_pic_green_cache_probe!`: store the entry built on
+`(source_grid, field_grid)` (the `_pic_green_cache_grids` pair) under `key`,
+counting a miss when the probe found no entry and a rebuild when it found one
+the reuse rule refused.
+"""
+function _pic_green_cache_store!(cache::_PICSlicePairGreenCache{T}, key, entry,
+                                 source_grid, field_grid, green_fft) where {T}
+    lock(cache.lock)
+    try
+        if entry === nothing
+            cache.misses += 1
+            cache.entries[key] = _PICSlicePairGreenEntry{T}(source_grid, field_grid, green_fft, 1, 0)
+        else
+            cache.rebuilds += 1
+            entry.rebuilds += 1
+            cache.entries[key] = _PICSlicePairGreenEntry{T}(source_grid, field_grid, green_fft, 1, entry.rebuilds)
+        end
+    finally
+        unlock(cache.lock)
+    end
+    return nothing
 end
 
 """
@@ -2261,8 +2357,10 @@ function _pic_report_green_cache(cache)
         reuse_rate = total == 0 ? 0.0 : cache.hits / total
         initial_fill_rate = total == 0 ? 0.0 : cache.misses / total
         rebuild_rate = total == 0 ? 0.0 : cache.rebuilds / total
+        # "Green cache", not "slice-pair": one entry per mesh the
+        # interaction_grid defines, the node meshes included (plan step 5).
         println(
-            "PIC slice-pair Green cache: entries=$(length(cache.entries)), " *
+            "PIC Green cache: entries=$(length(cache.entries)), " *
             "hits=$(cache.hits), misses=$(cache.misses), rebuilds=$(cache.rebuilds), " *
             "reuse_rate=$(reuse_rate), initial_fill_rate=$(initial_fill_rate), rebuild_rate=$(rebuild_rate)"
         )

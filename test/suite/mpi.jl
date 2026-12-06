@@ -685,7 +685,10 @@ end
                                     green_cache=true, slicing=slc; kw...)
     variants = (
         (:default, pic()),
-        (:node, pic(interaction_grid=:node)),
+        # Growth 0 (exact reuse, plan step 5): the uncached node mesh, whose
+        # documented drop and warning this testset counts below; at the default
+        # growth the cached node mesh is 25% larger and covers the escapees.
+        (:node, pic(interaction_grid=:node, green_cache_growth=0.0)),
         (:source_slice, pic(interaction_grid=:source_slice)),
         (:sigma, pic(grid_extent=:sigma, grid_extent_sigma=4.0)),
         (:quadratic, pic(slice_interpolation=:quadratic)),
@@ -1923,7 +1926,8 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                  beam1=join((repr(v) for v in (s1.maxpx, s1.rmspx, s1.rmspy)), " "),
                  beam2=join((repr(v) for v in (s2.maxpx, s2.rmspx, s2.rmspy)), " "),
                  rows="$(rec.m1rows) $(rec.m2rows)", variants=variants,
-                 big=_mpi_check_pic_big_line(cpu))
+                 big=_mpi_check_pic_big_line(cpu),
+                 nodecache=_mpi_check_pic_node_cache_line(cpu))
             end
             for (tag, want) in (("MPI-PICLUM ", picref.lum), ("MPI-PICBEAM1 ", picref.beam1),
                                 ("MPI-PICBEAM2 ", picref.beam2), ("MPI-PICMOMROWS ", picref.rows))
@@ -2128,6 +2132,45 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                     end
                 end
                 name in (:threads2, :node2) && @test ref.pair_workers == 2   # two threads changed the CPU run
+            end
+            # --- plan step 5: the :node mesh's cross-turn Green cache, divided
+            #
+            # Three collides of one beam pair through ONE persistent cache
+            # (`_mpi_check_pic_node_cache_line`; the variant arms' bare collide
+            # builds a fresh cache per call and cannot see a reuse decision).
+            # The node meshes are decided at collide start on the EXCHANGED
+            # boxes, so every rank takes the same decisions: the SAME (hits,
+            # misses, rebuilds) and keys on every rank at every rank count as
+            # the one-process run, and the physics at the variant arms'
+            # cross-rank tolerance (1e-12 relative), bit for bit at one rank.
+            let ref = picref.nodecache
+                # The premise: the reference reuses meshes across turns, and
+                # holds only node keys (source slice, node, direction).
+                hits = parse(Int, split(split(ref.counts)[1], "=")[2])
+                @testset let node_cache_ref = ref.counts
+                    @test hits > 0
+                    @test !isempty(ref.keys) && all(k -> length(split(k, ",")) == 3, split(ref.keys, ";"))
+                end
+                for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3))
+                    # `<rank> <payload>`; an empty payload (no key held) is "".
+                    payload(s) = let p = split(s; limit=2); length(p) == 2 ? p[2] : "" end
+                    counts = [payload(s) for s in tagged(out, "MPI-PICNODECACHE ")]
+                    keys_ = [payload(s) for s in tagged(out, "MPI-PICNODEKEYS ")]
+                    line = tagged(out, "MPI-PICNODELINE ")
+                    @testset let ranks = P, node_cache_counts = counts
+                        @test counts == fill(ref.counts, P)         # every rank, the one-process decisions
+                        @test keys_ == fill(ref.keys, P)
+                        @test length(line) == 1
+                        if length(line) == 1
+                            P == 1 && @test only(line) == ref.line  # one rank: bit for bit
+                            one, got = floats(ref.line), floats(only(line))
+                            @test length(one) == length(got) == 3 + 8
+                            for (a, b) in zip(one, got)
+                                @test isapprox(a, b; rtol=1.0e-12, atol=0.0)
+                            end
+                        end
+                    end
+                end
             end
             # --- step 4g: spectral, the last solver -----------------------
             #

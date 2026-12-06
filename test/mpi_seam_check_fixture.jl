@@ -408,7 +408,7 @@ nothing.
 """
 _mpi_check_pic_variants() = (
     (:default, _mpi_check_pic_solver(), 1, nothing),
-    (:node, _mpi_check_pic_solver(interaction_grid=:node), 1, nothing),
+    (:node, _mpi_check_pic_node_solver(), 1, nothing),
     (:source_slice, _mpi_check_pic_solver(interaction_grid=:source_slice), 1, nothing),
     (:sigma, _mpi_check_pic_solver(grid_extent=:sigma, grid_extent_sigma=4.0), 1, nothing),
     (:quadratic, _mpi_check_pic_solver(slice_interpolation=:quadratic), 1, nothing),
@@ -423,9 +423,22 @@ _mpi_check_pic_variants() = (
     (:lumscale, _mpi_check_pic_solver(luminosity_scale=nothing), 1, nothing),
     (:threads2, _mpi_check_pic_solver(), 2, :default),
     (:sequential, _mpi_check_pic_solver(batch_mode=:sequential), 1, :default),
-    (:node2, _mpi_check_pic_solver(interaction_grid=:node), 2, :node),
+    (:node2, _mpi_check_pic_node_solver(), 2, :node),
     (:skewed, _mpi_check_pic_solver(slicing=_mpi_check_pic_skewed_slicing()), 1, nothing),
 )
+
+"""
+The `:node` and `:node2` arms' solver: the node mesh at `green_cache_growth = 0`,
+EXACT reuse (plan step 5). Those arms are the ones that DROP particles at this
+coarse grid -- the node mesh is built at turn start and deposited into after
+the kicks -- and the dropped count's cross-rank sum is asserted on them. At the
+default growth the node meshes come from the Green cache grown by 25%, which
+covers the escapees (measured: `dropped` 0 on both arms, and the in-process
+task's documented node warning gone), so the arms would stop exercising that
+sum. Growth 0 builds the uncached mesh bit for bit, the drop included; the
+default growth's node cache is `_mpi_check_pic_node_cache_line`'s arm.
+"""
+_mpi_check_pic_node_solver() = _mpi_check_pic_solver(interaction_grid=:node, green_cache_growth=0.0)
 
 _mpi_check_pic_sparse_slicing() = Octopus.LongitudinalSlicing(nslices=64, method=:equal_area)
 
@@ -591,6 +604,63 @@ _mpi_check_pic_big_solver() = _mpi_check_pic_solver(grid=(5, 5))
 
 _mpi_check_pic_big_line(policy) =
     _mpi_check_pic_collide_line(policy, _mpi_check_pic_big_solver(); beams=_mpi_check_pic_big_beams)
+
+"""
+    _mpi_check_pic_node_cache_line(policy; turns=3) -> (line, counts, keys)
+
+The `:node` mesh's cross-turn Green cache, divided (plan step 5, owner
+decision 19). One beam pair collides `turns` times through ONE persistent
+cache, as a task's runtime cache holds it, with a linear rotation of every
+particle between collisions so each turn's boxes differ from the last. The
+cache decides every node at collide start from the EXCHANGED boxes
+(`_pic_build_node_grids!`), so every rank must take the same decisions and
+hold the same entries, and a run at any rank count the same ones as one rank:
+`counts` is `hits=.. misses=.. rebuilds=.. entries=..` and `keys` the sorted
+entry keys, both printed by every rank; `line` is the per-turn luminosities
+and both beams' fingerprints at full precision, as the variant arms print.
+The bare `collide!` the variant arms run builds a fresh cache per call, so
+none of them can see a reuse decision.
+"""
+function _mpi_check_pic_node_cache_line(policy; turns::Int=3)
+    solver = _mpi_check_pic_solver(interaction_grid=:node)
+    b1, b2 = _mpi_check_ss_beams(policy)
+    resolved = Octopus._resolve_execution_policy(policy, b1.rep)
+    T = Float64
+    gc = Octopus._pic_green_cache(solver, T)
+    gc === nothing && error("the node-cache arm needs the Green cache on")
+    ws = [Octopus._pic_cpu_workspace(T, solver.grid...;
+                                     luminosity_grid=Octopus._pic_luminosity_grid(solver))
+          for _ in 1:Octopus._pic_pool_size(solver)]
+    rotate!(rep, mu) = begin
+        c, s = cos(mu), sin(mu)
+        x, px, y, py = rep.x, rep.px, rep.y, rep.py
+        for i in eachindex(x)
+            x[i], px[i] = c * x[i] + s * px[i], -s * x[i] + c * px[i]
+            y[i], py[i] = c * y[i] + s * py[i], -s * y[i] + c * py[i]
+        end
+    end
+    lums = Float64[]
+    return Octopus._with_execution_policy(resolved) do
+        Logging.with_logger(_MPICheckDroppedLogger(Ref(0))) do
+            Octopus._with_beam_shards(b1.rep, b2.rep) do
+                for _ in 1:turns
+                    push!(lums, Octopus._pic_collide!(solver, b1, b2, nothing, ws, gc))
+                    rotate!(b1.rep, 2pi * 0.31)
+                    rotate!(b2.rep, 2pi * 0.27)
+                end
+            end
+        end
+        Octopus._with_beam_shards(b1.rep, b2.rep) do
+            s1 = _mpi_check_collide_signature(b1.rep)
+            s2 = _mpi_check_collide_signature(b2.rep)
+            (line=join((repr(v) for v in (lums..., s1.maxpx, s1.rmspx, s1.rmspy, s1.rmspz,
+                                          s2.maxpx, s2.rmspx, s2.rmspy, s2.rmspz)), " "),
+             counts="hits=$(gc.hits) misses=$(gc.misses) rebuilds=$(gc.rebuilds) " *
+                    "entries=$(length(gc.entries))",
+             keys=join(("$(k[1]),$(k[2]),$(k[3])" for k in sort!(collect(keys(gc.entries)))), ";"))
+        end
+    end
+end
 
 """The smallest part of a slice any rank holds for the `:big` beams at
 `nranks` ranks under the slice-aligned layout: the number that must clear

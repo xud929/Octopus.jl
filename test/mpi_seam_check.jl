@@ -881,6 +881,15 @@ let policy = mp_policy(threads=1)
             child_rank() == 0 && emit("MPI-PICVAR2 $(name) $(r2.line)")
         end
     end
+    # --- plan step 5: the :node mesh's cross-turn Green cache, divided --------
+    # Three collides through one persistent cache. Every rank prints its own
+    # counters and keys: the decisions are taken on the exchanged boxes, so
+    # every rank must hold the same cache as every other and as one rank.
+    let r = _mpi_check_pic_node_cache_line(policy)
+        emit_by_rank("MPI-PICNODECACHE $(child_rank()) $(r.counts)")
+        emit_by_rank("MPI-PICNODEKEYS $(child_rank()) $(r.keys)")
+        child_rank() == 0 && emit("MPI-PICNODELINE $(r.line)")
+    end
     # --- step 4f: Gaussian-PIC on the same transport ------------------------
     for (name, solver, threads, _) in _mpi_check_gpic_variants()
         vpolicy = threads == 1 ? policy : mp_policy(threads=threads)

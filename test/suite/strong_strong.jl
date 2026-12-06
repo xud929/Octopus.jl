@@ -8196,7 +8196,11 @@ end
         return lums, vcat(coordinate_arrays(e)...), vcat(coordinate_arrays(p)...), gc
     end
     turns = 6
-    for ig in (:slice_pair, :source_slice)
+    # `:node` since plan step 5 (owner decision 19): its meshes come from the
+    # same persistent cache, keyed (source slice, node, direction) and decided
+    # at collide start; until then it never touched the cache, so its counters
+    # stayed zero and the sensitivity arm below could not move it.
+    for ig in (:slice_pair, :source_slice, :node)
         l0, e0, p0, none = run(turns; interaction_grid=ig, green_cache=false)
         lz, ez, pz, gz = run(turns; interaction_grid=ig, green_cache=true, green_cache_growth=0.0)
         lg, eg, pg, gg = run(turns; interaction_grid=ig, green_cache=true)
@@ -8222,6 +8226,98 @@ end
     @test rep(PICPoissonSolver(; slicing=sl, green_cache_growth=0.0, green_cache_min_ratio=0.9))[:green_cache_min_ratio] !== :resolved
     @test rep(PICPoissonSolver(; slicing=sl, green_cache_min_ratio=0.9))[:green_cache_min_ratio] === :resolved
     @test rep(PICPoissonSolver(; slicing=sl, green_cache=false, green_cache_growth=0.6))[:green_cache_growth] !== :resolved
+end
+@testset "The :node meshes come from the cross-turn Green cache: node keys, bounded by the slicing, fixed after the first turn (owner decision 19)" begin
+    # Plan step 5: under `interaction_grid = :node` the node meshes and their
+    # Green FFTs were rebuilt at every collision's start into a per-collide
+    # Dict, and the persistent cache the collide receives was never touched.
+    # Now node `b` of source slice `i`, direction `dir`, is the cache entry
+    # `(i, b, dir)`, decided at collide start through the one reuse rule. The
+    # key set is fixed by the slicing -- `nslices1 * (nslices2 + 1)` per
+    # direction -- so the cache cannot grow with the turn count
+    # (docs/experiences.md, "A cache keyed by a quantity that changes every
+    # turn is a leak with a long fuse").
+    mkpair() = begin
+        set_global_rng!(seed=67, method=:philox)
+        e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
+            rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
+            rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+        return e, p
+    end
+    # A matched linear one-turn map (the beams' own beta): the envelope is
+    # kept and every particle moves, so every box changes a little per turn.
+    rotate!(b, mu, bx, by) = begin
+        r = b.rep
+        c, s = cos(mu), sin(mu)
+        for i in eachindex(r.x)
+            x, px, y, py = r.x[i], r.px[i], r.y[i], r.py[i]
+            r.x[i] = c * x + bx * s * px; r.px[i] = -s / bx * x + c * px
+            r.y[i] = c * y + by * s * py; r.py[i] = -s / by * y + c * py
+        end
+    end
+    ns1, ns2 = 3, 4
+    solver = PICPoissonSolver(; slicing1=LongitudinalSlicing(nslices=ns1, method=:normal_quantile),
+                              slicing2=LongitudinalSlicing(nslices=ns2, method=:normal_quantile),
+                              grid=(32, 32), interaction_grid=:node)
+    @test solver.green_cache && solver.green_cache_growth > 0      # the defaults this pins
+    e, p = mkpair()
+    ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
+    gc = Octopus._pic_green_cache(solver, Float64)
+    turns = 5
+    keysets = Set{Tuple{Int,Int,Int}}[]
+    counts = NTuple{3,Int}[]
+    for _ in 1:turns
+        Octopus._pic_collide!(solver, e, p, nothing, ws, gc)
+        push!(keysets, Set(keys(gc.entries)))
+        push!(counts, (gc.hits, gc.misses, gc.rebuilds))
+        rotate!(e, 2pi * 0.228, 0.55, 0.056)
+        rotate!(p, 2pi * 0.31, 0.8, 0.072)
+    end
+    # Every slice is populated, so every node of every source slice is held:
+    # direction 1 is beam 1's ns1 slices against beam 2's ns2 + 1 nodes,
+    # direction 2 the converse; nothing else (no slice-pair or source-slice key).
+    want = union(Set((i, b, 1) for i in 1:ns1, b in 1:(ns2 + 1)),
+                 Set((j, b, 2) for j in 1:ns2, b in 1:(ns1 + 1)))
+    nkeys = ns1 * (ns2 + 1) + ns2 * (ns1 + 1)
+    @testset let counts = counts, entries = length(gc.entries)
+        @test length(want) == nkeys
+        @test keysets[1] == want
+        @test all(==(want), keysets)                                 # bounded: no key after the first turn
+        @test counts[1] == (0, nkeys, 0)                              # turn 1 fills every node once
+        @test all(sum(counts[t]) == t * nkeys for t in 1:turns)      # one decision per node per collide
+        @test gc.hits > 0                                             # the meshes are reused across turns
+    end
+    # The symmetric bound the brief states, nslices * (nslices + 1) * 2.
+    @test nkeys <= max(ns1, ns2) * (max(ns1, ns2) + 1) * 2
+    # The task route: the runtime cache is the persistent object across turns.
+    L6(dmu) = Linear6DSpec{Float64}(beta1=(0.55, 0.056, 12.0), beta2=(0.8, 0.072, 90.0), dmu=dmu)
+    e, p = mkpair()
+    task = StrongStrongTask((StrongStrongCollision(:ip; poisson_solver=solver), L6((0.228, 0.31, 0.01))),
+                            (StrongStrongCollision(:ip; poisson_solver=solver), L6((0.228, 0.31, 0.01)));
+                            policy=CPUThreadsExecutionPolicy(threads=1))
+    execute!(task, e, p; turns=3)
+    caches = [v for v in values(task.runtime_cache) if v isa Octopus._PICSlicePairGreenCache]
+    @test length(caches) == 1
+    tc = only(caches)
+    @testset let task_counts = (tc.hits, tc.misses, tc.rebuilds)
+        @test Set(keys(tc.entries)) == want
+        @test tc.hits + tc.misses + tc.rebuilds == 3 * nkeys && tc.misses == nkeys && tc.hits > 0
+    end
+    # Loud, by name: a cache handed to the builder without the slice and
+    # direction that key it, or a cache of another element type, is refused
+    # rather than silently keyed (0, b, 0) or silently left unread.
+    e, p = mkpair()
+    s1 = Octopus.longitudinal_slices(e.rep, solver.slicing1)
+    s2 = Octopus.longitudinal_slices(p.rep, solver.slicing2)
+    src = Octopus._pic_extract_slice(e.rep, s1.indices[2])
+    build(cache) = Octopus._pic_build_node_grids!(Dict{Int,Any}(), solver, Float64, src, s1.center[2],
+                                                  p.rep, s2.indices, s2.boundary; green_cache=cache)
+    err = try; build(Octopus._pic_green_cache(solver, Float64)); nothing; catch x; x; end
+    @test err isa ArgumentError && occursin("PIC node Green cache key", sprint(showerror, err))
+    @test_throws TypeError build(Octopus._pic_green_cache(solver, Float32))
 end
 @testset "Removed option spellings: every row of the one table refused by name on every route of its owner (owner decision 19)" begin
     table = Octopus._REMOVED_OPTION_SPELLINGS

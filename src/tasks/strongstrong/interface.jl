@@ -1382,10 +1382,13 @@ values: at `q = 0.125` with `:sigma`, 225 distinct slice-pair meshes become 7.
 `green_cache` is `true` (the default) or `false`. On, the Green FFTs persist
 across turns in the solver's workspace, one entry per mesh the
 `interaction_grid` defines: per slice pair and beam-beam direction under
-`:slice_pair` (reused for the left/right source-boundary charge planes) and
-per source slice and direction under `:source_slice`. (Under `:node` the node
-meshes and their Green FFTs are still rebuilt every collision; the cross-turn
-node cache is plan step 5's work in progress.) An entry is reused while the current source and
+`:slice_pair` (reused for the left/right source-boundary charge planes),
+per source slice and direction under `:source_slice`, and per source slice,
+direction and node under `:node` (at most `nslices1 * (nslices2 + 1)` entries
+per direction; every node mesh is decided at collide start from the turn-start
+boxes it is sized from, so the decision does not depend on the pair schedule,
+and on a multi-process run from the exchanged boxes, so every rank holds the
+same cache). An entry is reused while the current source and
 field domains still fit inside its grids. `green_cache_min_ratio` controls
 when a cached grid is considered too large for the current domain; a value of
 `0.50` means the current requested width and height must both be at least half
@@ -1394,7 +1397,11 @@ enlargement used when building or rebuilding an entry; a value of `0.25` builds
 a grid 1.25 times larger than the current request. The cache is therefore NOT
 pure memoization: a reused entry evaluates the Green function on a larger
 domain than the request (measured 1.96e-3 relative in coordinates at the
-default growth, against `green_cache = false`). `green_cache_growth = 0` is
+default growth, against `green_cache = false`; under `:node`, 3.2e-3 relative
+in coordinates (worst coordinate array, `norm(d) / norm(ref)`) and 3.0e-4 in
+luminosity after six turns at 150k particles per beam, 15 slices, grid 128,
+CPU, where `:slice_pair` measured 3.3e-3 and 2.8e-4 on the same beams, plan
+step 5). `green_cache_growth = 0` is
 EXACT reuse: an entry is built on the request itself and reused only when a
 later request is the same mesh, so the result is the uncached one bit for bit
 (on the CPU; the CUDA deposits are not run-to-run reproducible), and
@@ -1720,10 +1727,13 @@ const _PIC_SOLVER_OPTION_SCHEMA = (
         "Open-boundary Green kernel; :integrated (cell-averaged log), :standard (node-sampled log), or :lattice (EXPERIMENTAL: exact inverse of the five-point discrete Laplacian; better for flat beams, worse for round, 1.74x runtime -- field-accuracy studies only, not production)."),
     green_cache = SolverOptionMeta(Bool, true,
         "Persist the Green FFTs across turns, one entry per mesh the interaction_grid \
-defines (slice pair and direction, or source slice and direction); true or false. NOT a pure execution choice: an entry is built \
+defines (slice pair and direction under :slice_pair, source slice and direction under \
+:source_slice, source slice, direction and node under :node, the node meshes decided at \
+collide start); true or false. NOT a pure execution choice: an entry is built \
 `green_cache_growth` larger than the request and reused, so the Green function is \
 evaluated on a different domain than false would use. Measured 1.96e-3 relative \
-coordinate difference at the default growth of 0.25; growth = 0 is exact reuse (an \
+coordinate difference at the default growth of 0.25 (3.2e-3 under :node at 150k \
+particles per beam, 15 slices, grid 128, where :slice_pair gave 3.3e-3); growth = 0 is exact reuse (an \
 entry reused only for the same mesh), the uncached result bit for bit on the CPU. \
 Replaces :slice_pair (true) and :none (false), refused by name.";
         category=:accuracy_performance),

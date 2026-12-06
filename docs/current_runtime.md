@@ -731,9 +731,13 @@ one directed slice interaction. `PICPoissonSolver(green_cache=true)`, the
 default, persists the Green FFTs across turns, one entry per mesh the
 `interaction_grid` defines: per slice pair and direction under `:slice_pair`
 (two Green FFTs per slice pair, each reused for the left and right
-source-boundary charge solves) and per source slice and direction under
-`:source_slice`, each reused while the current source and field domains still
-fit inside the cached grids. Use `green_cache=false` for an uncached
+source-boundary charge solves), per source slice and direction under
+`:source_slice`, and per source slice, direction and node under `:node` (the
+key `(i, b, dir)`, at most `nslices1 * (nslices2 + 1)` per direction; every
+node mesh is decided at collide start from the turn-start boxes it was always
+sized from, and on a multi-process run from the exchanged ones, so every rank
+holds the same cache), each reused while the current source and field domains
+still fit inside the cached grids. Use `green_cache=false` for an uncached
 reference. (The spellings `green_cache=:slice_pair` and `:none` were removed
 with the switch, owner decision 19 of 2026-12-05, and are refused by name.)
 Set `StrongStrongDiagnostics(cache_stats=true)` to print cache hits, misses,
