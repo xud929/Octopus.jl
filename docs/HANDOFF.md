@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-05 by the session that carried out plan step 2,
+**Status: approved** (2026-12-05, as written, with the four owner rows of section 6 decided;
+section 8). Written 2026-12-05 by the session that carried out plan step 2,
 the API cleanup ([record](history/api_cleanup_2026_12_05.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -133,5 +134,54 @@ in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and
-the answers to section 6.)*
+**Approved, 2026-12-05,** in one interview at the start of the session that carries out plan
+step 3, after its check of section 1: the state as recorded (`main` level with `origin/main` at
+`3b6cada` after a fetch, clean, the two worktrees, no jobs, the GPU idle); CI run 511
+(id 47583905692) for `3b6cada` still in progress at the check, recorded at the batch's record
+commit.
+
+The owner's answers:
+
+1. **Setup:** as section 4 recommends: the coordinator at xhigh; one peel agent at high in a
+   worktree (the moves through `test/move_testsets.jl`, structural checks only); an independent
+   review of the driver and CI changes at xhigh; the session creates and retires its worktrees.
+2. **`AGENTS.md`:** approved word for word as drafted. The `test/runtests.jl` source-map bullet
+   reads "(the lanes, `only=`, `parallel=`, `shard=`, the layout tripwire, the include list)".
+   The matrix's commands: the full gate's comment becomes "full gate at CI settings, each suite
+   file a worker process: the finish line for every class but one" over the unchanged plain
+   `Pkg.test(julia_args=["--threads=4"])`; the fourth command becomes "the same full gate in one
+   process, file after file: the reference of an equivalence run" over
+   `Pkg.test(test_args=["parallel=off"], julia_args=["--threads=4"])`. The paragraph's sentences
+   from "The parallel form is the full gate" to "CI runs the sequential form." become: "The full
+   gate runs every suite file as a worker process, slowest first, at most `parallel=<N>` at a
+   time (the default derived from the machine and printed), and counts when its accounting
+   testset is green: the same testsets under the same settings, each exactly once, shown
+   equivalent to the sequential form (`parallel=off`, an equal gate) on one tree
+   (`docs/design/testing_lanes.md`, section 6); `keep_going=true` makes it a diagnostic, never a
+   gate. CI splits the same gate into parallel jobs, one `shard=` each, and is green only when
+   every job and the job that joins their accounting are."
+3. **CI:** approved: K parallel jobs (about 4 to 6, balanced by measured per-file times), each
+   `shard=k/K` at `--threads=4` with the core-dump and crash-report steps, each uploading its
+   accounting report; one final job joins the reports and asserts every suite file and every
+   testset unit ran exactly once across the shards under one settings record.
+4. **Push:** once the batch's gates are green (the parallel form, CUDA active, its accounting
+   green; the sequential form on the same tree for the equivalence; the repeat runs), push
+   without asking again: first to a temporary branch to see the split CI green, then `main`,
+   then delete the temporary branch. A red gate is recorded and reported, never pushed.
+5. **The owner rows of section 6** (decisions recorded in their `todo.md` rows; the work is a
+   later batch's):
+   (a) **refuse everywhere:** a stored key of a removed spelling (the thin cavities' `beta0`,
+   the radiation `sigma`, the Gaussian strong beam's `mean` and `hvoffset`) is refused by name on
+   every route, the reading of a machine file written before the cleanup included (standalone
+   TOML and the snapshot a run artifact embeds; the remedy is to re-export), and the committed
+   snapshots that store one are regenerated (`examples/weak_strong_machine_description.toml`
+   stores `mean` and `hvoffset`). Asked at the interview what an "old snapshot" is, the answer
+   given: a file `write_machine` wrote before 2026-12-05, standalone or embedded in an artifact
+   under `/machine_snapshots/<sha256>`;
+   (b) **`Beam`'s explicit `rng` is a supported convenience:** the two "deprecated path"
+   comments corrected, documented as ignoring `rng_id` and making no cross-backend claim, a
+   schema entry if it is public configuration;
+   (c) **the PTC finite-length cavities take decision 4's rule:** `gamma0` or the energy as the
+   one reference input, `beta0` derived at compile, `beta0` alone refused by name;
+   (d) **confirmed:** a thin cavity's reference is finite with `gamma0 > 1` strictly; the
+   refusal of `gamma0 = 1` and of a non-finite reference stays as landed.
