@@ -1045,7 +1045,7 @@ function _st6_fail_every_kind(a::TwissDispersionAnalysis, x)
 end
 # The kinds that declare the analysis, derived from the registry (H9: no kind list, no literal).
 _st6_declaring_kinds() = count(T -> TwissDispersionAnalysis in Octopus.supported_analyses(T), Octopus.registered_element_specs())
-# The re-open threshold of the rule above: rows above it are WARNED, by name, in the stage 6 testset (2026-10-18 audit
+# The re-open threshold of the RE-OPEN rule beside `_ST6_PIN` (common.jl): rows above it are WARNED, by name, in the stage 6 testset (2026-10-18 audit
 # F-151/U28-6: the rule had no instrument, a row drifting into (0.25, 0.5] was silently green).
 const _ST6_REOPEN = 0.25
 # The element registry's containers, snapshotted and restored as ONE set (2026-10-18 audit F-147/U28-2): the stage 6
@@ -6474,6 +6474,9 @@ function _st4b_b_form(input)
     size(input, 1) == 4 && return :matrix4
     return input[6, :] == [0, 0, 0, 0, 0, 1.0] && input[:, 5] == [0, 0, 0, 0, 1.0, 0] ? :coasting : :matrix
 end
+# the matched covariance the fake run reports for a tuple: U = I, Sigma = diag(eps_j, eps_j), whose
+# eigen-emittances ARE the tuple (times `scale` for the :emittances_doubled defect)
+_st4b_b_covariance(d, em, scale) = Matrix(Diagonal(repeat(scale .* collect(Float64, em)[1:div(d, 2)], inner=2)))
 """
     _st4b_b_fake_run(analysis, input; defect=:none) -> result-like NamedTuple
 
@@ -6495,9 +6498,6 @@ The result carries `dispersion.longitudinal` and an `eta` that depend on the
 selection the verb actually made, as `analyze`'s do, and a covariance whose
 eigen-emittances are the tuple the verb actually used (`_st4b_b_covariance`).
 """
-# the matched covariance the fake run reports for a tuple: U = I, Sigma = diag(eps_j, eps_j), whose
-# eigen-emittances ARE the tuple (times `scale` for the :emittances_doubled defect)
-_st4b_b_covariance(d, em, scale) = Matrix(Diagonal(repeat(scale .* collect(Float64, em)[1:div(d, 2)], inner=2)))
 function _st4b_b_fake_run(a::TwissDispersionAnalysis, input; defect::Symbol=:none)
     M = input isa Octopus.LinearizedMap ? input.matrix : input
     d = size(M, 1)

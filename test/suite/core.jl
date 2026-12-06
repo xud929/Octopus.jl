@@ -1175,3 +1175,147 @@ end
               [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3)]
     end
 end
+
+# Stage 2 of the parallel gate (2026-12-05; docs/design/testing_lanes.md,
+# section 6). The bracket: the suite's real `_SUITE_BRACKET` through both
+# includes, the sequential one and a worker's, restores Octopus's global
+# counter-RNG seed and method and `Random`'s default RNG after a testset unit and
+# after a block unit, and without it the same file leaks them (audit lead U33-5).
+# The measured minutes: the table reader refuses a malformed, a repeated and a
+# negative entry; the order is slowest first; the shards cover the files exactly
+# once, deterministically. The join: a clean pair of shard reports joins green
+# after a round trip through the report file, and a missing shard, a repeated
+# shard, another suite, the fast lane, other settings, a shard that ran another
+# share, a worker not ok and a unit reported by two shards are each named.
+@testset "The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation" begin
+    testdir = joinpath(pkgdir(Octopus), "test")
+    saved = _suite_rng_save()
+    depth = length(_PW_BRACKET_SAVED)            # this unit's own bracket holds one entry in a real run
+    mktempdir() do dir
+        other = Octopus.global_rng_method() === :philox ? :splitmix : :philox
+        file = joinpath(dir, "bracket.jl")
+        write(file, """
+            using Test, Octopus, Random
+            @testset "bracket one" begin
+                BRACKET_SEEN[:before] = (Octopus.global_rng_seed(), Octopus.global_rng_method(), rand())
+                Octopus.set_global_rng!(; seed=0x5eed0b0e, method=$(repr(other)))
+                @test Octopus.global_rng_seed() == 0x5eed0b0e
+            end
+            if true
+                Octopus.set_global_rng!(; seed=0x0b0e)
+                Random.seed!(1234)
+                @testset "bracket block" begin
+                    @test true
+                end
+            end
+            @testset "bracket two" begin
+                BRACKET_SEEN[:after] = (Octopus.global_rng_seed(), Octopus.global_rng_method(), rand())
+            end
+            """)
+        # each probe module gets its own dict, read here through the local binding
+        probe() = (seen = Dict{Symbol,Any}(); m = Module(:BracketProbe); Core.eval(m, :(const BRACKET_SEEN = $(seen))); (m, seen))
+        (m1, seen1), (m0, seen0), (m2, seen2) = probe(), probe(), probe()
+        @test pw_include_sequential(file; into=m1, bracket=_SUITE_BRACKET) == 4
+        @test seen1[:after] == seen1[:before]
+        @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) == saved[1:2]
+        pw_include_sequential(file; into=m0)                     # without the bracket, the same file leaks
+        @test seen0[:after][1] == 0x0b0e && seen0[:after][2] === other
+        @test seen0[:after][3] != seen0[:before][3]              # every later testset reseeded from 1234
+        _suite_rng_restore(saved)
+        rep = pw_open_report(joinpath(dir, "bracket_report.tsv"), "bracket.jl", pw_process_facts())
+        @test pw_include(file, rep; into=m2, bracket=_SUITE_BRACKET) == (4, 0)
+        close(rep.io)
+        @test seen2[:after] == seen2[:before]
+        @test [l[1] for l in pw_read_report(joinpath(dir, "bracket_report.tsv")) if l[1] in ("done", "fail")] ==
+              ["done", "done", "done"]
+        @test length(_PW_BRACKET_SAVED) == depth                   # every save of the probes was restored
+        # The minutes table: refused when malformed, repeated or negative; read otherwise.
+        tbl(text) = (p = joinpath(dir, "m.tsv"); write(p, text); p)
+        @test pw_read_minutes(tbl("# c\na.jl\t1.5\t0.5\n\nb.jl\t0\t2\n")) ==
+              Dict("a.jl" => (cuda=1.5, cpu=0.5), "b.jl" => (cuda=0.0, cpu=2.0))
+        @test_throws ErrorException pw_read_minutes(tbl("a.jl\t1.5\n"))
+        @test_throws ErrorException pw_read_minutes(tbl("a.jl\t1\t1\na.jl\t2\t2\n"))
+        @test_throws ErrorException pw_read_minutes(tbl("a.jl\t-1\t1\n"))
+        @test_throws ErrorException pw_read_minutes(tbl("a.jl\tNaN\t1\n"))
+        @test_throws ErrorException pw_minutes_of(Dict("a.jl" => (cuda=1.0, cpu=1.0)), "b.jl"; cuda=true)
+        @test pw_suite_files(joinpath(_suite_dir(), "common.jl")) == _SUITE_FILES
+        # The order and the shards: slowest first on the device's column, each
+        # file in exactly one shard, the least-loaded shard taking the next file.
+        mins = Dict("a.jl" => (cuda=5.0, cpu=1.0), "b.jl" => (cuda=3.0, cpu=4.0),
+                    "c.jl" => (cuda=3.0, cpu=2.0), "d.jl" => (cuda=1.0, cpu=3.0))
+        @test pw_order(keys(mins), mins; cuda=true) == ["a.jl", "b.jl", "c.jl", "d.jl"]
+        @test pw_order(keys(mins), mins; cuda=false) == ["b.jl", "d.jl", "c.jl", "a.jl"]
+        @test pw_shards(keys(mins), mins, 2; cuda=true) == [["a.jl", "d.jl"], ["b.jl", "c.jl"]]
+        @test pw_shards(keys(mins), mins, 2; cuda=false) == [["b.jl", "a.jl"], ["d.jl", "c.jl"]]
+        @test pw_shards(keys(mins), mins, 6; cuda=false) == [["b.jl"], ["d.jl"], ["c.jl"], ["a.jl"], String[], String[]]
+        for n in 1:8, cuda in (true, false)
+            sh = pw_shards(_SUITE_FILES, _SUITE_MINUTES, n; cuda=cuda)
+            @test sort(reduce(vcat, sh)) == sort(_SUITE_FILES) && length(sh) == n
+            @test sh == pw_shards(reverse(_SUITE_FILES), _SUITE_MINUTES, n; cuda=cuda)   # the split ignores the list's order
+        end
+        @test_throws ErrorException pw_shards(keys(mins), mins, 0; cuda=true)
+        # The join: three files, two shards (a.jl alone; b.jl and c.jl), every
+        # worker's report as a worker writes it.
+        texts = Dict("a.jl" => "@testset \"A1\" begin\nend\n@testset \"A2\" begin\nend\n",
+                     "b.jl" => "@testset \"B1\" begin\nend\n",
+                     "c.jl" => "helper() = 1\n@testset \"C1\" begin\nend\n")
+        units = Dict(f => suite_units(t; filename=f) for (f, t) in texts)
+        expected = pw_expected_units(units)
+        totals = Dict(f => length(u) for (f, u) in units)
+        jm = Dict("a.jl" => (cuda=1.0, cpu=3.0), "b.jl" => (cuda=1.0, cpu=2.0), "c.jl" => (cuda=1.0, cpu=1.5))
+        @test pw_shards(keys(jm), jm, 2; cuda=false) == [["a.jl"], ["b.jl", "c.jl"]]
+        facts = ["VERSION" => "1", "threads" => "4,1", "CUDA_TESTS_ACTIVE" => "false", "pwd" => "/one"]
+        wlines(f, ks) = vcat([["worker", f, "7"]], [["fact", a, b] for (a, b) in facts],
+                             [["done", f, string(k), "testset", t, "1", "0", "0", "0", "0.1", "1"] for (k, t) in ks],
+                             [["file-complete", f, string(totals[f])], ["complete", f]])
+        wres(f, ks; exitcode=0) = PWResult(PWItem(f, `true`, dir), 1, 0.0, 60.0, exitcode, 0, false, "", 0.0, false, "", wlines(f, ks))
+        a, b, c = wres("a.jl", [(1, "A1"), (2, "A2")]), wres("b.jl", [(1, "B1")]), wres("c.jl", [(2, "C1")])
+        function shard(k, rs; lane="full", digest="D", fs=facts)
+            p = joinpath(dir, "shard_$(k)_$(rand(UInt32)).tsv")
+            pw_write_shard_report(p, k, 2, lane, digest, fs, rs)
+            return pw_read_shard_report(p)
+        end
+        joined(reports; n=2) = pw_join_shards(reports, n; suite_files=collect(keys(texts)), expected=expected,
+                                            totals=totals, minutes=jm, digest="D")
+        s1, s2 = shard(1, [a]), shard(2, [b, c])
+        @test (s1.k, s1.n, s1.lane, s1.digest, length(s1.workers)) == (1, 2, "full", "D", 1)
+        @test s2.workers[2].report == c.report && s2.workers[2].seconds == 60.0
+        @test joined([s1, s2]) == String[]
+        @test joined([s2, s1]) == String[]                         # the order of the reports does not matter
+        has(v, needle) = any(x -> occursin(needle, x), v)
+        @test has(joined([s1]), "1 shard reports, want 2") && has(joined([s1]), "shard 2/2: 0 reports") &&
+              has(joined([s1]), "not run: b.jl unit 1")
+        @test has(joined([s1, s1]), "shard 1/2: 2 reports") && has(joined([s1, s1]), "shard 2/2: 0 reports")
+        @test has(joined([s1, shard(2, [b, c]; digest="E")]), "ran another suite")
+        @test has(joined([s1, shard(2, [b, c]; lane="fast")]), "lane \"fast\"")
+        other_facts = ["VERSION" => "1", "threads" => "2,1", "CUDA_TESTS_ACTIVE" => "false", "pwd" => "/two"]
+        v = joined([s1, shard(2, [b, c]; fs=other_facts)])
+        @test has(v, "differs from shard 1 in threads") && !has(v, "in pwd")     # paths differ by design
+        @test has(v, "c.jl ran under other settings than its shard")            # its own lines say 4,1
+        @test has(joined([shard(1, [b]), shard(2, [a, c])]), "shard 1/2 ran b.jl, its share is a.jl")
+        @test has(joined([s1, shard(2, [b, wres("c.jl", [(2, "C1")]; exitcode=1)])]), "shard 2/2: c.jl ended failed")
+        twice = wres("a.jl", [(1, "A1"), (2, "A2")])
+        @test has(joined([s1, shard(2, [b, c, twice])]), "reported 2 times: a.jl unit 1")
+        @test has(joined([shard(1, [a]), shard(2, [b])]), "not run: c.jl unit 2")
+        # The join's command line, with no report at all: red, and says so.
+        out = IOBuffer()
+        p = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(testdir, "join_shard_reports.jl")) auto`);
+                         stdout=out, stderr=out))
+        @test p.exitcode == 1 && occursin("no shard reports at all", String(take!(out)))
+    end
+    _suite_rng_restore(saved)
+end
+
+# The bracket, live: the driver brackets every unit of this file, in a worker
+# and in the sequential form alike, so the unit after this one starts from the
+# global RNG state this one found, whatever this one leaves set. (Extracted
+# alone, the second has no first to read: run the pair.)
+@testset "The suite's bracket, live (1 of 2): this unit moves the global RNG and leaves it moved" begin
+    global _BRACKET_LIVE_FOUND = (Octopus.global_rng_seed(), Octopus.global_rng_method())
+    Octopus.set_global_rng!(; seed=xor(_BRACKET_LIVE_FOUND[1], 0x1),
+                            method=_BRACKET_LIVE_FOUND[2] === :philox ? :splitmix : :philox)
+    @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) != _BRACKET_LIVE_FOUND
+end
+@testset "The suite's bracket, live (2 of 2): the next unit starts from the state the last one found" begin
+    @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) == _BRACKET_LIVE_FOUND
+end

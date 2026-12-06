@@ -96,7 +96,7 @@ submodules. Every directory under `src/` has a bullet below; the suite checks.
 - `ext/`: package extensions for the `[weakdeps]`, the one sanctioned
   boundary outside the module; core keeps a serial passthrough.
 - `test/runtests.jl`: the suite's driver (the lanes, `only=`,
-  `parallel=`, the layout tripwire, the include list);
+  `parallel=`, `shard=`, the layout tripwire, the include list);
   `test/parallel_driver.jl` runs suite files as worker processes and
   accounts for them; `test/suite/`: the suite's files, `core.jl`
   the structural sweeps every run executes, one file per area, `common.jl`
@@ -159,23 +159,27 @@ unattended writes shared history.
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["lane=fast"], julia_args=["--threads=4"])'
 # one suite file plus the structural core: a targeted checkpoint, never a gate
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=<file>"], julia_args=["--threads=4"])'
-# full gate at CI settings: the finish line for every class but one
+# full gate at CI settings, each suite file a worker process: the finish line for every class but one
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
-# the same full gate, each suite file a worker process, four at a time (opt-in until stage 2)
-julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])'
+# the same full gate in one process, file after file: the reference of an equivalence run
+julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=off"], julia_args=["--threads=4"])'
 ```
 
 The full gate is the finish line for every class below except the first,
 whose membership is read from `git diff --name-only`, never claimed. The
 fast lane skips heavyweight sections loudly and earns no authority
 elsewhere; an `only=` run names the suite files it did not run and earns
-none either. The parallel form is the full gate when its accounting testset
-is green: the same testsets under the same settings, each exactly once,
-shown equivalent to the sequential form on one tree
-(`docs/design/testing_lanes.md`, section 6); `keep_going=true` makes it a
-diagnostic, never a gate; CI runs the sequential form. CI has no GPU, so
-green CI covers CPU testsets only. Targeted checks run before the gate, never
-instead of it. Receipts: `docs/design/testing_lanes.md`, section 3.
+none either. The full gate runs every suite file as a worker process,
+slowest first, at most `parallel=<N>` at a time (the default derived from
+the machine and printed), and counts when its accounting testset is green:
+the same testsets under the same settings, each exactly once, shown
+equivalent to the sequential form (`parallel=off`, an equal gate) on one
+tree (`docs/design/testing_lanes.md`, section 6); `keep_going=true` makes it
+a diagnostic, never a gate. CI splits the same gate into parallel jobs, one
+`shard=` each, and is green only when every job and the job that joins their
+accounting are. CI has no GPU, so green CI covers CPU testsets only.
+Targeted checks run before the gate, never instead of it. Receipts:
+`docs/design/testing_lanes.md`, section 3.
 
 | Change class | Targeted checks | Gate |
 |---|---|---|

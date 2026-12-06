@@ -103,9 +103,11 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   decision matrix for change classes where only the full gate (CUDA active)
   counts, since 2026-11-27 the suite's files under `test/suite/` with the
   `only=<file>` selection and its layout tripwire, and since 2026-12-05 the
-  parallel gate (`parallel=4`: every suite file a worker process, accounted
-  for exactly once; the full gate when its accounting is green). The fast
-  lane and an `only=` run are checkpoints, never a finish line.
+  parallel gate (every suite file a worker process, accounted for exactly
+  once; the default form of the full gate since its stage 2, the sequential
+  form `parallel=off` an equal gate, CI split into `shard=` jobs joined by an
+  accounting job). The fast lane and an `only=` run are checkpoints, never a
+  finish line.
 - [`multi_process_policy.md`](design/multi_process_policy.md) — the
   multi-process execution policy: why the resolved state is a slot on the CPU
   policy rather than a wrapper around it, why resolution is pure while

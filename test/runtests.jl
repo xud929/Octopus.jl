@@ -4,12 +4,13 @@
 # `Pkg.test` runs this file. It parses the lane and the `only=` selection,
 # loads the test-only dependencies and what every suite file may reach for
 # (`suite/common.jl`), runs the layout tripwire on the suite's own files,
-# includes those files in the order `_SUITE_FILES` states, and ends with the
-# accounting banner. The testsets live under `test/suite/` (since 2026-11-27,
-# when the single file was split): `core.jl` holds the structural sweeps every
-# run executes, each other file is an area selectable alone, and `legacy.jl`
-# is the single-file suite's body, peeled into area files one at a time by
-# `test/move_testsets.jl`.
+# runs those files -- each as a worker process of its own (the default), or
+# one after another in this process (`parallel=off`) -- and ends with the
+# accounting. The testsets live under `test/suite/` (since 2026-11-27, when
+# the single file was split; the last of its body, `legacy.jl`, was peeled
+# into area files on 2026-12-05 by `test/move_testsets.jl`): `core.jl` holds
+# the structural sweeps every run executes, each other file is an area
+# selectable alone.
 #
 # Lanes. Default is the FULL suite; `Pkg.test(test_args=["lane=fast"])`
 # selects the development-checkpoint lane, which skips the sections the suite
@@ -27,23 +28,44 @@
 # earns no authority anywhere else, and the two combine (`lane=fast` inside
 # the selected files).
 #
-# Parallel. `Pkg.test(test_args=["parallel=<N>"])` runs the same suite files
-# as worker processes, at most N at a time, slowest first, each in a
-# directory and `TMPDIR` of its own, with this process's flags, threads and
-# load path (stage 1 of the parallel gate, 2026-12-05; docs/design/
-# testing_lanes.md, section 6; the driver is `test/parallel_driver.jl`). A
-# worker runs its one file through the driver's include (`worker=<file>
-# report=<path>`, the driver's own arguments to its workers, never typed by
-# hand), without `core.jl` in front of it: `core.jl` is a worker of its own,
-# so every testset runs exactly once. This process runs the layout tripwire,
-# the workers, then the accounting: each worker's end, its settings against
-# this process's, and every testset of the selected files reported exactly
-# once. It combines with `lane=` and `only=`. `idle_limit=<seconds>` (with
-# `parallel=` only) replaces the default limit on a worker's silence, for a
-# demonstration of the stop; the banner prints the limit in force.
-# `keep_going=true` (with `parallel=` only) is a DIAGNOSTIC: each worker runs
-# its file on past its red testsets, recording each, so one run names every
-# red unit of every file; the run still ends red, and it is never a gate.
+# Parallel, the default (stage 2 of the parallel gate, 2026-12-05; stage 1
+# made it opt-in the same day; docs/design/testing_lanes.md, section 6; the
+# driver is `test/parallel_driver.jl`). The suite files run as worker
+# processes, at most N at a time, slowest first by the measured minutes of
+# `test/suite_minutes.tsv`, each in a directory and `TMPDIR` of its own, with
+# this process's flags, threads and load path. N is `parallel=<N>`, or by
+# default derived from this machine (`_default_workers`, printed in the
+# banner). A worker runs its one file through the driver's include
+# (`worker=<file> report=<path> parent=<pid>`, the driver's own arguments to
+# its workers, never typed by hand), without `core.jl` in front of it:
+# `core.jl` is a worker of its own, so every testset runs exactly once. This
+# process runs the layout tripwire, the workers, then the accounting: each
+# worker's end, its settings against this process's, and every testset of the
+# selected files reported exactly once. It combines with `lane=` and `only=`.
+# `idle_limit=<seconds>` replaces the default limit on a worker's silence,
+# for a demonstration of the stop; the banner prints the limit in force.
+# `keep_going=true` is a DIAGNOSTIC: each worker runs its file on past its
+# red testsets, recording each, so one run names every red unit of every
+# file; the run still ends red, and it is never a gate.
+#
+# Sequential. `parallel=off` includes the selected files one after another in
+# this process: the form every gate before 2026-12-05 ran, kept as the
+# reference an equivalence run holds the parallel form equal to, and a gate
+# of equal standing.
+#
+# Shards. `shard=<k>/<n>` runs the k-th of n shards of the parallel full
+# gate: the suite files split by `pw_shards` (a deterministic function of the
+# files and their measured minutes on this process's device), so CI runs the
+# gate as n parallel jobs. `shard_report=<path>` writes the shard's report,
+# which `test/join_shard_reports.jl` (CI's last job) reads with the other
+# shards' to hold every testset exactly once across them. A shard alone is a
+# part of the gate, never the gate; its banner names the files it did not run.
+#
+# The bracket. In both forms every testset unit starts from the same
+# process-wide RNG state: the driver saves Octopus's global counter-RNG seed
+# and method and `Random`'s default RNG before each unit and restores them
+# after it (`_SUITE_BRACKET`; audit lead U33-5), so no unit inherits the seed
+# another unit set, whatever the order or the grouping into workers.
 #
 # An unknown lane, an unknown file name, or any other argument is an error,
 # never a silent fallback to full -- a typo must not produce a vacuous verdict.
@@ -65,12 +87,19 @@ _one_arg(key) = let vals = [String(split(a, '='; limit=2)[2]) for a in ARGS if s
     length(vals) > 1 && error("multiple $(key)= arguments: $(vals)")
     isempty(vals) ? nothing : vals[1]
 end
-const _PARALLEL = let p = _one_arg("parallel")
+const _PARALLEL_ARG = let p = _one_arg("parallel")
     n = p === nothing ? nothing : tryparse(Int, p)
-    p === nothing || (n !== nothing && n >= 1) ||
-        error("parallel= takes a worker count of at least 1, got $(repr(p))")
-    n
+    p === nothing || p == "off" || (n !== nothing && n >= 1) ||
+        error("parallel= takes a worker count of at least 1 or off, got $(repr(p))")
+    p
 end
+const _SHARD = let v = _one_arg("shard")
+    m = v === nothing ? nothing : match(r"^([0-9]+)/([0-9]+)$", v)
+    ok = m !== nothing && 1 <= parse(Int, m[1]) <= parse(Int, m[2])
+    v === nothing || ok || error("shard= takes <k>/<n> with 1 <= k <= n, got $(repr(v))")
+    v === nothing ? nothing : (k=parse(Int, m[1]), n=parse(Int, m[2]))
+end
+const _SHARD_REPORT = _one_arg("shard_report")
 const _IDLE_LIMIT_ARG = let v = _one_arg("idle_limit")
     x = v === nothing ? nothing : tryparse(Float64, v)
     v === nothing || (x !== nothing && x > 0) || error("idle_limit= takes a positive number of seconds, got $(repr(v))")
@@ -88,17 +117,42 @@ const _WORKER_PARENT = let v = _one_arg("parent")
     n
 end
 for a in ARGS
-    any(k -> startswith(a, k * "="), ("lane", "only", "parallel", "idle_limit", "keep_going", "worker", "report", "parent")) ||
-        error("unknown test argument $(repr(a)); valid: lane=full|fast, only=<suite file>[,<suite file>], parallel=<workers>, idle_limit=<seconds>, keep_going=true")
+    any(k -> startswith(a, k * "="), ("lane", "only", "parallel", "shard", "shard_report", "idle_limit", "keep_going",
+                                      "worker", "report", "parent")) ||
+        error("unknown test argument $(repr(a)); valid: lane=full|fast, only=<suite file>[,<suite file>], " *
+              "parallel=<workers>|off, shard=<k>/<n>, shard_report=<path>, idle_limit=<seconds>, keep_going=true")
 end
 (_WORKER_FILE === nothing) == (_WORKER_REPORT === nothing) == (_WORKER_PARENT === nothing) ||
     error("worker=, report= and parent= come together: they are the parallel driver's arguments to a worker")
-_WORKER_FILE === nothing || (_PARALLEL === nothing && _ONLY_FILES === nothing) ||
-    error("worker= runs one file as the parallel driver's worker; it takes no parallel= or only=")
+_WORKER_FILE === nothing || (_PARALLEL_ARG === nothing && _ONLY_FILES === nothing && _SHARD === nothing) ||
+    error("worker= runs one file as the parallel driver's worker; it takes no parallel=, only= or shard=")
+
+# How many workers run at a time when `parallel=` does not say: half this
+# machine's hardware threads over each worker's threads (a worker's child
+# processes -- the MPI launches, the example and CUDA-arm scripts -- take the
+# other half), at most one per 6 GiB of memory, at most 8 (past which the
+# critical path, the slowest file, no longer moves), and at least 1: 8 on the
+# 128-thread gate host at four threads, 1 on CI's four-core runners.
+# Derived from the machine and printed in the banner (AGENTS.md, the matrix).
+_default_workers_terms() = (threads=Sys.CPU_THREADS ÷ (2 * Threads.nthreads()),
+                            memory=Int(Sys.total_memory() ÷ (6 * 2^30)), cap=8)
+_default_workers() = let t = _default_workers_terms()
+    clamp(min(t.threads, t.memory, t.cap), 1, t.cap)
+end
+
+# The run's form: the number of workers at a time (the parallel form), or
+# `nothing` (the sequential form, `parallel=off`, and a worker, which runs its
+# one file).
+const _PARALLEL = _WORKER_FILE !== nothing || _PARALLEL_ARG == "off" ? nothing :
+                  _PARALLEL_ARG === nothing ? _default_workers() : parse(Int, _PARALLEL_ARG)
 _IDLE_LIMIT_ARG === nothing || _PARALLEL !== nothing ||
-    error("idle_limit= limits a parallel worker's silence; it needs parallel=")
+    error("idle_limit= limits a parallel worker's silence; parallel=off runs no workers")
 !_KEEP_GOING || _PARALLEL !== nothing || _WORKER_FILE !== nothing ||
-    error("keep_going=true lets a parallel worker run past its red testsets; it needs parallel=")
+    error("keep_going=true lets a parallel worker run past its red testsets; parallel=off runs no workers")
+_SHARD === nothing || (_PARALLEL !== nothing && _ONLY_FILES === nothing) ||
+    error("shard= runs one part of the parallel full gate; it takes no only= and no parallel=off")
+_SHARD_REPORT === nothing || _SHARD !== nothing ||
+    error("shard_report= writes a shard's report for the join; it needs shard=")
 const _LANE_SKIPPED = String[]
 _lane_full() = _TEST_LANE == "full"
 function _lane_gate(name::AbstractString)
@@ -134,6 +188,9 @@ include(joinpath(@__DIR__, "suite_structure.jl"))
 include(joinpath(@__DIR__, "parallel_driver.jl"))
 include(joinpath(@__DIR__, "suite", "common.jl"))
 
+# The bracket every testset unit runs in, both forms: `_SUITE_BRACKET`, defined
+# in suite/common.jl (the state it saves and restores, and why).
+
 # Every package image this process has mapped, by file (2026-11-28; record
 # docs/history/ci_segfault_root_cause_2026_11_28.md, the closed "CI segfault" row).
 # Julia's package images carry no .eh_frame_hdr, so libunwind re-opens an
@@ -151,12 +208,16 @@ _package_image_files() = Dict(path => (stat(path).inode, stat(path).size)
     if isfile(path))
 const _PACKAGE_IMAGES_AT_START = _package_image_files()
 
-# The files this run includes: every one, or `core.jl` plus the selection; a
-# parallel worker, its one file.
+# The files this run includes: every one, or `core.jl` plus the selection, or
+# the shard's share; a parallel worker, its one file.
 const _SELECTED_FILES = if _WORKER_FILE !== nothing
     _WORKER_FILE in _SUITE_FILES ||
         error("worker=$(repr(_WORKER_FILE)) is not a suite file; valid: " * join(_SUITE_FILES, ", "))
     [_WORKER_FILE]
+elseif _SHARD !== nothing
+    let share = pw_shards(_SUITE_FILES, _SUITE_MINUTES, _SHARD.n; cuda=CUDA_TESTS_ACTIVE)[_SHARD.k]
+        [f for f in _SUITE_FILES if f in share]
+    end
 elseif _ONLY_FILES === nothing
     copy(_SUITE_FILES)
 else
@@ -203,6 +264,13 @@ if _WORKER_FILE === nothing
     violations = suite_cross_references(units)
     isempty(violations) || @info "SUITE LAYOUT: the files below are not self-contained" violations
     @test isempty(violations)
+    # The measured minutes name exactly the suite files: a new file is ordered and
+    # sharded by a number someone wrote, never by a silent default.
+    unmeasured = setdiff(_SUITE_FILES, keys(_SUITE_MINUTES))
+    stale = setdiff(keys(_SUITE_MINUTES), _SUITE_FILES)
+    isempty(unmeasured) && isempty(stale) ||
+        @info "SUITE LAYOUT: test/suite_minutes.tsv does not name exactly the suite files (test/suite_minutes.jl rewrites it from a gate log)" unmeasured stale
+    @test isempty(unmeasured) && isempty(stale)
 end
 end # _WORKER_FILE === nothing
 
@@ -215,7 +283,7 @@ end # _WORKER_FILE === nothing
 # over, for the three- to fourfold stretch a saturated NFS mount has put on a
 # healthy gate (docs/experiences.md, "A gate's wall time is not the suite's
 # time"). A worker is also stopped after six hours whatever it prints (a hang
-# that keeps printing; `legacy.jl`, the longest, takes under one). A stop is a
+# that keeps printing; the longest file takes under one). A stop is a
 # red verdict naming the testset it was in.
 const _PW_IDLE_LIMIT = something(_IDLE_LIMIT_ARG, 2 * 3600.0)
 const _PW_WALL_LIMIT = 6 * 3600.0
@@ -229,11 +297,11 @@ const _PW_WALL_LIMIT = 6 * 3600.0
 function _pw_parent_run()
     run_dir = mktempdir(; prefix="octopus_parallel_gate_", cleanup=false)
     units = Dict(f => suite_units(read(joinpath(_suite_dir(), f), String); filename=f) for f in _SELECTED_FILES)
-    # Slowest first. The lane-gated blocks are the suite's own record of its
-    # measured heavyweight sections (docs/design/testing_lanes.md, section 2),
-    # so a file's count of them orders it and its size breaks ties.
-    order = sort(_SELECTED_FILES; rev=true,
-                 by=f -> (count(u -> u.kind === :gated, units[f]), filesize(joinpath(_suite_dir(), f))))
+    # Slowest first, by the minutes each file measured as a worker on this
+    # process's device (`test/suite_minutes.tsv`): the longest jobs start first,
+    # so the wall approaches the slowest file's own time (stage 1 ordered by a
+    # proxy, the count of lane-gated blocks and the file's size).
+    order = pw_order(_SELECTED_FILES, _SUITE_MINUTES; cuda=CUDA_TESTS_ACTIVE)
     # The settings `Base.julia_cmd()` does not carry, from this process's own
     # options: what `Pkg.test` sets (the overwrite warnings, the threads) and
     # what a caller's `julia_args` may (the GC threads, the heap hint, a
@@ -248,6 +316,7 @@ function _pw_parent_run()
     # Every file the workers read, by content, to hold them unchanged while the
     # gate runs (a queued worker reads its file up to an hour after the start).
     read_files = vcat(@__FILE__, joinpath(@__DIR__, "parallel_driver.jl"), joinpath(@__DIR__, "suite_structure.jl"),
+                      joinpath(@__DIR__, "suite_minutes.tsv"),
                       joinpath(_suite_dir(), "common.jl"), [joinpath(_suite_dir(), f) for f in _SELECTED_FILES])
     content_at_start = Dict(f => hash(read(f)) for f in read_files)
     items = PWItem[]
@@ -261,7 +330,18 @@ function _pw_parent_run()
     end
     printstyled("\n=== PARALLEL GATE: $(length(items)) suite files, at most $(_PARALLEL) workers at a time, lane=$(_TEST_LANE) ===\n";
                 bold=true)
-    println("  order (slowest first): ", join(order, ", "))
+    if _PARALLEL_ARG === nothing
+        t = _default_workers_terms()
+        println("  workers at a time: the default for this machine, clamp(min($(Sys.CPU_THREADS) threads ÷ (2 × ",
+                Threads.nthreads(), " per worker) = $(t.threads), $(round(Sys.total_memory() / 2^30; digits=1)) GiB ÷ 6 GiB = ",
+                "$(t.memory), $(t.cap)), 1, $(t.cap)) = $(_PARALLEL); parallel=<N> sets it, parallel=off runs the sequential form")
+    else
+        println("  workers at a time: parallel=$(_PARALLEL_ARG)")
+    end
+    _SHARD === nothing || println("  shard $(_SHARD.k)/$(_SHARD.n) of the suite files (pw_shards, the ",
+                                  CUDA_TESTS_ACTIVE ? "cuda" : "cpu", " minutes): ", join(_SELECTED_FILES, ", "))
+    println("  order (slowest first, measured ", CUDA_TESTS_ACTIVE ? "cuda" : "cpu", " minutes): ",
+            join(("$(f) $(pw_minutes_of(_SUITE_MINUTES, f; cuda=CUDA_TESTS_ACTIVE))" for f in order), ", "))
     println("  a worker silent for ", _PW_IDLE_LIMIT, " s is stopped", _IDLE_LIMIT_ARG === nothing ? "" : " (idle_limit=)",
             ", and one running for ", _PW_WALL_LIMIT, " s")
     _KEEP_GOING && printstyled("  keep_going=true: a DIAGNOSTIC run, each worker past its red testsets; it is never a gate\n";
@@ -307,6 +387,11 @@ function _pw_parent_run()
     tmpdirs = [pw_tmpdir(r) for r in results]
     tmp_ok = all(r -> pw_tmpdir(r) == joinpath(r.item.dir, "tmp"), results) && allunique(tmpdirs) && !(tempdir() in tmpdirs)
     clean = all(r -> pw_verdict(r) === :ok, results) && isempty(violations) && all(isempty, values(mismatches)) && tmp_ok
+    if _SHARD_REPORT !== nothing
+        pw_write_shard_report(_SHARD_REPORT, _SHARD.k, _SHARD.n, _TEST_LANE, pw_suite_digest(@__DIR__, _SUITE_FILES),
+                              parent_facts, results)
+        println("  shard report written: ", _SHARD_REPORT)
+    end
     if clean
         rm(run_dir; recursive=true, force=true)
         println("  every worker ok: run directory removed (the logs are above)")
@@ -322,12 +407,15 @@ end
 if _WORKER_FILE !== nothing
     _PW_WORKER = pw_open_report(_WORKER_REPORT, _WORKER_FILE, _octopus_facts())
     pw_worker_housekeeping(_WORKER_PARENT)
-    _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING)
+    _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING,
+                                   bracket=_SUITE_BRACKET)
 elseif _PARALLEL !== nothing
     _PW = _pw_parent_run()
 else
+    printstyled("\n=== SEQUENTIAL: $(length(_SELECTED_FILES)) suite files in this process, one after another (parallel=off) ===\n";
+                bold=true)
     for f in _SELECTED_FILES
-        include(joinpath(_suite_dir(), f))
+        pw_include_sequential(joinpath(_suite_dir(), f); bracket=_SUITE_BRACKET)
     end
 end
 
@@ -398,6 +486,15 @@ if !_lane_full() && _WORKER_FILE === nothing
     end
     printstyled("This lane is a development checkpoint, not a finish line: the full-suite\n" *
                 "gate at CI settings is still owed before any push (owner decision 2026-09-04).\n"; color=:yellow)
+end
+if _SHARD !== nothing
+    not_run = [f for f in _SUITE_FILES if !(f in _SELECTED_FILES)]
+    printstyled("\n=== SHARD $(_SHARD.k)/$(_SHARD.n): $(length(not_run)) suite files NOT RUN here ===\n"; color=:yellow, bold=true)
+    for f in not_run
+        println("  run by another shard: ", f)
+    end
+    printstyled("A shard is one part of the full gate: the gate is every shard green and the join of\n" *
+                "their reports (test/join_shard_reports.jl) green, as CI runs it.\n"; color=:yellow)
 end
 if _ONLY_FILES !== nothing
     not_run = [f for f in _SUITE_FILES if !(f in _SELECTED_FILES)]

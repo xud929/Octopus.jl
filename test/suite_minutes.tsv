@@ -1,0 +1,37 @@
+# The suite files' wall minutes, each as a worker of the parallel gate
+# (test/parallel_driver.jl: pw_read_minutes, pw_order, pw_shards). They order
+# the workers, slowest first, and split the files into CI's shards; no verdict
+# depends on them. Columns: file, minutes with CUDA active, minutes without
+# (CPU only, as on CI). The layout testset in test/runtests.jl holds the files
+# equal to the suite's. Rewritten from gate logs by test/suite_minutes.jl.
+# Source, cuda: ESTIMATES (2026-12-05, before the stage 2 peel was measured): the existing files from the parallel gate of 1593416, the eight area files from legacy.jl's 51.4 min there, split by the peel lists' summed testset minutes
+# Source, cpu: ESTIMATES (2026-12-05): the cuda column less the CUDA-only parts
+# file	cuda	cpu
+core.jl	3.7	3.7
+analysis_twiss.jl	4.9	4.9
+lattice_machine.jl	8.0	8.0
+elements_tracking.jl	10.9	10.0
+beam_core.jl	4.5	4.5
+strong_strong.jl	6.2	5.0
+cuda.jl	1.7	0.5
+turn_modulation.jl	6.6	6.6
+contracts_metadata.jl	8.5	8.5
+artifact_observers.jl	6.0	6.0
+strong_beam_scales.jl	1.3	1.3
+machine_composition.jl	2.6	2.6
+madx_geometry.jl	0.4	0.4
+madx_expressions.jl	0.5	0.5
+ptc_elements.jl	0.3	0.3
+madx_translator.jl	0.8	0.8
+madx_reference.jl	0.6	0.6
+madx_ptc.jl	1.9	1.9
+large_lattice_execution.jl	1.8	1.8
+element_constructors.jl	1.5	1.5
+lattice_identity.jl	3.6	3.6
+emittance_interface.jl	4.0	4.0
+beam_reference.jl	1.8	1.8
+task_selection.jl	2.8	2.8
+reference_preparation.jl	4.5	4.5
+mpi.jl	17.4	17.4
+examples_validation.jl	6.1	6.1
+cuda_validation.jl	11.9	0.3

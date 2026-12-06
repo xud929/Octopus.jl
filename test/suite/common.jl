@@ -34,6 +34,12 @@ _suite_files_all() = vcat(joinpath(pkgdir(Octopus), "test", "runtests.jl"),
 _suite_lines() = reduce(vcat, (readlines(f) for f in _suite_files_all()))
 _suite_text() = join(_suite_lines(), "\n")
 
+# The suite files' measured minutes as workers of the parallel gate: its order,
+# slowest first, and CI's shards (`test/suite_minutes.tsv`, read by the
+# driver's `pw_read_minutes`; the layout testset in test/runtests.jl holds its
+# files equal to `_SUITE_FILES`). No verdict depends on them.
+const _SUITE_MINUTES = pw_read_minutes(joinpath(@__DIR__, "..", "suite_minutes.tsv"))
+
 # Whether the CUDA half of this suite ran at all must be visible in the summary,
 # not inferable only by noticing that some testsets printed fewer assertions.
 #
@@ -70,6 +76,28 @@ const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
 # sum of the scripts' own times over the count with no verdict changing.
 _subprocess_slots() = clamp(Sys.CPU_THREADS ÷ (4 * Threads.nthreads()), 1, 4)
 
+# The process-wide state every testset unit starts from, saved before each unit
+# and restored after it in both forms (the driver's `pw_bracket`, applied by
+# test/runtests.jl; audit lead U33-5: nine testsets set the global seed and
+# left it set, so a later pin's verdict could depend on the order the units
+# ran in): Octopus's global counter-RNG
+# seed and method, and `Random`'s default RNG with the task's seed (each
+# `@testset` restores both for its own body and starts it from that seed, the
+# last `Random.seed!`, measured 2026-12-05: so a `Random.seed!` in a block
+# unit's code outside its testsets reseeded every testset after it), saved and
+# restored as Test's own `@testset` does. Not the stream-id counter and its
+# registry: an id is an identity, and handing one out twice in a process would
+# let two live beams share a stream.
+_suite_rng_save() = (Octopus.global_rng_seed(), Octopus.global_rng_method(),
+                     copy(Random.default_rng()), copy(Random.get_tls_seed()))
+function _suite_rng_restore(saved)
+    Octopus.set_global_rng!(; seed=saved[1], method=saved[2])
+    copy!(Random.default_rng(), saved[3])
+    copy!(Random.get_tls_seed(), saved[4])
+    return nothing
+end
+const _SUITE_BRACKET = pw_bracket(_suite_rng_save, _suite_rng_restore)
+
 # Two `ReferenceParticle`s describing one physical reference whatever key each
 # was typed with (API migration ruling 17, design D4-14): TEST SUPPORT ONLY, no
 # runtime path calls it (stage 6 is its first runtime consumer). The structural
@@ -102,8 +130,8 @@ _same_reference(a::ReferenceParticle, b::ReferenceParticle; rtol::Real=_SAME_REF
     Octopus._same_reference(a, b; rtol=rtol)
 
 # The tree-side pin on the identity contract's ratios at their frozen multipliers: ONE constant for the two
-# testsets that assert it, the stage 6 testset below (every row and the worst) and "Physics contracts" at the end
-# of the file (the worst). The one-tenth rule (H15) is a property of the two MEASURED arms (the multiplier table's
+# testsets that assert it, the stage 6 testset (analysis_twiss.jl; every row and the worst) and "Physics
+# contracts" (contracts_metadata.jl; the worst), which is why it lives in this file since the 2026-12-05 peel. The one-tenth rule (H15) is a property of the two MEASURED arms (the multiplier table's
 # comments: every row under 0.1 natively and under -C haswell, both arms' worst 0.0948). The suite also runs on CPU
 # classes nobody measured: CI run 436 (2026-09-13, the ubuntu runner) put three rows at 0.154, 0.125 and 0.115
 # (the multiplier-1 residual of c_d8_round_trip is one ulp there, half an ulp in both arms). The pin is therefore

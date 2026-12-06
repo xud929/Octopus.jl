@@ -77,7 +77,7 @@ run 436 on e960ca8 red on the stage 6 one-tenth pins; the test-side fix",
 "Not fixed here, still carried"): a row whose ratio at its frozen `c`
 exceeds 0.25 in either measured arm or on the CI runner (whose per-row table
 the stage 6 testset prints) re-opens that row's measurement before the
-suite's one-half pin `_ST6_PIN` (above the stage 6 testset, test/suite/) trips: `c` moves only by
+suite's one-half pin `_ST6_PIN` (test/suite/common.jl) trips: `c` moves only by
 the H15 rule with a documented third-arm entry, or the row's kappa is
 re-examined; never a hand move. A slug missing here fails the contract by
 name; a key that is not a row fails it too.

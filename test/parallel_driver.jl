@@ -54,16 +54,30 @@ Three parts, no dependency on Octopus (a plain `include`):
   a block may run zero times (no device) or several (a loop), so it is
   counted into its block, and the log comparison (`test/compare_gate_logs.jl`)
   holds the printed rows of two runs equal one by one.
+- STAGE 2 (2026-12-05). The BRACKET (`pw_bracket`): the process-wide state
+  `test/runtests.jl` names (Octopus's global counter RNG and `Random`'s
+  default RNG, audit lead U33-5) saved before every testset unit and
+  restored after it, in the sequential form (`pw_include_sequential`) and in
+  a worker alike. The ORDER: workers start slowest first by the measured
+  minutes of `test/suite_minutes.tsv` (`pw_read_minutes`, `pw_order`). The
+  SHARDS of CI's parallel jobs (`pw_shards`, a deterministic split of the
+  suite files by those minutes), each shard's REPORT
+  (`pw_write_shard_report`), and the JOIN of every shard's report
+  (`pw_join_shards`, run by `test/join_shard_reports.jl` in CI's last job):
+  exactly-once across the shards, under one suite digest and one set of
+  settings.
 =#
 
 isdefined(@__MODULE__, :suite_units) ||
     error("include test/suite_structure.jl before test/parallel_driver.jl")
 
 using Test
+using SHA            # the shard reports' suite digest (a standard library; Octopus depends on it too)
 
 # ---- the report: one event per line, tab-separated, every field escaped ----
 
-const _PW_EVENTS = ("worker", "fact", "tmpdir", "start", "done", "skip", "fail", "file-complete", "lane-skip", "complete")
+const _PW_EVENTS = ("worker", "fact", "tmpdir", "start", "done", "skip", "fail", "file-complete", "lane-skip", "complete",
+                     "shard", "shard-fact", "shard-worker")
 
 """
     pw_write(io, event, fields...)
@@ -290,6 +304,52 @@ function body runs when the function is called, from a unit.
 """
 pw_testset_unit(kind::Symbol, ex) = kind in (:testset, :gated) || (kind in (:block, :other) && _pw_holds_testset(ex))
 
+# ---- the bracket: process-wide state restored after every testset unit ----
+
+"""
+    pw_bracket(save, restore) -> NamedTuple
+
+The pair of functions the driver runs around every testset unit, in the
+sequential form (`pw_include_sequential`) and in a worker (`pw_include`)
+alike: `save()` before the unit, `restore(saved)` after it, so that the
+process-wide state they name is the same at the start of every unit whatever
+ran before it, in any order and in any grouping of units into files and
+workers (the suite's RNG save and restore, audit lead U33-5; `test/runtests.jl`
+names the state). A unit that stops its file is not restored: its file, and in
+the sequential form the run, ends there.
+"""
+pw_bracket(save, restore) = (save=save, restore=restore)
+
+# The states saved by the bracket, a stack (a unit's own `include` of a suite
+# file would nest; none does today).
+const _PW_BRACKET_SAVED = Any[]
+
+# A unit as the statements that save, run and restore: top-level statements
+# side by side, so the unit is evaluated exactly as `include` evaluates it.
+_pw_bracketed(unit, ::Nothing) = (unit,)
+_pw_bracketed(unit, b) = (:(push!($(_PW_BRACKET_SAVED), $(b.save)())), unit,
+                          :($(b.restore)(pop!($(_PW_BRACKET_SAVED)))))
+
+"""
+    pw_include_sequential(path; into = Main, bracket = nothing) -> expressions
+
+Include the suite file at `path` into `into` exactly as `include` does, each
+testset unit (`pw_testset_unit`) bracketed by `bracket`'s save and restore
+statements and nothing else: no report, no counting call, no wrapper. The
+sequential form's include, the reference the parallel form is held equal to.
+Returns the number of top-level expressions evaluated.
+"""
+function pw_include_sequential(path::AbstractString; into::Module=Main, bracket=nothing)
+    k = Ref(0)
+    Base.include(into, path) do ex
+        k[] += 1
+        kind, _ = _su_classify(ex)
+        (bracket === nothing || !pw_testset_unit(kind, ex)) && return ex
+        return Expr(:toplevel, _pw_bracketed(ex, bracket)...)
+    end
+    return k[]
+end
+
 """
     pw_include(path, rep; into = Main, keep_going = false) -> (expressions, red units)
 
@@ -307,8 +367,12 @@ way (it and `include` both walk `Meta.parseall`'s top level), written on a
 `keep_going`, a red testset at the top of the stack is recorded and the file
 runs on: a diagnostic that names every red unit of a file in one run (the
 caller must still end the process red); any other error still stops the file.
+With `bracket` (`pw_bracket`'s pair), the unit is also preceded by a statement
+saving the process-wide state the pair names and followed by one restoring it,
+as `pw_include_sequential` does for the sequential form.
 """
-function pw_include(path::AbstractString, rep::PWReport; into::Module=Main, keep_going::Bool=false)
+function pw_include(path::AbstractString, rep::PWReport; into::Module=Main, keep_going::Bool=false,
+                    bracket=nothing)
     k = Ref(0)
     try
         Base.include(into, path) do ex
@@ -321,7 +385,7 @@ function pw_include(path::AbstractString, rep::PWReport; into::Module=Main, keep
             end
             return Expr(:toplevel,
                         :($(_pw_unit_start)($rep, $(k[]), $(QuoteNode(kind)), $title)),
-                        unit,
+                        _pw_bracketed(unit, bracket)...,
                         :($(_pw_unit_done)($rep)))
         end
     catch err
@@ -367,7 +431,7 @@ end
 # ---- parent side ----
 
 struct PWItem
-    name::String     # the suite file this worker runs, e.g. "legacy.jl"
+    name::String     # the suite file this worker runs, e.g. "mpi.jl"
     cmd::Cmd         # the worker's command, its environment and directory set by the caller
     dir::String      # the worker's own directory: log.txt, report.tsv, tmp/
 end
@@ -714,4 +778,232 @@ function pw_outcomes(r::PWResult)
     end
     return (done=n["done"], skip=n["skip"], fail=n["fail"], pass=c[1], failed=c[2], errored=c[3],
             broken=c[4], open=_pw_current_unit(r.report), red=join(reds, "; "))
+end
+
+# ---- the measured minutes, the order, the shards (stage 2) ----
+
+"""
+    pw_read_minutes(path) -> Dict{String,NamedTuple{(:cuda, :cpu)}}
+
+The suite files' measured wall minutes as workers of the parallel gate, from
+the table at `path` (`test/suite_minutes.tsv`): `#` lines are comments, every
+other line is `file`, the minutes with CUDA active, the minutes without, tab
+separated. A malformed line, a repeated file or a negative or non-finite
+minute count is an error naming it. The table orders the workers (slowest
+first) and balances CI's shards; it decides nothing a verdict depends on.
+`test/suite_minutes.jl` rewrites it from gate logs.
+"""
+function pw_read_minutes(path::AbstractString)
+    out = Dict{String,NamedTuple{(:cuda, :cpu),Tuple{Float64,Float64}}}()
+    for (i, l) in enumerate(eachline(path))
+        (isempty(strip(l)) || startswith(l, "#")) && continue
+        f = split(l, '\t')
+        bad() = error("$(path):$(i): want `file<TAB>cuda minutes<TAB>cpu minutes`, got $(repr(l))")
+        length(f) == 3 || bad()
+        a, b = tryparse(Float64, f[2]), tryparse(Float64, f[3])
+        (a !== nothing && b !== nothing && isfinite(a) && isfinite(b) && a >= 0 && b >= 0) || bad()
+        haskey(out, f[1]) && error("$(path):$(i): $(f[1]) appears twice")
+        out[String(f[1])] = (cuda=a, cpu=b)
+    end
+    return out
+end
+
+"""
+    pw_minutes_of(minutes, file; cuda) -> Float64
+
+The file's measured minutes in the column the run's device selects; an error
+naming the table when the file has none (the layout testset holds the table's
+files equal to the suite's, so a new file cannot be ordered silently).
+"""
+pw_minutes_of(minutes, file::AbstractString; cuda::Bool) =
+    haskey(minutes, file) ? (cuda ? minutes[file].cuda : minutes[file].cpu) :
+    error("$(file) has no measured minutes: add `$(file)<TAB><cuda minutes><TAB><cpu minutes>` to test/suite_minutes.tsv " *
+          "(an estimate until a gate measures it; test/suite_minutes.jl rewrites the table from gate logs)")
+
+"""
+    pw_order(files, minutes; cuda) -> Vector{String}
+
+`files` slowest first by their measured minutes, the name breaking ties: the
+order the parent starts its workers in.
+"""
+pw_order(files, minutes; cuda::Bool) =
+    sort(collect(String, files); by=f -> (-pw_minutes_of(minutes, f; cuda=cuda), f))
+
+"""
+    pw_shards(files, minutes, n; cuda) -> Vector{Vector{String}}
+
+`files` split into `n` shards for CI's parallel jobs, a deterministic function
+of its arguments: longest first (`pw_order`), each file to the shard with the
+least measured minutes so far, the lowest index breaking ties. Every file is
+in exactly one shard; a shard may be empty when there are more shards than
+files. Shard `k` of a run is `pw_shards(...)[k]`, and the job that joins the
+shards' reports recomputes the split to check each ran its own files.
+"""
+function pw_shards(files, minutes, n::Integer; cuda::Bool)
+    n >= 1 || error("pw_shards: at least one shard, got $(n)")
+    shards = [String[] for _ in 1:n]
+    load = zeros(n)
+    for f in pw_order(files, minutes; cuda=cuda)
+        k = argmin(load)
+        push!(shards[k], f)
+        load[k] += pw_minutes_of(minutes, f; cuda=cuda)
+    end
+    return shards
+end
+
+"""
+    pw_suite_files(common_path) -> Vector{String}
+
+The suite's include list, `_SUITE_FILES`, read from `test/suite/common.jl`
+through the parser without running the file (it needs Octopus): what the
+shard join reads on a machine that does not load the package.
+"""
+function pw_suite_files(common_path::AbstractString)
+    for u in suite_units(read(common_path, String); filename=common_path)
+        u.kind === :def && u.name == "_SUITE_FILES" || continue
+        ex = u.expr
+        ex.head === :const && (ex = ex.args[1])
+        rhs = ex.args[2]
+        (rhs isa Expr && rhs.head === :vect && all(a -> a isa String, rhs.args)) ||
+            error("$(common_path): _SUITE_FILES is not a literal vector of file names")
+        return String.(rhs.args)
+    end
+    error("$(common_path): no _SUITE_FILES definition")
+end
+
+"""
+    pw_suite_digest(test_dir, files) -> String
+
+SHA-256 over the driver, the parser, `common.jl`, the minutes table and the
+given suite files (name and content each, in that order): what a shard's
+report records and the join recomputes, so every shard is shown to have run
+the same suite as the checkout that joins them.
+"""
+function pw_suite_digest(test_dir::AbstractString, files)
+    paths = vcat(joinpath(test_dir, "runtests.jl"), joinpath(test_dir, "parallel_driver.jl"),
+                 joinpath(test_dir, "suite_structure.jl"), joinpath(test_dir, "suite_minutes.tsv"),
+                 joinpath(test_dir, "suite", "common.jl"), [joinpath(test_dir, "suite", f) for f in files])
+    ctx = SHA.SHA256_CTX()
+    for p in paths
+        SHA.update!(ctx, Vector{UInt8}(relpath(p, test_dir) * "\0"))
+        SHA.update!(ctx, read(p))
+        SHA.update!(ctx, UInt8[0])
+    end
+    return bytes2hex(SHA.digest!(ctx))
+end
+
+# The facts every shard of one CI run must share: not the paths (each job's
+# test environment lives in a temporary directory of its own), but the Julia
+# version, every integer field of `Base.JLOptions`, the threads and the device.
+pw_stable_fact(k::AbstractString) =
+    k in ("VERSION", "threads", "CUDA_TESTS_ACTIVE") || startswith(k, "JLOptions.") &&
+    !(k in ("JLOptions.image_file", "JLOptions.julia_bindir", "JLOptions.julia_bin", "JLOptions.project"))
+
+"""
+    pw_write_shard_report(path, k, n, lane, digest, facts, results)
+
+A shard's report for the join: a `shard` line (`k`, `n`, the lane, the
+digest), the parent's facts (`shard-fact`), then per worker a `shard-worker`
+line (the file, its verdict, its wall seconds) followed by its own report's
+lines as the worker wrote them.
+"""
+function pw_write_shard_report(path::AbstractString, k::Integer, n::Integer, lane::AbstractString,
+                               digest::AbstractString, facts, results)
+    mkpath(dirname(abspath(path)))
+    open(path, "w") do io
+        pw_write(io, "shard", k, n, lane, digest)
+        for (a, b) in facts
+            pw_write(io, "shard-fact", a, b)
+        end
+        for r in results
+            pw_write(io, "shard-worker", r.item.name, pw_verdict(r), round(r.finished - r.started; digits=1))
+            for l in r.report
+                println(io, join((escape_string(x) for x in l), '\t'))
+            end
+        end
+    end
+    return path
+end
+
+"""
+    pw_read_shard_report(path) -> NamedTuple
+
+A shard report read back: `k`, `n`, `lane`, `digest` (`nothing`s when the
+`shard` line is missing), `facts`, and `workers`, each `(file, verdict,
+seconds, report)` with `report` the worker's own lines.
+"""
+function pw_read_shard_report(path::AbstractString)
+    lines = pw_read_report(path)
+    k = n = lane = digest = nothing
+    facts = Pair{String,String}[]
+    workers = NamedTuple{(:file, :verdict, :seconds, :report),Tuple{String,String,Float64,Vector{Vector{String}}}}[]
+    for l in lines
+        if l[1] == "shard" && length(l) >= 5
+            k, n, lane, digest = tryparse(Int, l[2]), tryparse(Int, l[3]), l[4], l[5]
+        elseif l[1] == "shard-fact" && length(l) >= 3
+            push!(facts, l[2] => l[3])
+        elseif l[1] == "shard-worker" && length(l) >= 4
+            push!(workers, (file=l[2], verdict=l[3], seconds=something(tryparse(Float64, l[4]), NaN),
+                            report=Vector{String}[]))
+        elseif !isempty(workers)
+            push!(workers[end].report, l)
+        end
+    end
+    return (; k, n, lane, digest, facts, workers)
+end
+
+"""
+    pw_join_shards(reports, n; suite_files, expected, totals, minutes, digest) -> Vector{String}
+
+The violations of one CI run's shards taken together, empty when the run is
+the full gate split `n` ways: exactly `n` reports, shard `1` to `n` each once,
+all of the full lane, every one recording `digest` (the joining checkout's
+suite) and the same stable facts (`pw_stable_fact`); shard `k` ran exactly the
+files `pw_shards` gives it (on the device its facts name); every worker ended
+`ok` under its shard's facts; and every testset unit of every suite file was
+reported exactly once, by the worker of its file, every file evaluating all
+its top-level expressions (`pw_exactly_once` over the workers of every shard).
+"""
+function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minutes, digest)
+    v = String[]
+    length(reports) == n || push!(v, "$(length(reports)) shard reports, want $(n)")
+    ks = [r.k for r in reports]
+    for k in 1:n
+        c = count(==(k), ks)
+        c == 1 || push!(v, "shard $(k)/$(n): $(c) reports")
+    end
+    for r in reports
+        label = "shard $(r.k === nothing ? "?" : r.k)/$(r.n === nothing ? "?" : r.n)"
+        r.n == n || push!(v, "$(label): reports $(r.n === nothing ? "no" : r.n) shards, want $(n)")
+        r.lane == "full" || push!(v, "$(label): lane $(repr(r.lane)), the gate is the full lane")
+        r.digest == digest || push!(v, "$(label): ran another suite (digest $(r.digest), this checkout's $(digest))")
+    end
+    stable(r) = Dict(a => b for (a, b) in r.facts if pw_stable_fact(a))
+    if !isempty(reports)
+        ref = stable(reports[1])
+        for r in reports[2:end]
+            s = stable(r)
+            for key in sort!(collect(union(keys(ref), keys(s))))
+                get(ref, key, nothing) == get(s, key, nothing) ||
+                    push!(v, "shard $(r.k) differs from shard $(reports[1].k) in $(key): $(repr(get(s, key, nothing))) against $(repr(get(ref, key, nothing)))")
+            end
+        end
+    end
+    results = PWResult[]
+    for r in reports
+        r.k isa Int && r.n == n && 1 <= r.k <= n || continue
+        cuda = get(Dict(r.facts), "CUDA_TESTS_ACTIVE", "false") == "true"
+        want = pw_shards(suite_files, minutes, n; cuda=cuda)[r.k]
+        ran = [w.file for w in r.workers]
+        sort(ran) == sort(want) || push!(v, "shard $(r.k)/$(n) ran $(join(sort(ran), ", ")), its share is $(join(sort(want), ", "))")
+        for w in r.workers
+            w.verdict == "ok" || push!(v, "shard $(r.k)/$(n): $(w.file) ended $(w.verdict)")
+            res = PWResult(PWItem(w.file, `true`, ""), 0, 0.0, w.seconds, 0, 0, false, "", 0.0, false, "", w.report)
+            mism = pw_fact_mismatches(r.facts, res)
+            isempty(mism) || push!(v, "shard $(r.k)/$(n): $(w.file) ran under other settings than its shard: $(join(mism, "; "))")
+            push!(results, res)
+        end
+    end
+    append!(v, pw_exactly_once(expected, results; lane_full=true, totals=totals))
+    return v
 end

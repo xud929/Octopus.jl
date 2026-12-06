@@ -1,11 +1,13 @@
 # Test Lanes: the Fast Checkpoint and the Full Gate
 
 > **Status: implemented (2026-08-13); the suite split into files with
-> `only=<file>` selection on 2026-11-27; the parallel gate's stage 1 on
-> 2026-12-05 (section 6).** Mechanism in `test/runtests.jl` (the driver: the
-> lane preamble, `only=`, `parallel=`, the layout tripwire, the accounting
-> banners), `test/parallel_driver.jl` (the workers and their accounting) and
-> the `_lane_gate` guards inside the files of `test/suite/`. This note
+> `only=<file>` selection on 2026-11-27; the parallel gate's stage 1 and
+> stage 2 on 2026-12-05 (section 6): the parallel form the default, CI split
+> into shards.** Mechanism in `test/runtests.jl` (the driver: the lane
+> preamble, `only=`, `parallel=`, `shard=`, the layout tripwire, the
+> accounting banners), `test/parallel_driver.jl` (the workers, the bracket,
+> the order, the shards and their accounting), `test/join_shard_reports.jl`
+> (CI's join) and the `_lane_gate` guards inside the files of `test/suite/`. This note
 > records the measurements that shaped the lanes, the decision matrix for
 > when the full gate is mandatory, the rules that keep a partial run honest,
 > (section 5) the split's state, and (section 6) the parallel gate.
@@ -13,7 +15,7 @@
 ## 1. What exists
 
 - **`lane=full`** (the default — plain `Pkg.test`, CI, the nightly script):
-  every testset, unchanged. This is the finish line for every commit outside
+  every testset, unchanged. This is the finish line for every push outside
   the derived markdown-only class of section 3, per the gate rule in
   `AGENTS.md` (Verification Matrix).
 - **`lane=fast`** (`Pkg.test(test_args=["lane=fast"])`, with
@@ -40,11 +42,17 @@
   (`test/move_testsets.jl`) and the measurements are in
   [`../history/suite_split_2026_11_27.md`](../history/suite_split_2026_11_27.md).
 
-- **`parallel=<N>`** (`Pkg.test(test_args=["parallel=4"])`, since
-  2026-12-05): the selected files (every one, or `core.jl` plus an `only=`
-  selection) as worker processes, at most N at a time, each exactly once,
-  accounted for by the parent; with `lane=full` it is the full gate
-  (`AGENTS.md`, owner decision 2026-12-05). Section 6.
+- **The parallel form** (the default since stage 2 of the parallel gate,
+  2026-12-05; `parallel=<N>` sets the workers at a time, otherwise derived
+  from the machine and printed): the selected files (every one, or `core.jl`
+  plus an `only=` selection) as worker processes, slowest first by their
+  measured minutes, each exactly once, accounted for by the parent; with
+  `lane=full` it is the full gate (`AGENTS.md`). **`parallel=off`** is the
+  sequential form, the files one after another in the test process: an equal
+  gate and the reference of an equivalence run. **`shard=<k>/<n>`** runs the
+  k-th of n shards of the parallel full gate (CI's jobs), and
+  **`shard_report=<path>`** writes its report for `test/join_shard_reports.jl`.
+  Section 6.
 
 An unknown lane name, an unknown file name or any other argument is an
 **error**, never a silent fall-through to full: a typo must not produce a
@@ -255,7 +263,7 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
 - **Equivalence, repeats and time.** On `ac447de`, CUDA active: the sequential full gate in
   92.7 min and three parallel full gates in 52.1 to 55.5 (`legacy.jl` the critical path), each
   parallel log equivalent to the sequential one, 693 rows against 693 with 167,763 passes and 3
-  broken marks on both sides (record, section 4). The is `test/compare_gate_logs.jl`, which reads the two logs only (not the driver's
+  broken marks on both sides (record, section 4). The instrument is `test/compare_gate_logs.jl`, which reads the two logs only (not the driver's
   reports): every top-level testset of the suite prints exactly once in each log, and the
   printed rows, as a multiset of title and counts, are equal.
 - **Stage 2** (plan step 3): the other eight peels of `legacy.jl` in one batch with one gate,

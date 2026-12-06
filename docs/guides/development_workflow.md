@@ -56,16 +56,22 @@ julia --startup-file=no --project=. -e 'include("src/Octopus.jl"); using .Octopu
 # fast lane: a development checkpoint, never the finish line
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["lane=fast"], julia_args=["--threads=4"])'
 
-# full gate at CI settings: the finish line before every push (owner decision
-# 2026-09-04), except a diff that `git diff --name-only` shows to be
-# markdown-only (AGENTS.md matrix)
+# full gate at CI settings, each suite file a worker process: the finish line
+# before every push (owner decision 2026-09-04), except a diff that
+# `git diff --name-only` shows to be markdown-only (AGENTS.md matrix); it
+# counts when its accounting testset is green; "parallel=<N>" sets the workers
+# at a time (the default is derived from the machine and printed); add
+# "keep_going=true" for a diagnostic that names every red testset of every
+# file in one run, never a gate
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
 
-# the same full gate, each suite file a worker process, four at a time
-# (opt-in until the parallel gate's stage 2; the full gate when its accounting
-# testset is green, AGENTS.md); add "keep_going=true" for a diagnostic that
-# names every red testset of every file in one run, never a gate
-julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=4"], julia_args=["--threads=4"])'
+# the same full gate in one process, file after file: an equal gate, and the
+# reference an equivalence run compares the parallel form against
+julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["parallel=off"], julia_args=["--threads=4"])'
+
+# one shard of CI's split of the full gate (CI runs every shard as a job and
+# joins their reports with test/join_shard_reports.jl); a part, never the gate
+julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["shard=1/6", "shard_report=/tmp/shard_1.tsv"], julia_args=["--threads=4"])'
 
 # backend consistency: after changing generic, fused, stochastic or CUDA
 # tracking, or an element implementation the contract covers
@@ -133,11 +139,16 @@ classes, each paid for by a recorded incident, are the matrix in
 `../design/testing_lanes.md`, section 3; `AGENTS.md` carries the compact
 form.
 
-The parallel form (`parallel=4`, since 2026-12-05) runs the same suite files
-as worker processes, slowest first, each with the test process's flags,
-threads and load path and a `TMPDIR` of its own, and ends with an accounting
-testset: every worker ended cleanly under the parent's settings, and every
-testset unit ran exactly once (`../design/testing_lanes.md`, section 6). It
+The parallel form (opt-in from stage 1 of the parallel gate, 2026-12-05; the
+default from stage 2, the same day) runs the suite files as worker processes,
+slowest first by their measured minutes (`test/suite_minutes.tsv`), each with
+the test process's flags, threads and load path and a `TMPDIR` of its own,
+and ends with an accounting testset: every worker ended cleanly under the
+parent's settings, and every testset unit ran exactly once
+(`../design/testing_lanes.md`, section 6). In both forms every testset unit
+starts from the same global RNG state: the driver saves and restores
+Octopus's counter-RNG seed and method and `Random`'s default RNG around each
+unit, so a testset that sets a seed sets it for itself only. It
 prints each worker's log whole, in include order, then one summary row per
 worker; a red worker is named with its verdict (failed, crashed, hung,
 missing) and the testset it was in, and the run directory is kept for

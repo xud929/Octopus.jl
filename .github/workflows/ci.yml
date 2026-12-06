@@ -5,10 +5,23 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The full gate as parallel jobs (stage 2 of the parallel gate, 2026-12-05;
+# docs/design/testing_lanes.md, section 6; AGENTS.md, the matrix): each `test`
+# job runs one shard of the suite files (`shard=<k>/<n>`, a deterministic split
+# by their measured minutes, test/suite_minutes.tsv) and writes its report; the
+# `join` job reads every report and holds every testset exactly once across the
+# shards, under one suite and one set of settings (test/join_shard_reports.jl).
+# CI is green only when every shard and the join are. The matrix's list is the
+# one place the number of shards is written: each job reads it as
+# `strategy.job-total`, the join from the reports.
 jobs:
   test:
-    name: Julia 1.12 CPU full-lane tests
+    name: Julia 1.12 CPU full gate, shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
@@ -53,11 +66,21 @@ jobs:
       # exactly that reason: the invariant `sum(loss_counts) == dead` was
       # already asserted and already passing, because CI only ever ran it with
       # one worker. Anything shared between workers needs more than one.
-      - name: Run the full test lane (CPU, 4 threads; CUDA testsets skip without a GPU)
+      - name: Run shard ${{ matrix.shard }} of ${{ strategy.job-total }} of the full gate (CPU, 4 threads; CUDA testsets skip without a GPU)
         shell: bash
         run: |
           ulimit -c unlimited || echo "::warning title=Core dumps not armed::ulimit -c unlimited was refused"
-          julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])' 2>&1 | tee "$RUNNER_TEMP/test.log"
+          julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=${{ matrix.shard }}/${{ strategy.job-total }}\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+      # The shard's report for the join, whatever the shard's verdict: a red
+      # shard's report still says which units ran.
+      - name: Keep the shard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-report-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard_report.tsv
+          if-no-files-found: warn
+          retention-days: 14
       # Only after a failed test step: name a crash from its core and keep the
       # full report beside the log (.github/ci_core_report.sh says what it emits).
       - name: Name a crash from its core
@@ -68,9 +91,32 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: crash-report
+          name: crash-report-${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/test.log
             ${{ runner.temp }}/gdb_*.txt
           if-no-files-found: ignore
           retention-days: 14
+
+  join:
+    name: Join the shards' accounting
+    needs: test
+    # Always: a shard that died without its report is a violation the join
+    # names, and a join that did not run would be a silent gap.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12'
+      - name: Fetch the shard reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-report-*
+          path: ${{ runner.temp }}/reports
+      - name: Every testset exactly once across the shards, one suite, one set of settings
+        shell: bash
+        run: |
+          mapfile -t reports < <(find "$RUNNER_TEMP/reports" -name shard_report.tsv | sort)
+          julia --startup-file=no test/join_shard_reports.jl auto "${reports[@]}"
