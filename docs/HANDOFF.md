@@ -17,10 +17,17 @@
   worktrees are retired. Check: `git worktree list`.
 - **Running jobs:** none in this repository. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'` and
   `nvidia-smi --query-compute-apps=pid,process_name --format=csv`.
-- **CI:** the run of this push (six shard jobs and a join), in progress or done. Read it from the public
-  Actions API (`gh` is absent): `curl -s https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`,
-  the jobs with `.../actions/runs/<id>/jobs`, a red shard's failing testset in
-  `.../check-runs/<job id>/annotations`.
+- **CI: run 515 (id 47706628554) on `a3f48a1` is RED** (completed 2026-12-06T22:26:35Z). Shards 1-4 and
+  6 green; shard 5 (job 146262540169) red: `core.jl` failed in "The parallel gate's driver reports a
+  failing, a crashed, a hung and a missing worker, and every testset not run exactly once", and the join
+  (job 146273506116) reports the four violations that follow (`core.jl` ended failed; its units 21-23 not
+  run). The same testset was green in this batch's full gate on `f5598d0`, in the fast lane on `a3f48a1`
+  and in four concurrent extracted runs on this host (`result/plan5_2026_12_06/ci515/`); the batch did
+  not touch `test/parallel_driver.jl`, `test/suite/core.jl` or `test/runtests.jl`. The failing assertion
+  is unknown: the job log and the `crash-report-5` artifact need the owner's authentication (401 without
+  a token; `gh` is absent). Read the runs from the public Actions API:
+  `curl -s https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with
+  `.../actions/runs/<id>/jobs`, a red shard's annotations in `.../check-runs/<job id>/annotations`.
 
 ## 2. Done in the last session
 
@@ -32,9 +39,20 @@
   green); a diagnostic that found one stage-A defect (the harness headers) and was stopped as
   contaminated by the coordinator's own recompiles; seven lessons.
 - **Gates:** the full gate in its parallel form, CUDA active, green on `f5598d0` (28 workers `ok`, 720 testset units each once, 169,566 passes, 21.5 min); a keep-going diagnostic on `d97376d` stopped as contaminated (the record, section 2); the markdown-only commit carrying this file passed the fast lane on its tree before the push (the record, section 4).
-- **Owed:** the CI run of this push (`main`), recorded at the next ledger touch.
+- **Owed:** CI run 515's red, investigated and recorded (section 3, first item); a `todo.md` row for it.
 
 ## 3. The next task: plan step 5b, the leftovers of plan steps 4 and 5
+
+**First, before plan step 5b: CI run 515's red** (section 1). The failing testset is the parallel-gate
+driver's self-test in `core.jl` (test/suite/core.jl, "The parallel gate's driver reports a failing, a
+crashed, a hung and a missing worker, ..."), whose wall-clock limits are short: a 2 s silence limit and a
+6 s wall limit for the shell workers, and 120 s and 30 s waits for the housekeeping and parent-death
+workers (the parent watch during a load, added by plan step 4, first ran on CI in run 514, green). The
+leading hypothesis is a timing flake on CI's runner, not a defect of plan step 5; it is unconfirmed until
+the failing assertion is read. Steps: the owner reads the failed assertion from job 146262540169's log
+(or the `crash-report-5` artifact) or re-runs the job; the assertion decides the fix (a limit that
+scales with the runner, or a real defect in the driver); a regression check red on the failing
+condition; the ledger records CI run 515 and the fix. Gate: test infrastructure, full.
 
 The `todo.md` row "Plan step 4's leftovers: review and unit leads" (the owner's placement of
 2026-12-06), whose items (c) and (d)'s green code plan step 5 closed.
@@ -88,9 +106,12 @@ Binding: the owner's answers of 2026-12-06 (the previous handoff's section 8, in
 `e8fdd39`; the leftovers row carries them), the standing rules of the decision record's section 4, the
 one-interview rule. Questions for the owner at approval, asked together in one interview:
 
-1. The setup of section 4, or another split?
-2. The push: once the batch's gate is green, push without asking again?
-3. Plan step 5's questions ([record](history/green_cache_2026_12_06.md), section 5): (r) an
+1. CI run 515 (section 1, section 3's first item): the failed assertion from job 146262540169's log (the
+   owner's access), or a re-run of the job; and whether its fix goes first in this batch (recommended)
+   or a batch of its own.
+2. The setup of section 4, or another split?
+3. The push: once the batch's gate is green, push without asking again?
+4. Plan step 5's questions ([record](history/green_cache_2026_12_06.md), section 5): (r) an
    `interaction_grid` field for `StrongStrongPICBackendConsistencyContract`; (s) remove the dead
    `green_cache` argument of the CUDA PIC routes; (t) the slice-pair route asserting its cache type; (u)
    rename the cache's internal "slice pair" names.
