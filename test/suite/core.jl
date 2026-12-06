@@ -1170,9 +1170,16 @@ end
                              "┌ Warning: written while the block was open",
                              "└ @ Main a.jl:1",
                              rpad("a table", 14) * "| of words",
-                             "\e[1m" * rpad("second", 14) * "\e[22m|    2       1      3  0.2s"], "\n"))
+                             "\e[1m" * rpad("second", 14) * "\e[22m|    2       1      3  0.2s",
+                             summary_header("Pass  Total  Time"),
+                             rpad("third", 14) * "|  100    100  ┌ Warning: stderr inside the row itself",
+                             "└ @ Main b.jl:2",
+                             summary_header("Pass  Total  Time"),
+                             rpad("fourth", 14) * "|    1      1  2 3"], "\n"))
+        # the third row's counts are read past the warning that cut it (the sequential
+        # gate of 2026-12-06); a row with a number where its time belongs is not a row
         @test [(r.title, r.pass, r.fail, r.broken, r.total) for r in Base.invokelatest(() -> cgl.summary_rows(logpath))] ==
-              [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3)]
+              [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3), ("third", 100, 0, 0, 100)]
     end
 end
 

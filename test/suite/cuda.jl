@@ -554,8 +554,8 @@ end
     #     so does a pinned site that disappeared, so the table cannot go stale.
     #     The cap's compile line is pinned to exactly one, so a kernel object
     #     compiled elsewhere and launched by calling it is not a way around this.
-    # (2) DEVICE, with a GPU. Every pinned raw kernel this process has compiled
-    #     must have a launchable ceiling at or above the device's
+    # (2) DEVICE, with a GPU. Every pinned raw kernel (the routes below compile
+    #     them all, since 2026-12-05) must have a launchable ceiling at or above the device's
     #     MAX_THREADS_PER_BLOCK, because the raw sites take whatever thread count
     #     the policy or a CUDAPICLaunchConfig hands them (up to 1024). A kernel
     #     whose register count grows past 64 fails here on the GPU gate and must
@@ -702,9 +702,22 @@ end
     end
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         CUDA = Octopus.CUDA
-        # Populate the compiled-kernel cache with the four default routes (PIC,
-        # Gaussian-PIC, the spectral 6D map and its transverse route) so the
-        # device half cannot be vacuous in a short process.
+        # Populate the compiled-kernel cache with routes that between them
+        # launch every pinned raw kernel, so the device half measures all of them
+        # whatever ran before it in this process. Until 2026-12-05 it ran the
+        # four default routes (PIC, Gaussian-PIC, the spectral 6D map and its
+        # transverse route) and measured "every pinned kernel this process has
+        # compiled": 34 of 41 inside legacy.jl's worker, 40 of 41 at the end of
+        # the sequential suite, 24 of 41 once the stage 2 peel ran this file
+        # alone in a worker of its own -- coverage that depended on the order,
+        # and one kernel no gate had ever measured. The nine routes below were
+        # found by a probe (record docs/history/parallel_gate_stage2_2026_12_05.md):
+        # the soft-Gaussian wavefront (the fused moments), PIC's sequential
+        # mode with and without the batched FFT and without the longitudinal
+        # kick (the scatter and gather of the slice planes), no Green cache,
+        # quadratic slice interpolation, equal-area slicing, the node
+        # interaction grid, the coupled Gaussian-PIC, and a turn whose
+        # luminosity is not scheduled (the bounds' non-luminosity finalize).
         let sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
             mkb(pol) = Beam(2000, pol, Float64; beta=(0.55, 0.056, 12.7),
                 alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
@@ -712,7 +725,16 @@ end
             for solver in (PICPoissonSolver(; slicing=sl, grid=(16, 16)),
                            GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16)),
                            SpectralPoissonSolver(; slicing=sl, grid=(16, 16)),
-                           SpectralPoissonSolver(; slicing=sl, grid=(16, 16), longitudinal_kick=false))
+                           SpectralPoissonSolver(; slicing=sl, grid=(16, 16), longitudinal_kick=false),
+                           GaussianPoissonSolver(; slicing=sl),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), batch_mode=:sequential, cuda_batch_fft=false),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), batch_mode=:sequential, longitudinal_kick=false),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), green_cache=:none),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), slice_interpolation=:quadratic),
+                           PICPoissonSolver(; slicing=LongitudinalSlicing(nslices=3, method=:equal_area), grid=(16, 16)),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), interaction_grid=:node),
+                           GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16), coupling_tol=0.0),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), luminosity_schedule=AtTurns([7])))
                 pol = CUDAExecutionPolicy()
                 set_global_rng!(seed=123, method=:philox)
                 ip = StrongStrongCollision(:ip; poisson_solver=solver)
@@ -738,13 +760,11 @@ end
             raw_kernels = collect(keys(required))
             measured = filter(k -> haskey(ceilings, k), raw_kernels)
             unmeasured = setdiff(raw_kernels, measured)
-            # Anti-vacuity: the four routes just run compile these six, the two
-            # spectral kick kernels among them.
-            for k in (:_cuda_pic_deposit_drifted_indexed_plane_kernel!, :_cuda_pic_field_wavefront_kernel!,
-                      :_cuda_pic_finalize_force_luminosity_bounds_kernel!, :_cuda_gpic_subtract_kernel!,
-                      :_cuda_spectral_interp_scatter_kernel!, :_cuda_spectral_interp_scatter_6d_kernel!)
-                @test k in measured
-            end
+            # Every pinned kernel is measured: the routes above launch them all,
+            # so the count no longer depends on what ran before (a new pinned
+            # kernel no route reaches fails here, naming it: add a route).
+            isempty(unmeasured) || @info "pinned raw kernels no route above compiled" unmeasured
+            @test isempty(unmeasured)
             println("raw-launch ceiling check: ", length(measured), " of ", length(raw_kernels),
                     " pinned kernels compiled in this process; not measured here: ", unmeasured)
             for k in sort(measured; by=string)

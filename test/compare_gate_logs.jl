@@ -45,8 +45,9 @@ The top-level rows of every Test Summary block of a log, as
 the header with a `|` in the header's column and numbers after it, before the
 next header: a log that holds stdout and stderr together can carry stderr's
 lines between the two (stdout is block-buffered, so a warning written while
-the block was open lands between the header and its row), while stdout's own
-order is kept.
+the block was open lands between the header and its row, or inside the row
+after its counts), while stdout's own order is kept. Only the count columns
+are read; the time column may be missing.
 """
 function summary_rows(path)
     lines = [strip_ansi(l) for l in eachline(path)]
@@ -59,9 +60,15 @@ function summary_rows(path)
             row = lines[j]
             startswith(row, "Test Summary:") && break
             (length(row) >= bar && isvalid(row, bar) && row[bar] == '|') || continue
+            # The count columns are every column but the last (Time); what follows
+            # them is the time or, when stderr landed inside the row itself (the
+            # sequential gate of 2026-12-06: "|  100    100  ┌ Warning: ..."), the
+            # start of that text, so only the counts are required.
+            ncount = length(cols) - 1
             nums = split(strip(row[nextind(row, bar):end]))
-            length(nums) == length(cols) && all(v -> tryparse(Int, v) !== nothing, nums[1:end-1]) || continue
-            vals = Dict{String,Int}(c => parse(Int, v) for (c, v) in zip(cols[1:end-1], nums[1:end-1]))
+            length(nums) >= ncount && all(v -> tryparse(Int, v) !== nothing, nums[1:ncount]) || continue
+            (length(nums) == ncount || tryparse(Int, nums[ncount + 1]) === nothing) || continue
+            vals = Dict{String,Int}(c => parse(Int, v) for (c, v) in zip(cols[1:ncount], nums[1:ncount]))
             push!(rows, (title=String(rstrip(row[1:prevind(row, bar)])), pass=get(vals, "Pass", 0),
                          fail=get(vals, "Fail", 0), error=get(vals, "Error", 0), broken=get(vals, "Broken", 0),
                          total=get(vals, "Total", 0)))
