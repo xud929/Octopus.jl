@@ -128,9 +128,11 @@ if _lane_gate("Element parameter effectiveness")
         for m in (Octopus._element_meta_or_nothing(T),)
         if m !== nothing && haskey(parameter_schema(T), :tracking_method) &&
            !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (m.kind, :tracking_method)))
+    # The strong beams' two enums (gaussian_strong_beam.slice_method,
+    # thin_strong_beam.virtual_drift) left this table on 2026-12-06 (plan
+    # step 4, owner decision 18): their ParamMeta declares `alternatives`
+    # derived from the tables their consumers validate against.
     nonmethod_rows = Dict(
-        "gaussian_strong_beam.slice_method" => :undeclared_alternatives,
-        "thin_strong_beam.virtual_drift" => :undeclared_alternatives,
         "gaussian_strong_beam.thin" => :no_candidate_for_type,
         "line.entries" => :no_candidate_for_type,
         "thin_strong_beam.covariance" => :no_candidate_for_type)
@@ -322,14 +324,24 @@ if _lane_gate("Element parameter effectiveness")
     # carries one and whose row is not exempt (the marker's is)
     @test Set(name for (name, why) in r0.metrics[:unperturbable_reasons] if why === :tracking_method) ==
           Set(keys(declared_method_rows))
-    # the audit's blind spot BY NAME: two Symbol parameters whose `meaning`
-    # lists their legal values and whose ParamMeta declares no `alternatives`,
-    # so the sweep has no road to them. Each leaves this list the day its
-    # owner (src/elements/strong_beam.jl) declares them -- the sweep then
-    # checks it, or an `inactive` row says why not -- and a THIRD name here is
-    # a new undeclared enum, to be declared, never appended.
-    @test r0.metrics[:undeclared_alternatives] ==
-          ["gaussian_strong_beam.slice_method", "thin_strong_beam.virtual_drift"]
+    # the audit's blind spot BY NAME: a Symbol parameter whose ParamMeta
+    # declares no `alternatives` has no road into the sweep. The two the
+    # audit named (gaussian_strong_beam.slice_method and
+    # thin_strong_beam.virtual_drift) declare them since 2026-12-06 (plan
+    # step 4: SLICE_METHODS and keys(_VIRTUAL_DRIFT_TYPES), the tables their
+    # consumers validate against) and are CHECKED below; the list is empty,
+    # and any name here is a new undeclared enum, to be declared, never
+    # appended.
+    @test r0.metrics[:undeclared_alternatives] == String[]
+    @test Octopus.SLICE_METHODS == parameter_schema(ElementSpec{:gaussian_strong_beam})[:slice_method].alternatives
+    @test Tuple(keys(Octopus._VIRTUAL_DRIFT_TYPES)) ==
+          Tuple(parameter_schema(ElementSpec{:thin_strong_beam})[:virtual_drift].alternatives)
+    for name in ("gaussian_strong_beam.slice_method", "thin_strong_beam.virtual_drift")
+        @test haskey(r0.metrics[:deviations], name)
+        @test get(r0.metrics[:deviations], name, 0.0) > r0.metrics[:weak_evidence_floor]
+        @test !haskey(r0.metrics[:unperturbable_reasons], name)
+        @test !haskey(r0.metrics[:rejected_reasons], name)
+    end
     # Existing kinds refuse these candidates in their constructors. A
     # task-only reset refuses unsupported geometry at runtime compilation;
     # derive exactly that new partition rather than weakening the old pin.
@@ -337,8 +349,7 @@ if _lane_gate("Element parameter effectiveness")
         for key in Octopus._PLACEMENT_PARAM_KEYS if Octopus._requires_tracking_task(T))
     @test all(startswith(reason, name in task_only_placements ? "compile_or_map:" : "constructor:")
               for (name, reason) in r0.metrics[:rejected_reasons])
-    @test occursin("undeclared alternatives", r0.message) &&
-          occursin("gaussian_strong_beam.slice_method", r0.message)
+    @test !occursin("undeclared alternatives", r0.message)
 
     # Every candidate runs and the LARGEST movement is the evidence (2026-10-18
     # audit, F-112): the loop used to break at the first bit that moved, before

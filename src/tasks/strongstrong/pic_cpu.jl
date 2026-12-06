@@ -1960,6 +1960,19 @@ value. Used by `grid_quantize`; `q = 0` disables it.
     return exp2(ceil(log2(w) / q) * q)
 end
 
+"""The resolved extents and their verdict, `(width, height, ok)`: the floors
+applied, `ok` when both are finite and positive. `_pic_resolve_transverse_extent`
+throws on `!ok`; the slice-aligned verdict reads `ok` without throwing."""
+@inline function _pic_transverse_extent_ok(solver::PICPoissonSolver, xspan, yspan)
+    T = promote_type(typeof(xspan), typeof(yspan))
+    floor_x = T(solver.min_transverse_extent[1])
+    floor_y = T(solver.min_transverse_extent[2])
+    width = max(T(xspan), floor_x)
+    height = max(T(yspan), floor_y)
+    ok = isfinite(width) && isfinite(height) && width > zero(T) && height > zero(T)
+    return width, height, ok
+end
+
 @inline function _pic_resolve_transverse_extent(solver::PICPoissonSolver,
                                                 xspan, yspan, context::AbstractString)
     # The working precision is the BOUNDS' type; solver configuration
@@ -1972,13 +1985,8 @@ end
     # because its launch wrappers convert grid scalars to the working type at
     # the kernel boundary. Float64 runs are bit-unchanged (T is Float64
     # there either way).
-    T = promote_type(typeof(xspan), typeof(yspan))
-    floor_x = T(solver.min_transverse_extent[1])
-    floor_y = T(solver.min_transverse_extent[2])
-    width = max(T(xspan), floor_x)
-    height = max(T(yspan), floor_y)
-    if !(isfinite(width) && isfinite(height) &&
-         width > zero(T) && height > zero(T))
+    width, height, ok = _pic_transverse_extent_ok(solver, xspan, yspan)
+    if !ok
         throw(ArgumentError(
             "$(context) requires finite, positive transverse extents; observed " *
             "(x=$(xspan), y=$(yspan)) with min_transverse_extent=" *
@@ -1988,17 +1996,51 @@ end
     return width, height
 end
 
+"""
+    _pic_interaction_grids(solver, sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax)
+
+The source and field meshes of one interaction from its extents, on every
+route (CPU, CUDA, the slice-aligned owners, Gaussian-PIC): the extents
+resolved (`_pic_resolve_transverse_extent`: finite and positive), padded and
+aligned (`_pic_interaction_grids_unchecked`), and REFUSED by name when their
+Green table cannot be represented in the bounds' type
+(`_pic_green_representable`), before any table, deposit or kick is built from
+them (plan step 4: a finite extent of 3e20 m on Float32 beams built an
+all-NaN table silently).
+"""
 function _pic_interaction_grids(solver::PICPoissonSolver, sxmin, sxmax, symin, symax,
                                 fxmin, fxmax, fymin, fymax)
+    grids = _pic_interaction_grids_unchecked(solver, sxmin, sxmax, symin, symax,
+                                             fxmin, fxmax, fymin, fymax)
+    T = promote_type(typeof(sxmin), typeof(fxmin))
+    _pic_green_representable(solver, T, grids...) || throw(_pic_green_unrepresentable_error(
+        solver, T, "PIC interaction grid",
+        max(T(sxmax - sxmin), T(fxmax - fxmin)), max(T(symax - symin), T(fymax - fymin)),
+        grids[1]))
+    return grids
+end
+
+"""
+    _pic_interaction_grids_unchecked(solver, sxmin, ..., fymax; degenerate=:throw)
+
+`_pic_interaction_grids` without the Green-table check: the padded, aligned
+mesh pair. A degenerate extent (non-finite or non-positive) is refused by
+`_pic_resolve_transverse_extent` (`degenerate = :throw`), or answered with
+`nothing` (`degenerate = :nothing`, for the slice-aligned verdict, which must
+not throw on one rank alone and leaves that refusal where it always was).
+"""
+function _pic_interaction_grids_unchecked(solver::PICPoissonSolver, sxmin, sxmax, symin, symax,
+                                          fxmin, fxmax, fymin, fymax; degenerate::Symbol=:throw)
     nx, ny = solver.grid
     # Bounds' type, not the solver's -- see _pic_resolve_transverse_extent.
     T = promote_type(typeof(sxmin), typeof(fxmin))
-    width, height = _pic_resolve_transverse_extent(
-        solver,
-        max(T(sxmax - sxmin), T(fxmax - fxmin)),
-        max(T(symax - symin), T(fymax - fymin)),
-        "PIC interaction grid",
-    )
+    xspan = max(T(sxmax - sxmin), T(fxmax - fxmin))
+    yspan = max(T(symax - symin), T(fymax - fymin))
+    if degenerate === :nothing
+        _, _, sized = _pic_transverse_extent_ok(solver, xspan, yspan)
+        sized || return nothing
+    end
+    width, height = _pic_resolve_transverse_extent(solver, xspan, yspan, "PIC interaction grid")
     tx = width / (nx - 4)
     ty = height / (ny - 4)
     width += 3 * tx
@@ -2907,26 +2949,92 @@ function _pic_green_columns!(green, green_type, field_x0, field_y0,
         jj = j < ny ? j : j - 2ny
         x = field_x0 - source_x0 + ii * hx
         y = field_y0 - source_y0 + jj * hy
-        if integrated
-            val = _pic_kernel_integral(x + half_hx, y + half_hy)
-            val += _pic_kernel_integral(x - half_hx, y - half_hy)
-            val -= _pic_kernel_integral(x + half_hx, y - half_hy)
-            val -= _pic_kernel_integral(x - half_hx, y + half_hy)
-            green[i + 1, j + 1] = hxihyi * val
-        else
-            r2 = x * x + y * y
-            if iszero(r2)
-                val = _pic_kernel_integral(x + half_hx, y + half_hy)
-                val += _pic_kernel_integral(x - half_hx, y - half_hy)
-                val -= _pic_kernel_integral(x + half_hx, y - half_hy)
-                val -= _pic_kernel_integral(x - half_hx, y + half_hy)
-                green[i + 1, j + 1] = hxihyi * val
-            else
-                green[i + 1, j + 1] = T(-0.5) * log(r2)
-            end
-        end
+        green[i + 1, j + 1] = _pic_green_cell(T, integrated, x, y, half_hx, half_hy, hxihyi)
     end
     return green
+end
+
+"""
+    _pic_green_cell(T, integrated, x, y, half_hx, half_hy, hxihyi)
+
+One cell of the free-space Green table at the separation `(x, y)`: the
+cell-integrated kernel (`integrated = true`, and the `:standard` kernel's
+singular cell) or `-ln(r)`. ONE function for the table builder
+(`_pic_green_columns!`) and for the representability check
+(`_pic_green_representable`), so the check reads the very arithmetic the table
+runs (the operations of the loop body it was lifted from, in the same order:
+the table is the same bits).
+"""
+@inline function _pic_green_cell(::Type{T}, integrated::Bool, x, y,
+                                 half_hx, half_hy, hxihyi) where {T}
+    if !integrated
+        r2 = x * x + y * y
+        iszero(r2) || return T(-0.5) * log(r2)
+    end
+    val = _pic_kernel_integral(x + half_hx, y + half_hy)
+    val += _pic_kernel_integral(x - half_hx, y - half_hy)
+    val -= _pic_kernel_integral(x + half_hx, y - half_hy)
+    val -= _pic_kernel_integral(x - half_hx, y + half_hy)
+    return hxihyi * val
+end
+
+"""
+    _pic_green_representable(solver, T, source_grid, field_grid) -> Bool
+
+Whether the Green table of this mesh pair is representable in `T`, the table's
+element type (the bounds' type on every route, CPU and CUDA): every cell
+finite. A FINITE extent can still overflow the table -- a Float32 mesh spanning
+3e20 m squares its separations past `floatmax(Float32)` and the table comes out
+all-NaN, silently (2026-10-18 audit, the F-11 fixture's Gaussian-PIC arm; plan
+step 4). Evaluated at the table's four corner separations, where `|x|` and `|y|`
+are both largest, through `_pic_green_cell`, on the grids the build will use:
+grown by `slice_pair_green_growth` when the slice-pair cache is on (the cache
+builds its entry on the grown pair). `:lattice` reads only the aspect ratio
+`hx / hy` (an absolute spacing enters as a gauge constant), so only that ratio
+must be finite there.
+"""
+function _pic_green_representable(solver::PICPoissonSolver, ::Type{T},
+                                  source_grid, field_grid) where {T}
+    nx, ny = solver.grid
+    if Symbol(solver.green_cache) === :slice_pair
+        factor = T(1) + T(solver.slice_pair_green_growth)
+        source_grid = _pic_expand_grid_by(source_grid, factor)
+        field_grid = _pic_expand_grid_by(field_grid, factor)
+    end
+    hx = T(source_grid.width) / (nx - 1)
+    hy = T(source_grid.height) / (ny - 1)
+    rho = hx / hy
+    Symbol(solver.green_type) === :lattice && return isfinite(rho) && rho > zero(rho)
+    dx0 = T(field_grid.x0) - T(source_grid.x0)
+    dy0 = T(field_grid.y0) - T(source_grid.y0)
+    half_hx = hx / 2
+    half_hy = hy / 2
+    hxihyi = T(-0.5) / (hx * hy)
+    integrated = Symbol(solver.green_type) === :integrated
+    for ii in (-nx, nx - 1), jj in (-ny, ny - 1)
+        cell = _pic_green_cell(T, integrated, dx0 + ii * hx, dy0 + jj * hy,
+                               half_hx, half_hy, hxihyi)
+        isfinite(cell) || return false
+    end
+    return true
+end
+
+"""
+The named refusal of a mesh whose Green table `T` cannot represent
+(`_pic_green_representable`): the context, the observed extents, the mesh,
+the reason and two working remedies.
+"""
+function _pic_green_unrepresentable_error(solver::PICPoissonSolver, ::Type{T}, context,
+                                          xspan, yspan, source_grid) where {T}
+    return ArgumentError(
+        "$(context): the transverse extents (x=$(xspan), y=$(yspan)) are finite, but the " *
+        "$(solver.green_type) Green table of the $(solver.grid[1]) x $(solver.grid[2]) mesh they size " *
+        "(width $(source_grid.width), height $(source_grid.height)) cannot be represented in $(T): " *
+        "its separations overflow floatmax($(T)) = $(floatmax(T)) and the table would be " *
+        "non-finite. No beam spans this; the extents come from particles this far out. " *
+        "Remove or mark lost the particles at these coordinates, or track the beams in " *
+        "Float64 (Beam(n, backend, Float64; ...)), whose table represents separations up to " *
+        "about 1e153.")
 end
 
 function _pic_field(phi, hx, hy, fourth::Bool=false)

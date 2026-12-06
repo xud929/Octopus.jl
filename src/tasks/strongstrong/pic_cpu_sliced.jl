@@ -988,13 +988,45 @@ and not the other: the members skipped it on either flag, the owner of the
 finite direction did not, and that owner then waited for partials no member
 sent -- a deadlock where the design promises the agreed throw (2026-10-18
 audit, F-11; the trigger needs |px| ~ 1e22 in Float32, priced latent).
+
+A FINITE extent whose Green table cannot be represented in `T`
+(`_pic_green_representable`) is bad too, in either direction, for the same
+reason (plan step 4): the F-11 fixture's Gaussian-PIC arm, whose `:extrema`
+extents were finite (+-1.5e20 in Float32), built an all-NaN table silently,
+and `_pic_interaction_grids`' named refusal, taken by one owner alone, would
+leave its peers in the next receive. The verdict reads the meshes the owners
+would build (`_pic_interaction_grids_unchecked`); a degenerate extent is left
+to the refusal where the mesh is built, as before. The named refusal goes to
+the rank's `_PIC_SLICED_REFUSAL_NOTES` (when the collide set one), which the
+agreed throw at the end of `_sliced_collide!` carries.
 """
 function _pic_sliced_pair_bad(solver::PICPoissonSolver, ::Type{T}, red, param1, param2) where {T}
     _pic_sliced_reduced_bad(red) && return true
-    _pic_sliced_extents(solver, T, red, 1, param1, param2) === nothing && return true
-    _pic_sliced_extents(solver, T, red, 2, param2, param1) === nothing && return true
+    ext1 = _pic_sliced_extents(solver, T, red, 1, param1, param2)
+    ext1 === nothing && return true
+    ext2 = _pic_sliced_extents(solver, T, red, 2, param2, param1)
+    ext2 === nothing && return true
+    for (d, ext) in ((1, ext1), (2, ext2))
+        grids = _pic_interaction_grids_unchecked(solver, ext...; degenerate=:nothing)
+        grids === nothing && continue
+        _pic_green_representable(solver, T, grids...) && continue
+        notes = _PIC_SLICED_REFUSAL_NOTES[]
+        if notes !== nothing
+            sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax = ext
+            push!(notes, sprint(showerror, _pic_green_unrepresentable_error(
+                solver, T, "PIC slice-aligned collide, direction $(d)",
+                max(sxmax - sxmin, fxmax - fxmin), max(symax - symin, fymax - fymin), grids[1])))
+        end
+        return true
+    end
     return false
 end
+
+"""Where the slice-aligned verdict leaves the named reason of a pair it found
+bad for a cause no flag can carry (a Green table its type cannot represent),
+for the agreed throw to state on the rank that saw it; `nothing` outside a
+collide (a direct verdict call records nothing)."""
+const _PIC_SLICED_REFUSAL_NOTES = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{String}}}(nothing)
 
 """
     _sliced_owner_grids!(g, solver, T, red, d, param1, param2,
@@ -2189,7 +2221,9 @@ function _sliced_collide!(solver, beam1::Beam, beam2::Beam, slices1, slices2, or
                             migrated_out=sb.migrated_out, migrated_in=sb.migrated_in,
                             ranks=P))
     end
-    nbad = Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => _cpu_worker_count()) do
+    refusal_notes = String[]
+    nbad = Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => _cpu_worker_count(),
+                                  _PIC_SLICED_REFUSAL_NOTES => refusal_notes) do
         if loop === :dataflow
             _pic_collide_dataflow!(sb1, sb2, order, pair_pos, deal_of, lum_parts, ran,
                                    solver, slices1, slices2, first(workspaces), green_cache,
@@ -2210,8 +2244,10 @@ function _sliced_collide!(solver, beam1::Beam, beam2::Beam, slices1, slices2, or
     # or none (the 4c rule), the pair's ranks having already skipped it.
     nbad_all = _mp_global_count(nbad)
     nbad_all > 0 && throw(ArgumentError(
-        "PIC collide: $(nbad_all) slice pair(s) met a non-finite coordinate " *
-        "(this rank held $(nbad) of them); the run cannot continue."))
+        "PIC collide: $(nbad_all) slice pair(s) met a non-finite coordinate, or finite " *
+        "extents whose Green table cannot be represented in $(T) " *
+        "(this rank held $(nbad) of them); the run cannot continue." *
+        (isempty(refusal_notes) ? "" : " On this rank: " * first(refusal_notes))))
     return nothing
 end
 

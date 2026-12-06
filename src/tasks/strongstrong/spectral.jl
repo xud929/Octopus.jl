@@ -1119,6 +1119,31 @@ end
     return width, height
 end
 
+"""
+    _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny) -> (; xmin, ymin, hx, hy)
+
+The spectral luminosity overlap mesh from the overlap box's lower corner and
+its resolved extents (`_spectral_luminosity_extents` or its `_ok` twin): the
+box widened by a tenth of a cell per axis, the origin moved back by half of
+that, the `nx x ny` node spacings. ONE function for every spectral luminosity
+route -- the CPU pair (`_spectral_luminosity_pair`), the CPU slice-pair box
+(`_spectral_lum_box`), the two CUDA pairs (`_cuda_spectral_luminosity_pair`,
+`_cuda_spectral_luminosity_idx_snap!`) and the two slice-aligned coordinators
+(`spectral_sliced.jl`, both loops) -- which carried six hand copies of this
+arithmetic (2026-10-18 audit's F-14 class across solvers; plan step 4). The
+expressions are the ones every copy evaluated, in the same order, so the mesh
+is the same bits on every route. PIC's sibling is `_pic_luminosity_mesh`: it
+takes PIC's luminosity grid and `min_transverse_extent`, which the spectral
+solver does not have, so the two stay separate functions.
+"""
+@inline function _spectral_luminosity_mesh(::Type{T}, xmin, ymin, width, height,
+                                           nx, ny) where {T}
+    tx = width / T(nx - 1.1); ty = height / T(ny - 1.1)
+    width += T(0.1) * tx; height += T(0.1) * ty
+    xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
+    return (xmin=xmin, ymin=ymin, hx=width / (nx - 1), hy=height / (ny - 1))
+end
+
 function _spectral_luminosity_pair(solver::SpectralPoissonSolver,
                                    x1, y1, x2, y2, klum, nx, ny)
     T = promote_type(eltype(x1), eltype(x2), typeof(klum))
@@ -1126,10 +1151,8 @@ function _spectral_luminosity_pair(solver::SpectralPoissonSolver,
     ymin = min(minimum(y1), minimum(y2)); ymax = max(maximum(y1), maximum(y2))
     width, height = _spectral_luminosity_extents(
         solver, xmax - xmin, ymax - ymin, T)
-    tx = width / T(nx - 1.1); ty = height / T(ny - 1.1)
-    width += T(0.1) * tx; height += T(0.1) * ty
-    xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
-    hx = width / (nx - 1); hy = height / (ny - 1)
+    mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny)
+    xmin = mesh.xmin; ymin = mesh.ymin; hx = mesh.hx; hy = mesh.hy
     q1 = zeros(T, nx, ny); q2 = zeros(T, nx, ny)
     _spectral_cic_deposit!(q1, x1, y1, xmin, ymin, hx, hy)
     _spectral_cic_deposit!(q2, x2, y2, xmin, ymin, hx, hy)
@@ -1640,10 +1663,7 @@ end
     xmin = min(-ext[1, a], -ext[1, b]); xmax = max(ext[2, a], ext[2, b])
     ymin = min(-ext[3, a], -ext[3, b]); ymax = max(ext[4, a], ext[4, b])
     width, height = _spectral_luminosity_extents(solver, xmax - xmin, ymax - ymin, T)
-    tx = width / T(nx - 1.1); ty = height / T(ny - 1.1)
-    width += T(0.1) * tx; height += T(0.1) * ty
-    xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
-    return (xmin=xmin, ymin=ymin, hx=width / (nx - 1), hy=height / (ny - 1))
+    return _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny)
 end
 
 """

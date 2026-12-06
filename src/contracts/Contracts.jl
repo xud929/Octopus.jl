@@ -1085,7 +1085,8 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     # `recording=true` with a modulated element in the line and `false`
     # without one (the strong-strong fixture). Every artifact option is away
     # from its default across the fixtures -- `storage` in the memory fixture
-    # below (2026-11-03) -- as is the task's `loss_report`.
+    # below (2026-11-03) -- as is each task's `loss_report` (the strong-strong
+    # task's since plan step 4).
     output_gaps, output_pairs, output_resolution = mktempdir() do dir
         cpu = CPUThreadsExecutionPolicy(threads=first(worker_sweep))
         # The rule's and the BPM's stream ids sit above the registry's counter
@@ -1118,7 +1119,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
         ss_beam2 = Beam(16, cpu, Float64; rng_id=106)
         ss_ip() = StrongStrongCollision(:output;
                                         poisson_solver=GaussianPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6))
-        ss_task = StrongStrongTask((line[1], ss_ip()), (line[1], ss_ip()); policy=cpu,
+        ss_task = StrongStrongTask((line[1], ss_ip()), (line[1], ss_ip()); policy=cpu, loss_report=false,
                                    artifact=RunArtifact(joinpath(dir, "output_ss.h5"); append=true,
                                                         capacity=2, record_turn_modulation=true))
         audit_ss = ExecutionAudit()
@@ -1209,7 +1210,8 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
             task_kinds=(ra_fresh.task, ra_ss.task) == (:TrackingTask, :StrongStrongTask),
             tracking_output=one(audit_fresh, :tracking_output).loss_report === false &&
                             one(audit_fresh, :tracking_output).artifact == task.artifact.path,
-            strong_strong_output=one(audit_ss, :strong_strong_output).channels == ["output"],
+            strong_strong_output=one(audit_ss, :strong_strong_output).channels == ["output"] &&
+                                 one(audit_ss, :strong_strong_output).loss_report === false,
         )
         return gaps, pairs, resolution
     end

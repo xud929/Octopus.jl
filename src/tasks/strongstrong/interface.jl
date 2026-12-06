@@ -1970,6 +1970,22 @@ strong_strong_task_option_schema() = (
         "artifact's own options (append, capacity, record_turn_modulation) are " *
         "carried as resolved by the :run_artifact_output receipt its prepare records.";
         category=:output, consumer=:strong_strong_output),
+    loss_report=ConfigurationOptionMeta(Bool, true,
+        "Reconcile each beam's loss accounting once per execute! (one O(N) non-finite " *
+        "reduction per beam, not per turn), the TrackingTask's rule applied to each beam " *
+        "whether or not its line carries an aperture, and report it: silent when nothing " *
+        "was lost; with an artifact attached, quiet on the console and written into " *
+        "/losses/beam_<i> for a line with an aperture; otherwise on stdout, labelled by " *
+        "beam ('beam <i>: loss summary: ...', per aperture); and a warning whenever " *
+        "particles went non-finite with no aperture responsible (`unattributed != 0`). " *
+        "`false` skips the reduction, and with it the detection: no unattributed warning, " *
+        "no console summary, no summary attributes in /losses/beam_<i>; the per-particle " *
+        "loss records and rows of a line with an aperture are unaffected. Never inactive: " *
+        "every execute! reads it for both beams. A value that is not a Bool is refused by " *
+        "name before anything is built. Before it existed (plan step 4) only a line with an " *
+        "aperture was reconciled, so an aperture-free run that lost particles under " *
+        "allow_lost_particles printed nothing. The :strong_strong_output receipt carries it.";
+        category=:diagnostics, consumer=:strong_strong_output),
     machine=ConfigurationOptionMeta(Union{Nothing,Machine}, nothing,
         "The machine the task records. Provenance only, never selection (API migration stage 5, ruling 30): " *
         "the lattices are the positional arguments, and each must be one of this machine's lattices by " *
@@ -2534,7 +2550,8 @@ _inert_in_single_beam(::StrongStrongCollision) = true
 """
     StrongStrongTask(line1, line2; policy=nothing,
                      default_poisson_solver=GaussianPoissonSolver(),
-                     luminosity=nothing, artifact=nothing)
+                     artifact=nothing, diagnostics=StrongStrongDiagnostics(),
+                     loss_report=true, machine=nothing)
 
 Track two live beams through ordinary tracking lines containing matching
 `StrongStrongCollision` markers.
@@ -2578,12 +2595,20 @@ frequency), every aperture is bound to that beam's loss record, and a
 reference chain that does not compose is refused with the same message. A
 `StrongStrongTask` therefore holds one loss record per beam:
 `loss_record(task, 1)`, `loss_record(task, 2)`, and `loss_summary(beam, task)`
-reconciles the beam it is handed (or `loss_summary(beam, task, which)`). For a
-beam whose line carries an aperture, every `execute!` reports the accounting
--- into the artifact's `/losses/beam_<i>` group when one is attached (read back
-with `read(TaskOutput(path), :losses).beam_1`), on `stdout` otherwise, with a
-warning whenever particles went non-finite with no aperture responsible; a
-line with no aperture is not reconciled. Without `allow_lost_particles` a
+reconciles the beam it is handed (or `loss_summary(beam, task, which)`).
+`loss_report = true` (the default, the TrackingTask's switch per beam) makes
+every `execute!` reconcile BOTH beams, aperture or not, once (one `O(N)`
+non-finite reduction per beam, not per turn) and report the accounting:
+silent when nothing was lost; into the artifact's `/losses/beam_<i>` group
+when one is attached and that beam's line carries an aperture (read back with
+`read(TaskOutput(path), :losses).beam_1`), console-quiet with an artifact; on
+`stdout` otherwise, labelled by beam and per aperture; with a warning whenever
+particles went non-finite with no aperture responsible. `loss_report = false`
+skips the reduction and with it the detection (the per-particle loss rows are
+still written); the `:strong_strong_output` receipt carries the switch. Until
+it existed (2026-12-06) a line with no aperture was not reconciled, so an
+aperture-free run that lost particles under `allow_lost_particles` printed
+nothing. Without `allow_lost_particles` a
 collision refuses the particles an aperture killed, naming the aperture, the
 beam and the remedy. The `:strong_strong_line_binding` receipt records, per
 beam, what the compile bound.
@@ -2628,6 +2653,10 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # execution ledger. Optional: with no artifact, nothing is written.
     artifact::Union{Nothing,RunArtifact}
     diagnostics::StrongStrongDiagnostics
+    # The end-of-run loss accounting switch, the TrackingTask's `loss_report`
+    # per beam (plan step 4, owner decision 18): `_report_strong_strong_losses!`
+    # reads it; the `:strong_strong_output` receipt carries it.
+    loss_report::Bool
     turn_times::Vector{Float64}
     pic_phase_times::Vector{Any}
     next_turn::Base.RefValue{Int64}
@@ -2735,7 +2764,14 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
         # `record_turn_modulation` is requested, since both are decided at
         # prepare and reported by the `:run_artifact_output` receipt -- this
         # entry used to call the request `:resolved` (2026-10-16, S4-2).
-        output=(_ra_artifact_entry(task.artifact, :strong_strong_output),),
+        # `loss_report` beside it, the TrackingTask report's pair (plan step 4).
+        output=(_ra_artifact_entry(task.artifact, :strong_strong_output),
+                ConfigurationEntry(:loss_report, task.loss_report, task.loss_report, :resolved,
+                    task.loss_report ?
+                    "each beam's loss accounting is reconciled and reported" :
+                    "the loss reconciliation is skipped for both beams: no unattributed warning, no " *
+                    "console summary, no summary in the artifact's /losses/beam_<i> groups",
+                    :strong_strong_output)),
         diagnostics=configuration_report(task.diagnostics; backend=backend_type(policy)),
         # Each solver's entries, with a kick scale the solver leaves to the
         # beams resolved to the value the collide will use (R5, 2026-11-26).
@@ -2792,7 +2828,9 @@ function _strong_strong_task(line1, line2;
                           luminosity=nothing,   # retired 2026-08-18; throws above
                           artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
                           diagnostics::StrongStrongDiagnostics=StrongStrongDiagnostics(),
+                          loss_report=true,  # a Bool, refused by name otherwise (below)
                           record_turn_times::Union{Nothing,Bool}=nothing)
+    loss_report = _validated_loss_report("StrongStrongTask", loss_report)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
     # The task's line inputs as given: a Machine never reaches this point (`_element_tuple` above refuses it by
@@ -2849,6 +2887,7 @@ function _strong_strong_task(line1, line2;
         solver,
         art,
         diagnostics,
+        loss_report,
         Float64[],
         Any[],
         Ref{Int64}(0),
@@ -3326,32 +3365,37 @@ end
 """
     _report_strong_strong_losses!(task::StrongStrongTask, beams; crashed) -> nothing
 
-The strong-strong end-of-run loss accounting, per beam, for the lines that
-carry an aperture (a record): the TrackingTask's rule applied twice. On the
-SUCCESS path the beam's summary is folded across the ranks
-(`_global_loss_summary`), reported (`_report_losses` labels the beam; stdout
-without an artifact, quiet with one, the `unattributed` warning either way)
-and written folded into the artifact's `/losses/beam_<i>`. On the CRASH path
-(`crashed = true`, from the turn loop's `finally`, while an exception is in
-flight and the artifact is still open) each rank writes what IT saw, unfolded
-and with NO collective -- no gather, no all-sum: the ranks may not agree on
-having thrown, which is why the TrackingTask runs its crash flush outside the
-scope -- and prints nothing, the refusal that stopped the run carrying the
-attribution (`_aperture_attributed_refusal`). A line with no aperture is not
-reconciled, so an aperture-free strong-strong run pays no reduction and
-prints nothing, exactly as before unit R; the TrackingTask reconciles every
-line, and a `loss_report`-style switch for this task is the owner's call.
+The strong-strong end-of-run loss accounting, per beam: the TrackingTask's
+rule applied twice, under the task's `loss_report` (plan step 4, owner
+decision 18). On the SUCCESS path EVERY beam is reconciled when
+`loss_report` is on -- aperture or not, because a line with nothing
+collimating is exactly where a particle can go non-finite with nothing to
+blame (the TrackingTask's reason) -- folded across the ranks
+(`_global_loss_summary`) and reported (`_report_losses` labels the beam;
+silent when nothing was lost, stdout without an artifact, quiet with one, the
+`unattributed` warning either way); a line with an aperture also writes its
+record, with that summary, folded into the artifact's `/losses/beam_<i>`.
+`loss_report = false` skips the reduction and the report; the rows of a line
+with an aperture are still written, without the summary attributes. On the
+CRASH path (`crashed = true`, from the turn loop's `finally`, while an
+exception is in flight and the artifact is still open) each rank writes, for
+a line with an aperture, what IT saw, unfolded and with NO collective -- no
+gather, no all-sum: the ranks may not agree on having thrown, which is why
+the TrackingTask runs its crash flush outside the scope -- and prints
+nothing, the refusal that stopped the run carrying the attribution
+(`_aperture_attributed_refusal`). Until `loss_report` (2026-12-06) a line with
+no aperture was not reconciled at all (unit R, 2026-10-19).
 """
 function _report_strong_strong_losses!(task::StrongStrongTask, beams::Tuple; crashed::Bool)
     art = task.artifact
     for which in 1:2
         record = task.loss_records[which][]
-        record === nothing && continue
         beam = beams[which]
         line = which == 1 ? task.line1 : task.line2
         offset = first(_mp_current_shard(beam.rep))
         if crashed
-            summary = try
+            record === nothing && continue
+            summary = !task.loss_report ? nothing : try
                 loss_summary(beam.rep, record)
             catch
                 nothing
@@ -3359,10 +3403,11 @@ function _report_strong_strong_losses!(task::StrongStrongTask, beams::Tuple; cra
             art === nothing || _ra_write_losses!(art, record, _aperture_s_positions(line), summary,
                                                  offset; folded=false, beam=which, gather=false)
         else
-            summary = _global_loss_summary(loss_summary(beam.rep, record))
+            summary = task.loss_report ? _global_loss_summary(loss_summary(beam.rep, record)) : nothing
             _report_losses(task, beam.rep, summary, art !== nothing; beam=which)
-            art === nothing || _ra_write_losses!(art, record, _aperture_s_positions(line), summary,
-                                                 offset; folded=true, beam=which)
+            (art === nothing || record === nothing) ||
+                _ra_write_losses!(art, record, _aperture_s_positions(line), summary,
+                                  offset; folded=true, beam=which)
         end
     end
     return nothing
@@ -3644,7 +3689,7 @@ function _execute_strong_strong_task!(
     # in the audit; the TrackingTask twin's `:tracking_output` moved the same
     # way, unit F).
     _record_execution!(:strong_strong_output, backend_type(policy),
-                       _ra_task_output_receipt(task.artifact, labels))
+                       _ra_task_output_receipt(task.artifact, labels; loss_report=task.loss_report))
     # Recorded only when a line has a modulated element, so an unmodulated
     # run's ledger is unchanged; the window RESOLVED for this call, not the
     # turns completed (a crash mid-way leaves it, as the ledger row does).

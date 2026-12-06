@@ -1929,7 +1929,10 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     # then this receipt carried `append` and `record_turn_modulation` as
     # requested, before the prepare decided anything; the receipts-and-slots
     # testset derives the option-to-receipt pairs from the schemas).
-    @test propertynames(orc_on) == (:artifact, :channels)
+    # (`loss_report` joined the task's receipt in plan step 4, the
+    # TrackingTask receipt's third field.)
+    @test propertynames(orc_on) == (:artifact, :channels, :loss_report)
+    @test orc_on.loss_report === orc_off.loss_report === true
     @test orc_on.artifact == pss_on && orc_off.artifact == pss_off
     @test orc_on.channels == orc_off.channels == ["ip"]
     @test run_artifact_option_schema().record_turn_modulation.consumer === :run_artifact_output
@@ -1962,8 +1965,9 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
                                   artifact=RunArtifact(pss_on; record_turn_modulation=true))
     report = configuration_report(tss_report, mkb(1, -1.0, EMASS_EV, 10.0e9),
                                   mkb(2, 1.0, PMASS_EV, 275.0e9))
-    @test occursin("recording the turn-modulation series", only(report.output).reason)
-    @test !occursin("recording", only(configuration_report(
+    # (the artifact entry is the first of the pair; `loss_report` the second, plan step 4)
+    @test occursin("recording the turn-modulation series", first(report.output).reason)
+    @test !occursin("recording", first(configuration_report(
         StrongStrongTask((ip, cav(11)), (ip, cav(12)); artifact=pss_off),
         mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)).output).reason)
     # Only ONE beam modulated, either beam (review F4, 2026-10-15; the
@@ -2408,7 +2412,7 @@ Octopus.observe!(o::_MemArtifactThrowAtTurn, ctx::Octopus.TrackingContext, rep) 
         ip = StrongStrongCollision(:ip)
         rs_ss = audited(() -> execute!(StrongStrongTask((ip, drift), (ip, drift); artifact=ass), b1, b2; turns=2))
         @test one(rs_ss, :run_artifact_output).storage === :memory
-        @test one(rs_ss, :strong_strong_output) == (artifact=pss, channels=["ip"])
+        @test one(rs_ss, :strong_strong_output) == (artifact=pss, channels=["ip"], loss_report=true)
         @test !isfile(pss) && !isfile(pss * ".lock")
         lum = read(TaskOutput(ass), :luminosity; name="ip")
         @test lum.turn == [0, 1] && length(lum.value) == 2 && all(isfinite, lum.value)
@@ -2716,7 +2720,7 @@ end
         # AbstractTask tree, the validator's own shape) and every concrete
         # observer (from the tree). Every artifact option names the ONE receipt
         # the prepare records; each task's `artifact` entry names its own output
-        # receipt, `loss_report` rides with the tracking task's; every observer
+        # receipt, `loss_report` rides with each task's own; every observer
         # option of category :output names the observers' receipt; and every
         # consumer an :output option names has a `_record_execution!` site in
         # src/ (the F3 shape -- a declared consumer no receipt records -- fails
@@ -2738,6 +2742,8 @@ end
         @test tracking_task_option_schema().loss_report.consumer === :tracking_output
         @test tracking_task_option_schema().loss_report.default === true
         @test strong_strong_task_option_schema().artifact.consumer === :strong_strong_output
+        @test strong_strong_task_option_schema().loss_report.consumer === :strong_strong_output   # plan step 4
+        @test strong_strong_task_option_schema().loss_report.default === true
         @test all(m.consumer === :observer_output for (_, s) in obs_schemas for m in s if m.category === :output)
         @test observer_option_schema(MomentObserver).moments.consumer === :observer_output
         output_consumers = Set(m.consumer for (_, s) in (art_schema, (Symbol(nameof(T)) => s for (T, s) in task_schemas)...,
@@ -2916,15 +2922,20 @@ end
                               artifact=RunArtifact(pS; append=true, capacity=5, record_turn_modulation=true))
         b1, b2 = mkb(rid + 1, -1.0, EMASS_EV, 10.0e9), mkb(rid + 2, 1.0, PMASS_EV, 275.0e9)
         repS = configuration_report(tS, b1, b2)
-        @test only(repS.output).status === :unresolved && only(repS.output).consumer === :strong_strong_output
-        @test occursin("recording the turn-modulation series", only(repS.output).reason)
+        # The output entry PAIR since plan step 4, the TrackingTask report's shape:
+        # the artifact, then `loss_report`.
+        @test [e.name for e in repS.output] == [:artifact, :loss_report]
+        @test repS.output[1].status === :unresolved && repS.output[1].consumer === :strong_strong_output
+        @test occursin("recording the turn-modulation series", repS.output[1].reason)
+        @test repS.output[2].status === :resolved && repS.output[2].requested === true &&
+              repS.output[2].consumer === :strong_strong_output && occursin("reconciled", repS.output[2].reason)
         rsS = audited(() -> execute!(tS, b1, b2; turns=2))
         @test isempty(Octopus._output_receipt_gaps(rsS, strong_strong_schemas))
         raS = one(rsS, :run_artifact_output)
         @test raS.task === :StrongStrongTask && raS.artifact == pS && raS.execution == 1
         @test raS.append === true && raS.continued === false && raS.capacity == 5
         @test raS.record_turn_modulation === true && raS.recording === false
-        @test one(rsS, :strong_strong_output) == (artifact=pS, channels=["ip"])
+        @test one(rsS, :strong_strong_output) == (artifact=pS, channels=["ip"], loss_report=true)
         @test !HDF5.h5open(f -> haskey(f, "turn_modulation"), pS)
         rsS2 = audited(() -> execute!(tS, b1, b2; turns=1))
         @test one(rsS2, :run_artifact_output).continued === true && one(rsS2, :run_artifact_output).execution == 2

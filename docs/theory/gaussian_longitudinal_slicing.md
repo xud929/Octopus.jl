@@ -626,8 +626,20 @@ at converged slicing ($N_s=601$, EIC parameters):
 
 | direction | $\lvert$hirata $-$ exact$\rvert$ | $\lvert$chromatic $-$ exact$\rvert$ |
 |---|---|---|
-| electron on proton | 2.93e-4 | 2.76e-8 |
-| proton on electron | 3.88e-5 | 1.41e-9 |
+| electron on proton | 2.93e-4 | 2.68e-8 |
+| proton on electron | 3.88e-5 | 1.26e-9 |
+
+(The `chromatic` column was re-run on 2026-12-06 (plan step 4, owner decision
+18): the 2026-10-22 fix batch 3 (unit I) moved the `:chromatic` and `:exact`
+drifts' collision-point `S`, and this column had not been re-measured. Before
+it read 2.76e-8 and 1.41e-9. Re-run with `julia --project=.
+validation/gaussian_slicing_convergence.jl` at its defaults (4000 particles,
+reference `ns = 601`, `virtual_drift = :exact`) on the tree of `c3b1034` plus
+that batch's uncommitted changes, which touch no slicing or drift kernel;
+Julia 1.12.4 on a 128-core Xeon Gold 6430 (shared, load 6 to 14), 1:03 wall
+for each of two runs, whose printed tables are identical. Every other number
+printed in this section reproduced to the digits shown, the `hirata` column
+included: 2.928e-4 and 3.879e-5.)
 
 The default `HirataParaxialDrift` therefore contributes $\sim4\times10^{-5}$ to
 $Q$ on the hadron side no matter how many slices are used, because it drops the

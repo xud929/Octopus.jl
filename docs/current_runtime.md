@@ -545,7 +545,11 @@ a `harmon=` frequency), its apertures are bound to that beam's loss record
 the artifact's `/losses/beam_<i>` groups), and a reference chain that does not
 compose is refused with the TrackingTask's message. A collision that meets the
 particles an aperture killed without `allow_lost_particles` refuses naming the
-aperture, the beam and the remedy.
+aperture, the beam and the remedy. The task's `loss_report` (default `true`,
+the TrackingTask's switch; 2026-12-06) reconciles both beams once per
+`execute!`, aperture or not, and reports per beam (silent when nothing was
+lost, the `unattributed` warning either way); `false` skips that end-of-run
+reduction.
 
 On CUDA, matching non-collision line segments for beam 1 and beam 2 are launched
 on separate CUDA streams and synchronized before the next

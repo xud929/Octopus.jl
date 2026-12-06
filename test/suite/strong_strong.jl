@@ -1140,6 +1140,111 @@ end
     end
     set_global_rng!(seed=0x5eed, method=:philox)
 end
+@testset "StrongStrongTask loss_report reaches its consumer: every beam reconciled, or none" begin
+    # Plan step 4 (owner decision 18; the 2026-10-19 fix batch's unit R left
+    # it to the owner): `loss_report` is the TrackingTask's switch applied per
+    # beam. On (the default) every execute! reconciles BOTH beams, aperture or
+    # not -- an aperture-free line is exactly where a particle goes non-finite
+    # with nothing to blame -- and reports: silent when nothing was lost,
+    # stdout per beam without an artifact, the unattributed warning either
+    # way. Off skips the reduction and with it the detection. Before the
+    # option, an aperture-free strong-strong run that lost a particle under
+    # allow_lost_particles printed NOTHING (this testset's first block was red
+    # on that tree: no "beam 1: loss summary", no warning, and no
+    # `loss_report` field on the receipt).
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    function capture_stdout(f)   # drained on a task: a full pipe cannot deadlock the capture
+        original = stdout
+        rd, wr = redirect_stdout()
+        reader = @async read(rd, String)
+        try
+            f()
+        finally
+            redirect_stdout(original)
+            close(wr)
+        end
+        return fetch(reader)
+    end
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 2_000_000)
+    mk8(id) = Beam(8, cpu, Float64; charge=1.0, mc2=PMASS_EV, E0=275.0e9,
+                   npart=1.0e11, rng_id=id, beta=(0.8, 0.072, 6.0e-2 / 6.6e-4),
+                   alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0)
+    dead!(b) = (b.rep.x[3] = NaN; b)        # gone non-finite with nothing collimating
+    ip = StrongStrongCollision(:ip)
+    line = (DriftSpec(L=1.0), ip)
+    output_receipt(audit) = only(r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_output)
+    function run(task, b1, b2)
+        audit = ExecutionAudit()
+        logs = Any[]
+        out = capture_stdout() do
+            collected, _ = Test.collect_test_logs(; min_level=Base.CoreLogging.Warn) do
+                allow_lost_particles() do
+                    with_execution_audit(audit) do
+                        execute!(task, b1, b2; turns=1)
+                    end
+                end
+            end
+            append!(logs, collected)
+        end
+        return out, [string(l.message) for l in logs], output_receipt(audit)
+    end
+    # (1) The default, aperture-free lines, one particle of beam 1 lost:
+    # reconciled, printed for beam 1 only, warned as unattributed; the
+    # receipt carries the switch.
+    task = StrongStrongTask(line, line; policy=cpu)
+    @test task.loss_report === true === strong_strong_task_option_schema().loss_report.default
+    out, warned, receipt = run(task, dead!(mk8(rid + 1)), mk8(rid + 2))
+    @test occursin("beam 1: loss summary: 1 of 8 particles lost (7 live)", out)
+    @test occursin("(unattributed)", out) && !occursin("beam 2", out)
+    @test count(m -> occursin("beam 1: particles were lost with no aperture responsible", m), warned) == 1
+    @test receipt.loss_report === true
+    @test loss_record(task, 1) === nothing && loss_record(task, 2) === nothing   # no aperture: no record
+    # (2) Off: the same run reconciles nothing, prints nothing, warns nothing.
+    task_off = StrongStrongTask(line, line; policy=cpu, loss_report=false)
+    out_off, warned_off, receipt_off = run(task_off, dead!(mk8(rid + 1)), mk8(rid + 2))
+    @test isempty(out_off) && isempty(warned_off)
+    @test receipt_off.loss_report === false
+    # (3) On, nothing lost: silent (the "usable in a test suite" rule).
+    out_clean, warned_clean, _ = run(StrongStrongTask(line, line; policy=cpu), mk8(rid + 1), mk8(rid + 2))
+    @test isempty(out_clean) && isempty(warned_clean)
+    # (4) An aperture and an artifact: the rows of /losses/beam_1 are written
+    # either way; the summary attributes only with the switch on (the
+    # TrackingTask's "detection off, records still written").
+    ap = ApertureSpec(x_limit=2.0e-3, name="COLL_LR")
+    outside!(b) = (b.rep.x[1] = 5.0e-3; b)
+    for flag in (true, false)
+        path = tempname() * ".h5"
+        t = StrongStrongTask((ap, ip), line; policy=cpu, artifact=path, loss_report=flag)
+        o, w, r = run(t, outside!(mk8(rid + 1)), mk8(rid + 2))
+        @test isempty(o) && isempty(w)               # console-quiet with an artifact; all attributed
+        @test r.loss_report === flag
+        l = read(TaskOutput(path), :losses)
+        @test propertynames(l) == (:beam_1,) && l.beam_1.aperture_counts == [1] && l.beam_1.particle_id == [1]
+        if flag
+            @test l.beam_1.summary == (particles=8, live=7, dead=1, logged=1, folded=true, unattributed=0)
+        else
+            @test l.beam_1.summary === nothing        # detection off, records still written
+        end
+        rm(path; force=true)
+    end
+    # (5) The report states it, beside the artifact entry; a value that is
+    # not a Bool is refused by name, before anything is built.
+    rep = configuration_report(task_off, mk8(rid + 1), mk8(rid + 2))
+    @test [e.name for e in rep.output] == [:artifact, :loss_report]
+    @test rep.output[2].requested === false && rep.output[2].consumer === :strong_strong_output &&
+          occursin("skipped", rep.output[2].reason)
+    err = try
+        StrongStrongTask(line, line; loss_report=:yes)
+        nothing
+    catch e
+        e
+    end
+    @test err isa ArgumentError && occursin("StrongStrongTask: loss_report must be true or false", err.msg) &&
+          occursin(":yes", err.msg)
+    # the twin keyword of the TrackingTask, the same refusal (Julia 1.12's
+    # `::Bool` keyword said only "non-boolean (Symbol) used in boolean context")
+    @test_throws "TrackingTask: loss_report must be true or false" TrackingTask((); loss_report=1)
+end
 @testset "The strong-strong physics line and observer tuples are cached per compilation and cost nothing per execute!" begin
     # 2026-10-17, fix J of the crab-cavity noise audit's second fix batch (fix
     # group F's open point; todo row "`_strong_strong_physics_line` still
@@ -1588,6 +1693,125 @@ end
             owned, flag = owner(solver, red_bad, d, ws)
             @test owned === nothing && flag == 1
         end
+    end
+end
+@testset "A finite extent whose Green table its type cannot represent is refused by name" begin
+    # Plan step 4 (owner decision 18; fix batch 3 unit E's priced item): the
+    # F-11 fixture's `:extrema` extents were FINITE (+-1.5e20 in Float32) but
+    # the Float32 Green table they sized came out all-NaN -- separations
+    # squared past floatmax(Float32) -- and the slice-aligned owner built it
+    # silently (unit E's red log line 153: `ComplexF32[NaN32 ...]`); on CUDA
+    # the NaN kicks surfaced one pair later as "non-finite particle
+    # coordinate(s) ... in the beam1 particles", blaming the beam. Every
+    # route's mesh comes from `_pic_interaction_grids`, which now refuses such
+    # an extent by name before any table is built; the slice-aligned verdict
+    # takes the same judgement for both directions, so every rank agrees and
+    # the agreed throw carries the reason.
+    T = Float32
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    pic = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
+                           green_cache=:slice_pair, slicing=slc)
+    gpic = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
+                                    green_cache=:slice_pair, slicing=slc)
+    far = (T(-1.5e20), T(1.5e20), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5))
+    # (1) the mesh sizing every route calls: refused by name, for every
+    # non-lattice kernel and with or without the slice-pair cache's growth
+    for solver in (pic, PICPoissonSolver(grid=(16, 16), green_type=:standard, slicing=slc),
+                   PICPoissonSolver(grid=(16, 16), green_cache=:none, slicing=slc))
+        err = try
+            Octopus._pic_interaction_grids(solver, far...)
+            nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError
+        @test err isa ArgumentError && occursin("cannot be represented in Float32", err.msg) &&
+              occursin("x=3.0e20", err.msg) && occursin("Float64", err.msg)
+    end
+    # The remedy as written: the same extents in Float64 size a mesh whose
+    # table is finite, cell for cell, through the builder the routes use.
+    far64 = Float64.(far)
+    sg, fg = Octopus._pic_interaction_grids(pic, far64...)
+    nx, ny = pic.grid
+    table = Octopus._pic_green(pic.green_type, fg.x0, fg.y0, sg.x0, sg.y0,
+                               sg.width / (nx - 1), sg.height / (ny - 1), nx, ny)
+    @test all(isfinite, table)
+    # and the predicate agrees with the table it judges: the Float32 table of
+    # the Float32 mesh (built through the unchecked sizing) is non-finite
+    sg32, fg32 = Octopus._pic_interaction_grids_unchecked(pic, far...)
+    @test !Octopus._pic_green_representable(pic, T, sg32, fg32)
+    table32 = Octopus._pic_green(pic.green_type, fg32.x0, fg32.y0, sg32.x0, sg32.y0,
+                                 sg32.width / (nx - 1), sg32.height / (ny - 1), nx, ny)
+    @test !all(isfinite, table32)
+    # `:lattice` reads only the aspect ratio: Float32 extents this far out on
+    # both axes (a round mesh) are representable there and accepted
+    lat = PICPoissonSolver(grid=(16, 16), green_type=:lattice, green_cache=:none, slicing=slc)
+    farxy = (T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20))
+    @test_throws ArgumentError Octopus._pic_interaction_grids(pic, farxy...)
+    sgl, fgl = Octopus._pic_interaction_grids(lat, farxy...)
+    @test all(isfinite, Octopus._pic_green(:lattice, fgl.x0, fgl.y0, sgl.x0, sgl.y0,
+                                           sgl.width / (nx - 1), sgl.height / (ny - 1), nx, ny))
+    # (2) the slice-aligned owners, the F-11 fixture under `:extrema` (PIC's
+    # default; Gaussian-PIC forces it): direction 2's extents are finite and
+    # its Float32 table is not, so the joint verdict is bad and BOTH owners
+    # decline with the members' flag (was: direction 2's owner built an
+    # all-NaN table, flag clear)
+    set_global_rng!(seed=4242, method=:philox)
+    rng = Random.Xoshiro(20261206)
+    mk(n, px) = (x=T.(1.0e-5 .* randn(rng, n)), px=T.(px), y=T.(1.0e-5 .* randn(rng, n)),
+                 py=T.(1.0e-6 .* randn(rng, n)), z=zeros(T, n), pz=zeros(T, n))
+    part1 = mk(50, 1.0e-6 .* randn(rng, 50))
+    part2 = mk(2, [1.0e22, -1.0e22])
+    param1 = (weight=T(0.5), lb=T(-1.0e-2), center=T(0.0), rb=T(1.0e-2))
+    param2 = (weight=T(0.5), lb=T(1.0e-2), center=T(2.0e-2), rb=T(3.0e-2))
+    record(solver, part, own, other) =
+        Octopus._pic_sliced_record(zeros(T, Octopus._sliced_record_len(solver)), solver, part, own, other, nothing)
+    reduce2(solver, r1, r2) =
+        Octopus._pic_sliced_reduce(zeros(T, Octopus._sliced_reduced_len(solver)), solver, [r1], [r2])
+    ws = Octopus._pic_cpu_workspace(T, 16, 16)
+    for solver in (pic, gpic)
+        red = reduce2(solver, record(solver, part1, param1, param2), record(solver, part2, param2, param1))
+        base = Octopus._sliced_pic(solver)
+        @test red[61] == 0                                                   # the folded flag is clear
+        ext2 = Octopus._pic_sliced_extents(base, T, red, 2, param2, param1)
+        @test ext2 !== nothing && all(isfinite, ext2) && ext2[2] > 1.0f20  # finite, and far
+        for d in 1:2
+            g = zeros(T, Octopus._sliced_grids_len(solver))
+            owned = Octopus._sliced_owner_grids!(g, solver, T, red, d, param1, param2, ws, nothing, (1, 1, d))
+            @test owned === nothing                                          # was: direction 2 built a NaN table
+            @test g[1] == 1
+        end
+        notes = String[]
+        Base.ScopedValues.with(Octopus._PIC_SLICED_REFUSAL_NOTES => notes) do
+            @test Octopus._pic_sliced_pair_bad(base, T, red, param1, param2)
+        end
+        @test length(notes) == 1 && occursin("direction 2", only(notes)) &&
+              occursin("cannot be represented in Float32", only(notes))
+    end
+    # (3) the CUDA routes size their meshes through the same function: the
+    # collide refuses by name (was: NaN kicks, then a non-finite-coordinate
+    # refusal one pair later naming the beam)
+    if CUDA_TESTS_ACTIVE
+        set_global_rng!(seed=7, method=:philox)
+        for solver in (PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
+                                        grid=(16, 16), slicing=slc), pic, gpic)
+            b1 = Beam(256, Octopus.CPUThreadsBackend, T; rng_id=1, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+            b2 = Beam(192, Octopus.CPUThreadsBackend, T; rng_id=2, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+            b2.rep.x[1] = T(1.5e20); b2.rep.x[2] = T(-1.5e20)
+            g1 = Octopus._strong_strong_contract_beam(b1, Octopus.CUDABackend)
+            g2 = Octopus._strong_strong_contract_beam(b2, Octopus.CUDABackend)
+            err = try
+                collide!(solver, g1, g2, Octopus.CUDABackend)
+                nothing
+            catch e
+                e
+            end
+            @test err isa ArgumentError && occursin("cannot be represented in Float32", err.msg)
+        end
+    else
+        @test_skip "CUDA device not available"
     end
 end
 @testset "Gaussian-PIC profile buffers fit every legal grid" begin
@@ -3734,6 +3958,75 @@ end
     @test !occursin("every rank involved in the pair", note)
     @test !occursin("each PLANE of the pair", note)
     @test occursin("one per DIRECTION", note)
+end
+@testset "The luminosity overlap-mesh arithmetic lives in one function per solver family" begin
+    # Plan step 4 (owner decision 18): the spectral family carried six hand
+    # copies of the luminosity overlap-mesh arithmetic (`nx - 1.1`, the
+    # 0.1-cell widening, the 0.05-cell shift) in `spectral.jl`,
+    # `spectral_cuda.jl` and `spectral_sliced.jl` -- the F-14 class PIC's
+    # `_pic_luminosity_mesh` closed for the PIC family (2026-10-18 audit, fix
+    # batch 3 unit E). They now call `_spectral_luminosity_mesh`. The scan is
+    # the PARSER's, over every file under src/: the innermost function
+    # enclosing each `<expr> - 1.1` (the rule's signature subtraction), so a
+    # copy pasted anywhere, in any spelling of the grid variable, names the
+    # top-level function that carries it (a local closure is charged to the
+    # function defining it). Each mesh function holds two (tx and ty).
+    root = pkgdir(Octopus)
+    sites = Dict{String,Int}()
+    callers = Set{String}()
+    function fname_of(sig)
+        while sig isa Expr && sig.head in (:where, :(::))
+            sig = sig.args[1]
+        end
+        return sig isa Expr && sig.head === :call ? string(sig.args[1]) : nothing
+    end
+    function walk(ex, fname)
+        ex isa Expr || return nothing
+        if ex.head === :function || (ex.head === :(=) && ex.args[1] isa Expr &&
+                                     ex.args[1].head in (:call, :where))
+            inner = fname_of(ex.args[1])
+            (inner !== nothing && startswith(fname, "<top level")) && (fname = inner)
+            for a in ex.args[2:end]          # the body; the signature is no call site
+                walk(a, fname)
+            end
+            return nothing
+        end
+        if ex.head === :call && length(ex.args) == 3 && ex.args[1] === :- &&
+           ex.args[3] isa Float64 && ex.args[3] == 1.1
+            sites[fname] = get(sites, fname, 0) + 1
+        end
+        if ex.head === :call && ex.args[1] === :_spectral_luminosity_mesh
+            push!(callers, fname)
+        end
+        for a in ex.args
+            walk(a, fname)
+        end
+        return nothing
+    end
+    files = String[]
+    for (dir, _, fs) in walkdir(joinpath(root, "src")), f in fs
+        endswith(f, ".jl") && push!(files, joinpath(dir, f))
+    end
+    @test length(files) > 50
+    for path in files
+        parsed = Meta.parseall(read(path, String); filename=path)
+        @test !any(a -> a isa Expr && a.head in (:error, :incomplete), parsed.args)
+        walk(parsed, "<top level of $(relpath(path, root))>")
+    end
+    @test sites == Dict("_pic_luminosity_mesh" => 2, "_spectral_luminosity_mesh" => 2)
+    # every spectral luminosity route reads the one function: the CPU pair and
+    # slice-pair box, the two CUDA pairs (defined where the CUDA extension
+    # loads, parsed here either way) and the slice-aligned coordinators of both
+    # loops
+    @test callers == Set(["_spectral_luminosity_pair", "_spectral_lum_box",
+                          "_cuda_spectral_luminosity_pair", "_cuda_spectral_luminosity_idx_snap!",
+                          "_spectral_collide_sliced!", "_spectral_collide_dataflow!"])
+    # the function is the arithmetic the copies evaluated, in their order
+    T = Float64
+    m = Octopus._spectral_luminosity_mesh(T, -1.0e-4, -2.0e-5, 3.0e-4, 5.0e-5, 64, 32)
+    tx = 3.0e-4 / T(64 - 1.1); ty = 5.0e-5 / T(32 - 1.1)
+    @test m == (xmin=-1.0e-4 - T(0.05) * tx, ymin=-2.0e-5 - T(0.05) * ty,
+                hx=(3.0e-4 + T(0.1) * tx) / 63, hy=(5.0e-5 + T(0.1) * ty) / 31)
 end
 @testset "Spectral field absolute normalization is derived, not fitted" begin
     # The spectral field scale must be the DERIVED constant (-2pi for :grid, +4pi

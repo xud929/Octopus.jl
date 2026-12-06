@@ -342,7 +342,7 @@ function TrackingTask(elements;
                       contracts::Vector{DataType}=_collect_contracts(elements),
                       analyses::Vector{DataType}=_collect_analyses(elements),
                       loss_log=nothing,      # retired 2026-08-18; throws below
-                      loss_report::Bool=true,
+                      loss_report=true,      # a Bool, refused by name otherwise (below)
                       luminosity=nothing,    # retired 2026-08-18; throws below
                       artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
                       record_turn_times::Bool=false,
@@ -351,6 +351,7 @@ function TrackingTask(elements;
     # The compatibility aliases of `hooks` (owner decision 6, 2026-12-05): refused by name, with the
     # call's own hooks written into the remedy, before any other check, warning or object.
     (actions === nothing && observers === nothing) || throw(_removed_hook_keywords_refusal(actions, observers, hooks))
+    loss_report = _validated_loss_report("TrackingTask", loss_report)
     luminosity === nothing || throw(ArgumentError(
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
@@ -416,6 +417,24 @@ function _removed_hook_keywords_refusal(actions, observers, hooks=())
         "$(length(given) == 1 ? "a compatibility alias" : "compatibility aliases") of `hooks`, " *
         "$(length(given) == 1 ? "was" : "were") $(_REMOVED_IN_API_CLEANUP): " *
         "give every task-level action and observer through `hooks`, `TrackingTask(elements; hooks = $(hooks))`")
+end
+
+"""
+    _validated_loss_report(owner, value) -> Bool
+
+The `loss_report` keyword of both task kinds (`TrackingTask`,
+`StrongStrongTask`), refused by name unless it is a `Bool`, before the
+constructor builds or warns anything. A `::Bool` keyword annotation is not a
+refusal by name: Julia 1.12 reports `loss_report = :yes` as "TypeError:
+non-boolean (Symbol) used in boolean context", which names neither the keyword
+nor the remedy (measured 2026-12-06, plan step 4).
+"""
+function _validated_loss_report(owner::AbstractString, value)
+    value isa Bool && return value
+    throw(ArgumentError(
+        "$(owner): loss_report must be true or false; got $(repr(value)) of type " *
+        "$(typeof(value)). loss_report=true (the default) reconciles and reports the loss " *
+        "accounting once per execute!; loss_report=false skips that reduction."))
 end
 
 """

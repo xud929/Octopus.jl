@@ -1229,9 +1229,6 @@ end
 @inline _moment_live(::Nothing, i) = true
 @inline _moment_live(flags::Vector{Bool}, i) = @inbounds flags[i]
 
-_moment_denominator(::Nothing, n::Integer) = Int(n)
-_moment_denominator(flags::Vector{Bool}, n::Integer) = count(flags)
-
 # Elementwise tuple add as a separate function, shared by the CPU sweep and
 # the CUDA kernel: `map` on tuples of 32+ elements takes Base's generic
 # `Any32` path, which allocates and is invalid GPU IR -- exactly at the chunk

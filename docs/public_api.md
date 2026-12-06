@@ -556,7 +556,7 @@ fresh), `capacity`, `record_turn_modulation` beside `recording` (recorders
 built: the switch on and a modulated element in the line) and `execution`
 (the ledger row); the task records its own output receipt beside it --
 `:tracking_output` (`artifact`, `channels`, `loss_report`) or
-`:strong_strong_output` (`artifact`, `channels`) -- after the artifact is
+`:strong_strong_output` (`artifact`, `channels`, `loss_report`) -- after the artifact is
 prepared, so a refused prepare leaves none; the `TrackingTask` records its
 receipt after every refusal that can stop the run before its first turn (the
 observers' prepare, the fused-route refusal), beside its two per-run
@@ -575,8 +575,9 @@ current (window-end) reference and its construction reference, each as
 Symbol and each reference a `(charge, mc2, key, value)` tuple or `nothing`)
 is recorded only when the reference can move (a ramp or an accelerating
 line), so fixed-reference runs record what they recorded before.
-`tracking_task_option_schema()`
-describes `artifact` and `loss_report`; `configuration_report(task, rep)`
+`tracking_task_option_schema()` and `strong_strong_task_option_schema()`
+each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
+(`configuration_report(task, beam1, beam2)` for a strong-strong task)
 carries an `output` entry pair whose artifact entry is `:unresolved` while
 `append` or `record_turn_modulation` is requested (both are decided at
 prepare) and names the receipt field that carries the answer. The probes'
@@ -1448,7 +1449,22 @@ one per beam (`loss_record(task, 1)`, `loss_record(task, 2)`;
 `loss_summary(beam, task)` reconciles the beam it is handed, identified by its
 storage, or `loss_summary(beam, task, which)`), and writes each beam's
 accounting into its artifact's `/losses/beam_<i>` group
-(`read(TaskOutput(path), :losses).beam_1`).
+(`read(TaskOutput(path), :losses).beam_1`). Both task kinds take
+`loss_report` (default `true`): once per `execute!` the loss accounting is
+reconciled (one `O(N)` non-finite reduction per beam, not per turn) and
+reported -- silent when nothing was lost; console-quiet with an artifact
+attached, the summary then in `/losses` (`/losses/beam_<i>`) for a line with an
+aperture; a short summary on `stdout` otherwise, per aperture (a strong-strong
+task's lines labelled `beam <i>:`); and a warning whenever particles went
+non-finite with no aperture responsible (`unattributed != 0`). A strong-strong
+task reconciles BOTH beams, aperture or not, as the `TrackingTask` reconciles
+its line (since 2026-12-06; before, only a beam whose line carried an aperture
+was reconciled, so an aperture-free run that lost particles under
+`allow_lost_particles` printed nothing). `loss_report = false` skips the
+reduction and with it the detection (no warning, no summary; the per-particle
+loss rows are still written); a value that is not a `Bool` is refused by name.
+The task's output receipt (`:tracking_output`, `:strong_strong_output`) carries
+the switch.
 
 ```julia
 ?ApertureSpec

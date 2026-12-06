@@ -870,10 +870,8 @@ if _HAS_CUDA
             ymax = max(maximum(d1y, idx1), maximum(v2dy))
             width, height = _spectral_luminosity_extents(
                 solver, xmax - xmin, ymax - ymin, T)
-            tx = width / T(nx - 1.1); ty = height / T(ny - 1.1)
-            width += T(0.1) * tx; height += T(0.1) * ty
-            xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
-            hx = width / (nx - 1); hy = height / (ny - 1)
+            mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny)
+            xmin = mesh.xmin; ymin = mesh.ymin; hx = mesh.hx; hy = mesh.hy
             CUDA.fill!(ws.qlum1, 0); CUDA.fill!(ws.qlum2, 0)
             threads = 256
             CUDA.@cuda threads=threads blocks=cld(length(idx1), threads) _cuda_spectral_deposit_idx_kernel!(
@@ -1095,10 +1093,8 @@ if _HAS_CUDA
             ymin = min(minimum(y1), minimum(y2)); ymax = max(maximum(y1), maximum(y2))
             width, height = _spectral_luminosity_extents(
                 solver, xmax - xmin, ymax - ymin, T)
-            tx = width / T(nx - 1.1); ty = height / T(ny - 1.1)
-            width += T(0.1) * tx; height += T(0.1) * ty
-            xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
-            hx = width / (nx - 1); hy = height / (ny - 1)
+            mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny)
+            xmin = mesh.xmin; ymin = mesh.ymin; hx = mesh.hx; hy = mesh.hy
             q1, q2 = _cuda_spectral_lum_grids!(ws, T, Int(nx), Int(ny))
             threads = 256
             CUDA.@cuda threads=threads blocks=cld(length(x1), threads) _cuda_spectral_deposit_kernel!(

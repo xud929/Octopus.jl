@@ -518,12 +518,10 @@ function _spectral_collide_sliced!(sb1::_PICSlicedBeam{T}, sb2::_PICSlicedBeam{T
                     end
                     width, height, ok = _spectral_luminosity_extents_ok(
                         solver, xmax - xmin, ymax - ymin, T)
-                    tx = width / T(lnx - 1.1); ty = height / T(lny - 1.1)
-                    width += T(0.1) * tx; height += T(0.1) * ty
-                    xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
+                    mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, lnx, lny)
                     mv = _spectral_record!(sc, 5)
-                    mv[1] = xmin; mv[2] = ymin
-                    mv[3] = width / (lnx - 1); mv[4] = height / (lny - 1)
+                    mv[1] = mesh.xmin; mv[2] = mesh.ymin
+                    mv[3] = mesh.hx; mv[4] = mesh.hy
                     # The verdict travels WITH the mesh: only the coordinator can
                     # see the folded extents, so a throw it took alone would leave
                     # its peers in the next receive (the 4c rule for a refusal).
@@ -1168,12 +1166,10 @@ function _spectral_collide_dataflow!(sb1::_PICSlicedBeam{T}, sb2::_PICSlicedBeam
                     end
                     width, height, ok = _spectral_luminosity_extents_ok(
                         solver, xmax - xmin, ymax - ymin, T)
-                    tx = width / T(lnx - 1.1); ty = height / T(lny - 1.1)
-                    width += T(0.1) * tx; height += T(0.1) * ty
-                    xmin -= T(0.05) * tx; ymin -= T(0.05) * ty
+                    mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, lnx, lny)
                     mv = _spectral_df_take_rec!(pr, pool, 5)
-                    mv[1] = xmin; mv[2] = ymin
-                    mv[3] = width / (lnx - 1); mv[4] = height / (lny - 1)
+                    mv[1] = mesh.xmin; mv[2] = mesh.ymin
+                    mv[3] = mesh.hx; mv[4] = mesh.hy
                     mv[5] = ok ? one(T) : zero(T)
                     for r in members
                         push!(pr.sends, _mp_isend(mv, r,
