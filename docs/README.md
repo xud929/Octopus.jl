@@ -944,6 +944,15 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the refused claim on another kind's constructor type, `:thin_strong_beam` kept
   as the Gaussian strong beam's stored kernel only, and the strong-strong
   example's distinct stream ids with its old and new fingerprints.
+- [`green_cache_2026_12_06.md`](history/green_cache_2026_12_06.md) —
+  plan step 5: `green_cache` a true/false switch keyed by the interaction
+  grid, its knobs renamed and the old spellings refused through one table of
+  removed option spellings on every route (constructors, contracts, the MPI
+  child, the snapshot reader), growth 0 as exact reuse, the `:node` route's
+  cross-turn cache on the CPU, MPI and CUDA routes with its speed-ups, the
+  wavefront Green switch measured and removed, the Green code from one
+  source, the independent review and its fixes, the contaminated diagnostic,
+  the gate, the owner's open questions.
 - [`hygiene_batch_2026_12_06.md`](history/hygiene_batch_2026_12_06.md) —
   plan step 4, the hygiene batch and the Twiss tolerances: the audit
   leftovers' fixes and derived lists (the CUDA routes, the launch rule, the

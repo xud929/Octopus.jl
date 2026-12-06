@@ -3620,6 +3620,78 @@ half).
 (`_validated_loss_report` serves both task kinds now); the other `::Bool` public keywords share the
 gap (a `todo.md` row).
 
+## An agent worktree starts at the remote's main, not at the commit the brief names
+
+Plan step 5 (2026-12-06) landed its stage A as a local commit (`552e3a0`) and then started two units in
+agent worktrees whose briefs said "your base is 552e3a0". Both worktrees were created at `a637957`,
+`origin/main`: the tooling branches from the remote's default branch, not from the coordinator's local
+HEAD. Unit N1 applied stage A to its working tree as a diff; unit N2 fast-forwarded its own branch; both
+said so, and the coordinator integrated each as its diff over `552e3a0`. **How to apply:** a brief that
+names an unpushed base also says how to reach it (`git diff a637957 <base> | git apply`, or the patch
+file), every unit checks `git rev-parse HEAD` first, and the coordinator integrates `git diff <base>`,
+never `git diff HEAD`.
+
+## A recompile anywhere during a suite run can delete the image its workers mapped
+
+Julia keeps a bounded number of package images per package in the depot and deletes the oldest when it
+writes a new one. During plan step 5's keep-going diagnostic the coordinator ran extracted testsets on
+the edited tree beside it; each run recompiled Octopus into the same depot slot set, and eight suite
+files went red at "The run left every package image this process mapped in place" (the 2026-11-28
+signal-11 mechanism, caught this time by the check written after it). The diagnostic was stopped and
+recorded as contaminated. A unit's worktree, a `/tmp` copy of the tree and a reviewer's probe compile
+into the same slots. **How to apply:** while a suite or gate runs, no Julia process anywhere on the
+machine loads an Octopus whose source differs from the one the suite compiled: edits wait, probes wait,
+units and reviewers are told. A stopped coordinator also leaves its workers running (their parent watch
+covers only the load, plan step 4's question 10): kill them by PID, since `pkill -f` on the run
+directory's name matches the shell that runs it.
+
+## A memoization claim measured on one call is not a claim across calls
+
+The 2026-08-04 audit measured the Green cache "exactly 0.0 at growth 0" against no cache, and the option
+text carried that as "growth 0 is exact". It was measured on one collide, where no cache key is looked
+up twice; across turns a growth-0 entry was reused for any later request it covered, so a narrowing slice
+took the previous turn's wider mesh (plan step 5: three reds, 47 reuses of a non-identical mesh, once a
+test ran six turns with breathing extents). **How to apply:** a cache's "equal to the uncached result" is
+measured over several calls whose inputs move the way production inputs do, and the rule that makes it
+true (here: reuse only the identical mesh) is written where the reuse is decided.
+
+## A growth cache turned on by default moves pins far from the cache
+
+Giving `:node` the cross-turn Green cache at the default growth changed pins that never mention the
+cache: two MPI node arms asserting dropped charge (`drops > 0`, "warns once") and the dropped-charge
+reader's node arm read zero, because a cache miss builds the GROWN mesh even on a single bare collide and
+the grown mesh covers the escapees the plain one dropped. **How to apply:** before a cache with a growth
+factor becomes the default on a route, grep the suite for that route's coverage-dependent pins (drops,
+warnings, extents) and keep each pin's coverage by pinning its arm to the exact setting (growth 0 or the
+cache off), not by deleting it.
+
+## A refusal of a retired name is a read of it
+
+Stage A made the strong-strong harness refuse the four retired `OCTOPUS_*_SLICE_PAIR_GREEN_*` variables
+by name. The harness, and the EIC benchmark beside it, check that their header names exactly the
+variables their body reads as string literals; the refusal's `haskey(ENV, "...")` is such a read, so both
+scripts died at load ("header drift") and four suite testsets that run them went red in the diagnostic
+(no targeted check had run them). **How to apply:** a refusal added to a script with a header-drift check
+names the refused names in the header ("read only to be refused"), and a renamed harness variable is
+checked by loading the harness, not only by grepping it.
+
+## An extracted MPI block without its launcher is a pass that launched nothing
+
+Unit N1's first "red" for the MPI node cache was a run of the launcher testset through the extracted
+runner: `10 pass, 1 broken` in one second. `MPICH_jll`, imported by `test/runtests.jl`, is not in the
+extracted runner's `Main`, so the testset took its `@test_broken` branch and launched no rank. **How to
+apply:** an MPI block runs extracted only with a prelude that loads `MPI`, binds `MPICH_jll` and imports
+`Logging`, and the run is read by its launch lines ("MPI seam launch at N ranks: exited 0"); a "Broken"
+count there means NOT RUN.
+
+## A tripwire that pins a block's line count makes a comment edit red
+
+"CUDA and CPU PIC cache keys cannot drift apart" pins the CUDA workspace-key block to exactly 30 source
+lines (its guard against capturing too much); unit N2's one-line comment correction inside the block
+turned it red. **How to apply:** before editing a comment inside a block a suite test parses, grep
+`test/` for the block's marker (here `:cuda_pic_workspace,`), the rule for docstring pins extended to
+pinned source blocks.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

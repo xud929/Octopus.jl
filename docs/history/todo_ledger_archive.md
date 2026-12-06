@@ -3620,3 +3620,19 @@ The CI run since the last table (read from the public Actions API on 2026-12-06)
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 514 | 47675439835 | `a637957` | plan step 4, the hygiene batch, and the plan step 5 handoff | 2026-12-06T16:50:10Z | 2026-12-06T17:28:06Z | 37 min 56 s | success |
+
+### A row closed by plan step 5, `green_cache` — closed 2026-12-06
+
+Plan step 5 of the owner's decisions of 2026-12-04/05, carried out under the handoff the owner
+approved on 2026-12-06 ([record](green_cache_2026_12_06.md)). `green_cache` is `true` or `false`, one
+entry per mesh the `interaction_grid` defines; `green_cache_min_ratio` and `green_cache_growth`
+replace the `slice_pair_green_*` knobs, the old spellings refused by name through one table on every
+route; growth 0 is exact reuse, the uncached result bit for bit across turns on the CPU; the `:node`
+route's cross-turn cache on the CPU, MPI and both CUDA node routes, decided at collide start (CPU
+4.60 -> 1.54 s per collide at 150k/15/128; CUDA -11..-25 % per turn at 500k/15/128; node results move
+3.2e-3 relative at the default growth, declared). With it the leftovers row's item (c), the wavefront
+Green switch, measured and removed, and (d)'s `green_code` from one source. The row as it stood:
+
+| item | state | notes |
+|---|---|---|
+| `green_cache` as a switch keyed by the interaction grid, and the `:node` route's cross-turn cache | **open (2026-12-05, owner decision 19; plan step 5)** | `green_cache` takes `:slice_pair` or `:none` today, a granularity word only the default `interaction_grid` matches; the `:node` route builds a fresh mesh cache every collision (`pic_cpu.jl`) and on CUDA never writes the cache. Decided: `green_cache = true` (default) or `false`, one entry per mesh the `interaction_grid` defines; `green_cache_growth` and `green_cache_min_ratio` replace the `slice_pair_green_*` knobs (old spellings refused); the `:node` cross-turn cache on the CPU, CUDA sequential and wavefront and MPI routes, still decided at turn start; node-mode results change at the cache's growth (1.96e-3 relative at 0.25, exactly 0 at growth 0), declared; a test that growth 0 reproduces the uncached result bit for bit; the node speed-up measured. With the leftovers row's (c), `_cuda_pic_wavefront_green_fft_enabled` measured (fused against per pair, no cache, the same tree twice first) and removed, and (d)'s PIC `green_code` hand encoding at the two CUDA launch sites and two kernels from one source (the owner's placement, 2026-12-06). Gate: full, CUDA active. |
