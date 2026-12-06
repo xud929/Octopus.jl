@@ -1137,6 +1137,10 @@ end
         totals = Dict(f => length(u) for (f, u) in units)
         @test pw_exactly_once(expected, rj[1:3]; lane_full=true, totals=totals) ==
               ["not run: crash.jl unit 2 \"crash two\"", "not run: fail.jl unit 3 \"fail three\""]
+        # A unit with no literal title (a block, an interpolated testset) is named by its kind
+        # (CI run 515's join printed `core.jl unit 22 ""`).
+        @test pw_exactly_once([(file="b.jl", k=2, kind="block", title="")], PWResult[]; lane_full=true) ==
+              ["not run: b.jl unit 2 (a block with no literal title)"]
         # Silence, the wall limit, a missing report, a leftover child: shell workers
         # start at once, so a short limit cannot catch a slow start.
         shell_item(name, script) = PWItem(name, Cmd(`sh -c $(script)`; dir=dir), joinpath(dir, name))
@@ -1195,13 +1199,37 @@ end
         # reports that it was not asked). And in test/runtests.jl the watch comes
         # before every top-level `using`, the housekeeping after them (the stage 2
         # record, section 6: a worker stopped by hand ran its whole load first).
+        # The load's signal is SIGKILL: under SIGTERM a loading worker outlived its
+        # dead parent by more than 30 s on CI run 515 (Julia's first SIGTERM is a
+        # graceful exit its signal listener says can stall); the exit hook that
+        # never returns stands in for that stall, so a SIGTERM watch is red here.
         if Sys.islinux()
+            # what a worker that outlived its wait was doing, for the log of a red run
+            function still_there(pid, log)
+                io = IOBuffer()
+                println(io, "process $(pid) outlived its wait; from /proc:")
+                for l in eachline(IOBuffer(try read("/proc/$(pid)/status", String) catch; "" end))
+                    occursin(r"^(State|PPid|Threads|SigPnd|ShdPnd|SigBlk|SigIgn|SigCgt):", l) && println(io, "  ", l)
+                end
+                tasks = try readdir("/proc/$(pid)/task") catch; String[] end
+                println(io, "  ", length(tasks), " threads, the first ten:")
+                for t in first(tasks, 10)
+                    wchan = try read("/proc/$(pid)/task/$(t)/wchan", String) catch; "?" end
+                    st = try read("/proc/$(pid)/task/$(t)/stat", String) catch; "?" end
+                    println(io, "  thread $(t): wchan $(wchan); stat $(first(st, 100))")
+                end
+                text = try read(log, String) catch; "(no log)" end
+                println(io, "its log (", length(text), " bytes, the first 3000):\n", first(text, 3000))
+                return String(take!(io))
+            end
+            waited(f, limit, pid, log) = timedwait(f, limit; pollint=0.2) === :ok || (println(stderr, still_there(pid, log)); false)
             ld = joinpath(dir, "load.jl")
             write(ld, """
                 include($(repr(joinpath(testdir, "suite_structure.jl"))))
                 include($(repr(joinpath(testdir, "parallel_driver.jl"))))
                 pw_worker_parent_watch(parse(Int, ARGS[1])) || exit(3)
-                println("LOADING"); flush(stdout)
+                atexit(() -> (t0 = time(); while time() - t0 < 300 end))   # a graceful exit that stalls
+                println("LOADING ", _pw_parent_death_signal_now()); flush(stdout)
                 let t0 = time()                  # a load: the main task never yields
                     while time() - t0 < 300
                         GC.safepoint()
@@ -1215,10 +1243,62 @@ end
             @test timedwait(() -> isfile(ld_log) && occursin("LOADING", read(ld_log, String)), 120.0; pollint=0.2) === :ok
             lpid = parse(Int, strip(read(ld_pid, String)))
             @test !gone(lpid)
+            @test occursin("LOADING 9\n", read(ld_log, String))   # the kernel holds SIGKILL for the load
             kill(shl)                                           # its parent dies mid-load
-            @test timedwait(() -> gone(lpid), 30.0; pollint=0.2) === :ok
+            @test waited(() -> gone(lpid), 30.0, lpid, ld_log)
             gone(lpid) || ccall(:kill, Cint, (Cint, Cint), lpid, 9)
             _pw_group_alive(shlpid) && ccall(:kill, Cint, (Cint, Cint), -shlpid, 9)
+            # After the loads the watch lasts the worker's whole life, its signal
+            # SIGTERM (the owner's answer of 2026-12-06), and the housekeeping's
+            # exit hook, registered after every hook a load registered and so run
+            # before them, takes down the worker's children, the one in its group
+            # and the one in a group of its own, though the main task never yields
+            # (the housekeeping's own check cannot run) and an earlier hook would
+            # stall the exit. An ordinary exit, its parent alive, leaves them for
+            # the parent's sweep to stop and report.
+            wq = joinpath(dir, "whole_life.jl")
+            write(wq, """
+                include($(repr(joinpath(testdir, "suite_structure.jl"))))
+                include($(repr(joinpath(testdir, "parallel_driver.jl"))))
+                parent = parse(Int, ARGS[1])
+                pw_worker_parent_watch(parent) || exit(3)
+                ARGS[3] == "exit" || atexit(() -> (t0 = time(); while time() - t0 < 300 end))   # a load's hook that stalls
+                pw_worker_housekeeping(parent; interval=0.5)
+                same, own = run(`sleep 300`; wait=false), run(detach(`sleep 300`); wait=false)
+                write(ARGS[2], string(getpid(same), " ", getpid(own)))
+                println("BUSY ", _pw_parent_death_signal_now()); flush(stdout)
+                ARGS[3] == "exit" && exit(0)
+                let t0 = time()                  # the main task never yields
+                    while time() - t0 < 300
+                        GC.safepoint()
+                    end
+                end
+                """)
+            for mode in ("orphaned", "exit")
+                wq_log, wq_pid, wq_kids = (joinpath(dir, "whole_life_$(mode).$(x)") for x in ("log", "pid", "kids"))
+                jl = join(Base.shell_escape.(vcat(Base.julia_cmd().exec, "--startup-file=no", wq)), ' ')
+                shq = run(Cmd(`sh -c $("$(jl) \$\$ $(wq_kids) $(mode) > $(wq_log) 2>&1 & echo \$! > $(wq_pid); sleep 300")`; detach=true); wait=false)
+                shqpid = getpid(shq)
+                @test timedwait(() -> isfile(wq_log) && occursin("BUSY", read(wq_log, String)), 120.0; pollint=0.2) === :ok
+                qpid = parse(Int, strip(read(wq_pid, String)))
+                kids = parse.(Int, split(strip(read(wq_kids, String))))
+                @test occursin("BUSY 15\n", read(wq_log, String))   # the kernel holds SIGTERM after the loads
+                if mode == "orphaned"
+                    @test !gone(qpid) && !any(gone, kids)
+                    kill(shq)                                   # its parent dies while the main task spins
+                    @test waited(() -> gone(qpid) && all(gone, kids), 120.0, qpid, wq_log)
+                    @test occursin("parent $(shqpid) gone; stopping this worker's process groups", read(wq_log, String))
+                else
+                    @test waited(() -> gone(qpid), 120.0, qpid, wq_log)   # it exited on its own, its parent alive
+                    @test !any(gone, kids)                      # its children left for the parent's sweep
+                    kill(shq)
+                end
+                for k in kids
+                    gone(k) || ccall(:kill, Cint, (Cint, Cint), k, 9)
+                end
+                gone(qpid) || ccall(:kill, Cint, (Cint, Cint), qpid, 9)
+                _pw_group_alive(shqpid) && ccall(:kill, Cint, (Cint, Cint), -shqpid, 9)
+            end
         else
             @test !pw_worker_parent_watch(ccall(:getppid, Cint, ()))   # not asked: the parent alive, the call returns
         end

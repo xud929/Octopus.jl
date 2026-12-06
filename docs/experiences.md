@@ -3692,6 +3692,21 @@ turned it red. **How to apply:** before editing a comment inside a block a suite
 `test/` for the block's marker (here `:cuda_pic_workspace,`), the rule for docstring pins extended to
 pinned source blocks.
 
+## Julia's first SIGTERM is a graceful exit that can stall; a kernel watch that must stop uses SIGKILL
+
+CI run 515 (2026-12-06) went red in the driver's self-test: a worker that never yields, its parent
+killed, was still alive 30 s later under `prctl(PR_SET_PDEATHSIG, SIGTERM)`; on this host it died in
+0.1 to 0.3 s in 38 tries (Julia 1.12.4 and 1.12.7, idle and on four contended CPUs). Julia's signal
+listener (`src/signals-unix.c`, 1.12.7) answers a first SIGTERM with a graceful exit on thread 0 (a
+backtrace of every thread, the exit hooks, the event loop's teardown), waits up to 30 s to suspend
+thread 0 before it raises the signal itself, and says the exit "can get stuck"; only a second request
+forces it. The kernel sends the parent-death signal once. The red was read only from the token-gated
+job log, which the owner fetched. **How to apply:** a watch that must stop a process uses SIGKILL when
+nothing needs cleaning up (a worker's package load); where a graceful exit is wanted, register its hook
+last so it runs first, and keep a second sender. A red CI assertion reaches the public annotations
+(`.github/ci_core_report.sh`, "Failed assertions"), and a wait that times out prints the process's
+`/proc` state and log.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

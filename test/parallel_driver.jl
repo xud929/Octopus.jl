@@ -32,9 +32,10 @@ Three parts, no dependency on Octopus (a plain `include`):
   docs/experiences.md). The worker also records the facts of its process
   (`pw_process_facts`) for the parent to hold equal to its own, and runs a
   housekeeping task (`pw_worker_housekeeping`): its output flushed every
-  few seconds, its group stopped if its parent dies. Before its package
-  loads, which do not yield to that task, the kernel watches the parent for
-  it (`pw_worker_parent_watch`).
+  few seconds, its group stopped if its parent dies. The kernel watches the
+  parent for it the whole life (`pw_worker_parent_watch`): during the package
+  loads, which do not yield to that task, with SIGKILL; after them with
+  SIGTERM, whose exit hook stops the worker's process groups.
 - PARENT. `pw_run(items; slots, idle_limit, max_wall)` starts the workers in
   the order given (the caller orders them slowest first), each in a process
   group of its own (`detach = true`) with its own directory (log, report,
@@ -408,10 +409,26 @@ when its parent is gone -- its parent process id is no longer `parent`, the
 parent having died without stopping it (SIGKILL, SIGHUP, a crash) -- it stops
 its own process group, SIGTERM, then SIGKILL one interval later. On the
 interactive thread when there is one, so a busy main task cannot hold it up.
+
+Called after the package loads, it also keeps the kernel's watch of the parent
+for the worker's whole life (the owner's answer of 2026-12-06 to plan step 4's
+question 10), its signal now SIGTERM where the load's was SIGKILL
+(`pw_worker_parent_watch`), having registered first the exit hook that takes
+the group down (`_pw_orphan_exit`): a worker whose parent dies while its main task
+never yields -- where this task's timer cannot fire -- exits through Julia's
+SIGTERM path, whose exit hooks run last registered first, so this one runs
+before every hook the package loads registered. The task stays the backstop:
+Julia's first exit request can stall (its signal listener says so, and CI run
+515 saw a worker outlive its parent by more than 30 s), and its SIGTERM to the
+group is then a second request, which Julia's listener turns into an exit at
+once. Not covered: a worker whose graceful exit stalls while its main task
+never yields.
 """
 function pw_worker_housekeeping(parent::Integer; interval::Real=5.0)
     p, dt = Int(parent), Float64(interval)
-    _pw_parent_death_signal(0)      # the load is over: from here a dying parent takes the whole group (below)
+    atexit(() -> _pw_orphan_exit(p))     # before the signal changes, so a SIGTERM from here finds the hook
+    _pw_parent_death_signal(Base.SIGTERM) # the load is over: a dying parent now takes the graceful exit, and its hook the group
+    ccall(:getppid, Cint, ()) == p || _pw_orphan_exit(p)   # it died between the load's watch and this one
     return Threads.nthreads(:interactive) > 0 ? Threads.@spawn(:interactive, _pw_housekeeping(p, dt)) :
                                                  Threads.@spawn(_pw_housekeeping(p, dt))
 end
@@ -435,28 +452,79 @@ end
     pw_worker_parent_watch(parent) -> Bool
 
 A worker's first act, before its package loads: on Linux it asks the kernel to
-send it SIGTERM when its parent dies (`prctl(PR_SET_PDEATHSIG)`), then exits
+send it SIGKILL when its parent dies (`prctl(PR_SET_PDEATHSIG)`), then exits
 at once if `parent` is already gone (it may have died before the request).
 The housekeeping task cannot do this during a load: its timer fires only when
 the main task yields, and a package load does not (measured 2026-12-06: a
 housekeeping task started before a main task that never yields flushed nothing
 in 120 s and stopped nothing in 30 s after its parent died; a worker still
 loading when its gate chain was stopped by hand ran its whole load first, the
-stage 2 record, section 6). `pw_worker_housekeeping` withdraws the request when
-it starts, after the loads, so that from then on a dying parent takes the
-worker's whole process group down (its children too), not the worker alone;
-during the load the worker has no children of its own. Returns whether the
-kernel was asked: `false` off Linux, where a worker loading its packages
-notices a dead parent only when its housekeeping starts after the load.
+stage 2 record, section 6). SIGKILL, not SIGTERM: Julia answers a first
+SIGTERM with a graceful exit that its own signal listener says can get stuck,
+and that waits up to 30 s for the main thread before it gives up; a loading
+worker outlived its dead parent by more than 30 s on CI run 515 (2026-12-06,
+the driver's self-test), and the kernel's SIGKILL needs nothing from the
+process. During the load the worker has no children of its own, so the signal
+takes everything there is. `pw_worker_housekeeping` changes it to SIGTERM
+after the loads, with an exit hook that stops the worker's process groups.
+Returns whether the kernel was asked: `false` off Linux, where a worker
+loading its packages notices a dead parent only when its housekeeping starts
+after the load.
 """
 function pw_worker_parent_watch(parent::Integer)
-    asked = _pw_parent_death_signal(Base.SIGTERM)
+    asked = _pw_parent_death_signal(Base.SIGKILL)
     ccall(:getppid, Cint, ()) == parent || exit(1)
     return asked
 end
 # `prctl(PR_SET_PDEATHSIG, sig)` (PR_SET_PDEATHSIG = 1; sig 0 withdraws it); Linux only.
 _pw_parent_death_signal(sig::Integer) =
     Sys.islinux() && (@ccall prctl(1::Cint; Culong(sig)::Culong)::Cint) == 0
+# The signal the kernel will send this process when its parent dies, as the kernel
+# holds it (`prctl(PR_GET_PDEATHSIG)`, 2): 0 for none; `nothing` off Linux.
+function _pw_parent_death_signal_now()
+    Sys.islinux() || return nothing
+    sig = Ref{Cint}(-1)
+    (@ccall prctl(2::Cint; sig::Ptr{Cint})::Cint) == 0 || return nothing
+    return Int(sig[])
+end
+
+# A worker's exit hook (`pw_worker_housekeeping`): when the worker exits with its
+# parent gone, SIGKILL to the process group of each child it started in a group of
+# its own (`detach = true`), then to its own group, itself included, so that
+# nothing it started outlives it and no later exit hook can stall the exit. With
+# its parent alive it does nothing: what a worker leaves behind at an ordinary
+# exit is the parent's to stop and report (`pw_run`'s leftover sweep).
+function _pw_orphan_exit(parent::Int)
+    ccall(:getppid, Cint, ()) == parent && return nothing
+    try
+        print(stderr, "\nWORKER: parent $(parent) gone; stopping this worker's process groups\n")
+        flush(stderr)
+    catch
+    end
+    me = getpid()
+    own = ccall(:getpgid, Cint, (Cint,), 0)
+    for g in _pw_child_groups(me)
+        g == own || g <= 1 || ccall(:kill, Cint, (Cint, Cint), -g, Base.SIGKILL)
+    end
+    ccall(:kill, Cint, (Cint, Cint), 0, Base.SIGKILL)
+    return nothing
+end
+# The process groups of `pid`'s children, from /proc (Linux; empty elsewhere).
+function _pw_child_groups(pid::Integer)
+    groups = Set{Int}()
+    isdir("/proc") || return groups
+    for e in readdir("/proc")
+        all(isdigit, e) || continue
+        st = try read("/proc/$(e)/stat", String) catch; continue end
+        i = findlast(')', st)
+        i === nothing && continue
+        f = split(st[i+1:end])                  # state, ppid, pgrp, ...
+        length(f) >= 3 || continue
+        ppid, pgrp = tryparse(Int, f[2]), tryparse(Int, f[3])
+        ppid == pid && pgrp !== nothing && push!(groups, pgrp)
+    end
+    return groups
+end
 
 # ---- parent side ----
 
@@ -734,7 +802,7 @@ function pw_exactly_once(expected, results; lane_full::Bool, totals=nothing)
     keys_expected = Set((e.file, e.k) for e in expected)
     for e in expected
         recs = get(seen, (e.file, e.k), Tuple{String,Vector{String}}[])
-        label = "$(e.file) unit $(e.k) $(repr(e.title))"
+        label = "$(e.file) unit $(e.k) " * (isempty(e.title) ? "(a $(e.kind) with no literal title)" : repr(e.title))
         if isempty(recs)
             push!(violations, "not run: $(label)")
         elseif length(recs) > 1

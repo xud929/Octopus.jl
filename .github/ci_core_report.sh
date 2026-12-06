@@ -11,7 +11,10 @@
 # `::error` annotations (newlines as %0A, each under 1 KB, as the stage 6 pin table does) and the
 # full backtrace goes to gdb_<core>.txt for the uploaded artifact.
 #
-# Annotations, in order: the last testset summaries the log holds (the death site); per core, the
+# Annotations, in order: the last testset summaries the log holds (the death site); the first
+# three failed assertions, each its `Test Failed at` / `Error During Test at` line, expression and
+# evaluated value up to its stack trace (CI run 515, 2026-12-06: a red assertion read only from
+# the token-gated job log, which the owner had to fetch); per core, the
 # fatal signal (signo, si_code, si_addr) with the faulting thread's top frames, and every thread's
 # top frame, grouped by frame so that every thread fits one annotation. A failure with no core
 # says so as a warning: a red step without a core is either an ordinary test failure (its own
@@ -48,6 +51,13 @@ if [ -f "$LOG" ]; then
     grep -E 'PARALLEL GATE \[[0-9.]+ min\]: [^ ]+ ended: (failed|crashed|hung|missing)|^      (failed in|ended inside|stopped by the driver): ' \
         "$scratch/log.txt" | head -n 8 | cut -c1-200 >> "$scratch/site.txt"
     annotate error "Last testset summaries before the failure" "$scratch/site.txt"
+    # the failed assertions: each block from its header to its stack trace, at most eight lines,
+    # the first three blocks, the checkout's absolute paths cut to the repository's
+    awk '/(Test Failed|Error During Test) at / { n++; c = 8 }
+         /^Stacktrace:/ { c = 0 }
+         c > 0 && n <= 3 { print; c-- }' "$scratch/log.txt" |
+        sed -E 's#/home/runner/work/[^/ ]+/[^/ ]+/##g; s#[^ ]*/share/julia/stdlib/#stdlib/#g' | cut -c1-240 > "$scratch/failed.txt"
+    [ -s "$scratch/failed.txt" ] && annotate error "Failed assertions (the first three)" "$scratch/failed.txt"
 fi
 
 shopt -s nullglob

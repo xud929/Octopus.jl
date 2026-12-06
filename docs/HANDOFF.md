@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-06 by the session that carried out plan step 5,
+**Status: approved** (2026-12-06, as proposed; the answers in section 8). Written 2026-12-06 by the session that carried out plan step 5,
 `green_cache` ([record](history/green_cache_2026_12_06.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -127,5 +127,19 @@ one-interview rule. Questions for the owner at approval, asked together in one i
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the
-answers to section 6.)*
+**Approved, 2026-12-06** (the plan step 5b session's opening interview), as proposed. The answers to
+section 6:
+
+1. CI run 515: its fix goes first in this batch, from the failed assertion the owner pastes from job
+   146262540169's log; the fix also makes CI's failure annotation carry the failed assertion's text,
+   so a later red reads without the owner's authentication.
+2. The setup of section 4: four units by area. The coordinator makes the CI 515 fix first (it shares
+   the driver's files with item (q)) and hands every unit that local commit as its base.
+3. The push: once the batch's full gate (parallel, CUDA active, its accounting green) is green on the
+   final tree, push `main` (with the local `91e0674`) without asking again; then watch and record CI.
+4. Plan step 5's questions: (r), (s), (t) and (u) all carried out in this batch.
+
+State verified at the start: `main` at `91e0674`, one ahead of `origin/main` (`a3f48a1`), clean; the
+main checkout and `paper-cpc` the only worktrees; no jobs, the GPU idle; CI run 515 not re-run, its
+public annotations add that `core.jl` failed after 4.9 min and that the join names units 21-23 not
+run (unit 22 with an empty title).
