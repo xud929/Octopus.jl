@@ -3594,3 +3594,29 @@ The CI run since the last table (read from the public Actions API on 2026-12-06)
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 513 | 47630673471 | `c3b1034` | the split CI's first run on `main`, and the plan step 4 handoff | 2026-12-06T08:59:08Z | 2026-12-06T09:38:27Z | 39 min 19 s | success |
+
+### A row answered at plan step 5's approval — closed 2026-12-06
+
+The owner answered plan step 4's ten questions at the interview that approved plan step 5
+([handoff](../HANDOFF.md), section 8, as it stood at the session's first commit). Accepted as they
+are: the real-class window at multiplier 3 (question 1; CI run 514 below green, its
+`analysis_twiss.jl` shard on an icelake-server runner; a later red is a finding, not a pin to widen),
+the in-place stray-key order (question 7), the strong-strong `loss_report` default `true` (question
+8). Decided with work, carried by the row "Plan step 4's leftovers" in `../todo.md` as its items
+(k) to (q), placed as plan step 5b: the zero graph below cap 1 refused and `_dispersion_to_graph`
+deleted (2); `Beam`'s Gaussian and RNG keywords a schema class (3); the PTC cavities' omitted
+`gamma0` from the executing beam's reference (4); the patch's `convention` at construction (5); a
+removed keyword given as `nothing` refused (6); the Gaussian-PIC receipt's echoed flags dropped and
+`device = true` in the CUDA pair-schedule receipt (9); the recorder pin on a fresh recorder per
+reading and the parent watch for the worker's whole life (10). The wavefront switch (9, second
+part) and the PIC `green_code` encoding joined plan step 5. The row as it stood:
+
+| item | state | notes |
+|---|---|---|
+| Plan step 4's questions for the owner | **open (2026-12-06; for the next session's interview)** | Ten questions the hygiene batch raised and did not decide, each with its context in the [record](hygiene_batch_2026_12_06.md), section 6: (1) the real-class window's 1.6 % margin at `_REAL_CLASS_MULTIPLIER = 3`, unmeasured on CI's arm; (2) the zero graph on a map with ||M_rl||_F < 1, which cap 1 does not refuse, and the uncalled second (D7) copy `_dispersion_to_graph`; (3) `Beam`'s Gaussian and RNG keywords as a schema class; (4) the PTC cavities' now-required `gamma0`, or the beam's reference when omitted; (5) the patch's own `convention` under the construction-time one-table rule; (6) removed keywords given as `nothing`; (7) the in-place stray-key order on a voltage-built cavity; (8) the strong-strong `loss_report` default; (9) unit A1's three (the Gaussian-PIC `:cuda_pic_algorithm` receipt's echoed flags, the wavefront switch's measurement, CUDA's `inner_workers = 0`); (10) unit D's two (the exempt recorder pin, the parent watch's span). |
+
+The CI run since the last table (read from the public Actions API on 2026-12-06):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 514 | 47675439835 | `a637957` | plan step 4, the hygiene batch, and the plan step 5 handoff | 2026-12-06T16:50:10Z | 2026-12-06T17:28:06Z | 37 min 56 s | success |

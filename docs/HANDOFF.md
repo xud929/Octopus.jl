@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-06 by the session that carried out plan step 4,
+**Status: approved** (2026-12-06, with the owner's answers in section 8; the leftovers row split by the owner). Written 2026-12-06 by the session that carried out plan step 4,
 the hygiene batch and the Twiss tolerances ([record](history/hygiene_batch_2026_12_06.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -109,5 +109,33 @@ one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and
-the answers to section 6.)*
+**Approved, 2026-12-06**, by the owner in one interview at the session's start (the state of
+section 1 verified first: `main` level with `origin/main` at `a637957`, clean, two worktrees, no jobs;
+CI run 514 on `a637957` green, six shards and the join, `analysis_twiss.jl` on an icelake-server runner).
+
+1. **Setup:** the coordinator lands the switch, the renamed knobs, the refusals of the old spellings,
+   the schemas and the contracts on `main` first, the refusal mechanism decided before any fan-out;
+   then two worktree units at high effort in parallel (the CPU and MPI node cache; the CUDA node
+   cache); an xhigh neighbour review closes; the worktrees retired at the end.
+2. **Push:** authorized once the batch's full gate (parallel form, CUDA active) is green on the final
+   tree and its record is committed; a red gate is recorded, not pushed.
+3. **Plan step 4's ten questions:**
+   (1) the real-class window: keep multiplier 3, the question closed (CI run 514 green; a later red is
+   a finding, not a pin to widen);
+   (2) close the zero graph below the cap (refuse once the floor reaches the zero graph's own
+   residual) and delete `_dispersion_to_graph`;
+   (3) schema `Beam`'s Gaussian and RNG keywords as a class in `beam_initialization_option_schema`;
+   (4) the PTC cavities' omitted `gamma0` is taken from the executing beam's reference (not kept
+   required);
+   (5) the patch's own `convention` under the construction-time one-table rule;
+   (6) removed keywords given as `nothing`: refuse presence;
+   (7) the in-place stray-key order: accepted as is;
+   (8) the strong-strong `loss_report` default: keep `true`;
+   (9) A1's three: drop the Gaussian-PIC receipt's echoed flags; the wavefront switch measured and
+   removed in this step (answer 4 below); add a `device = true` key to the CUDA pair-schedule receipt;
+   (10) D's two: restructure the recorder pin so each reading takes a fresh recorder; keep the parent
+   watch for the worker's whole life (with the exit hook that stops child process groups).
+4. **The leftovers row:** split. Its item (c) (`_cuda_pic_wavefront_green_fft_enabled`, measured fused
+   against per pair, then removed) and item (d)'s PIC `green_code` hand encoding join this step; the rest
+   of the row, with the work answers (2) to (6), (9) and (10) carry, becomes plan step 5b, right after
+   this step.
