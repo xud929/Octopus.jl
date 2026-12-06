@@ -126,7 +126,7 @@ Octopus.apply_action!(::ReseedGlobalRNGAction, ctx, rep) =
         # physics backstops. Measured cost is 8.8e-8 to 4.2e-6 s, so the real
         # property is that the planner does not walk the 10^8 offset: allocation
         # is the machine-independent witness of that, where time is not.
-        @test (@allocated Octopus._scheduled_turns(s, 5, 10^8)) < 4096
+        @test least_allocated(() -> Octopus._scheduled_turns(s, 5, 10^8)) < 4096
         # Belt and braces: still time it, but generously enough that only a
         # genuine O(first_turn) regression can trip it -- 1000x the worst
         # measured sample rather than the ~1200x-headroom 5 ms.
@@ -168,7 +168,7 @@ Octopus.apply_action!(::ReseedGlobalRNGAction, ctx, rep) =
             gx, gy = Octopus._bpm_centroid(g)
             @test gx ≈ plain[1] && gy ≈ plain[2]
             Octopus._bpm_centroid(g)                      # warm
-            @test @allocated(Octopus._bpm_centroid(g)) < 100_000
+            @test least_allocated(() -> Octopus._bpm_centroid(g)) < 100_000
         else
             @test_skip "CUDA device not available"
         end
@@ -1552,8 +1552,8 @@ end
         function ws_slope(task)
             r = rep4()
             execute!(task, r; turns=5); execute!(task, r; turns=5)
-            a1 = @allocated execute!(task, r; turns=50)
-            a2 = @allocated execute!(task, r; turns=250)
+            a1 = least_allocated(() -> execute!(task, r; turns=50))
+            a2 = least_allocated(() -> execute!(task, r; turns=250))
             return (a2 - a1) / 200
         end
         plain_slope = ws_slope(TrackingTask(hetero))
@@ -1576,8 +1576,8 @@ end
             task = StrongStrongTask(l1, l2; artifact=RunArtifact(joinpath(dir, name); capacity=10^6,
                                                                  record_turn_modulation=true))
             execute!(task, b1, b2; turns=3); execute!(task, b1, b2; turns=3)
-            a1 = @allocated execute!(task, b1, b2; turns=10)
-            a2 = @allocated execute!(task, b1, b2; turns=30)
+            a1 = least_allocated(() -> execute!(task, b1, b2; turns=10))
+            a2 = least_allocated(() -> execute!(task, b1, b2; turns=30))
             return (a2 - a1) / 20
         end
         homo40 = Tuple(crabN(1) for _ in 1:40)
@@ -3904,7 +3904,7 @@ end
     block = Octopus._snapshot_block(r, 0, 16, 7)
     @test size(block) == (16, 8) && block[:, 1] == fill(7.0, 16) && block[:, 2] == 1.0:16.0
     @test all(block[:, 2 + j] == coordinate_arrays(r)[j][1:16] for j in 1:6)
-    @test (@allocated Octopus._snapshot_block(r, 0, 16, 7)) < 16 * 8 * 8 * 4 + 4096      # was 6 x 8 x N = 9.6 MB
+    @test least_allocated(() -> Octopus._snapshot_block(r, 0, 16, 7)) < 16 * 8 * 8 * 4 + 4096      # was 6 x 8 x N = 9.6 MB
     # a shard offset: particle ids are global, the rows this rank's part of 1:npart
     shard = Octopus._snapshot_block(r, 100, 3, 2)
     @test shard[:, 2] == [101.0, 102.0, 103.0] && shard[:, 3] == r.x[1:3]
@@ -3914,7 +3914,7 @@ end
     # eighth of the six copies it used to make (6 x 8 x N / 8 = 1.2 MB at
     # N = 2e5; the fixed fire measured well under that, unit G's report)
     mktempdir() do dir
-        alloc_turn(task, rep) = (execute!(task, rep; turns=2); (@allocated execute!(task, rep; turns=10)) / 10)
+        alloc_turn(task, rep) = (execute!(task, rep; turns=2); least_allocated(() -> execute!(task, rep; turns=10)) / 10)
         base = alloc_turn(TrackingTask((DriftSpec(L=1.0),); hooks=(ScheduledObserver(_FixGNoopObserver()),),
                                        artifact=RunArtifact(joinpath(dir, "noop.h5"))), r)
         with = alloc_turn(TrackingTask((DriftSpec(L=1.0),);
@@ -3932,7 +3932,7 @@ end
         g = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(r))...)
         @test Octopus._snapshot_block(g, 0, 16, 7) == Octopus._snapshot_block(r, 0, 16, 7)   # the same particles, through device views
         Octopus._snapshot_block(g, 0, 16, 7)
-        @test (@allocated Octopus._snapshot_block(g, 0, 16, 7)) < 1_048_576   # was 6 x 8 x N = 9.6 MB of host copies
+        @test least_allocated(() -> Octopus._snapshot_block(g, 0, 16, 7)) < 1_048_576   # was 6 x 8 x N = 9.6 MB of host copies
     else
         @test_skip "CUDA device not available: the snapshot's device-to-host view copy is not exercised"
     end
@@ -4152,10 +4152,10 @@ Base.@propagate_inbounds Base.getindex(v::_FixGCountingVec, i::Int) = (v.reads[]
     big = Phase6DRep((randn(rng, 100_000) .* 1.0e-4 for _ in 1:6)...)
     mom27 = selections[1][2]
     Octopus._moment_observer_row(ctx, big, mom27)
-    @test (@allocated Octopus._moment_observer_row(ctx, big, mom27)) < 65_536            # was 4.80 MB
+    @test least_allocated(() -> Octopus._moment_observer_row(ctx, big, mom27)) < 65_536            # was 4.80 MB
     allow_lost_particles(; enabled=true) do
         Octopus._moment_observer_row(ctx, big, mom27)
-        @test (@allocated Octopus._moment_observer_row(ctx, big, mom27)) < 100_000 + 65_536   # was 4.90 MB
+        @test least_allocated(() -> Octopus._moment_observer_row(ctx, big, mom27)) < 100_000 + 65_536   # was 4.90 MB
     end
     # (d) the fold's structure, measured with a counting array rather than a
     # clock: each coordinate is read exactly once per pass -- pass 1 plus one

@@ -443,7 +443,6 @@ end # _lane_gate("ForwardDiff differentiates the lattice")
 end
 # [MD2-A] Machine description stage 2, unit A: the Lattice record, ReferenceParticle, the
 # knob-root and numeric-type tripwires, and the task and analysis acceptance of a lattice.
-# Unit A's testsets land directly below this comment and nowhere else.
 
 @testset "Machine description: ReferenceParticle builds from E0 or p0c and refuses by name" begin
     # A Pythagorean triple, so the p0c form's sqrt(p0c^2 + mc2^2) is EXACT and
@@ -1206,6 +1205,7 @@ end
     @test holds(Tuple{Vararg{Union{Nothing,Octopus.AbstractTurnRule}}}, (nothing, WhiteNoise(1.0e-3)))
     # (c) The validator's four refusals, each by name, on a temporarily
     # registered kind (removed in `finally`; the real registry re-validates).
+    registry_saved = _element_registry_state()
     try
         Octopus.register_element_meta!(Octopus.ElementMeta(;
             kind=:pmb1_probe, spec_type=ElementSpec{:pmb1_probe}, runtime_type=Octopus.LatticeMagnet,
@@ -1227,9 +1227,7 @@ end
         @test named("pmb1_probe", "parameter not_a_type declares type :Real, which is not a Type")
         @test !any(e -> occursin("pmb1_probe", e) && occursin("fine", e) && occursin("type", e), r.errors)
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :pmb1_probe)
-        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, ElementSpec{:pmb1_probe})
-        filter!(t -> t !== ElementSpec{:pmb1_probe}, Octopus.REGISTERED_ELEMENT_SPECS)
+        _restore_element_registry!(registry_saved)
     end
     @test validate_element_metadata().passed                                   # the registry restored
     # (d) element_help prints the class, on both query forms, before the unit.
@@ -1783,7 +1781,7 @@ end
     @test Symbol("gaussian_strong_beam.thin") in planted
 end
 # [MD2-E] Machine description stage 2, unit E: the shipped DBA example as a declarative
-# lattice module. Unit E's testset lands directly below this comment and nowhere else.
+# lattice module.
 
 @testset "Machine description: the shipped DBA lattice module builds an equal lattice when included twice" begin
     # examples/twiss_dispersion_dba_ring.jl declares its ring in `module DBARing`
@@ -1846,8 +1844,7 @@ end
 # shared knob roots and the machine-level root tripwire, readers, structural equality, show),
 # the implicit one-lattice machine, and the machine accepted where a line is (`_element_tuple`,
 # the one-turn-matrix helpers, the two StrongStrongTask machine forms) with the compiled
-# runtime and the tracked coordinates of the tuple spelling. Unit A's testsets land directly
-# below this comment and nowhere else.
+# runtime and the tracked coordinates of the tuple spelling.
 
 @testset "Machine description: a Machine holds lattices by name and the implicit one-lattice machine equals the explicit one" begin
     # Knob-free lines, so a declared root is accepted on its name alone (the
@@ -2204,8 +2201,7 @@ end
     end
 end
 # [MD3-B] Machine description stage 3, unit B: the shipped strong-strong example declared
-# through two lattices and a machine. Unit B's testsets land directly below this comment and
-# nowhere else.
+# through two lattices and a machine.
 
 @testset "Machine description: the shipped strong-strong example declares two lattices in a machine whose placements the task holds" begin
     # examples/strong_strong_tracking.jl declares each ring as a BeamLine of its
@@ -2296,7 +2292,7 @@ end
 # [MD4-A] Machine description stage 4, unit A: the TOML snapshot's core codec (write_machine,
 # machine_toml, read_machine, parse_machine; elements by stored parameters, the value rules,
 # lines with members, knobs by path, references, lattices, the machine; the deterministic
-# emitter; the refusals). Unit A's testsets land directly below this comment and nowhere else.
+# emitter; the refusals).
 
 @testset "Machine description: the snapshot round-trips a lattice and its knobs and the emitter is deterministic" begin
     # The DBA ring by hand (the stage-2 DBA testset's declarations) with one
@@ -2632,8 +2628,7 @@ end
 end
 # [MD4-B] Machine description stage 4, unit B: the objects beside the elements (hooks, markers,
 # solvers, schedules, turn rules and the tables sidecar) through the codec, and the
-# registry-derived tripwire over every object type. Unit B's testsets land directly below this
-# comment and nowhere else.
+# registry-derived tripwire over every object type.
 
 @testset "Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name" begin
     O = Octopus
@@ -2950,8 +2945,7 @@ end
     @test coords(b1o) != initial1 && coords(b2o) != initial2
 end
 # [MD4-C] Machine description stage 4, unit C: the run artifact embedding the snapshot (D14) and
-# the shipped strong-strong example writing its machine. Unit C's testsets land directly below
-# this comment and nowhere else.
+# the shipped strong-strong example writing its machine.
 
 @testset "Machine description: the run artifact embeds the machine snapshot and reads it back" begin
     # Design D14 (stage 4, 2026-11-25) in the layout of R9 (the follow-ups
@@ -3310,8 +3304,7 @@ end
     end
 end
 # [MD5-A] Machine description stage 5, unit A: the derived lattice `with_overrides` (the copy, the
-# selectors, the guards, the machine form, the variant's snapshot). Unit A's testsets land directly
-# below this comment and nowhere else.
+# selectors, the guards, the machine form, the variant's snapshot).
 
 @testset "Machine description: with_overrides derives a lattice without touching the source" begin
     # The DBA ring by hand (the stage-2 DBA testset's declarations) under the
@@ -3514,8 +3507,7 @@ end
     end
 end
 # [MD5-B] Machine description stage 5, unit B: the neighbour audit's fixes in the lattice, machine,
-# codec and task-constructor layer, each with its regression test. Unit B's testsets land directly
-# below this comment and nowhere else.
+# codec and task-constructor layer, each with its regression test.
 
 @testset "Machine description audit: a placement override on a hook or marker placement is refused by name on every route" begin
     # Stage-3 lead, confirmed by measurement (unit B, 2026-11-25): `entry.name = "x"` on a
@@ -3675,8 +3667,7 @@ end
     @test parse_machine(replace(text, member => "{ ref = \"QF\", path = \"U/QF\", overrides = { L = 0.31 } }")) isa Machine
 end
 # [MD5-C] Machine description stage 5, unit C: the neighbour audit's fixes in the artifact, observer,
-# schedule and solver layer, each with its regression test. Unit C's testsets land directly below
-# this comment and nowhere else.
+# schedule and solver layer, each with its regression test.
 
 @testset "Machine description audit: AtTurns compares by its set, so independently built solvers scheduling the same turns pair" begin
     # Lead C-1 of the stage-5 neighbour audit (carried by the stage-4 record): `AtTurns`
@@ -3911,7 +3902,6 @@ end
 end
 # [MD2-B] Machine description stage 2, unit B: the @elements and @element block macro,
 # its expansion fixtures and the registry-derived kind tripwire.
-# Unit B's testsets land directly below this comment and nowhere else.
 
 @testset "Machine description: @elements expands kind calls onto the friendly constructors" begin
     # The block macro is a syntactic map from kind names onto the friendly
@@ -4967,7 +4957,6 @@ end
 end
 # [MD2-C] Machine description stage 2, unit C: the friendly constructors accepting knob
 # expressions (design D10), the fold sites and the expression arm of the effectiveness contract.
-# Unit C's testsets land directly below this comment and nowhere else.
 
 @testset "Machine description: the friendly constructors accept knob expressions (D10)" begin
     @knob md2c_ring.k1 = 1.5
@@ -5358,8 +5347,8 @@ end
 end # _lane_gate("Machine description: the effectiveness contract's expression arm")
 # [MDC] Machine description follow-ups, batch C: the reference ramp
 # (docs/theory/reference_ramp.md; the record
-# docs/history/machine_description_reference_ramp_2026_11_27.md). The four
-# testsets land directly below this comment and nowhere else. Each was red on
+# docs/history/machine_description_reference_ramp_2026_11_27.md). Its four
+# testsets were each red on
 # b00c586 with the theory note (result/gates/ramp/red/): `ReferenceRamp`
 # undefined, so no target could be measured on that tree.
 

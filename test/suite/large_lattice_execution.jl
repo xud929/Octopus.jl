@@ -44,7 +44,7 @@ function _large_line_scalar_reference!(rep, ops::Vector{Any}, turns, ctx)
 end
 
 _large_line_admission_bytes(rep,ops,policy,ctx) =
-    @allocated Octopus._track_admitted!(rep,ops,1,policy,ctx)
+    least_allocated(() -> Octopus._track_admitted!(rep,ops,1,policy,ctx))
 
 function _large_line_allocation_cell()
     return (DriftSpec(L=.001),QuadrupoleSpec(L=.001,k1=.01),
@@ -66,8 +66,8 @@ function _large_line_binding_fixture(n,owned)
     rep = Phase6DRep(ntuple(_ -> zeros(2),6)...)
     return (;elements,entries,rep,record=LossRecord(["BIND_AP"],2,rep))
 end
-_large_line_aperture_bind_bytes(p,sink) = @allocated (sink[]=Octopus._bind_apertures(p.entries,p.record))
-_large_line_survey_bind_bytes(p,sink) = @allocated (sink[]=Octopus._bind_survey(p.entries,p.elements))
+_large_line_aperture_bind_bytes(p,sink) = least_allocated(() -> (sink[]=Octopus._bind_apertures(p.entries,p.record)))
+_large_line_survey_bind_bytes(p,sink) = least_allocated(() -> (sink[]=Octopus._bind_survey(p.entries,p.elements)))
 function _large_line_bind_bytes(p)
     sink = Ref{Any}()
     for _ in 1:2
@@ -78,9 +78,9 @@ function _large_line_bind_bytes(p)
         survey=_large_line_survey_bind_bytes(p,sink))
 end
 
-_large_line_ctor_bytes(ops,sink) = @allocated (sink[]=Octopus.CompositeLine(ops))
-_large_line_type_bytes(line,sink) = @allocated (sink[]=Octopus._required_beam_eltype(line))
-_large_line_guard_bytes(ops,sink) = @allocated (sink[]=Octopus._requires_tracking_task(ops))
+_large_line_ctor_bytes(ops,sink) = least_allocated(() -> (sink[]=Octopus.CompositeLine(ops)))
+_large_line_type_bytes(line,sink) = least_allocated(() -> (sink[]=Octopus._required_beam_eltype(line)))
+_large_line_guard_bytes(ops,sink) = least_allocated(() -> (sink[]=Octopus._requires_tracking_task(ops)))
 function _large_line_walk_bytes(ops)
     line = Octopus.CompositeLine(ops)
     sink = Ref{Any}()

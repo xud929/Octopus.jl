@@ -46,8 +46,9 @@ the header with a `|` in the header's column and numbers after it, before the
 next header: a log that holds stdout and stderr together can carry stderr's
 lines between the two (stdout is block-buffered, so a warning written while
 the block was open lands between the header and its row, or inside the row
-after its counts), while stdout's own order is kept. Only the count columns
-are read; the time column may be missing.
+after its counts, or after its first count with the Total lost), while
+stdout's own order is kept. Only the count columns are read; the time column
+may be missing, and a lost Total is the sum of the four counts.
 """
 function summary_rows(path)
     lines = [strip_ansi(l) for l in eachline(path)]
@@ -61,17 +62,27 @@ function summary_rows(path)
             startswith(row, "Test Summary:") && break
             (length(row) >= bar && isvalid(row, bar) && row[bar] == '|') || continue
             # The count columns are every column but the last (Time); what follows
-            # them is the time or, when stderr landed inside the row itself (the
-            # sequential gate of 2026-12-06: "|  100    100  ┌ Warning: ..."), the
-            # start of that text, so only the counts are required.
+            # them is the time or, when stderr landed inside the row itself, the
+            # start of that text. A warning can cut the row after all its counts
+            # (the sequential gate of 2026-12-06: "|  100    100  ┌ Warning: ...")
+            # or after its FIRST (the sequential gate of 0ed6280:
+            # "|  100  ┌ Warning: ...", the Total lost): the row is read when its
+            # leading counts cover every one of the header's Pass, Fail, Error
+            # and Broken columns (they precede Total in Test's header), Total
+            # then their sum, as Test computes it. Fewer counts, or a number
+            # where the time belongs, is not a row. A cut INSIDE a number
+            # ("|  10" then "0 ...") cannot be told from a smaller count: the
+            # comparison of two logs names it as a difference, never hides it.
             ncount = length(cols) - 1
+            nbasic = count(in(("Pass", "Fail", "Error", "Broken")), cols[1:max(ncount, 0)])
+            all(in(("Pass", "Fail", "Error", "Broken")), cols[1:nbasic]) || continue
             nums = split(strip(row[nextind(row, bar):end]))
-            length(nums) >= ncount && all(v -> tryparse(Int, v) !== nothing, nums[1:ncount]) || continue
-            (length(nums) == ncount || tryparse(Int, nums[ncount + 1]) === nothing) || continue
-            vals = Dict{String,Int}(c => parse(Int, v) for (c, v) in zip(cols[1:ncount], nums[1:ncount]))
-            push!(rows, (title=String(rstrip(row[1:prevind(row, bar)])), pass=get(vals, "Pass", 0),
-                         fail=get(vals, "Fail", 0), error=get(vals, "Error", 0), broken=get(vals, "Broken", 0),
-                         total=get(vals, "Total", 0)))
+            m = something(findfirst(v -> tryparse(Int, v) === nothing, nums), length(nums) + 1) - 1
+            m == ncount || (m == nbasic && 0 < m < length(nums)) || continue
+            vals = Dict{String,Int}(c => parse(Int, v) for (c, v) in zip(cols[1:m], nums[1:m]))
+            pass, fail, error, broken = (get(vals, c, 0) for c in ("Pass", "Fail", "Error", "Broken"))
+            push!(rows, (title=String(rstrip(row[1:prevind(row, bar)])), pass=pass, fail=fail, error=error,
+                         broken=broken, total=get(vals, "Total", pass + fail + error + broken)))
             break
         end
     end

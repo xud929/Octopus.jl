@@ -566,7 +566,7 @@ end
              alternatives=p.alternatives, type=p.type) =
         ParamMeta(required, unit, default, meaning, alternatives, type)   # the declared type kept (R8d, 2026-11-26)
     function with_replaced_meta(f, kind, newmeta)
-        old = Octopus.ELEMENT_META_BY_KIND[kind]
+        old, registry_saved = Octopus.ELEMENT_META_BY_KIND[kind], _element_registry_state()
         try
             Octopus.ELEMENT_META_BY_KIND[kind] = newmeta
             Octopus.ELEMENT_META_BY_SPEC_TYPE[old.spec_type] = newmeta
@@ -574,10 +574,7 @@ end
                 (Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[old.friendly_constructor] = newmeta)
             f()
         finally
-            Octopus.ELEMENT_META_BY_KIND[kind] = old
-            Octopus.ELEMENT_META_BY_SPEC_TYPE[old.spec_type] = old
-            old.friendly_constructor === nothing ||
-                (Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[old.friendly_constructor] = old)
+            _restore_element_registry!(registry_saved)
         end
     end
     naming(r, words...) = filter(e -> all(w -> occursin(w, e), words), r.errors)
@@ -781,6 +778,7 @@ end
     end
     # ... and the validator holds every kind to it: a method-less kind whose
     # example answers a method is refused by name.
+    registry_saved = _element_registry_state()
     try
         Octopus.register_element_meta!(Octopus.ElementMeta(;
             kind=:c_methodless, spec_type=ElementSpec{:c_methodless},
@@ -790,9 +788,7 @@ end
         @test !isempty(naming(r, "c_methodless", "declares no tracking method",
                               "tracking_method(example)", "answers Symplectic6DMap"))
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :c_methodless)
-        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, ElementSpec{:c_methodless})
-        filter!(t -> t !== ElementSpec{:c_methodless}, Octopus.REGISTERED_ELEMENT_SPECS)
+        _restore_element_registry!(registry_saved)
     end
     @test validate_element_metadata().passed      # registry restored
 
@@ -1207,6 +1203,7 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     # it through `tracking_methods` is the point -- that is the set the wire now
     # derives from, and a `contracts=[SymplecticityContract]` declaration alone
     # no longer obliges anything (U4-8).
+    registry_saved = _element_registry_state()
     try
         Octopus.register_element_meta!(Octopus.ElementMeta(;
             kind=:symp_liar, spec_type=ElementSpec{:symp_liar},
@@ -1215,9 +1212,7 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
         @test !rl.passed
         @test occursin("symp_liar", rl.message)
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :symp_liar)
-        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, ElementSpec{:symp_liar})
-        filter!(t -> t !== ElementSpec{:symp_liar}, Octopus.REGISTERED_ELEMENT_SPECS)
+        _restore_element_registry!(registry_saved)
     end
     @test validate(SymplecticityContract()).passed        # registry restored
 

@@ -32,7 +32,9 @@ Three parts, no dependency on Octopus (a plain `include`):
   docs/experiences.md). The worker also records the facts of its process
   (`pw_process_facts`) for the parent to hold equal to its own, and runs a
   housekeeping task (`pw_worker_housekeeping`): its output flushed every
-  few seconds, its group stopped if its parent dies.
+  few seconds, its group stopped if its parent dies. Before its package
+  loads, which do not yield to that task, the kernel watches the parent for
+  it (`pw_worker_parent_watch`).
 - PARENT. `pw_run(items; slots, idle_limit, max_wall)` starts the workers in
   the order given (the caller orders them slowest first), each in a process
   group of its own (`detach = true`) with its own directory (log, report,
@@ -409,6 +411,7 @@ interactive thread when there is one, so a busy main task cannot hold it up.
 """
 function pw_worker_housekeeping(parent::Integer; interval::Real=5.0)
     p, dt = Int(parent), Float64(interval)
+    _pw_parent_death_signal(0)      # the load is over: from here a dying parent takes the whole group (below)
     return Threads.nthreads(:interactive) > 0 ? Threads.@spawn(:interactive, _pw_housekeeping(p, dt)) :
                                                  Threads.@spawn(_pw_housekeeping(p, dt))
 end
@@ -427,6 +430,33 @@ function _pw_housekeeping(parent::Int, interval::Float64)
         end
     end
 end
+
+"""
+    pw_worker_parent_watch(parent) -> Bool
+
+A worker's first act, before its package loads: on Linux it asks the kernel to
+send it SIGTERM when its parent dies (`prctl(PR_SET_PDEATHSIG)`), then exits
+at once if `parent` is already gone (it may have died before the request).
+The housekeeping task cannot do this during a load: its timer fires only when
+the main task yields, and a package load does not (measured 2026-12-06: a
+housekeeping task started before a main task that never yields flushed nothing
+in 120 s and stopped nothing in 30 s after its parent died; a worker still
+loading when its gate chain was stopped by hand ran its whole load first, the
+stage 2 record, section 6). `pw_worker_housekeeping` withdraws the request when
+it starts, after the loads, so that from then on a dying parent takes the
+worker's whole process group down (its children too), not the worker alone;
+during the load the worker has no children of its own. Returns whether the
+kernel was asked: `false` off Linux, where a worker loading its packages
+notices a dead parent only when its housekeeping starts after the load.
+"""
+function pw_worker_parent_watch(parent::Integer)
+    asked = _pw_parent_death_signal(Base.SIGTERM)
+    ccall(:getppid, Cint, ()) == parent || exit(1)
+    return asked
+end
+# `prctl(PR_SET_PDEATHSIG, sig)` (PR_SET_PDEATHSIG = 1; sig 0 withdraws it); Linux only.
+_pw_parent_death_signal(sig::Integer) =
+    Sys.islinux() && (@ccall prctl(1::Cint; Culong(sig)::Culong)::Cint) == 0
 
 # ---- parent side ----
 

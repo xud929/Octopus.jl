@@ -162,6 +162,18 @@ function _lane_gate(name::AbstractString)
     return false
 end
 
+# The driver first (it needs no package but the standard library's Test and
+# SHA), so that a worker has the kernel watch its parent from here, BEFORE the
+# package loads below (`pw_worker_parent_watch`): a load does not yield, so the
+# housekeeping task, started after the loads, cannot watch during one, and a
+# worker still loading when its parent died used to run its whole load first
+# (seen when a gate chain was stopped by hand,
+# docs/history/parallel_gate_stage2_2026_12_05.md, section 6). The driver's
+# self-test in core.jl holds this order and the watch's effect.
+include(joinpath(@__DIR__, "suite_structure.jl"))
+include(joinpath(@__DIR__, "parallel_driver.jl"))
+_WORKER_PARENT === nothing || pw_worker_parent_watch(_WORKER_PARENT)
+
 using Test
 using Octopus
 using LinearAlgebra
@@ -184,8 +196,6 @@ using Symbolics
 # section launches; loading a jll triggers no package extension.
 using MPICH_jll
 
-include(joinpath(@__DIR__, "suite_structure.jl"))
-include(joinpath(@__DIR__, "parallel_driver.jl"))
 include(joinpath(@__DIR__, "suite", "common.jl"))
 
 # The bracket every testset unit runs in, both forms: `_SUITE_BRACKET`, defined
@@ -415,7 +425,7 @@ end
 # parent none, its workers include them.
 if _WORKER_FILE !== nothing
     _PW_WORKER = pw_open_report(_WORKER_REPORT, _WORKER_FILE, _octopus_facts())
-    pw_worker_housekeeping(_WORKER_PARENT)
+    pw_worker_housekeeping(_WORKER_PARENT)      # withdraws the kernel's watch of the load (pw_worker_parent_watch)
     _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING,
                                    bracket=_SUITE_BRACKET)
 elseif _PARALLEL !== nothing

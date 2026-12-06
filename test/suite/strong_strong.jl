@@ -768,7 +768,7 @@ end
             wb1, wb2 = mkb_a(n), mkb_a(n)
             warm_lum = collide!(solver, wb1, wb2, CPUThreadsBackend)
             b1, b2 = mkb_a(n), mkb_a(n)
-            bytes = @allocated collide!(solver, b1, b2, CPUThreadsBackend)
+            bytes = least_allocated(() -> collide!(solver, b1, b2, CPUThreadsBackend))   # kbb 1e-6: each reading solves the same problem
             (bytes=bytes, lum=warm_lum)
         end
         # Anti-vacuity: a collide that did nothing would allocate nothing and
@@ -1188,8 +1188,8 @@ end
         @test ob1 === ()
         # (a) a call costs nothing after the first: a field read of the tuple
         # built at the fill (12,064 B and 32 B per call on c061088).
-        f_sp(b) = @allocated Octopus._strong_strong_physics_line(b)
-        f_lo(b) = @allocated Octopus._line_observers(b)
+        f_sp(b) = least_allocated(() -> Octopus._strong_strong_physics_line(b))
+        f_lo(b) = least_allocated(() -> Octopus._line_observers(b))
         for _ in 1:2
             f_sp(blocks1); f_lo(blocks1)
         end
@@ -1358,7 +1358,7 @@ end
                 Core.eval(sandbox, :(const FFTW = $(Octopus.FFTW)))
                 Core.eval(sandbox, :(mean(x) = sum(x) / length(x)))
                 Core.eval(sandbox, Meta.parseall(m.match))
-                f = getfield(sandbox, fname)
+                f = Base.invokelatest(getfield, sandbox, fname)   # a binding newer than this world (Julia 1.12)
                 worst = maximum(abs(Base.invokelatest(f, sig) - Octopus._coherent_fractional_tune(sig)) /
                                 abs(Octopus._coherent_fractional_tune(sig)) for sig in signals)
                 @testset let worst_relative = worst
@@ -2718,7 +2718,7 @@ end
             # one: the least of three measures the call. One read of 3.58 MB in
             # the parallel gate's repeat run of 2026-12-06 (P3 of the stage 2
             # record), against 151 gate logs green before it.
-            least_alloc(f) = minimum(@allocated(f()) for _ in 1:3)
+            least_alloc(f) = least_allocated(f)          # the suite's one form since 2026-12-06 (common.jl)
             track!(rg, eg, 1; policy=gpol)
             @test least_alloc(() -> track!(rg, eg, 1; policy=gpol)) < 200_000
             masked_alloc = allow_lost_particles(; enabled=true) do
@@ -3633,7 +3633,7 @@ end
         x2 = [1.0e-4 * sin(1.1i) for i in 1:n]; y2 = [1.0e-5 * sin(0.53i) for i in 1:n]
         call() = Octopus._pic_luminosity(sol, x1, y1, x2, y2, 1.0, ws)
         call()                                   # warm
-        @test @allocated(call()) < 1_000_000
+        @test least_allocated(call) < 1_000_000
     end
 end
 @testset "The CPU PIC workspace sizes its luminosity buffers from the luminosity grid" begin
@@ -3659,7 +3659,7 @@ end
     x2 = [1.0e-4 * sin(1.1i) for i in 1:n]; y2 = [1.0e-4 * sin(0.53i) for i in 1:n]
     w = first(pool)
     Octopus._pic_luminosity(solver, x1, y1, x2, y2, 1.0, w)          # compile
-    bytes = @allocated Octopus._pic_luminosity(solver, x1, y1, x2, y2, 1.0, w)
+    bytes = least_allocated(() -> Octopus._pic_luminosity(solver, x1, y1, x2, y2, 1.0, w))
     @test bytes < 2 * (lnx + 1) * (lny + 1) * sizeof(Float64)            # was 68,336 >= 67,600
     # Two solvers that differ only in the luminosity grid do not share a pool.
     cache = Dict{Any,Any}()

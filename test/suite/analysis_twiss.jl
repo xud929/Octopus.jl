@@ -1048,21 +1048,11 @@ _st6_declaring_kinds() = count(T -> TwissDispersionAnalysis in Octopus.supported
 # The re-open threshold of the RE-OPEN rule beside `_ST6_PIN` (common.jl): rows above it are WARNED, by name, in the stage 6 testset (2026-10-18 audit
 # F-151/U28-6: the rule had no instrument, a row drifting into (0.25, 0.5] was silently green).
 const _ST6_REOPEN = 0.25
-# The element registry's containers, snapshotted and restored as ONE set (2026-10-18 audit F-147/U28-2): the stage 6
-# negatives register scratch kinds, and a restore that hand-listed three of the four containers
-# `register_element_meta!` writes left a `friendly_constructor` entry behind, invisible to both validators. The
-# testset derives the set from the registering functions' own source, so a fifth container cannot join unrestored.
-const _ST6_REGISTRY_CONTAINERS = (:REGISTERED_ELEMENT_SPECS, :ELEMENT_META_BY_SPEC_TYPE, :ELEMENT_META_BY_FRIENDLY_TYPE,
-                                  :ELEMENT_META_BY_KIND)
-_st6_registry_state() = NamedTuple{_ST6_REGISTRY_CONTAINERS}(map(c -> copy(getfield(Octopus, c)), _ST6_REGISTRY_CONTAINERS))
-function _st6_restore_registry!(saved)
-    for c in _ST6_REGISTRY_CONTAINERS
-        live = getfield(Octopus, c)
-        empty!(live)
-        live isa AbstractVector ? append!(live, saved[c]) : merge!(live, saved[c])
-    end
-    return nothing
-end
+# The element registry is snapshotted and restored as ONE set (2026-10-18 audit F-147/U28-2: the stage 6 negatives
+# register scratch kinds, and a restore that hand-listed three of the four containers `register_element_meta!`
+# writes left a `friendly_constructor` entry behind, invisible to both validators): since 2026-12-06 through the
+# suite's one save and restore, `_element_registry_state` and `_restore_element_registry!` in common.jl, whose
+# containers are derived from the registering functions' source and held by a tripwire in core.jl.
 "A scratch friendly type for the n3 liar: the fourth container is written, so the restore is exercised on it."
 struct _St6LiarFriendly end
 function _st6_pin_lines(src::Vector{String})
@@ -1183,12 +1173,12 @@ end
         body(name) = match(Regex("^function " * name * "\\(.*?^end", "ms"), ksrc).match,
         written = Set(Symbol(w.match) for f in ("register_element_meta!", "register_element_spec!")
                       for w in eachmatch(r"\b(REGISTERED_ELEMENT_SPECS|ELEMENT_META_BY_[A-Z_]+)\b", body(f)))
-        @test written == Set(_ST6_REGISTRY_CONTAINERS)
+        @test written == Set(_ELEMENT_REGISTRY_CONTAINERS)
         # and every registry container the module defines is in the set: a fifth table cannot join unrestored
         @test Set(n for n in names(Octopus; all=true) if startswith(string(n), "ELEMENT_META_BY_") || n === :REGISTERED_ELEMENT_SPECS) ==
-              Set(_ST6_REGISTRY_CONTAINERS)
+              Set(_ELEMENT_REGISTRY_CONTAINERS)
     end
-    st6_saved = _st6_registry_state()
+    st6_saved = _element_registry_state()
     # n3: the liar kind declares the analysis with an example `analyze` cannot take
     # (a 2x2 matrix); the sweep must fail the contract by name and count it. It
     # carries a friendly constructor so the fourth container is written too.
@@ -1202,9 +1192,9 @@ end
         @test r3.metrics[:kinds_declaring_without_result] == 1
         @test r3.metrics[:kinds_declaring] == m[:kinds_declaring] + 1
     finally
-        _st6_restore_registry!(st6_saved)
+        _restore_element_registry!(st6_saved)
     end
-    @test _st6_registry_state() == st6_saved                                  # every container, not three of four
+    @test _element_registry_state() == st6_saved                                  # every container, not three of four
     # n3b: a declaring kind with NO metadata example is uncovered, never silently skipped: counted
     # in kinds_without_example and failed by name (the SymplecticityContract twin's rule).
     try
@@ -1216,9 +1206,9 @@ end
         @test r3b.metrics[:kinds_without_example] == 1
         @test r3b.metrics[:kinds_analyzed] + r3b.metrics[:kinds_refused] + r3b.metrics[:kinds_without_example] == r3b.metrics[:kinds_declaring]
     finally
-        _st6_restore_registry!(st6_saved)
+        _restore_element_registry!(st6_saved)
     end
-    @test _st6_registry_state() == st6_saved
+    @test _element_registry_state() == st6_saved
     @test validate(c).passed        # registry restored (the validate is implied by the state equality; kept as the contract's own word)
     # n4: a verb that certifies every bunched run silently -> D9's expected
     # :degraded (the uncertified heuristic) never fires -> the row is named in

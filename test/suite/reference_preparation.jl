@@ -1129,8 +1129,8 @@ struct _RpU3ActionB <: Octopus.AbstractBeamAction
     payload::NTuple{9,Int64}
 end
 Octopus.apply_action!(::Union{_RpU3ActionA,_RpU3ActionB}, ctx, rep) = nothing
-_rp_u3_segment_bytes(rep, seg, ctx) = @allocated Octopus._execute_tracking_segment_turn!(rep, seg, nothing, ctx)
-_rp_u3_plan_bytes(rep, plan, ctx) = @allocated Octopus._execute_tracking_plan_turn!(rep, plan, nothing, ctx)
+_rp_u3_segment_bytes(rep, seg, ctx) = least_allocated(() -> Octopus._execute_tracking_segment_turn!(rep, seg, nothing, ctx))
+_rp_u3_plan_bytes(rep, plan, ctx) = least_allocated(() -> Octopus._execute_tracking_plan_turn!(rep, plan, nothing, ctx))
 
 @testset "Reference preparation: the plan loop boxes no segment, so a ramped line's per-turn bytes are its segments' own" begin
     # Owner decision 5: the prepared ramp route's residual 16 bytes per turn were located by an allocation profile

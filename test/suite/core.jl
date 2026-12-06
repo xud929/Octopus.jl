@@ -539,6 +539,7 @@ end
 
     # K3/K6: probe metas registered temporarily, removed afterwards so the
     # snapshot test still sees only the real registry.
+    registry_saved = _element_registry_state()
     try
         # K6: friendly_constructor = nothing is permitted metadata and must
         # be reported, not crash snapshot generation.
@@ -562,12 +563,7 @@ end
         @test any(e -> occursin("k3_liar", e) && occursin("not an AbstractAnalysis", e), r.errors)
         @test any(e -> occursin("k3_liar", e) && occursin("does not compile", e), r.errors)
     finally
-        for k in (:k6_probe, :k3_liar)
-            delete!(Octopus.ELEMENT_META_BY_KIND, k)
-            T = ElementSpec{k}
-            delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, T)
-            filter!(t -> t !== T, Octopus.REGISTERED_ELEMENT_SPECS)
-        end
+        _restore_element_registry!(registry_saved)
     end
     @test validate_element_metadata().passed      # registry restored
 
@@ -590,11 +586,7 @@ end
                        occursin("unrecognised unit", e) &&
                        occursin("furlong", e), r.errors)
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :u12_6_probe)
-        let T = ElementSpec{:u12_6_probe}
-            delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, T)
-            filter!(t -> t !== T, Octopus.REGISTERED_ELEMENT_SPECS)
-        end
+        _restore_element_registry!(registry_saved)
     end
     @test validate_element_metadata().passed      # registry restored
 
@@ -639,11 +631,7 @@ end
         r = validate_element_metadata()
         @test any(e -> occursin("friendly_constructor _U12_8ProbeSpec resolves to ElementMeta drift", e), r.errors)
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :u12_8_probe)
-        T = ElementSpec{:u12_8_probe}
-        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, T)
-        filter!(t -> t !== T, Octopus.REGISTERED_ELEMENT_SPECS)
-        delete!(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, _U12_8ProbeSpec)
+        _restore_element_registry!(registry_saved)
     end
     @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec].kind === :drift   # never touched
     @test validate_element_metadata().passed      # registry restored again
@@ -708,6 +696,97 @@ end
     @test Octopus.ELEMENT_META_BY_FRIENDLY_TYPE[DriftSpec].kind === :drift
     @test !haskey(Octopus.ELEMENT_META_BY_KIND, :my_kicker) && !(ElementSpec{:my_kicker} in Octopus.REGISTERED_ELEMENT_SPECS)
     @test validate_element_metadata().passed
+end
+# The element registry's one save and restore (`_element_registry_state`, `_restore_element_registry!`,
+# common.jl; the hygiene batch, 2026-12-06) replaced the suite's hand-listed restores (the five sibling
+# sites of the 2026-10-23 batch 4b record, section 4, and two later twins). Its containers are derived
+# from the registering functions' source; this holds them to an independent measurement -- every
+# constant container of Octopus compared before and after a scratch registration -- holds the restore
+# to the state before it, shows the rule failing on each container a derivation could omit, and sweeps
+# the suite's `finally` blocks for a hand-written restore of a registry container.
+struct _RegistryRestoreProbe end
+@testset "The element registry's save and restore cover every container a registration writes" begin
+    every = [n for n in names(Octopus; all=true) if isdefined(Octopus, n) && isconst(Octopus, n) &&
+             getfield(Octopus, n) isa Union{AbstractDict,AbstractVector,AbstractSet}]
+    before = Dict(n => copy(getfield(Octopus, n)) for n in every)
+    changed() = sort!([n for n in every if !isequal(before[n], getfield(Octopus, n))])
+    unrestored(derived, written) = sort!(collect(setdiff(written, derived)))
+    saved = _element_registry_state()
+    written = Symbol[]
+    try
+        Octopus.register_element_meta!(Octopus.ElementMeta(;
+            kind=:registry_restore_probe, spec_type=ElementSpec{:registry_restore_probe},
+            friendly_constructor=_RegistryRestoreProbe, runtime_type=Octopus.LatticeMagnet,
+            example=ElementSpec{:registry_restore_probe}(Dict{Symbol,Any}(:L => 1.0))))
+        written = changed()
+    finally
+        _restore_element_registry!(saved)
+    end
+    @testset let written = written, derived = _ELEMENT_REGISTRY_CONTAINERS
+        @test length(written) >= 3                                   # anti-vacuity: the registration wrote
+        @test unrestored(_ELEMENT_REGISTRY_CONTAINERS, written) == Symbol[]
+        @test changed() == Symbol[]                                  # and the restore put every one back
+    end
+    for c in written                                                 # the rule, shown failing on each omission
+        @test unrestored(filter(!=(c), _ELEMENT_REGISTRY_CONTAINERS), written) == [c]
+    end
+    @test validate_element_metadata().passed
+    # No suite file restores a registry container by hand in a `finally` block (through the parser).
+    names_container(x) = x isa Symbol ? x in _ELEMENT_REGISTRY_CONTAINERS :
+                         x isa QuoteNode ? names_container(x.value) : x isa Expr && any(names_container, x.args)
+    function hand_restores!(out, x, where)
+        x isa Expr || return out
+        x.head === :try && length(x.args) >= 4 && names_container(x.args[4]) && push!(out, where)
+        foreach(a -> hand_restores!(out, a, where), x.args)
+        return out
+    end
+    found = String[]
+    for f in _SUITE_FILES, u in suite_units(read(joinpath(_suite_dir(), f), String); filename=f)
+        hand_restores!(found, u.expr, "$(f):$(u.first) $(u.name)")
+    end
+    @test found == String[]
+    @test hand_restores!(String[], Meta.parse("try; nothing; finally; delete!(Octopus.ELEMENT_META_BY_KIND, :k); end"),
+                         "synthetic") == ["synthetic"]
+end
+# `@allocated` reads a process-wide counter (common.jl, `least_allocated`; the stage 2 follow-ups,
+# 2026-12-06): every allocation pin of the suite reads the least of several measurements through the one
+# helper, or sits on `_ALLOCATED_EXEMPT` with its reason. Through the parser, every `@allocated` (any
+# module's spelling) of every suite file: outside the helper's own definition, each is an exemption, and
+# each exemption names a site that exists. Shown failing on a synthetic bare site; the helper shown to
+# take the least of its readings.
+@testset "Every allocation pin reads the least of several measurements, or is exempt by name with its reason" begin
+    is_allocated(m) = m === Symbol("@allocated") ||
+                      (m isa Expr && m.head === :. && m.args[end] isa QuoteNode && m.args[end].value === Symbol("@allocated"))
+    defname(sig) = sig isa Expr && sig.head in (:where, :(::)) ? defname(sig.args[1]) :
+                   sig isa Expr && sig.head === :call ? sig.args[1] : nothing
+    function sites!(out, x, file, in_helper)
+        x isa Expr || return out
+        x.head === :macrocall && is_allocated(x.args[1]) &&
+            push!(out, (file=file, expr=string(x.args[end]), in_helper=in_helper))
+        in_helper |= x.head in (:function, :(=)) && length(x.args) == 2 && defname(x.args[1]) === :least_allocated
+        foreach(a -> sites!(out, a, file, in_helper), x.args)
+        return out
+    end
+    exempt(s) = any(e -> e.file == s.file && e.expr == s.expr, _ALLOCATED_EXEMPT)
+    found = []
+    for f in vcat("common.jl", _SUITE_FILES), u in suite_units(read(joinpath(_suite_dir(), f), String); filename=f)
+        sites!(found, u.expr, f, false)
+    end
+    @test count(s -> s.in_helper, found) == 1 && only(filter(s -> s.in_helper, found)).file == "common.jl"
+    @test [s for s in found if !s.in_helper && !exempt(s)] == []
+    for e in _ALLOCATED_EXEMPT
+        @testset let exemption = e.expr
+            @test any(s -> s.file == e.file && s.expr == e.expr, found) && length(e.reason) > 40
+        end
+    end
+    bare = sites!([], Meta.parse("x = Octopus.CUDA.@allocated f(y)"), "synthetic.jl", false)
+    @test length(bare) == 1 && !exempt(only(bare))
+    # the least of its readings: a call that allocates on its first reading only reads zero
+    k = Ref(0)
+    first_only() = (k[] += 1; k[] == 1 ? sum(zeros(10^5)) : 0.0)
+    @test least_allocated(first_only) == 0 && k[] == 3
+    @test least_allocated(() -> zeros(10^5); readings=2) >= 8 * 10^5
+    @test_throws ArgumentError least_allocated(() -> nothing; readings=0)
 end
 @testset "No docstring is detached by comment lines" begin
     # 2026-08-05_b audit, U12-9. On Julia 1.12 a string literal followed by
@@ -1107,6 +1186,48 @@ end
         kill(shp)                                               # its parent dies without stopping it
         @test timedwait(() -> gone(hpid), 30.0; pollint=0.2) === :ok
         _pw_group_alive(shpid) && ccall(:kill, Cint, (Cint, Cint), -shpid, 9)   # nothing left behind
+        # A worker still loading its packages when its parent dies: a load never
+        # yields, so the housekeeping task's timer cannot fire (a housekeeping
+        # started before a main task like this one flushed nothing in 120 s and
+        # stopped nothing in 30 s, 2026-12-06); the kernel's parent-death signal,
+        # asked for before the loads, needs no task (Linux; elsewhere the watch
+        # reports that it was not asked). And in test/runtests.jl the watch comes
+        # before every top-level `using`, the housekeeping after them (the stage 2
+        # record, section 6: a worker stopped by hand ran its whole load first).
+        if Sys.islinux()
+            ld = joinpath(dir, "load.jl")
+            write(ld, """
+                include($(repr(joinpath(testdir, "suite_structure.jl"))))
+                include($(repr(joinpath(testdir, "parallel_driver.jl"))))
+                pw_worker_parent_watch(parse(Int, ARGS[1])) || exit(3)
+                println("LOADING"); flush(stdout)
+                let t0 = time()                  # a load: the main task never yields
+                    while time() - t0 < 300
+                        GC.safepoint()
+                    end
+                end
+                """)
+            ld_log, ld_pid = joinpath(dir, "load.log"), joinpath(dir, "load.pid")
+            jl = join(Base.shell_escape.(vcat(Base.julia_cmd().exec, "--startup-file=no", ld)), ' ')
+            shl = run(Cmd(`sh -c $("$(jl) \$\$ > $(ld_log) 2>&1 & echo \$! > $(ld_pid); sleep 300")`; detach=true); wait=false)
+            shlpid = getpid(shl)
+            @test timedwait(() -> isfile(ld_log) && occursin("LOADING", read(ld_log, String)), 120.0; pollint=0.2) === :ok
+            lpid = parse(Int, strip(read(ld_pid, String)))
+            @test !gone(lpid)
+            kill(shl)                                           # its parent dies mid-load
+            @test timedwait(() -> gone(lpid), 30.0; pollint=0.2) === :ok
+            gone(lpid) || ccall(:kill, Cint, (Cint, Cint), lpid, 9)
+            _pw_group_alive(shlpid) && ccall(:kill, Cint, (Cint, Cint), -shlpid, 9)
+        else
+            @test !pw_worker_parent_watch(ccall(:getppid, Cint, ()))   # not asked: the parent alive, the call returns
+        end
+        rt_units = suite_units(read(joinpath(testdir, "runtests.jl"), String); filename="runtests.jl")
+        calls(f) = x -> x isa Expr && ((x.head === :call && x.args[1] === f) || any(calls(f), x.args))
+        watch_at = findall(u -> calls(:pw_worker_parent_watch)(u.expr), rt_units)
+        hk_at = findall(u -> calls(:pw_worker_housekeeping)(u.expr), rt_units)
+        using_at = findall(u -> u.kind === :using, rt_units)
+        @test length(watch_at) == 1 && length(hk_at) == 1 && !isempty(using_at)
+        @test only(watch_at) < minimum(using_at) && only(hk_at) > maximum(using_at)
         # Fabricated reports: each violation named, a clean set none.
         item(f) = PWItem(f, `true`, dir)
         res(f, ls...) = PWResult(item(f), 1, 0.0, 1.0, 0, 0, false, "", 0.0, false, "", [collect(String, l) for l in ls])
@@ -1175,11 +1296,24 @@ end
                              rpad("third", 14) * "|  100    100  ┌ Warning: stderr inside the row itself",
                              "└ @ Main b.jl:2",
                              summary_header("Pass  Total  Time"),
-                             rpad("fourth", 14) * "|    1      1  2 3"], "\n"))
+                             rpad("fourth", 14) * "|    1      1  2 3",
+                             summary_header("Pass  Total  Time"),
+                             rpad("fifth", 14) * "|  100  ┌ Warning: stderr after the row's first count",
+                             "└ @ Main c.jl:3",
+                             summary_header("Pass  Broken  Total  Time"),
+                             rpad("sixth", 14) * "|    3  ┌ Warning: stderr before the Broken count",
+                             summary_header("Total  Time"),
+                             rpad("a table", 14) * "| of words",
+                             rpad("seventh", 14) * "|    0  0.0s"], "\n"))
         # the third row's counts are read past the warning that cut it (the sequential
-        # gate of 2026-12-06); a row with a number where its time belongs is not a row
+        # gate of 2026-12-06); a row with a number where its time belongs is not a row;
+        # the fifth, cut after its FIRST count (the sequential gate of 0ed6280), keeps
+        # every one of its Pass, Fail, Error and Broken columns, so it is read with its
+        # Total the sum; the sixth lost its Broken column and is not; under a header with no
+        # such column (an empty testset's), a line with no count is not its row
         @test [(r.title, r.pass, r.fail, r.broken, r.total) for r in Base.invokelatest(() -> cgl.summary_rows(logpath))] ==
-              [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3), ("third", 100, 0, 0, 100)]
+              [("first", 3, 0, 0, 3), ("second", 2, 0, 1, 3), ("third", 100, 0, 0, 100), ("fifth", 100, 0, 0, 100),
+               ("seventh", 0, 0, 0, 0)]
     end
 end
 

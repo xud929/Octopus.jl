@@ -550,10 +550,10 @@ end
         # least one 16-byte box per element and turn (16 kB/turn), a per-particle one on the 40-element line
         # 40 x 8 x 16 B = 5 kB/turn. The per-call difference (the resolution, one dispatch, the admission;
         # measured 240-300 B) is bounded separately.
-        slope(f) = ((@allocated f(9)) - (@allocated f(1))) / 8
+        slope(f) = (least_allocated(() -> f(9)) - least_allocated(() -> f(1))) / 8
         med3(g) = sort!([g() for _ in 1:3])[2]
         sd, se = med3(() -> slope(run_d)), med3(() -> slope(run_e))
-        call_d, call_e = med3(() -> @allocated(run_d(1))), med3(() -> @allocated(run_e(1)))
+        call_d, call_e = least_allocated(() -> run_d(1)), least_allocated(() -> run_e(1))
         @testset let line = name, default_slope = sd, explicit_slope = se, default_call = call_d, explicit_call = call_e
             @test abs(sd - se) <= 1024
             @test call_d - call_e < 4096
@@ -656,7 +656,7 @@ end
     bpms(tag) = Tuple(ScheduledObserver(BPMObserver("ts_walk_$(tag)_$(k)"; artifact=false)) for k in 1:4)
     long = StrongStrongTask(Lattice(BeamLine("TS_WALK_LA", ip(), crabs..., bpms("a")..., l6)),
                             Lattice(BeamLine("TS_WALK_LB", ip(), crabs..., bpms("b")..., l6)))
-    measure_refusal(t) = (Octopus._refuse_shared_placed_observers(t); @allocated Octopus._refuse_shared_placed_observers(t))
+    measure_refusal(t) = (Octopus._refuse_shared_placed_observers(t); least_allocated(() -> Octopus._refuse_shared_placed_observers(t)))
     @testset let refusal_bytes = measure_refusal(long)
         @test map(length, long.placed_observers) == (4, 4) && refusal_bytes <= 64
     end

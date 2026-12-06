@@ -362,7 +362,7 @@ end
     @test typeof(up) === typeof(line40)
     @test all(e.inner.phase[1] == 1.0e-2 * draw(3) for e in up if e isa TurnModulated)
     @test all(e === disp for e in up if !(e isa TurnModulated))
-    alloc_update(line, ctx) = @allocated update_line(line, ctx)
+    alloc_update(line, ctx) = least_allocated(() -> update_line(line, ctx))
     alloc_update(line40, ctx3)
     @test alloc_update(line40, ctx3) == 0
     # The pin above is on a HOMOGENEOUS container (every slot a WhiteNoise),
@@ -392,7 +392,7 @@ end
          mixed_spec(phase_noise=(WhiteNoise(1.0e-2; rng_id=7), PinkNoise(2.0e-3; rng_id=8, octaves=4)),
                     strength_noise=(nothing, mixed_table))),
     )
-    alloc_update_sink(line, ctx, rec) = (Octopus._tm_begin_turn!(rec); @allocated update_line(line, ctx, rec))
+    alloc_update_sink(line, ctx, rec) = least_allocated(() -> (Octopus._tm_begin_turn!(rec); update_line(line, ctx, rec)))   # each reading one turn
     active_slots(wm) = [k for (k, (_, r)) in enumerate(Octopus._slot_rules(wm.rule)) if r !== nothing]
     p_sink = tempname() * ".h5"
     Octopus.HDF5.h5open(p_sink, "w") do f_sink
@@ -1065,9 +1065,9 @@ struct _FixGSubjectOp{E} <: Octopus.AbstractTrackOp; subject::E; end
     ctx = TrackingContext(turn=3, seed=42)
     crab(N; kw...) = ThinCrabCavitySpec{N}(394.0e6; strengthX=ntuple(_ -> 2.0e-3, N),
                                            strengthY=ntuple(_ -> 5.0e-4, N), phase=ntuple(_ -> 0.1, N), kw...)
-    a_realize(e, c) = @allocated realize(e.rule, e.base, c)
-    a_update(e, c) = @allocated update(e, c)
-    a_line(l, c) = @allocated update_line(l, c)
+    a_realize(e, c) = least_allocated(() -> realize(e.rule, e.base, c))
+    a_update(e, c) = least_allocated(() -> update(e, c))
+    a_line(l, c) = least_allocated(() -> update_line(l, c))
     for N in (32, 33, 40)
         shapes = ("white on every slot" => crab(N; phase_noise=ntuple(_ -> WhiteNoise(1.0e-2), N),
                                                 strength_noise=ntuple(_ -> WhiteNoise(1.0e-2), N)),
@@ -2454,7 +2454,7 @@ end
     # (f) realize with a pink rule is type-preserving and allocates nothing,
     # the hook's contract (the K-draw loop is a scalar accumulation).
     wp = sp_compiled(pink)
-    alloc_realize(w, ctx) = @allocated Octopus.realize(w.rule, w.base, ctx)
+    alloc_realize(w, ctx) = least_allocated(() -> Octopus.realize(w.rule, w.base, ctx))
     alloc_realize(wp, sp_ctx(5))
     @test alloc_realize(wp, sp_ctx(6)) == 0
     @test typeof(Octopus.realize(wp.rule, wp.base, sp_ctx(7))[1]) === typeof(wp.base)
@@ -2601,7 +2601,7 @@ end
     whalf = compile_runtime(rf(strength_noise=TurnTable([0.5]; name="half")))
     @test realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=42))[1].strength == whalf.base.strength * 1.5
     ctx1 = TrackingContext(turn=1, seed=42)
-    alloc_realize(rule, base, ctx) = @allocated realize(rule, base, ctx)
+    alloc_realize(rule, base, ctx) = least_allocated(() -> realize(rule, base, ctx))
     alloc_realize(both.rule, both.base, ctx1)
     @test alloc_realize(both.rule, both.base, ctx1) == 0
 
@@ -3711,28 +3711,28 @@ end
                     execute!(task_f, rf; turns=1)
                     execute!(task_g, rg; turns=1)
                 end
-                a_fast = @allocated execute!(task_f, rf; turns=1)
-                a_gen = @allocated execute!(task_g, rg; turns=1)
+                a_fast = least_allocated(() -> execute!(task_f, rf; turns=1))
+                a_gen = least_allocated(() -> execute!(task_g, rg; turns=1))
                 @testset let fast_path_bytes = a_fast, general_path_bytes = a_gen
                     @test a_fast < 400_000
                     @test a_gen < 400_000
                 end
                 entries = Octopus._runtime_entries(task_f, rf)
                 elems = Octopus._physics_line(entries)
-                f_pl(e) = @allocated Octopus._physics_line(e)
-                f_sb(e) = @allocated Octopus._strong_beams_of(e)
-                f_hs(e) = @allocated Octopus._count_hidden_strong_beams(e)
-                f_tw(e) = @allocated Octopus._check_turn_window(e, Int64(0), 1)
-                f_te(e) = @allocated Octopus._turn_modulation_entries(e, 1)
-                f_tc(e) = @allocated Octopus._turn_modulation_columns!(Any[], e)
-                f_em(e) = @allocated Octopus._each_modulated(w -> nothing, e)
-                f_be(e) = @allocated Octopus._check_beam_eltype(e, Float64)
-                f_po(e) = @allocated Octopus.prepare_line_observers!(e; turns=1, first_turn=0)
-                f_fo(e) = @allocated Octopus._finalize_line_observers!(e)
-                f_hk(e) = @allocated Octopus._line_hook_entries(e)
-                f_pr(e) = @allocated Octopus._has_phase_space_reset(e)
-                f_pt(e) = @allocated Octopus._has_particle_tunes(e)
-                f_rt(e) = @allocated Octopus._requires_tracking_task(e)
+                f_pl(e) = least_allocated(() -> Octopus._physics_line(e))
+                f_sb(e) = least_allocated(() -> Octopus._strong_beams_of(e))
+                f_hs(e) = least_allocated(() -> Octopus._count_hidden_strong_beams(e))
+                f_tw(e) = least_allocated(() -> Octopus._check_turn_window(e, Int64(0), 1))
+                f_te(e) = least_allocated(() -> Octopus._turn_modulation_entries(e, 1))
+                f_tc(e) = least_allocated(() -> Octopus._turn_modulation_columns!(Any[], e))
+                f_em(e) = least_allocated(() -> Octopus._each_modulated(w -> nothing, e))
+                f_be(e) = least_allocated(() -> Octopus._check_beam_eltype(e, Float64))
+                f_po(e) = least_allocated(() -> Octopus.prepare_line_observers!(e; turns=1, first_turn=0))
+                f_fo(e) = least_allocated(() -> Octopus._finalize_line_observers!(e))
+                f_hk(e) = least_allocated(() -> Octopus._line_hook_entries(e))
+                f_pr(e) = least_allocated(() -> Octopus._has_phase_space_reset(e))
+                f_pt(e) = least_allocated(() -> Octopus._has_particle_tunes(e))
+                f_rt(e) = least_allocated(() -> Octopus._requires_tracking_task(e))
                 walks = (("_physics_line", () -> f_pl(entries)), ("_strong_beams_of", () -> f_sb(elems)),
                          ("_count_hidden_strong_beams", () -> f_hs(elems)), ("_check_turn_window", () -> f_tw(elems)),
                          ("_turn_modulation_entries", () -> f_te(elems)), ("_turn_modulation_columns!", () -> f_tc(elems)),
@@ -3785,8 +3785,8 @@ end
                                             alpha1=(0.0, 0.0, 0.0), alpha2=(0.0, 0.0, 0.0), dmu=2pi .* (0.08, 0.14, -0.069))
                 ss_h = StrongStrongTask((ip, hetero..., l6a), (ip, hetero..., l6a))
                 blocks = Octopus._strong_strong_runtime_blocks(ss_h, 1)
-                f_sp(b) = @allocated Octopus._strong_strong_physics_line(b)
-                f_lo(b) = @allocated Octopus._line_observers(b)
+                f_sp(b) = least_allocated(() -> Octopus._strong_strong_physics_line(b))
+                f_lo(b) = least_allocated(() -> Octopus._line_observers(b))
                 for _ in 1:2
                     f_sp(blocks); f_lo(blocks)
                 end

@@ -76,6 +76,97 @@ const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
 # sum of the scripts' own times over the count with no verdict changing.
 _subprocess_slots() = clamp(Sys.CPU_THREADS ÷ (4 * Threads.nthreads()), 1, 4)
 
+# The bytes a call allocates, as an allocation pin reads them: the LEAST of `readings` measurements of
+# `f()`. `@allocated` reads a counter every thread of the process adds to (measured on Julia 1.12.4: an
+# allocation-free loop read 1.5 MB while another thread allocated), so a collection's finalizers, the
+# parallel worker's housekeeping task or another task landing in the window inflate one measurement,
+# while the cost a pin names -- a per-call copy, a box, a growth -- is in every one; a pin of exactly zero
+# reads zero as soon as one window is quiet. One CUDA luminosity pin read 3.58 MB once against its 200 kB
+# bound in the stage 2 repeat gate (docs/experiences.md, "`@allocated` reads the whole process, so a pin
+# reads the least of several measurements"). Every `@allocated` of the suite goes through here or sits on
+# `_ALLOCATED_EXEMPT` with its reason; the tripwire in core.jl ("Every allocation pin reads the least of
+# several measurements ...") holds that through the parser. `f` runs `readings` times: a pin whose call
+# changes state between readings must say why every reading still measures the cost it names.
+function least_allocated(f; readings::Integer=3)
+    readings >= 1 || throw(ArgumentError("least_allocated: readings = $(readings); give at least 1"))
+    least = typemax(Int)
+    for _ in 1:readings
+        least = min(least, @allocated f())
+    end
+    return least
+end
+# The `@allocated` sites that do not read through `least_allocated`, each with its reason, keyed by file
+# and the measured expression as the parser prints it (`string` of the macro's argument).
+const _ALLOCATED_EXEMPT = (
+    (file="artifact_observers.jl", expr="hook!(rec, t)",
+     reason="one reading per turn of a recorder that cannot be read twice: each call appends a turn row " *
+            "toward the capacity-64 flush the pin excludes, so a second reading on the same recorder " *
+            "measures another state; the window is 62 calls of microseconds, and a red reading is " *
+            "reproduced before it is believed"),
+    (file="strong_strong.jl", expr="collide!(s, b1, b2, Octopus.CUDABackend)",
+     reason="`CUDA.@allocated` reads the device pool's allocation counter, which no background task of " *
+            "the suite advances (the host-side noise of `@allocated` does not reach it)"),
+)
+
+# The element registry as ONE state, saved before a block registers scratch kinds and restored after
+# it (the hygiene batch, 2026-12-06): the suite's restore sites hand-listed the containers they deleted
+# from, correct for the registration they were written against and silent about the next one
+# (docs/experiences.md, "A restore written against yesterday's registration misses today's side
+# effect"; the 2026-10-23 batch 4b record, section 4). The containers are derived, not listed: every
+# constant container of Octopus that the registering functions name -- `register_element_meta!`,
+# `register_element_spec!` and what they call in src/knowledge/Knowledge.jl, read through the parser.
+# The tripwire in core.jl ("The element registry's save and restore cover every container a
+# registration writes") holds them to what a registration measurably writes. A restore leaves what
+# did not change in place (a dictionary's iteration order with it). Not a container and not restored:
+# the class form a registration `@eval`s on its friendly type; owner decision 10 refuses a claim on
+# another kind's type before anything is installed, so a scratch kind's form lands on its own scratch
+# type, and "The U12-8 probe leaves the drift's class form as it found it" checks the drift's.
+function _element_registry_containers()
+    top = Meta.parseall(read(joinpath(pkgdir(Octopus), "src", "knowledge", "Knowledge.jl"), String))
+    defs = Dict{Symbol,Vector{Any}}()
+    name(sig) = sig isa Expr && sig.head in (:where, :(::)) ? name(sig.args[1]) :
+                sig isa Expr && sig.head === :call && sig.args[1] isa Symbol ? sig.args[1] : nothing
+    function collect_defs(x)
+        x isa Expr || return
+        x.head in (:function, :(=)) && length(x.args) == 2 && (n = name(x.args[1])) !== nothing &&
+            push!(get!(defs, n, Any[]), x.args[2])
+        foreach(collect_defs, x.args)
+    end
+    collect_defs(top)
+    container(s) = isdefined(Octopus, s) && isconst(Octopus, s) &&
+                   getfield(Octopus, s) isa Union{AbstractDict,AbstractVector,AbstractSet}
+    todo, seen, found = [:register_element_meta!, :register_element_spec!], Set{Symbol}(), Set{Symbol}()
+    all(f -> haskey(defs, f), todo) || error("the registering functions are no longer defined in Knowledge.jl")
+    while !isempty(todo)
+        f = pop!(todo)
+        f in seen && continue
+        push!(seen, f)
+        for body in defs[f], s in _su_symbols!(Set{Symbol}(), body)
+            haskey(defs, s) ? push!(todo, s) : (container(s) && push!(found, s))
+        end
+    end
+    return Tuple(sort!(collect(found)))
+end
+const _ELEMENT_REGISTRY_CONTAINERS = _element_registry_containers()
+_element_registry_state() =
+    NamedTuple{_ELEMENT_REGISTRY_CONTAINERS}(map(c -> copy(getfield(Octopus, c)), _ELEMENT_REGISTRY_CONTAINERS))
+function _restore_element_registry!(saved::NamedTuple)
+    keys(saved) == _ELEMENT_REGISTRY_CONTAINERS ||
+        error("a registry state of $(keys(saved)), not of the derived containers $(_ELEMENT_REGISTRY_CONTAINERS)")
+    for c in _ELEMENT_REGISTRY_CONTAINERS
+        live, then = getfield(Octopus, c), saved[c]
+        if live isa AbstractDict
+            foreach(k -> haskey(then, k) || delete!(live, k), collect(keys(live)))
+            for (k, v) in then
+                haskey(live, k) && live[k] === v || (live[k] = v)
+            end
+        else
+            isequal(live, then) || (empty!(live); live isa AbstractVector ? append!(live, then) : union!(live, then))
+        end
+    end
+    return nothing
+end
+
 # The process-wide state every testset unit starts from, saved before each unit
 # and restored after it in both forms (the driver's `pw_bracket`, applied by
 # test/runtests.jl; audit lead U33-5: nine testsets set the global seed and

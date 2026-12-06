@@ -236,7 +236,6 @@ end
 # [REF-1] Reference particle batch, unit 1: `Beam(; reference = ReferenceParticle)` in place of
 # charge, mc2, E0, documented on the constructor beside the three keywords it replaces (the option
 # schema enumerates the receipt-bearing distribution options only), with the consumer-boundary test.
-# Unit 1's testsets land directly below this comment and nowhere else.
 
 @testset "Reference particle: Beam takes the reference in place of charge, mc2 and E0" begin
     # Reference-particle batch, unit 1 (design docs/design/machine_description.md

@@ -445,7 +445,7 @@ end
 function _li_admission_bytes(t)
     Octopus._omit_nothing(t)
     BeamLine("LI_BIG", t...)
-    return (omit=(@allocated Octopus._omit_nothing(t)), line=(@allocated BeamLine("LI_BIG", t...)))
+    return (omit=least_allocated(() -> Octopus._omit_nothing(t)), line=least_allocated(() -> BeamLine("LI_BIG", t...)))
 end
 
 @testset "Composition holes: normalization keeps admission linear and a hole-free input identical" begin

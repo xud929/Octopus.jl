@@ -513,8 +513,8 @@ end
         execute!(warm_off, mkrep(); turns=8)
         execute!(warm_on, mkrep(); turns=8)
     end
-    a_off = @allocated execute!(warm_off, mkrep(); turns=64)
-    a_on = @allocated execute!(warm_on, mkrep(); turns=64)
+    a_off = least_allocated(() -> execute!(warm_off, mkrep(); turns=64))
+    a_on = least_allocated(() -> execute!(warm_on, mkrep(); turns=64))
     @test a_on <= a_off + 8 * 64 + 1024
 end
 @testset "TrackingTask absolute turns survive chunked execution" begin
@@ -1913,7 +1913,7 @@ abstract type _U4KernelProbeSpec end
     @test validate_element_metadata().passed
     # The validator's tripwire reads the field: a planted kernel meta whose builder is a public type and whose owner
     # is not registered fails it, and its example placed in a line is refused through the same field.
-    probe_type = _U4KernelProbeSpec
+    probe_type, registry_saved = _U4KernelProbeSpec, _element_registry_state()
     try
         Octopus.register_element_meta!(Octopus.ElementMeta(;
             kind=:u4_kernel_probe, spec_type=ElementSpec{:u4_kernel_probe}, friendly_constructor=probe_type,
@@ -1926,10 +1926,7 @@ abstract type _U4KernelProbeSpec end
         @test startswith(outcome(() -> LineEntry(ElementSpec{:u4_kernel_probe}(Dict{Symbol,Any}(:L => 1.0)), [("K", 1)])),
                          "ArgumentError: a line placement: ElementSpec{:u4_kernel_probe} is not a line element; it is the stored kernel of ElementSpec{:no_such_owner}")
     finally
-        delete!(Octopus.ELEMENT_META_BY_KIND, :u4_kernel_probe)
-        delete!(Octopus.ELEMENT_META_BY_SPEC_TYPE, ElementSpec{:u4_kernel_probe})
-        delete!(Octopus.ELEMENT_META_BY_FRIENDLY_TYPE, probe_type)
-        filter!(t -> t !== ElementSpec{:u4_kernel_probe}, Octopus.REGISTERED_ELEMENT_SPECS)
+        _restore_element_registry!(registry_saved)
     end
     @test validate_element_metadata().passed                                                       # registry restored
 end
@@ -5895,7 +5892,6 @@ end
 end
 # [REF-2] Reference particle batch, unit 2: the thin RF and accelerating cavities taking
 # `reference = ReferenceParticle` in place of beta0/gamma0 (and e0/mc2/charge on the voltage route).
-# Unit 2's testsets land directly below this comment and nowhere else.
 
 @testset "Reference particle: the cavities take the reference in place of beta0 and gamma0" begin
     # Design D12 (docs/design/machine_description.md): `reference = ReferenceParticle(...)`
@@ -7948,7 +7944,7 @@ end
             track_once(mkrep(n))          # warm: compilation allocates
             rep = mkrep(n)
             px0 = copy(rep.px)
-            b = @allocated track_once(rep)
+            b = least_allocated(() -> track_once(rep))   # the kick acts on every reading
             @test rep.px != px0           # anti-vacuity: the kick acted
             b
         end

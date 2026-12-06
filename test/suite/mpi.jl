@@ -817,7 +817,7 @@ end
     for N in (4000, 16000)
         st = setup(N, 5)
         roundtrip(st); roundtrip(st)
-        bytes[N] = @allocated roundtrip(st)
+        bytes[N] = least_allocated(() -> roundtrip(st))
     end
     @testset let steady_state_bytes = bytes
         # Unfixed: about 58 B per particle over the two beams, 1.4 MB more at

@@ -100,7 +100,7 @@ function Octopus.activate_policy!(policy::_BRCountingPolicy)
     return policy
 end
 # The bytes one derivation of the scalars allocates, behind a function barrier.
-_br_scalars_bytes(b) = @allocated Octopus._beam_scalars(b)
+_br_scalars_bytes(b) = least_allocated(() -> Octopus._beam_scalars(b))
 # Both remedies of a refusal of the beam's physics, by name.
 _br_remedies(m) = occursin("reference = ReferenceParticle(...)", m) && occursin("coordinate-only", m) &&
                   occursin("kbb1 =", m) && occursin("klum =", m)
