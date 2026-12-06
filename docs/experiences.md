@@ -3511,6 +3511,30 @@ bound stated in the test, with the defect the pin names many orders above it. Wh
 fails after a pure move, bisect what changed the DATA (ids, seeds, counters) before suspecting
 the code.
 
+## A check whose coverage is "what this process has done" shrinks when its file runs alone
+
+The CUDA raw-launch ceiling check measured "every pinned raw kernel this process has compiled":
+40 of 41 at the end of the sequential suite, 34 of 41 inside `legacy.jl`'s worker in every stage 1
+gate, 24 of 41 once the stage 2 peel ran `cuda.jl` alone in a worker. Green in every form; the
+parallel gate had quietly stopped measuring ten kernels, and one kernel no gate had ever measured.
+Only the comparison of a sequential and a parallel log of one tree showed it (112 assertions
+against 96, record [`history/parallel_gate_stage2_2026_12_05.md`](history/parallel_gate_stage2_2026_12_05.md),
+section 4). **Why:** a check that enumerates what the process happens to hold (compiled kernels,
+registered ids, cached plans) inherits its coverage from the order. **How to apply:** such a check
+produces what it checks (here, nine routes that compile every pinned kernel) and requires all of
+it, naming what is missing; and every regrouping of a suite gets one comparison of the two forms'
+logs, row by row, before its gate counts.
+
+## `@allocated` reads the whole process, so a pin reads the least of several measurements
+
+On Julia 1.12 `@allocated` is a process-wide counter: an allocation-free loop read 1.5 MB while
+another thread allocated (measured 2026-12-06). A CUDA luminosity pin (`< 200_000` bytes per
+call) read 3.58 MB once in the stage 2 batch's repeat gate, in a worker that passed it on the same
+tree twice and in 151 earlier gate logs: a collection's finalizers or another task landed in the
+window. **How to apply:** an allocation pin takes the least of a few readings (the defect it names,
+a per-call copy, is in every reading; background noise is not), and a pin's red reading is
+reproduced before it is believed; repeat runs exist to find exactly this.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

@@ -324,4 +324,12 @@ The record with its measurements is
   changed its predecessors, so the stream-id counter gave it another id, and with that beam one
   particle of 64 came back one ulp off in `y`: the slice-pair collision drifts each particle to
   the collision point and back (`y + S py - S py`), the identity to rounding only. The twins
-  now agree within a stated 8 ulps (record).
+  now agree within a stated 8 ulps (record). The comparison of a sequential and a parallel log of
+  one tree found that the CUDA raw-launch ceiling check measured only the kernels its process had
+  compiled (24 of 41 alone, 40 of 41 sequentially): it compiles every pinned kernel's route itself
+  now and requires all 41. A repeat run found one allocation pin that `@allocated`'s process-wide
+  counter can inflate: it reads the least of three measurements.
+- **The gates of the batch** (record, section 4): the parallel full gate in about 21 minutes at
+  eight workers (`mpi.jl`, 17 minutes, the critical path) against about 93 for the sequential
+  form; the two forms equivalent row by row on one tree; the six shards and their join green
+  locally; two parallel runs of the pushed tree equivalent to each other.
