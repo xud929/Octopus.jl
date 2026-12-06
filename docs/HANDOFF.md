@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-06 by the session that carried out plan step 3,
+**Status: approved, with changes (2026-12-06; section 8).** Written 2026-12-06 by the session that carried out plan step 3,
 the parallel gate's stage 2 ([record](history/parallel_gate_stage2_2026_12_05.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -136,5 +136,22 @@ approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and
-the answers to section 6.)*
+**Approved with changes, 2026-12-06** (the owner, at the interview of the session that carries
+out plan step 4; the state of section 1 verified first: `main` level with `origin/main` at
+`c3b1034`, the tree clean, the two worktrees named, no job running, the GPU free; one difference,
+the CI run of this push, run 513 (id 47630673471), done and **green**, about 39 min, owed to the
+next ledger touch). The answers to section 6:
+
+1. **Setup:** as section 4 recommends, the units run as background subagents, each in its own
+   worktree; the coordinator decides the shared rules (a derived list's source, a refusal's
+   wording) before the units start; one integrator, one gate on the merged tree.
+2. **Decision 14:** the invariance cap moves to 1 **regardless** of the measurement; every valid
+   case with a floor in [1, 3) is then refused by name and listed in the batch's record.
+3. **Push:** once the batch's full gate (the parallel default, CUDA active) is green on the final
+   tree, push to `origin/main` without asking again, then record the CI run; the session's
+   worktrees are retired once their commits are on `main`. A red gate is recorded, never pushed.
+4. **The three decided rows join this batch:** the stored forms of the removed spellings refused
+   everywhere; `Beam`'s explicit `rng` a supported convenience; the PTC finite-length cavities on
+   decision 4's rule.
+5. **The stage 2 follow-ups row joins this batch** (its five items; the change class "test
+   infrastructure" adds its own checks to the matrix).
