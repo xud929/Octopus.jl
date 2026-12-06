@@ -3547,3 +3547,4 @@ The CI runs since the last table (read from the public Actions API on 2026-12-06
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 511 | 47583905692 | `3b6cada` | the API cleanup (plan step 2) and the plan step 3 handoff | 2026-12-05T23:43:01Z | 2026-12-06T01:15:59Z | 92 min 58 s | success |
+| 512 | 47625595997 | `aa62334` | the parallel gate stage 2 on the temporary branch `stage2-ci-check`: the first run of the six shard jobs and the join | 2026-12-06T08:00:12Z | 2026-12-06T08:42:17Z | 42 min 5 s | success |

@@ -244,7 +244,22 @@ GiB in all and 5.9 GiB on the device.
 
 ## 5. CI
 
-*(Filled by the commit that carries the push: the temporary branch's run of the split workflow.)*
+The batch (`aa62334`, the code tree `f478e57` plus this record's gate sections) went first to a
+temporary branch, `stage2-ci-check`, so the new workflow ran before `main` carried it (the owner's
+word at the interview). Run 512 (id 47625595997), from 08:00:12Z to 08:42:17Z, 42 min 5 s, green:
+the six shard jobs (walls 18.4, 25.0, 25.8, 32.1, 37.6 and 41.7 min) and the join job (19 s),
+whose verdict is the one the local P2 gave: every testset unit of the 28 files exactly once
+across the shards, one suite, one commit, one manifest, one set of settings. The sequential
+workflow's last run, 511 on `3b6cada`, took 93 min. The join's notice annotation carries the
+runners' minutes per file (`result/gates/stage2/ci512_minutes.txt`): `mpi.jl` 28.8 (16.4 here),
+`lattice_machine.jl` 20.3, `examples_validation.jl` 15.2, `contracts_metadata.jl` 11.8,
+`elements_tracking.jl` 9.8, the rest under 9. The longest shard, 41.7 min, is the one with
+`mpi.jl`: the cpu column (measured on this host) underrates the MPI seam's six launches on a
+four-core runner, so refreshing that column from this annotation (`test/suite_minutes.jl --cpu`)
+would balance the shards better: an item of the follow-ups row. The workflow's one warning is
+GitHub's Node.js 20 deprecation for three actions, outside this batch. The push to `main`
+followed, and the temporary branch was deleted; `main`'s own run is recorded at the next ledger
+touch.
 
 ## 6. Not verified, and what remains
 
