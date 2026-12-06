@@ -223,16 +223,22 @@ if _HAS_CUDA
             reclaim_policy = _cuda_pic_reclaim_policy()
             node_mode = _pic_node_grid_mode(solver)
             node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
+            # The workspace's persistent Green cache, when `green_cache` is on:
+            # keyed (i, j, dir) by the slice-pair routes and (i, b, dir) by the
+            # node meshes below (the workspace is keyed by interaction_grid, so
+            # the two never share one; owner decision 19).
+            spc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
+                workspace.slice_pair_green_cache : nothing
             if node_mode
                 Tn = eltype(beam1.rep.x)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam1.rep, slices1,
-                                                beam2.rep, slices2, 1, solver.longitudinal_kick)
+                                                beam2.rep, slices2, 1, solver.longitudinal_kick;
+                                                green_cache=spc)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam2.rep, slices2,
-                                                beam1.rep, slices1, 2, solver.longitudinal_kick)
+                                                beam1.rep, slices1, 2, solver.longitudinal_kick;
+                                                green_cache=spc)
             end
             fill!(workspace.dropped, Int32(0))
-            spc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
-                workspace.slice_pair_green_cache : nothing
             pair_count = 0
             for (_, i, j) in _slice_collision_order(slices1, slices2)
                 pair_count += 1
@@ -276,13 +282,17 @@ if _HAS_CUDA
                         nc1 = get!(() -> Dict{Int,Any}(), node_cache, (Int(i), 1))
                         nc2 = get!(() -> Dict{Int,Any}(), node_cache, (Int(j), 2))
                         gL1 = _cuda_pic_node_grid!(nc1, solver, Tc, slice1.coords, p1.center,
-                            beam2.rep, slices2.indices, slices2.boundary, Int(j), solver.longitudinal_kick)
+                            beam2.rep, slices2.indices, slices2.boundary, Int(j), solver.longitudinal_kick;
+                            green_cache=spc, key=(Int(i), 1))
                         gR1 = _cuda_pic_node_grid!(nc1, solver, Tc, slice1.coords, p1.center,
-                            beam2.rep, slices2.indices, slices2.boundary, Int(j) + 1, solver.longitudinal_kick)
+                            beam2.rep, slices2.indices, slices2.boundary, Int(j) + 1, solver.longitudinal_kick;
+                            green_cache=spc, key=(Int(i), 1))
                         gL2 = _cuda_pic_node_grid!(nc2, solver, Tc, slice2.coords, p2.center,
-                            beam1.rep, slices1.indices, slices1.boundary, Int(i), solver.longitudinal_kick)
+                            beam1.rep, slices1.indices, slices1.boundary, Int(i), solver.longitudinal_kick;
+                            green_cache=spc, key=(Int(j), 2))
                         gR2 = _cuda_pic_node_grid!(nc2, solver, Tc, slice2.coords, p2.center,
-                            beam1.rep, slices1.indices, slices1.boundary, Int(i) + 1, solver.longitudinal_kick)
+                            beam1.rep, slices1.indices, slices1.boundary, Int(i) + 1, solver.longitudinal_kick;
+                            green_cache=spc, key=(Int(j), 2))
                         if gL1 === nothing || gR1 === nothing || gL2 === nothing || gR2 === nothing
                             _cuda_nvtx_pop(CUDABackend, pair_range)
                             continue
@@ -355,15 +365,19 @@ if _HAS_CUDA
             reclaim_policy = _cuda_pic_reclaim_policy()
             node_mode = _pic_node_grid_mode(solver)
             node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
+            # The persistent Green cache, read by the node meshes at turn start
+            # as by the slice-pair routes (see the sequential route above).
+            wspc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
+                workspace.slice_pair_green_cache : nothing
             if node_mode
                 Tn = eltype(beam1.rep.x)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam1.rep, slices1,
-                                                beam2.rep, slices2, 1, solver.longitudinal_kick)
+                                                beam2.rep, slices2, 1, solver.longitudinal_kick;
+                                                green_cache=wspc)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam2.rep, slices2,
-                                                beam1.rep, slices1, 2, solver.longitudinal_kick)
+                                                beam1.rep, slices1, 2, solver.longitudinal_kick;
+                                                green_cache=wspc)
             end
-            wspc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
-                workspace.slice_pair_green_cache : nothing
             pair_count = 0
             batch_count = 0
             max_batch_size = 0
@@ -428,7 +442,8 @@ if _HAS_CUDA
                     lum = if node_mode
                         _cuda_pic_interaction_wavefront_node_indexed!(
                             solver, indexed, beam1.rep, beam2.rep, slices1, slices2,
-                            kbb1, kbb2, klum, workspace, node_cache, timing, compute_luminosity,
+                            kbb1, kbb2, klum, workspace, node_cache, timing, compute_luminosity;
+                            green_cache=wspc,
                         )
                     elseif _pic_quadratic_slice(solver)
                         _cuda_pic_interaction_wavefront_quadratic_indexed_batched_fft!(
@@ -628,16 +643,22 @@ if _HAS_CUDA
 
         _cuda_pic_detailed_timing_enabled() = _strong_strong_diagnostics().pic_timing_detail
 
-        # The last constant switch of the strong-strong solvers: its `false`
-        # branch (per-pair Green FFTs on the non-indexed wavefront without a
-        # cache) is unreachable. Allowed by name in the suite's tripwire "No
-        # constant switch hides a live branch in the strong-strong solvers";
-        # owed the measured verdict the async luminosity switch got in plan
-        # step 4 (docs/todo.md, the hygiene batch's leftovers row).
-        _cuda_pic_wavefront_green_fft_enabled() = true
-
         _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) = solver.green_cache
 
+        # The last constant switch of the strong-strong solvers lived here until
+        # plan step 5: an always-true one-line function choosing the fused
+        # wavefront Green build (`_cuda_pic_build_wavefront_green_fft!`, one
+        # stacked kernel and one batched FFT) over per-pair Green FFTs on both
+        # wavefront routes when no cache serves them. Measured with the switch
+        # flipped by redefinition, `green_cache = false`, 500k particles per beam,
+        # 15 slices, grid 128x128, seven interleaved pairs (RTX 4500 Ada,
+        # 2026-12-06): per-pair +11 % per turn on the non-indexed wavefront and
+        # +61 % on the indexed one, coordinates and luminosity equal within the
+        # run-to-run floor (6e-15, 1e-15). The verdict rule of plan step 4 (owner
+        # decision 18) keeps the fused build as the plain code and removes the
+        # switch; the per-pair branch survives only where a cache supplies the
+        # Green FFTs.
+        #
         # Two more constant switches lived here until the 2026-10-18 audit's fix
         # batch 3: `_cuda_pic_batched_luminosity_enabled() = false` kept a
         # 70-line batched luminosity route and its single-atomic kernel
@@ -800,12 +821,12 @@ if _HAS_CUDA
                 # The fourth field the CPU key carries and this one did not
                 # (2026-08-05_b audit, U1-2). The U1-3 repair added the three
                 # above with the rationale "the CPU key carries them and this
-                # one did not" and stopped one short. Inert today -- on CUDA the
-                # :node route never writes slice_pair_green_cache and the
-                # wavefront workspaces keep :standard and :node under separate
-                # keys -- but the next mode that both keys the cache and differs
-                # by interaction_grid would inherit the original reproducibility
-                # drift.
+                # one did not" and stopped one short. Load-bearing since plan
+                # step 5: the :node route writes slice_pair_green_cache too,
+                # under (i, b, dir) where the slice-pair routes write (i, j, dir),
+                # so without it a :slice_pair and a :node solver otherwise alike
+                # would share one cache and read each other's entries (owner
+                # decision 19: node entries never mix with slice-pair ones).
                 Symbol(solver.interaction_grid),
             )
             return get!(cache, key) do
@@ -1187,7 +1208,11 @@ if _HAS_CUDA
                 _cuda_pic_wavefront_luminosity(solver, valid, klum, workspace, timing) : zero(T)
 
             use_slice_pair_green = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-            use_fused_green = green_cache === nothing && !use_slice_pair_green && _cuda_pic_wavefront_green_fft_enabled()
+            # Without a cache the Greens are built fused, in one stacked kernel and
+            # one batched FFT inside the field solve; per-pair Greens only where a
+            # cache supplies them (plan step 5's measured verdict, recorded beside
+            # `_cuda_pic_slice_pair_green_cache_enabled`).
+            use_fused_green = green_cache === nothing && !use_slice_pair_green
             green12 = nothing
             green21 = nothing
             if !use_fused_green
@@ -1519,7 +1544,11 @@ if _HAS_CUDA
                 zero(T)
 
             use_slice_pair_green = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-            use_fused_green = green_cache === nothing && !use_slice_pair_green && _cuda_pic_wavefront_green_fft_enabled()
+            # Without a cache the Greens are built fused, in one stacked kernel and
+            # one batched FFT inside the field solve; per-pair Greens only where a
+            # cache supplies them (plan step 5's measured verdict, recorded beside
+            # `_cuda_pic_slice_pair_green_cache_enabled`).
+            use_fused_green = green_cache === nothing && !use_slice_pair_green
             green12 = nothing
             green21 = nothing
             if !use_fused_green
@@ -1592,7 +1621,8 @@ if _HAS_CUDA
                                                                kbb1, kbb2, klum,
                                                                workspace::_CUDAPICWorkspace,
                                                                node_cache, timing=nothing,
-                                                               compute_luminosity::Bool=true)
+                                                               compute_luminosity::Bool=true;
+                                                               green_cache=nothing)
             valid = Any[item for item in indexed if length(item.idx1) > 0 && length(item.idx2) > 0]
             isempty(valid) && return zero(eltype(rep1.x))
             npairs = length(valid)
@@ -1611,14 +1641,16 @@ if _HAS_CUDA
                     src = _cuda_pic_extract_slice(rep1, slices1.indices[i])
                     src === nothing || _cuda_pic_build_node_grids!(
                         nc1, solver, T, src.coords, slices1.center[i], rep2,
-                        slices2.indices, slices2.boundary, lon)
+                        slices2.indices, slices2.boundary, lon;
+                        green_cache=green_cache, key=(i, 1))
                 end
                 nc2 = get!(() -> Dict{Int,Any}(), node_cache, (j, 2))
                 if isempty(nc2)
                     src = _cuda_pic_extract_slice(rep2, slices2.indices[j])
                     src === nothing || _cuda_pic_build_node_grids!(
                         nc2, solver, T, src.coords, slices2.center[j], rep1,
-                        slices1.indices, slices1.boundary, lon)
+                        slices1.indices, slices1.boundary, lon;
+                        green_cache=green_cache, key=(j, 2))
                 end
                 gL1 = get(nc1, j, nothing); gR1 = get(nc1, j + 1, nothing)
                 gL2 = get(nc2, i, nothing); gR2 = get(nc2, i + 1, nothing)
@@ -2084,7 +2116,8 @@ if _HAS_CUDA
         """
         function _cuda_pic_build_node_grids!(cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                              source, center, rep, slice_indices, boundary,
-                                             longitudinal::Bool, field_slices=nothing) where {T}
+                                             longitudinal::Bool, field_slices=nothing;
+                                             green_cache=nothing, key=nothing) where {T}
             isempty(cache) || return cache
             nb = length(boundary)
             ns = nb - 1
@@ -2130,10 +2163,43 @@ if _HAS_CUDA
                 symin = min(T(syl[b]), T(syl[bn])); symax = max(T(syh[b]), T(syh[bn]))
                 sg, fg = _pic_interaction_grids(solver, sxmin, sxmax, symin, symax,
                                                 fxmin, fxmax, fymin, fymax)
-                cache[b] = (source_grid=sg, field_grid=fg,
-                            green_fft=_cuda_pic_green_fft(solver, T, sg, fg, nothing, nothing))
+                cache[b] = _cuda_pic_node_mesh!(green_cache, key, b, solver, T, sg, fg,
+                                                (xmin=sxmin, xmax=sxmax, ymin=symin, ymax=symax),
+                                                (xmin=fxmin, xmax=fxmax, ymin=fymin, ymax=fymax))
             end
             return cache
+        end
+
+        """
+            _cuda_pic_node_mesh!(green_cache, key, b, solver, T, source_grid, field_grid,
+                                 source_bounds, field_bounds) -> (; source_grid, field_grid, green_fft)
+
+        Node `b`'s mesh pair and Green FFT for source slice `key[1]` of direction
+        `key[2]` (owner decision 19, the `:node` route's cross-turn cache). With
+        no cache (`green_cache = false`) the request itself and a fresh Green
+        FFT, the route as it was. With the workspace's persistent
+        `_CUDAPICSlicePairGreenCache`, the entry under `(i, b, dir)` through the
+        slice-pair routes' own lookup (`_cuda_pic_slice_pair_cached_prep!`):
+        the CPU's one reuse rule `_pic_green_entry_usable` on the request and
+        the unpadded boxes it was sized from, a miss or a rebuild built on
+        `_pic_green_cache_grids`, the cache's hit/miss/rebuild counters. Called
+        at turn start, from the turn-start boxes, so the decision is the CPU
+        twin's on the same numbers and both backends record the same counts.
+        """
+        _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
+                             source_grid, field_grid, source_bounds, field_bounds) where {T} =
+            (source_grid=source_grid, field_grid=field_grid,
+             green_fft=_cuda_pic_green_fft(solver, T, source_grid, field_grid, nothing, nothing))
+
+        function _cuda_pic_node_mesh!(green_cache::_CUDAPICSlicePairGreenCache{T},
+                                      key::Tuple{Int,Int}, b::Int, solver::PICPoissonSolver,
+                                      ::Type{T}, source_grid, field_grid,
+                                      source_bounds, field_bounds) where {T}
+            prep = _cuda_pic_slice_pair_cached_prep!(
+                solver, T, green_cache, (key[1], b, key[2]),
+                (source_grid=source_grid, field_grid=field_grid,
+                 source_bounds=source_bounds, field_bounds=field_bounds))
+            return (source_grid=prep.source_grid, field_grid=prep.field_grid, green_fft=prep.green_fft)
         end
 
         """
@@ -2146,7 +2212,7 @@ if _HAS_CUDA
         function _cuda_pic_prebuild_node_caches!(node_cache::Dict, solver::PICPoissonSolver,
                                                  ::Type{T}, rep_src, slices_src,
                                                  rep_fld, slices_fld, dir::Int,
-                                                 longitudinal::Bool) where {T}
+                                                 longitudinal::Bool; green_cache=nothing) where {T}
             # Gather every field slice ONCE. The gather does not depend on the
             # source centre -- only the drift used in the reduction does -- so
             # gathering inside the per-source-slice loop repeated it N times over.
@@ -2165,7 +2231,8 @@ if _HAS_CUDA
                 src === nothing && continue
                 _cuda_pic_build_node_grids!(nc, solver, T, src.coords, slices_src.center[i],
                                             rep_fld, slices_fld.indices, slices_fld.boundary,
-                                            longitudinal, field_slices)
+                                            longitudinal, field_slices;
+                                            green_cache=green_cache, key=(Int(i), dir))
             end
             return node_cache
         end
@@ -2173,9 +2240,11 @@ if _HAS_CUDA
         """Node mesh for node `b`, building the whole set on first use."""
         function _cuda_pic_node_grid!(cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                       source, center, rep, slice_indices, boundary,
-                                      b::Int, longitudinal::Bool) where {T}
+                                      b::Int, longitudinal::Bool;
+                                      green_cache=nothing, key=nothing) where {T}
             _cuda_pic_build_node_grids!(cache, solver, T, source, center, rep,
-                                        slice_indices, boundary, longitudinal)
+                                        slice_indices, boundary, longitudinal;
+                                        green_cache=green_cache, key=key)
             return get(cache, b, nothing)
         end
 
@@ -3203,7 +3272,7 @@ if _HAS_CUDA
                 _cuda_pic_add_time!(timing, :field_green, t_green_total)
                 return gs
             end
-            green_code = Symbol(solver.green_type) == :integrated ? Int32(1) : Int32(2)
+            green_code = _pic_green_code(solver.green_type)
             CUDA.@cuda threads=threads blocks=cld(length(wf.greens), threads) stream=stream _cuda_pic_green_stack_kernel!(
                 wf.greens, wf.green_field_x0, wf.green_field_y0,
                 wf.green_source_x0, wf.green_source_y0, wf.green_hx, wf.green_hy,
@@ -3738,7 +3807,7 @@ if _HAS_CUDA
                 return green_fft_l
             end
             green = CUDA.zeros(T, 2nx, 2ny)
-            green_code = Symbol(solver.green_type) == :integrated ? Int32(1) : Int32(2)
+            green_code = _pic_green_code(solver.green_type)
             threads = _cuda_pic_threads(:green)
             blocks = cld(length(green), threads)
             CUDA.@cuda threads=threads blocks=blocks stream=CUDA.stream() _cuda_pic_green_kernel!(
@@ -3995,7 +4064,7 @@ if _HAS_CUDA
                 x = field_x0 - source_x0 + ii * hx
                 y = field_y0 - source_y0 + jj * hy
                 @inbounds begin
-                    if green_code == Int32(1)
+                    if green_code == _PIC_GREEN_CODE_INTEGRATED
                         val = _cuda_pic_kernel_integral(x + half_hx, y + half_hy)
                         val += _cuda_pic_kernel_integral(x - half_hx, y - half_hy)
                         val -= _cuda_pic_kernel_integral(x + half_hx, y - half_hy)
@@ -4045,7 +4114,7 @@ if _HAS_CUDA
                 x = field_x0[plane] - source_x0[plane] + ii * hxp
                 y = field_y0[plane] - source_y0[plane] + jj * hyp
                 @inbounds begin
-                    if green_code == Int32(1)
+                    if green_code == _PIC_GREEN_CODE_INTEGRATED
                         val = _cuda_pic_kernel_integral(x + half_hx, y + half_hy)
                         val += _cuda_pic_kernel_integral(x - half_hx, y - half_hy)
                         val -= _cuda_pic_kernel_integral(x + half_hx, y - half_hy)

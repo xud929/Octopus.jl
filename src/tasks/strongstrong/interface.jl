@@ -1575,8 +1575,8 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         "PICPoissonSolver grid dimensions must both be at least 5; got $(grid)."))
     deposit_method in _PIC_DEPOSIT_METHODS || throw(ArgumentError(
         "deposit_method must be one of $(join(repr.(_PIC_DEPOSIT_METHODS), " or ")); got $(repr(deposit_method))."))
-    green_type in (:integrated, :standard, :lattice) || throw(ArgumentError(
-        "green_type must be :integrated, :standard or :lattice; got $(repr(green_type))."))
+    green_type in _PIC_GREEN_TYPES || throw(ArgumentError(
+        "green_type must be one of $(join(repr.(_PIC_GREEN_TYPES), " or ")); got $(repr(green_type))."))
     field_derivative in (:second, :fourth) || throw(ArgumentError(
         "field_derivative must be :second or :fourth; got $(repr(field_derivative))."))
     slice_interpolation in (:linear, :quadratic) || throw(ArgumentError(
@@ -1691,6 +1691,38 @@ end
 
 """The device code of `:CIC`, the branch every CUDA PIC kernel tests (`_pic_deposit_code`)."""
 const _PIC_DEPOSIT_CODE_CIC = _pic_deposit_code(:CIC)
+
+# ONE source for the PIC Green kernels, the deposit methods' twin (plan step 5,
+# the leftovers row's item d): the constructor's `green_type` check and
+# `_validate_pic_solver` (pic_cpu.jl) read this tuple, and the two CUDA Green
+# launch sites encode the kernel as its position here through `_pic_green_code`,
+# which the Green kernels decode against `_PIC_GREEN_CODE_INTEGRATED`.
+const _PIC_GREEN_TYPES = (:integrated, :standard, :lattice)
+
+"""
+    _pic_green_code(green_type) -> Int32
+
+The device code of a PIC Green kernel: its position in `_PIC_GREEN_TYPES`
+(`:integrated` = 1, `:standard` = 2, `:lattice` = 3), the `green_code::Int32`
+argument of `_cuda_pic_green_kernel!` and `_cuda_pic_green_stack_kernel!`. Both
+CUDA launch sites call this and the kernels compare against
+`_PIC_GREEN_CODE_INTEGRATED`, derived here too (`:lattice` is built on the host
+and never reaches a kernel; the kernels' other branch is `:standard`). Until
+plan step 5 both sites spelled `Symbol(solver.green_type) == :integrated ?
+Int32(1) : Int32(2)` and both kernels `green_code == Int32(1)`. Host-side, an
+isbits `Int32`, no allocation; a kernel outside the tuple is refused (the
+constructor refuses it first, so this is the defensive end of the same rule).
+"""
+@inline function _pic_green_code(green_type)
+    g = Symbol(green_type)
+    i = findfirst(==(g), _PIC_GREEN_TYPES)
+    i === nothing && throw(ArgumentError(
+        "PIC green_type $(repr(g)) is not one of $(_PIC_GREEN_TYPES); it has no CUDA kernel code."))
+    return Int32(i)
+end
+
+"""The device code of `:integrated`, the branch both CUDA PIC Green kernels test (`_pic_green_code`)."""
+const _PIC_GREEN_CODE_INTEGRATED = _pic_green_code(:integrated)
 
 _pic_launch_solver(solver::PICPoissonSolver) = solver
 

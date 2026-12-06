@@ -229,6 +229,78 @@ end
     @test least_allocated(() -> Octopus._pic_deposit_code(:TSC)) == 0
     @test_throws ArgumentError Octopus._pic_deposit_code(:NGP)
 end
+@testset "The CUDA Green-kernel code is derived from the one green-type tuple (plan step 5)" begin
+    # Plan step 5 (the leftovers row's item d, the deposit codes' class): the two
+    # CUDA Green launch sites (`_cuda_pic_build_green_fft`,
+    # `_cuda_pic_build_wavefront_green_fft!`) encoded the kernel by hand,
+    # `Symbol(solver.green_type) == :integrated ? Int32(1) : Int32(2)`, the two
+    # kernels (`_cuda_pic_green_kernel!`, `_cuda_pic_green_stack_kernel!`) decoded
+    # it by hand, `green_code == Int32(1)`, and the constructor and
+    # `_validate_pic_solver` each spelled the list `(:integrated, :standard,
+    # :lattice)`. The list is `_PIC_GREEN_TYPES` (interface.jl), the code its
+    # position through `_pic_green_code`, the decode `_PIC_GREEN_CODE_INTEGRATED`.
+    # (1) SOURCE, through the parser over src/: no ternary maps a green type to
+    #     an Int32 literal, no comparison decodes `green_code` against a literal,
+    #     every `green_code = ...` site takes its value from `_pic_green_code`
+    #     (the census counts them, so the scan cannot pass by finding nothing),
+    #     and no membership test spells the list.
+    is_lit(x) = x isa Integer || (x isa Expr && x.head === :call && x.args[1] === :Int32 &&
+                                  length(x.args) == 2 && x.args[2] isa Integer)
+    names_green(x) = x isa QuoteNode && x.value in Octopus._PIC_GREEN_TYPES
+    files = _src_jl_files()
+    hand_encodings = _src_expr_sites(files) do ex
+        ex.head === :if && length(ex.args) == 3 && is_lit(ex.args[2]) && is_lit(ex.args[3]) &&
+            ex.args[1] isa Expr && ex.args[1].head === :call && ex.args[1].args[1] in (:(==), :(===)) &&
+            any(names_green, ex.args[1].args[2:end])
+    end
+    hand_decodes = _src_expr_sites(files) do ex
+        ex.head === :call && ex.args[1] in (:(==), :(===), :(!=)) && length(ex.args) == 3 &&
+            :green_code in ex.args[2:3] && any(is_lit, ex.args[2:3])
+    end
+    hand_lists = _src_expr_sites(files) do ex
+        ex.head === :tuple && length(ex.args) >= 2 && all(names_green, ex.args)
+    end
+    @testset let hand_encodings = ["$(s.file):$(s.line) in $(s.func)" for s in hand_encodings],
+                 hand_decodes = ["$(s.file):$(s.line) in $(s.func)" for s in hand_decodes],
+                 hand_lists = ["$(s.file):$(s.line) in $(s.func)" for s in hand_lists]
+        @test isempty(hand_encodings)
+        @test isempty(hand_decodes)
+        # the one literal is the definition itself (a `const`, outside any function)
+        @test length(hand_lists) == 1
+    end
+    @test all(s -> s.file == joinpath("src", "tasks", "strongstrong", "interface.jl") && s.func === nothing,
+              hand_lists)
+    code_sites = _src_expr_sites(ex -> ex.head === :(=) && ex.args[1] === :green_code,
+                                 _src_jl_files(joinpath("src", "tasks", "strongstrong")))
+    @test length(code_sites) >= 2
+    underived = ["$(s.file):$(s.line) in $(s.func)" for s in code_sites
+                 if !(s.expr.args[2] isa Expr && s.expr.args[2].head === :call &&
+                      _callee_name(s.expr.args[2].args[1]) === :_pic_green_code)]
+    @testset let underived = underived
+        @test isempty(underived)
+    end
+    # The two refusals read the tuple (the census of membership tests against it).
+    readers = _src_expr_sites(files) do ex
+        ex.head === :call && ex.args[1] === :in && length(ex.args) == 3 && ex.args[3] === :_PIC_GREEN_TYPES
+    end
+    # (the constructor `PICPoissonSolver{T}(; ...)` is a curly signature, which the
+    # walker names `nothing`; its site is held by file)
+    @test any(s -> s.func === :_validate_pic_solver, readers)
+    @test any(s -> s.file == joinpath("src", "tasks", "strongstrong", "interface.jl"), readers)
+    # (2) The values are the kernels' ABI and did not move: integrated 1,
+    #     standard 2 (lattice 3 never reaches a kernel), an isbits Int32 computed
+    #     without allocating; an unknown kernel is refused, here and by the
+    #     constructor naming the tuple.
+    @test Octopus._pic_green_code.(Octopus._PIC_GREEN_TYPES) == ntuple(Int32, length(Octopus._PIC_GREEN_TYPES))
+    @test Octopus._pic_green_code(:integrated) === Int32(1) && Octopus._pic_green_code(:standard) === Int32(2)
+    @test Octopus._PIC_GREEN_CODE_INTEGRATED === Octopus._pic_green_code(:integrated)
+    @test isbits(Octopus._PIC_GREEN_CODE_INTEGRATED)
+    Octopus._pic_green_code(:standard)
+    @test least_allocated(() -> Octopus._pic_green_code(:standard)) == 0
+    @test_throws ArgumentError Octopus._pic_green_code(:lattice2)
+    err = try PICPoissonSolver(green_type=:lattice2); nothing catch e; e end
+    @test err isa ArgumentError && occursin(":integrated or :standard or :lattice", err.msg)
+end
 @testset "CUDA surveyed cavity matches CPU within its derived rounding class" begin
     # The slip-corrected kick is a new branch reachable from the fused CUDA
     # kernels (AGENTS.md: every branch must compile as device IR), and the

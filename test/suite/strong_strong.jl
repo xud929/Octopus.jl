@@ -5288,10 +5288,15 @@ end
     # flipped by redefinition, interleaved, 500k particles per beam, 15 slices, six
     # pairs: the luminosity equal at the run-to-run floor, the per-turn medians
     # +1.4 %, -12.4 % and -2.6 % against the synchronous arm, under the 5 % the
-    # verdict rule asked for -- removed. The source half, through the parser: a
-    # zero-argument method of the strong-strong files returning a Bool literal is
-    # such a switch; the one left is named here, a recorded lead (the fused
-    # wavefront Green build, always on), so a new one fails by name.
+    # verdict rule asked for -- removed. The last one, the always-on switch of the
+    # fused wavefront Green build, went in plan step 5 by the same rule: per-pair
+    # Green FFTs measured +11 % (non-indexed wavefront) and +61 % (indexed) per
+    # turn at 500k particles, 15 slices, grid 128x128, `green_cache = false`,
+    # equal within the run-to-run floor, so the fused build stayed as the plain
+    # code (pic_cuda.jl, beside `_cuda_pic_slice_pair_green_cache_enabled`). The
+    # source half, through the parser: a zero-argument method of the
+    # strong-strong files returning a Bool literal is such a switch; none is
+    # allowed, so a new one fails by name.
     switches = _src_expr_sites(_src_jl_files(joinpath("src", "tasks", "strongstrong"))) do ex
         ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head === :call &&
             length(ex.args[1].args) == 1 && ex.args[2] isa Expr && ex.args[2].head === :block &&
@@ -5299,7 +5304,7 @@ end
     end
     names = sort([string(s.func) for s in switches])
     @testset let constant_switches = names
-        @test names == ["_cuda_pic_wavefront_green_fft_enabled"]
+        @test isempty(names)
     end
     @test !isdefined(Octopus, :_cuda_pic_async_luminosity_enabled)
 end
@@ -7606,6 +7611,11 @@ end
         # count kernel is ever launched. cpu_total > 0 is the anti-vacuity
         # check: if a solver change legitimately stops the drops, this fails
         # loudly and the arm gets recalibrated rather than pinning nothing.
+        # Recalibrated in plan step 5 (owner decision 19): with the default
+        # `green_cache = true` the :node meshes are cache entries, built 25 %
+        # larger (`green_cache_growth`), and on this fixture they cover every
+        # escapee, so the default drops nothing (cpu_total 0 on both backends);
+        # the arm pins the turn-start meshes themselves, `green_cache = false`.
         let sl4 = LongitudinalSlicing(nslices=4, method=:normal_quantile,
                                       center_position=:centroid)
             mkb(backend) = begin
@@ -7630,12 +7640,12 @@ end
                 end
                 dropped_total(lg)
             end
-            cpu_total = runb(Octopus.CPUThreadsBackend; interaction_grid=:node,
+            cpu_total = runb(Octopus.CPUThreadsBackend; interaction_grid=:node, green_cache=false,
                              batch_mode=:sequential, cuda_async=false)
             @test cpu_total > 0
-            @test runb(Octopus.CUDABackend; interaction_grid=:node,
+            @test runb(Octopus.CUDABackend; interaction_grid=:node, green_cache=false,
                        batch_mode=:sequential, cuda_async=false) == cpu_total
-            @test runb(Octopus.CUDABackend; interaction_grid=:node) == cpu_total
+            @test runb(Octopus.CUDABackend; interaction_grid=:node, green_cache=false) == cpu_total
             @test runb(Octopus.CUDABackend) == 0
         end
     else
@@ -7965,6 +7975,177 @@ end
         @test all(r -> r.turn == 7, sink)           # and stamps ctx.turn (N1)
     else
         @test_skip "CUDA device not available"
+    end
+end
+@testset "The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19)" begin
+    # Owner decision 19 (plan step 5): with `green_cache` on, the :node meshes
+    # come from the workspace's PERSISTENT Green cache under (i, b, dir), decided
+    # at turn start by the one reuse rule (`_pic_green_entry_usable`) and built by
+    # the one entry builder (`_pic_green_cache_grids`); until plan step 5 both
+    # CUDA node routes built every node mesh and Green FFT afresh each collision
+    # and never touched the cache, so its counters read (0, 0, 0). The beams are
+    # the exact-reuse testset's (3000 particles, 3 slices, grid 32x32), rotated
+    # between collisions at twice their beta so every slice's extent breathes.
+    # Tolerance: the CUDA deposit's float atomics make two runs of the same tree
+    # differ (pic_cuda.jl's header); measured on this fixture (RTX 4500 Ada,
+    # 2026-12-06, four turns, four repetitions per route) the floor is 1.1e-15
+    # relative in the coordinates and 5.3e-15 in the per-turn luminosity
+    # (sequential; 1.1e-15 and 2.4e-15 indexed wavefront), and the CUDA
+    # uncached route sits 1.3e-15 and 7.0e-15 from the CPU's, so `ntol` = 1e-12
+    # is about 200 times the largest of them. The grown-mesh change it must
+    # resolve is 6.8e-4 (coordinates) and 6.1e-3 (luminosity) on this
+    # deliberately breathing fixture, 1e8 times the floor. Counts measured on
+    # both routes: (hits, misses, rebuilds) = (18, 24, 54) at the default growth,
+    # (0, 24, 72) at growth 0 (exact reuse never hits a breathing slice).
+    if CUDA_TESTS_ACTIVE
+        sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
+        mkpair() = begin
+            set_global_rng!(seed=61, method=:philox)
+            pol = CUDAExecutionPolicy()
+            e = Beam(3000, pol, Float64; beta=(0.55, 0.056, 12.0),
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
+                rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+            p = Beam(3000, pol, Float64; beta=(0.8, 0.072, 90.0),
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
+                rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+            return e, p
+        end
+        rotate!(b, mu, bx, by) = begin
+            r = b.rep
+            c, s = cos(mu), sin(mu)
+            x, px, y, py = copy(r.x), copy(r.px), copy(r.y), copy(r.py)
+            r.x .= c .* x .+ (bx * s) .* px; r.px .= (-s / bx) .* x .+ c .* px
+            r.y .= c .* y .+ (by * s) .* py; r.py .= (-s / by) .* y .+ c .* py
+        end
+        flat(b) = vcat((Array(a) for a in coordinate_arrays(b))...)
+        rel(a, b) = maximum(abs.(a .- b)) / maximum(abs.(b))
+        # The routes the :node rule admits, from the suite's one route source
+        # (the rule `_require_cuda_pic_options` states; the route testset's filter).
+        runs_node(route) = route.cuda_indexed_wavefront || (route.batch_mode === :sequential && !route.cuda_async)
+        node_routes = [r.options for r in Octopus._cuda_interaction_routes(PICPoissonSolver) if runs_node(r.route)]
+        run(route, turns; kw...) = begin
+            solver = PICPoissonSolver(; slicing=sl, grid=(32, 32), interaction_grid=:node,
+                                      route..., kw...)
+            e, p = mkpair()
+            ws = Octopus._cuda_pic_workspace(solver, Float64)
+            lums = Float64[]
+            for _ in 1:turns
+                push!(lums, Octopus._cuda_pic_collide!(solver, e, p, ws, nothing))
+                rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
+                rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
+            end
+            c = ws.slice_pair_green_cache
+            return (lum=lums, e=flat(e), p=flat(p), counts=(c.hits, c.misses, c.rebuilds),
+                    keys=Set(keys(c.entries)))
+        end
+        turns = 4
+        ntol = 1.0e-12
+        @test length(node_routes) == 2      # sequential non-async, fully indexed wavefront
+        histories = Dict{Any,Any}()
+        for route in node_routes
+            off = run(route, turns; green_cache=false)
+            exact = run(route, turns; green_cache=true, green_cache_growth=0.0)
+            grown = run(route, turns; green_cache=true)
+            histories[route] = grown.counts
+            # one lookup per node mesh per collision: 3 source slices x 4 nodes x 2 directions
+            lookups = turns * 3 * 4 * 2
+            @testset let route = route, off_counts = off.counts, exact_counts = exact.counts,
+                         grown_counts = grown.counts
+                @test off.counts == (0, 0, 0) && isempty(off.keys)   # green_cache = false: no persistent state
+                @test sum(exact.counts) == sum(grown.counts) == lookups
+                # the key set is fixed by the slicing: (i, b, dir), bounded
+                @test grown.keys == exact.keys ==
+                      Set((i, b, dir) for i in 1:3, b in 1:4, dir in 1:2)
+                @test grown.counts[2] == 3 * 4 * 2                     # one miss per key, the first turn
+                @test grown.counts[1] > 0                               # reuse across turns (was 0: never written)
+                # growth 0 is exact reuse: the uncached result within the floor
+                @test rel(exact.e, off.e) <= ntol && rel(exact.p, off.p) <= ntol
+                @test maximum(abs.(exact.lum .- off.lum) ./ abs.(off.lum)) <= ntol
+                # sensitivity: the default growth solves on grown meshes and moves the result
+                @test rel(grown.e, off.e) > 1.0e3 * ntol
+            end
+        end
+        # Both routes take the same decision on the same turn-start boxes.
+        @test length(unique(values(histories))) == 1
+    else
+        @test_skip "CUDA device not available: the CUDA :node Green cache is not checked"
+    end
+end
+@testset "CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19)" begin
+    # Owner decision 19, point 5: both backends decide on the same turn-start
+    # boxes through the same host functions (`_pic_green_entry_usable`,
+    # `_pic_green_cache_grids`), so a CPU and a CUDA run of the same beams record
+    # the same (hits, misses, rebuilds) and agree within the CUDA run-to-run
+    # floor, on both CUDA node routes, at the default growth and at growth 0
+    # (exact reuse), across four turns. The CPU half is unit N1's (plan step 5);
+    # the fixture and `ntol` are the CUDA testset's above.
+    if CUDA_TESTS_ACTIVE
+        sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
+        mkpair(pol) = begin
+            set_global_rng!(seed=61, method=:philox)
+            e = Beam(3000, pol, Float64; beta=(0.55, 0.056, 12.0),
+                alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
+                rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+            p = Beam(3000, pol, Float64; beta=(0.8, 0.072, 90.0),
+                alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
+                rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+            return e, p
+        end
+        rotate!(b, mu, bx, by) = begin
+            r = b.rep
+            c, s = cos(mu), sin(mu)
+            x, px, y, py = copy(r.x), copy(r.px), copy(r.y), copy(r.py)
+            r.x .= c .* x .+ (bx * s) .* px; r.px .= (-s / bx) .* x .+ c .* px
+            r.y .= c .* y .+ (by * s) .* py; r.py .= (-s / by) .* y .+ c .* py
+        end
+        flat(b) = vcat((Array(a) for a in coordinate_arrays(b))...)
+        rel(a, b) = maximum(abs.(a .- b)) / maximum(abs.(b))
+        # The routes the :node rule admits, from the suite's one route source
+        # (the rule `_require_cuda_pic_options` states; the route testset's filter).
+        runs_node(route) = route.cuda_indexed_wavefront || (route.batch_mode === :sequential && !route.cuda_async)
+        node_routes = [r.options for r in Octopus._cuda_interaction_routes(PICPoissonSolver) if runs_node(r.route)]
+        run(device, turns; route=(;), kw...) = begin
+            solver = PICPoissonSolver(; slicing=sl, grid=(32, 32), interaction_grid=:node,
+                                      (device === :cuda ? route : (;))..., kw...)
+            if device === :cuda
+                e, p = mkpair(CUDAExecutionPolicy())
+                ws = Octopus._cuda_pic_workspace(solver, Float64)
+                cache = ws.slice_pair_green_cache
+                step = () -> Octopus._cuda_pic_collide!(solver, e, p, ws, nothing)
+            else
+                e, p = mkpair(CPUThreadsExecutionPolicy(threads=1))
+                ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
+                cache = Octopus._pic_green_cache(solver, Float64)
+                step = () -> Octopus._pic_collide!(solver, e, p, nothing, ws, cache)
+            end
+            lums = Float64[]
+            for _ in 1:turns
+                push!(lums, step())
+                rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
+                rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
+            end
+            counts = cache === nothing ? nothing : (cache.hits, cache.misses, cache.rebuilds)
+            return (lum=lums, e=flat(e), p=flat(p), counts=counts)
+        end
+        turns = 4
+        ntol = 1.0e-12
+        cpu_off = run(:cpu, turns; green_cache=false)
+        for growth in (0.25, 0.0)
+            cpu = run(:cpu, turns; green_cache=true, green_cache_growth=growth)
+            @test length(node_routes) == 2
+            for route in node_routes
+                gpu = run(:cuda, turns; route=route, green_cache=true, green_cache_growth=growth)
+                @testset let growth = growth, route = route, cpu_counts = cpu.counts, gpu_counts = gpu.counts
+                    @test cpu.counts == gpu.counts && cpu.counts[1] + cpu.counts[2] + cpu.counts[3] > 0
+                    @test rel(gpu.e, cpu.e) <= ntol && rel(gpu.p, cpu.p) <= ntol
+                    @test maximum(abs.(gpu.lum .- cpu.lum) ./ abs.(cpu.lum)) <= ntol
+                    # growth 0 is exact reuse on both backends: the CPU uncached result
+                    iszero(growth) && @test rel(gpu.e, cpu_off.e) <= ntol && rel(gpu.p, cpu_off.p) <= ntol
+                end
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the CPU/CUDA :node Green-cache parity is not checked"
     end
 end
 @testset "Slice geometry is bit-identical across backends" begin

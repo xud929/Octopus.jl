@@ -704,9 +704,8 @@ function _validate_pic_solver(solver::PICPoissonSolver)
     luminosity_method = _pic_luminosity_deposit_method(solver)
     luminosity_method in _PIC_DEPOSIT_METHODS ||
         throw(ArgumentError("PICPoissonSolver luminosity_deposit_method must resolve to one of $(_PIC_DEPOSIT_METHODS)"))
-    green = Symbol(solver.green_type)
-    (green == :integrated || green == :standard || green == :lattice) ||
-        throw(ArgumentError("PICPoissonSolver green_type must be :integrated, :standard or :lattice"))
+    Symbol(solver.green_type) in _PIC_GREEN_TYPES ||
+        throw(ArgumentError("PICPoissonSolver green_type must be one of $(_PIC_GREEN_TYPES)"))
     solver.green_cache isa Bool ||
         throw(ArgumentError("PICPoissonSolver green_cache must be true or false"))
     batch_mode = Symbol(solver.batch_mode)
