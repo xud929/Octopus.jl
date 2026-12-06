@@ -188,11 +188,12 @@ against the 1e-13 floor of the other two models, scaling linearly with `kbb`
 see it). **The choice is a floor on accuracy that no
 slice count removes.** Measured at EIC parameters with converged slicing
 (`validation/gaussian_slicing_convergence.jl`), as a contribution to Furman's
-`Q`:
+`Q` (the chromatic column re-run on 2026-12-06, plan step 4, after the
+2026-10-22 kernel fix; docs/theory/gaussian_longitudinal_slicing.md):
 
     direction              |hirata - exact|   |chromatic - exact|
-    electron on proton          2.9e-4              2.8e-8
-    proton on electron          3.9e-5              1.4e-9
+    electron on proton          2.9e-4              2.7e-8
+    proton on electron          3.9e-5              1.3e-9
 
 On the hadron side that puts the paraxial floor level with the slicing error at
 `ns = 4`; past that, more slices refine a term that is no longer leading. Set
