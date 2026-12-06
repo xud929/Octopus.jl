@@ -3535,6 +3535,84 @@ window. **How to apply:** an allocation pin takes the least of a few readings (t
 a per-call copy, is in every reading; background noise is not), and a pin's red reading is
 reproduced before it is believed; repeat runs exist to find exactly this.
 
+## A carried audit item is re-measured on today's tree before it is worked
+
+Plan step 4 (2026-12-06, record [`history/hygiene_batch_2026_12_06.md`](history/hygiene_batch_2026_12_06.md))
+worked items the 2026-10-18 audit and its fix batches had priced six to seven weeks earlier. Two were
+already fixed by campaigns that never named the row: the crab-noise driver's exit status (`21d2cc2`,
+two days after the audit) and the knob-valued `ref_tilt` (`72ecc84`, the MAD-X translator, which needed
+live geometry knobs). Every count the ledger carried had drifted upward: five hand-written registry
+restores were eight, fifteen hand-encoded deposit ids were eighteen, three spectral mesh copies were
+six. Each unit found it by probing or parsing the current tree first; none was surprised mid-fix.
+**How to apply:** a carried item starts with its probe on today's tree (a green probe is the closure,
+with the commit that fixed it named), and an item that names a count of sites is re-counted through
+the parser before it is worked; a campaign that fixes a defect it did not set out to fix names the row
+in its record.
+
+## A shared rule decided before a fan-out still needs its mechanism decided
+
+The 2026-12-05 lesson ("Units removing spellings in parallel decide the stored form each their own
+way") was applied: the coordinator wrote the owner's rule (refuse every stored key of a removed
+spelling, on every route) into every brief. It was not enough. Unit B2 built one table that every
+route reads; unit B1, removing the PTC cavities' `beta0` at the same time, gave its kinds four guards
+of their own and a compile check, each correct. Merged, the tree held two mechanisms for one rule
+until the integration folded B1's rows into B2's table (`b89cbb6`), and the review then found the
+asymmetry the fold left in the runtime constructors (R1-10). **How to apply:** when two units will
+enforce one rule, the brief names the mechanism too (here: "register your key in the one table"), or
+the units are sequenced so the second builds on the first's source.
+
+## A bitwise before/after on a CUDA route needs the same tree run twice first
+
+Units A1 and A2 were asked to show their CUDA refactors bitwise neutral. The CUDA PIC and spectral
+deposits accumulate with atomics, so two runs of the UNCHANGED tree already differ (up to 9e-14 in
+coordinates); a before/after diff read on its own reported "differences" the refactor did not cause.
+What worked: pin structurally the values the change could alter (the deposit codes' Int32 values),
+compare each coordinate within a stated multiple of the run-to-run floor each tree measures, and show
+the comparison's sensitivity (CIC against TSC differs by 5.4e-3, 10^10 times the bound); for a
+host-side refactor, compare the host values at the call sites instead (A2's 180 mesh calls, none
+different). **How to apply:** before promising bitwise on a device route, read the file's
+reproducibility note and measure two runs of the unchanged tree.
+
+## A task's timer does not fire while the main task does not yield
+
+The parallel gate's worker watched its parent from a housekeeping task (`sleep` in a loop). Started
+before a package load, it flushed nothing in 120 s and stopped nothing 30 s after its parent died
+(measured, plan step 4): `sleep` waits on the event loop, which outside a threaded region runs only
+when the main task yields, and a load does not. The same starved a noise probe's `sleep`-paced
+allocating thread. **How to apply:** a watchdog that must act during a load or a long kernel uses the
+kernel (`prctl(PR_SET_PDEATHSIG)`, a signal) or a spinning thread, never `sleep` in a task.
+
+## A census over the fixture lists missed the one case the decision moved
+
+Decision 14 moved the Twiss invariance cap from 3 to 1 after "measuring how many valid cases have a
+floor in [1, 3)". Every fixture family and both contracts' `validate` (1621 rows) had none; the one
+valid case was built on the fly by a negative probe inside a suite testset (a symplectic perturbation
+of a coasting map), found only by recording at the kernel while the suite's blocks ran (12,691 rows).
+**How to apply:** measure a constant's blast radius at its consumer (a recording method around the
+function that reads it), over the suite's blocks as well as the named fixtures, each row carrying its
+case's name.
+
+## A verdict taken before a widening is not a verdict on what is built
+
+A2 made the PIC mesh sizing refuse, by name, an extent whose Green table its type cannot represent,
+and the slice-aligned collide's joint verdict takes the same judgement for both directions, so every
+rank agrees before any throw. Gaussian-PIC's owner then widens the source extent by its margin box,
+AFTER the verdict, and builds through the checked sizing: a table unrepresentable only with the margin
+threw on that owner alone, its peers waiting at P > 1 (review lead R2-1). Now judged on the owner
+without a throw, the pair flagged bad in the message every member reads. **How to apply:** a
+collective verdict judges the object each rank will build, after every rank-local adjustment; a check
+added inside a builder is a new throw site, and every builder reached after the verdict is walked for
+it (the 2026-10 lesson "A verdict taken on one rank's data is a deadlock in waiting" names the other
+half).
+
+## A typed keyword is not a named refusal
+
+`StrongStrongTask(...; loss_report = :yes)` with the keyword typed `::Bool` reports, on Julia 1.12,
+"TypeError: non-boolean (Symbol) used in boolean context", naming neither the keyword nor the task
+(plan step 4, unit A2). A public option's "invalid values refused by name" needs an explicit check
+(`_validated_loss_report` serves both task kinds now); the other `::Bool` public keywords share the
+gap (a `todo.md` row).
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

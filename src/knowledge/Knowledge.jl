@@ -256,8 +256,8 @@ the recompile epoch: a mutation through the raw `spec.params[key] = value`
 Dict never bumps `_SPEC_EPOCH`, so an already-built task would keep tracking
 the stale compile (2026-08-05 audit, U13-2). This is the deliberate door for
 out-of-schema metadata; schema-checked physics parameters read better as
-`spec.key = value`. The stored key of a spelling removed in the API cleanup
-(`_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation `sigma`, the
+`spec.key = value`. The stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
+a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
 Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too.
 """
 function set_param!(spec::ElementSpec, key::Symbol, value)
@@ -458,6 +458,12 @@ the suite can show the check failing on a shortened table.
 function _check_misalign_convention(value, source;
                                     alternatives::Tuple=_PLACEMENT_PARAMS.misalign_convention.alternatives)
     (value isa Symbol && value in alternatives) && return nothing
+    # A knob expression (a `Symbol`-typed knob, docs/knob_control.md) is judged
+    # where it resolves: `compile_runtime` resolves the knobs first and the
+    # wrap calls this on the RESOLVED value, so the doors let it through
+    # (plan step 4's review, lead R1-1: refusing the expression itself refused
+    # a convention the compile accepts).
+    value isa AbstractKnobExpression && return nothing
     where = source isa AbstractString ? source : source()
     throw(ArgumentError(
         "$(where): misalign_convention = $(repr(value)) is not a misalignment convention; it must be the " *

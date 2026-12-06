@@ -1446,9 +1446,28 @@ function _sliced_owner_grids!(gmsg, g::GaussianPICPoissonSolver, ::Type{T}, red,
                           max(bL.muy + margin * bL.sigy, bR.muy + margin * bR.sigy))
         end
     end
+    # The joint verdict judged the UN-margined extents; the margin widens the
+    # source extent and can make the Green table unrepresentable in `T` on this
+    # owner alone (plan step 4's review, lead R2-1). Judged here without a
+    # throw: the pair is flagged bad in the message every member reads
+    # (`pr.bad`, pic_cpu_sliced.jl), and the named reason goes to the refusal
+    # notes the agreed throw carries, so no rank waits on a peer that threw.
+    if margin_box !== nothing
+        mg = _pic_sliced_grids(pic, T, red, d, param_source, param_field, margin_box; check=false)
+        if mg !== nothing && !_pic_green_representable(pic, T, mg[1], mg[2])
+            notes = _PIC_SLICED_REFUSAL_NOTES[]
+            notes === nothing || push!(notes, sprint(showerror, _pic_green_unrepresentable_error(
+                pic, T, "Gaussian-PIC slice-aligned collide, direction $(d), the source extent widened by its " *
+                "$(g.margin_sigma)-sigma margin", max(mg[3].xmax - mg[3].xmin, mg[4].xmax - mg[4].xmin),
+                max(mg[3].ymax - mg[3].ymin, mg[4].ymax - mg[4].ymin), mg[1])))
+            gmsg[1] = one(T)
+            return nothing
+        end
+    end
     grids = _pic_sliced_grids(pic, T, red, d, param_source, param_field, margin_box)
     # The joint verdict saw this direction's extents finite (the margin only
-    # widens finite extents), so `nothing` here is an invariant broken.
+    # widens finite extents), and the margined table was judged representable
+    # above, so `nothing` here is an invariant broken.
     grids === nothing && error(
         "Gaussian-PIC sliced collide: direction $(d) of a pair the joint verdict passed has no finite mesh")
     source_grid0, field_grid0, sbnd, fbnd = grids
@@ -1627,9 +1646,10 @@ The CUDA interaction route `solver` runs, in the keys its receipts carry: for
 (`_cuda_pic_route`), for `GaussianPICPoissonSolver` its schedule and whether the
 wavefront is the indexed one (`_cuda_gpic_route`), for the soft-Gaussian and the
 spectral solver the schedule its pair-schedule receipt records. The PIC,
-Gaussian-PIC and soft-Gaussian CUDA collides branch on this function; the
-spectral one (`spectral_cuda.jl`) branches on `longitudinal_kick` exactly as
-written here, and the suite holds every route's receipt to it on the device.
+Gaussian-PIC, soft-Gaussian and spectral CUDA collides branch on this function,
+and the suite holds every route's receipt to it on the device. A route here is
+a combination of the options that select a CUDA code path (flags and
+schedules, `_cuda_route_selectors`), not every launch shape a route makes.
 No method for `AbstractPoissonSolver`: a new solver without a route fails the
 suite's coverage tripwire by name rather than inheriting one.
 """

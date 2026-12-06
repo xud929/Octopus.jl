@@ -933,16 +933,19 @@ resets `h` and `b0`, the RBEND alias (`RBendSpec(template; ...)`) reads its
 template as an RBEND and refolds the faces at the new angle; chains and knob
 expressions are accepted; a wrong kind, a mixed `numeric_type` and a missing
 `name` are refused by name; the template is never mutated and the snapshot
-stores the resulting definition. The stored key of a spelling removed in the
-API cleanup -- a thin cavity's `beta0`, the radiation element's `sigma`, the
-Gaussian strong beam's `mean` and `hvoffset` -- is refused by name on every
-route (the owner's ruling of 2026-12-05, carried out by plan step 4: the
-flexible form, assignments and overrides, `set_param!`, the snapshot reader
-and writer, the compile), with its replacement written out. A machine file
-written before the cleanup stores some of them (every Gaussian strong beam
-`mean = { nothing = true }` and `hvoffset = { nothing = true }`, every
-radiation element of a snapshot written 2026-11-25 to 12-02 `sigma = (-1, -1,
--1)`), and so does the snapshot a run artifact of that time embeds:
+stores the resulting definition. The stored key of a removed spelling (one
+table, `_REMOVED_STORED_KEYS`) -- a thin cavity's `beta0`, the radiation
+element's `sigma`, the Gaussian strong beam's `mean` and `hvoffset` (removed in
+the API cleanup), and the PTC finite-length cavities' `beta0` (removed in the
+hygiene batch, 2026-12-06) -- is refused by name on every route (the owner's
+ruling of 2026-12-05, carried out by plan step 4: the flexible form,
+assignments and overrides, `set_param!`, the snapshot reader and writer, the
+compile), with its replacement written out. A machine file written before the
+spelling's removal stores some of them (every Gaussian strong beam `mean = {
+nothing = true }` and `hvoffset = { nothing = true }`, every radiation element
+of a snapshot written 2026-11-25 to 12-02 `sigma = (-1, -1, -1)`, and every
+`rf_cavity` or `crab_cavity` the MAD-X translator wrote before 2026-12-06 its
+`beta0`), and so does the snapshot a run artifact of that time embeds:
 `read_machine` refuses it at the key's location; re-export the machine with
 the current Octopus, or edit the file as the message writes (the `nothing`
 lines and the sentinel are dropped, the sentinel with the `is_excitation =
@@ -1451,10 +1454,12 @@ storage, or `loss_summary(beam, task, which)`), and writes each beam's
 accounting into its artifact's `/losses/beam_<i>` group
 (`read(TaskOutput(path), :losses).beam_1`). Both task kinds take
 `loss_report` (default `true`): once per `execute!` the loss accounting is
-reconciled (one `O(N)` non-finite reduction per beam, not per turn) and
-reported -- silent when nothing was lost; console-quiet with an artifact
-attached, the summary then in `/losses` (`/losses/beam_<i>`) for a line with an
-aperture; a short summary on `stdout` otherwise, per aperture (a strong-strong
+reconciled (one `O(N)` non-finite reduction per beam, not per turn; on the
+device for a CUDA beam, one integer back) and reported -- silent when nothing
+was lost; console-quiet with an artifact attached, the summary then in
+`/losses` (`/losses/beam_<i>`) for a line with an aperture (an aperture-free
+line keeps no loss record, so with an artifact its losses reach you only
+through the warning below); a short summary on `stdout` otherwise, per aperture (a strong-strong
 task's lines labelled `beam <i>:`); and a warning whenever particles went
 non-finite with no aperture responsible (`unattributed != 0`). A strong-strong
 task reconciles BOTH beams, aperture or not, as the `TrackingTask` reconciles

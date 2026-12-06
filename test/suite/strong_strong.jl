@@ -1788,6 +1788,36 @@ end
         @test length(notes) == 1 && occursin("direction 2", only(notes)) &&
               occursin("cannot be represented in Float32", only(notes))
     end
+    # (2b) Gaussian-PIC's owner widens the source extent by its margin box
+    # AFTER the joint verdict, so a slice the verdict passes can size a table
+    # its type cannot represent on that owner alone (plan step 4's review, lead
+    # R2-1): judged there without a throw, the pair flagged bad in the message
+    # every member reads, the reason in the notes the agreed throw carries.
+    # (Was: the checked sizing threw on the owner alone, its peers left waiting
+    # at P > 1.) The fixture sits at half the representability boundary of an
+    # x extent, found through the predicate itself, so the un-margined extents
+    # pass and the 5-sigma box of a four-particle slice with one far particle
+    # (about 2.4 times the outlier) does not.
+    gbase = Octopus._sliced_pic(gpic)
+    representable(X) = (gg = Octopus._pic_interaction_grids_unchecked(gbase, T(-X), T(X), far[3:end]...);
+                        gg !== nothing && Octopus._pic_green_representable(gbase, T, gg...))
+    xlo, xhi = 1.0, 1.0e30
+    for _ in 1:200
+        xmid = sqrt(xlo * xhi); representable(xmid) ? (xlo = xmid) : (xhi = xmid)
+    end
+    @test 1.0e17 < xlo < 1.0e20                                         # measured: 4.36e18 in Float32
+    margin_part2 = mk(4, zeros(4))
+    margin_part2.x .= T.([0.5 * xlo, 0.0, 1.0e-5, -1.0e-5])
+    mred = reduce2(gpic, record(gpic, part1, param1, param2), record(gpic, margin_part2, param2, param1))
+    mnotes = String[]
+    Base.ScopedValues.with(Octopus._PIC_SLICED_REFUSAL_NOTES => mnotes) do
+        @test !Octopus._pic_sliced_pair_bad(gbase, T, mred, param1, param2)   # the verdict passes the pair
+        g = zeros(T, Octopus._sliced_grids_len(gpic))
+        owned = Octopus._sliced_owner_grids!(g, gpic, T, mred, 2, param1, param2, ws, nothing, (1, 1, 2))
+        @test owned === nothing && g[1] == 1                             # flagged, not thrown
+    end
+    @test length(mnotes) == 1 && occursin("margin", only(mnotes)) &&
+          occursin("cannot be represented in Float32", only(mnotes))
     # (3) the CUDA routes size their meshes through the same function: the
     # collide refuses by name (was: NaN kicks, then a non-finite-coordinate
     # refusal one pair later naming the beam)

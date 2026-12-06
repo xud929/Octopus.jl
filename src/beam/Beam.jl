@@ -335,8 +335,13 @@ LiveMask(on::Bool) = LiveMask{on}()
 @inline live(::LiveMask{false}, rep::Phase6DRep, i::Integer) = true
 @inline live(::LiveMask{true}, rep::Phase6DRep, i::Integer) = is_live(rep, i)
 
-"""Count live particles in `rep`. `O(N)`; see `allow_lost_particles` for cadence."""
+"""Count live particles in `rep`. `O(N)`; see `allow_lost_particles` for cadence.
+On a device beam the count is a reduction on the device, one integer back,
+not a host copy of the six coordinate arrays (plan step 4's review, lead R2-4:
+`StrongStrongTask`'s `loss_report`, on by default, reconciles every beam at the
+end of every `execute!`)."""
 function count_live(rep::Phase6DRep)
+	_HAS_CUDA && rep.x isa CUDA.CuArray && return _count_live_device(coordinate_arrays(rep)...)
 	x, px, y, py, z, pz = _host_coordinate_arrays(rep)
 	n = 0
 	@inbounds for i in eachindex(x)
@@ -344,6 +349,11 @@ function count_live(rep::Phase6DRep)
 	end
 	return n
 end
+
+# The device count: `is_live` is the kernels' own predicate (`LiveMask`), mapped
+# over the six arrays and summed on the device.
+_count_live_device(x, px, y, py, z, pz) =
+	mapreduce((a, b, c, d, e, f) -> Int(is_live(a, b, c, d, e, f)), +, x, px, y, py, z, pz; init=0)
 
 """Count dead (non-finite) particles in `rep`. See [`count_live`](@ref)."""
 count_dead(rep::Phase6DRep) = length(rep) - count_live(rep)

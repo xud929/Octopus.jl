@@ -1183,6 +1183,26 @@ end
         @test_skip "CUDA device required: this pin is about a real kernel launch"
     end
 end
+@testset "count_live on a device beam is a device reduction: the host count, one integer back, no host copy" begin
+    # Plan step 4's review, lead R2-4: `StrongStrongTask`'s `loss_report` (on by
+    # default) reconciles every beam at the end of every `execute!` through
+    # `count_live`, which copied the six device arrays to the host (48 bytes per
+    # Float64 particle). The device count maps the kernels' own `is_live` over
+    # the six arrays and sums on the device.
+    if CUDA_TESTS_ACTIVE
+        n = 100_000
+        dead = [1, 2, 777, 50_000, n]
+        host = loss_test_rep(n, dead)
+        device = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(host))...)
+        @test count_live(host) == n - length(dead)
+        @test count_live(device) == count_live(host) && count_dead(device) == length(dead)
+        count_live(device)
+        bytes = least_allocated(() -> count_live(device))
+        @test bytes < 6 * 8 * n ÷ 100          # measured: a few hundred bytes; a host copy is 4.8e6
+    else
+        @test_skip "CUDA device required: count_live's device route"
+    end
+end
 @testset "Lost-particle masking agrees between CPU and CUDA" begin
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         n = 500

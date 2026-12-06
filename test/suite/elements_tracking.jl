@@ -2886,6 +2886,21 @@ end
     let m = msg(() -> Octopus._check_misalign_convention(:madx, "probe"; alternatives=(:bmad,)))
         @test occursin("misalign_convention", m) && occursin(":madx", m) && !occursin("or :madx", m)
     end
+    # (7) A `Symbol`-typed knob drives the convention (docs/knob_control.md): the
+    # doors let the expression through and the compile judges the value it
+    # resolves to (plan step 4's review, lead R1-1: the doors had refused the
+    # expression itself, a convention the compile accepts).
+    @knob u316k.conv::Symbol = :madx
+    kq = q(@knob_expr(u316k.conv); x_offset=1e-3)
+    @test getparam(Octopus.resolve_knobs(kq), :misalign_convention) === :madx
+    @test compile_runtime(kq) isa MisalignedElement
+    ks = q(:bmad); ks.misalign_convention = @knob_expr(u316k.conv)
+    @test compile_runtime(ks) isa LatticeMagnet
+    kl = BeamLine("U316K", q(:bmad)); kl[1].misalign_convention = @knob_expr(u316k.conv)
+    @test compile_runtime(kl[1]) isa LatticeMagnet
+    set_knob!(Symbol("u316k.conv"), :middle)
+    @test named(msg(() -> compile_runtime(kq)), :middle)                  # judged where it resolves
+    set_knob!(Symbol("u316k.conv"), :madx)
 end
 @testset "Aperture ids thread through the frame wrappers and kept-whole lines" begin
     # 2026-10-18, todo row "Unbound aperture: `_bind_aperture_entry` neither

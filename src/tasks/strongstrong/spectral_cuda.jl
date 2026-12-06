@@ -689,7 +689,11 @@ if _HAS_CUDA
             _cuda_spectral_collide!(solver, beam1, beam2, ctx)
 
         function _cuda_spectral_collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ctx=nothing)
-            return solver.longitudinal_kick ?
+            # The route from the one route source (`_cuda_route`, gaussian_pic.jl):
+            # the 6D map walks the collision order, the transverse-only map is
+            # order-free (plan step 4's review, lead R2-2: this branch had kept
+            # its own copy of the rule).
+            return _cuda_route(solver).batch_mode === :sequential ?
                 _cuda_spectral_collide_longitudinal!(solver, beam1, beam2, ctx) :
                 _cuda_spectral_collide_transverse!(solver, beam1, beam2, ctx)
         end

@@ -35,9 +35,9 @@ quadrupole: write `kn`), a line placement's structure or length (`entries`,
 element spec and has no parameters to override) and a key the placement's
 kind does not declare (`L` on a marker, `k1` on a drift, a misspelling: the
 snapshot's own table of a kind's keys, `_toml_declared_keys`) are refused by
-name with the remedy, as are the stored key of a spelling removed in the API
-cleanup (`_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation
-`sigma`, the Gaussian strong beam's `mean` and `hvoffset`) and a key the
+name with the remedy, as are the stored key of a removed spelling
+(`_REMOVED_STORED_KEYS`: a thin or PTC finite-length cavity's `beta0`, the
+radiation `sigma`, the Gaussian strong beam's `mean` and `hvoffset`) and a key the
 element's stored route never reads beside the ones it stores (a thin cavity's
 reference key on the other route, judged on the placement's whole table,
 `_reject_stray_override`). A selector that matches no placement is refused by

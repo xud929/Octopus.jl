@@ -271,6 +271,8 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
     # compile's door (`_REMOVED_STORED_KEYS`); beta0 is derived from `gamma0` in
     # the stored value's precision, refused by name at rest, below it or
     # non-finite (a knob resolving there included), and rounded to `T`.
+    _refuse_removed_stored_keys(kind(spec), getfield(spec, :params);
+                                source=() -> "the $(_ptc_cavity_constructor(kind(spec))) runtime constructor")
     beta0 = T(_beta_from_gamma(_declared_param(spec, :gamma0); source=_ptc_cavity_constructor(kind(spec))))
     totalpath = getparam(spec, :cavity_totalpath, true)
     totalpath isa Bool || throw(ArgumentError("$(kind(spec)): cavity_totalpath must be Bool"))

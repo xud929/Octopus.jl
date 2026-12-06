@@ -3725,9 +3725,11 @@ function _execute_strong_strong_task!(
         _finalize_strong_strong_line_observers!(blocks1)
         _finalize_strong_strong_line_observers!(blocks2)
         line_observers_finalized = true
-        # The loss accounting of each beam whose line carries an aperture,
-        # INSIDE the scope (its fold is a collective) and before the artifact
-        # closes: reported, and written folded into /losses/beam_<i>. A
+        # The loss accounting of each beam (`loss_report`; an aperture-free
+        # line's beam included since plan step 4), INSIDE the scope (its fold
+        # is a collective) and before the artifact closes: reported, and
+        # written folded into /losses/beam_<i> for a line that keeps a loss
+        # record. A
         # failure here is the failure, the task-observer rule.
         _report_strong_strong_losses!(task, (beam1, beam2); crashed=false)
         losses_written = true

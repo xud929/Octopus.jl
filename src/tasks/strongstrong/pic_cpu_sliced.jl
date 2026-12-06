@@ -706,10 +706,13 @@ end
 """
 The grids of one direction from the folded record. `extend` widens the
 SOURCE extents before the mesh is sized -- Gaussian-PIC's margin, which must
-cover the reference Gaussian as well as the particles.
+cover the reference Gaussian as well as the particles. `check = false` sizes
+the mesh without its refusals (`_pic_interaction_grids_unchecked`, a degenerate
+extent giving `nothing`), for a verdict that must reach every rank before any
+throw (Gaussian-PIC's margined owner, `_sliced_owner_grids!`).
 """
 function _pic_sliced_grids(solver::PICPoissonSolver, ::Type{T}, red, d::Int,
-                           param_source, param_field, extend=nothing) where {T}
+                           param_source, param_field, extend=nothing; check::Bool=true) where {T}
     ext = _pic_sliced_extents(solver, T, red, d, param_source, param_field)
     ext === nothing && return nothing
     sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax = ext
@@ -717,8 +720,11 @@ function _pic_sliced_grids(solver::PICPoissonSolver, ::Type{T}, red, d::Int,
         sxmin = min(sxmin, extend[1]); sxmax = max(sxmax, extend[2])
         symin = min(symin, extend[3]); symax = max(symax, extend[4])
     end
-    source_grid0, field_grid0 = _pic_interaction_grids(
-        solver, sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax)
+    grids = check ? _pic_interaction_grids(solver, sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax) :
+                    _pic_interaction_grids_unchecked(solver, sxmin, sxmax, symin, symax, fxmin, fxmax, fymin, fymax;
+                                                     degenerate=:nothing)
+    grids === nothing && return nothing
+    source_grid0, field_grid0 = grids
     return (source_grid0, field_grid0,
             (xmin=sxmin, xmax=sxmax, ymin=symin, ymax=symax),
             (xmin=fxmin, xmax=fxmax, ymin=fymin, ymax=fymax))

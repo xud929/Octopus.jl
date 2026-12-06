@@ -600,22 +600,6 @@ function _refuse_removed_beta0(source::AbstractString, beta0, gamma0, voltage, r
 end
 
 """
-    _removed_cavity_key_message(kind, key, value = _UNGIVEN, gamma0 = _UNGIVEN; source) -> Union{Nothing,String}
-
-The by-name refusal text for a removed key `key` the cavity's compile meets
-(`_rf_normalized`, the last net behind `compile_runtime`'s own refusal of the
-one table, `_REMOVED_STORED_KEYS`, which every other route reads), `nothing`
-for every other kind and key. The replacement is `gamma0` in place of `beta0`.
-"""
-function _removed_cavity_key_message(kind::Symbol, key::Symbol, value=_UNGIVEN, gamma0=_UNGIVEN;
-                                     source::AbstractString="ElementSpec{:$(kind)}")
-    (kind in _ONE_REFERENCE_CAVITY_KINDS && key === :beta0) || return nothing
-    remedy = "gamma0 = $(_replacement_gamma0(value, gamma0)) in place of `beta0` (on a strength-built cavity; " *
-             "a voltage-built one derives both from its energy and takes neither)"
-    return _removed_beta0_message(source, value, gamma0, remedy)
-end
-
-"""
     _rf_physical_input_form(source, voltage, reference; strength, gamma0, e0, mc2, charge) -> Bool
 
 Whether a cavity constructor call is the physical-input form: `voltage` given
@@ -691,8 +675,12 @@ and a reference key the stored route does not read (`gamma0` beside `voltage`,
 form without `e0`): a second spelling of the reference read by nothing.
 """
 function _rf_normalized(source::AbstractString, spec::ElementSpec)
-    hasparam(spec, :beta0) && throw(ArgumentError(_removed_cavity_key_message(
-        kind(spec), :beta0, param(spec, :beta0), getparam(spec, :gamma0, _UNGIVEN); source=source)))
+    # A stored `beta0` (the removed spelling) is refused by the one table,
+    # `_REMOVED_STORED_KEYS`, which `compile_runtime` reads first; this is the
+    # same check for a direct call of the runtime constructor on a dictionary
+    # mutated past every door (plan step 4's review, lead R1-10: the thin
+    # cavities had kept a table-free copy, the PTC twin none).
+    _refuse_removed_stored_keys(kind(spec), getfield(spec, :params); source=source)
     stray = _rf_stray_reference_message(source, k -> hasparam(spec, k))
     stray === nothing || throw(ArgumentError(stray))
     if hasparam(spec, :voltage)
@@ -746,7 +734,8 @@ function _rf_stray_reference_message(source::AbstractString, has)
         return "$(source): the element stores `voltage` and " * join(("`$k`" for k in stray), " and ") *
                " without `e0`: the physical-input form (`voltage` alone) takes e0, mc2 and charge from the \
                 reference in scope, so the stored value would be read by nothing. Store e0 and mc2 beside \
-                them (the voltage route), or drop them"
+                them (the voltage route), or drop them; one assignment at a time is judged as it lands, so \
+                assign `e0` first, or give the keys together (`with_overrides`, a snapshot's overrides)"
     end
     has(:strength) || return nothing
     stray = [k for k in (:e0, :mc2, :charge) if has(k)]

@@ -628,6 +628,12 @@ if _HAS_CUDA
 
         _cuda_pic_detailed_timing_enabled() = _strong_strong_diagnostics().pic_timing_detail
 
+        # The last constant switch of the strong-strong solvers: its `false`
+        # branch (per-pair Green FFTs on the non-indexed wavefront without a
+        # cache) is unreachable. Allowed by name in the suite's tripwire "No
+        # constant switch hides a live branch in the strong-strong solvers";
+        # owed the measured verdict the async luminosity switch got in plan
+        # step 4 (docs/todo.md, the hygiene batch's leftovers row).
         _cuda_pic_wavefront_green_fft_enabled() = true
 
         _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) =

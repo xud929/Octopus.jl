@@ -227,6 +227,12 @@ end
         @test removed(msg(() -> set_param!(raw, :beta0, 0.95))) && !Octopus.hasparam(raw, :beta0)
         Octopus.params(raw)[:beta0] = 0.95
         @test removed(msg(() -> compile_runtime(raw)))
+        # ...and the runtime constructor called directly reads the same table
+        # (plan step 4's review, lead R1-10: after the fold-in it ignored a
+        # stored `beta0` silently on that route, while the thin twin kept a
+        # table-free copy of the check).
+        rt = k === :rf_cavity ? Octopus.RFCavity : Octopus.CrabCavity
+        @test removed(msg(() -> rt(raw)))
         # (7) The snapshot: an element table and a placement override.
         named = build(gamma0=3.2, name="CAV")
         tline = BeamLine("B1PTCT", named)

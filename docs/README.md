@@ -944,6 +944,15 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the refused claim on another kind's constructor type, `:thin_strong_beam` kept
   as the Gaussian strong beam's stored kernel only, and the strong-strong
   example's distinct stream ids with its old and new fingerprints.
+- [`hygiene_batch_2026_12_06.md`](history/hygiene_batch_2026_12_06.md) —
+  plan step 4, the hygiene batch and the Twiss tolerances: the audit
+  leftovers' fixes and derived lists (the CUDA routes, the launch rule, the
+  deposit codes, the pair-schedule receipt, the spectral mesh, the registry
+  restores, the allocation reader), `loss_report` for `StrongStrongTask`, the
+  stored keys of removed spellings refused through one table, the PTC
+  cavities on one reference input, the Twiss multiplier 3 and cap 1 after a
+  census, F-179, the stage 2 follow-ups, the integration's fold, the
+  neighbour review and its fixes, the owner's open questions.
 - [`parallel_gate_stage2_2026_12_05.md`](history/parallel_gate_stage2_2026_12_05.md) —
   the parallel gate's stage 2: the last of `legacy.jl` peeled into eight area
   files (the mover's `--spans` and `--gap-comments`), the parallel form the

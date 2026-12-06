@@ -208,9 +208,9 @@ assignment, where the message can say what to write instead.
 """
 function _reject_folded_override(spec, name::Symbol)
     spec isa ElementSpec || return nothing
-    # The stored key of a spelling removed in the API cleanup (the one table,
-    # `_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation `sigma`,
-    # the Gaussian strong beam's `mean` and `hvoffset`) is refused by name with
+    # The stored key of a removed spelling (the one table, `_REMOVED_STORED_KEYS`:
+    # a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
+    # Gaussian strong beam's `mean` and `hvoffset`) is refused by name with
     # its replacement on all three routes that run this guard (`spec.k = v`, a
     # placement override, `with_overrides`).
     _refuse_removed_stored_key(spec, name)
