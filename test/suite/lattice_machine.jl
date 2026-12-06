@@ -6422,3 +6422,139 @@ end
     @test Octopus._HAS_FORWARDDIFF_SCRIPT_MODE isa Bool
     @test Octopus._HAS_SYMBOLICS_SCRIPT_MODE isa Bool
 end
+
+# Plan step 4, unit B2 (docs/todo.md, "The stored forms of the removed spellings: one rule for the snapshot, the
+# flexible form and the overrides", decided by the owner 2026-12-05: refuse everywhere). The one table of the
+# removed stored keys, `Octopus._REMOVED_STORED_KEYS` (kind => [key => replacement]), is (1) compared with an
+# independent enumeration through the registry and the constructors' methods: a keyword a kind's friendly
+# constructor refuses as removed in the API cleanup, and the kind's schema does not declare, is a removed stored
+# key; and (2) every row is refused by name, its replacement written out, on every route into a spec's stored
+# parameters or a placement's overrides, before anything is stored: the flexible form, a spec assignment,
+# `set_param!`, a placement assignment, `with_overrides`, a `LineEntry` built with overrides, the class form, the
+# writer and the compile (a key put past every door through the raw dictionary), the snapshot reader's element
+# tables and member overrides (the forms a file written before the cleanup holds included), and the snapshot a
+# run artifact embeds under /machine_snapshots/<sha256>.
+@testset "Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route" begin
+    table = Octopus._REMOVED_STORED_KEYS
+    stamp = Octopus._REMOVED_IN_API_CLEANUP
+    msgof(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    # (1) The independent enumeration, through the registry and reflection. A kind's candidate keywords are those
+    #     its friendly constructor (and its typed form) declares, and those of every private Octopus method that
+    #     takes at least three of the kind's parameters -- the forwarders a constructor hands its `kwargs...` to
+    #     (the thin cavities' `beta0` is declared only by `_rf_cavity_params` and `_accelerating_cavity_params`).
+    #     Each candidate outside the kind's schema is given to the constructor beside the kind's example: a refusal
+    #     carrying the API cleanup's stamp marks a removed spelling, whose stored key the table must hold.
+    #     (Measured 2026-12-06: 121 probes, about 11 s; the whole keyword vocabulary instead took over ten minutes.)
+    private_decls = Set{Symbol}[]
+    for n in names(Octopus; all=true)
+        (startswith(string(n), "_") && isdefined(Octopus, n)) || continue
+        f = getfield(Octopus, n)
+        (f isa Function || f isa Type) || continue
+        for m in methods(f)
+            m.module === Octopus || continue
+            d = Set{Symbol}(kw for kw in Base.kwarg_decl(m) if !endswith(string(kw), "..."))
+            isempty(d) || push!(private_decls, d)
+        end
+    end
+    derived = Set{Tuple{Symbol,Symbol}}()
+    Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        for (k, meta) in Octopus.ELEMENT_META_BY_KIND
+            ctor = meta.friendly_constructor
+            (ctor === nothing || !(meta.example isa ElementSpec)) && continue
+            schema = Set{Symbol}(keys(meta.parameters))
+            kws = Set{Symbol}()
+            for c in (ctor isa UnionAll ? (ctor, ctor{Float64}) : (ctor,)), m in methods(c), kw in Base.kwarg_decl(m)
+                endswith(string(kw), "...") || push!(kws, kw)
+            end
+            foreach(d -> count(in(schema), d) >= 3 && union!(kws, d), private_decls)
+            base = Octopus.params(meta.example)
+            for kw in setdiff(kws, schema)
+                occursin(stamp, msgof(() -> ctor(; merge(copy(base), Dict{Symbol,Any}(kw => 1.0))...))) &&
+                    push!(derived, (k, kw))
+            end
+        end
+    end
+    rows = Set{Tuple{Symbol,Symbol}}((k, first(p)) for (k, ps) in table for p in ps)
+    @test !isempty(derived) && derived == rows
+    @test all(k -> haskey(Octopus.ELEMENT_META_BY_KIND, k), keys(table))
+    # Every row's key has left its kind's schema (the snapshot's declared keys, `_toml_declared_keys`, too).
+    @test all(((k, key),) -> !haskey(Octopus.ELEMENT_META_BY_KIND[k].parameters, key) &&
+                             !(key in Octopus._toml_declared_keys(Octopus.ELEMENT_META_BY_KIND[k])), rows)
+    # (2) Every route, for every row. A value per row (a new row without one fails here), and the forms a machine
+    #     file written before the cleanup stores (`{ nothing = true }` is the stored `nothing`).
+    values = Dict{Tuple{Symbol,Symbol},Any}(
+        (:thin_rf_cavity, :beta0) => 0.95, (:thin_accelerating_cavity, :beta0) => 0.95,
+        (:lumped_radiation, :sigma) => (1.0e-3, 2.0e-3, 3.0e-3),
+        (:gaussian_strong_beam, :mean) => (1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0),
+        (:gaussian_strong_beam, :hvoffset) => Dict(:coef => 1.0e-6, :frequency => 197.0e6))
+    file_values = Dict{Tuple{Symbol,Symbol},Any}(
+        (:lumped_radiation, :sigma) => [-1.0, -1.0, -1.0],
+        (:gaussian_strong_beam, :mean) => Dict("nothing" => true),
+        (:gaussian_strong_beam, :hvoffset) => Dict("nothing" => true))
+    enc(x) = x isa Tuple ? collect(x) : x isa AbstractDict ? Dict(string(a) => enc(b) for (a, b) in x) : x
+    for (k, ps) in table, (key, replacement) in ps
+        @testset let row = "$(k).$(key)"
+            @test haskey(values, (k, key))
+            v = values[(k, key)]
+            meta = Octopus.ELEMENT_META_BY_KIND[k]
+            fresh() = ElementSpec{k}(merge(copy(Octopus.params(meta.example)), Dict{Symbol,Any}(:name => "E")))
+            named(m) = occursin(stamp, m) && occursin("`$(key)`", m)               # the removed spelling, by name
+            refused(m) = named(m) && occursin(replacement, m)                      # ...with the table's replacement
+            # the flexible form, the one door of the friendly, typed and class forms and the reader's tables
+            @test refused(msgof(() -> ElementSpec{k}(merge(copy(Octopus.params(meta.example)),
+                                                            Dict{Symbol,Any}(:name => "E", key => v)))))
+            s = fresh()
+            @test refused(msgof(() -> setproperty!(s, key, v))) && !hasparam(s, key)       # spec.key = v
+            @test refused(msgof(() -> set_param!(s, key, v))) && !hasparam(s, key)         # the metadata door
+            line = BeamLine("RSK", DriftSpec(L=1.0), s)
+            ent = line_entries(line)[2]
+            @test refused(msgof(() -> setproperty!(ent, key, v))) && !haskey(ent.overrides, key)   # entry.key = v
+            mw = msgof(() -> with_overrides(Lattice(line), "RSK/E" => Dict{Symbol,Any}(key => v)))
+            @test refused(mw) && occursin("placement RSK/E", mw)
+            @test refused(msgof(() -> Octopus.LineEntry(s, copy(ent.path), Set{Symbol}(), Dict{Symbol,Any}(key => v))))
+            # the friendly constructor's keyword and the class form of a template holding the key past every
+            # door (the raw dictionary): refused by the constructor's own message, by name
+            @test named(msgof(() -> meta.friendly_constructor(; merge(copy(Octopus.params(meta.example)),
+                                                                       Dict{Symbol,Any}(key => v))...)))
+            raw = fresh()
+            Octopus.params(raw)[key] = v
+            @test named(msgof(() -> meta.friendly_constructor(raw; name="E2")))
+            @test refused(msgof(() -> compile_runtime(raw)))                                  # the compile
+            lat = Lattice(BeamLine("RSK", DriftSpec(L=1.0), fresh()))
+            text = machine_toml(Machine("RSKM"; lattices=(lat,)))
+            Octopus.params(line_entries(lat.line)[2].spec)[key] = v
+            @test refused(msgof(() -> machine_toml(Machine("RSKM"; lattices=(lat,)))))        # the writer
+            # the snapshot reader: an element table and a member override, at their location, with the remedy
+            # for a file (re-export); the file forms of an older writer too
+            doc = Octopus.TOML.parse(text)
+            eid = only(i for (i, t) in doc["lattices"]["RSK"]["elements"] if t["kind"] == String(k))
+            lid = doc["lattices"]["RSK"]["line"]
+            members(d) = d["lattices"]["RSK"]["lines"][lid]["members"]
+            mi = only(j for (j, m) in enumerate(members(doc)) if m["ref"] == eid)
+            edit(f) = (d = Octopus.TOML.parse(text); f(d); sprint(Octopus.TOML.print, d))
+            @test msgof(() -> parse_machine(text)) == "ACCEPTED"                              # the control
+            for fv in (enc(v), get(file_values, (k, key), enc(v)))
+                me = msgof(() -> parse_machine(edit(d -> (d["lattices"]["RSK"]["elements"][eid][string(key)] = fv))))
+                @test refused(me) && occursin("elements.$(eid).$(key)", me) && occursin("re-export", me)
+                mo = msgof(() -> parse_machine(edit(d -> (members(d)[mi]["overrides"] = Dict(string(key) => fv)))))
+                @test refused(mo) && occursin("overrides.$(key)", mo) && occursin("re-export", mo)
+            end
+            # the snapshot a run artifact embeds: an artifact whose /machine_snapshots text an older writer wrote
+            mktempdir() do dir
+                path = joinpath(dir, "rsk.h5")
+                drift = Lattice(BeamLine("RSKD", DriftSpec(L=1.0)))
+                execute!(TrackingTask(drift; machine=Machine(drift), policy=CPUThreadsExecutionPolicy(threads=1),
+                                      artifact=path), Phase6DRep(ntuple(_ -> zeros(4), 6)...); turns=1)
+                old = edit(d -> (d["lattices"]["RSK"]["elements"][eid][string(key)] = enc(v)))
+                Octopus.HDF5.h5open(path, "r+") do f
+                    g = f["machine_snapshots"]
+                    digest = only(keys(g))
+                    Octopus.HDF5.delete_object(g, digest)
+                    g[digest] = old
+                end
+                ma = msgof(() -> read_machine(TaskOutput(path)))
+                @test refused(ma) && occursin("elements.$(eid).$(key)", ma) && occursin("re-export", ma)
+            end
+        end
+    end
+end

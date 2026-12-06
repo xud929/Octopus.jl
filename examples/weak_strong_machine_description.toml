@@ -42,6 +42,13 @@
 #                       :ip_optics => ..., :weak_beam => ...))
 # and the example reads `machine.data[:design_references][:HSR]`.
 
+# Updated 2026-12-06 (plan step 4, the stored forms of the removed spellings
+# refused everywhere, the owner's ruling of 2026-12-05): the strong beam's
+# `hvoffset = { nothing = true }` and `mean = { nothing = true }` lines, which
+# the Gaussian constructor stored until then and the reader now refuses by
+# name, were dropped; the rest of the text is what `write_machine` writes for
+# `read_machine` of this file on the current tree, byte for byte.
+
 format = 3
 
 [machine]
@@ -110,8 +117,6 @@ tracking_method = { type = "NonSymplectic6DMap" }
 kind = "gaussian_strong_beam"
 charge = -1.0
 covariance = { nothing = true }
-hvoffset = { nothing = true }
-mean = { nothing = true }
 name = "GSB"
 npart = 1.7203e11
 ns = 7

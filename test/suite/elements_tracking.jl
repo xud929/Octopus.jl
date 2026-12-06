@@ -1351,7 +1351,9 @@ end
     # Stage 2 of docs/design/strong_beam_element.md: the waveform Dict is given through
     # `offset_slices!` / `offset_slices` (the constructor's hvoffset keyword was removed in the API
     # cleanup, pinned by "The strong beam's removed spellings are refused by name ..."); one helper,
-    # `_validated_hvoffset`, checks it by name on every route, the flexible form's compile included.
+    # `_validated_hvoffset`, checks it by name. Since plan step 4 the waveform has no other route: the
+    # stored `hvoffset` the flexible form's compile used to validate here is refused on every route
+    # (`_REMOVED_STORED_KEYS`, walked by "Removed stored keys: ..." in lattice_machine.jl).
     gsb(; kw...) = GaussianStrongBeamSpec(; kbb=1.0e-8, beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4), ns=3, sigz=0.01, kw...)
     refused(hv, needle) = begin
         err = try
@@ -1369,10 +1371,15 @@ end
     @test refused(Dict(:dim => :x, :coef => 1.0, :frequency => -1.0), "frequency must be a positive")
     @test refused(Dict(:dim => :z, :coef => 1.0, :frequency => 1.0e9), "dim must be :x or :y")
     @test refused(Dict(:coef => 1.0, :frequency => 1.0e9, :harmonics => Dict(0 => 1.0)), "harmonics entries")
-    # The flexible form is checked at compile by the same helper.
-    raw = ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(
-        :thin => Octopus.params(gsb())[:thin], :ns => 3, :sigz => 0.01, :hvoffset => Dict(:coef => 1.0)))
-    @test_throws ArgumentError compile_runtime(raw)
+    # The flexible form refuses the stored key by name before a spec exists (plan step 4), whatever the Dict.
+    flex = try
+        ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(
+            :thin => Octopus.params(gsb())[:thin], :ns => 3, :sigz => 0.01, :hvoffset => Dict(:coef => 1.0)))
+        "ACCEPTED"
+    catch e
+        sprint(showerror, e)
+    end
+    @test occursin("`hvoffset`", flex) && occursin("removed in the API cleanup", flex) && occursin("offset_slices!", flex)
     # The complete Dict builds the waveform `_crab_offsets` builds, on x or on y as asked.
     good = compile_runtime(offset_slices(gsb(), Dict(:dim => :y, :coef => 1.0, :frequency => 1.0e9)))
     @test good.slice_voffset == collect(Octopus._crab_offsets(Tuple(good.slice_center), 1.0, 1.0e9, Dict(1 => 1.0)))
@@ -1634,9 +1641,10 @@ end
     # constructor keywords `hvoffset` and `slice_hoffset`/`slice_voffset`/`slice_pxoffset`/`slice_pyoffset`, and
     # `mean`. Each is refused by name, the replacement written out, before anything is built and with no log
     # record. `nothing` for a keyword is the stored form's "none" (a spec's own parameters handed back) and
-    # passes. The stored keys stay (the snapshot format is unchanged): a flexible-form or snapshot spec storing
-    # an `hvoffset` Dict or a `mean` still compiles as before, and the class form carries a template's stored
-    # offsets past the constructor.
+    # passes. The four offset tuples stay stored keys (what `offset_slices!` writes), and the class form carries
+    # a template's stored offsets past the constructor; the stored forms of `hvoffset` and `mean` are refused
+    # on every route since plan step 4 (the owner's ruling of 2026-12-05, `_REMOVED_STORED_KEYS`; until then a
+    # flexible-form or snapshot spec storing an `hvoffset` Dict or a `mean` compiled, and this testset pinned it).
     kbb = 1.0e-8; β = (0.82, 0.075); α = (0.01, -0.02); σ = (110.0e-6, 12.0e-6)
     ctr = (2.0e-6, -1.0e-6, 0.0); ang = (1.0e-5, 0.0, 0.0)
     cleanup = "removed in the API cleanup (owner decision 6, 2026-12-05)"
@@ -1709,7 +1717,8 @@ end
         @test startswith(help, "`ThinStrongBeamSpec` was removed in the API cleanup") &&
               occursin("Element kind: :thin_strong_beam", help) && !occursin(":ThinStrongBeamSpec", help)
     end
-    # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal.
+    # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal
+    # (since plan step 4 the parameters hold no `mean` or `hvoffset` to hand back).
     let ex = Octopus.example_spec(ElementSpec{:gaussian_strong_beam})
         logs, back = Test.collect_test_logs(() -> GaussianStrongBeamSpec(; Octopus.params(ex)...))
         @test isempty(logs) && Octopus.params(back) == Octopus.params(ex)
@@ -1752,27 +1761,25 @@ end
     else
         @test_skip "CUDA device not available: the kernel's tracking identity with ns = 1 is checked on the CPU only"
     end
-    # --- the stored forms the removed keywords wrote keep compiling ---------------------------------------------------
+    # --- the stored forms of `hvoffset` and `mean`: refused by name, each with the replacement route it names --------
     same(a, b) = (transverse_covariance(a.thin.moments) == transverse_covariance(b.thin.moments) && a.thin.kbb == b.thin.kbb &&
                   (a.thin.xo, a.thin.pxo, a.thin.yo, a.thin.pyo, a.thin.zo, a.thin.pzo) ==
                   (b.thin.xo, b.thin.pxo, b.thin.yo, b.thin.pyo, b.thin.zo, b.thin.pzo) &&
                   a.slice_center == b.slice_center && a.slice_weight == b.slice_weight && a.slice_hoffset == b.slice_hoffset &&
                   a.slice_voffset == b.slice_voffset && a.slice_pxoffset == b.slice_pxoffset && a.slice_pyoffset == b.slice_pyoffset)
     base = gauss()
-    @test all(k -> Octopus.params(base)[k] === nothing, (:hvoffset, :mean, :slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset))
-    stored = ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)), Dict{Symbol,Any}(:hvoffset => hv)))
-    @test same(compile_runtime(stored), compile_runtime(offset_slices(base, hv)))                   # a stored hvoffset: the functions' offsets
-    before = collect(compile_runtime(stored).slice_hoffset)
-    @test offset_slices!(stored, (voffset=(1e-7, 1e-7, 1e-7),)) === stored
-    @test Octopus.getparam(stored, :hvoffset, nothing) === nothing && collect(compile_runtime(stored).slice_hoffset) == before   # folded
-    with_ca = compile_runtime(gauss(; center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))
-    raw = ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)), Dict{Symbol,Any}(:mean => m6)))
-    @test compile_runtime(raw).thin.xo == 1.0e-6 && compile_runtime(raw).thin.pxo == 2.0e-6 && same(compile_runtime(raw), with_ca)   # a stored mean: center and angle
-    refused(f, needle) = (err = try f(); nothing catch e; e end; err isa ArgumentError && occursin(needle, sprint(showerror, err)))
-    @test refused(() -> compile_runtime(ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)),
-                                                                                 Dict{Symbol,Any}(:mean => (0.0, 0.0, 0.0, 0.0, 0.0, 2.0e-3))))),
-                  "mean[6] = 0.002 is not read")                                                  # F-124 on the stored form
-    @test Octopus._perturb_coupled_overrides(:gaussian_strong_beam, :mean, Dict{Symbol,Any}()) === nothing
+    @test all(k -> Octopus.params(base)[k] === nothing, (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)) &&
+          !hasparam(base, :hvoffset) && !hasparam(base, :mean)                                    # no key the constructor no longer reads
+    refused(f, needles...) = (err = try f(); nothing catch e; e end;
+                              err isa ArgumentError && all(n -> occursin(n, sprint(showerror, err)), (cleanup, needles...)))
+    flex(key, v) = () -> ElementSpec{:gaussian_strong_beam}(merge(copy(getfield(base, :params)), Dict{Symbol,Any}(key => v)))
+    @test refused(flex(:hvoffset, hv), "`hvoffset`", "here: offset_slices!(spec, $(repr(hv)))")    # the waveform's route, written out
+    @test compile_runtime(offset_slices(base, hv)).slice_hoffset ==
+          collect(Octopus._crab_offsets(Tuple(compile_runtime(base).slice_center), 2.0e-4, 4.0e8, hv[:harmonics]))   # ... and it works
+    @test refused(flex(:mean, m6), "`mean`", "here: center = (1.0e-6, -1.0e-6, 0.0), angle = (2.0e-6, 1.0e-6, 0.0)")
+    with_ca = compile_runtime(gauss(; center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))   # the replacement it names
+    @test with_ca.thin.xo == 1.0e-6 && with_ca.thin.pxo == 2.0e-6 && with_ca.thin.yo == -1.0e-6 && with_ca.thin.pyo == 1.0e-6
+    @test refused(flex(:mean, nothing), "`mean`", "drop `mean`") && refused(flex(:hvoffset, nothing), "`hvoffset`", "drop `hvoffset`")
     # The class form carries a template's stored offsets past the constructor, as the template had them.
     tmpl = offset_slices(gauss(; name="G"), (hoffset=(1e-6, 2e-6, 3e-6), pyoffset=(1e-5, 0.0, -1e-5)))
     derived = GaussianStrongBeamSpec(tmpl; name="G2")
@@ -2017,13 +2024,17 @@ end
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=o, beta=(1.0, 1.0), sigma=(1e-3, 1e-3)), "cannot be given beside it")
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=o, coupling=XYCouplingSpec(r1=0.1), sigma=(1e-3, 1e-3)), "cannot be given beside it")
     @test refused(() -> Octopus._thin_strong_beam_spec(; kbb=1e-4, optics=((1.0, 1.0), (0.0, 0.0)), sigma=(1e-3, 1e-3)), "optics must be a LinearOptics")
-    # --- U3-2: a non-Dict hvoffset is refused by name at the flexible form's compile; the constructor keyword itself was
-    #     removed in the API cleanup and is refused as that, before its value is read ------------------------------------
+    # --- U3-2: a non-Dict hvoffset is refused by name: the constructor keyword (removed in the API cleanup) as that,
+    #     before its value is read, and the flexible form's stored key, refused at the flexible form's compile until
+    #     plan step 4, as the removed stored key it is, before the spec exists (`_REMOVED_STORED_KEYS`); a non-Dict
+    #     waveform's own route is offset_slices!, refused there ("hvoffset keys are validated by name ...") ----------
     @test refused(() -> GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01, hvoffset=(1.0e-6, -2.0e-6)),
                   "the GaussianStrongBeamSpec constructor keyword `hvoffset` was removed in the API cleanup")
     kernel = Octopus.params(GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01))[:thin]
-    @test refused(() -> compile_runtime(ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(
-                      :thin => kernel, :ns => 3, :sigz => 0.01, :hvoffset => (1.0e-6, -2.0e-6)))), "must be a Dict")
+    @test refused(() -> ElementSpec{:gaussian_strong_beam}(Dict{Symbol,Any}(
+                      :thin => kernel, :ns => 3, :sigz => 0.01, :hvoffset => (1.0e-6, -2.0e-6))),
+                  "`hvoffset` (hvoffset = (1.0e-6, -2.0e-6)) is the stored form of a gaussian_strong_beam spelling removed in the API cleanup")
+    @test_throws ArgumentError offset_slices(GaussianStrongBeamSpec(; kbb=kbb, beta=β, sigma=σ, ns=3, sigz=0.01), (1.0e-6, -2.0e-6))
     # --- U3-3: the thin kind tracks in Float32 as a line element, bit for bit the one-slice element -------------------------
     rep32() = Phase6DRep(Float32[1e-4, -2e-4, 3e-4], Float32[1e-5, 2e-5, -1e-5], Float32[2e-5, -1e-5, 0.0],
                          Float32[-1e-5, 1e-5, 2e-5], Float32[1e-3, -1e-3, 0.0], Float32[1e-4, 0.0, -1e-4])

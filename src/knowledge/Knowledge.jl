@@ -65,6 +65,10 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # once the fold tables exist; a no-op before that and for a kind
         # without folds. It runs BEFORE the spec is built, on the dictionary
         # the spec will hold.
+        # A stored key of a spelling removed in the API cleanup (the one table,
+        # `_REMOVED_STORED_KEYS`; the owner's ruling of 2026-12-05: refuse
+        # everywhere) is refused by name before anything else is read.
+        _refuse_removed_stored_keys(Kind, params; source=() -> "ElementSpec{:$(Kind)}")
         # The misalignment convention, judged from its one table whether or
         # not an alignment error is set (U31-6; hygiene batch, owner decision
         # 18), before anything is folded or built.
@@ -232,6 +236,10 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
                 "— the raw spec.params[...] = ... form skips the recompile epoch."))
         end
     end
+    # A key the kind's stored route never reads beside the ones it stores (a
+    # thin cavity's reference key on the other route), refused here as the
+    # compile would refuse it (`_reject_stray_override`, src/elements/beam_line.jl).
+    _reject_stray_override(spec, k -> k === name || haskey(p, k))
     p[name] = value
     _SPEC_EPOCH[] += 1
     # An explicit stream id assigned after construction is claimed under the
@@ -248,9 +256,13 @@ the recompile epoch: a mutation through the raw `spec.params[key] = value`
 Dict never bumps `_SPEC_EPOCH`, so an already-built task would keep tracking
 the stale compile (2026-08-05 audit, U13-2). This is the deliberate door for
 out-of-schema metadata; schema-checked physics parameters read better as
-`spec.key = value`.
+`spec.key = value`. The stored key of a spelling removed in the API cleanup
+(`_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation `sigma`, the
+Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too.
 """
 function set_param!(spec::ElementSpec, key::Symbol, value)
+    # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
+    _refuse_removed_stored_key(spec, key; value=value)
     getfield(spec, :params)[key] = value
     _SPEC_EPOCH[] += 1
     return value
@@ -2032,6 +2044,143 @@ const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2
 # decision 6's rule and the owner's decisions of 2026-12-05).
 const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions of 2026-12-05)"
 
+"""
+    _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{Pair{Symbol,String}}}
+
+The ONE table of the stored keys of spellings removed in the API cleanup
+(owner decision 6, 2026-12-05): `kind => [key => replacement, ...]`, the
+replacement the refusal writes out. The owner ruled on 2026-12-05 (docs/todo.md,
+"The stored forms of the removed spellings": refuse everywhere) that such a key
+is refused by name on every route, a machine file written before the cleanup
+included; plan step 4 (2026-12-06) carried it out. Populated beside each owner
+at include time through `_register_removed_stored_key!`: the thin cavities'
+`beta0` (src/elements/rf_cavity.jl, one row per kind of
+`_ONE_REFERENCE_CAVITY_KINDS`), the radiation element's `sigma`
+(src/elements/radiation.jl), the Gaussian strong beam's `mean` and `hvoffset`
+(src/elements/strong_beam.jl). None of these keys is a parameter of its kind
+any more, so nothing reads it; the routes that refuse a row, each before
+anything is stored or built:
+
+- the flexible form `ElementSpec{kind}(params)`, the one door of the friendly,
+  typed and class-form constructors, the snapshot reader's element tables,
+  `resolve_knobs` rebuilds and the merge a placement compiles
+  (`_refuse_removed_stored_keys`, run by the inner constructor);
+- an assignment `spec.k = v` or `entry.k = v` and `with_overrides`
+  (`_refuse_removed_stored_key`, run by `_reject_folded_override`,
+  src/elements/beam_line.jl), and `set_param!`;
+- a `LineEntry` built with an override table (the snapshot reader's members,
+  `with_overrides`' copies, a hand-built placement);
+- the snapshot reader's element tables and member overrides, at their location
+  (src/lattice/toml.jl), so the text a run artifact embeds under
+  `/machine_snapshots/<sha256>` too; the remedy is to re-export the machine;
+- the snapshot writer and `compile_runtime`, for a key put past every door
+  through the raw `params` dictionary.
+
+The friendly constructors refuse the removed KEYWORD first, by their own
+messages. The suite's tripwire ("Removed stored keys: ...",
+test/suite/lattice_machine.jl) derives the expected rows from those refusals,
+through the registry, and walks every route for every row.
+"""
+const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{Pair{Symbol,String}}}()
+
+"""
+    _register_removed_stored_key!(kind, key, replacement)
+
+Add the row `kind => key => replacement` to `_REMOVED_STORED_KEYS`, beside the
+element file that removed the spelling; a row registered twice is refused.
+"""
+function _register_removed_stored_key!(kind::Symbol, key::Symbol, replacement::AbstractString)
+    rows = get!(() -> Pair{Symbol,String}[], _REMOVED_STORED_KEYS, kind)
+    any(p -> first(p) === key, rows) && throw(ArgumentError(
+        "_register_removed_stored_key!: the row $(repr(kind)) => $(repr(key)) is registered already"))
+    push!(rows, key => String(replacement))
+    return nothing
+end
+
+# The replacement of a removed stored key, `nothing` for a key that is not one.
+function _removed_stored_replacement(kind::Symbol, key::Symbol)
+    rows = get(_REMOVED_STORED_KEYS, kind, nothing)
+    rows === nothing && return nothing
+    for (k, replacement) in rows
+        k === key && return replacement
+    end
+    return nothing
+end
+
+# The "not given" marker of the value a refusal names (a guard that never sees
+# the value, an assignment's, passes none).
+struct _NoStoredValue end
+
+"""
+    _removed_stored_key_here(::Val{kind}, ::Val{key}, value, siblings) -> String
+
+The value-specific part of a removed stored key's remedy ("; here: ..."), ""
+when the value says nothing more than the table's replacement. Methods beside
+the owners (the cavities' `beta0`, the radiation `sigma`, the Gaussian's `mean`
+and `hvoffset`); `siblings` is the table the key was met in (`nothing` when
+the route does not see it).
+"""
+_removed_stored_key_here(::Val, ::Val, value, siblings) = ""
+
+"""
+    _removed_stored_key_message(kind, key; source, value, siblings, file=false) -> String
+
+The refusal of a removed stored key (`_REMOVED_STORED_KEYS`): names the route
+(`source`), the key and its value when the route sees it, says it is the stored
+form of a spelling removed in the API cleanup (`_REMOVED_IN_API_CLEANUP`),
+refused on every route since the owner's ruling, and writes the table's
+replacement out, with the value-specific part (`_removed_stored_key_here`);
+`file = true` adds the remedy for a machine file written before the cleanup.
+"""
+function _removed_stored_key_message(kind::Symbol, key::Symbol; source::AbstractString,
+                                     value=_NoStoredValue(), siblings=nothing, file::Bool=false)
+    replacement = _removed_stored_replacement(kind, key)
+    replacement === nothing && throw(ArgumentError(
+        "_removed_stored_key_message: $(repr(kind)) => $(repr(key)) is no removed stored key"))
+    shown = value isa _NoStoredValue ? "" : " ($(key) = $(repr(value)))"
+    here = value isa _NoStoredValue ? "" : _removed_stored_key_here(Val(kind), Val(key), value, siblings)
+    tail = file ? ". A machine file written before the cleanup stores it: re-export the machine with the " *
+                  "current Octopus (rebuild it and write_machine), or edit the file as written here" : ""
+    return "$(source): `$(key)`$(shown) is the stored form of a $(kind) spelling $(_REMOVED_IN_API_CLEANUP), " *
+           "refused on every route since the owner's ruling of 2026-12-05 (no parameter of the kind reads it). " *
+           "Write $(replacement)" * (isempty(here) ? "" : "; here: $(here)") * tail
+end
+
+"""
+    _refuse_removed_stored_keys(kind, params; source, file=false)
+
+Refuse by name the first removed stored key (`_REMOVED_STORED_KEYS`) a
+parameter or override table holds, the table itself the siblings the message
+reads. The flexible form's door (the inner constructor of `ElementSpec`), a
+`LineEntry`'s overrides and the compile run it; `source` is the route's name
+or a function returning it (built only when a key is refused, so the
+constructor's door allocates nothing on the way through).
+"""
+function _refuse_removed_stored_keys(kind::Symbol, params::AbstractDict; source, file::Bool=false)
+    rows = get(_REMOVED_STORED_KEYS, kind, nothing)
+    (rows === nothing || isempty(params)) && return nothing
+    for (key, _) in rows
+        haskey(params, key) && throw(ArgumentError(_removed_stored_key_message(kind, key;
+            source=source isa Function ? source() : source, value=params[key], siblings=params, file=file)))
+    end
+    return nothing
+end
+
+"""
+    _refuse_removed_stored_key(spec, name; value)
+
+The assignment's and override's guard (`spec.k = v`, `entry.k = v`,
+`with_overrides`, through `_reject_folded_override`; `set_param!`): a removed
+stored key of the spec's kind is refused by name.
+"""
+function _refuse_removed_stored_key(spec, name::Symbol; value=_NoStoredValue())
+    spec isa ElementSpec || return nothing
+    k = kind(spec)
+    _removed_stored_replacement(k, name) === nothing && return nothing
+    throw(ArgumentError(_removed_stored_key_message(k, name; value=value, siblings=getfield(spec, :params),
+        source="ElementSpec{:$(k)}: an assignment or override named `$(name)`")))
+end
+
 # No deprecated spelling remains: since the API cleanup (owner decision 6,
 # 2026-12-05) a replaced spelling is removed in the batch that replaces it and
 # refused by name with its replacement, so the deprecate-and-keep table
@@ -2607,6 +2756,10 @@ const _REFERENCE_CONTEXT = Base.ScopedValues.ScopedValue{Any}(nothing)
 _takes_reference_context(spec::AbstractElementSpec) = false
 
 function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
+    # A removed stored key put past every door through the raw `params`
+    # dictionary (`_REMOVED_STORED_KEYS`) is refused by name, never read.
+    spec isa ElementSpec && _refuse_removed_stored_keys(kind(spec), getfield(spec, :params);
+                                                        source=() -> "compile_runtime(ElementSpec{:$(kind(spec))})")
     reference === nothing || return _compile_in_reference_context(spec, method, reference)
     method_object = _tracking_method_object(method)
     T = runtime_type(spec, method_object)

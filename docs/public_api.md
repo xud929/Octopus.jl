@@ -166,7 +166,11 @@ its equilibrium emittance the same way (`LumpedRadSpec(; optics=o, emit)`).
 The size `sigma = (sx, sy, sz)`, the decoupled rms sizes, deprecated on both
 since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
 and is refused by name on both: `emit = sigma .^ 2 ./ o.twiss.beta` builds the
-same beam to rounding. The beam's per-draw `seed`, deprecated for the global
+same beam to rounding. The radiation element's STORED `sigma` (a raw spec, an
+override, a machine file written before the cleanup, whose sentinel
+`sigma = (-1, -1, -1)` meant damping only) is refused by name on every route
+too, with that replacement (the owner's ruling of 2026-12-05; see "Describe A
+Lattice" for the file's remedy). The beam's per-draw `seed`, deprecated for the global
 seed, was removed in the same cleanup and is refused by name: seed the counter
 RNG once per process, `set_global_rng!(seed = ...)`, and give each beam its own
 stream with `rng_id`.
@@ -303,7 +307,14 @@ by name, as is a `reference` that is not a `ReferenceParticle`; the flat
 voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
 given on the strength route (no `voltage`) is refused by name rather than
 ignored, and the flat keywords are read by presence, so an explicit
-`nothing` is refused by name too. `construction_help` and
+`nothing` is refused by name too. The same rule holds at every override door
+(plan step 4): a reference key the cavity's stored route never reads --
+`charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or
+`strength` on a voltage-built one, `mc2` or `charge` on the physical-input form
+without `e0` -- given by `spec.k = v`, `entry.k = v`, `with_overrides` or a
+snapshot's member override is refused there, naming the placement, rather than
+at compile; `with_overrides` judges one call's table together (`e0` with
+`mc2` on the physical-input form is the voltage route). `construction_help` and
 `element_help` of both kinds name the keyword. The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
 on the COMPILED cavities since stage 6, so knob-built cavities compose (until
@@ -921,7 +932,20 @@ resets `h` and `b0`, the RBEND alias (`RBendSpec(template; ...)`) reads its
 template as an RBEND and refolds the faces at the new angle; chains and knob
 expressions are accepted; a wrong kind, a mixed `numeric_type` and a missing
 `name` are refused by name; the template is never mutated and the snapshot
-stores the resulting definition. Use Julia help:
+stores the resulting definition. The stored key of a spelling removed in the
+API cleanup -- a thin cavity's `beta0`, the radiation element's `sigma`, the
+Gaussian strong beam's `mean` and `hvoffset` -- is refused by name on every
+route (the owner's ruling of 2026-12-05, carried out by plan step 4: the
+flexible form, assignments and overrides, `set_param!`, the snapshot reader
+and writer, the compile), with its replacement written out. A machine file
+written before the cleanup stores some of them (every Gaussian strong beam
+`mean = { nothing = true }` and `hvoffset = { nothing = true }`, every
+radiation element of a snapshot written 2026-11-25 to 12-02 `sigma = (-1, -1,
+-1)`), and so does the snapshot a run artifact of that time embeds:
+`read_machine` refuses it at the key's location; re-export the machine with
+the current Octopus, or edit the file as the message writes (the `nothing`
+lines and the sentinel are dropped, the sentinel with the `is_excitation =
+true` an older writer stored beside it). Use Julia help:
 
 ```julia
 ?Lattice
@@ -977,7 +1001,7 @@ this stage (design D10; `docs/knob_control.md`, section 2): a number is
 converted, an expression is kept, and the folds build expression nodes, so
 `k1 = @knob_expr(ring.qf_k1)` above stores the expression in `kn`; a
 derivation the tree cannot express still refuses by name with the
-flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle` and `curvature` (and of the stored `mean`, whose constructor keyword the API cleanup removed), the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The
+flexible-form remedy (what still refuses: the RBend `chord` with an expression `angle`, the strong beams' optics and covariance keywords, the inert third components of the strong beam's `angle` and `curvature` (the stored `mean` that carried a third, whose constructor keyword the API cleanup removed, is refused on every route since plan step 4), the cavity's `harmon`, and every entry of a `LinearOptics` point, kept numeric on a measurement; the stage record lists each with its remedy). The
 `ReferenceParticle` is the object the beam and the cavities take: `Beam(N,
 policy; reference = ref)` in place of `charge`, `mc2`, `E0`, and
 `thin_rf_cavity(f; voltage = V, reference = ref)` in place of `e0`, `mc2`,

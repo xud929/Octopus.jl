@@ -38,11 +38,13 @@ sizes (deprecated since API migration stage 3), was removed in the API cleanup
 (owner decision 6, 2026-12-05) and is refused by name before anything is
 built or claimed: give `emit = sigma .^ 2 ./ beta` (with `optics = o`,
 `./ o.twiss.beta`), or omit `emit` for damping only (a negative `sigma`, the old
-off switch). A spec an older tree or snapshot STORED with `sigma` (a raw
-`ElementSpec{:lumped_radiation}`, a snapshot table) still compiles exactly as
-before, its negative `sigma` still disabling excitation, and a stored `sigma`
-is refused beside `emit`; the class form `LumpedRadSpec(spec; name, emit)`
-replaces it.
+off switch). Its STORED form is refused too, on every route (the owner's
+ruling of 2026-12-05; plan step 4): a raw `ElementSpec{:lumped_radiation}`, an
+assignment or placement override, `with_overrides`, and a machine file written
+before the cleanup (every radiation element of a snapshot written 2026-11-25 to
+12-02 stores the sentinel `sigma = (-1, -1, -1)` beside `is_excitation = true`:
+drop both lines, or re-export the machine) are refused by name with that replacement
+(`_REMOVED_STORED_KEYS`, src/knowledge/Knowledge.jl); `sigma` is no parameter.
 
 `beta`, `alpha` are the three-plane Twiss of the damped modes, `zeta`, `eta` the
 canonical dispersions removed before the map and restored after it, and
@@ -101,14 +103,38 @@ end
 # The keyword `sigma`, deprecated for `emit` since API migration stage 3, was
 # removed in the API cleanup (owner decision 6, 2026-12-05): refused by name
 # with the replacement written out, first, before anything is read, built or
-# claimed. A spec that STORES `sigma` (an older tree's raw spec or snapshot)
-# still compiles; the class form refuses a template's stored `sigma` it would
-# pass on (`_derive_spec`, src/elements/templates.jl).
+# claimed. Its stored form is refused on every other route, through the one
+# table of removed stored keys (registered below; plan step 4).
 @noinline _lumped_rad_sigma_removed() = throw(ArgumentError(
     "the `LumpedRadSpec` keyword `sigma` was $(_REMOVED_IN_API_CLEANUP); give " *
     "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium " *
     "emittances, stored and kept under a beta override, or omit emit for damping only (a negative sigma, the " *
     "old off switch)"))
+# The keyword's stored form, refused on every route through the one table
+# (`_REMOVED_STORED_KEYS`, src/knowledge/Knowledge.jl; the owner's ruling of
+# 2026-12-05, plan step 4), with the replacement written out.
+_register_removed_stored_key!(:lumped_radiation, :sigma,
+    "emit = sigma .^ 2 ./ beta, the geometric rms equilibrium emittances, from which the compile forms " *
+    "sigma = sqrt(beta * emit) (with optics = o: sigma .^ 2 ./ o.twiss.beta); a sigma negative in all three " *
+    "planes, the old off switch, which every radiation element of a snapshot written 2026-11-25 to 12-02 " *
+    "stores as (-1, -1, -1), is no emittance at all: drop it for a damping-only element, with the " *
+    "is_excitation = true an older writer stored beside it (the sentinel switched off the excitation that flag " *
+    "requested; without an emittance an explicit true is refused)")
+# The value-specific remedy: the emittances of a numeric size beside a numeric beta, or "drop it" for the
+# sentinel.
+function _removed_stored_key_here(::Val{:lumped_radiation}, ::Val{:sigma}, value, siblings)
+    numeric3(x) = x isa Union{Tuple,AbstractVector} && length(x) == 3 && all(v -> v isa Real && !(v isa Bool), x)
+    numeric3(value) || return ""
+    s = Tuple(Float64.(collect(value)))
+    if all(<(0), s)
+        flag = siblings isa AbstractDict ? get(siblings, :is_excitation, nothing) : nothing
+        return "drop `sigma` (negative in all three planes: excitation off, damping only)" *
+               (flag === true ? " and the `is_excitation = true` beside it" : "")
+    end
+    beta = siblings isa AbstractDict ? get(siblings, :beta, nothing) : nothing
+    numeric3(beta) || return ""
+    return "emit = $(map((x, b) -> x^2 / b, s, Tuple(Float64.(collect(beta)))))"
+end
 function (::Type{LumpedRadSpec{T}})(;
                                     damping_turns,
                                     beta=nothing,
@@ -139,7 +165,7 @@ function (::Type{LumpedRadSpec{T}})(;
                                  require_beta=false)
     # The size, likewise before any stream effect (API migration stage 3): an
     # explicit excitation request needs an emittance.
-    _check_lumped_rad_size("LumpedRadSpec", emit, nothing, is_excitation, T)
+    _check_lumped_rad_size("LumpedRadSpec", emit, is_excitation, T)
     # Every tuple in its length and its element type, the two flags and the
     # numeric type, likewise before the stream: a refused construction takes
     # no automatic stream and holds no explicit one (the F-187 property, which
@@ -179,24 +205,14 @@ function (::Type{LumpedRadSpec{T}})(;
 end
 
 # The size request of a lumped_radiation spec (API migration stage 3),
-# refused by name: `emit` beside a stored `sigma` (two spellings of one
-# quantity, `sigma = sqrt(beta * emit)`; the keyword `sigma` was removed in the
-# API cleanup, the stored form an older tree wrote remains), an explicit `is_excitation = true`
-# with neither, and a malformed `emit`. `who` names the route: the friendly
-# constructor before its stream effect, the compile for a raw spec, a
-# placement override or a snapshot table. The pair's remedy names the class
-# form too, since an override cannot remove a stored `sigma`, and reads the
-# sentinel every pre-stage-3 snapshot stores as what it meant, excitation off
-# (the 3+4 pair's correction batch, S3-3 of the stage-3 review).
-function _check_lumped_rad_size(who, emit, sigma, is_excitation, ::Type{T}) where {T}
-    emit !== nothing && sigma !== nothing && throw(ArgumentError(
-        "$(who): emit and sigma were both given, two spellings of one quantity (sigma = sqrt(beta * emit), " *
-        "sigma the stored form of the removed keyword); give emit alone, emit = sigma .^ 2 ./ beta. A spec that stores sigma " *
-        "keeps it under a placement override or with_overrides, which cannot remove a stored key: derive a " *
-        "new spec with the class form, LumpedRadSpec(spec; name = ..., emit = ...), which replaces the stored " *
-        "sigma. A stored sigma = (-1, -1, -1), the sentinel every radiation element of a snapshot written " *
-        "before API migration stage 3 holds, meant excitation off: omit emit to keep it off"))
-    is_excitation !== nothing && is_excitation == true && emit === nothing && sigma === nothing &&
+# refused by name: an explicit `is_excitation = true` without an emittance, and
+# a malformed `emit`. `who` names the route: the friendly constructor before its
+# stream effect, the compile for a raw spec, a placement override or a snapshot
+# table. (Until plan step 4 a stored `sigma`, the removed keyword's stored form,
+# was a second size here, refused beside `emit`; it is refused on every route
+# now, `_REMOVED_STORED_KEYS`.)
+function _check_lumped_rad_size(who, emit, is_excitation, ::Type{T}) where {T}
+    is_excitation !== nothing && is_excitation == true && emit === nothing &&
         throw(ArgumentError(
             "$(who): is_excitation = true is an explicit request for excitation, which needs an emittance: " *
             "give emit = (eps1, eps2, eps3), or omit is_excitation for damping only (omitted, it follows the emittance)"))
@@ -298,18 +314,15 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
     R = _declared_param(spec, :R)
     # The size and the excitation flag are read as stored, absent being a
     # meaning (API migration stage 3, rulings D3-1, D3-2): `emit`, the
-    # equilibrium emittances, or the `sigma` an older tree stored (its keyword
-    # removed in the API cleanup, owner decision 6), never both; neither
-    # means no excitation; `is_excitation` absent follows the emittance. The
-    # pair and an explicit `true` with neither are refused here too, for the
-    # routes that bypass the friendly constructor (a raw spec, a placement
-    # override, a snapshot table); every spec an older tree wrote stores its
-    # `sigma` (the sentinel included), so none of them reaches the second.
+    # equilibrium emittances, absent meaning no excitation; `is_excitation`
+    # absent follows the emittance. An explicit `true` without an emittance is
+    # refused here too, for the routes that bypass the friendly constructor (a
+    # raw spec, a placement override, a snapshot table). A stored `sigma`, the
+    # removed keyword's stored form, never gets here (`_REMOVED_STORED_KEYS`).
     stored = getfield(spec, :params)
     emit = get(stored, :emit, nothing)
-    sigma = get(stored, :sigma, nothing)
     flag = get(stored, :is_excitation, nothing)
-    _check_lumped_rad_size("lumped_radiation", emit, sigma, flag, numeric_type(spec))
+    _check_lumped_rad_size("lumped_radiation", emit, flag, numeric_type(spec))
     # `numeric_type(spec)`, the one rule of every kind: the stored type of a
     # `LumpedRadSpec{T}`, else the Float64-floor promotion of the stored
     # parameters.
@@ -319,8 +332,8 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
     turns_t = _fixed_tuple(turns, 3, T)
     beta_t = _fixed_tuple(beta, 3, T)
     alpha_t = _fixed_tuple(alpha, 3, T)
-    # No size given reads as the legacy sentinel, excitation unavailable.
-    sigma_t = _fixed_tuple(something(sigma, (-one(T), -one(T), -one(T))), 3, T)
+    # No emittance: the excitation amplitudes' "off" value, excitation unavailable.
+    sigma_t = (-one(T), -one(T), -one(T))
     zeta_t = _fixed_tuple(zeta, 4, T)
     eta_t = _fixed_tuple(eta, 4, T)
     R_t = _fixed_tuple(R, 4, T)
@@ -350,7 +363,7 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
     is_damping, is_excitation = _lumped_rad_effective_components(
         method, req_damping, req_excitation && excitation_available)
     _warn_inert_lumped_rad(method, req_damping, req_excitation, excitation_available,
-                           is_damping, is_excitation; size_given=emit !== nothing || sigma !== nothing)
+                           is_damping, is_excitation)
     # 0 is the request for a fresh stream, which only the friendly constructor
     # resolves (at construction, so a recompile after a knob change keeps the
     # stream); a spec still carrying 0 here drew on stream 0 silently, the
@@ -410,12 +423,12 @@ end
 
 """
     _warn_inert_lumped_rad(method, req_damping, req_excitation, excitation_available,
-                           is_damping, is_excitation; size_given)
+                           is_damping, is_excitation)
 
 A `lumped_radiation` element asked for at least one component and compiling
-with neither warns once per (method, flags, size state), naming why each
+with neither warns once per (method, flags, emittance state), naming why each
 request was dropped: the method permits one component or both, and without an
-emittance (or with a stored negative `sigma`) there is no excitation, so
+emittance there is no excitation, so
 `Diffusion6DMap()` without one, or `Radiation6DMap()` with `is_damping = false`
 and without one, compiled to the identity in silence until the 2026-10-18
 comprehensive audit (F-96). The flag semantics are unchanged -- the element IS
@@ -427,7 +440,7 @@ named.
 """
 function _warn_inert_lumped_rad(method::AbstractTrackingMethod, req_damping::Bool,
                                 req_excitation::Bool, excitation_available::Bool,
-                                is_damping::Bool, is_excitation::Bool; size_given::Bool=true)
+                                is_damping::Bool, is_excitation::Bool)
     (req_damping || req_excitation) || return nothing
     (is_damping || is_excitation) && return nothing
     mname = nameof(typeof(method))
@@ -435,12 +448,11 @@ function _warn_inert_lumped_rad(method::AbstractTrackingMethod, req_damping::Boo
     req_damping && push!(reasons, "damping is requested but $(mname) does not permit it")
     req_excitation && push!(reasons, excitation_available ?
         "excitation is requested but $(mname) does not permit it" :
-        size_given ? "excitation is requested but sigma is negative, which disables it" :
         "excitation follows the emittance and none is given")
     @warn "lumped_radiation compiles to the identity: neither damping nor excitation applies " *
           "($(join(reasons, "; "))). Use Radiation6DMap() for both components, give emit (the geometric " *
           "rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false " *
-          "to ask for the identity explicitly." method = mname is_damping = req_damping is_excitation = req_excitation excitation_available = excitation_available maxlog = 1 _id = Symbol(:lumped_rad_inert_, mname, :_, req_damping, :_, req_excitation, :_, excitation_available, :_, size_given)
+          "to ask for the identity explicitly." method = mname is_damping = req_damping is_excitation = req_excitation excitation_available = excitation_available maxlog = 1 _id = Symbol(:lumped_rad_inert_, mname, :_, req_damping, :_, req_excitation, :_, excitation_available)
     return nothing
 end
 
@@ -617,20 +629,19 @@ end
         damping_turns=ParamMeta(type=Tuple{Vararg{Real}}, required=true, meaning="horizontal, vertical, and longitudinal damping turns"),
         beta=ParamMeta(type=Tuple{Vararg{Real}}, default=(1, 1, 1), meaning="damped-mode beta values used by excitation"),
         alpha=ParamMeta(type=Tuple{Vararg{Real}}, default=(0, 0, 0), meaning="damped-mode alpha values used by excitation"),
-        emit=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, default=nothing, unit="m", meaning="the geometric rms equilibrium emittances (eps1, eps2, eps3) of the three decoupled modes (eps1, eps2 in m rad; eps3 in m, the rms area of the decoupled (z, delta = dP/P0) pair, eps3 * beta0 * E0 / c in eV s) of the element's LinearOptics point, in its mode order (a form-2 point's mode 1 is its y-dominant mode), neither normalized emittances nor projected laboratory-plane sizes: the decoupled position variance of mode i is beta[i] * emit[i]. Stored as given and turned into the excitation amplitudes at compile with the placement's beta (sigma[i] = sqrt(beta[i] * emit[i]) in the element's type), so a beta override keeps the emittance. Absent: no excitation (damping only, the default). Each entry finite and nonnegative, refused by name otherwise; all zeros asks for excitation of zero amplitude. Refused beside a stored sigma (API migration stage 3)"),
-        sigma=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, default=nothing, meaning="STORED FORM ONLY: the keyword sigma of LumpedRadSpec was removed in the API cleanup (owner decision 6, 2026-12-05; give emit = sigma .^ 2 ./ beta) and is refused by name. The equilibrium decoupled rms sizes used by excitation, sqrt(beta[i] * emit[i]); negative in all three planes disables excitation (the old default); read where a raw spec, a snapshot or a placement override (entry.sigma = ..., with_overrides) stores it, compiled exactly as before, refused beside emit (whether those stored-form routes are refused too is an open owner question, docs/todo.md)"),
+        emit=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, default=nothing, unit="m", meaning="the geometric rms equilibrium emittances (eps1, eps2, eps3) of the three decoupled modes (eps1, eps2 in m rad; eps3 in m, the rms area of the decoupled (z, delta = dP/P0) pair, eps3 * beta0 * E0 / c in eV s) of the element's LinearOptics point, in its mode order (a form-2 point's mode 1 is its y-dominant mode), neither normalized emittances nor projected laboratory-plane sizes: the decoupled position variance of mode i is beta[i] * emit[i]. Stored as given and turned into the excitation amplitudes at compile with the placement's beta (sigma[i] = sqrt(beta[i] * emit[i]) in the element's type), so a beta override keeps the emittance. Absent: no excitation (damping only, the default). Each entry finite and nonnegative, refused by name otherwise; all zeros asks for excitation of zero amplitude. The removed keyword sigma (sigma = sqrt(beta * emit)) and its stored form are refused by name on every route: write emit = sigma .^ 2 ./ beta"),
         zeta=ParamMeta(type=Tuple{Vararg{Real}}, default=(0, 0, 0, 0), meaning="crab dispersion coefficients (zeta1..zeta4) removed before damping and restored after it. " * _CANONICAL_DISPERSION_NOTE),
         eta=ParamMeta(type=Tuple{Vararg{Real}}, default=(0, 0, 0, 0), meaning="momentum dispersion coefficients (eta1..eta4) removed before damping and restored after it. " * _CANONICAL_DISPERSION_NOTE),
         R=ParamMeta(type=Tuple{Vararg{Real}}, default=(0, 0, 0, 0), meaning="x-y coupling coefficients (r1, r2, r3, r4) removed before damping and restored after it: the Edwards-Teng matrix R of XYCouplingSpec applied in the Edwards-Teng form `form` (1, XY_MODEA, unless a LinearOptics point in form 2 set form=2), lambda = 1/sqrt(1 + det R); the same R as Beam's coupling, NOT Linear6DSpec's block R1/R2 (C = adj(R)/sqrt(1 + det R))"),
         form=ParamMeta(type=Integer, default=1, alternatives=(1, 2), meaning="Edwards-Teng form in which R is applied: 1 (XY_MODEA, the V1 normalizer) or 2 (XY_MODEB, V2). Set from the LinearOptics point given as optics (its twiss.form); the flat keywords couple in form 1 and refuse form=2 by name, and the raw ElementSpec{:lumped_radiation}(; form=2) spells it directly (design docs/design/linear_optics.md, D11)"),
         is_damping=ParamMeta(type=Bool, default=true, meaning="enable radiation damping"),
-        is_excitation=ParamMeta(type=Union{Nothing,Bool}, default=nothing, meaning="the excitation switch: absent (the default) follows the emittance, so excitation runs exactly when emit (or a stored sigma >= 0) is given; false switches it off; true is an explicit request, refused by name without an emittance (API migration stage 3)"),
+        is_excitation=ParamMeta(type=Union{Nothing,Bool}, default=nothing, meaning="the excitation switch: absent (the default) follows the emittance, so excitation runs exactly when emit is given; false switches it off; true is an explicit request, refused by name without an emittance (API migration stage 3)"),
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=Radiation6DMap(), meaning="per-element tracking method; use Damping6DMap() for damping only or Diffusion6DMap() for diffusion only"),
         rng_id=ParamMeta(type=Integer, default=0, meaning="counter-RNG stream id for stochastic excitation; 0 (the default) makes LumpedRadSpec assign a fresh stream at construction, an explicit id is claimed in the process registry (which warns on sharing with another class or an auto-assigned consumer), and a spec still carrying 0 at compile is refused by name"),
         _PLACEMENT_PARAMS...,
     )
     example = LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), rng_id=1)
-    construction_help = "Friendly constructor, recommended form (design D15, API migration stage 3): LumpedRadSpec{T}(; damping_turns, optics=o::LinearOptics, emit=(eps1, eps2, eps3), kwargs...) taking beta, alpha, zeta, eta, R and the form from the point (the flat optics keywords are refused beside optics); emit holds the geometric rms equilibrium emittances of the point's decoupled modes (decoupled position variance beta[i] * emit[i]), stored and turned into excitation amplitudes at compile; without emit the element damps only. Flat form, the stored representation: LumpedRadSpec{T}(; damping_turns, beta=(1,1,1), alpha=(0,0,0), emit=nothing, zeta=(0,0,0,0), eta=(0,0,0,0), R=(0,0,0,0), form=1, is_damping=true, is_excitation=nothing (follow the emittance), tracking_method=Radiation6DMap(), rng_id=0, kwargs...). Removed: the keyword sigma=(sx, sy, sz), the equilibrium decoupled sizes, was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name (give emit = sigma .^ 2 ./ beta); a spec an older tree or snapshot stored with sigma still compiles, and the class form with emit replaces it. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form LumpedRadSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line. Form 2 reaches the element through a LinearOptics point in form 2 (optics=LinearOptics(; ..., form=2)); form=2 beside the flat keywords is refused by name, and the raw ElementSpec{:lumped_radiation}(; form=2) spells it directly. Without {T} the type promotes from the named parameters over a Float64 floor."
+    construction_help = "Friendly constructor, recommended form (design D15, API migration stage 3): LumpedRadSpec{T}(; damping_turns, optics=o::LinearOptics, emit=(eps1, eps2, eps3), kwargs...) taking beta, alpha, zeta, eta, R and the form from the point (the flat optics keywords are refused beside optics); emit holds the geometric rms equilibrium emittances of the point's decoupled modes (decoupled position variance beta[i] * emit[i]), stored and turned into excitation amplitudes at compile; without emit the element damps only. Flat form, the stored representation: LumpedRadSpec{T}(; damping_turns, beta=(1,1,1), alpha=(0,0,0), emit=nothing, zeta=(0,0,0,0), eta=(0,0,0,0), R=(0,0,0,0), form=1, is_damping=true, is_excitation=nothing (follow the emittance), tracking_method=Radiation6DMap(), rng_id=0, kwargs...). Removed: the keyword sigma=(sx, sy, sz), the equilibrium decoupled sizes, was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name (give emit = sigma .^ 2 ./ beta); its stored form is refused on every route too (a raw spec, an override, a machine file written before the cleanup, whose sentinel sigma = (-1, -1, -1) means damping only: drop it, or re-export the machine), sigma being no parameter. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form LumpedRadSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line. Form 2 reaches the element through a LinearOptics point in form 2 (optics=LinearOptics(; ..., form=2)); form=2 beside the flat keywords is refused by name, and the raw ElementSpec{:lumped_radiation}(; form=2) spells it directly. Without {T} the type promotes from the named parameters over a Float64 floor."
 end
 
 default_method(::Type{ElementSpec{:lumped_radiation}}) = Radiation6DMap()

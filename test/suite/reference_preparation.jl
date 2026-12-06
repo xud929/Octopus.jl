@@ -976,8 +976,10 @@ end
     moved = with_overrides(Lattice(line), "RPU3L/RF" => (; gamma0=300.0))
     @test compile_runtime(line_entries(moved.line)[2]).gamma0 === 300.0
     @test !hasparam(rf, :beta0) && !haskey(getfield(line_entries(line)[2], :overrides), :beta0)   # nothing was stored
-    # (d) a key past every guarded route (set_param!, the deliberate metadata door) is refused at compile
-    set_param!(rf, :beta0, 0.9)
+    # (d) set_param!, the deliberate metadata door, refuses it too since plan step 4 (the one table of removed
+    #     stored keys); a key put past every door through the raw dictionary is refused at compile
+    @test removed(_rp_msg(() -> set_param!(rf, :beta0, 0.9))) && !hasparam(rf, :beta0)
+    Octopus.params(rf)[:beta0] = 0.9
     @test removed(_rp_msg(() -> compile_runtime(rf)))
     delete!(Octopus.params(rf), :beta0)
     @test compile_runtime(rf).beta0 === b                                          # the control compiles
@@ -1147,4 +1149,62 @@ _rp_u3_plan_bytes(rep, plan, ctx) = least_allocated(() -> Octopus._execute_track
     end
     own = _rp_u3_segment_bytes(rep, plan[1], ctx) + _rp_u3_segment_bytes(rep, plan[2], ctx)
     @test _rp_u3_plan_bytes(rep, plan, ctx) == own
+end
+
+# Plan step 4, unit B2 (docs/todo.md, "A thin cavity's stored reference key on the other route is refused only at
+# compile, without the placement's path"; lead R2-8 of the API cleanup's review). A reference key the cavity's
+# stored route never reads (`charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or `strength`
+# on a voltage-built one, `mc2` or `charge` on the physical-input form without `e0`) was accepted by every
+# override route and refused only at `compile_runtime`, naming the element type but not the placement. The
+# compile's rule (`_rf_normalized`) now also runs at the door of every override route on the merged state the
+# placement would compile, so the refusal names the placement and nothing is stored; the pair a route takes
+# together (`with_overrides`' table) is judged together.
+@testset "Reference preparation: a thin cavity's reference key its stored route never reads is refused at the override door with the placement's path" begin
+    P = PMASS_EV
+    b, g = reference_beta_gamma(275.0e9, P)
+    for K in (ThinRFCavitySpec, ThinAcceleratingCavitySpec)
+        mk() = (K(4.0e8; strength=1.0e-4, gamma0=g, name="C"), K(4.0e8; voltage=1.0e6, e0=275.0e9, mc2=P, name="V"),
+                K(4.0e8; voltage=1.0e6, name="PI"))
+        line = BeamLine("RPS", DriftSpec(L=1.0), mk()...)
+        lat = Lattice(line)
+        text = machine_toml(Machine("RPSM"; lattices=(lat,)))
+        cases = (("RPS/C", :charge, -1, "`strength` with `charge`"),
+                 ("RPS/C", :e0, 275.0e9, "`strength` with `e0`"),
+                 ("RPS/C", :voltage, 1.0e6, "both `voltage` and `strength`"),
+                 ("RPS/V", :gamma0, 300.0, "both `voltage` and `gamma0`"),
+                 ("RPS/V", :strength, 1.0e-4, "both `voltage` and `strength`"),
+                 ("RPS/PI", :mc2, P, "`voltage` and `mc2` without `e0`"),
+                 ("RPS/PI", :charge, -1, "`voltage` and `charge` without `e0`"))
+        for (path, key, val, says) in cases
+            @testset let case = "$(nameof(K)) $(path).$(key)"
+                i = findfirst(e -> entry_path(e) == path, line_entries(line))
+                mw = _rp_msg(() -> with_overrides(lat, path => Dict{Symbol,Any}(key => val)))
+                @test occursin(says, mw) && occursin("placement $(path)", mw)
+                ent = line_entries(line)[i]
+                ma = _rp_msg(() -> setproperty!(ent, key, val))
+                @test occursin(says, ma) && occursin("placement $(path)", ma) && !haskey(ent.overrides, key)
+                spec = mk()[i - 1]
+                ms = _rp_msg(() -> setproperty!(spec, key, val))
+                @test occursin(says, ms) && !hasparam(spec, key)
+                doc = Octopus.TOML.parse(text)
+                lid = doc["lattices"]["RPS"]["line"]
+                members = doc["lattices"]["RPS"]["lines"][lid]["members"]
+                members[i]["overrides"] = Dict(String(key) => val)
+                mt = _rp_msg(() -> parse_machine(sprint(Octopus.TOML.print, doc)))
+                @test occursin(says, mt) && occursin("overrides", mt) && occursin(members[i]["ref"], mt)
+            end
+        end
+        # The controls, on a line no refused assignment above could have touched: the key the route reads is
+        # taken; the physical-input form's energy, given with `with_overrides` as one table or assigned `e0`
+        # first, is the voltage route, compiled
+        lat = Lattice(BeamLine("RPS", DriftSpec(L=1.0), mk()...))
+        @test compile_runtime(line_entries(with_overrides(lat, "RPS/C" => (; gamma0=300.0)).line)[2]).gamma0 === 300.0
+        v = with_overrides(lat, "RPS/PI" => (; mc2=P, e0=275.0e9))
+        @test compile_runtime(line_entries(v.line)[4]).gamma0 === g
+        fresh = BeamLine("RPS2", DriftSpec(L=1.0), K(4.0e8; voltage=1.0e6, name="PI"))
+        line_entries(fresh)[2].e0 = 275.0e9
+        line_entries(fresh)[2].mc2 = P
+        @test compile_runtime(line_entries(fresh)[2]).gamma0 === g
+        @test compile_runtime(line_entries(with_overrides(lat, "RPS/V" => (; e0=300.0e9)).line)[3]).gamma0 > g
+    end
 end

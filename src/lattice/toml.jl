@@ -1121,6 +1121,10 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     plain_t = ectx.numeric_type <: AbstractFloat ? ectx.numeric_type : Float64
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
+        # A removed stored key put in the raw dictionary (`_REMOVED_STORED_KEYS`): by name, never written.
+        _removed_stored_replacement(k, key) === nothing || _toml_refuse(_toml_at(ctx, string(key)),
+            _removed_stored_key_message(k, key; value=stored[key], siblings=stored,
+                                        source="the snapshot writer, a $(k) element"))
         key in declared || _toml_refuse(_toml_at(ctx, string(key)),
             "the stored parameter $(key) is not declared by the kind $(repr(k)) (its declared keys are " *
             "$(join(sort!(map(string, collect(declared))), ", "))); the reader would refuse it, so the writer does")
@@ -1150,6 +1154,10 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
 end
 _toml_declared_keys(meta::ElementMeta) =
     Set{Symbol}((keys(meta.parameters)..., _PLACEMENT_PARAM_KEYS..., :name, :numeric_type))
+# A removed stored key's value and its siblings as the refusal names them (`_removed_stored_key_message`):
+# the file's raw values, the stored `nothing` marker read as `nothing`.
+_toml_removed_value(x) = x isa AbstractDict && length(x) == 1 && get(x, "nothing", false) === true ? nothing : x
+_toml_removed_siblings(tbl::AbstractDict) = Dict{Symbol,Any}(Symbol(k) => _toml_removed_value(v) for (k, v) in tbl)
 # The keys of a kind the reader decodes at the file's precision rather than the element's `numeric_type`
 # (`_toml_decode_element`): none for every kind but the RF cavities (src/elements/rf_cavity.jl).
 _toml_given_precision_keys(::Val) = ()
@@ -1165,11 +1173,13 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
     declared = _toml_declared_keys(meta)
     for key in sort!(collect(String, keys(tbl)))
         key == "kind" && continue
-        # A thin cavity's removed `beta0` (owner decision 6, 2026-12-05) is refused by name with its
-        # replacement, ahead of the generic unknown-key refusal (src/elements/rf_cavity.jl).
-        k in _ONE_REFERENCE_CAVITY_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
-            _removed_cavity_key_message(k, :beta0, tbl[key], get(tbl, "gamma0", _UNGIVEN);
-                                        source="the snapshot's $(kname) element"))
+        # The stored key of a spelling removed in the API cleanup (`_REMOVED_STORED_KEYS`: a thin
+        # cavity's `beta0`, the radiation `sigma`, the Gaussian's `mean` and `hvoffset`, which every
+        # file written before the cleanup stores) is refused by name with its replacement and the
+        # file's remedy, ahead of the generic unknown-key refusal (the owner's ruling of 2026-12-05).
+        _removed_stored_replacement(k, Symbol(key)) === nothing || _toml_refuse(_toml_at(ctx, key),
+            _removed_stored_key_message(k, Symbol(key); value=_toml_removed_value(tbl[key]),
+                siblings=_toml_removed_siblings(tbl), source="the snapshot's $(kname) element", file=true))
         # The PTC finite-length cavities' removed `beta0` (hygiene batch; src/elements/ptc_finite_length.jl).
         k in _PTC_ONE_REFERENCE_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
             _removed_ptc_beta0_key_message(k, tbl[key], get(tbl, "gamma0", _UNGIVEN);
@@ -1352,6 +1362,9 @@ function _toml_line_table(line::ElementSpec{:line}, ids::IdDict, ctx::_TomlConte
             meta = obj isa ElementSpec ? _element_meta_or_nothing(kind(obj)) : nothing
             opairs = Pair{String,Any}[]
             for key in sort!(collect(keys(overrides)); by=string)
+                obj isa ElementSpec && _removed_stored_replacement(kind(obj), key) !== nothing &&
+                    _toml_refuse(_toml_at(mctx, "overrides.$(key)"), _removed_stored_key_message(kind(obj), key;
+                        value=overrides[key], siblings=overrides, source="the snapshot writer, an override on a $(kind(obj)) placement"))
                 meta === nothing || key in _toml_declared_keys(meta) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                     "the placement override $(key) is not declared by the kind $(repr(kind(obj))) (its declared keys are " *
                     "$(join(sort!(map(string, collect(_toml_declared_keys(meta)))), ", "))); the reader would refuse it")
@@ -1440,10 +1453,11 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
             for key in sort!(collect(String, keys(ov)))
                 sym = Symbol(key)
                 if ometa !== nothing
-                    # The removed `beta0` of a thin cavity, by name (owner decision 6; src/elements/rf_cavity.jl).
-                    kind(obj) in _ONE_REFERENCE_CAVITY_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
-                        _removed_cavity_key_message(kind(obj), sym, ov[key];
-                                                    source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
+                    # A removed stored key (`_REMOVED_STORED_KEYS`), by name, as in an element table.
+                    _removed_stored_replacement(kind(obj), sym) === nothing || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
+                        _removed_stored_key_message(kind(obj), sym; value=_toml_removed_value(ov[key]),
+                            siblings=merge(getfield(obj, :params), _toml_removed_siblings(ov)),
+                            source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))", file=true))
                     kind(obj) in _PTC_ONE_REFERENCE_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         _removed_ptc_beta0_key_message(kind(obj), ov[key];
                                                        source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
@@ -1453,6 +1467,14 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                 end
                 hint = ometa === nothing ? nothing : _toml_element_hint(ometa, sym)
                 overrides[sym] = _toml_decode_value(ov[key], hint, _toml_at(octx, "overrides.$(key)"))
+            end
+            # A key the element's stored route never reads beside the ones it stores (a thin cavity's
+            # reference key on the other route), refused here as `entry.k = v` and `with_overrides`
+            # refuse it, naming the member, rather than at the compile (`_reject_stray_override`).
+            if obj isa ElementSpec && !isempty(overrides)
+                stray = _stray_override_message(obj, q -> haskey(overrides, q) || hasparam(obj, q))
+                stray === nothing || _toml_refuse(_toml_at(mctx, "overrides"),
+                    "member $(repr(String(ref))) (placement $(repr(m["path"]))): " * stray)
             end
         end
         push!(entries, LineEntry(obj, _toml_parse_path(m["path"], _toml_at(mctx, "path")), tags, overrides))

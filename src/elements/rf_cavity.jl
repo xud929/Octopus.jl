@@ -523,17 +523,26 @@ const _RF_GIVEN_PRECISION_KEYS = (_RF_PHYSICAL_INPUT_KEYS..., :gamma0)
 # cavity's stored reference, before anything is built:
 #   * the friendly constructors, untyped and `{T}`, positional and keyword,
 #     the harmon keyword form (`_rf_cavity_params`, `_accelerating_cavity_params`);
-#   * the flexible form `ElementSpec{kind}(...)`, which the snapshot reader's
-#     element tables, `resolve_knobs` rebuilds and the class form also build
-#     through (`_fold_flexible_params!`, src/elements/templates.jl);
-#   * an assignment `spec.beta0 = v`, a placement override `line[i].beta0 = v`
-#     and `with_overrides(...; beta0)` (`_reject_folded_override`,
-#     src/elements/beam_line.jl, run by all three);
-#   * the TOML snapshot reader's element tables and placement overrides
-#     (`_toml_decode_element`, `_toml_decode_line`, src/lattice/toml.jl), ahead
-#     of their generic unknown-key refusal.
+#   * every other route into a stored parameter or an override -- the
+#     flexible form `ElementSpec{kind}(...)` (the snapshot reader's element
+#     tables, `resolve_knobs` rebuilds and the class form build through it), an
+#     assignment, a placement override, `with_overrides`, `set_param!`, a
+#     `LineEntry`'s overrides, the snapshot reader's element tables and member
+#     overrides, the writer and the compile -- through the one table of removed
+#     stored keys, `_REMOVED_STORED_KEYS` (src/knowledge/Knowledge.jl), where
+#     `beta0` is registered below for each kind (plan step 4, 2026-12-06).
 # ---------------------------------------------------------------------------
 const _ONE_REFERENCE_CAVITY_KINDS = (:thin_rf_cavity, :thin_accelerating_cavity)
+for k in _ONE_REFERENCE_CAVITY_KINDS
+    _register_removed_stored_key!(k, :beta0,
+        "gamma0 = 1/sqrt((1 - beta0)(1 + beta0)) in place of `beta0` on a strength-built cavity (a voltage-built " *
+        "one derives both from its energy, e0 with mc2, and stores neither): a thin cavity takes ONE reference " *
+        "input and derives beta0 from it at compile (owner decision 4)")
+end
+# The value-specific remedy of a stored `beta0` (`_removed_stored_key_message`): the `gamma0` it implies, or
+# the `gamma0` stored beside it.
+_removed_stored_key_here(::Val, ::Val{:beta0}, value, siblings) =
+    "gamma0 = " * _replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _UNGIVEN) : _UNGIVEN)
 
 """
     _removed_beta0_message(source, beta0, gamma0, remedy) -> String
@@ -593,10 +602,10 @@ end
 """
     _removed_cavity_key_message(kind, key, value = _UNGIVEN, gamma0 = _UNGIVEN; source) -> Union{Nothing,String}
 
-The by-name refusal text for a removed key `key` reaching a thin cavity's
-stored parameters by a route other than its constructors (the flexible form,
-an assignment or override, a snapshot table), `nothing` for every other kind
-and key. The replacement is `gamma0` in place of `beta0`.
+The by-name refusal text for a removed key `key` the cavity's compile meets
+(`_rf_normalized`, the last net behind `compile_runtime`'s own refusal of the
+one table, `_REMOVED_STORED_KEYS`, which every other route reads), `nothing`
+for every other kind and key. The replacement is `gamma0` in place of `beta0`.
 """
 function _removed_cavity_key_message(kind::Symbol, key::Symbol, value=_UNGIVEN, gamma0=_UNGIVEN;
                                      source::AbstractString="ElementSpec{:$(kind)}")
@@ -604,33 +613,6 @@ function _removed_cavity_key_message(kind::Symbol, key::Symbol, value=_UNGIVEN, 
     remedy = "gamma0 = $(_replacement_gamma0(value, gamma0)) in place of `beta0` (on a strength-built cavity; " *
              "a voltage-built one derives both from its energy and takes neither)"
     return _removed_beta0_message(source, value, gamma0, remedy)
-end
-
-"""
-    _refuse_removed_cavity_params(kind, params::AbstractDict)
-
-The flexible form's guard (`ElementSpec{kind}(params)`, through
-`_fold_flexible_params!`): a thin cavity's dictionary holding `beta0` is
-refused by name before the spec is built.
-"""
-function _refuse_removed_cavity_params(kind::Symbol, params::AbstractDict)
-    haskey(params, :beta0) || return nothing
-    msg = _removed_cavity_key_message(kind, :beta0, params[:beta0], get(params, :gamma0, _UNGIVEN))
-    msg === nothing || throw(ArgumentError(msg))
-    return nothing
-end
-
-"""
-    _refuse_removed_cavity_key(spec, name::Symbol)
-
-The assignment and override guard (`spec.beta0 = v`, `line[i].beta0 = v`,
-`with_overrides(...; beta0)`, through `_reject_folded_override`): `beta0` on a
-thin cavity is refused by name.
-"""
-function _refuse_removed_cavity_key(spec, name::Symbol)
-    (name === :beta0 && spec isa ElementSpec && kind(spec) in _ONE_REFERENCE_CAVITY_KINDS) || return nothing
-    throw(ArgumentError(_removed_cavity_key_message(kind(spec), name;
-        source="ElementSpec{:$(kind(spec))}: an assignment or override named `beta0`")))
 end
 
 """
@@ -711,28 +693,15 @@ form without `e0`): a second spelling of the reference read by nothing.
 function _rf_normalized(source::AbstractString, spec::ElementSpec)
     hasparam(spec, :beta0) && throw(ArgumentError(_removed_cavity_key_message(
         kind(spec), :beta0, param(spec, :beta0), getparam(spec, :gamma0, _UNGIVEN); source=source)))
+    stray = _rf_stray_reference_message(source, k -> hasparam(spec, k))
+    stray === nothing || throw(ArgumentError(stray))
     if hasparam(spec, :voltage)
-        hasparam(spec, :strength) && throw(ArgumentError(
-            "$(source): the element stores both `voltage` and `strength`, two spellings of one kick; the \
-             compile takes neither silently. Store the voltage route (voltage, e0, mc2, charge) or the \
-             strength route (strength, gamma0), not both"))
-        hasparam(spec, :gamma0) && throw(ArgumentError(
-            "$(source): the element stores both `voltage` and `gamma0`; the voltage route derives gamma0 \
-             (and beta0) from its energy, `e0`/`mc2` or the reference in scope, so the stored gamma0 would \
-             be read by nothing. Store the voltage route (voltage, e0, mc2, charge) or the strength route \
-             (strength, gamma0), not both"))
         voltage = param(spec, :voltage)
         if hasparam(spec, :e0)
             e0 = param(spec, :e0)
             mc2 = _declared_param(spec, :mc2)
             charge = getparam(spec, :charge, 1)
         else
-            stray = [k for k in (:mc2, :charge) if hasparam(spec, k)]
-            isempty(stray) || throw(ArgumentError(
-                "$(source): the element stores `voltage` and " * join(("`$k`" for k in stray), " and ") *
-                " without `e0`: the physical-input form (`voltage` alone) takes e0, mc2 and charge from the \
-                 reference in scope, so the stored value would be read by nothing. Store e0 and mc2 beside \
-                 them (the voltage route), or drop them"))
             ref = _reference_context(source)
             e0, mc2, charge = ref.E0, ref.mc2, ref.charge
         end
@@ -743,15 +712,52 @@ function _rf_normalized(source::AbstractString, spec::ElementSpec)
         "$(source): the element stores neither `strength` (with `gamma0`) nor `voltage`; the \
          runtime constructor needs one of the two forms, ElementSpec{:$(kind(spec))}(; strength, gamma0, \
          ...) or (; voltage, e0, mc2, charge, ...), or `voltage` alone for the physical-input form"))
-    stray = [k for k in (:e0, :mc2, :charge) if hasparam(spec, k)]
-    isempty(stray) || throw(ArgumentError(
-        "$(source): the element stores `strength` with " * join(("`$k`" for k in stray), ", ") *
-        "; e0, mc2 and charge are read on the voltage route only, so on the strength route they would be \
-         read by nothing. Store the strength route (strength, gamma0) or the voltage route (voltage, e0, \
-         mc2, charge), not a mix"))
     gamma0 = _declared_param(spec, :gamma0)
     return param(spec, :strength), _beta_from_gamma_fold(gamma0; source=source), gamma0
 end
+
+"""
+    _rf_stray_reference_message(source, has) -> Union{Nothing,String}
+
+The thin cavities' rule for a reference key the stored route never reads, ONE
+function for the compile (`_rf_normalized`) and for the door of every override
+route (`_stray_override_message`, run by `_reject_stray_override`,
+src/elements/beam_line.jl): `has(key)` answers whether the parameters the spec
+or placement compiles hold `key`. Refused: `voltage` beside `strength` (two
+spellings of one kick); `gamma0` beside `voltage` (the voltage route derives
+it from its energy); `mc2` or `charge` beside `voltage` without `e0` (the
+physical-input form takes them from the reference in scope); `e0`, `mc2` or
+`charge` beside `strength` (read on the voltage route only). `nothing` when
+none applies -- a spec holding neither `strength` nor `voltage` is the
+compile's own refusal, not a stray key.
+"""
+function _rf_stray_reference_message(source::AbstractString, has)
+    if has(:voltage)
+        has(:strength) && return "$(source): the element stores both `voltage` and `strength`, two spellings \
+            of one kick; the compile takes neither silently. Store the voltage route (voltage, e0, mc2, \
+            charge) or the strength route (strength, gamma0), not both"
+        has(:gamma0) && return "$(source): the element stores both `voltage` and `gamma0`; the voltage route \
+            derives gamma0 (and beta0) from its energy, `e0`/`mc2` or the reference in scope, so the stored \
+            gamma0 would be read by nothing. Store the voltage route (voltage, e0, mc2, charge) or the \
+            strength route (strength, gamma0), not both"
+        has(:e0) && return nothing
+        stray = [k for k in (:mc2, :charge) if has(k)]
+        isempty(stray) && return nothing
+        return "$(source): the element stores `voltage` and " * join(("`$k`" for k in stray), " and ") *
+               " without `e0`: the physical-input form (`voltage` alone) takes e0, mc2 and charge from the \
+                reference in scope, so the stored value would be read by nothing. Store e0 and mc2 beside \
+                them (the voltage route), or drop them"
+    end
+    has(:strength) || return nothing
+    stray = [k for k in (:e0, :mc2, :charge) if has(k)]
+    isempty(stray) && return nothing
+    return "$(source): the element stores `strength` with " * join(("`$k`" for k in stray), ", ") *
+           "; e0, mc2 and charge are read on the voltage route only, so on the strength route they would be \
+            read by nothing. Store the strength route (strength, gamma0) or the voltage route (voltage, e0, \
+            mc2, charge), not a mix"
+end
+_stray_override_message(spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:thin_accelerating_cavity}}, has) =
+    _rf_stray_reference_message("ElementSpec{:$(kind(spec))}", has)
 
 """
     _reference_context(source) -> ReferenceParticle

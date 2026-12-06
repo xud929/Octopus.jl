@@ -71,6 +71,11 @@ struct LineEntry
         haskey(overrides, :name) && (_reject_line_placement_override(spec, :name);
                                      _reject_element_placement_name(spec, :name, _render_entry_path(path),
                                                                     overrides[:name]))
+        # A removed stored key in the override table (`_REMOVED_STORED_KEYS`,
+        # src/knowledge/Knowledge.jl), by name, before the placement exists.
+        spec isa ElementSpec && _refuse_removed_stored_keys(kind(spec), overrides;
+            source=() -> "a placement override on " *
+                join((o == 1 ? n : "$(n)[$(o)]" for (n, o) in path), "/"))
         return new(spec, path, tags, overrides)
     end
 end
@@ -101,6 +106,8 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
     _reject_undeclared_override(getfield(entry, :spec), name)
     name === :misalign_convention &&
         _check_misalign_convention(value, () -> "a placement override on $(entry_path(entry))")
+    _reject_stray_override(getfield(entry, :spec), k -> k === name || haskey(getfield(entry, :overrides), k) ||
+                           hasparam(getfield(entry, :spec), k); placement=entry_path(entry))
     getfield(entry, :overrides)[name] = value
     _SPEC_EPOCH[] += 1
     # An `rng_id` override is a stream claim under the spec's class (R8b, 2026-11-26).
@@ -201,11 +208,12 @@ assignment, where the message can say what to write instead.
 """
 function _reject_folded_override(spec, name::Symbol)
     spec isa ElementSpec || return nothing
-    # A thin cavity's `beta0` is no parameter since the API cleanup (owner
-    # decision 6, 2026-12-05): refused by name with the replacement `gamma0` on
-    # all three routes that run this guard (`spec.beta0 = v`, a placement
-    # override, `with_overrides`; src/elements/rf_cavity.jl).
-    _refuse_removed_cavity_key(spec, name)
+    # The stored key of a spelling removed in the API cleanup (the one table,
+    # `_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation `sigma`,
+    # the Gaussian strong beam's `mean` and `hvoffset`) is refused by name with
+    # its replacement on all three routes that run this guard (`spec.k = v`, a
+    # placement override, `with_overrides`).
+    _refuse_removed_stored_key(spec, name)
     # The PTC finite-length cavities' removed `beta0` (hygiene batch).
     _refuse_ptc_beta0_key(spec, name)
     k = kind(spec)
@@ -292,6 +300,29 @@ function _reject_undeclared_override(spec, name::Symbol)
         "(spec.$(name) = ...) takes too; for out-of-schema metadata use " *
         "set_param!(spec, $(repr(name)), value) on the spec, which every placement reads."))
 end
+
+"""
+    _reject_stray_override(spec, has; placement = nothing)
+
+The door twin of an element's compile-time rule for a key its stored route
+never reads beside the keys it stores (`_stray_override_message`; today a thin
+cavity's reference key on the other route, `_rf_stray_reference_message`,
+src/elements/rf_cavity.jl): `has(key)` answers for the parameters the spec or
+placement would compile after the assignment or override, so the refusal comes
+where the key is written, by name and with the placement's path, instead of at
+`compile_runtime` naming only the element type (the API cleanup's review, lead
+R2-8; plan step 4). Run by `spec.k = v`, `entry.k = v`, `with_overrides` (on
+each placement's whole table, the pairs of one call judged together) and the
+snapshot reader's member overrides; nothing is stored before it.
+"""
+function _reject_stray_override(spec, has; placement=nothing)
+    spec isa ElementSpec || return nothing
+    msg = _stray_override_message(spec, has)
+    msg === nothing && return nothing
+    throw(ArgumentError(placement === nothing ? msg : "placement $(placement): " * msg))
+end
+# No rule for a kind that declares none (src/elements/rf_cavity.jl adds the thin cavities').
+_stray_override_message(spec, has) = nothing
 
 # `_FOLDED_NAMED_STRENGTHS` / `_FOLDED_TUPLE_KEYS`, which this guard reads,
 # are declared in lattice_magnets.jl and POPULATED BESIDE EACH FOLD SITE

@@ -35,7 +35,12 @@ quadrupole: write `kn`), a line placement's structure or length (`entries`,
 element spec and has no parameters to override) and a key the placement's
 kind does not declare (`L` on a marker, `k1` on a drift, a misspelling: the
 snapshot's own table of a kind's keys, `_toml_declared_keys`) are refused by
-name with the remedy. A selector that matches no placement is refused by
+name with the remedy, as are the stored key of a spelling removed in the API
+cleanup (`_REMOVED_STORED_KEYS`: a thin cavity's `beta0`, the radiation
+`sigma`, the Gaussian strong beam's `mean` and `hvoffset`) and a key the
+element's stored route never reads beside the ones it stores (a thin cavity's
+reference key on the other route, judged on the placement's whole table,
+`_reject_stray_override`). A selector that matches no placement is refused by
 name, with the selector and the lattice's paths, and so is a call with no
 pair at all (loud beats silent: a variant that changed nothing is a study
 that measured nothing). Later pairs win over earlier ones on the same
@@ -102,6 +107,7 @@ keep their own names.
 function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name::String=line_name(line))
     rows = placement_table(line; leaves=false)
     changes = Dict{Tuple,Dict{Symbol,Any}}()
+    targets = Dict{Tuple,Any}()       # id => the row, for the whole-table check below
     branches = Set{Tuple}()
     for pair in pairs
         pair isa Pair || throw(ArgumentError("$(where): expected selector => overrides; got $(repr(pair))"))
@@ -115,6 +121,7 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
             target = row.entry
             id = Tuple(row.indices)
             table_at_path = get!(changes, id, Dict{Symbol,Any}())
+            targets[id] = row
             for (key, value) in table
                 _overrides_check_key(target, key, where)
                 table_at_path[key] = value
@@ -122,6 +129,24 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
             for n in 1:(length(row.indices) - 1)
                 push!(branches, Tuple(row.indices[1:n]))
             end
+        end
+    end
+    # A key the element's stored route never reads beside the ones it stores (a
+    # thin cavity's reference key on the other route, `_reject_stray_override`,
+    # src/elements/beam_line.jl), judged on each placement's whole table -- the
+    # spec's parameters, its overrides and every pair of this call -- so a pair
+    # the call gives together (`e0` with `mc2`) is taken together; refused with
+    # the placement's path before anything is built.
+    for id in sort!(collect(keys(targets)))
+        row = targets[id]
+        spec = getfield(row.entry, :spec)
+        table = changes[id]
+        held = getfield(row.entry, :overrides)
+        try
+            _reject_stray_override(spec, q -> haskey(table, q) || haskey(held, q) || hasparam(spec, q))
+        catch err
+            err isa ArgumentError || rethrow()
+            throw(ArgumentError("$(where): placement $(row.path): " * err.msg))
         end
     end
     return _copy_override_branch(line, (), changes, branches; top_name=name)

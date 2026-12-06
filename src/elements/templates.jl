@@ -18,11 +18,9 @@ The MAD-X class form (`Q: QUADRUPOLE, L = 1.0; QF: Q, K1 = 1.0;` R11 of
 `docs/design/machine_description_followups.md`, 2026-11-26) on every kind's
 friendly constructor, generated over the registry: a new spec derived from a
 template of the SAME kind. Semantics: start from the template's stored
-parameters; a keyword replaces its key, and a keyword of an exclusive pair also
-drops the template's other member (the radiation element's `emit` and the
-`sigma` an older tree stored, `_CLASS_FORM_EXCLUSIVE`; that keyword was removed
-in the API cleanup, so a stored `sigma` the derivation would pass on, no `emit`
-given, is refused by name); a named strength replaces its slot in
+parameters; a keyword replaces its key (a template holds no stored key of a
+spelling removed in the API cleanup: since plan step 4 every route into a spec
+refuses one, `_REMOVED_STORED_KEYS`); a named strength replaces its slot in
 the stored tuple (`k1` sets `kn[2]`, `k2` `kn[3]`, `k1s` `ks[2]`; the thin
 kinds' `knl`/`ksl`, the solenoid's `kn`/`kskew`), instead of the "both
 spellings set" refusal, because overriding the template's value is the point;
@@ -117,30 +115,21 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
         delete!(merged, :h)
         delete!(merged, :b0)
     end
-    # An exclusive pair (`_CLASS_FORM_EXCLUSIVE`): a keyword given for the
-    # current member replaces the template's stored other one. That other one
-    # is the stored form of a keyword removed in the API cleanup (owner
-    # decision 6, 2026-12-05): given as a keyword it reaches the constructor,
-    # which refuses it by name; inherited from the template with no
-    # replacement given, it is refused here, by name, before anything is built
-    # (until the cleanup it was passed on, the deprecation silenced).
-    pair = get(_CLASS_FORM_EXCLUSIVE, kind, nothing)
-    if pair !== nothing
-        current, removed, remedy = pair
-        haskey(kw, current) && delete!(merged, removed)
-        haskey(merged, removed) && !haskey(kw, removed) && throw(ArgumentError(
-            "$(who)(template; ...): the template stores `$(removed)` (an older tree's spec or snapshot), whose " *
-            "$(who) keyword was $(_REMOVED_IN_API_CLEANUP), and the derivation " *
-            "would pass it on; give $(remedy)"))
-    end
+    # A template holds no stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
+    # refused on every route into a spec since plan step 4), so the class form
+    # has nothing to replace or refuse for one; one put in the raw dictionary
+    # reaches the constructor below as its removed keyword and is refused there
+    # by name. (Until then the radiation template's stored `sigma` was replaced
+    # by a given `emit` here and refused when it would have been passed on.)
     for (k, v) in kw
         merged[k] = v
     end
     # The stored keys the kind's constructor no longer takes as keywords
-    # (`_stored_only_keys`; the Gaussian strong beam's offsets, `hvoffset` and
-    # `mean`, removed in the API cleanup): a template's stored value is carried
-    # past the constructor and stored back as the template had it; a keyword
-    # given here reaches the constructor and is refused there by name.
+    # (`_stored_only_keys`; the Gaussian strong beam's four slice-offset tuples,
+    # which `offset_slices!` writes, their keywords removed in the API cleanup):
+    # a template's stored value is carried past the constructor and stored back
+    # as the template had it; a keyword given here reaches the constructor and
+    # is refused there by name.
     carried = Dict{Symbol,Any}()
     for key in _stored_only_keys(Val(kind))
         haskey(kw, key) && continue
@@ -156,16 +145,6 @@ end
 # class form carries from the template past it (see `_derive_spec`): none for
 # every kind but the Gaussian strong beam (src/elements/strong_beam.jl).
 _stored_only_keys(::Val) = ()
-
-# The class form's exclusive pairs, `kind => (current, removed, remedy)`: two
-# stored spellings of one quantity, of which a spec holds at most one (API
-# migration stage 3: the radiation element's `emit` and its `sigma`, refused
-# together by the compile), the second the stored form of a keyword removed in
-# the API cleanup, and the remedy the class form's refusal writes out.
-const _CLASS_FORM_EXCLUSIVE = Dict{Symbol,Tuple{Symbol,Symbol,String}}(:lumped_radiation => (:emit, :sigma,
-    "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), which replaces the stored sigma; " *
-    "a stored sigma = (-1, -1, -1), the old off switch, is a damping-only element: build it anew with " *
-    "LumpedRadSpec(; ...) and no emit"))
 
 # `RBendSpec(template::ElementSpec{:sbend}; name, kwargs...)`: the class form
 # of the RBEND alias (`register_friendly_alias!`; an RBEND is an
@@ -198,11 +177,11 @@ untouched. The writer stays flat: a hand-written `k1 = 1.0` reads as meant and
 is written back as `kn`.
 """
 function _fold_flexible_params!(kind::Symbol, params::Dict{Symbol,Any})
-    # A thin cavity's removed `beta0` is refused by name before the spec is
-    # built (owner decision 6, 2026-12-05; `_refuse_removed_cavity_params`,
-    # src/elements/rf_cavity.jl): this is the flexible form's, the snapshot
-    # reader's and the class form's one door.
-    kind in _ONE_REFERENCE_CAVITY_KINDS && _refuse_removed_cavity_params(kind, params)
+    # A removed stored key (a thin cavity's `beta0`, the radiation `sigma`, the
+    # Gaussian's `mean` and `hvoffset`) never reaches this fold: the inner
+    # constructor refuses it by name first (`_refuse_removed_stored_keys`,
+    # src/knowledge/Knowledge.jl), the flexible form's, the snapshot reader's
+    # and the class form's one door.
     # The PTC finite-length cavities' removed `beta0`, the same rule (the
     # owner's decision of 2026-12-05; src/elements/ptc_finite_length.jl).
     kind in _PTC_ONE_REFERENCE_KINDS && _refuse_ptc_beta0_params(kind, params)

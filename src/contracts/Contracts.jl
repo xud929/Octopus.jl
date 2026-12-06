@@ -4009,9 +4009,9 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # coordinate map this contract measures. The distinction matters: they are
     # not inert, they are invisible to this probe, and a stronger check would
     # need a stochastic path and a diagnostic boundary rather than one call.
-    (:lumped_radiation, :sigma) => "feeds the stochastic excitation, which one deterministic call does not exercise",
     # Stage 3 of the API migration: the emittance replaces sigma as the
-    # excitation's input; its effectiveness is pinned at the consumer boundary
+    # excitation's input (sigma left the schema in plan step 4, its stored form
+    # refused on every route); its effectiveness is pinned at the consumer boundary
     # instead (test/suite/emittance_interface.jl: the compiled excitation tuple
     # moves with it, and the tracked equilibrium is beta * emit).
     (:lumped_radiation, :emit) => "feeds the stochastic excitation, which one deterministic call does not exercise",

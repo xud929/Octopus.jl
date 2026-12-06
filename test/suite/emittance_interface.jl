@@ -6,8 +6,9 @@
 # emittances of the three decoupled modes of the `LinearOptics` point, in its mode order, and
 # the decoupled position variance of mode i is `beta[i] * emit[i]`. `sigma`, the deprecated
 # spelling of both since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
-# and is refused by name; a radiation spec an older tree or snapshot STORED with `sigma` still
-# compiles exactly as before and is refused beside `emit`. The radiation element stores `emit`
+# and is refused by name; the stored form an older tree or snapshot holds is refused on every
+# route too since plan step 4 (the owner's ruling of 2026-12-05, `_REMOVED_STORED_KEYS`; until
+# then it compiled as before and was refused beside `emit`). The radiation element stores `emit`
 # and derives its excitation amplitudes at compile; an omitted `is_excitation` follows the
 # emittance. One table holds every deprecated spelling of the campaign, and the testset "every
 # deprecated spelling of the campaign warns once ..." here is its one tripwire.
@@ -15,11 +16,12 @@
 
 # Pins computed on the unchanged source (ae2c764, Julia 1.12.4) by
 # result/api_migration_2026_12_01/stage3/head_pins.jl: the compiled fields (`_ei_fields`) of legacy
-# radiation spellings on the explicit streams `_EI_ID0 + k`. A legacy spelling must keep compiling
-# exactly these; since the API cleanup removed the keyword `sigma` (owner decision 6), the `sigma`
-# labels are the specs that keyword stored, built in its stored form (`_ei_stored_sigma`), the form an
-# older tree's spec or snapshot holds. They hold in any process: the compile forms them from the stored numbers with no
-# reduction (measured identical under `--check-bounds=yes` and without it). The beams are pinned
+# radiation spellings on the explicit streams `_EI_ID0 + k`. Since the API cleanup removed the keyword
+# `sigma` (owner decision 6) and plan step 4 refused its stored form everywhere (the owner's ruling of
+# 2026-12-05), the `sigma` labels are built in the replacement the refusal writes out (`_ei_emit_form`:
+# `emit = sigma .^ 2 ./ beta`, none for the all-negative sentinel), and their pins hold to the excitation's
+# rounding (`_EI_EXCITATION_RTOL`), every other field exactly. They hold in any process: the compile forms
+# them from the stored numbers with no reduction (measured identical under `--check-bounds=yes` and without it). The beams are pinned
 # differently, against their own standardized draw (`_ei_expected_beam`): the draw's standardizing
 # sums are `@simd` reductions, which a process without `--check-bounds=yes` vectorizes (reassociating
 # them, at a width the CPU decides) and Pkg.test's `--check-bounds=yes` runs in order, so a stored
@@ -121,27 +123,35 @@ end
 function _ei_head_radiation(label)
     id = _EI_ID0 + Dict("rad_sigma_f64" => 11, "rad_sigma_f32" => 12, "rad_default" => 13, "rad_optics2_sigma" => 14,
                         "rad_zero_sigma" => 15, "rad_sentinel" => 16, "rad_diffusion_sigma" => 17)[label]
-    label == "rad_sigma_f64" && return _ei_stored_sigma(LumpedRadSpec{Float64}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
-    label == "rad_sigma_f32" && return _ei_stored_sigma(LumpedRadSpec{Float32}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
+    label == "rad_sigma_f64" && return _ei_emit_form(LumpedRadSpec{Float64}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
+    label == "rad_sigma_f32" && return _ei_emit_form(LumpedRadSpec{Float32}(; _EI_RAD_FLAT..., rng_id=id), (1.2e-3, 0.8e-3, 2.0e-3))
     label == "rad_default" && return LumpedRadSpec(; damping_turns=(1000.0, 1000.0, 500.0), rng_id=id)
-    label == "rad_optics2_sigma" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(4000.0, 5000.0, 2000.0),
-                                                                           optics=_ei_point(2), rng_id=id), _EI_SIGMA)
-    label == "rad_zero_sigma" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0),
-                                                                        rng_id=id), (0.0, 0.0, 0.0))
-    label == "rad_sentinel" && return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), rng_id=id), (-1.0, -1.0, -1.0))
-    return _ei_stored_sigma(LumpedRadSpec(; damping_turns=(100.0, 200.0, 50.0), beta=(1.0, 2.0, 3.0), alpha=(0.1, 0.2, 0.0),
-                                          tracking_method=Diffusion6DMap(), rng_id=id), (1.0e-3, 2.0e-3, 3.0e-3))
+    label == "rad_optics2_sigma" && return _ei_emit_form(LumpedRadSpec(; damping_turns=(4000.0, 5000.0, 2000.0),
+                                                                         optics=_ei_point(2), rng_id=id), _EI_SIGMA)
+    label == "rad_zero_sigma" && return _ei_emit_form(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0),
+                                                                      rng_id=id), (0.0, 0.0, 0.0))
+    label == "rad_sentinel" && return _ei_emit_form(LumpedRadSpec(; damping_turns=(100.0, 100.0, 50.0), rng_id=id), (-1.0, -1.0, -1.0))
+    return _ei_emit_form(LumpedRadSpec(; damping_turns=(100.0, 200.0, 50.0), beta=(1.0, 2.0, 3.0), alpha=(0.1, 0.2, 0.0),
+                                        tracking_method=Diffusion6DMap(), rng_id=id), (1.0e-3, 2.0e-3, 3.0e-3))
 end
-# A radiation spec as a tree before the API cleanup stored it through the removed keyword `sigma`: the
-# friendly spec's parameters with its emittance, if any, replaced by the size `s` in the spec's numeric type,
-# the dictionary that constructor stored (`_fixed_tuple(sigma, 3, T)` in place of `emit`), held raw as an
-# older tree's spec or snapshot table holds it.
-function _ei_stored_sigma(spec, s)
+# A radiation spec the removed keyword `sigma = s` built before the API cleanup, in the replacement its
+# stored form's refusal writes out (plan step 4): the friendly spec (built without a size) with
+# `emit = s .^ 2 ./ beta` -- formed in Float64 from the spec's stored beta and stored in its numeric type, as
+# `LumpedRadSpec{T}(; emit)` stores it -- or, for the all-negative sentinel, the old off switch, the spec as it
+# is (no emittance: damping only).
+function _ei_emit_form(spec, s)
+    all(<(0), s) && return spec
     p = copy(Octopus.params(spec))
-    delete!(p, :emit)
-    p[:sigma] = map(Octopus.numeric_type(spec), s)
+    T = Octopus.numeric_type(spec)
+    p[:emit] = map((x, b) -> T(Float64(x)^2 / Float64(b)), s, p[:beta])
     return ElementSpec{:lumped_radiation}(p)
 end
+# The excitation of a pinned `sigma` label rebuilt through `emit`: sqrt(T(beta) * T(emit)) in place of the
+# stored size, so an amplitude may move by the rounding of the emittance's square and of its product with
+# beta in T. Measured 2026-12-06 on this tree (plan step 4, unit B2, recorded in the batch record):
+# 0 ulps on all seven labels, every amplitude rounding back to the pinned size; that is a property of
+# these values, not an identity of the code, so the stated tolerance is 8 ulps of T on every nonzero entry.
+const _EI_EXCITATION_RTOL = 8
 
 # The coordinates as a 6 x n Float64 matrix, and their population second moments about the
 # sample mean (divided by n, as `_standardize!` and `beam_statistics` divide).
@@ -385,19 +395,22 @@ end
 
 @testset "Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement" begin
     # The spec stores the emittance, and the compile forms sigma = sqrt(beta * emit) in the element's type T
-    # before the unchanged `_radiation_excitation`. So emit and a stored sigma = sqrt.(T.(beta) .* T.(emit)),
-    # formed in T, compile to one element (an identity of the code: a Float64 sqrt handed to a Float32
-    # element is another rounding), and a beta override on an emit placement keeps the emittance where a
-    # sigma placement keeps the size. Unfixed (ae2c764) emit was an unread keyword: no excitation at all.
+    # before the unchanged `_radiation_excitation`. So the compiled excitation is that function of the sizes
+    # sqrt.(T.(beta) .* T.(emit)) formed in T (an identity of the code: a Float64 sqrt handed to a Float32
+    # element is another rounding; until plan step 4 refused the stored sigma everywhere the oracle was a spec
+    # storing those sizes, which reached the same function), and a beta override on an emit placement keeps the
+    # emittance. Unfixed (ae2c764) emit was an unread keyword: no excitation at all.
     e = (2.0e-6, 3.0e-7, 4.0e-6)
     for T in (Float64, Float32)
         @testset let T = T
             spec = LumpedRadSpec{T}(; _EI_RAD_FLAT..., emit=e)
             p = Octopus.params(spec)
             @test p[:emit] === map(T, e) && !haskey(p, :sigma) && !haskey(p, :is_excitation)
-            legacy = _ei_stored_sigma(LumpedRadSpec{T}(; _EI_RAD_FLAT...), map((b, x) -> sqrt(T(b) * T(x)), _EI_RAD_FLAT.beta, e))
             op = compile_runtime(spec)
-            @test _ei_physics(op) === _ei_physics(compile_runtime(legacy))
+            sizes = map((b, x) -> sqrt(T(b) * T(x)), _EI_RAD_FLAT.beta, e)
+            scale = map(t -> sqrt(-expm1(-T(2) / T(t))), _EI_RAD_FLAT.damping_turns)
+            @test op.excitation === Octopus._radiation_excitation(scale, map(T, _EI_RAD_FLAT.beta), map(T, _EI_RAD_FLAT.alpha), sizes)
+            @test op.damping === map(t -> exp(-one(T) / T(t)), _EI_RAD_FLAT.damping_turns)
             @test op.is_excitation && all(!iszero, op.excitation)
             # the emittance moves every coefficient: the amplitude, the slope and the alpha term of each plane
             @test all(compile_runtime(LumpedRadSpec{T}(; _EI_RAD_FLAT..., emit=2 .* e)).excitation .!= op.excitation)
@@ -409,19 +422,17 @@ end
         end
     end
     # A beta override on the placement: the emit placement keeps its emittance (the equilibrium a^2 / (1 - d^2)
-    # of each plane, divided by the new beta, is the stored emit), the sigma placement keeps its size.
+    # of each plane, divided by the new beta, is the stored emit). (Its former twin, a stored-sigma placement
+    # keeping its size, left with the stored form in plan step 4.)
     beta2 = (4.0, 0.5, 9.0)
     e_spec = LumpedRadSpec(; _EI_RAD_FLAT..., emit=e, name="EI_RE")
-    s_spec = _ei_stored_sigma(LumpedRadSpec(; _EI_RAD_FLAT..., name="EI_RS"), map((b, x) -> sqrt(b * x), _EI_RAD_FLAT.beta, e))
-    ents = line_entries(BeamLine("EI_PLACE", e_spec, s_spec))
+    ents = line_entries(BeamLine("EI_PLACE", e_spec))
     ents[1].beta = beta2
-    ents[2].beta = beta2
-    op_e, op_s = compile_runtime(ents[1]), compile_runtime(ents[2])
+    op_e = compile_runtime(ents[1])
     @test _ei_physics(op_e) === _ei_physics(compile_runtime(LumpedRadSpec(; _EI_RAD_FLAT..., beta=beta2, emit=e)))
     scale = map(t -> sqrt(-expm1(-2 / t)), _EI_RAD_FLAT.damping_turns)
     for i in 1:3
         @test (op_e.excitation[3i - 2] / scale[i])^2 / beta2[i] ≈ e[i] rtol = 1.0e-14
-        @test op_s.excitation[3i - 2] == compile_runtime(s_spec).excitation[3i - 2]
     end
     @test op_e.excitation[1] != compile_runtime(e_spec).excitation[1]
     # A knob emittance resolves at compile and moves with the knob: four times the emittance, twice the amplitude.
@@ -565,98 +576,105 @@ end
     @test Octopus.next_rng_id!() == would_be
 end
 
-@testset "Emittance interface: a stored sigma compiles the unchanged source's radiation elements, and old snapshots read as before" begin
+@testset "Emittance interface: the stored sigma is refused by name on every route, and its emit replacement compiles the unchanged source's radiation elements" begin
     # Pinned on ae2c764 (head_pins.jl): the legacy spellings -- flat and optics (form 2), untyped and Float32,
-    # the sentinel, zeros, positive sizes, Diffusion6DMap -- compile to the same fields, stream included; since
-    # the API cleanup removed the keyword `sigma` they are built in the form it stored (`_ei_stored_sigma`).
+    # the sentinel, zeros, positive sizes, Diffusion6DMap -- and, since plan step 4 refused the stored `sigma` on
+    # every route (the owner's ruling of 2026-12-05; until then this testset compiled the stored form itself),
+    # the replacement the refusal writes out (`_ei_emit_form`) compiles to the same fields, stream included:
+    # every field exactly but the excitation, which moves by the emittance's rounding (`_EI_EXCITATION_RTOL`
+    # ulps), and the labels whose size is zero or the sentinel exactly.
     for (label, pin) in _EI_HEAD_RADIATION
         @testset let label = label
             spec = _ei_head_radiation(label)
-            @test _ei_fields(compile_runtime(spec)) === pin
+            got = _ei_fields(compile_runtime(spec))
+            T = Octopus.numeric_type(spec)
+            @test got[[1, 2, 3, 5, 6, 7, 8]] === pin[[1, 2, 3, 5, 6, 7, 8]]
+            @test all(((a, b),) -> a == b || abs(a - b) <= _EI_EXCITATION_RTOL * eps(T) * abs(b), zip(got[4], pin[4]))
+            label in ("rad_default", "rad_zero_sigma", "rad_sentinel") && @test got === pin
         end
     end
-    # The legacy refusals stand: a mixed-sign size, a non-finite one.
-    for s in ((1.0, -1.0, 1.0), (1.0, Inf, 1.0))
-        spec = _ei_stored_sigma(LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), rng_id=_EI_ID0 + 51), s)
-        msg = _ei_refusal(() -> compile_runtime(spec))
-        @test occursin("sigma", msg) && !startswith(msg, "NOT AN") && msg != "ACCEPTED"
+    # The stored form itself, refused by name with the replacement written out, whatever its value (a mixed sign
+    # and a non-finite size were refused at compile before; nothing reads a stored sigma now).
+    removed(m) = occursin("`sigma`", m) && occursin("removed in the API cleanup (owner decision 6, 2026-12-05)", m) &&
+                 occursin("emit = sigma .^ 2 ./ beta", m)
+    for sz in ((1.0, -1.0, 1.0), (1.0, Inf, 1.0), (1.0e-3, 2.0e-3, 3.0e-3), (-1.0, -1.0, -1.0))
+        @test removed(_ei_refusal(() -> ElementSpec{:lumped_radiation}(; damping_turns=(10.0, 20.0, 30.0), sigma=sz,
+                                                                         rng_id=_EI_ID0 + 51)))
     end
-    # A spec as an older tree stored it (the sentinel and is_excitation = true materialized), raw and through a
-    # snapshot round trip, compiles to the damping-only element it always was, and reads in silence.
-    old = ElementSpec{:lumped_radiation}(; name="EI_OLD_RAD", damping_turns=(1000.0, 1000.0, 500.0), beta=(1.0, 1.0, 1.0),
-                                         alpha=(0.0, 0.0, 0.0), sigma=(-1.0, -1.0, -1.0), zeta=(0.0, 0.0, 0.0, 0.0),
-                                         eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0), form=1, is_damping=true,
-                                         is_excitation=true, tracking_method=Radiation6DMap(), rng_id=_EI_ID0 + 13)
+    @test occursin("here: emit = (4.0e-6, 2.0e-6, 3.0e-6)", _ei_refusal(() -> ElementSpec{:lumped_radiation}(;
+        damping_turns=(10.0, 20.0, 30.0), beta=(0.25, 2.0, 3.0), sigma=(1.0e-3, 2.0e-3, 3.0e-3), rng_id=_EI_ID0 + 51)))
+    # A spec as an older tree stored it (the sentinel and is_excitation = true materialized) is refused raw, with
+    # "drop `sigma` ... and the `is_excitation = true` beside it" (the sentinel switched off the excitation the
+    # flag asked for; an explicit true without an emittance is refused); a snapshot that stores it is refused at
+    # its location with the file's remedy, and the remedy as written -- both lines dropped -- reads back the
+    # damping-only element it always was, in silence.
+    fields = (; name="EI_OLD_RAD", damping_turns=(1000.0, 1000.0, 500.0), beta=(1.0, 1.0, 1.0),
+              alpha=(0.0, 0.0, 0.0), zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0), form=1,
+              is_damping=true, tracking_method=Radiation6DMap(), rng_id=_EI_ID0 + 13)
+    msg = _ei_refusal(() -> ElementSpec{:lumped_radiation}(; fields..., is_excitation=true, sigma=(-1.0, -1.0, -1.0)))
+    @test removed(msg) && occursin("here: drop `sigma`", msg) && occursin("and the `is_excitation = true` beside it", msg)
+    old = ElementSpec{:lumped_radiation}(; fields...)
     @test _ei_fields(compile_runtime(old)) === _EI_HEAD_RADIATION["rad_default"]
-    logs, back = Test.collect_test_logs(() -> only(parse_machine(machine_toml(Machine(Lattice(BeamLine("EI_OLD", old))))).lattices))
+    text = machine_toml(Machine(Lattice(BeamLine("EI_OLD", old))))
+    stale = replace(text, r"^R = (.*)$"m => s"R = \1\nsigma = [-1.0, -1.0, -1.0]\nis_excitation = true")
+    @test stale != text
+    msg = _ei_refusal(() -> parse_machine(stale))
+    @test removed(msg) && occursin(".sigma", msg) && occursin("re-export", msg) && occursin("drop `sigma`", msg) &&
+          occursin("is_excitation = true", msg)
+    logs, back = Test.collect_test_logs(() -> only(parse_machine(replace(stale,
+        "sigma = [-1.0, -1.0, -1.0]\nis_excitation = true\n" => "")).lattices))
     ent = only(filter(e -> e.spec isa ElementSpec{:lumped_radiation}, collect(line_entries(back.line))))
     @test _ei_fields(compile_runtime(ent)) === _EI_HEAD_RADIATION["rad_default"]
     @test isempty(_ei_warnings(logs))
 end
 
-@testset "Emittance interface: emit and a stored sigma are one exclusive pair on every route, and the class form replaces the stored sigma with emit" begin
-    # Two spellings of one quantity are never two sources of truth: both at once are refused by name at
-    # compile for the raw form, a placement override and a snapshot table (the friendly forms refuse the
-    # keyword `sigma` itself since the API cleanup, owner decision 6); the class form, whose point is to
-    # replace the template's value, replaces a stored sigma with a given emit, and refuses by name to pass a
-    # stored sigma on. Unfixed (ae2c764) every route accepted both and read sigma alone, and `emit` was no
-    # override key.
+@testset "Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace" begin
+    # Until plan step 4 emit and a stored sigma were one exclusive pair: both at once refused at compile for the
+    # raw form, a placement override and a snapshot table, and the class form replaced a template's stored sigma
+    # with a given emit. The stored sigma is now refused on every route before anything is stored (the owner's
+    # ruling of 2026-12-05, `_REMOVED_STORED_KEYS`), so the pair cannot form: each route refuses the sigma by
+    # name, and the class form derives from templates that hold none.
     base = (; damping_turns=(100.0, 100.0, 50.0), beta=(1.0, 2.0, 3.0))
-    both(msg) = occursin("emit", msg) && occursin("sigma", msg) && !startswith(msg, "NOT AN") && msg != "ACCEPTED"
-    @test both(_ei_refusal(() -> compile_runtime(ElementSpec{:lumped_radiation}(; base..., emit=_EI_EMIT, sigma=_EI_SIGMA,
-                                                                                rng_id=_EI_ID0 + 52))))
+    removed(m) = occursin("`sigma`", m) && occursin("removed in the API cleanup", m) && occursin("emit = sigma .^ 2 ./ beta", m)
+    @test removed(_ei_refusal(() -> ElementSpec{:lumped_radiation}(; base..., emit=_EI_EMIT, sigma=_EI_SIGMA, rng_id=_EI_ID0 + 52)))
     e_spec = LumpedRadSpec(; base..., emit=_EI_EMIT, name="EI_PE")
-    s_spec = _ei_stored_sigma(LumpedRadSpec(; base..., name="EI_PS"), _EI_SIGMA)
-    ents = line_entries(BeamLine("EI_PAIR", e_spec, s_spec))
-    @test _ei_refusal(() -> (ents[1].sigma = _EI_SIGMA; ents[2].emit = _EI_EMIT; nothing)) == "ACCEPTED"
-    @test both(_ei_refusal(() -> compile_runtime(ents[1])))
-    @test both(_ei_refusal(() -> compile_runtime(ents[2])))
-    text = machine_toml(Machine(Lattice(BeamLine("EI_TOML", s_spec))))
-    edited = replace(text, r"^sigma = (.*)$"m => s"sigma = \1\nemit = [1.128125e-8, 1.0e-9, 4.0e-5]")
-    @test edited != text
-    @test both(_ei_refusal(() -> compile_runtime(only(filter(e -> e.spec isa ElementSpec{:lumped_radiation},
-                                                             collect(line_entries(only(parse_machine(edited).lattices).line)))))))
-    # The class form: a given emit replaces the template's stored sigma, and the result is the spec built
-    # directly, in silence; a given sigma is the removed keyword, refused by name (the friendly constructor's
-    # refusal); a stored sigma the derivation would pass on, no emit given, is refused by name with the remedy
-    # (until the cleanup it was passed on, its warning silenced), and nothing is built or claimed.
-    logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(s_spec; name="EI_DE", emit=_EI_EMIT, rng_id=_EI_ID0 + 53))
-    @test Octopus.params(derived) == Octopus.params(LumpedRadSpec(; base..., name="EI_DE", emit=_EI_EMIT, rng_id=_EI_ID0 + 53))
+    ents = line_entries(BeamLine("EI_PAIR", e_spec))
+    @test removed(_ei_refusal(() -> (ents[1].sigma = _EI_SIGMA))) && !haskey(ents[1].overrides, :sigma)
+    @test removed(_ei_refusal(() -> with_overrides(Lattice(BeamLine("EI_PAIR", e_spec)), "EI_PAIR/EI_PE" => (; sigma=_EI_SIGMA))))
+    text = machine_toml(Machine(Lattice(BeamLine("EI_TOML", e_spec))))
+    edited = replace(text, r"^emit = (.*)$"m => s"emit = \1\nsigma = [9.5e-5, 8.5e-6, 0.06]")
+    @test edited != text && removed(_ei_refusal(() -> parse_machine(edited)))
+    # The class form: a given emit replaces the template's, in silence; a given sigma is the removed keyword,
+    # refused by name (the friendly constructor's refusal) with nothing built or claimed.
+    logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(e_spec; name="EI_DE", emit=2 .* _EI_EMIT, rng_id=_EI_ID0 + 53))
+    @test Octopus.params(derived) == Octopus.params(LumpedRadSpec(; base..., name="EI_DE", emit=2 .* _EI_EMIT, rng_id=_EI_ID0 + 53))
     @test isempty(logs)
     logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(e_spec; name="EI_DS", sigma=_EI_SIGMA, rng_id=_EI_ID0 + 54)))
     @test startswith(msg, "ArgumentError: the `LumpedRadSpec` keyword `sigma` was removed in the API cleanup") && isempty(logs)
     @test !Octopus._rng_id_held(_EI_ID0 + 54)
-    logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(s_spec; name="EI_DK", rng_id=_EI_ID0 + 55)))
-    @test startswith(msg, "ArgumentError: LumpedRadSpec(template; ...): the template stores `sigma` (an older tree's spec " *
-                          "or snapshot), whose LumpedRadSpec keyword was removed in the API cleanup (owner decision 6, " *
-                          "2026-12-05), and the derivation would pass it on; give emit = sigma .^ 2 ./ beta")
-    @test occursin("a stored sigma = (-1, -1, -1), the old off switch, is a damping-only element", msg) && isempty(logs)
-    @test !Octopus._rng_id_held(_EI_ID0 + 55)
+    @test !isdefined(Octopus, :_CLASS_FORM_EXCLUSIVE)        # the pair's machinery left with the stored form
 end
 
-@testset "Emittance interface: the pair refusal's remedy names the class form, the route that replaces a stored sigma, and reads the stored sentinel as excitation off" begin
-    # The pair's correction batch (2026-12-02; S3-3 of the stage-3 review): unfixed (b3d8aa5) the refusal's only
-    # remedy was "give emit alone, emit = sigma .^ 2 ./ beta", which a placement override or with_overrides cannot
-    # apply (neither removes a stored key), and which on the sentinel sigma = (-1, -1, -1), stored by every
-    # radiation element of a snapshot written before stage 3, gives 1 ./ beta, a unit excitation where the
-    # sentinel meant off (the review's phase-2 Q2, on the E8 spec below with an emit override).
-    old = ElementSpec{:lumped_radiation}(; name="EI_OLD_S33", damping_turns=(1000.0, 1000.0, 500.0), beta=(1.0, 1.0, 1.0),
-                                         alpha=(0.0, 0.0, 0.0), sigma=(-1.0, -1.0, -1.0), zeta=(0.0, 0.0, 0.0, 0.0),
-                                         eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0), form=1, is_damping=true,
-                                         is_excitation=true, tracking_method=Radiation6DMap(), rng_id=_EI_ID0 + 57)
+@testset "Emittance interface: the stored sentinel sigma is refused with excitation off written out, and an emit override on the element that replaced it excites" begin
+    # The pair's correction batch (2026-12-02; S3-3 of the stage-3 review) gave the pair refusal a remedy that read
+    # the sentinel sigma = (-1, -1, -1), stored by every radiation element of a snapshot written before stage 3, as
+    # what it meant: excitation off. Since plan step 4 the sentinel is refused on every route as the removed stored
+    # key it is, and the refusal says so ("drop `sigma`": no emittance, damping only); the element built without
+    # it compiles to damping only, and an emit override excites it.
+    fields = (; name="EI_OLD_S33", damping_turns=(1000.0, 1000.0, 500.0), beta=(1.0, 1.0, 1.0),
+              alpha=(0.0, 0.0, 0.0), zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0), form=1,
+              is_damping=true, tracking_method=Radiation6DMap(), rng_id=_EI_ID0 + 57)
+    msg = _ei_refusal(() -> ElementSpec{:lumped_radiation}(; fields..., is_excitation=true, sigma=(-1.0, -1.0, -1.0)))
+    @test occursin("removed in the API cleanup", msg) && occursin("drop `sigma`", msg) && occursin("excitation off", msg) &&
+          occursin("and the `is_excitation = true` beside it", msg)
+    # the remedy as written: both keys dropped
+    old = ElementSpec{:lumped_radiation}(; fields...)
+    @test !compile_runtime(old).is_excitation
     e = (1.0e-8, 1.0e-9, 4.0e-5)
     rad(l) = only(filter(x -> x.spec isa ElementSpec{:lumped_radiation}, collect(line_entries(l.line))))
     variant = with_overrides(Lattice(BeamLine("EI_S33", DriftSpec(; name="D", L=1.0), old)),
                              ElementSpec{:lumped_radiation} => (emit=e,))
-    msg = _ei_refusal(() -> compile_runtime(rad(variant)))
-    @test startswith(msg, "ArgumentError: lumped_radiation: emit and sigma were both given")      # the refusal stands
-    @test occursin("LumpedRadSpec(spec; name = ..., emit = ...)", msg)    # the route that replaces the stored sigma
-    @test occursin("sigma = (-1, -1, -1)", msg) && occursin("meant excitation off", msg) && occursin("omit emit", msg)
-    # The route it names works: the class form drops the stored sigma and compiles the excitation, while the old
-    # spec, the sentinel, compiles to damping only.
-    derived = LumpedRadSpec(old; name="EI_S33_NEW", emit=e)
-    @test !haskey(Octopus.params(derived), :sigma) && compile_runtime(derived).is_excitation
-    @test !compile_runtime(old).is_excitation
+    @test compile_runtime(rad(variant)).is_excitation
 end
 
 @testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks inside its rounding class" begin
@@ -695,23 +713,25 @@ end
     end
 end
 
-@testset "Emittance interface: the radiation element's metadata and help name emit, its convention and the stored-only sigma" begin
-    # The three parameters the stage changes carry their declarations: emit (absent by default, the
-    # convention in its meaning), sigma (absent by default, D3-2; its keyword removed in the API cleanup,
-    # owner decision 6, so the parameter is read where a raw spec, a snapshot or an override stores it), is_excitation (absent by
-    # default, D3-1: follow the emittance). The effectiveness sweep cannot see a stochastic amplitude, so
-    # emit is exempt there with its reason, and pinned at the consumer boundary above.
+@testset "Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter" begin
+    # The parameters the stage changes carry their declarations: emit (absent by default, the convention in
+    # its meaning), is_excitation (absent by default, D3-1: follow the emittance). sigma, its keyword removed in
+    # the API cleanup (owner decision 6), left the schema in plan step 4, its stored form refused on every route
+    # (the owner's ruling of 2026-12-05); until then it was a "STORED FORM ONLY" parameter. The effectiveness
+    # sweep cannot see a stochastic amplitude, so emit is exempt there with its reason, and pinned at the
+    # consumer boundary above.
     meta = Octopus.element_meta(:lumped_radiation).parameters
     @test meta[:emit].default === nothing && !meta[:emit].required && meta[:emit].type == Union{Nothing,Tuple{Vararg{Real}}}
     @test meta[:emit].unit == "m" && occursin("m rad", meta[:emit].meaning)   # the unit vocabulary is "", Hz, m, rad
     @test all(w -> occursin(w, meta[:emit].meaning), ("geometric", "decoupled", "LinearOptics", "beta[i] * emit[i]", "sigma"))
-    @test meta[:sigma].default === nothing && startswith(meta[:sigma].meaning, "STORED FORM ONLY: the keyword sigma of LumpedRadSpec was removed")
+    @test !haskey(meta, :sigma) && !(:sigma in Octopus._toml_declared_keys(Octopus.element_meta(:lumped_radiation)))
     @test meta[:is_excitation].default === nothing && meta[:is_excitation].type == Union{Nothing,Bool}
     for help in (sprint(io -> element_help(io, LumpedRadSpec)), sprint(io -> element_help(io, :lumped_radiation)))
-        @test occursin("emit", help) && occursin("geometric", help) && occursin("STORED FORM ONLY", help) && !occursin("DEPRECATED", help)
+        @test occursin("emit", help) && occursin("geometric", help) && !occursin("STORED FORM ONLY", help) &&
+              occursin("its stored form is refused on every route", help) && !occursin("DEPRECATED", help)
     end
     @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :emit))
-    @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :sigma))
+    @test !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:lumped_radiation, :sigma))
 end
 
 @testset "Emittance interface: no deprecated spelling remains, the deprecation machinery left with its last entries, and the metadata validator prints no deprecation" begin
