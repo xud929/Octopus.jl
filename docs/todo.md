@@ -13,7 +13,7 @@ When an item below closes: move its row (with the closing measurements) to the
 archive under a dated note, and if it taught something reusable, add the
 lesson to `experiences.md`.
 
-Latest implementation closure: [2026-12-06: the hygiene batch and the Twiss tolerances, plan step 4](history/hygiene_batch_2026_12_06.md), its full gate on the commit carrying the record (the parallel form, CUDA active; the record's section 5); the CI run of `main` is recorded at the next ledger touch. The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
+Latest implementation closure: [2026-12-06: the hygiene batch and the Twiss tolerances, plan step 4](history/hygiene_batch_2026_12_06.md), its full gate green on `6881fdd` (the parallel form, CUDA active, 21.3 min, 711 testset units each once; G1 on `92e8628` red at one assertion the review's own fix broke, fixed by `6881fdd`; the record's section 5); the CI run of `main` is recorded at the next ledger touch. The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
 
 ## Open, most actionable first
 

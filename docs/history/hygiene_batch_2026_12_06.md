@@ -13,7 +13,7 @@ independent neighbour review in two halves, one fix commit for its leads, one ga
 Commits on `main` over `c3b1034`: the approval `a4a4ea6`; the units `ce33f60` (D), `85e5169` (C),
 `7269f76` (B1), `a84542d` (B2), `4aee3ce` (A1), `92e53a4` (A2); the integration `b89cbb6` (the PTC
 `beta0` folded into the one table), `5f9bc4e` (an allocation pin through the one reader), `bc033ee`
-(a docstring's numbers); the review's fixes with this record and the ledger in the commit that carries this file; the gate's record in the commit after it (section 5).
+(a docstring's numbers); the review's fixes with this record and the ledger `92e8628`; the fix of the first gate's one red assertion `6881fdd`; the gate's record (section 5) in the markdown-only commit after it.
 
 The unit reports, red and green logs, probes and the reviewers' leads are kept untracked under
 `result/plan4_2026_12_06/<unit>/` (the owner's usefulness rule of 2026-09-15); every number this
@@ -264,8 +264,35 @@ Recorded here rather than edited into their bodies (add, never rewrite):
 
 ## 5. The gate
 
-The full gate (the parallel form, CUDA active) runs on the tree of the commit that carries this record;
-its result is added to this section by the next commit, written from the log.
+Read from the logs (`result/gates/plan4/`), each started with its commit, tree and porcelain count:
+
+- **The keep-going diagnostic, `diag1_keepgoing.log`** (a diagnostic, never a gate), on `bc033ee`
+  (tree `0ceb385`, porcelain 0), the parallel form at eight workers, CUDA active: every worker `ok`,
+  710 testset units each exactly once, 23.0 min, exit 0.
+- **G1, `gate_G1.log`**, the full gate on `92e8628` (tree `5339063`, porcelain 0), the review's fixes and
+  this record: **red**. 27 of 28 workers `ok`; `beam_core.jl` failed one assertion: the phase-space
+  reset testset proves its host-copy spy active by expecting `count_dead(device)` to hit it, and the
+  review's fix R2-4 in that commit had made `count_live` reduce on the device, so the control no
+  longer reached the spy (`Expected: ErrorException / No exception thrown`, beam_core.jl:1811). The
+  twelve exactly-once violations were that file's units after the failure. 21.4 min, exit 1. The
+  grep of `test/` for `count_dead` that "A cost pin is a neighbour of every path it measures" asks for
+  was not run before the gate; the lesson has a dated addendum.
+- **The fix, `6881fdd`**: the control reads `beam_statistics(device)`, which still copies, and
+  `count_dead` is pinned free of the copy beside it. `only=beam_core` with CUDA active green (40 units,
+  the testset 256/256; `only_beam_core.log`).
+- **G2, `gate_G2.log`**, the full gate on `6881fdd` (tree `efdaf36`, porcelain 0), the parallel form at
+  eight workers, CUDA active (`cuda.jl` 591 passes, `cuda_validation.jl` 249): **green**. Every one of
+  the 28 workers `ok`, 711 testset units each exactly once, 169,304 passes, 0 failed, 0 errored,
+  1 broken mark (`lattice_machine.jl`, as before), 21.3 min, exit 0, "Testing Octopus tests passed".
+  Compared with the diagnostic by `test/compare_gate_logs.jl`: the rows differ only in the five
+  testsets the review's fixes changed or added (the extent refusal 30 -> 34, the convention 106 ->
+  111, the phase-space reset 255 -> 256, the PTC cavities 80 -> 82, the device `count_live` new
+  with 3).
+- The every-run real-class window line of G2: accepted extreme 0.0984 of the floor at multiplier 3
+  (0.295 at 1, so the window [2.95, 3.36], margins 1.017 and 1.12), rejected extreme 11.2.
+
+The commit that carries this section is markdown only; the fast lane runs on its tree before the
+push (`fastlane_final.log`), and the push carries the gate's tree unchanged in code.
 
 ## 6. Questions for the owner (the next handoff asks them)
 
