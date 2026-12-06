@@ -2756,16 +2756,15 @@ end
     @test_throws ArgumentError compile_runtime(
         QuadrupoleSpec(L=0.4, k1=1.7, x_offset=1e-3, misalign_convention=:middle))
     # The INACTIVE path (2026-10-18 audit F-211/U31-6, a seam with F-133): with
-    # no placement error set, `_misalignment_wrap` returns the bare element
-    # before it reads the convention, so `:middle` -- or a String -- is accepted
-    # silently at the spec, at compile and at the task: a non-default request
-    # ignored without a word. The refusal belongs to the source (a schema
-    # allowed-values check or the convention check hoisted above the early
-    # return); these two lines are the visible marker until it lands and turn
-    # into failures the day it does.
+    # no placement error set, `_misalignment_wrap` returned the bare element
+    # before it read the convention, so `:middle` -- or a String -- was accepted
+    # silently at the spec, at compile and at the task. Refused by name since
+    # the hygiene batch, at construction from the one table (every route:
+    # "An invalid misalign_convention is refused by name on every route, with
+    # or without an alignment error").
     refused(f) = try; f(); false; catch e; e isa ArgumentError; end
-    @test_broken refused(() -> compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7, misalign_convention=:middle)))
-    @test_broken refused(() -> compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7, misalign_convention="madx")))
+    @test refused(() -> compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7, misalign_convention=:middle)))
+    @test refused(() -> compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7, misalign_convention="madx")))
 
     # The survey follows h, the frame curvature, and never b0, the field. Two
     # bends with the same h and different b0 must get the same misalignment
@@ -2793,6 +2792,88 @@ end
         @test wrapped.inner isa LatticeMagnet
         @test typeof(wrapped.inner) ===
               typeof(compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7)))
+    end
+end
+@testset "An invalid misalign_convention is refused by name on every route, with or without an alignment error" begin
+    # U31-6 (2026-10-18 audit; hygiene batch, owner decision 18): the check sat
+    # after `_misalignment_wrap`'s early return, so `:middle` -- or the String
+    # "madx" -- was accepted at the spec, at compile and at the task whenever no
+    # alignment error was set, and refused only once the first offset arrived.
+    # The rule is now one table, `_PLACEMENT_PARAMS.misalign_convention`'s
+    # `alternatives`, read at construction (the flexible form every route
+    # funnels through), at an assignment or a placement override, and at
+    # compile (a dictionary mutated past those doors).
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    named(m, v) = occursin("misalign_convention", m) && occursin(repr(v), m) &&
+                  occursin(":bmad", m) && occursin(":madx", m)
+    alternatives = Octopus._PLACEMENT_PARAMS.misalign_convention.alternatives
+    @test alternatives == (:bmad, :madx)
+    bad = (:middle, "madx", "bmad", :MADX, nothing, 1)
+    q(c; kw...) = QuadrupoleSpec(L=0.4, k1=1.7; misalign_convention=c, kw...)
+    for v in bad
+        # (1) Construction, inactive and active: friendly, typed, flexible, a
+        # thin kind, a drift, a line's own parameter.
+        @test named(msg(() -> q(v)), v)
+        @test named(msg(() -> q(v; x_offset=1e-3)), v)
+        @test named(msg(() -> QuadrupoleSpec{Float32}(L=0.4f0, k1=1.7f0, misalign_convention=v)), v)
+        @test named(msg(() -> ElementSpec{:quadrupole}(; L=0.4, kn=(0.0, 1.7), misalign_convention=v)), v)
+        @test named(msg(() -> ThinQuadrupoleSpec(k1l=0.05, misalign_convention=v)), v)
+        @test named(msg(() -> DriftSpec(L=0.5, misalign_convention=v)), v)
+        @test named(msg(() -> BeamLine("U316_L", DriftSpec(L=1.0); misalign_convention=v)), v)
+        # (2) An assignment on a spec, and a placement override in place and
+        # through the derived lattice.
+        spec = q(:bmad)
+        @test named(msg(() -> (spec.misalign_convention = v)), v)
+        @test getparam(spec, :misalign_convention) === :bmad          # refused before it was stored
+        line = BeamLine("U316", q(:bmad), DriftSpec(L=0.6))
+        @test named(msg(() -> (line[1].misalign_convention = v)), v)
+        @test !haskey(line[1].overrides, :misalign_convention)
+        @test named(msg(() -> with_overrides(Lattice(line), QuadrupoleSpec => (misalign_convention=v,))), v)
+        # (3) Compile: a dictionary mutated past every door (`set_param!`, the
+        # deliberate metadata door) is refused by the wrap with or without an
+        # offset, before anything is built.
+        raw = q(:bmad)
+        set_param!(raw, :misalign_convention, v)
+        @test named(msg(() -> compile_runtime(raw)), v)
+        set_param!(raw, :x_offset, 1e-3)
+        @test named(msg(() -> compile_runtime(raw)), v)
+    end
+    # (4) The snapshot: an element table and a placement override, read back.
+    base = machine_toml(Machine(Lattice(BeamLine("U316T", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7)))))
+    @test occursin("[lattices.U316T.elements.Q]", base)
+    elem = replace(base, "name = \"Q\"\n" => "name = \"Q\"\nmisalign_convention = \"middle\"\n"; count=1)
+    @test elem != base && named(msg(() -> parse_machine(elem)), :middle)
+    @test getparam(getfield(line_entries(parse_machine(replace(base, "name = \"Q\"\n" =>
+        "name = \"Q\"\nmisalign_convention = \"madx\"\n"; count=1))[:U316T].line)[1], :spec), :misalign_convention) === :madx
+    over = BeamLine("U316O", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7))
+    over[1].x_offset = 1e-3
+    otext = machine_toml(Machine(Lattice(over)))
+    @test occursin("overrides = { x_offset = 0.001 }", otext)
+    obad = replace(otext, "overrides = { x_offset = 0.001 }" => "overrides = { misalign_convention = \"middle\", x_offset = 0.001 }")
+    @test obad != otext && named(msg(() -> parse_machine(obad)), :middle)
+    # (5) The two conventions are accepted on every route, inactive and active,
+    # and the remedy the message writes out builds: the accepted set at
+    # construction, at assignment and at compile is the table's.
+    for v in alternatives
+        @test q(v) isa ElementSpec{:quadrupole}
+        @test compile_runtime(q(v)) isa LatticeMagnet
+        @test compile_runtime(q(v; x_pitch=1e-3)) isa MisalignedElement
+        s = q(:bmad); s.misalign_convention = v
+        @test getparam(s, :misalign_convention) === v
+        l = BeamLine("U316V", q(:bmad)); l[1].misalign_convention = v
+        @test compile_runtime(l[1]) isa LatticeMagnet
+        @test compile_runtime(BeamLine("U316W", DriftSpec(L=1.0); misalign_convention=v, x_offset=1e-3)) isa MisalignedElement
+    end
+    probe = (alternatives..., bad...)
+    @test Set(v for v in probe if msg(() -> q(v)) == "ACCEPTED") == Set(alternatives)
+    compile_accepts(v) = (s = q(:bmad); set_param!(s, :misalign_convention, v);
+                          msg(() -> compile_runtime(s)) == "ACCEPTED")
+    @test Set(v for v in probe if compile_accepts(v)) == Set(alternatives)
+    # (6) The check reads the table it is handed, so it can fail: a table
+    # missing :madx refuses :madx, by name, with the shortened list.
+    @test Octopus._check_misalign_convention(:madx, "probe") === nothing
+    let m = msg(() -> Octopus._check_misalign_convention(:madx, "probe"; alternatives=(:bmad,)))
+        @test occursin("misalign_convention", m) && occursin(":madx", m) && !occursin("or :madx", m)
     end
 end
 @testset "Aperture ids thread through the frame wrappers and kept-whole lines" begin
@@ -3439,6 +3520,69 @@ end
 
         @test maximum(abs, collect(roll(u...)) .- collect(bare(u...))) > 1.0e-6
         @test maximum(abs, collect(roll(u...)) .- collect(body(u...))) > 1.0e-6
+    end
+end
+@testset "A knob-valued ref_tilt resolves at every consumer and follows the knob" begin
+    # Fix batch 3 (unit K, section 7) recorded that a knob-valued `ref_tilt`
+    # (or `h`) on a bend or a line raised the knob system's directed
+    # eager-conversion error in the floor plan, which read it through
+    # `Float64(getparam(...))`; owner decision 18 sent it to the hygiene batch.
+    # The MAD-X translation campaign (72ecc84) had already routed every floor
+    # plan read through `_floor_param` (`_resolve_knob_param` first), so the
+    # batch found the defect gone and pins it here, at every consumer of
+    # `ref_tilt`: the tracking wrap (`_ref_tilt_wrap`), the `:madx`
+    # misalignment's conjugation into the rolled frame, a placement override,
+    # the girder's design frames (a misaligned line holding a rolled bend and
+    # rolled itself), the survey and a task that must recompile when the knob
+    # moves. Each is compared with its numeric twin, exactly: the same
+    # operations on the same Float64, so a resolved knob is bit for bit the
+    # number. Shown red (the extracted run, hygiene batch report of unit B1)
+    # by restoring the old `Float64(getparam(entry, key, 0.0))` read.
+    reset_knobs!()
+    try
+        @knob b1rt.roll = 0.3
+        @knob b1rt.girder = -0.2
+        u = (1.0e-3, 2.0e-4, -5.0e-4, 1.0e-4, 1.0e-3, 3.0e-4)
+        run(op) = collect(op(u...))
+        bend(t) = SBendSpec(L=1.1, angle=0.198, nst=4, ref_tilt=t)
+        mis(t) = SBendSpec(L=1.1, angle=0.198, nst=4, ref_tilt=t, x_offset=1e-3,
+                           x_pitch=7e-4, misalign_convention=:madx)
+        girder(t, g) = BeamLine("B1RT_G", bend(t), DriftSpec(L=0.6), QuadrupoleSpec(L=0.4, k1=0.9, nst=2);
+                                ref_tilt=g, x_offset=2e-4, y_pitch=-3e-4)
+        for (roll, gr) in ((0.3, -0.2), (-0.71, 0.45))
+            set_knob!("b1rt.roll", roll)
+            set_knob!("b1rt.girder", gr)
+            K, G = @knob_expr(b1rt.roll), @knob_expr(b1rt.girder)
+            @test run(compile_runtime(bend(K))) == run(compile_runtime(bend(roll)))
+            @test run(compile_runtime(mis(K))) == run(compile_runtime(mis(roll)))
+            @test run(compile_runtime(girder(K, G))) == run(compile_runtime(girder(roll, gr)))
+            @test survey(girder(K, G)) == survey(girder(roll, gr))
+            @test Octopus._girder_design_frames(girder(K, G), 0.9) ==
+                  Octopus._girder_design_frames(girder(roll, gr), 0.9)
+            # A placement override and the derived lattice.
+            live = BeamLine("B1RT_P", bend(0.0), DriftSpec(L=0.5))
+            live[1].ref_tilt = K
+            twin = BeamLine("B1RT_P", bend(roll), DriftSpec(L=0.5))
+            @test run(compile_runtime(live[1])) == run(compile_runtime(twin[1]))
+            @test survey(live) == survey(twin)
+            derived = with_overrides(Lattice(BeamLine("B1RT_W", bend(0.0)); knob_root=:b1rt),
+                                     SBendSpec => (ref_tilt=K,))
+            @test run(compile_runtime(derived.line[1])) == run(compile_runtime(bend(roll)))
+        end
+        # A task built on the knob-valued line recompiles when the knob moves.
+        set_knob!("b1rt.roll", 0.3); set_knob!("b1rt.girder", -0.2)
+        rep() = Phase6DRep([u[1]], [u[2]], [u[3]], [u[4]], [u[5]], [u[6]])
+        task = TrackingTask(girder(@knob_expr(b1rt.roll), @knob_expr(b1rt.girder)))
+        a = rep(); execute!(task, a; turns=1)
+        b = rep(); execute!(TrackingTask(girder(0.3, -0.2)), b; turns=1)
+        @test coordinate_arrays(a) == coordinate_arrays(b)
+        set_knob!("b1rt.roll", -0.71)
+        c = rep(); execute!(task, c; turns=1)
+        d = rep(); execute!(TrackingTask(girder(-0.71, -0.2)), d; turns=1)
+        @test coordinate_arrays(c) == coordinate_arrays(d)
+        @test coordinate_arrays(c) != coordinate_arrays(a)
+    finally
+        reset_knobs!()
     end
 end
 @testset "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form" begin

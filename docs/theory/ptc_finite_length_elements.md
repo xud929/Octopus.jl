@@ -127,8 +127,18 @@ frequency or harmonic instead of silently emitting the native DC kick.
 
 The spec's `strength` is \(a\), not a voltage with an implicit charge or
 normalization. Conversion from MAD-X `VOLT`, `LAG`, `FREQ` and beam data
-is an explicit translator operation. `beta0` sets the frequency conversion
-and must lie in \((0,1]\).
+is an explicit translator operation. The reference speed is derived, never
+given: the cavity's one reference input is `gamma0` (finite and above 1, or
+`reference = ReferenceParticle(...)`, whose \(\gamma_0\) is stored), and
+\(\beta_0=\sqrt{(\gamma_0-1)(\gamma_0+1)}/\gamma_0\) is formed at compile
+for the frequency conversion, the thin cavities' rule (owner decision 4,
+applied to these kinds by the owner's decision of 2026-12-05 in the hygiene
+batch). `beta0` was this spec's input, defaulting to 1, until then; it is
+refused by name on every route now, because near the speed of light it is an
+ill-conditioned spelling of the reference (about 0.5 % in \(\gamma_0\) at
+275 GeV in Float32). A derived \(\beta_0\) differs from a typed one in the
+last bits, which moves the PTC comparisons by rounding only (recorded with the
+batch).
 
 ## 4. `CrabCavitySpec`: distributed RF dipole and longitudinal coupling
 

@@ -396,6 +396,11 @@ function _misalignment_wrap(spec, inner; design=nothing)
     # is one arc and uses the closed form below; a misaligned BEAM LINE passes
     # its composed floor-plan frames here, so a curved girder's faces are
     # exact (U15-2 closed, 2026-08-16).
+    # The convention is judged BEFORE the aligned early return (U31-6, hygiene
+    # batch): an invalid one is refused whether or not an offset is set, from
+    # the one table every other route reads (`_check_misalign_convention`).
+    conv = getparam(spec, :misalign_convention, :bmad)
+    _check_misalign_convention(conv, () -> "compile_runtime of $(kind(spec))")
     T = _wrap_numeric_type(spec, inner)
     dx = T(getparam(spec, :x_offset, zero(T)))
     dy = T(getparam(spec, :y_offset, zero(T)))
@@ -404,9 +409,6 @@ function _misalignment_wrap(spec, inner; design=nothing)
     yp = T(getparam(spec, :y_pitch, zero(T)))
     tl = T(getparam(spec, :tilt, zero(T)))
     (dx == 0 && dy == 0 && dz == 0 && xp == 0 && yp == 0 && tl == 0) && return inner
-    conv = Symbol(getparam(spec, :misalign_convention, :bmad))
-    conv in (:bmad, :madx) || throw(ArgumentError(
-        "misalign_convention must be :bmad or :madx; got $(repr(conv))"))
     madx = conv === :madx
     L = T(getparam(spec, :L, zero(T)))
     h = T(getparam(spec, :h, zero(T)))

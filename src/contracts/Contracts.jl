@@ -2752,14 +2752,16 @@ function _symplecticity_contract_cases()
          element=compile_runtime(CorrectorSpec(L=0.6, hkick=0.002,
                                                vkick=-0.001, nst=3)),
          q0=q0, tolerance=1.0e-10),
+        # The cavities' reference is `gamma0` since the hygiene batch (beta0
+        # 0.9524 derived, against the 0.95 typed before).
         (name=:RFCavity,
          element=compile_runtime(RFCavitySpec(L=0.6, frequency=197.0e6,
-             strength=0.003, phase=0.2, beta0=0.95, nst=3)),
+             strength=0.003, phase=0.2, gamma0=3.2, nst=3)),
          q0=q0, tolerance=2.0e-10),
         (name=:CrabCavity,
          element=compile_runtime(CrabCavitySpec(L=0.6, frequency=197.0e6,
              strengthX=0.002, strengthY=-0.001, phase=0.2,
-             beta0=0.95, nst=3)),
+             gamma0=3.2, nst=3)),
          q0=q0, tolerance=5.0e-11),
         # Structurally trivial -- the identity is symplectic by inspection --
         # but the obligation is derived, and an exemption here would be a
@@ -3914,10 +3916,10 @@ const DEFAULT_ELEMENT_PARAM_PROBES = Dict{Symbol,Any}(
     # axisymmetric map. In :madx's rotation order a roll also turns the
     # nonzero pitch axes, so the complete placement makes tilt observable.
     :rf_cavity => (L=0.6, frequency=197.0e6, strength=0.003,
-                   phase=0.2, beta0=0.95, nst=2, x_offset=1.0e-3,
+                   phase=0.2, gamma0=3.2, nst=2, x_offset=1.0e-3,
                    misalign_convention=:madx),
     :crab_cavity => (L=0.6, frequency=197.0e6, strengthX=0.002,
-                     strengthY=-0.001, phase=0.2, beta0=0.95,
+                     strengthY=-0.001, phase=0.2, gamma0=3.2,
                      nst=2, x_offset=1.0e-3),
     # The SURVIVABLE corner probe (U4-1, 2026-08-16). The old probe killed the
     # particle, which was this contract's blind spot, not its cleverness: the
@@ -4312,12 +4314,11 @@ end
 # spelling, the voltage inputs withdrawn. Returns `nothing` for the ordinary
 # case.
 function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
-    # A speed bounded by c needs an inward perturbation: both generic
-    # candidates (+0.13, ×1.37) are superluminal at a 0.95 baseline. These
-    # distributed TIME=false maps store beta0 only (no independent gamma0).
-    if kind in (:rf_cavity, :crab_cavity) && key === :beta0
-        return [Dict{Symbol,Any}(:beta0 => 0.87 * Float64(get(probe, :beta0, 1.0)))]
-    end
+    # The PTC finite-length cavities stored `beta0` alone until the hygiene
+    # batch and needed an inward move here (both generic candidates, +0.13 and
+    # x1.37, are superluminal at a 0.95 baseline). They take `gamma0` now, the
+    # thin cavities' one reference input, whose generic moves (3.2 -> 3.33,
+    # 4.384) stay above 1: no coupled move is needed.
     # The thin strong beam's `angle` and `curvature` are 3-tuples whose third
     # component (the strong beam's own pz offset, resp. its slope along s) is
     # read by no kick and refused by name when non-zero (2026-10-18 audit,

@@ -1170,6 +1170,10 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         k in _ONE_REFERENCE_CAVITY_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
             _removed_cavity_key_message(k, :beta0, tbl[key], get(tbl, "gamma0", _UNGIVEN);
                                         source="the snapshot's $(kname) element"))
+        # The PTC finite-length cavities' removed `beta0` (hygiene batch; src/elements/ptc_finite_length.jl).
+        k in _PTC_ONE_REFERENCE_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
+            _removed_ptc_beta0_key_message(k, tbl[key], get(tbl, "gamma0", _UNGIVEN);
+                                           source="the snapshot's $(kname) element"))
         Symbol(key) in declared || _toml_refuse(_toml_at(ctx, key),
             "unknown key $(repr(key)) for the kind $(repr(String(kname))); its declared keys are " *
             join(sort!(map(string, collect(declared))), ", "))
@@ -1440,6 +1444,9 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                     kind(obj) in _ONE_REFERENCE_CAVITY_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         _removed_cavity_key_message(kind(obj), sym, ov[key];
                                                     source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
+                    kind(obj) in _PTC_ONE_REFERENCE_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
+                        _removed_ptc_beta0_key_message(kind(obj), ov[key];
+                                                       source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
                     sym in _toml_declared_keys(ometa) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         "unknown override key $(repr(key)) for the kind $(repr(kind(obj))); its declared keys are " *
                         join(sort!(map(string, collect(_toml_declared_keys(ometa)))), ", "))

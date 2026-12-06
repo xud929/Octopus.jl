@@ -89,7 +89,7 @@ Dual-number Jacobian through ForwardDiff. Core defines only this tag; the
 method that implements it is added by the OctopusForwardDiffExt extension
 (package mode: `using ForwardDiff` beside `using Octopus`) or by the
 script-mode include of the shared rules file at the bottom of
-`src/Octopus.jl` (ForwardDiff importable from the active project when
+`src/Octopus.jl` (ForwardDiff importable from the load path when
 `src/Octopus.jl` is `include`d). With neither route active the tag throws a
 directed error naming both; nothing falls back to another method silently.
 """
@@ -280,7 +280,7 @@ function _linearize(method::AbstractLinearizationMethod, f, point::NTuple{6,Floa
         "ForwardDiff is not active. Activate it by one of two routes: in package mode, " *
         "`using ForwardDiff` beside `using Octopus` loads the OctopusForwardDiffExt " *
         "extension; in script mode (include(\"src/Octopus.jl\")), ForwardDiff must be " *
-        "importable from the active project when the file is included. " :
+        "importable from the load path when the file is included. " :
         "no `_linearize` method is defined for it. "
     throw(ArgumentError(
         "linearization method $(nameof(typeof(method))) has no active implementation: " * hint *

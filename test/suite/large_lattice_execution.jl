@@ -49,8 +49,8 @@ _large_line_admission_bytes(rep,ops,policy,ctx) =
 function _large_line_allocation_cell()
     return (DriftSpec(L=.001),QuadrupoleSpec(L=.001,k1=.01),
         SextupoleSpec(L=.001,k2=.1),HKickerSpec(hkick=1e-8),
-        CorrectorSpec(L=.001,hkick=1e-8),RFCavitySpec(frequency=1e8,strength=0.),
-        CrabCavitySpec(frequency=1e8,strengthX=0.),MarkerSpec())
+        CorrectorSpec(L=.001,hkick=1e-8),RFCavitySpec(frequency=1e8,strength=0.,gamma0=1e8),
+        CrabCavitySpec(frequency=1e8,strengthX=0.,gamma0=1e8),MarkerSpec())
 end
 function _large_line_allocation_ops(n)
     runtimes = map(compile_runtime,_large_line_allocation_cell())

@@ -65,6 +65,11 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # once the fold tables exist; a no-op before that and for a kind
         # without folds. It runs BEFORE the spec is built, on the dictionary
         # the spec will hold.
+        # The misalignment convention, judged from its one table whether or
+        # not an alignment error is set (U31-6; hygiene batch, owner decision
+        # 18), before anything is folded or built.
+        haskey(params, :misalign_convention) &&
+            _check_misalign_convention(params[:misalign_convention], () -> "ElementSpec{$(repr(Kind))}")
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
         spec = new{Kind}(params)
@@ -212,6 +217,8 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # read (2026-08-05 audit, U11-4). The line-placement guard owns the
     # table and throws with the right remedy for both paths.
     _reject_folded_override(spec, name)
+    name === :misalign_convention &&
+        _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.misalign_convention = ...")
     p = getfield(spec, :params)
     if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS)
         meta = _element_meta_or_nothing(spec)
@@ -412,6 +419,41 @@ every registered kind's placement entries to the table.
 function _placement_param(key::Symbol; meaning::AbstractString)
     base = _PLACEMENT_PARAMS[key]
     return ParamMeta(base.required, base.unit, base.default, String(meaning), base.alternatives, base.type)
+end
+
+"""
+    _check_misalign_convention(value, source; alternatives) -> nothing
+
+The one rule for a `misalign_convention` value: a `Symbol` among the
+`alternatives` of `_PLACEMENT_PARAMS.misalign_convention` (the conventions
+`_misalignment_wrap` implements, `:bmad` and `:madx`), refused by name
+otherwise -- a misspelled Symbol (`:middle`), a String (`"madx"`), `nothing`
+-- WHETHER OR NOT an alignment error is set. Until the hygiene batch (owner
+decision 18; 2026-10-18 audit, U31-6) the only check sat after the wrap's
+early return, so an invalid convention was accepted at the spec, at compile
+and at the task while no offset was set, and refused only when the first
+offset arrived (and a String was converted to a Symbol there). Every route
+calls this: the flexible form `ElementSpec{kind}(params)` every constructor,
+the snapshot reader and a knob resolve funnel through; an assignment
+`spec.misalign_convention = v`; a placement override in place or through
+`with_overrides` and the snapshot's overrides (`LineEntry`); and the
+compile-time wrap, for a dictionary mutated past those doors (`set_param!`).
+`source` names the route in the message, a `String` or a function returning
+one (built only on a refusal: the compile and every knob-resolve rebuild pass
+here, so the accepted path builds no string). `alternatives` is a parameter so
+the suite can show the check failing on a shortened table.
+"""
+function _check_misalign_convention(value, source;
+                                    alternatives::Tuple=_PLACEMENT_PARAMS.misalign_convention.alternatives)
+    (value isa Symbol && value in alternatives) && return nothing
+    where = source isa AbstractString ? source : source()
+    throw(ArgumentError(
+        "$(where): misalign_convention = $(repr(value)) is not a misalignment convention; it must be the " *
+        "Symbol " * join(map(repr, alternatives), " or ") * " (the conventions the misalignment wrap " *
+        "implements). It is refused whether or not an alignment error is set: a convention no offset reads " *
+        "yet is the one the first offset would be measured in. Write " *
+        join(("misalign_convention = $(repr(a))" for a in alternatives), " or ") *
+        " (a Symbol, not a String), or leave it out for the default $(repr(first(alternatives)))."))
 end
 
 """
@@ -1986,6 +2028,9 @@ end
 # string for every message (the neighbour review's lead R1-12: two constants and
 # eight literals had spelled it by hand).
 const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2026-12-05)"
+# The same stamp for a spelling the hygiene batch removed (plan step 4, under
+# decision 6's rule and the owner's decisions of 2026-12-05).
+const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions of 2026-12-05)"
 
 # No deprecated spelling remains: since the API cleanup (owner decision 6,
 # 2026-12-05) a replaced spelling is removed in the batch that replaces it and

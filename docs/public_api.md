@@ -1215,8 +1215,11 @@ or friendly-constructor `Type` (`QuadrupoleSpec`), or a predicate
 a rule object); later pairs win on the same placement and key, and an
 override the source placement already carries is replaced. Every key
 passes the guards an in-place override passes: a folded named strength
-(`k1`: write `kn`), a line placement's structure or length, a key on an
-in-line hook placement, and a key the placement's kind does not declare
+(`k1`: write `kn`), a line placement's structure or length, an element
+placement's `name` (its provenance path, built from the element's own
+`name`: name the element, or place a spec of its own), an invalid
+`misalign_convention`, a key on an in-line hook placement, and a key the
+placement's kind does not declare
 (`L` on a marker, a misspelling: the snapshot's own table of a kind's keys)
 are refused by name with the remedy, as are a selector matching no
 placement (with the selector and the lattice's paths), a call with no pair

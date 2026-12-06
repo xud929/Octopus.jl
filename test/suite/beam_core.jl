@@ -810,6 +810,43 @@ end
     @test activations[] == 1
     @test length(valid.rep) == 8 && all(a -> all(isfinite, a), coordinate_arrays(valid))
 end
+@testset "Beam's explicit rng is a supported convenience: accepted, documented, ignores rng_id, no deprecated wording" begin
+    # The owner's decision of 2026-12-05 (docs/todo.md, "`Beam`'s explicit
+    # `rng`: a supported convenience or a deprecated path?"): supported. Two
+    # source comments called it "the documented deprecated path" while the
+    # docstring called it a convenience (API cleanup review, lead R1-7). The
+    # Beam keywords' option schema (`beam_initialization_option_schema`) covers
+    # the distribution selector and the bounded options only; the Gaussian and
+    # RNG keywords stay documented on `Beam` (hygiene batch report of unit B1).
+    N = 64
+    # (1) Accepted on the Gaussian form, silently, and the draw is that RNG's:
+    # the same seed gives the same beam, another seed another beam, and the
+    # counter path (no rng) a third.
+    a = @test_logs Beam(N, CPUThreadsBackend; rng=Random.MersenneTwister(5))
+    b = Beam(N, CPUThreadsBackend; rng=Random.MersenneTwister(5))
+    c = Beam(N, CPUThreadsBackend; rng=Random.MersenneTwister(6))
+    @test coordinate_arrays(a) == coordinate_arrays(b)
+    @test coordinate_arrays(a) != coordinate_arrays(c)
+    # (2) It ignores rng_id, loudly: the same beam, one warning, no stream claimed.
+    held = Octopus._rng_id_held_by(4_000_017, :beam)
+    d = @test_logs (:warn, r"rng_id is ignored") Beam(N, CPUThreadsBackend; rng=Random.MersenneTwister(5), rng_id=4_000_017)
+    @test coordinate_arrays(d) == coordinate_arrays(a)
+    @test Octopus._rng_id_held_by(4_000_017, :beam) == held
+    # (3) A non-RNG is refused by name, the Gaussian and the uniform forms.
+    @test_throws ArgumentError Beam(N, CPUThreadsBackend; rng=5)
+    @test_throws ArgumentError Beam(N, CPUThreadsBackend; distribution=:uniform,
+                                    lower=ntuple(_ -> 0.0, 6), upper=ntuple(_ -> 1.0, 6), rng=5)
+    # (4) Documented as supported, on Beam, without a cross-backend claim.
+    doc = string(Base.Docs.doc(Base.Docs.Binding(Octopus, :Beam)))
+    @test occursin("supported convenience", doc)
+    @test occursin("ignores `rng_id`", doc)
+    @test occursin("no cross-backend claim", doc)
+    # (5) No comment or docstring in the beam file calls it deprecated any more.
+    src = read(joinpath(pkgdir(Octopus), "src", "beam", "Beam.jl"), String)
+    @test !occursin("deprecated path", src)
+    @test !occursin(r"explicit-rng[^\n]*deprecated|explicit `rng`[^\n]*deprecated", src)
+    @test !occursin("Legacy Gaussian optics", src)
+end
 mutable struct _PhaseResetFailureObserver <: Octopus.AbstractBeamObserver
     failure_turn::Int
     fail_finalize::Bool

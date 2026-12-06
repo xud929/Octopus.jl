@@ -690,8 +690,14 @@ end
             @test !isempty(naming(r, "drift", "Damping6DMap", "does not declare it"))
             @test !isempty(naming(r, "drift", "empty description"))
             @test !isempty(naming(r, "drift", "no physics keywords"))
+            # The injected `:elegant` is refused by the constructor itself since
+            # the hygiene batch (U31-6: an invalid convention is refused at
+            # construction whether or not an offset is set, where the inactive
+            # path used to accept it and compile the default map), so that ONE
+            # pair is reported, by name, and left unchecked ...
+            @test !isempty(naming(r, "drift", "misalign_convention", "constructor refuses", "not a misalignment convention"))
             # ... and the real defaults the lie left alone still compare clean.
-            @test r.defaults_checked == r.default_pairs
+            @test r.defaults_checked == r.default_pairs - 1
         end
     end
     # The docstring's own discriminating example, `quadrupole.nst`, is absent

@@ -33,15 +33,19 @@ end
 
 @testset "Distributed RF and crab zero-length kicks have canonical signs" begin
     u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
-    f, beta0, phase, a = 197.0e6, 0.95, 0.21, 0.003
+    # The reference is gamma0 (hygiene batch); the kick's k is formed from
+    # the beta0 the compile derives, by the same expression.
+    f, gamma0, phase, a = 197.0e6, 3.2, 0.21, 0.003
+    beta0 = sqrt((gamma0 - 1) * (gamma0 + 1)) / gamma0
     k = 2pi*f/(CLIGHT*beta0)
     theta = k*u[5]+phase
     rf = compile_runtime(RFCavitySpec(frequency=f, strength=a,
-                                      beta0=beta0, phase=phase))
+                                      gamma0=gamma0, phase=phase))
+    @test rf.beta0 === beta0
     @test collect(rf(u...)) ≈ [u[1:5]..., u[6]+a*sin(theta)] atol=2.0e-18 rtol=0
     ax, ay = a, -0.4a
     crab = compile_runtime(CrabCavitySpec(frequency=f, strengthX=ax, strengthY=ay,
-                                         beta0=beta0, phase=phase))
+                                         gamma0=gamma0, phase=phase))
     @test collect(crab(u...)) ≈ [u[1], u[2]+ax*sin(theta), u[3],
         u[4]+ay*sin(theta), u[5], u[6]+k*(ax*u[1]+ay*u[3])*cos(theta)] atol=2.0e-18 rtol=0
     J = _ptc_element_complex_jacobian(crab, u)
@@ -49,14 +53,14 @@ end
     @test J[4,5] ≈ J[6,3] atol=2.0e-16 rtol=0
     @test J[2,5] ≈ k*ax*cos(theta) atol=2.0e-16 rtol=0
     # Frequency zero is a defined DC field; the kernel contains no 1/k.
-    dc = compile_runtime(CrabCavitySpec(frequency=0, strengthX=ax, phase=phase))
+    dc = compile_runtime(CrabCavitySpec(frequency=0, strengthX=ax, phase=phase, gamma0=gamma0))
     @test dc(u...)[2] ≈ u[2]+ax*sin(phase)
     @test dc(u...)[6] === u[6]
 end
 
 @testset "Distributed finite-length field maps retain geometry and are symplectic" begin
     u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
-    f, L, beta0 = 197.0e6, 1.2, 0.95
+    f, L, gamma0 = 197.0e6, 1.2, 3.2
     S = zeros(6,6)
     for j in (1,3,5)
         S[j,j+1] = 1
@@ -64,9 +68,9 @@ end
     end
     specs = (CorrectorSpec(L=L, hkick=0.03, vkick=-0.017, nst=3),
              RFCavitySpec(L=L, frequency=f, strength=0.003, phase=0.21,
-                           beta0=beta0, nst=3),
+                           gamma0=gamma0, nst=3),
              CrabCavitySpec(L=L, frequency=f, strengthX=0.003, strengthY=-0.001,
-                             phase=0.21, beta0=beta0, nst=3))
+                             phase=0.21, gamma0=gamma0, nst=3))
     for spec in specs, order in (2,4)
         op = compile_runtime(_ptc_element_with(spec; integrator_order=order))
         J = _ptc_element_complex_jacobian(op, u)
@@ -76,8 +80,8 @@ end
     drift = compile_runtime(DriftSpec(L=L))
     for nst in (1,8), order in (2,4), spec in (
             CorrectorSpec(L=L),
-            RFCavitySpec(L=L, frequency=f, strength=0),
-            CrabCavitySpec(L=L, frequency=f))
+            RFCavitySpec(L=L, frequency=f, strength=0, gamma0=gamma0),
+            CrabCavitySpec(L=L, frequency=f, gamma0=gamma0))
         op = compile_runtime(_ptc_element_with(spec; nst=nst, integrator_order=order))
         @test collect(op(u...)) ≈ collect(drift(u...)) atol=3.0e-16 rtol=0
     end
@@ -90,12 +94,12 @@ end
 @testset "Distributed element numerical controls reach tracking" begin
     u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
     for spec in (RFCavitySpec(L=1.2, frequency=197.0e6, strength=0.003,
-                              phase=0.21, beta0=0.95, nst=2),
+                              phase=0.21, gamma0=3.2, nst=2),
                  CrabCavitySpec(L=1.2, frequency=197.0e6, strengthX=0.003,
-                                strengthY=-0.001, phase=0.21, beta0=0.95, nst=2))
+                                strengthY=-0.001, phase=0.21, gamma0=3.2, nst=2))
         baseline = collect(compile_runtime(spec)(u...))
         for change in ((nst=8,), (integrator_order=4,), (cavity_totalpath=false,),
-                       (beta0=0.8,))
+                       (gamma0=1.7,))
             changed = collect(compile_runtime(_ptc_element_with(spec; change...))(u...))
             @test maximum(abs.(changed-baseline)) > 1.0e-10
         end
@@ -105,7 +109,7 @@ end
 @testset "Distributed RF roll controls respect the placement convention" begin
     u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
     spec = RFCavitySpec(L=0.6, frequency=197.0e6, strength=0.003,
-        beta0=0.95, phase=0.2, nst=2, x_offset=0.001, y_offset=-0.002,
+        gamma0=3.2, phase=0.2, nst=2, x_offset=0.001, y_offset=-0.002,
         z_offset=0.003, x_pitch=0.0008, y_pitch=-0.0006, tilt=0.031)
     baseline = collect(compile_runtime(spec)(u...))
     # The axisymmetric body commutes with its own roll in Bmad's placement
@@ -126,8 +130,8 @@ end
     u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
     for constructor in (CorrectorSpec, RFCavitySpec, CrabCavitySpec)
         params = constructor === CorrectorSpec ? (;L=0.6, hkick=0.002) :
-                 constructor === RFCavitySpec ? (;L=0.6, frequency=197.0e6, strength=0.003) :
-                 (;L=0.6, frequency=197.0e6, strengthX=0.003)
+                 constructor === RFCavitySpec ? (;L=0.6, frequency=197.0e6, strength=0.003, gamma0=3.2) :
+                 (;L=0.6, frequency=197.0e6, strengthX=0.003, gamma0=3.2)
         for bad in ((L=-1,), (L=Inf,), (nst=0,), (nst=true,), (nst=1.2,),
                     (integrator_order=3,), (integrator_order=true,))
             @test_throws ArgumentError compile_runtime(constructor(; merge(params,bad)...))
@@ -139,13 +143,111 @@ end
         @test Octopus._required_beam_eltype(op) === Float32
     end
     for constructor in (RFCavitySpec, CrabCavitySpec), bad in (
-            (frequency=-1,), (frequency=NaN,), (beta0=0,), (beta0=1.01,),
-            (phase=Inf,), (cavity_totalpath=1,))
-        params = constructor === RFCavitySpec ? (;frequency=197.0e6, strength=0.003) :
-                 (;frequency=197.0e6, strengthX=0.003)
+            (frequency=-1,), (frequency=NaN,), (gamma0=1,), (gamma0=0.5,), (gamma0=Inf,),
+            (gamma0=NaN,), (phase=Inf,), (cavity_totalpath=1,))
+        params = constructor === RFCavitySpec ? (;frequency=197.0e6, strength=0.003, gamma0=3.2) :
+                 (;frequency=197.0e6, strengthX=0.003, gamma0=3.2)
         @test_throws ArgumentError compile_runtime(constructor(; merge(params,bad)...))
     end
-    @test_throws ArgumentError compile_runtime(RFCavitySpec(frequency=197.0e6, strength=Inf))
-    @test_throws ArgumentError compile_runtime(CrabCavitySpec(frequency=197.0e6, strengthX=NaN))
+    @test_throws ArgumentError compile_runtime(RFCavitySpec(frequency=197.0e6, strength=Inf, gamma0=3.2))
+    @test_throws ArgumentError compile_runtime(CrabCavitySpec(frequency=197.0e6, strengthX=NaN, gamma0=3.2))
     @test_throws ArgumentError compile_runtime(CorrectorSpec(hkick=Inf))
+end
+
+@testset "The PTC finite-length cavities take gamma0 as their one reference input: beta0 refused by name on every route, derived at compile" begin
+    # The owner's decision of 2026-12-05 (docs/todo.md, "The PTC finite-length
+    # cavities take `beta0` alone"): owner decision 4's rule for the thin
+    # cavities applies here too. `gamma0` (or `reference = ReferenceParticle`)
+    # is the ONE reference input, `beta0` is derived at compile, `beta0` given
+    # alone -- or beside `gamma0`, or stored by any route -- is refused by name
+    # with the replacement written out, and a reference at rest or non-finite
+    # is refused as the thin cavities and `ReferenceParticle` refuse it.
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    removed(m) = occursin("`beta0`", m) && occursin(Octopus._REMOVED_IN_HYGIENE_BATCH, m) && occursin("gamma0 = ", m)
+    u = (0.002, 0.004, -0.003, 0.002, 0.004, 0.001)
+    rf(; kw...) = RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, kw...)
+    cc(; kw...) = CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, phase=0.2, nst=2, kw...)
+    for (ctor, build, k) in ((RFCavitySpec, rf, :rf_cavity), (CrabCavitySpec, cc, :crab_cavity))
+        # (1) The friendly constructors, untyped and typed: beta0 alone, beside
+        # gamma0, the old default 1, `nothing` (presence is read).
+        m = msg(() -> build(beta0=0.95))
+        @test removed(m) && occursin("beta0 = 0.95", m) && occursin("3.2025630761017", m)
+        @test removed(msg(() -> build(beta0=0.95, gamma0=3.2)))
+        @test occursin("plus `gamma0` spelling", msg(() -> build(beta0=0.95, gamma0=3.2)))
+        @test occursin("ultra-relativistic limit", msg(() -> build(beta0=1)))
+        @test removed(msg(() -> build(beta0=nothing)))
+        @test removed(msg(() -> ctor{Float32}(; L=0.6f0, frequency=197.0f6, beta0=0.95f0)))
+        # (2) The remedy written out builds, and its derived beta0 is the 0.95
+        # it replaces to rounding (relative 2.3e-16 measured; bound 1e-15).
+        g = parse(Float64, match(r"gamma0 = ([0-9.eE+-]+)", m).captures[1])
+        op = compile_runtime(build(gamma0=g))
+        @test isapprox(op.beta0, 0.95; rtol=1e-15)
+        # (3) No reference at all, and the degenerate references, by name,
+        # at construction (numbers) and at compile (a knob, a raw dictionary).
+        @test occursin("needs its reference", msg(() -> build()))
+        for bad in (1, 1.0, 0.5, 0.0, Inf, NaN, -3.0)
+            @test occursin("gamma0", msg(() -> build(gamma0=bad)))
+        end
+        @test occursin("must be a number", msg(() -> build(gamma0="3.2")))
+        @knob b1ptc.g = 3.2
+        try
+            live = build(gamma0=@knob_expr(b1ptc.g))
+            @test compile_runtime(live).k == compile_runtime(build(gamma0=3.2)).k
+            set_knob!("b1ptc.g", 1.0)
+            @test occursin("moving", msg(() -> compile_runtime(live)))
+            set_knob!("b1ptc.g", Inf)
+            @test occursin("moving", msg(() -> compile_runtime(live)))
+        finally
+            reset_knobs!()
+        end
+        # (4) `reference = ReferenceParticle(...)` is the energy spelling: its
+        # gamma0 is stored, and the cavity is the gamma0-built one bit for bit.
+        ref = ReferenceParticle(; charge=1, mc2=Octopus.PMASS_EV, E0=3.2 * Octopus.PMASS_EV)
+        byref = build(reference=ref)
+        @test getparam(byref, :gamma0) === Octopus.reference_gamma(ref)
+        @test collect(compile_runtime(byref)(u...)) == collect(compile_runtime(build(gamma0=Octopus.reference_gamma(ref)))(u...))
+        @test occursin("beside `reference`", msg(() -> build(reference=ref, gamma0=3.2)))
+        @test occursin("ReferenceParticle", msg(() -> build(reference=3.2)))
+        # (5) The flexible form, a spec assignment, a placement override in
+        # place and through the derived lattice: refused by name, nothing stored.
+        base = Dict{Symbol,Any}(Octopus.params(build(gamma0=3.2)))
+        @test removed(msg(() -> ElementSpec{k}(merge(base, Dict{Symbol,Any}(:beta0 => 0.95)))))
+        spec = build(gamma0=3.2)
+        @test removed(msg(() -> (spec.beta0 = 0.95)))
+        @test !Octopus.hasparam(spec, :beta0)
+        line = BeamLine("B1PTC", spec, DriftSpec(L=0.5))
+        @test removed(msg(() -> (line[1].beta0 = 0.95)))
+        @test isempty(getfield(line[1], :overrides))
+        @test removed(msg(() -> with_overrides(Lattice(line), ctor => (beta0=0.95,))))
+        # (6) The compile, for a dictionary mutated past every door.
+        raw = build(gamma0=3.2)
+        set_param!(raw, :beta0, 0.95)
+        @test removed(msg(() -> compile_runtime(raw)))
+        # (7) The snapshot: an element table and a placement override.
+        named = build(gamma0=3.2, name="CAV")
+        tline = BeamLine("B1PTCT", named)
+        tline[1].x_offset = 1e-3
+        text = machine_toml(Machine(Lattice(tline)))
+        @test occursin("gamma0 = 3.2", text) && !occursin("beta0", text)
+        @test parse_machine(text) isa Machine
+        etab = replace(text, "gamma0 = 3.2\n" => "gamma0 = 3.2\nbeta0 = 0.95\n"; count=1)
+        @test etab != text && removed(msg(() -> parse_machine(etab)))
+        otab = replace(text, "overrides = { x_offset = 0.001 }" => "overrides = { beta0 = 0.95, x_offset = 0.001 }")
+        @test otab != text && removed(msg(() -> parse_machine(otab)))
+        # (8) gamma0 reaches the map: k is 2*pi*f/(beta0*c) with the derived beta0.
+        op32 = compile_runtime(build(gamma0=3.2))
+        b = sqrt((3.2 - 1) * (3.2 + 1)) / 3.2
+        @test op32.beta0 === b && op32.k === 2 * Float64(pi) * 197.0e6 / (CLIGHT * b)
+        @test collect(op32(u...)) != collect(compile_runtime(build(gamma0=1.7))(u...))
+        # (9) The typed form compiles in T from a gamma0 stored in T.
+        t32 = ctor{Float32}(; L=0.6f0, frequency=197.0f6, gamma0=3.2f0,
+                            (k === :rf_cavity ? (strength=0.003f0,) : (strengthX=0.002f0,))...)
+        @test getparam(t32, :gamma0) === 3.2f0 && compile_runtime(t32).beta0 isa Float32
+    end
+    # (10) The schema says it: gamma0 required, beta0 undeclared on both kinds.
+    for ctor in (RFCavitySpec, CrabCavitySpec)
+        pm = Octopus.parameter_schema(ctor)
+        @test haskey(pm, :gamma0) && pm.gamma0.required && !haskey(pm, :beta0)
+        @test occursin("gamma0", Octopus.construction_help(ctor)) && !occursin("beta0=1", Octopus.construction_help(ctor))
+    end
 end

@@ -61,6 +61,16 @@ struct LineEntry
     # 2026-12-05 on `:thin_strong_beam`) is refused by name at this one door.
     function LineEntry(spec, path, tags, overrides)
         _refuse_stored_kernel(spec, "a line placement")
+        # A placement's convention override, by the one rule (U31-6): the
+        # derived lattice and the snapshot's overrides build here.
+        haskey(overrides, :misalign_convention) && _check_misalign_convention(
+            overrides[:misalign_convention], () -> "a placement override on $(_render_entry_path(path))")
+        # A `name` override on any placement, by the in-place route's guards
+        # (the derived lattice, the snapshot's overrides and a hand-built
+        # entry build here; hygiene batch, owner decision 18).
+        haskey(overrides, :name) && (_reject_line_placement_override(spec, :name);
+                                     _reject_element_placement_name(spec, :name, _render_entry_path(path),
+                                                                    overrides[:name]))
         return new(spec, path, tags, overrides)
     end
 end
@@ -87,7 +97,10 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
     _reject_hook_placement_override(getfield(entry, :spec), name)
     _reject_folded_override(getfield(entry, :spec), name)
     _reject_line_placement_override(getfield(entry, :spec), name)
+    _reject_element_placement_name(getfield(entry, :spec), name, entry_path(entry), value)
     _reject_undeclared_override(getfield(entry, :spec), name)
+    name === :misalign_convention &&
+        _check_misalign_convention(value, () -> "a placement override on $(entry_path(entry))")
     getfield(entry, :overrides)[name] = value
     _SPEC_EPOCH[] += 1
     # An `rng_id` override is a stream claim under the spec's class (R8b, 2026-11-26).
@@ -125,6 +138,45 @@ function _reject_line_placement_override(spec, name::Symbol)
     return nothing
 end
 
+"""
+An ELEMENT placement refuses a `name` override too (the hygiene batch, owner
+decision 18; fix batch 3 left it open, unit K's report, section 7). A
+placement's name is its provenance path, built from the spec's `name` when the
+line was built and read by every selector, `find_entries`, `placement_table`,
+the snapshot's paths and the artifacts; the override was stored, left the path
+as it was (no selector found the new name) and reached only the labels read
+from the MERGED spec -- the loss record's aperture names, a strong beam's
+messages -- so one occurrence carried two names (measured: `line[2].name =
+"AP_RENAMED"` on an aperture placement kept the path `NM/APERTURE` and
+labelled the loss record `AP_RENAMED`). Refused where it is written, with the
+two constructions that give the occurrence one name; the in-place route, the
+derived lattice and the snapshot's overrides all reach this guard (the last
+two through the `LineEntry` constructor).
+"""
+function _reject_element_placement_name(spec, name::Symbol, path::AbstractString, value=nothing)
+    (name === :name && spec isa ElementSpec && !(spec isa ElementSpec{:line})) || return nothing
+    k = kind(spec)
+    new = value isa AbstractString ? value : "NEW"
+    throw(ArgumentError(
+        "`name` cannot be overridden on the placement $(path) of a $(repr(k)) element (name = " *
+        "$(repr(value)) was given): a placement's " *
+        "name is its provenance path, fixed from the element's `name` when the line was built and read " *
+        "by every selector, find_entries, placement_table, the snapshot and the artifacts, while an " *
+        "override reached only the labels read from the merged spec (the loss record's aperture names), " *
+        "so the occurrence would carry two names. Name the element where it is built and place that " *
+        "(e.g. $(_friendly_name_hint(k))(...; name = $(repr(new)))), or, for one occurrence of a shared " *
+        "element, place a spec of its own: ElementSpec{$(repr(k))}(merge(params(spec), " *
+        "Dict{Symbol,Any}(:name => $(repr(new)))))."))
+end
+
+# The friendly constructor's name for a kind, for a remedy's text (the flexible
+# form when none is registered).
+function _friendly_name_hint(k::Symbol)
+    meta = get(ELEMENT_META_BY_KIND, k, nothing)
+    ctor = meta === nothing ? nothing : meta.friendly_constructor
+    return ctor === nothing ? "ElementSpec{$(repr(k))}" : string(nameof(ctor))
+end
+
 _line_placement_length_message(spec) =
     "a beam line's arc length is computed from its entries and cannot be " *
     "overridden on the placement either: `L` was set on this placement of " *
@@ -154,6 +206,8 @@ function _reject_folded_override(spec, name::Symbol)
     # all three routes that run this guard (`spec.beta0 = v`, a placement
     # override, `with_overrides`; src/elements/rf_cavity.jl).
     _refuse_removed_cavity_key(spec, name)
+    # The PTC finite-length cavities' removed `beta0` (hygiene batch).
+    _refuse_ptc_beta0_key(spec, name)
     k = kind(spec)
     if k === :sbend && (name === :angle)
         throw(ArgumentError(
@@ -279,8 +333,8 @@ _has_knob_parameters(line::ElementSpec{:line}) =
     _has_knob_parameters(line_entries(line))
 
 """Rendered provenance, e.g. `ARC1/CQS[3]/QF[1]`."""
-entry_path(entry::LineEntry) =
-    join((o == 1 ? n : "$(n)[$(o)]" for (n, o) in getfield(entry, :path)), "/")
+entry_path(entry::LineEntry) = _render_entry_path(getfield(entry, :path))
+_render_entry_path(path) = join((o == 1 ? n : "$(n)[$(o)]" for (n, o) in path), "/")
 entry_tags(entry::LineEntry) = getfield(entry, :tags)
 
 Base.show(io::IO, entry::LineEntry) =

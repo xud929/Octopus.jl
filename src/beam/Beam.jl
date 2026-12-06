@@ -121,8 +121,12 @@ only with a reseeding decision.
 `rng` is REQUIRED, not defaulted (2026-08-07 neighbour audit, N8): the only
 caller guards on `resolved_rng !== nothing`, and a silent fallback to the
 global CUDA/Julia RNG would put a future caller outside the counter-RNG
-guarantee without anyone choosing that. The explicit-rng escape hatch itself
-is the documented deprecated path.
+guarantee without anyone choosing that. The explicit `rng` itself is a
+SUPPORTED convenience (the owner's decision of 2026-12-05, which settled two
+comments that contradicted the docstring here and in `Beam`'s Gaussian
+draw): it ignores `rng_id`, draws where the RNG lives and makes no
+cross-backend claim; the counter RNG is the default and the reproducible
+path.
 
 (The explanation was comment lines between the docstring and the `function`
 line, which detaches the docstring on Julia 1.12 silently; 2026-08-05_b audit,
@@ -1013,9 +1017,12 @@ seed (`set_global_rng!(seed = ...)`; the per-beam keyword `seed` was removed
 in the API cleanup and is refused by name). The counter path draws, standardizes and normalizes on the host for
 either backend and uploads once, so a CUDA beam is the CPU beam of the same
 seed and `rng_id` bit for bit before the initial maps (2026-10-18 audit,
-F-189). Passing an explicit `rng` uses that RNG as a convenience override and
-ignores `rng_id`; that path draws where the RNG lives and makes no
-cross-backend claim.
+F-189). Passing an explicit `rng` (any `AbstractRNG`; anything else is refused
+by name before the policy is activated) is a supported convenience (the owner's
+decision of 2026-12-05): the draw uses that RNG and ignores `rng_id` (a nonzero
+one warns and claims no stream), it draws where the RNG lives (a device RNG on
+the device, a host RNG on the host) and it makes no cross-backend claim; the
+counter RNG above is the reproducible path.
 
 # Compatibility
 
@@ -1230,8 +1237,9 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
 	# and stream bit for bit (2026-10-18 audit F-189/U27-5; the device fuses the
 	# normalization's `px - alpha*x` into one rounding, measured 2026-10-21, so
-	# it cannot run there and agree). The explicit-rng path (deprecated) draws
-	# where its RNG lives and makes no such claim.
+	# it cannot run there and agree). The explicit `rng`, a supported
+	# convenience (the owner's decision of 2026-12-05), draws where its RNG
+	# lives and makes no such claim.
 	draw_backend = rng === nothing ? CPUThreadsBackend : BTAG
 	rep = _standard_gaussian_rep(draw_backend, RT, Int(N);
 		cutoff=cutoff, rng=rng, rng_id=rng_id)
@@ -1257,8 +1265,10 @@ end
 
 Metadata for the distribution selector and bounded initialization options of
 [`Beam`](@ref). The `distribution` default describes the count-taking form
-(`:gaussian`); the no-count form defaults to `:grid`. Legacy Gaussian optics
-and RNG options remain documented on `Beam` and are not enumerated here.
+(`:gaussian`); the no-count form defaults to `:grid`. The Gaussian optics
+keywords and the RNG keywords (`rng_id`, `cutoff`, and the explicit `rng`, a
+supported convenience since the owner's decision of 2026-12-05) are
+documented on `Beam` and are not enumerated here.
 Each option reaches the successful `:beam_initialization` execution receipt.
 `grid_size` and `grid_step` in that receipt describe resolved counts and
 realized spacing; `requested_grid_size` and `requested_grid_step` retain the

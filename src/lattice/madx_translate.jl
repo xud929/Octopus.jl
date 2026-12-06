@@ -422,7 +422,9 @@ function _madx_native_element!(c::_MADXConversion,name::String)
                 _madx_error(d.location,"active cavity $(name) needs FREQ or HARMON")
             args[:frequency]=_madx_native_call(:*,freq,1e6)
             args[:phase]=_madx_native_call(:*,a("lag"),-2pi)
-            args[:beta0]=c.reference.beta0
+            # The cavity's ONE reference input is gamma0 (hygiene batch, the
+            # owner's decision of 2026-12-05); beta0 is derived at compile.
+            args[:gamma0]=c.reference.gamma0
             # Default PTC NOCHARGE uses the positive rigidity normalization,
             # even for electron/antiproton BEAM; no extra beam charge factor.
             amplitude = _madx_native_call(:*,a("volt"),-1e6/c.reference.p0c)

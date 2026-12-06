@@ -203,6 +203,9 @@ function _fold_flexible_params!(kind::Symbol, params::Dict{Symbol,Any})
     # src/elements/rf_cavity.jl): this is the flexible form's, the snapshot
     # reader's and the class form's one door.
     kind in _ONE_REFERENCE_CAVITY_KINDS && _refuse_removed_cavity_params(kind, params)
+    # The PTC finite-length cavities' removed `beta0`, the same rule (the
+    # owner's decision of 2026-12-05; src/elements/ptc_finite_length.jl).
+    kind in _PTC_ONE_REFERENCE_KINDS && _refuse_ptc_beta0_params(kind, params)
     named = get(_FOLDED_NAMED_STRENGTHS, kind, nothing)
     if named !== nothing && any(((n, s, _),) -> haskey(params, n) || haskey(params, s), named)
         nkey, skey = get(_FOLDED_TUPLE_KEYS, kind, (:kn, :ks))

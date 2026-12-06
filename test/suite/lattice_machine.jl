@@ -4606,6 +4606,68 @@ end
     @test [entry_path(e) for e in head] == ["ARC/QUADRUPOLE", "ARC/DRIFT"]
     @test line_entries(head) isa Vector{Octopus.LineEntry}
 end
+@testset "A name override on an element placement is refused by name on every route; the name belongs to the spec the path was built from" begin
+    # Fix batch 3 left it open (unit K's section 7) and owner decision 18 sent it
+    # to the hygiene batch. Measured on the unfixed tree
+    # (/tmp/claude-octopus-plan4/B1/probes/probe_name_red.log): `line[2].name =
+    # "AP_RENAMED"` on an aperture placement was stored; the provenance path
+    # stayed `NM/APERTURE`, a selector by the new name matched nothing, the
+    # snapshot wrote it, and the loss record -- which reads the MERGED spec --
+    # labelled the aperture AP_RENAMED: one occurrence carrying two names. A
+    # line placement's `name` was refused at assignment already (F-138); an
+    # element placement's is refused now on every route, the snapshot's
+    # overrides and a hand-built `LineEntry` included (and a line placement's
+    # through those two routes, which the assignment guard did not reach).
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    named(m) = occursin("`name`", m) && occursin("provenance path", m)
+    ap = ApertureSpec(x_limit=5e-4, y_limit=1.0)
+    line = BeamLine("NMO", DriftSpec(L=0.5), ap, DriftSpec(L=0.5))
+    # (1) In place: refused before anything is stored or the epoch moves.
+    epoch = Octopus._spec_epoch()
+    m = msg(() -> (line[2].name = "AP_RENAMED"))
+    @test named(m) && occursin("NMO/APERTURE", m) && occursin("AP_RENAMED", m)
+    @test isempty(getfield(line[2], :overrides)) && Octopus._spec_epoch() == epoch
+    # (2) The derived lattice, by type and by path.
+    lat = Lattice(line)
+    @test named(msg(() -> with_overrides(lat, ApertureSpec => (name="AP_W",))))
+    @test named(msg(() -> with_overrides(lat, sel"NMO/APERTURE" => (name="AP_W",))))
+    # (3) A hand-built placement and the keyword form that copies placements.
+    @test named(msg(() -> Octopus.LineEntry(ap, [("NMO", 1), ("APERTURE", 1)], Set{Symbol}(),
+                                            Dict{Symbol,Any}(:name => "AP_H"))))
+    # (4) The snapshot's placement overrides, for an element and for a line placement.
+    good = BeamLine("NMS", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7))
+    good[1].x_offset = 1e-3
+    text = machine_toml(Machine(Lattice(good)))
+    @test occursin("overrides = { x_offset = 0.001 }", text)
+    bad = replace(text, "overrides = { x_offset = 0.001 }" => "overrides = { name = \"QX\", x_offset = 0.001 }")
+    @test bad != text && named(msg(() -> parse_machine(bad)))
+    inner = BeamLine("NMI", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7); y_offset=0.0)
+    outer = BeamLine("NMOUT", inner, DriftSpec(; name="D", L=1.0); expand=false)
+    outer[1].x_offset = 1e-4
+    ltext = machine_toml(Machine(Lattice(outer)))
+    @test occursin("overrides = { x_offset = 0.0001 }", ltext)
+    lbad = replace(ltext, "overrides = { x_offset = 0.0001 }" => "overrides = { name = \"NMX\", x_offset = 0.0001 }")
+    @test lbad != ltext && occursin("structure of line", msg(() -> parse_machine(lbad)))
+    # (5) The two remedies the message writes out build, and the name then is
+    # ONE name: the path, a selector and the loss record agree.
+    named_ap = ApertureSpec(x_limit=5e-4, y_limit=1.0, name="AP_RENAMED")
+    own = ElementSpec{:aperture}(merge(Octopus.params(ap), Dict{Symbol,Any}(:name => "AP_OWN")))
+    for (spec, label) in ((named_ap, "AP_RENAMED"), (own, "AP_OWN"))
+        l = BeamLine("NMR", DriftSpec(L=0.5), spec, DriftSpec(L=0.5))
+        @test entry_path(l[2]) == "NMR/$(label)"
+        @test find_entries(l, "NMR/$(label)") == [2]
+        task = TrackingTask(l)
+        execute!(task, Phase6DRep([1e-3, 1e-4], zeros(2), zeros(2), zeros(2), zeros(2), zeros(2)); turns=1)
+        @test loss_record(task).names == [label]
+    end
+    # (6) Every other override on an element placement keeps working, the
+    # spec's own `name` assignment too (it renames the definition).
+    line[2].x_offset = 1e-4
+    @test getparam(line[2], :x_offset) == 1e-4
+    q = QuadrupoleSpec(L=0.4, k1=1.7, name="QF")
+    q.name = "QG"
+    @test getparam(q, :name) == "QG"
+end
 @testset "knob_report sees a line's own knob parameters and a placement's knob override (fix batch 3, F-130)" begin
     # A girder whose own x_offset is a knob expression, or whose placement
     # carries a knob override, compiles knob-dependent (`_has_knob_parameters`
@@ -6280,4 +6342,83 @@ end
     finally
         reset_knobs!()
     end
+end
+@testset "Every script-mode weak-dependency import goes through the one gate" begin
+    # The two script-mode twins of the package extensions (the Symbolics
+    # adapter, src/knobs/symbolic.jl, and the ForwardDiff rules,
+    # src/Octopus.jl) decide whether an optional package is active. Fix batch 3
+    # (F-184) gave the Symbolics twin `_script_mode_weakdep_gate`, which closes
+    # quietly only on the import's own not-available verdict and warns on a
+    # package that is importable but fails to load; the ForwardDiff twin kept
+    # the bare `try ... catch false end` that turns every load failure into
+    # "not installed" (fix batch 3 units L and M, integrator notes; hygiene
+    # batch, owner decision 18). The derived set is every `import` of a
+    # `[weakdeps]` package the parser finds in `src/` (an independent
+    # enumeration: Project.toml's table, not a list of gates), and each must
+    # sit in the attempt of a `_script_mode_weakdep_gate(:<that package>, ...)`.
+    project = Octopus.TOML.parsefile(joinpath(pkgdir(Octopus), "Project.toml"))
+    weakdeps = Set(Symbol.(keys(get(project, "weakdeps", Dict{String,Any}()))))
+    @test :ForwardDiff in weakdeps && :Symbolics in weakdeps
+    # Every `import P` of a weak dependency in `ex`, with whether it is inside
+    # the attempt of a gate call naming P.
+    function weak_imports(ex, gated_for=Symbol[], out=Tuple{Symbol,Bool}[])
+        if ex isa Expr
+            if ex.head === :import || ex.head === :using
+                for a in ex.args
+                    path = a isa Expr && a.head === :(:) ? a.args[1] : a
+                    if path isa Expr && path.head === :. && !isempty(path.args) &&
+                       path.args[1] isa Symbol && path.args[1] in weakdeps
+                        push!(out, (path.args[1], path.args[1] in gated_for))
+                    end
+                end
+                return out
+            end
+            inner = gated_for
+            if ex.head === :call && !isempty(ex.args) && ex.args[1] === :_script_mode_weakdep_gate &&
+               length(ex.args) >= 3 && ex.args[2] isa QuoteNode && ex.args[2].value isa Symbol
+                inner = vcat(gated_for, ex.args[2].value)
+            end
+            for a in ex.args
+                weak_imports(a, inner, out)
+            end
+        end
+        return out
+    end
+    # The module's own code: the include tree from src/Octopus.jl, read
+    # through the parser (a standalone child script under src/contracts/ that
+    # runs `using MPI` in its own process is not the module, and is not walked).
+    function included_files(path, out=String[])
+        path in out && return out
+        push!(out, path)
+        walk(ex) = ex isa Expr && (ex.head === :call && length(ex.args) == 2 && ex.args[1] === :include &&
+                                   ex.args[2] isa String ?
+                                   included_files(normpath(joinpath(dirname(path), ex.args[2])), out) :
+                                   foreach(walk, ex.args))
+        walk(Meta.parseall(read(path, String); filename=path))
+        return out
+    end
+    files = included_files(joinpath(pkgdir(Octopus), "src", "Octopus.jl"))
+    @test length(files) > 50 && any(endswith(joinpath("knobs", "symbolic.jl")), files)
+    found = Tuple{String,Symbol,Bool}[]
+    for path in files
+        for (pkg, gated) in weak_imports(Meta.parseall(read(path, String); filename=path))
+            push!(found, (relpath(path, pkgdir(Octopus)), pkg, gated))
+        end
+    end
+    # Both twins are found (the walker is not vacuous), and every import is gated.
+    @test Set(p for (_, p, _) in found) == Set((:ForwardDiff, :Symbolics))
+    ungated = [(file, pkg) for (file, pkg, gated) in found if !gated]
+    @test isempty(ungated)
+    isempty(ungated) || @info "ungated script-mode weak-dependency imports" ungated
+    # The walker can fail: the pre-fix spelling, a gate naming another package,
+    # and a gated import are told apart.
+    @test weak_imports(Meta.parse("const _HAS_FORWARDDIFF_SCRIPT_MODE = try @eval import ForwardDiff; true catch; false end")) ==
+          [(:ForwardDiff, false)]
+    @test weak_imports(Meta.parse("_script_mode_weakdep_gate(:Symbolics, () -> @eval import ForwardDiff)")) ==
+          [(:ForwardDiff, false)]
+    @test weak_imports(Meta.parse("_script_mode_weakdep_gate(:ForwardDiff, () -> @eval import ForwardDiff)")) ==
+          [(:ForwardDiff, true)]
+    # Both gates are Bool constants of the module.
+    @test Octopus._HAS_FORWARDDIFF_SCRIPT_MODE isa Bool
+    @test Octopus._HAS_SYMBOLICS_SCRIPT_MODE isa Bool
 end
