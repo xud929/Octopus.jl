@@ -180,7 +180,9 @@ if _HAS_CUDA
             _validate_pic_solver(solver)
             _require_cuda_pic_options(solver)
             _warn_inactive_pic_launch_config(solver)
-            if Symbol(solver.batch_mode) == :wavefront
+            # The route is `_cuda_pic_route`'s (gaussian_pic.jl), the one source
+            # the suite's CUDA route testsets enumerate (plan step 4, U37-10).
+            if _cuda_pic_route(solver).batch_mode === :wavefront
                 return _cuda_pic_collide_wavefront!(solver, beam1, beam2, workspace, green_cache, ctx)
             end
             timing = _cuda_pic_timing_stats()
@@ -196,8 +198,9 @@ if _HAS_CUDA
             LT = Float64
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             detailed_timing = _cuda_pic_detailed_timing_enabled()
-            use_async = _cuda_pic_async_enabled(solver) && !detailed_timing
-            use_batch_fft = use_async && _cuda_pic_batch_fft_enabled(solver)
+            route = _cuda_pic_route(solver; detailed_timing=detailed_timing)
+            use_async = route.cuda_async
+            use_batch_fft = route.cuda_batch_fft
             _record_execution!(:cuda_pic_algorithm, CUDABackend, (
                 batch_mode=:sequential,
                 cuda_async=use_async,
@@ -213,9 +216,10 @@ if _HAS_CUDA
             # `requested` is the field; the algorithm receipt keeps the rest of
             # the device configuration.
             _record_execution!(:pic_pair_schedule, CUDABackend,
-                               (batch_mode=:sequential, requested=Symbol(solver.batch_mode),
-                                pairs=length(slices1.center) * length(slices2.center),
-                                batches=0, widest_batch=0))
+                               _pic_pair_schedule_receipt(;
+                                   batch_mode=:sequential, requested=Symbol(solver.batch_mode),
+                                   pairs=length(slices1.center) * length(slices2.center),
+                                   batches=0, widest_batch=0, _cuda_pic_schedule_host()...))
             reclaim_policy = _cuda_pic_reclaim_policy()
             node_mode = _pic_node_grid_mode(solver)
             node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
@@ -344,9 +348,10 @@ if _HAS_CUDA
             LT = Float64
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             detailed_timing = _cuda_pic_detailed_timing_enabled()
-            use_async = _cuda_pic_async_enabled(solver) && !detailed_timing
-            use_batch_fft = use_async && _cuda_pic_batch_fft_enabled(solver)
-            use_wavefront_fft = use_batch_fft && _cuda_pic_wavefront_fft_enabled(solver)
+            route = _cuda_pic_route(solver; detailed_timing=detailed_timing)
+            use_async = route.cuda_async
+            use_batch_fft = route.cuda_batch_fft
+            use_wavefront_fft = route.cuda_wavefront_fft
             reclaim_policy = _cuda_pic_reclaim_policy()
             node_mode = _pic_node_grid_mode(solver)
             node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
@@ -362,8 +367,7 @@ if _HAS_CUDA
             pair_count = 0
             batch_count = 0
             max_batch_size = 0
-            use_indexed_wavefront = _cuda_pic_indexed_wavefront_enabled(solver) &&
-                use_wavefront_fft
+            use_indexed_wavefront = route.cuda_indexed_wavefront
             if node_mode && !use_indexed_wavefront
                 # The non-indexed wavefront sub-routes assume one mesh per
                 # slice pair and never read the node caches, so running them
@@ -391,10 +395,12 @@ if _HAS_CUDA
             # The schedule receipt both backends emit (2026-09-04); see the
             # sequential route above.
             _record_execution!(:pic_pair_schedule, CUDABackend,
-                               (batch_mode=:wavefront, requested=Symbol(solver.batch_mode),
-                                pairs=sum(length, batches; init=0),
-                                batches=length(batches),
-                                widest_batch=maximum(length, batches; init=0)))
+                               _pic_pair_schedule_receipt(;
+                                   batch_mode=:wavefront, requested=Symbol(solver.batch_mode),
+                                   pairs=sum(length, batches; init=0),
+                                   batches=length(batches),
+                                   widest_batch=maximum(length, batches; init=0),
+                                   _cuda_pic_schedule_host()...))
             if use_wavefront_fft
                 _cuda_pic_reserve_wavefront_workspaces!(
                     workspace, solver, eltype(beam1.rep.x), batches;
@@ -622,15 +628,7 @@ if _HAS_CUDA
 
         _cuda_pic_detailed_timing_enabled() = _strong_strong_diagnostics().pic_timing_detail
 
-        _cuda_pic_async_enabled(solver::PICPoissonSolver) = solver.cuda_async
-
-        _cuda_pic_batch_fft_enabled(solver::PICPoissonSolver) = solver.cuda_batch_fft
-
-        _cuda_pic_wavefront_fft_enabled(solver::PICPoissonSolver) = solver.cuda_wavefront_fft
-
         _cuda_pic_wavefront_green_fft_enabled() = true
-
-        _cuda_pic_async_luminosity_enabled() = false
 
         _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) =
             Symbol(solver.green_cache) == :slice_pair
@@ -649,9 +647,6 @@ if _HAS_CUDA
         # no purchase on them; they are gone rather than kept honest by nothing.
 
         const _CUDA_PIC_BOUNDS_PARTIAL_BLOCKS = 64
-
-        _cuda_pic_indexed_wavefront_enabled(solver::PICPoissonSolver) =
-            solver.cuda_indexed_wavefront
 
         # One record per slice pair, keyed like the CPU reference's
         # (turn, i, j): `StrongStrongPICBackendConsistencyContract` compares
@@ -1176,21 +1171,15 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             _cuda_nvtx_pop(CUDABackend, prepare_range)
 
-            luminosity = zero(T)
-            luminosity_task = nothing
-            if compute_luminosity && _cuda_pic_async_luminosity_enabled()
-                luminosity_stream = workspace.luminosity_stream
-                luminosity_task = @async CUDA.stream!(luminosity_stream) do
-                    lum_range = _cuda_nvtx_push(CUDABackend, "pic wavefront luminosity")
-                    try
-                        _cuda_pic_wavefront_luminosity(solver, valid, klum, workspace, timing)
-                    finally
-                        _cuda_nvtx_pop(CUDABackend, lum_range)
-                    end
-                end
-            elseif compute_luminosity
-                luminosity = _cuda_pic_wavefront_luminosity(solver, valid, klum, workspace, timing)
-            end
+            # The luminosity of this route is computed synchronously, before the field
+            # solve and the kicks, so it reads the pre-collision coordinates. An `@async` variant on the
+            # luminosity stream sat behind a constant-false switch
+            # (`_cuda_pic_async_luminosity_enabled`) until plan step 4, which measured
+            # it (owner decision 18): luminosity equal within the run-to-run floor, per
+            # turn +1.4 % (Gaussian-PIC indexed wavefront), -12.4 % (Gaussian-PIC
+            # wavefront), -2.6 % (this route) at 500k particles, 15 slices; removed.
+            luminosity = compute_luminosity ?
+                _cuda_pic_wavefront_luminosity(solver, valid, klum, workspace, timing) : zero(T)
 
             use_slice_pair_green = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
             use_fused_green = green_cache === nothing && !use_slice_pair_green && _cuda_pic_wavefront_green_fft_enabled()
@@ -1220,15 +1209,6 @@ if _HAS_CUDA
             )
             _cuda_pic_add_time!(timing, :fields, t_fields)
             _cuda_nvtx_pop(CUDABackend, field_range)
-
-            # Data dependency, not just a completion wait: the kicks below rewrite the
-            # slice coordinates in place and the luminosity must see the pre-collision
-            # ones. Consuming it here still overlaps the field solve, which is the cost.
-            if compute_luminosity && luminosity_task !== nothing
-                luminosity = fetch(luminosity_task)
-                CUDA.synchronize(workspace.luminosity_stream)
-                luminosity_task = nothing
-            end
 
             kick_range = _cuda_nvtx_push(CUDABackend, "pic wavefront kicks")
             t_kick = time_ns()
@@ -2036,7 +2016,7 @@ if _HAS_CUDA
             T = eltype(field.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(field.x), threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             _cuda_launch_capped!(_cuda_pic_kick_node_kernel!, (threads=threads, blocks=blocks), stream,
@@ -2284,7 +2264,7 @@ if _HAS_CUDA
             T = eltype(field.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(field.x), threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             _cuda_launch_capped!(_cuda_pic_kick_quadratic_kernel!, (threads=threads, blocks=blocks), stream,
@@ -2306,7 +2286,7 @@ if _HAS_CUDA
             T = eltype(field.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(field.x), threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             if solver.longitudinal_kick
@@ -2418,7 +2398,7 @@ if _HAS_CUDA
             T = eltype(rep.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(idx), threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             _cuda_launch_capped!(_cuda_pic_kick_node_indexed_kernel!, (threads=threads, blocks=blocks), stream,
@@ -2465,7 +2445,7 @@ if _HAS_CUDA
             threads = _cuda_pic_threads(:kick)
             n = max(length(idx1), length(idx2))
             blocks = cld(n, threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi1, zbias1 = _slice_interpolation_parameters(T(param_field1.lb), T(param_field1.rb))
             hzi2, zbias2 = _slice_interpolation_parameters(T(param_field2.lb), T(param_field2.rb))
@@ -2659,7 +2639,7 @@ if _HAS_CUDA
             hy = T(source_grid.height) / T(ny - 1)
             charge = charge === nothing ? CUDA.zeros(T, 2nx, 2ny) : charge
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             blocks = cld(length(source.x), deposit_threads)
             stream = CUDA.stream()
@@ -2694,7 +2674,7 @@ if _HAS_CUDA
             T = eltype(source12.x)
             charge = workspace.batch_charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             t_deposit = time_ns()
@@ -2919,7 +2899,7 @@ if _HAS_CUDA
             T = eltype(rep1.x)
             charge = wf.charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             hx_host = Vector{T}(undef, nplanes)
@@ -2995,7 +2975,7 @@ if _HAS_CUDA
             T = eltype(valid[1].slice1.coords.x)
             charge = wf.charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             hx_host = Vector{T}(undef, nplanes)
@@ -3113,7 +3093,7 @@ if _HAS_CUDA
             T = eltype(rep1.x)
             charge = wf.charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             hx_host = Vector{T}(undef, nplanes)
@@ -3403,7 +3383,7 @@ if _HAS_CUDA
             T = eltype(valid[1].slice1.coords.x)
             charge = wf.charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             hx_host = Vector{T}(undef, nplanes)
@@ -3465,7 +3445,7 @@ if _HAS_CUDA
             T = eltype(rep1.x)
             charge = wf.charges
             fill!(charge, zero(T))
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             stream = CUDA.stream()
             hx_host = Vector{T}(undef, nplanes)
@@ -3759,7 +3739,7 @@ if _HAS_CUDA
             T = eltype(rep.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(idx), threads)
-            method_code = Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(solver.deposit_method)
             nx, ny = solver.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             _cuda_launch_capped!(_cuda_pic_kick_quadratic_indexed_kernel!, (threads=threads, blocks=blocks), stream,
@@ -3847,7 +3827,7 @@ if _HAS_CUDA
             scale_host = Vector{T}(undef, npairs)
             threads = _cuda_pic_threads(:luminosity)
             stream = CUDA.stream()
-            method_code = _pic_luminosity_deposit_method(solver) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(_pic_luminosity_deposit_method(solver))
             t_luminosity = time_ns()
             for n in 1:npairs
                 item = valid[n]
@@ -3947,7 +3927,7 @@ if _HAS_CUDA
             fill!(q2, zero(T))
             threads = _cuda_pic_threads(:luminosity)
             stream = CUDA.stream()
-            method_code = _pic_luminosity_deposit_method(solver) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(_pic_luminosity_deposit_method(solver))
             CUDA.@cuda threads=threads blocks=cld(length(x1), threads) stream=stream _cuda_pic_deposit_nomask_kernel!(
                 q1, x1, y1, xmin, ymin, hx, hy, Int32(nx + 1), Int32(ny + 1), method_code,
             )
@@ -4217,7 +4197,7 @@ if _HAS_CUDA
             while index <= length(x)
                 ux = (x[index] - x0) * hxi
                 uy = (y[index] - y0) * hyi
-                if method_code == 1
+                if method_code == _PIC_DEPOSIT_CODE_CIC
                     ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                     iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                     @inbounds begin
@@ -4258,7 +4238,7 @@ if _HAS_CUDA
                 yd = y[index] + py[index] * drift_s
                 ux = (xd - x0) * hxi
                 uy = (yd - y0) * hyi
-                if method_code == 1
+                if method_code == _PIC_DEPOSIT_CODE_CIC
                     ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                     iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                     @inbounds begin
@@ -4299,7 +4279,7 @@ if _HAS_CUDA
                 yd = y[index] + py[index] * drift_s
                 ux = (xd - x0) * hxi
                 uy = (yd - y0) * hyi
-                if method_code == 1
+                if method_code == _PIC_DEPOSIT_CODE_CIC
                     ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                     iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                     @inbounds begin
@@ -4342,7 +4322,7 @@ if _HAS_CUDA
                 yd = y[particle] + py[particle] * drift_s
                 ux = (xd - x0) * hxi
                 uy = (yd - y0) * hyi
-                if method_code == 1
+                if method_code == _PIC_DEPOSIT_CODE_CIC
                     ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                     iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                     @inbounds begin
@@ -4404,7 +4384,7 @@ if _HAS_CUDA
                                                   nx::Int32, ny::Int32, method_code::Int32)
             ux = (xd - x0) * hxi
             uy = (yd - y0) * hyi
-            if method_code == 1
+            if method_code == _PIC_DEPOSIT_CODE_CIC
                 ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                 iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                 @inbounds begin
@@ -4989,7 +4969,8 @@ if _HAS_CUDA
             # `index` once and returned, so it was correct only because its
             # single launcher happens to supply full coverage -- while the file
             # caps blocks in several other places (`_CUDA_PIC_BOUNDS_PARTIAL_BLOCKS`,
-            # and `min(cld(n, threads), 256)` in `_active_cuda_launch`). Any
+            # and the coverage cap `_active_cuda_launch` takes from
+            # `_cuda_resolve_coverage_blocks`). Any
             # future cap would have dropped the tail silently: unkicked
             # particles, no warning. The U3-2 thread cap added this session
             # scales blocks up precisely to preserve that coverage, which kept
@@ -5097,7 +5078,7 @@ if _HAS_CUDA
             uy = (y - y0) * hyi
             Kx = zero(x)
             Ky = zero(x)
-            if method_code == 1
+            if method_code == _PIC_DEPOSIT_CODE_CIC
                 ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                 iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                 # Accumulation order matches the CPU twin's
@@ -5212,7 +5193,7 @@ if _HAS_CUDA
             bM = 8 * t - 4
             bR = one(t) - 4 * t
             Kx = zero(x); Ky = zero(x); Kz = zero(x)
-            if method_code == Int32(1)
+            if method_code == _PIC_DEPOSIT_CODE_CIC
                 ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                 iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                 wx = (wx1, wx2)
@@ -5296,7 +5277,7 @@ if _HAS_CUDA
             Kx = zero(x)
             Ky = zero(x)
             Kz = zero(x)
-            if method_code == 1
+            if method_code == _PIC_DEPOSIT_CODE_CIC
                 ix, wx1, wx2 = _cuda_pic_cic_weights(ux, nx)
                 iy, wy1, wy2 = _cuda_pic_cic_weights(uy, ny)
                 # Accumulation order matches the CPU twin's
@@ -5349,7 +5330,7 @@ if _HAS_CUDA
 
         function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
-            if solver.batch_mode == :wavefront
+            if _cuda_route(solver).batch_mode === :wavefront
                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)
             end
             return _cuda_gaussian_collide_sequential!(solver, beam1, beam2)

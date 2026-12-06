@@ -443,7 +443,8 @@ _requires_cuda_elementwise(c::CompositeLine, ctx::TrackingContext) =
 # The per-element launches of the lifted strong beams (src/track/strong_beam_track.jl)
 # resolve `blocks=:auto` by PARTICLE COVERAGE capped at `_CUDA_COVERAGE_BLOCK_CAP`
 # grid-stride blocks, the rule `_active_cuda_launch` (src/policies/Policies.jl) applies
-# to the strong-strong kernels, where the fused launch below reads the occupancy API
+# to the strong-strong kernels by calling these two functions (its own hand copy went
+# in plan step 4), where the fused launch below reads the occupancy API
 # (`_cuda_fused_occupancy_blocks`). One function and one constant: until 2026-10-22
 # the rule was spelled by hand at four launch sites, the radiation compatibility
 # launch among them, and nothing tied the copies together (2026-10-18 audit, F-104).

@@ -2177,11 +2177,12 @@ function _sliced_collide!(solver, beam1::Beam, beam2::Beam, slices1, slices2, or
            !batching ? :batched :
            widest_group >= 2 ? :dataflow : :batched
     _record_execution!(:pic_pair_schedule, CPUThreadsBackend,
-                       (batch_mode=batching ? :wavefront : :sequential, requested=requested,
-                        pairs=npairs, batches=length(sliced_batches),
-                        widest_batch=maximum(length, sliced_batches; init=0),
-                        pair_workers=1, inner_workers=_cpu_worker_count(),
-                        ranks=P, exchange=:sliced, schedule=loop))
+                       _pic_pair_schedule_receipt(
+                           batch_mode=batching ? :wavefront : :sequential, requested=requested,
+                           pairs=npairs, batches=length(sliced_batches),
+                           widest_batch=maximum(length, sliced_batches; init=0),
+                           pair_workers=1, inner_workers=_cpu_worker_count(),
+                           ranks=P, exchange=:sliced, schedule=loop))
     for (which, sb) in ((1, sb1), (2, sb2))
         _record_execution!(:pic_slice_layout, CPUThreadsBackend,
                            (beam=which, groups=[length(g) for g in sb.layout.groups],

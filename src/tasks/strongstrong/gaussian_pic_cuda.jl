@@ -95,8 +95,11 @@ if _HAS_CUDA
             # was accepted and dropped. The refusals are the `:cuda` rows of
             # `_GPIC_INERT_PIC_RULES`, the table the report reads (F-44).
             _gpic_refuse_inert_options(pic, "the CUDA GaussianPICPoissonSolver backend", :cuda)
-            wavefront = Symbol(pic.batch_mode) == :wavefront
-            indexed = wavefront && _cuda_pic_indexed_wavefront_enabled(pic)
+            # The route is `_cuda_gpic_route`'s (gaussian_pic.jl), the one source
+            # the suite's CUDA route testsets enumerate (plan step 4, U37-10).
+            route = _cuda_gpic_route(gsolver)
+            wavefront = route.batch_mode === :wavefront
+            indexed = route.cuda_indexed_wavefront
             # The two options this route does read must be observable at their
             # declared consumer, as they are for the plain PIC routes.
             _record_execution!(:cuda_pic_algorithm, CUDABackend, (
@@ -115,8 +118,8 @@ if _HAS_CUDA
             # a counting deposit would have warned there and stayed silent
             # here (2026-08-07 neighbour audit).
             fill!(workspace.dropped, Int32(0))
-            lum = if Symbol(pic.batch_mode) == :wavefront
-                if _cuda_pic_indexed_wavefront_enabled(pic)
+            lum = if wavefront
+                if indexed
                     _cuda_gpic_collide_wavefront_indexed!(gsolver, beam1, beam2, workspace, ctx)
                 else
                     _cuda_gpic_collide_wavefront!(gsolver, beam1, beam2, workspace, ctx)
@@ -153,10 +156,12 @@ if _HAS_CUDA
             # The schedule receipt both backends emit (2026-09-04); see
             # `_cuda_pic_collide_wavefront!`.
             _record_execution!(:pic_pair_schedule, CUDABackend,
-                               (batch_mode=:wavefront, requested=Symbol(pic.batch_mode),
-                                pairs=sum(length, batches; init=0),
-                                batches=length(batches),
-                                widest_batch=maximum(length, batches; init=0)))
+                               _pic_pair_schedule_receipt(;
+                                   batch_mode=:wavefront, requested=Symbol(pic.batch_mode),
+                                   pairs=sum(length, batches; init=0),
+                                   batches=length(batches),
+                                   widest_batch=maximum(length, batches; init=0),
+                                   _cuda_pic_schedule_host()...))
             for batch in batches
                 batch_count += 1
                 pair_count += length(batch)
@@ -403,17 +408,17 @@ if _HAS_CUDA
 
             _cuda_pic_add_time!(timing, :gpic_profiles, t_prof)
 
-            luminosity = zero(T)
-            luminosity_task = nothing
+            # The luminosity of this route is computed synchronously, before the field
+            # solve and the kicks, so it reads the pre-collision coordinates. An `@async` variant on the
+            # luminosity stream sat behind a constant-false switch
+            # (`_cuda_pic_async_luminosity_enabled`) until plan step 4, which measured
+            # it (owner decision 18): luminosity equal within the run-to-run floor, per
+            # turn +1.4 % (this route), -12.4 % (the gathered wavefront below), -2.6 %
+            # (the PIC gathered wavefront) at 500k particles, 15 slices; removed.
             t_lum = time_ns()
-            if compute_luminosity && _cuda_pic_async_luminosity_enabled()
-                lstream = workspace.luminosity_stream
-                luminosity_task = @async CUDA.stream!(lstream) do
-                    _cuda_pic_wavefront_luminosity_indexed(pic, valid, rep1, rep2, klum, workspace, nothing, luminosity_bounds)
-                end
-            elseif compute_luminosity
-                luminosity = _cuda_pic_wavefront_luminosity_indexed(pic, valid, rep1, rep2, klum, workspace, nothing, luminosity_bounds)
-            end
+            luminosity = compute_luminosity ?
+                _cuda_pic_wavefront_luminosity_indexed(pic, valid, rep1, rep2, klum, workspace, nothing, luminosity_bounds) :
+                zero(T)
 
             _cuda_pic_add_time!(timing, :luminosity, t_lum)
 
@@ -423,17 +428,6 @@ if _HAS_CUDA
                 gpic_subtract=gsub,
             )
             _cuda_pic_add_time!(timing, :fields, t_fields)
-
-            # Data dependency, not just a completion wait: the kicks below rewrite the
-            # slice coordinates in place and the luminosity must see the pre-collision
-            # ones. Consuming it here still overlaps the field solve, which is the cost.
-            if compute_luminosity && luminosity_task !== nothing
-                t_lwait = time_ns()
-                luminosity = fetch(luminosity_task)
-                CUDA.synchronize(workspace.luminosity_stream)
-                _cuda_pic_add_time!(timing, :luminosity, t_lwait)
-                luminosity_task = nothing
-            end
 
             t_kick = time_ns()
             stream = CUDA.stream()
@@ -548,10 +542,12 @@ if _HAS_CUDA
                 workspace, pic, eltype(beam1.rep.x), batches,
             )
             _record_execution!(:pic_pair_schedule, CUDABackend,
-                               (batch_mode=:wavefront, requested=Symbol(pic.batch_mode),
-                                pairs=sum(length, batches; init=0),
-                                batches=length(batches),
-                                widest_batch=maximum(length, batches; init=0)))
+                               _pic_pair_schedule_receipt(;
+                                   batch_mode=:wavefront, requested=Symbol(pic.batch_mode),
+                                   pairs=sum(length, batches; init=0),
+                                   batches=length(batches),
+                                   widest_batch=maximum(length, batches; init=0),
+                                   _cuda_pic_schedule_host()...))
             for batch in batches
                 batch_count += 1
                 pair_count += length(batch)
@@ -693,17 +689,10 @@ if _HAS_CUDA
             end
             gx_d = CUDA.CuArray(gxh); gy_d = CUDA.CuArray(gyh); amp_d = CUDA.CuArray(amph)
 
-            # Luminosity overlaps the field solve/kick on a separate stream (as in PIC).
-            luminosity = zero(T)
-            luminosity_task = nothing
-            if compute_luminosity && _cuda_pic_async_luminosity_enabled()
-                lstream = workspace.luminosity_stream
-                luminosity_task = @async CUDA.stream!(lstream) do
-                    _cuda_pic_wavefront_luminosity(pic, valid, klum, workspace, nothing)
-                end
-            elseif compute_luminosity
-                luminosity = _cuda_pic_wavefront_luminosity(pic, valid, klum, workspace, nothing)
-            end
+            # Luminosity before the field solve, synchronously, as on the indexed
+            # route above (the `@async` variant measured and removed in plan step 4).
+            luminosity = compute_luminosity ?
+                _cuda_pic_wavefront_luminosity(pic, valid, klum, workspace, nothing) : zero(T)
 
             wf = _cuda_pic_wavefront_workspace!(workspace, pic, T, nplanes)
             # green12/green21 = nothing triggers the fused on-device batched Green
@@ -713,15 +702,6 @@ if _HAS_CUDA
                 pic, valid, prep12, prep21, green12, green21, wf, nothing;
                 gpic_subtract=(gx=gx_d, gy=gy_d, amp=amp_d),
             )
-
-            # Data dependency, not just a completion wait: the kicks below rewrite the
-            # slice coordinates in place and the luminosity must see the pre-collision
-            # ones. Consuming it here still overlaps the field solve, which is the cost.
-            if compute_luminosity && luminosity_task !== nothing
-                luminosity = fetch(luminosity_task)
-                CUDA.synchronize(workspace.luminosity_stream)
-                luminosity_task = nothing
-            end
 
             stream = CUDA.stream()
             for n in 1:npairs
@@ -797,7 +777,7 @@ if _HAS_CUDA
             T = eltype(rep1.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(max(length(idx1), length(idx2)), threads)
-            method_code = Symbol(pic.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(pic.deposit_method)
             nx, ny = pic.grid
             hzi1, zbias1 = _slice_interpolation_parameters(T(pf1.lb), T(pf1.rb))
             hzi2, zbias2 = _slice_interpolation_parameters(T(pf2.lb), T(pf2.rb))
@@ -1067,9 +1047,10 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :slicing, t_slice)
             pair_count = 0
             _record_execution!(:pic_pair_schedule, CUDABackend,
-                               (batch_mode=:sequential, requested=Symbol(pic.batch_mode),
-                                pairs=length(slices1.center) * length(slices2.center),
-                                batches=0, widest_batch=0))
+                               _pic_pair_schedule_receipt(;
+                                   batch_mode=:sequential, requested=Symbol(pic.batch_mode),
+                                   pairs=length(slices1.center) * length(slices2.center),
+                                   batches=0, widest_batch=0, _cuda_pic_schedule_host()...))
             for (_, i, j) in _slice_collision_order(slices1, slices2)
                 pair_count += 1
                 t_int = time_ns()
@@ -1158,7 +1139,7 @@ if _HAS_CUDA
             T = eltype(source.x)
             hx = T(source_grid.width) / T(nx - 1); hy = T(source_grid.height) / T(ny - 1)
             fill!(charge, zero(T))
-            method_code = Symbol(pic.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(pic.deposit_method)
             deposit_threads = _cuda_pic_threads(:deposition)
             blocks = cld(length(source.x), deposit_threads)
             stream = CUDA.stream()
@@ -1185,7 +1166,7 @@ if _HAS_CUDA
             T = eltype(field.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(field.x), threads)
-            method_code = Symbol(pic.deposit_method) == :CIC ? Int32(1) : Int32(2)
+            method_code = _pic_deposit_code(pic.deposit_method)
             nx, ny = pic.grid
             hzi, zbias = _slice_interpolation_parameters(T(param_field.lb), T(param_field.rb))
             x0 = T(field_grid.x0); y0 = T(field_grid.y0)

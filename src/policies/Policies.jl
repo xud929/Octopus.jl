@@ -1505,9 +1505,22 @@ effectiveness contracts could not observe it here at all (2026-08-05_b audit,
 U12-11).
 
 It also resolves `:auto` by a different rule than the fused tracker's — particle
-coverage capped at 256 blocks, not occupancy — and substitutes a fixed
-`(256, 256)` when no CUDA policy is in scope. Both are recorded in the receipt
-rather than left for a reader to infer, `resolved_by` naming which rule ran.
+coverage capped at `_CUDA_COVERAGE_BLOCK_CAP` blocks, not occupancy — and
+substitutes a fixed `(256, 256)` when no CUDA policy is in scope. Both are
+recorded in the receipt rather than left for a reader to infer, `resolved_by`
+naming which rule ran.
+
+The coverage rule is not spelled here: the blocks come from
+`_cuda_resolve_coverage_blocks` and the verdict from `_cuda_blocks_resolved_by`
+(src/track/phase6d_track.jl), the two functions the per-element strong-beam
+launches call, so one change of the rule reaches both consumers. Until plan step
+4 (owner decision 18 of 2026-12-05; fix batch 4b's lead TR) this function kept its
+own copy, `min(cld(nitems, threads), 256)` and its own `blocks isa Int` test,
+which the suite's cap-site scan could not see (it read src/track only); the scan
+now reads the whole of src/. The one thing added here is the zero-item floor of
+one block (the kernels are grid-strided; a zero-block launch is refused by the
+driver), where the per-element launches return without launching when the rule
+gives zero blocks.
 """
 function _active_cuda_launch(nitems::Integer)
     policy = _ACTIVE_RESOLVED_POLICY[]
@@ -1517,12 +1530,10 @@ function _active_cuda_launch(nitems::Integer)
              items=Int(nitems), resolved_by=:no_active_policy))
         return (threads=256, blocks=256)
     end
-    blocks = policy.blocks isa Int ? policy.blocks : min(cld(Int(nitems), policy.threads), 256)
-    blocks = max(blocks, 1)
+    blocks = max(_cuda_resolve_coverage_blocks(policy, nitems), 1)
     _record_execution!(:cuda_strong_strong_launch, CUDABackend,
         (threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
-         items=Int(nitems),
-         resolved_by=policy.blocks isa Int ? :explicit : :particle_coverage))
+         items=Int(nitems), resolved_by=_cuda_blocks_resolved_by(policy)))
     return (threads=policy.threads, blocks=blocks)
 end
 

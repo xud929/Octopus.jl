@@ -563,7 +563,8 @@ function _mpi_check_pic_collide_line(policy, solver; beams=_mpi_check_ss_beams)
              pair_workers=Int(sched[1].pair_workers),
              inner_workers=Int(sched[1].inner_workers),
              exchange=Symbol(sched[1].exchange),
-             schedule=hasproperty(sched[1], :schedule) ? Symbol(sched[1].schedule) : :none,
+             # every PIC route records `schedule` (`_pic_pair_schedule_receipt`, one shape)
+             schedule=Symbol(sched[1].schedule),
              restored=restored)
         end
     end

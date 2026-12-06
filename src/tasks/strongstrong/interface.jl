@@ -1398,8 +1398,9 @@ with the inner maps handed the whole pool), on CUDA it is the batched-FFT
 wavefront route. `interaction_grid=:source_slice` cannot batch -- its mesh is a
 union over the partner beam taken at first use -- so under it the run stays
 sequential whatever `batch_mode` says, and the configuration report marks the
-option inactive. Both backends record a `:pic_pair_schedule` receipt whose
-`batch_mode` is the schedule that RAN and whose `requested` is the field.
+option inactive. Both backends record a `:pic_pair_schedule` receipt of one shape
+(`_pic_pair_schedule_receipt`) whose `batch_mode` is the schedule that RAN and
+whose `requested` is the field.
 The CUDA execution options are explicit solver configuration. `cuda_async`
 enables overlapping CUDA field work, `cuda_batch_fft` enables batched FFT
 solves, `cuda_wavefront_fft` enables the wavefront FFT path, and
@@ -1631,8 +1632,34 @@ PICPoissonSolver(; kwargs...) = PICPoissonSolver{Float64}(; kwargs...)
 # (Contracts.jl) all read this tuple, and the suite's sweep holds the literal to
 # this one site (2026-10-18 audit, F-25: three hand copies in src/, two more in
 # the suite's loops). The CUDA launch sites encode the method as its position in
-# this tuple (`:CIC` = 1, `:TSC` = 2).
+# this tuple through `_pic_deposit_code` below, and the kernels decode it against
+# `_PIC_DEPOSIT_CODE_CIC`.
 const _PIC_DEPOSIT_METHODS = (:CIC, :TSC)
+
+"""
+    _pic_deposit_code(method::Symbol) -> Int32
+
+The device code of a PIC deposit method: its position in `_PIC_DEPOSIT_METHODS`
+(`:CIC` = 1, `:TSC` = 2), the `method_code::Int32` argument every CUDA deposit,
+field-interpolation and luminosity kernel takes. Every CUDA launch site calls
+this; the kernels compare against `_PIC_DEPOSIT_CODE_CIC`, derived here too, so
+the encoding and the decoding read one tuple. Until plan step 4 (owner decision
+18 of 2026-12-05; batch 3 unit E's priced leftover) eighteen launch sites spelled
+`Symbol(solver.deposit_method) == :CIC ? Int32(1) : Int32(2)` and eight kernels
+`method_code == 1`, so a reordered or extended tuple would have kept every
+refusal right and handed a kernel the wrong stencil. Host-side, an isbits
+`Int32`, no allocation; a method outside the tuple is refused (the constructors
+refuse it first, so this is the defensive end of the same rule).
+"""
+@inline function _pic_deposit_code(method::Symbol)
+    i = findfirst(==(method), _PIC_DEPOSIT_METHODS)
+    i === nothing && throw(ArgumentError(
+        "PIC deposit method $(repr(method)) is not one of $(_PIC_DEPOSIT_METHODS); it has no CUDA kernel code."))
+    return Int32(i)
+end
+
+"""The device code of `:CIC`, the branch every CUDA PIC kernel tests (`_pic_deposit_code`)."""
+const _PIC_DEPOSIT_CODE_CIC = _pic_deposit_code(:CIC)
 
 _pic_launch_solver(solver::PICPoissonSolver) = solver
 
@@ -1810,12 +1837,12 @@ function _pic_option_active(name::Symbol, solver::PICPoissonSolver)
     name === :batch_mode && return _pic_batchable(solver)
     name === :slice_pair_green_min_ratio && return solver.green_cache === :slice_pair
     name === :slice_pair_green_growth && return solver.green_cache === :slice_pair
-    name === :cuda_batch_fft && return solver.cuda_async
+    # The CUDA flags' chain is the route rule's, `_cuda_pic_route` (gaussian_pic.jl,
+    # plan step 4): a flag acts when the route reaches the step it gates.
+    name === :cuda_batch_fft && return _cuda_pic_route(solver).cuda_async
     name === :cuda_wavefront_fft &&
-        return solver.batch_mode === :wavefront && solver.cuda_async && solver.cuda_batch_fft
-    name === :cuda_indexed_wavefront &&
-        return solver.batch_mode === :wavefront && solver.cuda_async &&
-               solver.cuda_batch_fft && solver.cuda_wavefront_fft
+        return (r = _cuda_pic_route(solver); r.batch_mode === :wavefront && r.cuda_batch_fft)
+    name === :cuda_indexed_wavefront && return _cuda_pic_route(solver).cuda_wavefront_fft
     return true
 end
 

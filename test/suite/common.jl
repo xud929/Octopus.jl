@@ -285,3 +285,42 @@ end
 # cannot be broadcast across a device and a host array.
 coords_identical(a, b) = all(all(Array(x) .=== Array(y))
                              for (x, y) in zip(coordinate_arrays(a), coordinate_arrays(b)))
+# The source walker of the derived-list tripwires (plan step 4, unit A1: the
+# `:auto` block rule, the deposit-method codes, the pair-schedule receipt
+# builder): every expression of `files` for which `pred(expr)` holds, with the
+# line of the nearest preceding line node and the innermost enclosing function's
+# name (`nothing` at top level). Through the parser, so a comment that quotes a
+# retired spelling never matches and a reformatted site still does.
+_src_jl_files(dirs::AbstractString...) = sort([joinpath(root, f) for d in dirs
+                                               for (root, _, fs) in walkdir(joinpath(pkgdir(Octopus), d))
+                                               for f in fs if endswith(f, ".jl")])
+_src_jl_files() = _src_jl_files("src")
+_callee_name(f) = f isa Symbol ? f :
+                  f isa Expr && f.head === :. && f.args[2] isa QuoteNode ? f.args[2].value : nothing
+function _defined_function_name(ex::Expr)
+    ex.head === :function || (ex.head === :(=) && ex.args[1] isa Expr &&
+                              ex.args[1].head in (:call, :where)) || return nothing
+    sig = ex.args[1]
+    while sig isa Expr && sig.head in (:where, :(::))
+        sig = sig.args[1]
+    end
+    return sig isa Expr && sig.head === :call ? _callee_name(sig.args[1]) : nothing
+end
+function _src_expr_sites(pred, files)
+    out = NamedTuple{(:file, :line, :func, :expr),Tuple{String,Int,Any,Expr}}[]
+    for file in files
+        line = Ref(0)
+        walk(ex, func) = begin
+            if ex isa LineNumberNode
+                line[] = ex.line
+            elseif ex isa Expr
+                inner = something(_defined_function_name(ex), Some(func))
+                pred(ex) && push!(out, (file=relpath(file, pkgdir(Octopus)), line=line[], func=inner, expr=ex))
+                foreach(a -> walk(a, inner), ex.args)
+            end
+            return nothing
+        end
+        walk(Meta.parseall(read(file, String); filename=file), nothing)
+    end
+    return out
+end

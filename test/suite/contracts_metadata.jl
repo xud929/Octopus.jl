@@ -1479,17 +1479,19 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
             gmk = (; kw...) -> GaussianPICPoissonSolver(; slicing=slicing, grid=contract.grid,
                                                         longitudinal_kick=true,
                                                         luminosity_schedule=nothing, kw...)
-            # (cpu solver, gpu solver) per remaining CUDA push site:
-            arms = (
-                (:seq_sync, mk(cuda_async=false),
-                 mk(batch_mode=:sequential, cuda_async=false)),
-                (:seq_async_pair, mk(cuda_batch_fft=false),
-                 mk(batch_mode=:sequential, cuda_batch_fft=false)),
-                (:wf_non_indexed, mk(), mk(cuda_indexed_wavefront=false)),
-                (:wf_no_wavefront_fft, mk(), mk(cuda_wavefront_fft=false)),
-                (:wf_sync_fallback, mk(cuda_async=false), mk(cuda_async=false)),
-                (:gpic_sequential, gmk(), gmk(batch_mode=:sequential)),
-            )
+            # (name, cpu solver, gpu solver) per remaining CUDA push site: every
+            # PIC route of the one route source the contract's two batch modes do
+            # not reach, and every Gaussian-PIC route (plan step 4, U37-10; a hand
+            # list of five PIC and one Gaussian-PIC route until then, without the
+            # non-batched async wavefront and the Gaussian-PIC gathered
+            # wavefront). The CPU reference runs the default flags: the CPU
+            # schedules are bit-identical and the CUDA flags are device-only.
+            reached = Set(Octopus._cuda_route(mk(batch_mode=m)) for m in (:wavefront, :sequential))
+            arms = (((r.options, mk(), mk(; r.options...))
+                     for r in Octopus._cuda_interaction_routes(PICPoissonSolver) if !(r.route in reached))...,
+                    ((merge((gpic=true,), r.options), gmk(), gmk(; r.options...))
+                     for r in Octopus._cuda_interaction_routes(GaussianPICPoissonSolver))...)
+            @test length(arms) >= 7
             for (name, cpu_solver, gpu_solver) in arms
                 cpu_map = trace_for(Octopus.CPUThreadsBackend, cpu_solver)
                 gpu_map = trace_for(Octopus.CUDABackend, gpu_solver)

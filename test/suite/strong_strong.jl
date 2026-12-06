@@ -4736,32 +4736,102 @@ end
         end
     end
 end
+@testset "The CUDA interaction routes are one derived source covering every solver (U37-10)" begin
+    # Plan step 4 (owner decision 18; the 2026-10-18 audit's lead U37-10): src/ had
+    # no route table -- the routes are the cross-product of PIC's four `cuda_*`
+    # flags and `batch_mode`, Gaussian-PIC's `batch_mode` and indexed flag, the
+    # soft-Gaussian's schedule and the spectral solver's 6D/transverse split -- so
+    # six GPU testsets of this file and the pair-schedule arms below each re-listed
+    # the subset their author remembered (five, three, three, three, six and four
+    # option sets; a comment counted "five CUDA interaction routes" over a list of
+    # six). The routes now come from ONE function, `_cuda_interaction_routes`,
+    # derived from `_cuda_route` (the rule the CUDA collides branch on) over
+    # `_cuda_route_selectors`; every route testset reads it, each keeping a subset
+    # by a stated filter. This is its coverage tripwire, on every machine.
+    solvers = Octopus._solver_contract_types()
+    @test length(solvers) >= 4
+    # (1) Every solver the contracts derive has routes. There is no fallback
+    #     method, so a new solver without one is named here.
+    missing_routes = [nameof(S) for S in solvers if !hasmethod(Octopus._cuda_route_selectors, Tuple{Type{S}})]
+    @testset let missing_routes = missing_routes
+        @test isempty(missing_routes)
+    end
+    @test Set(r.solver for r in Octopus._cuda_interaction_routes()) == Set(solvers)
+    for S in solvers
+        hasmethod(Octopus._cuda_route_selectors, Tuple{Type{S}}) || continue
+        routes = Octopus._cuda_interaction_routes(S)
+        schema = solver_option_schema(S)
+        @test !isempty(routes) && isempty(first(routes).options)   # the default route first
+        @test allunique([r.route for r in routes])
+        @test all(k -> haskey(schema, k), keys(Octopus._cuda_route_selectors(S)))
+        # each entry's keyword set selects its route
+        @test all(r -> Octopus._cuda_route(S(; r.options...)) == r.route, routes)
+        # (2) COVERAGE against an enumeration that does not read the selectors:
+        #     every Bool option of the solver's schema and both schedules. A
+        #     combination whose route is missing from the source fails here with
+        #     its keywords named; a constructor refusal is counted, not skipped.
+        dims = Pair{Symbol,Tuple}[n => (true, false) for (n, m) in pairs(schema) if m.option_type === Bool]
+        haskey(schema, :batch_mode) && push!(dims, :batch_mode => (:wavefront, :sequential))
+        known = Set(r.route for r in routes)
+        unenumerated = Any[]
+        refused = 0
+        for combo in Iterators.product(last.(dims)...)
+            kw = NamedTuple{Tuple(first.(dims))}(combo)
+            solver = try
+                S(; kw...)
+            catch err
+                err isa ArgumentError || rethrow()
+                refused += 1
+                continue
+            end
+            route = Octopus._cuda_route(solver)
+            route in known || push!(unenumerated, kw => route)
+        end
+        @testset let solver = nameof(S), unenumerated = unenumerated, refused = refused
+            @test isempty(unenumerated)
+            @test refused == 0
+        end
+    end
+    # (3) The PIC route rule is the collides' own: detailed timing (a run-time
+    #     diagnostic, no solver option) turns the async routes off, so the
+    #     default flags then run the synchronous wavefront route.
+    @test Octopus._cuda_pic_route(PICPoissonSolver(); detailed_timing=true) ==
+          only(r.route for r in Octopus._cuda_interaction_routes(PICPoissonSolver)
+               if r.options == (cuda_async=false,))
+    # (4) The configuration report's activity of the three dependent flags reads
+    #     the same rule (`_pic_option_active`); held here to the documented
+    #     dependency chain, written out, over all 32 flag combinations.
+    for bm in (:wavefront, :sequential), a in (true, false), b in (true, false),
+        w in (true, false), i in (true, false)
+        s = PICPoissonSolver(batch_mode=bm, cuda_async=a, cuda_batch_fft=b,
+                             cuda_wavefront_fft=w, cuda_indexed_wavefront=i)
+        @test Octopus._pic_option_active(:cuda_batch_fft, s) == a
+        @test Octopus._pic_option_active(:cuda_wavefront_fft, s) == (bm === :wavefront && a && b)
+        @test Octopus._pic_option_active(:cuda_indexed_wavefront, s) == (bm === :wavefront && a && b && w)
+    end
+end
 @testset "CUDA routes record the pair schedule for every solver" begin
     # The device half of the same claim: the receipt named by each schema's
     # consumer is emitted on CUDA too, carrying the requested mode, so the
     # effectiveness contract can certify the option on both backends through
     # ONE consumer name (`_solver_contract_receipt_carries` filters by backend
     # before it matches the name).
+    #
+    # The arms are EVERY CUDA interaction route of every solver, from the one
+    # route source (`_cuda_interaction_routes`; until plan step 4 a hand list of
+    # six, 2026-10-18 audit F-221/U37-10), and each run is held to the route the
+    # source predicts: the pair-schedule receipt's `batch_mode` (what ran) and,
+    # on the PIC family, the `:cuda_pic_algorithm` receipt's flags. Where the
+    # request is inert on the device (the spectral solver: one schedule), the
+    # other request runs too and must change nothing but `requested`.
     sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
-    # (constructor, what ran per requested mode). The device honours the
-    # mode on PIC, Gaussian-PIC and the soft-Gaussian; the spectral 6D
-    # route has one schedule and says so; the transverse map is order-free.
-    arms = (
-        ((; kw...) -> PICPoissonSolver(slicing=sl, grid=(16, 16); kw...), identity),
-        ((; kw...) -> GaussianPICPoissonSolver(slicing=sl, grid=(16, 16); kw...), identity),
-        ((; kw...) -> GaussianPICPoissonSolver(slicing=sl, grid=(16, 16),
-                                               cuda_indexed_wavefront=false; kw...), identity),
-        ((; kw...) -> GaussianPoissonSolver(slicing=sl; kw...), identity),
-        ((; kw...) -> SpectralPoissonSolver(slicing=sl, grid=(32, 32); kw...),
-         m -> :sequential),
-        ((; kw...) -> SpectralPoissonSolver(slicing=sl, grid=(32, 32),
-                                            longitudinal_kick=false; kw...),
-         m -> :order_free),
-    )
-    # The arms cover every solver the CPU twin derives from
-    # `_solver_contract_types()` (2026-10-18 audit F-221/U37-10: a hand list
-    # with no tie to it); checked on every host, GPU or not.
-    @test Set(nameof(typeof(mk(batch_mode=:sequential))) for (mk, _) in arms) == Set(nameof.(Octopus._solver_contract_types()))
+    arms = Octopus._cuda_interaction_routes()
+    @test Set(r.solver for r in arms) == Set(Octopus._solver_contract_types())
+    # Gaussian-PIC keeps `batch_mode` on its composed PIC solver
+    requested(s) = s isa GaussianPICPoissonSolver ? s.pic.batch_mode : s.batch_mode
+    mk(S, options) = haskey(solver_option_schema(S), :grid) ?
+        S(; slicing=sl, grid=S <: SpectralPoissonSolver ? (32, 32) : (16, 16), options...) :
+        S(; slicing=sl, options...)
     if CUDA_TESTS_ACTIVE
         function beams()
             set_global_rng!(seed=11, method=:philox)
@@ -4773,23 +4843,39 @@ end
                      rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.7e11)
             return e, p
         end
-        for (mk, expected) in arms, mode in (:sequential, :wavefront)
-            solver = mk(batch_mode=mode)
-            consumer = solver_option_schema(typeof(solver)).batch_mode.consumer
-            e, p = beams()
-            audit = Octopus.ExecutionAudit()
-            Octopus.with_execution_audit(audit) do
-                collide!(solver, e, p, Octopus.CUDABackend)
-                Octopus.CUDA.synchronize()
+        for r in arms
+            requests = Any[r.options]
+            flipped = merge(r.options, (batch_mode=requested(mk(r.solver, r.options)) === :wavefront ?
+                                                    :sequential : :wavefront,))
+            Octopus._cuda_route(mk(r.solver, flipped)) == r.route && push!(requests, flipped)
+            for options in requests
+                solver = mk(r.solver, options)
+                consumer = solver_option_schema(typeof(solver)).batch_mode.consumer
+                e, p = beams()
+                audit = Octopus.ExecutionAudit()
+                Octopus.with_execution_audit(audit) do
+                    collide!(solver, e, p, Octopus.CUDABackend)
+                    Octopus.CUDA.synchronize()
+                end
+                receipts = [x.values for x in Octopus.execution_receipts(audit)
+                            if x.consumer === consumer && x.backend === Octopus.CUDABackend]
+                algorithm = [x.values for x in Octopus.execution_receipts(audit)
+                             if x.consumer === :cuda_pic_algorithm && x.backend === Octopus.CUDABackend]
+                @testset let solver_type = nameof(r.solver), options = options
+                    @test length(receipts) == 1
+                    if length(receipts) == 1
+                        @test receipts[1].requested === requested(solver)
+                        @test receipts[1].batch_mode === r.route.batch_mode
+                        @test receipts[1].pairs == 9
+                        @test (receipts[1].batch_mode === :wavefront) == (receipts[1].batches > 0)
+                    end
+                    if r.solver <: Union{PICPoissonSolver,GaussianPICPoissonSolver}
+                        @test length(algorithm) == 1
+                        length(algorithm) == 1 &&
+                            @test all(k -> getproperty(algorithm[1], k) === getproperty(r.route, k), keys(r.route))
+                    end
+                end
             end
-            receipts = [r.values for r in Octopus.execution_receipts(audit)
-                        if r.consumer === consumer && r.backend === Octopus.CUDABackend]
-            @test length(receipts) == 1
-            isempty(receipts) && continue
-            @test receipts[1].requested === mode
-            @test receipts[1].batch_mode === expected(mode)
-            @test receipts[1].pairs == 9
-            @test (receipts[1].batch_mode === :wavefront) == (receipts[1].batches > 0)
         end
     else
         @test_skip "CUDA device not available"
@@ -4868,6 +4954,116 @@ end
         end
     else
         @test_skip "CUDA device not available"
+    end
+end
+@testset "No constant switch hides a live branch in the strong-strong solvers (plan step 4)" begin
+    # Plan step 4 (owner decision 18: "a measured verdict: removed if unused,
+    # declared otherwise"). `_cuda_pic_async_luminosity_enabled() = false`
+    # (pic_cuda.jl) kept an `@async` luminosity branch at three sites (the PIC
+    # gathered wavefront, both Gaussian-PIC wavefronts) that nothing could reach,
+    # the class fix batch 3 removed twice (F-13, F-15). Measured with the switch
+    # flipped by redefinition, interleaved, 500k particles per beam, 15 slices, six
+    # pairs: the luminosity equal at the run-to-run floor, the per-turn medians
+    # +1.4 %, -12.4 % and -2.6 % against the synchronous arm, under the 5 % the
+    # verdict rule asked for -- removed. The source half, through the parser: a
+    # zero-argument method of the strong-strong files returning a Bool literal is
+    # such a switch; the one left is named here, a recorded lead (the fused
+    # wavefront Green build, always on), so a new one fails by name.
+    switches = _src_expr_sites(_src_jl_files(joinpath("src", "tasks", "strongstrong"))) do ex
+        ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head === :call &&
+            length(ex.args[1].args) == 1 && ex.args[2] isa Expr && ex.args[2].head === :block &&
+            any(a -> a isa Bool, ex.args[2].args) && all(a -> a isa Bool || a isa LineNumberNode, ex.args[2].args)
+    end
+    names = sort([string(s.func) for s in switches])
+    @testset let constant_switches = names
+        @test names == ["_cuda_pic_wavefront_green_fft_enabled"]
+    end
+    @test !isdefined(Octopus, :_cuda_pic_async_luminosity_enabled)
+end
+@testset "The PIC pair-schedule receipt has one shape on every route and backend" begin
+    # Plan step 4 (owner decision 18; fix batch 4b's lead SS): the PIC family's
+    # `:pic_pair_schedule` receipts were spelled by hand at eight sites in four
+    # shapes -- nine keys on the undivided CPU loops (no `schedule`), ten on the
+    # slice-aligned collide and the Gaussian-PIC CPU loops, five on the five CUDA
+    # sites -- so a reader keyed on `pair_workers`, `exchange` or `schedule` saw
+    # nothing on CUDA, and `mpi_seam_check_fixture.jl` papered over the gap with
+    # `hasproperty(..., :schedule)`. The shape is ONE builder now,
+    # `_pic_pair_schedule_receipt`, the spectral F-39 precedent. (1) ROUTES, read
+    # back: every route of both backends records the same key set; on CUDA the
+    # routes come from the one route source, `_cuda_interaction_routes`.
+    slc = LongitudinalSlicing(nslices=3, method=:equal_count)
+    gen(pol) = begin
+        set_global_rng!(seed=17, method=:philox)
+        (Beam(600, pol, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11),
+         Beam(500, pol, Float64; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11))
+    end
+    shapes = Dict{String,Any}()
+    record!(label, pol, solver, backend) = begin
+        b1, b2 = gen(pol)
+        ip = StrongStrongCollision(:ip; poisson_solver=solver)
+        audit = Octopus.ExecutionAudit()
+        Octopus.with_execution_audit(audit) do
+            execute!(StrongStrongTask((ip,), (ip,); policy=pol), b1, b2; turns=1)
+        end
+        rs = [r.values for r in Octopus.execution_receipts(audit)
+              if r.consumer === :pic_pair_schedule && r.backend === backend]
+        @testset let route = label
+            @test length(rs) == 1
+        end
+        isempty(rs) || (shapes[label] = keys(rs[1]))
+        return rs
+    end
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    one_rank = MultiProcessExecutionPolicy(threads=1)
+    scales = (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0)
+    for (name, mk) in (("PIC", (; kw...) -> PICPoissonSolver(; scales..., slicing=slc, grid=(16, 16), kw...)),
+                       ("GaussianPIC", (; kw...) -> GaussianPICPoissonSolver(; scales..., slicing=slc, grid=(16, 16), kw...)))
+        for mode in (:wavefront, :sequential)
+            record!("$(name) CPU $(mode)", cpu, mk(batch_mode=mode), CPUThreadsBackend)
+        end
+        # the multi-process policy at one rank runs the slice-aligned collide
+        rs = record!("$(name) CPU one-rank multi-process", one_rank, mk(), CPUThreadsBackend)
+        isempty(rs) || @test rs[1].ranks == 1
+    end
+    if CUDA_TESTS_ACTIVE
+        for S in (PICPoissonSolver, GaussianPICPoissonSolver), r in Octopus._cuda_interaction_routes(S)
+            rs = record!("$(nameof(S)) CUDA $(r.options)", CUDAExecutionPolicy(),
+                         S(; scales..., slicing=slc, grid=(16, 16), r.options...), Octopus.CUDABackend)
+            # what the device did: one host task drives the pairs, no host worker
+            # maps particles, nothing is exchanged, no loop is chosen
+            isempty(rs) || @test (rs[1].pair_workers, rs[1].inner_workers, rs[1].exchange, rs[1].schedule) ==
+                                 (1, 0, :none, :none)
+            isempty(rs) || @test rs[1].batch_mode === r.route.batch_mode
+        end
+    else
+        @test_skip "CUDA device not available: the device routes' receipt shape is not read back"
+    end
+    @testset let shapes = shapes
+        @test length(unique(values(shapes))) == 1
+    end
+    # (2) The builder: one shape, every key required, the values typed.
+    shape = keys(Octopus._pic_pair_schedule_receipt(
+        batch_mode=:sequential, requested=:sequential, pairs=1, batches=0, widest_batch=0,
+        pair_workers=1, inner_workers=1, ranks=1, exchange=:none, schedule=:none))
+    @test shape == (:batch_mode, :requested, :pairs, :batches, :widest_batch,
+                    :pair_workers, :inner_workers, :ranks, :exchange, :schedule)
+    @test all(==(shape), values(shapes))
+    @test_throws UndefKeywordError Octopus._pic_pair_schedule_receipt(
+        batch_mode=:sequential, requested=:sequential, pairs=1, batches=0, widest_batch=0,
+        pair_workers=1, inner_workers=1, ranks=1, exchange=:none)
+    # (3) SOURCE, through the parser over src/: every `_record_execution!` of
+    #     `:pic_pair_schedule` hands it the builder's result, and the census counts
+    #     the sites so the scan cannot pass by finding nothing.
+    sites = _src_expr_sites(_src_jl_files()) do ex
+        ex.head === :call && _callee_name(ex.args[1]) === :_record_execution! &&
+            length(ex.args) >= 2 && ex.args[2] == QuoteNode(:pic_pair_schedule)
+    end
+    @test length(sites) >= 8   # CPU wavefront, CPU sequential, sliced, Gaussian-PIC CPU x2, CUDA x5
+    literal = ["$(s.file):$(s.line) in $(s.func)" for s in sites
+               if !(length(s.expr.args) == 4 && s.expr.args[4] isa Expr && s.expr.args[4].head === :call &&
+                    _callee_name(s.expr.args[4].args[1]) === :_pic_pair_schedule_receipt)]
+    @testset let literal_sites = literal
+        @test isempty(literal)
     end
 end
 @testset "Zero-width soft-Gaussian slice remains finite" begin
@@ -5253,34 +5449,40 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         end
         @test res[:linear_gpu][2] != res[:quadratic_gpu][2]   # flag reaches CUDA
 
-        # The batched-FFT routes carry the midpoint plane via their own 6-plane
-        # path (planes L/M/R per direction with a per-plane Green stack). The
-        # production indexed wavefront, the gathered wavefront, and the
-        # sequential batched-FFT sub-route must all match the CPU :quadratic
-        # result.
+        # The routes are the one route source's (`_cuda_interaction_routes`,
+        # plan step 4, U37-10), split by the STATED rule: a route carries the
+        # midpoint plane iff it batches the FFT (its own 6-plane path, planes
+        # L/M/R per direction with a per-plane Green stack) or is the sequential
+        # non-async route. Every carrying route must match the CPU :quadratic
+        # result; every other one (the non-batched async routes, whose four
+        # field streams carry two planes per direction, and the non-async
+        # wavefront, which never had a third-plane path) must refuse it.
+        pic_routes = Octopus._cuda_interaction_routes(PICPoissonSolver)
+        carries_midpoint(route) = route.cuda_batch_fft || (route.batch_mode === :sequential && !route.cuda_async)
+        @test count(r -> carries_midpoint(r.route), pic_routes) >= 4   # both filters keep a real subset
+        @test count(r -> !carries_midpoint(r.route), pic_routes) >= 3
         let ref = res[:quadratic_cpu]
-            for kw in ((; batch_mode=:wavefront),
-                       (; batch_mode=:wavefront, cuda_indexed_wavefront=false),
-                       (; batch_mode=:sequential, cuda_async=true))
+            for r in pic_routes
+                carries_midpoint(r.route) || continue
                 eg, pg = mkpair(CUDAExecutionPolicy())
                 lum = collide!(PICPoissonSolver(; slicing=sl, grid=(32, 32),
-                                                slice_interpolation=:quadratic, kw...),
+                                                slice_interpolation=:quadratic, r.options...),
                                eg, pg, CUDABackend)
-                @test isapprox(ref[2], flat(eg); rtol=1e-11, atol=1e-14)
-                @test isapprox(ref[3], flat(pg); rtol=1e-11, atol=1e-14)
-                @test isapprox(ref[1], lum; rtol=1e-11)
+                @testset let route = r.options
+                    @test isapprox(ref[2], flat(eg); rtol=1e-11, atol=1e-14)
+                    @test isapprox(ref[3], flat(pg); rtol=1e-11, atol=1e-14)
+                    @test isapprox(ref[1], lum; rtol=1e-11)
+                end
             end
         end
-        # The non-batched async route still carries only two planes per
-        # direction and must refuse :quadratic, as must the non-async wavefront
-        # combination (which never had a third-plane path).
-        for kw in ((; batch_mode=:wavefront, cuda_async=false),
-                   (; batch_mode=:wavefront, cuda_batch_fft=false),
-                   (; batch_mode=:sequential, cuda_async=true, cuda_batch_fft=false))
+        for r in pic_routes
+            carries_midpoint(r.route) && continue
             e, p = mkpair(CUDAExecutionPolicy())
-            @test_throws ArgumentError collide!(
-                PICPoissonSolver(; slicing=sl, grid=(32, 32), slice_interpolation=:quadratic,
-                                 kw...), e, p, CUDABackend)
+            @testset let route = r.options
+                @test_throws ArgumentError collide!(
+                    PICPoissonSolver(; slicing=sl, grid=(32, 32), slice_interpolation=:quadratic,
+                                     r.options...), e, p, CUDABackend)
+            end
         end
         # interaction_grid=:source_slice is CPU-only on every CUDA route.
         let (e, p) = mkpair(CUDAExecutionPolicy())
@@ -5302,27 +5504,35 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         @test isapprox(nres[:cpu][1], nres[:gpu][1]; rtol=1e-11)
         @test nres[:gpu][2] != res[:linear_gpu][2]      # reaches the CUDA consumer
 
-        # :node runs on the indexed wavefront route via its own 6-plane path, and
-        # on the sequential non-async route. Both must match CPU.
+        # :node runs, by the STATED rule, on the indexed wavefront route (its own
+        # 6-plane path) and on the sequential non-async route; both must match
+        # CPU. Every other route assumes one mesh per slice pair and must refuse
+        # :node rather than silently using the wrong mesh.
+        runs_node(route) = route.cuda_indexed_wavefront || (route.batch_mode === :sequential && !route.cuda_async)
+        @test count(r -> runs_node(r.route), pic_routes) == 2
         let ref = nothing
             e, p = mkpair(CPUThreadsBackend)
             collide!(PICPoissonSolver(; slicing=sl, grid=(32, 32), interaction_grid=:node),
                      e, p, CPUThreadsBackend)
             ref = flat(e)
-            for kw in ((; batch_mode=:wavefront), (; batch_mode=:wavefront, cuda_async=true),
-                       (; batch_mode=:sequential, cuda_async=false))
+            for r in pic_routes
+                runs_node(r.route) || continue
                 eg, pg = mkpair(CUDAExecutionPolicy())
                 collide!(PICPoissonSolver(; slicing=sl, grid=(32, 32),
-                                          interaction_grid=:node, kw...), eg, pg, CUDABackend)
-                @test isapprox(ref, flat(eg); rtol=1e-11, atol=1e-14)
+                                          interaction_grid=:node, r.options...), eg, pg, CUDABackend)
+                @testset let route = r.options
+                    @test isapprox(ref, flat(eg); rtol=1e-11, atol=1e-14)
+                end
             end
         end
-        # The sequential batched-FFT sub-route still assumes one mesh per slice
-        # pair and must refuse :node rather than silently using the wrong mesh.
-        let (e, p) = mkpair(CUDAExecutionPolicy())
-            @test_throws ArgumentError collide!(
-                PICPoissonSolver(; slicing=sl, grid=(32, 32), interaction_grid=:node,
-                                 batch_mode=:sequential, cuda_async=true), e, p, CUDABackend)
+        for r in pic_routes
+            runs_node(r.route) && continue
+            e, p = mkpair(CUDAExecutionPolicy())
+            @testset let route = r.options
+                @test_throws ArgumentError collide!(
+                    PICPoissonSolver(; slicing=sl, grid=(32, 32), interaction_grid=:node,
+                                     r.options...), e, p, CUDABackend)
+            end
         end
     end
 
@@ -5754,12 +5964,9 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         n = 16
         x = collect(range(-1.0e-3, 1.0e-3; length=n))
         y = reverse(copy(x))
-        configurations = (
-            (batch_mode=:sequential, cuda_indexed_wavefront=true),
-            (batch_mode=:wavefront, cuda_indexed_wavefront=false),
-            (batch_mode=:wavefront, cuda_indexed_wavefront=true),
-        )
-        for configuration in configurations
+        # every CUDA PIC route, from the one route source (plan step 4, U37-10;
+        # a hand list of three until then)
+        for configuration in (r.options for r in Octopus._cuda_interaction_routes(PICPoissonSolver))
             beam1 = test_gpu_beam(x, y)
             beam2 = test_gpu_beam(y, x)
             solver = PICPoissonSolver(
@@ -5949,18 +6156,16 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         end
 
         # A zero marginal width takes the ordinary-PIC fallback on all CUDA
-        # routes. The sequential case also verifies that the slice-pair Green
-        # cache is forwarded through the fallback.
-        route_configs = (
-            (batch_mode=:wavefront, cuda_indexed_wavefront=true),
-            (batch_mode=:wavefront, cuda_indexed_wavefront=false),
-            (batch_mode=:sequential, cuda_indexed_wavefront=true),
-        )
-        for route in route_configs
+        # routes -- every Gaussian-PIC route of the one route source (plan step
+        # 4, U37-10; a hand list of three until then), the plain PIC run on the
+        # same keywords. The sequential case also verifies that the slice-pair
+        # Green cache is forwarded through the fallback.
+        for gr in Octopus._cuda_interaction_routes(GaussianPICPoissonSolver)
+            route = gr.route
             route_common = merge(common, (
                 green_cache=:slice_pair,
                 min_transverse_extent=(2.0e-3, 2.0e-3),
-            ), route)
+            ), gr.options)
             pic1, pic2 = gpu_pair(zeros(n), zeros(n))
             gpic1, gpic2 = gpu_pair(zeros(n), zeros(n))
             route_pic_audit = with_execution_audit() do
@@ -6010,14 +6215,15 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         pic(; kwargs...) = PICPoissonSolver(; kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
             grid=(16, 16), green_cache=:none, slicing=sl, kwargs...)
 
-        # All three CUDA PIC routes detect a poisoned coordinate. Previously the
-        # NaN weight flowed into the atomic deposit and poisoned the whole grid.
-        for configuration in (
-                (batch_mode=:wavefront, cuda_indexed_wavefront=true),
-                (batch_mode=:wavefront, cuda_indexed_wavefront=false),
-                (batch_mode=:sequential, cuda_indexed_wavefront=true))
-            expect_nonfinite_error(() -> collide!(
-                pic(; configuration...), gpu_rep(poison=:x), gpu_rep(), Octopus.CUDABackend))
+        # Every CUDA PIC route detects a poisoned coordinate (the routes from
+        # the one route source, plan step 4, U37-10; a hand list of three until
+        # then). Previously the NaN weight flowed into the atomic deposit and
+        # poisoned the whole grid.
+        for r in Octopus._cuda_interaction_routes(PICPoissonSolver)
+            @testset let route = r.options
+                expect_nonfinite_error(() -> collide!(
+                    pic(; r.options...), gpu_rep(poison=:x), gpu_rep(), Octopus.CUDABackend))
+            end
         end
         # Node interaction grid (wavefront route).
         expect_nonfinite_error(() -> collide!(
@@ -6214,7 +6420,7 @@ end
     # Two bugs found by sweeping the option space rather than by reading:
     #
     # 1. green_cache=:slice_pair (the DEFAULT) was applied by only two of the five
-    #    CUDA interaction routes. batch_mode=:sequential, cuda_batch_fft=false and
+    #    CUDA interaction routes then named. batch_mode=:sequential, cuda_batch_fft=false and
     #    cuda_wavefront_fft=false solved on the unexpanded grid while the CPU
     #    expanded by 1+slice_pair_green_growth, giving 4.7e-6 coordinate error.
     #
@@ -6245,19 +6451,15 @@ end
         lum_cpu = collide!(PICPoissonSolver(; slicing=sl, grid=(64, 64)), e0, p0, CPUThreadsBackend)
         ref = flat(e0)
 
-        # every CUDA execution route, all at the default green_cache=:slice_pair
-        routes = (
-            NamedTuple(),
-            (cuda_indexed_wavefront=false,),
-            (cuda_wavefront_fft=false,),
-            (cuda_batch_fft=false,),
-            (cuda_async=false,),
-            (batch_mode=:sequential,),
-        )
-        for kw in routes
-            l, c = run_cuda(; kw...)
-            @test maximum(abs.(c .- ref)) < 1e-13          # bug 1
-            @test isapprox(l, lum_cpu; rtol=1e-11)         # bug 2
+        # every CUDA execution route, all at the default green_cache=:slice_pair:
+        # the one route source's eight (plan step 4, U37-10; a hand list of six
+        # until then, without the two non-batched sequential routes)
+        for r in Octopus._cuda_interaction_routes(PICPoissonSolver)
+            l, c = run_cuda(; r.options...)
+            @testset let route = r.options
+                @test maximum(abs.(c .- ref)) < 1e-13          # bug 1
+                @test isapprox(l, lum_cpu; rtol=1e-11)         # bug 2
+            end
         end
     else
         @test_skip "CUDA device not available"
@@ -6472,8 +6674,10 @@ if _lane_gate("PIC green_type=:lattice")
                 charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
             (e, p)
         end
-        for kw in (NamedTuple(), (green_cache=:none,), (cuda_indexed_wavefront=false,),
-                   (cuda_wavefront_fft=false,), (batch_mode=:sequential,))
+        # every CUDA PIC route of the one route source (plan step 4, U37-10; a
+        # hand list of four until then), plus the default route without the cache
+        for kw in ((r.options for r in Octopus._cuda_interaction_routes(PICPoissonSolver))...,
+                   (green_cache=:none,))
             # The CPU reference must use the SAME options: green_cache and batch_mode
             # change the grid on both backends, so a fixed-default reference would be
             # comparing two different configurations.

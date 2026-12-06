@@ -1112,12 +1112,13 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
         inner_workers = pool_workers > 1 ? 1 : _cpu_worker_count()
         batches = collision_pair_batches(slices1, slices2)
         _record_execution!(:pic_pair_schedule, CPUThreadsBackend,
-                           (batch_mode=:wavefront, requested=requested,
-                            pairs=npairs, batches=length(batches),
-                            widest_batch=maximum(length, batches; init=0),
-                            pair_workers=pool_workers,
-                            inner_workers=inner_workers,
-                            ranks=_mp_nranks(), exchange=:none, schedule=:none))
+                           _pic_pair_schedule_receipt(
+                               batch_mode=:wavefront, requested=requested,
+                               pairs=npairs, batches=length(batches),
+                               widest_batch=maximum(length, batches; init=0),
+                               pair_workers=pool_workers,
+                               inner_workers=inner_workers,
+                               ranks=_mp_nranks(), exchange=:none, schedule=:none))
         Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => inner_workers) do
         for batch in batches
             nworkers = clamp(pool_workers, 1, length(batch))
@@ -1141,11 +1142,12 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
         end
     else
         _record_execution!(:pic_pair_schedule, CPUThreadsBackend,
-                           (batch_mode=:sequential, requested=requested,
-                            pairs=npairs, batches=0,
-                            widest_batch=0, pair_workers=1,
-                            inner_workers=_cpu_worker_count(),
-                            ranks=_mp_nranks(), exchange=:none, schedule=:none))
+                           _pic_pair_schedule_receipt(
+                               batch_mode=:sequential, requested=requested,
+                               pairs=npairs, batches=0,
+                               widest_batch=0, pair_workers=1,
+                               inner_workers=_cpu_worker_count(),
+                               ranks=_mp_nranks(), exchange=:none, schedule=:none))
         serial_ws = first(workspaces)
         for (p, entry) in pairs(order)
             ran[p] = _gpic_collide_pair!(
@@ -1609,3 +1611,125 @@ function _sliced_kick!(fields, g::GaussianPICPoissonSolver, field, potentials,
     end
     return nothing
 end
+
+# ---------------------------------------------------------------------------
+# The CUDA interaction routes of every solver: ONE source (plan step 4, owner
+# decision 18 of 2026-12-05; the 2026-10-18 audit's lead U37-10). Here, after the
+# last solver type is defined and outside the CUDA block, so a CPU-only machine
+# sees the rule and the suite's tripwires read it.
+# ---------------------------------------------------------------------------
+
+"""
+    _cuda_route(solver) -> NamedTuple
+
+The CUDA interaction route `solver` runs, in the keys its receipts carry: for
+`PICPoissonSolver` the effective flags of the `:cuda_pic_algorithm` receipt
+(`_cuda_pic_route`), for `GaussianPICPoissonSolver` its schedule and whether the
+wavefront is the indexed one (`_cuda_gpic_route`), for the soft-Gaussian and the
+spectral solver the schedule its pair-schedule receipt records. The PIC,
+Gaussian-PIC and soft-Gaussian CUDA collides branch on this function; the
+spectral one (`spectral_cuda.jl`) branches on `longitudinal_kick` exactly as
+written here, and the suite holds every route's receipt to it on the device.
+No method for `AbstractPoissonSolver`: a new solver without a route fails the
+suite's coverage tripwire by name rather than inheriting one.
+"""
+function _cuda_route end
+
+"""
+    _cuda_pic_route(solver::PICPoissonSolver; detailed_timing=false) -> NamedTuple
+
+The CUDA PIC route a flag set selects: `cuda_async` turns on the async routes
+(detailed PIC timing turns it off at run time), `cuda_batch_fft` needs async,
+`cuda_wavefront_fft` needs the wavefront schedule and the batched FFT, and
+`cuda_indexed_wavefront` needs the wavefront FFT. `_cuda_pic_collide!` and
+`_cuda_pic_collide_wavefront!` take their flags from here and record the result
+as the `:cuda_pic_algorithm` receipt; until plan step 4 each spelled the chain
+by hand.
+"""
+function _cuda_pic_route(solver::PICPoissonSolver; detailed_timing::Bool=false)
+    wavefront = Symbol(solver.batch_mode) === :wavefront
+    async = solver.cuda_async && !detailed_timing
+    batch_fft = async && solver.cuda_batch_fft
+    wavefront_fft = wavefront && batch_fft && solver.cuda_wavefront_fft
+    indexed = wavefront_fft && solver.cuda_indexed_wavefront
+    return (batch_mode=wavefront ? :wavefront : :sequential, cuda_async=async,
+            cuda_batch_fft=batch_fft, cuda_wavefront_fft=wavefront_fft,
+            cuda_indexed_wavefront=indexed)
+end
+
+"""
+    _cuda_gpic_route(solver::GaussianPICPoissonSolver) -> NamedTuple
+
+The Gaussian-PIC CUDA route: it selects on `batch_mode` and
+`cuda_indexed_wavefront` only (the other three CUDA flags steer the plain PIC
+routes and are refused here when not at their defaults, the `:cuda` rows of
+`_GPIC_INERT_PIC_RULES`).
+"""
+function _cuda_gpic_route(solver::GaussianPICPoissonSolver)
+    wavefront = Symbol(solver.pic.batch_mode) === :wavefront
+    return (batch_mode=wavefront ? :wavefront : :sequential,
+            cuda_indexed_wavefront=wavefront && solver.pic.cuda_indexed_wavefront)
+end
+
+_cuda_route(solver::PICPoissonSolver) = _cuda_pic_route(solver)
+_cuda_route(solver::GaussianPICPoissonSolver) = _cuda_gpic_route(solver)
+_cuda_route(solver::GaussianPoissonSolver) =
+    (batch_mode=solver.batch_mode === :wavefront ? :wavefront : :sequential,)
+# One schedule on the device: the 6D route walks the collision order, the
+# transverse-only map is order-free (`spectral_cuda.jl`); `batch_mode` is inert.
+_cuda_route(solver::SpectralPoissonSolver) =
+    (batch_mode=solver.longitudinal_kick ? :sequential : :order_free,)
+
+"""
+    _cuda_route_selectors(S) -> NamedTuple
+
+The solver options whose values choose `S`'s CUDA route, each with the values
+it takes (the default first). `_cuda_interaction_routes` enumerates their
+cross-product; the suite checks the list against the solver's option schema.
+"""
+function _cuda_route_selectors end
+_cuda_route_selectors(::Type{<:PICPoissonSolver}) =
+    (batch_mode=(:wavefront, :sequential), cuda_async=(true, false),
+     cuda_batch_fft=(true, false), cuda_wavefront_fft=(true, false),
+     cuda_indexed_wavefront=(true, false))
+_cuda_route_selectors(::Type{<:GaussianPICPoissonSolver}) =
+    (batch_mode=(:wavefront, :sequential), cuda_indexed_wavefront=(true, false))
+_cuda_route_selectors(::Type{<:GaussianPoissonSolver}) = (batch_mode=(:wavefront, :sequential),)
+_cuda_route_selectors(::Type{<:SpectralPoissonSolver}) =
+    (batch_mode=(:wavefront, :sequential), longitudinal_kick=(true, false))
+
+"""
+    _cuda_interaction_routes(S) -> Tuple of (route, options)
+    _cuda_interaction_routes() -> Tuple of (solver, route, options)
+
+Every distinct CUDA interaction route of solver type `S`, each once, with the
+smallest keyword set (deviations from the constructor defaults) that selects
+it, the default route first. Derived by running `_cuda_route` over the
+cross-product of `_cuda_route_selectors(S)`, so the routes are the ones the
+CUDA collides take, not a list someone remembered. The zero-argument form walks
+every solver `_solver_contract_types()` names. The suite's CUDA route testsets
+read their routes here, each keeping a subset by a stated filter, where six
+testsets used to re-list the subset their author remembered (U37-10); routes at
+`detailed_timing = false`, the run-time diagnostic being no solver option.
+"""
+function _cuda_interaction_routes(::Type{S}) where {S<:AbstractPoissonSolver}
+    selectors = _cuda_route_selectors(S)
+    names = keys(selectors)
+    defaults = map(first, values(selectors))
+    best = Dict{Any,NamedTuple}()
+    order = Any[]
+    for combo in Iterators.product(values(selectors)...)
+        options = (; (n => v for (n, v, d) in zip(names, combo, defaults) if v != d)...)
+        route = _cuda_route(S(; options...))
+        if !haskey(best, route)
+            push!(order, route)
+            best[route] = options
+        elseif length(options) < length(best[route])
+            best[route] = options
+        end
+    end
+    sort!(order; by=r -> length(best[r]))    # stable: enumeration order breaks ties
+    return Tuple((route=r, options=best[r]) for r in order)
+end
+_cuda_interaction_routes() =
+    Tuple((solver=S, r...) for S in _solver_contract_types() for r in _cuda_interaction_routes(S))

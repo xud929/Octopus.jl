@@ -79,6 +79,46 @@ records the schedule that RAN in `batch_mode` next to the request in
 _pic_batchable(solver::PICPoissonSolver) = !_pic_source_slice_grid(solver)
 
 """
+    _pic_pair_schedule_receipt(; batch_mode, requested, pairs, batches, widest_batch,
+                                pair_workers, inner_workers, ranks, exchange, schedule)
+
+The ONE shape of the `:pic_pair_schedule` receipt, built here by every PIC and
+Gaussian-PIC route on both backends: the five keys every solver's pair-schedule
+receipt shares (`batch_mode` is what RAN, a literal written in the branch that
+ran; `requested` is the field), then what the route did with its workers and
+ranks -- `pair_workers` (the host workers the pair loop ran on), `inner_workers`
+(the host workers each pair's particle maps ran on), `ranks`, the `exchange` the
+collide ran (`:per_pair`, `:sliced`, or `:none` undivided) and the `schedule`
+loop it chose (`:batched`, `:dataflow`, or `:none` where there is no loop to
+choose). A CUDA route records `pair_workers = 1` (one host task drives the
+pairs), `inner_workers = 0` (the particle maps are device kernels, no host
+worker runs them), `exchange = :none` and `schedule = :none`.
+
+Until plan step 4 (owner decision 18 of 2026-12-05; fix batch 4b's lead SS) the
+eight sites spelled the tuple by hand in four shapes -- nine keys on the
+undivided CPU loops, ten on the slice-aligned collide and the Gaussian-PIC CPU
+loops, five on the CUDA routes -- so a reader keyed on `pair_workers`,
+`exchange` or `schedule` saw nothing on CUDA. Every key is a required keyword.
+The spectral family's twin is `_spectral_pair_schedule_receipt` (F-39).
+"""
+@inline _pic_pair_schedule_receipt(; batch_mode::Symbol, requested::Symbol, pairs::Integer,
+                                   batches::Integer, widest_batch::Integer,
+                                   pair_workers::Integer, inner_workers::Integer,
+                                   ranks::Integer, exchange::Symbol, schedule::Symbol) =
+    (batch_mode=batch_mode, requested=requested, pairs=Int(pairs), batches=Int(batches),
+     widest_batch=Int(widest_batch), pair_workers=Int(pair_workers),
+     inner_workers=Int(inner_workers), ranks=Int(ranks), exchange=exchange, schedule=schedule)
+
+"""
+The worker and rank half of a CUDA route's `:pic_pair_schedule` receipt (see
+`_pic_pair_schedule_receipt`): one host task drives the pairs, no host worker
+runs the particle maps (device kernels do), nothing is exchanged and there is no
+loop to choose. One function, so the five CUDA sites cannot drift apart.
+"""
+_cuda_pic_schedule_host() = (pair_workers=1, inner_workers=0, ranks=_mp_nranks(),
+                             exchange=:none, schedule=:none)
+
+"""
 Whether the CPU pair loop should batch at all: the mesh allows it
 (`_pic_batchable`) AND the solver asked for it (`batch_mode = :wavefront`).
 How WIDE a batch may run is a separate question, answered by `_pic_pool_size`.
@@ -298,12 +338,13 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
             # all-summed inside its pair) or `:none` undivided; the slice-aligned
             # collide records `:sliced`.
             _record_execution!(:pic_pair_schedule, CPUThreadsBackend,
-                               (batch_mode=:wavefront, requested=requested,
-                                pairs=npairs, batches=length(batches),
-                                widest_batch=maximum(length, batches; init=0),
-                                pair_workers=pool_workers,
-                                inner_workers=inner_workers, ranks=_mp_nranks(),
-                                exchange=divided ? :per_pair : :none))
+                               _pic_pair_schedule_receipt(
+                                   batch_mode=:wavefront, requested=requested,
+                                   pairs=npairs, batches=length(batches),
+                                   widest_batch=maximum(length, batches; init=0),
+                                   pair_workers=pool_workers,
+                                   inner_workers=inner_workers, ranks=_mp_nranks(),
+                                   exchange=divided ? :per_pair : :none, schedule=:none))
             Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => inner_workers) do
             for batch in batches
                 nworkers = clamp(pool_workers, 1, length(batch))
@@ -334,11 +375,12 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
             end
         else
             _record_execution!(:pic_pair_schedule, CPUThreadsBackend,
-                               (batch_mode=:sequential, requested=requested,
-                                pairs=npairs, batches=0,
-                                widest_batch=0, pair_workers=1,
-                                inner_workers=_cpu_worker_count(), ranks=_mp_nranks(),
-                                exchange=divided ? :per_pair : :none))
+                               _pic_pair_schedule_receipt(
+                                   batch_mode=:sequential, requested=requested,
+                                   pairs=npairs, batches=0,
+                                   widest_batch=0, pair_workers=1,
+                                   inner_workers=_cpu_worker_count(), ranks=_mp_nranks(),
+                                   exchange=divided ? :per_pair : :none, schedule=:none))
             serial_ws = first(workspaces)
             for (p, entry) in pairs(order)
                 ran[p] = _pic_collide_pair!(
@@ -880,11 +922,16 @@ unsupported combination is the non-batched *async* route (`cuda_async = true`
 with `cuda_batch_fft = false`), whose four fixed field streams carry exactly two
 planes per direction. `interaction_grid = :source_slice` is CPU-only. Neither
 may be silently ignored.
+
+The route each check reads is `_cuda_pic_route(solver)` (gaussian_pic.jl), the
+one rule the CUDA collides branch on and the suite's route testsets enumerate
+(plan step 4): the two checks used to restate the flag chain by hand.
 """
 function _require_cuda_pic_options(solver::PICPoissonSolver)
+    route = _cuda_pic_route(solver)
     if solver.slice_interpolation !== :linear
-        sequential_ok = Symbol(solver.batch_mode) === :sequential && !solver.cuda_async
-        batched_ok = solver.cuda_async && solver.cuda_batch_fft
+        sequential_ok = route.batch_mode === :sequential && !route.cuda_async
+        batched_ok = route.cuda_batch_fft
         (sequential_ok || batched_ok) || throw(ArgumentError(
             "slice_interpolation = $(repr(solver.slice_interpolation)) on the CUDA PIC backend " *
             "requires batch_mode = :sequential with cuda_async = false, or the batched-FFT " *
@@ -902,10 +949,8 @@ function _require_cuda_pic_options(solver::PICPoissonSolver)
         # silently degrading to :slice_pair there (1.2e-2 coordinate shift
         # against the honored route), so the full indexed flag set is
         # required rather than assumed.
-        wavefront_ok = Symbol(solver.batch_mode) === :wavefront &&
-            solver.cuda_indexed_wavefront && solver.cuda_wavefront_fft &&
-            solver.cuda_batch_fft && solver.cuda_async
-        sequential_ok = Symbol(solver.batch_mode) === :sequential && !solver.cuda_async
+        wavefront_ok = route.cuda_indexed_wavefront   # implies wavefront, wavefront FFT, batched FFT, async
+        sequential_ok = route.batch_mode === :sequential && !route.cuda_async
         (wavefront_ok || sequential_ok) || throw(ArgumentError(
             "interaction_grid = :node on the CUDA PIC backend requires the fully-indexed " *
             "wavefront route (batch_mode = :wavefront with cuda_indexed_wavefront, " *

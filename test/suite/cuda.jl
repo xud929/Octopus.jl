@@ -126,6 +126,109 @@
         @test_skip "CUDA device not available: the contextless LumpedRad route and the per-element launch receipts are not checked"
     end
 end
+@testset "The strong-strong launch resolves blocks=:auto through the one coverage rule" begin
+    # Plan step 4 (owner decision 18; fix batch 4b's lead TR): `_active_cuda_launch`
+    # (src/policies/Policies.jl), the strong-strong kernels' launch, spelled the
+    # `:auto` block rule by hand -- `min(cld(nitems, threads), 256)` and its own
+    # `blocks isa Int` test for `resolved_by` -- beside the one function the
+    # per-element launches call (`_cuda_resolve_coverage_blocks`, phase6d_track.jl),
+    # and the walker above scanned src/track only, so nothing tied the copy to the
+    # rule. It calls the rule now. (1) SOURCE, through the parser over the whole of
+    # src/: every `<policy>.blocks isa Int` (the explicit-or-:auto test) and every
+    # `min(cld(n, <policy>.threads), cap)` (the coverage arithmetic on a policy's
+    # threads) sits inside one of the three block resolvers, and
+    # `_active_cuda_launch` calls the coverage rule and its `resolved_by` twin.
+    resolvers = (:_cuda_resolve_coverage_blocks, :_cuda_blocks_resolved_by, :_cuda_resolve_fused_blocks)
+    field_of(ex, name) = ex isa Expr && ex.head === :. && ex.args[2] == QuoteNode(name)
+    rule_sites = _src_expr_sites(_src_jl_files()) do ex
+        ex.head === :call || return false
+        explicit_test = ex.args[1] === :isa && length(ex.args) == 3 && field_of(ex.args[2], :blocks)
+        coverage = ex.args[1] === :min && length(ex.args) == 3 && ex.args[2] isa Expr &&
+                   ex.args[2].head === :call && ex.args[2].args[1] === :cld &&
+                   length(ex.args[2].args) == 3 && field_of(ex.args[2].args[3], :threads)
+        explicit_test || coverage
+    end
+    stray = ["$(s.file):$(s.line) in $(s.func)" for s in rule_sites if !(s.func in resolvers)]
+    @testset let stray_block_rules = stray
+        @test isempty(stray)
+    end
+    @test Set(s.func for s in rule_sites) == Set(resolvers)   # the scan sees the rule it protects
+    launch_calls = Set(_callee_name(s.expr.args[1]) for s in _src_expr_sites(
+        ex -> ex.head === :call, [joinpath(pkgdir(Octopus), "src", "policies", "Policies.jl")])
+        if s.func === :_active_cuda_launch)
+    @test :_cuda_resolve_coverage_blocks in launch_calls
+    @test :_cuda_blocks_resolved_by in launch_calls
+    # (2) BEHAVIOUR, on every machine (the launch is host code): for every
+    # geometry the two consumers agree, the strong-strong launch adding only its
+    # zero-item floor of one block, and the receipt names the rule's own verdict.
+    for threads in (32, 64, 256), blocks in (:auto, 1, 7), n in (0, 1, 31, 4096, 10^6)
+        policy = Octopus.ResolvedCUDAExecutionPolicy(0, threads, blocks)
+        launched = Ref{Any}(nothing)
+        audit = Octopus.with_execution_audit() do
+            launched[] = Octopus._with_resolved_policy(() -> Octopus._active_cuda_launch(n), policy)
+        end
+        got = launched[]
+        r = only(filter(x -> x.consumer === :cuda_strong_strong_launch, Octopus.execution_receipts(audit)))
+        @testset let threads = threads, blocks = blocks, items = n
+            @test got.threads == threads
+            @test got.blocks == max(Octopus._cuda_resolve_coverage_blocks(policy, n), 1)
+            @test r.values.blocks == got.blocks
+            @test r.values.resolved_by === Octopus._cuda_blocks_resolved_by(policy)
+        end
+    end
+end
+@testset "The CUDA deposit-method code is derived from the one deposit-method tuple" begin
+    # Plan step 4 (owner decision 18; fix batch 3 unit E, section 7): eighteen CUDA
+    # launch sites (fifteen in pic_cuda.jl, three in gaussian_pic_cuda.jl) encoded
+    # the deposit method by hand, `Symbol(solver.deposit_method) == :CIC ? Int32(1)
+    # : Int32(2)`, and the kernels decoded it by hand, `method_code == 1`, while
+    # `_PIC_DEPOSIT_METHODS` (interface.jl, F-21/F-25) fed only the validators and
+    # the messages: a reordered or extended tuple would have kept every refusal
+    # right and handed a kernel the wrong stencil. The code is now the method's
+    # position in the tuple, through `_pic_deposit_code`, and the kernels compare
+    # against `_PIC_DEPOSIT_CODE_CIC`, derived from the same function.
+    # (1) SOURCE, through the parser over src/: no ternary maps a deposit method
+    #     to an Int32 literal, no comparison decodes `method_code` against a
+    #     literal, and every `method_code = ...` launch site takes its value from
+    #     `_pic_deposit_code` (the census counts them, so the scan cannot pass by
+    #     finding nothing).
+    is_lit(x) = x isa Integer || (x isa Expr && x.head === :call && x.args[1] === :Int32 &&
+                                  length(x.args) == 2 && x.args[2] isa Integer)
+    names_method(x) = x isa QuoteNode && x.value in Octopus._PIC_DEPOSIT_METHODS
+    files = _src_jl_files()
+    hand_encodings = _src_expr_sites(files) do ex
+        ex.head === :if && length(ex.args) == 3 && is_lit(ex.args[2]) && is_lit(ex.args[3]) &&
+            ex.args[1] isa Expr && ex.args[1].head === :call && ex.args[1].args[1] in (:(==), :(===)) &&
+            any(names_method, ex.args[1].args[2:end])
+    end
+    hand_decodes = _src_expr_sites(files) do ex
+        ex.head === :call && ex.args[1] in (:(==), :(===), :(!=)) && length(ex.args) == 3 &&
+            :method_code in ex.args[2:3] && any(is_lit, ex.args[2:3])
+    end
+    @testset let hand_encodings = ["$(s.file):$(s.line) in $(s.func)" for s in hand_encodings],
+                 hand_decodes = ["$(s.file):$(s.line) in $(s.func)" for s in hand_decodes]
+        @test isempty(hand_encodings)
+        @test isempty(hand_decodes)
+    end
+    code_sites = _src_expr_sites(ex -> ex.head === :(=) && ex.args[1] === :method_code,
+                                 _src_jl_files(joinpath("src", "tasks", "strongstrong")))
+    @test length(code_sites) >= 18
+    underived = ["$(s.file):$(s.line) in $(s.func)" for s in code_sites
+                 if !(s.expr.args[2] isa Expr && s.expr.args[2].head === :call &&
+                      _callee_name(s.expr.args[2].args[1]) === :_pic_deposit_code)]
+    @testset let underived = underived
+        @test isempty(underived)
+    end
+    # (2) The values are the kernels' ABI and did not move: CIC 1, TSC 2, an
+    #     isbits Int32 computed without allocating; an unknown method is refused.
+    @test Octopus._pic_deposit_code.(Octopus._PIC_DEPOSIT_METHODS) == ntuple(Int32, length(Octopus._PIC_DEPOSIT_METHODS))
+    @test Octopus._pic_deposit_code(:CIC) === Int32(1) && Octopus._pic_deposit_code(:TSC) === Int32(2)
+    @test Octopus._PIC_DEPOSIT_CODE_CIC === Octopus._pic_deposit_code(:CIC)
+    @test isbits(Octopus._PIC_DEPOSIT_CODE_CIC)
+    Octopus._pic_deposit_code(:TSC)
+    @test minimum(@allocated(Octopus._pic_deposit_code(:TSC)) for _ in 1:3) == 0
+    @test_throws ArgumentError Octopus._pic_deposit_code(:NGP)
+end
 @testset "CUDA surveyed cavity matches CPU within its derived rounding class" begin
     # The slip-corrected kick is a new branch reachable from the fused CUDA
     # kernels (AGENTS.md: every branch must compile as device IR), and the
