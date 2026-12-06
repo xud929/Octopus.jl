@@ -8,16 +8,21 @@ CI's last job, reads every report and holds them together
 (`pw_join_shards`, test/parallel_driver.jl):
 
 - exactly n reports, shards 1 to n each once, every one of the full lane;
-- every shard ran this checkout's suite (the digest of the driver, the
-  parser, `common.jl`, the minutes table and every suite file) under the same
-  stable settings (the Julia version, every integer `Base.JLOptions` field,
-  the threads, the device), and every worker under its shard's settings;
+- every shard ran this checkout's commit and suite (the digest of the driver,
+  the parser, `common.jl`, the minutes table and every suite file) under the
+  same stable settings (the Julia version, every integer `Base.JLOptions`
+  field, the threads, the device, the test environment's manifest), and every
+  worker under its shard's settings;
 - shard k ran exactly the files `pw_shards` gives it, and each ended `ok`;
 - every testset unit of every suite file was reported exactly once, by the
   worker of its own file, and every file evaluated all its top-level
   expressions.
 
 A shard whose job died before it wrote its report is a missing report, red.
+The join is half of CI's verdict: each shard job's own accounting testset
+(its workers' settings and TMPDIRs, the files unchanged on disk, the
+package-image pin) is not in its report, so CI is green only when every
+shard job AND the join are.
 Plain Julia, no package: the parser and the driver's accounting only.
 
     julia --startup-file=no test/join_shard_reports.jl <n|auto> <report>...
@@ -60,19 +65,20 @@ function main(args)
     totals = Dict(f => length(u) for (f, u) in units)
     minutes = pw_read_minutes(joinpath(test_dir, "suite_minutes.tsv"))
     digest = pw_suite_digest(test_dir, suite_files)
+    commit = pw_commit(dirname(test_dir))
     reports = [pw_read_shard_report(p) for p in paths]
-    println("=== SHARD JOIN: $(length(paths)) reports for $(n) shards; this checkout's suite: ",
-            length(suite_files), " files, ", length(expected), " testset units, digest ", digest, " ===")
+    println("=== SHARD JOIN: $(length(paths)) reports for $(n) shards; this checkout (", commit, "): ",
+            length(suite_files), " files, ", length(expected), " testset units, suite digest ", digest, " ===")
     measured = Pair{String,Float64}[]
     for (p, r) in zip(paths, reports)
         println("  shard ", something(r.k, "?"), "/", something(r.n, "?"), " (", p, "): lane ", something(r.lane, "?"),
                 ", ", length(r.workers), " workers")
         for w in r.workers
             println("    ", rpad(w.file, 28), rpad(w.verdict, 9), lpad(string(round(w.seconds / 60; digits=1), " min"), 10))
-            push!(measured, w.file => round(w.seconds / 60; digits=1))
+            w.verdict == "ok" && push!(measured, w.file => round(w.seconds / 60; digits=1))
         end
     end
-    println("  measured minutes, one line per file (test/suite_minutes.jl reads these):")
+    println("  measured minutes of the workers that ended ok, one line per file (test/suite_minutes.jl reads these):")
     for (f, m) in sort(measured; by=first)
         println("  minutes: ", f, " ", m)
     end
@@ -81,7 +87,7 @@ function main(args)
                 join(("$(f) $(m)" for (f, m) in sort(measured; by=first)), "; "))
     end
     violations = pw_join_shards(reports, n; suite_files=suite_files, expected=expected, totals=totals,
-                                minutes=minutes, digest=digest)
+                                minutes=minutes, digest=digest, commit=commit)
     if isempty(violations)
         println("SHARD JOIN: green: $(n) shards, $(length(suite_files)) files, $(length(expected)) testset units, ",
                 "each exactly once, one suite, one set of settings")

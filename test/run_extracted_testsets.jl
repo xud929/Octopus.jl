@@ -32,8 +32,10 @@ source order. That resolution is what the single-file runner lacked: it
 evaluated the test observers only, and a block naming another helper errored
 with `UndefVarError` here and was left to the gate.
 
-Limits, stated so a reader does not mistake an extracted error for a suite
-failure: state an earlier testset of the same file leaves behind (a registry
+Each block runs inside the suite's bracket (`_SUITE_BRACKET`, common.jl: the
+global RNG state saved before it and restored after it, as both forms of the
+suite run a unit). Limits, stated so a reader does not mistake an extracted
+error for a suite failure: state an earlier testset of the same file leaves behind (a registry
 claim, a file under the result directory, a global a `let` block at file level
 assigned) is absent here, and `OCTOPUS_EXTRACT_PRELUDE=<file>` includes a
 Julia file first (a place for one run's own definitions). Exit status: 1 when
@@ -87,11 +89,14 @@ for title in ARGS
         Core.eval(Main, Meta.parseall(unit_text(lines, u); filename="$(f)[def $(u.name)]"))
     end
     println("=== extracted: ", title, " (", f, ") ===")
+    saved = _suite_rng_save()            # the driver's bracket, as both forms of the suite run a unit
     try
         Core.eval(Main, Meta.parseall(unit_text(lines, block); filename="$(f)[$(title)]"))
     catch e
         push!(FAILED, title)
         println("!!! block failed: ", title, " -- ", sprint(showerror, e)[1:min(end, 400)])
+    finally
+        _suite_rng_restore(saved)
     end
 end
 println("=== extracted run finished; failed blocks: ", length(FAILED), " ===")

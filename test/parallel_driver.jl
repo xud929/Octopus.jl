@@ -877,7 +877,9 @@ end
 SHA-256 over the driver, the parser, `common.jl`, the minutes table and the
 given suite files (name and content each, in that order): what a shard's
 report records and the join recomputes, so every shard is shown to have run
-the same suite as the checkout that joins them.
+the same suite as the checkout that joins them. The package's own code is
+not in it: the `commit` fact (`pw_commit`) names the checkout, and the join
+holds every shard to the joining checkout's commit.
 """
 function pw_suite_digest(test_dir::AbstractString, files)
     paths = vcat(joinpath(test_dir, "runtests.jl"), joinpath(test_dir, "parallel_driver.jl"),
@@ -894,9 +896,34 @@ end
 
 # The facts every shard of one CI run must share: not the paths (each job's
 # test environment lives in a temporary directory of its own), but the Julia
-# version, every integer field of `Base.JLOptions`, the threads and the device.
+# version, every integer field of `Base.JLOptions`, the threads, the device,
+# the commit and the test environment's manifest (each shard job resolves the
+# test-only dependencies on its own: the stage 2 review's M1).
+
+"""
+    pw_commit(dir) -> String
+
+The commit checked out at `dir` (`git rev-parse HEAD`), or `"unknown"` when
+there is no git or no repository: a fact of every process of a run.
+"""
+pw_commit(dir::AbstractString) =
+    try
+        strip(read(pipeline(`git -C $(dir) rev-parse HEAD`; stderr=devnull), String))
+    catch
+        "unknown"
+    end
+
+"""
+    pw_manifest_digest() -> String
+
+SHA-256 of the active project's `Manifest.toml` (under `Pkg.test`, the test
+environment's: every package version the run resolved), or `"none"`.
+"""
+pw_manifest_digest() = let m = joinpath(dirname(string(Base.active_project())), "Manifest.toml")
+    isfile(m) ? bytes2hex(SHA.sha256(read(m))) : "none"
+end
 pw_stable_fact(k::AbstractString) =
-    k in ("VERSION", "threads", "CUDA_TESTS_ACTIVE") || startswith(k, "JLOptions.") &&
+    k in ("VERSION", "threads", "CUDA_TESTS_ACTIVE", "commit", "test_manifest_sha256") || startswith(k, "JLOptions.") &&
     !(k in ("JLOptions.image_file", "JLOptions.julia_bindir", "JLOptions.julia_bin", "JLOptions.project"))
 
 """
@@ -953,18 +980,19 @@ function pw_read_shard_report(path::AbstractString)
 end
 
 """
-    pw_join_shards(reports, n; suite_files, expected, totals, minutes, digest) -> Vector{String}
+    pw_join_shards(reports, n; suite_files, expected, totals, minutes, digest, commit = "unknown") -> Vector{String}
 
 The violations of one CI run's shards taken together, empty when the run is
 the full gate split `n` ways: exactly `n` reports, shard `1` to `n` each once,
 all of the full lane, every one recording `digest` (the joining checkout's
 suite) and the same stable facts (`pw_stable_fact`); shard `k` ran exactly the
-files `pw_shards` gives it (on the device its facts name); every worker ended
+files `pw_shards` gives it (on the device its facts name); the commit each
+recorded is `commit` (when this checkout knows its own); every worker ended
 `ok` under its shard's facts; and every testset unit of every suite file was
 reported exactly once, by the worker of its file, every file evaluating all
 its top-level expressions (`pw_exactly_once` over the workers of every shard).
 """
-function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minutes, digest)
+function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minutes, digest, commit="unknown")
     v = String[]
     length(reports) == n || push!(v, "$(length(reports)) shard reports, want $(n)")
     ks = [r.k for r in reports]
@@ -977,6 +1005,8 @@ function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minu
         r.n == n || push!(v, "$(label): reports $(r.n === nothing ? "no" : r.n) shards, want $(n)")
         r.lane == "full" || push!(v, "$(label): lane $(repr(r.lane)), the gate is the full lane")
         r.digest == digest || push!(v, "$(label): ran another suite (digest $(r.digest), this checkout's $(digest))")
+        rc = get(Dict(r.facts), "commit", "unknown")
+        commit == "unknown" || rc == commit || push!(v, "$(label): ran commit $(rc), this checkout is $(commit)")
     end
     stable(r) = Dict(a => b for (a, b) in r.facts if pw_stable_fact(a))
     if !isempty(reports)
@@ -1006,4 +1036,59 @@ function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minu
     end
     append!(v, pw_exactly_once(expected, results; lane_full=true, totals=totals))
     return v
+end
+
+# ---- the bracket's blind spot, swept (stage 2 review, L1) ----
+
+# The calls that move the state the bracket restores: Random's default RNG (a draw
+# without an explicit generator, a reseed) and Octopus's global seed.
+const _PW_RNG_CALLS = (:seed!, :set_global_rng!, :rand, :randn, :rand!, :randn!, :randexp, :shuffle, :shuffle!,
+                       :randperm, :randcycle, :randsubseq)
+
+# Whether an expression defines a function, macro or type (its body runs when called, from a unit).
+_pw_is_definition(ex) = ex isa Expr && (ex.head in (:function, :macro, :struct, :abstract, :primitive) ||
+    (ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head in (:call, :where, :(::))) ||
+    (ex.head === :macrocall && _pw_is_definition(ex.args[end])) || (ex.head === :const && _pw_is_definition(ex.args[1])))
+
+# Whether a call's first argument names an explicit generator: a variable whose name
+# says rng, or a generator's constructor. A heuristic, stated: `rand(Float64)` reads
+# as global (its argument is a type, not an rng name); `rand(g)` with a generator
+# bound to a name without "rng" in it reads as global too (a false alarm, loud).
+_pw_explicit_rng(a) = (a isa Symbol && occursin("rng", lowercase(string(a)))) ||
+    (a isa Expr && a.head === :call && a.args[1] in (:Xoshiro, :MersenneTwister, :StableRNG, :RandomDevice))
+
+function _pw_rng_calls!(acc, ex)
+    ex isa Expr || return acc
+    ex.head === :quote && return acc
+    if ex.head === :call
+        f = ex.args[1]
+        name = f isa Symbol ? f : (f isa Expr && f.head === :(.) && f.args[end] isa QuoteNode ? f.args[end].value : nothing)
+        args = [a for a in ex.args[2:end] if !(a isa Expr && a.head === :parameters)]
+        if name in _PW_RNG_CALLS && !(name !== :set_global_rng! && !isempty(args) && _pw_explicit_rng(args[1]))
+            push!(acc, name)
+        end
+    end
+    foreach(a -> _pw_rng_calls!(acc, a), ex.args)
+    return acc
+end
+
+"""
+    pw_rng_escapes(units_by_file) -> Vector{String}
+
+Every top-level statement of the given suite files that runs when its file loads
+-- not a testset unit, not a function, macro or type definition -- and calls
+something that moves the state the bracket restores (`_PW_RNG_CALLS` without an
+explicit generator, or `set_global_rng!`): such a statement runs OUTSIDE the
+bracket, so what it leaves reaches every later unit (in the sequential form, every
+later file), the order dependence the bracket removes (audit lead U33-5; the stage 2
+review's L1). One line per statement, empty when there is none.
+"""
+function pw_rng_escapes(units_by_file)
+    out = String[]
+    for (f, units) in sort!(collect(units_by_file); by=first), (k, u) in enumerate(units)
+        (pw_testset_unit(u.kind, u.expr) || _pw_is_definition(u.expr)) && continue
+        hit = unique(_pw_rng_calls!(Symbol[], u.expr))
+        isempty(hit) || push!(out, "$(f):$(u.first) (top-level statement $(k)) calls $(join(hit, ", ")) outside any testset unit")
+    end
+    return out
 end

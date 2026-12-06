@@ -49,7 +49,10 @@ jobs:
           # core and post its fault as annotations (the public check-run API
           # serves them without a token). Read them before re-running.
           version: '1.12'
+      # One cache for every shard: the depot does not depend on the shard.
       - uses: julia-actions/cache@v2
+        with:
+          include-matrix: false
       - name: Instantiate project
         run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
       # Cores for a death that prints no Julia banner. Ubuntu pipes cores to
@@ -101,9 +104,10 @@ jobs:
   join:
     name: Join the shards' accounting
     needs: test
-    # Always: a shard that died without its report is a violation the join
-    # names, and a join that did not run would be a silent gap.
-    if: always()
+    # Whatever the shards' verdicts (a shard that died without its report is a
+    # violation the join names, and a join that did not run would be a silent
+    # gap); not after a cancel, which is no verdict.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

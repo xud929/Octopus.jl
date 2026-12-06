@@ -6,9 +6,11 @@ no verdict depends on them), from the logs that measured them:
     julia --startup-file=no test/suite_minutes.jl [--cuda <log>] [--cpu <log>]
 
 `--cuda` takes the log of a parallel run with CUDA active (its
-"PARALLEL GATE [...]: <file> ended: ... after <m> min" lines); `--cpu` takes
-either such a log of a run without a device or the output of
-`test/join_shard_reports.jl` (its "  minutes: <file> <m>" lines, CI's shards).
+"PARALLEL GATE [...]: <file> ended: ok ... after <m> min" lines; a worker
+that did not end `ok` measures nothing); `--cpu` takes either such a log of a
+run without a device or the output of `test/join_shard_reports.jl` (its
+"  minutes: <file> <m>" lines, or the text of its notice annotation, which the
+public check-run API serves without a token: CI's shards).
 A column not given keeps its values and its source line. Every suite file
 must be measured by each log given (a file the log lacks is an error naming
 it), and nothing else is written: the table always names exactly the suite
@@ -17,12 +19,24 @@ files, as the layout testset in test/runtests.jl requires.
 include(joinpath(@__DIR__, "suite_structure.jl"))
 include(joinpath(@__DIR__, "parallel_driver.jl"))
 
-const _ENDED = r"PARALLEL GATE \[[0-9.]+ min\]: (\S+\.jl) ended: \S+ \(.*\) after ([0-9.]+) min"
-const _JOINED = r"^  minutes: (\S+\.jl) ([0-9.]+)$"
+# A worker's end in a parallel run's log (only `ok` ones: a failed or stopped
+# worker's wall says nothing about its file), a join's "minutes:" line, and the
+# join's notice annotation ("file m; file m; ..."); unanchored, so a log saved
+# with timestamps in front of each line reads the same.
+const _ENDED = r"PARALLEL GATE \[[0-9.]+ min\]: (\S+\.jl) ended: ok \(.*\) after ([0-9.]+) min"
+const _JOINED = r"  minutes: (\S+\.jl) ([0-9.]+)\s*$"
+const _NOTICE = r"Suite minutes per file \(shards of this run\)::(.*)$"
 
 function measured_minutes(log)
     out = Dict{String,Float64}()
     for l in eachline(log)
+        m = match(_NOTICE, l)
+        if m !== nothing
+            for p in eachmatch(r"(\S+\.jl) ([0-9.]+)", m[1])
+                out[p[1]] = parse(Float64, p[2])
+            end
+            continue
+        end
         m = match(_ENDED, l)
         m === nothing && (m = match(_JOINED, l))
         m === nothing || (out[m[1]] = parse(Float64, m[2]))

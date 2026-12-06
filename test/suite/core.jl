@@ -1208,26 +1208,43 @@ end
                     @test true
                 end
             end
+            if true
+                BRACKET_SEEN[:raw1] = copy(Random.default_rng())
+                rand(100)
+                @testset "bracket draws outside its testset" begin
+                    @test true
+                end
+            end
+            if _lane_gate("bracket gated")
+                BRACKET_SEEN[:raw2] = copy(Random.default_rng())
+                Octopus.set_global_rng!(; seed=0x6a7e)
+                @testset "bracket gated" begin
+                    @test true
+                end
+            end
             @testset "bracket two" begin
                 BRACKET_SEEN[:after] = (Octopus.global_rng_seed(), Octopus.global_rng_method(), rand())
             end
             """)
         # each probe module gets its own dict, read here through the local binding
-        probe() = (seen = Dict{Symbol,Any}(); m = Module(:BracketProbe); Core.eval(m, :(const BRACKET_SEEN = $(seen))); (m, seen))
+        probe() = (seen = Dict{Symbol,Any}(); m = Module(:BracketProbe); Core.eval(m, :(const BRACKET_SEEN = $(seen)));
+                   Core.eval(m, :(_lane_gate(name) = true)); (m, seen))
         (m1, seen1), (m0, seen0), (m2, seen2) = probe(), probe(), probe()
-        @test pw_include_sequential(file; into=m1, bracket=_SUITE_BRACKET) == 4
+        @test pw_include_sequential(file; into=m1, bracket=_SUITE_BRACKET) == 6
         @test seen1[:after] == seen1[:before]
+        @test seen1[:raw2] == seen1[:raw1]                       # the draws outside a testset were undone too
         @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) == saved[1:2]
         pw_include_sequential(file; into=m0)                     # without the bracket, the same file leaks
-        @test seen0[:after][1] == 0x0b0e && seen0[:after][2] === other
+        @test seen0[:after][1] == 0x6a7e && seen0[:after][2] === other   # the gated unit's seed, the first unit's method
         @test seen0[:after][3] != seen0[:before][3]              # every later testset reseeded from 1234
+        @test seen0[:raw2] != seen0[:raw1]                       # and the draws outside a testset stayed drawn
         _suite_rng_restore(saved)
         rep = pw_open_report(joinpath(dir, "bracket_report.tsv"), "bracket.jl", pw_process_facts())
-        @test pw_include(file, rep; into=m2, bracket=_SUITE_BRACKET) == (4, 0)
+        @test pw_include(file, rep; into=m2, bracket=_SUITE_BRACKET) == (6, 0)
         close(rep.io)
-        @test seen2[:after] == seen2[:before]
-        @test [l[1] for l in pw_read_report(joinpath(dir, "bracket_report.tsv")) if l[1] in ("done", "fail")] ==
-              ["done", "done", "done"]
+        @test seen2[:after] == seen2[:before] && seen2[:raw2] == seen2[:raw1]
+        @test [(l[1], l[4]) for l in pw_read_report(joinpath(dir, "bracket_report.tsv")) if l[1] in ("done", "fail")] ==
+              [("done", "testset"), ("done", "block"), ("done", "block"), ("done", "gated"), ("done", "testset")]
         @test length(_PW_BRACKET_SAVED) == depth                   # every save of the probes was restored
         # The minutes table: refused when malformed, repeated or negative; read otherwise.
         tbl(text) = (p = joinpath(dir, "m.tsv"); write(p, text); p)
@@ -1264,19 +1281,21 @@ end
         totals = Dict(f => length(u) for (f, u) in units)
         jm = Dict("a.jl" => (cuda=1.0, cpu=3.0), "b.jl" => (cuda=1.0, cpu=2.0), "c.jl" => (cuda=1.0, cpu=1.5))
         @test pw_shards(keys(jm), jm, 2; cuda=false) == [["a.jl"], ["b.jl", "c.jl"]]
-        facts = ["VERSION" => "1", "threads" => "4,1", "CUDA_TESTS_ACTIVE" => "false", "pwd" => "/one"]
-        wlines(f, ks) = vcat([["worker", f, "7"]], [["fact", a, b] for (a, b) in facts],
-                             [["done", f, string(k), "testset", t, "1", "0", "0", "0", "0.1", "1"] for (k, t) in ks],
-                             [["file-complete", f, string(totals[f])], ["complete", f]])
-        wres(f, ks; exitcode=0) = PWResult(PWItem(f, `true`, dir), 1, 0.0, 60.0, exitcode, 0, false, "", 0.0, false, "", wlines(f, ks))
+        facts = ["VERSION" => "1", "threads" => "4,1", "CUDA_TESTS_ACTIVE" => "false", "pwd" => "/one",
+                 "commit" => "c0ffee", "test_manifest_sha256" => "m1"]
+        wlines(f, ks; fs=facts) = vcat([["worker", f, "7"]], [["fact", a, b] for (a, b) in fs],
+                                       [["done", f, string(k), "testset", t, "1", "0", "0", "0", "0.1", "1"] for (k, t) in ks],
+                                       [["file-complete", f, string(totals[f])], ["complete", f]])
+        wres(f, ks; exitcode=0, fs=facts) =
+            PWResult(PWItem(f, `true`, dir), 1, 0.0, 60.0, exitcode, 0, false, "", 0.0, false, "", wlines(f, ks; fs=fs))
         a, b, c = wres("a.jl", [(1, "A1"), (2, "A2")]), wres("b.jl", [(1, "B1")]), wres("c.jl", [(2, "C1")])
-        function shard(k, rs; lane="full", digest="D", fs=facts)
+        function shard(k, rs; lane="full", digest="D", fs=facts, n=2)
             p = joinpath(dir, "shard_$(k)_$(rand(UInt32)).tsv")
-            pw_write_shard_report(p, k, 2, lane, digest, fs, rs)
+            pw_write_shard_report(p, k, n, lane, digest, fs, rs)
             return pw_read_shard_report(p)
         end
-        joined(reports; n=2) = pw_join_shards(reports, n; suite_files=collect(keys(texts)), expected=expected,
-                                            totals=totals, minutes=jm, digest="D")
+        joined(reports; n=2, commit="unknown") = pw_join_shards(reports, n; suite_files=collect(keys(texts)), expected=expected,
+                                                               totals=totals, minutes=jm, digest="D", commit=commit)
         s1, s2 = shard(1, [a]), shard(2, [b, c])
         @test (s1.k, s1.n, s1.lane, s1.digest, length(s1.workers)) == (1, 2, "full", "D", 1)
         @test s2.workers[2].report == c.report && s2.workers[2].seconds == 60.0
@@ -1297,25 +1316,76 @@ end
         twice = wres("a.jl", [(1, "A1"), (2, "A2")])
         @test has(joined([s1, shard(2, [b, c, twice])]), "reported 2 times: a.jl unit 1")
         @test has(joined([shard(1, [a]), shard(2, [b])]), "not run: c.jl unit 2")
+        @test has(joined([s1, shard(2, [b, c]; n=3)]), "reports 3 shards, want 2")
+        @test joined([s1, s2]; commit="c0ffee") == String[]
+        @test has(joined([s1, s2]; commit="decaf"), "ran commit c0ffee, this checkout is decaf")
+        other_manifest = [k == "test_manifest_sha256" ? k => "m2" : k => v for (k, v) in facts]
+        @test has(joined([s1, shard(2, [wres("b.jl", [(1, "B1")]; fs=other_manifest), wres("c.jl", [(2, "C1")]; fs=other_manifest)];
+                                    fs=other_manifest)]), "differs from shard 1 in test_manifest_sha256")
+        # A device-active shard pair is split by the cuda column: here a.jl and c.jl, then b.jl.
+        @test pw_shards(keys(jm), jm, 2; cuda=true) == [["a.jl", "c.jl"], ["b.jl"]]
+        cf = [k == "CUDA_TESTS_ACTIVE" ? k => "true" : k => v for (k, v) in facts]
+        ca, cb, cc = wres("a.jl", [(1, "A1"), (2, "A2")]; fs=cf), wres("b.jl", [(1, "B1")]; fs=cf), wres("c.jl", [(2, "C1")]; fs=cf)
+        @test joined([shard(1, [ca, cc]; fs=cf), shard(2, [cb]; fs=cf)]) == String[]
+        @test has(joined([shard(1, [ca]; fs=cf), shard(2, [cb, cc]; fs=cf)]), "shard 1/2 ran a.jl, its share is a.jl, c.jl")
+        # The sweep of the bracket's blind spot: what runs as a file loads, outside every unit.
+        escapes = pw_rng_escapes(Dict("e.jl" => suite_units("""
+            const E1 = rand(3)
+            const E2 = let rng = Xoshiro(1)
+                rand(rng, 3)
+            end
+            e3(x) = rand()
+            function e4()
+                Random.seed!(1)
+            end
+            Random.seed!(5)
+            Octopus.set_global_rng!(seed=1)
+            @testset "e unit" begin
+                rand()
+            end
+            if true
+                Random.seed!(2)
+                @testset "e block unit" begin
+                end
+            end
+            """; filename="e.jl")))
+        @test escapes == ["e.jl:1 (top-level statement 1) calls rand outside any testset unit",
+                          "e.jl:9 (top-level statement 5) calls seed! outside any testset unit",
+                          "e.jl:10 (top-level statement 6) calls set_global_rng! outside any testset unit"]
         # The join's command line, with no report at all: red, and says so.
         out = IOBuffer()
         p = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(testdir, "join_shard_reports.jl")) auto`);
                          stdout=out, stderr=out))
         @test p.exitcode == 1 && occursin("no shard reports at all", String(take!(out)))
+        r2, r3 = joinpath(dir, "auto_2.tsv"), joinpath(dir, "auto_3.tsv")
+        pw_write_shard_report(r2, 1, 2, "full", "D", facts, [a])
+        pw_write_shard_report(r3, 2, 3, "full", "D", facts, [b])
+        p = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(testdir, "join_shard_reports.jl")) auto $(r2) $(r3)`);
+                         stdout=out, stderr=out))
+        @test p.exitcode == 1 && occursin("different numbers of shards", String(take!(out)))
     end
     _suite_rng_restore(saved)
 end
 
 # The bracket, live: the driver brackets every unit of this file, in a worker
-# and in the sequential form alike, so the unit after this one starts from the
-# global RNG state this one found, whatever this one leaves set. (Extracted
-# alone, the second has no first to read: run the pair.)
-@testset "The suite's bracket, live (1 of 2): this unit moves the global RNG and leaves it moved" begin
-    global _BRACKET_LIVE_FOUND = (Octopus.global_rng_seed(), Octopus.global_rng_method())
+# and in the sequential form alike, so the unit after the first one below starts
+# from the global RNG state and the task's seed the first one found, whatever the
+# first leaves set (its code outside its testset included: it is a block unit).
+# Only in the suite's driver: the first unit is an untitled block, which the
+# extracted runner cannot address, so the second, extracted alone, is red by its
+# first assertion.
+if true
+    global _BRACKET_LIVE_FOUND = (Octopus.global_rng_seed(), Octopus.global_rng_method(), copy(Random.get_tls_seed()))
     Octopus.set_global_rng!(; seed=xor(_BRACKET_LIVE_FOUND[1], 0x1),
                             method=_BRACKET_LIVE_FOUND[2] === :philox ? :splitmix : :philox)
-    @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) != _BRACKET_LIVE_FOUND
+    Random.seed!(0x0b0e)
+    @testset "The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved" begin
+        @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) != _BRACKET_LIVE_FOUND[1:2]
+        @test copy(Random.get_tls_seed()) != _BRACKET_LIVE_FOUND[3]
+    end
 end
 @testset "The suite's bracket, live (2 of 2): the next unit starts from the state the last one found" begin
-    @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) == _BRACKET_LIVE_FOUND
+    @test @isdefined(_BRACKET_LIVE_FOUND)
+    @test (Octopus.global_rng_seed(), Octopus.global_rng_method()) == _BRACKET_LIVE_FOUND[1:2]
+    @test copy(Random.get_tls_seed()) == _BRACKET_LIVE_FOUND[3]
 end

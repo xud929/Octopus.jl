@@ -231,10 +231,14 @@ end
 # The facts a parallel worker shares with its parent beyond the process's own
 # (`pw_process_facts`): where Octopus was loaded from, and whether CUDA is
 # active -- a worker without the device would skip the CUDA testsets the
-# parent's run claims.
+# parent's run claims -- the commit checked out, and the digest of the test
+# environment's manifest (each of CI's shard jobs resolves the test-only
+# dependencies on its own; the join holds the shards to one resolution).
 _octopus_facts() = vcat(pw_process_facts(),
                         ["pathof(Octopus)" => string(pathof(Octopus)),
-                         "CUDA_TESTS_ACTIVE" => string(CUDA_TESTS_ACTIVE)])
+                         "CUDA_TESTS_ACTIVE" => string(CUDA_TESTS_ACTIVE),
+                         "commit" => pw_commit(pkgdir(Octopus)),
+                         "test_manifest_sha256" => pw_manifest_digest()])
 
 # The layout the split rests on, checked before any suite file runs, in every
 # lane and every selection: the directory IS the include list (a file nobody
@@ -271,6 +275,11 @@ if _WORKER_FILE === nothing
     isempty(unmeasured) && isempty(stale) ||
         @info "SUITE LAYOUT: test/suite_minutes.tsv does not name exactly the suite files (test/suite_minutes.jl rewrites it from a gate log)" unmeasured stale
     @test isempty(unmeasured) && isempty(stale)
+    # No statement that runs as a file loads moves the RNG state the bracket
+    # restores: it would run outside the bracket (pw_rng_escapes).
+    escapes = pw_rng_escapes(units)
+    isempty(escapes) || @info "SUITE LAYOUT: top-level statements outside every testset unit move the global RNG" escapes
+    @test isempty(escapes)
 end
 end # _WORKER_FILE === nothing
 

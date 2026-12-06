@@ -5,8 +5,11 @@
 # someone runs it. That gap is the repository's dominant recorded failure
 # class ("correct check, never executed"; docs/comprehensive_audit.md,
 # Measured Lessons 1 and 9), and this script is its standing counterweight:
-# the exact CI gate invocation, nightly, on a GPU machine, with an honest
-# exit-code record.
+# the full gate's invocation (the parallel form since 2026-12-05; CI runs the
+# same gate split into shards), nightly, on a GPU machine, with an honest
+# exit-code record. The parallel form prints every worker's log whole, and
+# each worker and the parent end with the package-image testset, so the
+# testset count below rose by about thirty that day: a rise, never a drop.
 #
 # Install (per machine, user crontab; an off-hour, off-:00 minute):
 #

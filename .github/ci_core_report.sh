@@ -43,6 +43,10 @@ if [ -f "$LOG" ]; then
     sed -E -e 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$LOG" > "$scratch/log.txt"
     grep -A1 '^Test Summary' "$scratch/log.txt" | grep -v -e '^Test Summary' -e '^--$' | tail -n 2 | cut -c1-200 > "$scratch/site.txt"
     grep -E 'received signal|signal [0-9]+ \([0-9]+\)|Segmentation fault' "$scratch/log.txt" | head -n 4 | cut -c1-200 >> "$scratch/site.txt"
+    # the parallel form (2026-12-05): a worker's death leaves its parent alive, whose
+    # log names the worker, its verdict and the testset it was in
+    grep -E 'PARALLEL GATE \[[0-9.]+ min\]: [^ ]+ ended: (failed|crashed|hung|missing)|^      (failed in|ended inside|stopped by the driver): ' \
+        "$scratch/log.txt" | head -n 8 | cut -c1-200 >> "$scratch/site.txt"
     annotate error "Last testset summaries before the failure" "$scratch/site.txt"
 fi
 
