@@ -3478,6 +3478,39 @@ route, which walks a bare strong beam one turn per launch, and the pin could no 
 the test was written to catch and check that the replacement reaches the same code path; if it does not,
 point the test at the internal route that does, as the radiation testset beside it already did.
 
+## `@testset` starts its body from the task's seed, not from the RNG's state
+
+The parallel gate's stage 2 (2026-12-05, record
+[`history/parallel_gate_stage2_2026_12_05.md`](history/parallel_gate_stage2_2026_12_05.md))
+brackets every testset unit with a save and a restore of the process-wide RNG state (audit lead
+U33-5). Its first version saved `copy(Random.default_rng())` alone, and its own red case showed
+it was not enough: `@testset` copies the task's seed (`Random.get_tls_seed()`) into the default
+RNG at entry and restores both at exit (Test.jl, Julia 1.12.4; measured: three testsets around a
+`rand(10)` drew the same first number). So draws between testsets change nothing, and a
+`Random.seed!` outside any testset reseeds every testset after it. **How to apply:** a guard
+around test code that must leave the RNG as it found it saves and restores what `@testset` does,
+the default RNG and the task's seed (with Octopus's global seed and method); and a red case for
+such a guard draws or reseeds OUTSIDE a testset, since inside one the testset itself hides the
+leak.
+
+## A bitwise twin that passes on one draw is a claim about that draw
+
+The stage 2 peel moved a strong-strong testset behind other testsets of its area, which drew
+three more automatic stream ids before it, so the counter-relative id it builds its beams from
+changed (1000004 for 1000001), and so did its beams. With the new beams one particle of 64 came
+back one ulp off in `y` between a `TrackingTask` and its `StrongStrongTask` twin through a
+zero-strength collision: the collision drifts each particle to the collision point and back
+(`y + S py - S py`), the identity to rounding only, and every earlier gate had drawn beams that
+happened to round back exactly. Green alone and in every order the suite had run in; red in the
+one the peel made. **Why:** a test whose data come from where the process is (the stream-id
+counter) gets new data when its order changes, so a bitwise comparison that is not argued
+operation by operation holds only for the data it happened to see. **How to apply:** before
+pinning two code paths bitwise, name every operation each applies; where one has an operation the
+other lacks (a drift and its reverse, a zero kick that still rounds), compare at a derived ulp
+bound stated in the test, with the defect the pin names many orders above it. When a bitwise pin
+fails after a pure move, bisect what changed the DATA (ids, seeds, counters) before suspecting
+the code.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

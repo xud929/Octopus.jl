@@ -944,6 +944,15 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the refused claim on another kind's constructor type, `:thin_strong_beam` kept
   as the Gaussian strong beam's stored kernel only, and the strong-strong
   example's distinct stream ids with its old and new fingerprints.
+- [`parallel_gate_stage2_2026_12_05.md`](history/parallel_gate_stage2_2026_12_05.md) —
+  the parallel gate's stage 2: the last of `legacy.jl` peeled into eight area
+  files (the mover's `--spans` and `--gap-comments`), the parallel form the
+  default and `parallel=off` the sequential one, the workers ordered by
+  measured minutes (`test/suite_minutes.tsv`), the RNG bracket around every
+  testset unit (U33-5; `@testset` reseeds from the task's seed), CI as six
+  shard jobs joined by an accounting job (`test/join_shard_reports.jl`), the
+  independent review's findings, the strong-strong twin that was bitwise by
+  luck of its stream id, and the gates and the equivalence on one tree.
 - [`parallel_gate_stage1_2026_12_05.md`](history/parallel_gate_stage1_2026_12_05.md) —
   the parallel gate's stage 1: the `mpi` and `examples_validation` areas
   peeled (the CUDA arm a file of its own), the driver (`parallel=`, every

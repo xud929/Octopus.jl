@@ -268,4 +268,60 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   printed rows, as a multiset of title and counts, are equal.
 - **Stage 2** (plan step 3): the other eight peels of `legacy.jl` in one batch with one gate,
   every file a worker, CI split into parallel jobs, the suite's RNG save and restore (U33-5),
-  and the default flipped.
+  and the default flipped. Landed the same day: the next subsection.
+
+### 6.1 Stage 2: the default, the order, the bracket and CI's shards (2026-12-05)
+
+The record with its measurements is
+[`../history/parallel_gate_stage2_2026_12_05.md`](../history/parallel_gate_stage2_2026_12_05.md).
+
+- **The suite files.** `legacy.jl` is gone: its 631 top-level expressions moved through the
+  mover into eight area files (`analysis_twiss`, `lattice_machine`, `elements_tracking`,
+  `beam_core`, `strong_strong`, `cuda`, `turn_modulation`, `contracts_metadata`), the three
+  owed testsets into `artifact_observers.jl`, the helpers two areas share into `common.jl`;
+  28 suite files, each a worker. The mover gained `--spans` (an untitled unit by its exact
+  line span) and `--gap-comments` (the comment run a blank line separates from its unit).
+- **The default.** Plain `Pkg.test()` is the parallel form; `parallel=<N>` sets the workers at
+  a time, and without it the driver derives them from the machine and prints the derivation:
+  `clamp(min(threads ÷ (2 × worker threads), memory ÷ 6 GiB, 8), 1, 8)` -- 8 on the 128-thread
+  gate host at four threads (measured peak, all processes together: 54.2 GiB, 3.7 GiB the
+  largest), 1 on CI's four-core runners. `parallel=off` is the sequential form, an equal
+  gate and the reference of an equivalence run (`AGENTS.md`, the owner's text).
+- **The order.** Workers start slowest first by `test/suite_minutes.tsv`, each file's measured
+  wall as a worker with CUDA active and without; the layout testset holds its files equal to
+  the suite's, and `test/suite_minutes.jl` rewrites it from a parallel run's log or CI's join.
+  It orders and splits; no verdict depends on it.
+- **The bracket (U33-5).** In both forms every testset unit starts from one process-wide RNG
+  state: the driver saves Octopus's global counter-RNG seed and method and `Random`'s default
+  RNG with the task's seed before each unit and restores them after it (`pw_bracket`,
+  `_SUITE_BRACKET` in `common.jl`; the extracted runner does the same). The task's seed is
+  part of it because `@testset` starts its body from that seed, not from the RNG's state
+  (Test.jl on Julia 1.12; measured): a `Random.seed!` outside a testset reseeded every
+  testset after it. The stream-id counter and its registry are not restored: an id is an
+  identity, and handing one out twice would let two live beams share a stream. A statement
+  that runs as its file loads, outside every unit, escapes the bracket, so the layout testset
+  sweeps for one that calls an RNG function without an explicit generator, or
+  `set_global_rng!` (`pw_rng_escapes`, a stated heuristic; the suite has none).
+- **CI's shards.** `shard=<k>/<n>` runs the k-th of n shards of the parallel full gate
+  (`pw_shards`: longest first, each file to the least-loaded shard, by the minutes of the
+  device the shard runs on; deterministic and independent of the list's order), and
+  `shard_report=<path>` writes its report: the shard, the lane, the suite digest, the
+  parent's facts, then each worker's verdict, wall and own report lines.
+  `.github/workflows/ci.yml` runs six shard jobs (the matrix's list is the one place the
+  count is written; each job reads it as `strategy.job-total`) and a join job,
+  `test/join_shard_reports.jl auto <reports>`: exactly n reports, shard 1 to n each once,
+  the full lane, one suite digest, one commit (the joining checkout's), one set of stable
+  facts (the Julia version, every integer `Base.JLOptions` field, the threads, the device,
+  the test environment's manifest, which each shard job resolves on its own), each shard its
+  own share, every worker `ok` under its shard's facts, and every testset unit of every suite
+  file exactly once across the shards. The join is half of CI's verdict: a shard job's own
+  accounting testset (the TMPDIRs, the files unchanged on disk, the package-image pin) is not
+  in its report, so CI is green only when every shard job and the join are. The join posts
+  each file's minutes as a notice annotation, which `test/suite_minutes.jl --cpu` reads.
+- **What running every area alone found.** The keep-going diagnostic of the merged tree (CUDA
+  active, eight workers, 22.8 min) had one red unit: a strong-strong testset comparing a
+  `TrackingTask` and a `StrongStrongTask` through a zero-strength collision bitwise. The peel
+  changed its predecessors, so the stream-id counter gave it another id, and with that beam one
+  particle of 64 came back one ulp off in `y`: the slice-pair collision drifts each particle to
+  the collision point and back (`y + S py - S py`), the identity to rounding only. The twins
+  now agree within a stated 8 ulps (record).
