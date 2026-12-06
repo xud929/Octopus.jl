@@ -90,8 +90,11 @@ and crab harnesses resolve theirs -- NOT against the caller's cwd, and not into
 OCTOPUS_RESULT_DIR; before 2026-10-20 this harness alone resolved it against
 `test/` and numbered turns from 0, one quantity under three conventions,
 comprehensive audit 2026-10-18 F-206),
-OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO,
-OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH,
+OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO, OCTOPUS_PIC_GREEN_CACHE_GROWTH (the old
+names OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO, OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH,
+OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO and
+OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH went with the green_cache switch, owner
+decision 19, and are read only to be refused by name),
 OCTOPUS_CUDA_PIC_GATHER_SCATTER_THREADS, OCTOPUS_CUDA_PIC_DEPOSITION_THREADS,
 OCTOPUS_CUDA_PIC_KICK_THREADS, OCTOPUS_CUDA_PIC_FIELD_THREADS,
 OCTOPUS_CUDA_PIC_SPECTRAL_THREADS, OCTOPUS_CUDA_PIC_GREEN_THREADS and
@@ -633,11 +636,9 @@ pic_green_cache = let word = lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "true
     word == "true"
 end
 pic_green_cache_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO",
-                                                    get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO",
-                                                        string(input.solver.pic_green_cache_min_ratio))))
+                                                        string(input.solver.pic_green_cache_min_ratio)))
 pic_green_cache_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_GROWTH",
-                                                 get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH",
-                                                     string(input.solver.pic_green_cache_growth))))
+                                                     string(input.solver.pic_green_cache_growth)))
 pic_longitudinal_kick = env_bool("OCTOPUS_PIC_LONGITUDINAL_KICK", true)
 pic_batch_mode = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_BATCH_MODE", "wavefront")))
 cuda_pic_async = env_bool("OCTOPUS_CUDA_PIC_ASYNC", true)

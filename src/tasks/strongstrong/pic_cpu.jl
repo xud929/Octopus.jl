@@ -706,8 +706,6 @@ function _validate_pic_solver(solver::PICPoissonSolver)
         throw(ArgumentError("PICPoissonSolver luminosity_deposit_method must resolve to one of $(_PIC_DEPOSIT_METHODS)"))
     Symbol(solver.green_type) in _PIC_GREEN_TYPES ||
         throw(ArgumentError("PICPoissonSolver green_type must be one of $(_PIC_GREEN_TYPES)"))
-    solver.green_cache isa Bool ||
-        throw(ArgumentError("PICPoissonSolver green_cache must be true or false"))
     batch_mode = Symbol(solver.batch_mode)
     (batch_mode == :sequential || batch_mode == :wavefront) ||
         throw(ArgumentError("PICPoissonSolver batch_mode must be :sequential or :wavefront"))

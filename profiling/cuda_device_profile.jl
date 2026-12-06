@@ -335,11 +335,9 @@ pic_green_cache = let word = lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "true
     word == "true"
 end
 pic_green_cache_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO",
-                                                    get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO",
-                                                        string(input.solver.pic_green_cache_min_ratio))))
+                                                        string(input.solver.pic_green_cache_min_ratio)))
 pic_green_cache_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_GROWTH",
-                                                 get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH",
-                                                     string(input.solver.pic_green_cache_growth))))
+                                                     string(input.solver.pic_green_cache_growth)))
 pic_longitudinal_kick = get(ENV, "OCTOPUS_PIC_LONGITUDINAL_KICK", "1") in ("1", "true", "TRUE", "yes", "YES")
 pic_batch_mode = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_BATCH_MODE", "wavefront")))
 cuda_pic_async = get(ENV, "OCTOPUS_CUDA_PIC_ASYNC", "1") in ("1", "true", "TRUE", "yes", "YES")
@@ -483,6 +481,8 @@ elseif solver_name == "gaussian_pic"
         deposit_method = input.solver.pic_deposit_method,
         green_type = input.solver.pic_green_type,
         green_cache = pic_green_cache,
+        green_cache_min_ratio = pic_green_cache_min_ratio,   # passed to the hybrid too (review lead R1-3: read and printed, never passed, before)
+        green_cache_growth = pic_green_cache_growth,
         longitudinal_kick = pic_longitudinal_kick,
         batch_mode = pic_batch_mode,
         cuda_async = cuda_pic_async,

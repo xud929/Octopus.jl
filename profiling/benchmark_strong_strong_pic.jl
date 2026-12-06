@@ -64,11 +64,11 @@ comprehensive audit). Every row -- CPU and CUDA -- is judged against the FIRST
 CPU row with the SAME `green_cache` at `OCTOPUS_BENCH_PHYSICS_RTOL` (coordinate
 relative L2 and luminosity), and the summary's `reference` column names it. The
 slice-pair cache is a discretisation choice (cached Green grids expanded by the
-growth factor and reused across pairs), so judged against the `:none` CPU row
+growth factor and reused across pairs), so judged against the `green_cache = false` CPU row
 the `solver_default` row read 1.76e-4 "inconsistent" on both backends
 identically (unit X, fix batch 2026-10-19) -- the cache's discretisation, not a
 kernel. That difference is now printed as INFO (CPU slice-pair against CPU
-`:none`) and not gated; a row inconsistent with its own-cache reference fails
+`green_cache = false`) and not gated; a row inconsistent with its own-cache reference fails
 the run with exit 1 after the summary is written (`BENCH-PHYSICS ...
 verdict=FAIL`), where the column used to be written and read by nothing. The
 CPU rows run first (they are the references); a `OCTOPUS_BENCH_CPU_CONFIGS`
@@ -310,10 +310,10 @@ end
 # 2026-10-20): a row's physics reference is the FIRST CPU row with the same
 # `green_cache`. The slice-pair cache is a discretisation choice -- its cached
 # Green grids are expanded by `green_cache_growth` and reused across pairs,
-# so they are not the `:none` route's per-pair grids -- and the verdict here is
+# so they are not the uncached route's per-pair grids -- and the verdict here is
 # about backend and schedule agreement at `PHYSICS_RTOL`, not about the cache's
-# own discretisation. Judged against the `:none` CPU row, `solver_default`
-# (`:slice_pair`) read 1.76e-4 "inconsistent" on BOTH backends identically
+# own discretisation. Judged against the `green_cache = false` CPU row, `solver_default`
+# (`green_cache = true`) read 1.76e-4 "inconsistent" on BOTH backends identically
 # (unit X's observation, fix batch 2026-10-19): a verdict that cannot
 # distinguish a wrong kernel from a different discretisation. The cache's
 # discretisation difference is printed as INFO below, not gated. A selection
@@ -422,7 +422,7 @@ mktempdir() do tempdir
     end
 
     # The cache's own discretisation, reported and not gated: the slice-pair
-    # CPU reference against the :none CPU reference, when both exist.
+    # CPU reference against the green_cache = false CPU reference, when both exist.
     let none = findfirst(r -> r.green_cache === false, cpu_results),
         pair = findfirst(r -> r.green_cache === true, cpu_results)
         if none !== nothing && pair !== nothing

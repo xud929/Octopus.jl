@@ -6689,7 +6689,7 @@ end
         _, _, _, cu_zero = run_both(green_cache_growth=0.0)
         _, _, _, cu_none = run_both(green_cache=false)
         # Not bitwise: with the cache enabled the Green FFT comes from the
-        # per-pair cached builder, with :none from the fused batched build inside
+        # per-pair cached builder, with green_cache = false from the fused batched build inside
         # the solve, so they differ in the last ulp. The GRID is what must match,
         # and a wrong grid shows up at ~1e-3 relative (that was the original bug).
         @test maximum(abs.(cu_zero .- cu_none)) <= 1e-13 * maximum(abs, cu_none)
@@ -8333,6 +8333,45 @@ end
         @test_skip "CUDA device not available"
     end
 end
+# The Green cache's breathing fixture (plan step 5, owner decision 19): EIC-like
+# beams, three slices, a 32x32 mesh, and between collisions a rotation at TWICE
+# the beams' beta, so every slice's extent breathes turn to turn. `run` collides
+# through one persistent cache object and returns the luminosities, both beams'
+# coordinates and the cache.
+_gc_fixture_pair() = begin
+    set_global_rng!(seed=61, method=:philox)
+    e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
+        alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
+        rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+    p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
+        alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
+        rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+    return e, p
+end
+_gc_fixture_rotate!(b, mu, bx, by) = begin
+    r = b.rep
+    c, s = cos(mu), sin(mu)
+    for i in eachindex(r.x)
+        x, px, y, py = r.x[i], r.px[i], r.y[i], r.py[i]
+        r.x[i] = c * x + bx * s * px; r.px[i] = -s / bx * x + c * px
+        r.y[i] = c * y + by * s * py; r.py[i] = -s / by * y + c * py
+    end
+end
+const _GC_FIXTURE_SLICING = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
+_gc_fixture_run(turns; breathe=true, kw...) = begin
+    solver = PICPoissonSolver(; slicing=_GC_FIXTURE_SLICING, grid=(32, 32), kw...)
+    e, p = _gc_fixture_pair()
+    ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
+    gc = Octopus._pic_green_cache(solver, Float64)
+    lums = Float64[]
+    for _ in 1:turns
+        push!(lums, Octopus._pic_collide!(solver, e, p, nothing, ws, gc))
+        breathe || continue
+        _gc_fixture_rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
+        _gc_fixture_rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
+    end
+    return lums, vcat(coordinate_arrays(e)...), vcat(coordinate_arrays(p)...), gc
+end
 @testset "green_cache_growth = 0 is exact reuse: the uncached result bit for bit across turns (owner decision 19)" begin
     # Owner decision 19 (2026-12-05): "growth 0 is documented as exact reuse".
     # Until plan step 5 a growth-0 entry was reused for any later request it
@@ -8342,40 +8381,8 @@ end
     # growth 0. Between collisions a rotation at TWICE the beams' beta makes
     # every slice's extent breathe turn to turn, so a cover rule would hit and
     # the exact rule must not, unless a mesh repeats exactly (grid_quantize).
-    mkpair() = begin
-        set_global_rng!(seed=61, method=:philox)
-        e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
-            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
-            rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
-        p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
-            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
-            rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
-        return e, p
-    end
-    rotate!(b, mu, bx, by) = begin
-        r = b.rep
-        c, s = cos(mu), sin(mu)
-        for i in eachindex(r.x)
-            x, px, y, py = r.x[i], r.px[i], r.y[i], r.py[i]
-            r.x[i] = c * x + bx * s * px; r.px[i] = -s / bx * x + c * px
-            r.y[i] = c * y + by * s * py; r.py[i] = -s / by * y + c * py
-        end
-    end
-    sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
-    run(turns; breathe=true, kw...) = begin
-        solver = PICPoissonSolver(; slicing=sl, grid=(32, 32), kw...)
-        e, p = mkpair()
-        ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
-        gc = Octopus._pic_green_cache(solver, Float64)
-        lums = Float64[]
-        for _ in 1:turns
-            push!(lums, Octopus._pic_collide!(solver, e, p, nothing, ws, gc))
-            breathe || continue
-            rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
-            rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
-        end
-        return lums, vcat(coordinate_arrays(e)...), vcat(coordinate_arrays(p)...), gc
-    end
+    sl = _GC_FIXTURE_SLICING
+    run(turns; kw...) = _gc_fixture_run(turns; kw...)
     turns = 6
     # `:node` since plan step 5 (owner decision 19): its meshes come from the
     # same persistent cache, keyed (source slice, node, direction) and decided
@@ -8396,11 +8403,17 @@ end
     end
     # Exact reuse reuses where meshes repeat: grid_quantize snaps them onto a
     # ladder, and without the rotation the slices barely move between collisions.
-    l0, e0, p0, _ = run(turns; breathe=false, green_cache=false, grid_quantize=0.25)
-    lz, ez, pz, gz = run(turns; breathe=false, green_cache=true, green_cache_growth=0.0, grid_quantize=0.25)
-    @testset let quantized = (gz.hits, gz.misses, gz.rebuilds)
-        @test lz == l0 && ez == e0 && pz == p0
-        @test gz.hits > 0
+    # On every interaction grid, so the bit-for-bit claim is made over real
+    # exact-reuse HITS on each (plan step 5's review, lead R1-1: the breathing
+    # arms record none on :slice_pair and :node).
+    for ig in (:slice_pair, :source_slice, :node)
+        l0, e0, p0, _ = run(turns; breathe=false, interaction_grid=ig, green_cache=false, grid_quantize=0.25)
+        lz, ez, pz, gz = run(turns; breathe=false, interaction_grid=ig, green_cache=true,
+                             green_cache_growth=0.0, grid_quantize=0.25)
+        @testset let interaction_grid = ig, quantized = (gz.hits, gz.misses, gz.rebuilds)
+            @test lz == l0 && ez == e0 && pz == p0
+            @test gz.hits > 0
+        end
     end
     # The ratio is not read at growth 0, and the report says so.
     rep(s) = Dict(r.name => r.status for r in configuration_report(s))
@@ -8500,6 +8513,24 @@ end
     @test err isa ArgumentError && occursin("PIC node Green cache key", sprint(showerror, err))
     @test_throws TypeError build(Octopus._pic_green_cache(solver, Float32))
 end
+@testset "green_cache_min_ratio reaches its consumer on every interaction grid" begin
+    # The ratio decides whether a cached entry still serves a request it covers
+    # (`_pic_green_entry_usable`): an effect on the cache's history across
+    # collisions, which the effectiveness contract's one-turn probe cannot see
+    # (its inactive-by-design row points here). Plan step 5's review, lead R1-5:
+    # nothing varied it, though it now governs :source_slice and :node too.
+    for ig in (:slice_pair, :source_slice, :node)
+        _, el, _, loose = _gc_fixture_run(6; interaction_grid=ig, green_cache_min_ratio=0.5)
+        _, et, _, tight = _gc_fixture_run(6; interaction_grid=ig, green_cache_min_ratio=0.95)
+        @testset let interaction_grid = ig, ratio_05 = (loose.hits, loose.misses, loose.rebuilds),
+                     ratio_095 = (tight.hits, tight.misses, tight.rebuilds)
+            @test loose.hits > tight.hits                      # a stricter ratio reuses less ...
+            @test loose.rebuilds < tight.rebuilds              # ... and rebuilds more
+            @test loose.hits + loose.misses + loose.rebuilds == tight.hits + tight.misses + tight.rebuilds
+            @test el != et                                      # and the result follows the meshes
+        end
+    end
+end
 @testset "Removed option spellings: every row of the one table refused by name on every route of its owner (owner decision 19)" begin
     table = Octopus._REMOVED_OPTION_SPELLINGS
     stamp = Octopus._REMOVED_WITH_GREEN_CACHE_SWITCH
@@ -8520,7 +8551,7 @@ end
         rows = want(keys(solver_option_schema(S)))
         isempty(rows) || (expected[nameof(S)] = rows)
     end
-    for C in Octopus._concrete_octopus_subtypes(Octopus.AbstractBackendConsistencyContract)
+    for C in Octopus._concrete_octopus_subtypes(Octopus.AbstractContract)   # every contract (review lead R1-8)
         rows = want(fieldnames(C))
         isempty(rows) || (expected[nameof(C)] = rows)
     end
@@ -8559,6 +8590,38 @@ end
     @test occursin("unknown keyword `bogus`", msg(() -> StrongStrongPICBackendConsistencyContract(; bogus=1)))
     @test occursin("unknown keyword `green_cache_growth`",     # this contract never had the knobs
                    msg(() -> StrongStrongPICMultiProcessConsistencyContract(; green_cache_growth=0.2)))
+    # The hybrid answers an unknown keyword under its own name, listing its own
+    # keywords (review lead R1-6).
+    let m = msg(() -> GaussianPICPoissonSolver(; margin_sigmaa=1.0))
+        @test startswith(m, "ArgumentError: GaussianPICPoissonSolver: unknown keyword `margin_sigmaa`")
+        @test occursin("margin_sigma", replace(m, "margin_sigmaa" => "")) && occursin("green_cache_growth", m)
+    end
+    # Route 3, the MPI PIC contract's child command line (review lead R1-2): a
+    # removed word by name through the table, an unknown word by name, and a
+    # Bool word other than true/false refused rather than parsed as "1".
+    let c = StrongStrongPICMultiProcessConsistencyContract(; ranks=(1,)),
+        args = Octopus._mpi_pic_contract_args(c, 1, "/tmp/never_written.h5"),
+        spec(extra...) = Octopus._mpi_pic_contract_spec(vcat(args, collect(extra)))
+        @test spec().green_cache === true                       # the control: the parent's words read
+        swap(word) = [startswith(a, "green_cache=") ? "green_cache=$(word)" : a for a in args]
+        for (word, owner_row) in (("slice_pair", :slice_pair), ("none", :none))
+            m = msg(() -> Octopus._mpi_pic_contract_spec(swap(word)))
+            @testset let word = word, message = m
+                @test occursin("child command line", m) && occursin(stamp, m) && occursin("`green_cache", m)
+            end
+        end
+        @test occursin("unknown keyword `slice_pair_green_growth`", msg(() -> spec("slice_pair_green_growth=0.0")))
+        @test occursin("unknown keyword `bogus`", msg(() -> spec("bogus=1")))
+        @test occursin("must read true or false; got \"1\"", msg(() -> Octopus._mpi_pic_contract_spec(swap("1"))))
+    end
+    # A hand-written `{ symbol = "..." }` value is the same word (review lead R1-10).
+    let solver = PICPoissonSolver(; grid=(16, 16)),
+        machine = Machine("rm_S"; lattices=(Lattice(BeamLine("RS", DriftSpec(; name="D", numeric_type=Float64, L=1.0),
+                                                                 StrongStrongCollision(:rs_ip; poisson_solver=solver))),)),
+        text = machine_toml(machine)
+        m = msg(() -> parse_machine(replace(text, "green_cache = true" => "green_cache = { symbol = \"none\" }")))
+        @test occursin(stamp, m) && occursin("green_cache = false", m)
+    end
     # Route 2, the snapshot reader, for every solver owner: the written text
     # edited to an old spelling, read back, refused at its path by name with
     # the re-export remedy -- a machine file written before the removal.

@@ -1793,7 +1793,7 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
         "luminosity_deposit_method must be nothing or one of $(_PIC_DEPOSIT_METHODS); got $(contract.luminosity_deposit_method).")
     if contract.green_cache && contract.turns < 2
         return ContractResult(false,
-            "slice-pair cache consistency requires at least two turns to exercise reuse.")
+            "Green cache consistency requires at least two turns to exercise reuse.")
     end
     # The per-pair luminosity trace's expected size, from the CONFIGURATION:
     # one record per slice pair per turn on the CPU reference (F-46).
@@ -2296,7 +2296,10 @@ _mpi_pic_contract_word(x) = string(x)
 _mpi_pic_contract_parse(::Type{Int}, word) = parse(Int, word)
 _mpi_pic_contract_parse(::Type{UInt64}, word) = parse(UInt64, word)
 _mpi_pic_contract_parse(::Type{Float64}, word) = parse(Float64, word)
-_mpi_pic_contract_parse(::Type{Bool}, word) = parse(Bool, word)
+# `parse(Bool, ...)` also reads "1" and "0"; the parent writes `string(::Bool)`,
+# so anything but the two words is refused by name.
+_mpi_pic_contract_parse(::Type{Bool}, word) = word == "true" ? true : word == "false" ? false :
+    throw(ArgumentError("a Bool field of the MPI PIC contract's child command line must read true or false; got $(repr(word))"))
 _mpi_pic_contract_parse(::Type{Symbol}, word) = Symbol(word)
 _mpi_pic_contract_parse(::Type{Tuple{Int,Int}}, word) = Tuple(parse.(Int, split(word, ",")))
 _mpi_pic_contract_parse(::Type{T}, word) where {T} = throw(ArgumentError(
@@ -2324,6 +2327,16 @@ function _mpi_pic_contract_spec(args)
     end
     forwarded = _mpi_pic_contract_forwarded()
     launch = _mpi_pic_contract_child_policy_fields()
+    # The command line is a route the contract is built from: a removed spelling
+    # is refused by name through the one table (`_REMOVED_OPTION_SPELLINGS`, a
+    # word compared as text), and any other word the child does not read is
+    # refused by name rather than ignored (plan step 5's review, lead R1-2).
+    owner = :StrongStrongPICMultiProcessConsistencyContract
+    words = (; (Symbol(k) => v for (k, v) in kv)...)
+    _refuse_removed_option_spellings(owner, words; source="the MPI PIC contract's child command line")
+    known = (forwarded..., launch..., :ranks, :out)
+    _refuse_unknown_keywords(Base.structdiff(words, NamedTuple{known}); source="the MPI PIC contract's child command line",
+                             known=known)
     absent = [f for f in (forwarded..., launch...) if !haskey(kv, string(f))]
     isempty(absent) || throw(ArgumentError(
         "the child's command line carries no value for the field(s) $(absent)"))
@@ -5203,14 +5216,17 @@ const DEFAULT_INACTIVE_SOLVER_OPTIONS = Dict{Tuple{Symbol,Symbol},String}(
         "GaussianPICPoissonSolver sizes its box from margin_sigma and now throws rather than dropping a non-default estimator",
     (:GaussianPICPoissonSolver, :grid_extent_sigma) =>
         "half-width of an estimator GaussianPICPoissonSolver does not use; rejected with grid_extent itself",
-    # Both ratios steer when a cached Green entry is rebuilt. Their effect is on
-    # the cache hit/miss/rebuild history rather than on one collision's output,
-    # and StrongStrongPICBackendConsistencyContract already compares that history
-    # between CPU and CUDA and requires at least one reuse.
+    # The ratio steers when a cached Green entry is rebuilt: its effect is on the
+    # cache's hit/miss/rebuild history across collisions, which this one-turn
+    # probe cannot see. The suite varies it and asserts the history and the
+    # result move on every interaction grid ("green_cache_min_ratio reaches its
+    # consumer on every interaction grid", test/suite/strong_strong.jl; plan step
+    # 5's review, lead R1-5: the consistency contract named here before compares
+    # two runs of the SAME ratio).
     (:PICPoissonSolver, :green_cache_min_ratio) =>
-        "steers Green-cache rebuild decisions; observable in the cache history, which StrongStrongPICBackendConsistencyContract compares",
+        "steers Green-cache rebuild decisions across collisions; the suite's testset \"green_cache_min_ratio reaches its consumer on every interaction grid\" varies it",
     (:GaussianPICPoissonSolver, :green_cache_min_ratio) =>
-        "steers Green-cache rebuild decisions; observable in the cache history, which StrongStrongPICBackendConsistencyContract compares",
+        "steers Green-cache rebuild decisions across collisions; the suite's testset \"green_cache_min_ratio reaches its consumer on every interaction grid\" varies it (the hybrid shares PIC's cache)",
 )
 
 """

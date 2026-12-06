@@ -191,8 +191,12 @@ function _toml_schema_kwargs(T::Type, schema::NamedTuple, tbl::AbstractDict, ctx
         # with its replacement before the unknown-key refusal could call it
         # merely unknown: a machine file written before the removal stores it.
         owner = nameof(T)
+        stored = tbl[key]
+        # A hand-written `{ symbol = "..." }` (the element-value marker form) is
+        # the same word as the plain string the writer prints (review lead R1-10).
+        word = stored isa AbstractDict && length(stored) == 1 && haskey(stored, "symbol") ? stored["symbol"] : stored
         row = _removed_option_key_row(owner, sym)
-        row === nothing && (row = _removed_option_value_row(owner, sym, tbl[key]))
+        row === nothing && (row = _removed_option_value_row(owner, sym, word))
         row === nothing || _toml_refuse(_toml_at(ctx, key), _removed_option_message(owner, row;
             source="the snapshot's $(owner) table", value=tbl[key], file=true))
         haskey(schema, sym) || _toml_refuse(ctx,

@@ -96,6 +96,12 @@ function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize::Bool=true,
     # Under this solver's own name before the PIC keywords are forwarded (the
     # one table, `_REMOVED_OPTION_SPELLINGS`; owner decision 19).
     _refuse_removed_option_spellings(:GaussianPICPoissonSolver, kwargs; source="GaussianPICPoissonSolver")
+    # An unknown keyword under this solver's own name too, listing its own
+    # keywords (the three above included), before the PIC door would answer for
+    # it (plan step 5's review, lead R1-6).
+    _refuse_unknown_keywords(Base.structdiff(values(kwargs), NamedTuple{keys(_PIC_SOLVER_OPTION_SCHEMA)});
+                             source="GaussianPICPoissonSolver",
+                             known=(keys(_PIC_SOLVER_OPTION_SCHEMA)..., keys(_GAUSSIAN_PIC_EXTRA_OPTION_SCHEMA)...))
     pic = PICPoissonSolver{T}(; kwargs...)
     ms = T(margin_sigma)
     ct = T(coupling_tol)

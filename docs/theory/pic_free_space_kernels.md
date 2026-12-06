@@ -372,7 +372,7 @@ construction.
 > parity tests" was **false in the default cache configuration**, and the parity
 > test is exactly why it went unnoticed. The table is indexed by integer cell
 > separation. `_pic_expand_grid_by` — applied by the default
-> `green_cache = :slice_pair` — scales the mesh width with the node count fixed,
+> `green_cache = :slice_pair` (today `green_cache = true`) — scales the mesh width with the node count fixed,
 > so the cell size grows while the origin separation does not, and an exact
 > 22.000000-cell separation became 17.600000. `_pic_green_lattice!` rounded that
 > to 18 without checking, making the cached kernel the kernel of a source
@@ -398,7 +398,7 @@ construction.
 > by 7.8e-3 of their scale between the backends and by 1.8e-3 to 1e-2 between
 > two CUDA runs (the deposit's atomic-order noise, amplified by the same tie),
 > per-pair luminosity by 1.4e-4; `:integrated` and `:lattice` agree to 1e-13 on
-> the same route, as does `:standard` with `green_cache = :none`, and GaussianPIC
+> the same route, as does `:standard` with `green_cache = :none` (today `false`), and GaussianPIC
 > with `:standard` showed the same 9.2e-3. The tie is now resolved by rule —
 > toward the larger separation — inside a band of `_PIC_ALIGN_TIE_TOLERANCE`
 > = 1e-6 cells (the inputs' rounding noise is below 1e-10 cells; the smallest

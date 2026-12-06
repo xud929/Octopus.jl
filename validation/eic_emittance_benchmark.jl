@@ -56,10 +56,12 @@ strong-strong harness's and keep its meanings, see its header):
     OCTOPUS_SOLVER (pic), OCTOPUS_SPECTRAL_GRID (127,383),
     OCTOPUS_SPECTRAL_DOMAIN_FACTOR (8.0), OCTOPUS_SPECTRAL_FIELD_PRECISION
     (double), OCTOPUS_GPIC_GRID (64,64), OCTOPUS_PIC_GREEN_CACHE (true),
-    OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO and
-    OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO (0.50),
-    OCTOPUS_PIC_GREEN_CACHE_GROWTH and
-    OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH (0.25),
+    OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO (0.50),
+    OCTOPUS_PIC_GREEN_CACHE_GROWTH (0.25) (the old names
+    OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO, OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH,
+    OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO and
+    OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH are read only to be refused by name,
+    owner decision 19),
     OCTOPUS_PIC_LONGITUDINAL_KICK (1), OCTOPUS_PIC_BATCH_MODE (wavefront),
     OCTOPUS_CUDA_PIC_ASYNC (1), OCTOPUS_CUDA_PIC_BATCH_FFT (1),
     OCTOPUS_CUDA_PIC_WAVEFRONT_FFT (1), OCTOPUS_CUDA_PIC_INDEXED_WAVEFRONT (1),
@@ -290,11 +292,9 @@ pic_green_cache = let word = lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "true
     word == "true"
 end
 pic_green_cache_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO",
-                                                    get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO",
-                                                        string(input.solver.pic_green_cache_min_ratio))))
+                                                        string(input.solver.pic_green_cache_min_ratio)))
 pic_green_cache_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_GROWTH",
-                                                 get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH",
-                                                     string(input.solver.pic_green_cache_growth))))
+                                                     string(input.solver.pic_green_cache_growth)))
 pic_longitudinal_kick = env_bool("OCTOPUS_PIC_LONGITUDINAL_KICK", true)
 pic_batch_mode = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_BATCH_MODE", "wavefront")))
 cuda_pic_async = env_bool("OCTOPUS_CUDA_PIC_ASYNC", true)
@@ -435,6 +435,8 @@ elseif solver_name == "gaussian_pic"
         deposit_method = input.solver.pic_deposit_method,
         green_type = input.solver.pic_green_type,
         green_cache = pic_green_cache,
+        green_cache_min_ratio = pic_green_cache_min_ratio,   # passed to the hybrid too (review lead R1-3: read and printed, never passed, before)
+        green_cache_growth = pic_green_cache_growth,
         longitudinal_kick = pic_longitudinal_kick,
         batch_mode = pic_batch_mode,
         cuda_async = cuda_pic_async,

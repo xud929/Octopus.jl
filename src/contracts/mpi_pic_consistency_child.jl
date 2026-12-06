@@ -10,7 +10,7 @@
 #
 #     mpiexec -n 2 julia --project=<env with Octopus and MPI> \
 #         src/contracts/mpi_pic_consistency_child.jl n_particles=1024 turns=2 \
-#         grid=32,32 nslices=3 deposit_method=CIC green_cache=slice_pair \
+#         grid=32,32 nslices=3 deposit_method=CIC green_cache=true \
 #         threads_per_rank=1 shard=chunk_aligned seed=123456789 ranks=2 out=/tmp/mpi_2.h5
 using Octopus
 using MPI

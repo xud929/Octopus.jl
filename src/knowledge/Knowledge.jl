@@ -2364,7 +2364,8 @@ const _GREEN_CACHE_REMOVED_SPELLINGS = (
     (key=:slice_pair_green_growth, value=nothing,
      replacement="green_cache_growth, the same growth under its new name (it now applies to the Green cache of every interaction_grid; 0 is exact reuse)"),
     (key=:green_cache, value=:slice_pair,
-     replacement="green_cache = true (the cache is now keyed by the mesh the interaction_grid defines)"),
+     replacement="green_cache = true (the cache is now keyed by the mesh the interaction_grid defines; under " *
+                 "interaction_grid = :node the old word was inert, and green_cache = false reproduces that route)"),
     (key=:green_cache, value=:none,
      replacement="green_cache = false"),
 )
