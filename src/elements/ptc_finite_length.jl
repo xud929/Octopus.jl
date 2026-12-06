@@ -54,12 +54,16 @@ at compile (a knob expression, resolved there).
 """
 abstract type RFCavitySpec{T} end
 
-function RFCavitySpec(; numeric_type=nothing, kwargs...)
-    numeric_type === nothing || return RFCavitySpec{numeric_type}(; kwargs...)
-    return ElementSpec{:rf_cavity}(_spec_params(; _ptc_cavity_reference("RFCavitySpec"; kwargs...)...))
+# `beta0` is declared (and refused first thing, by `_ptc_cavity_reference`) so
+# the removed keyword is visible to reflection: the suite's tripwire of the one
+# table of removed stored keys derives its rows from the keywords a constructor
+# declares and refuses ("Removed stored keys: ...", test/suite/lattice_machine.jl).
+function RFCavitySpec(; numeric_type=nothing, beta0=_UNGIVEN, kwargs...)
+    numeric_type === nothing || return RFCavitySpec{numeric_type}(; beta0=beta0, kwargs...)
+    return ElementSpec{:rf_cavity}(_spec_params(; _ptc_cavity_reference("RFCavitySpec"; beta0=beta0, kwargs...)...))
 end
-(::Type{RFCavitySpec{T}})(; kwargs...) where {T} =
-    ElementSpec{:rf_cavity}(_typed_spec_params(T; _ptc_cavity_reference("RFCavitySpec{$(T)}"; kwargs...)...))
+(::Type{RFCavitySpec{T}})(; beta0=_UNGIVEN, kwargs...) where {T} =
+    ElementSpec{:rf_cavity}(_typed_spec_params(T; _ptc_cavity_reference("RFCavitySpec{$(T)}"; beta0=beta0, kwargs...)...))
 
 """
     CrabCavitySpec(; frequency, gamma0, strengthX=0, strengthY=0, L=0, phase=0,
@@ -81,12 +85,16 @@ voltage normalization: docs/theory/ptc_finite_length_elements.md §4.
 """
 abstract type CrabCavitySpec{T} end
 
-function CrabCavitySpec(; numeric_type=nothing, kwargs...)
-    numeric_type === nothing || return CrabCavitySpec{numeric_type}(; kwargs...)
-    return ElementSpec{:crab_cavity}(_spec_params(; _ptc_cavity_reference("CrabCavitySpec"; kwargs...)...))
+# `beta0` is declared (and refused first thing, by `_ptc_cavity_reference`) so
+# the removed keyword is visible to reflection: the suite's tripwire of the one
+# table of removed stored keys derives its rows from the keywords a constructor
+# declares and refuses ("Removed stored keys: ...", test/suite/lattice_machine.jl).
+function CrabCavitySpec(; numeric_type=nothing, beta0=_UNGIVEN, kwargs...)
+    numeric_type === nothing || return CrabCavitySpec{numeric_type}(; beta0=beta0, kwargs...)
+    return ElementSpec{:crab_cavity}(_spec_params(; _ptc_cavity_reference("CrabCavitySpec"; beta0=beta0, kwargs...)...))
 end
-(::Type{CrabCavitySpec{T}})(; kwargs...) where {T} =
-    ElementSpec{:crab_cavity}(_typed_spec_params(T; _ptc_cavity_reference("CrabCavitySpec{$(T)}"; kwargs...)...))
+(::Type{CrabCavitySpec{T}})(; beta0=_UNGIVEN, kwargs...) where {T} =
+    ElementSpec{:crab_cavity}(_typed_spec_params(T; _ptc_cavity_reference("CrabCavitySpec{$(T)}"; beta0=beta0, kwargs...)...))
 
 # ---------------------------------------------------------------------------
 # ONE reference input for the PTC finite-length cavities (the owner's decision
@@ -98,18 +106,14 @@ end
 # is refused by name, with the `gamma0` that replaces it written out, on EVERY
 # route into the stored parameters, before anything is built:
 #   * the friendly constructors, untyped and `{T}` (`_ptc_cavity_reference`);
-#   * the flexible form `ElementSpec{kind}(...)`, which the snapshot reader's
-#     element tables, `resolve_knobs` rebuilds and a merged placement build
-#     through (`_fold_flexible_params!`, src/elements/templates.jl);
-#   * an assignment `spec.beta0 = v`, a placement override `line[i].beta0 = v`
-#     and `with_overrides(...; beta0)` (`_reject_folded_override`,
-#     src/elements/beam_line.jl);
-#   * the snapshot reader's element tables and placement overrides
-#     (src/lattice/toml.jl), ahead of their generic unknown-key refusal;
-#   * the compile, for a dictionary mutated past every door (`set_param!`).
-# These helpers sit beside the thin cavities' (`_refuse_removed_beta0`,
-# `_removed_cavity_key_message`, src/elements/rf_cavity.jl), whose signatures
-# and kinds they leave alone.
+#   * every other route into a stored parameter or an override -- the flexible
+#     form `ElementSpec{kind}(...)` (the snapshot reader's element tables,
+#     `resolve_knobs` rebuilds and the class form build through it), an
+#     assignment, a placement override, `with_overrides`, `set_param!`, a
+#     `LineEntry`'s overrides, the snapshot reader's element tables and member
+#     overrides, the writer and the compile -- through the one table of removed
+#     stored keys, `_REMOVED_STORED_KEYS` (src/knowledge/Knowledge.jl), where
+#     `beta0` is registered below for each kind with this batch's stamp.
 # ---------------------------------------------------------------------------
 const _PTC_ONE_REFERENCE_KINDS = (:rf_cavity, :crab_cavity)
 
@@ -145,29 +149,19 @@ function _removed_ptc_beta0_message(source::AbstractString, beta0, gamma0, remed
            "(about 0.5 % in gamma0 at 275 GeV in Float32). Write " * remedy
 end
 
-"""
-    _removed_ptc_beta0_key_message(kind, value = _UNGIVEN, gamma0 = _UNGIVEN; source) -> String
-
-The by-name refusal of a `beta0` reaching a PTC cavity's stored parameters by
-a route other than its constructors (the flexible form, an assignment or
-override, a snapshot table, the compile).
-"""
-_removed_ptc_beta0_key_message(kind::Symbol, value=_UNGIVEN, gamma0=_UNGIVEN;
-                               source::AbstractString="ElementSpec{:$(kind)}") =
-    _removed_ptc_beta0_message(source, value, gamma0,
-        "gamma0 = $(_ptc_replacement_gamma0(value, gamma0)) in place of `beta0`")
-
-"""The flexible form's guard (`_fold_flexible_params!`): a PTC cavity's dictionary holding `beta0` is refused by name."""
-function _refuse_ptc_beta0_params(kind::Symbol, params::AbstractDict)
-    (kind in _PTC_ONE_REFERENCE_KINDS && haskey(params, :beta0)) || return nothing
-    throw(ArgumentError(_removed_ptc_beta0_key_message(kind, params[:beta0], get(params, :gamma0, _UNGIVEN))))
+for k in _PTC_ONE_REFERENCE_KINDS
+    _register_removed_stored_key!(k, :beta0,
+        "gamma0 = <the reference Lorentz factor, finite and above 1> in place of `beta0`, or the friendly constructor's " *
+        "`reference = ReferenceParticle(; charge, mc2, E0 | p0c)`: the PTC finite-length cavities take ONE " *
+        "reference input and derive beta0 = sqrt((gamma0 - 1)(gamma0 + 1))/gamma0 from it at compile, as the " *
+        "thin cavities do (owner decision 4's rule, applied to these kinds 2026-12-05)";
+        stamp=_REMOVED_IN_HYGIENE_BATCH)
 end
-
-"""The assignment and override guard (through `_reject_folded_override`): `beta0` on a PTC cavity is refused by name."""
-function _refuse_ptc_beta0_key(spec, name::Symbol)
-    (name === :beta0 && spec isa ElementSpec && kind(spec) in _PTC_ONE_REFERENCE_KINDS) || return nothing
-    throw(ArgumentError(_removed_ptc_beta0_key_message(kind(spec);
-        source="ElementSpec{:$(kind(spec))}: an assignment or override named `beta0`")))
+# The value-specific remedy of a stored PTC `beta0` (`_removed_stored_key_message`): the `gamma0` it implies
+# (`_ptc_replacement_gamma0`: `beta0 = 1`, the old default, names the beam's gamma0), or the one stored beside it.
+for k in _PTC_ONE_REFERENCE_KINDS
+    @eval _removed_stored_key_here(::Val{$(QuoteNode(k))}, ::Val{:beta0}, value, siblings) =
+        "gamma0 = " * _ptc_replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _UNGIVEN) : _UNGIVEN)
 end
 
 """
@@ -273,12 +267,10 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
         "$(kind(spec)): frequency must be finite and nonnegative"))
     phase = _ptc_finite_parameter(spec, :phase, T)
     # The ONE reference input (owner decision of 2026-12-05): a stored `beta0`
-    # (a dictionary mutated past every guarded route) is refused by name; beta0
-    # is derived from `gamma0` in the stored value's precision, refused by name
-    # at rest, below it or non-finite (a knob resolving there included), and
-    # rounded to `T`.
-    hasparam(spec, :beta0) && throw(ArgumentError(_removed_ptc_beta0_key_message(kind(spec),
-        param(spec, :beta0), getparam(spec, :gamma0, _UNGIVEN); source="compile_runtime of $(kind(spec))")))
+    # (a dictionary mutated past every guarded route) is refused by name at the
+    # compile's door (`_REMOVED_STORED_KEYS`); beta0 is derived from `gamma0` in
+    # the stored value's precision, refused by name at rest, below it or
+    # non-finite (a knob resolving there included), and rounded to `T`.
     beta0 = T(_beta_from_gamma(_declared_param(spec, :gamma0); source=_ptc_cavity_constructor(kind(spec))))
     totalpath = getparam(spec, :cavity_totalpath, true)
     totalpath isa Bool || throw(ArgumentError("$(kind(spec)): cavity_totalpath must be Bool"))

@@ -2045,19 +2045,24 @@ const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2
 const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions of 2026-12-05)"
 
 """
-    _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{Pair{Symbol,String}}}
+    _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{NamedTuple{(:key, :replacement, :stamp)}}}
 
-The ONE table of the stored keys of spellings removed in the API cleanup
-(owner decision 6, 2026-12-05): `kind => [key => replacement, ...]`, the
-replacement the refusal writes out. The owner ruled on 2026-12-05 (docs/todo.md,
+The ONE table of the stored keys of removed spellings: `kind => [(key,
+replacement, stamp), ...]`, the replacement the refusal writes out and the
+stamp of the batch that removed the spelling (`_REMOVED_IN_API_CLEANUP`, owner
+decision 6, 2026-12-05, for every row but the PTC cavities' `beta0`, which
+carries `_REMOVED_IN_HYGIENE_BATCH`). A row iterates as `key, replacement,
+stamp`. The owner ruled on 2026-12-05 (docs/todo.md,
 "The stored forms of the removed spellings": refuse everywhere) that such a key
 is refused by name on every route, a machine file written before the cleanup
 included; plan step 4 (2026-12-06) carried it out. Populated beside each owner
 at include time through `_register_removed_stored_key!`: the thin cavities'
 `beta0` (src/elements/rf_cavity.jl, one row per kind of
-`_ONE_REFERENCE_CAVITY_KINDS`), the radiation element's `sigma`
-(src/elements/radiation.jl), the Gaussian strong beam's `mean` and `hvoffset`
-(src/elements/strong_beam.jl). None of these keys is a parameter of its kind
+`_ONE_REFERENCE_CAVITY_KINDS`), the PTC finite-length cavities' `beta0`
+(src/elements/ptc_finite_length.jl, one row per kind of
+`_PTC_ONE_REFERENCE_KINDS`, the owner's decision of 2026-12-05 on decision 4's
+rule), the radiation element's `sigma` (src/elements/radiation.jl), the
+Gaussian strong beam's `mean` and `hvoffset` (src/elements/strong_beam.jl). None of these keys is a parameter of its kind
 any more, so nothing reads it; the routes that refuse a row, each before
 anything is stored or built:
 
@@ -2081,30 +2086,42 @@ messages. The suite's tripwire ("Removed stored keys: ...",
 test/suite/lattice_machine.jl) derives the expected rows from those refusals,
 through the registry, and walks every route for every row.
 """
-const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{Pair{Symbol,String}}}()
+const _RemovedStoredRow = NamedTuple{(:key, :replacement, :stamp),Tuple{Symbol,String,String}}
+const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{_RemovedStoredRow}}()
 
 """
-    _register_removed_stored_key!(kind, key, replacement)
+    _register_removed_stored_key!(kind, key, replacement; stamp = _REMOVED_IN_API_CLEANUP)
 
-Add the row `kind => key => replacement` to `_REMOVED_STORED_KEYS`, beside the
-element file that removed the spelling; a row registered twice is refused.
+Add the row `(key, replacement, stamp)` of `kind` to `_REMOVED_STORED_KEYS`,
+beside the element file that removed the spelling; a row registered twice is
+refused, and so is a stamp that is not one of the removal stamps.
 """
-function _register_removed_stored_key!(kind::Symbol, key::Symbol, replacement::AbstractString)
-    rows = get!(() -> Pair{Symbol,String}[], _REMOVED_STORED_KEYS, kind)
-    any(p -> first(p) === key, rows) && throw(ArgumentError(
+function _register_removed_stored_key!(kind::Symbol, key::Symbol, replacement::AbstractString;
+                                       stamp::AbstractString=_REMOVED_IN_API_CLEANUP)
+    stamp in (_REMOVED_IN_API_CLEANUP, _REMOVED_IN_HYGIENE_BATCH) || throw(ArgumentError(
+        "_register_removed_stored_key!: the stamp $(repr(stamp)) is not a removal stamp " *
+        "(_REMOVED_IN_API_CLEANUP or _REMOVED_IN_HYGIENE_BATCH)"))
+    rows = get!(() -> _RemovedStoredRow[], _REMOVED_STORED_KEYS, kind)
+    any(r -> r.key === key, rows) && throw(ArgumentError(
         "_register_removed_stored_key!: the row $(repr(kind)) => $(repr(key)) is registered already"))
-    push!(rows, key => String(replacement))
+    push!(rows, (key=key, replacement=String(replacement), stamp=String(stamp)))
+    return nothing
+end
+
+# The row of a removed stored key, `nothing` for a key that is not one.
+function _removed_stored_row(kind::Symbol, key::Symbol)
+    rows = get(_REMOVED_STORED_KEYS, kind, nothing)
+    rows === nothing && return nothing
+    for r in rows
+        r.key === key && return r
+    end
     return nothing
 end
 
 # The replacement of a removed stored key, `nothing` for a key that is not one.
 function _removed_stored_replacement(kind::Symbol, key::Symbol)
-    rows = get(_REMOVED_STORED_KEYS, kind, nothing)
-    rows === nothing && return nothing
-    for (k, replacement) in rows
-        k === key && return replacement
-    end
-    return nothing
+    r = _removed_stored_row(kind, key)
+    return r === nothing ? nothing : r.replacement
 end
 
 # The "not given" marker of the value a refusal names (a guard that never sees
@@ -2127,21 +2144,23 @@ _removed_stored_key_here(::Val, ::Val, value, siblings) = ""
 
 The refusal of a removed stored key (`_REMOVED_STORED_KEYS`): names the route
 (`source`), the key and its value when the route sees it, says it is the stored
-form of a spelling removed in the API cleanup (`_REMOVED_IN_API_CLEANUP`),
-refused on every route since the owner's ruling, and writes the table's
-replacement out, with the value-specific part (`_removed_stored_key_here`);
-`file = true` adds the remedy for a machine file written before the cleanup.
+form of a removed spelling (the row's stamp: `_REMOVED_IN_API_CLEANUP` or
+`_REMOVED_IN_HYGIENE_BATCH`), refused on every route since the owner's ruling,
+and writes the table's replacement out, with the value-specific part
+(`_removed_stored_key_here`); `file = true` adds the remedy for a machine file
+written before the spelling's removal.
 """
 function _removed_stored_key_message(kind::Symbol, key::Symbol; source::AbstractString,
                                      value=_NoStoredValue(), siblings=nothing, file::Bool=false)
-    replacement = _removed_stored_replacement(kind, key)
-    replacement === nothing && throw(ArgumentError(
+    row = _removed_stored_row(kind, key)
+    row === nothing && throw(ArgumentError(
         "_removed_stored_key_message: $(repr(kind)) => $(repr(key)) is no removed stored key"))
+    replacement = row.replacement
     shown = value isa _NoStoredValue ? "" : " ($(key) = $(repr(value)))"
     here = value isa _NoStoredValue ? "" : _removed_stored_key_here(Val(kind), Val(key), value, siblings)
-    tail = file ? ". A machine file written before the cleanup stores it: re-export the machine with the " *
+    tail = file ? ". A machine file written before the spelling's removal stores it: re-export the machine with the " *
                   "current Octopus (rebuild it and write_machine), or edit the file as written here" : ""
-    return "$(source): `$(key)`$(shown) is the stored form of a $(kind) spelling $(_REMOVED_IN_API_CLEANUP), " *
+    return "$(source): `$(key)`$(shown) is the stored form of a $(kind) spelling $(row.stamp), " *
            "refused on every route since the owner's ruling of 2026-12-05 (no parameter of the kind reads it). " *
            "Write $(replacement)" * (isempty(here) ? "" : "; here: $(here)") * tail
 end

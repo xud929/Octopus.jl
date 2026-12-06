@@ -214,8 +214,6 @@ function _reject_folded_override(spec, name::Symbol)
     # its replacement on all three routes that run this guard (`spec.k = v`, a
     # placement override, `with_overrides`).
     _refuse_removed_stored_key(spec, name)
-    # The PTC finite-length cavities' removed `beta0` (hygiene batch).
-    _refuse_ptc_beta0_key(spec, name)
     k = kind(spec)
     if k === :sbend && (name === :angle)
         throw(ArgumentError(

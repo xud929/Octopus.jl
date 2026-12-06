@@ -6425,10 +6425,10 @@ end
 
 # Plan step 4, unit B2 (docs/todo.md, "The stored forms of the removed spellings: one rule for the snapshot, the
 # flexible form and the overrides", decided by the owner 2026-12-05: refuse everywhere). The one table of the
-# removed stored keys, `Octopus._REMOVED_STORED_KEYS` (kind => [key => replacement]), is (1) compared with an
-# independent enumeration through the registry and the constructors' methods: a keyword a kind's friendly
-# constructor refuses as removed in the API cleanup, and the kind's schema does not declare, is a removed stored
-# key; and (2) every row is refused by name, its replacement written out, on every route into a spec's stored
+# removed stored keys, `Octopus._REMOVED_STORED_KEYS` (kind => [(key, replacement, stamp)]), is (1) compared with
+# an independent enumeration through the registry and the constructors' methods: a keyword a kind's friendly
+# constructor refuses as removed (the API cleanup's stamp, or the hygiene batch's for the PTC cavities' `beta0`,
+# folded into the table by the integration), and the kind's schema does not declare, is a removed stored key; and (2) every row is refused by name, its replacement written out, on every route into a spec's stored
 # parameters or a placement's overrides, before anything is stored: the flexible form, a spec assignment,
 # `set_param!`, a placement assignment, `with_overrides`, a `LineEntry` built with overrides, the class form, the
 # writer and the compile (a key put past every door through the raw dictionary), the snapshot reader's element
@@ -6436,14 +6436,14 @@ end
 # run artifact embeds under /machine_snapshots/<sha256>.
 @testset "Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route" begin
     table = Octopus._REMOVED_STORED_KEYS
-    stamp = Octopus._REMOVED_IN_API_CLEANUP
+    stamps = (Octopus._REMOVED_IN_API_CLEANUP, Octopus._REMOVED_IN_HYGIENE_BATCH)
     msgof(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     # (1) The independent enumeration, through the registry and reflection. A kind's candidate keywords are those
     #     its friendly constructor (and its typed form) declares, and those of every private Octopus method that
     #     takes at least three of the kind's parameters -- the forwarders a constructor hands its `kwargs...` to
     #     (the thin cavities' `beta0` is declared only by `_rf_cavity_params` and `_accelerating_cavity_params`).
     #     Each candidate outside the kind's schema is given to the constructor beside the kind's example: a refusal
-    #     carrying the API cleanup's stamp marks a removed spelling, whose stored key the table must hold.
+    #     carrying a removal stamp marks a removed spelling, whose stored key the table must hold.
     #     (Measured 2026-12-06: 121 probes, about 11 s; the whole keyword vocabulary instead took over ten minutes.)
     private_decls = Set{Symbol}[]
     for n in names(Octopus; all=true)
@@ -6469,12 +6469,13 @@ end
             foreach(d -> count(in(schema), d) >= 3 && union!(kws, d), private_decls)
             base = Octopus.params(meta.example)
             for kw in setdiff(kws, schema)
-                occursin(stamp, msgof(() -> ctor(; merge(copy(base), Dict{Symbol,Any}(kw => 1.0))...))) &&
-                    push!(derived, (k, kw))
+                m = msgof(() -> ctor(; merge(copy(base), Dict{Symbol,Any}(kw => 1.0))...))
+                any(st -> occursin(st, m), stamps) && push!(derived, (k, kw))
             end
         end
     end
-    rows = Set{Tuple{Symbol,Symbol}}((k, first(p)) for (k, ps) in table for p in ps)
+    rows = Set{Tuple{Symbol,Symbol}}((k, r.key) for (k, ps) in table for r in ps)
+    @test all(r -> r.stamp in stamps, (r for (_, ps) in table for r in ps))      # every row carries a removal stamp
     @test !isempty(derived) && derived == rows
     @test all(k -> haskey(Octopus.ELEMENT_META_BY_KIND, k), keys(table))
     # Every row's key has left its kind's schema (the snapshot's declared keys, `_toml_declared_keys`, too).
@@ -6484,6 +6485,7 @@ end
     #     file written before the cleanup stores (`{ nothing = true }` is the stored `nothing`).
     values = Dict{Tuple{Symbol,Symbol},Any}(
         (:thin_rf_cavity, :beta0) => 0.95, (:thin_accelerating_cavity, :beta0) => 0.95,
+        (:rf_cavity, :beta0) => 0.95, (:crab_cavity, :beta0) => 0.95,
         (:lumped_radiation, :sigma) => (1.0e-3, 2.0e-3, 3.0e-3),
         (:gaussian_strong_beam, :mean) => (1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0),
         (:gaussian_strong_beam, :hvoffset) => Dict(:coef => 1.0e-6, :frequency => 197.0e6))
@@ -6492,7 +6494,7 @@ end
         (:gaussian_strong_beam, :mean) => Dict("nothing" => true),
         (:gaussian_strong_beam, :hvoffset) => Dict("nothing" => true))
     enc(x) = x isa Tuple ? collect(x) : x isa AbstractDict ? Dict(string(a) => enc(b) for (a, b) in x) : x
-    for (k, ps) in table, (key, replacement) in ps
+    for (k, ps) in table, (key, replacement, stamp) in ps
         @testset let row = "$(k).$(key)"
             @test haskey(values, (k, key))
             v = values[(k, key)]

@@ -1173,17 +1173,13 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
     declared = _toml_declared_keys(meta)
     for key in sort!(collect(String, keys(tbl)))
         key == "kind" && continue
-        # The stored key of a spelling removed in the API cleanup (`_REMOVED_STORED_KEYS`: a thin
-        # cavity's `beta0`, the radiation `sigma`, the Gaussian's `mean` and `hvoffset`, which every
-        # file written before the cleanup stores) is refused by name with its replacement and the
+        # The stored key of a removed spelling (`_REMOVED_STORED_KEYS`: a thin or PTC cavity's
+        # `beta0`, the radiation `sigma`, the Gaussian's `mean` and `hvoffset`, which a file written
+        # before the spelling's removal stores) is refused by name with its replacement and the
         # file's remedy, ahead of the generic unknown-key refusal (the owner's ruling of 2026-12-05).
         _removed_stored_replacement(k, Symbol(key)) === nothing || _toml_refuse(_toml_at(ctx, key),
             _removed_stored_key_message(k, Symbol(key); value=_toml_removed_value(tbl[key]),
                 siblings=_toml_removed_siblings(tbl), source="the snapshot's $(kname) element", file=true))
-        # The PTC finite-length cavities' removed `beta0` (hygiene batch; src/elements/ptc_finite_length.jl).
-        k in _PTC_ONE_REFERENCE_KINDS && key == "beta0" && _toml_refuse(_toml_at(ctx, key),
-            _removed_ptc_beta0_key_message(k, tbl[key], get(tbl, "gamma0", _UNGIVEN);
-                                           source="the snapshot's $(kname) element"))
         Symbol(key) in declared || _toml_refuse(_toml_at(ctx, key),
             "unknown key $(repr(key)) for the kind $(repr(String(kname))); its declared keys are " *
             join(sort!(map(string, collect(declared))), ", "))
@@ -1458,9 +1454,6 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                         _removed_stored_key_message(kind(obj), sym; value=_toml_removed_value(ov[key]),
                             siblings=merge(getfield(obj, :params), _toml_removed_siblings(ov)),
                             source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))", file=true))
-                    kind(obj) in _PTC_ONE_REFERENCE_KINDS && sym === :beta0 && _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
-                        _removed_ptc_beta0_key_message(kind(obj), ov[key];
-                                                       source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))"))
                     sym in _toml_declared_keys(ometa) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         "unknown override key $(repr(key)) for the kind $(repr(kind(obj))); its declared keys are " *
                         join(sort!(map(string, collect(_toml_declared_keys(ometa)))), ", "))

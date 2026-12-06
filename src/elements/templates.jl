@@ -177,14 +177,11 @@ untouched. The writer stays flat: a hand-written `k1 = 1.0` reads as meant and
 is written back as `kn`.
 """
 function _fold_flexible_params!(kind::Symbol, params::Dict{Symbol,Any})
-    # A removed stored key (a thin cavity's `beta0`, the radiation `sigma`, the
-    # Gaussian's `mean` and `hvoffset`) never reaches this fold: the inner
+    # A removed stored key (a thin or PTC cavity's `beta0`, the radiation
+    # `sigma`, the Gaussian's `mean` and `hvoffset`) never reaches this fold: the inner
     # constructor refuses it by name first (`_refuse_removed_stored_keys`,
     # src/knowledge/Knowledge.jl), the flexible form's, the snapshot reader's
     # and the class form's one door.
-    # The PTC finite-length cavities' removed `beta0`, the same rule (the
-    # owner's decision of 2026-12-05; src/elements/ptc_finite_length.jl).
-    kind in _PTC_ONE_REFERENCE_KINDS && _refuse_ptc_beta0_params(kind, params)
     named = get(_FOLDED_NAMED_STRENGTHS, kind, nothing)
     if named !== nothing && any(((n, s, _),) -> haskey(params, n) || haskey(params, s), named)
         nkey, skey = get(_FOLDED_TUPLE_KEYS, kind, (:kn, :ks))

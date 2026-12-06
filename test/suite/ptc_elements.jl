@@ -219,9 +219,13 @@ end
         @test removed(msg(() -> (line[1].beta0 = 0.95)))
         @test isempty(getfield(line[1], :overrides))
         @test removed(msg(() -> with_overrides(Lattice(line), ctor => (beta0=0.95,))))
-        # (6) The compile, for a dictionary mutated past every door.
+        # (6) `set_param!` is a door too (the one table of removed stored keys,
+        # `_REMOVED_STORED_KEYS`, which holds these kinds' `beta0` since the
+        # integration folded them in); the compile, for a dictionary mutated
+        # past every door (the raw parameter dictionary).
         raw = build(gamma0=3.2)
-        set_param!(raw, :beta0, 0.95)
+        @test removed(msg(() -> set_param!(raw, :beta0, 0.95))) && !Octopus.hasparam(raw, :beta0)
+        Octopus.params(raw)[:beta0] = 0.95
         @test removed(msg(() -> compile_runtime(raw)))
         # (7) The snapshot: an element table and a placement override.
         named = build(gamma0=3.2, name="CAV")
