@@ -733,7 +733,8 @@ default, persists the Green FFTs across turns, one entry per mesh the
 (two Green FFTs per slice pair, each reused for the left and right
 source-boundary charge solves), per source slice and direction under
 `:source_slice`, and per source slice, direction and node under `:node` (the
-key `(i, b, dir)`, at most `nslices1 * (nslices2 + 1)` per direction; every
+key `(i, b, dir)`: per direction the source beam's slices times the other
+beam's nodes, `nslices1 * (nslices2 + 1) + nslices2 * (nslices1 + 1)` in all; every
 node mesh is decided at collide start from the turn-start boxes it was always
 sized from, and on a multi-process run from the exchanged ones, so every rank
 holds the same cache), each reused while the current source and field domains

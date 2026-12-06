@@ -1384,8 +1384,9 @@ across turns in the solver's workspace, one entry per mesh the
 `interaction_grid` defines: per slice pair and beam-beam direction under
 `:slice_pair` (reused for the left/right source-boundary charge planes),
 per source slice and direction under `:source_slice`, and per source slice,
-direction and node under `:node` (at most `nslices1 * (nslices2 + 1)` entries
-per direction; every node mesh is decided at collide start from the turn-start
+direction and node under `:node` (per direction, the source beam's slices
+times the other beam's nodes: `nslices1 * (nslices2 + 1) + nslices2 * (nslices1 + 1)`
+entries in all; every node mesh is decided at collide start from the turn-start
 boxes it is sized from, so the decision does not depend on the pair schedule,
 and on a multi-process run from the exchanged boxes, so every rank holds the
 same cache). An entry is reused while the current source and
@@ -1404,7 +1405,9 @@ CPU, where `:slice_pair` measured 3.3e-3 and 2.8e-4 on the same beams, plan
 step 5). `green_cache_growth = 0` is
 EXACT reuse: an entry is built on the request itself and reused only when a
 later request is the same mesh, so the result is the uncached one bit for bit
-(on the CPU; the CUDA deposits are not run-to-run reproducible), and
+(on the CPU; on CUDA within the run-to-run floor of its atomic deposits and, on
+the slice-pair wavefront routes, the last ulp by which the per-pair Green build
+differs from the fused one `green_cache = false` takes), and
 `green_cache_min_ratio` is not read. Exact reuse pays off where meshes repeat
 exactly, as `grid_quantize > 0` makes them. The spellings `green_cache =
 :slice_pair` and `:none` and the knobs `slice_pair_green_min_ratio` and
@@ -1723,6 +1726,11 @@ end
 
 """The device code of `:integrated`, the branch both CUDA PIC Green kernels test (`_pic_green_code`)."""
 const _PIC_GREEN_CODE_INTEGRATED = _pic_green_code(:integrated)
+"""The device code of `:standard`, the kernels' other decoded branch; any other code writes a NaN
+table the non-finite guards report (plan step 5's review, lead R2-6). A new kernel in
+`_PIC_GREEN_TYPES` extends both CUDA kernels and the CPU's `_pic_green_columns!` (the suite's
+tripwire "The PIC Green kernels decode exactly the device kernel types" pins the set)."""
+const _PIC_GREEN_CODE_STANDARD = _pic_green_code(:standard)
 
 _pic_launch_solver(solver::PICPoissonSolver) = solver
 

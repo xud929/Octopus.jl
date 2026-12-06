@@ -8427,8 +8427,8 @@ end
     # Dict, and the persistent cache the collide receives was never touched.
     # Now node `b` of source slice `i`, direction `dir`, is the cache entry
     # `(i, b, dir)`, decided at collide start through the one reuse rule. The
-    # key set is fixed by the slicing -- `nslices1 * (nslices2 + 1)` per
-    # direction -- so the cache cannot grow with the turn count
+    # key set is fixed by the slicing -- `nslices1 * (nslices2 + 1) +
+    # nslices2 * (nslices1 + 1)` in all -- so the cache cannot grow with the turn count
     # (docs/experiences.md, "A cache keyed by a quantity that changes every
     # turn is a leak with a long fuse").
     mkpair() = begin
@@ -8512,6 +8512,61 @@ end
     err = try; build(Octopus._pic_green_cache(solver, Float64)); nothing; catch x; x; end
     @test err isa ArgumentError && occursin("PIC node Green cache key", sprint(showerror, err))
     @test_throws TypeError build(Octopus._pic_green_cache(solver, Float32))
+end
+@testset "A :node cache hit hands the pair loop its entry's own mesh with that mesh's Green FFT" begin
+    # Plan step 5's review, lead R2-1: on a machine without a GPU nothing pinned
+    # the PHYSICS of a CPU node-cache hit at positive growth (the exact-reuse arm
+    # at growth 0 compares identical meshes; the node-keys testset counts; the
+    # MPI arm compares two copies of the same code). An injected hit that handed
+    # back the REQUEST mesh with the ENTRY's Green FFT passed all three (the
+    # review's probe: 24 of 96 node meshes mismatched). The pairing invariant
+    # sees it: every node mesh the prebuild hands the pair loop carries the Green
+    # FFT of its own mesh, across breathing turns with hits at the default growth.
+    solver = PICPoissonSolver(; slicing=_GC_FIXTURE_SLICING, grid=(32, 32), interaction_grid=:node)
+    e, p = _gc_fixture_pair()
+    gc = Octopus._pic_green_cache(solver, Float64)
+    checked = 0
+    bad = 0
+    for _ in 1:4
+        s1 = Octopus.longitudinal_slices(e.rep, solver.slicing1)
+        s2 = Octopus.longitudinal_slices(p.rep, solver.slicing2)
+        nc = Dict{Tuple{Int,Int},Dict{Int,Any}}()
+        Octopus._pic_prebuild_node_caches!(nc, solver, Float64, e.rep, s1, p.rep, s2, 1; green_cache=gc)
+        Octopus._pic_prebuild_node_caches!(nc, solver, Float64, p.rep, s2, e.rep, s1, 2; green_cache=gc)
+        for (_, d) in nc, (_, g) in d
+            checked += 1
+            g.green_fft == Octopus._pic_green_fft(solver, Float64, g.source_grid, g.field_grid) || (bad += 1)
+        end
+        _gc_fixture_rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
+        _gc_fixture_rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
+    end
+    @testset let checked = checked, counts = (gc.hits, gc.misses, gc.rebuilds)
+        @test gc.hits > 0 && checked > 0        # anti-vacuity: hits at the default growth were checked
+        @test bad == 0
+    end
+end
+@testset "The PIC Green kernels decode exactly the device kernel types" begin
+    # Plan step 5's review, lead R2-6: the encode is derived from one tuple
+    # (`_PIC_GREEN_TYPES`, `_pic_green_code`), but the two CUDA kernels and the
+    # CPU column builder evaluate two kernels each. A fourth entry in the tuple,
+    # or a launch site losing its `:lattice` early return, would be computed as
+    # `:standard` silently; now an undecoded code writes a NaN table on CUDA and
+    # is refused on the CPU, and this pins the set the kernels decode.
+    @test filter(!=(:lattice), Octopus._PIC_GREEN_TYPES) == (:integrated, :standard)
+    @test Octopus._PIC_GREEN_CODE_INTEGRATED === Octopus._pic_green_code(:integrated)
+    @test Octopus._PIC_GREEN_CODE_STANDARD === Octopus._pic_green_code(:standard)
+    src = read(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "pic_cuda.jl"), String)
+    for kernel in ("_cuda_pic_green_kernel!", "_cuda_pic_green_stack_kernel!")
+        i = findfirst("function $(kernel)(", src)
+        body = src[last(i):something(findnext("\n        end\n", src, last(i)), lastindex(src):lastindex(src))[1]]
+        @testset let kernel = kernel
+            @test occursin("_PIC_GREEN_CODE_INTEGRATED", body) && occursin("_PIC_GREEN_CODE_STANDARD", body)
+            @test occursin("NaN", body)
+        end
+    end
+    green = zeros(Float64, 16, 16)
+    @test_throws ArgumentError Octopus._pic_green!(green, :bogus, 0.0, 0.0, 0.0, 0.0, 1e-3, 1e-3, 8, 8)
+    @test all(isfinite, Octopus._pic_green!(green, :standard, 0.0, 0.0, 0.5e-3, 0.5e-3, 1e-3, 1e-3, 8, 8))
 end
 @testset "green_cache_min_ratio reaches its consumer on every interaction grid" begin
     # The ratio decides whether a cached entry still serves a request it covers

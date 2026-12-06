@@ -3040,6 +3040,13 @@ end
 function _pic_green!(green, green_type, field_x0, field_y0, source_x0, source_y0, hx, hy, nx, ny)
     Symbol(green_type) == :lattice && return _pic_green_lattice!(
         green, field_x0, field_y0, source_x0, source_y0, hx, hy, nx, ny)
+    # The two kernels the column builder evaluates, decoded explicitly like the
+    # CUDA twins, once and before the threads: another type is refused, never
+    # computed as `:standard` (plan step 5's review, lead R2-6).
+    g = Symbol(green_type)
+    (g === :integrated || g === :standard) || throw(ArgumentError(
+        "_pic_green!: green_type $(repr(g)) is not a kernel the PIC Green builder evaluates " *
+        "(:integrated, :standard, or :lattice by its own table)"))
     # Threaded over COLUMNS of the padded table. Every cell is a pure function
     # of its own (i, j) and writes only `green[i+1, j+1]`, so any partition in
     # any order gives the same table bit for bit -- the same argument as

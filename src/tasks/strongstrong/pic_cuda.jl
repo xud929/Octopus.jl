@@ -855,7 +855,7 @@ if _HAS_CUDA
             initial_fill_rate = total_lookups == 0 ? 0.0 : cache.misses / total_lookups
             rebuild_rate = total_lookups == 0 ? 0.0 : cache.rebuilds / total_lookups
             println(
-                "CUDA PIC slice-pair Green cache: entries=$(length(cache.entries)), " *
+                "CUDA PIC Green cache: entries=$(length(cache.entries)), " *
                 "hits=$(cache.hits), misses=$(cache.misses), rebuilds=$(cache.rebuilds), " *
                 "reuse_rate=$(reuse_rate), initial_fill_rate=$(initial_fill_rate), " *
                 "rebuild_rate=$(rebuild_rate)"
@@ -2184,7 +2184,12 @@ if _HAS_CUDA
         the unpadded boxes it was sized from, a miss or a rebuild built on
         `_pic_green_cache_grids`, the cache's hit/miss/rebuild counters. Called
         at turn start, from the turn-start boxes, so the decision is the CPU
-        twin's on the same numbers and both backends record the same counts.
+        twin's rule on the same quantities: on Float64 beams the same numbers up
+        to device rounding (the device box reductions may contract `x + px * d`
+        into an FMA), so the counts agree away from the rule's edges (the suite's
+        CPU/CUDA parity testset pins them on Float64 beams); on Float32 beams
+        with an explicit Float64 `kbb` the CPU sizes and decides in Float64 and
+        CUDA in Float32 (plan step 5's review, lead R2-2).
         """
         _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
                              source_grid, field_grid, source_bounds, field_bounds) where {T} =
@@ -4070,7 +4075,7 @@ if _HAS_CUDA
                         val -= _cuda_pic_kernel_integral(x + half_hx, y - half_hy)
                         val -= _cuda_pic_kernel_integral(x - half_hx, y + half_hy)
                         green[i0 + Int32(1), j0 + Int32(1)] = hxihyi * val
-                    else
+                    elseif green_code == _PIC_GREEN_CODE_STANDARD
                         r2 = x * x + y * y
                         if iszero(r2)
                             val = _cuda_pic_kernel_integral(x + half_hx, y + half_hy)
@@ -4082,6 +4087,11 @@ if _HAS_CUDA
                             green[i0 + Int32(1), j0 + Int32(1)] =
                                 typeof(x)(-0.5) * log(r2)
                         end
+                    else
+                        # A code this kernel does not decode is a NaN table the
+                        # non-finite guards report, never a silent `:standard`
+                        # (plan step 5's review, lead R2-6).
+                        green[i0 + Int32(1), j0 + Int32(1)] = typeof(x)(NaN)
                     end
                 end
                 index += stride
@@ -4120,6 +4130,9 @@ if _HAS_CUDA
                         val -= _cuda_pic_kernel_integral(x + half_hx, y - half_hy)
                         val -= _cuda_pic_kernel_integral(x - half_hx, y + half_hy)
                         green[i0 + Int32(1), j0 + Int32(1), plane] = hxihyi * val
+                    elseif green_code != _PIC_GREEN_CODE_STANDARD
+                        # Not decoded here: a NaN plane, never a silent `:standard` (lead R2-6).
+                        green[i0 + Int32(1), j0 + Int32(1), plane] = typeof(x)(NaN)
                     else
                         r2 = x * x + y * y
                         if iszero(r2)
