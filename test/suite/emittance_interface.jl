@@ -719,7 +719,7 @@ end
     # D3-12), held every deprecated spelling, each warned once per process, and the validators ran under a
     # silencing scope. Every spelling is now removed and refused by name with its replacement (pinned beside
     # each: this file and test/suite/beam_reference.jl for the beam's and the radiation element's,
-    # legacy.jl "The strong beam's removed spellings ..." for the strong beam's, test/suite/task_selection.jl
+    # test/suite/elements_tracking.jl "The strong beam's removed spellings ..." for the strong beam's, test/suite/task_selection.jl
     # for the Machine-taking task forms), so the table, its warning and the scope are gone with them.
     for name in (:_DEPRECATIONS, :_deprecated, :_SILENCE_DEPRECATIONS, :_silence_deprecations, :_strong_beam_deprecated)
         @test !isdefined(Octopus, name)

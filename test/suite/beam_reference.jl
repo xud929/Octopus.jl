@@ -26,7 +26,7 @@ _br_same_record(a, b) = typeof(a) === typeof(b) &&
     b1 = Beam(rep, CPUThreadsBackend; npart=1.0e11)
     @test b1.npart_given && s(b1) === BeamParams{Float64}(0.0, 0.0, 0.0, 0.0, 1.0e11)
     # A reference, or the flat triple: the scalars the count-taking constructor stores for either spelling
-    # (legacy.jl, "Reference particle: Beam takes the reference ..."), the classical radius derived.
+    # (beam_core.jl, "Reference particle: Beam takes the reference ..."), the classical radius derived.
     br = Beam(rep, CPUThreadsBackend; reference=ref, npart=1.0e11)
     bf = Beam(rep, CPUThreadsBackend; charge=1, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11)
     @test br.reference === ref && br.npart_given && bf.npart_given
@@ -213,7 +213,7 @@ end
     @test occursin("set_global_rng!(seed = <a non-negative integer>)", _br_msg(() -> Beam(16, CPUThreadsBackend; seed=-1)))
     # The remedy the message writes out is deterministic: the global seed and the explicit stream fix the
     # draw, bit for bit. (That it draws what the removed keyword drew was pinned until the removal, by the
-    # "Uniform Beam samples the requested box ..." testset of legacy.jl; it is not re-derivable here.)
+    # "Uniform Beam samples the requested box ..." testset of beam_core.jl; it is not re-derivable here.)
     old_seed, old_method = global_rng_seed(), global_rng_method()
     try
         set_global_rng!(seed=7, method=:philox)

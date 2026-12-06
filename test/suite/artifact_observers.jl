@@ -3937,3 +3937,263 @@ end
         @test_skip "CUDA device not available: the snapshot's device-to-host view copy is not exercised"
     end
 end
+
+@testset "The moment reader detects format by content, not filename" begin
+    # 2026-08-05_b audit, U7-4, reader half (the standalone writer retired
+    # 2026-08-18; the reader stays for archived files). The reader used to
+    # pick its branch from the FILENAME EXTENSION: on any non-.h5/.hdf5 path
+    # the read fell to the JLD2 branch, which returns `data` whole and never
+    # applies the `/data[1:record_count, :]` slice its docstring promises --
+    # so a file that preallocated 10 records and wrote 4 read back 10 rows,
+    # six of them fabricated zeros carrying turn label 0.0. Detection is by
+    # the HDF5 magic bytes now, so the name cannot lie about the format.
+    let p9 = tempname() * ".dat"          # deliberately NOT .h5
+        Octopus.HDF5.h5open(p9, "w") do f
+            f["data"] = vcat([1.0 5.0; 2.0 6.0; 3.0 7.0; 4.0 8.0], zeros(6, 2))
+            f["column_names"] = ["turn", "m100000"]
+            f["record_count"] = Int64[4]
+            f["elapsed_time"] = Float64[0.1]
+        end
+        @test Octopus._is_hdf5_output(p9)          # content, not extension
+        d9 = read(MomentOutput(p9))
+        @test size(d9, 1) == 4                      # was 10
+        @test d9[:, 1] == [1.0, 2.0, 3.0, 4.0]      # no fabricated turn 0 rows
+        rm(p9; force=true)
+    end
+end
+@testset "Fused CUDA moment row matches the CPU fold on every liveness path" begin
+    # The CUDA moment row used to run one fill/broadcast/sum/sync cycle PER
+    # MOMENT — ~33 host round-trips and ~80 full-array passes per observed
+    # turn, 1.7 ms at the A100 production point (2026-08-11 record,
+    # docs/history/weak_strong_cuda_luminosity_2026_08_11.md). The fused
+    # two-pass kernel accumulates every requested power row in registers and
+    # makes two round-trips. Pinned against the CPU fold, which is the
+    # numerics oracle both backends share:
+    #   (a) finite values at rtol 1e-12, masked and unmasked;
+    #   (b) the unmasked NaN pattern — a dead coordinate poisons exactly the
+    #       moments that touch it, on both backends, no more and no less;
+    #   (c) bitwise run-to-run determinism (fixed-order block tree + host
+    #       finish, no float atomics);
+    #   (d) selections past one chunk's register budget run the same kernel
+    #       in chunks (orders=1:3 -> three passes), asserted at the workspace
+    #       type — the consumer boundary — not by absence of error.
+    if Octopus._HAS_CUDA && Octopus.CUDA.functional()
+        n = 50_000
+        mkrep() = Phase6DRep([1.0e-4 * sin(0.7i) + 2.0e-6 for i in 1:n],
+                             [1.0e-5 * sin(0.5i) for i in 1:n],
+                             [1.0e-5 * sin(0.3i) - 1.0e-6 for i in 1:n],
+                             [1.0e-5 * cos(0.4i) for i in 1:n],
+                             [1.0e-3 * sin(0.1i) for i in 1:n],
+                             [1.0e-4 * cos(0.2i) for i in 1:n])
+        kill!(r) = (for i in 1:53; r.x[9i] = NaN; end; r)
+        togpu(r) = Phase6DRep((Octopus.CUDA.CuArray(a)
+                               for a in coordinate_arrays(r))...)
+        ctx = Octopus.with_turn(Octopus.TrackingContext(), 11)
+        oc, og = MomentObserver(; name="oc"), MomentObserver(; name="og")
+        moms = oc.moments
+
+        for (killed, masked) in ((false, false), (true, false), (true, true))
+            rc = killed ? kill!(mkrep()) : mkrep()
+            rg = togpu(rc)
+            body = () -> (Octopus._moment_observer_row(ctx, rc, moms, oc),
+                          Octopus._moment_observer_row(ctx, rg, moms, og))
+            rowc, rowg = masked ? allow_lost_particles(body; enabled=true) : body()
+            @test rowg[1] == Float64(ctx.turn)
+            @test isnan.(rowc) == isnan.(rowg)                      # (b)
+            fin = .!isnan.(rowc)
+            @test all(isapprox.(rowg[fin], rowc[fin]; rtol=1.0e-12)) # (a)
+            (killed && !masked) && @test any(isnan, rowc[2:end])     # loud, not silent
+        end
+        @test og.reduction_scratch isa NamedTuple                    # fused path ran
+
+        rg = togpu(mkrep())
+        r1 = Octopus._moment_observer_row(ctx, rg, moms, og)
+        r2 = Octopus._moment_observer_row(ctx, rg, moms, og)
+        @test r1 == r2                                               # (c)
+
+        # (d) orders=1:3 has 77 order >= 2 rows — three chunks of the fused
+        # kernel, exercising a full chunk boundary and a partial tail chunk.
+        # The count assertion is the anti-vacuity check: if the selection ever
+        # shrank below the chunk width, this block would silently stop testing
+        # chunking at all.
+        bc, bg = MomentObserver(; name="bc", orders=1:3),
+                 MomentObserver(; name="bg", orders=1:3)
+        @test count(m -> sum(m.powers) >= 2, bc.moments) > 2 * Octopus._CUDA_FUSED_MOMENT_CHUNK
+        rc = mkrep()
+        rowc = Octopus._moment_observer_row(ctx, rc, bc.moments, bc)
+        rowg = Octopus._moment_observer_row(ctx, togpu(rc), bg.moments, bg)
+        @test bg.reduction_scratch isa NamedTuple                    # fused path, chunked
+        # rtol 1e-9, not 1e-12: odd central moments of near-symmetric data are
+        # tiny residues of cancelling sums, so reduction order moves the
+        # RELATIVE error to ~1e-10 while the absolute error stays at machine
+        # level (measured 1.7e-10 on this data). A chunking defect — a wrong
+        # slot or offset — is an O(1) relative error, far past this pin.
+        @test all(isapprox.(rowg[2:end], rowc[2:end]; rtol=1.0e-9))
+        @test rowg == Octopus._moment_observer_row(ctx, togpu(rc), bg.moments, bg)
+    else
+        @test_skip "CUDA device not available"
+    end
+end
+# Fixtures for the fused-row and snapshot testsets below (fix batch 3,
+# 2026-10-21, unit G: comprehensive audit F-78, F-79, F-87). A coordinate
+# array that COUNTS its element reads, so the fold's structure -- each
+# coordinate read once per pass, no copy -- is asserted rather than inferred
+# from a timing on a loaded box; and an observer that does nothing, the
+# baseline a per-fire cost is measured against.
+struct _FixGCountingVec <: AbstractVector{Float64}
+    data::Vector{Float64}
+    reads::Base.RefValue{Int}
+end
+Base.size(v::_FixGCountingVec) = size(v.data)
+Base.IndexStyle(::Type{_FixGCountingVec}) = IndexLinear()
+Base.@propagate_inbounds Base.getindex(v::_FixGCountingVec, i::Int) = (v.reads[] += 1; v.data[i])
+@testset "The CPU moment row is one fused fold: no beam copy, bitwise the serial fold it replaces" begin
+    # Fix batch 3 (2026-10-21), unit G: comprehensive audit 2026-10-18 F-78
+    # (todo row 14, measured: 27.6 to 38 ms and 4.80 MB per row at N = 1e5
+    # for the default 27 moments -- six `collect` copies, then 27 serial
+    # passes each calling the generic `^` per factor). The fused row reads
+    # each particle's six coordinates once per pass -- pass 1 the six sums,
+    # pass 2 every order >= 2 row in chunks of `_CPU_FUSED_MOMENT_CHUNK` -- in
+    # the SAME left-to-right particle order per accumulator as the
+    # `_masked_global_sum` fold it replaces, so every recorded moment is
+    # bitwise what it was. The oracle below spells that fold out (the
+    # arithmetic of `_compute_moment` at da40d39: `t *= (a[i] - mean)^p` per
+    # factor with the generic `^`, `s += t` over the live particles). Every
+    # pin marked "was" was red on da40d39 with the value it names.
+    function reference_row(ctx, rep, moments; masked=false)
+        arrays = coordinate_arrays(rep)
+        n = length(arrays[1])
+        flags = masked ? [Octopus.is_live(rep, i) for i in 1:n] : nothing
+        live(i) = flags === nothing || flags[i]
+        nlive = count(live, 1:n)
+        row = Vector{Float64}(undef, length(moments) + 1)
+        row[1] = Float64(ctx.turn)
+        if nlive == 0
+            fill!(view(row, 2:length(row)), NaN)
+            return row
+        end
+        means = ntuple(6) do d
+            s = 0.0
+            for k in 1:n
+                live(k) && (s += arrays[d][k])
+            end
+            Float64(s / nlive)
+        end
+        for (j, m) in enumerate(moments)
+            pw = m.powers
+            if sum(pw) == 1
+                row[j + 1] = means[findfirst(!=(0), pw)]
+                continue
+            end
+            s = 0.0
+            for i in 1:n
+                live(i) || continue
+                t = 1.0
+                for d in 1:6
+                    pw[d] == 0 && continue
+                    t *= (arrays[d][i] - means[d])^pw[d]
+                end
+                s += t
+            end
+            row[j + 1] = s / nlive
+        end
+        return row
+    end
+    rng = MersenneTwister(78)
+    n = 5_000
+    mk(T, s) = T.(s .* randn(rng, n))
+    beam(T) = Phase6DRep(mk(T, 1.0e-4), mk(T, 1.0e-5), mk(T, 1.0e-4), mk(T, 1.0e-5), mk(T, 1.0e-3), mk(T, 1.0e-4))
+    ctx = TrackingContext(turn=11)
+    extra = (Moment(x=4), Moment(pz=5), Moment(x=2, y=2), Moment(x=1, px=1, y=1, py=1), Moment(z=6), Moment(px=3, z=1))
+    selections = (("orders=1:2", Octopus._selected_moments(orders=1:2)),
+                  ("orders=1:3", Octopus._selected_moments(orders=1:3)),
+                  ("p >= 4 rows", Octopus._selected_moments(orders=(), extra=extra)),
+                  ("orders=1", Octopus._selected_moments(orders=1)))
+    # anti-vacuity: the 1:3 selection spans three chunks (77 order >= 2 rows)
+    @test count(m -> sum(m.powers) >= 2, selections[2][2]) > 2 * Octopus._CPU_FUSED_MOMENT_CHUNK
+    # (a) bitwise against the oracle: both element types, every selection;
+    # unmasked, masked with dead particles, poisoned unmasked (a NaN row with
+    # the turn intact), all dead
+    for T in (Float64, Float32), (label, moms) in selections
+        r = beam(T)
+        @testset let eltype_ = T, selection = label
+            @test Octopus._moment_observer_row(ctx, r, moms) == reference_row(ctx, r, moms)
+            for i in (3, 77, 1234, 4999), a in coordinate_arrays(r)
+                a[i] = T(NaN)
+            end
+            masked = allow_lost_particles(() -> Octopus._moment_observer_row(ctx, r, moms); enabled=true)
+            @test masked == reference_row(ctx, r, moms; masked=true)
+            @test all(isfinite, masked) && masked[1] == 11.0
+            poisoned = Octopus._moment_observer_row(ctx, r, moms)
+            @test isequal(poisoned, reference_row(ctx, r, moms))
+            @test poisoned[1] == 11.0 && all(isnan, poisoned[2:end])
+        end
+    end
+    let dead = Phase6DRep((fill(NaN, 8) for _ in 1:6)...)
+        row = allow_lost_particles(() -> Octopus._moment_observer_row(ctx, dead, selections[1][2]); enabled=true)
+        @test row[1] == 11.0 && all(isnan, row[2:end])
+    end
+    # (b) the small-power identities the fused term rests on, against the
+    # generic `^` of this Julia (1.12's `pow_body` is compensated from p = 4
+    # on and matches neither association, so the fallback IS `^`): a release
+    # that changes `pow_body` fails here by name, not in a moment's last bit
+    xs = vcat([randn(rng) * 10.0^k for k in -8:8 for _ in 1:200],
+              [0.0, -0.0, 1.0, -1.0, Inf, -Inf, floatmin(Float64), nextfloat(0.0)])
+    for p in 1:6
+        @testset let power = p
+            @test all(x -> Octopus._moment_pow(x, p) === x^p, xs)
+        end
+    end
+    @test isnan(Octopus._moment_pow(NaN, 2))
+    # (c) no copy of the beam: the row's allocation does not grow with N (the
+    # six copies were 6 x 8 x N = 4.80 MB at N = 1e5; the fused row allocates
+    # the row vector and its plan -- bound 64 KiB, under a seventy-fifth of
+    # one copy). Masked, the live flags add N bytes and nothing else.
+    big = Phase6DRep((randn(rng, 100_000) .* 1.0e-4 for _ in 1:6)...)
+    mom27 = selections[1][2]
+    Octopus._moment_observer_row(ctx, big, mom27)
+    @test (@allocated Octopus._moment_observer_row(ctx, big, mom27)) < 65_536            # was 4.80 MB
+    allow_lost_particles(; enabled=true) do
+        Octopus._moment_observer_row(ctx, big, mom27)
+        @test (@allocated Octopus._moment_observer_row(ctx, big, mom27)) < 100_000 + 65_536   # was 4.90 MB
+    end
+    # (d) the fold's structure, measured with a counting array rather than a
+    # clock: each coordinate is read exactly once per pass -- pass 1 plus one
+    # pass per chunk of order >= 2 rows -- and once more for the live mask
+    for (label, moms) in selections
+        nchunks = cld(count(m -> sum(m.powers) >= 2, moms), Octopus._CPU_FUSED_MOMENT_CHUNK)
+        reads = Ref(0)
+        counting = Phase6DRep((_FixGCountingVec(randn(rng, 1_000) .* 1.0e-4, reads) for _ in 1:6)...)
+        Octopus._moment_observer_row(ctx, counting, moms)
+        @testset let selection = label, passes = 1 + nchunks
+            @test reads[] == 6 * 1_000 * (1 + nchunks)        # was 6 x 1_000: the copies, then 27 passes over them
+            reads[] = 0
+            allow_lost_particles(() -> Octopus._moment_observer_row(ctx, counting, moms); enabled=true)
+            @test reads[] == 6 * 1_000 * (2 + nchunks)
+        end
+    end
+    # (e) F-87: `planned_records` is gone (written at prepare, read nowhere
+    # since the preallocated table retired 2026-08-18) and with it the
+    # refusal of a PredicateSchedule that justified itself by that table: the
+    # artifact dataset is extensible, so a predicate schedule records the
+    # turns it selects at one rank (a divided run refuses every
+    # predicate-scheduled observer in Tasks.jl, where that rule lives). The
+    # unprepared refusal names the preparation, not a schedule.
+    @test !hasfield(MomentObserver, :planned_records)
+    mktempdir() do dir
+        p = joinpath(dir, "predicate.h5")
+        m = MomentObserver(name="even"; orders=1)
+        t = TrackingTask((DriftSpec(L=1.0),);
+                         hooks=(ScheduledObserver(m, PredicateSchedule(c -> iseven(c.turn))),),
+                         artifact=RunArtifact(p))
+        execute!(t, beam(Float64); turns=7)          # was ArgumentError "requires a predictable schedule"
+        @test read(MomentOutput(p; name="even"), :turn) == [0, 2, 4, 6]
+    end
+    err = try
+        observe!(MomentObserver(name="x"), ctx, beam(Float64))
+        "did not throw"
+    catch e
+        sprint(showerror, e)
+    end
+    @test occursin("must be prepared", err) && !occursin("predictable", err)
+end

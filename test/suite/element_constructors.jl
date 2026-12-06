@@ -494,7 +494,8 @@ end
     # Section 4 of the stage-1 plan: the new spellings end in the existing `{N}`
     # and `{N,T}` bodies, so the one precision rule holds on them unchanged. The
     # pins of the existing spellings live in "Precision policy of the modulated
-    # cavities ..." and "One precision rule ..." (legacy.jl); these compare each new
+    # cavities ..." (turn_modulation.jl) and "One precision rule ..."
+    # (elements_tracking.jl); these compare each new
     # spelling with the old one, value and type. RED on 005a7d9 only where a
     # spelling had no method.
     s = (1.0, 0.5)

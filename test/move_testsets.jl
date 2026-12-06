@@ -12,9 +12,9 @@ destination when only moved units use them, into `common.jl` when both sides
 do). Units are read through the parser (`test/suite_structure.jl`), never
 by indentation.
 
-    julia --startup-file=no test/move_testsets.jl --from test/suite/legacy.jl \
-        --to test/suite/artifact_observers.jl --titles titles.txt \
-        [--names helper1,helper2] [--dry-run]
+    julia --startup-file=no test/move_testsets.jl --from test/suite/a.jl \
+        --to test/suite/b.jl --titles titles.txt \
+        [--names helper1,helper2] [--spans a-b,c-d] [--gap-comments] [--dry-run]
 
 `--titles` names a file with one title per line: of a column-0
 `@testset "<title>"` or of a lane-gated `if _lane_gate("<title>")` block.
@@ -25,27 +25,49 @@ plan and the report and writes nothing. Exit status 1 when a title or name is
 not found exactly once (names: at least once), else 0. Blank lines between
 units stay where they are; a run of three or more left by a cut is folded to
 two. A comment separated from the unit below it by a blank line is not part
-of that unit and stays behind: read the plan.
+of that unit and stays behind unless `--gap-comments` is given: read the plan.
+
+Two selectors added for the parallel gate's stage 2 (2026-12-05), which
+emptied `legacy.jl`. `--spans a-b,...` selects UNTITLED units (`:block`, an
+`if`/`let` with no title of its own, and `:other`, e.g. a bare string) by
+their parsed line span: each `a-b` must equal one such unit's first-last
+span (the parser's, comment prefix excluded) on the tree being cut, or the
+run refuses; take the spans from a fresh parse of that tree, never from an
+earlier census. `--gap-comments` takes along, with each moved unit, the
+section comment above it: the contiguous comment run directly above the
+blank lines that separate it from the unit's own prefix, within the gap
+after the previous unit, the blank lines between included; a run that
+begins on the file's first line is the file's header and stays. The plan
+prints each such run's span and first line.
 =#
 
 include(joinpath(@__DIR__, "suite_structure.jl"))
 
-const _USAGE = "usage: julia --startup-file=no test/move_testsets.jl --from F --to G [--titles TITLES_FILE] [--names a,b] [--dry-run]"
+const _USAGE = "usage: julia --startup-file=no test/move_testsets.jl --from F --to G [--titles TITLES_FILE] [--names a,b] [--spans a-b,c-d] [--gap-comments] [--dry-run]"
 
 function parse_args(args)
-    opts = Dict{String,Any}("dry-run" => false, "titles" => String[], "names" => String[])
+    opts = Dict{String,Any}("dry-run" => false, "gap-comments" => false, "titles" => String[], "names" => String[],
+                            "spans" => Tuple{Int,Int}[])
     i = 1
     while i <= length(args)
         a = args[i]
         if a == "--dry-run"
             opts["dry-run"] = true
-        elseif a in ("--from", "--to", "--titles", "--names")
+        elseif a == "--gap-comments"
+            opts["gap-comments"] = true
+        elseif a in ("--from", "--to", "--titles", "--names", "--spans")
             i < length(args) || error(_USAGE)
             v = args[i + 1]
             if a == "--titles"
                 append!(opts["titles"], filter(!isempty, strip.(readlines(v))))
             elseif a == "--names"
                 append!(opts["names"], filter(!isempty, strip.(split(v, ','))))
+            elseif a == "--spans"
+                for sp in filter(!isempty, strip.(split(v, ',')))
+                    m = match(r"^(\d+)-(\d+)$", sp)
+                    m === nothing && error("--spans: $(repr(sp)) is not a-b\n" * _USAGE)
+                    push!(opts["spans"], (parse(Int, m[1]), parse(Int, m[2])))
+                end
             else
                 opts[a[3:end]] = v
             end
@@ -80,6 +102,11 @@ function main(args)
             u.kind === :method && Symbol(name) in unit_symbols(u) && (chosen[k] = true)
         end
     end
+    for (a, b) in opts["spans"]
+        hits = findall(u -> u.kind in (:block, :other) && u.first == a && u.last == b, units)
+        length(hits) == 1 || (push!(missing, "span $(a)-$(b): no untitled unit (:block or :other) spans exactly these lines"); continue)
+        chosen[hits[1]] = true
+    end
     if !isempty(missing)
         foreach(m -> println(stderr, "NOT FOUND: ", m), missing)
         exit(1)
@@ -89,6 +116,27 @@ function main(args)
     owned = falses(length(lines))
     for k in moved, i in units[k].prefix:units[k].last
         owned[i] = true
+    end
+    # --gap-comments: the section comment above a moved unit, across the blank lines below it
+    sections = Tuple{Int,Int,Int}[]                 # (unit index, run's first line, run's last line)
+    if opts["gap-comments"]
+        for k in moved
+            floor = k == 1 ? 0 : units[k - 1].last
+            p = units[k].prefix - 1
+            while p > floor && _su_blank(lines[p])
+                p -= 1
+            end
+            p == units[k].prefix - 1 && continue    # no blank line: the prefix already took any comment
+            q = p
+            while q > floor && _su_comment(lines[q])
+                q -= 1
+            end
+            (q == p || q + 1 == 1) && continue       # no comment run, or the file's header
+            push!(sections, (k, q + 1, p))
+            for i in q + 1:units[k].prefix - 1
+                owned[i] = true
+            end
+        end
     end
     moved_text = join([lines[i] for i in eachindex(lines) if owned[i]], "\n")
     remaining = String[]
@@ -109,6 +157,9 @@ function main(args)
         u = units[k]
         label = isempty(u.name) ? String(lines[u.first])[1:min(end, 80)] : u.name
         println("  $(u.prefix == u.first ? "" : "$(u.prefix)+")$(u.first)-$(u.last)  $(u.kind)  $(label)")
+        for (j, a, b) in sections
+            j == k && println("      with its section comment $(a)-$(b): $(String(lines[a])[1:min(end, 80)])")
+        end
     end
     # ---- the report: helpers across the cut, both directions ----
     moved_syms = union(Set{Symbol}(), (unit_symbols(units[k]) for k in moved)...)
