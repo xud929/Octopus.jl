@@ -226,7 +226,7 @@ end
     @test Octopus._PIC_DEPOSIT_CODE_CIC === Octopus._pic_deposit_code(:CIC)
     @test isbits(Octopus._PIC_DEPOSIT_CODE_CIC)
     Octopus._pic_deposit_code(:TSC)
-    @test minimum(@allocated(Octopus._pic_deposit_code(:TSC)) for _ in 1:3) == 0
+    @test least_allocated(() -> Octopus._pic_deposit_code(:TSC)) == 0
     @test_throws ArgumentError Octopus._pic_deposit_code(:NGP)
 end
 @testset "CUDA surveyed cavity matches CPU within its derived rounding class" begin
