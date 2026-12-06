@@ -1887,6 +1887,22 @@ TW-MADX-DIGEST 387 0 0.40503179603364126 (line 365) on both arms and exits 0.
 Counts after the review fix: 98 gated rows, 121 WITNESS lines, 110 RECORDED
 lines (history section, benchmark A).
 
+**The coasting precondition of the dispersion rows** (since 2026-12-06, plan
+step 4; the 2026-10-18 audit's F-143, whose contract side fix batch 4b closed).
+The TOL-B rows compare Octopus's canonical eta with MAD-X's slope beta0 DX =
+eta / h, equal only where the (D8) factor h is 1, i.e. on a coasting cell. The
+A1 layer asserts it beside the rows, per fixture, through the external
+reference contract's own predicate (`_extref_coasting_holds`) and h exactly 1,
+as the contract's `coasting_structure_present_h_is_1` row does: four WITNESS
+lines, e.g. TW-MADX-WITNESS U1_coasting_structure_present_h_is_1 1 1 0 PASS.
+A run of the consumer now prints TW-MADX-DIGEST 391 0 0.40503179603364126 with
+98 gated rows, 125 WITNESS lines and 110 RECORDED lines and exits 0 (both
+arms, 2026-12-06); the line numbers quoted above from the stage 8 run shift by
+up to four. The assertion reads false on a bunched cell of the maps table (B4:
+coasting structure absent, h = 1.0318; B4K: h = 1.0343), so a bunched fixture
+added to A1 fails by name instead of comparing a slope with a canonical
+quantity.
+
 **Recorded, not gated** (consumer run): the Rd_1e-6 fixture (analyze returns
 :failed; its E7 residual 1.785672875796623e-9 against the Rd_1e-3 value
 3.009598136315693e-12) and the nst=32 U2 and K2 residuals
@@ -2290,8 +2306,8 @@ converged fixed-point iterate bounded by `c_stop`, and the smallest rejected
 ratio 3.60 is a stalled iterate rejected by the `converged` flag, not by the
 floor; the floor alone rejects only the driver's two synthetic guard graphs,
 the false and the zero graph, far above the edge, so no fixture sits near its
-rejecting edge (carried), and 256 stays until the owner decides from the
-measurement. The identity contract's freezing rule `c = max(8, 2^ceil(log2(10
+rejecting edge (carried), and 256 stays: owner decision 14 of 2026-12-05
+accepted it and closed the item as undecided by any fixture the tree has. The identity contract's freezing rule `c = max(8, 2^ceil(log2(10
 max(ratio_native, ratio_haswell))))` does not apply to these constants. A
 kappa changes only when its derivation is found wrong, never to fit a window.
 
@@ -2357,6 +2373,55 @@ dump is what a reader recomputes it from offline, and its 2026-09-14 reading
 (1005 rows per arm, statuses identical in both arms, no accepted row above
 ratio 3.49, the weak cavity's five routes accepted) is in the kappa_route
 section of `../docs/history/twiss_dispersion_analysis_history.md`.
+
+## Twiss Invariance-Floor Census
+
+`twiss_invariance_floor_census.jl` measures what owner decision 14 of
+2026-12-05 moves: the cap `_INVARIANCE_RESIDUAL_CAP` on the (I1) floor `c_inv
+eps kappa_route` of every dispersion route (`_route_from_graph`,
+`src/analysis/dispersion_routes.jl`), 3 until 2026-12-06 and 1 since. A floor
+at or above 1 admits the zero graph (its normalized residual is `||M_rl||_F /
+max(1, ||M_rl||_F)`, 1 when `||M_rl||_F >= 1`), so the decision refuses every
+converged graph whose floor lies in [1, 3); the census names each one. It adds
+a method of `_route_from_graph` more specific than the source's that records
+every call and `invoke`s the source (and one of `_analyze_matrix` that counts
+the `analyze` calls), only in the processes it starts, and recomputes each
+floor with the source's own `_kappa_route` and constants, checking it against
+the kernel's verdict (a converged row at or above the running cap must come
+back `:singular_coefficient` with the cap's detail; 0 mismatches is the
+expected line). Families: the identity contract's fixtures at the route dump's
+size with its D12 weak cavity and its 17 diagnostic rows, the 45 rows of
+`reference/twiss_benchmark_maps.tsv`, both Twiss contracts' `validate`, the
+scripts that call `analyze` or the route kernels (the DBA-ring example, the
+MAD-X, PTC and Xsuite benchmarks, the MAD-X translation comparator with its
+ESR and HSR cases, the large-lattice run, the BBSCL lattice optics, the
+acceptance-window driver), each in its own process with the census loaded
+first (`julia -L`), and every suite block that reaches a route, run by
+`test/run_extracted_testsets.jl`. Each row carries its case's name (fixture
+name, table id, testset title, script), its analyze-call index, the tunes of
+the analyzed map and its call site; the band [1, 3), every row in it and the
+largest floor below 1 per family are printed.
+
+```bash
+CUDA_VISIBLE_DEVICES= julia --project=. --threads=4 validation/twiss_invariance_floor_census.jl out=result/twiss_invariance_floor_census
+julia --project=. validation/twiss_invariance_floor_census.jl aggregate=result/twiss_invariance_floor_census
+```
+
+Found on 2026-12-06 (native arm, the tree before the move, c3b1034): 12691
+route rows (identity 1046, maps 40, contracts 535, scripts 2219 of which the
+acceptance-window driver's 1764 kernel rows and the translation comparator's
+380, suite 8851 of which 1423 kernel calls; the MAD-X benchmark and the
+large-lattice ESR/HSR runs form no route, their maps are coasting). Two rows
+had a floor in [1, 3), both valid: the projector route of the Stage 6
+testset's n5b probe, a symplectic `exp(1e-8 S H)` perturbation of the F8
+coasting map on its `scaling = :none` run (floor 1.063, normalized residual
+9.4e-11; certified `:none` under the cap 3, refused by name under the cap 1),
+and the suite's kernel fixture at 0.99 of the cap (floor 2.97, which follows
+the constant). No fixture of any other family comes near: the largest floor
+below 1 is 5.3e-4 inside `analyze` (a kind example in the identity contract's
+kind sweep, its polynomial route)
+and 1.8e-2 among the window driver's kernel rows; every benchmark map stays
+below 1e-8. The record is the batch's (plan step 4) history section.
 
 ## BBSCL Comparison
 

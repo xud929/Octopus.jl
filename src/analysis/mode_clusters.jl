@@ -124,15 +124,30 @@ which runs 96 rotated Jordan pairs (`L` in 1, 3, 10, 100; strengths 0.2 ..
 prints the window: 2026-10-22 accepted extreme 0.295 (`L = 10`, strength
 3.0, `||M||_2 = 24.6`), rejected 33.6, window [2.95, 3.36]; the 2026-10-18
 audit's 384-case probe (strengths to 3.0, 16 seeds) reached 0.46 with no
-Jordan pair misclassified. Every measurement puts the accepted margin of
-the constant 1 between 2 and 3.4, below the rule's ten. The constant stays 1
-until the owner decides from these measurements (the open owner item of the
-Twiss row in docs/todo.md; an acceptance constant is frozen by the window
-rule, never by a hand move); the testset pins the VERDICTS (a Jordan pair is
-never a complex pair, the small complex pair never real-class), so a move of
-the constant re-measures them.
+Jordan pair misclassified. Every measurement put the accepted margin of
+the constant 1 between 2 and 3.4, below the rule's ten. MOVED from 1 to 3 on
+2026-12-06 by owner decision 14 of 2026-12-05
+(docs/history/owner_decisions_2026_12_05.md: it "moves from 1 to 3 (the
+every-run window is [2.95, 3.36])"), re-measured by the testset that day in
+both CPU arms: native window [2.95, 3.36] (accepted extreme 0.295 at
+multiplier 1), Haswell arm [2.67, 3.36] (0.267 at `L = 10`, strength 0.5,
+seed 4), rejected extreme 33.6 in both. At 3 the accepted extreme sits at
+0.0983 of the floor natively (0.089 Haswell) and the rejected one at 11.2
+times it: margins 1.017 (1.12) and 1.12 against the one-tenth / ten rule,
+both thin, and the testset asserts that the constant lies in the window it
+measures. The audit's 384-case family (0.46 at multiplier 1) sits at 0.153
+of the floor at 3, still real-class but above one tenth: the rule holds on
+the suite's 96-case family, not on that wider one, which the decision
+accepted. Blast radius, measured the same day: over the identity contract's
+fixtures (200 dense 6x6 and 20 dense 4x4 maps, F1-F5, F8, the 17 diagnostic
+rows) and the 45 benchmark-map rows (1666 eigenvalues) no eigenvalue changes
+class (`|Im rho| / tau_real` at multiplier 1 in (1, 3]: none; the smallest
+complex ratio 38.3, 12.8 at 3), and the stage 3 block's `||M||_2 = 93`
+fixture keeps its complex pair at 1.2 of the floor (3.6 at multiplier 1).
+Still PROVISIONAL in the sense above: re-measured whenever the fixture table
+changes, by the testset, every run.
 """
-const _REAL_CLASS_MULTIPLIER = 1.0
+const _REAL_CLASS_MULTIPLIER = 3.0
 
 """
     _STABILITY_MULTIPLIER

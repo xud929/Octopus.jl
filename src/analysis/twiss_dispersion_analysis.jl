@@ -1513,8 +1513,7 @@ function _analysis_diagnostics(input::_ANALYSIS_INPUT_T, defect::_DEFECT_T, rule
         # the (K7) row carries the tolerance its kernel used, c_K7 eps max(1, ||zeta|| ||eta||) (canonical_separation.jl),
         # not the K5 kappa: the two differ by 51x on the DBA cell, and a reader recomputing the acceptance from the
         # triple would judge the wrong bound (stage 9, U6-2)
-        push!(residuals, ("triple consistency (K7)", s.triple_consistency,
-                          _TRIPLE_CONSISTENCY_MULTIPLIER * eps() * max(1.0, norm(s.zeta) * norm(s.eta))))
+        push!(residuals, ("triple consistency (K7)", s.triple_consistency, _longitudinal_factor_floor(s.zeta, s.eta)))
     end
     if projected_optics !== nothing && is_determined(projected_optics)
         o = determined_value(projected_optics)

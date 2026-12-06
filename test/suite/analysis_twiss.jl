@@ -3773,8 +3773,9 @@ end
     # Stage 9 (S2a-1 = U4a-1-2, 2026-09-16): the floor is sqrt(rho_M1 ||M||_2), ONE root over the product (the Jordan-split
     # bound sqrt(g e), g <= ||M||_2, e <= rho_M1 absolute). The landed sqrt(rho_M1) ||M||_2 masked a genuine complex pair on a
     # map with ||M||_2 = 93: |Im rho| = 1e-5 sat at 0.37 of that floor (real-class, the cluster :unresolved); under the
-    # corrected floor it sits at 3.6 (complex, :definite, :all_resolved). Both floors are recomputed here so the fixture is
-    # shown to tell them apart.
+    # corrected floor it sits at 3.6 (complex, :definite, :all_resolved). Both at multiplier 1; at the multiplier 3 of owner
+    # decision 14 (2026-12-05) the pair sits at 0.124 of the landed floor and 1.20 of the corrected one (measured
+    # 2026-12-06), so the fixture still tells them apart. Both floors are recomputed here.
     Bm = Diagonal([10.0, 0.1])
     Mm = _mc_bd(_mc_R(1e-5), Bm * _mc_R(1.2) / Bm)
     @test opnorm(Mm) > 90
@@ -3783,7 +3784,8 @@ end
     @test rmk.tau_real < 1e-5 < Octopus._REAL_CLASS_MULTIPLIER * sqrt(rmk.rho_M1) * max(1, opnorm(rmk.matrix))
     @test !any(rmk.real_class) && all(c.classification === :definite for c in rmk.clusters) && rmk.degeneracy_status === :all_resolved
     # negative control: rotated +1 Jordan pairs stay real-class under the corrected floor at the conjugation strengths where it
-    # is sharper (ratio 0.054 at strength 0.2 above, 0.39 at strength 1.5 where ||M||_2 = 673: a norm-free fraction of the floor)
+    # is sharper (|Im rho| / tau_real at multiplier 3, measured 2026-12-06: 0.018 at strength 0.2 above, 0.076 and 0.094 at
+    # strengths 1.0 and 1.5 below, where ||M||_2 = 97 and 673: a norm-free fraction of the floor; 0.054, 0.23, 0.28 at 1)
     for sc in (1.0, 1.5)
         Ws = _mc_randsymp(MersenneTwister(_MC_SEED + 500), 4, sc)
         rds = _mc_run(Ws * _mc_bd([1.0 3.0; 0 1], _mc_R(1.2)) * inv(Ws))
@@ -3991,8 +3993,13 @@ end
     # conjugations of strength 0.2 .. 3.0 (four seeds each; the audit's probe 5 ran 384 of them), and the rejected
     # side, the smallest genuine complex pair of the fixture table, R(1e-6) (+) R(1.2); both measured as
     # |Im rho| / tau_real and printed, so the window the docstring quotes is re-derived by every suite run. The
-    # VERDICTS are pinned (a Jordan pair is never a complex pair, the small complex pair is never real-class); the
-    # constant itself, and the window's empty accepted side, are the owner's item (docs/todo.md, the Twiss row).
+    # VERDICTS are pinned (a Jordan pair is never a complex pair, the small complex pair is never real-class), and
+    # so is the constant's place in the window: owner decision 14 (2026-12-05, docs/history/owner_decisions_2026_12_05.md)
+    # moved it from 1 to 3, inside the window this testset measured at [2.95, 3.36] (native) and [2.67, 3.36] (the
+    # Haswell arm) on 2026-12-06, so the last assertion is the one-tenth / ten rule at the constant: the accepted
+    # extreme at most one tenth of the floor, the rejected extreme at least ten times it. Its margins are thin (3 / 2.95
+    # = 1.017 on the accepted side natively, 3.36 / 3 = 1.12 on the rejected side): a red there is the window moving
+    # off the constant on that machine's rounding, a finding for the owner, not a pin to widen.
     worst = 0.0; worst_at = ""; n = 0
     for L in (1.0, 3.0, 10.0, 100.0), strength in (0.2, 0.5, 1.0, 1.5, 2.0, 3.0), seed in 1:4
         W = Octopus._manufactured_symplectic_map(MersenneTwister(_MC_SEED + 1000 * seed + round(Int, 10 * strength)), 4; scale=strength).M
@@ -4012,9 +4019,12 @@ end
     ratio_c = minimum(abs(imag(rho)) for rho in rc.eigenvalues) / rc.tau_real
     @test ratio_c >= 10
     c_real = Octopus._REAL_CLASS_MULTIPLIER
+    lo = 10 * worst * c_real; hi = ratio_c * c_real / 10      # the window in multiplier units (independent of c_real)
     println("real-class floor (F-193): accepted extreme |Im rho| / tau_real = $(round(worst; sigdigits=3)) at $(worst_at) over $(n) rotated Jordan pairs; ",
             "rejected extreme $(round(ratio_c; sigdigits=3)) on R(1e-6) (+) R(1.2); at multiplier 1 the one-tenth / ten window is ",
-            "[$(round(10 * worst * c_real; sigdigits=3)), $(round(ratio_c * c_real / 10; sigdigits=3))] (c_real = $(c_real))")
+            "[$(round(lo; sigdigits=3)), $(round(hi; sigdigits=3))] (c_real = $(c_real); margins c_real / lo = $(round(c_real / lo; sigdigits=4)), ",
+            "hi / c_real = $(round(hi / c_real; sigdigits=4)))")
+    @test c_real == 3.0 && lo <= c_real <= hi                 # owner decision 14: the constant 3 lies in the measured window
 end
 @testset "Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195)" begin
     # Exactly repeated betatron tunes beside an isolated synchrotron pair whose eigenvalue sorts FIRST in canonical
@@ -4888,10 +4898,11 @@ _st4_wrap(mu) = mod(mu, 2pi)
     end
     @testset "a vacuous (I1) floor is a refusal: c_inv eps kappa_route at or above the residual's cap is :singular_coefficient (stage 9, S2b-1)" begin
         # The normalized (I1) residual is at most 3 by the triangle inequality (worst 2.19 over 3000 random pairs, 2026-09-16),
-        # so a floor at or above _INVARIANCE_RESIDUAL_CAP accepts every graph. On this fixture (an M_cal-folded map whose
-        # synchrotron trace is 1e-7 from a betatron trace) the projector route's amplification reaches 5e14 and its floor 70.7;
-        # on 7711a8a a garbage graph with normalized residual 0.24 was :none there.
-        @test Octopus._INVARIANCE_RESIDUAL_CAP == 3.0
+        # so a floor at or above 3 accepts every graph, and one at or above 1 the zero graph (owner decision 14, 2026-12-05,
+        # moved _INVARIANCE_RESIDUAL_CAP from 3 to 1; the zero graph's own testset follows this block). On this fixture (an
+        # M_cal-folded map whose synchrotron trace is 1e-7 from a betatron trace) the projector route's amplification reaches
+        # 5e14 and its floor 70.7; on 7711a8a a garbage graph with normalized residual 0.24 was :none there.
+        @test Octopus._INVARIANCE_RESIDUAL_CAP == 1.0
         rng = MersenneTwister(20260916)
         @test maximum(Octopus._graph_invariance_residual(randn(rng, 6, 6), randn(rng, 4, 2) * 10.0^k).normalized for _ in 1:100, k in -8:4:8) <= 3
         rot(mu) = Octopus._rotation2(mu)
@@ -4900,7 +4911,7 @@ _st4_wrap(mu) = mod(mu, 2pi)
         r = analyze(TwissDispersionAnalysis(strict=false, dispersion_routes=(:eigenplane, :projector)), Mw)
         pr = _st4_route(r.dispersion, :projector)
         @test _st4_route(r.dispersion, :eigenplane).status === :none
-        @test pr.status === :singular_coefficient && occursin("cannot fail", pr.detail) && !Octopus.is_determined(pr.zeta)
+        @test pr.status === :singular_coefficient && occursin("admits the zero graph", pr.detail) && !Octopus.is_determined(pr.zeta)
         @test Octopus.is_determined(pr.graph) && Octopus.is_determined(pr.invariance_residual)     # reported beside the refusal, as for :not_invariant
         @test _st4_val(pr.coefficient_condition) > 1e13
         @test r.dispersion.primary === :eigenplane && Octopus.is_determined(r.dispersion.eta)
@@ -4970,6 +4981,41 @@ _st4_wrap(mu) = mod(mu, 2pi)
             end
         end
     end
+end
+@testset "Dispersion routes: the (I1) cap is 1, so a floor that admits the zero graph certifies nothing (owner decision 14, 2026-12-05)" begin
+    # The zero graph D = 0 has normalized (I1) residual ||M_rl||_F / max(1, ||M_rl||_F) (the first two terms of the
+    # residual vanish and the normalizer is max(1, ||M_rl||_F)): exactly 1 when ||M_rl||_F >= 1. Under the cap 3 (stage 9,
+    # S2b-1) a converged graph whose floor c_inv eps kappa_route lay in [1, 3) was judged by that floor, which admits the
+    # zero graph: on this kernel fixture (floor 2) the zero graph came back :none with Determined zeta, eta and h on
+    # c3b1034. Owner decision 14 (docs/history/owner_decisions_2026_12_05.md) moved the cap to 1 whatever the measurement;
+    # validation/twiss_invariance_floor_census.jl lists the valid cases of the tree the move refuses.
+    @test Octopus._INVARIANCE_RESIDUAL_CAP == 1.0
+    rot(mu) = Octopus._rotation2(mu)
+    eta = [2.5, 0.6, 0.0, 0.0]
+    Mcal = Octopus._dispersion_transformation(zeros(4), eta).M_cal
+    M = Mcal * cat(rot(0.61), rot(1.37), rot(0.05); dims=(1, 2)) * Octopus._symplectic_inverse(Mcal)
+    tau_s = 2cos(0.05); rho1 = 1.0e-15
+    @test norm(M[1:4, 5:6]) >= 1                                              # so the zero graph's residual is exactly 1
+    D0 = zeros(4, 2)
+    @test Octopus._graph_invariance_residual(M, D0).normalized == 1.0
+    unit = Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * max(1.0, norm(M))  # the floor at gamma = 1 (D0's bracket is 1)
+    floor_at(g) = Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * Octopus._kappa_route(M, D0, g)
+    kernel(D, g) = Octopus._route_from_graph(:projector, M, D, tau_s; rho_M1=rho1, coefficient_condition=Octopus.Determined(g))
+    # a floor of 2: it admits the zero graph (1 <= 2), so the graph is refused by the cap, by name, with the graph reported
+    g2 = 2.0 / unit
+    @test 1.99 < floor_at(g2) < 2.01
+    r = kernel(D0, g2)
+    @test r.status === :singular_coefficient
+    @test !Octopus.is_determined(r.zeta) && !Octopus.is_determined(r.eta) && !Octopus.is_determined(r.h)
+    @test Octopus.is_determined(r.graph) && Octopus.is_determined(r.invariance_residual)   # reported beside the refusal
+    @test occursin("admits the zero graph", r.detail) && occursin("cap 1.0", r.detail) && occursin("owner decision 14", r.detail)
+    # the edge: at the cap the floor admits the zero graph (refused); just below it the floor judges and rejects it
+    @test kernel(D0, 1.01 / unit).status === :singular_coefficient
+    @test kernel(D0, 0.99 / unit).status === :not_invariant
+    # negative control: the exact graph [zeta eta / h] = [0 eta] of the same map is certified at a modest amplification
+    Dx = hcat(zeros(4), eta)
+    @test Octopus._graph_invariance_residual(M, Dx).normalized < 1.0e-14
+    @test kernel(Dx, 1.0e3).status === :none
 end
 @testset "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)" begin
     # c measured (report_A.md): eigenplane <= 5.0, polynomial <= 22.4, projector <= 9.6 eps kappa over the seven h;
@@ -8164,6 +8210,85 @@ end
     @test eltype(g.graph) <: ForwardDiff.Dual && ForwardDiff.value(g.graph[1, 1]) == 0.12
     @test ForwardDiff.partials(g.h, 1) == -0.1            # dh / d zeta1 = -eta2
     @test Octopus._dispersion_graph(zeros(4), [0.5, 0.0, 0.0, 0.0]).graph isa Matrix{Float64}
+end
+@testset "The dispersion graph refuses an h within its rounding floor of zero, not only an exact zero (F-179)" begin
+    # 2026-10-18 audit F-179 (U22-4): `_dispersion_graph` refused only h == 0, so a pair with zeta' S_4 eta = 1 - 2.2e-16
+    # returned the slope eta / h = 4.5e15 silently (h = 1e-12: 1e12). h = 1 - zeta' S_4 eta is formed by a four-term dot
+    # product and one subtraction, so its rounding error is of order eps max(1, ||zeta|| ||eta||) (|S_4 eta| = |eta|);
+    # the floor is the analysis's own tolerance on that quantity, the (K7) triple-consistency bound c_triple eps
+    # max(1, ||zeta|| ||eta||) (`_longitudinal_factor_floor`, the one source the separation's triple check and the
+    # (K7) residual row read too): an h within it of zero is consistent with h = 0 by the analysis's own test, so the
+    # slope does not exist to working precision and the pair is refused as the isotropic graph is.
+    z = [1.0, 0.0, 0.0, 0.0]
+    pair(h) = (z, [0.0, 1.0 - h, 0.0, 0.0])                   # zeta' S_4 eta = 1 - h up to the rounding of 1 - h
+    msg(f) = try f(); "" catch err; err isa ArgumentError ? sprint(showerror, err) : "not an ArgumentError: $(err)" end
+    # the derived floor written out here, so the defect's assertions below run on any tree; the source's one function
+    # is checked against it
+    fl(zz, e) = Octopus._TRIPLE_CONSISTENCY_MULTIPLIER * eps() * max(1.0, norm(zz) * norm(e))
+    @test Octopus._longitudinal_factor_floor(pair(0.0)...) == fl(pair(0.0)...)
+    @test Octopus._longitudinal_factor_floor(Float32.(z), Float32.(pair(0.0)[2])) == Octopus._TRIPLE_CONSISTENCY_MULTIPLIER * eps(Float32)
+    for h in (eps(), 1.0e-15, 1.0e-14)
+        zz, e = pair(h)
+        hf = Octopus._longitudinal_factor(zz, e)
+        @test 0 < abs(hf) <= fl(zz, e)                       # nonzero and within the floor: the unfixed tree formed a slope
+        m = msg(() -> Octopus._dispersion_graph(zz, e))
+        @test occursin("rounding floor", m) && occursin(string(hf), m) && occursin("h = 0", m) && occursin("isotropic", m)
+    end
+    # above the floor the slope is formed and is eta / h (h = 1e-13 is about 7 floors up, 1e-12 about 70)
+    for h in (1.0e-13, 1.0e-12)
+        zz, e = pair(h)
+        @test abs(Octopus._longitudinal_factor(zz, e)) > 5 * fl(zz, e)
+        g = Octopus._dispersion_graph(zz, e)
+        @test g.h == Octopus._longitudinal_factor(zz, e) && g.graph[:, 2] == e ./ g.h
+    end
+    # the floor scales with ||zeta|| ||eta||: an h of 1e-13 beside a pair of norm product 1e3 is refused (eta's third
+    # component meets zeta's zero fourth one, so it adds to the norm and not to zeta' S_4 eta)
+    zb, eb = 1.0e3 .* z, [0.0, (1.0 - 1.0e-13) / 1.0e3, 1.0, 0.0]
+    @test norm(zb) * norm(eb) > 999 && 0 < abs(Octopus._longitudinal_factor(zb, eb)) <= fl(zb, eb)
+    @test occursin("rounding floor", msg(() -> Octopus._dispersion_graph(zb, eb)))
+    # exactly zero keeps its refusal, and the public door refuses by the same name, before any covariance is formed
+    @test occursin("h = 0", msg(() -> Octopus._dispersion_graph(z, [0.0, 1.0, 0.0, 0.0])))
+    transverse = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
+    longitudinal = [1.0e-4 3.0e-6; 3.0e-6 1.0e-6]
+    m = msg(() -> gaussian_strong_beam_covariance(transverse, longitudinal; crab_dispersion=Tuple(z),
+                                                  momentum_dispersion=(0.0, 1.0 - eps(), 0.0, 0.0)))
+    @test occursin("rounding floor", m) && occursin("isotropic", m)
+    # the valid pairs sit decades above the floor: the canonical fixture of the strong-beam testset (h = 0.957) at
+    # 6.7e13 floors; over the identity and benchmark-map fixtures the analysis's reported pairs reach down to 4.8e12
+    # floors (dense map 50, |h| = 0.383; measured 2026-12-06, unit C's record)
+    zeta = [0.12, -0.03, 0.04, 0.02]; eta = [0.5, 0.1, -0.2, 0.3]
+    g = Octopus._dispersion_graph(zeta, eta)
+    @test abs(g.h) / fl(zeta, eta) > 1.0e13
+end
+@testset "The rounding floor of h has one source: only _longitudinal_factor_floor reads c_triple (F-179)" begin
+    # The bound c_triple eps max(1, ||zeta|| ||eta||) was written out twice (the separation's triple check and the
+    # (K7) residual row) before F-179 added a third reader, the refusal of `_dispersion_graph`; all three now call
+    # `_longitudinal_factor_floor`. Derived through the parser, not a regex: every top-level definition of src/ whose
+    # expression mentions the symbol `_TRIPLE_CONSISTENCY_MULTIPLIER` (docstrings are strings, so prose is not counted).
+    defined_name(x) = x isa Symbol ? x : x isa Expr && x.head in (:call, :where, :(::)) ? defined_name(x.args[1]) :
+                      x isa Expr && x.head === :. ? defined_name(x.args[end]) : x isa QuoteNode ? x.value : nothing
+    mentions(x, s) = x === s || (x isa Expr && any(a -> mentions(a, s), x.args))
+    function readers(text, file)
+        out = Symbol[]
+        for ex in Meta.parseall(text; filename=file).args
+            ex isa Expr || continue
+            ex.head === :macrocall && length(ex.args) >= 4 && (ex = ex.args[end])     # a documented definition
+            ex isa Expr || continue
+            def = ex.head === :const ? ex.args[1] : ex
+            name = def isa Expr && def.head in (:function, :(=)) ? defined_name(def.args[1]) : nothing
+            mentions(ex, :_TRIPLE_CONSISTENCY_MULTIPLIER) && push!(out, something(name, Symbol("<", ex.head, ">")))
+        end
+        return out
+    end
+    src = joinpath(pkgdir(Octopus), "src")
+    found = Symbol[]
+    for (dir, _, files) in walkdir(src), f in files
+        endswith(f, ".jl") && append!(found, readers(read(joinpath(dir, f), String), f))
+    end
+    @test sort(found) == [:_TRIPLE_CONSISTENCY_MULTIPLIER, :_longitudinal_factor_floor]
+    # the instrument fires on a synthetic hand copy (the form the two old readers had)
+    copy_text = "_hand_copy(z, e) = _TRIPLE_CONSISTENCY_MULTIPLIER * eps() * max(1.0, norm(z) * norm(e))"
+    @test readers(copy_text, "injected.jl") == [:_hand_copy]
 end
 # Twiss analysis stage 1, Part B: the one-turn-matrix helper
 # (src/analysis/one_turn_matrix.jl). Placed after "Lattice cells track and

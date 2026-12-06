@@ -137,6 +137,9 @@ of `N` is linear in `||D||_F` and the bracket grows as `||D||_F` (on the stage 9
 with `||M_lr|| = 1e-8` the bracket saturates near 7.68e8): that end is what `_route_from_graph`'s residual cap
 `_INVARIANCE_RESIDUAL_CAP` refuses (stage 9, S2b-1 and S2b-3). A 6x6 `M`, a 4x2 `D`, a
 finite non-negative `gamma` and a finite non-negative `map_norm` are required (`ArgumentError` otherwise).
+K11, the exponent of `max(1, ||M||_F)` (1 here against 2), is undecided by any fixture the tree has (the two-arm
+corpus accepts and rejects the same rows under both): owner decision 14 of 2026-12-05
+(docs/history/owner_decisions_2026_12_05.md) accepted the exponent 1 and closed the item.
 """
 function _kappa_route(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, gamma::Real; map_norm::Real=norm(M))
     size(M) == (6, 6) || throw(ArgumentError("_kappa_route takes a 6x6 matrix, got $(size(M))"))
@@ -148,6 +151,7 @@ function _kappa_route(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, gamm
     A = Mrr * D
     B = D * (Mlr * D + Mll)
     N = max(1.0, norm(A), norm(Mrl), norm(B))
+    # the first power of max(1, ||M||_F) is K11, accepted and closed by owner decision 14 of 2026-12-05
     return max(1.0, Float64(map_norm)) * max(1.0, Float64(gamma)) * max(1.0, norm(D)^2 / N)
 end
 _kappa_route(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, gamma::Determined{Float64}; map_norm::Real=norm(M)) =
@@ -182,39 +186,75 @@ populates any more (the floor alone rejects only the driver's two synthetic
 guard graphs, the false and the zero graph, far above the edge; no fixture sits
 near its rejecting edge: a coverage gap, carried), and the identity contract's
 H15 formula would give `max(8, 2^ceil(log2(10 * 5.34))) = 64`. The constant
-stays 256 until the owner decides from that measurement (an acceptance constant
-is frozen by the window rule, not by H15). The converged flag, not this floor,
-is the iterative routes' acceptance (see `_route_from_graph`). A floor at or
-above `_INVARIANCE_RESIDUAL_CAP` judges nothing and is refused there.
+stays 256: owner decision 14 of 2026-12-05
+(docs/history/owner_decisions_2026_12_05.md) accepted it and closed the item as
+undecided by any fixture the tree has (no fixture populates the window's
+rejected side; an acceptance constant is frozen by the window rule, not by
+H15). The converged flag, not this floor, is the iterative routes' acceptance
+(see `_route_from_graph`). A floor at or above `_INVARIANCE_RESIDUAL_CAP` (1)
+admits the zero graph and is refused there.
 """
 const _ROUTE_INVARIANCE_MULTIPLIER = 256.0
 
 """
     _INVARIANCE_RESIDUAL_CAP
 
-The cap of the normalized (I1) residual, a DERIVED constant (not a measured
-one): `_graph_invariance_residual` divides the raw residual `||M_rr D + M_rl -
-D (M_lr D + M_ll)||_F` by `N = max(1, ||M_rr D||_F, ||M_rl||_F, ||D (M_lr D +
+The cap on the (I1) floor `c_inv eps kappa_route`: 1, a DERIVED constant (not
+a measured one), placed by owner decision 14 of 2026-12-05
+(docs/history/owner_decisions_2026_12_05.md: the cap "moves from 3 to 1 so the
+zero graph can never pass"; it was 3 from stage 9, 2026-09-16, to 2026-12-06).
+`_graph_invariance_residual` divides the raw residual `||M_rr D + M_rl - D
+(M_lr D + M_ll)||_F` by `N = max(1, ||M_rr D||_F, ||M_rl||_F, ||D (M_lr D +
 M_ll)||_F)`, and the triangle inequality bounds the quotient by 3 for EVERY
 `(M, D)` (worst 2.19 over 3000 random pairs with `||D||_F` from 1e-8 to 1e8,
-stage9/verify/orch_major_v1.jl). A floor `c_inv eps kappa_route` at or above
-the cap accepts every graph, the garbage and the zero graph included, so
-`_route_from_graph` refuses to judge with it: `:singular_coefficient`, the
-graph and its residuals reported, zeta, eta, h unavailable. The amplification
-that drives `kappa_route` to `3 / (256 eps) = 5.3e13` is a singular linear
-solve in all but name: the projector route's `gamma = cc^2 ||P_s|| / |h|`
-reaches it at `cc ~ 5e14` (a synchrotron trace 1e-7 from a betatron trace, the
-condition guard admits `cc` up to `1 / (64 rho_M1) ~ 1e13`), the polynomial
-route at `cc ~ 5e13` (traces 1e-13 apart). Stage 9 (S2b-1 = U5-1-1,
-2026-09-16): on that fixture the floor was 70.7 and a garbage graph with
-normalized residual 0.24 was `:none`; in the unfixed tree's route dump (1005
-rows, 227 fixtures) exactly one row sat above the cap, the weak cavity's
-projector (`cc = 5.1e14`, floor 78; its own residual 6.7e-10 and its status
-`:none` were right, the certificate was not). A floor in [1, 3) still admits
-the zero graph (`D = 0` has normalized residual at most 1, the first two terms
-vanish): an observation for the owner beside K11, not gated here.
+stage9/verify/orch_major_v1.jl): a floor at or above 3 accepts every graph.
+The zero graph `D = 0` makes the first two terms vanish, so its normalized
+residual is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever `||M_rl||_F
+>= 1`: a floor at or above 1 admits it, and an acceptance that cannot tell a
+graph from no graph certifies nothing. `_route_from_graph` therefore refuses
+to judge with such a floor: `:singular_coefficient`, the graph and its
+residuals reported, zeta, eta, h unavailable, the detail naming the floor,
+the cap and the decision. What the cap does not close: on a map with
+`||M_rl||_F < 1` the zero graph's residual is `||M_rl||_F`, and a floor
+between it and 1 still admits it (the decision closes the band [1, 3) the
+stage 9 skeptic named, not every floor above a small coupling column).
+
+The amplification that lifts the floor to the cap, `kappa_route = 1 / (256
+eps) = 1.8e13` (`3 / (256 eps) = 5.3e13` under the cap 3), is a singular
+linear solve in all but name: under the cap 3 the projector route reached it
+at `cc ~ 5e14` (a synchrotron trace 1e-7 from a betatron trace, the condition
+guard admits `cc` up to `1 / (64 rho_M1) ~ 1e13`), the polynomial route at `cc
+~ 5e13` (traces 1e-13 apart). Stage 9 (S2b-1 = U5-1-1, 2026-09-16): on that
+fixture the floor was 70.7 and a garbage graph with normalized residual 0.24
+was `:none`; in that tree's route dump (1005 rows, 227 fixtures) exactly one
+row sat above the cap 3, the weak cavity's projector (`cc = 5.1e14`, floor
+78; its own residual 6.7e-10 and its status `:none` were right, the
+certificate was not).
+
+Measured before the move (2026-12-06, validation/twiss_invariance_floor_census.jl
+on c3b1034, native arm; every call of `_route_from_graph` the tree's fixtures
+make, the floor recomputed and checked against the kernel's verdict, 0
+mismatches): the identity contract's fixtures at the route dump's size (1046
+rows), the 45 benchmark-map rows (40), both Twiss contracts' `validate` (535),
+the analyze-calling scripts and the example (455, 380 of them the MAD-X
+translation comparator's 51 portable, ESR and HSR cases; the MAD-X benchmark
+and the large-lattice ESR/HSR runs form no route: coasting), the stage 4a
+window driver's kernel calls (1764) and the suite's 43 blocks that reach a
+route (8851, 1423 of them kernel calls outside `analyze`): 12691 rows. ONE
+valid case had a floor in [1, 3) and is refused by this cap: the projector
+route of the Stage 6 testset's n5b probe, the F8 coasting map (D7's input)
+perturbed by `exp(1e-8 S H)` on its `scaling = :none` run (tunes 7.6e-6,
+1.42e-4, 0.0461: the perturbation splits the coasting Jordan pair into an
+elliptic pair next to the 1.42e-4 pair), floor 1.063, normalized residual
+9.4e-11, its four other routes `:none` with floors at most 1.8e-6. Every
+other valid row inside `analyze` sits below 1e-3: the largest floors are
+5.3e-4 (a declaring kind's metadata example in the identity contract's kind
+sweep, its `closed_orbit = :warn` run, tunes 0 and 3.6e-4), 1.7e-5 (the D12
+weak cavity's polynomial route) and below 1e-8 on every benchmark map; the
+largest kernel-call floor is 1.8e-2 (the window driver); one kernel fixture
+(the suite's cap edge at 0.99 of the cap) follows the constant.
 """
-const _INVARIANCE_RESIDUAL_CAP = 3.0
+const _INVARIANCE_RESIDUAL_CAP = 1.0
 
 """
     _ITERATION_STOP_MULTIPLIER
@@ -842,10 +882,11 @@ branch floor 1.6e-11 (`||M||_F = 2.82`), the mode traces 1.3311, 1.9506 (selecte
 0.036; over the 20 maps and both iterative routes the largest admitted `|t(D)| / floor` is 1.8e-3 and the smallest
 other-branch separation is 7.9 decades above its floor (map 7: 0.0117 against 1.4e-10), so the floor sits more
 than two decades above what it admits and more than seven below what it rejects.
-Before any of these, a CONVERGED graph whose floor is at or above `_INVARIANCE_RESIDUAL_CAP` (3, the normalized
-residual's triangle-inequality cap) is `:singular_coefficient` with the graph reported and zeta, eta, h
-unavailable: such a floor accepts every graph, so it certifies none (stage 9, S2b-1, 2026-09-16); an unconverged
-iterate keeps the flag's `:not_invariant`.
+Before any of these, a CONVERGED graph whose floor is at or above `_INVARIANCE_RESIDUAL_CAP` (1: such a floor
+admits the zero graph, whose normalized residual is 1 when `||M_rl||_F >= 1`, and from 3, the residual's
+triangle-inequality bound, every graph) is `:singular_coefficient` with the graph reported and zeta, eta, h
+unavailable: it certifies none (stage 9, S2b-1, 2026-09-16, with the cap 3; owner decision 14 of 2026-12-05 moved
+the cap to 1); an unconverged iterate keeps the flag's `:not_invariant`.
 """
 function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, tau_s::Real; rho_M1::Real,
                            coefficient_condition::Determined{Float64}=Determined{Float64}(:not_derived_for_cluster, "no linear solve in this route"),
@@ -867,13 +908,16 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
     common = (Determined(Df), Determined(res.area), inv_res, Determined(res.trace_residual), coefficient_condition, h_alternative,
               singular_values, Int(iterations), Int(halvings), converged)
     if converged && (!isfinite(inv_floor) || inv_floor >= _INVARIANCE_RESIDUAL_CAP)
-        # The normalized residual is at most _INVARIANCE_RESIDUAL_CAP for every graph, so this floor cannot reject
-        # one: the route's amplification has made the (I1) acceptance vacuous (stage 9, S2b-1). Refuse, report. A
-        # non-finite floor (an overflowed kappa_route) is refused here too: every comparison below would be false
-        # and the graph would fall through to :none (stage 9, U5-1-4).
+        # The zero graph's normalized residual is ||M_rl||_F / max(1, ||M_rl||_F), 1 whenever ||M_rl||_F >= 1, and
+        # every graph's is at most 3 (the triangle inequality), so a floor at or above the cap 1 admits the zero graph
+        # (from 3 on, every graph): the route's amplification has left the (I1) acceptance unable to tell this graph
+        # from no graph (stage 9, S2b-1, with the cap 3; owner decision 14 of 2026-12-05 moved it to 1, so the band
+        # [1, 3) that admitted the zero graph is refused too). Refuse, report. A non-finite floor (an overflowed
+        # kappa_route) is refused here too: every comparison below would be false and the graph would fall through
+        # to :none (stage 9, U5-1-4).
         reason = :singular_coefficient
         gamma_text = is_determined(coefficient_condition) ? string(determined_value(coefficient_condition)) : "unavailable"
-        d = "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the normalized residual's cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): the acceptance cannot fail, so the graph is reported but not certified as a dispersion" *
+        d = "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): a floor that high admits the zero graph, whose normalized residual is at most 1 (from 3 on, every graph), so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (owner decision 14 of 2026-12-05: the cap is 1)" *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
                                Determined{Float64}(reason, d), common[2:end]...)

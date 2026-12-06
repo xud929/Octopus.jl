@@ -283,6 +283,27 @@ _longitudinal_factor(zeta::AbstractVector{<:Real}, eta::AbstractVector{<:Real}) 
     1 - dot(zeta, _symplectic_form(4) * eta)
 
 """
+    _longitudinal_factor_floor(zeta, eta) -> floor
+
+The rounding floor of `h = _longitudinal_factor(zeta, eta)`: `c_triple eps max(1,
+||zeta||_2 ||eta||_2)` with `c_triple = _TRIPLE_CONSISTENCY_MULTIPLIER` and `eps` of
+the inputs' float type. The quantity it bounds is h itself: `1 - zeta' S_4 eta` is
+a four-term dot product and one subtraction, so its rounding error is at most about
+`5 eps max(1, |zeta|' |S_4 eta|) <= 5 eps max(1, ||zeta|| ||eta||)` (`S_4` permutes
+and signs, `||S_4 eta|| = ||eta||`): `max(1, ||zeta|| ||eta||)` is the kappa of h,
+and the multiplier is the analysis's own measured tolerance on the same quantity,
+the (K7) triple-consistency check `|zeta' S_4 eta - (1 - h)| <= c_triple eps max(1,
+||zeta|| ||eta||)`. The one source of that bound: the triple check of
+`_canonical_separation`, the (K7) residual row of the analysis and the refusal of
+`_dispersion_graph` read it. An `|h|` at or below it is consistent with `h = 0` by
+the analysis's own test (2026-10-18 audit, F-179).
+"""
+function _longitudinal_factor_floor(zeta::AbstractVector{<:Real}, eta::AbstractVector{<:Real})
+    T = float(promote_type(eltype(zeta), eltype(eta)))
+    return _TRIPLE_CONSISTENCY_MULTIPLIER * eps(T) * max(one(T), norm(zeta) * norm(eta))
+end
+
+"""
     _dispersion_graph(zeta, eta) -> (graph, h)
 
 (D7) from the canonical pair: the physical longitudinal graph
@@ -294,9 +315,12 @@ dispersion or no momentum dispersion. The strong-beam covariance builder
 reports and converts through this function, so the analysis and its consumers
 share one convention and one source for the conversion (owner decision
 2026-10-18, `docs/experiences.md`). `h = 0` is the isotropic graph of the
-note's 8.2, where no canonical normalization exists and the slope does not,
-and is refused by name; non-finite inputs are refused. Generic in the inputs'
-element type: the graph of Float64 inputs is a `Matrix{Float64}` as before,
+note's 8.2, where no canonical normalization exists and the slope does not;
+an `|h|` at or below its rounding floor `_longitudinal_factor_floor(zeta, eta)`
+cannot be told from it and is refused by name with it (until 2026-12-06 only
+an exactly zero h was refused, so `h = 2.2e-16` returned the slope `4.5e15 eta`
+silently: 2026-10-18 audit, F-179); non-finite inputs are refused. Generic in
+the inputs' element type: the graph of Float64 inputs is a `Matrix{Float64}` as before,
 that of a ForwardDiff dual a dual matrix. From 2026-10-18 to 2026-10-21 both
 inputs were converted to `Vector{Float64}` here, so a parameter derivative
 through `gaussian_strong_beam_covariance` failed with `MethodError:
@@ -309,9 +333,13 @@ function _dispersion_graph(zeta::AbstractVector{<:Real}, eta::AbstractVector{<:R
         "momentum dispersion eta), got lengths $(length(zeta)) and $(length(eta))"))
     (all(isfinite, zeta) && all(isfinite, eta)) || throw(ArgumentError("_dispersion_graph needs finite inputs"))
     h = _longitudinal_factor(zeta, eta)
-    iszero(h) && throw(ArgumentError(
-        "the canonical dispersions have zeta' S_4 eta = 1, so h = 0: the longitudinal graph is " *
-        "isotropic and the physical slope eta / h does not exist (theory note twiss_dispersion.md, 8.2)"))
+    h_floor = _longitudinal_factor_floor(zeta, eta)
+    abs(h) <= h_floor && throw(ArgumentError(
+        "the canonical dispersions have h = 1 - zeta' S_4 eta = $(h), at or below its rounding floor $(h_floor) " *
+        "(c_triple eps max(1, ||zeta|| ||eta||), the analysis's own tolerance on h), so h cannot be told from h = 0: " *
+        "the longitudinal graph is isotropic to working precision and the physical slope eta / h does not exist " *
+        "(theory note twiss_dispersion.md, 8.2). Pass the canonical pair TwissDispersionAnalysis reports for the map, " *
+        "or a pair whose |1 - zeta' S_4 eta| lies above the floor"))
     return (graph=hcat(collect(zeta), collect(eta) ./ h), h=h)
 end
 
@@ -359,7 +387,7 @@ function _canonical_separation(M::AbstractMatrix{<:Real}, zeta::AbstractVector{<
     S4 = _symplectic_form(4); S2 = _symplectic_form(2); S6 = _symplectic_form(6)
     z = Vector{Float64}(zeta); e = Vector{Float64}(eta); hh = Float64(h)
     consistency = abs(dot(z, S4 * e) - (1 - hh))
-    consistency <= _TRIPLE_CONSISTENCY_MULTIPLIER * eps() * max(1.0, norm(z) * norm(e)) ||
+    consistency <= _longitudinal_factor_floor(z, e) ||
         throw(ArgumentError("_canonical_separation: the triple (zeta, eta, h) is inconsistent: |zeta' S_4 eta - (1 - h)| = $(consistency) (it did not come from (D8))"))
     Mcal = _dispersion_transformation(z, e).M_cal
     Minv = _dispersion_transformation_inverse(z, e, hh)

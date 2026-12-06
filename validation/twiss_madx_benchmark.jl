@@ -486,7 +486,14 @@ function convention_layer(fixture::AbstractString)
         recorded_row("A1", fixture, "octopus_form1_lambda_vs_madx_lambda", an.lambda, br.lambda_table)
     end
     all(isfinite, br.R) && recorded_row("A1", fixture, "twcpin_R_recomputed_from_map_vs_table_maxentry", maximum(abs, br.R - opt.R), 0.0)
-    # dispersion (rule S): physical.eta vs beta0 * DX at TOL-B; the coasting route printed beside it
+    # dispersion (rule S): physical.eta vs beta0 * DX at TOL-B; the coasting route printed beside it. The rows compare the
+    # canonical eta with MAD-X's slope beta0 DX = eta / h, equal only where the (D8) factor h is 1, i.e. on a coasting
+    # cell (theory 8.2, the 2026-10-18 convention): the precondition is asserted beside them through the external
+    # reference contract's one predicate (`_extref_coasting_holds`, read by its MAD-X, PTC and xtrack layers), h exactly
+    # 1 as the contract's row asserts it (2026-10-18 audit F-143, contract side fix batch 4b; this twin plan step 4).
+    h = is_determined(an.result.physical.h) ? determined_value(an.result.physical.h) : NaN
+    ok &= assert_row("$(fixture)_coasting_structure_present_h_is_1", Octopus._extref_coasting_holds(an) && h == 1.0;
+                     fixture=fixture, layer="A1")
     for (k, name) in enumerate(("dx", "dpx", "dy", "dpy"))
         v = an.eta === nothing ? NaN : an.eta[k]
         ok &= compare_row("A1", fixture, "eta_$(name)_vs_beta0*$(uppercase(name))", v, beam.beta0 * opt.D[k], TOL_B_REL, "TOL-B")
