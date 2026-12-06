@@ -896,12 +896,27 @@ end
     end
     rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
     # A zero-strength soft-Gaussian kick adds exactly 0.0 to every coordinate,
-    # so the collision is a bitwise no-op and the twins below compare the
-    # LINES' compiles and nothing else (asserted by the control arm).
+    # but the slice-pair collision also drifts each particle to the collision
+    # point and back (`_forward_virtual_drift`, then `_reverse_virtual_drift`:
+    # y + S py, then - S py), which returns a coordinate within two ulps of
+    # max(|y|, |S py|) and exactly for most particles. So the null collision is
+    # the identity to rounding, not bitwise: measured 2026-12-05, one particle
+    # of 64 one ulp off in y (0.01674380183542235 against ...345) for the
+    # stream id 1000004 the counter handed out once the stage 2 peel of
+    # legacy.jl changed this testset's predecessors, on the CPU and the CUDA
+    # twin alike; exact for every id the gates before it drew. The twins below
+    # therefore compare the LINES' compiles to within 8 ulps of each
+    # coordinate's largest magnitude (fourfold headroom over one crossing per
+    # turn; asserted by the control arm), where the defects they name moved z
+    # by 0.1986: thirteen orders of magnitude apart.
     null = GaussianPoissonSolver(kbb1=0.0, kbb2=0.0)
     ip = StrongStrongCollision(:ip; poisson_solver=null)
     set_global_rng!(seed=11, method=:philox)
     coords(b) = Tuple(Array(getproperty(b.rep, c)) for c in (:x, :px, :y, :py, :z, :pz))
+    # Each coordinate's largest difference between two beams, in ulps of the
+    # coordinate's largest magnitude in the first.
+    ulps_apart(a, b) = [maximum(abs.(x .- y); init=0.0) / eps(max(maximum(abs, x; init=0.0), floatmin(Float64)))
+                        for (x, y) in zip(coords(a), coords(b))]
 
     # (1) The RF cavity twin. 1 GeV protons (beta0 = 0.346, 1/gamma0^2 = 0.88):
     # the velocity slip `ds_turn (beta/beta0 - 1)` the survey binds is of the
@@ -927,12 +942,12 @@ end
     a = mk(rid + 1); execute!(TrackingTask((dr,); policy=cpu), a; turns=1)
     b1 = mk(rid + 1); b2 = mk(rid + 2)
     execute!(StrongStrongTask((ip, dr), (ip, dr); policy=cpu), b1, b2; turns=1)
-    @test coords(a) == coords(b1)
-    # The cavity line: the same bound op through the same fused kernel, bitwise.
+    @test all(<=(8), ulps_apart(a, b1))
+    # The cavity line: the same bound op through the same fused kernel, to rounding.
     a = mk(rid + 1); execute!(TrackingTask((dr, cav()); policy=cpu), a; turns=1)
     b1 = mk(rid + 1); b2 = mk(rid + 2)
     execute!(StrongStrongTask((ip, dr, cav()), (ip, dr, cav()); policy=cpu), b1, b2; turns=1)
-    @test coords(a) == coords(b1)                   # was max|dz| = 0.1986
+    @test all(<=(8), ulps_apart(a, b1))             # was max|dz| = 0.1986
     # The premise, so the equality cannot hold vacuously: the bare cavity (no
     # survey, `ds_turn = NaN`, the documented s = 0 boundary) tracks a model
     # more than one sigma_z (1e-2) away from the bound one at this working point.
@@ -1093,7 +1108,8 @@ end
     # (4) The CUDA twin of (1) and (3b), small: the same bound line on the
     # device, the record on the beam's device. CPU against CUDA is not pinned
     # (libdevice `sin` is a few ulps off `Base.sin`); the two task kinds on
-    # ONE backend run the same fused kernel over the same bound op.
+    # ONE backend run the same fused kernel over the same bound op (to the
+    # collision's rounding, as in (1)).
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         gpu = CUDAExecutionPolicy()
         mkg(id) = Beam(64, gpu, Float64; charge=1.0, mc2=PMASS_EV, E0=E0,
@@ -1102,7 +1118,7 @@ end
         ag = mkg(rid + 1); execute!(TrackingTask((dr, cav()); policy=gpu), ag; turns=1)
         g1 = mkg(rid + 1); g2 = mkg(rid + 2)
         execute!(StrongStrongTask((ip, dr, cav()), (ip, dr, cav()); policy=gpu), g1, g2; turns=1)
-        @test coords(ag) == coords(g1)
+        @test all(<=(8), ulps_apart(ag, g1))
         mk8g(id) = Beam(8, gpu, Float64; charge=1.0, mc2=PMASS_EV, E0=275.0e9,
                         npart=1.0e11, rng_id=id, beta=(0.8, 0.072, 6.0e-2 / 6.6e-4),
                         alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 6.0e-2 / 6.6e-4), cutoff=5.0)
