@@ -2710,12 +2710,20 @@ end
             # Allocation tripwire, both paths. The old host reduction copied
             # 8 B per particle back (1.6 MB at this n); the workspace reuse
             # also keeps the per-call CuArray churn out of this number. Warm
-            # first so compilation does not count.
+            # first so compilation does not count. `@allocated` reads a counter
+            # every thread of the process adds to (measured on Julia 1.12: an
+            # allocation-free loop read 1.5 MB while another thread allocated),
+            # so a collection's finalizers or another task landing in the window
+            # inflate one measurement, where a per-call host copy is in every
+            # one: the least of three measures the call. One read of 3.58 MB in
+            # the parallel gate's repeat run of 2026-12-06 (P3 of the stage 2
+            # record), against 151 gate logs green before it.
+            least_alloc(f) = minimum(@allocated(f()) for _ in 1:3)
             track!(rg, eg, 1; policy=gpol)
-            @test @allocated(track!(rg, eg, 1; policy=gpol)) < 200_000
+            @test least_alloc(() -> track!(rg, eg, 1; policy=gpol)) < 200_000
             masked_alloc = allow_lost_particles(; enabled=true) do
                 track!(rg, eg, 1; policy=gpol)
-                @allocated(track!(rg, eg, 1; policy=gpol))
+                least_alloc(() -> track!(rg, eg, 1; policy=gpol))
             end
             @test masked_alloc < 200_000
         end
