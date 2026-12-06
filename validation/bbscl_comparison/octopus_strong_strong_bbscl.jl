@@ -75,8 +75,8 @@ beam_pro = Beam(NP, policy, Float64; optics = pro_ip, emit = pro.sigma .^ 2 ./ p
 slicing = LongitudinalSlicing(; method = :normal_quantile, nslices = NS, center_position = :centroid)
 solver = if SOLVER == "pic"
     PICPoissonSolver(; slicing = slicing, grid = (GRID, GRID), deposit_method = :CIC,
-        green_type = :integrated, green_cache = :slice_pair, slice_pair_green_min_ratio = 0.50,
-        slice_pair_green_growth = 0.25, longitudinal_kick = true)
+        green_type = :integrated, green_cache = true, green_cache_min_ratio = 0.50,
+        green_cache_growth = 0.25, longitudinal_kick = true)
 elseif SOLVER == "gaussian"
     GaussianPoissonSolver(; slicing = slicing, longitudinal_kick = true)
 else

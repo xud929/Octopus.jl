@@ -120,7 +120,7 @@ function build_solver(kind::Symbol, slicing)
         slicing = slicing, longitudinal_kick = false)
     kind === :pic && return PICPoissonSolver(;
         slicing = slicing, grid = config.pic_grid, deposit_method = :CIC,
-        green_type = :integrated, green_cache = :slice_pair,
+        green_type = :integrated, green_cache = true,
         longitudinal_kick = false)
     kind === :gaussian_pic && return GaussianPICPoissonSolver(;
         slicing = slicing, grid = config.gpic_grid, longitudinal_kick = false)

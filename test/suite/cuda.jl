@@ -832,7 +832,7 @@ end
                            GaussianPoissonSolver(; slicing=sl),
                            PICPoissonSolver(; slicing=sl, grid=(16, 16), batch_mode=:sequential, cuda_batch_fft=false),
                            PICPoissonSolver(; slicing=sl, grid=(16, 16), batch_mode=:sequential, longitudinal_kick=false),
-                           PICPoissonSolver(; slicing=sl, grid=(16, 16), green_cache=:none),
+                           PICPoissonSolver(; slicing=sl, grid=(16, 16), green_cache=false),
                            PICPoissonSolver(; slicing=sl, grid=(16, 16), slice_interpolation=:quadratic),
                            PICPoissonSolver(; slicing=LongitudinalSlicing(nslices=3, method=:equal_area), grid=(16, 16)),
                            PICPoissonSolver(; slicing=sl, grid=(16, 16), interaction_grid=:node),

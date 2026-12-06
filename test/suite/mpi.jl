@@ -682,7 +682,7 @@ end
                                      is_damping=true, is_excitation=true, rng_id=id)
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     pic(; kw...) = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                                    green_cache=:slice_pair, slicing=slc; kw...)
+                                    green_cache=true, slicing=slc; kw...)
     variants = (
         (:default, pic()),
         (:node, pic(interaction_grid=:node)),
@@ -690,7 +690,7 @@ end
         (:sigma, pic(grid_extent=:sigma, grid_extent_sigma=4.0)),
         (:quadratic, pic(slice_interpolation=:quadratic)),
         (:tsc, pic(deposit_method=:TSC)),
-        (:green_none, pic(green_cache=:none)),
+        (:green_none, pic(green_cache=false)),
         (:lumgrid, pic(luminosity_grid=(24, 24), luminosity_deposit_method=:TSC)),
         (:fourth, pic(field_derivative=:fourth)),
         (:quantize, pic(grid_quantize=0.125)),
@@ -846,7 +846,7 @@ end
     L6(dmu) = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     gpic(; kw...) = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                            grid=(16, 16), green_cache=:slice_pair,
+                                            grid=(16, 16), green_cache=true,
                                             slicing=slc; kw...)
     variants = (
         (:default, gpic()),

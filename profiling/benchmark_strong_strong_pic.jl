@@ -137,23 +137,23 @@ GRID_SIZE > 2 || error("OCTOPUS_BENCH_GRID must be greater than 2")
 # `solver_default` -- the constructor's own values, read off an instance --
 # closes the list.
 const CUDA_CONFIGS = [
-    (name="sequential_batched", batch_mode=:sequential, green_cache=:none,
+    (name="sequential_batched", batch_mode=:sequential, green_cache=false,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="sequential_four_stream", batch_mode=:sequential, green_cache=:none,
+    (name="sequential_four_stream", batch_mode=:sequential, green_cache=false,
      cuda_async=true, cuda_batch_fft=false, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="sequential_synchronous", batch_mode=:sequential, green_cache=:none,
+    (name="sequential_synchronous", batch_mode=:sequential, green_cache=false,
      cuda_async=false, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="wavefront_batched", batch_mode=:wavefront, green_cache=:none,
+    (name="wavefront_batched", batch_mode=:wavefront, green_cache=false,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="wavefront_pair_batched", batch_mode=:wavefront, green_cache=:none,
+    (name="wavefront_pair_batched", batch_mode=:wavefront, green_cache=false,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=false, cuda_indexed_wavefront=false),
-    (name="wavefront_four_stream", batch_mode=:wavefront, green_cache=:none,
+    (name="wavefront_four_stream", batch_mode=:wavefront, green_cache=false,
      cuda_async=true, cuda_batch_fft=false, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="wavefront_indexed", batch_mode=:wavefront, green_cache=:none,
+    (name="wavefront_indexed", batch_mode=:wavefront, green_cache=false,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=true),
-    (name="sequential_slice_pair_cache", batch_mode=:sequential, green_cache=:slice_pair,
+    (name="sequential_slice_pair_cache", batch_mode=:sequential, green_cache=true,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
-    (name="wavefront_slice_pair_cache", batch_mode=:wavefront, green_cache=:slice_pair,
+    (name="wavefront_slice_pair_cache", batch_mode=:wavefront, green_cache=true,
      cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true, cuda_indexed_wavefront=false),
     let d = PICPoissonSolver()
         (name="solver_default", batch_mode=d.batch_mode, green_cache=d.green_cache,
@@ -164,10 +164,10 @@ const CUDA_CONFIGS = [
 ]
 
 const CPU_CONFIGS = [
-    (name="cpu_sequential", batch_mode=:sequential, green_cache=:none),
-    (name="cpu_wavefront", batch_mode=:wavefront, green_cache=:none),
-    (name="cpu_sequential_slice_pair_cache", batch_mode=:sequential, green_cache=:slice_pair),
-    (name="cpu_wavefront_slice_pair_cache", batch_mode=:wavefront, green_cache=:slice_pair),
+    (name="cpu_sequential", batch_mode=:sequential, green_cache=false),
+    (name="cpu_wavefront", batch_mode=:wavefront, green_cache=false),
+    (name="cpu_sequential_slice_pair_cache", batch_mode=:sequential, green_cache=true),
+    (name="cpu_wavefront_slice_pair_cache", batch_mode=:wavefront, green_cache=true),
 ]
 
 function selected_configs(configs, env_name)
@@ -217,8 +217,8 @@ function make_task(cfg, artifact_path; profile=false)
                                   center_position=:centroid)
     solver = PICPoissonSolver(; slicing=slicing, grid=(GRID_SIZE, GRID_SIZE),
         deposit_method=:CIC, green_type=:integrated,
-        slice_pair_green_min_ratio=CACHE_MIN_RATIO,
-        slice_pair_green_growth=CACHE_GROWTH,
+        green_cache_min_ratio=CACHE_MIN_RATIO,
+        green_cache_growth=CACHE_GROWTH,
         longitudinal_kick=true, luminosity_schedule=nothing,
         solver_options(cfg)...)
     ip = StrongStrongCollision(:ip; poisson_solver=solver)
@@ -309,7 +309,7 @@ end
 # LIKE WITH LIKE (fix batch 2 of the 2026-10-18 comprehensive audit,
 # 2026-10-20): a row's physics reference is the FIRST CPU row with the same
 # `green_cache`. The slice-pair cache is a discretisation choice -- its cached
-# Green grids are expanded by `slice_pair_green_growth` and reused across pairs,
+# Green grids are expanded by `green_cache_growth` and reused across pairs,
 # so they are not the `:none` route's per-pair grids -- and the verdict here is
 # about backend and schedule agreement at `PHYSICS_RTOL`, not about the cache's
 # own discretisation. Judged against the `:none` CPU row, `solver_default`
@@ -423,8 +423,8 @@ mktempdir() do tempdir
 
     # The cache's own discretisation, reported and not gated: the slice-pair
     # CPU reference against the :none CPU reference, when both exist.
-    let none = findfirst(r -> r.green_cache === :none, cpu_results),
-        pair = findfirst(r -> r.green_cache === :slice_pair, cpu_results)
+    let none = findfirst(r -> r.green_cache === false, cpu_results),
+        pair = findfirst(r -> r.green_cache === true, cpu_results)
         if none !== nothing && pair !== nothing
             _, rel, lum_rel = errors_against(cpu_results[pair], cpu_results[none])
             println("\nINFO slice-pair cache discretisation (CPU ", cpu_results[pair].name,

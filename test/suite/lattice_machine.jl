@@ -2806,8 +2806,8 @@ end
     pro_crab = LinearOptics(; beta=pro.crab_beta, alpha=pro.alpha)
     slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=3, center_position=:centroid)
     solver = PICPoissonSolver(; slicing=slicing, grid=(32, 32), deposit_method=:CIC, green_type=:integrated,
-                              green_cache=:slice_pair, slice_pair_green_min_ratio=0.50,
-                              slice_pair_green_growth=0.25, longitudinal_kick=true)
+                              green_cache=true, green_cache_min_ratio=0.50,
+                              green_cache_growth=0.25, longitudinal_kick=true)
     ip = StrongStrongCollision(:ip; poisson_solver=solver)
     lb = LorentzBoostSpec(half_angle)
     rlb = RevLorentzBoostSpec(half_angle)

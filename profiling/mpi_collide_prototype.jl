@@ -137,9 +137,9 @@ solver = if SOLVER == "gaussian"
 elseif SOLVER == "pic"
     PICPoissonSolver(; slicing = slicing, grid = (GRID, GRID),
                      deposit_method = :CIC, green_type = :integrated,
-                     green_cache = :slice_pair,
-                     slice_pair_green_min_ratio = 0.50,
-                     slice_pair_green_growth = 0.25,
+                     green_cache = true,
+                     green_cache_min_ratio = 0.50,
+                     green_cache_growth = 0.25,
                      longitudinal_kick = true, batch_mode = :wavefront)
 else
     error("OCTOPUS_BENCH_SOLVER must be pic | gaussian for this prototype; got $(repr(SOLVER))")

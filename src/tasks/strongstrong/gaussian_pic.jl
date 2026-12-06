@@ -93,6 +93,9 @@ end
 
 function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize::Bool=true,
                                      coupling_tol=T(Inf), kwargs...) where {T<:Real}
+    # Under this solver's own name before the PIC keywords are forwarded (the
+    # one table, `_REMOVED_OPTION_SPELLINGS`; owner decision 19).
+    _refuse_removed_option_spellings(:GaussianPICPoissonSolver, kwargs; source="GaussianPICPoissonSolver")
     pic = PICPoissonSolver{T}(; kwargs...)
     ms = T(margin_sigma)
     ct = T(coupling_tol)

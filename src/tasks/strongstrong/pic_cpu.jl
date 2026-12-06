@@ -679,9 +679,9 @@ function _pic_green_cache!(runtime_cache::Dict, label::Symbol,
         T,
         solver.grid,
         Symbol(solver.green_type),
-        Symbol(solver.green_cache),
-        solver.slice_pair_green_min_ratio,
-        solver.slice_pair_green_growth,
+        solver.green_cache,
+        solver.green_cache_min_ratio,
+        solver.green_cache_growth,
         Symbol(solver.interaction_grid),
     )
     return get!(runtime_cache, key) do
@@ -701,9 +701,8 @@ function _validate_pic_solver(solver::PICPoissonSolver)
     green = Symbol(solver.green_type)
     (green == :integrated || green == :standard || green == :lattice) ||
         throw(ArgumentError("PICPoissonSolver green_type must be :integrated, :standard or :lattice"))
-    cache = Symbol(solver.green_cache)
-    (cache == :none || cache == :slice_pair) ||
-        throw(ArgumentError("PICPoissonSolver green_cache must be :none or :slice_pair"))
+    solver.green_cache isa Bool ||
+        throw(ArgumentError("PICPoissonSolver green_cache must be true or false"))
     batch_mode = Symbol(solver.batch_mode)
     (batch_mode == :sequential || batch_mode == :wavefront) ||
         throw(ArgumentError("PICPoissonSolver batch_mode must be :sequential or :wavefront"))
@@ -2077,8 +2076,7 @@ function _pic_interaction_grids_unchecked(solver::PICPoissonSolver, sxmin, sxmax
 end
 
 function _pic_green_cache(solver::PICPoissonSolver, ::Type{T}) where {T}
-    cache = Symbol(solver.green_cache)
-    cache == :slice_pair && return _PICSlicePairGreenCache{T}(
+    solver.green_cache && return _PICSlicePairGreenCache{T}(
         Dict{Tuple{Int,Int,Int},_PICSlicePairGreenEntry{T}}(), 0, 0, 0,
         ReentrantLock(),
     )
@@ -2097,7 +2095,7 @@ function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonS
         lock(cache.lock)
         try
             entry = get(cache.entries, cache_key, nothing)
-            usable = entry !== nothing && _pic_slice_pair_entry_usable(
+            usable = entry !== nothing && _pic_green_entry_usable(
                 solver, entry, source_grid, field_grid, source_bounds, field_bounds)
             if usable
                 cache.hits += 1
@@ -2113,10 +2111,7 @@ function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonS
         # table and its FFT are the expensive part of a miss, and holding the
         # cache lock across them would serialize the batch on the one thing
         # batching is meant to overlap.
-        expanded_source = _pic_expand_grid_by(source_grid, T(1) + T(solver.slice_pair_green_growth))
-        expanded_field = _pic_expand_grid_by(field_grid, T(1) + T(solver.slice_pair_green_growth))
-        expanded_source, expanded_field = _pic_realign_expanded_grids(
-            solver.green_type, expanded_source, expanded_field, solver.grid...)
+        expanded_source, expanded_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
         green_fft = copy(_pic_green_fft!(workspace, solver, T, expanded_source, expanded_field))
         lock(cache.lock)
         try
@@ -2136,8 +2131,26 @@ function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonS
     return source_grid, field_grid, _pic_green_fft!(workspace, solver, T, source_grid, field_grid)
 end
 
-function _pic_slice_pair_entry_usable(solver::PICPoissonSolver, entry, source_grid, field_grid, source_bounds, field_bounds)
-    min_ratio = solver.slice_pair_green_min_ratio
+"""
+    _pic_green_entry_usable(solver, entry, source_grid, field_grid, source_bounds, field_bounds) -> Bool
+
+Whether a Green cache entry (`entry.source_grid`, `entry.field_grid`) serves
+the request `(source_grid, field_grid)` whose particles span `source_bounds`
+and `field_bounds`: the ONE reuse rule of the cache, on every interaction grid
+and both backends (the CUDA cache calls it on the host). At
+`green_cache_growth = 0` it is EXACT reuse -- the entry is the request's own
+mesh pair, `==` field by field -- so a hit hands back the Green FFT of the very
+mesh the uncached route would build, and the result is the uncached one bit for
+bit (owner decision 19: "growth 0 is documented as exact reuse"; until plan
+step 5 a growth-0 entry was reused for any later request it covered, which is
+not exact across turns). At a positive growth the entry is reused while it
+covers both bounds (with `_PIC_TEMPLATE_MARGIN_CELLS` of margin) and the
+request is at least `green_cache_min_ratio` of its width and height.
+"""
+function _pic_green_entry_usable(solver::PICPoissonSolver, entry, source_grid, field_grid, source_bounds, field_bounds)
+    iszero(solver.green_cache_growth) &&
+        return entry.source_grid == source_grid && entry.field_grid == field_grid
+    min_ratio = solver.green_cache_min_ratio
     _pic_grid_size_usable(entry.source_grid, source_grid, min_ratio) || return false
     _pic_grid_size_usable(entry.field_grid, field_grid, min_ratio) || return false
     _pic_grid_covers_bounds(solver, entry.source_grid, source_bounds) || return false
@@ -2180,6 +2193,24 @@ function _pic_expand_grid_by(grid, factor)
 end
 
 """
+    _pic_green_cache_grids(solver, T, source_grid, field_grid) -> (source_grid, field_grid)
+
+The mesh pair a Green cache entry is built on from the request: grown by
+`1 + green_cache_growth` (`_pic_expand_grid_by`) and realigned
+(`_pic_realign_expanded_grids`), or the request itself at growth 0 (exact
+reuse: no expansion and no realignment, so the entry's mesh is the one the
+uncached route would solve on). The one builder of every cache's entries, CPU
+and CUDA.
+"""
+function _pic_green_cache_grids(solver::PICPoissonSolver, ::Type{T}, source_grid, field_grid) where {T}
+    iszero(solver.green_cache_growth) && return source_grid, field_grid
+    factor = T(1) + T(solver.green_cache_growth)
+    expanded_source = _pic_expand_grid_by(source_grid, factor)
+    expanded_field = _pic_expand_grid_by(field_grid, factor)
+    return _pic_realign_expanded_grids(solver.green_type, expanded_source, expanded_field, solver.grid...)
+end
+
+"""
     _pic_realign_expanded_grids(green_type, source_grid, field_grid, nx, ny)
 
 Restore the source/field origin alignment that `_pic_interaction_grids` establishes
@@ -2187,7 +2218,7 @@ and `_pic_expand_grid_by` destroys.
 
 The expansion scales `width` with the node count fixed, so the cell size grows by
 the same factor while the origin separation does not: a separation of exactly `k`
-cells becomes `k / (1 + slice_pair_green_growth)` cells, which is not an integer.
+cells becomes `k / (1 + green_cache_growth)` cells, which is not an integer.
 At the default growth of 0.25 a measured 22.000000-cell separation became
 17.600000.
 
@@ -2988,16 +3019,16 @@ finite. A FINITE extent can still overflow the table -- a Float32 mesh spanning
 all-NaN, silently (2026-10-18 audit, the F-11 fixture's Gaussian-PIC arm; plan
 step 4). Evaluated at the table's four corner separations, where `|x|` and `|y|`
 are both largest, through `_pic_green_cell`, on the grids the build will use:
-grown by `slice_pair_green_growth` when the slice-pair cache is on (the cache
-builds its entry on the grown pair). `:lattice` reads only the aspect ratio
+grown by `green_cache_growth` when the Green cache is on (the cache builds its
+entry on the grown pair, `_pic_green_cache_grids`). `:lattice` reads only the aspect ratio
 `hx / hy` (an absolute spacing enters as a gauge constant), so only that ratio
 must be finite there.
 """
 function _pic_green_representable(solver::PICPoissonSolver, ::Type{T},
                                   source_grid, field_grid) where {T}
     nx, ny = solver.grid
-    if Symbol(solver.green_cache) === :slice_pair
-        factor = T(1) + T(solver.slice_pair_green_growth)
+    if solver.green_cache
+        factor = T(1) + T(solver.green_cache_growth)
         source_grid = _pic_expand_grid_by(source_grid, factor)
         field_grid = _pic_expand_grid_by(field_grid, factor)
     end

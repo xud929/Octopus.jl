@@ -45,7 +45,7 @@ function emit_series(; aspect, turns, n_macro, xi, seed, offset)
                                   center_position=:centroid)
     solver = PICPoissonSolver(; slicing=slicing, grid=(128,128),
         deposit_method=:CIC, green_type=:integrated,
-        green_cache=:slice_pair, longitudinal_kick=false)
+        green_cache=true, longitudinal_kick=false)
     ip = StrongStrongCollision(:ip; poisson_solver=solver)
     ot = Linear6DSpec{Float64}(; beta1=beta, beta2=beta,
         alpha1=(0.0,0.0,0.0), alpha2=(0.0,0.0,0.0),

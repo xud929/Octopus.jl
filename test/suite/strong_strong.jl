@@ -324,9 +324,9 @@ end
     slc = LongitudinalSlicing(nslices=3, method=:equal_count)
     for (label, solver) in (
             ("pic", PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                grid=(16, 16), green_cache=:none, slicing=slc)),
+                grid=(16, 16), green_cache=false, slicing=slc)),
             ("gpic", GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6,
-                luminosity_scale=1.0, grid=(16, 16), green_cache=:none, slicing=slc)),
+                luminosity_scale=1.0, grid=(16, 16), green_cache=false, slicing=slc)),
             ("spectral_t", SpectralPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6,
                 luminosity_scale=1.0, grid=(32, 32), longitudinal_kick=false, slicing=slc)),
             ("spectral_l", SpectralPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6,
@@ -351,9 +351,9 @@ end
     # Above every parallel threshold: full bit-equality at 1/4/8 workers.
     for (label, solver) in (
             ("pic", PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                grid=(16, 16), green_cache=:none, slicing=slc)),
+                grid=(16, 16), green_cache=false, slicing=slc)),
             ("gpic", GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6,
-                luminosity_scale=1.0, grid=(16, 16), green_cache=:none, slicing=slc)),
+                luminosity_scale=1.0, grid=(16, 16), green_cache=false, slicing=slc)),
             ("spectral_l", SpectralPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6,
                 luminosity_scale=1.0, grid=(32, 32), slicing=slc)))
         # Counts clamped to the pool: the policy refuses workers above
@@ -515,7 +515,7 @@ end
     # another pair's field solve. The failure was an all-NaN slice, which is
     # loud -- but a subtler sharing bug would just move the answer.
     let solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                  grid=(16, 16), green_cache=:slice_pair, slicing=slc)
+                                  grid=(16, 16), green_cache=true, slicing=slc)
         counts = unique((1, 2, Threads.nthreads(:default)))
         schedules = Dict{Int,Any}()
         outs = map(counts) do k
@@ -566,10 +566,10 @@ end
     # with it, because the predicate being right is no use if the loop stops
     # consulting it.
     let seq_solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                      grid=(16, 16), green_cache=:slice_pair,
+                                      grid=(16, 16), green_cache=true,
                                       interaction_grid=:source_slice, slicing=slc),
         batch_solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                        grid=(16, 16), green_cache=:slice_pair, slicing=slc)
+                                        grid=(16, 16), green_cache=true, slicing=slc)
         @test !Octopus._pic_batchable(seq_solver)
         @test Octopus._pic_batchable(batch_solver)
         @test Octopus._pic_pool_size(seq_solver) == 1
@@ -594,7 +594,7 @@ end
     # bug above, wearing a pool's clothes.
     let cache = Dict{Any,Any}(),
         solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                  grid=(8, 8), green_cache=:slice_pair, slicing=slc)
+                                  grid=(8, 8), green_cache=true, slicing=slc)
         p2 = Octopus._pic_cpu_workspace_pool!(cache, :ip, solver, Float64, 2)
         @test length(p2) == 2
         @test p2[1] !== p2[2]
@@ -639,7 +639,7 @@ end
     # -- a configuration set and not read, which is the failure mode the
     # execution receipts exist to make visible.
     let solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                  grid=(16, 16), green_cache=:slice_pair, slicing=slc)
+                                  grid=(16, 16), green_cache=true, slicing=slc)
         wide = [Octopus._pic_cpu_workspace(Float64, 16, 16) for _ in 1:8]
         b1, b2 = mkb(9000), mkb(9000)
         audit = Octopus.ExecutionAudit()
@@ -690,7 +690,7 @@ end
     # `_STRONG_STRONG_PARALLEL_KICK_MIN` per slice. The block above at n=15000
     # gives 5000/slice, which rounds to one chunk and leaves these maps serial.
     let solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                  grid=(16, 16), green_cache=:none, slicing=slc)
+                                  grid=(16, 16), green_cache=false, slicing=slc)
         counts = unique((1, 2, Threads.nthreads(:default)))
         outs = map(counts) do k
             b1, b2 = mkb(30000), mkb(30000)
@@ -755,9 +755,9 @@ end
     end
     solvers = (
         ("pic", sl -> PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                       grid=(16, 16), green_cache=:slice_pair, slicing=sl)),
+                                       grid=(16, 16), green_cache=true, slicing=sl)),
         ("gpic", sl -> GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                                grid=(16, 16), green_cache=:slice_pair, slicing=sl)),
+                                                grid=(16, 16), green_cache=true, slicing=sl)),
     )
     for (label, mk) in solvers
         results = map((3, 6)) do nslices
@@ -1499,7 +1499,7 @@ end
     end
     T = Float64
     solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                              green_cache=:slice_pair, slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
+                              green_cache=true, slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
     s(scale, phase, n) = [scale * sin(0.7 * i + phase) for i in 1:n]
     part1 = (x=s(1.0e-4, 0.0, 40), px=s(1.0e-5, 0.3, 40), y=s(1.0e-4, 0.9, 40), py=s(1.0e-5, 1.2, 40),
              z=s(1.0e-3, 2.0, 40), pz=s(1.0e-4, 2.5, 40))
@@ -1583,7 +1583,7 @@ end
     end
     slc = LongitudinalSlicing(nslices=2, method=:equal_count)
     gpic(; kw...) = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                                             green_cache=:none, slicing=slc; kw...)
+                                             green_cache=false, slicing=slc; kw...)
     both = [name for (name, rule) in pairs(rules) if rule.backend === :any && rule.required !== nothing]
     @test Set(both) == Set([:slice_interpolation, :interaction_grid, :grid_extent])
     nondefault = (slice_interpolation=:quadratic, interaction_grid=:node, grid_extent=:sigma)
@@ -1646,13 +1646,13 @@ end
     param2 = (weight=T(0.5), lb=T(1.0e-2), center=T(2.0e-2), rb=T(3.0e-2))
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     pic = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                           green_cache=:slice_pair, grid_extent=:sigma, grid_extent_sigma=4.0,
+                           green_cache=true, grid_extent=:sigma, grid_extent_sigma=4.0,
                            slicing=slc)
     # Gaussian-PIC forces `:extrema`, so the `:sigma` split cannot arise there;
     # it shares the verdict through PIC's record, and that is what its arm
     # below exercises (the folded flag and the finite control).
     gpic = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                                    green_cache=:slice_pair, slicing=slc)
+                                    green_cache=true, slicing=slc)
     record(solver, part, own, other) =
         Octopus._pic_sliced_record(zeros(T, Octopus._sliced_record_len(solver)), solver, part, own, other, nothing)
     reduce(solver, r1, r2) =
@@ -1710,14 +1710,14 @@ end
     T = Float32
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     pic = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                           green_cache=:slice_pair, slicing=slc)
+                           green_cache=true, slicing=slc)
     gpic = GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-                                    green_cache=:slice_pair, slicing=slc)
+                                    green_cache=true, slicing=slc)
     far = (T(-1.5e20), T(1.5e20), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5))
     # (1) the mesh sizing every route calls: refused by name, for every
     # non-lattice kernel and with or without the slice-pair cache's growth
     for solver in (pic, PICPoissonSolver(grid=(16, 16), green_type=:standard, slicing=slc),
-                   PICPoissonSolver(grid=(16, 16), green_cache=:none, slicing=slc))
+                   PICPoissonSolver(grid=(16, 16), green_cache=false, slicing=slc))
         err = try
             Octopus._pic_interaction_grids(solver, far...)
             nothing
@@ -1745,7 +1745,7 @@ end
     @test !all(isfinite, table32)
     # `:lattice` reads only the aspect ratio: Float32 extents this far out on
     # both axes (a round mesh) are representable there and accepted
-    lat = PICPoissonSolver(grid=(16, 16), green_type=:lattice, green_cache=:none, slicing=slc)
+    lat = PICPoissonSolver(grid=(16, 16), green_type=:lattice, green_cache=false, slicing=slc)
     farxy = (T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20), T(-1.5e20), T(1.5e20))
     @test_throws ArgumentError Octopus._pic_interaction_grids(pic, farxy...)
     sgl, fgl = Octopus._pic_interaction_grids(lat, farxy...)
@@ -2168,7 +2168,7 @@ end
     beam2 = test_beam(Phase6DRep(copy(y), zeros(n), copy(x), zeros(n), zeros(n), zeros(n)))
     solver = PICPoissonSolver(
         kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-        grid=(16, 16), green_cache=:none, longitudinal_kick=true,
+        grid=(16, 16), green_cache=false, longitudinal_kick=true,
         slicing=LongitudinalSlicing(nslices=1, method=:equal_count),
     )
 
@@ -2330,7 +2330,7 @@ end
     n = 32
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
     pic(; kwargs...) = PICPoissonSolver(; kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-        grid=(16, 16), green_cache=:none, slicing=sl, kwargs...)
+        grid=(16, 16), green_cache=false, slicing=sl, kwargs...)
     clean() = test_beam(nonfinite_test_rep(n))
     bad(field; value=NaN) = test_beam(nonfinite_test_rep(n; poison=field, value=value))
 
@@ -2347,7 +2347,7 @@ end
     expect_nonfinite_error(() -> collide!(gaussian, bad(:y), clean(), CPUThreadsBackend))
     # Gaussian-subtracted PIC hybrid.
     gpic = GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-        grid=(16, 16), green_cache=:none, slicing=sl)
+        grid=(16, 16), green_cache=false, slicing=sl)
     expect_nonfinite_error(() -> collide!(gpic, bad(:x; value=Inf), clean(), CPUThreadsBackend))
     # Spectral solver (Dirichlet-box chokepoint).
     spectral = SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
@@ -2473,13 +2473,13 @@ end
     sl = LongitudinalSlicing(nslices=3, method=:equal_count)
     solvers = (
         ("PIC", PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-             grid=(64, 64), green_cache=:none, slicing=sl)),
+             grid=(64, 64), green_cache=false, slicing=sl)),
         ("PIC sigma", PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-             grid=(64, 64), green_cache=:none, slicing=sl, grid_extent=:sigma)),
+             grid=(64, 64), green_cache=false, slicing=sl, grid_extent=:sigma)),
         ("Gaussian", GaussianPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4,
              luminosity_scale=1.0, slicing=sl)),
         ("GaussianPIC", GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4,
-             luminosity_scale=1.0, grid=(64, 64), green_cache=:none, slicing=sl)),
+             luminosity_scale=1.0, grid=(64, 64), green_cache=false, slicing=sl)),
         # Spectral runs an order weaker than its siblings, and the reason is
         # measured (2026-08-05_b audit, U19-2). Its Dirichlet box is sized once
         # from pre-collision coordinates; at kbb = 1e-4 the intra-collision kick
@@ -2605,7 +2605,7 @@ end
 
     lp_m, lp_s, pt_m, pt_s = masked_vs_survivors(PICPoissonSolver(
         kbb1=kbb, kbb2=kbb, luminosity_scale=1.0, grid=(64, 64),
-        green_cache=:none, slicing=sl))
+        green_cache=false, slicing=sl))
     z0 = clean()
     kick_masked = pt_m.rep.py .- z0.py
     kick_surv = pt_s.rep.py .- z0.py
@@ -2630,7 +2630,7 @@ end
 
     r_gpic, lgp_m, lgp_s = kick_ratio(GaussianPICPoissonSolver(
         kbb1=kbb, kbb2=kbb, luminosity_scale=1.0, grid=(64, 64),
-        green_cache=:none, slicing=sl))
+        green_cache=false, slicing=sl))
     @test isapprox(r_gpic, live_frac; rtol=1.0e-3)   # keeps the live fraction
     @test isapprox(lgp_m, lgp_s; rtol=1.0e-4)
 
@@ -2663,10 +2663,10 @@ end
     _, lsp_m0, lsp_s0 = kick_ratio(SpectralPoissonSolver(kbb1=kbb, kbb2=kbb, grid=(64, 64), slicing=sl))
     @test isapprox(lsp_m0 / lsp_s0, live_frac; rtol=1.0e-4)  # was equal (renormalized)
     _, lp_m0, lp_s0 = kick_ratio(PICPoissonSolver(kbb1=kbb, kbb2=kbb, grid=(64, 64),
-                                                  green_cache=:none, slicing=sl))
+                                                  green_cache=false, slicing=sl))
     @test isapprox(lp_m0 / lp_s0, live_frac; rtol=1.0e-3)      # keeps the live fraction
     _, lgp_m0, lgp_s0 = kick_ratio(GaussianPICPoissonSolver(kbb1=kbb, kbb2=kbb, grid=(64, 64),
-                                                            green_cache=:none, slicing=sl))
+                                                            green_cache=false, slicing=sl))
     @test isapprox(lgp_m0 / lgp_s0, live_frac; rtol=1.0e-3)
 end
 @testset "Lost particles are dropped from every slicing method" begin
@@ -3048,7 +3048,7 @@ end
     end
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
     mkgpic() = GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4,
-        luminosity_scale=1.0, grid=(16, 16), green_cache=:none, slicing=sl)
+        luminosity_scale=1.0, grid=(16, 16), green_cache=false, slicing=sl)
     b32a, b32b = mkbeam(Float32), mkbeam(Float32)
     lum32 = collide!(mkgpic(), b32a, b32b, CPUThreadsBackend)
     b64a, b64b = mkbeam(Float64), mkbeam(Float64)
@@ -3195,7 +3195,7 @@ end
     beam2 = test_beam(Phase6DRep(copy(y), zeros(n), copy(x), zeros(n), zeros(n), zeros(n)))
     solver = GaussianPICPoissonSolver(
         kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-        grid=(16, 16), green_cache=:none, longitudinal_kick=true,
+        grid=(16, 16), green_cache=false, longitudinal_kick=true,
         slicing=LongitudinalSlicing(nslices=1, method=:equal_count),
     )
     luminosity = collide!(solver, beam1, beam2, CPUThreadsBackend)
@@ -3228,7 +3228,7 @@ end
     slicing = LongitudinalSlicing(nslices=1, method=:equal_count)
     common = (
         kbb1=1.0e-4, kbb2=-8.0e-5, luminosity_scale=1.0,
-        grid=(16, 16), green_cache=:none, longitudinal_kick=true,
+        grid=(16, 16), green_cache=false, longitudinal_kick=true,
         slicing=slicing,
     )
     pic1, pic2 = deepcopy(initial1), deepcopy(initial2)
@@ -3272,11 +3272,11 @@ end
     kick_ref = eg.rep.px .- px0
     coarse = (48, 48)
     eh, ph = round_pair()
-    collide!(GaussianPICPoissonSolver(slicing=sl, grid=coarse, green_cache=:none,
+    collide!(GaussianPICPoissonSolver(slicing=sl, grid=coarse, green_cache=false,
                                       longitudinal_kick=false), eh, ph, CPUThreadsBackend)
     kick_h = eh.rep.px .- px0
     ep, pp = round_pair()
-    collide!(PICPoissonSolver(slicing=sl, grid=coarse, green_cache=:none,
+    collide!(PICPoissonSolver(slicing=sl, grid=coarse, green_cache=false,
                               longitudinal_kick=false), ep, pp, CPUThreadsBackend)
     kick_p = ep.rep.px .- px0
     err_h = rms(kick_h .- kick_ref) / rms(kick_ref)
@@ -4107,9 +4107,9 @@ end
 if _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
 @testset "CUDA GaussianPIC coupled subtraction matches CPU" begin
     # The coupled branch is implemented on the CPU path and on the default CUDA
-    # indexed-wavefront route. This testset uses green_cache=:none; the
+    # indexed-wavefront route. This testset uses green_cache=false; the
     # slice-pair cache is covered separately by "CUDA GaussianPIC honours
-    # green_cache=:slice_pair" below.
+    # green_cache=true" below.
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         mk(pol) = begin
             set_global_rng!(seed=91, method=:philox)
@@ -4124,7 +4124,7 @@ if _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
         sl = LongitudinalSlicing(nslices=5, method=:normal_quantile, center_position=:centroid)
         flat(b) = vcat((Array(a) for a in coordinate_arrays(b))...)
         for lk in (true, false), tol in (Inf, 0.0)
-            solver() = GaussianPICPoissonSolver(slicing=sl, grid=(64, 64), green_cache=:none,
+            solver() = GaussianPICPoissonSolver(slicing=sl, grid=(64, 64), green_cache=false,
                                                 coupling_tol=tol, longitudinal_kick=lk)
             ec, pc = mk(CPUThreadsBackend); lc = collide!(solver(), ec, pc, CPUThreadsBackend)
             eg, pg = mk(CUDAExecutionPolicy()); lg = collide!(solver(), eg, pg, CUDABackend)
@@ -4135,10 +4135,10 @@ if _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
         # a finite coupling_tol must actually change the CUDA result
         sl2 = LongitudinalSlicing(nslices=5, method=:normal_quantile, center_position=:centroid)
         eu, pu = mk(CUDAExecutionPolicy())
-        collide!(GaussianPICPoissonSolver(slicing=sl2, grid=(64,64), green_cache=:none,
+        collide!(GaussianPICPoissonSolver(slicing=sl2, grid=(64,64), green_cache=false,
                                           coupling_tol=Inf), eu, pu, CUDABackend)
         ecp, pcp = mk(CUDAExecutionPolicy())
-        collide!(GaussianPICPoissonSolver(slicing=sl2, grid=(64,64), green_cache=:none,
+        collide!(GaussianPICPoissonSolver(slicing=sl2, grid=(64,64), green_cache=false,
                                           coupling_tol=0.0), ecp, pcp, CUDABackend)
         @test flat(eu) != flat(ecp)
         # the two CUDA routes that do not implement coupling must refuse, not ignore
@@ -4687,7 +4687,7 @@ end
     collide!(SpectralPoissonSolver(slicing=sr, method=:grid, grid=(128, 128),
                                    domain_factor=16.0, longitudinal_kick=true),
              spec_e, spec_p, CPUThreadsBackend)
-    collide!(PICPoissonSolver(slicing=sr, grid=(128, 128), green_cache=:none,
+    collide!(PICPoissonSolver(slicing=sr, grid=(128, 128), green_cache=false,
                               longitudinal_kick=true),
              pic_e, pic_p, CPUThreadsBackend)
     @test isapprox(rms(spec_e.rep.pz .- er.rep.pz),
@@ -4894,9 +4894,9 @@ end
         all(x == y for (x, y) in zip(a[2], b[2])) && all(x == y for (x, y) in zip(a[3], b[3]))
     families = (
         (:pic, (; kw...) -> PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                    grid=(16, 16), green_cache=:slice_pair, slicing=slc; kw...), :pic_pair_schedule),
+                    grid=(16, 16), green_cache=true, slicing=slc; kw...), :pic_pair_schedule),
         (:gpic, (; kw...) -> GaussianPICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                    grid=(16, 16), green_cache=:slice_pair, slicing=slc; kw...), :pic_pair_schedule),
+                    grid=(16, 16), green_cache=true, slicing=slc; kw...), :pic_pair_schedule),
         (:spectral, (; kw...) -> SpectralPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
                     grid=(32, 32), slicing=slc; kw...), :spectral_pair_schedule),
     )
@@ -4956,7 +4956,7 @@ end
     # which is the `_pic_map_particles` invariant on the collide path.
     let slc3 = LongitudinalSlicing(nslices=3, method=:equal_count)
         mk3(; kw...) = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                                        grid=(16, 16), green_cache=:slice_pair, slicing=slc3; kw...)
+                                        grid=(16, 16), green_cache=true, slicing=slc3; kw...)
         seq = run_collide(mk3(batch_mode=:sequential), nthr, :pic_pair_schedule; n=27000)
         wf = run_collide(mk3(batch_mode=:wavefront), nthr, :pic_pair_schedule; n=27000)
         @test same(seq, wf)
@@ -6183,7 +6183,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         # Cover the transverse-only and full 6D map, and both CUDA wavefront paths
         # (indexed default, and the non-indexed fallback).
         for longitudinal_kick in (false, true), indexed in (true, false)
-            solver = GaussianPICPoissonSolver(slicing=sl, grid=(64, 64), green_cache=:none,
+            solver = GaussianPICPoissonSolver(slicing=sl, grid=(64, 64), green_cache=false,
                                               longitudinal_kick=longitudinal_kick,
                                               cuda_indexed_wavefront=indexed)
             ecpu, pcpu = gp_pair()
@@ -6294,7 +6294,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
             beam2 = test_gpu_beam(y, x)
             solver = PICPoissonSolver(
                 kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-                grid=(16, 16), green_cache=:none, longitudinal_kick=true,
+                grid=(16, 16), green_cache=false, longitudinal_kick=true,
                 slicing=LongitudinalSlicing(nslices=1, method=:equal_count);
                 configuration...,
             )
@@ -6362,7 +6362,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         slicing = LongitudinalSlicing(nslices=1, method=:equal_count)
         common = (
             kbb1=1.0e-4, kbb2=-8.0e-5, luminosity_scale=1.0,
-            grid=(16, 16), green_cache=:none, longitudinal_kick=true,
+            grid=(16, 16), green_cache=false, longitudinal_kick=true,
             slicing=slicing,
         )
         gpu_pair(y1, y2) =
@@ -6486,7 +6486,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         for gr in Octopus._cuda_interaction_routes(GaussianPICPoissonSolver)
             route = gr.route
             route_common = merge(common, (
-                green_cache=:slice_pair,
+                green_cache=true,
                 min_transverse_extent=(2.0e-3, 2.0e-3),
             ), gr.options)
             pic1, pic2 = gpu_pair(zeros(n), zeros(n))
@@ -6536,7 +6536,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         end
         sl = LongitudinalSlicing(nslices=2, method=:equal_count)
         pic(; kwargs...) = PICPoissonSolver(; kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-            grid=(16, 16), green_cache=:none, slicing=sl, kwargs...)
+            grid=(16, 16), green_cache=false, slicing=sl, kwargs...)
 
         # Every CUDA PIC route detects a poisoned coordinate (the routes from
         # the one route source, plan step 4, U37-10; a hand list of three until
@@ -6563,7 +6563,7 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         end
         # Gaussian-subtracted PIC hybrid (indexed wavefront route).
         gpic = GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-            grid=(16, 16), green_cache=:none, slicing=sl)
+            grid=(16, 16), green_cache=false, slicing=sl)
         expect_nonfinite_error(() -> collide!(
             gpic, gpu_rep(poison=:px), gpu_rep(), Octopus.CUDABackend))
         # Spectral solver (Dirichlet-box chokepoint).
@@ -6625,12 +6625,12 @@ end
     invalid_beam = Beam(rep1, CPUThreadsBackend; npart=1.0)
     @test_throws ArgumentError collide!(GaussianPoissonSolver(), invalid_beam, beam2, CPUThreadsBackend)
 end
-@testset "CUDA GaussianPIC honours green_cache=:slice_pair" begin
+@testset "CUDA GaussianPIC honours green_cache=true" begin
     # Regression. GaussianPIC's three CUDA routes used to ignore green_cache
     # entirely: only the CPU expanded each slice-pair grid by
-    # (1 + slice_pair_green_growth), so the two backends solved on different
+    # (1 + green_cache_growth), so the two backends solved on different
     # (both valid) grids and agreed only to ~3e-6 at the DEFAULT settings --
-    # green_cache=:slice_pair is the default. Diagnosed by setting growth=0.0,
+    # green_cache=true is the default. Diagnosed by setting growth=0.0,
     # which made the CPU expansion a no-op and restored 5e-17 parity, proving the
     # discrepancy was the missing expansion and not floating-point drift.
     #
@@ -6679,10 +6679,10 @@ end
         # effectiveness: the growth factor must reach its CUDA consumer, i.e. a
         # different expansion must produce a different (still valid) answer, and
         # growth=0 must reproduce the uncached grid.
-        _, _, _, cu_growth = run_both(slice_pair_green_growth=0.75)
+        _, _, _, cu_growth = run_both(green_cache_growth=0.75)
         @test cu_default != cu_growth
-        _, _, _, cu_zero = run_both(slice_pair_green_growth=0.0)
-        _, _, _, cu_none = run_both(green_cache=:none)
+        _, _, _, cu_zero = run_both(green_cache_growth=0.0)
+        _, _, _, cu_none = run_both(green_cache=false)
         # Not bitwise: with the cache enabled the Green FFT comes from the
         # per-pair cached builder, with :none from the fused batched build inside
         # the solve, so they differ in the last ulp. The GRID is what must match,
@@ -6742,10 +6742,10 @@ end
 @testset "CUDA PIC parity across every execution route" begin
     # Two bugs found by sweeping the option space rather than by reading:
     #
-    # 1. green_cache=:slice_pair (the DEFAULT) was applied by only two of the five
+    # 1. green_cache=true (the DEFAULT) was applied by only two of the five
     #    CUDA interaction routes then named. batch_mode=:sequential, cuda_batch_fft=false and
     #    cuda_wavefront_fft=false solved on the unexpanded grid while the CPU
-    #    expanded by 1+slice_pair_green_growth, giving 4.7e-6 coordinate error.
+    #    expanded by 1+green_cache_growth, giving 4.7e-6 coordinate error.
     #
     # 2. The luminosity was computed asynchronously but consumed AFTER the kicks,
     #    which rewrite the slice coordinates in place. It is a data dependency, not
@@ -6774,7 +6774,7 @@ end
         lum_cpu = collide!(PICPoissonSolver(; slicing=sl, grid=(64, 64)), e0, p0, CPUThreadsBackend)
         ref = flat(e0)
 
-        # every CUDA execution route, all at the default green_cache=:slice_pair:
+        # every CUDA execution route, all at the default green_cache=true:
         # the one route source's eight (plan step 4, U37-10; a hand list of six
         # until then, without the two non-batched sequential routes)
         for r in Octopus._cuda_interaction_routes(PICPoissonSolver)
@@ -6793,7 +6793,7 @@ end
     # offsets the source and field origins of green_type=:standard by half a
     # cell, choosing between the two nearest half-cell separations by the SIGN
     # of the fractional separation. After the Green cache's expansion by
-    # 1 + slice_pair_green_growth (green_cache=:slice_pair is the default) a
+    # 1 + green_cache_growth (green_cache=true is the default) a
     # pre-expansion separation of k + 1/2 cells becomes (k + 1/2)/1.25 cells,
     # an INTEGER whenever k = 2 (mod 5): the fractional separation is then
     # exactly zero and the sign test read rounding noise. The device fuses the
@@ -7000,7 +7000,7 @@ if _lane_gate("PIC green_type=:lattice")
         # every CUDA PIC route of the one route source (plan step 4, U37-10; a
         # hand list of four until then), plus the default route without the cache
         for kw in ((r.options for r in Octopus._cuda_interaction_routes(PICPoissonSolver))...,
-                   (green_cache=:none,))
+                   (green_cache=false,))
             # The CPU reference must use the SAME options: green_cache and batch_mode
             # change the grid on both backends, so a fixed-default reference would be
             # comparing two different configurations.
@@ -7201,7 +7201,7 @@ if _lane_gate("Green-cache expansion preserves the grid alignment its kernels re
     for gt in (:lattice, :standard, :integrated)
         e, p = mk()
         l = collide!(PICPoissonSolver(; slicing=sl, grid=(64, 64), green_type=gt,
-                                        green_cache=:slice_pair), e, p, CPUThreadsBackend)
+                                        green_cache=true), e, p, CPUThreadsBackend)
         @test isfinite(l) && all(isfinite, vcat(coordinate_arrays(e)...))
     end
 end
@@ -7306,7 +7306,7 @@ end
     # the field (2026-08-05 audit, U5-5).
     let nx = 32, ny = 32
         solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, grid=(nx, ny),
-                                  green_cache=:none, grid_extent=:sigma,
+                                  green_cache=false, grid_extent=:sigma,
                                   grid_extent_sigma=2.0)
         nsrc = 4001
         sx = [i <= 2000 ? -1.0e-4 : 1.0e-4 for i in 1:4000]
@@ -7344,7 +7344,7 @@ end
     # purpose so the default path pays nothing).
     let nx = 8, ny = 8
         solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-            grid=(nx, ny), green_cache=:none, interaction_grid=:node,
+            grid=(nx, ny), green_cache=false, interaction_grid=:node,
             slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
         ns = 800
         sx = [1.0e-4 * sin(0.7i) for i in 1:ns]
@@ -7408,7 +7408,7 @@ end
     node_fixture() = begin
         nx = 8; ny = 8
         solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-            grid=(nx, ny), green_cache=:none, interaction_grid=:node,
+            grid=(nx, ny), green_cache=false, interaction_grid=:node,
             slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
         ns = 800; nf = 400; half = nf ÷ 2
         source = (x=[1.0e-4 * (1 + sin(0.7i)) for i in 1:ns], px=zeros(ns),
@@ -7527,7 +7527,7 @@ end
         # merely nonzero.
         let nx = 8, ny = 8
             solver = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
-                grid=(nx, ny), green_cache=:none, interaction_grid=:node,
+                grid=(nx, ny), green_cache=false, interaction_grid=:node,
                 batch_mode=:sequential, cuda_async=false,
                 slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
             ns = 800; nf = 400
@@ -7801,9 +7801,9 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
             rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
         (e, p)
     end
-    mkpic() = PICPoissonSolver(grid=(16, 16), green_cache=:none,
+    mkpic() = PICPoissonSolver(grid=(16, 16), green_cache=false,
         slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
-    mkgp() = GaussianPICPoissonSolver(grid=(16, 16), green_cache=:none,
+    mkgp() = GaussianPICPoissonSolver(grid=(16, 16), green_cache=false,
         slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
     for T in (Float64, Float32), mk in (mkpic, mkgp)
         e1, p1 = mkbn(T)
@@ -8150,5 +8150,158 @@ end
         end
     else
         @test_skip "CUDA device not available"
+    end
+end
+@testset "green_cache_growth = 0 is exact reuse: the uncached result bit for bit across turns (owner decision 19)" begin
+    # Owner decision 19 (2026-12-05): "growth 0 is documented as exact reuse".
+    # Until plan step 5 a growth-0 entry was reused for any later request it
+    # covered, so a turn whose slice narrowed took a hit on the previous turn's
+    # wider mesh: not the uncached result. Exact reuse (an entry serves only its
+    # own mesh, `_pic_green_entry_usable`) makes the cache pure memoization at
+    # growth 0. Between collisions a rotation at TWICE the beams' beta makes
+    # every slice's extent breathe turn to turn, so a cover rule would hit and
+    # the exact rule must not, unless a mesh repeats exactly (grid_quantize).
+    mkpair() = begin
+        set_global_rng!(seed=61, method=:philox)
+        e = Beam(3000, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.0),
+            alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.0), cutoff=5.0,
+            rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        p = Beam(3000, CPUThreadsBackend, Float64; beta=(0.8, 0.072, 90.0),
+            alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0), cutoff=5.0,
+            rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+        return e, p
+    end
+    rotate!(b, mu, bx, by) = begin
+        r = b.rep
+        c, s = cos(mu), sin(mu)
+        for i in eachindex(r.x)
+            x, px, y, py = r.x[i], r.px[i], r.y[i], r.py[i]
+            r.x[i] = c * x + bx * s * px; r.px[i] = -s / bx * x + c * px
+            r.y[i] = c * y + by * s * py; r.py[i] = -s / by * y + c * py
+        end
+    end
+    sl = LongitudinalSlicing(nslices=3, method=:normal_quantile, center_position=:centroid)
+    run(turns; breathe=true, kw...) = begin
+        solver = PICPoissonSolver(; slicing=sl, grid=(32, 32), kw...)
+        e, p = mkpair()
+        ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
+        gc = Octopus._pic_green_cache(solver, Float64)
+        lums = Float64[]
+        for _ in 1:turns
+            push!(lums, Octopus._pic_collide!(solver, e, p, nothing, ws, gc))
+            breathe || continue
+            rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
+            rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
+        end
+        return lums, vcat(coordinate_arrays(e)...), vcat(coordinate_arrays(p)...), gc
+    end
+    turns = 6
+    for ig in (:slice_pair, :source_slice)
+        l0, e0, p0, none = run(turns; interaction_grid=ig, green_cache=false)
+        lz, ez, pz, gz = run(turns; interaction_grid=ig, green_cache=true, green_cache_growth=0.0)
+        lg, eg, pg, gg = run(turns; interaction_grid=ig, green_cache=true)
+        @testset let interaction_grid = ig, exact = (gz.hits, gz.misses, gz.rebuilds),
+                     grown = (gg.hits, gg.misses, gg.rebuilds)
+            @test none === nothing
+            @test lz == l0 && ez == e0 && pz == p0    # exact reuse: the uncached result, bit for bit
+            @test gz.hits + gz.misses + gz.rebuilds == gg.hits + gg.misses + gg.rebuilds > 0
+            # Sensitivity: the default growth reuses grown meshes and moves the result.
+            @test gg.hits > 0 && eg != e0
+        end
+    end
+    # Exact reuse reuses where meshes repeat: grid_quantize snaps them onto a
+    # ladder, and without the rotation the slices barely move between collisions.
+    l0, e0, p0, _ = run(turns; breathe=false, green_cache=false, grid_quantize=0.25)
+    lz, ez, pz, gz = run(turns; breathe=false, green_cache=true, green_cache_growth=0.0, grid_quantize=0.25)
+    @testset let quantized = (gz.hits, gz.misses, gz.rebuilds)
+        @test lz == l0 && ez == e0 && pz == p0
+        @test gz.hits > 0
+    end
+    # The ratio is not read at growth 0, and the report says so.
+    rep(s) = Dict(r.name => r.status for r in configuration_report(s))
+    @test rep(PICPoissonSolver(; slicing=sl, green_cache_growth=0.0, green_cache_min_ratio=0.9))[:green_cache_min_ratio] !== :resolved
+    @test rep(PICPoissonSolver(; slicing=sl, green_cache_min_ratio=0.9))[:green_cache_min_ratio] === :resolved
+    @test rep(PICPoissonSolver(; slicing=sl, green_cache=false, green_cache_growth=0.6))[:green_cache_growth] !== :resolved
+end
+@testset "Removed option spellings: every row of the one table refused by name on every route of its owner (owner decision 19)" begin
+    table = Octopus._REMOVED_OPTION_SPELLINGS
+    stamp = Octopus._REMOVED_WITH_GREEN_CACHE_SWITCH
+    msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    # Coverage, DERIVED: every solver whose schema declares `green_cache`, and
+    # every contract with a `green_cache` field, owns the switch's two value
+    # rows; one declaring `green_cache_growth` owns the two knob rows too. A
+    # new owner of the option cannot miss the table.
+    expected = Dict{Symbol,Set{Tuple{Symbol,Any}}}()
+    want(names) = begin
+        rows = Set{Tuple{Symbol,Any}}()
+        :green_cache in names && union!(rows, [(:green_cache, :slice_pair), (:green_cache, :none)])
+        :green_cache_growth in names && union!(rows, [(:slice_pair_green_growth, nothing),
+                                                      (:slice_pair_green_min_ratio, nothing)])
+        rows
+    end
+    for S in Octopus._concrete_octopus_subtypes(Octopus.AbstractPoissonSolver)
+        rows = want(keys(solver_option_schema(S)))
+        isempty(rows) || (expected[nameof(S)] = rows)
+    end
+    for C in Octopus._concrete_octopus_subtypes(Octopus.AbstractBackendConsistencyContract)
+        rows = want(fieldnames(C))
+        isempty(rows) || (expected[nameof(C)] = rows)
+    end
+    @test Set(keys(expected)) == Set([:PICPoissonSolver, :GaussianPICPoissonSolver,
+                                      :StrongStrongPICBackendConsistencyContract,
+                                      :StrongStrongPICMultiProcessConsistencyContract])
+    for (owner, rows) in expected
+        @testset let owner = owner
+            @test Set((r.key, r.value) for r in table[owner]) == rows
+            @test all(r -> r.stamp == stamp, table[owner])
+        end
+    end
+    # Route 1, the keyword constructor (the wrapper's own name first for
+    # Gaussian-PIC): a removed key whatever its value, `nothing` included, and
+    # a removed value; the message names the key, the stamp and the replacement.
+    ctor = Dict(:PICPoissonSolver => PICPoissonSolver, :GaussianPICPoissonSolver => GaussianPICPoissonSolver,
+                :StrongStrongPICBackendConsistencyContract => StrongStrongPICBackendConsistencyContract,
+                :StrongStrongPICMultiProcessConsistencyContract => StrongStrongPICMultiProcessConsistencyContract)
+    for (owner, rows) in table, r in rows
+        values_ = r.value === nothing ? (0.25, nothing) : (r.value,)
+        for v in values_
+            m = msg(() -> ctor[owner](; r.key => v))
+            @testset let owner = owner, key = r.key, value = v, message = m
+                @test startswith(m, "ArgumentError: $(owner): `$(r.key)")
+                @test occursin(stamp, m) && occursin(r.replacement, m)
+            end
+        end
+    end
+    # The kept spellings construct, and the doors refuse other mistakes by name.
+    @test PICPoissonSolver(; green_cache=false, green_cache_growth=0.0, green_cache_min_ratio=0.9).green_cache === false
+    @test StrongStrongPICBackendConsistencyContract(; green_cache=false, green_cache_growth=0.6).green_cache_growth == 0.6
+    @test occursin("green_cache must be true or false; got 1", msg(() -> PICPoissonSolver(; green_cache=1)))
+    @test occursin("green_cache must be true or false; got 1",
+                   msg(() -> StrongStrongPICMultiProcessConsistencyContract(; green_cache=1)))
+    @test occursin("unknown keyword `grid_size`", msg(() -> PICPoissonSolver(; grid_size=(8, 8))))
+    @test occursin("unknown keyword `bogus`", msg(() -> StrongStrongPICBackendConsistencyContract(; bogus=1)))
+    @test occursin("unknown keyword `green_cache_growth`",     # this contract never had the knobs
+                   msg(() -> StrongStrongPICMultiProcessConsistencyContract(; green_cache_growth=0.2)))
+    # Route 2, the snapshot reader, for every solver owner: the written text
+    # edited to an old spelling, read back, refused at its path by name with
+    # the re-export remedy -- a machine file written before the removal.
+    for owner in (:PICPoissonSolver, :GaussianPICPoissonSolver)
+        solver = ctor[owner](; grid=(16, 16))
+        ip = StrongStrongCollision(:rm_ip; poisson_solver=solver)
+        machine = Machine("rm_M"; lattices=(Lattice(BeamLine("RM", DriftSpec(; name="D", numeric_type=Float64, L=1.0), ip)),))
+        text = machine_toml(machine)
+        @test parse_machine(text) == machine                     # the control: the text reads
+        @test occursin("green_cache = true", text) && occursin("green_cache_growth = 0.25", text)
+        for r in table[owner]
+            bad = r.value === nothing ?
+                replace(text, "green_cache_growth = 0.25" => "green_cache_growth = 0.25, $(r.key) = 0.25") :
+                replace(text, "green_cache = true" => "green_cache = \"$(r.value)\"")
+            @test bad != text
+            m = msg(() -> parse_machine(bad))
+            @testset let owner = owner, key = r.key, value = r.value, message = m
+                @test occursin("`$(r.key)", m) && occursin(stamp, m) && occursin(r.replacement, m)
+                @test occursin("re-export the machine", m)
+            end
+        end
     end
 end

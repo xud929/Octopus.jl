@@ -167,8 +167,8 @@ input = (
         pic_grid = (128, 128),
         pic_deposit_method = :CIC,
         pic_green_type = :integrated,
-        pic_slice_pair_green_min_ratio = 0.50,
-        pic_slice_pair_green_growth = 0.25,
+        pic_green_cache_min_ratio = 0.50,
+        pic_green_cache_growth = 0.25,
     ),
 
     output = (
@@ -314,9 +314,9 @@ solver = PICPoissonSolver(;
     grid = input.solver.pic_grid,
     deposit_method = input.solver.pic_deposit_method,
     green_type = input.solver.pic_green_type,
-    green_cache = :slice_pair,
-    slice_pair_green_min_ratio = input.solver.pic_slice_pair_green_min_ratio,
-    slice_pair_green_growth = input.solver.pic_slice_pair_green_growth,
+    green_cache = true,
+    green_cache_min_ratio = input.solver.pic_green_cache_min_ratio,
+    green_cache_growth = input.solver.pic_green_cache_growth,
     longitudinal_kick = true,
     # The luminosity schedule lives HERE, on the solver: e.g.
     # `luminosity_schedule = EveryNSteps(step = 10)` puts a luminosity row in

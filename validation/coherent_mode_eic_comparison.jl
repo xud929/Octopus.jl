@@ -88,7 +88,7 @@ beam_p = Beam(N_MACRO, policy, Float64;
 slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=1,
                               center_position=:centroid)
 solver = PICPoissonSolver(; slicing=slicing, grid=(128, 128),
-    deposit_method=:CIC, green_type=:integrated, green_cache=:slice_pair,
+    deposit_method=:CIC, green_type=:integrated, green_cache=true,
     longitudinal_kick=false)
 ip = StrongStrongCollision(:ip; poisson_solver=solver)
 one_turn(b) = Linear6DSpec{Float64}(;

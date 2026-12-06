@@ -7340,12 +7340,12 @@ end
     sl = LongitudinalSlicing(nslices=3, method=:equal_count)
     solvers = (
         PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-                         grid=(32, 32), green_cache=:none, slicing=sl),
+                         grid=(32, 32), green_cache=false, slicing=sl),
         GaussianPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0, slicing=sl),
         SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
                               grid=(32, 32), slicing=sl),
         GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0,
-                                 grid=(32, 32), green_cache=:none, slicing=sl),
+                                 grid=(32, 32), green_cache=false, slicing=sl),
     )
     # Every concrete solver is in the list (2026-10-18 audit F-219/U36-3).
     @test Set(nameof.(typeof.(solvers))) == Set(nameof.(Octopus._concrete_octopus_subtypes(Octopus.AbstractPoissonSolver)))

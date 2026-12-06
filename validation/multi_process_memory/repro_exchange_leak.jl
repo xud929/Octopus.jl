@@ -65,7 +65,7 @@ function strong_strong(;artifact_path, artifact_option=(capacity=1000, append=fa
         slicing1 = LongitudinalSlicing(; method = :normal_quantile, nslices = zslice_e, center_position = :centroid),
         slicing2 = LongitudinalSlicing(; method = :normal_quantile, nslices = zslice_p, center_position = :centroid),
         luminosity_scale = nothing, grid = mesh, deposit_method = :CIC, green_type = :integrated, interaction_grid = :slice_pair, 
-        green_cache = :slice_pair, slice_pair_green_min_ratio = 0.95, slice_pair_green_growth = 0.05, longitudinal_kick = true, 
+        green_cache = true, green_cache_min_ratio = 0.95, green_cache_growth = 0.05, longitudinal_kick = true,
         batch_mode = :wavefront, cuda_async = true, cuda_batch_fft = true, cuda_wavefront_fft = true, cuda_indexed_wavefront = true, 
         luminosity_grid = nothing, luminosity_deposit_method = nothing, luminosity_schedule = nothing,
     )

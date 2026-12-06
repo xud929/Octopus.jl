@@ -234,8 +234,8 @@ function physical_state(b)
 end
 const SOLVER_BUILDERS = Dict{Any,Function}(
     GaussianPoissonSolver => (T,kw) -> GaussianPoissonSolver{T}(; kw...),
-    PICPoissonSolver => (T,kw) -> PICPoissonSolver{T}(; grid=(24,24),green_type=:integrated,green_cache=:slice_pair,kw...),
-    GaussianPICPoissonSolver => (T,kw) -> GaussianPICPoissonSolver{T}(; grid=(24,24),green_type=:integrated,green_cache=:slice_pair,kw...),
+    PICPoissonSolver => (T,kw) -> PICPoissonSolver{T}(; grid=(24,24),green_type=:integrated,green_cache=true,kw...),
+    GaussianPICPoissonSolver => (T,kw) -> GaussianPICPoissonSolver{T}(; grid=(24,24),green_type=:integrated,green_cache=true,kw...),
     SpectralPoissonSolver => (T,kw) -> SpectralPoissonSolver{T}(; grid=(31,47),domain_factor=8.0,kw...))
 function coverage_ok(builders)
     registered=Set(t for t in build_registry().solvers if !isabstracttype(t))

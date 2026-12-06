@@ -2049,6 +2049,9 @@ const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2
 # The same stamp for a spelling the hygiene batch removed (plan step 4, under
 # decision 6's rule and the owner's decisions of 2026-12-05).
 const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions of 2026-12-05)"
+# The same stamp for an option spelling the `green_cache` switch removed (plan
+# step 5, owner decision 19 of 2026-12-05, under decision 6's rule).
+const _REMOVED_WITH_GREEN_CACHE_SWITCH = "removed with the green_cache switch (owner decision 19, 2026-12-05)"
 
 """
     _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{NamedTuple{(:key, :replacement, :stamp)}}}
@@ -2206,6 +2209,165 @@ function _refuse_removed_stored_key(spec, name::Symbol; value=_NoStoredValue())
         source="ElementSpec{:$(k)}: an assignment or override named `$(name)`")))
 end
 
+"""
+    _REMOVED_OPTION_SPELLINGS :: Dict{Symbol,Vector{NamedTuple{(:key, :value, :replacement, :stamp)}}}
+
+The ONE table of the removed spellings of a configuration OPTION (a keyword of
+a solver or a contract, the sibling of `_REMOVED_STORED_KEYS`, which holds an
+element kind's stored keys): `owner => [(key, value, replacement, stamp),
+...]`, `owner` the type's name (`:PICPoissonSolver`). A row with `value =
+nothing` is a removed KEY (`slice_pair_green_growth`, refused whatever its
+value, `nothing` included); a row with a `Symbol` value is a removed VALUE of
+a key that stays (`green_cache = :slice_pair`, refused while `green_cache =
+true` is accepted). Decision 6's rule (refused by name with the replacement)
+and the owner's ruling of 2026-12-05 on stored forms (refused on every route,
+a file written before the removal included) apply; the routes that read it,
+each before anything is built:
+
+- the owner's keyword constructor (`_refuse_removed_option_spellings` on its
+  collected `kwargs...`, `_refuse_removed_option_value` on a kept key's value),
+  which every other constructor reaches; a wrapper that forwards keywords (a
+  Gaussian-PIC solver its PIC ones) refuses under its own name first;
+- the snapshot reader's schema-typed objects (`_toml_schema_kwargs`,
+  src/lattice/toml_hooks.jl), at the table's path, before its unknown-key
+  refusal, so a machine file or a run artifact's embedded snapshot written
+  before the removal is refused by name, with the remedy to re-export.
+
+Populated beside each owner at include time through
+`_register_removed_option_spelling!`; the suite's tripwire ("Removed option
+spellings: ...", test/suite/strong_strong.jl) walks every row through every
+route its owner has.
+"""
+const _RemovedOptionRow = NamedTuple{(:key, :value, :replacement, :stamp),
+                                     Tuple{Symbol,Union{Nothing,Symbol},String,String}}
+const _REMOVED_OPTION_SPELLINGS = Dict{Symbol,Vector{_RemovedOptionRow}}()
+
+"""
+    _register_removed_option_spelling!(owner, key, replacement; value = nothing,
+                                       stamp = _REMOVED_WITH_GREEN_CACHE_SWITCH)
+
+Add the row `(key, value, replacement, stamp)` of `owner` to
+`_REMOVED_OPTION_SPELLINGS`, beside the file that removed the spelling; a row
+registered twice is refused, and so is a stamp that is not a removal stamp.
+"""
+function _register_removed_option_spelling!(owner::Symbol, key::Symbol, replacement::AbstractString;
+                                            value::Union{Nothing,Symbol}=nothing,
+                                            stamp::AbstractString=_REMOVED_WITH_GREEN_CACHE_SWITCH)
+    stamp in (_REMOVED_IN_API_CLEANUP, _REMOVED_IN_HYGIENE_BATCH, _REMOVED_WITH_GREEN_CACHE_SWITCH) ||
+        throw(ArgumentError("_register_removed_option_spelling!: the stamp $(repr(stamp)) is not a removal stamp"))
+    rows = get!(() -> _RemovedOptionRow[], _REMOVED_OPTION_SPELLINGS, owner)
+    any(r -> r.key === key && r.value === value, rows) && throw(ArgumentError(
+        "_register_removed_option_spelling!: the row $(repr(owner)) => $(repr(key))" *
+        (value === nothing ? "" : " = $(repr(value))") * " is registered already"))
+    push!(rows, (key=key, value=value, replacement=String(replacement), stamp=String(stamp)))
+    return nothing
+end
+
+# The row of a removed option key (`value = nothing` rows), `nothing` for a key
+# that is not one.
+function _removed_option_key_row(owner::Symbol, key::Symbol)
+    rows = get(_REMOVED_OPTION_SPELLINGS, owner, nothing)
+    rows === nothing && return nothing
+    for r in rows
+        (r.key === key && r.value === nothing) && return r
+    end
+    return nothing
+end
+
+# The row of a removed VALUE of a kept key, `nothing` when `value` is not one.
+# A stored value arrives as text (the snapshot writes a `Symbol` as a string),
+# so a string is compared by its text too.
+function _removed_option_value_row(owner::Symbol, key::Symbol, value)
+    (value isa Symbol || value isa AbstractString) || return nothing
+    rows = get(_REMOVED_OPTION_SPELLINGS, owner, nothing)
+    rows === nothing && return nothing
+    text = String(value isa Symbol ? value : Symbol(value))
+    for r in rows
+        (r.key === key && r.value !== nothing && String(r.value) == text) && return r
+    end
+    return nothing
+end
+
+"""
+    _removed_option_message(owner, row; source, value, file=false) -> String
+
+The refusal of a removed option spelling (`_REMOVED_OPTION_SPELLINGS`): names
+the route (`source`), the key and the value given, the stamp of the batch that
+removed it, and the replacement; `file = true` adds the remedy for a machine
+file written before the removal.
+"""
+function _removed_option_message(owner::Symbol, row; source::AbstractString,
+                                 value=_NoStoredValue(), file::Bool=false)
+    shown = value isa _NoStoredValue ? "" : " = $(repr(value))"
+    what = row.value === nothing ? "a $(owner) option" : "a $(owner) value of `$(row.key)`"
+    tail = file ? ". A machine file written before the spelling's removal stores it: re-export the machine with the " *
+                  "current Octopus (rebuild it and write_machine), or edit the file as written here" : ""
+    return "$(source): `$(row.key)$(shown)` is $(what) $(row.stamp); it is refused by name on every route. " *
+           "Write $(row.replacement)" * tail
+end
+
+"""
+    _refuse_removed_option_spellings(owner, kwargs; source)
+
+Refuse by name the first removed option spelling (`_REMOVED_OPTION_SPELLINGS`)
+among the keywords `kwargs`: a removed KEY whatever its value (`nothing`
+included), or a removed VALUE of a kept key. A constructor runs it on its
+`kwargs...` and on each kept key's value before any other check; a wrapper
+that forwards keywords (Gaussian-PIC to PIC) runs it under its own name first.
+"""
+function _refuse_removed_option_spellings(owner::Symbol, kwargs; source::AbstractString)
+    for (key, value) in pairs(kwargs)
+        row = _removed_option_key_row(owner, key)
+        row === nothing && (row = _removed_option_value_row(owner, key, value))
+        row === nothing || throw(ArgumentError(_removed_option_message(owner, row; source=source, value=value)))
+    end
+    return nothing
+end
+
+"""
+    _refuse_unknown_keywords(kwargs; source, known)
+
+Refuse the keywords a constructor's `kwargs...` collected beyond its declared
+ones, by name, listing the declared keywords `known` (the removed spellings
+are refused before, by `_refuse_removed_option_spellings`).
+"""
+function _refuse_unknown_keywords(kwargs; source::AbstractString, known)
+    isempty(kwargs) && return nothing
+    throw(ArgumentError(
+        "$(source): unknown keyword$(length(kwargs) == 1 ? "" : "s") " *
+        join(("`$(k)`" for k in keys(kwargs)), ", ") * "; the keywords are: " * join(string.(known), ", ")))
+end
+
+"""
+    _refuse_removed_option_value(owner, key, value; source)
+
+Refuse by name a removed VALUE of a kept option (`green_cache = :slice_pair`);
+a value that is not a removed one passes through untouched, for the owner's
+own check.
+"""
+function _refuse_removed_option_value(owner::Symbol, key::Symbol, value; source::AbstractString)
+    row = _removed_option_value_row(owner, key, value)
+    row === nothing || throw(ArgumentError(_removed_option_message(owner, row; source=source, value=value)))
+    return nothing
+end
+
+# The rows of the spellings the `green_cache` switch removed (owner decision 19
+# of 2026-12-05, plan step 5, under decision 6's rule): the PIC cache's knobs
+# by key, its granularity words by value. Here, ahead of every owner, because
+# the owners register them from files on both sides of the strong-strong
+# solvers' include (the PIC and Gaussian-PIC solvers in
+# src/tasks/strongstrong/interface.jl, the two PIC consistency contracts in
+# src/contracts/Contracts.jl).
+const _GREEN_CACHE_REMOVED_SPELLINGS = (
+    (key=:slice_pair_green_min_ratio, value=nothing,
+     replacement="green_cache_min_ratio, the same ratio under its new name (it now applies to the Green cache of every interaction_grid)"),
+    (key=:slice_pair_green_growth, value=nothing,
+     replacement="green_cache_growth, the same growth under its new name (it now applies to the Green cache of every interaction_grid; 0 is exact reuse)"),
+    (key=:green_cache, value=:slice_pair,
+     replacement="green_cache = true (the cache is now keyed by the mesh the interaction_grid defines)"),
+    (key=:green_cache, value=:none,
+     replacement="green_cache = false"),
+)
 # No deprecated spelling remains: since the API cleanup (owner decision 6,
 # 2026-12-05) a replaced spelling is removed in the batch that replaces it and
 # refused by name with its replacement, so the deprecate-and-keep table

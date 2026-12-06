@@ -149,14 +149,14 @@ elseif SOLVER == "gaussian"
 elseif SOLVER == "gaussian_pic"
     GaussianPICPoissonSolver(; slicing = slicing, grid = (GRID, GRID),
                              deposit_method = :CIC, green_type = :integrated,
-                             green_cache = :slice_pair, longitudinal_kick = true,
+                             green_cache = true, longitudinal_kick = true,
                              batch_mode = BATCH_MODE)
 elseif SOLVER == "pic"
     PICPoissonSolver(; slicing = slicing, grid = (GRID, GRID),
                      deposit_method = :CIC, green_type = :integrated,
-                     green_cache = :slice_pair,
-                     slice_pair_green_min_ratio = 0.50,
-                     slice_pair_green_growth = 0.25,
+                     green_cache = true,
+                     green_cache_min_ratio = 0.50,
+                     green_cache_growth = 0.25,
                      longitudinal_kick = true, batch_mode = BATCH_MODE)
 else
     error("OCTOPUS_BENCH_SOLVER must be pic | gaussian_pic | spectral | gaussian; " *

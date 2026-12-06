@@ -31,7 +31,7 @@ const ONE_TURN_MAP = Linear6DSpec{Float64}(beta1=(0.55, 0.056, 12.0), beta2=(0.8
 function make_task(diagnostics)
     slicing = LongitudinalSlicing(method=:normal_quantile, nslices=3, center_position=:centroid)
     solver = PICPoissonSolver(; slicing, grid=(32, 32), deposit_method=:CIC, green_type=:integrated,
-                              green_cache=:slice_pair, longitudinal_kick=false)
+                              green_cache=true, longitudinal_kick=false)
     ip = StrongStrongCollision(:ip; poisson_solver=solver)
     StrongStrongTask((ONE_TURN_MAP, ip, ONE_TURN_MAP), (ONE_TURN_MAP, ip, ONE_TURN_MAP); diagnostics)
 end

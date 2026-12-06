@@ -1208,9 +1208,9 @@ end
                       slice_interpolation=:linear,
                       grid_extent=:extrema, grid_extent_sigma=6.0,
                       min_transverse_extent=(0.0, 0.0), grid_quantize=0.0,
-                      green_cache=:slice_pair,
-                      slice_pair_green_min_ratio=0.50,
-                      slice_pair_green_growth=0.25,
+                      green_cache=true,
+                      green_cache_min_ratio=0.50,
+                      green_cache_growth=0.25,
                       longitudinal_kick=true,
                       batch_mode=:wavefront,
                       cuda_async=true,
@@ -1379,15 +1379,30 @@ smeared onto the boundary cell.
 discretization jump, so what matters is collapsing meshes onto exactly equal
 values: at `q = 0.125` with `:sigma`, 225 distinct slice-pair meshes become 7.
 
-`green_cache` may be `:none` or `:slice_pair`. The slice-pair cache keeps two
-Green FFTs per slice-pair, one per beam-beam direction, and reuses each for the
-left/right source-boundary charge planes when the current source and field
-domains still fit inside the cached grids. `slice_pair_green_min_ratio`
-controls when a cached grid is considered too large for the current domain; a
-value of `0.50` means the current requested width and height must both be at
-least half of the cached width and height. `slice_pair_green_growth` is the
-fractional grid enlargement used when building or rebuilding a cached entry; a
-value of `0.25` builds a grid 1.25 times larger than the current request.
+`green_cache` is `true` (the default) or `false`. On, the Green FFTs persist
+across turns in the solver's workspace, one entry per mesh the
+`interaction_grid` defines: per slice pair and beam-beam direction under
+`:slice_pair` (reused for the left/right source-boundary charge planes) and
+per source slice and direction under `:source_slice`. (Under `:node` the node
+meshes and their Green FFTs are still rebuilt every collision; the cross-turn
+node cache is plan step 5's work in progress.) An entry is reused while the current source and
+field domains still fit inside its grids. `green_cache_min_ratio` controls
+when a cached grid is considered too large for the current domain; a value of
+`0.50` means the current requested width and height must both be at least half
+of the cached width and height. `green_cache_growth` is the fractional grid
+enlargement used when building or rebuilding an entry; a value of `0.25` builds
+a grid 1.25 times larger than the current request. The cache is therefore NOT
+pure memoization: a reused entry evaluates the Green function on a larger
+domain than the request (measured 1.96e-3 relative in coordinates at the
+default growth, against `green_cache = false`). `green_cache_growth = 0` is
+EXACT reuse: an entry is built on the request itself and reused only when a
+later request is the same mesh, so the result is the uncached one bit for bit
+(on the CPU; the CUDA deposits are not run-to-run reproducible), and
+`green_cache_min_ratio` is not read. Exact reuse pays off where meshes repeat
+exactly, as `grid_quantize > 0` makes them. The spellings `green_cache =
+:slice_pair` and `:none` and the knobs `slice_pair_green_min_ratio` and
+`slice_pair_green_growth` were removed with the switch (owner decision 19) and
+are refused by name.
 `batch_mode` may be `:sequential` or `:wavefront`, on either backend. Sequential
 mode runs one slice pair at a time in collision-time order. Wavefront mode
 groups ready, non-overlapping slice pairs with `collision_pair_batches` and
@@ -1472,7 +1487,7 @@ struct PICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     grid::Tuple{Int,Int}
     deposit_method::Symbol
     green_type::Symbol
-    green_cache::Symbol
+    green_cache::Bool
     field_derivative::Symbol
     slice_interpolation::Symbol
     interaction_grid::Symbol
@@ -1480,8 +1495,8 @@ struct PICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     grid_extent_sigma::T
     min_transverse_extent::Tuple{T,T}
     grid_quantize::T
-    slice_pair_green_min_ratio::T
-    slice_pair_green_growth::T
+    green_cache_min_ratio::T
+    green_cache_growth::T
     longitudinal_kick::Bool
     batch_mode::Symbol
     cuda_async::Bool
@@ -1504,7 +1519,7 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                              grid=(128, 128),
                              deposit_method::Symbol=:CIC,
                              green_type::Symbol=:integrated,
-                             green_cache::Symbol=:slice_pair,
+                             green_cache=true,
                              field_derivative::Symbol=:second,
                              slice_interpolation::Symbol=:linear,
                              interaction_grid::Symbol=:slice_pair,
@@ -1512,8 +1527,8 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                              grid_extent_sigma=6.0,
                              min_transverse_extent=(0.0, 0.0),
                              grid_quantize=0.0,
-                             slice_pair_green_min_ratio=0.50,
-                             slice_pair_green_growth=0.25,
+                             green_cache_min_ratio=0.50,
+                             green_cache_growth=0.25,
                              longitudinal_kick::Bool=true,
                              batch_mode::Symbol=:wavefront,
                              cuda_async::Bool=true,
@@ -1526,16 +1541,27 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                              slicing::LongitudinalSlicing=LongitudinalSlicing(),
                              slicing1=nothing,
                              slicing2=nothing,
-                             backend_configurations=()) where {T<:Real}
+                             backend_configurations=(),
+                             kwargs...) where {T<:Real}
+    # The removed spellings first, by name (owner decision 19; the one table
+    # `_REMOVED_OPTION_SPELLINGS`), then any other unknown keyword by name.
+    _refuse_removed_option_spellings(:PICPoissonSolver, kwargs; source="PICPoissonSolver")
+    _refuse_removed_option_value(:PICPoissonSolver, :green_cache, green_cache; source="PICPoissonSolver")
+    _refuse_unknown_keywords(kwargs; source="PICPoissonSolver", known=keys(_PIC_SOLVER_OPTION_SCHEMA))
+    # Checked, not typed: a `::Bool` keyword answers a wrong type with Julia's
+    # unnamed "non-boolean used in boolean context" (docs/experiences.md, "A
+    # typed keyword is not a named refusal").
+    green_cache isa Bool || throw(ArgumentError(
+        "green_cache must be true or false; got $(repr(green_cache))."))
     s1 = slicing1 === nothing ? slicing : slicing1
     s2 = slicing2 === nothing ? slicing : slicing2
-    min_ratio = T(slice_pair_green_min_ratio)
-    growth = T(slice_pair_green_growth)
+    min_ratio = T(green_cache_min_ratio)
+    growth = T(green_cache_growth)
     zero(T) < min_ratio <= one(T) || throw(ArgumentError(
-        "slice_pair_green_min_ratio must be in (0, 1]; got $(slice_pair_green_min_ratio)."
+        "green_cache_min_ratio must be in (0, 1]; got $(green_cache_min_ratio)."
     ))
-    growth >= zero(T) || throw(ArgumentError(
-        "slice_pair_green_growth must be non-negative; got $(slice_pair_green_growth)."
+    (isfinite(growth) && growth >= zero(T)) || throw(ArgumentError(
+        "green_cache_growth must be finite and non-negative; got $(green_cache_growth)."
     ))
     grid_value = (Int(grid[1]), Int(grid[2]))
     all(>=(5), grid_value) || throw(ArgumentError(
@@ -1544,8 +1570,6 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         "deposit_method must be one of $(join(repr.(_PIC_DEPOSIT_METHODS), " or ")); got $(repr(deposit_method))."))
     green_type in (:integrated, :standard, :lattice) || throw(ArgumentError(
         "green_type must be :integrated, :standard or :lattice; got $(repr(green_type))."))
-    green_cache in (:none, :slice_pair) || throw(ArgumentError(
-        "green_cache must be :none or :slice_pair; got $(repr(green_cache))."))
     field_derivative in (:second, :fourth) || throw(ArgumentError(
         "field_derivative must be :second or :fourth; got $(repr(field_derivative))."))
     slice_interpolation in (:linear, :quadratic) || throw(ArgumentError(
@@ -1694,12 +1718,14 @@ const _PIC_SOLVER_OPTION_SCHEMA = (
         "Particle-to-grid deposition and field-interpolation method; :CIC or :TSC."),
     green_type = SolverOptionMeta(Symbol, :integrated,
         "Open-boundary Green kernel; :integrated (cell-averaged log), :standard (node-sampled log), or :lattice (EXPERIMENTAL: exact inverse of the five-point discrete Laplacian; better for flat beams, worse for round, 1.74x runtime -- field-accuracy studies only, not production)."),
-    green_cache = SolverOptionMeta(Symbol, :slice_pair,
-        "Persistent Green FFT caching mode; :slice_pair or :none. NOT a pure execution \
-choice: a cached entry is built `slice_pair_green_growth` larger than the request and \
-reused, so the Green function is evaluated on a different domain than :none would use. \
-Measured 1.96e-3 relative coordinate difference at the default growth of 0.25, and \
-exactly 0.0 with growth = 0.";
+    green_cache = SolverOptionMeta(Bool, true,
+        "Persist the Green FFTs across turns, one entry per mesh the interaction_grid \
+defines (slice pair and direction, or source slice and direction); true or false. NOT a pure execution choice: an entry is built \
+`green_cache_growth` larger than the request and reused, so the Green function is \
+evaluated on a different domain than false would use. Measured 1.96e-3 relative \
+coordinate difference at the default growth of 0.25; growth = 0 is exact reuse (an \
+entry reused only for the same mesh), the uncached result bit for bit on the CPU. \
+Replaces :slice_pair (true) and :none (false), refused by name.";
         category=:accuracy_performance),
     field_derivative = SolverOptionMeta(Symbol, :second,
         "Finite-difference order used to take E = -grad(phi) on the mesh; :second (default, \
@@ -1748,11 +1774,14 @@ discretization jump, so collapsing them onto exactly equal values is what remove
 it. At q = 0.125 (~9% steps) with grid_extent = :sigma, 225 distinct slice-pair \
 meshes collapse to 7.";
         category=:accuracy_performance),
-    slice_pair_green_min_ratio = SolverOptionMeta(Real, 0.50,
-        "Minimum requested-to-cached domain ratio before rebuilding a slice-pair Green entry.";
-        category=:accuracy_performance, dependencies=(:green_cache,)),
-    slice_pair_green_growth = SolverOptionMeta(Real, 0.25,
-        "Fractional domain enlargement when building a slice-pair Green entry.";
+    green_cache_min_ratio = SolverOptionMeta(Real, 0.50,
+        "Minimum requested-to-cached domain ratio before rebuilding a Green cache entry, in \
+(0, 1]; read only while green_cache is on and green_cache_growth > 0 (growth 0 reuses \
+an entry only for the same mesh). Replaces slice_pair_green_min_ratio, refused by name.";
+        category=:accuracy_performance, dependencies=(:green_cache, :green_cache_growth)),
+    green_cache_growth = SolverOptionMeta(Real, 0.25,
+        "Fractional domain enlargement when building a Green cache entry, finite and >= 0; \
+0 is exact reuse. Replaces slice_pair_green_growth, refused by name.";
         category=:accuracy_performance, dependencies=(:green_cache,)),
     longitudinal_kick = SolverOptionMeta(Bool, true,
         "Apply the Hirata-map potential-difference longitudinal kick."; category=:physics),
@@ -1815,6 +1844,14 @@ Inactive under interaction_grid=:source_slice, whose union mesh cannot batch.";
 
 solver_option_schema(::Type{<:PICPoissonSolver}) = _PIC_SOLVER_OPTION_SCHEMA
 
+# The spellings the `green_cache` switch removed (owner decision 19 of
+# 2026-12-05, plan step 5, under decision 6's rule; the rows
+# `_GREEN_CACHE_REMOVED_SPELLINGS`, src/knowledge/Knowledge.jl), registered in
+# the one table of removed option spellings for both solvers that take them.
+for owner in (:PICPoissonSolver, :GaussianPICPoissonSolver), row in _GREEN_CACHE_REMOVED_SPELLINGS
+    _register_removed_option_spelling!(owner, row.key, row.replacement; value=row.value)
+end
+
 function _pic_option_active(name::Symbol, solver::PICPoissonSolver)
     # `grid_extent_sigma` declares `dependencies=(:grid_extent,)` and this
     # function did not implement it, so `configuration_report` called it
@@ -1835,8 +1872,10 @@ function _pic_option_active(name::Symbol, solver::PICPoissonSolver)
     # `:resolved` (2026-09-04). DERIVED from `_pic_batchable`, the one place
     # the mesh rule lives, so the report cannot disagree with the loop.
     name === :batch_mode && return _pic_batchable(solver)
-    name === :slice_pair_green_min_ratio && return solver.green_cache === :slice_pair
-    name === :slice_pair_green_growth && return solver.green_cache === :slice_pair
+    # The cache's knobs act while the cache is on; the ratio only where an entry
+    # may be reused for another mesh (growth 0 is exact reuse, `_pic_green_entry_usable`).
+    name === :green_cache_min_ratio && return solver.green_cache && solver.green_cache_growth > 0
+    name === :green_cache_growth && return solver.green_cache
     # The CUDA flags' chain is the route rule's, `_cuda_pic_route` (gaussian_pic.jl,
     # plan step 4): a flag acts when the route reaches the step it gates.
     name === :cuda_batch_fft && return _cuda_pic_route(solver).cuda_async

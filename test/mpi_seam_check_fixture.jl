@@ -373,7 +373,7 @@ end
 slices, the slice-pair Green cache so its reuse decisions run divided too."""
 _mpi_check_pic_solver(; kw...) = Octopus.PICPoissonSolver(
     kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-    green_cache=:slice_pair,
+    green_cache=true,
     slicing=Octopus.LongitudinalSlicing(nslices=3, method=:equal_area); kw...)
 
 """
@@ -413,7 +413,7 @@ _mpi_check_pic_variants() = (
     (:sigma, _mpi_check_pic_solver(grid_extent=:sigma, grid_extent_sigma=4.0), 1, nothing),
     (:quadratic, _mpi_check_pic_solver(slice_interpolation=:quadratic), 1, nothing),
     (:tsc, _mpi_check_pic_solver(deposit_method=:TSC), 1, nothing),
-    (:green_none, _mpi_check_pic_solver(green_cache=:none), 1, nothing),
+    (:green_none, _mpi_check_pic_solver(green_cache=false), 1, nothing),
     (:lumgrid, _mpi_check_pic_solver(luminosity_grid=(24, 24), luminosity_deposit_method=:TSC), 1, nothing),
     (:fourth, _mpi_check_pic_solver(field_derivative=:fourth), 1, nothing),
     (:quantize, _mpi_check_pic_solver(grid_quantize=0.125), 1, nothing),
@@ -450,7 +450,7 @@ never produce; it is covered by the in-process arms rather than here.
 """
 _mpi_check_gpic_solver(; kw...) = Octopus.GaussianPICPoissonSolver(
     kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
-    green_cache=:slice_pair,
+    green_cache=true,
     slicing=Octopus.LongitudinalSlicing(nslices=3, method=:equal_area); kw...)
 
 _mpi_check_gpic_variants() = (

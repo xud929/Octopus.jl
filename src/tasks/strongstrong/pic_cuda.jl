@@ -16,7 +16,7 @@
 # `false` switch nothing could flip and was deleted in the 2026-10-18 audit's
 # fix batch 3, F-15.)
 #
-# Measured, 60,000 particles/beam, grid 32x32, 4 slices, `green_cache=:none`,
+# Measured, 60,000 particles/beam, grid 32x32, 4 slices, `green_cache=:none` (today `green_cache = false`),
 # six repetitions of the same `collide!` in one process:
 #
 #   route                    luminosity bit-identical   coordinates bit-identical
@@ -636,8 +636,7 @@ if _HAS_CUDA
         # step 4 (docs/todo.md, the hygiene batch's leftovers row).
         _cuda_pic_wavefront_green_fft_enabled() = true
 
-        _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) =
-            Symbol(solver.green_cache) == :slice_pair
+        _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) = solver.green_cache
 
         # Two more constant switches lived here until the 2026-10-18 audit's fix
         # batch 3: `_cuda_pic_batched_luminosity_enabled() = false` kept a
@@ -795,9 +794,9 @@ if _HAS_CUDA
                 # differing only here reused a workspace built for the other
                 # (reproducibility drift, no correctness impact — coverage
                 # checks re-validate entries per use; 2026-08-05 audit, U1-3).
-                Symbol(solver.green_cache),
-                solver.slice_pair_green_min_ratio,
-                solver.slice_pair_green_growth,
+                solver.green_cache,
+                solver.green_cache_min_ratio,
+                solver.green_cache_growth,
                 # The fourth field the CPU key carries and this one did not
                 # (2026-08-05_b audit, U1-2). The U1-3 repair added the three
                 # above with the rationale "the CPU key carries them and this
@@ -2514,14 +2513,11 @@ if _HAS_CUDA
             end
             _cuda_pic_add_time!(timing, :green_lookup, t_lookup)
 
-            source_grid = _cuda_pic_expand_grid_by(prep.source_grid, T(1) + T(solver.slice_pair_green_growth))
-            field_grid = _cuda_pic_expand_grid_by(prep.field_grid, T(1) + T(solver.slice_pair_green_growth))
-            # Same host-side arithmetic as the CPU reference: the expansion changes
-            # the cell size and so destroys the integer-cell alignment :lattice is
-            # tabulated by. Both backends expanded identically, so the parity test
-            # agreed on the displaced field. See _pic_realign_expanded_grids.
-            source_grid, field_grid = _pic_realign_expanded_grids(
-                solver.green_type, source_grid, field_grid, solver.grid...)
+            # The CPU reference's own builder (`_pic_green_cache_grids`: grown and
+            # realigned, or the request itself at growth 0), so both backends
+            # build every entry on the same mesh pair by construction; until plan
+            # step 5 this file carried its own copy of the expansion.
+            source_grid, field_grid = _pic_green_cache_grids(solver, T, prep.source_grid, prep.field_grid)
             t_green = time_ns()
             green_fft = _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing)
             _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -2540,43 +2536,12 @@ if _HAS_CUDA
             ))
         end
 
-        function _cuda_pic_slice_pair_entry_usable(solver::PICPoissonSolver, entry, prep)
-            min_ratio = solver.slice_pair_green_min_ratio
-            _cuda_pic_grid_size_usable(entry.source_grid, prep.source_grid, min_ratio) || return false
-            _cuda_pic_grid_size_usable(entry.field_grid, prep.field_grid, min_ratio) || return false
-            _cuda_pic_grid_covers_bounds(solver, entry.source_grid, prep.source_bounds) || return false
-            _cuda_pic_grid_covers_bounds(solver, entry.field_grid, prep.field_bounds) || return false
-            return true
-        end
-
-        function _cuda_pic_grid_size_usable(cached_grid, requested_grid, min_ratio)
-            cached_grid.width >= requested_grid.width || return false
-            cached_grid.height >= requested_grid.height || return false
-            requested_grid.width >= min_ratio * cached_grid.width || return false
-            requested_grid.height >= min_ratio * cached_grid.height || return false
-            return true
-        end
-
-        function _cuda_pic_grid_covers_bounds(solver::PICPoissonSolver, grid, bounds)
-            nx, ny = solver.grid
-            T = promote_type(typeof(grid.x0), typeof(bounds.xmin))
-            hx = T(grid.width) / T(nx - 1)
-            hy = T(grid.height) / T(ny - 1)
-            margin = T(_PIC_TEMPLATE_MARGIN_CELLS)
-            xmin = T(grid.x0) + margin * hx
-            xmax = T(grid.x0) + T(grid.width) - margin * hx
-            ymin = T(grid.y0) + margin * hy
-            ymax = T(grid.y0) + T(grid.height) - margin * hy
-            return T(bounds.xmin) >= xmin && T(bounds.xmax) <= xmax &&
-                   T(bounds.ymin) >= ymin && T(bounds.ymax) <= ymax
-        end
-
-        function _cuda_pic_expand_grid_by(grid, factor)
-            T = promote_type(typeof(grid.x0), typeof(factor))
-            new_width = T(grid.width) * T(factor)
-            new_height = T(grid.height) * T(factor)
-            return _cuda_pic_expand_grid(grid, new_width, new_height)
-        end
+        # The CPU's one reuse rule (`_pic_green_entry_usable`, exact at growth 0),
+        # on the host; until plan step 5 this file carried its own copies of the
+        # size and coverage checks.
+        _cuda_pic_slice_pair_entry_usable(solver::PICPoissonSolver, entry, prep) =
+            _pic_green_entry_usable(solver, entry, prep.source_grid, prep.field_grid,
+                                    prep.source_bounds, prep.field_bounds)
 
         @inline function _cuda_pic_bounds_combine(a, b)
             return (min(a[1], b[1]), max(a[2], b[2]), min(a[3], b[3]), max(a[4], b[4]))
@@ -2622,18 +2587,6 @@ if _HAS_CUDA
             )
             luminosity = _cuda_pic_luminosity_bounds_value(x, px, y, py, luminosity_drift)
             return (force..., luminosity...)
-        end
-
-        function _cuda_pic_expand_grid(grid, new_width, new_height)
-            T = promote_type(typeof(grid.x0), typeof(new_width))
-            dw = T(new_width) - T(grid.width)
-            dh = T(new_height) - T(grid.height)
-            return (
-                x0=T(grid.x0) - T(0.5) * dw,
-                y0=T(grid.y0) - T(0.5) * dh,
-                width=T(new_width),
-                height=T(new_height),
-            )
         end
 
         function _cuda_pic_solve_drifted_field_with_green_fft(solver::PICPoissonSolver, source, drift_s,

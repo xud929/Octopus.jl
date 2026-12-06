@@ -55,11 +55,11 @@ strong-strong harness's and keep its meanings, see its header):
   solver
     OCTOPUS_SOLVER (pic), OCTOPUS_SPECTRAL_GRID (127,383),
     OCTOPUS_SPECTRAL_DOMAIN_FACTOR (8.0), OCTOPUS_SPECTRAL_FIELD_PRECISION
-    (double), OCTOPUS_GPIC_GRID (64,64), OCTOPUS_PIC_GREEN_CACHE (slice_pair),
-    OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO and
-    OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO (0.50),
-    OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH and
-    OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH (0.25),
+    (double), OCTOPUS_GPIC_GRID (64,64), OCTOPUS_PIC_GREEN_CACHE (true),
+    OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO and
+    OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO (0.50),
+    OCTOPUS_PIC_GREEN_CACHE_GROWTH and
+    OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH (0.25),
     OCTOPUS_PIC_LONGITUDINAL_KICK (1), OCTOPUS_PIC_BATCH_MODE (wavefront),
     OCTOPUS_CUDA_PIC_ASYNC (1), OCTOPUS_CUDA_PIC_BATCH_FFT (1),
     OCTOPUS_CUDA_PIC_WAVEFRONT_FFT (1), OCTOPUS_CUDA_PIC_INDEXED_WAVEFRONT (1),
@@ -187,8 +187,8 @@ input = (
         pic_deposit_method = :CIC,
         pic_luminosity_deposit_method = nothing,
         pic_green_type = :integrated,
-        pic_slice_pair_green_min_ratio = 0.50,
-        pic_slice_pair_green_growth = 0.25,
+        pic_green_cache_min_ratio = 0.50,
+        pic_green_cache_growth = 0.25,
         min_sigma = 1.0e-12,
         luminosity_scale = nothing,
     ),
@@ -275,13 +275,26 @@ slicing = LongitudinalSlicing(;
     center_position = input.slicing.center,
 )
 
-pic_green_cache = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "slice_pair")))
-pic_slice_pair_green_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
-                                                    get(ENV, "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
-                                                        string(input.solver.pic_slice_pair_green_min_ratio))))
-pic_slice_pair_green_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH",
-                                                 get(ENV, "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH",
-                                                     string(input.solver.pic_slice_pair_green_growth))))
+# OCTOPUS_PIC_GREEN_CACHE is true or false since plan step 5 (owner decision 19);
+# its removed words and the removed knob variables are refused by name, never
+# ignored.
+for old in ("OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO", "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
+            "OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH", "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH")
+    haskey(ENV, old) && error("$(old) was removed with the green_cache switch (owner decision 19); set " *
+                              replace(old, "SLICE_PAIR_GREEN" => "GREEN_CACHE") * " instead")
+end
+pic_green_cache = let word = lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "true"))
+    word in ("slice_pair", "none") && error("OCTOPUS_PIC_GREEN_CACHE=$(word) was removed with the green_cache " *
+        "switch (owner decision 19); set OCTOPUS_PIC_GREEN_CACHE=$(word == "none" ? "false" : "true")")
+    word in ("true", "false") || error("OCTOPUS_PIC_GREEN_CACHE must be true or false; got $(repr(word))")
+    word == "true"
+end
+pic_green_cache_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO",
+                                                    get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO",
+                                                        string(input.solver.pic_green_cache_min_ratio))))
+pic_green_cache_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_GROWTH",
+                                                 get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH",
+                                                     string(input.solver.pic_green_cache_growth))))
 pic_longitudinal_kick = env_bool("OCTOPUS_PIC_LONGITUDINAL_KICK", true)
 pic_batch_mode = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_BATCH_MODE", "wavefront")))
 cuda_pic_async = env_bool("OCTOPUS_CUDA_PIC_ASYNC", true)
@@ -439,8 +452,8 @@ else
         deposit_method = input.solver.pic_deposit_method,
         green_type = input.solver.pic_green_type,
         green_cache = pic_green_cache,
-        slice_pair_green_min_ratio = pic_slice_pair_green_min_ratio,
-        slice_pair_green_growth = pic_slice_pair_green_growth,
+        green_cache_min_ratio = pic_green_cache_min_ratio,
+        green_cache_growth = pic_green_cache_growth,
         longitudinal_kick = pic_longitudinal_kick,
         batch_mode = pic_batch_mode,
         cuda_async = cuda_pic_async,
@@ -696,8 +709,8 @@ println("cuda_pic_batch_fft = ", cuda_pic_batch_fft)
 println("cuda_pic_wavefront_fft = ", cuda_pic_wavefront_fft)
 println("cuda_pic_indexed_wavefront = ", cuda_pic_indexed_wavefront)
 println("pic_green_cache = ", pic_green_cache)
-println("pic_slice_pair_green_min_ratio = ", pic_slice_pair_green_min_ratio)
-println("pic_slice_pair_green_growth = ", pic_slice_pair_green_growth)
+println("pic_green_cache_min_ratio = ", pic_green_cache_min_ratio)
+println("pic_green_cache_growth = ", pic_green_cache_growth)
 println("pic_luminosity_every = ", pic_luminosity_every)
 println("pic_luminosity_grid = ",
         pic_luminosity_grid === nothing ? input.solver.pic_grid : pic_luminosity_grid)

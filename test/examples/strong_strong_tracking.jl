@@ -90,8 +90,8 @@ and crab harnesses resolve theirs -- NOT against the caller's cwd, and not into
 OCTOPUS_RESULT_DIR; before 2026-10-20 this harness alone resolved it against
 `test/` and numbered turns from 0, one quantity under three conventions,
 comprehensive audit 2026-10-18 F-206),
-OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO,
-OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH,
+OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO,
+OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH,
 OCTOPUS_CUDA_PIC_GATHER_SCATTER_THREADS, OCTOPUS_CUDA_PIC_DEPOSITION_THREADS,
 OCTOPUS_CUDA_PIC_KICK_THREADS, OCTOPUS_CUDA_PIC_FIELD_THREADS,
 OCTOPUS_CUDA_PIC_SPECTRAL_THREADS, OCTOPUS_CUDA_PIC_GREEN_THREADS and
@@ -164,13 +164,13 @@ default) follows the force `deposit_method`; `CIC` and `TSC` override it:
 The persistent slice-pair Green cache is the default for CPU and CUDA task
 execution. Disable it to run an uncached reference comparison:
 
-    OCTOPUS_PIC_GREEN_CACHE=slice_pair julia --project=. test/examples/strong_strong_tracking.jl
-    OCTOPUS_PIC_GREEN_CACHE=none julia --project=. test/examples/strong_strong_tracking.jl
+    OCTOPUS_PIC_GREEN_CACHE=true julia --project=. test/examples/strong_strong_tracking.jl
+    OCTOPUS_PIC_GREEN_CACHE=false julia --project=. test/examples/strong_strong_tracking.jl
 
 Tune the slice-pair Green cache. `GROWTH=0.20` builds cached
 grids 1.20 times larger than the current request:
 
-    OCTOPUS_PIC_GREEN_CACHE=slice_pair OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO=0.50 OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH=0.20 julia --project=. test/examples/strong_strong_tracking.jl
+    OCTOPUS_PIC_GREEN_CACHE=true OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO=0.50 OCTOPUS_PIC_GREEN_CACHE_GROWTH=0.20 julia --project=. test/examples/strong_strong_tracking.jl
 
 Disable CUDA PIC asynchronous field solves for comparison:
 
@@ -186,7 +186,7 @@ Disable CUDA PIC wavefront-level batched FFTs for comparison:
 
 Print statistics for the default slice-pair Green cache:
 
-    OCTOPUS_USE_GPU=1 OCTOPUS_PIC_BATCH_MODE=wavefront OCTOPUS_PIC_GREEN_CACHE=slice_pair OCTOPUS_PIC_CACHE_STATS=1 julia --project=. test/examples/strong_strong_tracking.jl
+    OCTOPUS_USE_GPU=1 OCTOPUS_PIC_BATCH_MODE=wavefront OCTOPUS_PIC_GREEN_CACHE=true OCTOPUS_PIC_CACHE_STATS=1 julia --project=. test/examples/strong_strong_tracking.jl
 
 Disable the indexed CUDA wavefront path for comparison. It is the DEFAULT
 (the solver's `cuda_indexed_wavefront` defaults to true, and so does this
@@ -459,8 +459,8 @@ input = (
         pic_deposit_method = :CIC,
         pic_luminosity_deposit_method = nothing,
         pic_green_type = :integrated,
-        pic_slice_pair_green_min_ratio = 0.50,
-        pic_slice_pair_green_growth = 0.25,
+        pic_green_cache_min_ratio = 0.50,
+        pic_green_cache_growth = 0.25,
         min_sigma = 1.0e-12,
         luminosity_scale = nothing,
     ),
@@ -618,13 +618,26 @@ slicing = LongitudinalSlicing(;
     center_position = input.slicing.center,
 )
 
-pic_green_cache = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "slice_pair")))
-pic_slice_pair_green_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
-                                                    get(ENV, "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
-                                                        string(input.solver.pic_slice_pair_green_min_ratio))))
-pic_slice_pair_green_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH",
-                                                 get(ENV, "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH",
-                                                     string(input.solver.pic_slice_pair_green_growth))))
+# OCTOPUS_PIC_GREEN_CACHE is true or false since plan step 5 (owner decision 19);
+# its removed words and the removed knob variables are refused by name, never
+# ignored.
+for old in ("OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO", "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_MIN_RATIO",
+            "OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH", "OCTOPUS_CUDA_PIC_SLICE_PAIR_GREEN_GROWTH")
+    haskey(ENV, old) && error("$(old) was removed with the green_cache switch (owner decision 19); set " *
+                              replace(old, "SLICE_PAIR_GREEN" => "GREEN_CACHE") * " instead")
+end
+pic_green_cache = let word = lowercase(get(ENV, "OCTOPUS_PIC_GREEN_CACHE", "true"))
+    word in ("slice_pair", "none") && error("OCTOPUS_PIC_GREEN_CACHE=$(word) was removed with the green_cache " *
+        "switch (owner decision 19); set OCTOPUS_PIC_GREEN_CACHE=$(word == "none" ? "false" : "true")")
+    word in ("true", "false") || error("OCTOPUS_PIC_GREEN_CACHE must be true or false; got $(repr(word))")
+    word == "true"
+end
+pic_green_cache_min_ratio = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO",
+                                                    get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_MIN_RATIO",
+                                                        string(input.solver.pic_green_cache_min_ratio))))
+pic_green_cache_growth = parse(Float64, get(ENV, "OCTOPUS_PIC_GREEN_CACHE_GROWTH",
+                                                 get(ENV, "OCTOPUS_CUDA_PIC_GREEN_CACHE_GROWTH",
+                                                     string(input.solver.pic_green_cache_growth))))
 pic_longitudinal_kick = env_bool("OCTOPUS_PIC_LONGITUDINAL_KICK", true)
 pic_batch_mode = Symbol(lowercase(get(ENV, "OCTOPUS_PIC_BATCH_MODE", "wavefront")))
 cuda_pic_async = env_bool("OCTOPUS_CUDA_PIC_ASYNC", true)
@@ -811,8 +824,8 @@ elseif solver_name == "gaussian_pic"
         deposit_method = input.solver.pic_deposit_method,
         green_type = input.solver.pic_green_type,
         green_cache = pic_green_cache,
-        slice_pair_green_min_ratio = pic_slice_pair_green_min_ratio,
-        slice_pair_green_growth = pic_slice_pair_green_growth,
+        green_cache_min_ratio = pic_green_cache_min_ratio,
+        green_cache_growth = pic_green_cache_growth,
         longitudinal_kick = pic_longitudinal_kick,
         batch_mode = pic_batch_mode,
         cuda_async = cuda_pic_async,
@@ -832,8 +845,8 @@ else
         deposit_method = input.solver.pic_deposit_method,
         green_type = input.solver.pic_green_type,
         green_cache = pic_green_cache,
-        slice_pair_green_min_ratio = pic_slice_pair_green_min_ratio,
-        slice_pair_green_growth = pic_slice_pair_green_growth,
+        green_cache_min_ratio = pic_green_cache_min_ratio,
+        green_cache_growth = pic_green_cache_growth,
         longitudinal_kick = pic_longitudinal_kick,
         batch_mode = pic_batch_mode,
         cuda_async = cuda_pic_async,
@@ -1150,8 +1163,8 @@ if solver isa Union{PICPoissonSolver,GaussianPICPoissonSolver}
     println("cuda_pic_wavefront_fft = ", cuda_pic_wavefront_fft)
     println("cuda_pic_indexed_wavefront = ", cuda_pic_indexed_wavefront)
     println("pic_green_cache = ", pic_green_cache)
-    println("pic_slice_pair_green_min_ratio = ", pic_slice_pair_green_min_ratio)
-    println("pic_slice_pair_green_growth = ", pic_slice_pair_green_growth)
+    println("pic_green_cache_min_ratio = ", pic_green_cache_min_ratio)
+    println("pic_green_cache_growth = ", pic_green_cache_growth)
     println("pic_luminosity_every = ", pic_luminosity_every)
     # The grid the solver ACTUALLY uses. With OCTOPUS_SOLVER=gaussian_pic this
     # printed `input.solver.pic_grid` while the hybrid ran on `gpic_grid`

@@ -69,7 +69,7 @@ soft_solver = GaussianPoissonSolver(
     virtual_drift=:hirata, batch_mode=:wavefront)
 pic_solver = PICPoissonSolver(
     slicing=slicing, grid=(GRID, GRID), deposit_method=:CIC,
-    green_type=:integrated, green_cache=:slice_pair,
+    green_type=:integrated, green_cache=true,
     batch_mode=:wavefront, longitudinal_kick=true,
     cuda_async=true, cuda_batch_fft=true, cuda_wavefront_fft=true,
     cuda_indexed_wavefront=true)

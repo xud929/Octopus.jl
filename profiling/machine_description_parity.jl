@@ -315,8 +315,8 @@ function ss_elements()
     p_tccb2ip, p_ip2tcca = transport(SS_PRO.crab, SS_PRO.ip), transport(SS_PRO.ip, SS_PRO.crab)
     slicing = LongitudinalSlicing(; method = :normal_quantile, nslices = SS.zslice, center_position = :centroid)
     solver = PICPoissonSolver(; slicing = slicing, grid = SS.pic_grid, deposit_method = :CIC,
-                              green_type = :integrated, green_cache = :slice_pair,
-                              slice_pair_green_min_ratio = 0.50, slice_pair_green_growth = 0.25,
+                              green_type = :integrated, green_cache = true,
+                              green_cache_min_ratio = 0.50, green_cache_growth = 0.25,
                               longitudinal_kick = true)
     lb = LorentzBoostSpec(SS.half_crossing_angle)
     rlb = RevLorentzBoostSpec(SS.half_crossing_angle)

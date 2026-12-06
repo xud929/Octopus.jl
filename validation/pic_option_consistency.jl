@@ -143,7 +143,7 @@ beam_p = Beam(config.npart_p, policy, Float64; beta=pro.beta, alpha=pro.alpha,
 slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=config.nslices,
                               center_position=:centroid)
 solver = PICPoissonSolver(; slicing=slicing, grid=(config.grid, config.grid),
-    deposit_method=config.deposit, green_type=:integrated, green_cache=:slice_pair,
+    deposit_method=config.deposit, green_type=:integrated, green_cache=true,
     longitudinal_kick=true, slice_interpolation=config.sinterp,
     interaction_grid=config.igrid, grid_extent=config.extent,
     grid_quantize=config.quantize,

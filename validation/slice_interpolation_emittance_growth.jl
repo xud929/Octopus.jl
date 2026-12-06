@@ -165,7 +165,7 @@ slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=config.nslices,
                               center_position=:centroid)
 solver = PICPoissonSolver(; slicing=slicing, grid=(config.grid, config.grid),
                           deposit_method=config.deposit, green_type=:integrated,
-                          green_cache=:slice_pair, longitudinal_kick=true,
+                          green_cache=true, longitudinal_kick=true,
                           slice_interpolation=config.scheme,
                           interaction_grid=config.gridmode)
 

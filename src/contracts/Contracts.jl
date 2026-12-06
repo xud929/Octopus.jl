@@ -128,16 +128,19 @@ end
     StrongStrongPICBackendConsistencyContract(; n_particles=1024, turns=2,
         grid=(32, 32), nslices=3, deposit_method=:CIC,
         luminosity_deposit_method=nothing,
-        green_type=:integrated, green_cache=:slice_pair,
-        slice_pair_green_min_ratio=0.50, slice_pair_green_growth=0.25,
+        green_type=:integrated, green_cache=true,
+        green_cache_min_ratio=0.50, green_cache_growth=0.25,
         batch_mode=:wavefront, seed=123456789, atol=1e-10, rtol=1e-10,
         luminosity_rtol=1e-10)
 
 Validate CPU/CUDA consistency for a live-beam strong-strong PIC collision.
 The contract constructs identical electron/proton beams, executes matching
 `StrongStrongTask`s, compares both final six-dimensional beam states and
-luminosity, and—when `green_cache=:slice_pair`—requires identical cache
-hit/miss/rebuild histories with at least one reuse.
+luminosity, and—when `green_cache=true`—requires identical cache
+hit/miss/rebuild histories with at least one reuse. The removed spellings
+`green_cache = :slice_pair`/`:none`, `slice_pair_green_min_ratio` and
+`slice_pair_green_growth` (owner decision 19) are refused by name, as the
+solver refuses them; any other unknown keyword is refused naming the fields.
 Set `deposit_method=:CIC` or `:TSC` to validate either force deposition path.
 `luminosity_deposit_method=nothing` inherits that method; explicit `:CIC` or
 `:TSC` validates an independent luminosity-deposition choice. `green_type`
@@ -171,28 +174,65 @@ algorithmic divergence (F-50).
 
 If CUDA is unavailable, validation returns `status=:skipped`.
 """
-Base.@kwdef struct StrongStrongPICBackendConsistencyContract <: AbstractBackendConsistencyContract
-    n_particles::Int = 1024
-    turns::Int = 2
-    grid::Tuple{Int,Int} = (32, 32)
-    nslices::Int = 3
-    deposit_method::Symbol = :CIC
-    luminosity_deposit_method::Union{Nothing,Symbol} = nothing
-    green_type::Symbol = :integrated
-    green_cache::Symbol = :slice_pair
-    slice_pair_green_min_ratio::Float64 = 0.50
-    slice_pair_green_growth::Float64 = 0.25
-    batch_mode::Symbol = :wavefront
-    seed::UInt64 = UInt64(123456789)
-    atol::Float64 = 1e-10
-    rtol::Float64 = 1e-10
-    luminosity_rtol::Float64 = 1e-10
+struct StrongStrongPICBackendConsistencyContract <: AbstractBackendConsistencyContract
+    n_particles::Int
+    turns::Int
+    grid::Tuple{Int,Int}
+    nslices::Int
+    deposit_method::Symbol
+    luminosity_deposit_method::Union{Nothing,Symbol}
+    green_type::Symbol
+    green_cache::Bool
+    green_cache_min_ratio::Float64
+    green_cache_growth::Float64
+    batch_mode::Symbol
+    seed::UInt64
+    atol::Float64
+    rtol::Float64
+    luminosity_rtol::Float64
 end
+
+# The keyword defaults, one per field in field order (`_contract_from_keywords`
+# checks the correspondence); a `Base.@kwdef` until plan step 5, which needed
+# the keyword door to refuse the removed spellings by name.
+const _PIC_BACKEND_CONTRACT_DEFAULTS = (
+    n_particles=1024, turns=2, grid=(32, 32), nslices=3, deposit_method=:CIC,
+    luminosity_deposit_method=nothing, green_type=:integrated, green_cache=true,
+    green_cache_min_ratio=0.50, green_cache_growth=0.25, batch_mode=:wavefront,
+    seed=UInt64(123456789), atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10)
+
+"""
+    _contract_from_keywords(C, defaults, kwargs) -> C
+
+The keyword constructor of a contract whose keyword defaults are the
+NamedTuple `defaults` (one entry per field of `C`, in field order, checked):
+the removed option spellings of `C` (`_REMOVED_OPTION_SPELLINGS`) refused by
+name with their replacement, any other unknown keyword refused naming the
+fields, a `Bool` field given a non-`Bool` refused by name (a typed field
+converts `1` to `true` silently), then `C` built from the defaults merged with
+the keywords.
+"""
+function _contract_from_keywords(::Type{C}, defaults::NamedTuple, kwargs) where {C}
+    owner = nameof(C)
+    keys(defaults) == fieldnames(C) || throw(ArgumentError(
+        "_contract_from_keywords: the defaults of $(owner) name $(keys(defaults)), not its fields $(fieldnames(C))"))
+    _refuse_removed_option_spellings(owner, kwargs; source=String(owner))
+    _refuse_unknown_keywords(Base.structdiff(values(kwargs), defaults); source=String(owner), known=fieldnames(C))
+    given = merge(defaults, values(kwargs))
+    for f in fieldnames(C)
+        (fieldtype(C, f) === Bool && !(given[f] isa Bool)) && throw(ArgumentError(
+            "$(owner): $(f) must be true or false; got $(repr(given[f]))."))
+    end
+    return C((given[f] for f in fieldnames(C))...)
+end
+
+StrongStrongPICBackendConsistencyContract(; kwargs...) =
+    _contract_from_keywords(StrongStrongPICBackendConsistencyContract, _PIC_BACKEND_CONTRACT_DEFAULTS, kwargs)
 
 """
     StrongStrongPICMultiProcessConsistencyContract(; n_particles=1024, turns=2,
         grid=(32, 32), nslices=3, deposit_method=:CIC, green_type=:integrated,
-        green_cache=:slice_pair,
+        green_cache=true,
         ranks=(1, 2), threads_per_rank=1, shard=:chunk_aligned, mpiexec=nothing,
         timeout=1800, atol=1e-18, rtol=1e-11, luminosity_rtol=1e-12, cuda=true,
         seed=123456789)
@@ -257,24 +297,47 @@ the child's command line and to the CUDA leg's
 contract (`_mpi_pic_contract_forwarded` refuses one that is not, by name).
 `green_type` joined both contracts that way in the 2026-10-20 fix batch.
 """
-Base.@kwdef struct StrongStrongPICMultiProcessConsistencyContract <: AbstractBackendConsistencyContract
-    n_particles::Int = 1024
-    turns::Int = 2
-    grid::Tuple{Int,Int} = (32, 32)
-    nslices::Int = 3
-    deposit_method::Symbol = :CIC
-    green_type::Symbol = :integrated
-    green_cache::Symbol = :slice_pair
-    ranks::Tuple{Vararg{Int}} = (1, 2)
-    threads_per_rank::Int = 1
-    shard::Symbol = :chunk_aligned
-    mpiexec::Union{Nothing,Cmd,String} = nothing
-    timeout::Float64 = 1800.0
-    atol::Float64 = 1e-18
-    rtol::Float64 = 1e-11
-    luminosity_rtol::Float64 = 1e-12
-    cuda::Bool = true
-    seed::UInt64 = UInt64(123456789)
+struct StrongStrongPICMultiProcessConsistencyContract <: AbstractBackendConsistencyContract
+    n_particles::Int
+    turns::Int
+    grid::Tuple{Int,Int}
+    nslices::Int
+    deposit_method::Symbol
+    green_type::Symbol
+    green_cache::Bool
+    ranks::Tuple{Vararg{Int}}
+    threads_per_rank::Int
+    shard::Symbol
+    mpiexec::Union{Nothing,Cmd,String}
+    timeout::Float64
+    atol::Float64
+    rtol::Float64
+    luminosity_rtol::Float64
+    cuda::Bool
+    seed::UInt64
+end
+
+# The keyword defaults, one per field in field order (`_contract_from_keywords`).
+const _PIC_MULTI_PROCESS_CONTRACT_DEFAULTS = (
+    n_particles=1024, turns=2, grid=(32, 32), nslices=3, deposit_method=:CIC,
+    green_type=:integrated, green_cache=true, ranks=(1, 2), threads_per_rank=1,
+    shard=:chunk_aligned, mpiexec=nothing, timeout=1800.0, atol=1e-18, rtol=1e-11,
+    luminosity_rtol=1e-12, cuda=true, seed=UInt64(123456789))
+
+StrongStrongPICMultiProcessConsistencyContract(; kwargs...) =
+    _contract_from_keywords(StrongStrongPICMultiProcessConsistencyContract,
+                            _PIC_MULTI_PROCESS_CONTRACT_DEFAULTS, kwargs)
+
+# The spellings the `green_cache` switch removed (owner decision 19), refused by
+# name by both PIC consistency contracts, as by the solvers
+# (`_GREEN_CACHE_REMOVED_SPELLINGS`, src/knowledge/Knowledge.jl):
+# the backend contract takes the cache's two knobs, the multi-process contract
+# only the switch.
+for row in _GREEN_CACHE_REMOVED_SPELLINGS
+    _register_removed_option_spelling!(:StrongStrongPICBackendConsistencyContract, row.key,
+                                       row.replacement; value=row.value)
+    row.key === :green_cache && _register_removed_option_spelling!(
+        :StrongStrongPICMultiProcessConsistencyContract, row.key, row.replacement; value=row.value)
 end
 
 """
@@ -899,7 +962,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     # described a mitigation the code did not have.
     base_beam1, base_beam2 = _strong_strong_contract_base_beams(
         StrongStrongPICBackendConsistencyContract(n_particles=contract.n_particles,
-            turns=2, grid=(16, 16), nslices=3, green_cache=:none))
+            turns=2, grid=(16, 16), nslices=3, green_cache=false))
     try
         validate_configuration_metadata()
     catch err
@@ -1419,7 +1482,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     invalid_beam2 = _strong_strong_contract_beam(base_beam2, CUDABackend)
     invalid_before1 = map(Array, coordinate_arrays(invalid_beam1.rep))
     invalid_before2 = map(Array, coordinate_arrays(invalid_beam2.rep))
-    invalid_solver = PICPoissonSolver(grid=(16, 16), green_cache=:none,
+    invalid_solver = PICPoissonSolver(grid=(16, 16), green_cache=false,
         slicing=LongitudinalSlicing(method=:normal_quantile, nslices=3,
                                     center_position=:centroid))
     invalid_ip = StrongStrongCollision(:invalid; poisson_solver=invalid_solver)
@@ -1462,7 +1525,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     # family => the sorted distinct thread counts the launch consumer read, and
     # every receipt of the run (the algorithm receipts are read off the first run)
     pic_family_threads = function (configurations, b1, b2)
-        solver = PICPoissonSolver(grid=(16, 16), slicing=slicing, green_cache=:none,
+        solver = PICPoissonSolver(grid=(16, 16), slicing=slicing, green_cache=false,
                                   cuda_indexed_wavefront=false, backend_configurations=configurations)
         ip = StrongStrongCollision(:ip; poisson_solver=solver)
         audit = ExecutionAudit()
@@ -1519,7 +1582,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     sequential_beam1 = _strong_strong_contract_beam(base_beam1, CUDABackend)
     sequential_beam2 = _strong_strong_contract_beam(base_beam2, CUDABackend)
     sequential_solver = PICPoissonSolver(grid=(16, 16), slicing=slicing,
-        green_cache=:none, batch_mode=:sequential, cuda_async=false,
+        green_cache=false, batch_mode=:sequential, cuda_async=false,
         cuda_batch_fft=false, cuda_wavefront_fft=false,
         cuda_indexed_wavefront=false, backend_configurations=(pic_launch,))
     sequential_ip = StrongStrongCollision(:sequential; poisson_solver=sequential_solver)
@@ -1728,7 +1791,7 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
     (contract.luminosity_deposit_method === nothing ||
      contract.luminosity_deposit_method in _PIC_DEPOSIT_METHODS) || return ContractResult(false,
         "luminosity_deposit_method must be nothing or one of $(_PIC_DEPOSIT_METHODS); got $(contract.luminosity_deposit_method).")
-    if contract.green_cache == :slice_pair && contract.turns < 2
+    if contract.green_cache && contract.turns < 2
         return ContractResult(false,
             "slice-pair cache consistency requires at least two turns to exercise reuse.")
     end
@@ -1839,7 +1902,7 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
             cpu_history = _strong_strong_contract_cpu_cache_history(cpu_task)
             gpu_history = _strong_strong_contract_cuda_cache_history(gpu_task)
             # `:not_applicable`, not `true`, when there is nothing to compare
-            # (2026-08-05_b audit, U4-9). With `green_cache = :none` neither
+            # (2026-08-05_b audit, U4-9). With `green_cache = false` neither
             # side has a cache, so `cpu_history == gpu_history` reduces to
             # `(0,0,0) == (0,0,0)` and `cache_reuse_ok` short-circuits on the
             # mode -- and the contract then published
@@ -1847,7 +1910,7 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
             # the misreport AGENTS.md forbids. Same for the pair-luminosity
             # trace under `batch_mode = :sequential`, where 0 records compared
             # were reported as a passing 0.0 relative error.
-            cache_compared = contract.green_cache === :slice_pair
+            cache_compared = contract.green_cache
             cache_history_ok = cache_compared ? cpu_history == gpu_history : :not_applicable
             cache_reuse_ok = cache_compared ? cpu_history[1] > 0 : :not_applicable
 
@@ -1864,8 +1927,8 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                     something(contract.luminosity_deposit_method, contract.deposit_method),
                 :green_type => contract.green_type,
                 :green_cache => contract.green_cache,
-                :slice_pair_green_min_ratio => contract.slice_pair_green_min_ratio,
-                :slice_pair_green_growth => contract.slice_pair_green_growth,
+                :green_cache_min_ratio => contract.green_cache_min_ratio,
+                :green_cache_growth => contract.green_cache_growth,
                 :batch_mode => contract.batch_mode,
                 :max_abs_error => max_abs,
                 :max_allowed_ratio => max_ratio,
@@ -2142,8 +2205,8 @@ function _strong_strong_contract_solver(contract::StrongStrongPICBackendConsiste
         luminosity_deposit_method=contract.luminosity_deposit_method,
         green_type=contract.green_type,
         green_cache=contract.green_cache,
-        slice_pair_green_min_ratio=contract.slice_pair_green_min_ratio,
-        slice_pair_green_growth=contract.slice_pair_green_growth,
+        green_cache_min_ratio=contract.green_cache_min_ratio,
+        green_cache_growth=contract.green_cache_growth,
         batch_mode=contract.batch_mode,
         longitudinal_kick=true,
         luminosity_schedule=nothing,
@@ -2989,7 +3052,7 @@ function validate(contract::HighEnergyWeakStrongLimitContract; kwargs...)
             gaussian_when_luminosity=1, batch_mode=:wavefront)
         pic = PICPoissonSolver(
             slicing=slicing, grid=(contract.pic_grid, contract.pic_grid),
-            deposit_method=:CIC, green_type=:integrated, green_cache=:slice_pair,
+            deposit_method=:CIC, green_type=:integrated, green_cache=true,
             longitudinal_kick=true, batch_mode=:wavefront)
 
         reference_electron = _wsl_clone_cpu_beam(electron)
@@ -3157,7 +3220,7 @@ function _coherent_mode_lambdas(contract::CoherentModePhysicsContract, kind::Sym
     elseif kind === :pic
         PICPoissonSolver(; slicing=slicing, grid=contract.grid,
             deposit_method=:CIC, green_type=:integrated,
-            green_cache=:slice_pair, longitudinal_kick=false)
+            green_cache=true, longitudinal_kick=false)
     elseif kind === :gaussian_pic
         GaussianPICPoissonSolver(; slicing=slicing, grid=contract.grid,
             longitudinal_kick=false)
@@ -4999,19 +5062,19 @@ end
 """
 Base keywords per solver, chosen so conditional options sit in a configuration
 where they can act: `grid_extent_sigma` needs `grid_extent = :sigma`, the
-slice-pair Green ratios need `green_cache = :slice_pair`, and every slicing
+Green cache's ratio needs `green_cache = true` (the default), and every slicing
 option needs more than one slice.
 """
 _default_solver_option_probes() = Dict{Symbol,Any}(
     :GaussianPoissonSolver => (
         slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile),),
     :PICPoissonSolver => (
-        grid=(24, 24), green_cache=:slice_pair, grid_extent=:sigma,
+        grid=(24, 24), green_cache=true, grid_extent=:sigma,
         slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile)),
     # No `grid_extent = :sigma` here: the hybrid rejects it outright, since it
     # sizes its own box. The PIC probe keeps it so `grid_extent_sigma` can act.
     :GaussianPICPoissonSolver => (
-        grid=(24, 24), green_cache=:slice_pair, deposit_method=:TSC,
+        grid=(24, 24), green_cache=true, deposit_method=:TSC,
         slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile)),
     :SpectralPoissonSolver => (
         grid=(24, 24),
@@ -5033,7 +5096,7 @@ _pic_family_alternatives() = Dict{Symbol,Any}(
     :grid => (32, 32),
     :deposit_method => :TSC,
     :green_type => :standard,
-    :green_cache => :none,
+    :green_cache => false,
     :field_derivative => :fourth,
     :slice_interpolation => :quadratic,
     # A NamedTuple alternative carries a companion setting: `:source_slice` sizes
@@ -5046,8 +5109,8 @@ _pic_family_alternatives() = Dict{Symbol,Any}(
     :grid_extent_sigma => 4.0,
     :min_transverse_extent => (2.0e-3, 2.0e-3),
     :grid_quantize => 0.125,
-    :slice_pair_green_min_ratio => 0.9,
-    :slice_pair_green_growth => 0.6,
+    :green_cache_min_ratio => 0.9,
+    :green_cache_growth => 0.6,
     :longitudinal_kick => false,
     :batch_mode => :sequential,
     :cuda_async => false,
@@ -5144,9 +5207,9 @@ const DEFAULT_INACTIVE_SOLVER_OPTIONS = Dict{Tuple{Symbol,Symbol},String}(
     # the cache hit/miss/rebuild history rather than on one collision's output,
     # and StrongStrongPICBackendConsistencyContract already compares that history
     # between CPU and CUDA and requires at least one reuse.
-    (:PICPoissonSolver, :slice_pair_green_min_ratio) =>
+    (:PICPoissonSolver, :green_cache_min_ratio) =>
         "steers Green-cache rebuild decisions; observable in the cache history, which StrongStrongPICBackendConsistencyContract compares",
-    (:GaussianPICPoissonSolver, :slice_pair_green_min_ratio) =>
+    (:GaussianPICPoissonSolver, :green_cache_min_ratio) =>
         "steers Green-cache rebuild decisions; observable in the cache history, which StrongStrongPICBackendConsistencyContract compares",
 )
 
@@ -5279,7 +5342,7 @@ Two, not one, and through the `TrackingContext` method rather than the bare
 of option. `luminosity_schedule` is evaluated against a context, and the
 context-free path passes `nothing`, which means "every turn"; and the slice-pair
 Green cache has nothing to reuse until a second collision, so
-`slice_pair_green_min_ratio` and `slice_pair_green_growth` never bind. Both
+`green_cache_min_ratio` and `green_cache_growth` never bind. Both
 looked like ignored options until the probe was fixed rather than the code.
 """
 function _solver_contract_observable(solver, base1, base2, backend)

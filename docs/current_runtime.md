@@ -727,12 +727,15 @@ arrays across all directed slice interactions. It computes virtual-drifted
 source bounds in the source scan and deposits drifted source coordinates
 directly, avoiding separate source left/right coordinate arrays. It also reuses the
 Green-function FFT between the left and right source-boundary solves within
-one directed slice interaction. `PICPoissonSolver(green_cache=:slice_pair)`
-enables a slice-pair cache keyed by slice-pair and direction. It stores two
-Green FFTs per slice-pair, one for each beam-beam direction, and reuses each
-Green for the left and right source-boundary charge solves when the current
-source and field domains still fit inside the cached grids. The default is
-`green_cache=:slice_pair`; use `green_cache=:none` for an uncached reference.
+one directed slice interaction. `PICPoissonSolver(green_cache=true)`, the
+default, persists the Green FFTs across turns, one entry per mesh the
+`interaction_grid` defines: per slice pair and direction under `:slice_pair`
+(two Green FFTs per slice pair, each reused for the left and right
+source-boundary charge solves) and per source slice and direction under
+`:source_slice`, each reused while the current source and field domains still
+fit inside the cached grids. Use `green_cache=false` for an uncached
+reference. (The spellings `green_cache=:slice_pair` and `:none` were removed
+with the switch, owner decision 19 of 2026-12-05, and are refused by name.)
 Set `StrongStrongDiagnostics(cache_stats=true)` to print cache hits, misses,
 and hit rate for PIC runs.
 
@@ -788,17 +791,21 @@ sizes.
 Its runtime-cache identity includes the CUDA device, so reusing a task after an
 explicit device change allocates device-local state instead of retaining arrays
 and streams from the previous device.
-`green_cache=:slice_pair` is the only persistent PIC Green FFT cache mode. Its
-reuse defaults are `slice_pair_green_min_ratio=0.50` and
-`slice_pair_green_growth=0.25`, matching the July 2026 long-run timing tests
-that kept rebuilds low. Define them directly in the solver, for example
-`PICPoissonSolver(green_cache=:slice_pair, slice_pair_green_min_ratio=0.50,
-slice_pair_green_growth=0.20)`. The strong-strong test harness
+The persistent PIC Green FFT cache's reuse defaults are
+`green_cache_min_ratio=0.50` and `green_cache_growth=0.25`, matching the July
+2026 long-run timing tests that kept rebuilds low (the knobs were
+`slice_pair_green_min_ratio` and `slice_pair_green_growth` until plan step 5;
+the old names are refused by name). `green_cache_growth=0` is exact reuse: an
+entry is reused only for the same mesh, so the result is the uncached one bit
+for bit on the CPU, and the ratio is not read. Define them directly in the solver, for example
+`PICPoissonSolver(green_cache=true, green_cache_min_ratio=0.50,
+green_cache_growth=0.20)`. The strong-strong test harness
 (`test/examples/strong_strong_tracking.jl`) also maps
-`OCTOPUS_PIC_SLICE_PAIR_GREEN_MIN_RATIO` and
-`OCTOPUS_PIC_SLICE_PAIR_GREEN_GROWTH` into these constructor keywords for
-command-line convenience. Use
-`green_cache=:slice_pair` for the default persistent task cache. Solver option
+`OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO` and
+`OCTOPUS_PIC_GREEN_CACHE_GROWTH` into these constructor keywords for
+command-line convenience (the old `OCTOPUS_PIC_SLICE_PAIR_GREEN_*` variables and
+the `OCTOPUS_PIC_GREEN_CACHE` words `slice_pair` and `none` are refused by
+name; the switch reads `true` or `false`). Solver option
 scope, defaults, and dependencies are available
 programmatically through `solver_option_schema(PICPoissonSolver)` and as a
 readable summary through `solver_help(PICPoissonSolver)`. Use
@@ -809,8 +816,8 @@ CPU/CUDA
 consistency is covered by `StrongStrongPICBackendConsistencyContract`; the
 cache remains an accuracy/performance tradeoff relative to an uncached solve,
 so compare luminosity, RMS, cache hit/build counts, and wall time against
-`green_cache=:none` for new production studies. In CUDA wavefront mode with
-`green_cache=:none`, PIC also
+`green_cache=false` for new production studies. In CUDA wavefront mode with
+`green_cache=false`, PIC also
 builds the wavefront Green functions as a two-plane-per-slice-pair stack and
 runs a batched Green FFT. The charge FFT and inverse FFT are already batched
 over the wavefront charge stack.

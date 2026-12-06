@@ -344,7 +344,7 @@ function run_high_energy_weakstrong_limit(; n=N, nslices=NSLICES, grid=GRID,
         gaussian_when_luminosity=1, batch_mode=:wavefront)
     pic = PICPoissonSolver(
         slicing=slicing, grid=(grid, grid), deposit_method=:CIC,
-        green_type=:integrated, green_cache=:slice_pair,
+        green_type=:integrated, green_cache=true,
         longitudinal_kick=true, batch_mode=:wavefront)
     spectral_grid_solver = SpectralPoissonSolver(
         slicing=slicing, method=:grid, grid=spectral_grid,

@@ -174,8 +174,10 @@ end
 
 The keyword arguments a schema-typed object is rebuilt from: every key of
 `tbl` but `type`, in sorted order, decoded by its schema entry's
-`option_type` through `_toml_option_decode`. A key the schema does not
-declare is refused by name with the declared keys listed; a declared key the
+`option_type` through `_toml_option_decode`. A removed option spelling
+(`_REMOVED_OPTION_SPELLINGS`, a key or a value) is refused by name with its
+replacement and the remedy for a file written before the removal; a key the
+schema does not declare is refused by name with the declared keys listed; a declared key the
 table omits is left to the constructor's default, exactly as the keyword it
 stands for would be.
 """
@@ -184,6 +186,15 @@ function _toml_schema_kwargs(T::Type, schema::NamedTuple, tbl::AbstractDict, ctx
     for key in sort!(collect(keys(tbl)))
         key == "type" && continue
         sym = Symbol(key)
+        # A removed option spelling (`_REMOVED_OPTION_SPELLINGS`: a removed key,
+        # or a removed value of a kept key, stored as text) is refused by name
+        # with its replacement before the unknown-key refusal could call it
+        # merely unknown: a machine file written before the removal stores it.
+        owner = nameof(T)
+        row = _removed_option_key_row(owner, sym)
+        row === nothing && (row = _removed_option_value_row(owner, sym, tbl[key]))
+        row === nothing || _toml_refuse(_toml_at(ctx, key), _removed_option_message(owner, row;
+            source="the snapshot's $(owner) table", value=tbl[key], file=true))
         haskey(schema, sym) || _toml_refuse(ctx,
             "unknown key \"$(key)\" for $(nameof(T)); the keys are: " *
             join(string.(keys(schema)), ", "))

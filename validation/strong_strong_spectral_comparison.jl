@@ -210,7 +210,7 @@ function main()
         :gaussian => GaussianPoissonSolver(slicing=slicing, longitudinal_kick=true,
             virtual_drift=:hirata, include_sigma_xy=false, batch_mode=:wavefront),
         :pic => PICPoissonSolver(slicing=slicing, grid=(128, 128), deposit_method=:CIC,
-            green_type=:integrated, green_cache=:slice_pair, longitudinal_kick=true,
+            green_type=:integrated, green_cache=true, longitudinal_kick=true,
             batch_mode=:wavefront),
         :spectral_grid => SpectralPoissonSolver(slicing=slicing, method=:grid,
             grid=GRID, domain_factor=16.0),
