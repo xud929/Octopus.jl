@@ -2237,6 +2237,13 @@ path, where the hook entries are already resolved. The rule: a change to a funct
 a cost or allocation pin measures re-runs that pin before the gate, and the pins are found
 by grepping `test/` for the function's name, not by reading the function's file.
 
+Again on 2026-12-06 (plan step 4, record [`history/hygiene_batch_2026_12_06.md`](history/hygiene_batch_2026_12_06.md),
+section 5): the review's fix R2-4 made `count_live` reduce on the device, and the first full gate was
+red in `beam_core.jl` at a spy's POSITIVE CONTROL, which proved the host-copy spy active by expecting
+`count_dead(device)` to hit it. The fix's own tests and the five neighbouring testsets the integrator
+ran were green; the grep of `test/` for `count_dead`, the rule above, was not run. A positive control
+names a path, and a fix that removes the path removes the control.
+
 ## A declared default is read from the one place it is declared
 
 Five runtime constructors restated their parameters' defaults beside a `getparam`

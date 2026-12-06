@@ -1799,7 +1799,10 @@ end
     if CUDA_TESTS_ACTIVE
         # The host-copy spy is narrower than the production fallback, never
         # overwrites it, and is removed in finally. Its positive control makes
-        # the check fail if the spy stopped intercepting the old count_dead.
+        # the check fail if the spy stopped intercepting a host copy: since plan
+        # step 4 (review lead R2-4) `count_dead` reduces on the device and no
+        # longer reaches it, so the control is `beam_statistics`, which still
+        # copies, and `count_dead` is pinned free of the copy beside it.
         device = psr_probe_copy(psr_probe_initial(Float64; n=9), CUDAExecutionPolicy())
         task = TrackingTask((PhaseSpaceResetSpec(), ApertureSpec(x_limit=5e-4));
                             policy=CUDAExecutionPolicy())
@@ -1808,7 +1811,8 @@ end
         end
         spy_method = which(Octopus._host_coordinate_arrays, (typeof(device),))
         try
-            @test_throws ErrorException Base.invokelatest(Octopus.count_dead, device)
+            @test_throws ErrorException Base.invokelatest(beam_statistics, device)
+            @test Base.invokelatest(Octopus.count_dead, device) isa Int
             audit = with_execution_audit() do
                 Base.invokelatest(execute!, task, device; turns=3)
             end
