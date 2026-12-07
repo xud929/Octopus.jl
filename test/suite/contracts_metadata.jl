@@ -1560,6 +1560,9 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
     if CUDA_TESTS_ACTIVE && (!(@isdefined _lane_full) || _lane_full())
         rpair = validate(C())
         @test rpair.passed
+        # `cuda_route` is the CUDA collides' own `:cuda_pic_algorithm` receipt (plan step 5b's review, lead
+        # R2-9), shown by the field only the receipt carries (`detailed_timing`), not the solver's request.
+        @test rpair.metrics[:cuda_route] isa NamedTuple && rpair.metrics[:cuda_route].detailed_timing === false
         n = rpair.metrics[:nslices]
         @test rpair.metrics[:interaction_grid] === :slice_pair
         @test rpair.metrics[:cpu_cache_entries] == rpair.metrics[:gpu_cache_entries] == 2 * n^2
@@ -1569,6 +1572,8 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
                 @test rnode.passed
                 @test rnode.metrics[:interaction_grid] === :node
                 @test rnode.metrics[:cuda_route].batch_mode === mode
+                @test hasproperty(rnode.metrics[:cuda_route], :detailed_timing) &&
+                      rnode.metrics[:cuda_route].cuda_async == (mode === :wavefront)
                 @test rnode.metrics[:cpu_cache_entries] == rnode.metrics[:gpu_cache_entries] == 2 * n * (n + 1)
                 @test rnode.metrics[:cpu_cache_history] == rnode.metrics[:gpu_cache_history]
                 @test rnode.metrics[:cpu_cache_history][1] > 0
@@ -1764,10 +1769,13 @@ end
         value = r.class === :bool ? PROBE : nothing
         err = outcome(r.f, r.args, (; r.kws..., r.kw => value))
         err isa ArgumentError || return "answered " * (err === nothing ? "nothing (accepted)" : sprint(showerror, err))
-        occursin(string(r.kw), err.msg) && return nothing
+        # A Bool row's refusal must also be the flag rule's ("true or false"), so a sample call failing
+        # for another reason that happens to contain the keyword as a substring (`log`, `strict`) does
+        # not pass (plan step 5b's review, lead R1-13).
+        occursin(string(r.kw), err.msg) && (r.class !== :bool || occursin("true or false", err.msg)) && return nothing
         base = outcome(r.f, r.args, r.kws)
         (base isa ArgumentError && occursin(r"retired|removed", base.msg) && err.msg == base.msg) && return nothing
-        return "an ArgumentError not naming $(r.kw): " * err.msg
+        return "an ArgumentError not naming $(r.kw)" * (r.class === :bool ? " with the flag rule's \"true or false\"" : "") * ": " * err.msg
     end
     exported = [(n, getfield(O, n)) for n in sort(names(O)) if isdefined(O, n)]
     rows, missing_sample = public_keywords(exported)
@@ -1812,7 +1820,7 @@ end
     end
     # (C) The element kinds' flag parameters, from the registered schemas (a declared type that admits
     # Bool, or a Bool default): a Symbol is refused by name AT CONSTRUCTION, before anything is built
-    # or claimed. The integers 0 and 1 keep their meaning (an open owner question), 2 is refused, and
+    # or claimed. A number equal to 0 or 1 keeps its meaning (an open owner question; F-1), 2 is refused, and
     # `nothing` is accepted where the declared type admits it.
     admits_bool(T) = T === Bool || (T isa Union && Bool in Base.uniontypes(T))
     element_rows = Tuple{Symbol,Symbol}[]
@@ -1839,8 +1847,31 @@ end
         @test_throws "is_damping must be true or false; got \"yes\"" LumpedRadSpec(; damping_turns=(1e3, 1e3, 1e3), is_damping="yes")
         @test compile_runtime(DriftSpec(L=1.0, bend_fringe=1)) !== nothing        # 0 and 1 keep their meaning
         @test compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=nothing)) !== nothing
-        @test_throws "rf_cavity: cavity_totalpath must be true or false; got 1 of type Int64" compile_runtime(RFCavitySpec(;
-            L=0.6, frequency=1.97e8, phase=0.2, strength=0.003, nst=2, gamma0=3.2, cavity_totalpath=1))
+        # F-1 (plan step 5b): the meaning `Bool(v)` gave a flag stays until the owner decides whether to refuse 0
+        # and 1 at all: a Real equal to 0 or 1 is taken (the floats 0.0 and 1.0 included, which unit F's first
+        # cut refused), compiling as the Bool; any other number is refused by name.
+        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=1.0)) == compile_runtime(DriftSpec(L=1.0, bend_fringe=true))
+        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=0.0)) == compile_runtime(DriftSpec(L=1.0, bend_fringe=false))
+        @test compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=1.0)) == compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=true))
+        @test_throws "bend_fringe must be true or false; got 2.0 of type Float64" DriftSpec(L=1.0, bend_fringe=2.0)
+        @test_throws "bend_fringe must be true or false; got 0.5 of type Float64" DriftSpec(L=1.0, bend_fringe=0.5)
+        @test_throws "is_damping must be true or false; got 0.5" LumpedRadSpec(; damping_turns=(1e3, 1e3, 1e3), is_damping=0.5)
+        # R1-12: `cavity_totalpath` takes a Bool alone (`_strict_bool_keys`), ONE rule at the door and at the
+        # compile: 1 is refused at construction now (it built and every compile refused it), and the compile keeps
+        # the same rule for a dictionary mutated past the doors.
+        cav(; kw...) = RFCavitySpec(; L=0.6, frequency=1.97e8, phase=0.2, strength=0.003, nst=2, gamma0=3.2, kw...)
+        @test_throws "ElementSpec{:rf_cavity}: cavity_totalpath must be true or false; got 1 of type Int64" cav(cavity_totalpath=1)
+        @test_throws "cavity_totalpath must be true or false; got 1.0" cav(cavity_totalpath=1.0)
+        @test_throws "cavity_totalpath must be true or false; got 0" (cav().cavity_totalpath = 0)
+        c = cav(); set_param!(c, :cavity_totalpath, 1)
+        @test_throws "cavity_totalpath must be true or false; got 1 of type Int64" compile_runtime(c)
+        # R1-11: past every door (`set_param!`) a Symbol flag is refused by name at the compile, not by an unnamed
+        # `Bool(:yes)`; a flag on a knob is refused where it resolves, naming the element and the knob.
+        q = QuadrupoleSpec(; name="QF1", L=0.4, k1=1.0); set_param!(q, :bend_fringe, :yes)
+        @test_throws "compile_runtime(ElementSpec{:quadrupole}): bend_fringe must be true or false; got :yes" compile_runtime(q)
+        @knob fx5b.flagsym::Symbol = :yes
+        qk = QuadrupoleSpec(; name="QK", L=0.4, k1=1.0, bend_fringe=@knob_expr(fx5b.flagsym))
+        @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression fx5b.flagsym on bend_fringe: bend_fringe must be true or false; got :yes" compile_runtime(qk)
     end
     # (D) The judgement shown failing on synthetic methods (the derivation and the probe above, run on a
     # module of three): a typed `::Bool` keyword and an untyped one read in a boolean context answer
@@ -1850,17 +1881,22 @@ end
         typed_flag(; flag::Bool=false) = flag
         untyped_flag(; flag=false) = flag ? 1 : 2
         checked_flag(; flag=false) = Octopus._require_bool("checked_flag", :flag, flag)
+        other_reason_flag(; flag=false) = throw(ArgumentError("other_reason_flag: a sample without its flag is incomplete"))
         """)
     mod = Module(:SyntheticBoolKeywords)
     Core.eval(mod, :(const Octopus = $O))
     Base.include(mod, synth)
-    srows, smissing = public_keywords([(n, getfield(mod, n)) for n in (:typed_flag, :untyped_flag, :checked_flag)])
+    srows, smissing = public_keywords([(n, getfield(mod, n)) for n in (:typed_flag, :untyped_flag, :checked_flag, :other_reason_flag)])
     @testset "the judgement fails a synthetic typed or unchecked Bool keyword" begin
         @test isempty(smissing)
-        @test sort!(collect(keys(srows))) == [(:checked_flag, :flag), (:typed_flag, :flag), (:untyped_flag, :flag)]
+        @test sort!(collect(keys(srows))) == [(:checked_flag, :flag), (:other_reason_flag, :flag), (:typed_flag, :flag),
+                                              (:untyped_flag, :flag)]
         @test judge(srows[(:checked_flag, :flag)]) === nothing
         @test occursin("non-boolean", something(judge(srows[(:typed_flag, :flag)]), ""))
         @test occursin("non-boolean", something(judge(srows[(:untyped_flag, :flag)]), ""))
+        # An ArgumentError that names the keyword (here as a substring of the owner's name) for another reason is
+        # no flag refusal: the judge also asks for the flag rule's "true or false" (plan step 5b's review, R1-13).
+        @test occursin("not naming flag with the flag rule's \"true or false\"", something(judge(srows[(:other_reason_flag, :flag)]), ""))
     end
 end
 @testset "Configuration rejection" begin

@@ -2142,6 +2142,15 @@ function _beam_initialization_metadata_errors(schema=beam_initialization_option_
     for (name, meta) in pairs(schema)
         meta.consumer === :beam_initialization || push!(errors,
             "Beam.$(name) metadata does not name its beam_initialization consumer")
+        # The probe below passes an explicit `rng` (to keep the query out of the stream registry), so its
+        # receipt cannot judge the schema's `rng` default: that default is judged here against the
+        # counter RNG's receipt form, the receipt a run without `rng` records (`_beam_rng_receipt`:
+        # `nothing` when the counter RNG drew), as the effectiveness contract's baseline compares it
+        # with an observed counter draw (plan step 5b's review, lead R1-7).
+        name === :rng && !isequal(_beam_rng_receipt(meta.default), _beam_rng_receipt(nothing)) && push!(errors,
+            "Beam.rng metadata default $(repr(meta.default)) is not the counter RNG's (a run without `rng` " *
+            "draws from the counter RNG and records rng = nothing; this default's receipt would be " *
+            "$(repr(_beam_rng_receipt(meta.default))))")
         Set(meta.supported_backends) == Set((CPUThreadsBackend, CUDABackend)) || push!(errors,
             "Beam.$(name) metadata must support CPUThreadsBackend and CUDABackend")
     end

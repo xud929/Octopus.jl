@@ -1215,7 +1215,14 @@ function resolve_knobs(spec::ElementSpec{Kind}) where {Kind}
         r = _resolve_knob_param(value)
         resolved[key] = r
         value isa ElementSpec && continue      # the nested spec's receipt is its own
-        _param_has_knob(value) && push!(receipts, key => r)
+        _param_has_knob(value) || continue
+        push!(receipts, key => r)
+        # A flag on a knob, judged by the flag rule where it resolves, naming
+        # the element and the knob expression (plan step 5b's review, lead
+        # R1-11: the flexible form below refused it naming neither).
+        _check_bool_param(Kind, key, r, () -> "ElementSpec{$(repr(Kind))}" *
+            (haskey(params(spec), :name) ? " $(repr(params(spec)[:name]))" : "") *
+            ", the knob expression $(string(value)) on $(key)")
     end
     _record_execution!(:knob_resolution, nothing,
                        (element=Kind, epoch=epoch,

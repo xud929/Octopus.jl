@@ -777,7 +777,7 @@ end
 # (`gamma0`, `e0`, `mc2`, `charge`) and of the removed `beta0` is the one
 # `_NOT_GIVEN` (`_NotGiven`, `_given`; src/knowledge/Knowledge.jl): PRESENCE is
 # read, not value, so an explicit `nothing` meets the refusals a wrong number
-# meets, never a silent default. (This file held its own copy, `_NOT_GIVEN`,
+# meets, never a silent default. (This file held its own copy, `_UNGIVEN`,
 # until plan step 5b.)
 
 """

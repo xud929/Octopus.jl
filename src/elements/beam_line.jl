@@ -99,8 +99,8 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
     # the stray-key rule on the table the assignment leaves.
     _check_placement_override(spec, name, value, path)
     _reject_undeclared_override(spec, name)
-    _reject_stray_override(spec, k -> k === name || haskey(getfield(entry, :overrides), k) ||
-                           hasparam(spec, k); placement=path)
+    _reject_stray_override(spec, k -> _placement_holds(spec, k, Dict{Symbol,Any}(name => value),
+                                                       getfield(entry, :overrides)); placement=path)
     getfield(entry, :overrides)[name] = value
     _SPEC_EPOCH[] += 1
     # An `rng_id` override is a stream claim under the spec's class (R8b, 2026-11-26).
@@ -328,6 +328,8 @@ _guard_element_name(spec, key::Symbol, value, path::AbstractString) =
 _guard_convention(spec, key::Symbol, value, path::AbstractString) =
     (spec isa ElementSpec && _is_convention_key(kind(spec), key)) ?
         _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
+_guard_bool_flag(spec, key::Symbol, value, path::AbstractString) =
+    spec isa ElementSpec ? _check_bool_param(kind(spec), key, value, () -> "a placement override on $(path)") : nothing
 
 """
     _PLACEMENT_OVERRIDE_GUARDS
@@ -343,7 +345,11 @@ run, each `(spec, key, value, path) -> nothing`:
 3. `_guard_line_structure`: a line placement's `L`, `entries`, `name`;
 4. `_guard_element_name`: an element placement's `name` (its provenance path);
 5. `_guard_convention`: a convention key (`misalign_convention`, the patch's
-   `convention`) judged from the one table (`_check_misalign_convention`).
+   `convention`) judged from the one table (`_check_misalign_convention`);
+6. `_guard_bool_flag`: an element kind's flag parameter (`_check_bool_param`,
+   the flexible form's flag rule; plan step 5b's review, lead R1-10: until then
+   a placement took `bend_fringe = :yes`, refused only at compile without its
+   path, and a String flag the snapshot wrote and could not read back).
 
 Every route into a placement's override table runs the whole list, through
 `_check_placement_override` (one key) or `_check_placement_overrides` (a
@@ -364,7 +370,7 @@ since the snapshot cannot write an undeclared key back. The suite's tripwire
 test/suite/lattice_machine.jl) probes every guard on every route.
 """
 const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
-                                    _guard_element_name, _guard_convention)
+                                    _guard_element_name, _guard_convention, _guard_bool_flag)
 
 """
     _check_placement_override(spec, key, value, path) -> nothing
@@ -394,8 +400,27 @@ function _check_placement_overrides(spec, overrides::AbstractDict, path::Abstrac
     for key in sort!(collect(keys(overrides)); by=string)
         _check_placement_override(spec, key, overrides[key], path)
     end
-    _reject_stray_override(spec, q -> haskey(overrides, q) || hasparam(spec, q); placement=path)
+    _reject_stray_override(spec, q -> _placement_holds(spec, q, overrides); placement=path)
     return nothing
+end
+
+"""
+    _placement_holds(spec, key, tables...) -> Bool
+
+Whether the parameters a placement compiles hold `key`, the `has` the stray-key
+rule (`_reject_stray_override`) asks on an override route: the first override
+table holding `key` answers (`tables` in precedence order: the pairs being
+written, then the placement's own), where a stored `nothing` on a reference key
+reads as absent (`_reference_key_reads_absent`, src/knowledge/Knowledge.jl: it
+masks the spec's value, as the placement's merged compile through the flexible
+form drops it); without an override, the spec's own parameters answer.
+"""
+function _placement_holds(spec, key::Symbol, tables::AbstractDict...)
+    for t in tables
+        haskey(t, key) || continue
+        return !(spec isa ElementSpec && _reference_key_reads_absent(kind(spec), key, t[key]))
+    end
+    return hasparam(spec, key)
 end
 
 # `_FOLDED_NAMED_STRENGTHS` / `_FOLDED_TUPLE_KEYS`, which this guard reads,

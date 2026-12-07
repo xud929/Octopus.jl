@@ -312,7 +312,14 @@ by name, as is a `reference` that is not a `ReferenceParticle`; the flat
 voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
 given on the strength route (no `voltage`) is refused by name rather than
 ignored, and the flat keywords are read by presence, so an explicit
-`nothing` is refused by name too. The same rule holds at every override door
+`nothing` is refused by name too. A STORED `nothing` on one of these keys (or
+on a PTC cavity's `gamma0`) reads as absent, the schema's documented default:
+the flexible form `ElementSpec{kind}(; ...)` and `set_param!` drop it,
+`spec.k = nothing` deletes it, and a placement override `entry.k = nothing`,
+`with_overrides` or a snapshot's `{ nothing = true }` masks the spec's value,
+so a declared cavity compiles as its physical-input form (plan step 5b's
+review, lead R1-3; it passed every door and died at compile with an unnamed
+`MethodError`). The same rule holds at every override door
 (plan step 4): a reference key the cavity's stored route never reads --
 `charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or
 `strength` on a voltage-built one, `mc2` or `charge` on the physical-input form
@@ -326,7 +333,8 @@ at compile; `with_overrides` judges one call's table together (`e0` with
 the template's stored reference keys (`gamma0`, or `e0`, `mc2` and `charge`)
 with the reference's, as `angle` resets a bend's `h` and `b0` (plan step 5b;
 it was refused, "`gamma0` was given beside `reference`", a key the caller had
-not given). The PTC finite-length cavities (`RFCavitySpec`, `CrabCavitySpec`)
+not given); `reference = nothing`, the constructors' "no reference given",
+keeps them (plan step 5b's review, lead R1-9). The PTC finite-length cavities (`RFCavitySpec`, `CrabCavitySpec`)
 follow the same rule with `gamma0` their one reference input: given, or
 `reference = ref`, or neither, their physical-input form (plan step 5b), whose
 `gamma0` is the executing beam's current reference's at compile (or

@@ -1050,8 +1050,8 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
     end
     slices1 = longitudinal_slices(beam1.rep, pic.slicing1)
     slices2 = longitudinal_slices(beam2.rep, pic.slicing2)
-    kbb1 = _pic_kbb1(pic, beam1, beam2)
-    kbb2 = _pic_kbb2(pic, beam1, beam2)
+    # Both scales in the working type, as the plain PIC collide's (`_pic_cpu_kick_scales`; lead R2-6).
+    kbb1, kbb2 = _pic_cpu_kick_scales(pic, beam1, beam2)
     klum = _pic_luminosity_scale(pic, beam1, beam2)
     # Divided (step 4f, and MISSING until the 2026-09-06 neighbour audit): rank
     # 0's verdict on every rank, because a `PredicateSchedule` is user code and

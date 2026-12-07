@@ -5553,6 +5553,79 @@ end
     ws = Octopus._pic_cpu_workspace(T, 16, 16)
     @test Octopus._pic_cached_green!(ws, solver, T, nothing, (1, 1, 1), sg, fg, sb, fb)[3] isa Matrix{Complex{T}}
 end
+@testset "One explicit Float64 kick scale beside a derived Float32 one runs, both directions cached, on the CPU PIC and Gaussian-PIC collides (plan step 5b's review, lead R2-6)" begin
+    # Float32 beams with `kbb1` explicit (Float64) and `kbb2` derived (Float32): the collide's working type is
+    # Float64 and its Green cache `_PICGreenCache{Float64}`, while the `:slice_pair`/`:source_slice` direction
+    # kicked by the raw derived scale sized its mesh in Float32. Before plan step 5b that direction ran uncached
+    # without a word; after item (t) the collide threw the cache's internal error (red on 2b096fd:
+    # "internal error: the PIC Green cache handed to a Float32 mesh ..."). Now both scales are converted to the
+    # working type at the collide (`_pic_cpu_kick_scales`), so both directions mesh in it and are cached.
+    O = Octopus
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
+    line(solver) = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver), L6((0.11, 0.07, 0.01)))
+    function beams()
+        set_global_rng!(seed=4242, method=:philox)
+        policy = CPUThreadsExecutionPolicy(threads=1)
+        b1 = Beam(256, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6),
+                  npart=1.0e11, charge=-1.0, mc2=EMASS_EV, E0=10.0e9)
+        b2 = Beam(192, policy, Float32; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6),
+                  npart=1.0e11, charge=1.0, mc2=PMASS_EV, E0=275.0e9)
+        return b1, b2, policy
+    end
+    function run(solver)
+        b1, b2, policy = beams()
+        task = StrongStrongTask(line(solver), line(solver); policy=policy)
+        err = try
+            execute!(task, b1, b2; turns=2)
+            nothing
+        catch e
+            e
+        end
+        return (; b1, b2, task, err)
+    end
+    coords(b) = (b.rep.x, b.rep.px, b.rep.y, b.rep.py, b.rep.z, b.rep.pz)
+    cache_of(task) = only(v for v in values(task.runtime_cache) if v isa O._PICGreenCache)
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        for (name, mk) in (("PIC :slice_pair", kw -> PICPoissonSolver(; grid=(16, 16), slicing=slc, kw...)),
+                           ("PIC :source_slice", kw -> PICPoissonSolver(; grid=(16, 16), slicing=slc,
+                                                                         interaction_grid=:source_slice, kw...)),
+                           ("Gaussian-PIC", kw -> GaussianPICPoissonSolver(; grid=(16, 16), slicing=slc, kw...)))
+            b1, b2, _ = beams()
+            pic = mk(NamedTuple())
+            pic = pic isa GaussianPICPoissonSolver ? pic.pic : pic
+            k1 = O._strong_strong_kbb1(pic, b1, b2)                  # the derived physical scales, Float32
+            k2 = O._strong_strong_kbb2(pic, b1, b2)
+            mixed = run(mk((kbb1=Float64(k1),)))
+            @testset let solver = name
+                @test k1 isa Float32 && k2 isa Float32
+                @test mixed.err === nothing
+                # Both directions cached: entries of both directions in the one Float64 cache (whether turn 2
+                # hits depends on how far this strong fixture moves the beams, so it is not asserted).
+                @test cache_of(mixed.task) isa O._PICGreenCache{Float64}
+                @test Set(last(k) for k in keys(cache_of(mixed.task).entries)) == Set((1, 2))
+                # The same configuration written with both scales explicit at the same values runs the same
+                # working type, the same converted scales and the same cache: bit for bit.
+                both = run(mk((kbb1=Float64(k1), kbb2=Float64(k2))))
+                @test both.err === nothing
+                @test all(coords(mixed.b1) .== coords(both.b1)) && all(coords(mixed.b2) .== coords(both.b2))
+                # Against `green_cache = false` of the same configuration: at exact reuse (`green_cache_growth = 0`,
+                # documented as the uncached result bit for bit on the CPU) the tolerance is zero. At the default
+                # growth the cache evaluates the Green function on a larger mesh, a discretisation difference this
+                # coarse fixture (grid 16) shows with both scales derived as well (measured: the same 0.70 of the
+                # coordinates' rms at the worst particle, mixed or derived), so that arm is not compared here.
+                exact = run(mk((kbb1=Float64(k1), green_cache_growth=0.0)))
+                uncached = run(mk((kbb1=Float64(k1), green_cache=false)))
+                @test exact.err === nothing && uncached.err === nothing
+                @test all(coords(exact.b1) .== coords(uncached.b1)) && all(coords(exact.b2) .== coords(uncached.b2))
+                @test Set(last(k) for k in keys(cache_of(exact.task).entries)) == Set((1, 2))
+            end
+        end
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
 @testset "The PIC pair-schedule receipt has one shape on every route and backend" begin
     # Plan step 4 (owner decision 18; fix batch 4b's lead SS): the PIC family's
     # `:pic_pair_schedule` receipts were spelled by hand at eight sites in four

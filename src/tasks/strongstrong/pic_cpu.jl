@@ -177,8 +177,9 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
         "PIC CPU collide needs at least one scratch workspace; got an empty pool."))
     slices1 = longitudinal_slices(beam1.rep, solver.slicing1)
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
-    kbb1 = _pic_kbb1(solver, beam1, beam2)
-    kbb2 = _pic_kbb2(solver, beam1, beam2)
+    # Both scales in the collide's working type (`_pic_cpu_kick_scales`), so
+    # every direction's mesh is sized in the type the Green cache was built in.
+    kbb1, kbb2 = _pic_cpu_kick_scales(solver, beam1, beam2)
     klum = _pic_luminosity_scale(solver, beam1, beam2)
     # Divided (multi-process step 4c): rank 0's answer on every rank, because
     # a `PredicateSchedule` is user code and its verdict gates the luminosity
@@ -670,6 +671,27 @@ function _pic_cpu_scalar_type(solver::PICPoissonSolver, beam1::Beam, beam2::Beam
         typeof(_pic_kbb1(solver, beam1, beam2)),
         typeof(_pic_kbb2(solver, beam1, beam2)),
     )
+end
+
+"""
+    _pic_cpu_kick_scales(solver, beam1, beam2) -> (kbb1, kbb2)
+
+The two kick scales converted to the collide's working type
+(`_pic_cpu_scalar_type`), what the CPU PIC and Gaussian-PIC collides hand each
+direction. Each `:slice_pair` and `:source_slice` direction sizes its mesh in
+`promote_type(source, field, typeof(kbb))`, so a raw scale let ONE explicit
+Float64 scale beside a derived Float32 one (Float32 beams) promote the collide,
+and the Green cache, to Float64 while the derived direction asked for a Float32
+mesh: before plan step 5b that direction ran uncached without a word, after
+item (t) the whole collide threw the cache's internal error (plan step 5b's
+review, lead R2-6). Converted, every direction runs in the working type, both
+are cached, and a configuration whose scales share a type is unchanged (the
+conversion is the identity). The `:node` route sized its meshes in the working
+type already.
+"""
+function _pic_cpu_kick_scales(solver::PICPoissonSolver, beam1::Beam, beam2::Beam)
+    T = _pic_cpu_scalar_type(solver, beam1, beam2)
+    return T(_pic_kbb1(solver, beam1, beam2)), T(_pic_kbb2(solver, beam1, beam2))
 end
 
 """
@@ -2184,7 +2206,8 @@ here, so a cache built for another scalar type is refused rather than skipped.
 Until plan step 5b the slice-pair route tested `cache isa _PICGreenCache{T}`
 and ran uncached, without a word, on a cache of another type (the node route
 asserted); the collide builds the cache and sizes the meshes in the one type
-`_pic_cpu_scalar_type` names, so reaching this error is a defect of the caller.
+`_pic_cpu_scalar_type` names (both kick scales converted to it,
+`_pic_cpu_kick_scales`), so reaching this error is a defect of the caller.
 """
 function _pic_green_cache_of(cache, ::Type{T}, solver::PICPoissonSolver) where {T}
     cache isa _PICGreenCache{T} && return cache

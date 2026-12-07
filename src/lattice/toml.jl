@@ -1136,11 +1136,8 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
             "the stored parameter $(key) is not declared by the kind $(repr(k)) (its declared keys are " *
             "$(join(sort!(map(string, collect(declared))), ", "))); the reader would refuse it, so the writer does")
         hint = _toml_element_hint(meta, key)
-        T = _toml_hint_type(hint)
-        T === nothing || _param_type_holds(T, stored[key]) || _toml_refuse(_toml_at(ctx, string(key)),
-            "the stored parameter $(key) = $(repr(stored[key]))::$(typeof(stored[key])) is outside the type " *
-            "$(T) the kind $(repr(k)) declares; the reader would refuse it, so the writer does (a friendly " *
-            "constructor stores the declared class; a raw ElementSpec{:$(k)} may not)")
+        _toml_check_written_class(hint, k, key, stored[key], _toml_at(ctx, string(key)), "the stored parameter",
+            " (a friendly constructor stores the declared class; a raw ElementSpec{:$(k)} may not)")
         v = stored[key]
         # The typed-value form (review lead R6-2 of the stage-6 review): a
         # given-precision key (the RF cavities' physical inputs) holding a float
@@ -1221,16 +1218,34 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
             "$(repr(String(kname))) declares for it")
         params[sym] = v
     end
-    # A convention key (`misalign_convention`, a kind's own such as the patch's `convention`), judged
-    # here from the one table so the refusal names its place (plan step 4's review, lead R1-5: it came
-    # out of the flexible form's door unlocated).
-    for (sym, v) in params
+    _toml_check_conventions(k, params, ctx, "the snapshot's $(kname) element")
+    return ElementSpec{k}(params)
+end
+
+# A convention key (`misalign_convention`, a kind's own such as the patch's `convention`), judged from the
+# one table (`_check_misalign_convention`) on a decoded table's parameters, so the refusal names its place
+# (plan step 4's review, lead R1-5: it came out of the flexible form's door unlocated). The element tables
+# and a line table's own parameters (plan step 5b's review, lead R1-6: a kept-whole line's
+# `misalign_convention` was still refused unlocated) both call it.
+function _toml_check_conventions(k::Symbol, params::AbstractDict, ctx::_TomlContext, source::AbstractString)
+    for sym in sort!(collect(keys(params)); by=string)
         _is_convention_key(k, sym) || continue
         _toml_located(_toml_at(ctx, string(sym))) do
-            _check_misalign_convention(v, "the snapshot's $(kname) element"; key=sym)
+            _check_misalign_convention(params[sym], source; key=sym)
         end
     end
-    return ElementSpec{k}(params)
+    return nothing
+end
+
+# The writer's class rule, ONE for an element table's stored parameter and a placement override: a value
+# outside the class the kind declares for the key (`_param_type_holds`) is refused by name at write, as the
+# reader would refuse it, never written into a file that cannot be read back.
+function _toml_check_written_class(hint, k::Symbol, key::Symbol, value, ctx::_TomlContext,
+                                   what::AbstractString, remedy::AbstractString)
+    T = _toml_hint_type(hint)
+    (T === nothing || _param_type_holds(T, value)) && return nothing
+    _toml_refuse(ctx, "$(what) $(key) = $(repr(value))::$(typeof(value)) is outside the type $(T) the kind " *
+        "$(repr(k)) declares; the reader would refuse it, so the writer does" * remedy)
 end
 
 # Run `f`, relocating the `ArgumentError` it throws to the snapshot location `ctx` (`_toml_refuse`), so a
@@ -1392,6 +1407,10 @@ function _toml_line_table(line::ElementSpec{:line}, ids::IdDict, ctx::_TomlConte
                     "the placement override $(key) is not declared by the kind $(repr(kind(obj))) (its declared keys are " *
                     "$(join(sort!(map(string, collect(_toml_declared_keys(meta)))), ", "))); the reader would refuse it")
                 hint = meta === nothing ? nothing : _toml_element_hint(meta, key)
+                # The element tables' class rule on an override too (plan step 5b's review, lead R1-10: a
+                # flag override of 1.0, which the placement routes take, was written and refused at read).
+                meta === nothing || _toml_check_written_class(hint, kind(obj), key, overrides[key],
+                    _toml_at(mctx, "overrides.$(key)"), "the placement override", "")
                 push!(opairs, string(key) => _toml_encode_value(overrides[key], hint, _toml_at(mctx, "overrides.$(key)")))
             end
             push!(pairs, "overrides" => _TomlTable(opairs))
@@ -1439,6 +1458,7 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
     end
     name = get(tbl, "name", id)
     name isa AbstractString || _toml_refuse(_toml_at(ctx, "name"), "`name` must be a string; got $(repr(name))")
+    _toml_check_conventions(:line, own, ctx, "the snapshot's line $(repr(String(name)))")
     entries = LineEntry[]
     for (i, m) in enumerate(members)
         mctx = _toml_at(ctx, "members[$(i)]")
@@ -1500,7 +1520,7 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
             # reference key on the other route), refused here as `entry.k = v` and `with_overrides`
             # refuse it, naming the member, rather than at the compile (`_reject_stray_override`).
             if obj isa ElementSpec && !isempty(overrides)
-                stray = _stray_override_message(obj, q -> haskey(overrides, q) || hasparam(obj, q))
+                stray = _stray_override_message(obj, q -> _placement_holds(obj, q, overrides))
                 stray === nothing || _toml_refuse(_toml_at(mctx, "overrides"),
                     "member $(repr(String(ref))) (placement $(repr(m["path"]))): " * stray)
             end

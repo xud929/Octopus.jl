@@ -146,7 +146,7 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
         table = changes[id]
         held = getfield(row.entry, :overrides)
         try
-            _reject_stray_override(spec, q -> haskey(table, q) || haskey(held, q) || hasparam(spec, q))
+            _reject_stray_override(spec, q -> _placement_holds(spec, q, table, held))
         catch err
             err isa ArgumentError || rethrow()
             throw(ArgumentError("$(where): placement $(row.path): " * err.msg))

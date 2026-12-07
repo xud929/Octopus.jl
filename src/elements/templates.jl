@@ -131,8 +131,13 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
     # too (then the constructor refuses the pair the caller wrote). Until plan
     # step 5b the stored `gamma0` was merged in and the constructor refused
     # "`gamma0` was given beside `reference`", a key the caller never gave
-    # (plan step 4's review, lead R1-3).
-    if haskey(kw, :reference)
+    # (plan step 4's review, lead R1-3). Only a `ReferenceParticle` replaces
+    # them: `reference = nothing` is the constructors' documented default, "no
+    # reference given", so the template's stored keys stay (until the plan step
+    # 5b review, lead R1-9, an explicit `nothing` dropped them and a cavity
+    # declared at gamma0 = 5 silently became the physical-input form); any other
+    # value reaches the constructor, which refuses it by name.
+    if get(kw, :reference, nothing) isa ReferenceParticle
         for key in _class_form_reference_keys(Val(kind))
             haskey(kw, key) || delete!(merged, key)
         end
@@ -162,11 +167,11 @@ end
 # every kind but the Gaussian strong beam (src/elements/strong_beam.jl).
 _stored_only_keys(::Val) = ()
 
-# The stored reference keys a given `reference` keyword replaces in the class
-# form (see `_derive_spec`): none for a kind whose constructor takes no
-# `reference`; the thin cavities (src/elements/rf_cavity.jl) and the PTC
-# finite-length cavities (src/elements/ptc_finite_length.jl) declare theirs.
-_class_form_reference_keys(::Val) = ()
+# The stored reference keys a given `reference = ReferenceParticle(...)` replaces in
+# the class form (see `_derive_spec`): `_class_form_reference_keys`, whose empty
+# fallback lives in src/knowledge/Knowledge.jl (the flexible form reads it too, while
+# the element files are included); the thin cavities (src/elements/rf_cavity.jl)
+# and the PTC finite-length cavities (src/elements/ptc_finite_length.jl) declare theirs.
 
 # `RBendSpec(template::ElementSpec{:sbend}; name, kwargs...)`: the class form
 # of the RBEND alias (`register_friendly_alias!`; an RBEND is an

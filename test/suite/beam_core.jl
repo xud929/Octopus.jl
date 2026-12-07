@@ -773,6 +773,19 @@ end
         consumer=mr.consumer, perturbs_timing=mr.perturbs_timing),))
     @test any(s -> occursin("rng_id", s) && occursin("default", s),
               Octopus._beam_initialization_metadata_errors(wrong_rng_default))
+    # ... and of `rng` (plan step 5b's review, lead R1-7): the probe passes an explicit rng, so its receipt cannot
+    # judge the default; the default is judged against the counter RNG's receipt form (a run without `rng`
+    # records rng = nothing), as the effectiveness contract's baseline judges it, and a drift is reported.
+    rr = schema.rng
+    for drifted_default in (MersenneTwister(1), Random.Xoshiro(3), :anything)
+        drifted = merge(schema, (rng=ConfigurationOptionMeta(rr.option_type, drifted_default, rr.meaning;
+            category=rr.category, supported_backends=rr.supported_backends, dependencies=rr.dependencies,
+            consumer=rr.consumer, perturbs_timing=rr.perturbs_timing),))
+        @testset let drifted_default = drifted_default
+            @test any(s -> occursin("Beam.rng metadata default", s) && occursin("counter RNG", s),
+                      Octopus._beam_initialization_metadata_errors(drifted))
+        end
+    end
 
     # 7 bounded cases and 8 Gaussian-draw cases (baseline, beta, alpha, emit, cutoff, rng_id, rng twice)
     check = Octopus._beam_initialization_effectiveness(CPUThreadsBackend)

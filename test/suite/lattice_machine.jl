@@ -1219,8 +1219,101 @@ end
                 @test occursin("`$(q)`", msg(() -> ctor(t; name="D", reference=ref, (q => O.params(t)[q],)...))) &&
                       occursin("beside `reference`", msg(() -> ctor(t; name="D", reference=ref, (q => O.params(t)[q],)...)))
             end
+            # `reference = nothing`, the constructors' documented default "no reference given", keeps the
+            # template's stored reference keys (plan step 5b's review, lead R1-9: they were dropped whatever
+            # `reference` held, and a cavity declared at gamma0 = 5 became the physical-input form).
+            kept = ctor(t; name="D", reference=nothing)
+            @test all(q -> haskey(O.params(kept), q) && O.params(kept)[q] === O.params(t)[q], stored)
+            @test O.params(kept) == O.params(ctor(t; name="D"))
         end
     end
+    # (4) R1-9's three cases by route (the examples above hold one route per kind), and a `reference` that is
+    #     no ReferenceParticle refused by the constructor's own type rule, not by a "beside" a caller never wrote.
+    @test getparam(RFCavitySpec(pt; name="P3", reference=nothing), :gamma0) === 5.0
+    @test getparam(ThinRFCavitySpec(st; name="S3", reference=nothing), :gamma0) === 100.0
+    v3 = ThinRFCavitySpec(vt; name="V3", reference=nothing)
+    @test getparam(v3, :e0) === 275.0e9 && getparam(v3, :mc2) === O.PMASS_EV && !O._takes_reference_context(v3)
+    @test occursin("must be a ReferenceParticle", msg(() -> RFCavitySpec(pt; name="P4", reference=:proton)))
+    @test occursin("must be a ReferenceParticle", msg(() -> ThinRFCavitySpec(vt; name="V4", reference=:proton)))
+end
+@testset "A stored nothing on a cavity's reference key reads as absent on every door (plan step 5b's review, lead R1-3)" begin
+    # The schema declares each reference key (`_class_form_reference_keys`: a thin cavity's gamma0, e0, mc2,
+    # charge; a PTC finite-length cavity's gamma0) `Union{Nothing,Real}` with the default `nothing`, the form
+    # without it. Until plan step 5b's review a stored `nothing` passed every door (the flexible form,
+    # `spec.k = v`, `entry.k = v`, `with_overrides`, the snapshot reader) and died at compile with an unnamed
+    # `MethodError: real(::Nothing)`. Decided: it reads as absent on every door (`_reference_key_reads_absent`).
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
+    named(s, n) = ElementSpec{kind(s)}(merge(copy(O.params(s)), Dict{Symbol,Any}(:name => n)))
+    # (1) Every kind that declares reference keys (the registry), its example and, for the thin RF cavity, its
+    #     other route; every stored reference key; every door. Accepted means the key absent, exactly as the
+    #     spec built without it; a refusal is by name (the stray-key rule); nothing answers unnamed.
+    declared = sort!([k for k in keys(O.ELEMENT_META_BY_KIND) if !isempty(O._class_form_reference_keys(Val(k)))])
+    @test declared == [:crab_cavity, :rf_cavity, :thin_accelerating_cavity, :thin_rf_cavity]
+    templates = [named(O.ELEMENT_META_BY_KIND[k].example, "C") for k in declared]
+    push!(templates, ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=O.PMASS_EV, charge=1, name="C"),
+                     ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0, name="C"))
+    rows = 0
+    for s in templates, q in O._class_form_reference_keys(Val(kind(s)))
+        haskey(O.params(s), q) || continue
+        rows += 1
+        k = kind(s)
+        absent = O.params(ElementSpec{k}(Dict{Symbol,Any}(p => v for (p, v) in O.params(s) if p !== q)))
+        @testset let kind = k, key = q, route = haskey(O.params(s), :voltage) ? :voltage : :strength
+            # the flexible form (every constructor, the reader, a knob resolve and a placement's compile)
+            @test O.params(ElementSpec{k}(merge(copy(O.params(s)), Dict{Symbol,Any}(q => nothing)))) == absent
+            # `set_param!`
+            c = named(s, "C"); set_param!(c, q, nothing)
+            @test O.params(c) == absent
+            # `spec.k = nothing`
+            c = named(s, "C"); m = msg(() -> setproperty!(c, q, nothing))
+            @test m == "ACCEPTED" ? O.params(c) == absent : (occursin("stores", m) && O.params(c) == O.params(named(s, "C")))
+            # `entry.k = nothing`
+            line = BeamLine("RN", named(s, "C")); e = line_entries(line)[1]
+            m = msg(() -> setproperty!(e, q, nothing))
+            @test m == "ACCEPTED" ? O.params(O._effective_spec(e)) == absent : occursin("placement RN/C", m)
+            # `with_overrides`, and its snapshot read back
+            lat = Lattice(BeamLine("RN", named(s, "C")))
+            m = msg(() -> with_overrides(lat, "RN/C" => Dict{Symbol,Any}(q => nothing)))
+            if m == "ACCEPTED"
+                v = with_overrides(lat, "RN/C" => Dict{Symbol,Any}(q => nothing))
+                @test O.params(O._effective_spec(line_entries(v.line)[1])) == absent
+                back = parse_machine(machine_toml(Machine(v)))[:RN]
+                @test back == v && O.params(O._effective_spec(line_entries(back.line)[1])) == absent
+            else
+                @test occursin("placement RN/C", m)
+            end
+            # the absent form compiles or is refused by name (with the reference in scope when it takes one)
+            a = ElementSpec{k}(copy(absent))
+            @test msg(() -> O._takes_reference_context(a) ? compile_runtime(a; reference=ref) : compile_runtime(a)) isa String
+        end
+    end
+    @test rows >= 7
+    # (2) The PTC physical-input form reached from a declared cavity by an override, executed: the cavity compiles
+    #     against the beam's reference, as the friendly physical-input form does, bit for bit; the snapshot's
+    #     `{ nothing = true }` override reads back to the same.
+    kw = (L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2)
+    lat = Lattice(BeamLine("L2", DriftSpec(; name="D", L=0.5), RFCavitySpec(; kw..., name="C", gamma0=3.2)))
+    v = with_overrides(lat, "L2/C" => (gamma0=nothing,))
+    @test compile_runtime(O._effective_spec(line_entries(v.line)[2]); reference=ref) ===
+          compile_runtime(RFCavitySpec(; kw..., name="C"); reference=ref)
+    text = machine_toml(Machine(v))
+    @test occursin("overrides = { gamma0 = { nothing = true } }", text)
+    @test parse_machine(text)[:L2] == v
+    b1 = Beam(4, CPUThreadsBackend; reference=ref, npart=1.0e10, emit=(1.0e-9, 1.0e-9, 1.0e-6))
+    b2 = deepcopy(b1)
+    execute!(TrackingTask(v; policy=CPUThreadsExecutionPolicy(threads=1), loss_report=false), b1; turns=1)
+    phys = Lattice(BeamLine("L2", DriftSpec(; name="D", L=0.5), RFCavitySpec(; kw..., name="C")))
+    execute!(TrackingTask(phys; policy=CPUThreadsExecutionPolicy(threads=1), loss_report=false), b2; turns=1)
+    @test all(getfield(b1.rep, f) == getfield(b2.rep, f) for f in (:x, :px, :y, :py, :z, :pz))
+    # (3) A bare compile of the result names what is missing (no reference in scope; a strength route's gamma0).
+    @test occursin("no reference is in scope", msg(() -> compile_runtime(O._effective_spec(line_entries(v.line)[2]))))
+    st = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0); st.gamma0 = nothing
+    @test occursin("gamma0", msg(() -> compile_runtime(st)))
+    # (4) The friendly constructors' KEYWORD keeps its own rule: a given `nothing` is refused by name.
+    @test occursin("`gamma0` must be a number", msg(() -> RFCavitySpec(; kw..., gamma0=nothing)))
+    @test occursin("`e0` must be a number", msg(() -> ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=nothing, mc2=O.PMASS_EV)))
 end
 @testset "Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it" begin
     # R8d, batch B of docs/design/machine_description_followups.md (2026-11-26).
@@ -4760,8 +4853,13 @@ end
              (:_guard_line_structure, 3, :name, "GLX", "structure of line"),
              (:_guard_element_name, 1, :name, "QX", "provenance path"),
              (:_guard_convention, 1, :misalign_convention, :middle, "is not a misalignment convention"),
-             (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"))
+             (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"),
+             # the element kinds' flag rule (plan step 5b's review, lead R1-10)
+             (:_guard_bool_flag, 1, :bend_fringe, :yes, "bend_fringe must be true or false"))
+    # A Symbol flag reaches the reader's guard through the typed marker form (a bare string is refused earlier,
+    # by the decoder, as a string where the kind declares Bool).
     toml_value(v) = v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
+    toml_literal(guard, v) = guard === :_guard_bool_flag ? "{ symbol = \"$(v)\" }" : toml_value(v)
     text = machine_toml(Machine(Lattice(fresh())))
     for (guard, i, key, v, needle) in cases
         @testset let guard = guard, key = key
@@ -4776,7 +4874,7 @@ end
             # the snapshot reader's member override, at its location
             member = "path = \"$(path)\" }"
             @test occursin(member, text)
-            edited = replace(text, member => "path = \"$(path)\", overrides = { $(key) = $(toml_value(v)) } }")
+            edited = replace(text, member => "path = \"$(path)\", overrides = { $(key) = $(toml_literal(guard, v)) } }")
             m = msg(() -> parse_machine(edited))
             @test occursin(needle, m) && occursin("machine snapshot: at lattices.GL.lines.GL.members[$(i)].overrides", m)
             # a hand-built placement, the last door
@@ -4792,6 +4890,21 @@ end
         m = msg(() -> parse_machine(replace(text, at => at * "$(key) = \"middle\"\n"; count=1)))
         @test occursin("machine snapshot: at lattices.GL.elements.$(elem).$(key)", m) && occursin(":middle", m)
     end
+    # ... and a kept-whole LINE table's own convention, by the same located check (plan step 5b's review, R1-6).
+    at = "[lattices.GL.lines.GLIN]\n"
+    @test occursin(at, text)
+    m = msg(() -> parse_machine(replace(text, at => at * "misalign_convention = \"middle\"\n"; count=1)))
+    @test occursin("machine snapshot: at lattices.GL.lines.GLIN.misalign_convention", m) && occursin(":middle", m)
+    # (2b) The flag rule on the placement routes (R1-10), with the flexible form's meaning (plan step 5b, F-1): a
+    #      String is refused at the door, so the snapshot never writes a file it cannot read; a number equal to 0
+    #      or 1 is taken, and the writer refuses by name, at write, a value outside the declared class (as for an
+    #      element table) rather than writing one the reader refuses.
+    @test occursin("curved must be true or false", msg(() -> with_overrides(Lattice(fresh()), "GL/Q" => (curved="yes",))))
+    @test occursin("bend_fringe must be true or false; got 0.5", msg(() -> (line_entries(fresh())[1].bend_fringe = 0.5)))
+    v1 = with_overrides(Lattice(fresh()), "GL/Q" => (bend_fringe=1.0,))
+    @test compile_runtime(line_entries(v1.line)[1]) == compile_runtime(QuadrupoleSpec(; name="Q", L=0.4, k1=1.7, bend_fringe=true))
+    m = msg(() -> machine_toml(Machine(v1)))
+    @test occursin("at lattices.GL.lines.GL.members[1].overrides.bend_fringe", m) && occursin("outside the type Bool", m)
     # (3) The stray-key rule at the `LineEntry` door (R1-6): a strength-route thin cavity given `e0` by a
     # hand-built placement is refused there, with the placement's path, not at compile.
     cav = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0)

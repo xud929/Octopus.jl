@@ -69,6 +69,9 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # `_REMOVED_STORED_KEYS`; the owner's ruling of 2026-12-05: refuse
         # everywhere) is refused by name before anything else is read.
         _refuse_removed_stored_keys(Kind, params; source=() -> "ElementSpec{:$(Kind)}")
+        # A stored `nothing` on a reference key reads as absent: the key is
+        # dropped (`_drop_absent_reference_keys!`; plan step 5b, lead R1-3).
+        _drop_absent_reference_keys!(Kind, params)
         # The misalignment convention, judged from its one table whether or
         # not an alignment error is set (U31-6; hygiene batch, owner decision
         # 18), before anything is folded or built.
@@ -81,7 +84,7 @@ struct ElementSpec{Kind} <: AbstractElementSpec
             _check_misalign_convention(params[own], () -> "ElementSpec{$(repr(Kind))}"; key=own)
         # A `Bool` parameter of the kind's schema given a Symbol, a String, ...
         # is refused by name here, not by an unnamed `Bool(:yes)` at compile
-        # (plan step 5b, item (f); the integers 0 and 1 keep their meaning).
+        # (plan step 5b, item (f); a number equal to 0 or 1 keeps its meaning).
         _check_bool_params(Kind, params)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
@@ -141,6 +144,44 @@ _extra_tracked_keys(::Val) = ()
 # The element layer's fold for the flexible form (`_fold_flexible_params!`,
 # src/elements/templates.jl), set once the fold tables exist.
 const _FLEXIBLE_FOLD_HOOK = Ref{Any}(nothing)
+
+"""
+    _class_form_reference_keys(::Val{kind}) -> Tuple{Vararg{Symbol}}
+    _reference_key_reads_absent(kind, key, value) -> Bool
+    _drop_absent_reference_keys!(kind, params) -> params
+
+The stored reference keys of a kind whose constructor takes `reference =
+ReferenceParticle(...)` (the thin cavities' `gamma0`, `e0`, `mc2`, `charge`;
+the PTC finite-length cavities' `gamma0`; none for every other kind, the
+fallback here so the flexible form can ask while the element files are
+included). Two consumers: the class form drops a template's stored ones when
+a `ReferenceParticle` is given (`_derive_spec`, src/elements/templates.jl),
+and a stored `nothing` on one of them READS AS ABSENT (plan step 5b, the
+review's lead R1-3), on every door into stored parameters: the flexible form
+`ElementSpec{kind}(params)` drops the key (the door every constructor, the
+snapshot reader, a knob resolve and a placement's merged compile funnel
+through), `spec.k = nothing` deletes it, and a placement override
+`entry.k = nothing` (or `with_overrides`, or a snapshot's member override
+`{ nothing = true }`) masks the spec's value, so the placement compiles as if
+the key were absent (`_placement_holds`, src/elements/beam_line.jl, for the
+door-time stray-key rule). This is what the schema documents: each key is
+declared `Union{Nothing,Real}` with the default `nothing`, the form without
+it (a PTC cavity's or a thin `voltage` cavity's physical-input form, a thin
+cavity's `charge` of 1). Until then a stored `nothing` passed every door and
+died at compile with an unnamed `MethodError` (`real(::Nothing)`). The friendly
+constructors' KEYWORDS keep their own rule (`_NOT_GIVEN`: an explicit
+`gamma0 = nothing` is refused by name, since a forwarded `nothing` there is a
+likelier slip than a deliberate absence).
+"""
+_class_form_reference_keys(::Val) = ()
+_reference_key_reads_absent(Kind::Symbol, key::Symbol, value) =
+    value === nothing && key in _class_form_reference_keys(Val(Kind))
+function _drop_absent_reference_keys!(Kind::Symbol, params::AbstractDict)
+    for key in _class_form_reference_keys(Val(Kind))
+        (haskey(params, key) && params[key] === nothing) && delete!(params, key)
+    end
+    return params
+end
 
 """
     _claim_spec_stream!(kind, id)
@@ -246,6 +287,15 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
                 "— the raw spec.params[...] = ... form skips the recompile epoch."))
         end
     end
+    # A stored `nothing` on a reference key reads as absent: the assignment
+    # deletes the key (`_reference_key_reads_absent`; plan step 5b, lead R1-3),
+    # judged by the stray-key rule on the parameters it leaves.
+    if _reference_key_reads_absent(Kind, name, value)
+        _reject_stray_override(spec, k -> k !== name && haskey(p, k))
+        delete!(p, name)
+        _SPEC_EPOCH[] += 1
+        return value
+    end
     # A key the kind's stored route never reads beside the ones it stores (a
     # thin cavity's reference key on the other route), refused here as the
     # compile would refuse it (`_reject_stray_override`, src/elements/beam_line.jl).
@@ -268,11 +318,19 @@ the stale compile (2026-08-05 audit, U13-2). This is the deliberate door for
 out-of-schema metadata; schema-checked physics parameters read better as
 `spec.key = value`. The stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
 a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
-Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too.
+Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too, and
+a `nothing` on a cavity's reference key deletes it, as every door reads it
+(`_reference_key_reads_absent`).
 """
 function set_param!(spec::ElementSpec, key::Symbol, value)
     # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
     _refuse_removed_stored_key(spec, key; value=value)
+    # A `nothing` on a reference key reads as absent here too (`_reference_key_reads_absent`).
+    if _reference_key_reads_absent(kind(spec), key, value)
+        delete!(getfield(spec, :params), key)
+        _SPEC_EPOCH[] += 1
+        return value
+    end
     getfield(spec, :params)[key] = value
     _SPEC_EPOCH[] += 1
     return value
@@ -294,7 +352,7 @@ annotated keyword first and reports a wrong type as "TypeError: non-boolean
 (Symbol) used in boolean context", which names neither the keyword nor the
 remedy (measured on 65 public keyword slots, plan step 5b, unit T's survey).
 The element kinds' `Bool` parameters reach it through
-`_check_bool_param` (which keeps the integers 0 and 1 they accept today).
+`_check_bool_param` (which keeps the numbers 0 and 1 they accept today).
 The suite's tripwire "Every public Bool keyword refuses a wrong type by name"
 (test/suite/contracts_metadata.jl) derives the keywords and holds each to it.
 """
@@ -314,11 +372,13 @@ The element kinds' flag parameters: a parameter whose declared
 `ParamMeta.type` is `Bool` or `Union{Nothing, Bool}` (`bend_fringe`,
 `kill_ent_fringe`, `kill_exi_fringe`, `is_damping`, `cavity_totalpath`,
 `curved`, `is_excitation`, read from the registered schema, never listed).
-Accepted: a `Bool`; `nothing` where the type admits it; the integers 0 and 1,
-which the compile reads as `Bool(v)` today (whether to refuse them is an open
-owner question, plan step 5b); a knob expression, judged on its resolved value
-when `compile_runtime` rebuilds the spec through the flexible form. Anything
-else (a Symbol, a String, a Float, the integer 2) is refused by name through
+Accepted: a `Bool`; `nothing` where the type admits it; a `Real` equal to 0
+or 1 (the integers and the floats `0.0` and `1.0`), which the compile reads as
+`Bool(v)` today (whether to refuse them is an open owner question, plan step
+5b; until the owner decides, the meaning `Bool(v)` gave them stays); a knob
+expression, judged on its resolved value when `compile_runtime` rebuilds the
+spec through the flexible form. Anything else (a Symbol, a String, the numbers
+2 and 0.5) is refused by name through
 `_require_bool`. `_check_bool_params` runs in the flexible form
 `ElementSpec{kind}(params)`, the door every constructor, the snapshot reader
 and a knob resolve funnel through; `_check_bool_param` in an assignment
@@ -333,14 +393,26 @@ function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
     (pm isa ParamMeta && _is_bool_param_type(pm.type)) || return nothing
     value === nothing && pm.type !== Bool && return nothing
     value isa AbstractKnobExpression && return nothing
-    (value isa Integer && (value == 0 || value == 1)) && return nothing
+    (value isa Real && (value == 0 || value == 1) && !(key in _strict_bool_keys(Val(Kind)))) && return nothing
     _require_bool(source isa AbstractString ? source : source(), key, value)
     return nothing
 end
-function _check_bool_params(Kind::Symbol, params::AbstractDict)
+
+"""
+    _strict_bool_keys(::Val{kind}) -> Tuple{Vararg{Symbol}}
+
+The flag parameters of a kind that take a `Bool` alone, no number equal to 0 or
+1 (`_check_bool_param` refuses one by name): the PTC finite-length cavities'
+`cavity_totalpath`, whose compile has refused anything but a `Bool` since the
+cavities landed. One rule per key at the door and at the compile (plan step
+5b's review, lead R1-12: the door took `cavity_totalpath = 1`, which every
+compile refused). Empty for every other kind.
+"""
+_strict_bool_keys(::Val) = ()
+function _check_bool_params(Kind::Symbol, params::AbstractDict; source=() -> "ElementSpec{$(repr(Kind))}")
     for (key, value) in params
         value isa Bool && continue
-        _check_bool_param(Kind, key, value, () -> "ElementSpec{$(repr(Kind))}")
+        _check_bool_param(Kind, key, value, source)
     end
     return nothing
 end
@@ -3073,6 +3145,12 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     # dictionary (`_REMOVED_STORED_KEYS`) is refused by name, never read.
     spec isa ElementSpec && _refuse_removed_stored_keys(kind(spec), getfield(spec, :params);
                                                         source=() -> "compile_runtime(ElementSpec{:$(kind(spec))})")
+    # A flag parameter put past every door the same way (`set_param!`, the raw
+    # `params`) is judged by the doors' rule, by name, never by an unnamed
+    # `Bool(:yes)` in a runtime constructor (plan step 5b's review, lead R1-11);
+    # a flag on a knob is judged where it resolves (`resolve_knobs`).
+    spec isa ElementSpec && _check_bool_params(kind(spec), getfield(spec, :params);
+                                               source=() -> "compile_runtime(ElementSpec{:$(kind(spec))})")
     reference === nothing || return _compile_in_reference_context(spec, method, reference)
     method_object = _tracking_method_object(method)
     T = runtime_type(spec, method_object)

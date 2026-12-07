@@ -171,7 +171,9 @@ wavefront (`batch_mode = :wavefront`, the solver's CUDA defaults) and the
 sequential route without the async path; under `batch_mode = :sequential`
 the contract's solver takes `cuda_async = false`, the one sequential CUDA
 route that reads node meshes (the CPU ignores the flag). The route that ran is
-recorded as `cuda_route`, and the cache's entry count on each backend as
+recorded as `cuda_route`, the CUDA collides' own `:cuda_pic_algorithm`
+receipt (plan step 5b's review, lead R2-9; until then the route the solver
+requested), and the cache's entry count on each backend as
 `cpu_cache_entries`/`gpu_cache_entries` (`2 * nslices * (nslices + 1)` node
 meshes against `2 * nslices^2` slice-pair ones when every slice is
 populated). A grid the CUDA PIC backend does not implement (`:source_slice`)
@@ -2016,12 +2018,20 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
             ) do
                 execute!(cpu_task, cpu1, cpu2; turns=contract.turns)
             end
-            Base.ScopedValues.with(
-                _ACTIVE_PIC_LUMINOSITY_PAIR_SINK => gpu_pair_luminosities,
-            ) do
-                execute!(gpu_task, gpu1, gpu2; turns=contract.turns)
+            # The CUDA leg under an audit, so the route it RAN is read from its
+            # `:cuda_pic_algorithm` receipts, not recomputed from the solver
+            # (plan step 5b's review, lead R2-9: `_cuda_pic_route(solver)` is the
+            # request, blind to what `pic_timing_detail` turns off).
+            gpu_audit = with_execution_audit() do
+                Base.ScopedValues.with(
+                    _ACTIVE_PIC_LUMINOSITY_PAIR_SINK => gpu_pair_luminosities,
+                ) do
+                    execute!(gpu_task, gpu1, gpu2; turns=contract.turns)
+                end
             end
             CUDA.synchronize()
+            gpu_routes = unique([r.values for r in execution_receipts(gpu_audit)
+                                 if r.consumer === :cuda_pic_algorithm])
 
             beam1_metrics = _contract_coordinate_metrics(
                 cpu1.rep, gpu1.rep, contract.atol, contract.rtol)
@@ -2127,9 +2137,10 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                 :green_cache_growth => contract.green_cache_growth,
                 :batch_mode => contract.batch_mode,
                 :interaction_grid => contract.interaction_grid,
-                # What the CUDA leg ran, from the solver it was handed (the
-                # route source the CUDA collide selects on).
-                :cuda_route => _cuda_pic_route(solver),
+                # What the CUDA leg ran: its collides' `:cuda_pic_algorithm`
+                # receipt (one route for every collide of the run; the vector of
+                # the distinct receipts, empty when none was recorded, otherwise).
+                :cuda_route => length(gpu_routes) == 1 ? only(gpu_routes) : gpu_routes,
                 :max_abs_error => max_abs,
                 :max_allowed_ratio => max_ratio,
                 :global_rel_error => global_rel,

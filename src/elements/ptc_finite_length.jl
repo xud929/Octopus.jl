@@ -52,6 +52,10 @@ reference in scope, the executing beam's current reference under
 `execute!(task, beam)` (a task recompiles the line when the beam's reference
 moves) or `compile_runtime(spec; reference = ReferenceParticle(...))`, refused
 by name without either; a cavity that stores `gamma0` refuses that keyword.
+A stored `gamma0 = nothing` (the flexible form, `spec.gamma0 = nothing`, a
+placement override, `with_overrides`, a snapshot's `{ nothing = true }`) reads
+as absent, the schema's default (`_reference_key_reads_absent`); the keyword
+`gamma0 = nothing` here is refused by name.
 The form is refused by name beside a `ReferenceRamp` and downstream of a
 `ThinAcceleratingCavitySpec`, where the beam's reference is not the local one;
 give `reference` there (the ramp's own reference, so `gamma0` follows its
@@ -176,6 +180,9 @@ _takes_reference_context(spec::Union{ElementSpec{:rf_cavity},ElementSpec{:crab_c
 # The stored key `reference = ReferenceParticle(...)` stands in for: the class form drops a template's
 # `gamma0` when `reference` is given (`_derive_spec`, src/elements/templates.jl; plan step 5b).
 _class_form_reference_keys(::Union{Val{:rf_cavity},Val{:crab_cavity}}) = (:gamma0,)
+# `cavity_totalpath` takes a Bool alone, at the door and at the compile (`_strict_bool_keys`,
+# src/knowledge/Knowledge.jl; plan step 5b's review, lead R1-12).
+_strict_bool_keys(::Union{Val{:rf_cavity},Val{:crab_cavity}}) = (:cavity_totalpath,)
 
 # The value-specific remedy of a stored PTC `beta0` (`_removed_stored_key_message`): the `gamma0` it implies
 # (`_ptc_replacement_gamma0`: `beta0 = 1`, the old default, names the beam's gamma0), or the one stored beside it.
@@ -304,9 +311,9 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
              reference_gamma(_reference_context(source; form="no `gamma0` and no `reference`"))
     beta0 = T(_beta_from_gamma(gamma0; source=source))
     totalpath = getparam(spec, :cavity_totalpath, true)
-    # Stricter than the construction-time flag rule (`_check_bool_param`, which keeps 0 and 1): the
-    # cavities have refused anything but a Bool here since they landed.
-    _require_bool(kind(spec), :cavity_totalpath, totalpath)
+    # The door's rule (`_check_bool_param`, `cavity_totalpath` one of the kind's `_strict_bool_keys`: a Bool
+    # alone, as the cavities have taken since they landed), run again for a dictionary mutated past the doors.
+    _check_bool_param(kind(spec), :cavity_totalpath, totalpath, string(kind(spec)))
     k = T(2) * T(pi) * frequency / (T(CLIGHT) * beta0)
     return L, frequency, phase, beta0, k, totalpath, nst, order
 end
