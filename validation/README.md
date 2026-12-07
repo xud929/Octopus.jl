@@ -89,6 +89,7 @@ whole arm:
 | `profiling/benchmark_strong_strong_pic.jl` | 2000 per beam, grid 32, 5 slices, 1 turn, 1 repeat | 120.6 s |
 | `profiling/crab_cavity_noise_backends.jl` | crab harness, 2000 macroparticles, 30 turns, arms `threads:4` and `cuda` | 102.4 s |
 | `profiling/machine_description_parity.jl` | the weak-strong case, 2000 particles, 2 turns, 1 timed run, the four routes (tuple, control, Lattice, Machine), CUDA; verdict `digests_equal=true` | 88 s (2026-11-25, measured alone at --threads=4; joined with stage 3 of the machine description) |
+| `profiling/gpu_element_survey.jl` | the whole plan (every registered kind, its tracking-method and variant rows, the option rows) at 4096 particles, K = 1 copy, 1 turn after 1 warm-up, 1 round, no ptxas (`OCTOPUS_SURVEY_SASS=0`); verdict `SURVEY COMPLETE` (the coverage tripwire, every row compiled and tracked on the device; its timings are not measurements) | 164 s after the package load (2026-12-07, base tree e3eb90d, measured alone at --threads=4 with --check-bounds=yes; joined with plan step 7 (b)) |
 
 The two benchmarks' timings at these sizes are run receipts, not performance
 records. The arm's total above is the 2026-10-20 measurement of 18 scripts;
