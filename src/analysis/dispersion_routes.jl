@@ -317,7 +317,7 @@ map; `PhysicalOptics` carries the bound to the caller's coordinates), valid for 
     e_D   = inv_floor * N(D) / sigma_min(J_D),       J_D(X) = (M_rr - D M_lr) X - X (M_ll + M_lr D),
     theta = 2 ||M_lr||_2 e_D / sigma_min(J_D),
     stated error = 2 e_D / (1 + sqrt(1 - 2 theta))   when theta <= 1/2   (e_D <= stated <= 2 e_D),
-    unavailable (`:singular_coefficient`)            otherwise.
+    unavailable (`:error_not_bounded`)               otherwise.
 
 `N(D)` is the residual's normalizer (`_graph_residual_terms`), so `inv_floor * N` is the largest RAW residual `||R(D)||_F
 = ||M_rr D + M_rl - D (M_lr D + M_ll)||_F` the acceptance admits, and `J_D` is the Frechet derivative of `R` at `D`
@@ -347,9 +347,12 @@ invariant graph (worst 0.9965), the first-order `e_D` under-covered 4611 rows, 2
 keep theirs (theta at most 3.7e-6 and 0.055), and the D12 weak cavity's four certified routes lose theirs (theta 1.5e3
 to 2.5e8: a coasting-like map whose first-order `e_D` was 9.1e-4 to 149). Reported for EVERY certified route (status
 `:none`), not only where the floor reaches the zero graph's residual `||M_rl||_F`: a reporting threshold would be the
-comparison whose two readings plan step 5b withdrew. Unavailable with `:singular_coefficient` also when
+comparison whose two readings plan step 5b withdrew. Unavailable with `:error_not_bounded` also when
 `sigma_min(J_D)` is zero or `e_D` is not finite (no `Inf` stands in: the acceptance then does not bound the graph
-at all).
+at all). The reason was `:singular_coefficient` until plan step 7 (the owner's answer 11c of 2026-12-07: a
+dedicated reason for "certified, but the floor bounds no error"); the values are unchanged bit for bit. This is the
+GUARANTEE, a bound for every graph the floor admits; the bound at the graph's actual residual is
+[`_graph_aposteriori_error`](@ref) (theory 8.10), reported beside it.
 """
 function _graph_stated_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, inv_floor::Real)
     size(M) == (6, 6) || throw(ArgumentError("_graph_stated_error takes a 6x6 matrix, got $(size(M))"))
@@ -360,17 +363,82 @@ function _graph_stated_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real
     J = kron(Matrix{Float64}(I, 2, 2), Mrr - D * Mlr) - kron(transpose(Mll + Mlr * D), Matrix{Float64}(I, 4, 4))
     smin = svdvals(J)[end]
     e = inv_floor * N / smin
-    (smin > 0 && isfinite(e)) || return Determined{Float64}(:singular_coefficient,
+    (smin > 0 && isfinite(e)) || return Determined{Float64}(:error_not_bounded,
         "the (I1) linearization J_D has sigma_min = $(smin): the floor $(inv_floor) does not bound the graph's distance to an invariant graph (theory 8.9)")
     # Newton-Kantorovich (D30): D -> J_D is Lipschitz with constant 2 ||M_lr||_2 in the Frobenius operator norm
     lip = 2 * opnorm(Mlr)
     theta = lip * e / smin
-    theta <= 0.5 || return Determined{Float64}(:singular_coefficient,
+    theta <= 0.5 || return Determined{Float64}(:error_not_bounded,
         "no stated error: the Kantorovich condition theta = 2 ||M_lr||_2 e_D / sigma_min(J_D) <= 1/2 fails (theta = $(theta), " *
         "||M_lr||_2 = $(lip / 2), sigma_min = $(smin), first-order e_D = $(e) is not a bound here): the floor $(inv_floor) " *
         "does not bound the graph's distance to an invariant graph (theory 8.9)")
     # (1 - sqrt(1 - 2 theta)) / theta written without the cancellation; exactly e at theta = 0 (M_lr = 0)
     return Determined(Float64(e * (2 / (1 + sqrt(1 - 2 * theta)))))
+end
+
+"""
+    _graph_aposteriori_error(M, D) -> Determined{Float64}
+
+The a-posteriori error of a graph `D` of the 6x6 map `M` (theory 8.10; plan step 7, the owner's answer 10 of
+2026-12-07): the same Newton-Kantorovich radius as [`_graph_stated_error`](@ref), with the Newton step bounded
+from the graph's ACTUAL raw residual instead of the worst residual the acceptance floor admits. The guarantee
+bounds every graph the floor admits (3.0e-10 m at the dispersion-suppressed point of theory 8.9, where the
+formed graph is within 1e-18 m); this bounds the graph the route formed, so it is the smaller where the graph is
+far better than its floor, and it exists where the floor bounds nothing (the D12 weak cavity). A bound on
+`||D - D*||_F`, `D*` an invariant graph of (D14) for the map `M` as given, in its coordinates (the analysis passes
+the SCALED map); covering:
+
+    eta_R = (1 + 4 eps) ||fl(R(D))||_F + 8 eps ||E||_F,
+        R(D) = M_rr D + M_rl - D (M_lr D + M_ll)   (RAW: the radius bounds ||D - D*||_F, whose Newton step is
+                                                   J_D^{-1} R(D); the normalized residual is not that quantity),
+        E    = |M_rr| |D| + |M_rl| + |D| (|M_lr| |D| + |M_ll|)   (entrywise absolute values),
+    sigma_lo = sigma_min(fl(J_D)) - 32 eps ||J_abs||_F,
+        J_abs = I_2 (x) (|M_rr| + |D| |M_lr|) + (|M_ll| + |M_lr| |D|)^T (x) I_4,
+    e_post  = eta_R / sigma_lo,     L = 2 (||M_lr||_2 + 2 eps ||M_lr||_F),     theta_post = L e_post / sigma_lo,
+    error   = (1 + 8 eps) 2 e_post / (1 + sqrt(1 - 2 theta_post))   when sigma_lo > 0 and theta_post <= 1/2,
+    unavailable (`:error_not_bounded`, the detail naming the condition)   otherwise.
+
+The two rounding terms are derived, not fitted. `8 eps ||E||_F` bounds the difference between the computed
+residual and the exact residual of the map a caller handed in: the evaluation (every entry of `R` is formed in
+at most eight roundings, `gamma_8 < 4.1 eps` times `E`) and the analysis's scaling (`C M C^-1` stored entry by
+entry within `4 u = 2 eps` of the exact similarity, which perturbs `R` by at most `2 eps E`); 8 leaves a factor
+1.3; `(1 + 4 eps)` covers the rounding of the Frobenius norm itself.
+`32 eps ||J_abs||_F` bounds `|sigma_min(J_exact) - sigma_min(fl(J))|` by Weyl's inequality: the formation of `J`
+and the scaling (below `5 eps J_abs` entrywise) and LAPACK's backward-stable SVD (`p(n) eps ||J||_2`, `n = 8`,
+assumed at most `27 eps`, not measured against a higher-precision SVD). `L` is the Lipschitz constant of `D ->
+J_D` (theory 8.9) for the exact map, `opnorm` and the scaling inflated by `2 eps ||M_lr||_F`; the final `(1 + 8
+eps)` covers the bound's own arithmetic. Where `M_lr = 0` the radius is `e_post` (up to that factor): the
+residual is linear. The a-posteriori error does NOT need the graph to be certified; the analysis reports it for
+certified routes only (`DispersionRoute.graph_error_aposteriori`), beside the guarantee.
+"""
+function _graph_aposteriori_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real})
+    size(M) == (6, 6) || throw(ArgumentError("_graph_aposteriori_error takes a 6x6 matrix, got $(size(M))"))
+    size(D) == (4, 2) || throw(ArgumentError("_graph_aposteriori_error takes a 4x2 graph, got $(size(D))"))
+    Mf = Matrix{Float64}(M); Df = Matrix{Float64}(D)
+    (all(isfinite, Mf) && all(isfinite, Df)) || return Determined{Float64}(:error_not_bounded,
+        "the map or the graph has a non-finite entry: no residual bounds the graph's error (theory 8.10)")
+    Mrr = Mf[1:4, 1:4]; Mrl = Mf[1:4, 5:6]; Mlr = Mf[5:6, 1:4]; Mll = Mf[5:6, 5:6]
+    t = _graph_residual_terms(Mf, Df)
+    raw = norm(t.A + t.Mrl - t.B)                     # the residual exactly as _graph_invariance_residual forms it
+    aD = abs.(Df)
+    E = abs.(Mrr) * aD + abs.(Mrl) + aD * (abs.(Mlr) * aD + abs.(Mll))
+    eta_R = (1 + 4 * eps(Float64)) * raw + 8 * eps(Float64) * norm(E)
+    I2 = Matrix{Float64}(I, 2, 2); I4 = Matrix{Float64}(I, 4, 4)
+    J = kron(I2, Mrr - Df * Mlr) - kron(transpose(Mll + Mlr * Df), I4)
+    Jabs = kron(I2, abs.(Mrr) + aD * abs.(Mlr)) + kron(transpose(abs.(Mll) + abs.(Mlr) * aD), I4)
+    smin = svdvals(J)[end]
+    slo = smin - 32 * eps(Float64) * norm(Jabs)
+    e = eta_R / slo
+    (slo > 0 && isfinite(e)) || return Determined{Float64}(:error_not_bounded,
+        "no a-posteriori error: sigma_min(J_D) = $(smin) is not bounded away from zero by its rounding margin " *
+        "$(32 * eps(Float64) * norm(Jabs)) (theory 8.10)")
+    lip = 2 * (opnorm(Mlr) + 2 * eps(Float64) * norm(Mlr))
+    theta = lip * e / slo
+    theta <= 0.5 || return Determined{Float64}(:error_not_bounded,
+        "no a-posteriori error: the Kantorovich condition theta = 2 ||M_lr||_2 e / sigma_min(J_D) <= 1/2 fails at the " *
+        "graph's actual residual (theta = $(theta), ||M_lr||_2 = $(lip / 2), sigma_min = $(slo), e = $(e) from the raw " *
+        "residual $(raw) is not a bound here) (theory 8.10)")
+    return Determined(Float64((1 + 8 * eps(Float64)) * (e * (2 / (1 + sqrt(1 - 2 * theta))))))
 end
 
 """
@@ -537,7 +605,11 @@ are computed either way; `longitudinal_map` is `zeros(2, 2)` and `shear` is
 `eta`, `solve_residual` (with `coefficient_condition` when the structure is
 absent) are unavailable `Determined`s with the reason `:not_derived_for_cluster`
 and the detail "coasting structure absent", or `:singular_coefficient` with
-the (D24) detail. The caller reads `holds` first, then `eta`.
+the (D24) detail. The caller reads `holds` first, then `eta`. `eta_error_aposteriori` is the stated error of
+(D24)'s `eta`, a bound on its 2-norm distance from the exact solution in the map's (scaled) coordinates from the
+solve's actual residual ([`_coasting_eta_aposteriori_error`](@ref), theory 8.10; plan step 7), unavailable with
+`eta`'s reason where `eta` is and with `:error_not_bounded` where the coefficient is not bounded away from
+singular by its rounding margin.
 """
 struct CoastingStructure
     holds::Bool
@@ -552,6 +624,7 @@ struct CoastingStructure
     shear::Float64
     transverse_map::Matrix{Float64}
     transverse_symplecticity::Float64
+    eta_error_aposteriori::Determined{Float64}
 end
 
 """
@@ -590,7 +663,13 @@ the owner's answer 1 of 2026-12-07: a graph certified where the floor reaches th
 far from the true one it can be; plan step 6, review lead R1-6: a valid bound or none); unavailable with the
 status's reason on every other route, and with `:singular_coefficient` on a certified route when the linearization
 is singular or `theta > 1/2` (the floor then bounds nothing: the graph is certified, its error is not stated, and
-the detail names the condition).
+the detail names the condition), the reason `:error_not_bounded` (plan step 7; `:singular_coefficient` before);
+`graph_error_aposteriori`, the same radius at the graph's ACTUAL raw residual ([`_graph_aposteriori_error`](@ref),
+theory 8.10; the owner's answer 10 of 2026-12-07): a bound on the distance from the graph the route FORMED to an
+invariant graph, where `graph_error` bounds every graph the floor admits (so the a-posteriori error is the smaller
+by decades where the route did better than its floor, and exists where the floor bounds nothing, e.g. the D12 weak
+cavity); on certified routes only, unavailable with `:error_not_bounded` where its own Kantorovich condition fails
+and with the status's reason on every other route.
 """
 struct DispersionRoute
     route::Symbol
@@ -610,6 +689,7 @@ struct DispersionRoute
     halvings::Int
     converged::Bool
     graph_error::Determined{Float64}
+    graph_error_aposteriori::Determined{Float64}
 end
 
 """
@@ -885,7 +965,7 @@ function _coasting_structure(M::AbstractMatrix{<:Real}; rho_M1::Real, multiplier
                                  Determined{Vector{Float64}}(:not_derived_for_cluster, d),
                                  Determined{Float64}(:not_derived_for_cluster, d),
                                  Determined{Float64}(:not_derived_for_cluster, d),
-                                 zeros(2, 2), 0.0, Mrr, transverse_symplecticity)
+                                 zeros(2, 2), 0.0, Mrr, transverse_symplecticity, Determined{Float64}(:not_derived_for_cluster, d))
     end
     # (D24): (I_4 - M_rr) eta = M[1:4, 6]; the coefficient's smallest singular value against the c_coef floor.
     A = Matrix{Float64}(I, 4, 4) - Mrr
@@ -897,7 +977,7 @@ function _coasting_structure(M::AbstractMatrix{<:Real}; rho_M1::Real, multiplier
         return CoastingStructure(true, residuals, tolerance, margin, symplectic_consistency,
                                  Determined{Vector{Float64}}(:singular_coefficient, d), condition,
                                  Determined{Float64}(:singular_coefficient, d),
-                                 zeros(2, 2), 0.0, Mrr, transverse_symplecticity)
+                                 zeros(2, 2), 0.0, Mrr, transverse_symplecticity, Determined{Float64}(:singular_coefficient, d))
     end
     eta = A \ Mf[1:4, 6]
     solve_residual = norm(A * eta - Mf[1:4, 6]) / max(1.0, norm(Mf[1:4, 6]), norm(A * eta))
@@ -905,7 +985,89 @@ function _coasting_structure(M::AbstractMatrix{<:Real}; rho_M1::Real, multiplier
     shear = Mf[5, 6] + dot(Mf[5, 1:4], eta)
     longitudinal_map = [1.0 shear; 0.0 1.0]
     return CoastingStructure(true, residuals, tolerance, margin, symplectic_consistency, Determined(eta), condition,
-                             Determined(solve_residual), longitudinal_map, shear, Mrr, transverse_symplecticity)
+                             Determined(solve_residual), longitudinal_map, shear, Mrr, transverse_symplecticity,
+                             _coasting_eta_aposteriori_error(Mf, eta))
+end
+
+"""
+    _coasting_eta_aposteriori_error(M, eta) -> Determined{Float64}
+
+The stated error of the coasting branch's (D24) `eta` (theory 8.10; plan step 7, the owner's answer 11b of
+2026-12-07): a bound on `||eta - eta*||_2`, `eta*` the exact solution of `(I_4 - M_rr) eta* = M[1:4, 6]` for the
+map `M` as given (the analysis passes the SCALED map), from the solve's actual residual. (D24) is linear, so the
+bound is the residual over the coefficient's smallest singular value, with no Kantorovich term:
+
+    r      = (1 + 4 eps) ||fl((I - M_rr) eta - M[1:4, 6])||_2 + 8 eps ||(I + |M_rr|) |eta| + |M[1:4, 6]|||_2,
+    s_lo   = sigma_min(fl(I - M_rr)) - 32 eps ||I + |M_rr|||_F,
+    error  = (1 + 8 eps) r / s_lo   when s_lo > 0,   unavailable (`:error_not_bounded`) otherwise.
+
+The rounding terms are those of [`_graph_aposteriori_error`](@ref) (the residual formed in at most six roundings,
+`gamma_6 < 3.1 eps`, plus the scaling's `2 eps`; Weyl's inequality with the formation and LAPACK's SVD for
+`s_lo`). No (I1) floor judges (D24), so there is no guarantee beside it: the coasting branch reports this as its
+stated error (`PhysicalOptics.eta_error_aposteriori`) and leaves `eta_error` unavailable with
+`:coasting_structure`. What it does not bound: the coasting STRUCTURE is accepted to a tolerance (`margin`), and
+the departure of `M` from (D23) (a weak cavity's `M[6, 5]`) is a model error of the branch, not an error of the
+solve.
+"""
+function _coasting_eta_aposteriori_error(M::AbstractMatrix{<:Real}, eta::AbstractVector{<:Real})
+    size(M) == (6, 6) || throw(ArgumentError("_coasting_eta_aposteriori_error takes a 6x6 matrix, got $(size(M))"))
+    length(eta) == 4 || throw(ArgumentError("_coasting_eta_aposteriori_error takes a 4-vector, got length $(length(eta))"))
+    Mf = Matrix{Float64}(M); e = Vector{Float64}(eta)
+    (all(isfinite, Mf) && all(isfinite, e)) || return Determined{Float64}(:error_not_bounded,
+        "the map or the (D24) eta has a non-finite entry: no residual bounds its error (theory 8.10)")
+    Mrr = Mf[1:4, 1:4]; b = Mf[1:4, 6]
+    A = Matrix{Float64}(I, 4, 4) - Mrr
+    Aabs = Matrix{Float64}(I, 4, 4) + abs.(Mrr)
+    r = (1 + 4 * eps(Float64)) * norm(A * e - b) + 8 * eps(Float64) * norm(Aabs * abs.(e) + abs.(b))
+    smin = svdvals(A)[end]
+    margin = 32 * eps(Float64) * norm(Aabs)
+    slo = smin - margin
+    bound = r / slo
+    (slo > 0 && isfinite(bound)) || return Determined{Float64}(:error_not_bounded,
+        "no stated error for the (D24) eta: sigma_min(I - M_rr) = $(smin) is not bounded away from zero by its rounding margin $(margin) (theory 8.10)")
+    return Determined(Float64((1 + 8 * eps(Float64)) * bound))
+end
+
+"""
+    _primary_aposteriori_error(routes::DispersionRoutes) -> Determined{Float64}
+
+The a-posteriori error of the PRIMARY graph (the one the analysis reports) in the scaled coordinates (theory 8.10;
+plan step 7): the least of the primary route's own `graph_error_aposteriori` and, for every other certified route
+`r` with one, `a_r + ||D_primary - D_r||_F` (the triangle inequality: `a_r` puts an invariant graph within `a_r` of
+`D_r`, the one the branch check and Kantorovich's uniqueness radius tie to the selected mode), formed upward:
+`(1 + 8 eps) (a_r + (1 + 4 eps) ||D_p - D_r||_F + 2 eps (||D_p||_F + ||D_r||_F))`. The detail names the route
+that supplied it. Why the transfer: the primary's own radius can fail its condition where an iterative route's
+holds: on the D12 weak cavity (`M[6, 5] = -1e-6` folded; theory 8.10) the eigenplane graph's raw residual is at
+roundoff, but `sigma_min(J_D) = 1.1e-7` gives theta = 2.9 there (its eta is in fact 2.5e-7 off the exact one), while
+Newton's graph carries 1.9e-8, so the primary's error is stated through Newton's. Unavailable with the primary
+route's own `graph_error_aposteriori` reason (and detail) when no route supplies one; with the primary's status
+reason when it is not certified.
+"""
+function _primary_aposteriori_error(routes::DispersionRoutes)
+    k = findfirst(rt -> rt.route === routes.primary, routes.routes)
+    k === nothing && return Determined{Float64}(:route_not_selected, "the primary route :$(routes.primary) is not in the report")
+    pr = routes.routes[k]
+    pr.status === :none || return Determined{Float64}(pr.status, pr.detail)
+    Dp = determined_value(pr.graph)
+    best = Inf; via = pr.route; gap = 0.0
+    for rt in routes.routes
+        (rt.status === :none && is_determined(rt.graph_error_aposteriori)) || continue
+        a = determined_value(rt.graph_error_aposteriori)
+        diff = 0.0
+        if rt.route !== pr.route
+            Dr = determined_value(rt.graph)
+            diff = norm(Dp - Dr)
+            a = (1 + 8 * eps(Float64)) * (a + (1 + 4 * eps(Float64)) * diff + 2 * eps(Float64) * (norm(Dp) + norm(Dr)))
+        end
+        if a < best
+            best = a; via = rt.route; gap = diff
+        end
+    end
+    isfinite(best) || return pr.graph_error_aposteriori
+    d = via === pr.route ? "the primary route's own a-posteriori radius (theory 8.10)" :
+        "through route :$(via): its a-posteriori radius plus ||D_primary - D_$(via)||_F = $(gap) (theory 8.10; the primary's own: " *
+        (is_determined(pr.graph_error_aposteriori) ? string(determined_value(pr.graph_error_aposteriori)) : "unavailable, :" * string(pr.graph_error_aposteriori.reason)) * ")"
+    return Determined{Float64}(:unique, Float64(best), nothing, :none, d)
 end
 
 """
@@ -959,7 +1121,8 @@ function _unavailable_route(route::Symbol, reason::Symbol, detail::AbstractStrin
                            Determined{Vector{Float64}}(reason, detail), Determined{Float64}(reason, detail),
                            Determined{Float64}(reason, detail), Determined{_ROUTE_RESIDUAL_T}(reason, detail),
                            Determined{Float64}(reason, detail), coefficient_condition, Determined{Float64}(reason, detail),
-                           singular_values, Int(iterations), Int(halvings), converged, Determined{Float64}(reason, detail))
+                           singular_values, Int(iterations), Int(halvings), converged, Determined{Float64}(reason, detail),
+                           Determined{Float64}(reason, detail))
 end
 
 """
@@ -1005,8 +1168,9 @@ the cap to 1; `_zero_graph_admitted`); an unconverged iterate keeps the flag's `
 A certified graph (`:none`) carries its stated error `graph_error = _graph_stated_error(M, D, inv_floor)`, the bound
 its floor puts on its distance to an invariant graph (theory 8.9; the owner's answer 1 of 2026-12-07: below the
 cap a floor that reaches the zero graph's residual is certified, and this bound says what the certificate is
-worth), unavailable (`:singular_coefficient`) where the Kantorovich condition of (D30) fails; every other status
-carries it unavailable with its own reason.
+worth), unavailable (`:error_not_bounded`) where the Kantorovich condition of (D30) fails, and its a-posteriori
+error `graph_error_aposteriori = _graph_aposteriori_error(M, D)` (theory 8.10); every other status carries both
+unavailable with its own reason.
 """
 function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, tau_s::Real; rho_M1::Real,
                            coefficient_condition::Determined{Float64}=Determined{Float64}(:not_derived_for_cluster, "no linear solve in this route"),
@@ -1042,7 +1206,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): a floor that high admits the zero graph, whose normalized residual is at most 1 (from 3 on, every graph), so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (owner decision 14 of 2026-12-05: the cap is 1)"
         d *= isempty(detail) ? "" : "; " * detail
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d), Determined{Float64}(reason, d))
     end
     if converged && abs(res.area) <= iso_floor
         # an iterate that stopped short of its stop floor is :not_invariant below whatever its area: the stall,
@@ -1051,7 +1215,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "canonical area $(res.area) at or below the isotropy floor $(iso_floor); no canonical normalization exists" *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d), Determined{Float64}(reason, d))
     end
     if check_branch && converged && abs(res.trace_residual) > inv_floor * max(1.0, norm(M))
         # An iteration converged on ANOTHER invariant plane (theory 8.6: every invariant plane solves (D14);
@@ -1060,7 +1224,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "the graph is invariant but lies on another branch: tr(M_lr D + M_ll) - tau_s = $(res.trace_residual) exceeds $(inv_floor * max(1.0, norm(M))); the (D15) start did not continue from the selected mode" *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d), Determined{Float64}(reason, d))
     end
     if !converged || res.invariance.normalized > inv_floor
         # An iterate that stopped short of its stop floor is judged by convergence, not by the (I1) floor: the floor
@@ -1071,12 +1235,12 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
                          "the iteration stopped short of the stop floor (converged = false): normalized (I1) residual $(res.invariance.normalized) against the floor $(inv_floor) (kappa_route = $(kappa_route)); the graph is reported but is not a dispersion") *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d), Determined{Float64}(reason, d))
     end
     g = _graph_to_dispersion(Df)
     # certified: the bound the floor puts on the graph, its stated error (owner's answer 1 of 2026-12-07; theory 8.9)
     return DispersionRoute(route, :none, String(detail), common[1], Determined(g.zeta), Determined(g.eta), Determined(g.h), common[2:end]...,
-                           _graph_stated_error(M, Df, inv_floor))
+                           _graph_stated_error(M, Df, inv_floor), _graph_aposteriori_error(M, Df))
 end
 
 """
@@ -1122,7 +1286,7 @@ function _eigenplane_route(M::AbstractMatrix{<:Real}, u_s::AbstractVector{<:Comp
     if r.status === :none
         r = DispersionRoute(r.route, r.status, r.detail, r.graph, r.zeta, r.eta, Determined(h_det), r.canonical_area,
                             r.invariance_residual, r.trace_residual, r.coefficient_condition, r.h_alternative,
-                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error)
+                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error, r.graph_error_aposteriori)
     end
     return r
 end
@@ -1241,7 +1405,7 @@ function _projector_route(M::AbstractMatrix{<:Real}, taus::AbstractVector{<:Real
     if r.status === :none
         r = DispersionRoute(r.route, r.status, r.detail, r.graph, r.zeta, r.eta, Determined(h), r.canonical_area,
                             r.invariance_residual, r.trace_residual, r.coefficient_condition, r.h_alternative,
-                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error)
+                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error, r.graph_error_aposteriori)
     end
     return r
 end

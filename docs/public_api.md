@@ -370,7 +370,19 @@ message writes the matching `gamma0`), and beside a `ReferenceRamp` it must be
 a knob expression reading the ramp's knob (`reference = ref`, `ref` the ramp's
 reference), a plain number or another knob's expression refused by name; the
 kinds both checks walk are derived from the registry (every kind storing a
-`gamma0` reference key). The reference chain of a
+`gamma0` reference key). Since plan step 7 (the owner's answer 12 of
+2026-12-07) the PTC cavities have the thin ring cavity's VOLTAGE route:
+`RFCavitySpec(; frequency, voltage, reference = ref)` (or flat `e0`, `mc2`,
+`charge`; `voltage` alone the physical-input form) and
+`CrabCavitySpec(; frequency, voltageX, voltageY, reference = ref)` store the
+physical inputs, and the compile derives the strengths
+`charge * V / (beta0 * e0)` and the pair by the thin cavity's functions (at a
+fixed reference bit for bit the strength route built from the same numbers);
+beside a `ReferenceRamp` the voltage route on the ramp's reference follows the
+energy (its `e0` reads the knob, so the line recompiles per step), and a plain
+nonzero `strength` (`strengthX`, `strengthY`) is refused by name with that
+remedy; a knob expression reading the ramp's knob is accepted, and an exact
+zero is not stale. The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
 on the COMPILED cavities since stage 6, so knob-built cavities compose (until
 then two knob-built ring cavities were refused with the eager-conversion
@@ -1670,11 +1682,25 @@ estimates: the route's is the Newton-Kantorovich radius of the quadratic
 invariance residual, between the first-order `e_D` and `2 e_D`, and where its
 condition `2 ||M_lr||_2 e_D / sigma_min(J_D) <= 1/2` fails no number is
 stated: `graph_error` and `eta_error` are unavailable with
-`:singular_coefficient` and a detail naming the condition (for example the
-coasting-like weak cavity `M[6, 5] = -1e-6`, whose dispersion is certified
-but whose first-order error was 9e-4 to 149 in scaled units). Read them with
-`is_determined` before `determined_value`. The coasting branch's `eta` has none
-(`:coasting_structure`).
+`:error_not_bounded` (`:singular_coefficient` before plan step 7) and a detail
+naming the condition (for example the coasting-like weak cavity
+`M[6, 5] = -1e-6`, whose dispersion is certified but whose first-order error
+was 9e-4 to 149 in scaled units). `result.physical.h_error` is the same
+guarantee for `h`. Read them with `is_determined` before `determined_value`.
+
+Beside the guarantee each certified route reports `graph_error_aposteriori`,
+the same radius at its graph's ACTUAL residual (theory note, Section 8.10), and
+`result.physical.graph_error_aposteriori`, `eta_error_aposteriori` and
+`h_error_aposteriori` carry it to the caller's units with the roundoff of the
+reported values: a bound on the distance from the reported value to the exact
+one of the map as given. Where the route did better than its floor it is
+decades below the guarantee (at the dispersion-suppressed point of the theory
+note, about 1e-14 m against 3.0e-10 m); it exists where the guarantee does not,
+formed through another certified route when the primary's own condition fails
+(the weak cavity above: about 5e-7 m, and its eta is in fact 2.5e-7 m off,
+although its residual is at roundoff). On a coasting map the guarantee fields
+are `:coasting_structure` (no floor judges the (D24) solve) and the
+a-posteriori fields are its stated error; `zeta = 0` and `h = 1` there exactly.
 
 ## Validation
 

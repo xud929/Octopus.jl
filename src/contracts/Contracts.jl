@@ -5069,6 +5069,17 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
         return [Dict{Symbol,Any}(:form => nothing, :beta => nothing, :alpha => nothing, :zeta => nothing,
                                  :eta => nothing, :R => nothing, :optics => point)]
     end
+    # The PTC finite-length cavities' voltage route (plan step 7, the owner's answer 12 of 2026-12-07) is the
+    # thin cavities' second spelling the other way round: their probes are strength-built (`strength` or
+    # `strengthX`/`strengthY` with `gamma0`), so a voltage input is proved through the voltage spelling, the
+    # strength keys and `gamma0` withdrawn, the probe's own reference written as the proton energy `e0 = gamma0
+    # mc2` and its strengths as the voltages that reproduce them (`V = s beta0 e0 / charge`), with the key under
+    # test moved: a voltage or `charge` by the factor, `e0` and `mc2` along the Lorentz factor `1 + factor (gamma0
+    # - 1)` (which stays a particle). What is proved is that each input reaches the map.
+    if kind in (:rf_cavity, :crab_cavity) && key in (:voltage, :voltageX, :voltageY, :e0, :mc2, :charge) &&
+       haskey(probe, :gamma0)
+        return _ptc_voltage_route_moves(kind, key, probe)
+    end
     kind in (:thin_rf_cavity, :thin_accelerating_cavity) || return nothing
     # The RF cavities' two spellings are exclusive (API migration stage 6: the
     # voltage route stores voltage, e0, mc2 and charge, the strength route
@@ -5094,6 +5105,41 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
                 for factor in (1.37, 3.0)]
     end
     return nothing
+end
+
+"""
+    _ptc_voltage_route_moves(kind, key, probe) -> Union{Nothing,Vector{Dict{Symbol,Any}}}
+
+The PTC cavities' voltage-route moves of `_perturb_coupled_overrides` (plan step 7): the strength keys and
+`gamma0` withdrawn, the probe's reference as the proton energy `e0 = gamma0 mc2` and its strengths as the voltages
+that reproduce them, the key under test moved by the factors 1.37 and 3 (a voltage or `charge` scaled, `e0` and
+`mc2` along the Lorentz factor `1 + factor (gamma0 - 1)`). A function of its own so no closure of the caller
+captures a twice-assigned local (the suite's Core.Box sweep).
+"""
+function _ptc_voltage_route_moves(kind::Symbol, key::Symbol, probe)
+    vkeys = _ptc_voltage_keys(kind); skeys = _ptc_strength_keys(kind)
+    (key in (:e0, :mc2, :charge) || key in vkeys) || return nothing
+    g_p = Float64(probe[:gamma0]); mc2_p = Float64(PMASS_EV); e0_p = g_p * mc2_p
+    b_p = first(reference_beta_gamma(e0_p, mc2_p))
+    moves = Dict{Symbol,Any}[]
+    for factor in (1.37, 3.0)
+        d = Dict{Symbol,Any}(:gamma0 => _PROBE_WITHDRAWN, :e0 => e0_p, :mc2 => mc2_p, :charge => 1.0)
+        for (vk, sk) in zip(vkeys, skeys)
+            d[sk] = _PROBE_WITHDRAWN
+            d[vk] = Float64(get(probe, sk, 0)) * b_p * e0_p
+        end
+        if key in vkeys
+            d[key] = d[key] * factor
+        elseif key === :charge
+            d[:charge] = factor
+        elseif key === :e0
+            d[:e0] = mc2_p * (1 + factor * (g_p - 1))
+        else
+            d[:mc2] = e0_p / (1 + factor * (g_p - 1))
+        end
+        push!(moves, d)
+    end
+    return moves
 end
 
 # A coupled override's "not given": the key is REMOVED from the probe by

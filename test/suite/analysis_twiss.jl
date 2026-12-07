@@ -520,15 +520,17 @@ end
     # Statuses: the three the design names, in the documented order.
     @test Octopus.DETERMINATION_STATUSES === (:unique, :ambiguous_set, :unavailable)
     # Reasons: the sixteen the design lists ("Types and availability"), as a
-    # set; :none first because it is the reason of a unique value.
+    # set, plus :error_not_bounded (plan step 7, the owner's answer 11c of
+    # 2026-12-07; the design note's addendum); :none first because it is the
+    # reason of a unique value.
     designed = Set([:none, :cluster_unresolved, :indefinite_cluster, :unresolved_defective,
                     :singular_longitudinal_projection, :unstable_spectrum, :unit_eigenvalue,
                     :coasting_structure, :form_inadmissible, :zero_projection,
                     :singular_coefficient, :not_invariant, :not_derived_for_cluster,
-                    :not_requested, :route_not_selected, :graph_isotropic])
-    @test length(designed) == 16
+                    :not_requested, :route_not_selected, :graph_isotropic, :error_not_bounded])
+    @test length(designed) == 17
     @test Set(Octopus.DETERMINATION_REASONS) == designed
-    @test length(Octopus.DETERMINATION_REASONS) == 16
+    @test length(Octopus.DETERMINATION_REASONS) == 17
     @test allunique(Octopus.DETERMINATION_REASONS)
     @test first(Octopus.DETERMINATION_REASONS) === :none
     @test :not_invariant in Octopus.DETERMINATION_REASONS       # pitfall 20: was missing from design A
@@ -5161,7 +5163,7 @@ end
     # (5) where no floor bounds a graph the error is unavailable by name, never a number standing in
     refused = Octopus._route_from_graph(:projector, M0, zeros(4, 2), 2cos(0.05); rho_M1=1.0e-15, coefficient_condition=Octopus.Determined(2.0 * g))
     @test refused.status === :singular_coefficient && refused.graph_error.reason === :singular_coefficient
-    @test Octopus._graph_stated_error(zeros(6, 6), zeros(4, 2), 0.1).reason === :singular_coefficient
+    @test Octopus._graph_stated_error(zeros(6, 6), zeros(4, 2), 0.1).reason === :error_not_bounded      # plan step 7 (was :singular_coefficient)
     @test_throws ArgumentError Octopus._graph_stated_error(M0, Dw, -1.0)
     @test_throws ArgumentError Octopus._graph_stated_error(M0, Dw, Inf)
     one = analyze(TwissDispersionAnalysis(strict=false, dispersion_routes=(:eigenplane,)), ipmap(1.0e-9))
@@ -5226,7 +5228,7 @@ end
                 dv(e) > eD && (above_eD += 1)
             else
                 unavailable_rows += 1
-                @test e.reason === :singular_coefficient && theta > 0.5 && occursin("Kantorovich", e.detail)
+                @test e.reason === :error_not_bounded && theta > 0.5 && occursin("Kantorovich", e.detail)     # plan step 7 (was :singular_coefficient)
                 if route_witness === nothing && 0.5 < theta && 2f < 1
                     route_witness = (M=M, D=D, Dstar=Dstar, f=f)
                 end
@@ -5245,7 +5247,7 @@ end
         r = Octopus._route_from_graph(:projector, w.M, w.D, tr(w.M[5:6, 1:4] * w.Dstar + w.M[5:6, 5:6]); rho_M1=1.0e-15,
                                       coefficient_condition=Octopus.Determined(g))
         @test r.status === :none && Octopus.is_determined(r.graph)
-        @test r.graph_error.status === :unavailable && r.graph_error.reason === :singular_coefficient
+        @test r.graph_error.status === :unavailable && r.graph_error.reason === :error_not_bounded           # plan step 7 (was :singular_coefficient)
         @test occursin("Kantorovich", r.graph_error.detail) && occursin("not a bound", r.graph_error.detail)
         @test_throws Octopus.UndeterminedQuantityError dv(r.graph_error)              # never a number standing in
     end
@@ -5269,7 +5271,7 @@ end
             e = norm(D1 - Ds)
             @test etab(err) !== nothing && isapprox(etab(err)[2], e / (1 - e * (norm(D1) + e / 2)); rtol=1.0e-12)
         else
-            @test err.eta isa Octopus.Determined && err.eta.reason === :singular_coefficient && occursin("isotropic", err.eta.detail)
+            @test err.eta isa Octopus.Determined && err.eta.reason === :error_not_bounded && occursin("isotropic", err.eta.detail)   # plan step 7
         end
         @test err.graph == fill(norm(D1 - Ds), 4, 2)                                   # the graph's bound is linear: exact
     end
@@ -5287,6 +5289,143 @@ end
         Octopus.is_determined(res.physical.eta_error) || continue
         @test all(abs.(dv(res.physical.eta) .- eta) .<= dv(res.physical.eta_error))
         @test all(abs.(dv(res.physical.zeta) .- zeta) .<= dv(res.physical.graph_error)[:, 1])
+    end
+end
+@testset "Dispersion routes: the a-posteriori error beside the guarantee, the error of h, the coasting eta's error, and :error_not_bounded (plan step 7, the owner's answers 10 and 11)" begin
+    # Plan step 7 (the owner's answers 10, 11a-c of 2026-12-07; theory 8.10, (D32)-(D34)): beside the guarantee of
+    # (D30), the bound every graph the floor admits, each certified route reports the same Kantorovich radius at its
+    # graph's ACTUAL raw residual (with the evaluation's and the scaling's rounding bounded), PhysicalOptics carries it
+    # (and the guarantee's and the a-posteriori error of h) to the caller's coordinates, the coasting (D24) eta has
+    # its stated error, and "certified, but no error is bounded" is `:error_not_bounded`. On e3eb90d none of these
+    # fields exists (`hasproperty` is false): red at the `@test have` lines below.
+    dv = Octopus.determined_value
+    isdet = Octopus.is_determined
+    blk(mu, b) = [cos(mu) b*sin(mu); -sin(mu)/b cos(mu)]
+    sylvester(M, D) = kron(Matrix(1.0I, 2, 2), M[1:4, 1:4] - D * M[5:6, 1:4]) - kron(transpose(M[5:6, 5:6] + M[5:6, 1:4] * D), Matrix(1.0I, 4, 4))
+    analysis = TwissDispersionAnalysis(strict=false, dispersion_routes=Octopus.DISPERSION_ROUTES)
+    new_fields = (:h_error, :graph_error_aposteriori, :eta_error_aposteriori, :h_error_aposteriori)
+    have = all(f -> f in fieldnames(Octopus.PhysicalOptics), new_fields) &&
+           :graph_error_aposteriori in fieldnames(Octopus.DispersionRoute) && :error_not_bounded in Octopus.DETERMINATION_REASONS
+    @test have
+    if have
+        # (1) the guarantee and the a-posteriori error differ by decades: the dispersion-suppressed point of theory 8.9
+        # (block betas 20 / 5 / 300). The guarantee of eta_x is flat at 3.0e-10 m; the a-posteriori error is 0 on the exactly
+        # dispersion-free map (the zero graph's residual is exactly zero) and measured 2.2e-24 .. 9.0e-15 m elsewhere,
+        # covering the analysis's actual error (below 6e-19 m, measured). Pinned: at least three decades below the
+        # guarantee (measured four and a half at the least, 9.0e-15 against 3.0e-10).
+        Mip = cat(blk(0.61, 20.0), blk(1.37, 5.0), blk(0.05, 300.0); dims=(1, 2))
+        ipmap(e) = (Mc = Octopus._dispersion_transformation(zeros(4), [e, 0.0, 0.0, 0.0]).M_cal; Mc * Mip * Octopus._symplectic_inverse(Mc))
+        for e in (0.0, 1.0e-12, 1.0e-10, 1.0e-8, 1.0e-4)
+            @testset let dispersion = e
+                res = analyze(analysis, ipmap(e)); p = res.physical
+                @test all(rt -> rt.status === :none && isdet(rt.graph_error) && isdet(rt.graph_error_aposteriori) &&
+                                dv(rt.graph_error_aposteriori) <= dv(rt.graph_error), res.dispersion.routes)
+                @test isdet(p.eta_error) && isdet(p.eta_error_aposteriori) && isdet(p.h_error) && isdet(p.h_error_aposteriori)
+                @test abs(dv(p.eta)[1] - e) <= dv(p.eta_error_aposteriori)[1]
+                @test dv(p.eta_error_aposteriori)[1] <= 1.0e-3 * dv(p.eta_error)[1]
+                e == 0 && @test dv(p.eta_error_aposteriori)[1] == 0.0
+                @test abs(dv(p.h) - 1) <= dv(p.h_error_aposteriori) && abs(dv(p.h) - 1) <= dv(p.h_error)
+                # the h bounds carry the division's rounding: never below 2 eps |h| (the guarantee's delta alone stated 2e-22)
+                @test dv(p.h_error) >= 2eps() && dv(p.h_error_aposteriori) >= 2eps()
+            end
+        end
+        # (2) a witness where the neglected term is non-zero (M_lr != 0): graphs displaced from each invariant graph of
+        # stable maps exp(S H 0.35) along J's weakest and a random direction. (D32) covers the distance to the nearest
+        # invariant graph on every row where it holds (measured over 40 maps: worst 0.99999964 of the bound), the
+        # first-order R / sigma_min under-covers some rows (738 of 3840 measured), and where its condition fails it is
+        # unavailable with :error_not_bounded, the detail naming Kantorovich.
+        S6 = Octopus._symplectic_form(6)
+        function invariant_graphs(M)
+            F = eigen(M); out = Matrix{Float64}[]
+            for k in eachindex(F.values)
+                imag(F.values[k]) > 0 || continue
+                V = hcat(real(F.vectors[:, k]), imag(F.vectors[:, k]))
+                abs(det(V[5:6, :])) < 1.0e-12 && continue
+                push!(out, V[1:4, :] / V[5:6, :])
+            end
+            return out
+        end
+        rng = MersenneTwister(20261208)
+        covered = 0; beyond_first_order = 0; unavailable_rows = 0
+        for k in 1:8
+            H = randn(rng, 6, 6); H = H + H' + 8I
+            H[1:4, 5:6] .*= 0.6; H[5:6, 1:4] .*= 0.6
+            M = exp(S6 * H * 0.35)
+            gs = invariant_graphs(M)
+            length(gs) == 3 || continue
+            for Dstar in gs, t in (1.0e-4, 0.01, 0.1, 0.2, 0.4), weakest in (true, false)
+                X = weakest ? reshape(svd(sylvester(M, Dstar)).V[:, end], 4, 2) : reshape(normalize(randn(rng, 8)), 4, 2)
+                D = Dstar + t * X
+                dist = minimum(norm(D - g) for g in gs)
+                dist > Octopus._graph_invariance_residual(M, D).raw / svdvals(sylvester(M, D))[end] && (beyond_first_order += 1)
+                e = Octopus._graph_aposteriori_error(M, D)
+                if isdet(e)
+                    covered += 1
+                    @test dist <= dv(e) * (1 + 1.0e-9)
+                else
+                    unavailable_rows += 1
+                    @test e.reason === :error_not_bounded && occursin("Kantorovich", e.detail)
+                end
+            end
+        end
+        @test covered > 50 && beyond_first_order > 0 && unavailable_rows > 0
+        # (3) the D12 weak cavity (the identity contract's construction; its exact graph is [0 eta] for every
+        # longitudinal block): the guarantee is unavailable (:error_not_bounded, theta 1503 at the primary), and so is
+        # the PRIMARY (eigenplane) graph's own a-posteriori radius (theta 2.88 at its actual residual), rightly: its eta
+        # is 2.5e-7 m off the exact one although its residual is at roundoff (sigma_min(J) = 1.1e-7). Newton's graph
+        # carries a radius (1.9e-8 scaled), and the physical a-posteriori error is formed through it by the triangle
+        # inequality: measured (5.2, 4.5, 4.3, 5.2)e-7 against the actual (2.5, 2.3, 1.9, 1.8)e-7.
+        c = TwissDispersionIdentityContract()
+        co = Octopus._identity_contract_coasting(c.seed)
+        Mcw = Octopus._identity_contract_mcal(zeros(4), co.eta)
+        weak = Mcw * Octopus._identity_contract_blockdiag(co.A4, [1.0 0.7; -1e-6 1 - 0.7e-6]) * Octopus._symplectic_inverse(Mcw)
+        rw = analyze(analysis, weak); pw = rw.physical
+        prw = rw.dispersion.routes[findfirst(rt -> rt.route === rw.dispersion.primary, rw.dispersion.routes)]
+        @test prw.status === :none && prw.graph_error.reason === :error_not_bounded
+        @test prw.graph_error_aposteriori.reason === :error_not_bounded && occursin("actual residual", prw.graph_error_aposteriori.detail)
+        nw = rw.dispersion.routes[findfirst(rt -> rt.route === :newton, rw.dispersion.routes)]
+        @test nw.status === :none && isdet(nw.graph_error_aposteriori)
+        @test pw.eta_error.reason === :error_not_bounded && pw.h_error.reason === :error_not_bounded
+        @test isdet(pw.eta_error_aposteriori) && occursin("through route", pw.eta_error_aposteriori.detail)
+        @test all(abs.(dv(pw.eta) .- co.eta) .<= dv(pw.eta_error_aposteriori))
+        @test maximum(abs.(dv(pw.eta) .- co.eta)) > 1.0e-8                 # the primary IS that far off (measured 2.5e-7)
+        @test abs(dv(pw.h) - 1) <= dv(pw.h_error_aposteriori)
+        # (4) maps with a known dispersion (QA's family, 20 of the 200): both h errors and the a-posteriori eta error
+        # cover the analysis's own error, and the a-posteriori eta error never exceeds the guarantee (measured 51 to
+        # 1.35e5 times below it over the 200)
+        for k in 1:20
+            A = cat(blk(2pi * rand(rng), 0.2 + 30rand(rng)), blk(2pi * rand(rng), 0.2 + 30rand(rng)); dims=(1, 2))
+            Mb = cat(A, blk(2pi * (0.002 + 0.3rand(rng)), 0.5 + 500rand(rng)); dims=(1, 2))
+            zeta = 1.0e-3 .* randn(rng, 4); eta = randn(rng, 4) .* 10.0^(-4 + 4rand(rng))
+            T = Octopus._dispersion_transformation(zeta, eta)
+            hstar = 1 - dot(zeta, Octopus._symplectic_form(4) * eta)
+            p = analyze(analysis, T.M_cal * Mb * Octopus._symplectic_inverse(T.M_cal)).physical
+            @test isdet(p.eta_error_aposteriori) && isdet(p.h_error_aposteriori) && isdet(p.h_error)
+            isdet(p.eta_error_aposteriori) || continue
+            @test all(abs.(dv(p.eta) .- eta) .<= dv(p.eta_error_aposteriori))
+            @test all(abs.(dv(p.zeta) .- zeta) .<= dv(p.graph_error_aposteriori)[:, 1])
+            @test abs(dv(p.h) - hstar) <= dv(p.h_error_aposteriori) && abs(dv(p.h) - hstar) <= dv(p.h_error)
+            isdet(p.eta_error) && @test all(dv(p.eta_error_aposteriori) .<= dv(p.eta_error))
+        end
+        # (5) the coasting (D24) eta: no guarantee (:coasting_structure), the stated error the a-posteriori one, a linear
+        # residual bound; zeta = 0 and h = 1 exactly on the branch (errors 0). Measured eta_x on this map (the D12
+        # construction without its M[6, 5], cond(I - M_rr) = 2.3e5): 4.8e-10 against an actual 1.9e-12. A singular
+        # (D24) coefficient leaves the kernel's error unavailable by name.
+        coast = Mcw * Octopus._identity_contract_blockdiag(co.A4, [1.0 0.7; 0.0 1.0]) * Octopus._symplectic_inverse(Mcw)
+        rc = analyze(analysis, coast); pc = rc.physical
+        @test rc.coasting.holds && isdet(rc.dispersion.coasting.eta_error_aposteriori)
+        @test pc.eta_error.reason === :coasting_structure && pc.h_error.reason === :coasting_structure && pc.graph_error.reason === :coasting_structure
+        @test isdet(pc.eta_error_aposteriori) && all(abs.(dv(pc.eta) .- co.eta) .<= dv(pc.eta_error_aposteriori))
+        @test dv(pc.eta_error_aposteriori)[1] < 1.0e-8                     # measured 4.8e-10
+        @test dv(pc.graph_error_aposteriori)[:, 1] == zeros(4) && dv(pc.h_error_aposteriori) == 0.0
+        Msing = Octopus._identity_contract_blockdiag(blk(0.3, 1.0), [1.0 0.2; 0.0 1.0], [1.0 0.7; 0.0 1.0])
+        es = Octopus._coasting_eta_aposteriori_error(Msing, zeros(4))
+        @test es.reason === :error_not_bounded && occursin("sigma_min(I - M_rr)", es.detail)
+        # (6) a 4x4 map has none; the guarantee's own unavailable returns name the new reason, its values unchanged
+        flat = analyze(TwissDispersionAnalysis(), Mip[1:4, 1:4]).physical
+        @test all(f -> getfield(flat, f).reason === :not_requested, new_fields)
+        @test Octopus._graph_stated_error(zeros(6, 6), zeros(4, 2), 0.1).reason === :error_not_bounded
+        @test Octopus._graph_aposteriori_error(zeros(6, 6), zeros(4, 2)).reason === :error_not_bounded
     end
 end
 @testset "The Twiss census's suite selection names every block of the suite that calls a route, in every gate" begin
@@ -6748,7 +6887,7 @@ end
               :coasting_structure, :route_not_selected, :form_inadmissible, :not_derived_for_cluster, :unit_eigenvalue, :none)
         @test r in used && r in Octopus.DETERMINATION_REASONS
     end
-    @test length(Octopus.DETERMINATION_REASONS) == 16
+    @test length(Octopus.DETERMINATION_REASONS) == 17               # 16 + :error_not_bounded (plan step 7)
 end
 # Twiss analysis stage 4b: the analysis object `TwissDispersionAnalysis`, the
 # three `analyze` methods, the result tree, the verdict, the receipts and the
@@ -7670,11 +7809,12 @@ end
     kernel_only = Set([:graph_isotropic, :zero_projection, :not_derived_for_cluster])
     @test all(in(Octopus.DETERMINATION_REASONS), kernel_only)
     claimed = setdiff(Set(Octopus.DETERMINATION_REASONS), kernel_only, Set([:none]))
-    @test length(claimed) == 12                                     # the twelve analyze-level reasons of 2026-10-18
+    @test length(claimed) == 13                                     # the twelve analyze-level reasons of 2026-10-18 + :error_not_bounded (plan step 7)
     seen = Set{Symbol}()
     function collect!(r)
         for f in (r.closed_orbit, r.transverse, r.separation, r.projected_optics, r.ohmi, r.covariance_6d, r.covariance,
-                  r.physical.normalizer, r.physical.eta, r.physical.h, r.physical.edwards_teng_R, r.diagnostics.longitudinal_selection)
+                  r.physical.normalizer, r.physical.eta, r.physical.h, r.physical.edwards_teng_R, r.diagnostics.longitudinal_selection,
+                  r.physical.eta_error, r.physical.eta_error_aposteriori)
             f === nothing && continue
             f.reason === :none || push!(seen, f.reason)
         end
@@ -7733,6 +7873,13 @@ end
     collect!(analyze(a, _st4b_a_coasting(0.3).M)); collect!(analyze(a, _st4b_a_dense4()))
     # the near-non-symplectic map: :not_invariant on the routes
     collect!(analyze(TwissDispersionAnalysis(nonsymplectic=:flag, symplectic_rtol=1e-3, strict=false), _st4b_a_perturbed()))
+    # the D12 weak cavity (the identity contract's construction): certified, its stated error :error_not_bounded (plan step 7)
+    let c = TwissDispersionIdentityContract(), co = Octopus._identity_contract_coasting(c.seed)
+        Mc = Octopus._identity_contract_mcal(zeros(4), co.eta)
+        weak = Mc * Octopus._identity_contract_blockdiag(co.A4, [1.0 0.7; -1e-6 1 - 0.7e-6]) * Octopus._symplectic_inverse(Mc)
+        rw = collect!(analyze(a, weak))
+        @test Octopus.is_determined(rw.physical.eta) && rw.physical.eta_error.reason === :error_not_bounded
+    end
     @test seen == claimed
     @test all(reason in Octopus.DETERMINATION_REASONS for reason in seen)
 end

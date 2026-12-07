@@ -412,7 +412,9 @@ end
     end
     phys() = ThinRFCavitySpec(; harmon=1, voltage=2.0e5)
     onramp() = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=ref)
-    ptc() = RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, reference=ref)
+    # the PTC cavity on the ramp's reference by its voltage route (plan step 7: a plain strength beside a ramp is
+    # refused by name since the owner's answer 12 of 2026-12-07; the voltage route's e0 reads the knob)
+    ptc() = RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=2.0e5, phase=0.2, nst=2, reference=ref)
     magnet(k1) = QuadrupoleSpec(; L=0.4, k1=k1)
     # (a) The forcing parameter may come off the knobs (a magnet): both remedies offered, both run.
     m = run(magnet(@knob_expr(1.0e-3 + 0 * rp7r.E0)), phys())
@@ -424,19 +426,132 @@ end
     m = run(ptc(), phys())
     @test occursin("physical-input", m) && occursin("reference = ref", m)
     @test !occursin("take the forcing parameter off", m)
-    @test occursin("The line cannot be prepared", m) && occursin("rf_cavity gamma0", m) &&
+    @test occursin("The line cannot be prepared", m) && occursin("rf_cavity e0", m) &&
           occursin("a reading the ReferenceRamp requires of that element", m)
     @test run(ptc(), onramp()) == "ACCEPTED"                                         # remedy 1, as written
     # ... and the impossible remedy really is: the PTC cavity off the ramp's knob is refused by the run check.
     @test occursin("plain number", run(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2,
                                                     gamma0=2.5e9 / PMASS_EV), phys()))
     # (c) The required keys are the ones the run check refuses as plain numbers, per kind and route.
-    @test O._ramp_required_keys(ptc()) == (:gamma0,) && O._ramp_required_keys(onramp()) == (:e0,)
+    @test O._ramp_required_keys(ptc()) == (:e0,) && O._ramp_required_keys(onramp()) == (:e0,)
+    @test O._ramp_required_keys(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, nst=2, reference=ref)) == (:gamma0, :strength)
+    @test O._ramp_required_keys(CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=0.002, nst=2, reference=ref)) == (:gamma0, :strengthX)
     @test O._ramp_required_keys(ThinRFCavitySpec(; harmon=1, strength=1.0e-4, gamma0=3.0)) == (:gamma0, :strength)
     @test O._ramp_required_keys(phys()) == () && O._ramp_required_keys(magnet(1.0e-3)) == () &&
           O._ramp_required_keys(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2)) == ()
 end
 
+@testset "PTC cavities: the voltage route derives the strength at compile and follows a ReferenceRamp's energy; a plain strength beside a ramp is refused by name with that remedy (plan step 7, the owner's answer 12)" begin
+    # The owner's answer 12 of 2026-12-07 (plan step 6's question 12, unit QE's Q1): a PTC finite-length cavity's
+    # plain `strength` is stale under a ReferenceRamp as the thin ring cavity's is, but the PTC kinds had no voltage
+    # route, so refusing it left no spelling. Now `RFCavitySpec(; voltage, e0, mc2, charge | reference)` and
+    # `CrabCavitySpec(; voltageX, voltageY, ...)` store the physical inputs and the compile derives the strengths
+    # charge V / (beta0 e0) and the pair by the thin cavity's functions; beside a ramp the voltage route on the
+    # ramp's reference recompiles per step, and a plain nonzero strength is refused by name with that remedy. On
+    # e3eb90d the voltage keywords were stored unread and the compile asked for `strength` (red at the `isa`
+    # lines), and the plain strength on the ramp's reference ran ACCEPTED (red at the "plain number" lines).
+    O = Octopus
+    V = 2.0e5; E0 = 3.2 * PMASS_EV
+    b, g = reference_beta_gamma(E0, PMASS_EV)
+    sref = rf_strength(; voltage=V, e0=E0, charge=1, beta0=b)
+    ref0 = ReferenceParticle(; charge=1, mc2=PMASS_EV, E0=E0)
+    compiled(f) = try; f(); catch err; err; end
+    same(a, c) = typeof(a) === typeof(c) && all(f -> getfield(a, f) === getfield(c, f), fieldnames(typeof(a)))
+    # (1) At a fixed reference the voltage route IS the strength route built from the same numbers, bit for bit
+    #     (Float64: the same functions, operands and order as rf_strength and reference_beta_gamma), on every
+    #     spelling: flat, reference = ref, and the physical-input voltage under a compile context.
+    for (vspec, sspec) in ((RFCavitySpec(L=0.6, frequency=197.0e6, voltage=V, e0=E0, mc2=PMASS_EV, phase=0.2, nst=2),
+                            RFCavitySpec(L=0.6, frequency=197.0e6, strength=sref, gamma0=g, phase=0.2, nst=2)),
+                           (RFCavitySpec(L=0.6, frequency=197.0e6, voltage=V, reference=ref0, phase=0.2, nst=2),
+                            RFCavitySpec(L=0.6, frequency=197.0e6, strength=sref, gamma0=g, phase=0.2, nst=2)),
+                           (CrabCavitySpec(L=0.6, frequency=197.0e6, voltageX=V, voltageY=-V / 2, reference=ref0, nst=2),
+                            CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=sref,
+                                           strengthY=rf_strength(; voltage=-V / 2, e0=E0, charge=1, beta0=b), gamma0=g, nst=2)))
+        a = compiled(() -> compile_runtime(vspec))
+        @test a isa Union{O.RFCavity,O.CrabCavity}
+        a isa Union{O.RFCavity,O.CrabCavity} && @test same(a, compile_runtime(sspec))
+    end
+    pin = RFCavitySpec(L=0.6, frequency=197.0e6, voltage=V, phase=0.2, nst=2)       # the physical-input voltage form
+    @test O._takes_reference_context(pin) && !O._takes_reference_context(RFCavitySpec(frequency=197.0e6, voltage=V, reference=ref0))
+    a = compiled(() -> compile_runtime(pin; reference=ref0))
+    @test a isa O.RFCavity
+    a isa O.RFCavity && @test same(a, compile_runtime(RFCavitySpec(L=0.6, frequency=197.0e6, voltage=V, reference=ref0, phase=0.2, nst=2)))
+    # Float32: the voltage route derives the pair in its inputs' precision and rounds once; the strength route
+    # narrows gamma0 to Float32 first (unchanged since plan step 6), so beta0 differs by one Float32 ulp (measured
+    # 0.9955885 against 0.99558854) and the strength is the same number
+    a32 = compiled(() -> compile_runtime(RFCavitySpec{Float32}(L=0.6, frequency=197.0e6, voltage=V, reference=ref0, nst=2)))
+    s32 = compile_runtime(RFCavitySpec{Float32}(L=0.6, frequency=197.0e6, strength=sref, gamma0=g, nst=2))
+    @test a32 isa O.RFCavity{<:Any,Float32}
+    a32 isa O.RFCavity && @test a32.strength === s32.strength && abs(a32.beta0 - s32.beta0) <= eps(Float32) &&
+                                abs(a32.beta0 - Float32(b)) <= eps(Float32) / 2
+    # (2) Refused by name before anything is built: two spellings of one kick or of one reference, a half energy,
+    #     the other kind's voltage key, charge on the physical-input form; a flexible-form spec storing a mix is
+    #     refused at compile by the one stray rule (the override routes' door)
+    for (f, needle) in ((() -> RFCavitySpec(frequency=1.0e8, voltage=V, strength=sref, gamma0=g), "not both"),
+                        (() -> RFCavitySpec(frequency=1.0e8, voltage=V, gamma0=g), "`gamma0` was given beside `voltage`"),
+                        (() -> RFCavitySpec(frequency=1.0e8, voltage=V, e0=E0), "needs both `e0` and `mc2`"),
+                        (() -> RFCavitySpec(frequency=1.0e8, strength=sref, gamma0=g, e0=E0), "without `voltage`"),
+                        (() -> RFCavitySpec(frequency=1.0e8, voltageX=V, reference=ref0), "not this cavity's voltage key"),
+                        (() -> CrabCavitySpec(frequency=1.0e8, voltage=V, reference=ref0), "not this cavity's voltage key"),
+                        (() -> RFCavitySpec(frequency=1.0e8, voltage=V, charge=-1), "physical-input form"),
+                        (() -> RFCavitySpec(frequency=1.0e8, voltage=V, reference=ref0, e0=E0), "beside `reference`"),
+                        (() -> compile_runtime(ElementSpec{:rf_cavity}(; frequency=1.0e8, voltage=V, strength=sref, e0=E0, mc2=PMASS_EV)), "two spellings of one kick"))
+        @test occursin(needle, _rp_msg(f))
+    end
+    # (3) Under a ReferenceRamp: the PTC cavity's compiled strength follows the knob's energy as the thin ring
+    #     cavity's does (both charge V / (beta0 E0) by the same functions: bit for bit at every program energy), the
+    #     line takes the recompile route and runs; a plain strength on the ramp's reference is refused by name
+    #     with the voltage remedy, and the remedy as written runs
+    @knob rp7v.E0 = 3.0e9                               # set to E0 by `run` and the loop below
+    try
+        ref = ReferenceParticle(:proton; E0=@knob_expr(rp7v.E0))
+        program = [E0 + 1.0e6 * i for i in 0:3]
+        ptcv = RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=V, phase=0.2, nst=2, reference=ref)
+        thinv = ThinRFCavitySpec(197.0e6; voltage=V, reference=ref)
+        strengths = Float64[]
+        for E in program
+            set_knob!("rp7v.E0", E)
+            p = compiled(() -> compile_runtime(ptcv)); t = compile_runtime(thinv)
+            @test p isa O.RFCavity && p.strength === t.strength && p.beta0 === t.beta0
+            p isa O.RFCavity && push!(strengths, p.strength)
+        end
+        @test length(strengths) == 4 && allunique(strengths)                       # the energy is read every time
+        function run(elements...; turns=2)
+            set_knob!("rp7v.E0", E0)
+            bm = _rp_beam(Float64, ReferenceParticle(:proton; E0=E0))
+            task = TrackingTask((DriftSpec(L=100.0), elements..., ReferenceRamp(program; reference=ref, name="rp7v"));
+                                policy=_RP_CPU, loss_report=false)
+            return _rp_msg(() -> execute!(task, bm; turns=turns)), task, bm
+        end
+        m, task, bm = run(ptcv)
+        @test m == "ACCEPTED"
+        m == "ACCEPTED" && @test O._preparation(task).route === :recompile && all(all(isfinite, x) for x in _rp_arrays(bm))
+        @test O._ramp_required_keys(ptcv) == (:e0,)
+        for (plain, key) in ((RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, reference=ref), "strength"),
+                             (CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=0.002, nst=2, reference=ref), "strengthX"))
+            mp = run(plain)[1]
+            @test occursin("declares $(key) = ", mp) && occursin("plain number", mp) && occursin("reference = ref", mp) &&
+                  occursin("voltage", mp)
+        end
+        @test run(CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=V, nst=2, reference=ref))[1] == "ACCEPTED"   # the remedy
+        # an exact zero strength is zero at every energy: not stale, not refused (the thin cavity refuses it)
+        @test run(CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=0.0, nst=2, reference=ref))[1] == "ACCEPTED"
+        # a knob-expression strength reading the ramp's knob is the strength route's accepted spelling, as on the thin cavity
+        @test run(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=@knob_expr(1.0e-3 + 0 * rp7v.E0), nst=2, reference=ref))[1] == "ACCEPTED"
+        # the physical-input voltage form beside a ramp is refused by name (no route prepares the PTC kinds)
+        mpi = run(RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=V, nst=2))[1]
+        @test occursin("physical-input form", mpi) && occursin("reference = ref", mpi)
+    finally
+        reset_knobs!()
+    end
+    # (4) The reference chain reads the voltage route's declared energy: beside a thin ring cavity at another
+    #     energy it breaks by name, at the same energy it composes
+    chain(e) = _rp_msg(() -> execute!(TrackingTask((ThinRFCavitySpec(197.0e6; voltage=V, reference=ref0), DriftSpec(L=1.0),
+                                                    RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=V, e0=e, mc2=PMASS_EV, nst=2));
+                                                   policy=_RP_CPU, loss_report=false), _rp_beam(Float64, ref0); turns=1))
+    @test chain(E0) == "ACCEPTED"
+    @test occursin("reference chain broken", chain(1.5 * E0))
+end
 if _lane_gate("Reference preparation: the effectiveness contract decides the four physical inputs and the normalized triple of both cavity kinds")
 @testset "Reference preparation: the effectiveness contract decides the four physical inputs and the normalized triple of both cavity kinds" begin
     r = validate(ElementParameterEffectivenessContract())
@@ -448,6 +563,15 @@ if _lane_gate("Reference preparation: the effectiveness contract decides the fou
     end
     for name in ("thin_rf_cavity.voltage", "thin_rf_cavity.e0", "thin_rf_cavity.mc2", "thin_accelerating_cavity.voltage")
         @test name in r.metrics[:expression_checked_names]
+    end
+    # the PTC finite-length cavities' voltage route (plan step 7): each input decided through the voltage spelling
+    # (on e3eb90d `rf_cavity.voltage` did not exist; on the first plan step 7 tree it was counted REJECTED, the
+    # generic move putting it beside the probe's strength)
+    for (k, ps) in (("rf_cavity", ("voltage", "e0", "mc2", "charge", "strength", "gamma0")),
+                    ("crab_cavity", ("voltageX", "voltageY", "e0", "mc2", "charge", "strengthX", "strengthY", "gamma0"))), p in ps
+        name = "$(k).$(p)"
+        @test haskey(r.metrics[:deviations], name) && r.metrics[:deviations][name] > 0.0
+        @test !(name in r.metrics[:rejected_names]) && !(name in r.metrics[:unperturbable_names])
     end
 end
 end
@@ -1332,7 +1456,15 @@ end
                 mo = go(cav(; gamma0=@knob_expr(refchain6.other)))
                 @test occursin("does not depend on the ReferenceRamp's knob", mo) && occursin(name, mo)
                 @test occursin("physical-input form", go(cav()))
-                @test go(cav(; reference=rref)) == "ACCEPTED"
+                # plan step 7 (the owner's answer 12 of 2026-12-07): the strength route on the ramp's reference keeps a
+                # plain strength, refused by name; the voltage route on it (the remedy the refusal writes) is accepted
+                ms = go(cav(; reference=rref))
+                @test occursin("a plain number, beside a ReferenceRamp", ms) && occursin("reference = ref", ms)
+                vbase = Dict{Symbol,Any}(k2 => v for (k2, v) in base if !(k2 in O._ptc_strength_keys(k)))
+                for vk in O._ptc_voltage_keys(k)
+                    vbase[vk] = 2.0e5
+                end
+                @test go(ctor(; vbase..., reference=rref)) == "ACCEPTED"
             end
         end
     finally

@@ -2587,6 +2587,11 @@ check is unchanged (the predicate is still the cap). Review lead R1-6 (plan
 step 6, unit FX3) made the stated error the Newton-Kantorovich bound of the
 quadratic residual (theory (D30)-(D31)), unavailable by name where its
 condition fails; the census's suite family lists the block that pins it.
+Plan step 7 (unit AE, the owner's answers 10 and 11): beside the guarantee the
+a-posteriori error at the graph's actual residual (theory (D32)-(D34): the
+routes' `graph_error_aposteriori`, `physical.*_error_aposteriori`, `h_error`,
+the coasting (D24) eta's error), and the reason `:error_not_bounded`; the
+census's suite family lists that block too.
 
 ## BBSCL Comparison
 

@@ -148,6 +148,26 @@ cavity is the `reference = ref` one at that reference, bit for bit; it is
 refused by name with none in scope, beside a `ReferenceRamp` and downstream of
 an accelerating cavity, where the beam's reference is not the local one.
 
+*The voltage route* (plan step 7, the owner's answer 12 of 2026-12-07). A
+strength \(a\) is a normalization: \(a=qV/(P_0c)=qV/(\beta_0E_0)\) for a peak
+voltage \(V\), stale once the reference momentum moves. The cavity also takes
+the thin ring cavity's physical inputs, `voltage` with `e0`, `mc2` and
+`charge` (or `reference = ReferenceParticle(...)`, whose `E0`, `mc2` and
+`charge` are stored; `voltage` alone is the physical-input form), and the
+compile derives \((\beta_0,\gamma_0)\) from \((E_0, mc^2)\) and
+\(a=qV/(\beta_0E_0)\) by the thin cavity's functions (`_reference_pair_fold`,
+`_rf_strength_fold`), so at a fixed reference the compiled cavity is the
+strength route's built from those numbers bit for bit (a typed `Float32`
+cavity derives in its inputs' precision and rounds once, one `Float32` ulp of
+\(\beta_0\) from the strength route, which narrows \(\gamma_0\) first). The
+sign and charge convention is the thin cavity's (\(q\) signed); the MAD-X
+translator keeps the strength route with its own PTC `NOCHARGE` normalization.
+Beside a `ReferenceRamp` the voltage route on the ramp's reference stores the
+ramp's energy expression as `e0`, so the line recompiles per step and \(a\)
+and \(k\) follow the energy; a plain nonzero `strength` there is refused by
+name with that remedy (a knob expression reading the ramp's knob is the strength
+route's accepted spelling, an exact zero is zero at every energy).
+
 ## 4. `CrabCavitySpec`: distributed RF dipole and longitudinal coupling
 
 The phase and drift stages are those of section 3. With integrated
@@ -169,7 +189,10 @@ and similarly in the vertical plane. A sign conversion that gets the
 transverse kick right while dropping or reversing this energy channel is
 incorrect.
 
-`strengthX` and `strengthY` are scalar integrated kick amplitudes. The thin
+`strengthX` and `strengthY` are scalar integrated kick amplitudes; the voltage
+route of section 3 gives them as `voltageX` and `voltageY` (integrated
+deflecting voltages, \(a_{x,y}=qV_{x,y}/(\beta_0E_0)\), an absent one zero), with
+the same storage, derivation and ramp rule (plan step 7). The thin
 crab's existing gradient convention instead gives
 \(\Delta p_x=-g_x\sin\theta/k\), so even in a common longitudinal
 convention its gradient would be \(g_x=-ka_x\). The translator must not

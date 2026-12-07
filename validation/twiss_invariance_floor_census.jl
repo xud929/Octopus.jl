@@ -395,6 +395,7 @@ const _CENSUS_SUITE_TITLES = (
     "Dispersion routes: maps with zero, roundoff or suppressed dispersion keep every route certified below the cap",
     "Dispersion routes: a certified graph states the error its (I1) floor admits, below the cap and at the zero graph (owner's answer 1, 2026-12-07)",
     "Dispersion routes: the stated error is the Newton-Kantorovich bound of the quadratic (I1) residual, unavailable where its condition fails (plan step 6, review lead R1-6)",
+    "Dispersion routes: the a-posteriori error beside the guarantee, the error of h, the coasting eta's error, and :error_not_bounded (plan step 7, the owner's answers 10 and 11)",
     "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
     "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
     "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",

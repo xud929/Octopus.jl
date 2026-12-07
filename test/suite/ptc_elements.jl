@@ -338,7 +338,12 @@ end
                                            Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=2))
                 mr = go(s)
                 @test occursin("beside a ReferenceRamp", mr) && occursin("reference = ref", mr)
-                @test go(ctor(; kw..., reference=rref)) == "ACCEPTED"      # the remedy as written
+                # the remedy as written: the voltage route on the ramp's reference (plan step 7); the strength route
+                # on it keeps a plain strength, refused by name since the owner's answer 12 of 2026-12-07
+                vkw = ctor === RFCavitySpec ? (L=0.6, frequency=197.0e6, voltage=2.0e5, phase=0.2, nst=2) :
+                                              (L=0.6, frequency=197.0e6, voltageX=2.0e5, voltageY=-1.0e5, phase=0.2, nst=2)
+                @test occursin("voltage", mr) && occursin("plain number", go(ctor(; kw..., reference=rref)))
+                @test go(ctor(; vkw..., reference=rref)) == "ACCEPTED"
             finally
                 reset_knobs!()
             end

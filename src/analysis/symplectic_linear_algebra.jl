@@ -348,7 +348,7 @@ function _unscale_momentum_dispersion(rec::ReciprocalScaling, eta::AbstractVecto
 end
 
 """
-    _unscale_dispersion_error(rec, e_D, D~) -> (graph, eta)
+    _unscale_dispersion_error(rec, e_D, D~; aposteriori=false) -> (graph, eta, h)
 
 The stated error of a certified graph carried to the caller's coordinates, component by component (theory 8.9;
 the owner's answer 1 of 2026-12-07; plan step 6, review lead R1-6). `e_D` bounds the Frobenius distance of the
@@ -363,12 +363,27 @@ delta < 1`: `|h + dh| <= |h| / (1 - rho)`, `|dh| <= |h| rho / (1 - rho)` and
 
 the `eta` bound, a `Determined{Vector{Float64}}` (its first-order part is plan step 6's first (D31); the closed form
 replaced it because a graph within `e_D` can change the area by its own size: a graph of area 1 within 0.3 of a graph
-of area 0.1 moves eta by 3 where the first-order form stated 0.3). When `rho >= 1` a graph within the stated error
-may be isotropic (no canonical normalization) and the `eta` bound is unavailable with `:singular_coefficient`.
+of area 0.1 moves eta by 3 where the first-order form stated 0.3), and the `h` bound, a `Determined{Float64}`
+(plan step 7, the owner's answer 11a of 2026-12-07; `h` is scaling invariant, so no table row enters), `(1 + 4 eps)
+|h| rho_h / (1 - rho_h) + 2 eps |h|` with `rho_h = |h| (delta + 3 eps (1 + ||D~||_F^2 / 2))`: the area's and the
+division's own rounding enter the `h` bound in both forms (the guarantee's `delta` alone stated 2e-22 at a
+dispersion-free point, below the 1e-16 rounding of `1 / a`). When `rho >= 1` a graph within the stated error may be
+isotropic (no canonical normalization) and the `eta` and `h` bounds are unavailable with `:error_not_bounded`
+(`:singular_coefficient` before plan step 7); `h` alone also when `rho_h >= 1`.
 Bounds, not errors of a measured quantity: they are not scaling invariant (the floor is formed in the scaled
 coordinates), and the analysis reports them beside the values they bound.
+
+`aposteriori = true` (theory 8.10) is the same table for an `e_D` that bounds the distance of the formed `D~` to the
+invariant graph of the EXACT scaled map ([`_graph_aposteriori_error`](@ref); the coasting branch's
+[`_coasting_eta_aposteriori_error`](@ref) through the graph `[0, eta~]`), so the roundoff of reaching the REPORTED
+values from `D~` is added, which the guarantee, a floor at least `256 eps` above it, leaves out: the computed area
+is within `3 eps (1 + ||D~||_F^2 / 2)` of `a` (a dot product of length 4 plus 1, `gamma_5`), which joins `delta`;
+`h = fl(1 / fl(a))`, `eta~ = fl(h D~[:, 2])` and the table's two diagonal products (with the rounded `1 / a_i`) put
+the reported `h`, `eta`, `zeta` and graph within `2 eps` (`h`) and `4 eps` (the rest) of their exact
+transformations, entry by entry; each bound is multiplied by `(1 + 4 eps)` for its own arithmetic. The guarantee
+(`aposteriori = false`) is computed exactly as before plan step 7, bit for bit.
 """
-function _unscale_dispersion_error(rec::ReciprocalScaling, e_D::Real, D::AbstractMatrix)
+function _unscale_dispersion_error(rec::ReciprocalScaling, e_D::Real, D::AbstractMatrix; aposteriori::Bool=false)
     size(D) == (4, 2) || throw(ArgumentError("_unscale_dispersion_error: the graph is 4x2, got $(size(D))"))
     (isfinite(e_D) && e_D >= 0) || throw(ArgumentError("_unscale_dispersion_error: e_D must be a non-negative finite number, got $(e_D)"))
     b = _transverse_block(rec)
@@ -378,11 +393,46 @@ function _unscale_dispersion_error(rec::ReciprocalScaling, e_D::Real, D::Abstrac
     eta = _unscale_momentum_dispersion(rec, g.eta)
     # (D31): the canonical area moves by at most delta = e (||D~||_F + e / 2), so |h'| <= |h| / (1 - |h| delta)
     delta = e * (norm(D) + e / 2)
+    # the computed area's own rounding (theory 8.10): in the a-posteriori bounds, and in BOTH h bounds (new in plan
+    # step 7, so no earlier value to keep: without it the guarantee stated 2e-22 for an h whose division rounds by 1e-16)
+    delta_round = 3 * eps(Float64) * (1 + norm(D)^2 / 2)
+    aposteriori && (delta += delta_round)
     rho = abs(g.h) * delta
-    rho < 1 || return (graph=graph, eta=Determined{Vector{Float64}}(:singular_coefficient,
-        "no stated error for eta: a graph within the stated error e_D = $(e) may be isotropic (|h| delta = $(rho) >= 1, " *
-        "delta = e_D (||D~||_F + e_D / 2) the canonical area's largest change; theory (D31))"))
-    return (graph=graph, eta=Determined((abs(g.h) .* graph[:, 2] .+ abs.(eta) .* (abs(g.h) * delta)) ./ (1 - rho)))
+    rho_h = aposteriori ? rho : abs(g.h) * (delta + delta_round)
+    if aposteriori
+        graph = (1 + 4 * eps(Float64)) .* graph .+ 4 * eps(Float64) .* abs.(_unscale_graph(rec, D))
+    end
+    iso(r) = "no stated error for eta and h: a graph within the stated error e_D = $(e) may be isotropic (|h| delta = $(r) >= 1, " *
+             "delta = e_D (||D~||_F + e_D / 2) the canonical area's largest change; theory (D31))"
+    rho < 1 || return (graph=graph, eta=Determined{Vector{Float64}}(:error_not_bounded, iso(rho)), h=Determined{Float64}(:error_not_bounded, iso(rho)))
+    eta_bound = (abs(g.h) .* graph[:, 2] .+ abs.(eta) .* (abs(g.h) * delta)) ./ (1 - rho)
+    aposteriori && (eta_bound = (1 + 4 * eps(Float64)) .* eta_bound .+ 4 * eps(Float64) .* abs.(eta))
+    h = rho_h < 1 ? Determined(Float64((1 + 4 * eps(Float64)) * (abs(g.h) * rho_h / (1 - rho_h)) + 2 * eps(Float64) * abs(g.h))) :
+                    Determined{Float64}(:error_not_bounded, iso(rho_h))
+    return (graph=graph, eta=Determined(eta_bound), h=h)
+end
+
+"""
+    _unscale_coasting_eta_error(rec, e, eta~) -> (graph, eta, h)
+
+The coasting branch's stated error carried to the caller's coordinates (theory 8.10; plan step 7, the owner's
+answer 11b of 2026-12-07): `e` bounds the 2-norm distance of the scaled (D24) `eta~` from the exact solution
+([`_coasting_eta_aposteriori_error`](@ref)), so every entry is within `e`, and the table rows `eta = C_r^{-1} eta~ /
+a_3` and the graph `[0, eta]` (`zeta = 0` and `h = 1` by the branch, (D24): exact, so their errors are `0`) give
+`|d eta_a| <= (C_r^{-1})_aa e / a_3` and the graph's second column `(C_r^{-1})_aa e (C_l)_22`, each multiplied by
+`(1 + 4 eps)` and raised by `4 eps` of the reported entry (the table's two rounded products, as in
+[`_unscale_dispersion_error`](@ref) with `aposteriori = true`).
+"""
+function _unscale_coasting_eta_error(rec::ReciprocalScaling, e::Real, eta::AbstractVector)
+    length(eta) == 4 || throw(ArgumentError("_unscale_coasting_eta_error: eta has 4 components, got $(length(eta))"))
+    (isfinite(e) && e >= 0) || throw(ArgumentError("_unscale_coasting_eta_error: e must be a non-negative finite number, got $(e)"))
+    b = _transverse_block(rec)
+    u = eps(Float64)
+    eta_phys = _unscale_momentum_dispersion(rec, eta)
+    graph_phys = _unscale_graph(rec, hcat(zeros(4), eta))
+    eta_bound = [(1 + 4u) * b.Cr_inv[a, a] * Float64(e) / b.a3 + 4u * abs(eta_phys[a]) for a in 1:4]
+    graph = hcat(zeros(4), [(1 + 4u) * b.Cr_inv[a, a] * Float64(e) * b.Cl[2, 2] + 4u * abs(graph_phys[a, 2]) for a in 1:4])
+    return (graph=graph, eta=Determined(eta_bound), h=Determined(0.0))
 end
 
 """

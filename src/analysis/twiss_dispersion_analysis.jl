@@ -536,14 +536,33 @@ column of `graph_error` bounds `zeta`. Valid bounds, not first-order estimates
 (plan step 6, review lead R1-6): the route's error is the Newton-Kantorovich
 radius of (D30) and `eta_error` the closed form of (D31), so where either
 condition fails the error is NOT stated: both unavailable with
-`:singular_coefficient` when the primary route's is (e.g. the coasting-like
+`:error_not_bounded` when the primary route's is (e.g. the coasting-like
 D12 weak cavity, `M[6, 5] = -1e-6`), `eta_error` alone when a graph within
 the stated error may be isotropic; read them with `is_determined`, never as a
 small number. Bounds formed in the scaled
 coordinates, so not scaling invariant; unavailable with the primary route's
 reason, with `:coasting_structure` on a coasting map, whose (D24) `eta` no
 route forms, and with `eta`'s reason where it is unavailable or an ambiguity
-set), `projectors`, `covariances` (`P_j`, `G_j` per mode), `covariance` (the
+set), `h_error` (the same guarantee for `h`, `|h| rho / (1 - rho)` of (D31),
+scaling invariant like `h`, unavailable exactly where `eta_error` is; plan
+step 7, the owner's answer 11a), `graph_error_aposteriori`,
+`eta_error_aposteriori`, `h_error_aposteriori` (the A-POSTERIORI error, theory
+8.10; the owner's answer 10 of 2026-12-07: the same bounds from the primary
+route's `graph_error_aposteriori`, the Kantorovich radius at the graph's
+ACTUAL residual, or another certified route's plus its distance to the
+primary graph where that is smaller (`_primary_aposteriori_error`; the
+D12 weak cavity's eigenplane radius fails its condition, Newton's holds),
+with the roundoff of reaching the reported values added: a
+bound on the distance from the reported value to the exact one of the map as
+given, where the guarantee bounds every graph the floor admits, so the smaller
+by decades where the route did better than its floor (the
+dispersion-suppressed point: 3.0e-10 m guaranteed, eta_x's a-posteriori
+error 0 to 9.0e-15 m, measured in plan step 7), and available where the
+guarantee is not (the D12 weak cavity, through Newton's graph); on a coasting map they are the stated error of the (D24)
+`eta`, a linear residual bound, the graph's first column and `h_error_aposteriori`
+zero (`zeta = 0`, `h = 1` exactly by the branch); unavailable with
+`:error_not_bounded` where their own condition fails, otherwise with the
+reason the guarantee's fields carry), `projectors`, `covariances` (`P_j`, `G_j` per mode), `covariance` (the
 matched `Sigma` when emittances were given). Shapes: on 4x4 input and on a 6x6 map whose `U_6` is unavailable
 while the transverse frame is unique (a coasting map: the frame of `M_rr`,
 design return table) the transverse rows are the 4D frame's, in the
@@ -567,6 +586,10 @@ struct PhysicalOptics
     h::Determined{Float64}
     graph_error::Determined{Matrix{Float64}}
     eta_error::Determined{Vector{Float64}}
+    h_error::Determined{Float64}
+    graph_error_aposteriori::Determined{Matrix{Float64}}
+    eta_error_aposteriori::Determined{Vector{Float64}}
+    h_error_aposteriori::Determined{Float64}
     projectors::Determined{Vector{Matrix{Float64}}}
     covariances::Determined{Vector{Matrix{Float64}}}
     covariance::Determined{Matrix{Float64}}
@@ -1443,8 +1466,9 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
         graph = Determined{Matrix{Float64}}(:not_requested, "a 4x4 map has no longitudinal graph")
         zeta = eta = Determined{Vector{Float64}}(:not_requested, "a 4x4 map has no dispersion")
         h = Determined{Float64}(:not_requested, "a 4x4 map has no longitudinal factor")
-        graph_error = Determined{Matrix{Float64}}(:not_requested, "a 4x4 map has no longitudinal graph")
-        eta_error = Determined{Vector{Float64}}(:not_requested, "a 4x4 map has no dispersion")
+        graph_error = graph_error_aposteriori = Determined{Matrix{Float64}}(:not_requested, "a 4x4 map has no longitudinal graph")
+        eta_error = eta_error_aposteriori = Determined{Vector{Float64}}(:not_requested, "a 4x4 map has no dispersion")
+        h_error = h_error_aposteriori = Determined{Float64}(:not_requested, "a 4x4 map has no longitudinal factor")
     else
         if is_determined(projected_optics)
             o = determined_value(projected_optics)
@@ -1478,20 +1502,49 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
             h = Determined(_unscale_longitudinal_factor(rec, s.h))
             graph = Determined(_unscale_graph(rec, hcat(s.zeta, s.eta ./ s.h)))
             # the stated error (theory 8.9): the primary route's bound, the separation's triple being the primary's
-            # graph by one (D8) evaluation (`_canonical_separation(M, routes)`); none on the coasting branch
+            # graph by one (D8) evaluation (`_canonical_separation(M, routes)`); none on the coasting branch. Beside
+            # it the a-posteriori error (theory 8.10): the primary route's radius at the graph's actual residual, and
+            # on the coasting branch the (D24) solve's residual bound (plan step 7, the owner's answers 10, 11a, 11b)
             if dispersion.coasting.holds
-                d = "a coasting map: the (D24) eta is a linear solve no route forms, so no (I1) floor bounds it (theory 8.9)"
+                d = "a coasting map: the (D24) eta is a linear solve no route forms, so no (I1) floor bounds it (theory 8.9); its stated error is the a-posteriori one (theory 8.10)"
                 graph_error = Determined{Matrix{Float64}}(:coasting_structure, d)
                 eta_error = Determined{Vector{Float64}}(:coasting_structure, d)
+                h_error = Determined{Float64}(:coasting_structure, d)
+                ce = dispersion.coasting.eta_error_aposteriori
+                if is_determined(ce)
+                    errc = _unscale_coasting_eta_error(rec, determined_value(ce), s.eta)
+                    graph_error_aposteriori = Determined(errc.graph)
+                    eta_error_aposteriori = errc.eta
+                    h_error_aposteriori = errc.h
+                else
+                    graph_error_aposteriori = unavailable(Matrix{Float64}, ce)
+                    eta_error_aposteriori = unavailable(Vector{Float64}, ce)
+                    h_error_aposteriori = unavailable(Float64, ce)
+                end
             else
                 pr = dispersion.routes[findfirst(rt -> rt.route === dispersion.primary, dispersion.routes)]
                 if is_determined(pr.graph_error)
                     err = _unscale_dispersion_error(rec, determined_value(pr.graph_error), hcat(s.zeta, s.eta ./ s.h))
                     graph_error = Determined(err.graph)
                     eta_error = err.eta
+                    h_error = err.h
                 else
                     graph_error = unavailable(Matrix{Float64}, pr.graph_error)
                     eta_error = unavailable(Vector{Float64}, pr.graph_error)
+                    h_error = unavailable(Float64, pr.graph_error)
+                end
+                pa = _primary_aposteriori_error(dispersion)       # the primary's own, or through another certified route
+                if is_determined(pa)
+                    errp = _unscale_dispersion_error(rec, determined_value(pa), determined_value(dispersion.graph); aposteriori=true)
+                    # the detail names the route that supplied the bound
+                    withdetail(x::Determined{T}) where {T} = is_determined(x) ? Determined{T}(:unique, determined_value(x), nothing, :none, pa.detail) : x
+                    graph_error_aposteriori = withdetail(Determined(errp.graph))
+                    eta_error_aposteriori = withdetail(errp.eta)
+                    h_error_aposteriori = withdetail(errp.h)
+                else
+                    graph_error_aposteriori = unavailable(Matrix{Float64}, pa)
+                    eta_error_aposteriori = unavailable(Vector{Float64}, pa)
+                    h_error_aposteriori = unavailable(Float64, pa)
                 end
             end
         else
@@ -1500,6 +1553,10 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
             graph = unavailable(Matrix{Float64}, separation)
             graph_error = unavailable(Matrix{Float64}, separation)
             eta_error = unavailable(Vector{Float64}, separation)
+            h_error = unavailable(Float64, separation)
+            graph_error_aposteriori = unavailable(Matrix{Float64}, separation)
+            eta_error_aposteriori = unavailable(Vector{Float64}, separation)
+            h_error_aposteriori = unavailable(Float64, separation)
             reta = dispersion.eta
             if is_ambiguous(reta)
                 set = ambiguity_set(reta)
@@ -1521,6 +1578,7 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
     end
     Sigma = is_determined(covariance) ? Determined(_unscale_covariance(rec, determined_value(covariance))) : unavailable(Matrix{Float64}, covariance)
     return PhysicalOptics(normalizer, tunes, beta, alpha, gamma, et_R, graph, zeta, eta, h, graph_error, eta_error,
+                          h_error, graph_error_aposteriori, eta_error_aposteriori, h_error_aposteriori,
                           projectors, covariances, Sigma)
 end
 

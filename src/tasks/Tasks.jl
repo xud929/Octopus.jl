@@ -3323,12 +3323,13 @@ function _refuse_ptc_physical_input_downstream(elements)
         elseif accelerated && _takes_reference_context(spec)
             ctor = _ptc_cavity_constructor(kind(spec))
             throw(ArgumentError(
-                "the $(ctor) at s = $(s) m is the physical-input form (no `gamma0` and no `reference`) " *
+                "the $(ctor) at s = $(s) m is the physical-input form (no `gamma0`, no `e0` and no `reference`) " *
                 "downstream of a ThinAcceleratingCavitySpec: it compiles against the executing beam's ENTRY " *
                 "reference, not the chain's local reference there, and the ordered walk that re-prepares a " *
                 "physical-input cavity downstream of an accelerating cavity covers the thin cavities alone. " *
                 "Give it the local reference: $(ctor)(...; gamma0 = <the local Lorentz factor>), or " *
-                "$(ctor)(...; reference = ReferenceParticle(; charge, mc2, E0 = <the local energy>))."))
+                "$(ctor)(...; reference = ReferenceParticle(; charge, mc2, E0 = <the local energy>)) (beside its " *
+                "strength, or its voltage on the voltage route)."))
         end
     end
     return nothing
@@ -3497,6 +3498,10 @@ function _ptc_chain_gamma(spec)
             "in scope; its compile should have refused it by name")
         return Float64(reference_gamma(context)), op_eps
     end
+    # the voltage route (plan step 7) declares its energy: gamma0 derived from e0 and mc2 as its compile derives it
+    _ptc_voltage_route(spec) && return Float64(_reference_pair_fold(_resolve_knob_param(getparam(spec, :e0)),
+                                                                    _resolve_knob_param(getparam(spec, :mc2));
+                                                                    source=_ptc_cavity_constructor(kind(spec)))[2]), op_eps
     return Float64(_resolve_knob_param(getparam(spec, :gamma0))), op_eps
 end
 

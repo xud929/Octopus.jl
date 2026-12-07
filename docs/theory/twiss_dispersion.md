@@ -1664,8 +1664,9 @@ $e_{\mathscr D}$ and $2e_{\mathscr D}$ and is $e_{\mathscr D}$ exactly at $M_{\e
 ($\theta_{\mathscr D}$ is Kantorovich's $h$, renamed so as not to collide with the longitudinal factor $h$.) It is
 sharp: for the scalar quadratic $r_0+jx-mx^2$ the nearest root lies at exactly that radius. Where
 $\theta_{\mathscr D}>\tfrac12$ the theorem guarantees nothing, no number is a bound, and the error is reported
-unavailable (`:singular_coefficient`, the detail naming $\theta$, $\|M_{\ell r}\|_2$, $\sigma_{\min}$ and the
-first-order $e_{\mathscr D}$ as not a bound), as where $\sigma_{\min}(J_{\mathscr D})=0$. The floor carries the
+unavailable (`:error_not_bounded`, `:singular_coefficient` before plan step 7; the detail naming $\theta$,
+$\|M_{\ell r}\|_2$, $\sigma_{\min}$ and the first-order $e_{\mathscr D}$ as not a bound), as where
+$\sigma_{\min}(J_{\mathscr D})=0$. The floor carries the
 route's amplification; $1/\sigma_{\min}(J_{\mathscr D})$ is the problem's own conditioning, the separation of the
 betatron spectrum of $M_{rr}-\mathscr DM_{\ell r}$ from the longitudinal spectrum of $M_{\ell\ell}+M_{\ell r}\mathscr D$
 (Section 8.6), which no route's $\gamma$ replaces: the eigenplane route's $\gamma$ is $\operatorname{cond}(U_{\ell s})$.
@@ -1700,7 +1701,8 @@ $$
 Its first-order part, $|h|(C_r^{-1})_{aa}\epsilon(C_\ell)_{22}+|\eta_a||h|\epsilon\|\tilde{\mathscr D}\|_F$, was the first
 form of (D31); it is not a bound: a graph of area 1 within $0.3$ of a graph of area $0.1$ ($h=10$) moves
 $\boldsymbol\eta$ by 3 where the first-order form states $0.3$ and the closed form $5.45$. Where $\rho\ge1$ a graph
-within the stated error may be isotropic, and the $\boldsymbol\eta$ error is unavailable (`:singular_coefficient`).
+within the stated error may be isotropic, and the $\boldsymbol\eta$ error is unavailable (`:error_not_bounded`;
+`:singular_coefficient` before plan step 7). The error of $h$ is (D33) of Section 8.10.
 
 These are bounds, reported beside the values they bound (`DispersionRoute.graph_error` per route in scaled
 coordinates; `PhysicalOptics.graph_error` and `eta_error` from the primary route in the caller's), for every
@@ -1718,8 +1720,136 @@ step 6, unit FX3): the D12 weak cavity's four certified routes ($M_{65}=-10^{-6}
 first-order $e_{\mathscr D}$ was $9.1\times10^{-4}$ to $149$ in scaled units, $\theta$ from $1.5\times10^{3}$ to
 $2.5\times10^{8}$) and three rows of the identity contract's own probes; the benchmark maps' 39 certified routes and the
 identity contract's 810 fixture routes keep theirs ($\theta\le3.7\times10^{-6}$ and $0.055$).
-The coasting branch's (D24) $\boldsymbol\eta$ is a linear solve that no (I1) floor judges; no stated error is
-derived for it.
+The coasting branch's (D24) $\boldsymbol\eta$ is a linear solve that no (I1) floor judges, so it has no guarantee;
+its stated error is the a-posteriori (D34) of Section 8.10.
+
+### 8.10 A-posteriori error, the error of $h$, and the coasting branch's error
+
+The bound (D30) is a guarantee: it holds for every graph the acceptance admits, so its Newton step is the largest
+residual the floor allows, $fN(\mathscr D)$. The graph a route formed usually sits far below its floor (at the
+suppressed point of Section 8.9 the stated error of $\eta_x$ is $3.0\times10^{-10}$ m while the formed graph is
+within $10^{-18}$ m), and on the D12 weak cavity the floor bounds nothing at all. The owner's answer 10 of
+2026-12-07 (plan step 7) reports a second, a-posteriori error beside the guarantee: the same theorem with the
+Newton step taken from the graph's actual residual.
+
+*The quantity.* Kantorovich's hypothesis is a bound $\eta_0\ge\|J_{\mathscr D}^{-1}\mathcal R(\mathscr D)\|_F$ on
+the Newton step, so the residual that enters is the RAW residual $\mathcal R(\mathscr D)$, not the normalized
+residual the acceptance judges: the radius bounds $\|\mathscr D-\mathscr D_\star\|_F$, whose step is
+$J^{-1}\mathcal R$, and dividing by $N(\mathscr D)$ would be the wrong quantity's error (the lesson of Section
+8.9's kappa: a floor's kappa belongs to the quantity the floor bounds). It is the residual of the EXACT map at the
+stored graph, which the computed residual is not. Two roundings separate them, and both are bounded by the
+entrywise absolute residual
+$E(\mathscr D)=|M_{rr}||\mathscr D|+|M_{r\ell}|+|\mathscr D|(|M_{\ell r}||\mathscr D|+|M_{\ell\ell}|)$: the
+evaluation (every entry formed in at most eight roundings, $\gamma_8<4.1\epsilon$, $\epsilon$ the machine epsilon)
+and the analysis's scaling (the stored $CMC^{-1}$ within $2\epsilon$ of the exact similarity, entry by entry,
+which moves $\mathcal R$ by at most $2\epsilon E$). With the computed Frobenius norm's own rounding,
+
+$$
+\eta_{\mathcal R}=(1+4\epsilon)\,\|\mathrm{fl}(\mathcal R(\mathscr D))\|_F+8\epsilon\,\|E(\mathscr D)\|_F
+\ \ge\ \|\mathcal R_{\rm exact}(\mathscr D)\|_F .
+$$
+
+The smallest singular value is bounded below the same way (Weyl's inequality):
+$\sigma_{\rm lo}=\sigma_{\min}(\mathrm{fl}(J_{\mathscr D}))-32\epsilon\|J_{\rm abs}\|_F$ with
+$J_{\rm abs}=I_2\otimes(|M_{rr}|+|\mathscr D||M_{\ell r}|)+(|M_{\ell\ell}|+|M_{\ell r}||\mathscr D|)^T\otimes I_4$,
+which covers the formation and scaling ($5\epsilon J_{\rm abs}$) and LAPACK's backward-stable SVD
+($p(8)\,\epsilon\|J\|_2$, taken at most $27\epsilon$: an assumption, not measured against a higher-precision SVD).
+The Lipschitz constant of Section 8.9 for the exact map is $L=2(\|M_{\ell r}\|_2+2\epsilon\|M_{\ell r}\|_F)$. Then
+
+$$
+\boxed{\|\mathscr D-\mathscr D_\star\|_F\le(1+8\epsilon)\,\frac{2\,e_{\rm post}}{1+\sqrt{1-2\theta_{\rm post}}},
+\qquad
+e_{\rm post}=\frac{\eta_{\mathcal R}}{\sigma_{\rm lo}},
+\qquad
+\theta_{\rm post}=\frac{L\,e_{\rm post}}{\sigma_{\rm lo}}\le\frac12,\quad\sigma_{\rm lo}>0,}
+\tag{D32}
+$$
+
+with $\mathscr D_\star$ an invariant graph of the map as given (the scaled one inside the analysis). Its condition
+is its own: where $\sigma_{\rm lo}\le0$ or $\theta_{\rm post}>\tfrac12$ no number is stated and the error is
+unavailable with `:error_not_bounded`. It does not need the graph to be certified; the analysis reports it for
+certified routes (`DispersionRoute.graph_error_aposteriori`, `_graph_aposteriori_error`). Where
+$M_{\ell r}=0$ the radius is $e_{\rm post}$: the residual is linear. Where the actual residual is the admitted one
+the two radii coincide up to the rounding terms; where the route did better than its floor (D32) is the smaller.
+
+*The primary graph through another route.* The analysis reports the primary route's graph, so its physical
+a-posteriori error must bound that graph. A certified route $r$ whose (D32) radius $a_r$ holds puts an invariant
+graph within $a_r$ of $\mathscr D_r$; the branch check and Kantorovich's uniqueness radius tie it to the selected
+mode, so $\|\mathscr D_p-\mathscr D_\star\|_F\le a_r+\|\mathscr D_p-\mathscr D_r\|_F$ (formed upward, with the
+difference's own rounding $2\epsilon(\|\mathscr D_p\|_F+\|\mathscr D_r\|_F)$). The analysis takes the least of these
+and of the primary's own (`_primary_aposteriori_error`; the detail names the route). This is not cosmetic. On the
+D12 weak cavity ($M_{65}=-10^{-6}$ folded symplectically, the identity contract's construction) the eigenplane
+graph's raw residual is at roundoff, yet $\sigma_{\min}(J_{\mathscr D})=1.14\times10^{-7}$ and
+$\theta_{\rm post}=2.88$: (D32) states nothing for it, and rightly, since its $\boldsymbol\eta$ is
+$2.5\times10^{-7}$ m from the exact one (relative $10^{-6}$; the exact graph of that construction is
+$[\mathbf 0\ \boldsymbol\eta]$ for every longitudinal block). Newton's and the fixed point's graphs carry
+$a=1.88\times10^{-8}$ (scaled), and through them the physical $\boldsymbol\eta$ error is
+$(5.2,4.5,4.3,5.2)\times10^{-7}$, covering the actual $(2.5,2.3,1.9,1.8)\times10^{-7}$. A small residual over a
+small $\sigma_{\min}(J)$ is not a small error: plan step 6's reading "its graph's residual is about
+$10^{-16}$" did not make the D12 dispersion accurate.
+
+*To the caller's coordinates.* The table of Section 8.9 carries the radius to $\mathscr D$, $\boldsymbol\zeta$ and
+$\boldsymbol\eta$ by (D31). The a-posteriori form adds the roundoff of reaching the REPORTED values from
+$\tilde{\mathscr D}$, which the guarantee's floor (at least $256\epsilon$) leaves out: the computed area is within
+$3\epsilon(1+\|\tilde{\mathscr D}\|_F^2/2)$ of $a$ ($\gamma_5$ of a length-4 dot product plus one), which joins
+$\delta$; the reported $h$, $\boldsymbol\eta$, $\boldsymbol\zeta$ and graph are within $2\epsilon$ ($h$) and
+$4\epsilon$ (the rest) of the exact transformations of $\tilde{\mathscr D}$, entry by entry; each bound is multiplied
+by $(1+4\epsilon)$ for its own arithmetic (`_unscale_dispersion_error(...; aposteriori=true)`).
+
+*The error of $h$* (the owner's answer 11a). From the same area perturbation, $|h'-h|\le|h|\rho_h/(1-\rho_h)$ with
+$\rho_h=|h|(\delta+3\epsilon(1+\|\tilde{\mathscr D}\|_F^2/2))$, and the reported value
+$h=\mathrm{fl}(1/\mathrm{fl}(a))$ within $2\epsilon|h|$ of $1/a$:
+
+$$
+\boxed{|\delta h|\le(1+4\epsilon)\,\frac{|h|\,\rho_h}{1-\rho_h}+2\epsilon|h|,\qquad
+\rho_h=|h|\Bigl(\epsilon_{\mathscr D}\bigl(\|\tilde{\mathscr D}\|_F+\tfrac{\epsilon_{\mathscr D}}2\bigr)+3\epsilon\bigl(1+\tfrac{\|\tilde{\mathscr D}\|_F^2}2\bigr)\Bigr)<1,}
+\tag{D33}
+$$
+
+$h$ being scaling invariant, no table row enters. Both forms carry the rounding terms (new fields, no earlier value
+to keep): without them the guarantee stated $2.1\times10^{-22}$ at a dispersion-free point, where the division
+$1/a$ alone rounds by $10^{-16}$. `PhysicalOptics.h_error` (with $\epsilon_{\mathscr D}$ the guarantee) and
+`h_error_aposteriori` (with (D32)); unavailable with `:error_not_bounded` where $\rho_h\ge1$.
+
+*The coasting branch* (the owner's answer 11b). (D24) is a linear solve that no (I1) floor judges, so there is no
+guarantee; its stated error is a-posteriori, and linear (no Kantorovich term): with
+$A=I_4-M_{rr}$, $\mathbf b=M_{rp_z}$,
+
+$$
+\boxed{\|\hat{\boldsymbol\eta}-\boldsymbol\eta_\star\|_2\le(1+8\epsilon)\,
+\frac{(1+4\epsilon)\|\mathrm{fl}(A\hat{\boldsymbol\eta}-\mathbf b)\|_2+8\epsilon\,\|(I+|M_{rr}|)|\hat{\boldsymbol\eta}|+|\mathbf b|\|_2}
+{\sigma_{\min}(\mathrm{fl}(A))-32\epsilon\|I+|M_{rr}|\|_F}}
+\tag{D34}
+$$
+
+when the denominator is positive (`_coasting_eta_aposteriori_error`; the rounding terms as above, the residual six
+roundings deep). In the caller's coordinates each component of $\boldsymbol\eta$ is within
+$(C_r^{-1})_{aa}\,e/a_3$ (and the graph's second column within $(C_r^{-1})_{aa}\,e\,(C_\ell)_{22}$), raised by the
+reported entry's $4\epsilon$; $\boldsymbol\zeta=0$ and $h=1$ are exact on the branch, so their errors are $0$. It
+bounds the solve, not the branch: (D23) is accepted to a tolerance, and a map's departure from it (a weak
+cavity's $M_{65}$) is a model error the bound does not see. `PhysicalOptics.eta_error_aposteriori`,
+`graph_error_aposteriori` and `h_error_aposteriori` carry it; `eta_error`, `graph_error` and `h_error` stay
+unavailable with `:coasting_structure`.
+
+*The determination reason* (the owner's answer 11c). A certified value whose bound does not hold (the condition of
+(D30), (D32) or (D33)/(D31) fails, or (D34)'s denominator is not positive) is unavailable with
+`:error_not_bounded`, "certified, but the floor (or the residual) bounds no error"; the guarantee's unavailable
+returns carried `:singular_coefficient` until plan step 7, their values unchanged.
+
+*Measured* (plan step 7, unit AE; probes under `/tmp/claude-octopus-plan7/AE/`, carried by the suite testset
+"Dispersion routes: the a-posteriori error beside the guarantee"). At the suppressed point the physical
+$\eta_x$ a-posteriori error is $0$ at zero dispersion and $2.2\times10^{-24}$ to $9.0\times10^{-15}$ m from
+$10^{-12}$ to $10^{-4}$ m, against the flat guarantee $3.0\times10^{-10}$ m and actual errors below
+$6\times10^{-19}$ m (the eigenplane primary's graph sits $\sim6\times10^{-16}$ off in scaled units at some points,
+the other routes at $10^{-27}$ to $10^{-19}$: the a-posteriori sees the formed graph). Over 40 stable maps
+$\exp(S_6H\,0.35)$ with graphs displaced from each invariant graph by $10^{-12}$ to $0.4$ (3840 rows) (D32) covers the
+distance to the nearest invariant graph on every row where it holds (2315 rows, worst $0.99999964$), the
+first-order $\mathcal R/\sigma$ under-covers 738 rows, and 1525 rows are unavailable. Over QA's 200 dense maps of
+known dispersion every primary has an a-posteriori error (worst actual/bound $0.83$ for $\boldsymbol\eta$, $0.20$
+for $h$), $51$ to $1.35\times10^5$ times below the guarantee; the $h$ guarantee covers with worst $0.0125$. On the
+D12 construction without its $M_{65}$ (a coasting map, $\operatorname{cond}(I_4-M_{rr})=2.3\times10^5$) the (D34)
+error of $\eta_x$ is $4.8\times10^{-10}$ against an actual $1.9\times10^{-12}$; on the block-rotation coasting map
+of tunes $0.61$, $1.37$ rad (betas 20, 5), $9.6\times10^{-15}$ against $1.7\times10^{-16}$.
 
 ## 9. Canonical separation of betatron and longitudinal motion
 

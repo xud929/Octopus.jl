@@ -340,7 +340,11 @@ compared with the formula evaluated at the energy of the measurement.
    task-level hook, not beside a `PhaseSpaceReset` or particle tunes, not in
    a `StrongStrongTask`), the run's (a ring cavity whose `e0`, or on the
    strength route `gamma0` (`beta0` until the API cleanup of 2026-12-05) or
-   `strength`, is a plain number, the lattice reference mismatch, a knob not
+   `strength`, is a plain number; a PTC finite-length cavity's `gamma0` (plan
+   step 6) and, since plan step 7, its nonzero strengths on the strength route
+   or its `e0` on its new voltage route, the remedy that voltage route on the
+   ramp's reference, which recompiles the line per step; the lattice reference
+   mismatch, a knob not
    at the program's value for the window's first turn) and the
    constructor's (an empty or non-finite program, an entry at or below
    `mc2`, a companion of another length or on the reference's own knob).

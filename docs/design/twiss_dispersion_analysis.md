@@ -210,6 +210,20 @@ last is the reviewer-found case of a finite graph whose canonical area
 value of a non-unique quantity throws with the reason. No field is ever a NaN
 standing in for "unknown".
 
+> Addendum (plan step 7, 2026-12-07; the owner's answer 11c to plan step 6's
+> questions, `../HANDOFF.md` section 8 of that date): the vocabulary gains a
+> seventeenth reason, `error_not_bounded`: a value is reported (a certified
+> graph, its eta or h, the coasting (D24) eta) but no stated error is, because
+> the bound that would state it does not hold (the Newton-Kantorovich condition
+> of theory (D30) at the acceptance floor or of (D32) at the actual residual
+> fails, the linearization is singular, a graph within the error may be
+> isotropic ((D31), (D33)), or the (D24) coefficient is not bounded away from
+> singular ((D34))). Until plan step 7 these returns carried `singular
+> coefficient`, a reason that names a different situation (a linear solve's
+> coefficient), so "certified, but the floor bounds no error" read as a refused
+> solve. The pin and the docstring tie are `DETERMINATION_REASONS` and its
+> suite pins.
+
 The result is a tree of named structs, no anonymous tuples in the public
 surface: spectrum report; mode clusters (members, eigenvalues, classification,
 Gram eigenvalues and Krein signs, Schur basis, normalized frame or signed

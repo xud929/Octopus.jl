@@ -598,24 +598,34 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
     for (s, _, ent) in ptc
         spec = _event_spec(ent)
         ctor = _ptc_cavity_constructor(kind(spec))
+        # The remedy, one spelling for every refusal below: the VOLTAGE route on the ramp's reference (plan step
+        # 7, the owner's answer 12 of 2026-12-07), whose `e0` reads the ramp's knob, so the line recompiles per
+        # step and the compile re-derives the strength and the pair at the new energy.
+        remedy = "Build it on the ramp's reference with its voltage, $(ctor)(...; " *
+                 join(("$(v) = <volts>" for v in _ptc_voltage_keys(kind(spec))), ", ") *
+                 ", reference = ref), ref the ReferenceRamp's reference, so its strength and reference pair follow the knob."
         _takes_reference_context(spec) && throw(ArgumentError(
-            "the $(ctor) at s = $(s) m is the physical-input form (no `gamma0` " *
-            "and no `reference`) beside a ReferenceRamp: it compiles against the executing beam's reference, " *
-            "which does not follow the program within a window, and no route prepares this kind, so it would " *
-            "keep the entrance normalisation. Build it on the ramp's reference " *
-            "($(ctor)(...; reference = ref), ref the ReferenceRamp's reference) " *
-            "so its gamma0 follows the knob."))
-        v = getparam(ent, :gamma0, nothing)
-        v isa AbstractKnobExpression || throw(ArgumentError(
-            "the $(ctor) at s = $(s) m declares gamma0 = $(repr(v)), a plain number, beside a ReferenceRamp: " *
-            "it would keep the normalisation of one energy (its wave number k = 2 pi frequency / (beta0 c), " *
-            "beta0 from gamma0) while the reference moves. Build it on the ramp's reference ($(ctor)(...; " *
-            "reference = ref), ref the ReferenceRamp's reference) so its gamma0 follows the knob."))
-        _reads_any_knob(v, knobs) || throw(ArgumentError(
-            "the $(ctor) at s = $(s) m declares gamma0 = $(string(v)), a knob expression that does not depend " *
-            "on the ReferenceRamp's knob $(ramp.knob)" * (isempty(ramp.companions) ? "" : " or its companions") *
-            ": it would keep the normalisation of another knob's energy while the reference moves. Build it on " *
-            "the ramp's reference ($(ctor)(...; reference = ref)) so its gamma0 follows the knob."))
+            "the $(ctor) at s = $(s) m is the physical-input form (" *
+            (_ptc_voltage_route(spec) ? "a voltage without `e0` and `reference`" : "no `gamma0` and no `reference`") *
+            ") beside a ReferenceRamp: it compiles against the executing beam's reference, which does not follow " *
+            "the program within a window, and no route prepares this kind, so it would keep the entrance " *
+            "normalisation. " * remedy))
+        for key in _ramp_required_keys(spec)
+            v = getparam(ent, key, nothing)
+            # A zero strength is zero at every energy: nothing to keep stale (the thin cavity refuses it; plan step 7)
+            key in _ptc_strength_keys(kind(spec)) && v isa Real && iszero(v) && continue
+            what = key === :gamma0 ? "the normalisation of one energy (its wave number k = 2 pi frequency / " *
+                                     "(beta0 c), beta0 from gamma0)" :
+                   key === :e0 ? "the normalisation of one energy (its strength charge V / (beta0 e0) and its pair)" :
+                   "the normalisation of one energy (a strength is charge V / (P0 c), stale once P0 moves)"
+            v isa AbstractKnobExpression || throw(ArgumentError(
+                "the $(ctor) at s = $(s) m declares $(key) = $(repr(v)), a plain number, beside a ReferenceRamp: " *
+                "it would keep $(what) while the reference moves. " * remedy))
+            _reads_any_knob(v, knobs) || throw(ArgumentError(
+                "the $(ctor) at s = $(s) m declares $(key) = $(string(v)), a knob expression that does not depend " *
+                "on the ReferenceRamp's knob $(ramp.knob)" * (isempty(ramp.companions) ? "" : " or its companions") *
+                ": it would keep the normalisation of another knob's energy while the reference moves. " * remedy))
+        end
     end
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, task.elements, Ref(0.0), Val(:thin_rf_cavity))
@@ -952,7 +962,9 @@ end
 The parameters a ReferenceRamp's run check (`_check_reference_ramp_run`)
 REQUIRES to be knob expressions reading the ramp's knob, on a cavity that
 declares its reference beside the ramp: a PTC finite-length cavity's `gamma0`
-(`_PTC_REFERENCE_KINDS`, the owner's answer 7 of 2026-12-07), a thin ring
+(`_PTC_REFERENCE_KINDS`, the owner's answer 7 of 2026-12-07) and its stored
+strengths on the strength route, its `e0` on the voltage route (plan step 7,
+the owner's answer 12 of 2026-12-07), a thin ring
 cavity's `e0` on the voltage route and its `gamma0` and `strength` on the
 strength route; `()` for any other element and for the physical-input forms
 (which declare none). The one statement the check's loops and the refusal's
@@ -962,7 +974,12 @@ remedy that would take it off is no route (plan step 6, review lead R2-7).
 function _ramp_required_keys(spec)
     spec isa ElementSpec || return ()
     k = kind(spec)
-    k in _PTC_REFERENCE_KINDS && return _takes_reference_context(spec) ? () : (:gamma0,)
+    if k in _PTC_REFERENCE_KINDS
+        _takes_reference_context(spec) && return ()
+        # the voltage route's energy (plan step 7); the strength route's gamma0 and its stored strengths
+        _ptc_voltage_route(spec) && return (:e0,)
+        return (:gamma0, (key for key in _ptc_strength_keys(k) if hasparam(spec, key))...)
+    end
     k === :thin_rf_cavity || return ()
     getparam(spec, :voltage, nothing) === nothing && return (:gamma0, :strength)
     return getparam(spec, :e0, nothing) === nothing ? () : (:e0,)

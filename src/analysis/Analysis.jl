@@ -78,10 +78,18 @@ lists exactly the declared members.
     or too ill conditioned to trust (a route whose amplification lifts the (I1)
     floor to the cap `_INVARIANCE_RESIDUAL_CAP` = 1, where the floor admits
     the zero graph, is refused with it: the graph is reported, nothing is
-    certified; `_zero_graph_admitted`), and a certified route's stated error
-    (`graph_error`, theory 8.9) is unavailable with it where the linearization
-    of the (I1) residual is too ill conditioned for its floor to bound the
-    graph (the Newton-Kantorovich condition of (D30) fails).
+    certified; `_zero_graph_admitted`).
+  * `:error_not_bounded` -- a value is reported (a certified graph, its
+    `eta`, its `h`, or the coasting (D24) `eta`) but no stated error is: the
+    bound that would state it does not hold (theory 8.9 and 8.10: the
+    Newton-Kantorovich condition of (D30) fails or the linearization of the
+    (I1) residual is singular, at the acceptance floor for `graph_error` or at
+    the graph's actual residual for `graph_error_aposteriori`; a graph within
+    the error may be isotropic for the `eta` and `h` errors of (D31); the
+    (D24) coefficient's smallest singular value is not bounded away from
+    zero for the coasting error). Plan step 7, the owner's answer 11c of
+    2026-12-07: "certified, but the floor bounds no error" is no longer told
+    as a singular coefficient.
   * `:not_invariant` -- a candidate graph or eigenpair failed the normalized
     (I1) invariance residual.
   * `:not_derived_for_cluster` -- a per-mode derived quantity the analysis
@@ -96,7 +104,7 @@ const DETERMINATION_REASONS = (:none, :cluster_unresolved, :indefinite_cluster,
     :unresolved_defective, :singular_longitudinal_projection, :unstable_spectrum,
     :unit_eigenvalue, :coasting_structure, :form_inadmissible, :zero_projection,
     :singular_coefficient, :not_invariant, :not_derived_for_cluster, :not_requested,
-    :route_not_selected, :graph_isotropic)
+    :route_not_selected, :graph_isotropic, :error_not_bounded)
 
 """
     AMBIGUITY_KINDS
