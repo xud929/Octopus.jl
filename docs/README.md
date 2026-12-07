@@ -953,6 +953,16 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   wavefront Green switch measured and removed, the Green code from one
   source, the independent review and its fixes, the contaminated diagnostic,
   the gate, the owner's open questions.
+- [`rounding_classes_2026_12_07.md`](history/rounding_classes_2026_12_07.md) —
+  plan step 6: unit J, every cross-backend rounding class stated and judged
+  at its measurement point (turns, regime, particle counts, measured at every
+  value judged; regime guards with measured edges; NOT JUDGED beyond them),
+  the elliptic kick's algorithm class, the Float32 strong-strong ids; the
+  owner's eleven answers to plan step 5b's questions (the dispersion's stated
+  error as a Newton-Kantorovich bound, Bool flags, the PTC cavities in the
+  reference chain, the kick scales in the beams' type); the Green cache's
+  convergence study (the cell size is the lever; node equals slice pair
+  uncached); the review, four fix units, the gate, the owner's questions.
 - [`leftovers_2026_12_06.md`](history/leftovers_2026_12_06.md) —
   plan step 5b: CI run 515's red (a loading worker outlived its parent under
   SIGTERM) and the fix, the kernel's parent watch SIGKILL for the worker's

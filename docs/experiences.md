@@ -3780,6 +3780,68 @@ others, were also what caught the first form of the CI run 515 fix stalling. **H
 every agent that compiles Octopus a wrapper that sets its own first depot; keep the gate in the
 default depot, with no agent running.
 
+## A count relative to a moving scale is monotone in nothing
+
+Plan step 6 (2026-12-07, record [`history/rounding_classes_2026_12_07.md`](history/rounding_classes_2026_12_07.md))
+gave every cross-backend rounding class a measurement point, three turns on a fixed beam, and the
+coordinator ruled that a reader at fewer turns or fewer particles is inside it, "a max over a subset".
+Both halves were false. The class is a difference in ulps of a coordinate's SCALE, and the 3-turn
+measurement samples the state at turn 3 only: a bend turning just under 1.56 rad per pass shrinks px's
+scale at turn 2, where the gap read 218 ulps against a class of 64 that held at turn 3 (fix unit FX1's
+first run at the gate's settings). A shorter prefix of the beam has a smaller scale the same way (the
+neighbour audit's S1-5). **How to apply:** a claim "holds at or below N" for a quantity normalized by
+the data's own scale is backed by a measurement at every value it is judged at, not by a subset
+argument; check what the measurement sampled before calling a smaller run a subset of it.
+
+## A stated range is a guard, or nothing checks it
+
+Unit JC made every rounding-class regime a string literal the parser could read and a tripwire required a
+measured row for each literal; ten literals said "up to X" and no code read X, so a 10 mrad pitch
+measured 1784 ulps against the 1 mrad regime's 1024, a 0.3 rad boost 44472 against 16384 (review lead
+R1-5). The literal tripwire could not see it: it checked words, not ranges. **How to apply:** a regime,
+precondition or validity range written in prose is enforced by a guard that reads the instance's
+parameter with the kernel's own quantity, with measured rows at the edge and beyond, and a tripwire that
+the number in the words is the guard's constant; beyond the last measured range the declaration says
+"unmeasured" and every reader reports NOT JUDGED.
+
+## A bound derived by linearization is an estimate until its remainder is bounded
+
+Unit QA reported a dispersion's stated error `floor N(D) / sigma_min(J_D)` and called it a bound; the
+(I1) residual is exactly quadratic in the graph, and the neglected term is largest in the very band the
+owner's answer concerned: a graph certified at 0.80 from every invariant graph carried a stated error of
+0.66 (review lead R1-6). The suite's only witness had `M_lr = 0`, where the remainder vanishes, so no
+test could go red. The Newton-Kantorovich radius, with its condition, is the bound; where the condition
+fails the error is unavailable, not small (fix unit FX3). **How to apply:** a stated error lands with a
+witness where its neglected term is non-zero and a check that it covers there; a guarantee that holds
+only under a condition reports the condition's failure as "unavailable", never as a number.
+
+## A restored precision is only as wide as its narrowest input
+
+Restoring the Float64 luminosity of Float32 beams by reading the scale unconverted (review lead R2-1)
+left the result 4.8e-7 off the same coordinates widened: the CPU overlap buffers were still Float32 and
+the mesh extent was subtracted (`xmax - xmin`) before the widening (fix unit FX2). **How to apply:** when
+a type is restored, walk the consumer's data path (buffers, extrema, every subtraction) in the restored
+type, and compare against the same inputs widened, not against another type's run.
+
+## A study's baseline names its cache setting, or the comparison measures the cache
+
+The 2026-11-05 node assessment's "+14 to +22 % node penalty" compared a slice-pair baseline that ran
+with the Green cache (hard-coded in the harness then) against node arms without it; plan step 6's study
+(unit QC) found the cache solves on cells 1.35x the requested size, and uncached, node equals slice pair
+at every point. **How to apply:** a comparison's arms record every solver setting that differs between
+them, read back off the solver (the harness's meta row does so now), and an arm whose configuration a
+default changed later is re-run before it is compared.
+
+## A unit's green script is a measurement of its tree, not of the batch
+
+Unit JC ran `validation/tracking_backend_consistency.jl` green at the gate's settings; unit QE, in
+another worktree, made the reference chain refuse PTC cavities at a gamma0 other than the line's, which the
+script's composed line had; merged, the script died at its first `validate`, and with it the gate's CUDA
+arm (review leads R1-7 = R2-3, found by both reviewers, not by a unit). The sequel of "Two fixes that are
+each green alone can leave a seam between them". **How to apply:** a refusal's blast radius includes
+the validation scripts of every other unit in flight; after an integration, run the gate's CUDA-arm
+scripts on the merged tree before the review, not only the suite files the units share.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
