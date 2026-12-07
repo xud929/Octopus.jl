@@ -13,7 +13,7 @@ When an item below closes: move its row (with the closing measurements) to the
 archive under a dated note, and if it taught something reusable, add the
 lesson to `experiences.md`.
 
-Latest implementation closure: [2026-12-07: unit J's rounding classes and the owner's answers to plan step 5b's questions, plan step 6](history/rounding_classes_2026_12_07.md), its full gate recorded in the record's section 5; CI run 516 of the previous push green (the archive's table). The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
+Latest implementation closure: [2026-12-07: unit J's rounding classes and the owner's answers to plan step 5b's questions, plan step 6](history/rounding_classes_2026_12_07.md), its full gate green on `27be009` (the parallel form, CUDA active, 24.6 min, 754 testset units each once, 171,825 passes; the record's section 5); CI run 516 of the previous push green (the archive's table); the CI run of `main` is recorded at the next ledger touch. The linked final-tree receipt governs software acceptance; an absent, incomplete or failed receipt is not a pass. The owner's decisions of 2026-12-04/05 and the order of work: [record](history/owner_decisions_2026_12_05.md) and the first row below.
 
 ## Open, most actionable first
 

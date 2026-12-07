@@ -1,6 +1,6 @@
 # Plan step 6: unit J (the cross-backend rounding classes) and the owner's answers to plan step 5b's questions (2026-12-07)
 
-**Status (2026-12-07): the batch committed; its full gate runs on the tree of the commit carrying this record (section 5).** Plan step 6 of the owner's decisions of
+**Status (2026-12-07): done; the full gate is recorded in section 5.** Plan step 6 of the owner's decisions of
 2026-12-04/05 ([record](owner_decisions_2026_12_05.md)), carried out under the handoff the owner approved
 on 2026-12-07 in one interview (`../HANDOFF.md`, section 8): unit J (the `../todo.md` Watch row
 "Cross-backend rounding classes: composition, regime, algorithm", with the radiation class row folded in,
@@ -177,8 +177,19 @@ classes, 13 beyond-edge rows NOT JUDGED.
 
 ## 5. The gate
 
-The full gate in its parallel form, CUDA active, runs on the tree of the commit carrying this record
-(code `1efb0fb` plus this markdown); its result is recorded by the next commit, from its log.
+The full gate in its parallel form, CUDA active (`julia --project=. --threads=4 -e 'using Pkg;
+Pkg.test(julia_args=["--threads=4"])'`), on `27be009` (tree `9a122a0`, clean: the code of `1efb0fb` and
+`c0f73df` with this record before its gate section), this host (an NVIDIA RTX 4500 Ada, no other GPU job,
+no agent running, load 1.2 at the start), 2026-12-07 12:18:06 to 12:44:00 UTC: 28 suite files as workers,
+at most 8 at a time, every worker `ok`; 754 testset units each once, no exactly-once violation; 171,825
+passes, 0 failed, 0 errored, 1 broken (`lattice_machine.jl`'s standing mark, the ForwardDiff branch this
+environment does not carry); the CUDA validation arm's scripts 249/249 (15.5 min) and the MPI seam
+(`mpi.jl`, 3903 passes) ran; "The run left every package image this process mapped in place" green; wall
+24.6 min; exit 0, "Testing Octopus tests passed". Log: `result/plan6_2026_12_07/gates/full_gate_27be009.log`.
+The checkpoints before it: the units' and fix units' own runs (their reports), the CPU checkpoint of seven
+shared files on `3022112` and the CPU fast lane on `d50fb93` (section 2), the coordinator's GPU run of the
+two `cuda.jl` testsets on `167bc6d` (section 3). The markdown-only commit carrying this section, the
+ledger's closure line and the next handoff passes the fast lane on its own tree before the push.
 
 ## 6. Questions for the owner (the next handoff asks them)
 
