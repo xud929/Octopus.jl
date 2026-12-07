@@ -1,6 +1,6 @@
 # Plan step 5b: CI run 515's red and the leftovers of plan steps 4 and 5 (2026-12-06)
 
-**Status (2026-12-06): in progress.** Plan step 5b of the owner's decisions of 2026-12-04/05
+**Status (2026-12-07): done; the full gate is recorded in section 5.** Plan step 5b of the owner's decisions of 2026-12-04/05
 ([record](owner_decisions_2026_12_05.md)), carried out under the handoff the owner approved on
 2026-12-06 in one interview (`../HANDOFF.md`, section 8): CI run 515's red first, then the row
 "Plan step 4's leftovers" (`../todo.md`), items (a)-(v) less the closed (c) and (d)'s Green code,
@@ -288,6 +288,20 @@ and records no machine digest) belongs to the owner's 0/1 question (section 6).
 validator and the ramp's cavity checks; unit E's question, section 6); R2-3 (the group watch has not
 run under dash on this host; CI's run is its first).
 
+## 5. The gate
+
+The full gate in its parallel form, CUDA active (`julia --project=. --threads=4 -e 'using Pkg;
+Pkg.test(julia_args=["--threads=4"])'`), on `c979cc5` (tree `53b3e99`, clean), this host (an NVIDIA RTX
+4500 Ada, no other GPU job, no agent running), 2026-12-07 04:22:09 to 04:46:38 UTC: 28 suite files as
+workers, at most 8 at a time, every worker `ok`; 737 testset units each once, no exactly-once violation;
+170,140 passes, 0 failed, 0 errored, 1 broken (`lattice_machine.jl`'s standing mark, the ForwardDiff branch
+this environment does not carry); the CUDA validation arm's 24 scripts and the MPI seam's six launches ran;
+"The run left every package image this process mapped in place" green in every worker; wall 23.1 min; exit
+0, "Testing Octopus tests passed". Log: `result/plan5b_2026_12_06/gates/full_gate_c979cc5.log`. The
+checkpoints before it (each unit's `only=` runs, the extracted blocks, the coordinator's `only=core` runs)
+are in the sections above and the units' reports. The markdown-only commit carrying this record, the
+ledger and the next handoff passed the fast lane on its own tree before the push (section 8).
+
 ## 6. Questions for the owner (the next handoff asks them)
 
 Physics and numerics:
@@ -349,3 +363,36 @@ Recorded here rather than edited into their bodies (add, never rewrite):
   decisions" is the mesh Green cache's (the cache serves every interaction grid since plan step 5).
 - `design/testing_lanes.md`, section 6, the worker's parent watch, edited in place (a living section the
   parallel gate's stages have amended).
+
+## 8. Ledger
+
+- `docs/todo.md`: the row "Plan step 4's leftovers: review and unit leads" closed into the archive; the
+  row "Plan step 5b's questions for the owner" opened (section 6, with the two observations recorded, not
+  asked: the group watch's first dash run is CI's, R2-3; the contract's nested audit, R2-15); the plan of
+  record's step (5b) done; the latest-closure line.
+- `docs/history/todo_ledger_archive.md`: a dated note with the closed row as it stood, and CI run 515
+  (red; its cause and fix in section 1).
+- `docs/README.md`: the index entry for this record. `docs/HANDOFF.md`: the plan step 6 handoff (the
+  consumed plan step 5b handoff copied to `result/handoff/`).
+- `docs/experiences.md`: seven lessons ("A threshold rule is tried at the regimes it borders, not only on
+  the census's rows"; "A cache that holds the mesh across turns is a physics change, not only a speed-up";
+  "A check that runs only when its script runs is not a gate's check"; "A derivation keyed on the feature
+  a fix removes goes blind to the fix"; "A bitwise claim names its precisions"; "A writer must refuse
+  what its own reader refuses"; "Units in depots of their own can compile while others run suites"),
+  the CI run 515 lesson ("Julia's first SIGTERM is a graceful exit that can stall; a kernel watch that
+  must stop uses SIGKILL"), and the typed-keyword lesson's closing sentence.
+- The push: authorized at the session's interview once the gate was green; the CI run of the pushed
+  `main` is the next session's to read and record (the owner's word, 2026-12-07).
+
+## 9. Not verified
+
+- The group watch under dash, CI's `/bin/sh`: this host has none; bash, `bash --posix` and ksh93 ran it
+  (the review), and dash's source was read for `kill -KILL -<group>`, `set --` and `${20}`. CI's run of
+  the pushed tree is its first dash run.
+- CI run 515's own cause on the runner: not reproduced idle here; the fix does not depend on it.
+- The CPU-only CI arm runs none of the CUDA testsets; the gate above ran them on this host's GPU.
+- The validation scripts' other numbers beyond the two re-run in item (v), and the examples and MPI
+  scripts whose prose alone changed (the gate's example and MPI arms ran them).
+- Commit `c979cc5`'s message went through `git commit -m`, not `-F <file>` (`AGENTS.md`, "Definition of
+  Done"); its text needed no quoting, and amending a commit is a history rewrite the session was not
+  authorized for. Every other commit of the batch used `-F`.
