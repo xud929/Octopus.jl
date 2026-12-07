@@ -137,7 +137,14 @@ docstrings of public objects.
      the method can answer a measured instance: the registry example or a row
      of `_cross_backend_regime_instances()` (src/contracts/Contracts.jl); the
      suite reads every `regime` from the source and fails on one no row
-     reaches. There is no default: a
+     reaches. A regime that states a range ("up to") is guarded on the
+     parameter the kernel itself uses against a `_ROUNDING_EDGE_*` constant
+     beside the method, with table rows at the edge and just beyond it
+     (tagged `edge = (name, :inside)` and `(name, :outside)`), and beyond the
+     last measured range the method returns the class with `measured=false`,
+     which every reader reports NOT JUDGED (plan step 6, unit FX1). The
+     measurement point's beam is the first 10000 particles of
+     `_contract_default_initial_rep` (`_CROSS_BACKEND_POINT_PARTICLES`). There is no default: a
      type without a method fails the suite's "Cross-backend rounding classes"
      testset by name; that testset also tracks the registry example and every
      table row on both backends for its class's turns and fails a declaration

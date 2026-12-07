@@ -73,6 +73,20 @@ every kind; the per-kind table is where the declaration meets the measurement,
 and a violation fails the run by name. Measured 2026-10-17 (N = 10000, 2
 turns, RTX 4500 Ada): every instance within its class; since plan step 6 each
 instance is measured at its class's turns; the figures are printed.
+
+THE POINT AND THE ONE RULE (plan step 6, unit FX1; the review's leads R1-1,
+R1-2, R1-8, R1-11). The class is read by `_tracked_rounding_class`, the class
+of the line the task tracks (compiled and survey-bound), and judged by
+`_cross_backend_judgement`, the rule the suite and the contract call: at or
+below the class's point -- no more turns than the class states, and a beam
+that is the point's (the first `_CROSS_BACKEND_POINT_PARTICLES` = 10000
+particles of `_contract_default_initial_rep`, which this script's default N
+and the gate's 2000 are) -- the class is judged, so the composed-line
+contracts at `OCTOPUS_CONTRACT_TURNS` = 2 judge their line's class too; above
+it nothing is passed: a larger N withholds the verdict line and prints NOT
+JUDGED. A regime row built beyond a guard's last measured range (its class
+`measured = false`) is reported NOT JUDGED, outside the measured regime, and
+never counted as within its class; a line instance there fails the run.
 =#
 
 function _bool_env(name, default)
@@ -263,10 +277,15 @@ line = (
     # Distributed field maps: finite length and active fields make their
     # integration stages and the coupled crab longitudinal kick observable.
     CorrectorSpec(L=0.23, hkick=1.0e-4, vkick=-5.0e-5, nst=2),
+    # The PTC cavities declare the line's ONE reference, the thin cavities'
+    # gamma0 above: since plan step 6 (unit QE, owner answer 7) a PTC
+    # cavity's gamma0 is a link of the line's reference chain, and the 22.4
+    # these carried until then beside the thin ring cavities' 100 was refused
+    # by name at the first `validate` (the review's leads R1-7 and R2-3).
     RFCavitySpec(L=0.31, frequency=197.0e6, strength=1.0e-4,
-                 gamma0=22.4, phase=0.17, nst=2),
+                 gamma0=reference_gamma(51.1e6, 0.511e6), phase=0.17, nst=2),
     CrabCavitySpec(L=0.29, frequency=197.0e6, strengthX=1.0e-5,
-                   strengthY=-3.0e-6, gamma0=22.4, phase=-0.13, nst=2),
+                   strengthY=-3.0e-6, gamma0=reference_gamma(51.1e6, 0.511e6), phase=-0.13, nst=2),
     ApertureSpec(shape=:ellipse, x_limit=1.0, y_limit=1.0),
 )
 
@@ -488,20 +507,23 @@ end
 # `_cross_backend_regime_instances()` (src/contracts/Contracts.jl, the table
 # the suite's class testset and the element contract read), tracked ALONE (so
 # one kind's class meets its own measurement, not the line's mixture), on the
-# CPU twice and on the CPU against CUDA, for EXACTLY its class's `turns`, the
-# measurement point the declaration states (plan step 6; owner decision
-# 2026-10-24, option 1a). The CPU/CPU pair must be bitwise in every
-# coordinate: the fused elementwise path has no shared reduction and the
-# counter RNG is keyed by particle index. The CPU/CUDA pair runs through
-# `ElementTrackingBackendConsistencyContract` at the class's turns, which
-# judges the declared class there (`_cross_backend_rounding`; the header
+# CPU twice and on the CPU against CUDA, at EVERY turn count up to its class's
+# `turns` (`_cross_backend_measured_turns`: the point the declaration states,
+# plan step 6, owner decision 2026-10-24, option 1a; every count below it,
+# because the ulps of a coordinate's scale are not monotone in the turns and a
+# reader below the point is judged). The CPU/CPU pair, at the class's turns,
+# must be bitwise in every coordinate: the fused elementwise path has no shared
+# reduction and the counter RNG is keyed by particle index. The CPU/CUDA pair
+# runs through `ElementTrackingBackendConsistencyContract` at each turn count,
+# which judges the declared class (`_cross_backend_judgement`; the header
 # states the rule): a bitwise coordinate to the bit, a ulp-class coordinate
 # within the declared bound in ulps of its scale over the beam. A runtime row
-# (a surveyed cavity, which a task cannot be handed) and the phase-space reset
-# (mutate and restore) are measured by the same checker outside the contract.
-# `OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts above; where it
-# differs from a class's turns the instance is ALSO measured at it, printed as
-# a diagnostic and never the verdict. A violation fails the run by name.
+# (a surveyed or bare cavity, which a task cannot be handed) and the
+# phase-space reset (mutate and restore) are measured by the same checker
+# outside the contract. `OCTOPUS_CONTRACT_TURNS` sets the composed-line
+# contracts above; where it exceeds a class's turns the instance is ALSO
+# measured at it, printed as a diagnostic and never the verdict. A violation
+# fails the run by name.
 println("\nPer-kind cross-backend rounding classes (CrossBackendRounding, src/track/Track.jl), at each class's turns")
 println("  per coordinate: measured B (bitwise) or ulps of the coordinate's scale / declared u (ulp), b (bitwise), - (untouched)")
 let violations = String[],
@@ -527,28 +549,18 @@ let violations = String[],
         error("per-kind cross-backend rounding classes were required on CUDA but no device is visible")
     old_seed = global_rng_seed()
     old_method = global_rng_method()
+    base = Octopus._contract_default_initial_rep(N, Float64)
+    point_beam = Octopus._within_cross_backend_point_beam(base)
+    not_judged = String[]
     try
         for (label, element) in cases
-            class = Octopus._cross_backend_rounding(Octopus._regime_row_runtime(element))
-            base = Octopus._contract_default_initial_rep(N, Float64)
+            # THE reader of the class (`_tracked_rounding_class`): the class of the line the task
+            # tracks, compiled and survey-bound, as the suite and the contract read it.
+            class = Octopus._tracked_rounding_class(element)
             run_on(backend, nturns) = begin
                 rep = Octopus._contract_rep_for_backend(base, backend)
                 set_global_rng!(seed=seed, method=:philox)
-                if element isa Octopus.AbstractTrackOp
-                    track!(rep, (element,), nturns; policy=Octopus._contract_policy(backend))
-                elseif element isa ElementSpec{:phase_space_reset}
-                    task = TrackingTask((element,); policy=Octopus._contract_policy(backend))
-                    execute!(task, rep; turns=1)
-                    for (i, array) in enumerate(coordinate_arrays(rep))
-                        array .+= eltype(array)(i + 1)
-                    end
-                    execute!(task, rep; turns=nturns - 1)
-                    all(isequal(Array(a), Array(b)) for (a, b) in
-                        zip(coordinate_arrays(rep), coordinate_arrays(base))) || error(
-                        "$(label): mutation was not undone by an independent saved reference")
-                else
-                    execute!(TrackingTask((element,); policy=Octopus._contract_policy(backend)), rep; turns=nturns)
-                end
+                Octopus._cross_backend_track!(rep, element, Octopus._contract_policy(backend), nturns)
                 backend === CUDABackend && Octopus.CUDA.synchronize()
                 rep
             end
@@ -561,23 +573,46 @@ let violations = String[],
             end
             if gpu_arm && _cuda_visible()
                 through_contract = !(element isa Octopus.AbstractTrackOp) && !(element isa ElementSpec{:phase_space_reset})
-                if through_contract
-                    result = validate(ElementTrackingBackendConsistencyContract(;
-                        line=(element,), n_particles=N, turns=class.turns,
-                        backend_a=CPUThreadsBackend, backend_b=CUDABackend,
-                        seed=seed, rng_method=:philox, atol=atol, rtol=rtol))
-                    result.metrics[:rounding_class_judged] === true || push!(violations,
-                        "$(label): the contract did not judge the class at its $(class.turns) turn(s)")
-                    println("  ", rpad(label, 52), result.metrics[:rounding_class_summary])
-                    append!(violations, get(result.metrics, :rounding_class_violations, String[]))
-                    result.passed || push!(violations, "$(label): " * result.message)
-                else
-                    gpu = run_on(CUDABackend, class.turns)
-                    agreement = Octopus._cross_backend_agreement(cpu_a, gpu)
-                    println("  ", rpad(label, 52), Octopus._cross_backend_summary(class, agreement))
-                    append!(violations, Octopus._cross_backend_violations(class, agreement; label=label))
+                # Every turn count up to the class's (`_cross_backend_measured_turns`): the ulps of a
+                # coordinate's scale are not monotone in the turns, and the class is judged at each.
+                judged = true
+                note = ""
+                summaries = String[]
+                for t in Octopus._cross_backend_measured_turns(element, class)
+                    if through_contract
+                        result = validate(ElementTrackingBackendConsistencyContract(;
+                            line=(element,), n_particles=N, turns=t,
+                            backend_a=CPUThreadsBackend, backend_b=CUDABackend,
+                            seed=seed, rng_method=:philox, atol=atol, rtol=rtol))
+                        t_judged = result.metrics[:rounding_class_judged] === true
+                        t_note = result.metrics[:rounding_class_note]
+                        push!(summaries, "t=$(t) " * result.metrics[:rounding_class_summary])
+                        append!(violations, get(result.metrics, :rounding_class_violations, String[]))
+                        result.passed || push!(violations, "$(label) at $(t) turn(s): " * result.message)
+                    else
+                        gpu = run_on(CUDABackend, t)
+                        agreement = Octopus._cross_backend_agreement(run_on(CPUThreadsBackend, t), gpu)
+                        j = Octopus._cross_backend_judgement(class, agreement; turns=t, beam=base, label="$(label) at $(t) turn(s)")
+                        t_judged, t_note = j.judged, j.note
+                        push!(summaries, "t=$(t) " * Octopus._cross_backend_summary(class, agreement))
+                        t_judged && append!(violations, j.violations)
+                    end
+                    judged &= t_judged
+                    t_judged || (note = t_note)
                 end
-                if turns != class.turns && !(element isa ElementSpec{:phase_space_reset})
+                println("  ", rpad(label, 52), last(summaries), judged ? "" : "  NOT JUDGED")
+                foreach(x -> println("  ", rpad("", 52), x), summaries[1:end-1])
+                # A class the run cannot judge is said, never passed: an instance beyond its
+                # declaration's last measured range (expected only of the regime table's rows built
+                # beyond a guard's edge), or a beam outside the measurement point.
+                if !judged
+                    push!(not_judged, "$(label): " * note)
+                    class.measured && point_beam && push!(violations,
+                        "$(label): measured at its point but not judged: " * note)
+                    !class.measured && !startswith(label, "regime: ") && push!(violations,
+                        "$(label): a line instance lies outside every measured regime: " * note)
+                end
+                if turns > class.turns && !(element isa ElementSpec{:phase_space_reset})
                     diag = try
                         Octopus._cross_backend_agreement(run_on(CPUThreadsBackend, turns), run_on(CUDABackend, turns))
                     catch err
@@ -587,9 +622,13 @@ let violations = String[],
                         nothing
                     end
                     diag === nothing && continue
-                    found = Octopus._cross_backend_violations(class, diag; label=label * " at $(turns) turns")
-                    isempty(found) || push!(diagnostics, "$(label) at $(turns) turns (DIAGNOSTIC, not the verdict): " *
-                                                         Octopus._cross_backend_summary(class, diag))
+                    j = Octopus._cross_backend_judgement(class, diag; turns=turns, beam=base, label=label * " at $(turns) turns")
+                    if j.judged
+                        append!(violations, j.violations)
+                    elseif !isempty(j.violations)
+                        push!(diagnostics, "$(label) at $(turns) turns (DIAGNOSTIC, not the verdict): " *
+                                           Octopus._cross_backend_summary(class, diag))
+                    end
                 end
             else
                 println("  ", rpad(label, 52), "CPU/CPU bitwise at turns=", class.turns, "; CPU/GPU not run (declared ",
@@ -599,15 +638,29 @@ let violations = String[],
     finally
         set_global_rng!(seed=old_seed, method=old_method)
     end
+    if !isempty(not_judged)
+        println("  NOT JUDGED (outside a class's measured regime or point; never a pass of the class):")
+        foreach(d -> println("    ", d), not_judged)
+    end
     if !isempty(diagnostics)
         println("  DIAGNOSTIC (OCTOPUS_CONTRACT_TURNS = ", turns, ", not a class's measurement point; never the verdict):")
         foreach(d -> println("    ", d), diagnostics)
     end
     isempty(violations) || error("per-kind cross-backend rounding classes violated (the declaration or the kernel is wrong; the measurement wins):\n  " *
                                  join(violations, "\n  "))
-    println("  per-kind cross-backend rounding classes: ", length(cases), " instances within their declared classes",
-            gpu_arm && _cuda_visible() ? " on CPU/CPU and CPU/GPU" : " on CPU/CPU (CPU/GPU not run)",
-            ", each at its class's turns")
+    if gpu_arm && _cuda_visible() && !point_beam
+        # Above the point nothing was judged: the verdict line is withheld (the gate's CUDA arm
+        # matches it), and the run says why.
+        println("  per-kind cross-backend rounding classes NOT JUDGED: the beam (N = ", N, ") is not within the classes' ",
+                "measurement point (the first ", Octopus._CROSS_BACKEND_POINT_PARTICLES,
+                " particles of `_contract_default_initial_rep`); the measurements above are diagnostics")
+    else
+        println("  per-kind cross-backend rounding classes: ", length(cases) - length(not_judged),
+                " instances within their declared classes",
+                gpu_arm && _cuda_visible() ? " on CPU/CPU and CPU/GPU" : " on CPU/CPU (CPU/GPU not run)",
+                ", each at its class's turns; ", length(not_judged), " regime row(s) beyond a guard's last ",
+                "measured range reported NOT JUDGED")
+    end
 end
 
 println("tracking backend consistency validation complete")

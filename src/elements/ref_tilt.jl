@@ -69,9 +69,13 @@ end
 # the roll writes the four transverse coordinates around the enclosed element.
 function _cross_backend_rounding(elem::RefTilted)
     inner = _cross_backend_rounding(elem.inner)
-    return _rounding_written_over(inner, (:x, :px, :y, :py), 32, inner.why *
-        "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; 6 ulps of scale over 3 turns); the roll does not write z and pz, which keep the inner's class only where it leaves them untouched (the line rule)";
-        turns=3, regime="a design roll (ref_tilt) up to 0.05 rad")
+    # No range: the kernel holds the roll as `c = cos psi`, `s = sin psi`, and
+    # every angle is one point of that circle; measured at 0.01, 0.05, 0.5,
+    # 1.2, pi/2, 3.0 and -2.0 rad (the review's lead R1-5 found the old "up to
+    # 0.05 rad" unguarded and the measurement flat; plan step 6, unit FX1).
+    return _rounding_written_over(inner, (:x, :px, :y, :py), 64, inner.why *
+        "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; at most 9 ulps of scale over 3 turns on 10000 particles around a marker, at any angle measured); the roll does not write z and pz, which keep the inner's class only where it leaves them untouched (the line rule)";
+        turns=3, regime="a design roll (ref_tilt) of any angle")
 end
 
 """

@@ -122,9 +122,9 @@ function _cross_backend_rounding(op::ThinMultipole)
         untouched=(:x, :y, :z, :pz), bitwise=(:px, :py),
         turns=3, regime="thin dipole or quadrupole content, normal or skew at each order, and steering",
         why="a thin dipole or quadrupole kick (normal or skew, not both at one order) plus a steering kick is exact under any fusion: every product in the kick recurrence meets an exact zero or a factor of one, and `px - knl x`, `px + hkick` are single operations (bitwise on 1e5 particles)")
-    return _rounding_class(untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=4,
+    return _rounding_class(untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=16,
         turns=3, regime="thin content from the sextupole order up, or normal and skew at one order",
-        why="the kick recurrence `(tr x - ti y)/n` from the sextupole order up, and `kn tr - ks ti` with both strengths set, fuse on the device where the host rounds twice (27 and 11401 of 1e5 particles part in px for a thin sextupole and a normal-plus-skew quadrupole; 1 ulp of scale); x, y, z, pz are never written")
+        why="the kick recurrence `(tr x - ti y)/n` from the sextupole order up, and `kn tr - ks ti` with both strengths set, fuse on the device where the host rounds twice (27 and 11401 of 1e5 particles part in px for a thin sextupole and a normal-plus-skew quadrupole; 3 ulps of scale over 3 turns on 10000 particles, 1 on 400, so 16 since plan step 6 moved the point's beam to 10000); x, y, z, pz are never written")
 end
 
 """

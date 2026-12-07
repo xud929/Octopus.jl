@@ -574,8 +574,14 @@ lines, and every row of the regime table `_cross_backend_regime_instances()`
 (src/contracts/Contracts.jl), alone and for exactly the turns its class states
 (the measurement point, plan step 6; the CUDA leg through
 `ElementTrackingBackendConsistencyContract`, which judges the class there;
-`OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts and, where it
-differs, a diagnostic arm that is printed and never the verdict) against the
+`OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts, which are judged at
+or below their class's turns, and where it differs from a class's turns a
+diagnostic arm that is printed and never the verdict; the classes' point beam
+is the first 10000 particles of `_contract_default_initial_rep`, so the
+default `OCTOPUS_CONTRACT_N` = 10000 and the gate's 2000 are judged, and a
+larger N withholds the verdict line and says NOT JUDGED; a regime row built
+beyond a guard's last measured range is reported NOT JUDGED, never passed)
+against the
 kind's declared cross-backend rounding class
 (`_cross_backend_rounding`, `CrossBackendRounding` in `src/track/Track.jl`;
 fix I of the 2026-10-16 neighbour audit, 2026-10-17): the instance is tracked

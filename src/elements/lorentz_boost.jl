@@ -182,10 +182,25 @@ end
 @inline (boost::LorentzBoost)(x0, px0, y0, py0, z0, pz0) =
     track_particle(boost.method, boost, x0, px0, y0, py0, z0, pz0)
 
+# The regime edge of the boosts' cross-backend rounding classes (plan step 6,
+# unit FX1; the review's lead R1-5): the half crossing angle, read as the
+# kernel's own `sin_ang`, up to the largest in the registry and the examples
+# (0.03 rad; the examples use 12.5 and 15 mrad). Measured on 10000 particles
+# over 3 turns: 2458.5 ulps of px's scale at 12.5 mrad, 5905.5 at 30 mrad;
+# 9863 at 50 mrad and 19926.5 at 0.1 rad, beyond the edge.
+const _ROUNDING_EDGE_BOOST = 0.03
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-_cross_backend_rounding(::LorentzBoost) = _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=16384,
-    turns=3, regime="a Lorentz boost at a half crossing angle up to 0.03 rad",
-    why="`px0/c - h1 s`, `pz0 - px1 s` and `x0 + z0 tan + px1/ps1 ds` fuse on the device and cancel O(angle) intermediates, so one ulp of an O(1e-2) term is thousands of ulps of px (3937 ulps of px's scale over 3 turns; 12-24% of 1e5 particles part in px, x, pz); y reads the fused `py1/ps1 ds` (coincident at this amplitude); py is one division by cos")
+function _cross_backend_rounding(op::LorentzBoost)
+    abs(real(op.sin_ang)) <= sin(_ROUNDING_EDGE_BOOST) &&
+        return _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=32768,
+            turns=3, regime="a Lorentz boost at a half crossing angle up to 0.03 rad",
+            why="`px0/c - h1 s`, `pz0 - px1 s` and `x0 + z0 tan + px1/ps1 ds` fuse on the device and cancel O(angle) intermediates, so one ulp of an O(1e-2) term is thousands of ulps of px (5905.5 ulps of px's scale over 3 turns on 10000 particles at 0.03 rad, 3937 on 400; 12-24% of 1e5 particles part in px, x, pz); y reads the fused `py1/ps1 ds` (coincident at this amplitude); py is one division by cos")
+    return _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=32768,
+        turns=3, regime="a Lorentz boost at a half crossing angle beyond 0.03 rad: outside every measured regime",
+        measured=false,
+        why="a boost beyond the largest measured half crossing angle (0.03 rad): the cancelled O(angle) terms grow with the angle (9863 ulps of px's scale at 0.05 rad, 19926.5 at 0.1, not claimed); py is one division by cos")
+end
 
 @inline function track_particle(::NonSymplectic6DMap, boost::RevLorentzBoost, x0, px0, y0, py0, z0, pz0)
     ps0 = sqrt((one(pz0) + pz0)^2 - px0^2 - py0^2)
@@ -205,10 +220,18 @@ end
 @inline (boost::RevLorentzBoost)(x0, px0, y0, py0, z0, pz0) =
     track_particle(boost.method, boost, x0, px0, y0, py0, z0, pz0)
 
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-_cross_backend_rounding(::RevLorentzBoost) = _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=16384,
-    turns=3, regime="an inverse Lorentz boost at a half crossing angle up to 0.03 rad",
-    why="the inverse boost's `x0 - z0 s`, `(px0 + h0 s) c` and `pz0 + px0 s` fuse on the device and cancel as the forward boost's do (3929 ulps of px's scale over 3 turns); y reads `py0/ps0 x1 s`; py is one multiply by cos")
+# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
+# the forward boost's edge (`_ROUNDING_EDGE_BOOST`).
+function _cross_backend_rounding(op::RevLorentzBoost)
+    abs(real(op.sin_ang)) <= sin(_ROUNDING_EDGE_BOOST) &&
+        return _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=32768,
+            turns=3, regime="an inverse Lorentz boost at a half crossing angle up to 0.03 rad",
+            why="the inverse boost's `x0 - z0 s`, `(px0 + h0 s) c` and `pz0 + px0 s` fuse on the device and cancel as the forward boost's do (5892 ulps of px's scale over 3 turns on 10000 particles at 0.03 rad, 3929 on 400); y reads `py0/ps0 x1 s`; py is one multiply by cos")
+    return _rounding_class(bitwise=(:py,), ulp=(:x, :px, :y, :z, :pz), ulp_bound=32768,
+        turns=3, regime="an inverse Lorentz boost at a half crossing angle beyond 0.03 rad: outside every measured regime",
+        measured=false,
+        why="an inverse boost beyond the largest measured half crossing angle (0.03 rad): 9802 ulps of px's scale at 0.05 rad, 19435 at 0.1, not claimed; py is one multiply by cos")
+end
 
 # `Number`, not `Real`: a crossing angle is a legitimate thing to differentiate
 # with respect to, and a dual number or a complex step is not a `Real`. `T` is

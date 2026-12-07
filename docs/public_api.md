@@ -911,10 +911,12 @@ remedy naming the kind's typed form; the marker included (`MarkerSpec{Float32}`
 types its placement frames; fix I, 2026-10-17) (`current_runtime.md`, "Current
 Backends", with the 31-kind measurement). The same section states which
 coordinates of each kind agree bitwise between the CPU and CUDA kernels and
-which agree to a stated number of ulps at a stated number of turns and regime
-(`_cross_backend_rounding`, checked by measurement at that point in the suite,
-by `validation/tracking_backend_consistency.jl` and by
-`ElementTrackingBackendConsistencyContract` across two backends).
+which agree to a stated number of ulps at a stated number of turns, regime
+and beam (`_cross_backend_rounding`, checked by measurement at that point in
+the suite, by `validation/tracking_backend_consistency.jl` and by
+`ElementTrackingBackendConsistencyContract` across two backends, each judging
+the class only at or below its point and reporting it NOT JUDGED above it or
+outside every measured regime).
 
 ## Translate A MAD-X Lattice
 

@@ -259,8 +259,31 @@ end
 _is_identity3(Q::NTuple{9,T}) where {T} =
     Q == (one(T), zero(T), zero(T), zero(T), one(T), zero(T), zero(T), zero(T), one(T))
 
+# The regime edges of a pitched frame's cross-backend rounding class (plan
+# step 6, unit FX1; the review's lead R1-5): the frame's PITCH, read as the
+# kernel's own quantity, the largest longitudinal mixing entry of the two
+# frame matrices (`_frame_pitch_sine`: the sine of the angle the frame turns
+# the s axis by, which the exit face's O(sin) momentum term cancels back out).
+# Measured on 10000 particles over 3 turns: 224 and 448 ulps of px's and py's
+# scale at x and y pitches of 1 mrad; 1792 and 3584 at 10 mrad, 5497 at 10.1
+# mrad; 13335 at 30 mrad and 51273 at 0.1 rad, beyond the last range.
+const _ROUNDING_EDGE_PITCH = 1.0e-3
+const _ROUNDING_EDGE_PITCH_MAX = 1.0e-2
+
+"""
+    _frame_pitch_sine(elem::MisalignedElement) -> Real
+
+The largest longitudinal mixing entry, `|Q13|, |Q23|, |Q31|, |Q32|`, of the
+entry and exit frame matrices: the sine of the angle the frame change turns
+the s axis by (a roll alone mixes none of them). The quantity the pitched
+frame's cross-backend rounding class is guarded on.
+"""
+_frame_pitch_sine(elem::MisalignedElement) =
+    maximum(abs(real(Q[i])) for Q in (elem.qin, elem.qout) for i in (3, 6, 7, 8))
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# derived from the enclosed element's and from what the two frame changes do.
+# derived from the enclosed element's and from what the two frame changes do;
+# a pitched frame by its pitch's measured range (beyond the last, unmeasured).
 function _cross_backend_rounding(elem::MisalignedElement)
     inner = _cross_backend_rounding(elem.inner)
     translation = _is_identity3(elem.qin) && _is_identity3(elem.qout)
@@ -272,9 +295,20 @@ function _cross_backend_rounding(elem::MisalignedElement)
             "; the longitudinal offset drifts onto the displaced face, `x + ds qx/qz` and `z - ds (1+pz)/qz`, which read the momenta (bitwise on 1e5 particles around a marker, declared ulp as a written chain)";
             turns=3, regime="a misalignment with a longitudinal offset and no pitch or roll")
     end
-    return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 1024, inner.why *
-        "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (223.5 ulps of px's scale over 3 turns for a 1 mrad pitch, 6 for a 10 mrad roll); pz is never written by a frame change. The bound holds at the stated turns only: the same pitch measured 95.5, 671.5, 1951.5 and 6431.5 at 1, 10, 30 and 100 turns, the amplification of the tracked motion (2026-10-18 audit F-100; no per-turn growth model, owner decision 2026-10-24)";
-        turns=3, regime="a pitched or rolled misalignment, pitch up to 1 mrad")
+    pitch = _frame_pitch_sine(elem)
+    growth = " The bound holds at the stated turns only: a 1 mrad x pitch measured 95.5, 671.5, 1951.5 and 6431.5 at 1, 10, 30 and 100 turns (400 particles), the amplification of the tracked motion (2026-10-18 audit F-100; no per-turn growth model, owner decision 2026-10-24)"
+    pitch <= sin(_ROUNDING_EDGE_PITCH) &&
+        return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 2048, inner.why *
+            "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (224 and 448 ulps of px's and py's scale over 3 turns on 10000 particles for x and y pitches of 1 mrad, 6 for a roll of any angle); pz is never written by a frame change." * growth;
+            turns=3, regime="a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad")
+    pitch <= sin(_ROUNDING_EDGE_PITCH_MAX) &&
+        return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
+            "; the pitched frame change as up to 1 mrad, the cancelled O(sin) momentum term growing with the pitch: 1792 and 3584 ulps of px's and py's scale over 3 turns on 10000 particles at 10 mrad, 5497 at 10.1 mrad (the measured neighbourhood of the edge: the count is not monotone in the pitch); pz is never written by a frame change." * growth;
+            turns=3, regime="a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad")
+    return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
+        "; a pitch beyond the last measured range (10 mrad): 13335 ulps of py's scale at 30 mrad and 51273 at 0.1 rad seen, not claimed";
+        turns=3, regime="a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime",
+        measured=false)
 end
 
 """

@@ -696,9 +696,10 @@ end
                 @test map(Array, coordinate_arrays(gpu)) == map(Array, coordinate_arrays(cpu))
             end
         end
-        # The exciting radiation element's declared class (`_cross_backend_rounding`): 8 ulps of each
-        # coordinate's scale, the counter RNG's Box-Muller draws rounding on each backend's libm; with and
-        # without the dispersion and coupling maps.
+        # The exciting radiation element's declared class (`_cross_backend_rounding`), read from the
+        # declaration rather than copied (8 ulps of each coordinate's scale until plan step 6 FX1 re-declared
+        # it at the 10000-particle point, 16): the counter RNG's Box-Muller draws rounding on each backend's
+        # libm; with and without the dispersion and coupling maps.
         flat = _EI_RAD_FLAT
         for T in (Float64, Float32), kw in ((; flat...), (; damping_turns=flat.damping_turns, beta=flat.beta, alpha=flat.alpha))
             op = compile_runtime(LumpedRadSpec{T}(; kw..., emit=(2.0e-6, 3.0e-7, 4.0e-6)))
@@ -706,8 +707,10 @@ end
             host = _ei_track((op,), _ei_rep(4096, T), 3)
             device = _ei_track((op,), Phase6DRep(map(a -> Octopus.CUDA.CuArray(a), coordinate_arrays(_ei_rep(4096, T)))...), 3;
                                policy=CUDAExecutionPolicy())
+            bound = Octopus._cross_backend_rounding(op).ulp_bound
+            @test bound >= 8
             for k in 1:6
-                @test maximum(abs.(device[k] .- host[k])) <= 8 * eps(maximum(max.(abs.(device[k]), abs.(host[k]))))
+                @test maximum(abs.(device[k] .- host[k])) <= bound * eps(maximum(max.(abs.(device[k]), abs.(host[k]))))
             end
         end
     else

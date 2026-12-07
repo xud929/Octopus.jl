@@ -269,24 +269,46 @@ runtime type -- `_cross_backend_rounding(op)` returning a `CrossBackendRounding`
 sit beside the runtime structs in `src/elements/`) -- and checked by
 measurement: every declaration states its measurement point, the number of
 `turns` and the `regime` (the instance conditions) its bound was measured at,
-and the suite's "Cross-backend rounding classes" testset tracks every registry
-example and every row of the regime table `_cross_backend_regime_instances()`
-on both backends for exactly its class's turns against its declaration, as do
+at every turn count up to `turns` (the ulps of a coordinate's scale are not
+monotone in the turns), on one beam every declaration shares, the first 10000 particles of
+`_contract_default_initial_rep` in Float64 (`_CROSS_BACKEND_POINT_PARTICLES`;
+a class is a maximum over the beam, and a rare particle 1 of 10000 measured
+2049 ulps of pz's scale through the chromatic strong-beam drift where 400
+particles measured 1.5). The suite's "Cross-backend rounding classes" testset
+tracks every registry example and every row of the regime table
+`_cross_backend_regime_instances()` on both backends on that beam for exactly
+its class's turns against its declaration, as do
 `validation/tracking_backend_consistency.jl` for every instance of its line
 and of the table (its header is the other statement of the rule; the per-kind
 table it prints is the current measurement) and
-`ElementTrackingBackendConsistencyContract`, which judges a line's class across
-two backends when it runs at the class's turns and records it as a diagnostic
-otherwise (plan step 6; owner decision 2026-10-24: the bound is claimed at its
-turns, no per-turn growth model, because the measured difference grows with
-the turns by the amplification of the tracked motion -- a 1 mrad pitched
-marker's px 95.5, 223.5, 671.5, 1951.5, 6431.5 ulps of scale at 1, 3, 10, 30,
-100 turns). An instance outside the regime its kind's base declaration was
-measured in gets, from the same method, the declaration measured for its own
-regime: a bend turning a quarter turn or more, a straight magnet with a pole
-face and no dipole, a strong beam round at the IP but not at the collision
-point, damping inside dispersion or coupling maps; the suite derives every
-regime from the source through the parser and fails on one no row reaches.
+`ElementTrackingBackendConsistencyContract`; all three read the class of the
+line the task TRACKS (`_tracked_rounding_class`: compiled and survey-bound,
+any line form) and judge it by one rule (`_cross_backend_judgement`): at or
+below the point -- no more turns than the class's, the point's beam or a
+prefix of it -- the class is judged, above it the measurement is a loud
+diagnostic and never a pass of the class (plan step 6; owner decision
+2026-10-24: the bound is claimed at its turns, no per-turn growth model,
+because the measured difference grows with the turns by the amplification of
+the tracked motion -- a 1 mrad pitched marker's px 95.5, 223.5, 671.5,
+1951.5, 6431.5 ulps of scale at 1, 3, 10, 30, 100 turns). An instance outside
+the regime its kind's base declaration was measured in gets, from the same
+method, the declaration measured for its own regime: pole faces (any magnet,
+any dipole component, up to 0.1 rad and up to 0.5 rad), a curved body's
+rotation per pass (up to 1.2 rad, then beyond) and per body step (below 1.56
+rad, then 1.56 to 3.14), a strong beam round at the IP
+but not at the collision point, a strong beam through the chromatic virtual
+drift, damping inside dispersion or coupling maps, a pitch up to 1 mrad and
+up to 10 mrad. Every regime that states a range is guarded on the quantity
+the kernel itself uses, against a `_ROUNDING_EDGE_*` constant with table rows
+at the edge and just beyond it, and beyond the last measured range the class
+is UNMEASURED: every reader reports it NOT JUDGED, outside the measured
+regime (a pitch beyond 10 mrad, a crossing angle beyond 0.03 rad, faces
+beyond 0.5 rad, a bend turning more than 3.14 rad per step, a patch angle
+beyond 0.1 rad or offset beyond 1 m, an x-y coupling coefficient beyond 0.5,
+a solenoid turning more than 3.14 rad per step, a thin crab cavity of more
+than 8 harmonics or a strength beyond 100). The suite derives every regime
+and every edge from the source through the parser and fails on one no row
+reaches.
 Ulps are counted in the representation's own type (Float32 in Float32 ulps),
 and a frame that writes coordinates around an element composes with it by the
 line rule. The rule, measured 2026-10-17
@@ -309,21 +331,27 @@ accelerating cavity (one multiply by rho each), every coordinate of a
 damping-only radiation element, a coordinate a dispersion map or a matrix row
 returns as it came (a zero coefficient, a unit row), and pz through every
 magnet, solenoid and patch (never written). Everything else is
-of the ulp class with a stated bound in ulps of the coordinate's scale: 4 to 8
-for kicks, cavities, dispersion maps and a round thin strong beam, 32 for a
-straight magnet with content and the design roll, 64 for a round Gaussian
-strong beam, 128 for the accelerating cavity, 512 for damping inside
-dispersion or coupling maps, and large where a kernel cancels O(1)
-intermediates against each other (a pitched or rolled misalignment 1024, a
-bend with pole-face angles and the Lorentz boosts 16384, a straight magnet
-with a pole face and no dipole 32768, a body turning a quarter turn or more
-65536) or where the two backends run two algorithms (a strong beam not round
+of the ulp class with a stated bound in ulps of the coordinate's scale (at
+the 10000-particle point and every turn count up to the class's, plan step
+6): 8 to 32 for kicks, cavities, dispersion maps, the patch and a round thin
+strong beam, 64 for a straight magnet with content, a round Gaussian strong
+beam and the design roll, 128 for a curved body turning up to 1.2 rad per
+pass and for the accelerating cavity, 512 for damping inside dispersion or
+coupling maps, 1024 for the solenoid and for a curved body turning more than
+1.2 rad per pass (the beam's px rotates through a small scale at its second
+turn), and large where a kernel cancels
+O(1) intermediates against each other (a rolled misalignment or a pitch up
+to 1 mrad 2048, a pitch up to 10 mrad 32768, the Lorentz boosts 32768, pole
+faces up to 0.1 rad 65536 and up to 0.5 rad 262144, a body turning 1.56 to
+3.14 rad per step 65536, the chromatic strong-beam drift's `sqrt(1 - q) - 1`
+16384) or where the two backends run two algorithms (a strong beam not round
 at every point the kernel evaluates: the Bassetti-Erskine kick 4096, an
 algorithm class, the host's `erfcx` against the device's Weideman form, whose
 difference alone the suite measures on the host); the curved frame's body
 and the solenoid were 8192 and 4096 while their path lengths cancelled two
 numbers near L, and are 64 and 128 since fix batch 3 unit K formed the excess
-from small quantities, 2026-10-17). A line is bitwise in a coordinate only when no member writes it or
+from small quantities, 2026-10-17 (1024 for the solenoid since plan step 6
+measured it up to 3.14 rad per step). A line is bitwise in a coordinate only when no member writes it or
 every member is bitwise. A pin that compares the two backends consults the
 class instead of claiming "bit for bit" by observation: the surveyed-cavity
 pin did, and held for z alone until the drift changed under it.

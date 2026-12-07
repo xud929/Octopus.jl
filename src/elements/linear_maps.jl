@@ -520,9 +520,21 @@ end
 @inline (elem::XYCoupling)(x0, px0, y0, py0, z0, pz0) =
     track_particle(elem.method, elem, x0, px0, y0, py0, z0, pz0)
 
+# The regime edge of the coupling map's cross-backend rounding class (plan
+# step 6, unit FX1; the review's lead R1-5): the largest coefficient
+# `max |r_i|`. Measured on 10000 particles over 3 turns: at most 3.25 ulps of
+# scale with coefficients up to 0.5.
+const _ROUNDING_EDGE_XY_COUPLING = 0.5
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 function _cross_backend_rounding(op::XYCoupling)
-    return _rounding_class(untouched=(:z, :pz), ulp=(:x, :px, :y, :py), ulp_bound=4,
-        turns=3, regime="an x-y coupling map with coefficients up to 0.01",
-        why="the fused sums `g (x0 + r4 y0 - r2 py0)` the device rounds once and the host twice (0.6% of 1e5 particles part in px at r1 = 0.01); z, pz are never written")
+    coefficient = max(abs(real(op.r1)), abs(real(op.r2)), abs(real(op.r3)), abs(real(op.r4)))
+    coefficient <= _ROUNDING_EDGE_XY_COUPLING &&
+        return _rounding_class(untouched=(:z, :pz), ulp=(:x, :px, :y, :py), ulp_bound=16,
+            turns=3, regime="an x-y coupling map with coefficients up to 0.5",
+            why="the fused sums `g (x0 + r4 y0 - r2 py0)` the device rounds once and the host twice (0.6% of 1e5 particles part in px at r1 = 0.01; at most 3.25 ulps of scale over 3 turns on 10000 particles up to 0.5); z, pz are never written")
+    return _rounding_class(untouched=(:z, :pz), ulp=(:x, :px, :y, :py), ulp_bound=16,
+        turns=3, regime="an x-y coupling map with a coefficient beyond 0.5: outside every measured regime",
+        measured=false,
+        why="an x-y coupling map beyond the largest measured coefficient (0.5): not claimed; z, pz are never written")
 end
