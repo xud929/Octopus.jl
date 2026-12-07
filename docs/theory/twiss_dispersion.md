@@ -1629,15 +1629,43 @@ $$
 where $J_{\mathscr D}$ is the Fréchet derivative of $\mathcal R$ at $\mathscr D$, the operator of the Newton step
 (D21), and in column-major vectorization
 $I_2\otimes(M_{rr}-\mathscr DM_{\ell r})-(M_{\ell\ell}+M_{\ell r}\mathscr D)^T\otimes I_4$ as in (D16). To first
-order $X=-J_{\mathscr D}^{-1}\mathcal R(\mathscr D)$, so every graph the acceptance admits lies within
+order $X=-J_{\mathscr D}^{-1}\mathcal R(\mathscr D)$, of Frobenius norm at most
 
 $$
-\boxed{\|\mathscr D-\mathscr D_\star\|_F\le e_{\mathscr D}
-=\frac{f\,N(\mathscr D)}{\sigma_{\min}(J_{\mathscr D})}}
+e_{\mathscr D}=\frac{f\,N(\mathscr D)}{\sigma_{\min}(J_{\mathscr D})},
+$$
+
+since $f\,N(\mathscr D)$ is the largest raw residual the acceptance admits and $\|J_{\mathscr D}^{-1}\|=1/\sigma_{\min}$
+in the Frobenius norm (the 2-norm of the vectorization). That is only first order: the residual is exactly
+quadratic, and the neglected term $XM_{\ell r}X$ is not small where the floor is large, which is the band the owner's
+decision certifies (plan step 6, review lead R1-6: a graph certified below the cap at $0.80$ from every invariant
+graph with $e_{\mathscr D}=0.66$, $\|M_{\ell r}\|=1.09$). The quadratic is handled exactly by the Newton–Kantorovich
+theorem centred at the certified graph. The derivative is Lipschitz: $J_{\mathscr D+X}Y-J_{\mathscr D}Y=-(XM_{\ell r}Y+YM_{\ell r}X)$,
+and $\|XM_{\ell r}Y\|_F\le\|X\|_2\|M_{\ell r}\|_2\|Y\|_F\le\|X\|_F\|M_{\ell r}\|_2\|Y\|_F$ (the same for $YM_{\ell r}X$), so
+in the Frobenius operator norm $\|J_{\mathscr D+X}-J_{\mathscr D}\|\le L\|X\|_F$ with $L=2\|M_{\ell r}\|_2$, everywhere
+(the residual is a polynomial). With $\beta=\|J_{\mathscr D}^{-1}\|=1/\sigma_{\min}(J_{\mathscr D})$ and the Newton step
+$\|J_{\mathscr D}^{-1}\mathcal R(\mathscr D)\|_F\le e_{\mathscr D}$, Kantorovich's condition is
+$\theta=\beta L e_{\mathscr D}\le\tfrac12$, and then $\mathcal R$ has a zero, an invariant graph, within
+$(1-\sqrt{1-2\theta})/(\beta L)$ of $\mathscr D$ (unique within $(1+\sqrt{1-2\theta})/(\beta L)$). The radius increases
+with the step, so the admitted worst step $e_{\mathscr D}$ bounds every graph the floor admits, and every graph the
+acceptance admits lies within
+
+$$
+\boxed{\|\mathscr D-\mathscr D_\star\|_F\le\frac{2\,e_{\mathscr D}}{1+\sqrt{1-2\theta_{\mathscr D}}},
+\qquad
+e_{\mathscr D}=\frac{f\,N(\mathscr D)}{\sigma_{\min}(J_{\mathscr D})},
+\qquad
+\theta_{\mathscr D}=\frac{2\|M_{\ell r}\|_2\,e_{\mathscr D}}{\sigma_{\min}(J_{\mathscr D})}\le\frac12}
 \tag{D30}
 $$
 
-of an invariant graph, in the coordinates of the map (the scaled ones inside the analysis). The floor carries the
+of an invariant graph, in the coordinates of the map (the scaled ones inside the analysis); the bound lies between
+$e_{\mathscr D}$ and $2e_{\mathscr D}$ and is $e_{\mathscr D}$ exactly at $M_{\ell r}=0$, where the residual is linear.
+($\theta_{\mathscr D}$ is Kantorovich's $h$, renamed so as not to collide with the longitudinal factor $h$.) It is
+sharp: for the scalar quadratic $r_0+jx-mx^2$ the nearest root lies at exactly that radius. Where
+$\theta_{\mathscr D}>\tfrac12$ the theorem guarantees nothing, no number is a bound, and the error is reported
+unavailable (`:singular_coefficient`, the detail naming $\theta$, $\|M_{\ell r}\|_2$, $\sigma_{\min}$ and the
+first-order $e_{\mathscr D}$ as not a bound), as where $\sigma_{\min}(J_{\mathscr D})=0$. The floor carries the
 route's amplification; $1/\sigma_{\min}(J_{\mathscr D})$ is the problem's own conditioning, the separation of the
 betatron spectrum of $M_{rr}-\mathscr DM_{\ell r}$ from the longitudinal spectrum of $M_{\ell\ell}+M_{\ell r}\mathscr D$
 (Section 8.6), which no route's $\gamma$ replaces: the eigenplane route's $\gamma$ is $\operatorname{cond}(U_{\ell s})$.
@@ -1647,20 +1675,32 @@ $R(0.61)\oplus R(1.37)\oplus R(0.05)$ ($M_{r\ell}=0$, invariant graph 0) the gra
 $\boldsymbol\eta=(0.25,0.06,0,0)^T$, has normalized residual 0.155 and is certified at $f=0.5$; there
 $\sigma_{\min}(J)=2\sin(0.28)=0.553$ and $N=1$, so (D30) states 0.905, which covers its distance 0.257, where the
 Lipschitz reading states 0.162. Along the weakest singular direction of $J_{\mathscr D}$ a graph whose residual sits
-exactly at a floor lies at 1.000 of (D30) (plan step 6, measured): the bound is sharp to first order. The neglected
-term $XM_{\ell r}X$ is at most $\|M_{\ell r}\|_F e_{\mathscr D}^2$, a fraction
-$\|M_{\ell r}\|_F e_{\mathscr D}/\sigma_{\min}(J_{\mathscr D})$ of the bound. Where $\sigma_{\min}(J_{\mathscr D})=0$
-the acceptance bounds nothing and the error is unavailable (`:singular_coefficient`).
+exactly at a floor lies at 1.000 of (D30) (plan step 6, measured, $\theta\approx0$): the bound is sharp. On maps
+with $M_{\ell r}\ne0$ (plan step 6, unit FX3: stable maps $\exp(S_6H\,0.35)$, graphs displaced from each invariant
+graph along $J$'s weakest and a random direction and certified at their own residual, 28407 rows) the first-order
+$e_{\mathscr D}$ under-covered the distance to the nearest invariant graph on 4611 rows, (D30) covers it on every
+row where $\theta\le\tfrac12$ (8324 rows, worst $0.9965$ of the bound), and 20083 rows are unavailable.
 
 In the caller's coordinates the graph is $C_r^{-1}\tilde{\mathscr D}C_\ell$ (the analysis's back-transformation
-table, `_unscale_graph`), so each entry of the error is bounded by $(C_r^{-1})_{ii}\,e_{\mathscr D}\,(C_\ell)_{jj}$; the first column
-bounds $\boldsymbol\zeta$. For $\boldsymbol\eta=h\mathscr D_{:2}$, with $h^{-1}=1+\tilde{\mathscr D}_{:1}^TS_4\tilde{\mathscr D}_{:2}$
-scaling invariant and the gradient of the canonical area of Frobenius norm $\|\tilde{\mathscr D}\|_F$,
+table, `_unscale_graph`; $C_r$, $C_\ell$ diagonal), so with $\epsilon_{\mathscr D}$ the bound of (D30) each entry of the
+error is bounded by $(C_r^{-1})_{ii}\,\epsilon_{\mathscr D}\,(C_\ell)_{jj}$ exactly; the first column bounds $\boldsymbol\zeta$.
+For $\boldsymbol\eta=h\mathscr D_{:2}$, with $h^{-1}=a=1+\tilde{\mathscr D}_{:1}^TS_4\tilde{\mathscr D}_{:2}$ the canonical area
+(scaling invariant), the area of a graph $\tilde{\mathscr D}+\Delta$ with $\|\Delta\|_F\le\epsilon_{\mathscr D}$ changes by
+$\Delta_{:1}^TS_4\tilde{\mathscr D}_{:2}+\tilde{\mathscr D}_{:1}^TS_4\Delta_{:2}+\Delta_{:1}^TS_4\Delta_{:2}$, at most
+$\delta=\epsilon_{\mathscr D}(\|\tilde{\mathscr D}\|_F+\epsilon_{\mathscr D}/2)$ ($S_4$ orthogonal, Cauchy–Schwarz on the
+two columns, $\|\Delta_{:1}\|\|\Delta_{:2}\|\le\|\Delta\|_F^2/2$). When $\rho=|h|\delta<1$ the perturbed factor obeys
+$|h'|\le|h|/(1-\rho)$ and $|h'-h|=|h||h'||\delta a|\le|h|\rho/(1-\rho)$, and with $(C_\ell)_{22}=1/a_3$,
 
 $$
-|\delta\eta_a|\le|h|\,(C_r^{-1})_{aa}\,e_{\mathscr D}\,(C_\ell)_{22}+|\eta_a|\,|h|\,e_{\mathscr D}\,\|\tilde{\mathscr D}\|_F .
+|\delta\eta_a|\le\frac{|h|\,(C_r^{-1})_{aa}\,\epsilon_{\mathscr D}\,(C_\ell)_{22}+|\eta_a|\,|h|\,\delta}{1-\rho},
+\qquad\rho=|h|\,\epsilon_{\mathscr D}\bigl(\|\tilde{\mathscr D}\|_F+\epsilon_{\mathscr D}/2\bigr)<1 .
 \tag{D31}
 $$
+
+Its first-order part, $|h|(C_r^{-1})_{aa}\epsilon(C_\ell)_{22}+|\eta_a||h|\epsilon\|\tilde{\mathscr D}\|_F$, was the first
+form of (D31); it is not a bound: a graph of area 1 within $0.3$ of a graph of area $0.1$ ($h=10$) moves
+$\boldsymbol\eta$ by 3 where the first-order form states $0.3$ and the closed form $5.45$. Where $\rho\ge1$ a graph
+within the stated error may be isotropic, and the $\boldsymbol\eta$ error is unavailable (`:singular_coefficient`).
 
 These are bounds, reported beside the values they bound (`DispersionRoute.graph_error` per route in scaled
 coordinates; `PhysicalOptics.graph_error` and `eta_error` from the primary route in the caller's), for every
@@ -1671,7 +1711,13 @@ betas 20 / 5 / 300 the stated error of $\eta_x$ is $3.0\times10^{-10}$ m, flat f
 $10^{-4}$ m, so dispersions of $10^{-12}$ to $10^{-10}$ m are certified with an error above them and $10^{-8}$ m and
 up are resolved; the analysis's actual error there is below $10^{-18}$ m, since the floor's constant $c_\mathrm{inv}$
 and the route's $\gamma$ bound the worst graph the acceptance admits, not the graph the route formed. Over 998
-certified route rows of 200 dense maps of known dispersion the largest actual error is $9.6\times10^{-3}$ of (D31).
+certified route rows of 200 dense maps of known dispersion the largest actual error is $9.6\times10^{-3}$ of (D31)
+(the same $9.58\times10^{-3}$ under the Kantorovich form of (D30) and the closed (D31); one polynomial route of the 998,
+at $\theta=0.550$, has no stated error, and every primary keeps its own). Unavailable in the tree's fixtures (plan
+step 6, unit FX3): the D12 weak cavity's four certified routes ($M_{65}=-10^{-6}$, a coasting-like map whose
+first-order $e_{\mathscr D}$ was $9.1\times10^{-4}$ to $149$ in scaled units, $\theta$ from $1.5\times10^{3}$ to
+$2.5\times10^{8}$) and three rows of the identity contract's own probes; the benchmark maps' 39 certified routes and the
+identity contract's 810 fixture routes keep theirs ($\theta\le3.7\times10^{-6}$ and $0.055$).
 The coasting branch's (D24) $\boldsymbol\eta$ is a linear solve that no (I1) floor judges; no stated error is
 derived for it.
 

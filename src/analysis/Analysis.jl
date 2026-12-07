@@ -78,7 +78,10 @@ lists exactly the declared members.
     or too ill conditioned to trust (a route whose amplification lifts the (I1)
     floor to the cap `_INVARIANCE_RESIDUAL_CAP` = 1, where the floor admits
     the zero graph, is refused with it: the graph is reported, nothing is
-    certified; `_zero_graph_admitted`).
+    certified; `_zero_graph_admitted`), and a certified route's stated error
+    (`graph_error`, theory 8.9) is unavailable with it where the linearization
+    of the (I1) residual is too ill conditioned for its floor to bound the
+    graph (the Newton-Kantorovich condition of (D30) fails).
   * `:not_invariant` -- a candidate graph or eigenpair failed the normalized
     (I1) invariance residual.
   * `:not_derived_for_cluster` -- a per-mode derived quantity the analysis

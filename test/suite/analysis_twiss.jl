@@ -5171,6 +5171,124 @@ end
     flat = analyze(TwissDispersionAnalysis(), Mip[1:4, 1:4])
     @test flat.physical.eta_error.reason === :not_requested && flat.physical.graph_error.reason === :not_requested
 end
+@testset "Dispersion routes: the stated error is the Newton-Kantorovich bound of the quadratic (I1) residual, unavailable where its condition fails (plan step 6, review lead R1-6)" begin
+    # Review lead R1-6 of plan step 6: the stated error e_D = floor N(D) / sigma_min(J_D) (QA's (D30)) was first
+    # order, while the (I1) residual is quadratic, R(D + X) = R(D) + J_D X - X M_lr X; on d50fb93 a graph certified
+    # below the cap lay 0.80 from every invariant graph with a stated error of 0.66 (R1's probe; QA's witness has
+    # M_lr = 0, where (D30) is exact). Theory 8.9 now: D -> J_D is Lipschitz with 2 ||M_lr||_2 (Frobenius operator
+    # norm), so with theta = 2 ||M_lr||_2 e_D / sigma_min(J_D) <= 1/2 Kantorovich puts an invariant graph within
+    # 2 e_D / (1 + sqrt(1 - 2 theta)) <= 2 e_D of D; above 1/2 the error is unavailable (:singular_coefficient, by
+    # name). (D31) for eta is closed the same way (the canonical area moves by at most e (||D~||_F + e / 2)).
+    dv = Octopus.determined_value
+    S6 = Octopus._symplectic_form(6)
+    sylvester(M, D) = kron(Matrix(1.0I, 2, 2), M[1:4, 1:4] - D * M[5:6, 1:4]) - kron(transpose(M[5:6, 5:6] + M[5:6, 1:4] * D), Matrix(1.0I, 4, 4))
+    # the real invariant 2-planes that are graphs over (z, pz), one per conjugate eigenpair: every solution of (D14)
+    function invariant_graphs(M)
+        F = eigen(M); out = Matrix{Float64}[]
+        for k in eachindex(F.values)
+            imag(F.values[k]) > 0 || continue
+            V = hcat(real(F.vectors[:, k]), imag(F.vectors[:, k]))
+            abs(det(V[5:6, :])) < 1.0e-12 && continue
+            push!(out, V[1:4, :] / V[5:6, :])
+        end
+        return out
+    end
+    # (1) R1's family: stable maps exp(S H 0.35) with M_lr != 0, a graph D* + s t X along J's weakest direction,
+    # certified at its own normalized residual as the floor. On d50fb93 the first-order e_D was stated on every row
+    # and the distance to the NEAREST invariant graph exceeded it on 69 of the 192 (measured; worst 1.085): red at the
+    # coverage line below. Now every stated error covers the distance (worst 0.968) and the 98 rows outside the
+    # condition are unavailable.
+    rng = MersenneTwister(20261207)
+    rows = 0; stated_rows = 0; unavailable_rows = 0; beyond_first_order = 0; above_eD = 0
+    route_witness = nothing
+    for k in 1:8
+        H = randn(rng, 6, 6); H = H + H' + 8I
+        H[1:4, 5:6] .*= 0.6; H[5:6, 1:4] .*= 0.6
+        M = exp(S6 * H * 0.35)
+        gs = invariant_graphs(M)
+        length(gs) == 3 || continue
+        lip = 2 * opnorm(M[5:6, 1:4])
+        for Dstar in gs, s in (-1, 1), t in (0.05, 0.1, 0.2, 0.4)
+            D = Dstar + s * t * reshape(svd(sylvester(M, Dstar)).V[:, end], 4, 2)
+            f = Octopus._graph_invariance_residual(M, D).normalized
+            f < 1 || continue
+            rows += 1
+            smin = svdvals(sylvester(M, D))[end]
+            eD = f * Octopus._graph_residual_terms(M, D).N / smin
+            theta = lip * eD / smin
+            dist = minimum(norm(D - g) for g in gs)
+            dist > eD && (beyond_first_order += 1)
+            e = Octopus._graph_stated_error(M, D, f)
+            if Octopus.is_determined(e)
+                stated_rows += 1
+                @test dist <= dv(e) * (1 + 1.0e-9)                                   # the bound covers: red on d50fb93
+                @test theta <= 0.5 && isapprox(dv(e), 2eD / (1 + sqrt(1 - 2theta)); rtol=1.0e-9)
+                dv(e) > eD && (above_eD += 1)
+            else
+                unavailable_rows += 1
+                @test e.reason === :singular_coefficient && theta > 0.5 && occursin("Kantorovich", e.detail)
+                if route_witness === nothing && 0.5 < theta && 2f < 1
+                    route_witness = (M=M, D=D, Dstar=Dstar, f=f)
+                end
+            end
+        end
+    end
+    @test rows > 100 && beyond_first_order > 0           # the family reaches the quadratic term (192 rows, 69 beyond e_D, measured)
+    @test stated_rows > 0 && unavailable_rows > 0 && above_eD > 0
+    # (2) at the route: a graph the (I1) acceptance certifies (status :none) whose floor admits graphs beyond the
+    # condition reports no error, by name; the eta and the graph are still reported. The floor is twice the graph's
+    # residual, through the amplification gamma = 2 f / (c_inv eps kappa_route(gamma = 1)).
+    @test route_witness !== nothing
+    if route_witness !== nothing
+        w = route_witness
+        g = 2w.f / (Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * Octopus._kappa_route(w.M, w.D, 1.0))
+        r = Octopus._route_from_graph(:projector, w.M, w.D, tr(w.M[5:6, 1:4] * w.Dstar + w.M[5:6, 5:6]); rho_M1=1.0e-15,
+                                      coefficient_condition=Octopus.Determined(g))
+        @test r.status === :none && Octopus.is_determined(r.graph)
+        @test r.graph_error.status === :unavailable && r.graph_error.reason === :singular_coefficient
+        @test occursin("Kantorovich", r.graph_error.detail) && occursin("not a bound", r.graph_error.detail)
+        @test_throws Octopus.UndeterminedQuantityError dv(r.graph_error)              # never a number standing in
+    end
+    # (3) M_lr = 0: theta = 0 and the bound is e_D exactly (QA's witness, the wrong graph on the dispersion-free M0)
+    M0 = cat(Octopus._rotation2(0.61), Octopus._rotation2(1.37), Octopus._rotation2(0.05); dims=(1, 2))
+    Dw = hcat(zeros(4), [0.25, 0.06, 0.0, 0.0])
+    @test dv(Octopus._graph_stated_error(M0, Dw, 0.5)) == 0.5 * Octopus._graph_residual_terms(M0, Dw).N / svdvals(sylvester(M0, Dw))[end]
+    # (4) (D31) for eta is a bound, not a first-order estimate: a graph D* of canonical area 0.1 (h = 10) and a graph D
+    # within 0.3 of it of area 1: eta moves by 3, the first-order (D31) stated 0.3 (red on d50fb93), the closed form
+    # (|h| graph + |eta| |h| delta) / (1 - |h| delta), delta = e (||D~||_F + e / 2) = 0.945, states 5.45; where
+    # |h| delta reaches 1 (area 0.01 within 0.33) a graph within the error may be isotropic and the bound is unavailable
+    rec = Octopus.ReciprocalScaling(:none, [1.0, 1.0, 1.0], 6)
+    etab(err) = err.eta isa Octopus.Determined ? (Octopus.is_determined(err.eta) ? dv(err.eta) : nothing) : err.eta
+    D1 = [3.0 0.0; 0.0 0.0; 0.0 0.0; 0.0 0.0]
+    for (b, covered) in ((-0.3, true), (-0.33, false))
+        Ds = [3.0 0.0; 0.0 b; 0.0 0.0; 0.0 0.0]
+        err = Octopus._unscale_dispersion_error(rec, norm(D1 - Ds), D1)
+        de = abs.(Octopus._graph_to_dispersion(D1).eta .- Octopus._graph_to_dispersion(Ds).eta)
+        if covered
+            @test etab(err) !== nothing && all(de .<= etab(err))                      # red on d50fb93: 0.3 < 3
+            e = norm(D1 - Ds)
+            @test etab(err) !== nothing && isapprox(etab(err)[2], e / (1 - e * (norm(D1) + e / 2)); rtol=1.0e-12)
+        else
+            @test err.eta isa Octopus.Determined && err.eta.reason === :singular_coefficient && occursin("isotropic", err.eta.detail)
+        end
+        @test err.graph == fill(norm(D1 - Ds), 4, 2)                                   # the graph's bound is linear: exact
+    end
+    # (5) the analysis follows: the physical eta of maps with a known dispersion stays covered by its stated error
+    # and the graph's (QA's 20 of the 200, M_lr != 0; measured worst 9.6e-3 of the bound before and after)
+    analysis = TwissDispersionAnalysis(strict=false, dispersion_routes=Octopus.DISPERSION_ROUTES)
+    blk(mu, bb) = [cos(mu) bb*sin(mu); -sin(mu)/bb cos(mu)]
+    for k in 1:20
+        A = cat(blk(2pi * rand(rng), 0.2 + 30rand(rng)), blk(2pi * rand(rng), 0.2 + 30rand(rng)); dims=(1, 2))
+        Mb = cat(A, blk(2pi * (0.002 + 0.3rand(rng)), 0.5 + 500rand(rng)); dims=(1, 2))
+        zeta = 1.0e-3 .* randn(rng, 4); eta = randn(rng, 4) .* 10.0^(-4 + 4rand(rng))
+        T = Octopus._dispersion_transformation(zeta, eta)
+        res = analyze(analysis, T.M_cal * Mb * Octopus._symplectic_inverse(T.M_cal))
+        @test Octopus.is_determined(res.physical.eta_error) && Octopus.is_determined(res.physical.graph_error)
+        Octopus.is_determined(res.physical.eta_error) || continue
+        @test all(abs.(dv(res.physical.eta) .- eta) .<= dv(res.physical.eta_error))
+        @test all(abs.(dv(res.physical.zeta) .- zeta) .<= dv(res.physical.graph_error)[:, 1])
+    end
+end
 @testset "The Twiss census's suite selection names every block of the suite that calls a route, in every gate" begin
     # validation/twiss_invariance_floor_census.jl checks its by-title selection against the parser before it runs
     # (plan step 5b, item (i)), but only when someone runs the census: review lead R2-5 found a route-calling block

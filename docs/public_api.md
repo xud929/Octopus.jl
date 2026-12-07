@@ -1643,7 +1643,15 @@ each certified route of `result.dispersion.routes` reports its own
 `graph_error` in scaled coordinates. A dispersion below its stated error is
 certified but not resolved (a dispersion-suppressed point); the bound is the
 acceptance's guarantee, not an estimate of the route's actual error, which is
-usually many decades smaller. The coasting branch's `eta` has none
+usually many decades smaller. The bounds are valid, not first-order
+estimates: the route's is the Newton-Kantorovich radius of the quadratic
+invariance residual, between the first-order `e_D` and `2 e_D`, and where its
+condition `2 ||M_lr||_2 e_D / sigma_min(J_D) <= 1/2` fails no number is
+stated: `graph_error` and `eta_error` are unavailable with
+`:singular_coefficient` and a detail naming the condition (for example the
+coasting-like weak cavity `M[6, 5] = -1e-6`, whose dispersion is certified
+but whose first-order error was 9e-4 to 149 in scaled units). Read them with
+`is_determined` before `determined_value`. The coasting branch's `eta` has none
 (`:coasting_structure`).
 
 ## Validation

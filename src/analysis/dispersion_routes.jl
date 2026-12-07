@@ -310,37 +310,46 @@ end
     _graph_stated_error(M, D, inv_floor) -> Determined{Float64}
 
 The stated error of a graph `D` of the 6x6 map `M` that the (I1) acceptance certified with the floor `inv_floor`
-(theory 8.9; the owner's answer 1 of 2026-12-07): the first-order bound
+(theory 8.9, (D30); the owner's answer 1 of 2026-12-07; plan step 6, review lead R1-6): a bound on `||D - D*||_F`,
+the distance from `D` to an invariant graph `D*` of (D14), in the coordinates of `M` (the analysis passes the SCALED
+map; `PhysicalOptics` carries the bound to the caller's coordinates), valid for EVERY graph the acceptance admits:
 
-    e_D = inv_floor * N(D) / sigma_min(J_D),
-    J_D(X) = (M_rr - D M_lr) X - X (M_ll + M_lr D),
+    e_D   = inv_floor * N(D) / sigma_min(J_D),       J_D(X) = (M_rr - D M_lr) X - X (M_ll + M_lr D),
+    theta = 2 ||M_lr||_2 e_D / sigma_min(J_D),
+    stated error = 2 e_D / (1 + sqrt(1 - 2 theta))   when theta <= 1/2   (e_D <= stated <= 2 e_D),
+    unavailable (`:singular_coefficient`)            otherwise.
 
-on `||D - D*||_F`, the distance from `D` to the invariant graph `D*` of (D14) nearest it, in the coordinates of
-`M` (the analysis passes the SCALED map; `PhysicalOptics` carries the bound to the caller's coordinates).
-`N(D)` is the residual's normalizer (`_graph_residual_terms`), so `inv_floor * N` is the largest RAW residual
-`||M_rr D + M_rl - D (M_lr D + M_ll)||_F` the acceptance admits, and `J_D` is the Frechet derivative of that
-residual at `D` (the operator of Newton's step (D21), `vec(J_D X) = (I_2 (x) (M_rr - D M_lr) - (M_ll + M_lr
-D)^T (x) I_4) vec(X)`): the residual of `D* = D + X` is exactly `R(D) + J_D X - X M_lr X = 0`, so to first order
-`X = -J_D^{-1} R(D)` and `||X||_F <= ||R(D)||_F / sigma_min(J_D) <= e_D`. The floor already carries the route's
-amplification `gamma` (`_kappa_route`); `1 / sigma_min(J_D)` is the problem's own conditioning, the separation of
-the betatron spectrum of `M_rr - D M_lr` from the longitudinal one of `M_ll + M_lr D` (theory 8.6): the
-route's `gamma` cannot stand in for it (the eigenplane route's is `cond(U_ls)`). The a-priori reading, the floor
-divided by the residual's Lipschitz constant `max(1, ||M||_F) (1 + ||D||_F)`, is the error the route is
-expected to make, not the error the acceptance admits: on the dispersion-free fixture of the suite (rotations
-0.61, 1.37, 0.05, `M_rl = 0`) the wrong graph `[0 eta]`, `eta = (0.25, 0.06, 0, 0)`, normalized residual 0.155,
-is certified at the floor 0.5; this bound states 0.905 (`sigma_min = 0.553`), which covers its distance 0.257 to
-the true graph `0`, where the a-priori reading states 0.162, which does not. Measured in plan step 6 (unit QA,
-2026-12-07): along the worst direction a graph whose residual sits exactly at the floor lies at 1.000 of the bound;
-over 998 certified route rows of 200 dense maps of known dispersion the largest actual error is 9.6e-3 of it.
+`N(D)` is the residual's normalizer (`_graph_residual_terms`), so `inv_floor * N` is the largest RAW residual `||R(D)||_F
+= ||M_rr D + M_rl - D (M_lr D + M_ll)||_F` the acceptance admits, and `J_D` is the Frechet derivative of `R` at `D`
+(the operator of Newton's step (D21), `vec(J_D X) = (I_2 (x) (M_rr - D M_lr) - (M_ll + M_lr D)^T (x) I_4) vec(X)`).
+The residual is exactly quadratic, `R(D + X) = R(D) + J_D X - X M_lr X`, so `J_{D+X} - J_D` is `Y -> -(X M_lr Y + Y
+M_lr X)`, of Frobenius operator norm at most `2 ||M_lr||_2 ||X||_F`: the Lipschitz constant of `D -> J_D`. The
+Newton-Kantorovich theorem centred at the certified `D` (`||J_D^{-1}|| = 1 / sigma_min(J_D)`, the Newton step `||J_D^{-1}
+R(D)||_F <= e_D`) then puts a zero of `R` within the radius above when `theta <= 1/2` (the radius is increasing in the
+step, so the admitted worst `e_D` bounds the actual graph's); it is sharp for the scalar quadratic. Above 1/2 the
+theorem guarantees nothing and no number is stated: R1's witness (`||M_lr|| = 1.09`, floor 0.22) had a graph at 0.80
+from every invariant graph with the first-order `e_D = 0.66` (theta 1.48). Where `M_lr = 0` (theta = 0) the stated
+error is `e_D` bit for bit, the residual being linear. The floor already carries the route's amplification `gamma`
+(`_kappa_route`); `1 / sigma_min(J_D)` is the problem's own conditioning, the separation of the betatron spectrum of
+`M_rr - D M_lr` from the longitudinal one of `M_ll + M_lr D` (theory 8.6): the route's `gamma` cannot stand in for it
+(the eigenplane route's is `cond(U_ls)`). The a-priori reading, the floor divided by the residual's Lipschitz
+constant `max(1, ||M||_F) (1 + ||D||_F)`, is the error the route is expected to make, not the error the acceptance
+admits: on the dispersion-free fixture of the suite (rotations 0.61, 1.37, 0.05, `M_rl = M_lr = 0`) the wrong graph
+`[0 eta]`, `eta = (0.25, 0.06, 0, 0)`, normalized residual 0.155, is certified at the floor 0.5; this bound states
+0.905 (`sigma_min = 0.553`), which covers its distance 0.257 to the true graph `0`, where the a-priori reading states
+0.162, which does not.
 
-Reported for EVERY certified route (status `:none`), not only where the floor reaches the zero graph's residual
-`||M_rl||_F`: a reporting threshold would be the comparison whose two readings plan step 5b withdrew, and the
-bound is continuous in the map (flat across the suite's dispersion-suppressed family, dispersion 0 to 1e-4 m:
-3.0e-10 m on eta_x at block betas 20 / 5 / 300). Unavailable with
-`:singular_coefficient` when `sigma_min(J_D)` is zero or the quotient is not finite (no `Inf` stands in: the
-acceptance then does not bound the graph at all). The quadratic term `X M_lr X` is neglected (first order, as
-the floor's kappa is derived); it is below `||M_lr||_F e_D^2`, at most `||M_lr||_F e_D / sigma_min(J_D)` of the
-bound.
+Measured (plan step 6, unit FX3, native arm; both CPU arms agree): over R1's family extended (stable maps
+`exp(S H 0.35)`, 28407 graphs certified at their own residual) every stated error covers the distance to the nearest
+invariant graph (worst 0.9965), the first-order `e_D` under-covered 4611 rows, 20083 rows are unavailable; over QA's
+200 dense maps of known dispersion 997 of 998 certified routes keep a stated error (one polynomial route at theta
+0.550; every primary keeps its own), the 39 benchmark-map routes and the identity contract's 810 fixture routes all
+keep theirs (theta at most 3.7e-6 and 0.055), and the D12 weak cavity's four certified routes lose theirs (theta 1.5e3
+to 2.5e8: a coasting-like map whose first-order `e_D` was 9.1e-4 to 149). Reported for EVERY certified route (status
+`:none`), not only where the floor reaches the zero graph's residual `||M_rl||_F`: a reporting threshold would be the
+comparison whose two readings plan step 5b withdrew. Unavailable with `:singular_coefficient` also when
+`sigma_min(J_D)` is zero or `e_D` is not finite (no `Inf` stands in: the acceptance then does not bound the graph
+at all).
 """
 function _graph_stated_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, inv_floor::Real)
     size(M) == (6, 6) || throw(ArgumentError("_graph_stated_error takes a 6x6 matrix, got $(size(M))"))
@@ -353,7 +362,15 @@ function _graph_stated_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real
     e = inv_floor * N / smin
     (smin > 0 && isfinite(e)) || return Determined{Float64}(:singular_coefficient,
         "the (I1) linearization J_D has sigma_min = $(smin): the floor $(inv_floor) does not bound the graph's distance to an invariant graph (theory 8.9)")
-    return Determined(Float64(e))
+    # Newton-Kantorovich (D30): D -> J_D is Lipschitz with constant 2 ||M_lr||_2 in the Frobenius operator norm
+    lip = 2 * opnorm(Mlr)
+    theta = lip * e / smin
+    theta <= 0.5 || return Determined{Float64}(:singular_coefficient,
+        "no stated error: the Kantorovich condition theta = 2 ||M_lr||_2 e_D / sigma_min(J_D) <= 1/2 fails (theta = $(theta), " *
+        "||M_lr||_2 = $(lip / 2), sigma_min = $(smin), first-order e_D = $(e) is not a bound here): the floor $(inv_floor) " *
+        "does not bound the graph's distance to an invariant graph (theory 8.9)")
+    # (1 - sqrt(1 - 2 theta)) / theta written without the cancellation; exactly e at theta = 0 (M_lr = 0)
+    return Determined(Float64(e * (2 / (1 + sqrt(1 - 2 * theta)))))
 end
 
 """
@@ -565,11 +582,15 @@ trace gap is exactly zero: no `Inf` stands in for an infinite condition);
 (D12) against `det U_ls`, `tr((P_s)_ll) / 2` against (D8)); `singular_values`
 (of `U_ls` or `A_s`; empty otherwise); `iterations`, `halvings`, `converged`
 (iterative routes; zeros and `true` for direct ones); `graph_error`, the stated error of a CERTIFIED graph
-(status `:none`): the first-order bound `c_inv eps kappa_route N(D) / sigma_min(J_D)` its (I1) floor puts on the
-Frobenius distance from `graph` to the invariant graph of (D14), in the map's (scaled) coordinates
-([`_graph_stated_error`](@ref), theory 8.9; the owner's answer 1 of 2026-12-07: a graph certified where the floor
-reaches the zero graph's own residual says how far from the true one it can be); unavailable with the status's
-reason on every other route, and with `:singular_coefficient` when the linearization is singular.
+(status `:none`): the bound its (I1) floor puts on the Frobenius distance from `graph` to an invariant graph of
+(D14), in the map's (scaled) coordinates: the Newton-Kantorovich radius `2 e_D / (1 + sqrt(1 - 2 theta))` (between
+`e_D` and `2 e_D`), `e_D = c_inv eps kappa_route N(D) / sigma_min(J_D)` the first-order quantity and `theta = 2
+||M_lr||_2 e_D / sigma_min(J_D)` (`e_D` itself where `M_lr = 0`) ([`_graph_stated_error`](@ref), theory 8.9 (D30);
+the owner's answer 1 of 2026-12-07: a graph certified where the floor reaches the zero graph's own residual says how
+far from the true one it can be; plan step 6, review lead R1-6: a valid bound or none); unavailable with the
+status's reason on every other route, and with `:singular_coefficient` on a certified route when the linearization
+is singular or `theta > 1/2` (the floor then bounds nothing: the graph is certified, its error is not stated, and
+the detail names the condition).
 """
 struct DispersionRoute
     route::Symbol
@@ -982,9 +1003,10 @@ triangle-inequality bound, every graph) is `:singular_coefficient` with the grap
 unavailable: it certifies none (stage 9, S2b-1, 2026-09-16, with the cap 3; owner decision 14 of 2026-12-05 moved
 the cap to 1; `_zero_graph_admitted`); an unconverged iterate keeps the flag's `:not_invariant`.
 A certified graph (`:none`) carries its stated error `graph_error = _graph_stated_error(M, D, inv_floor)`, the bound
-its floor puts on its distance to the invariant graph (theory 8.9; the owner's answer 1 of 2026-12-07: below the
+its floor puts on its distance to an invariant graph (theory 8.9; the owner's answer 1 of 2026-12-07: below the
 cap a floor that reaches the zero graph's residual is certified, and this bound says what the certificate is
-worth); every other status carries it unavailable with its own reason.
+worth), unavailable (`:singular_coefficient`) where the Kantorovich condition of (D30) fails; every other status
+carries it unavailable with its own reason.
 """
 function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, tau_s::Real; rho_M1::Real,
                            coefficient_condition::Determined{Float64}=Determined{Float64}(:not_derived_for_cluster, "no linear solve in this route"),

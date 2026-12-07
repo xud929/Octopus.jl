@@ -532,7 +532,14 @@ units: the bound the primary route's (I1) floor puts on them, its
 `graph_error` carried here by `_unscale_dispersion_error`; theory 8.9 and the
 owner's answer 1 of 2026-12-07: a dispersion below its stated error is
 certified but not resolved, e.g. a dispersion-suppressed point; the first
-column of `graph_error` bounds `zeta`. Bounds formed in the scaled
+column of `graph_error` bounds `zeta`. Valid bounds, not first-order estimates
+(plan step 6, review lead R1-6): the route's error is the Newton-Kantorovich
+radius of (D30) and `eta_error` the closed form of (D31), so where either
+condition fails the error is NOT stated: both unavailable with
+`:singular_coefficient` when the primary route's is (e.g. the coasting-like
+D12 weak cavity, `M[6, 5] = -1e-6`), `eta_error` alone when a graph within
+the stated error may be isotropic; read them with `is_determined`, never as a
+small number. Bounds formed in the scaled
 coordinates, so not scaling invariant; unavailable with the primary route's
 reason, with `:coasting_structure` on a coasting map, whose (D24) `eta` no
 route forms, and with `eta`'s reason where it is unavailable or an ambiguity
@@ -1481,7 +1488,7 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
                 if is_determined(pr.graph_error)
                     err = _unscale_dispersion_error(rec, determined_value(pr.graph_error), hcat(s.zeta, s.eta ./ s.h))
                     graph_error = Determined(err.graph)
-                    eta_error = Determined(err.eta)
+                    eta_error = err.eta
                 else
                     graph_error = unavailable(Matrix{Float64}, pr.graph_error)
                     eta_error = unavailable(Vector{Float64}, pr.graph_error)

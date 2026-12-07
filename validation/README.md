@@ -2492,7 +2492,10 @@ bound its floor puts on the graph, `graph_error` (theory note Section 8.9,
 `physical.graph_error` and `physical.eta_error`; the wrong 0.25 m graph is
 certified with a stated error of 0.905, and the suppressed point's `eta_x`
 error is 3.0e-10 m, flat from zero dispersion to 1e-4 m. The census's verdict
-check is unchanged (the predicate is still the cap).
+check is unchanged (the predicate is still the cap). Review lead R1-6 (plan
+step 6, unit FX3) made the stated error the Newton-Kantorovich bound of the
+quadratic residual (theory (D30)-(D31)), unavailable by name where its
+condition fails; the census's suite family lists the block that pins it.
 
 ## BBSCL Comparison
 

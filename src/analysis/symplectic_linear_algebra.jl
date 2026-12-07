@@ -351,13 +351,20 @@ end
     _unscale_dispersion_error(rec, e_D, D~) -> (graph, eta)
 
 The stated error of a certified graph carried to the caller's coordinates, component by component (theory 8.9;
-the owner's answer 1 of 2026-12-07). `e_D` bounds the Frobenius distance of the SCALED graph `D~` from the
-invariant one (`_graph_stated_error`), so every entry of `dD~` is at most `e_D`, and the table row `D = C_r^{-1}
-D~ C_l` gives `|dD[i, j]| <= (C_r^{-1})_ii e_D (C_l)_jj`: the 4x2 `graph` bound (its first column is the bound on
-`zeta`, which is the graph's first column). For `eta = h D[:, 2]` with `h = 1 / (1 + D~[:, 1]' S_4 D~[:, 2])`
-(a scaling invariant, `det C_l = 1`): `d eta = h dD[:, 2] + D[:, 2] dh` and `|dh| <= h^2 e_D ||D~||_F` (the
-gradient of the canonical area is `[S_4 D~[:, 2], S_4' D~[:, 1]]`, Frobenius norm `||D~||_F`), so
-`|d eta_a| <= |h| graph[a, 2] + |eta_a| |h| e_D ||D~||_F`: the 4-vector `eta` bound, first order like `e_D`.
+the owner's answer 1 of 2026-12-07; plan step 6, review lead R1-6). `e_D` bounds the Frobenius distance of the
+SCALED graph `D~` from an invariant one `D~ + dD~` (`_graph_stated_error`, the Kantorovich radius), so every entry of
+`dD~` is at most `e_D`, and the table row `D = C_r^{-1} D~ C_l` (diagonal) gives `|dD[i, j]| <= (C_r^{-1})_ii e_D
+(C_l)_jj` exactly: the 4x2 `graph` bound (a matrix; its first column bounds `zeta`, the graph's first column). For
+`eta = h D[:, 2]` with `h = 1 / a`, `a = 1 + D~[:, 1]' S_4 D~[:, 2]` the canonical area (a scaling invariant, `det
+C_l = 1`), the change of `a` is bilinear plus quadratic, `|da| <= delta = e_D (||D~||_F + e_D / 2)`, so when `rho = |h|
+delta < 1`: `|h + dh| <= |h| / (1 - rho)`, `|dh| <= |h| rho / (1 - rho)` and
+
+    |d eta_a| <= (|h| graph[a, 2] + |eta_a| |h| delta) / (1 - rho),
+
+the `eta` bound, a `Determined{Vector{Float64}}` (its first-order part is plan step 6's first (D31); the closed form
+replaced it because a graph within `e_D` can change the area by its own size: a graph of area 1 within 0.3 of a graph
+of area 0.1 moves eta by 3 where the first-order form stated 0.3). When `rho >= 1` a graph within the stated error
+may be isotropic (no canonical normalization) and the `eta` bound is unavailable with `:singular_coefficient`.
 Bounds, not errors of a measured quantity: they are not scaling invariant (the floor is formed in the scaled
 coordinates), and the analysis reports them beside the values they bound.
 """
@@ -365,10 +372,17 @@ function _unscale_dispersion_error(rec::ReciprocalScaling, e_D::Real, D::Abstrac
     size(D) == (4, 2) || throw(ArgumentError("_unscale_dispersion_error: the graph is 4x2, got $(size(D))"))
     (isfinite(e_D) && e_D >= 0) || throw(ArgumentError("_unscale_dispersion_error: e_D must be a non-negative finite number, got $(e_D)"))
     b = _transverse_block(rec)
-    graph = [b.Cr_inv[i, i] * Float64(e_D) * b.Cl[j, j] for i in 1:4, j in 1:2]
+    e = Float64(e_D)
+    graph = [b.Cr_inv[i, i] * e * b.Cl[j, j] for i in 1:4, j in 1:2]
     g = _graph_to_dispersion(D)
     eta = _unscale_momentum_dispersion(rec, g.eta)
-    return (graph=graph, eta=abs(g.h) .* graph[:, 2] .+ abs.(eta) .* (abs(g.h) * Float64(e_D) * norm(D)))
+    # (D31): the canonical area moves by at most delta = e (||D~||_F + e / 2), so |h'| <= |h| / (1 - |h| delta)
+    delta = e * (norm(D) + e / 2)
+    rho = abs(g.h) * delta
+    rho < 1 || return (graph=graph, eta=Determined{Vector{Float64}}(:singular_coefficient,
+        "no stated error for eta: a graph within the stated error e_D = $(e) may be isotropic (|h| delta = $(rho) >= 1, " *
+        "delta = e_D (||D~||_F + e_D / 2) the canonical area's largest change; theory (D31))"))
+    return (graph=graph, eta=Determined((abs(g.h) .* graph[:, 2] .+ abs.(eta) .* (abs(g.h) * delta)) ./ (1 - rho)))
 end
 
 """
