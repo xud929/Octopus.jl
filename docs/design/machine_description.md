@@ -251,6 +251,13 @@ left out is in section 2's last decision.
   observer and schedule option schemas, the solver option schemas. The
   snapshot is "the line as it ran", which is what provenance wants.
 
+  > Addendum (plan step 7, 2026-12-07; the owner's answer 1 of that date to
+  > plan step 6's questions): a solver table may carry `numeric_type =
+  > "derived"`, an untyped solver, read back untyped, which takes the beams'
+  > type at compile; without the key the table is a typed solver in the
+  > lattice's type, as before (every earlier snapshot reads as it did). An
+  > additive key: a reader older than plan step 7 refuses it as unknown.
+
 - **D7 Knob roots.** One root per lattice and one for the machine's shared
   quantities (the half crossing angle both beams' boosts and crab cavities
   read, `ip.half_crossing_angle` in `examples/knob_control.jl`). The knob

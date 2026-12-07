@@ -1068,7 +1068,7 @@ end
     # every solver's own method to the one a new solver would land on.
     @test invoke(Octopus._solver_divides, Tuple{Octopus.AbstractPoissonSolver}, spec()) === false
 end
-@testset "A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC (its luminosity at the Float32 class under a stated Float64 luminosity scale), and agrees at the Float32 class for the spectral 6D map" begin
+@testset "A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, luminosity included, whatever type the scales are stated in, and agrees at the Float32 class for the spectral 6D map" begin
     # Plan step 5b (plan step 4's candidate A2-1) found the one-rank slice-aligned
     # collides off the CPU collide's bits on Float32 beams: the spectral 6D map
     # (the undivided collide deposits and solves in its Float64 grid workspaces,
@@ -1082,13 +1082,15 @@ end
     # scales are stated in -- the same operations on the same numbers in the
     # same order (pic_cpu_sliced.jl's header) and now in the same type on both
     # routes, the beams' -- for the three spellings the API takes: scales
-    # explicit on the default Float64 solver, explicit on a Float32 solver,
-    # derived from the beams. The luminosity scale keeps its own type (plan step
-    # 6, review lead R2-1): under the stated Float64 scale the undivided collide
-    # overlaps in Float64 and the slice-aligned one in Float32, so that one
-    # spelling's luminosity is DECLARED at 1e-6 (measured 4.1e-8 for PIC and
-    # 1.0e-7 for Gaussian-PIC on this fixture, at most 2.3e-7 over three seeds
-    # and two sizes; pic_cpu_sliced.jl's header); the other two stay bit for bit.
+    # explicit in Float64, explicit on a Float32 solver, derived from the beams.
+    # Since the owner's rule of 2026-12-07 (one numeric type through a
+    # collision, plan step 7) the Float64-stated spelling is the UNTYPED solver
+    # (a typed Float64 solver on these Float32 beams is refused), rebuilt in the
+    # beams' type with its luminosity scale converted, so both routes overlap
+    # in Float32 and every spelling's luminosity is bit for bit too (until the
+    # rule the stated Float64 scale kept the undivided overlap in Float64 and
+    # that spelling's luminosity was declared at 1e-6: measured 4.1e-8 for PIC,
+    # 1.0e-7 for Gaussian-PIC; plan step 6, review lead R2-1).
     # The spectral 6D map stays at the Float32 class,
     # measured on that tree at most 2.1e-7 (`:grid`), 1.5e-7 (`:grid_free`) and
     # 2.6e-7 (derived scales) of a coordinate's largest magnitude and 1.2e-7
@@ -1096,9 +1098,11 @@ end
     # transverse map (no plane in flight) is bit for bit.
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
-    spellings = (explicit_float64=(Float64, (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0), false),
+    # `nothing`: the untyped constructor (the beams' type at compile); a type: the typed one.
+    spellings = (stated_float64=(nothing, (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0), false),
                  explicit_float32=(Float32, (kbb1=1.0f-6, kbb2=1.0f-6, luminosity_scale=1.0f0), false),
-                 derived=(Float64, NamedTuple(), true))
+                 derived=(nothing, NamedTuple(), true))
+    typed(F, T; kw...) = T === nothing ? F(; kw...) : F{T}(; kw...)
     line(solver) = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver),
                     L6((0.11, 0.07, 0.01)))
     run_spec(policy, solver, physical) = begin
@@ -1115,12 +1119,12 @@ end
         ((map(copy, coordinate_arrays(b1.rep))..., map(copy, coordinate_arrays(b2.rep))...), lum)
     end
     scaled(a, b) = maximum(abs.(Float64.(a) .- Float64.(b))) / maximum(abs.(Float64.(a)))
-    families = ((:pic, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), true),
-                (:gaussian_pic, (T, s) -> GaussianPICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), true),
-                (:spectral_transverse, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+    families = ((:pic, (T, s) -> typed(PICPoissonSolver, T; s..., grid=(16, 16), slicing=slc), true),
+                (:gaussian_pic, (T, s) -> typed(GaussianPICPoissonSolver, T; s..., grid=(16, 16), slicing=slc), true),
+                (:spectral_transverse, (T, s) -> typed(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc,
                                                                             longitudinal_kick=false), true),
-                (:spectral_grid, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), false),
-                (:spectral_grid_free, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                (:spectral_grid, (T, s) -> typed(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc), false),
+                (:spectral_grid_free, (T, s) -> typed(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc,
                                                                            method=:grid_free), false))
     for (family, mk, bitwise) in families, (spelling, (T, scales, physical)) in pairs(spellings)
         solver = mk(T, scales)
@@ -1130,9 +1134,7 @@ end
         luminosity = maximum(abs.(cpu[2] .- mp[2]) ./ abs.(cpu[2]))
         @testset let family = family, spelling = spelling, coordinate = coordinate, luminosity = luminosity
             @test eltype(first(cpu[1])) === Float32 && length(cpu[2]) == 2 && all(cpu[2] .> 0)
-            if bitwise && family in (:pic, :gaussian_pic) && spelling === :explicit_float64
-                @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && luminosity <= 1.0e-6
-            elseif bitwise
+            if bitwise
                 @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && cpu[2] == mp[2]
             else
                 @test coordinate <= 1.0e-6 && luminosity <= 1.0e-6
@@ -2678,3 +2680,43 @@ if _lane_gate("The developer harnesses run divided under an MPI launcher")
     end
 end
 end # _lane_gate("The developer harnesses run divided under an MPI launcher")
+@testset "A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)" begin
+    # Under `MultiProcessExecutionPolicy` the one-type refusal (`_refuse_strong_strong_solver_types`) runs in
+    # `execute!` before the per-task guard, the storage admission, the policy's activation and its shard
+    # collectives, on the beams' coordinate types, which every rank holds alike: every rank refuses, none waits in
+    # a collective (here at one rank, the serial passthrough; the receipts show nothing was activated).
+    slc = LongitudinalSlicing(nslices=2, method=:equal_area)
+    L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
+    line(solver) = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver), L6((0.11, 0.07, 0.01)))
+    policy = MultiProcessExecutionPolicy(threads=1)
+    beams() = (set_global_rng!(seed=4242, method=:philox);
+               (Beam(128, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11),
+                Beam(96, policy, Float32; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)))
+    for F in (PICPoissonSolver, GaussianPICPoissonSolver, SpectralPoissonSolver, GaussianPoissonSolver)
+        kw = (kbb1=1.0e-6, kbb2=1.0e-6, slicing=slc)
+        b1, b2 = beams()
+        before = (copy.(coordinate_arrays(b1.rep)), copy.(coordinate_arrays(b2.rep)))
+        audit = Octopus.ExecutionAudit()
+        err = try
+            Octopus.with_execution_audit(audit) do
+                execute!(StrongStrongTask(line(F{Float64}(; kw...)), line(F{Float64}(; kw...)); policy=policy), b1, b2; turns=1)
+            end
+            nothing
+        catch e
+            e
+        end
+        @testset let solver = nameof(F)
+            @test err isa ArgumentError &&
+                  occursin("StrongStrongTask collision ip: the $(nameof(F)) was constructed with the numeric type Float64", err.msg)
+            @test isempty(Octopus.execution_receipts(audit))
+            @test (copy.(coordinate_arrays(b1.rep)), copy.(coordinate_arrays(b2.rep))) == before
+            b1, b2 = beams()
+            audit = Octopus.ExecutionAudit()
+            Octopus.with_execution_audit(audit) do
+                execute!(StrongStrongTask(line(F(; kw...)), line(F(; kw...)); policy=policy), b1, b2; turns=1)
+            end
+            rs = [r.values for r in Octopus.execution_receipts(audit) if r.consumer === :strong_strong_collision]
+            @test length(rs) == 1 && only(rs).numeric_type === Float32 && only(rs).type_source === :derived
+        end
+    end
+end

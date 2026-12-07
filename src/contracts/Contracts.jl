@@ -165,7 +165,7 @@ end
         green_type=:integrated, green_cache=true,
         green_cache_min_ratio=0.50, green_cache_growth=0.25,
         batch_mode=:wavefront, interaction_grid=:slice_pair, seed=123456789,
-        atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10)
+        atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10, beam_precision=Float64)
 
 Validate CPU/CUDA consistency for a live-beam strong-strong PIC collision.
 The contract constructs identical electron/proton beams, executes matching
@@ -237,6 +237,21 @@ with 4000 + 4000 particles 2e-4 of a plane's largest value, 1e-5 norm-relative,
 2e-3, 4e-5, 1e-5 (2026-10-18 audit F-27; plan step 6, review lead R2-2). The
 suite holds both points outside this contract.
 
+`beam_precision` (`Float64`, the default, or `Float32`; the owner's answer 4c
+of 2026-12-07) is the coordinate type of the beams the contract builds, and so,
+by the one-numeric-type rule (`_resolve_solver_type`), the type its untyped PIC
+solver runs in on both legs: kicks, moments and luminosity. The result records
+the precision it VALIDATED, read from the run, not echoed: `beam_precision` (the
+field), `cpu_beam_eltype` and `gpu_beam_eltype` (the coordinate types of the
+beams each leg tracked) and `cpu_solver_numeric_type` and
+`gpu_solver_numeric_type` (the types the legs' `:strong_strong_collision`
+receipts say the solver ran in); `precision_passed` is whether all four equal
+the field, and the contract passes only when it does. Any other type is a
+`:failed` result naming it, judged before the CUDA gate. The tolerances are not
+retyped: a `Float32` validation states the Float32 class at its point (the
+measured points above), since the Float64 defaults judge a Float32 run at a
+class it does not have.
+
 If CUDA is unavailable, validation returns `status=:skipped`.
 """
 struct StrongStrongPICBackendConsistencyContract <: AbstractBackendConsistencyContract
@@ -256,6 +271,8 @@ struct StrongStrongPICBackendConsistencyContract <: AbstractBackendConsistencyCo
     atol::Float64
     rtol::Float64
     luminosity_rtol::Float64
+    # The beams' coordinate type, and so the solver's (the owner's answer 4c).
+    beam_precision::DataType
 end
 
 # The keyword defaults, one per field in field order (`_contract_from_keywords`
@@ -266,7 +283,11 @@ const _PIC_BACKEND_CONTRACT_DEFAULTS = (
     luminosity_deposit_method=nothing, green_type=:integrated, green_cache=true,
     green_cache_min_ratio=0.50, green_cache_growth=0.25, batch_mode=:wavefront,
     interaction_grid=:slice_pair,
-    seed=UInt64(123456789), atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10)
+    seed=UInt64(123456789), atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10,
+    beam_precision=Float64)
+
+# The precisions the PIC backend contract validates (`beam_precision`).
+const _PIC_CONTRACT_BEAM_PRECISIONS = (Float64, Float32)
 
 """
     _contract_from_keywords(C, defaults, kwargs) -> C
@@ -2404,6 +2425,8 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
         "the CUDA PIC backend refused the contract's configuration " *
         "(interaction_grid = $(repr(contract.interaction_grid)), batch_mode = " *
         "$(repr(contract.batch_mode))): " * cuda_refusal)
+    contract.beam_precision in _PIC_CONTRACT_BEAM_PRECISIONS || return ContractResult(false,
+        "beam_precision must be one of $(_PIC_CONTRACT_BEAM_PRECISIONS); got $(contract.beam_precision).")
     available, reason = _contract_backends_available(CPUThreadsBackend, CUDABackend)
     if !available
         return ContractResult(:skipped, reason; metrics=Dict(
@@ -2447,10 +2470,14 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
 
             cpu_pair_luminosities = Any[]
             gpu_pair_luminosities = Any[]
-            Base.ScopedValues.with(
-                _ACTIVE_PIC_LUMINOSITY_PAIR_SINK => cpu_pair_luminosities,
-            ) do
-                execute!(cpu_task, cpu1, cpu2; turns=contract.turns)
+            # Under an audit, so the type the solver RAN in is read from the
+            # leg's `:strong_strong_collision` receipts (`beam_precision`).
+            cpu_audit = with_execution_audit() do
+                Base.ScopedValues.with(
+                    _ACTIVE_PIC_LUMINOSITY_PAIR_SINK => cpu_pair_luminosities,
+                ) do
+                    execute!(cpu_task, cpu1, cpu2; turns=contract.turns)
+                end
             end
             # The CUDA leg under an audit, so the route it RAN is read from its
             # `:cuda_pic_algorithm` receipts, not recomputed from the solver
@@ -2466,6 +2493,16 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
             CUDA.synchronize()
             gpu_routes = unique([r.values for r in execution_receipts(gpu_audit)
                                  if r.consumer === :cuda_pic_algorithm])
+            # The precision each leg ran, from the run (the owner's answer 4c).
+            ran_type(audit) = (types = unique([r.values.numeric_type for r in execution_receipts(audit)
+                                               if r.consumer === :strong_strong_collision]);
+                               length(types) == 1 ? only(types) : types)
+            cpu_solver_type = ran_type(cpu_audit)
+            gpu_solver_type = ran_type(gpu_audit)
+            cpu_beam_eltype = eltype(cpu1.rep.x)
+            gpu_beam_eltype = eltype(gpu1.rep.x)
+            precision_ok = cpu_beam_eltype === gpu_beam_eltype === contract.beam_precision &&
+                           cpu_solver_type === gpu_solver_type === contract.beam_precision
 
             beam1_metrics = _contract_coordinate_metrics(
                 cpu1.rep, gpu1.rep, contract.atol, contract.rtol)
@@ -2606,6 +2643,12 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                 :cache_histories_match => cache_history_ok,
                 :cache_reuse_observed => cache_reuse_ok,
                 :cpu_threads => Threads.nthreads(),
+                :beam_precision => contract.beam_precision,
+                :cpu_beam_eltype => cpu_beam_eltype,
+                :gpu_beam_eltype => gpu_beam_eltype,
+                :cpu_solver_numeric_type => cpu_solver_type,
+                :gpu_solver_numeric_type => gpu_solver_type,
+                :precision_passed => precision_ok,
             )
             # `:not_applicable` does not block the verdict, and does not
             # contribute a passing one either -- it says the question was not
@@ -2613,9 +2656,13 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
             # per-pair trace is always asked (F-46), so its verdict is a Bool.
             _decided(v) = v === :not_applicable ? true : v
             ok = coordinate_ok && luminosity_ok && pair_luminosity_ok &&
-                 _decided(cache_history_ok) && _decided(cache_reuse_ok)
+                 _decided(cache_history_ok) && _decided(cache_reuse_ok) && precision_ok
             message = ok ?
                 "Strong-strong PIC CPU and CUDA results agree within tolerance." :
+                !precision_ok ?
+                "Strong-strong PIC: the run's precision is not the contract's beam_precision " *
+                "$(contract.beam_precision) (beams $(cpu_beam_eltype) on the CPU, $(gpu_beam_eltype) on CUDA; " *
+                "solver $(cpu_solver_type) on the CPU, $(gpu_solver_type) on CUDA)." :
                 pair_luminosity_ok ?
                 "Strong-strong PIC CPU and CUDA results disagree or cache histories diverge." :
                 "Strong-strong PIC per-pair luminosity trace: $(pair_records_compared) of the " *
@@ -2790,6 +2837,9 @@ function _contract_coordinate_metrics(rep_a, rep_b, atol, rtol)
     )
 end
 
+_contract_beam_precision(contract::StrongStrongPICBackendConsistencyContract) = contract.beam_precision
+_contract_beam_precision(::Any) = Float64
+
 function _strong_strong_contract_base_beams(contract::Union{
         StrongStrongGaussianBackendConsistencyContract,
         StrongStrongPICBackendConsistencyContract},
@@ -2800,13 +2850,15 @@ function _strong_strong_contract_base_beams(contract::Union{
     # construction, which is what lets the multi-process contract's child build
     # the SAME beams the parent compares against.
     n = contract.n_particles
+    # The beams' coordinate type: the PIC contract's `beam_precision`, Float64 otherwise.
+    T = _contract_beam_precision(contract)
     # The EIC rms sizes spelled as emittances (API migration stage 3): sqrt(beta * emit)
     # gives each size back bit for bit in Float64, so these are the beams sigma built.
-    beam1 = Beam(n, builder, Float64;
+    beam1 = Beam(n, builder, T;
         beta=(0.55, 0.056, 0.7e-2 / 5.5e-4), alpha=(0.0, 0.0, 0.0),
         emit=(106e-6, 9.5e-6, 0.7e-2) .^ 2 ./ (0.55, 0.056, 0.7e-2 / 5.5e-4), cutoff=5.0, rng_id=1,
         charge=-1.0, mc2=EMASS_EV, E0=10e9, npart=1.7203e11)
-    beam2 = Beam(n, builder, Float64;
+    beam2 = Beam(n, builder, T;
         beta=(0.8, 0.072, 6e-2 / 6.6e-4), alpha=(0.0, 0.0, 0.0),
         emit=(95e-6, 8.5e-6, 6e-2) .^ 2 ./ (0.8, 0.072, 6e-2 / 6.6e-4), cutoff=5.0, rng_id=2,
         charge=1.0, mc2=PMASS_EV, E0=275e9, npart=0.6881e11)

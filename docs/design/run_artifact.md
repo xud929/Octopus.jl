@@ -160,6 +160,23 @@ identity, `s` is stamped only for a line-placed probe, and every row group
 carries the `rows_valid_through_turn` cursor. The writer is documented as it
 is -- fix batch 4a, owner default -- rather than changed.)
 
+> Addendum (plan step 7, 2026-12-07; the owner's answers 1 and 14 of that date
+> to plan step 6's questions, `../HANDOFF.md` section 8). (i) A new product,
+> `/pic_mesh_cells`: one row per `execute!` and collision label whose solver
+> settled a PIC mesh, with the slot, the label, the solves, the solves the
+> cross-turn Green cache decided, the mean requested and effective cells per
+> axis and the min/mean/max ratio of effective to requested cell per axis,
+> recorded by each route where it settles a solve's mesh (CPU and CUDA, cache
+> on or off; with the cache off the ratio is 1 because nothing grew the mesh),
+> written at the window's end; under MPI summed and reduced over the ranks and
+> written by rank 0; the row-cursor rules of `/beam_references`, through the
+> one set of column-table functions both now share (`_ra_column_table_*`); no
+> row for a solver without a mesh or a window that did not complete. (ii) The
+> luminosity's values follow the solver's one numeric type: on Float32 beams
+> the luminosity is a Float32, recorded widened exactly into the Float64
+> dataset, and a non-finite value is kept as its row (warned once per task and
+> collision by name). Records: `../history/` of plan step 7.
+
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
 so per-IP luminosity schedules may disagree freely — and the mixed-IP

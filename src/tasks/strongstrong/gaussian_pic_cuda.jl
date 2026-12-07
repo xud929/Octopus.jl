@@ -23,14 +23,26 @@ if _HAS_CUDA
     @eval begin
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
             return _cuda_gpic_entry!(solver, beam1, beam2, nothing)
         end
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend}, ctx::Nothing)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
             return _cuda_gpic_entry!(solver, beam1, beam2, ctx)
         end
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend}, ctx::TrackingContext)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
             # Install the timing context exactly as the plain-PIC twin does
             # (pic_cuda.jl, U1-4): the CUDA per-pair luminosity sink and the
             # phase-timing record read the SCOPED value, not the `ctx`
@@ -143,8 +155,8 @@ if _HAS_CUDA
             kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)
             klum = _pic_luminosity_scale(pic, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
-            # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-            LT = Float64
+            # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+            LT = _collide_working_type(beam1, beam2)
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             timing = _cuda_pic_timing_stats()
             _cuda_pic_add_time!(timing, :slicing, t_slice)
@@ -535,8 +547,8 @@ if _HAS_CUDA
             kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)
             klum = _pic_luminosity_scale(pic, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
-            # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-            LT = Float64
+            # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+            LT = _collide_working_type(beam1, beam2)
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             timing = _cuda_pic_timing_stats()
             _cuda_pic_add_time!(timing, :slicing, t_slice)
@@ -1047,8 +1059,8 @@ if _HAS_CUDA
             kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)   # the beams' type
             klum = _pic_luminosity_scale(pic, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
-            # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-            LT = Float64
+            # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+            LT = _collide_working_type(beam1, beam2)
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             timing = _cuda_pic_timing_stats()
             _cuda_pic_add_time!(timing, :slicing, t_slice)

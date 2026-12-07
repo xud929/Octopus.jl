@@ -950,6 +950,25 @@ the suite, by `validation/tracking_backend_consistency.jl` and by
 the class only at or below its point and reporting it NOT JUDGED above it or
 outside every measured regime).
 
+The strong-strong solvers follow the same rule, one numeric type through a
+collision (the owner's rule of 2026-12-07): a solver's type is defined when it
+is constructed. `PICPoissonSolver{Float32}(; ...)` (and
+`GaussianPoissonSolver{T}`, `SpectralPoissonSolver{T}`,
+`GaussianPICPoissonSolver{T}`) chooses its type, and a collision of beams of
+another type is refused by name before anything moves, by `execute!`,
+`configuration_report(task, beam1, beam2)` and every `collide!`; the untyped
+`PICPoissonSolver(; ...)` takes the beams' type at compile, every value given
+converted to it (a value the beams' type cannot hold is refused by name).
+Kicks, moments and the luminosity are all in that type, so `Float32` beams give
+a `Float32` luminosity (recorded widened to `Float64` in the run artifact,
+exactly); a luminosity beyond `floatmax(Float32)` is `Inf`, warned once per
+task and collision by name, the row kept, and `Float64` beams are the remedy.
+`solver_configuration(solver).numeric_type` is `(type = T, source = :chosen |
+:derived)`; the solver's `configuration_report` entry `:numeric_type` and the
+`:strong_strong_collision` receipt say which type ran and where it came from.
+A snapshot writes an untyped solver with `numeric_type = "derived"` and reads
+it back untyped.
+
 ## Translate A MAD-X Lattice
 
 `translate_madx` reads MAD-X source using a standalone Julia parser and

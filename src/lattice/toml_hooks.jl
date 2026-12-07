@@ -432,12 +432,17 @@ _toml_register_object!(StrongStrongCollision)
 """
     _toml_solver_numeric_type(solver::AbstractPoissonSolver) -> Type
 
-The solver's numeric type, the first type parameter of every solver type
-(`PICPoissonSolver{T}`, `GaussianPoissonSolver{T,D,Coupled,Longitudinal}`,
-`SpectralPoissonSolver{T}`, `GaussianPICPoissonSolver{T}`): the type its
-keyword constructor `Solver{T}(; ...)` is called with.
+The solver's numeric type (`_solver_numeric_type`, the first type parameter of
+every solver type: `PICPoissonSolver{T}`, `GaussianPoissonSolver{T,D,Coupled,
+Longitudinal}`, `SpectralPoissonSolver{T}`, `GaussianPICPoissonSolver{T}`): the
+type its keyword constructor `Solver{T}(; ...)` is called with.
 """
-_toml_solver_numeric_type(solver::AbstractPoissonSolver) = typeof(solver).parameters[1]
+_toml_solver_numeric_type(solver::AbstractPoissonSolver) = _solver_numeric_type(solver)
+
+# The key a snapshot marks an untyped solver with (the owner's rule of
+# 2026-12-07: the untyped form takes the beams' type at compile), absent for a
+# typed one, so every snapshot written before the rule reads as it did.
+const _TOML_SOLVER_NUMERIC_TYPE_KEY = "numeric_type"
 
 """
     _toml_encode_object(x::AbstractPoissonSolver, ctx)
@@ -451,8 +456,12 @@ option objects (a `LongitudinalSlicing`, a schedule, a virtual drift, a
 `CUDAPICLaunchConfig` in `backend_configurations`) recursively by theirs.
 Rebuilt as `S{ctx.numeric_type}(; options...)`, the keyword constructor the
 schema keys name (pinned by `validate_configuration_metadata`), so the
-lattice's numeric type types the solver: a solver whose own numeric type
+lattice's numeric type types the solver: a typed solver whose own numeric type
 differs from the lattice's is refused at write rather than retyped silently.
+An UNTYPED solver (`S(; ...)`, which takes the beams' type at compile; the
+owner's rule of 2026-12-07) is written with `numeric_type = "derived"` beside
+its options, whatever the lattice's type, and read back untyped, `S(; options...)`;
+a table without the key is a typed solver, as every snapshot before the rule.
 A solver type with an empty schema is refused by name; the four solvers are
 registered below and the suite's tripwire, walking the solver type tree at
 run time, refuses a concrete solver that is neither registered nor on the
@@ -463,17 +472,29 @@ function _toml_encode_object(x::AbstractPoissonSolver, ctx::_TomlContext)
     schema = solver_option_schema(x)
     isempty(schema) && _toml_refuse(ctx,
         "a $(nameof(typeof(x))) solver has no option schema to print by and cannot be snapshotted")
+    if _solver_type_source(x) === :derived
+        tbl = _toml_schema_table(x, schema, solver_configuration(x), ctx)
+        tbl[_TOML_SOLVER_NUMERIC_TYPE_KEY] = "derived"
+        return tbl
+    end
     T = _toml_solver_numeric_type(x)
     T === ctx.numeric_type || _toml_refuse(ctx,
         "the $(nameof(typeof(x))) solver's numeric type $(T) differs from the lattice's " *
-        "$(ctx.numeric_type); the snapshot rebuilds a solver in the lattice's type, so build " *
-        "the solver as $(nameof(typeof(x))){$(ctx.numeric_type)}(; ...) or the lattice in $(T)")
+        "$(ctx.numeric_type); the snapshot rebuilds a typed solver in the lattice's type, so build " *
+        "the solver untyped, $(nameof(typeof(x)))(; ...), which takes the beams' type, or as " *
+        "$(nameof(typeof(x))){$(ctx.numeric_type)}(; ...), or the lattice in $(T)")
     return _toml_schema_table(x, schema, solver_configuration(x), ctx)
 end
 function _toml_decode_object(::Type{S}, tbl::AbstractDict, ctx::_TomlContext) where {S<:AbstractPoissonSolver}
-    kwargs = _toml_schema_kwargs(S, solver_option_schema(S), tbl, ctx)
+    marker = get(tbl, _TOML_SOLVER_NUMERIC_TYPE_KEY, nothing)
+    marker === nothing || marker == "derived" || _toml_refuse(_toml_at(ctx, _TOML_SOLVER_NUMERIC_TYPE_KEY),
+        "$(nameof(S)): numeric_type = $(repr(marker)); the only value is \"derived\" (an untyped solver, " *
+        "which takes the beams' type at compile); a typed solver's table has no numeric_type key and is " *
+        "built in the lattice's type")
+    options = marker === nothing ? tbl : filter(kv -> first(kv) != _TOML_SOLVER_NUMERIC_TYPE_KEY, tbl)
+    kwargs = _toml_schema_kwargs(S, solver_option_schema(S), options, ctx)
     return _toml_construct(ctx, nameof(S)) do
-        S{ctx.numeric_type}(; kwargs...)
+        marker === nothing ? S{ctx.numeric_type}(; kwargs...) : S(; kwargs...)
     end
 end
 # Registered by name beside the methods that read them, the four solvers

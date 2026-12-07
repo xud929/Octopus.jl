@@ -1459,8 +1459,11 @@ end
         blocks2 = Octopus._strong_strong_runtime_blocks(t_eq, 2)
         policy = Octopus._resolve_execution_policy(
             CPUThreadsExecutionPolicy(), b1.rep)
+        # The beams too since the owner's rule of 2026-12-07: the walk resolves each
+        # solver into their numeric type (`_resolve_solver_type`), the identity
+        # here, Float64 beams under the untyped Float64 solvers.
         solvers = Octopus._preflight_solver_configurations!(
-            t_eq, blocks1, blocks2, policy)
+            t_eq, blocks1, blocks2, policy, b1, b2)
         @test length(solvers) == length(blocks1)
         for (k, (bl1, bl2)) in enumerate(zip(blocks1, blocks2))
             expect = bl1.collision === nothing ? nothing :
@@ -3251,45 +3254,39 @@ end
     # Until the owner's answer 3 (2026-12-07) the solver's explicit Float64 kbb
     # promoted these Float32 beams to a Float64 working type, and this pinned
     # that promotion: the Float32 run's luminosity 6.0e-9 from the Float64 run,
-    # below eps(Float32) (2026-08-05_b audit, U19-10). The collide now works in
-    # the beams' type with the KICK scales converted (`_collide_kick_scales`),
-    # so the Float32 beams under this Float64 solver kick as the Float32
-    # solver's run, bit for bit, and the Float64 beams' answer is reached at the
-    # Float32 class -- the second slice pair overlaps Float32-kicked, Float32-
-    # drifted positions: measured 2.5e-6 relative on this fixture (64 particles
-    # of a sine pattern, kbb 1e-4, grid 16, 2 slices), held at 1e-5. The
-    # luminosity scale is NOT converted (plan step 6, review lead R2-1): the
-    # overlap stays in the promote with the stated Float64 scale, so the Float32
-    # solver's luminosity (a Float32 overlap) is not this one's; the overlap's
-    # own precision, the U19-10 property, is pinned on the same fixture at one
-    # slice by "The luminosity of Float32 beams under a stated Float64
-    # luminosity scale stays a Float64 overlap ...".
+    # below eps(Float32) (2026-08-05_b audit, U19-10). Since the owner's rule of
+    # 2026-12-07 (one numeric type through a collision, plan step 7) the UNTYPED
+    # solver is rebuilt in the beams' type (`_resolve_solver_type`), every given
+    # value converted, so on Float32 beams it IS the Float32 solver: kicks and
+    # luminosity bit for bit, the luminosity a Float32. The Float64 beams' answer
+    # is reached at the Float32 class -- the second slice pair overlaps Float32-
+    # kicked, Float32-drifted positions in a Float32 overlap: measured 2.5e-6
+    # relative on this fixture (64 particles of a sine pattern, kbb 1e-4, grid
+    # 16, 2 slices) before the rule, held at 1e-5.
     mkgpic32() = GaussianPICPoissonSolver{Float32}(kbb1=1.0f-4, kbb2=1.0f-4,
         luminosity_scale=1.0f0, grid=(16, 16), green_cache=false, slicing=sl)
     c32a, c32b = mkbeam(Float32), mkbeam(Float32)
-    @test isapprox(collide!(mkgpic32(), c32a, c32b, CPUThreadsBackend), lum32; rtol=1.0e-5)
+    @test lum32 isa Float32 && collide!(mkgpic32(), c32a, c32b, CPUThreadsBackend) === lum32
     @test all(coordinate_arrays(c32a.rep) .== coordinate_arrays(b32a.rep)) &&
           all(coordinate_arrays(c32b.rep) .== coordinate_arrays(b32b.rep))
     @test isapprox(lum32, lum64; rtol=1.0e-5)
     @test all(all(isfinite, a) for a in coordinate_arrays(b32a.rep))
     @test all(all(isfinite, a) for a in coordinate_arrays(b32b.rep))
 end
-@testset "The luminosity of Float32 beams under a stated Float64 luminosity scale stays a Float64 overlap on every CPU grid solver (plan step 6, R2-1)" begin
-    # Plan step 6's review, lead R2-1. The owner's answer 3 (2026-12-07) converted the grid solvers' KICK scales to
-    # the beams' type; d50fb93 converted `luminosity_scale` too, which put the CPU luminosity overlap of Float32
-    # beams in Float32 -- measured 5.0e-7 to 5.1e-6 from the same coordinates widened to Float64 (4000 to 100,000
-    # particles, grids 32 to 256, growing with the grid) where the Float64 overlap is within 6.4e-9 -- undid the
-    # U19-10 property ("GaussianPIC hybrid accepts non-Float64 beams") and overflowed to Inf beyond
-    # floatmax(Float32) (an EIC-class luminosity in m^-2 s^-1 is within a few of it). The coordinator's decision:
-    # the luminosity's accumulation and scale keep the type they had before; the luminosity scale is read
-    # unconverted on every route, and the CPU PIC/Gaussian-PIC workspaces size the overlap's buffers in the
-    # promote with it (`_pic_luminosity_type`). At ONE slice (identical beams: no virtual drift, the overlap read
-    # before any kick) the Float32 beams' luminosity is then the Float64 run's on the same coordinates widened:
-    # measured 0.0 relative for PIC, Gaussian-PIC and the spectral 6D map (the overlap's extrema now enter its
-    # mesh in its own type; rounding the extent in Float32 moved the luminosity by 3.5e-7 here) and 3.2e-8 for the
-    # spectral transverse map, whose per-slice fold stays in the beams' type as before answer 3; held at the
-    # U19-10 bound, `rtol = 1e-7` and below eps(Float32). A scale of 1e40 stays finite where the Float64 overlap
-    # runs (Inf on d50fb93).
+@testset "The luminosity of Float32 beams is a Float32 overlap on every CPU grid solver, the Float64 run's on the same coordinates widened at the Float32 class (the owner's rule of 2026-12-07, superseding plan step 6's R2-1)" begin
+    # Plan step 6's review (lead R2-1) kept the luminosity scale unconverted so that Float32 beams under the
+    # default (Float64) solver's stated scale kept a Float64 overlap: at ONE slice (identical beams: no virtual
+    # drift, the overlap read before any kick) 0.0 relative from the same coordinates widened, and a scale of 1e40
+    # finite. The owner's rule of 2026-12-07 supersedes it (docs/HANDOFF.md section 8, answer 1.1: "a user of
+    # Float32 beams wants speed, so a Float64 luminosity makes no sense"): the untyped solver is rebuilt in the
+    # beams' type, its luminosity_scale converted with its other values, so the overlap of Float32 beams is a
+    # Float32 overlap on every route and the luminosity a Float32. On this fixture it is the Float64 run's at the
+    # Float32 class: measured on plan step 7's tree (unit SS) 4.81e-7 relative for all four (PIC, Gaussian-PIC,
+    # spectral 6D and transverse: the same Float32 overlap value, 1.02264406e12; d50fb93's Float32 overlap measured
+    # 4.8e-7 on this fixture too), held at 1e-6 (8.4 eps(Float32), twice the measurement; deterministic CPU arithmetic);
+    # plan step 6 measured the Float32 overlap 5.0e-7 to 5.1e-6 from the widened coordinates at 4000 to 100,000
+    # particles and grids 32 to 256. A stated scale Float32 cannot hold is refused by name (the conversion's check)
+    # rather than run as Inf.
     O = Octopus
     mkbeam(T) = begin
         s(scale, phase) = T.(Float32[Float32(scale * sin(0.7 * i + phase)) for i in 1:64])
@@ -3300,40 +3297,35 @@ end
     sl = LongitudinalSlicing(nslices=1, method=:equal_count)
     families = (
         (:pic, k -> PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=k, grid=(16, 16),
-                                     green_cache=false, slicing=sl), true),
+                                     green_cache=false, slicing=sl)),
         (:gaussian_pic, k -> GaussianPICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=k, grid=(16, 16),
-                                                      green_cache=false, slicing=sl), true),
+                                                      green_cache=false, slicing=sl)),
         (:spectral_6d, k -> SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=k, grid=(16, 16),
-                                                  slicing=sl), true),
+                                                  slicing=sl)),
         (:spectral_transverse, k -> SpectralPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=k,
-                                                          grid=(16, 16), slicing=sl, longitudinal_kick=false), false))
+                                                          grid=(16, 16), slicing=sl, longitudinal_kick=false)))
     quiet(f) = with_logger(f, NullLogger())     # the spectral box clips this tiny fixture's charge, by design
-    for (family, mk, wide) in families
+    for (family, mk) in families
         l32 = quiet(() -> collide!(mk(1.0), mkbeam(Float32), mkbeam(Float32), CPUThreadsBackend))
         l64 = quiet(() -> collide!(mk(1.0), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend))
         rel = abs(l32 - l64) / abs(l64)
         @testset let family = family, rel = rel
-            @test isfinite(l32) && isapprox(l32, l64; rtol=1.0e-7) && rel < eps(Float32)
-            if wide      # the overlap runs in Float64: beyond Float32's range it stays the Float64 run's
-                big32 = quiet(() -> collide!(mk(1.0e40), mkbeam(Float32), mkbeam(Float32), CPUThreadsBackend))
-                big64 = quiet(() -> collide!(mk(1.0e40), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend))
-                @test isfinite(big32) && isapprox(big32, big64; rtol=1.0e-7)
-            end
+            @test l32 isa Float32 && l64 isa Float64 && isfinite(l32) && rel <= 1.0e-6
+            err = try; quiet(() -> collide!(mk(1.0e40), mkbeam(Float32), mkbeam(Float32), CPUThreadsBackend)); nothing
+                  catch e; e; end
+            @test err isa ArgumentError && occursin("luminosity_scale = 1.0e40 is beyond its range", err.msg)
+            @test isfinite(quiet(() -> collide!(mk(1.0e40), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend)))
         end
     end
-    # The pool the task path builds sizes the overlap's buffers in that type, so the collide never takes the
-    # overlap's allocating branch: Float64 under a stated Float64 scale, the beams' type otherwise.
+    # The pool the task path builds sizes the overlap's buffers in the collide's one type, the beams'.
     pool(solver) = O._pic_cpu_workspace_pool!(Dict{Any,Any}(), :ip, solver, Float32, 1)
-    @test eltype(first(pool(PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0))).luminosity_q1) === Float64
-    @test eltype(first(pool(PICPoissonSolver())).luminosity_q1) === Float32
-    @test eltype(first(pool(PICPoissonSolver{Float32}(luminosity_scale=1.0f0))).luminosity_q1) === Float32
-    # The DEFAULT configuration (no stated scale: it is derived from the beams, in their type) overlaps Float32
-    # beams in Float32, and `PICPoissonSolver`'s Precision paragraph says so beside the stated-scale case (plan
-    # step 6, review lead R2b-2: it spoke of the stated scale only, leaving the default to inference).
-    @test O._pic_luminosity_type(PICPoissonSolver(), Float32) === Float32 && PICPoissonSolver().luminosity_scale === nothing
+    @test eltype(first(pool(PICPoissonSolver{Float32}(kbb1=1.0f-4, kbb2=1.0f-4, luminosity_scale=1.0f0))).luminosity_q1) === Float32
+    @test eltype(first(pool(PICPoissonSolver{Float32}())).luminosity_q1) === Float32
+    @test O._pic_luminosity_type(PICPoissonSolver{Float32}(luminosity_scale=1.0f0), Float32) === Float32
+    # `PICPoissonSolver`'s Precision paragraph states the rule and the Float32 overlap's measured class.
     precision_text = read(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "interface.jl"), String)
-    @test occursin("The DEFAULT configuration states no `luminosity_scale`", precision_text) &&
-          occursin("(grid 128, 100,000 particles) relative from the same", precision_text)
+    @test occursin("Precision: one numeric type through a collision (the owner's rule of\n2026-12-07)", precision_text) &&
+          occursin("Float32 luminosity. On Float32 beams the overlap is therefore a Float32 overlap", precision_text)
 end
 @testset "Strong-strong shifted moments preserve small spreads" begin
     for T in (Float32, Float64), n in (8, 8192)
@@ -5761,7 +5753,9 @@ end
     # without a word; after item (t) the collide threw the cache's internal error (red on 2b096fd:
     # "internal error: the PIC Green cache handed to a Float32 mesh ..."). Both scales were then converted to the
     # working type at the collide, so both directions meshed in it and were cached. Since the owner's answer 3 of
-    # 2026-12-07 the working type is the beams' (`_collide_working_type`), so the one cache is Float32 here.
+    # 2026-12-07 the working type is the beams' (`_collide_working_type`), so the one cache is Float32 here; since
+    # the owner's rule of the same day (one numeric type, plan step 7) the untyped solver is rebuilt in the beams'
+    # type before the collide (`_resolve_solver_type`), so the "explicit Float64" kbb1 enters as its Float32 value.
     O = Octopus
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
@@ -5829,22 +5823,24 @@ end
         set_global_rng!(seed=old_seed, method=old_method)
     end
 end
-@testset "Every grid solver's collide takes its scales in the beams' type: scales stated in Float64 are the Float32 solver's run bit for bit (the owner's answer 3)" begin
+@testset "Every grid solver's collide runs in the beams' type: the untyped solver with scales stated in Float64 is the typed solver's run in the beams' type bit for bit, luminosity included, on every interaction grid (the owner's answer 3 and rule of 2026-12-07)" begin
     # The owner's answer 3 of 2026-12-07 (plan step 5b's question 3): the CPU collides converted no scale. An
     # explicit Float64 `kbb` (the default solver's type) promoted Float32 beams to a Float64 working type in the
     # PIC and Gaussian-PIC collides and to a Float64 kick in the spectral 6D map, and an explicit Float64
     # `luminosity_scale` a Float64 overlap, where every CUDA kernel converted them to the beams' type. Measured
     # on f726c0c with this fixture: 2364 (PIC), 2253 (Gaussian-PIC), 511 (spectral) of 2688 coordinates differ
-    # between the two spellings of the same scales. Now every grid solver's collide works in the beams' type and
-    # takes its KICK scales through `_collide_kick_scales`, so the spellings kick as one run: at the consumer
-    # boundary (the task's coordinates and the Green cache's type), on every interaction grid, for Float32 beams,
-    # and for Float64 beams (a Float32 scale widens exactly, as before). The luminosity scale is not converted
-    # (plan step 6, review lead R2-1): on Float64 beams the recorded luminosity is one run too; on Float32 beams
-    # the stated Float64 scale keeps the CPU overlap in Float64 and the Float32 one in Float32, measured at most
-    # 9.4e-8 apart on this fixture (PIC 2.2e-8..7.5e-8, Gaussian-PIC 8.9e-8, spectral 4.5e-8..9.4e-8; plan step
-    # 6), held at 1e-6; the Float64 overlap's own precision is pinned by "The luminosity of Float32 beams under a
-    # stated Float64 luminosity scale stays a Float64 overlap ...".
+    # between the two spellings of the same scales. Plan step 6 (unit JF) converted the kick scales at every
+    # collide (`_collide_kick_scales`); the owner's rule of the same day (one numeric type through a collision,
+    # plan step 7) goes further: a TYPED solver of another type than the beams' is refused (the testsets "One
+    # numeric type through ..."), and the UNTYPED solver is rebuilt in the beams' type, every given value
+    # converted, the luminosity scale included. So the untyped solver with its scales stated in Float64 is the
+    # typed solver of the beams' type with the same values, bit for bit at the consumer boundary (the task's
+    # coordinates, the recorded luminosity, the Green cache's type), on every interaction grid, for Float32 and
+    # for Float64 beams. (Until the rule the Float32 beams' luminosity under the Float64 scale was a Float64
+    # overlap, 9.4e-8 at most from the Float32 one on this fixture.)
     O = Octopus
+    # The untyped constructor for `T === nothing`, the typed one otherwise.
+    _ss_solver(F, T; kw...) = T === nothing ? F(; kw...) : F{T}(; kw...)
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     line(solver, B) = (Linear6DSpec{B}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02)),
                        StrongStrongCollision(:ip; poisson_solver=solver),
@@ -5864,32 +5860,35 @@ end
                 lum=lum, caches=caches, b1=b1, b2=b2)
     end
     families = (
-        (:pic_slice_pair, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
-        (:pic_source_slice, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+        (:pic_slice_pair, (T, s) -> _ss_solver(PICPoissonSolver, T; s..., grid=(16, 16), slicing=slc)),
+        (:pic_source_slice, (T, s) -> _ss_solver(PICPoissonSolver, T; s..., grid=(16, 16), slicing=slc,
                                                             interaction_grid=:source_slice)),
-        (:pic_node, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc, interaction_grid=:node)),
-        (:gaussian_pic, (T, s) -> GaussianPICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
-        (:spectral_grid, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
-        (:spectral_grid_free, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+        (:pic_node, (T, s) -> _ss_solver(PICPoissonSolver, T; s..., grid=(16, 16), slicing=slc, interaction_grid=:node)),
+        (:gaussian_pic, (T, s) -> _ss_solver(GaussianPICPoissonSolver, T; s..., grid=(16, 16), slicing=slc)),
+        (:spectral_grid, (T, s) -> _ss_solver(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc)),
+        (:spectral_grid_free, (T, s) -> _ss_solver(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc,
                                                                    method=:grid_free)),
-        (:spectral_transverse, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+        (:spectral_transverse, (T, s) -> _ss_solver(SpectralPoissonSolver, T; s..., grid=(16, 16), slicing=slc,
                                                                     longitudinal_kick=false)))
     s32 = (kbb1=1.0f-6, kbb2=1.0f-6, luminosity_scale=1.0f0)
     s64 = map(Float64, s32)                       # the same values, stated in Float64
     old_seed, old_method = global_rng_seed(), global_rng_method()
     try
         for (family, mk) in families, B in (Float32, Float64)
-            stated64 = run(mk(Float64, s64), B)
-            stated32 = run(mk(Float32, s32), B)
+            untyped = run(mk(nothing, s64), B)    # the untyped solver, its scales stated in Float64
+            typed = run(mk(B, map(B, s32)), B)    # the typed solver of the beams' type, the same values
             @testset let family = family, beams = B
-                @test eltype(first(stated64.coords)) === B && length(stated64.lum) == 2 && all(stated64.lum .> 0)
-                @test all(a == b for (a, b) in zip(stated64.coords, stated32.coords))
-                @test B === Float64 ? stated64.lum == stated32.lum : isapprox(stated64.lum, stated32.lum; rtol=1.0e-6)
+                @test eltype(first(untyped.coords)) === B && length(untyped.lum) == 2 && all(untyped.lum .> 0)
+                @test all(a == b for (a, b) in zip(untyped.coords, typed.coords))
+                @test untyped.lum == typed.lum
+                # the luminosity recorded is of the beams' type, widened exactly
+                @test all(v -> Float64(B(v)) === v, untyped.lum)
                 # the kick scales the collide hands its directions, and the PIC Green cache, in the beams' type
-                @test all(k -> k isa B, O._collide_kick_scales(mk(Float64, s64), stated64.b1, stated64.b2))
-                @test all(c -> c isa O._PICGreenCache{B}, stated64.caches)
+                @test all(k -> k isa B, O._collide_kick_scales(
+                    O._resolve_solver_type(mk(nothing, s64), untyped.b1, untyped.b2, "test"), untyped.b1, untyped.b2))
+                @test all(c -> c isa O._PICGreenCache{B}, untyped.caches)
                 family in (:pic_slice_pair, :pic_source_slice, :pic_node, :gaussian_pic) &&
-                    @test length(stated64.caches) == 1
+                    @test length(untyped.caches) == 1
             end
         end
     finally
@@ -5904,8 +5903,9 @@ end
     # follow), and none is both; (2) through the parser over src/, a raw grid scale (`_pic_kbb1`, `_pic_kbb2`,
     # `_spectral_kbb1`, `_spectral_kbb2`) is read only inside a `_collide_raw_kick_scales` method, a raw luminosity
     # scale (`_pic_luminosity_scale`, `_spectral_luminosity_scale`) NEVER as the argument of `_collide_scale`,
-    # which `_collide_kick_scales` alone calls (the luminosity scale keeps its own type: plan step 6, review lead
-    # R2-1; d50fb93 converted it), and the derivation `_strong_strong_kbb1/2` only by the raw-scale functions,
+    # which `_collide_kick_scales` alone calls (plan step 6, review lead R2-1; since the owner's rule of 2026-12-07
+    # the solver and so its luminosity scale are in the beams' type before the collide, `_resolve_solver_type`,
+    # so the discipline guards the reading order, not a type), and the derivation `_strong_strong_kbb1/2` only by the raw-scale functions,
     # the soft-Gaussian family's collides, the task's preflight and receipt, and the weak-strong-limit
     # contract's Gaussian reference.
     O = Octopus
@@ -8356,6 +8356,15 @@ end
     # by slice boundaries/centers computed with different reduction shapes —
     # that is the open U6-7 row, and the end-to-end Float32 parity pin
     # belongs with its fix.
+    #
+    # Since the owner's rule of 2026-12-07 (one numeric type through a
+    # collision, plan step 7) the solver IS the beams' type at every collide:
+    # the untyped `GaussianPoissonSolver()` is rebuilt in it
+    # (`_resolve_solver_type`) and a typed one of another type is refused, so
+    # the promote is the beams' type and Float32 beams give Float32 moments
+    # and luminosity on both backends. The moment helpers below are called
+    # directly with the untyped solver's Float64 `min_sigma` and still pin
+    # the helpers' shared promote rule (the U3-4 parity) at that type.
     if CUDA_TESTS_ACTIVE
         mkf32() = begin
             set_global_rng!(seed=4242, method=:philox)
@@ -8386,9 +8395,11 @@ end
             @test abs(mc.spx - mg.spx) / mc.spx <= 1e-12
             @test abs(mc.covxpx - mg.covxpx) <= 1e-11 * abs(mc.covxpx) + 1e-25
         end
-        # Both CUDA routes return the CPU's Float64 luminosity for a Float32
-        # beam; the wavefront route returned Float32 before (U3-7). This is
-        # also the observable that pins the MT buffer allocations end to end.
+        # Both CUDA routes return the beams' type, the CPU's answer, for the
+        # untyped solver on Float32 beams (the owner's rule of 2026-12-07; it
+        # was Float64 on both after U3-7, the wavefront route's Float32 before
+        # it). This is also the observable that pins the MT buffer allocations
+        # end to end.
         mkpair() = begin
             set_global_rng!(seed=4242, method=:philox)
             e2 = Beam(4000, Octopus.CPUThreadsBackend, Float32; beta=(0.55, 0.056, 12.7),
@@ -8404,7 +8415,7 @@ end
             s = GaussianPoissonSolver(; slicing=LongitudinalSlicing(
                 nslices=3, method=:normal_quantile), kw...)
             g1, g2 = mkpair()
-            @test collide!(s, g1, g2, Octopus.CUDABackend) isa Float64
+            @test collide!(s, g1, g2, Octopus.CUDABackend) isa Float32
         end
         # 2026-10-18 audit F-30: under `GaussianPoissonSolver{Float32}` on Float32 beams the luminosity's type is
         # the solver's working type, Float32 (the docstring's rule, the CPU's answer and the wavefront route's),
@@ -8420,9 +8431,10 @@ end
     else
         @test_skip "CUDA device not available"
     end
-    # The CPU twin of F-30's rule, on every lane: the promote of the beams' type with the solver's, on both
-    # batch modes.
-    for S in (Float32, Float64), B in (Float32, Float64), mode in (:sequential, :wavefront)
+    # The CPU twin of F-30's rule, on every lane and both batch modes, under the owner's rule of 2026-12-07: a
+    # typed solver of the beams' type returns that type, one of the other type is refused by name, and the
+    # untyped one returns the beams' type (until the rule the mixed pairs ran and returned the promote).
+    for S in (Float32, Float64, nothing), B in (Float32, Float64), mode in (:sequential, :wavefront)
         set_global_rng!(seed=4242, method=:philox)
         b1 = Beam(2000, Octopus.CPUThreadsBackend, B; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
                   emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
@@ -8430,10 +8442,16 @@ end
         b2 = Beam(2000, Octopus.CPUThreadsBackend, B; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
                   emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
                   rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
-        s = GaussianPoissonSolver{S}(; slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile),
-                                     batch_mode=mode)
+        skw = (slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile), batch_mode=mode)
+        s = S === nothing ? GaussianPoissonSolver(; skw...) : GaussianPoissonSolver{S}(; skw...)
         @testset let solver = S, beams = B, batch_mode = mode
-            @test collide!(s, b1, b2, Octopus.CPUThreadsBackend) isa promote_type(S, B)
+            if S === nothing || S === B
+                @test collide!(s, b1, b2, Octopus.CPUThreadsBackend) isa B
+            else
+                err = try; collide!(s, b1, b2, Octopus.CPUThreadsBackend); nothing; catch e; e; end
+                @test err isa ArgumentError &&
+                      occursin("the GaussianPoissonSolver was constructed with the numeric type $(S)", err.msg)
+            end
         end
     end
 end
@@ -8473,47 +8491,56 @@ end
             l
         end
         rel(a, b) = abs(a - b) / max(abs(a), abs(b))
-        # A Float32 beam under a BINDING Float64 floor: the two routes agree as
-        # closely as they do for a Float64 beam (their reduction shapes differ,
-        # the floor no longer does). 1e-14 sits two orders above the Float64
-        # beams' measured 2e-16 and six below the defect's 6e-8.
+        # Since the owner's rule of 2026-12-07 (one numeric type through a
+        # collision, plan step 7) a Float32 beam never meets a Float64 floor:
+        # the untyped solver is rebuilt in Float32 (`_resolve_solver_type`), so
+        # `MT(solver.min_sigma)` and the beam type's conversion are one number
+        # and F-29's mismatch cannot arise; the routes' Float32 luminosities
+        # (Float32, both) then agree at the Float32 class their different
+        # reduction shapes leave: measured (plan step 7, unit SS, RTX 4500 Ada,
+        # two repeats) 0.0 at m = 1e-5 and 7.49e-8 at 3e-6, held at 1e-6. The
+        # Float64 arm keeps the binding floor's 1e-14 (two orders above the
+        # measured 2e-16, six below the defect's 6e-8).
         for ms in (1.0e-5, 3.0e-6)
             seq32 = lum(Float32, ms, :sequential); wf32 = lum(Float32, ms, :wavefront)
-            @test seq32 isa Float64 && wf32 isa Float64
+            @test seq32 isa Float32 && wf32 isa Float32
             @testset let min_sigma = ms, rel_seq_wf_float32 = rel(seq32, wf32)
-                @test rel_seq_wf_float32 <= 1.0e-14
+                @test rel_seq_wf_float32 <= 1.0e-6
             end
             seq64 = lum(Float64, ms, :sequential); wf64 = lum(Float64, ms, :wavefront)
             @testset let min_sigma = ms, rel_seq_wf_float64 = rel(seq64, wf64)
                 @test rel_seq_wf_float64 <= 1.0e-14
             end
         end
-        # Inert at the default floor, as before.
-        @test lum(Float32, 0.0, :sequential) == lum(Float32, 0.0, :wavefront)
+        # Inert at the default floor: on Float64 beams (measured 0.0 apart).
+        # The Float32 arm is not run at m = 0: this fixture's kicks (kbb 1e-4
+        # on 1e-6 rms beams, max |px| 30.9 in Float64) overflow Float32
+        # coordinates when no floor binds, refused by name as non-finite on
+        # both routes and on the CPU, for `GaussianPoissonSolver{Float32}` as
+        # for the untyped solver; it was finite only while the untyped solver
+        # widened Float32 beams to Float64 moments (plan step 7, unit SS).
+        @test lum(Float64, 0.0, :sequential) == lum(Float64, 0.0, :wavefront)
     else
         @test_skip "CUDA device not available"
     end
 end
-if _lane_gate("PIC-family luminosity returns Float64 on every backend and precision")
-@testset "PIC-family luminosity returns Float64 on every backend and precision" begin
+if _lane_gate("PIC-family luminosity returns the beams' type on every backend and precision")
+@testset "PIC-family luminosity returns the beams' type on every backend and precision" begin
     # 2026-08-07 neighbour audit, N7. Nothing stable existed to key the
     # return type on: klum and kbb follow the beam's params type, so a
     # Float32 beam gave a Float32 klum, and which scalar happened to promote
     # differed by backend — the CPU returned Float64 (through its Float64
     # workspace), CUDA Float32 (beam-typed accumulators), and every
-    # no-compute arm a beam-typed NaN. The convention is now explicit:
-    # collide! returns a Float64 luminosity estimate everywhere, which is
-    # what the task layer writes into the artifact's luminosity channel
-    # (originally its .lum files). The per-pair
-    # computation stays at the pipeline's own precision -- the kicks in the
-    # beams' type on both backends since the owner's answer 3 (2026-12-07),
-    # which retired the CPU-Float64 vs CUDA-Float32 kick asymmetry for Float32
-    # beams under explicit Float64 scales; the CPU luminosity overlap under a
-    # STATED Float64 luminosity scale stays Float64 (plan step 6, review lead
-    # R2-1), CUDA's in the beams' type (this fixture derives its scales, so
-    # both overlap in Float32 here) -- and the measured Float32 cross-backend envelope
-    # (kick 1.55e-6, luminosity ~1e-7 relative) is pinned here so a
-    # regression to garbage cannot hide behind "Float32 is imprecise".
+    # no-compute arm a beam-typed NaN. N7 made it Float64 everywhere; the
+    # owner's rule of 2026-12-07 (one numeric type through a collision, plan
+    # step 7) makes it the beams' type everywhere: the untyped solver is
+    # rebuilt in the beams' type (`_resolve_solver_type`), and kicks, moments
+    # and the luminosity are all in it, so Float32 beams give a Float32
+    # luminosity on both backends ("a user of Float32 beams wants speed"). The
+    # task records it widened to Float64 in the artifact's channel, exactly.
+    # The measured Float32 cross-backend envelope (kick 1.55e-6, luminosity
+    # ~1e-7 relative) is pinned here so a regression to garbage cannot hide
+    # behind "Float32 is imprecise".
     mkbn(::Type{T}) where {T} = begin
         set_global_rng!(seed=4242, method=:philox)
         e = Beam(8000, Octopus.CPUThreadsBackend, T; beta=(0.55, 0.056, 12.7),
@@ -8530,7 +8557,7 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
         slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
     for T in (Float64, Float32), mk in (mkpic, mkgp)
         e1, p1 = mkbn(T)
-        @test collide!(mk(), e1, p1, Octopus.CPUThreadsBackend) isa Float64
+        @test collide!(mk(), e1, p1, Octopus.CPUThreadsBackend) isa T
     end
     # The grid geometry follows the beam type (2026-08-08, solver-matrix
     # finding): promoting through the solver's Float64 fields gave
@@ -8552,7 +8579,7 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
             e2, p2 = mkbn(T)
             eg = Octopus._strong_strong_contract_beam(e2, Octopus.CUDABackend)
             pg = Octopus._strong_strong_contract_beam(p2, Octopus.CUDABackend)
-            @test collide!(mk(), eg, pg, Octopus.CUDABackend) isa Float64
+            @test collide!(mk(), eg, pg, Octopus.CUDABackend) isa T
         end
         # The Float32 PIC cross-backend envelope, previously unpinned.
         e1, p1 = mkbn(Float32)
@@ -8570,7 +8597,7 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
         @test_skip "CUDA device not available"
     end
 end
-end # _lane_gate("PIC-family luminosity returns Float64 on every backend and precision")
+end # _lane_gate("PIC-family luminosity returns the beams' type on every backend and precision")
 @testset "Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27)" begin
     # 2026-10-18 audit F-27: on Float32 beams the CPU/CUDA PIC gap had no declared class. Plan step 6 (unit JF)
     # declared 2e-4 of a plane's largest value, 1e-5 norm-relative, 2e-6 in the luminosity from grid 32 and 4000 +
@@ -9108,16 +9135,12 @@ end
                           for k in eachindex(slc.indices))
             end
         end
-        # End to end, the payoff this and U3-4 bought together: a Float32
-        # collision produces BIT-IDENTICAL kicked coordinates on both
-        # backends and both CUDA routes — every particle, ==, where the two
-        # fixes started from 6.4e-8 relative disagreement. The luminosity is
-        # at Float64 rounding on the wavefront route; the sequential route
-        # carries a documented ~1e-9 envelope from the transverse-moment
-        # folds, whose shapes are still per-backend (the archived todo row records
-        # this as the residual; the kicks are insensitive to it because the
-        # Float64 moment differences vanish in the Float32 coordinate
-        # rounding).
+        # End to end: with Float64 moments (U3-4, until the owner's rule of
+        # 2026-12-07) a Float32 collision produced bit-identical kicked
+        # coordinates on both backends, the Float64 moment differences
+        # vanishing in the Float32 rounding. Under the rule the moments are
+        # Float32 too and the per-backend moment folds reach the kick at the
+        # Float32 class, stated below with its measurement.
         mk32(rng_id, charge, mc2, E0, betas, sigmas, npart) = begin
             Beam(20_000, Octopus.CPUThreadsBackend, Float32; beta=betas,
                 alpha=(0.0, 0.0, 0.0), emit=sigmas .^ 2 ./ betas, cutoff=5.0, rng_id=rng_id,
@@ -9130,7 +9153,7 @@ end
              mk32(2, 1.0, PMASS_EV, 275.0e9, (0.8, 0.072, 90.9),
                   (95.0e-6, 8.5e-6, 6.0e-2), 0.7e11))
         end
-        for (kw, lum_tol) in (((batch_mode=:sequential,), 1.0e-8), (NamedTuple(), 1.0e-14))
+        for kw in ((batch_mode=:sequential,), NamedTuple())
             s = GaussianPoissonSolver(; slicing=LongitudinalSlicing(
                 nslices=3, method=:normal_quantile), kw...)
             e1, p1 = basepair()
@@ -9140,24 +9163,32 @@ end
             lc = collide!(s, e1, p1, Octopus.CPUThreadsBackend)
             lg = collide!(s, eg, pg, Octopus.CUDABackend)
             Octopus.CUDA.synchronize()
-            # The Float64 pipelines differ (the sequential route's luminosity
-            # by 7e-10, the pre-collision moments by 2e-13 relative) and the
-            # coordinates agreed bitwise only because Float32 rounding absorbs
-            # that: the expected number of last-bit flips over the 60,000
-            # compared values is 0.27 at the measured moment gap and 1.3 at
-            # the 1e-12 the moment pin grants (2026-10-18 audit F-221/U37-8).
-            # Stated as what it is: every coordinate within one Float32 ulp,
-            # and at most eight of them off at all (0 on both routes here).
-            flips = 0
+            # Until the owner's rule of 2026-12-07 the untyped solver was a
+            # Float64 one and these Float32 beams collided with Float64
+            # moments: the two pipelines differed at 7e-10 (the sequential
+            # route's luminosity) and 2e-13 (the moments), which Float32
+            # rounding absorbed -- every coordinate within one Float32 ulp,
+            # at most eight off at all (2026-10-18 audit F-221/U37-8). Under
+            # the rule (one numeric type through a collision, plan step 7) the
+            # untyped solver runs in Float32, moments included, so the two
+            # backends' different reduction shapes now reach the kick at the
+            # Float32 class. Measured (unit SS, RTX 4500 Ada, two repeats,
+            # identical): 36277 of 60000 coordinates differ, at most 1.93e-7 of
+            # each plane's largest magnitude (the per-value ulp count is no
+            # measure here: 489892 ulps on a value near zero), the luminosity
+            # 7.36e-8 (sequential) and 1.47e-7 (wavefront) relative; held at
+            # 1e-6 for both (5x and 6.8x). The slice geometry above stays
+            # bit for bit.
+            worst = 0.0
             for (dev, host) in ((eg.rep.px, e1.rep.px), (eg.rep.py, e1.rep.py), (pg.rep.px, p1.rep.px))
                 d = Array(dev)
-                @test all(abs(a - b) <= eps(max(abs(a), abs(b))) for (a, b) in zip(d, host))
-                flips += count(a != b for (a, b) in zip(d, host))
+                worst = max(worst, maximum(abs.(Float64.(d) .- Float64.(host))) / maximum(abs.(Float64.(host))))
             end
-            @testset let route = kw, float32_last_bit_flips = flips
-                @test flips <= 8
+            lum_rel = abs(Float64(lc) - Float64(lg)) / abs(Float64(lc))
+            @testset let route = kw, plane_relative = worst, luminosity_relative = lum_rel
+                @test lc isa Float32 && lg isa Float32
+                @test worst <= 1.0e-6 && lum_rel <= 1.0e-6
             end
-            @test abs(Float64(lc) - Float64(lg)) <= lum_tol * abs(Float64(lc))
         end
     else
         @test_skip "CUDA device not available"
@@ -9533,4 +9564,330 @@ end
             end
         end
     end
+end
+@testset "One numeric type through a collision: every CPU collide! method refuses a typed solver of another type by name, runs an untyped one in the beams' type, and returns the luminosity in it (the owner's rule of 2026-12-07)" begin
+    # docs/HANDOFF.md section 8, answer 1.1 (plan step 7, unit SS). Until the rule, every solver collided with
+    # beams of any type: PIC and Gaussian-PIC returned a Float64 luminosity whatever the beams, spectral the
+    # beams' type, the soft Gaussian the promote of the beams' with its own (measured on e3eb90d: Float32 beams
+    # under PICPoissonSolver{Float64}, {Float32} and untyped all accepted, 9.389661909625e11 ::Float64).
+    # Now (i) a TYPED solver of another type is refused by name, (ii) an UNTYPED one is rebuilt in the beams'
+    # type, (iii) kicks, moments and luminosity in that type. The sites are every method of `collide!` taking an
+    # in-repo solver on the CPU, read from the methods table and each invoked AS ITSELF (`invoke`), so a method
+    # added later without the rule fails here; the families are the solver registry's.
+    O = Octopus
+    mkbeam(T) = begin
+        s(scale, phase) = T.(Float32[Float32(scale * sin(0.7 * i + phase)) for i in 1:64])
+        rep = Phase6DRep(s(1.0e-4, 0.0), s(1.0e-5, 0.3), s(1.0e-4, 0.9),
+                         s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
+        Beam(rep, CPUThreadsBackend; npart=64)
+    end
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    opts = Dict{Any,NamedTuple}(
+        PICPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), green_cache=false, slicing=sl),
+        GaussianPICPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), green_cache=false, slicing=sl),
+        SpectralPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), domain_factor=40.0, slicing=sl),
+        GaussianPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, slicing=sl))
+    build(F, T) = T === nothing ? F(; opts[F]...) : F{T}(; opts[F]...)
+    # The registry's solvers, an enumeration independent of the methods table and of `opts`.
+    @test Set(keys(opts)) == Set(O.build_registry().solvers)
+    sites = Any[]
+    for m in methods(collide!)
+        params = Base.unwrap_unionall(m.sig).parameters
+        length(params) in (5, 6) || continue
+        S = params[2]
+        (S isa Type && S <: AbstractPoissonSolver) || continue
+        backend = params[5]
+        backend === Type{CUDABackend} && continue
+        ctxT = length(params) == 6 ? params[6] : nothing
+        fams = S === AbstractPoissonSolver ? collect(keys(opts)) :
+               [F for F in keys(opts) if Base.unwrap_unionall(S).name === Base.unwrap_unionall(F).name]
+        @test length(fams) >= 1    # a method on a solver the registry does not list fails here
+        push!(sites, (m=m, fams=fams, ctx=ctxT))
+    end
+    # Every family has its 4-argument CPU entry and both context forms among the sites.
+    for F in keys(opts)
+        arities = Set(s.ctx for s in sites if F in s.fams)
+        @test nothing in arities && TrackingContext in arities
+    end
+    call(site, solver, b1, b2) = site.ctx === nothing ?
+        invoke(collide!, Base.tuple_type_tail(site.m.sig), solver, b1, b2, CPUThreadsBackend) :
+        invoke(collide!, Base.tuple_type_tail(site.m.sig), solver, b1, b2, CPUThreadsBackend,
+               site.ctx === Nothing ? nothing : TrackingContext(turn=0))
+    coords(b) = copy.(coordinate_arrays(b.rep))
+    for site in sites, F in site.fams
+        # (i) A typed solver of the other type, both ways, refused by name before a coordinate moves.
+        for (S, B) in ((Float64, Float32), (Float32, Float64))
+            b1, b2 = mkbeam(B), mkbeam(B)
+            before = (coords(b1), coords(b2))
+            err = try; call(site, build(F, S), b1, b2); nothing; catch e; e; end
+            @test err isa ArgumentError &&
+                  occursin("the $(nameof(F)) was constructed with the numeric type $(S) ($(nameof(F)){$(S)}(; ...))", err.msg) &&
+                  occursin("the beams are $(B)", err.msg) &&
+                  occursin("Construct the solver untyped, $(nameof(F))(; ...)", err.msg) &&
+                  occursin("or as $(nameof(F)){$(B)}(; ...)", err.msg)
+            @test (coords(b1), coords(b2)) == before
+        end
+        # (ii) + (iii) The untyped solver (the refusal's first remedy, run as written) on Float32 beams is the
+        # typed Float32 solver's run (the second remedy) bit for bit, its luminosity a Float32.
+        u1, u2 = mkbeam(Float32), mkbeam(Float32)
+        t1, t2 = mkbeam(Float32), mkbeam(Float32)
+        lu = call(site, build(F, nothing), u1, u2)
+        lt = call(site, build(F, Float32), t1, t2)
+        @test lu isa Float32 && lt isa Float32 && isfinite(lu) && lu === lt
+        @test coords(u1) == coords(t1) && coords(u2) == coords(t2)
+        @test coords(u1) != coords(mkbeam(Float32))    # anti-vacuity: the collision kicked
+        # On Float64 beams the untyped solver is the Float64 one and returns a Float64 luminosity.
+        @test call(site, build(F, nothing), mkbeam(Float64), mkbeam(Float64)) isa Float64
+    end
+    @test length(sites) >= 9
+    # A given value the beams' type cannot hold is refused by name, not converted to Inf or zero.
+    for F in keys(opts), (name, value, word) in ((:kbb1, 1.0e40, "beyond its range"), (:kbb1, 1.0e-50, "below its range"))
+        solver = F(; merge(opts[F], NamedTuple{(name,)}((value,)))...)
+        err = try; collide!(solver, mkbeam(Float32), mkbeam(Float32), CPUThreadsBackend); nothing; catch e; e; end
+        @test err isa ArgumentError && occursin("the untyped $(nameof(F)) takes the beams' type Float32", err.msg) &&
+              occursin("$(name) = $(value) is $(word)", err.msg) && occursin("Build the beams in Float64", err.msg)
+    end
+    # Where the type came from is recorded: the configuration's `numeric_type`, the report's entry.
+    for F in keys(opts)
+        @test solver_configuration(build(F, nothing)).numeric_type == (type=Float64, source=:derived)
+        @test solver_configuration(build(F, Float32)).numeric_type == (type=Float32, source=:chosen)
+        e = only(filter(e -> e.name === :numeric_type, collect(configuration_report(build(F, nothing)))))
+        @test e.requested === :derived && e.resolved === nothing && e.status === :unresolved
+        e = only(filter(e -> e.name === :numeric_type, collect(configuration_report(build(F, Float32)))))
+        @test e.requested === Float32 && e.resolved === Float32 && e.status === :resolved
+    end
+end
+@testset "One numeric type through a StrongStrongTask: a typed solver of another type is refused before anything moves, an untyped one runs in the beams' type and the receipts, the report and the artifact say so (the owner's rule of 2026-12-07)" begin
+    # The task's route of the rule (plan step 7, unit SS): `_refuse_strong_strong_solver_types` before the guard,
+    # the admission and every collective; `_preflight_solver_configurations!` hands the turn loop the solver
+    # rebuilt in the beams' type. Float32 beams give a Float32 luminosity; the artifact records it widened to
+    # Float64 exactly, so every recorded value is a Float32.
+    mkb(T, rng_id, charge, mc2, E0) = begin
+        set_global_rng!(seed=5, method=:philox)
+        Beam(300, CPUThreadsExecutionPolicy(), T;
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+            rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+    end
+    beams(T) = (mkb(T, 1, -1.0, EMASS_EV, 10.0e9), mkb(T, 2, 1.0, PMASS_EV, 275.0e9))
+    L6s(T, b, t) = Linear6DSpec{T}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
+                                   alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
+    lines(T, solver) = ((StrongStrongCollision(:ip; poisson_solver=solver), L6s(T, (0.55, 0.056, 12.7), (0.08, 0.14, -0.069))),
+                        (StrongStrongCollision(:ip; poisson_solver=solver), L6s(T, (0.8, 0.072, 90.9), (0.228, 0.210, -0.01))))
+    sl = LongitudinalSlicing(nslices=3, method=:equal_count)
+    coords(b) = copy.(coordinate_arrays(b.rep))
+    for (F, kw) in ((PICPoissonSolver, (grid=(32, 32), slicing=sl)),
+                    (GaussianPoissonSolver, (slicing=sl,)))
+        # (i) Refused before anything moves: no artifact file, beams untouched, no receipt.
+        path = tempname() * ".h5"
+        task = StrongStrongTask(lines(Float32, F{Float64}(; kw...))...; artifact=path)
+        b1, b2 = beams(Float32)
+        before = (coords(b1), coords(b2))
+        audit = Octopus.ExecutionAudit()
+        err = try; Octopus.with_execution_audit(audit) do; execute!(task, b1, b2; turns=1); end; nothing; catch e; e; end
+        @test err isa ArgumentError &&
+              occursin("StrongStrongTask collision ip: the $(nameof(F)) was constructed with the numeric type Float64", err.msg) &&
+              occursin("the beams are Float32", err.msg)
+        @test (coords(b1), coords(b2)) == before && !isfile(path) && isempty(Octopus.execution_receipts(audit))
+        rerr = try; configuration_report(task, b1, b2); nothing; catch e; e; end
+        @test rerr isa ArgumentError && occursin("configuration_report(task, ...) collision ip: the $(nameof(F))", rerr.msg)
+        # (ii) The untyped solver, the remedy as written: Float32 kicks and luminosity, the type on record.
+        path = tempname() * ".h5"
+        task = StrongStrongTask(lines(Float32, F(; kw...))...; artifact=path)
+        b1, b2 = beams(Float32)
+        report = only(configuration_report(task, b1, b2).solvers)
+        e = only(filter(e -> e.name === :numeric_type, collect(report)))
+        @test e.requested === :derived && e.resolved === Float32 && e.status === :inherited
+        audit = Octopus.ExecutionAudit()
+        Octopus.with_execution_audit(audit) do
+            execute!(task, b1, b2; turns=2)
+        end
+        rs = [r.values for r in Octopus.execution_receipts(audit) if r.consumer === :strong_strong_collision]
+        @test length(rs) == 2 && all(r -> r.numeric_type === Float32 && r.type_source === :derived, rs)
+        @test all(r -> r.kbb1 isa Float32 && r.kbb2 isa Float32, rs)
+        cfg = [r.values.configuration for r in Octopus.execution_receipts(audit) if r.consumer === :solver_runtime]
+        @test !isempty(cfg) && all(c -> c.numeric_type == (type=Float32, source=:derived), cfg)
+        series = read(TaskOutput(path), :luminosity; name="ip")
+        @test series.turn == [0, 1] && all(isfinite, series.value) && all(>(0), series.value)
+        @test all(v -> Float64(Float32(v)) === v, series.value)
+        # Anti-vacuity: the same task on Float64 beams records values a Float32 cannot hold.
+        path64 = tempname() * ".h5"
+        b1, b2 = beams(Float64)
+        execute!(StrongStrongTask(lines(Float64, F(; kw...))...; artifact=path64), b1, b2; turns=2)
+        s64 = read(TaskOutput(path64), :luminosity; name="ip")
+        @test any(v -> Float64(Float32(v)) !== v, s64.value)
+        @test isapprox(s64.value, series.value; rtol=1.0e-4)
+    end
+end
+@testset "A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow)" begin
+    # The owner's answer 1.1 (iv): on Float32 beams the luminosity is Float32, so a scale times an overlap beyond
+    # floatmax(Float32) = 3.4e38 is Inf. A stated luminosity_scale of 3e38 (representable in Float32, so the
+    # untyped solver's conversion accepts it) times this fixture's overlap overflows at every turn. The warning
+    # is a host check after the reduction, at the first occurrence, once per task and collision; the run goes on.
+    mkb(T, rng_id, charge, mc2, E0) = begin
+        set_global_rng!(seed=5, method=:philox)
+        Beam(300, CPUThreadsExecutionPolicy(), T;
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+            rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+    end
+    beams(T) = (mkb(T, 1, -1.0, EMASS_EV, 10.0e9), mkb(T, 2, 1.0, PMASS_EV, 275.0e9))
+    L6s(T, b, t) = Linear6DSpec{T}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
+                                   alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
+    mktask(T, path) = begin
+        solver = PICPoissonSolver(grid=(32, 32), luminosity_scale=3.0e38,
+                                  slicing=LongitudinalSlicing(nslices=2, method=:equal_count))
+        StrongStrongTask((StrongStrongCollision(:ip; poisson_solver=solver), L6s(T, (0.55, 0.056, 12.7), (0.08, 0.14, -0.069))),
+                         (StrongStrongCollision(:ip; poisson_solver=solver), L6s(T, (0.8, 0.072, 90.9), (0.228, 0.210, -0.01)));
+                         artifact=path)
+    end
+    warned(f) = begin
+        logger = Test.TestLogger(min_level=Base.CoreLogging.Warn)
+        Base.CoreLogging.with_logger(f, logger)
+        [l for l in logger.logs if occursin("luminosity is", string(l.message))]
+    end
+    path = tempname() * ".h5"
+    task = mktask(Float32, path)
+    b1, b2 = beams(Float32)
+    logs = warned(() -> execute!(task, b1, b2; turns=3))
+    @test length(logs) == 1
+    msg = string(only(logs).message)
+    @test occursin("collision ip's luminosity is Inf at turn 0 (PICPoissonSolver, Float32)", msg) &&
+          occursin("floatmax(Float32) = 3.4028235e38", msg) && occursin("Build the beams in Float64", msg) &&
+          occursin("Tracking continues and the run artifact keeps the row", msg)
+    series = read(TaskOutput(path), :luminosity; name="ip")
+    @test series.turn == [0, 1, 2] && all(isinf, series.value)
+    @test all(a -> all(isfinite, a), coordinate_arrays(b1.rep))     # tracking continued, coordinates finite
+    # Once per task and collision: a second window of the same task is silent, a new task warns again.
+    @test isempty(warned(() -> execute!(task, b1, b2; turns=1)))
+    b1, b2 = beams(Float32)
+    @test length(warned(() -> execute!(mktask(Float32, tempname() * ".h5"), b1, b2; turns=1))) == 1
+    # Anti-vacuity: the same scale on Float64 beams is finite and silent.
+    path64 = tempname() * ".h5"
+    b1, b2 = beams(Float64)
+    @test isempty(warned(() -> execute!(mktask(Float64, path64), b1, b2; turns=2)))
+    @test all(isfinite, read(TaskOutput(path64), :luminosity; name="ip").value)
+end
+@testset "The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07)" begin
+    # `beam_precision` builds the contract's beams in Float64 (the default) or Float32; under the one-type rule the
+    # untyped solver runs in that type on both legs, and the result records what RAN (the beams each leg tracked, the
+    # solver type each leg's `:strong_strong_collision` receipts carry) beside the field, passing only when all four
+    # agree. A precision outside (Float64, Float32) is a `:failed` result naming it, before the CUDA gate.
+    C = StrongStrongPICBackendConsistencyContract
+    @test C().beam_precision === Float64 && C(beam_precision=Float32).beam_precision === Float32
+    r = validate(C(beam_precision=Float16))
+    @test r.status === :failed && occursin("beam_precision must be one of (Float64, Float32); got Float16", r.message)
+    if CUDA_TESTS_ACTIVE
+        r64 = validate(C())
+        @test r64.passed && r64.metrics[:beam_precision] === Float64 && r64.metrics[:precision_passed] === true
+        @test r64.metrics[:cpu_beam_eltype] === r64.metrics[:gpu_beam_eltype] === Float64
+        @test r64.metrics[:cpu_solver_numeric_type] === r64.metrics[:gpu_solver_numeric_type] === Float64
+        # Float32 at grid 32 with 4000 + 4000 particles (the declared Float32 class's first point, here on the
+        # contract's EIC beams, 3 slices, 2 turns). Measured (plan step 7, unit SS; RTX 4500 Ada): max_allowed_ratio
+        # 0.23 under atol 1e-7, rtol 1e-4 (max_abs_error 2.5e-8, global_rel_error 9.7e-7), the luminosity series
+        # 3.0e-7 and the per-pair trace 2.4e-6 relative (the per-pair values are single slice-pair overlaps, noisier
+        # than the class's 2e-6 total), identical cache histories (18, 18, 0); held at luminosity_rtol 1e-5 (4x the
+        # per-pair measurement). The Float64 default measured 2.3e-15 global, 1.9e-15 luminosity, 9.6e-15 per pair.
+        r32 = validate(C(beam_precision=Float32, n_particles=4000, grid=(32, 32), atol=1.0e-7, rtol=1.0e-4,
+                         luminosity_rtol=1.0e-5))
+        @test r32.metrics[:beam_precision] === Float32 && r32.metrics[:precision_passed] === true
+        @test r32.metrics[:cpu_beam_eltype] === r32.metrics[:gpu_beam_eltype] === Float32
+        @test r32.metrics[:cpu_solver_numeric_type] === r32.metrics[:gpu_solver_numeric_type] === Float32
+        @test r32.passed
+    else
+        @test_skip "CUDA device not available"
+    end
+end
+@testset "One numeric type through a collision on CUDA: every CUDA collide! method refuses a typed solver of another type by name and runs an untyped one in the beams' type, its luminosity in it (the owner's rule of 2026-12-07)" begin
+    # The CUDA twin of "One numeric type through a collision: every CPU collide! method ...": the sites are every
+    # method of `collide!` taking an in-repo solver and `Type{CUDABackend}`, read from the methods table and each
+    # invoked as itself. The CUDA deposits reorder float atomics, so the untyped and the typed Float32 runs agree at
+    # CUDA's own run-to-run spread rather than bit for bit: held at 1e-4 relative in the luminosity (the Float32 PIC
+    # class at grid 32 is 2e-6 with 4000 particles; this fixture's 64 particles on a 16-cell grid are coarser).
+    if CUDA_TESTS_ACTIVE
+        O = Octopus
+        mkbeam(T) = begin
+            s(scale, phase) = T.(Float32[Float32(scale * sin(0.7 * i + phase)) for i in 1:64])
+            rep = Phase6DRep(s(1.0e-4, 0.0), s(1.0e-5, 0.3), s(1.0e-4, 0.9),
+                             s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
+            O._strong_strong_contract_beam(Beam(rep, CPUThreadsBackend; npart=64), CUDABackend)
+        end
+        sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+        opts = Dict{Any,NamedTuple}(
+            PICPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), green_cache=false, slicing=sl),
+            GaussianPICPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), green_cache=false, slicing=sl),
+            SpectralPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, grid=(16, 16), domain_factor=40.0, slicing=sl),
+            GaussianPoissonSolver => (kbb1=1.0e-4, kbb2=1.0e-4, slicing=sl))
+        build(F, T) = T === nothing ? F(; opts[F]...) : F{T}(; opts[F]...)
+        @test Set(keys(opts)) == Set(O.build_registry().solvers)
+        sites = Any[]
+        for m in methods(collide!)
+            params = Base.unwrap_unionall(m.sig).parameters
+            length(params) in (5, 6) || continue
+            S = params[2]
+            (S isa Type && S <: AbstractPoissonSolver && params[5] === Type{CUDABackend}) || continue
+            ctxT = length(params) == 6 ? params[6] : nothing
+            fams = [F for F in keys(opts) if Base.unwrap_unionall(S).name === Base.unwrap_unionall(F).name]
+            @test length(fams) == 1
+            push!(sites, (m=m, fams=fams, ctx=ctxT))
+        end
+        @test Set(only(s.fams) for s in sites) == Set(keys(opts))    # every family has a CUDA entry
+        call(site, solver, b1, b2) = site.ctx === nothing ?
+            invoke(collide!, Base.tuple_type_tail(site.m.sig), solver, b1, b2, CUDABackend) :
+            invoke(collide!, Base.tuple_type_tail(site.m.sig), solver, b1, b2, CUDABackend,
+                   site.ctx === Nothing ? nothing : TrackingContext(turn=0))
+        coords(b) = Array.(coordinate_arrays(b.rep))
+        quiet(f) = with_logger(f, NullLogger())     # the spectral box clips this tiny fixture's charge, by design
+        for site in sites, F in site.fams
+            for (S, B) in ((Float64, Float32), (Float32, Float64))
+                b1, b2 = mkbeam(B), mkbeam(B)
+                before = (coords(b1), coords(b2))
+                err = try; quiet(() -> call(site, build(F, S), b1, b2)); nothing; catch e; e; end
+                @test err isa ArgumentError &&
+                      occursin("the $(nameof(F)) was constructed with the numeric type $(S)", err.msg) &&
+                      occursin("the beams are $(B)", err.msg)
+                @test (coords(b1), coords(b2)) == before
+            end
+            u1, u2 = mkbeam(Float32), mkbeam(Float32)
+            t1, t2 = mkbeam(Float32), mkbeam(Float32)
+            lu = quiet(() -> call(site, build(F, nothing), u1, u2))
+            lt = quiet(() -> call(site, build(F, Float32), t1, t2))
+            O.CUDA.synchronize()
+            @testset let solver = nameof(F), ctx = site.ctx, rel = abs(lu - lt) / abs(lt)
+                @test lu isa Float32 && lt isa Float32 && isfinite(lu) && rel <= 1.0e-4
+                @test eltype(first(coords(u1))) === Float32
+            end
+            @test quiet(() -> call(site, build(F, nothing), mkbeam(Float64), mkbeam(Float64))) isa Float64
+        end
+    else
+        @test_skip "CUDA device not available"
+    end
+end
+@testset "The snapshot writes an untyped solver with numeric_type = derived and reads it back untyped; a typed solver keeps the lattice's type (the owner's rule of 2026-12-07)" begin
+    # Under the one-type rule the untyped solver takes the beams' type at compile, so a snapshot must say a solver
+    # was untyped: `numeric_type = "derived"` beside its options, read back through the untyped constructor,
+    # whatever the lattice's type (before the rule an untyped solver in a Float32 lattice was refused at write as a
+    # Float64 solver). A table without the key is a typed solver in the lattice's type, as every earlier snapshot.
+    O = Octopus
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    for T in (Float32, Float64), F in (PICPoissonSolver, GaussianPoissonSolver, SpectralPoissonSolver, GaussianPICPoissonSolver)
+        ctx = O._TomlContext(numeric_type=T)
+        untyped = F(; kbb1=1.0e-4, slicing=sl)
+        tbl = O._toml_encode_object(untyped, ctx)
+        @test tbl["numeric_type"] == "derived"
+        back = O._toml_decode_object(F, tbl, ctx)
+        @test solver_configuration(back) == solver_configuration(untyped)
+        @test solver_configuration(back).numeric_type == (type=Float64, source=:derived)
+        typed = F{T}(; kbb1=1.0e-4, slicing=sl)
+        ttbl = O._toml_encode_object(typed, ctx)
+        @test !haskey(ttbl, "numeric_type")
+        @test solver_configuration(O._toml_decode_object(F, ttbl, ctx)).numeric_type == (type=T, source=:chosen)
+        other = T === Float32 ? Float64 : Float32
+        err = try; O._toml_encode_object(F{other}(; slicing=sl), ctx); nothing; catch e; e; end
+        @test err !== nothing && occursin("build the solver untyped, $(nameof(F))(; ...)", sprint(showerror, err))
+    end
+    bad = O._toml_encode_object(PICPoissonSolver(), O._TomlContext(numeric_type=Float64))
+    bad["numeric_type"] = "Float32"
+    err = try; O._toml_decode_object(PICPoissonSolver, bad, O._TomlContext(numeric_type=Float64)); nothing; catch e; e; end
+    @test err !== nothing && occursin("the only value is \"derived\"", sprint(showerror, err))
 end

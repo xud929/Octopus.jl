@@ -220,28 +220,28 @@ no `InvalidIRError` anywhere (the two strong beams needed the
 literals of their kick and virtual drifts written in the kick's working type,
 `oftype(S, 0.5)` and `T(0.5)` -- the same Float64 operations wherever anything
 is Float64, Float32 only when everything is -- to compile in `Float32`; the
-strong-strong solvers pass their working type to the drift explicitly, so a
-Float32 beam under the Float64 soft-Gaussian solver tracks bit-identically on
-both backends as before). The grid solvers (PIC, Gaussian-PIC, spectral) collide
-in the beams' type on every route of both backends, the kick scales the solver
-states (`kbb1`, `kbb2`) converted to it (`_collide_kick_scales`, the owner's
-answer 3 of 2026-12-07): an explicit Float64 kick scale on Float32 beams kicks
-as the `Float32` solver's run bit for bit, and the one-rank slice-aligned PIC
-and Gaussian-PIC collides are the CPU collide's coordinates bit for bit on
-Float32 beams as on Float64; until then an explicit Float64 scale promoted the
-CPU collide to Float64 while CUDA converted it. The `luminosity_scale` keeps its
-own type (plan step 6, review lead R2-1): the CPU undivided overlap runs in the
-promote of the beams' type with it (`_pic_luminosity_type`), so Float32 beams
-under a stated Float64 scale keep a Float64 luminosity (within 6.4e-9 of the
-same coordinates widened, where a Float32 overlap lands up to 5.1e-6 away and
-overflows beyond `floatmax(Float32)`), while the default configuration, which
-states no scale and derives it from the beams in their type, overlaps Float32
-beams in Float32 on every route (5.0e-7 to 2.9e-6 relative from the same
-coordinates widened; plan step 6, review lead R2b-2); the slice-aligned and CUDA overlaps run
-in the beams' type, so that spelling's one-rank luminosity is declared at 1e-6
-(measured at most 2.3e-7). The soft-Gaussian solver
-keeps its own rule (the promote of the beams' type with its `min_sigma`, on both
-backends). Before the rule (the same probe on fix D's tree): every kind ran on the CPU with the
+strong-strong solvers pass their working type to the drift explicitly). A
+strong-strong collision runs in ONE numeric type, the beams' (the owner's rule
+of 2026-12-07, plan step 7): a solver's type is defined when it is constructed,
+so an explicitly typed solver (`PICPoissonSolver{Float32}(; ...)` and its
+siblings) colliding beams of another type is refused by name before anything
+moves (`_resolve_solver_type`, on the task's preflight, `configuration_report`
+and every public `collide!` method), as an element whose type differs from its
+beam's is; the untyped form (`PICPoissonSolver(; ...)`) takes the beams' type at
+compile, every value given converted to it (a value that would become `Inf` or
+zero there is refused by name), and the receipts and reports say which type ran
+and whether it was chosen or derived (`numeric_type`). Kicks, moments and the
+luminosity are all in that type on every solver, route and backend, so Float32
+beams give a Float32 luminosity (5.0e-7 to 5.1e-6 relative from the same
+coordinates widened to Float64, plan step 6) and a scale times overlap beyond
+`floatmax(Float32)` is `Inf`, warned once per task and collision by name and
+recorded; the one-rank slice-aligned PIC and Gaussian-PIC collides are the CPU
+collide bit for bit on Float32 beams, luminosity included. Until the rule an
+explicit Float64 solver collided Float32 beams (its kick scales converted, plan
+step 6's unit JF), PIC and Gaussian-PIC returned a Float64 luminosity, a stated
+Float64 `luminosity_scale` kept the CPU overlap of Float32 beams in Float64
+(review lead R2-1), and the soft-Gaussian solver promoted Float32 beams to its
+Float64 moments. Before the element rule (the same probe on fix D's tree): every kind ran on the CPU with the
 coordinates narrowed on store, and on CUDA 19 ran narrowed and 12 failed at
 device compile with an `InvalidIRError`, because a kernel branch on a runtime
 flag returned a tuple of the beam's type on one side and of the element's on

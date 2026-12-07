@@ -4,11 +4,19 @@ end
 
 function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend},
                   ctx::Nothing)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
     return _pic_collide!(solver, beam1, beam2, ctx)
 end
 
 function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend},
                   ctx::TrackingContext)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
     return _pic_collide!(solver, beam1, beam2, ctx)
 end
 
@@ -192,17 +200,14 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
     # rule that got hand-copied three times and omitted the fourth.
     compute_luminosity = _pic_compute_luminosity(solver, ctx)
     T = promote_type(eltype(beam1.rep.x), eltype(beam2.rep.x), typeof(kbb1), typeof(kbb2))
-    # The luminosity ESTIMATE is returned as Float64 on every backend and
-    # every beam precision (2026-08-07 neighbour audit, N7). Nothing else is
-    # stable to key it on: klum and kbb follow the beam's params type, so a
-    # Float32 beam gave a Float32 klum, and which scalar happened to promote
-    # differed by backend -- the CPU returned Float64, CUDA Float32, and every
-    # no-compute arm a beam-typed NaN. Float64 is what the task layer writes
-    # into the artifact's luminosity channel (originally its .lum files); the
-    # per-pair computation itself deliberately stays at the pipeline's own
-    # precision (the recorded pipeline-precision asymmetry remains on the N7
-    # ledger row).
-    LT = Float64
+    # The luminosity ESTIMATE is returned in the collision's one numeric type,
+    # the beams' (the owner's rule of 2026-12-07; `_resolve_solver_type` put
+    # the solver and both its scales in it), on every backend and route, the
+    # no-compute arm's NaN included: Float32 beams give a Float32 luminosity.
+    # From the 2026-08-07 neighbour audit (N7) until that rule it was Float64
+    # on every route whatever the beams; the task records it widened to
+    # Float64 in the artifact's channel, exactly.
+    LT = T
     share_grid = _pic_source_slice_grid(solver)
     node_grid = _pic_node_grid_mode(solver)
     # Divided (multi-process step 4c). Every skip decision below reads a
@@ -1043,25 +1048,25 @@ _pic_kbb2(solver::PICPoissonSolver, beam1, beam2) =
     last(_mp_current_shard(beam1.rep))
 
 """
-    _pic_luminosity_type(solver::PICPoissonSolver, T) -> Type
+    _pic_luminosity_type(solver::PICPoissonSolver, T) -> T
 
 The type the CPU PIC and Gaussian-PIC luminosity overlap runs in (its deposits,
-its sum and its scale, `_pic_luminosity!`): the promote of the collide's
-working type `T` (the beams', `_collide_working_type`) with the luminosity
-scale's type -- the solver's `luminosity_scale` when stated, else the scale
-derived from the beams, which is of their type. The kick scales follow the
-beams' type (`_collide_kick_scales`, the owner's answer 3); the luminosity
-scale does not, so Float32 beams under a stated Float64 `luminosity_scale` (the
-default solver's type) keep the Float64 overlap they had before answer 3:
-measured (plan step 6, review lead R2-1; 4000 to 100,000 Float32 particles,
-grids 32 to 256) within 6.4e-9 of the same coordinates widened to Float64,
-where the overlap in Float32 lands 5.0e-7 to 5.1e-6 away, growing with the
-grid, and overflows to `Inf` beyond `floatmax(Float32)`. The workspaces size
-their luminosity buffers in this type (`_pic_cpu_workspace`'s
-`luminosity_type`).
+its sum and its scale, `_pic_luminosity!`): the collide's working type `T`, the
+beams' (`_collide_working_type`), which is the solver's own since the owner's
+rule of 2026-12-07 (`_resolve_solver_type`: a typed solver of another type is
+refused, an untyped one rebuilt in the beams' type, its `luminosity_scale`
+converted), so kicks, moments and the luminosity run in one type. The
+workspaces size their luminosity buffers in this type (`_pic_cpu_workspace`'s
+`luminosity_type`). Until that rule (plan step 6, review lead R2-1) it was the
+promote of `T` with a stated `luminosity_scale`'s type: Float32 beams under the
+default Float64 solver's stated scale kept a Float64 overlap (within 6.4e-9 of
+the same coordinates widened to Float64, where the Float32 overlap lands 5.0e-7
+to 5.1e-6 away at 4000 to 100,000 particles and grids 32 to 256, growing with
+the grid); on Float32 beams the luminosity is now that Float32 overlap, and a
+scale times overlap beyond `floatmax(Float32)` is `Inf`, warned once by the
+task (`_warn_nonfinite_luminosity`).
 """
-_pic_luminosity_type(solver::PICPoissonSolver, ::Type{T}) where {T} =
-    solver.luminosity_scale === nothing ? T : promote_type(T, typeof(solver.luminosity_scale))
+_pic_luminosity_type(::PICPoissonSolver, ::Type{T}) where {T} = T
 
 function _pic_luminosity_scale(solver::PICPoissonSolver, beam1, beam2)
     solver.luminosity_scale !== nothing && return solver.luminosity_scale

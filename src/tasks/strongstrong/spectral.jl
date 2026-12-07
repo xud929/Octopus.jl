@@ -80,6 +80,9 @@ struct SpectralPoissonSolver{T<:Real} <: AbstractPoissonSolver
     slicing2::LongitudinalSlicing
     requested_slicing1::Union{Nothing,LongitudinalSlicing}
     requested_slicing2::Union{Nothing,LongitudinalSlicing}
+    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # beams' type at compile), `_resolve_solver_type`. Not an option.
+    type_source::Symbol
 end
 
 """
@@ -201,10 +204,11 @@ function SpectralPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         _optional_solver_value(T, luminosity_scale), (gx, gy), T(domain_factor),
         min_halfwidth, method,
         Bool(longitudinal_kick), batch_mode, field_precision, luminosity_schedule,
-        slicing, s1, s2, slicing1, slicing2)
+        slicing, s1, s2, slicing1, slicing2, :chosen)
 end
 
-SpectralPoissonSolver(; kwargs...) = SpectralPoissonSolver{Float64}(; kwargs...)
+SpectralPoissonSolver(; kwargs...) = _with_type_source(SpectralPoissonSolver{Float64}(; kwargs...), :derived)
+_solver_numeric_type(::SpectralPoissonSolver{T}) where {T} = T
 
 const _SPECTRAL_SOLVER_OPTION_SCHEMA = (
     kbb1 = SolverOptionMeta(Union{Nothing,Real}, nothing,
@@ -303,6 +307,7 @@ function configuration_report(solver::SpectralPoissonSolver;
                 meta.consumer))
         end
     end
+    push!(entries, _solver_numeric_type_entry(solver))
     return Tuple(entries)
 end
 
@@ -1546,10 +1551,20 @@ end
 function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend})
     return collide!(solver, beam1, beam2, CPUThreadsBackend, nothing)
 end
-collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend}, ctx::Nothing) =
-    _spectral_collide!(solver, beam1, beam2, ctx)
-collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend}, ctx::TrackingContext) =
-    _spectral_collide!(solver, beam1, beam2, ctx)
+function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend}, ctx::Nothing)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
+    return _spectral_collide!(solver, beam1, beam2, ctx)
+end
+function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend}, ctx::TrackingContext)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
+    return _spectral_collide!(solver, beam1, beam2, ctx)
+end
 
 # The transverse-only collision reads original positions and only accumulates
 # px/py, so slice-pair order is irrelevant (addition is commutative). We therefore

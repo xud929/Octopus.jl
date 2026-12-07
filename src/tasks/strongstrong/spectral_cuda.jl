@@ -681,12 +681,27 @@ if _HAS_CUDA
         end
 
         # --- collide! entry points --------------------------------------------
-        collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}) =
-            _cuda_spectral_collide!(solver, beam1, beam2, nothing)
-        collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::Nothing) =
-            _cuda_spectral_collide!(solver, beam1, beam2, ctx)
-        collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::TrackingContext) =
-            _cuda_spectral_collide!(solver, beam1, beam2, ctx)
+        function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
+            return _cuda_spectral_collide!(solver, beam1, beam2, nothing)
+        end
+        function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::Nothing)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
+            return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
+        end
+        function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::TrackingContext)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
+            return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
+        end
 
         function _cuda_spectral_collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ctx=nothing)
             # The route from the one route source (`_cuda_route`, gaussian_pic.jl):

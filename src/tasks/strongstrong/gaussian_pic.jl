@@ -89,6 +89,10 @@ struct GaussianPICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     margin_sigma::T
     neutralize::Bool
     coupling_tol::T
+    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # beams' type at compile), `_resolve_solver_type`; the embedded `pic`
+    # carries the same. Not an option.
+    type_source::Symbol
 end
 
 function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
@@ -116,10 +120,16 @@ function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
     # silently running the uncoupled subtraction. (An earlier version of this
     # comment said "CPU path only", which the CUDA route contradicted --
     # audit part 7, G3.)
-    return GaussianPICPoissonSolver{T}(pic, ms, neutralize, ct)
+    return GaussianPICPoissonSolver{T}(pic, ms, neutralize, ct, :chosen)
 end
 
-GaussianPICPoissonSolver(; kwargs...) = GaussianPICPoissonSolver{Float64}(; kwargs...)
+GaussianPICPoissonSolver(; kwargs...) = _with_type_source(GaussianPICPoissonSolver{Float64}(; kwargs...), :derived)
+_solver_numeric_type(::GaussianPICPoissonSolver{T}) where {T} = T
+
+# The hybrid's source is its own and its embedded PIC solver's alike.
+_with_type_source(solver::GaussianPICPoissonSolver{T}, source::Symbol) where {T} =
+    GaussianPICPoissonSolver{T}(_with_type_source(solver.pic, source), solver.margin_sigma,
+                                solver.neutralize, solver.coupling_tol, source)
 
 # The grid solvers' one precision rule (`_collide_kick_scales`, slicing.jl): the
 # hybrid's scales are its PIC solver's.
@@ -1076,8 +1086,8 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
     # rule that got hand-copied three times and omitted the fourth.
     compute_luminosity = _pic_compute_luminosity(pic, ctx)
     T = promote_type(eltype(beam1.rep.x), eltype(beam2.rep.x), typeof(kbb1), typeof(kbb2))
-    # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-    LT = Float64
+    # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+    LT = T
 
     # Same schedule, fold and receipts as `_pic_collide!`; see the reasoning
     # there. gpic is the simpler case: it REJECTS `interaction_grid` as inert
@@ -1259,11 +1269,19 @@ end
 # unexercised until a caller used the documented five-argument form directly.
 function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                   backend::Type{CPUThreadsBackend}, ctx::Nothing)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, backend, ctx)
     return _gpic_collide_fresh!(solver, beam1, beam2, ctx)
 end
 
 function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                   backend::Type{CPUThreadsBackend}, ctx::TrackingContext)
+    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    _solver_in_beams_type(solver, beam1, beam2) ||
+        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, backend, ctx)
     return _gpic_collide_fresh!(solver, beam1, beam2, ctx)
 end
 

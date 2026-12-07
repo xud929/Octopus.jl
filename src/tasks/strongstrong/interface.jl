@@ -566,10 +566,17 @@ SolverOptionMeta(option_type, default, meaning;
 solver_option_schema(::Type{<:AbstractPoissonSolver}) = NamedTuple()
 solver_option_schema(solver::AbstractPoissonSolver) = solver_option_schema(typeof(solver))
 
-"""Return current public option fields, plus solver-specific resolved values."""
+"""Return current public option fields, plus solver-specific resolved values,
+plus the solver's `numeric_type`, `(type = T, source = :chosen | :derived)`, for
+a solver that has one (`_solver_numeric_type`): the type it runs in and whether
+the typed constructor chose it or the untyped one took it from the beams
+(`_resolve_solver_type`)."""
 function _solver_configured_values(solver::AbstractPoissonSolver)
     schema = solver_option_schema(solver)
-    return (; (name => getproperty(solver, name) for name in keys(schema))...)
+    values = (; (name => getproperty(solver, name) for name in keys(schema))...)
+    T = _solver_numeric_type(solver)
+    T === nothing && return values
+    return merge(values, (numeric_type=(type=T, source=_solver_type_source(solver)),))
 end
 """
     solver_configuration(solver::AbstractPoissonSolver)
@@ -580,6 +587,210 @@ Current values of the solver's public option fields (the keys of its
 solver's values against the schema defaults.
 """
 solver_configuration(solver::AbstractPoissonSolver) = _solver_configured_values(solver)
+
+# ---------------------------------------------------------------------------
+# One numeric type through a strong-strong collision (the owner's rule of
+# 2026-12-07, docs/HANDOFF.md section 8, answer 1.1; plan step 7, unit SS).
+# ---------------------------------------------------------------------------
+"""
+    _solver_numeric_type(solver) -> Type or nothing
+    _solver_type_source(solver) -> :chosen or :derived
+
+The numeric type a solver runs in, the first parameter of each in-repo solver
+type (`PICPoissonSolver{T}`, `GaussianPoissonSolver{T,D,Coupled,Longitudinal}`,
+`SpectralPoissonSolver{T}`, `GaussianPICPoissonSolver{T}`), and where it came
+from: `:chosen` by the typed constructor (`PICPoissonSolver{Float32}(; ...)`),
+`:derived` by the untyped one (`PICPoissonSolver(; ...)`, which builds at
+`Float64` and takes the beams' type at compile, `_resolve_solver_type`). A
+solver type with no `type_source` field (a user-defined solver) has no numeric
+type here (`nothing`) and the rule does not judge it.
+"""
+_solver_numeric_type(::AbstractPoissonSolver) = nothing
+_solver_type_source(solver::AbstractPoissonSolver) =
+    hasfield(typeof(solver), :type_source) ? getfield(solver, :type_source) : :chosen
+
+"""
+    _with_type_source(solver, source::Symbol) -> solver
+
+The same solver with its `type_source` set (`:chosen` or `:derived`): the
+untyped constructors' last step and `_solver_at_type`'s. The hybrid's method
+(gaussian_pic.jl) sets its embedded PIC solver's too.
+"""
+function _with_type_source(solver::S, source::Symbol) where {S<:AbstractPoissonSolver}
+    source in (:chosen, :derived) || throw(ArgumentError(
+        "internal error: a solver's type_source is :chosen or :derived; got $(repr(source))"))
+    return S((f === :type_source ? source : getfield(solver, f) for f in fieldnames(S))...)
+end
+
+"""
+    _resolve_solver_type(solver, beam1, beam2, site) -> solver in the beams' type
+
+The owner's rule of 2026-12-07 (docs/HANDOFF.md section 8, answer 1.1): a
+strong-strong collision runs in ONE numeric type, the beams'
+(`_collide_working_type`), and its kicks, moments and luminosity are all in
+it, so Float32 beams give a Float32 luminosity.
+
+- A solver whose numeric type is the beams' is returned as it is.
+- An UNTYPED solver (`:derived`, `PICPoissonSolver(; ...)` and siblings) is
+  rebuilt in the beams' type by `_solver_at_type`, every value it was given
+  converted to that type.
+- An explicitly TYPED solver (`:chosen`) of another type is refused by name,
+  as an element whose type differs from its beam's is refused
+  (`_check_beam_eltype`): the message names `site`, the solver, its type, the
+  beams' type and the two working remedies.
+
+Every route that pairs a solver with beams goes through here: the task's
+preflight (`_refuse_strong_strong_solver_types` before anything moves, then
+`_preflight_solver_configurations!`, which hands the turn loop the resolved
+solvers), `configuration_report(task, beam1, beam2)`, and every public
+`collide!` method (the suite's coverage tripwire walks `methods(collide!)`).
+A solver with no numeric type (`_solver_numeric_type` is `nothing`) passes.
+"""
+function _resolve_solver_type(solver::AbstractPoissonSolver, beam1, beam2, site::AbstractString)
+    S = _solver_numeric_type(solver)
+    S === nothing && return solver
+    B = _collide_working_type(beam1, beam2)
+    S === B && return solver
+    _solver_type_source(solver) === :derived && return _solver_at_type(solver, B, site)
+    name = nameof(typeof(solver))
+    throw(ArgumentError(
+        "$(site): the $(name) was constructed with the numeric type $(S) ($(name){$(S)}(; ...)) and " *
+        "the beams are $(B): a strong-strong collision runs in one numeric type, its kicks, moments " *
+        "and luminosity alike, so a solver whose type differs from the beams' is refused, as an " *
+        "element whose type differs from its beam's is. Construct the solver untyped, $(name)(; ...), " *
+        "which takes the beams' type at compile, or as $(name){$(B)}(; ...); or build the beams in $(S)."))
+end
+
+"""
+    _solver_at_type(solver, T, site) -> the untyped solver rebuilt in T
+
+The untyped solver's options (`solver_option_schema`, the values
+`solver_configuration` holds, as the TOML snapshot rebuilds a solver) passed to
+the typed keyword constructor `Solver{T}(; ...)`, the result marked `:derived`.
+A given value the conversion would change in kind -- finite and nonzero in the
+solver, `Inf` or zero in `T` (a `kbb1 = 1e40` on Float32 beams) -- is refused
+by name with the option, the value and the remedy, rather than converted
+silently. The values were converted to `Float64` at construction; for a
+`Float64` or `Float32` given value `T(Float64(v)) == T(v)`, so the conversion
+is the given value's.
+"""
+function _solver_at_type(solver::AbstractPoissonSolver, ::Type{T}, site::AbstractString) where {T}
+    schema = solver_option_schema(solver)
+    names = keys(schema)
+    conf = solver_configuration(solver)
+    sname = nameof(typeof(solver))
+    for name in names
+        _check_solver_value_in_type(sname, name, getproperty(conf, name), T, site)
+    end
+    kwargs = NamedTuple{names}(map(n -> getproperty(conf, n), names))
+    W = Base.typename(typeof(solver)).wrapper
+    return _with_type_source(W{T}(; kwargs...), :derived)
+end
+
+_check_solver_value_in_type(sname, name, value, ::Type{T}, site) where {T} = nothing
+function _check_solver_value_in_type(sname, name, value::Tuple, ::Type{T}, site) where {T}
+    foreach(v -> _check_solver_value_in_type(sname, name, v, T, site), value)
+    return nothing
+end
+function _check_solver_value_in_type(sname, name, value::AbstractFloat, ::Type{T}, site) where {T<:AbstractFloat}
+    converted = T(value)
+    lost = (isfinite(value) && !isfinite(converted)) ? "beyond its range (floatmax($(T)) = $(floatmax(T)))" :
+           (!iszero(value) && iszero(converted)) ? "below its range (it rounds to zero)" : nothing
+    lost === nothing && return nothing
+    throw(ArgumentError(
+        "$(site): the untyped $(sname) takes the beams' type $(T) at compile, and its option " *
+        "$(name) = $(value) is $(lost) in $(T), so the collision would run with $(name) = $(converted). " *
+        "Build the beams in Float64, or give $(name) a value representable in $(T)."))
+end
+
+"""
+    _refuse_strong_strong_solver_types(task, beam1, beam2) -> nothing
+
+The rule's refusal for a task, before anything moves: run by
+`_execute_strong_strong!` beside the pair refusals, before the per-task guard,
+the storage admission, the policy's activation and every collective (the beams'
+types are the same on every rank, so every rank refuses alike). Walks the
+collision markers of both lines as the compile pairs them
+(`_strong_strong_collisions`) and judges each pair's solver
+(`_collision_solver`) as `_resolve_solver_type` will.
+"""
+function _refuse_strong_strong_solver_types(task, beam1, beam2)
+    c1 = _strong_strong_collisions(task.line1)
+    c2 = _strong_strong_collisions(task.line2)
+    for (a, b) in zip(c1, c2)
+        solver = _collision_solver(task, a, b)
+        _resolve_solver_type(solver, beam1, beam2, "StrongStrongTask collision $(a.label)")
+    end
+    return nothing
+end
+
+"""
+    _strong_strong_collisions(line) -> Vector{StrongStrongCollision}
+
+The collision markers of one line in line order, found by the walk the compile
+cuts the line by (`_append_strong_strong_line!`'s methods: a tuple or vector
+recursed, a marker bare or in a `LineEntry`), without compiling anything.
+"""
+function _strong_strong_collisions(line)
+    out = Any[]
+    _collect_strong_strong_collisions!(out, line)
+    return out
+end
+_collect_strong_strong_collisions!(out, line::Union{Tuple,AbstractVector}) =
+    foreach(item -> _collect_strong_strong_collisions!(out, item), line)
+_collect_strong_strong_collisions!(out, entry::LineEntry) =
+    _collect_strong_strong_collisions!(out, getfield(entry, :spec))
+_collect_strong_strong_collisions!(out, item) =
+    item isa StrongStrongCollision ? (push!(out, item); nothing) : nothing
+
+"""
+    _solver_in_beams_type(solver, beam1, beam2) -> Bool
+
+Whether the solver already runs in the beams' numeric type (or has none): the
+type-stable fast test every public `collide!` method makes first; on `false`
+the method re-dispatches on `_resolve_solver_type`'s answer, which is the
+untyped solver rebuilt in the beams' type or a refusal by name.
+"""
+@inline function _solver_in_beams_type(solver, beam1, beam2)
+    S = _solver_numeric_type(solver)
+    return S === nothing || S === _collide_working_type(beam1, beam2)
+end
+
+"""
+    _require_solver_in_beams_type(solver, beam1, beam2) -> nothing
+
+The task's per-collision check that the solver it was handed is in the beams'
+numeric type, which the preflight's `_resolve_solver_type` guarantees: an
+internal error otherwise (a caller that bypassed the resolution).
+"""
+function _require_solver_in_beams_type(solver, beam1, beam2)
+    S = _solver_numeric_type(solver)
+    (S === nothing || S === _collide_working_type(beam1, beam2)) && return nothing
+    error("internal error: a $(nameof(typeof(solver))) in $(S) reached a collision of ",
+          "$(_collide_working_type(beam1, beam2)) beams; the task resolves every solver into the beams' ",
+          "type before the first turn (`_resolve_solver_type`)")
+end
+
+"""
+    _solver_numeric_type_entry(solver) -> ConfigurationEntry or nothing
+
+The `:numeric_type` entry every in-repo solver's `configuration_report` ends
+with: a typed solver's chosen type (`:resolved`), or, for an untyped one,
+`requested = :derived` and `:unresolved` until beams are known (the task's
+report, `_solver_report_with_derived_kicks`, resolves it to the beams' type,
+`:inherited`). Consumer `:strong_strong_collision`, whose receipt and the
+`:solver_runtime` receipt's `configuration.numeric_type` carry the type that ran.
+"""
+function _solver_numeric_type_entry(solver::AbstractPoissonSolver)
+    T = _solver_numeric_type(solver)
+    T === nothing && return nothing
+    _solver_type_source(solver) === :chosen &&
+        return ConfigurationEntry(:numeric_type, T, T, :resolved,
+            "chosen by the typed constructor; beams of another type are refused", :strong_strong_collision)
+    return ConfigurationEntry(:numeric_type, :derived, nothing, :unresolved,
+        "the untyped constructor: the solver takes the beams' type at compile (built at $(T) until then)",
+        :strong_strong_collision)
+end
 
 """Print structured solver configuration help."""
 function solver_help(; io::IO=stdout)
@@ -595,6 +806,9 @@ function solver_help(solver_type::Type{<:AbstractPoissonSolver}; io::IO=stdout)
     println(io, "Solver: ", solver_type)
     schema = solver_option_schema(solver_type)
     isempty(keys(schema)) && return println(io, "No structured solver-option metadata is registered.")
+    println(io, "Numeric type: chosen by the typed constructor, ", nameof(solver_type), "{T}(; ...), ",
+            "and refused against beams of another type; the untyped ", nameof(solver_type), "(; ...) ",
+            "takes the beams' type at compile. Kicks, moments and the luminosity run in it.")
     println(io, "Options:")
     for (name, meta) in pairs(schema)
         backends = join((string(B) for B in meta.supported_backends), ", ")
@@ -811,10 +1025,10 @@ struct _PICCPUWorkspace{T,L}
     # branch. Always zero under `grid_extent = :extrema`; non-zero means a robust
     # estimator under-covered and the field lost charge. Never silent.
     dropped::Base.RefValue{Int}
-    # The luminosity overlap's deposits, in the LUMINOSITY's type `L`, the
-    # promote of the collide's working type with the luminosity scale's
-    # (`_pic_luminosity_type`): the kick scales follow the beams' type, the
-    # luminosity scale does not (plan step 6, review lead R2-1).
+    # The luminosity overlap's deposits, in the LUMINOSITY's type `L`
+    # (`_pic_luminosity_type`): the collide's one numeric type, the beams', since
+    # the owner's rule of 2026-12-07 (until then the promote with a stated
+    # luminosity scale's type, plan step 6, review lead R2-1).
     luminosity_q1::Matrix{L}
     luminosity_q2::Matrix{L}
     # Virtual source positions at the luminosity overlap plane, one reusable
@@ -1122,22 +1336,22 @@ in the same length units as the particle coordinates. Its default `0` applies no
 artificial floor and leaves every nonzero RMS data-derived. Supply a positive
 value only when a physical minimum source size is part of the model.
 
-The solver's scalar type `T` is also the working precision: slice moments and
+The solver's scalar type `T` is the working precision: slice moments, kicks and
 the luminosity accumulate at `promote_type(eltype(rep.x), T)` on BOTH backends
 (via `min_sigma`'s type on the CPU, and the moment-partials/luminosity buffer
-types on CUDA — unified 2026-08-07, U3-4/U3-7; the CUDA twin previously
-followed the beam, so a Float32 beam under this solver's default `Float64` got
-Float32 moments there and Float64 on the CPU). A beam colliding under the
-default solver therefore always gets Float64 moments; construct
-`GaussianPoissonSolver{Float32}` to make both backends follow a Float32 beam.
-`collide!` returns the luminosity in that same type on every route of both
-backends (the CUDA sequential route returned Float64 under
-`GaussianPoissonSolver{Float32}` until 2026-12-07, 2026-10-18 audit F-30); the
-grid solvers return theirs as Float64 (PIC, Gaussian-PIC) or, spectral, in the
-promote of the beams' type with the luminosity scale's on the CPU 6D map and in
-the beams' type on its transverse map and on CUDA (the luminosity scale keeps
-its own type: plan step 6, review lead R2-1), and the task records every one
-as Float64.
+types on CUDA; unified 2026-08-07, U3-4/U3-7), and since the owner's rule of
+2026-12-07 (one numeric type through a collision) that promote is the beams'
+type itself: `GaussianPoissonSolver{Float32}(; ...)` chooses Float32 and a
+collision of beams of another type is refused by name (`_resolve_solver_type`),
+while the untyped `GaussianPoissonSolver(; ...)` takes the beams' type at
+compile, every value given converted to it. Float32 beams therefore get Float32
+moments and a Float32 luminosity from the default solver on both backends (until
+the rule the untyped solver was a Float64 one and promoted them to Float64).
+`collide!` returns the luminosity in that type on every route of both backends
+(the CUDA sequential route returned Float64 under
+`GaussianPoissonSolver{Float32}` until 2026-12-07, 2026-10-18 audit F-30), as
+every solver does; the task records it widened to Float64 in the artifact's
+channel, exactly.
 
 `slicing` applies the same longitudinal slicing to both beams. Use `slicing1`
 and `slicing2` to specify different slicing configurations for beam 1 and beam
@@ -1165,6 +1379,10 @@ struct GaussianPoissonSolver{T<:Real,D<:AbstractVirtualDrift,Coupled,Longitudina
     # so unscheduled turns still compute it -- they return NaN by the family
     # convention and leave no row in the artifact's channel.
     luminosity_schedule::Union{Nothing,AbstractSchedule}
+    # Where `T` came from (the owner's rule of 2026-12-07, `_resolve_solver_type`):
+    # `:chosen` by the typed constructor, `:derived` by the untyped one, which
+    # takes the beams' type at compile. Not an option; never in the schema.
+    type_source::Symbol
 end
 
 _optional_solver_value(::Type{T}, value) where {T<:Real} =
@@ -1217,10 +1435,12 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         include_sigma_xy,
         batch_mode,
         luminosity_schedule,
+        :chosen,
     )
 end
 
-GaussianPoissonSolver(; kwargs...) = GaussianPoissonSolver{Float64}(; kwargs...)
+GaussianPoissonSolver(; kwargs...) = _with_type_source(GaussianPoissonSolver{Float64}(; kwargs...), :derived)
+_solver_numeric_type(::GaussianPoissonSolver{T}) where {T} = T
 
 function solver_configuration(solver::GaussianPoissonSolver)
     configured = _solver_configured_values(solver)
@@ -1589,25 +1809,24 @@ convention (their slice weights and luminosity scales divide by the whole
 count, `LongitudinalSlices.total`); until then they renormalized to the live
 count.
 
-Precision: the collide works in the beams' type on every route of both
-backends, `kbb1` and `kbb2` converted to it (`_collide_kick_scales`; the
-owner's answer 3 of 2026-12-07), so the solver's own type `T` never chooses the
-working type. `luminosity_scale` is not converted: the CPU overlap of the
-undivided collide runs in the promote of the beams' type with the scale's
-(`_pic_luminosity_type`), so Float32 beams under a stated Float64 scale keep a
-Float64 luminosity (within 6.4e-9 of the same coordinates widened to Float64,
-where a Float32 overlap lands up to 5.1e-6 away at grid 256; plan step 6,
-review lead R2-1); the slice-aligned and CUDA overlaps run in the beams' type.
-The DEFAULT configuration states no `luminosity_scale`: the scale is then
-derived from the beams (`beam1.npart * beam2.npart / (n_macro1 * n_macro2)`,
-in the beams' type), so on Float32 beams the overlap runs in Float32 on every
-route, the CPU's undivided collide included, as it did before the owner's
-answer 3: measured on the CPU 5.0e-7 (grid 32, 4000 particles) to 2.9e-6
-(grid 128, 100,000 particles) relative from the same
-coordinates widened to Float64, where a stated scale of `1.0` measured 1.1e-10
-to 4.5e-10 (plan step 6, review lead R2b-2). State `luminosity_scale` in
-Float64 for a Float64 overlap on the CPU's undivided collide.
-The luminosity estimate is returned as `Float64`.
+Precision: one numeric type through a collision (the owner's rule of
+2026-12-07). The solver's type is defined when it is constructed:
+`PICPoissonSolver{Float32}(; ...)` chooses Float32, and a collision of beams of
+another type is refused by name (`_resolve_solver_type`), as an element whose
+type differs from its beam's is; the untyped `PICPoissonSolver(; ...)` takes the
+beams' type at compile, every value given converted to it (a value that would
+become `Inf` or zero there is refused by name). Kicks, moments and the luminosity
+are all in that one type on every route of both backends: Float32 beams give a
+Float32 luminosity. On Float32 beams the overlap is therefore a Float32 overlap:
+measured on the CPU 5.0e-7 (grid 32, 4000 particles) to 2.9e-6 (grid 128,
+100,000 particles) relative from the same coordinates widened to Float64 (plan
+step 6, review lead R2b-2; up to 5.1e-6 at grid 256), and a scale times overlap
+beyond `floatmax(Float32)` (3.4e38) is `Inf`, which `StrongStrongTask` warns
+once per task and collision, by name, and records (`_warn_nonfinite_luminosity`);
+build the beams in `Float64` for a luminosity beyond that range. Until the rule
+the PIC luminosity was returned as `Float64` on every route (2026-08-07 neighbour
+audit, N7) and a stated Float64 `luminosity_scale` kept the CPU overlap of
+Float32 beams in Float64 (plan step 6, review lead R2-1).
 
 On `Float64` beams the CPU and CUDA collides agree at the backend contract's
 1e-10 class (measured 8e-14 of a plane's largest value). On `Float32` beams
@@ -1684,6 +1903,9 @@ struct PICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     requested_slicing1::Union{Nothing,LongitudinalSlicing}
     requested_slicing2::Union{Nothing,LongitudinalSlicing}
     backend_configurations::Tuple
+    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # beams' type at compile), `_resolve_solver_type`. Not an option.
+    type_source::Symbol
 end
 
 function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
@@ -1821,10 +2043,12 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         slicing1,
         slicing2,
         configs,
+        :chosen,
     )
 end
 
-PICPoissonSolver(; kwargs...) = PICPoissonSolver{Float64}(; kwargs...)
+PICPoissonSolver(; kwargs...) = _with_type_source(PICPoissonSolver{Float64}(; kwargs...), :derived)
+_solver_numeric_type(::PICPoissonSolver{T}) where {T} = T
 
 # ONE source for the PIC deposition/interpolation methods: the constructor's
 # `deposit_method` and `luminosity_deposit_method` checks, `_validate_pic_solver`
@@ -2142,6 +2366,7 @@ function configuration_report(solver::PICPoissonSolver;
                 :cuda_pic_launch))
         end
     end
+    push!(entries, _solver_numeric_type_entry(solver))
     return Tuple(entries)
 end
 
@@ -2174,6 +2399,7 @@ function configuration_report(solver::GaussianPoissonSolver;
                                     "validated Gaussian solver configuration",
             meta.consumer))
     end
+    push!(entries, _solver_numeric_type_entry(solver))
     return Tuple(entries)
 end
 
@@ -2457,7 +2683,9 @@ function validate_configuration_metadata()
     end
     solver_fields = Set(fieldnames(PICPoissonSolver))
     schema_fields = Set(keys(solver_option_schema(PICPoissonSolver)))
-    internal_fields = Set((:requested_slicing1, :requested_slicing2))
+    # `type_source` is where the numeric type came from (`:chosen` or `:derived`,
+    # the owner's rule of 2026-12-07), not a keyword: reported as `numeric_type`.
+    internal_fields = Set((:requested_slicing1, :requested_slicing2, :type_source))
     schema_fields == setdiff(solver_fields, internal_fields) || push!(errors,
         "PICPoissonSolver fields and solver_option_schema keys disagree")
     for (name, meta) in pairs(solver_option_schema(PICPoissonSolver))
@@ -2498,7 +2726,7 @@ function validate_configuration_metadata()
     # composed view — the inner PIC solver's options plus its own three — so
     # the structural check is that its OWN fields are all schema-covered.
     gpic_schema = solver_option_schema(GaussianPICPoissonSolver)
-    issubset(setdiff(Set(fieldnames(GaussianPICPoissonSolver)), Set((:pic,))),
+    issubset(setdiff(Set(fieldnames(GaussianPICPoissonSolver)), Set((:pic, :type_source))),
              Set(keys(gpic_schema))) || push!(errors,
         "GaussianPICPoissonSolver own fields missing from solver_option_schema")
     default_gpic = solver_configuration(GaussianPICPoissonSolver())
@@ -3029,7 +3257,10 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
         _strong_strong_runtime_blocks(task, 2)
     end
     _validate_strong_strong_blocks(blocks1, blocks2)
-    solvers = unique(_collision_solver(task, block1.collision, block2.collision)
+    # Each in the beams' numeric type, refused as execute! refuses (`_resolve_solver_type`).
+    solvers = unique(_resolve_solver_type(_collision_solver(task, block1.collision, block2.collision),
+                                          beam1, beam2,
+                                          "configuration_report(task, ...) collision $(block1.collision.label)")
                      for (block1, block2) in zip(blocks1, blocks2)
                      if block1.collision !== nothing)
     return (
@@ -3508,6 +3739,10 @@ end
 function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
                                  turns::Integer=1, start_turn=nothing)
     _refuse_strong_strong_pair(beam1, beam2, sources)
+    # One numeric type through a collision (the owner's rule of 2026-12-07): a typed solver of another
+    # type than the beams' is refused here, before the guard, the admission, the policy's activation and
+    # every collective; the beams' types are every rank's, so every rank refuses alike.
+    _refuse_strong_strong_solver_types(task, beam1, beam2)
     # One observer object in both lines (ruling 33), refused here beside the slot and aliasing refusals: before the
     # per-task guard, the admission and the window's mutations (the luminosity-schedule epoch, the timing vectors,
     # the policy activation, the `:strong_strong_diagnostics` receipt, both compiles and their loss-record binding),
@@ -3921,7 +4156,7 @@ function _execute_strong_strong_task!(
     # receipt sat here, ahead of all three, before).
     prov = vcat(_turn_modulation_entries(_strong_strong_physics_line(blocks1), 1),
                 _turn_modulation_entries(_strong_strong_physics_line(blocks2), 2))
-    solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy)
+    solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
     _preflight_solver_kbb(task, solvers, beam1, beam2)
     # Validate every output preparer BEFORE any of them commits, then commit.
     #
@@ -4118,7 +4353,7 @@ function _execute_strong_strong_task!(
     return beam1, beam2
 end
 
-function _preflight_solver_configurations!(task, blocks1, blocks2, policy)
+function _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
     inactive = Set{Symbol}()
     # Resolved per-block solvers, returned for the turn loop: solvers are
     # immutable and the blocks are fixed for the whole execute!, so the
@@ -4131,7 +4366,11 @@ function _preflight_solver_configurations!(task, blocks1, blocks2, policy)
     solvers = Vector{Any}(nothing, length(blocks1))
     for (k, (block1, block2)) in enumerate(zip(blocks1, blocks2))
         block1.collision === nothing && continue
-        solver = _collision_solver(task, block1.collision, block2.collision)
+        # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of
+        # 2026-12-07): an untyped solver rebuilt in it, once per execute!, and
+        # the turn loop collides with the resolved solver.
+        solver = _resolve_solver_type(_collision_solver(task, block1.collision, block2.collision),
+                                      beam1, beam2, "StrongStrongTask collision $(block1.collision.label)")
         solvers[k] = solver
         _reject_undivided_solver(solver)
         if policy isa ResolvedCUDAExecutionPolicy
@@ -4273,10 +4512,16 @@ zero `E0`) leaves `resolved = nothing` with the refusal's message as the
 reason, so the report never throws. A solver without the fields passes through.
 """
 function _solver_report_with_derived_kicks(report::Tuple, solver, beam1, beam2)
-    (hasproperty(solver, :kbb1) && hasproperty(solver, :kbb2)) || return report
+    (hasproperty(solver, :kbb1) && hasproperty(solver, :kbb2)) ||
+        any(e -> e.name === :numeric_type, report) || return report
     out = ConfigurationEntry[]
     for e in report
-        if (e.name === :kbb1 || e.name === :kbb2) && e.requested === nothing
+        if e.name === :numeric_type && e.requested === :derived
+            # The untyped solver's type, taken from the beams (the owner's rule of 2026-12-07).
+            push!(out, ConfigurationEntry(:numeric_type, :derived, _collide_working_type(beam1, beam2),
+                :inherited, "the untyped solver takes the beams' type at compile; kicks, moments and " *
+                "the luminosity run in it", e.consumer))
+        elseif (e.name === :kbb1 || e.name === :kbb2) && e.requested === nothing
             derive = e.name === :kbb1 ? _strong_strong_kbb1 : _strong_strong_kbb2
             formula = e.name === :kbb1 ? "charge1 * charge2 * r0_1 * npart_2 * mc2_1 / E0_1" :
                                          "charge1 * charge2 * r0_2 * npart_1 * mc2_2 / E0_2"
@@ -4401,7 +4646,14 @@ function _execute_strong_strong_turns!(
                 # collision's schedule is consulted (the design's point; the
                 # text row's whole-row drop rule below applies only to the
                 # fixed-width mirror).
-                if art !== nothing && _strong_strong_luminosity_evaluated(solver, ctx)
+                evaluated = _strong_strong_luminosity_evaluated(solver, ctx)
+                # A non-finite luminosity on a turn it was evaluated (the Float32
+                # overflow: scale times overlap beyond floatmax(Float32)) warns
+                # once per task and collision, by name, on rank 0; tracking goes
+                # on and the row is kept (the owner's rule of 2026-12-07).
+                evaluated && !isfinite(lum) &&
+                    _warn_nonfinite_luminosity(task, collision.label, solver, lum, ctx.turn)
+                if art !== nothing && evaluated
                     push_luminosity!(art, String(collision.label),
                                      ctx.turn, Float64(lum))
                 end
@@ -4418,6 +4670,44 @@ function _execute_strong_strong_turns!(
             push!(task.turn_times, (time_ns() - turn_t0) * 1.0e-9)
         end
     end
+    return nothing
+end
+
+"""
+    _warn_nonfinite_luminosity(task, label, solver, lum, turn) -> nothing
+
+The owner's rule of 2026-12-07 (iv): a luminosity evaluated on a turn and not
+finite warns ONCE per task and collision (`maxlog = 1` under the content-keyed
+id `octopus_nonfinite_luminosity_<label>_<task>`), at its first occurrence, by
+name, on rank 0 only under `MultiProcessExecutionPolicy` (the luminosity is
+every rank's after the reduction, so rank 0 speaks for the run). A host check
+after the reduction, in the turn loop (`_execute_strong_strong_task!`): tracking
+continues and the run artifact keeps the row. On `Float32` beams the message
+names the cause the rule expects, the scale times the overlap beyond
+`floatmax(Float32)` (3.4e38), and the remedy, `Float64` beams; on `Float64`
+beams it says the estimate failed numerically. An unscheduled turn's `NaN`
+(the family convention) is not evaluated and never reaches here.
+"""
+function _warn_nonfinite_luminosity(task, label::Symbol, solver, lum, turn)
+    _mp_is_root() || return nothing
+    # Once per task and collision whatever logger is installed (a logger's
+    # `maxlog` count is its own, so a fresh logger would repeat it): the task's
+    # runtime cache remembers the collision it warned for.
+    key = (:nonfinite_luminosity_warned, label)
+    haskey(task.runtime_cache, key) && return nothing
+    task.runtime_cache[key] = true
+    T = typeof(lum)
+    cause = T === Float32 ?
+        "the collision runs in the beams' type, Float32, whose range ends at floatmax(Float32) = " *
+        "$(floatmax(Float32)): the luminosity scale times the overlap passed it. Build the beams in " *
+        "Float64 for a luminosity beyond the Float32 range (a strong-strong collision runs in one " *
+        "numeric type, its kicks, moments and luminosity alike)" :
+        "the estimate failed numerically in $(T) (an overflow of the scale times the overlap, or a " *
+        "non-finite coordinate reaching the overlap)"
+    @warn "StrongStrongTask: collision $(label)'s luminosity is $(lum) at turn $(turn) " *
+          "($(nameof(typeof(solver))), $(T)): $(cause). Tracking continues and the run artifact keeps " *
+          "the row; this prints once per task and collision." collision = label turn = turn luminosity = lum maxlog = 1 _id = Symbol(
+          "octopus_nonfinite_luminosity_", label, "_", objectid(task))
     return nothing
 end
 
@@ -4464,9 +4754,15 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
         # The kick scales beside the solver and the turn (R5): the derived
         # values are on record where a zero or a suspiciously small one can be
         # read after the fact.
+        # The preflight resolved the solver into the beams' numeric type
+        # (`_resolve_solver_type`); a solver that reaches here in another type
+        # bypassed it, a defect of the caller, refused rather than run.
+        _require_solver_in_beams_type(solver, beam1, beam2)
         kbb1, kbb2 = _solver_kick_scales(solver, beam1, beam2)
         _record_execution!(:strong_strong_collision, backend_type(policy),
-                           (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2))
+                           (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
+                            numeric_type=_solver_numeric_type(solver),
+                            type_source=_solver_type_source(solver)))
         _record_solver_configuration!(solver, backend_type(policy))
         _with_solver_execution_configuration(solver, policy) do
             _strong_strong_collide_backend!(

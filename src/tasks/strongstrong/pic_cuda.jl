@@ -115,18 +115,30 @@ if _HAS_CUDA
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, nothing)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::Nothing)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::TrackingContext)
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             # Install the timing context, or every luminosity record this route
             # writes is stamped turn = -1 (2026-08-05_b audit, U1-4). The CUDA
@@ -190,8 +202,8 @@ if _HAS_CUDA
             kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
             klum = _pic_luminosity_scale(solver, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
-            # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-            LT = Float64
+            # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+            LT = _collide_working_type(beam1, beam2)
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             detailed_timing = _cuda_pic_detailed_timing_enabled()
             route = _cuda_pic_route(solver; detailed_timing=detailed_timing)
@@ -349,8 +361,8 @@ if _HAS_CUDA
             kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
             klum = _pic_luminosity_scale(solver, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
-            # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
-            LT = Float64
+            # In the collision's one numeric type, the beams' (see pic_cpu.jl).
+            LT = _collide_working_type(beam1, beam2)
             luminosity = compute_luminosity ? zero(LT) : LT(NaN)
             detailed_timing = _cuda_pic_detailed_timing_enabled()
             route = _cuda_pic_route(solver; detailed_timing=detailed_timing)
@@ -5367,6 +5379,10 @@ if _HAS_CUDA
 
         function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
+            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
+            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            _solver_in_beams_type(solver, beam1, beam2) ||
+                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
             if _cuda_route(solver).batch_mode === :wavefront
                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)
             end

@@ -22,20 +22,19 @@
 # Float32 after every pair, and the two agreed only at the Float32 class (at
 # most 3.1e-7 of a coordinate's largest magnitude, plan step 5b).
 #
-# The LUMINOSITY scale is not converted (plan step 6, review lead R2-1): the
-# undivided collide overlaps in the promote of the beams' type with the scale's
-# (`_pic_luminosity_type`), this protocol's deposits and overlap in the working
-# type (`_pic_sliced_overlap`), as before answer 3. So on Float32 beams under a
-# STATED Float64 `luminosity_scale` the one-rank luminosity is this protocol's
-# Float32 overlap, not the undivided collide's Float64 one: DECLARED at 1e-6
-# relative, measured (plan step 6; 256 + 192 and 4096 + 3072 particles, grid
-# 16, 3 slices, 2 turns, seeds 4242, 7, 11) at most 2.3e-7 for PIC and 1.1e-7
-# for Gaussian-PIC (4.1e-8 and 1.0e-7 on the suite's fixture), the coordinates
-# bit for bit; the Float32 and derived spellings are bit for bit throughout.
-# The suite holds both ("A one-rank slice-aligned task of Float32 beams is the
-# CPU policy's run bit for bit for PIC and Gaussian-PIC (its luminosity at the
-# Float32 class under a stated Float64 luminosity scale), and agrees at the
-# Float32 class for the spectral 6D map").
+# The LUMINOSITY too, since the owner's rule of 2026-12-07 (one numeric type
+# through a collision, `_resolve_solver_type`): the solver is in the beams'
+# type before either collide runs, its stated `luminosity_scale` converted with
+# its other values, so the undivided collide's overlap (`_pic_luminosity_type`,
+# now the working type) and this protocol's (`_pic_sliced_overlap`) are both in
+# the beams' type and the one-rank luminosity is bit for bit on every spelling
+# of the scales. Until the rule a stated Float64 `luminosity_scale` on Float32
+# beams kept the undivided overlap in Float64 (plan step 6, review lead R2-1)
+# and the one-rank luminosity was declared at 1e-6 (measured at most 2.3e-7 for
+# PIC, 1.1e-7 for Gaussian-PIC). The suite holds it ("A one-rank slice-aligned
+# task of Float32 beams is the CPU policy's run bit for bit for PIC and
+# Gaussian-PIC, luminosity included, whatever type the scales are stated in,
+# and agrees at the Float32 class for the spectral 6D map").
 
 """
     _PICSlicedLayout

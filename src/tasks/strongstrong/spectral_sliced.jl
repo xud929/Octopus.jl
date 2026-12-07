@@ -40,17 +40,18 @@
 # planes in the beams' type (Float64 planes would double a Float32 run's plane
 # bytes on the wire) and made every kick scale enter as a value of that type, so
 # the solver's own type no longer chooses the kicks (an explicit Float64 kick
-# scale kicks as the Float32 solver's run, bit for bit; the luminosity scale
-# keeps its own type, plan step 6, review lead R2-1). Measured on that tree (256 + 192 particles, grid
+# scale kicks as the Float32 solver's run, bit for bit; since the owner's rule
+# of the same day, one numeric type through a collision, the luminosity scale is
+# in it too, `_resolve_solver_type`). Measured on that tree (256 + 192 particles, grid
 # 16, 3 slices, 2 turns, threads 1): the 6D map at most 2.1e-7 (`:grid`) and
 # 1.5e-7 (`:grid_free`) of a coordinate's largest magnitude with the scales
 # stated, 2.6e-7 with them derived, and at most 1.2e-7 relative in the
 # luminosity -- the Float32 class -- while the transverse map (the home layout,
 # no planes in flight) stays bit for bit. The suite holds both ("A one-rank
 # slice-aligned task of Float32 beams is the CPU policy's run bit for bit for
-# PIC and Gaussian-PIC (its luminosity at the Float32 class under a stated
-# Float64 luminosity scale), and agrees at the Float32 class for the spectral
-# 6D map", tolerance 1e-6).
+# PIC and Gaussian-PIC, luminosity included, whatever type the scales are
+# stated in, and agrees at the Float32 class for the spectral 6D map",
+# tolerance 1e-6).
 
 const _SPECTRAL_TAG_CODES = 16
 const _SPEC_TAG_PARTIAL = 0     # 0..3 : (direction, plane) source deposits
