@@ -1283,7 +1283,11 @@ OCTOPUS_EMIT_SCHEME=quadratic OCTOPUS_EMIT_SEED=1 \
 
 Overrides: `OCTOPUS_EMIT_SCHEME`, `OCTOPUS_EMIT_NSLICES`, `OCTOPUS_EMIT_DEPOSIT`,
 `OCTOPUS_EMIT_GRIDMODE`, `OCTOPUS_EMIT_SEED`, `OCTOPUS_EMIT_TURNS`,
-`OCTOPUS_EMIT_NPART`, `OCTOPUS_EMIT_GRID`, `OCTOPUS_EMIT_TAG`.
+`OCTOPUS_EMIT_NPART`, `OCTOPUS_EMIT_GRID`, `OCTOPUS_EMIT_TAG`,
+`OCTOPUS_EMIT_GREEN_CACHE` (`true`/`false`), `OCTOPUS_EMIT_GREEN_GROWTH`
+(`green_cache_growth`; refused with the cache off, which does not read it),
+`OCTOPUS_EMIT_GRID_QUANTIZE` (`grid_quantize`). The script checks its header's
+list against the variables it reads ("header drift").
 
 Aggregate all completed arms (seed means, spreads, and separation from baseline):
 
@@ -1309,7 +1313,10 @@ different prefix.
 Outputs under `result/`: `emittance_growth_<tag>.tsv` (per-turn emittances),
 `emittance_growth_<tag>.meta.tsv` (one summary row per run), and
 `emittance_growth_summary.tsv` (per-arm aggregate). The default tag is
-`<scheme>_n<nslices>_<deposit>[_<gridmode>]_s<seed>`, the grid mode named
+`<scheme>_n<nslices>_<deposit>[_<gridmode>][_g<grid>][_p<npart>][_t<turns>][_nocache|_gc<growth>][_q<quantize>]_s<seed>`,
+each bracket named when it is not the default (until plan step 6 the grid,
+particle count and turns were not named, so a grid-128 run overwrote the
+grid-64 file of its seed); the grid mode is named
 when it is not `slice_pair`: until 2026-10-20 both non-default grid modes
 mapped to one literal `_srcgrid`, so arms F and G at one seed overwrote each
 other silently and the aggregator could not notice (comprehensive audit
@@ -1334,6 +1341,46 @@ of the three (A 3.46e-6, cached G 3.40e-6, uncached G 3.66e-6). One process of t
 ran in 256-272 s, of the uncached one in 647-697 s (a shared machine, load 6
 to 40: relative). The old arm ran from a copy of the script with that one
 keyword changed; plan step 5b's record holds the per-seed numbers.
+
+**The cache's convergence study (plan step 6, 2026-12-07).** The meta row
+records the cache's conditions read back off the solver (`green_cache`,
+`green_cache_growth`, `inactive` with the cache off, `grid_quantize`; block
+conditions for the aggregator) and its receipts: `green_cache_hits`,
+`_misses`, `_rebuilds`, `_entries` (`-1`: the task holds no cache, the
+cache-off receipt), `cell_x_sigma` and `cell_y_sigma` (the cell each cache
+entry solved on over the source beam's rms that turn, read off the entries
+after every turn) and `lattice_held_fraction`. The aggregate prints a second
+table, every cache-on arm against the cache-off arm of the same conditions.
+Run on tree `f726c0c` (CPU, 8 threads per process, 6 processes at a time on
+a shared 128-core host, load 5-26; 600 turns, 15 slices, CIC, `:linear`), 142
+runs, seeds 1-4 at every point except grid 128 x 480k (seeds 1-2), e.g.
+
+```bash
+OCTOPUS_EMIT_GRIDMODE=node OCTOPUS_EMIT_NPART=300000 OCTOPUS_EMIT_GREEN_CACHE=false \
+  OCTOPUS_EMIT_SEED=2 julia --threads=8 --project=. validation/slice_interpolation_emittance_growth.jl
+```
+
+The electron's vertical growth per turn, arm A (`:slice_pair`) / arm G
+(`:node`), cache off -> cached at growth 0.25: grid 64 x 30k 1.022e-4 ->
+8.58e-5 / 1.026e-4 -> 7.88e-5; x 100k 3.46e-5 -> 2.77e-5 / 3.39e-5 -> 2.58e-5;
+x 300k 1.428e-5 -> 1.156e-5 / 1.388e-5 -> 1.124e-5; x 1M 7.19e-6 -> 6.33e-6 /
+7.05e-6 -> 6.04e-6; grid 128 x 30k 1.494e-4 -> 1.277e-4 / 1.505e-4 ->
+1.216e-4; x 120k 4.17e-5 -> 3.58e-5 / 4.07e-5 -> 3.45e-5; x 480k (A only)
+1.415e-5 -> 1.236e-5. The cache lowers the growth by 12-24 % at every point
+(paired by seed, |t| >= 5.7); every arm fits `a + b/N` (chi2 <= 1.6 on 2
+dof at grid 64) with `a` 3.8-4.2e-6 for all four, an early relaxation (the
+first 50 turns grow at 2.0e-4 per turn in every arm at 1M), and the cache
+lowering the noise coefficient `b` (3.01 -> 2.39 for A, 2.96 -> 2.23 for G).
+The cache solves on cells 1.35x the request (grid 64 x 30k: 0.125 -> 0.169
+rms beam sizes in x); an uncached grid 49 on the same cells grows 8.90e-5
+(A) and 8.81e-5 (G), so the coarsening carries most of the effect, the held
+mesh adds -3.6 % (A, not resolved) and -10.4 % (G, t = -6.1, with coverage:
+the uncached node meshes drop 2,000-14,000 particles over four seeds, the
+cached ones at most 29). Growth 1.0 lowers it further (grid 64 x 30k:
+6.43e-5 A, 5.86e-5 G). Uncached, G and A agree at every point (|t| <= 1.4).
+A growth-0 run is byte-identical to the cache-off run (per-turn files
+compared, A and G, seed 1). The analysis is in
+`../docs/theory/slice_longitudinal_interpolation.md`, Section 11.1.
 
 ## PIC Grid Extent Stability
 

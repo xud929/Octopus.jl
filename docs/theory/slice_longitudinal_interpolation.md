@@ -971,6 +971,19 @@ so the discontinuity is heavily sampled and a null result is meaningful.
 resolved. The electron is the sensitive probe ($Q_s=-0.069$ against the proton's
 $-0.01$).
 
+**The Green cache of every row.** The six rows above (2026-07-25, 800 turns) ran
+with the script's then hard-coded `green_cache = :slice_pair` at the default
+growth 0.25 (today's `green_cache = true`; the reuse rule at a positive growth
+is unchanged): each slice-pair (or, for `:source_slice`, source-slice) mesh was
+grown 1.25x and held across turns. The two `:node` rows below were measured on
+2026-12-07 (plan step 6, tree `f726c0c`, **600 turns**, the script's other
+defaults), so their baseline is their own block's `:slice_pair` arm at 600 turns
+under the same cache setting, not the first row: cache on (growth 0.25), the
+baseline $8.580\times10^{-5}$ / $3.464\times10^{-6}$; cache off, the baseline
+$1.022\times10^{-4}$ / $3.751\times10^{-6}$. The 2026-07 node arm had no
+cross-turn cache (the route gained it in plan step 5), so it was the
+cache-off row.
+
 | scheme | slices | deposit | grid | electron $\varepsilon_y'$ | $t$ | proton $\varepsilon_y'$ | $t$ |
 |---|---|---|---|---|---|---|---|
 | `:linear` | 15 | CIC | slice_pair | $8.201\times10^{-5}$ | — | $3.273\times10^{-6}$ | — |
@@ -979,6 +992,8 @@ $-0.01$).
 | `:linear` | 15 | **TSC** | slice_pair | $7.160\times10^{-5}$ | **−6.93** | $3.028\times10^{-6}$ | −0.91 |
 | `:quadratic` | 15 | **TSC** | slice_pair | $7.057\times10^{-5}$ | **−5.22** | $2.746\times10^{-6}$ | −1.77 |
 | `:linear` | 15 | CIC | **source_slice** | $7.591\times10^{-5}$ | **−3.44** | $2.291\times10^{-6}$ | **−2.79** |
+| `:linear` | 15 | CIC | **node**, cache on (600 turns) | $7.884\times10^{-5}$ | **−2.20** | $3.396\times10^{-6}$ | −0.16 |
+| `:linear` | 15 | CIC | **node**, cache off (600 turns) | $1.026\times10^{-4}$ | +0.09 | $3.658\times10^{-6}$ | −0.23 |
 
 **Correction (2026-08-06, audit lead U24-1).** Two changes to this table, and one
 warning about regenerating it.
@@ -1040,6 +1055,84 @@ move it — smoother deposition and a continuous mesh — both act on the transv
 field. The three that refine the longitudinal reconstruction — more nodes, more
 slices, and both together — do nothing. Consistent with Section 11 of the
 2026-07-24 Poisson-solver review.
+
+### 11.1 The cross-turn Green cache is a coarser mesh (plan step 6, 2026-12-07)
+
+The cache (`green_cache = true`, `green_cache_growth = 0.25`, the default)
+builds each mesh $1+g$ times the request and holds it while it covers the
+request and the request is at least half of it, so a cached run solves on
+coarser cells that do not move from turn to turn. Measured with the same
+harness (tree `f726c0c`, CPU, 8 threads per process, 600 turns, 15 slices, CIC,
+`:linear`, seeds 1-4 at every point but grid 128 x 480k, seeds 1-2), the cell
+size each run solved on read off the cache's own entries (in rms beam sizes,
+$x$/$y$; the uncached request read from the growth-0 run, which is the uncached
+run bit for bit):
+
+| grid | $N$ | `:slice_pair` off | cached 0.25 | `:node` off | cached 0.25 | cells off → cached ($x$) |
+|---|---|---|---|---|---|---|
+| 64 | 30k | $1.022\times10^{-4}$ | $8.58\times10^{-5}$ (−16.0 %) | $1.026\times10^{-4}$ | $7.88\times10^{-5}$ (−23.1 %) | 0.125 → 0.169 |
+| 64 | 100k | $3.46\times10^{-5}$ | $2.77\times10^{-5}$ (−19.9 %) | $3.39\times10^{-5}$ | $2.58\times10^{-5}$ (−23.9 %) | 0.136 → 0.184 |
+| 64 | 300k | $1.428\times10^{-5}$ | $1.156\times10^{-5}$ (−19.0 %) | $1.388\times10^{-5}$ | $1.124\times10^{-5}$ (−19.1 %) | 0.147 → 0.196 |
+| 64 | 1M | $7.19\times10^{-6}$ | $6.33\times10^{-6}$ (−11.9 %) | $7.05\times10^{-6}$ | $6.04\times10^{-6}$ (−14.4 %) | → 0.219 |
+| 128 | 30k | $1.494\times10^{-4}$ | $1.277\times10^{-4}$ (−14.5 %) | $1.505\times10^{-4}$ | $1.216\times10^{-4}$ (−19.2 %) | 0.061 → 0.082 |
+| 128 | 120k | $4.17\times10^{-5}$ | $3.58\times10^{-5}$ (−14.3 %) | $4.07\times10^{-5}$ | $3.45\times10^{-5}$ (−15.3 %) | 0.067 → 0.091 |
+| 128 | 480k | $1.415\times10^{-5}$ | $1.236\times10^{-5}$ (−12.6 %) | — | — | → 0.101 |
+
+Electron $\varepsilon_y'$ per turn, seed means; the percentages are against the
+same arm uncached, every one resolved (paired by seed, $|t| \ge 5.7$). The seed spread is
+3-8 % of the mean at 30k and 1-5 % above.
+
+1. **Each arm converges in particle number as $a + b/N$** (weighted fit on the
+   seed means, $\chi^2$ 0.1-1.6 on 2 dof at grid 64; the fit made before the 1M
+   runs predicted them within 1-9 %). At grid 64, $a = 4.2$, $3.9$, $4.1$,
+   $3.8\times10^{-6}$ ($\pm 0.2$; slice-pair off, cached; node off, cached) and
+   $b = 3.01$, $2.39$, $2.96$, $2.23$; at grid 128 (slice pair) $a = 5.0$ and
+   $4.6\times10^{-6}$, $b = 4.37$ and $3.72$. **The N-independent part $a$ is
+   not the solver's**: the first 50 turns of every run grow at about
+   $2.0\times10^{-4}$ per turn whatever the arm or cache ($2.01$-$2.03$ at 1M,
+   $2.09$ at 300k, the noise on top at fewer particles), a
+   relaxation of the lattice-matched Gaussian to the beam-beam lens that the
+   600-turn least-squares slope carries; over turns 300-600 the 1M runs grow
+   at $2.7$-$3.9\times10^{-6}$, $1.1\times10^{-5}$ at 300k, so the solver's
+   artefact is the $b/N$ term and tends to zero with $N$. (The script's premise
+   "all growth is numerical" holds for the late slope, not for the first tens
+   of turns.)
+2. **In the grid at fixed $N$ nothing converges**: grid 128 grows 46 % faster
+   than grid 64 at 30k ($b$ 4.37 against 3.01) — finer cells hold fewer
+   macroparticles, so the field is noisier. At a fixed number of particles per
+   cell (64 x 30k, 128 x 120k, the same 7.3 per cell) the growth falls,
+   $1.02\times10^{-4}$ to $4.2\times10^{-5}$.
+3. **What the cache moves is $b$, through the cell size.** The coefficient
+   falls monotonically with the cell the solve ran on, cached or not; a mesh
+   grown by 1.0 instead of 0.25 lowers it further ($b = 1.82$ slice pair, $1.65$
+   node; $-37$ and $-43$ % at 30k). Holding the mesh at a matched cell size adds
+   little: an uncached grid 49 (cells 0.166, the cached grid-64 arm's 0.169)
+   grows $8.90\times10^{-5}$ against the held mesh's $8.58\times10^{-5}$
+   (−3.6 %, paired $t=-1.2$, not resolved) under `:slice_pair`; under `:node`
+   the hold adds −10.4 % ($t=-6.1$), with a coverage share: the uncached grid-49
+   node meshes dropped 2,193 particles over four seeds, the held grown ones 15.
+   `grid_quantize = 0.125` is not a "held, not grown" arm: its lattice repeats
+   on only 9 % of the turns (the extrema jitter more than the quantum).
+4. **`:node` is level with `:slice_pair` like for like.** Uncached, the two
+   agree at every resolution (−2.8 to +0.7 %, $|t| \le 1.4$); cached, `:node`
+   is lower by 8.1 % at 30k (the stronger effect of its hold), shrinking to
+   2.8-4.6 % ($|t| \le 1.3$) at 300k-1M. The uncached node meshes drop charge at
+   every resolution (2,000-14,000 particles over four seeds); the cached ones
+   at most 29. The 2026-11-05 assessment's "node +14 to +22 % worse than
+   slice pair" compared an uncached node arm with the cached slice-pair
+   baseline, so it measured the cache's coarsening, not node indexing.
+
+**Reading.** Every configuration converges to nearly the same $N\to\infty$
+growth ($a = 3.5$-$4.2\times10^{-6}$ at grid 64 across the cache off, growth
+0.25 and growth 1.0; the cached fits sit $0.3\times10^{-6}$ lower, 1.5 standard
+errors); the cache changes how fast, hardly where to.
+At a given $N$ the cached default is closer to the converged value by 12-24 %
+of the growth, for the reason any coarser mesh is: the cached grid-64 run
+solves on cells 1.35x the request, about an uncached grid 48. That is a
+smoother, less resolved field, which this harness (no physical growth to
+resolve) rewards; whether a study that needs the field's fine structure pays
+for it is not measured here. Records: plan step 6, unit QC (the run conditions,
+per-seed values and fits).
 
 ## 12. Practical reading
 

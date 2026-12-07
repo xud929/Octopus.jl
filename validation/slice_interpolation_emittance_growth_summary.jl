@@ -42,6 +42,15 @@ often. Both beams are reported.
 change slice index between turns, the slice-boundary discontinuity is never
 sampled and a null result carries no information.
 
+The Green cache's conditions (`green_cache`, `green_cache_growth`,
+`grid_quantize`, recorded since plan step 6) are block conditions like the
+rest, so `:node` is compared with `:slice_pair` under one cache configuration.
+A second table compares every cache-on arm with the cache-off arm of the same
+arm and other conditions (`vs_off`, `t_off`) and prints the cache's receipts
+beside it: the cell size the arm solved on in rms beam sizes and the share of
+turns its mesh lattice was held. A row written before plan step 6 reads the
+cache's conditions as `unrecorded` and never pools with a newer row.
+
 Run (after the arm processes have finished):
 
 ```bash
@@ -72,6 +81,18 @@ function load_runs(dir, files)
             get!(d, "gridmode", "slice_pair")
             get!(d, "solver", "unrecorded")
             get!(d, "dropped_particles", 0)
+            # The cache's conditions are recorded since plan step 6. A row
+            # written before them ran with whatever the script hard-coded at
+            # the time, which the row cannot say: `unrecorded`, so it never
+            # pools with a row that records them.
+            for c in ("green_cache", "green_cache_growth", "grid_quantize")
+                get!(d, c, "unrecorded")
+            end
+            for c in ("green_cache_hits", "green_cache_misses", "green_cache_rebuilds",
+                      "green_cache_entries", "cell_x_sigma", "cell_y_sigma",
+                      "lattice_held_fraction")
+                get!(d, c, NaN)
+            end
             push!(runs, d)
         end
     end
@@ -92,7 +113,14 @@ const OUTPUT_COLS = Set(["growth_ele_ey", "growth_ele_ex", "growth_pro_ey", "gro
                          # output, so a block whose arms dropped charge is
                          # reported with the count beside its rates instead of
                          # fragmenting on it. Rows written before it are read as 0.
-                         "dropped_particles"])
+                         "dropped_particles",
+                         # The Green cache's receipts (plan step 6): its
+                         # counters, the cell size it solved on in rms beam
+                         # sizes, and the share of turns each mesh lattice was
+                         # held. Outputs of the run, not conditions.
+                         "green_cache_hits", "green_cache_misses", "green_cache_rebuilds",
+                         "green_cache_entries", "cell_x_sigma", "cell_y_sigma",
+                         "lattice_held_fraction"])
 const IDENTITY_COLS = Set(["tag", "seed"])
 # The four the study varies; the remaining conditions define the comparison block.
 const ARM_COLS = ["scheme", "nslices", "deposit", "gridmode"]
@@ -205,6 +233,37 @@ println()
 if !isempty(uncompared)
     println("no baseline in block, t_like left NaN:")
     foreach(u -> println("  ", u), sort(uncompared))
+    println()
+end
+# Every cache-on arm against the cache-off arm of the same arm and the same
+# other conditions (plan step 6, the cache's convergence study): the cache's
+# own effect, beside the cell size it solved on and how often it held its
+# lattice. The cache-off arm's cells are NaN (it keeps no meshes); its
+# bit-identical twin is the growth-0 arm.
+if "green_cache" in block_cols && "green_cache_growth" in block_cols
+    gi = findfirst(==("green_cache"), block_cols)
+    gg = findfirst(==("green_cache_growth"), block_cols)
+    others(b) = [string(b[i]) for i in eachindex(b) if i != gi && i != gg]
+    println("cache arms against green_cache = false (same arm, same other conditions):")
+    @printf("%-12s %-9s %-3s %13s %11s %8s %8s %7s %7s %6s %7s  %s\n", "gridmode", "growth",
+            "n", "ele_ey_growth", "sd", "vs_off", "t_off", "cell_x", "cell_y", "held", "dropped", "block")
+    for k in keys_sorted
+        rs = groups[k]
+        b = k[1]
+        oncache = string(b[gi]) == "true"
+        offk = oncache ? findfirst(kk -> kk[2] == k[2] && string(kk[1][gi]) == "false" &&
+                                         others(kk[1]) == others(b), collect(keys(groups))) : nothing
+        offrs = offk === nothing ? nothing : groups[collect(keys(groups))[offk]]
+        e = vals(rs, "growth_ele_ey")
+        m, sd, n = stats(e)
+        rel = offrs === nothing ? NaN : m / mean(vals(offrs, "growth_ele_ey")) - 1
+        t = offrs === nothing ? NaN : tlike(e, vals(offrs, "growth_ele_ey"))
+        @printf("%-12s %-9s %-3d %13.4e %11.3e %+7.1f%% %8.2f %7.3f %7.3f %6.3f %7d  %s\n",
+                k[2][4], string(b[gg]), n, m, sd, 100 * rel, t,
+                mean(vals(rs, "cell_x_sigma")), mean(vals(rs, "cell_y_sigma")),
+                mean(vals(rs, "lattice_held_fraction")), Int(sum(vals(rs, "dropped_particles"))),
+                join(string.(b), "/"))
+    end
     println()
 end
 println("baseline per block = (linear, lowest nslices, CIC, slice_pair)")

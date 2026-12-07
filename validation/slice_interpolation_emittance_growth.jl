@@ -79,7 +79,35 @@ julia --project=. validation/slice_interpolation_emittance_growth_summary.jl
 Overrides: `OCTOPUS_EMIT_SCHEME` (`linear`/`quadratic`), `OCTOPUS_EMIT_NSLICES`,
 `OCTOPUS_EMIT_DEPOSIT` (`CIC`/`TSC`), `OCTOPUS_EMIT_GRIDMODE`
 (`slice_pair`/`source_slice`/`node`), `OCTOPUS_EMIT_SEED`, `OCTOPUS_EMIT_TURNS`,
-`OCTOPUS_EMIT_NPART`, `OCTOPUS_EMIT_GRID`, `OCTOPUS_EMIT_TAG`.
+`OCTOPUS_EMIT_NPART`, `OCTOPUS_EMIT_GRID`, `OCTOPUS_EMIT_TAG`,
+`OCTOPUS_EMIT_GREEN_CACHE` (`true`/`false`, default `true`),
+`OCTOPUS_EMIT_GREEN_GROWTH` (the solver's `green_cache_growth`, default
+`0.25`), `OCTOPUS_EMIT_GRID_QUANTIZE` (the solver's `grid_quantize`, default
+`0`). A header-drift check below holds this list equal to the variables the
+body reads.
+
+The Green-cache arms (plan step 6, the cache's convergence study)
+------------------------------------------------------------------
+The cross-turn Green cache is not memoization at a positive growth: an entry
+is built on a mesh `1 + green_cache_growth` times the request and reused
+while it covers the request and the request is at least half of it, so a
+cached run solves on coarser cells that are HELD across turns, where the
+uncached run solves on the request mesh rebuilt every turn from the
+particles' extrema. `green_cache_growth = 0` is exact reuse (bit for bit the
+uncached run, on the CPU); with `grid_quantize > 0` it holds the identical
+mesh on every turn whose quantized extent repeats, at nearly the request's
+cell size: the arm that holds the mesh without growing it. The cache's
+receipts are recorded in the meta row (outputs, not conditions):
+`green_cache_hits`, `_misses`, `_rebuilds`, `_entries` (`-1` when the cache
+is off: there is none), and the cell size each run solved on, read off the
+cache's own entries after every turn and divided by the SOURCE beam's rms
+size that turn (`cell_x_sigma`, `cell_y_sigma`, the mean over entries and
+turns; `NaN` when the cache is off, whose meshes are not kept -- read them
+from the bit-identical growth-0 run), and `lattice_held_fraction`, the share of
+(entry, turn) pairs whose mesh lattice -- cell size and origin modulo a cell --
+is the one that entry solved on the turn before (a quantized mesh can hold its
+lattice while its window moves by whole cells, which the cache's `==` reuse
+test does not count as a hit).
 
 Outputs (under `result/`)
 -------------------------
@@ -92,8 +120,12 @@ Outputs (under `result/`)
   solver family, read off the solver object, so the aggregator can tell a study
   arm from a run made with a locally modified solver.
 
-The default `<tag>` is `<scheme>_n<nslices>_<deposit>[_<gridmode>]_s<seed>`,
-the grid mode named only when it is not the default `slice_pair`.
+The default `<tag>` is
+`<scheme>_n<nslices>_<deposit>[_<gridmode>][_g<grid>][_p<npart>][_t<turns>][_nocache|_gc<growth>][_q<quantize>]_s<seed>`,
+each bracket named only when it is not the default (`slice_pair`, 64, 30000,
+600, cache on at growth 0.25, no quantization). Until plan step 6 the tag
+named neither the grid nor the particle count nor the turns, so a grid-128 run
+at a seed overwrote the grid-64 file of that seed without a word.
 
 The `emittance_growth_` prefix is this script's namespace and the aggregator
 globs it. A run that is not a product of this script -- a different solver, a
@@ -113,8 +145,29 @@ using Logging
 
 const O = Octopus
 
+# The header's override list against what this file reads, so the two cannot
+# drift (the pattern of validation/eic_emittance_benchmark.jl). The header is
+# this file's leading docstring; a name is read when the body spells it as a
+# string literal.
+let text = read(@__FILE__, String)
+    _, header, body = split(text, "\"\"\""; limit=3)
+    names(s, pattern) = Set(String(m.captures[1]) for m in eachmatch(pattern, s))
+    named = names(header, r"\b(OCTOPUS_[A-Z0-9_]+)")
+    read_names = names(body, r"\"(OCTOPUS_[A-Z0-9_]+)\"")
+    named == read_names || error("header drift: named but never read " *
+        string(sort!(collect(setdiff(named, read_names)))) * "; read but not named " *
+        string(sort!(collect(setdiff(read_names, named)))))
+end
+
 _envi(k, d) = parse(Int, get(ENV, k, string(d)))
 _envs(k, d) = Symbol(get(ENV, k, string(d)))
+_envf(k, d) = parse(Float64, get(ENV, k, string(d)))
+function _envb(k, d::Bool)
+    raw = lowercase(strip(get(ENV, k, string(d))))
+    raw in ("1", "true", "yes", "on") && return true
+    raw in ("0", "false", "no", "off") && return false
+    error("$(k)=$(repr(ENV[k])) is not a boolean; use true/false (or 1/0, yes/no, on/off)")
+end
 
 config = (
     scheme    = _envs("OCTOPUS_EMIT_SCHEME", :linear),
@@ -125,7 +178,16 @@ config = (
     npart     = _envi("OCTOPUS_EMIT_NPART", 30_000),
     grid      = _envi("OCTOPUS_EMIT_GRID", 64),
     gridmode  = _envs("OCTOPUS_EMIT_GRIDMODE", :slice_pair),
+    green_cache = _envb("OCTOPUS_EMIT_GREEN_CACHE", true),
+    green_growth = _envf("OCTOPUS_EMIT_GREEN_GROWTH", 0.25),
+    grid_quantize = _envf("OCTOPUS_EMIT_GRID_QUANTIZE", 0.0),
 )
+# The growth is not read with the cache off (the solver reports it inactive),
+# so a non-default growth with `green_cache = false` would be a recorded
+# condition the run never used: refused rather than recorded.
+(!config.green_cache && config.green_growth != 0.25) && error(
+    "OCTOPUS_EMIT_GREEN_GROWTH=$(config.green_growth) with OCTOPUS_EMIT_GREEN_CACHE=false: " *
+    "the growth is read only by the cache; unset the growth, or turn the cache on")
 # One file stem per arm: the non-default `interaction_grid` modes are named
 # by their own value (`_source_slice`, `_node`). Until 2026-10-20 both mapped
 # to one literal `_srcgrid`, so arms F and G at one seed overwrote each other
@@ -133,9 +195,18 @@ config = (
 # identical conditions, could not notice (comprehensive audit 2026-10-18,
 # F-224). Files written under the old `_srcgrid` stem are not read by name
 # anywhere: the aggregator keys on the recorded conditions, not on the tag.
+# Every other non-default condition is named too (plan step 6): before, a
+# grid, particle-count or turn-count change wrote over the default file.
+_tagnum(x) = replace(string(x), "." => "p")
 tag = get(ENV, "OCTOPUS_EMIT_TAG",
           "$(config.scheme)_n$(config.nslices)_$(lowercase(String(config.deposit)))" *
           (config.gridmode === :slice_pair ? "" : "_" * String(config.gridmode)) *
+          (config.grid == 64 ? "" : "_g$(config.grid)") *
+          (config.npart == 30_000 ? "" : "_p$(config.npart)") *
+          (config.turns == 600 ? "" : "_t$(config.turns)") *
+          (!config.green_cache ? "_nocache" :
+           config.green_growth == 0.25 ? "" : "_gc$(_tagnum(config.green_growth))") *
+          (config.grid_quantize == 0 ? "" : "_q$(_tagnum(config.grid_quantize))") *
           "_s$(config.seed)")
 
 result_dir = normpath(joinpath(@__DIR__, "..", "result"))
@@ -165,7 +236,9 @@ slicing = LongitudinalSlicing(; method=:normal_quantile, nslices=config.nslices,
                               center_position=:centroid)
 solver = PICPoissonSolver(; slicing=slicing, grid=(config.grid, config.grid),
                           deposit_method=config.deposit, green_type=:integrated,
-                          green_cache=true, longitudinal_kick=true,
+                          green_cache=config.green_cache,
+                          green_cache_growth=config.green_growth,
+                          grid_quantize=config.grid_quantize, longitudinal_kick=true,
                           slice_interpolation=config.scheme,
                           interaction_grid=config.gridmode)
 
@@ -235,9 +308,76 @@ function Logging.handle_message(l::DroppedChargeLogger, level, message, _module,
     return nothing
 end
 
+"""
+The task's CPU PIC Green cache, read from the task's runtime cache where the
+solver keeps it (`_pic_green_cache!`, keyed `(:cpu_pic_green_cache, ...)`):
+the cache object, `nothing` when the solver built none (`green_cache =
+false`), or `:absent` when no such key exists (a run that never collided, or
+a solver that keeps its cache elsewhere -- refused by the caller, since the
+receipts would then say nothing).
+"""
+function green_cache_of(task)
+    found = [v for (k, v) in task.runtime_cache
+             if k isa Tuple && !isempty(k) && first(k) === :cpu_pic_green_cache]
+    isempty(found) && return :absent
+    length(found) == 1 || error("$(length(found)) CPU PIC Green caches in the task; expected one")
+    return only(found)
+end
+
+"""
+The cell size every cache entry solves on, in rms sizes of its SOURCE beam at
+this turn: the mean over entries of `width / (nx - 1) / sigma_x` and
+`height / (ny - 1) / sigma_y`. The key's last element is the direction, 1 when
+beam 1 (the electron) is the source (`(i, j, 1)` under `:slice_pair`, `(i, b, 1)`
+under `:node`). Read off the entries the solver keeps, not recomputed.
+"""
+function cache_cells(cache, grid, beams)
+    sig = map(b -> (sqrt(max(sum(abs2, b.rep.x) / length(b.rep.x) - (sum(b.rep.x) / length(b.rep.x))^2, 0.0)),
+                    sqrt(max(sum(abs2, b.rep.y) / length(b.rep.y) - (sum(b.rep.y) / length(b.rep.y))^2, 0.0))),
+              beams)
+    cx = cy = 0.0
+    n = 0
+    for (k, e) in cache.entries
+        s = sig[k[3]]
+        cx += e.source_grid.width / (grid - 1) / s[1]
+        cy += e.source_grid.height / (grid - 1) / s[2]
+        n += 1
+    end
+    return n == 0 ? (NaN, NaN, 0) : (cx / n, cy / n, n)
+end
+
+"""
+Whether each cache entry's mesh LATTICE (cell size and the origin's position
+modulo a cell, both axes) is the one the same key solved on the turn before:
+`(held, compared)` over the keys present on both turns, and the updated record.
+A held lattice puts the mesh nodes at the same points in space, so the
+deposition and the field interpolation sample the same discretization even
+when the window shifted by whole cells (`grid_quantize`) and the cache, whose
+reuse test is `==` on the window, counts no hit.
+"""
+function lattice_held!(prev, cache, grid)
+    held = compared = 0
+    for (k, e) in cache.entries
+        g = e.source_grid
+        hx = g.width / (grid - 1); hy = g.height / (grid - 1)
+        cur = (g.width, g.height, mod(g.x0 / hx, 1.0), mod(g.y0 / hy, 1.0))
+        if haskey(prev, k)
+            p = prev[k]
+            compared += 1
+            held += (p[1] == cur[1] && p[2] == cur[2] &&
+                     abs(p[3] - cur[3]) < 1e-9 && abs(p[4] - cur[4]) < 1e-9)
+        end
+        prev[k] = cur
+    end
+    return held, compared
+end
+
 function run_turns(task, beam_ele, beam_pro, slicing, nturns)
     rows = Vector{Any}()
     cross_counts = Int[]
+    cells = Tuple{Float64,Float64}[]
+    lattice_prev = Dict{Any,NTuple{4,Float64}}()
+    lattice_counts = [0, 0]
     prev_ele = slice_indices(beam_ele, slicing)
     prev_pro = slice_indices(beam_pro, slicing)
     push!(rows, [0, emittances(beam_ele)..., emittances(beam_pro)...])
@@ -246,6 +386,14 @@ function run_turns(task, beam_ele, beam_pro, slicing, nturns)
     with_logger(DroppedChargeLogger(current_logger(), dropped)) do
         for turn in 1:nturns
             execute!(task, beam_ele, beam_pro; turns=1)
+            cache = green_cache_of(task)
+            cache === :absent && error("no CPU PIC Green cache key in the task's runtime cache " *
+                                       "after turn $(turn): the cache receipts cannot be read")
+            if cache !== nothing
+                cx, cy, _ = cache_cells(cache, config.grid, (beam_ele, beam_pro))
+                push!(cells, (cx, cy))
+                lattice_counts .+= lattice_held!(lattice_prev, cache, config.grid)
+            end
             push!(rows, [turn, emittances(beam_ele)..., emittances(beam_pro)...])
             if turn <= 50   # boundary-crossing validity check, sampled early
                 cur_ele = slice_indices(beam_ele, slicing)
@@ -256,10 +404,24 @@ function run_turns(task, beam_ele, beam_pro, slicing, nturns)
             end
         end
     end
-    return rows, cross_counts, time() - t0, dropped[]
+    return rows, cross_counts, time() - t0, dropped[], cells, lattice_counts
 end
 
-rows, cross_counts, elapsed, dropped_particles = run_turns(task, beam_ele, beam_pro, slicing, config.turns)
+rows, cross_counts, elapsed, dropped_particles, cells, lattice_counts = run_turns(task, beam_ele, beam_pro, slicing, config.turns)
+
+# The cache's receipts. A cache-off run has no cache object at all, which is
+# itself the receipt that the override reached the solver (`-1` entries); a
+# cache-on run that holds none would be a cache the solver never used.
+final_cache = green_cache_of(task)
+(final_cache === nothing) == !config.green_cache || error(
+    "OCTOPUS_EMIT_GREEN_CACHE=$(config.green_cache) but the task holds " *
+    (final_cache === nothing ? "no Green cache" : "a Green cache") * ": the override did not reach the solver")
+cache_hits, cache_misses, cache_rebuilds, cache_entries =
+    final_cache === nothing ? (0, 0, 0, -1) :
+    (final_cache.hits, final_cache.misses, final_cache.rebuilds, length(final_cache.entries))
+cell_x_sigma = isempty(cells) ? NaN : sum(first, cells) / length(cells)
+cell_y_sigma = isempty(cells) ? NaN : sum(last, cells) / length(cells)
+lattice_held_fraction = lattice_counts[2] == 0 ? NaN : lattice_counts[1] / lattice_counts[2]
 
 # ------------------------------------------------------------- analysis ------
 """Least-squares slope of `y` against `0:length(y)-1`, per step."""
@@ -296,12 +458,18 @@ solver_family = String(string(nameof(typeof(solver))))
 
 # `dropped_particles` is a RECEIPT of the run (the mesh's own count), not a
 # condition, so the aggregator's condition key does not include it: a block
-# whose runs dropped charge is reported with the count beside its rates.
-meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles]
+# whose runs dropped charge is reported with the count beside its rates. The
+# cache's conditions are read back off the solver object (what the run used,
+# not what the environment asked for); the growth is recorded as `inactive`
+# with the cache off, where the solver does not read it. The cache counters and
+# the cell sizes are receipts (outputs), like `dropped_particles`.
+cache_growth_cond = solver.green_cache ? Float64(solver.green_cache_growth) : "inactive"
+meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid solver.green_cache cache_growth_cond Float64(solver.grid_quantize) gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles cache_hits cache_misses cache_rebuilds cache_entries cell_x_sigma cell_y_sigma lattice_held_fraction]
 open(joinpath(result_dir, "emittance_growth_$(tag).meta.tsv"), "w") do io
-    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles"])
+    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "green_cache" "green_cache_growth" "grid_quantize" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles" "green_cache_hits" "green_cache_misses" "green_cache_rebuilds" "green_cache_entries" "cell_x_sigma" "cell_y_sigma" "lattice_held_fraction"])
     writedlm(io, meta)
 end
 
-@printf("%-28s ele_ey'=%+.3e pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  %.0fs\n",
-        tag, gr_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles, elapsed)
+@printf("%-28s ele_ey'=%+.3e pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  cache(h/m/r/e)=%d/%d/%d/%d  cell=(%.3f,%.3f) sigma  held=%.3f  %.0fs\n",
+        tag, gr_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles,
+        cache_hits, cache_misses, cache_rebuilds, cache_entries, cell_x_sigma, cell_y_sigma, lattice_held_fraction, elapsed)
