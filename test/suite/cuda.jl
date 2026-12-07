@@ -385,7 +385,12 @@ end
         # of the ulp class (the premise of the bound below is asserted, so a
         # future kernel that made them bitwise would move this pin to `===`
         # by failing here first).
-        line_class = Octopus._cross_backend_rounding(map(compile_runtime, specs))
+        # Read through THE reader of what a task tracks (`_tracked_rounding_class`,
+        # the compiled, survey-bound line; plan step 6, review lead R1-2). This
+        # one-particle run lies outside every class's measurement point (its
+        # beam is not the point's), so the class is not JUDGED here: its bound
+        # is this test's own derived per-particle tolerance, argued above.
+        line_class = Octopus._tracked_rounding_class(specs)
         @test line_class.z === :ulp && line_class.pz === :ulp
         @test line_class.ulp_bound >= 4
         function zrun(arr, specs)
@@ -431,9 +436,9 @@ end
         line_off = Octopus._physics_line(Octopus._runtime_entries(TrackingTask(specs_off)))
         cav_off = line_off[end]
         @test cav_off isa Octopus.ThinRFCavity && iszero(cav_off.strength) && cav_off.ds_turn == 70.0
-        cav_off_class = Octopus._cross_backend_rounding(cav_off)
+        cav_off_class = Octopus._tracked_rounding_class(cav_off)
         @test cav_off_class.z === :ulp && cav_off_class.pz === :untouched && cav_off_class.x === :untouched
-        line_off_class = Octopus._cross_backend_rounding(line_off)
+        line_off_class = Octopus._tracked_rounding_class(specs_off)
         @test line_off_class.z === :ulp && line_off_class.pz === :ulp
         first_cpu_off, run_cpu_off = zrun(identity, specs_off)
         first_gpu_off, run_gpu_off = zrun(Octopus.CUDA.CuArray, specs_off)
@@ -553,7 +558,12 @@ end
         println("wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (measured B or ulps of scale / declared):")
         for (label, spec, W) in shapes
             elem = compile_runtime(spec)
-            class = Octopus._cross_backend_rounding(elem)
+            # The class of the line the task tracks, judged by the one rule
+            # (`_tracked_rounding_class`, `_cross_backend_judgement`; plan step
+            # 6, review leads R1-1, R1-2, R1-8): the beam is the point's (400
+            # particles of `_contract_default_initial_rep`) and 3 turns is at or
+            # below every class's point, so each shape must come back JUDGED.
+            class = Octopus._tracked_rounding_class((spec,))
             dev1 = devrep()
             track!(dev1, (elem,), 1; policy=CUDAExecutionPolicy())
             CU.synchronize()
@@ -562,7 +572,10 @@ end
             agreement = Octopus._cross_backend_agreement(host, dev)
             println("    ", rpad(label, 52), Octopus._cross_backend_summary(class, agreement))
             launches = filter(r -> r.consumer === :cuda_weak_strong_launch, execution_receipts(audit))
-            @testset let case = label, violations = Octopus._cross_backend_violations(class, agreement; label=label)
+            @testset let case = label, judgement = Octopus._cross_backend_judgement(class, agreement; turns=3,
+                                                                                     beam=hostrep(), label=label),
+                         violations = judgement.violations
+                @test judgement.judged
                 @test elem isa W
                 @test Octopus._requires_cuda_elementwise(elem) && Octopus._requires_cuda_elementwise(elem, ctx0)
                 @test all(all(isfinite, a) for a in coords(dev1))
@@ -638,10 +651,12 @@ end
         for k in 1:2
             @test isapprox(beams2[k].last_luminosity, cpu_beams[k].last_luminosity; rtol=1.0e-12)
         end
-        @testset let violations = Octopus._cross_backend_violations(
-                         Octopus._cross_backend_rounding(elem2),
-                         Octopus._cross_backend_agreement(hrep2, rep2); label="two beams, one misaligned sub-line")
-            @test isempty(violations)
+        @testset let judgement = Octopus._cross_backend_judgement(
+                         Octopus._tracked_rounding_class(elem2),
+                         Octopus._cross_backend_agreement(hrep2, rep2); turns=1, beam=hostrep(),
+                         label="two beams, one misaligned sub-line")
+            @test judgement.judged
+            @test isempty(judgement.violations)
         end
         # (e) The sibling the single-element entry closes: a bare beam NOT in a
         # tuple through the keyword `track!` (the context-taking policy method)
