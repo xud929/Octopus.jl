@@ -94,11 +94,10 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
                              set a parameter instead, or rebuild the line"))
     spec = getfield(entry, :spec)
     path = entry_path(entry)
-    # The one guard list (`_PLACEMENT_OVERRIDE_GUARDS`), then this route's
-    # declared-key rule (the spec route's: a key the spec stores passes) and
-    # the stray-key rule on the table the assignment leaves.
+    # The one guard list (`_PLACEMENT_OVERRIDE_GUARDS`, the declared-key rule
+    # among them since plan step 6), then the stray-key rule on the table the
+    # assignment leaves.
     _check_placement_override(spec, name, value, path)
-    _reject_undeclared_override(spec, name)
     _reject_stray_override(spec, k -> _placement_holds(spec, k, Dict{Symbol,Any}(name => value),
                                                        getfield(entry, :overrides)); placement=path)
     getfield(entry, :overrides)[name] = value
@@ -267,29 +266,34 @@ function _reject_hook_placement_override(spec, name::Symbol)
 end
 
 """
-The placement twin of the spec route's schema check (`setproperty!(::ElementSpec, ...)`,
-src/knowledge/Knowledge.jl): a key that is neither a declared parameter of the
-kind, nor a placement key, nor a key the spec already stores (`set_param!`'s
-metadata door) is refused by name with the kind's valid parameters. Until the
-machine-description stage 5 audit (unit B, 2026-11-25) the placement route
-STORED it (`line[1].bogus = 1`), the compile warned "stored as descriptive
-metadata only" and read nothing, the snapshot writer printed it as
-`overrides = { bogus = 1 }` and the reader refused it -- a snapshot that could
-not be read back. A kind without metadata keeps the old acceptance, as the
-spec route does.
+    _reject_undeclared_override(spec, key, path)
+
+The declared-key rule of a placement override, ONE rule on every route (plan step 6, the owner's answer 9
+of 2026-12-07, run as `_guard_declared_key`, the eighth member of `_PLACEMENT_OVERRIDE_GUARDS`): on an
+element spec of a kind with metadata, a key outside the kind's declared keys (`_toml_declared_keys`,
+src/lattice/toml.jl, the snapshot codec's one table: the registered parameters, the placement keys,
+`name`, `numeric_type`) is refused by name with the declared keys, even where the spec stores it as
+metadata through `set_param!`: a placement override is a declared parameter's value on one placement, and
+the snapshot can write no other back. Until the machine-description stage 5 audit (unit B, 2026-11-25) the
+in-place route STORED any key (`line[1].bogus = 1`), the compile warned "stored as descriptive metadata
+only" and read nothing, and the snapshot wrote what its reader refused; from then until plan step 6 the
+rule was route-specific: the in-place route took a key the spec stores (the spec route's rule),
+`with_overrides` and the snapshot reader the codec's table, a hand-built `LineEntry` none. A kind without
+metadata keeps the old acceptance, as the spec route does. Out-of-schema metadata goes on the spec
+(`set_param!`), which every placement reads.
 """
-function _reject_undeclared_override(spec, name::Symbol)
+function _reject_undeclared_override(spec, name::Symbol, path::AbstractString)
     spec isa ElementSpec || return nothing
-    (haskey(getfield(spec, :params), name) || name in _PLACEMENT_PARAM_KEYS) && return nothing
     meta = _element_meta_or_nothing(spec)
-    (meta === nothing || isempty(meta.parameters) || haskey(meta.parameters, name)) && return nothing
+    meta === nothing && return nothing
+    declared = _toml_declared_keys(meta)
+    name in declared && return nothing
     throw(ArgumentError(
-        "element kind $(repr(kind(spec))) has no parameter $(name); valid parameters: " *
-        join(sort!(collect(propertynames(meta.parameters)); by=string), ", ") *
-        ". A placement override lands on a declared parameter or a placement key " *
-        "($(join(string.(_PLACEMENT_PARAM_KEYS), ", "))), the keys the spec route " *
-        "(spec.$(name) = ...) takes too; for out-of-schema metadata use " *
-        "set_param!(spec, $(repr(name)), value) on the spec, which every placement reads."))
+        "`$(name)` is not a parameter the kind $(repr(kind(spec))) declares, so an override named `$(name)` on " *
+        "placement $(path) would be stored and read by nothing (and the snapshot would refuse it); its declared " *
+        "keys are " * join(sort!(map(string, collect(declared))), ", ") * ". Check the spelling with " *
+        "element_help($(repr(kind(spec)))); for out-of-schema metadata use set_param!(spec, $(repr(name)), value) " *
+        "on the spec, which every placement reads."))
 end
 
 """
@@ -332,6 +336,7 @@ _guard_bool_flag(spec, key::Symbol, value, path::AbstractString) =
     spec isa ElementSpec ? _check_bool_param(kind(spec), key, value, () -> "a placement override on $(path)") : nothing
 _guard_reference_mask(spec, key::Symbol, value, path::AbstractString) =
     _refuse_masking_reference_key(spec, key, value, () -> "placement $(path): an override")
+_guard_declared_key(spec, key::Symbol, value, path::AbstractString) = _reject_undeclared_override(spec, key, path)
 
 """
     _PLACEMENT_OVERRIDE_GUARDS
@@ -356,6 +361,10 @@ run, each `(spec, key, value, path) -> nothing`:
    stores (`_refuse_masking_reference_key`; the review's lead R1-14: an
    override `gamma0 = nothing` moved a declared cavity to the beam's
    reference without a word).
+8. `_guard_declared_key`: a key outside the kind's declared keys
+   (`_reject_undeclared_override`, the snapshot codec's table
+   `_toml_declared_keys`), a key the spec stores as metadata included (plan
+   step 6, the owner's answer 9: until then this rule was route-specific).
 
 Every route into a placement's override table runs the whole list, through
 `_check_placement_override` (one key) or `_check_placement_overrides` (a
@@ -367,16 +376,17 @@ and the `LineEntry` constructor, the last door every placement passes (a
 hand-built one included). Until plan step 5b `with_overrides` ran two of the
 in-place route's guards by hand and its `name` and `misalign_convention`
 refusals reached only the constructor, without its location (plan step 4's
-review, leads R1-4 to R1-6). The declared-key rule is route-specific and runs
-beside the list: the in-place route takes a key the spec stores
-(`_reject_undeclared_override`, the spec route's rule), `with_overrides` and
-the snapshot read the codec's table of a kind's keys (`_toml_declared_keys`),
-since the snapshot cannot write an undeclared key back. The suite's tripwire
+review, leads R1-4 to R1-6). The declared-key rule joined the list in plan
+step 6 (the owner's answer 9 of 2026-12-07, on the refusing side): until then
+the in-place route took a key the spec stores (the spec route's rule),
+`with_overrides` and the snapshot reader refused it (the codec's table), and a
+hand-built `LineEntry` checked none. The suite's tripwire
 ("Placement overrides: every route runs the one guard list ...",
 test/suite/lattice_machine.jl) probes every guard on every route.
 """
 const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
-                                    _guard_element_name, _guard_convention, _guard_bool_flag, _guard_reference_mask)
+                                    _guard_element_name, _guard_convention, _guard_bool_flag, _guard_reference_mask,
+                                    _guard_declared_key)
 
 """
     _check_placement_override(spec, key, value, path) -> nothing

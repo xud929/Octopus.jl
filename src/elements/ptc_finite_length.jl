@@ -52,14 +52,17 @@ reference in scope, the executing beam's current reference under
 `execute!(task, beam)` (a task recompiles the line when the beam's reference
 moves) or `compile_runtime(spec; reference = ReferenceParticle(...))`, refused
 by name without either; a cavity that stores `gamma0` refuses that keyword.
-A stored `gamma0 = nothing` (the flexible form, `spec.gamma0 = nothing`, a
-placement override, `with_overrides`, a snapshot's `{ nothing = true }`) reads
-as absent, the schema's default (`_reference_key_reads_absent`); the keyword
-`gamma0 = nothing` here is refused by name.
+$(_REFERENCE_KEY_NOTHING_RULE)
 The form is refused by name beside a `ReferenceRamp` and downstream of a
 `ThinAcceleratingCavitySpec`, where the beam's reference is not the local one;
 give `reference` there (the ramp's own reference, so `gamma0` follows its
-knob). `beta0` is no input: given alone, beside
+knob). A declared `gamma0` is a link of the line's reference chain, as a thin
+ring cavity's is (plan step 6, the owner's answer 7 of 2026-12-07): downstream
+of an accelerating cavity, or beside another cavity declaring another
+reference, it is refused by name unless it matches the local reference; beside
+a `ReferenceRamp` it must be a knob expression reading the ramp's knob (the
+`reference = ref` spelling, `ref` the ramp's reference), a plain number or
+another knob's expression refused by name. `beta0` is no input: given alone, beside
 `gamma0`, or stored by any route (the flexible form, an assignment or
 placement override, `with_overrides`, a snapshot), it is refused by name with
 the `gamma0` that replaces it, before anything is built; a reference at rest
@@ -93,9 +96,11 @@ canonical longitudinal kick, in PTC's `TIME=false` model. `strengthX` and
 `Δδ = k*(strengthX*x + strengthY*y)*cos(θ)` for its zero-length limit.
 These are not `ThinCrabCavitySpec`'s gradient tuples. Frequency, phase, the
 ONE reference input `gamma0` (or `reference`; `beta0` derived at compile and
-refused by name as an input), `cavity_totalpath`, integration and typed forms
-follow `RFCavitySpec`. Tracking derivation, including the MAD-X finite-length
-voltage normalization: docs/theory/ptc_finite_length_elements.md §4.
+refused by name as an input; its physical-input form, the reference chain and
+the `ReferenceRamp` checks), `cavity_totalpath`, integration and typed forms
+follow `RFCavitySpec`. $(_REFERENCE_KEY_NOTHING_RULE) Tracking derivation,
+including the MAD-X finite-length voltage normalization:
+docs/theory/ptc_finite_length_elements.md §4.
 """
 abstract type CrabCavitySpec{T} end
 
@@ -180,9 +185,6 @@ _takes_reference_context(spec::Union{ElementSpec{:rf_cavity},ElementSpec{:crab_c
 # The stored key `reference = ReferenceParticle(...)` stands in for: the class form drops a template's
 # `gamma0` when `reference` is given (`_derive_spec`, src/elements/templates.jl; plan step 5b).
 _class_form_reference_keys(::Union{Val{:rf_cavity},Val{:crab_cavity}}) = (:gamma0,)
-# `cavity_totalpath` takes a Bool alone, at the door and at the compile (`_strict_bool_keys`,
-# src/knowledge/Knowledge.jl; plan step 5b's review, lead R1-12).
-_strict_bool_keys(::Union{Val{:rf_cavity},Val{:crab_cavity}}) = (:cavity_totalpath,)
 
 # The value-specific remedy of a stored PTC `beta0` (`_removed_stored_key_message`): the `gamma0` it implies
 # (`_ptc_replacement_gamma0`: `beta0 = 1`, the old default, names the beam's gamma0), or the one stored beside it.
@@ -311,8 +313,8 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
              reference_gamma(_reference_context(source; form="no `gamma0` and no `reference`"))
     beta0 = T(_beta_from_gamma(gamma0; source=source))
     totalpath = getparam(spec, :cavity_totalpath, true)
-    # The door's rule (`_check_bool_param`, `cavity_totalpath` one of the kind's `_strict_bool_keys`: a Bool
-    # alone, as the cavities have taken since they landed), run again for a dictionary mutated past the doors.
+    # The door's rule (`_check_bool_param`: a flag is a Bool alone, the cavities' rule since they landed and
+    # every flag's since plan step 6), run again for a dictionary mutated past the doors.
     _check_bool_param(kind(spec), :cavity_totalpath, totalpath, string(kind(spec)))
     k = T(2) * T(pi) * frequency / (T(CLIGHT) * beta0)
     return L, frequency, phase, beta0, k, totalpath, nst, order
@@ -444,7 +446,7 @@ const _PTC_SPLIT_SCHEMA = (
 const _PTC_CAVITY_SCHEMA = (
     frequency=ParamMeta(type=Real, required=true, unit="Hz", meaning="nonnegative RF frequency; k=2π frequency/(beta0 c), beta0 derived from gamma0, PTC TIME=false with piotr_freq=true"),
     phase=ParamMeta(type=Real, default=0, unit="rad", meaning="additive RF phase at the reference cavity centre; kick argument k*(z+L/2-s)+phase with cavity_totalpath=true, k*z+phase otherwise"),
-    gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0. Absent (neither gamma0 nor reference given): the physical-input form, which takes gamma0 at compile from the reference in scope, the executing beam's current reference under execute!(task, beam) or compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec (plan step 5b). beta0 is no input (removed in the hygiene batch, refused by name on every route)"),
+    gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0. Absent (neither gamma0 nor reference given): the physical-input form, which takes gamma0 at compile from the reference in scope, the executing beam's current reference under execute!(task, beam) or compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec (plan step 5b). A declared gamma0 is a link of the line's reference chain (it must match the local reference: downstream of an accelerating cavity, beside another cavity's) and, beside a ReferenceRamp, a knob expression reading the ramp's knob (plan step 6). beta0 is no input (removed in the hygiene batch, refused by name on every route). " * _REFERENCE_KEY_NOTHING_RULE),
     cavity_totalpath=ParamMeta(type=Bool, default=true, meaning="advance the RF phase with the actual local reference path through the finite cavity, centred at L/2; false models PTC no_cavity_totalpath=1; inactive at L=0 or when method 2 with nst=1 samples only the centre"),
 )
 

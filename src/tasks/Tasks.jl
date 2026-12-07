@@ -3314,7 +3314,7 @@ end
 # declares the local reference.
 function _refuse_ptc_physical_input_downstream(elements)
     events = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_accelerating_cavity, :rf_cavity, :crab_cavity)))
+    _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_accelerating_cavity, _PTC_REFERENCE_KINDS...)))
     accelerated = false
     for (s, _, ent) in events
         spec = _event_spec(ent)
@@ -3365,6 +3365,35 @@ function _chain_rebind(op::TurnModulated, replacements, id)
 end
 
 """
+    _REFERENCE_CHAIN_KINDS
+
+The element kinds whose spec declares a reference, derived from the registry
+at include time: a registered kind whose stored reference keys
+(`_class_form_reference_keys`, the keys `reference = ReferenceParticle(...)`
+stands for) hold `gamma0` (today the thin ring and accelerating cavities and
+the PTC finite-length `:rf_cavity` and `:crab_cavity`). The reference-chain
+validator walks them all (`_validate_reference_chain`) and the ramp's run
+check covers every one of them that does not change the reference (the thin
+ring cavity by its routes, `_PTC_REFERENCE_KINDS` by their `gamma0`,
+src/tasks/ReferenceRamp.jl). Until plan step 6
+both walked a hand-written pair of thin kinds, so a PTC cavity declaring a
+`gamma0` the chain did not reach was accepted where its thin twin was refused
+(plan step 5b's review, leads R1-4 and R1-5; the owner's answer 7 of
+2026-12-07). The suite's tripwire ("Reference chain: every kind that declares a
+reference is walked ...", test/suite/reference_preparation.jl) compares it with
+the kinds whose schema declares `gamma0` and probes each.
+"""
+const _REFERENCE_CHAIN_KINDS = Tuple(sort!([k for k in keys(ELEMENT_META_BY_KIND)
+                                            if :gamma0 in _class_form_reference_keys(Val(k))]; by=string))
+# The thin kinds of `_REFERENCE_CHAIN_KINDS`, whose numbers the chain reads off the compiled op
+# (`_collect_compiled_cavities!`) and the ramp's check by their routes; the others (`_PTC_REFERENCE_KINDS`, today
+# the PTC finite-length `:rf_cavity` and `:crab_cavity`) are read from their specs' `gamma0`, by the chain, the
+# ramp's run check (src/tasks/ReferenceRamp.jl) and the physical-input refusal downstream of an accelerating
+# cavity (`_refuse_ptc_physical_input_downstream`).
+_is_thin_reference_cavity(k::Symbol) = k === :thin_rf_cavity || k === :thin_accelerating_cavity
+const _PTC_REFERENCE_KINDS = Tuple(k for k in _REFERENCE_CHAIN_KINDS if !_is_thin_reference_cavity(k))
+
+"""
 Validate the declared reference-energy chain of a line's accelerating
 cavities (docs/theory/rf_cavity_and_reference_energy.md, Scope B).
 
@@ -3383,7 +3412,13 @@ within 1e-10 relative plus four units of roundoff of the less precise of the
 two cavities' types (`eps(Float32)` for an all-Float32 linac, whose entry
 `γ₀` is rounded to Float32: a fixed 1e-10 was the rounding lottery decision 4
 of 2026-12-05 removed at construction; the API cleanup's neighbour review,
-lead R2-4). Nothing is assigned — the line validates
+lead R2-4). The PTC finite-length cavities (`:rf_cavity`, `:crab_cavity`) are
+links of the same chain since plan step 6 (the owner's answer 7: every kind of
+`_REFERENCE_CHAIN_KINDS`): ring cavities, which must match the local reference;
+their compiled op keeps `beta0` alone, ill-conditioned for `gamma0` near the
+speed of light, so their `gamma0` is read from the spec (its knob resolved
+without a receipt) or, for the physical-input form, from the reference in scope
+it compiled against, in `Float64`, the type's `eps` its rounding. Nothing is assigned — the line validates
 what the elements declare, which is the energy half of the survey channel in
 the ownership the design note chose (declare-and-check, not store-and-repair).
 The two walks are matched one to one: the survey bind just counted both kinds
@@ -3391,13 +3426,15 @@ on both sides, so a mismatch here is the two-walker divergence it reports.
 """
 function _validate_reference_chain(entries::Tuple, elements)
     events = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(events, elements, Ref(0.0),
-                     Val((:thin_rf_cavity, :thin_accelerating_cavity)))
+    _collect_spec_s!(events, elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
     length(events) < 2 && return nothing
     compiled = Any[]
     _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
-    length(compiled) == length(events) || error(
-        "the reference-chain walk found $(length(events)) cavity spec(s) but the compiled line holds " *
+    # The compiled walk lists the thin cavities (`_collect_compiled_cavities!`); a PTC cavity's numbers are read
+    # from its spec below, so the two walks are matched over the thin events.
+    nthin = count(e -> _is_thin_reference_cavity(kind(_event_spec(e[3]))), events)
+    length(compiled) == nthin || error(
+        "the reference-chain walk found $(nthin) thin cavity spec(s) but the compiled line holds " *
         "$(length(compiled)) cavities; a cavity reached the compiled line without its spec being walked, " *
         "or a container type one walk descends and the other does not. Hand the task specs, or teach " *
         "both walks the container.")
@@ -3411,15 +3448,26 @@ function _validate_reference_chain(entries::Tuple, elements)
     running = nothing
     prev_s = 0.0
     prev_eps = 0.0
+    ithin = 0
     for (i, (s, L, ent)) in enumerate(events)
-        op = compiled[i]
-        ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
-        g0 = Float64(op.gamma0)
-        op_eps = Float64(eps(float(typeof(real(op.gamma0)))))
+        spec = _event_spec(ent)
+        if _is_thin_reference_cavity(kind(spec))
+            op = compiled[(ithin += 1)]
+            ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
+            g0 = Float64(op.gamma0)
+            op_eps = Float64(eps(float(typeof(real(op.gamma0)))))
+            ptc = nothing
+        else
+            # A PTC finite-length cavity, a ring cavity of the chain (it does not change the reference).
+            op = nothing
+            ckind = :ring
+            g0, op_eps = _ptc_chain_gamma(spec)
+            ptc = _ptc_cavity_constructor(kind(spec))
+        end
         if running !== nothing
             rel = abs(g0 - running) / running
             rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(_reference_chain_break_message(
-                ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(_event_spec(ent)))))
+                ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(spec); ptc=ptc)))
         end
         if ckind === :accelerating
             # The exit in Float64 from the compiled entry values, the arithmetic
@@ -3436,17 +3484,43 @@ function _validate_reference_chain(entries::Tuple, elements)
     return nothing
 end
 
+# A PTC finite-length cavity's reference for the chain, in Float64, and its type's rounding: the declared `gamma0`
+# (a knob expression resolved without a receipt, as the compile resolves it) or, for the physical-input form, the
+# reference in scope it compiled against (`_REFERENCE_CONTEXT`; the compile refused it by name when none was).
+function _ptc_chain_gamma(spec)
+    T = numeric_type(spec)
+    op_eps = T <: AbstractFloat ? Float64(eps(T)) : eps(Float64)
+    if _takes_reference_context(spec)
+        context = _REFERENCE_CONTEXT[]
+        context isa ReferenceParticle || error(
+            "the reference-chain walk met a physical-input $(_ptc_cavity_constructor(kind(spec))) with no reference " *
+            "in scope; its compile should have refused it by name")
+        return Float64(reference_gamma(context)), op_eps
+    end
+    return Float64(_resolve_knob_param(getparam(spec, :gamma0))), op_eps
+end
+
 # The chain validator's refusal: the declared pair against the local
 # reference, and the remedy for the spelling that declared it -- a literal,
 # knob-built or strength-built cavity renormalizes to the local reference; a
 # PHYSICAL-INPUT cavity (`voltage` alone) declared nothing, its pair is the
 # reference in scope it compiled against, and the ordered walk
 # (`_bind_accelerating_chain`) re-prepares it downstream of an accelerating
-# cavity, so the message says which form it met (review lead R6-4).
-function _reference_chain_break_message(ckind::Symbol, s, i, n, g0, running, prev_s, physical_input::Bool)
-    head = "cavity reference chain broken at the $(ckind) cavity at s = $(s) (cavity $(i) of $(n)): it " *
+# cavity, so the message says which form it met (review lead R6-4). A PTC
+# finite-length cavity (`ptc`, its constructor's name; plan step 6) is named
+# with the spelling that declares the local reference.
+function _reference_chain_break_message(ckind::Symbol, s, i, n, g0, running, prev_s, physical_input::Bool;
+                                        ptc::Union{Nothing,String}=nothing)
+    head = "cavity reference chain broken at the $(ckind) cavity at s = $(s) (cavity $(i) of $(n)" *
+           (ptc === nothing ? "" : ", a $(ptc)") * "): it " *
            "declares gamma0 = $(g0), but the chain's local reference there is gamma = $(running) (set at " *
            "s = $(prev_s)). "
+    ptc === nothing || return head *
+        (physical_input ? "It is the physical-input form (no `gamma0` and no `reference`): the gamma0 it declares " *
+                          "is the reference in scope it compiled against (the executing beam's). " : "") *
+        "Give it the local reference: $(ptc)(...; gamma0 = $(running)), or $(ptc)(...; reference = " *
+        "ReferenceParticle(; charge, mc2, E0 = gamma * mc2)); elements carry ratios, and the line only checks " *
+        "that the declared ratios compose."
     physical_input && return head *
         "This cavity is the physical-input form (`voltage` alone): the pair it declares is the reference in " *
         "scope it compiled against (the executing beam's entry reference, or compile_runtime's `reference`), " *

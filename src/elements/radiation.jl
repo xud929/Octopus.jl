@@ -166,6 +166,12 @@ function (::Type{LumpedRadSpec{T}})(;
     o = _resolve_optics_keywords("LumpedRadSpec", optics, (; beta, alpha, zeta, eta, R, form),
                                  (beta=(1, 1, 1), alpha=(0, 0, 0), zeta=(0, 0, 0, 0), eta=(0, 0, 0, 0), R=(0, 0, 0, 0));
                                  require_beta=false)
+    # The flags by the kinds' one flag rule (`_check_bool_param`: a flag is a Bool, a Symbol, a String or a
+    # number, 0 and 1 included, refused by name; plan step 5b, item (f), and plan step 6, the owner's answer 5),
+    # before the size check reads `is_excitation` (until plan step 6 a given 1 was read there as the request
+    # `true` and refused as one) and before `Bool` reads them.
+    _check_bool_param(:lumped_radiation, :is_damping, is_damping, "LumpedRadSpec")
+    _check_bool_param(:lumped_radiation, :is_excitation, is_excitation, "LumpedRadSpec")
     # The size, likewise before any stream effect (API migration stage 3): an
     # explicit excitation request needs an emittance.
     _check_lumped_rad_size("LumpedRadSpec", emit, is_excitation, T)
@@ -183,10 +189,6 @@ function (::Type{LumpedRadSpec{T}})(;
     eta_t = _fixed_tuple(o.eta, 4, T; who="LumpedRadSpec", keyword=:eta)
     R_t = _fixed_tuple(o.R, 4, T; who="LumpedRadSpec", keyword=:R)
     size = emit !== nothing ? (; emit=_fixed_tuple(emit, 3, T; who="LumpedRadSpec", keyword=:emit)) : (;)
-    # The flags by the kinds' one flag rule (`_check_bool_param`: a Symbol or a String refused by name,
-    # 0 and 1 kept), before `Bool` reads them (plan step 5b, item (f)).
-    _check_bool_param(:lumped_radiation, :is_damping, is_damping, "LumpedRadSpec")
-    _check_bool_param(:lumped_radiation, :is_excitation, is_excitation, "LumpedRadSpec")
     damping = Bool(is_damping)
     flag = is_excitation === nothing ? (;) : (; is_excitation=Bool(is_excitation))
     _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))

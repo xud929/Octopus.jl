@@ -840,6 +840,13 @@ function _toml_decode_value(x, hint, ctx::_TomlContext)
             "a boolean $(x) where the kind declares $(T)")
         return x
     end
+    # A flag (a declared `Bool` or `Union{Nothing, Bool}`, `_is_bool_param_type`) takes `true` or `false`
+    # alone, a number equal to 0 or 1 refused like any other (plan step 6, the owner's answer 5 of 2026-12-07:
+    # a flag is a Bool); until then an integer here decoded and was refused after as outside the type, and a
+    # float was told to "write an integer", which the reader refused too.
+    (x isa Real && !(x isa Bool) && T !== nothing && _is_bool_param_type(T)) && _toml_refuse(ctx,
+        "the number $(x) where the kind declares the flag type $(T): a flag must be true or false (a number, 0 and " *
+        "1 included, is refused); write true or false")
     if x isa Integer
         T === nothing || _toml_type_admits(T, Real) || _toml_refuse(ctx,
             "an integer $(x) where the kind declares $(T)")
@@ -1129,7 +1136,7 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
         # A removed stored key put in the raw dictionary (`_REMOVED_STORED_KEYS`): by name, never written.
-        _removed_stored_replacement(k, key) === nothing || _toml_refuse(_toml_at(ctx, string(key)),
+        _removed_stored_replacement(k, key; value=stored[key]) === nothing || _toml_refuse(_toml_at(ctx, string(key)),
             _removed_stored_key_message(k, key; value=stored[key], siblings=stored,
                                         source="the snapshot writer, a $(k) element"))
         key in declared || _toml_refuse(_toml_at(ctx, string(key)),
@@ -1181,7 +1188,8 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         # `beta0`, the radiation `sigma`, the Gaussian's `mean` and `hvoffset`, which a file written
         # before the spelling's removal stores) is refused by name with its replacement and the
         # file's remedy, ahead of the generic unknown-key refusal (the owner's ruling of 2026-12-05).
-        _removed_stored_replacement(k, Symbol(key)) === nothing || _toml_refuse(_toml_at(ctx, key),
+        _removed_stored_replacement(k, Symbol(key); value=_toml_removed_value(tbl[key])) === nothing ||
+            _toml_refuse(_toml_at(ctx, key),
             _removed_stored_key_message(k, Symbol(key); value=_toml_removed_value(tbl[key]),
                 siblings=_toml_removed_siblings(tbl), source="the snapshot's $(kname) element", file=true))
         Symbol(key) in declared || _toml_refuse(_toml_at(ctx, key),
@@ -1400,7 +1408,7 @@ function _toml_line_table(line::ElementSpec{:line}, ids::IdDict, ctx::_TomlConte
             meta = obj isa ElementSpec ? _element_meta_or_nothing(kind(obj)) : nothing
             opairs = Pair{String,Any}[]
             for key in sort!(collect(keys(overrides)); by=string)
-                obj isa ElementSpec && _removed_stored_replacement(kind(obj), key) !== nothing &&
+                obj isa ElementSpec && _removed_stored_replacement(kind(obj), key; value=overrides[key]) !== nothing &&
                     _toml_refuse(_toml_at(mctx, "overrides.$(key)"), _removed_stored_key_message(kind(obj), key;
                         value=overrides[key], siblings=overrides, source="the snapshot writer, an override on a $(kind(obj)) placement"))
                 meta === nothing || key in _toml_declared_keys(meta) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
@@ -1491,25 +1499,27 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                 "which has no parameters for a placement override to land on: the compile never reads an override " *
                 "on it. Drop `overrides` from this member and configure the object in its own table")
             ometa = obj isa ElementSpec ? _element_meta_or_nothing(kind(obj)) : nothing
-            octx = obj isa ElementSpec && haskey(getfield(obj, :params), :numeric_type) ?
-                   _TomlContext(numeric_type(obj), ctx.tables, ctx.where) : lctx
+            # The element's precision where it stores one, the line's otherwise, at the MEMBER's location (until
+            # plan step 6 a decode refusal of a member override, a flag given a number among them, named the
+            # line's table and not the member: `lines.X.overrides.k` for `lines.X.members[i].overrides.k`).
+            octx = _TomlContext(obj isa ElementSpec && haskey(getfield(obj, :params), :numeric_type) ?
+                                numeric_type(obj) : lctx.numeric_type, ctx.tables, mctx.where)
             for key in sort!(collect(String, keys(ov)))
                 sym = Symbol(key)
                 if ometa !== nothing
                     # A removed stored key (`_REMOVED_STORED_KEYS`), by name, as in an element table.
-                    _removed_stored_replacement(kind(obj), sym) === nothing || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
+                    _removed_stored_replacement(kind(obj), sym; value=_toml_removed_value(ov[key])) === nothing ||
+                        _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
                         _removed_stored_key_message(kind(obj), sym; value=_toml_removed_value(ov[key]),
                             siblings=merge(getfield(obj, :params), _toml_removed_siblings(ov)),
                             source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))", file=true))
-                    sym in _toml_declared_keys(ometa) || _toml_refuse(_toml_at(mctx, "overrides.$(key)"),
-                        "unknown override key $(repr(key)) for the kind $(repr(kind(obj))); its declared keys are " *
-                        join(sort!(map(string, collect(_toml_declared_keys(ometa)))), ", "))
                 end
                 hint = ometa === nothing ? nothing : _toml_element_hint(ometa, sym)
                 overrides[sym] = _toml_decode_value(ov[key], hint, _toml_at(octx, "overrides.$(key)"))
                 # The one guard list every override route runs (`_PLACEMENT_OVERRIDE_GUARDS`,
                 # src/elements/beam_line.jl: an element placement's `name`, a line placement's
-                # structure, a convention, a folded strength), refused HERE, at the member's location,
+                # structure, a convention, a folded strength, a key the kind does not declare: the
+                # reader's own copy of that last rule joined the list in plan step 6), refused HERE, at the member's location,
                 # as every other reader refusal is (plan step 4's review, lead R1-5: the `name` and
                 # `misalign_convention` refusals came out of the `LineEntry` constructor unlocated).
                 _toml_located(_toml_at(mctx, "overrides.$(key)")) do

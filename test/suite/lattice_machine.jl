@@ -1344,6 +1344,8 @@ end
     @test !holds(Real, true) && !holds(Real, "1.0") && !holds(Real, nothing) && !holds(Real, (1.0,))
     @test holds(Integer, 4) && holds(Integer, UInt64(4)) && !holds(Integer, 4.0) && !holds(Integer, e) && !holds(Integer, true)
     @test holds(Bool, true) && !holds(Bool, 1) && holds(Symbol, :bmad) && !holds(Symbol, "bmad")
+    # a flag on a knob expression (read where it resolves, plan step 6), with or without `nothing` admitted
+    @test holds(Bool, e) && holds(Union{Nothing,Bool}, e)
     @test holds(AbstractString, "QF") && !holds(AbstractString, :QF) && holds(Type, Float32) && !holds(Type, 1.0)
     @test holds(Tuple{Vararg{Real}}, ()) && holds(Tuple{Vararg{Real}}, (0.0, 1)) && holds(Tuple{Vararg{Real}}, (0.0, e))
     @test !holds(Tuple{Vararg{Real}}, [0.0, 1.0]) && !holds(Tuple{Vararg{Real}}, (0.0, "a")) && !holds(Tuple{Vararg{Real}}, (true,))
@@ -3777,9 +3779,11 @@ end
     # `line[1].bogus = 1` on the PLACEMENT was stored, read by nothing (the compile warned
     # "stored as descriptive metadata only"), written by the snapshot as
     # `overrides = { bogus = 1 }` and REFUSED by the reader (`unknown override key "bogus"`):
-    # a snapshot that could not be read back. The placement route now mirrors the spec
+    # a snapshot that could not be read back. The placement route then mirrored the spec
     # route's check (the kind's declared parameters, the placement keys, a key the spec
-    # already stores), and the writer refuses an undeclared override key by name as the
+    # already stores); since plan step 6 (the owner's answer 9) every placement route runs ONE
+    # declared-key rule, the snapshot codec's table, so a key the spec stores as metadata is
+    # refused on a placement too. The writer refuses an undeclared override key by name as the
     # element table refuses an undeclared stored key.
     O = Octopus
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
@@ -3789,25 +3793,29 @@ end
     spec_msg = msg(() -> (QuadrupoleSpec(; name="QF2", L=0.3, k1=1.2).bogus = 1))
     @test startswith(spec_msg, "ArgumentError: element kind :quadrupole has no parameter bogus")
     let m = msg(() -> (line[1].bogus = 1))
-        @test occursin("element kind :quadrupole has no parameter bogus", m) && occursin("valid parameters:", m) &&
-              occursin("placement", m)
+        @test occursin("`bogus` is not a parameter the kind :quadrupole declares", m) &&
+              occursin("its declared keys are", m) && occursin("placement U/QF", m)
         @test isempty(getfield(line[1], :overrides))
     end
-    # What the spec route accepts, the placement route accepts: a declared parameter, a
-    # placement key, and a key the spec already stores through `set_param!`.
+    # A declared parameter and a placement key are accepted; a key the spec stores through
+    # `set_param!` is refused on the placement (plan step 6, the owner's answer 9), where it
+    # was accepted until then.
     line[1].L = 0.31
     line[1].x_offset = 1.0e-3
     noted = QuadrupoleSpec(; name="QN", L=0.3, k1=1.2)
     set_param!(noted, :note, "cryostat A")
     nline = BeamLine("N", noted, d)
-    nline[1].note = "cryostat B"
+    @test occursin("`note` is not a parameter the kind :quadrupole declares", msg(() -> (nline[1].note = "cryostat B")))
     @test getfield(line[1], :overrides) == Dict(:L => 0.31, :x_offset => 1.0e-3) &&
-          getfield(nline[1], :overrides) == Dict(:note => "cryostat B")
-    # The writer: a hand-built placement carrying an undeclared override is refused by name
-    # (the reader would refuse it); the reader's refusal stands.
-    hand = O.LineEntry(qf, [("U", 1), ("QF", 1)], Set{Symbol}(), Dict{Symbol,Any}(:bogus => 1))
-    handline = BeamLine(; name="U", entries=[hand, line_entries(line)[2]])
-    let m = msg(() -> machine_toml(Machine(Lattice(handline))))
+          isempty(getfield(nline[1], :overrides))
+    # The writer: a placement carrying an undeclared override put past every door (the raw
+    # table; the hand-built `LineEntry` refuses it since plan step 6) is refused by name (the
+    # reader would refuse it); the reader's refusal stands, at its location.
+    @test occursin("`bogus` is not a parameter", msg(() -> O.LineEntry(qf, [("U", 1), ("QF", 1)], Set{Symbol}(),
+                                                                          Dict{Symbol,Any}(:bogus => 1))))
+    hlat = Lattice(BeamLine("U", qf, d))
+    getfield(line_entries(hlat.line)[1], :overrides)[:bogus] = 1
+    let m = msg(() -> machine_toml(Machine(hlat)))
         @test occursin("members[1].overrides.bogus", m) && occursin("not declared by the kind :quadrupole", m) &&
               occursin("its declared keys are", m)
     end
@@ -3816,7 +3824,7 @@ end
     member = "{ ref = \"QF\", path = \"U/QF\" }"
     @test occursin(member, text)
     let m = msg(() -> parse_machine(replace(text, member => "{ ref = \"QF\", path = \"U/QF\", overrides = { bogus = 1 } }")))
-        @test occursin("members[1].overrides.bogus", m) && occursin("unknown override key \"bogus\"", m)
+        @test occursin("members[1].overrides.bogus", m) && occursin("`bogus` is not a parameter the kind :quadrupole declares", m)
     end
     @test parse_machine(replace(text, member => "{ ref = \"QF\", path = \"U/QF\", overrides = { L = 0.31 } }")) isa Machine
 end
@@ -4860,7 +4868,9 @@ end
              # the element kinds' flag rule (plan step 5b's review, lead R1-10)
              (:_guard_bool_flag, 1, :bend_fringe, :yes, "bend_fringe must be true or false"),
              # a `nothing` over a reference key the cavity stores (plan step 5b's review, lead R1-14)
-             (:_guard_reference_mask, 6, :gamma0, nothing, "would drop the `gamma0 = 5.0`"))
+             (:_guard_reference_mask, 6, :gamma0, nothing, "would drop the `gamma0 = 5.0`"),
+             # a key the kind does not declare, one rule on every route (plan step 6, the owner's answer 9)
+             (:_guard_declared_key, 5, :bogus, 1, "`bogus` is not a parameter the kind :drift declares"))
     # A Symbol flag reaches the reader's guard through the typed marker form (a bare string is refused earlier,
     # by the decoder, as a string where the kind declares Bool).
     toml_value(v) = v === nothing ? "{ nothing = true }" : v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
@@ -4888,6 +4898,24 @@ end
         end
     end
     @test Set(nameof.(O._PLACEMENT_OVERRIDE_GUARDS)) == Set(first.(cases))    # a guard without a case fails here
+    # (1b) The declared-key rule on the refusing side (plan step 6, the owner's answer 9): a key the spec STORES as
+    #      metadata (`set_param!`) outside its kind's schema is refused on every placement route too; until then the
+    #      in-place route and a hand-built placement took it while `with_overrides` and the reader refused it. The
+    #      reader cannot meet such a spec (its element tables refuse an undeclared key), so its route is the case
+    #      above. The remedy the message writes, the metadata on the spec, which every placement reads, works.
+    noted = QuadrupoleSpec(; name="QN", L=0.4, k1=1.7)
+    set_param!(noted, :note, "cryostat A")
+    nl = BeamLine("NL", noted)
+    needle = "`note` is not a parameter the kind :quadrupole declares"
+    @test occursin(needle, msg(() -> (line_entries(nl)[1].note = "cryostat B"))) &&
+          isempty(getfield(line_entries(nl)[1], :overrides))
+    m = msg(() -> with_overrides(Lattice(BeamLine("NL", noted)), "NL/QN" => (note = "cryostat B",)))
+    @test occursin(needle, m) && occursin("with_overrides(\"NL\"): placement NL/QN", m)
+    @test occursin(needle, msg(() -> O.LineEntry(noted, [("NL", 1), ("QN", 1)], Set{Symbol}(),
+                                                 Dict{Symbol,Any}(:note => "cryostat B"))))
+    @test occursin("set_param!(spec, :note, value)", msg(() -> (line_entries(nl)[1].note = "cryostat B")))
+    set_param!(noted, :note, "cryostat B")
+    @test getparam(line_entries(nl)[1], :note) == "cryostat B"
     # (2) The element table's convention keys, at their location (R1-5's last case).
     for (elem, key) in (("Q", :misalign_convention), ("P", :convention))
         at = "[lattices.GL.elements.$(elem)]\n"
@@ -4900,14 +4928,17 @@ end
     @test occursin(at, text)
     m = msg(() -> parse_machine(replace(text, at => at * "misalign_convention = \"middle\"\n"; count=1)))
     @test occursin("machine snapshot: at lattices.GL.lines.GLIN.misalign_convention", m) && occursin(":middle", m)
-    # (2b) The flag rule on the placement routes (R1-10), with the flexible form's meaning (plan step 5b, F-1): a
-    #      String is refused at the door, so the snapshot never writes a file it cannot read; a number equal to 0
-    #      or 1 is taken, and the writer refuses by name, at write, a value outside the declared class (as for an
+    # (2b) The flag rule on the placement routes (R1-10), the flexible form's rule (a flag is a Bool, the numbers
+    #      0 and 1 refused too: plan step 6, the owner's answer 5): a String is refused at the door, so the snapshot
+    #      never writes a file it cannot read; a number equal to 0 or 1 is refused there too (until plan step 6 it
+    #      was taken and the writer refused it, so a lattice that tracked could not be written, R1-15); the writer
+    #      still refuses by name, at write, a value put past every door outside the declared class (as for an
     #      element table) rather than writing one the reader refuses.
     @test occursin("curved must be true or false", msg(() -> with_overrides(Lattice(fresh()), "GL/Q" => (curved="yes",))))
     @test occursin("bend_fringe must be true or false; got 0.5", msg(() -> (line_entries(fresh())[1].bend_fringe = 0.5)))
-    v1 = with_overrides(Lattice(fresh()), "GL/Q" => (bend_fringe=1.0,))
-    @test compile_runtime(line_entries(v1.line)[1]) == compile_runtime(QuadrupoleSpec(; name="Q", L=0.4, k1=1.7, bend_fringe=true))
+    @test occursin("bend_fringe must be true or false; got 1.0", msg(() -> with_overrides(Lattice(fresh()), "GL/Q" => (bend_fringe=1.0,))))
+    v1 = Lattice(fresh())
+    getfield(line_entries(v1.line)[1], :overrides)[:bend_fringe] = 1.0      # past every door: the raw table
     m = msg(() -> machine_toml(Machine(v1)))
     @test occursin("at lattices.GL.lines.GL.members[1].overrides.bend_fringe", m) && occursin("outside the type Bool", m)
     # (3) The stray-key rule at the `LineEntry` door (R1-6): a strength-route thin cavity given `e0` by a
@@ -4933,7 +4964,8 @@ end
     end
     adapters = Set(nameof.(O._PLACEMENT_OVERRIDE_GUARDS))
     by_hand = [(s.file, s.line, s.func) for s in calls((:_reject_hook_placement_override, :_reject_line_placement_override,
-                                                        :_reject_element_placement_name, :_reject_folded_override))
+                                                        :_reject_element_placement_name, :_reject_folded_override,
+                                                        :_reject_undeclared_override))
                if _callee_name(s.expr.args[1]) !== s.func &&                      # not the definition's own signature
                   !(s.func in adapters) && !(s.file == "src/knowledge/Knowledge.jl" && s.func === :setproperty!)]
     @test isempty(by_hand)
@@ -6695,10 +6727,14 @@ end
 
 # Plan step 4, unit B2 (docs/todo.md, "The stored forms of the removed spellings: one rule for the snapshot, the
 # flexible form and the overrides", decided by the owner 2026-12-05: refuse everywhere). The one table of the
-# removed stored keys, `Octopus._REMOVED_STORED_KEYS` (kind => [(key, replacement, stamp)]), is (1) compared with
-# an independent enumeration through the registry and the constructors' methods: a keyword a kind's friendly
-# constructor refuses as removed (the API cleanup's stamp, or the hygiene batch's for the PTC cavities' `beta0`,
-# folded into the table by the integration), and the kind's schema does not declare, is a removed stored key; and (2) every row is refused by name, its replacement written out, on every route into a spec's stored
+# removed stored keys, `Octopus._REMOVED_STORED_KEYS` (kind => [(key, replacement, stamp, nothing_only)]), is (1)
+# compared with an independent enumeration through the registry and the constructors' methods: a keyword a kind's
+# friendly constructor refuses as removed (the API cleanup's stamp, or the hygiene batch's for the PTC cavities'
+# `beta0`, folded into the table by the integration), and the kind's schema does not declare, is a removed stored
+# key; a keyword the schema DOES declare (with a type admitting `nothing`) that the constructor refuses as removed
+# when given `nothing` is a removed stored VALUE, a `nothing_only` row (plan step 6, the owner's answer 8: the
+# Gaussian strong beam's four slice offsets, whose `nothing` the constructor stored until then); and (2) every row
+# is refused by name, its replacement written out, on every route into a spec's stored
 # parameters or a placement's overrides, before anything is stored: the flexible form, a spec assignment,
 # `set_param!`, a placement assignment, `with_overrides`, a `LineEntry` built with overrides, the class form, the
 # writer and the compile (a key put past every door through the raw dictionary), the snapshot reader's element
@@ -6744,9 +6780,27 @@ end
             end
         end
     end
-    rows = Set{Tuple{Symbol,Symbol}}((k, r.key) for (k, ps) in table for r in ps)
+    # The removed stored VALUES (`nothing_only` rows): a schema keyword whose declared type admits `nothing`, given
+    # `nothing` to the friendly constructor beside the kind's example, refused with a removal stamp and by name.
+    derived_nothing = Set{Tuple{Symbol,Symbol}}()
+    admits_nothing(T) = T isa Union && Nothing in Base.uniontypes(T)
+    Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        for (k, meta) in Octopus.ELEMENT_META_BY_KIND
+            ctor = meta.friendly_constructor
+            (ctor === nothing || !(meta.example isa ElementSpec)) && continue
+            for (kw, pm) in pairs(meta.parameters)
+                (pm isa Octopus.ParamMeta && admits_nothing(pm.type)) || continue
+                m = msgof(() -> ctor(; merge(copy(Octopus.params(meta.example)), Dict{Symbol,Any}(kw => nothing))...))
+                (any(st -> occursin(st, m), stamps) && occursin("`$(kw)`", m)) && push!(derived_nothing, (k, kw))
+            end
+        end
+    end
+    rows = Set{Tuple{Symbol,Symbol}}((k, r.key) for (k, ps) in table for r in ps if !r.nothing_only)
+    nothing_rows = Set{Tuple{Symbol,Symbol}}((k, r.key) for (k, ps) in table for r in ps if r.nothing_only)
     @test all(r -> r.stamp in stamps, (r for (_, ps) in table for r in ps))      # every row carries a removal stamp
     @test !isempty(derived) && derived == rows
+    @test !isempty(derived_nothing) && derived_nothing == nothing_rows
+    @test nothing_rows == Set((:gaussian_strong_beam, k) for k in Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)
     # A removed keyword given as `nothing` is refused by its PRESENCE (the owner's answer 6 of 2026-12-06; the
     # default is `_NOT_GIVEN`, src/knowledge/Knowledge.jl), by name, like any other value: until plan step 5b
     # `LumpedRadSpec(; sigma = nothing)` and `GaussianStrongBeamSpec(; mean = nothing, hvoffset = nothing)` built.
@@ -6761,9 +6815,11 @@ end
     end
     @test isempty(accepted_nothing)
     @test all(k -> haskey(Octopus.ELEMENT_META_BY_KIND, k), keys(table))
-    # Every row's key has left its kind's schema (the snapshot's declared keys, `_toml_declared_keys`, too).
+    # Every removed key has left its kind's schema (the snapshot's declared keys, `_toml_declared_keys`, too); every
+    # removed value's key is still a parameter.
     @test all(((k, key),) -> !haskey(Octopus.ELEMENT_META_BY_KIND[k].parameters, key) &&
                              !(key in Octopus._toml_declared_keys(Octopus.ELEMENT_META_BY_KIND[k])), rows)
+    @test all(((k, key),) -> haskey(Octopus.ELEMENT_META_BY_KIND[k].parameters, key), nothing_rows)
     # (2) Every route, for every row. A value per row (a new row without one fails here), and the forms a machine
     #     file written before the cleanup stores (`{ nothing = true }` is the stored `nothing`).
     values = Dict{Tuple{Symbol,Symbol},Any}(
@@ -6771,13 +6827,15 @@ end
         (:rf_cavity, :beta0) => 0.95, (:crab_cavity, :beta0) => 0.95,
         (:lumped_radiation, :sigma) => (1.0e-3, 2.0e-3, 3.0e-3),
         (:gaussian_strong_beam, :mean) => (1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0),
-        (:gaussian_strong_beam, :hvoffset) => Dict(:coef => 1.0e-6, :frequency => 197.0e6))
+        (:gaussian_strong_beam, :hvoffset) => Dict(:coef => 1.0e-6, :frequency => 197.0e6),
+        ((:gaussian_strong_beam, k) => nothing for k in Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)...)
     file_values = Dict{Tuple{Symbol,Symbol},Any}(
+        ((:gaussian_strong_beam, k) => Dict("nothing" => true) for k in Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)...,
         (:lumped_radiation, :sigma) => [-1.0, -1.0, -1.0],
         (:gaussian_strong_beam, :mean) => Dict("nothing" => true),
         (:gaussian_strong_beam, :hvoffset) => Dict("nothing" => true))
     enc(x) = x isa Tuple ? collect(x) : x isa AbstractDict ? Dict(string(a) => enc(b) for (a, b) in x) : x
-    for (k, ps) in table, (key, replacement, stamp) in ps
+    for (k, ps) in table, (key, replacement, stamp, nothing_only) in ps
         @testset let row = "$(k).$(key)"
             @test haskey(values, (k, key))
             v = values[(k, key)]
@@ -6818,7 +6876,8 @@ end
             mi = only(j for (j, m) in enumerate(members(doc)) if m["ref"] == eid)
             edit(f) = (d = Octopus.TOML.parse(text); f(d); sprint(Octopus.TOML.print, d))
             @test msgof(() -> parse_machine(text)) == "ACCEPTED"                              # the control
-            for fv in (enc(v), get(file_values, (k, key), enc(v)))
+            # (a stored `nothing` has the file form alone)
+            for fv in (v === nothing ? (file_values[(k, key)],) : (enc(v), get(file_values, (k, key), enc(v))))
                 me = msgof(() -> parse_machine(edit(d -> (d["lattices"]["RSK"]["elements"][eid][string(key)] = fv))))
                 @test refused(me) && occursin("elements.$(eid).$(key)", me) && occursin("re-export", me)
                 mo = msgof(() -> parse_machine(edit(d -> (members(d)[mi]["overrides"] = Dict(string(key) => fv)))))
@@ -6830,7 +6889,8 @@ end
                 drift = Lattice(BeamLine("RSKD", DriftSpec(L=1.0)))
                 execute!(TrackingTask(drift; machine=Machine(drift), policy=CPUThreadsExecutionPolicy(threads=1),
                                       artifact=path), Phase6DRep(ntuple(_ -> zeros(4), 6)...); turns=1)
-                old = edit(d -> (d["lattices"]["RSK"]["elements"][eid][string(key)] = enc(v)))
+                old = edit(d -> (d["lattices"]["RSK"]["elements"][eid][string(key)] =
+                                     v === nothing ? file_values[(k, key)] : enc(v)))
                 Octopus.HDF5.h5open(path, "r+") do f
                     g = f["machine_snapshots"]
                     digest = only(keys(g))
@@ -6839,6 +6899,21 @@ end
                 end
                 ma = msgof(() -> read_machine(TaskOutput(path)))
                 @test refused(ma) && occursin("elements.$(eid).$(key)", ma) && occursin("re-export", ma)
+            end
+            # A removed stored VALUE's key stays a parameter: a value (the tuple `offset_slices!` writes) passes
+            # every route a `nothing` is refused on, and the snapshot writes it and reads it back.
+            if nothing_only
+                ns = Octopus.params(meta.example)[:ns]
+                t = ntuple(i -> 1.0e-7 * i, ns)
+                @test msgof(() -> ElementSpec{k}(merge(copy(Octopus.params(meta.example)), Dict{Symbol,Any}(:name => "E", key => t)))) == "ACCEPTED"
+                s2 = fresh()
+                @test msgof(() -> setproperty!(s2, key, t)) == "ACCEPTED" && s2.params[key] == t
+                @test msgof(() -> set_param!(fresh(), key, t)) == "ACCEPTED"
+                l2 = BeamLine("RSK", DriftSpec(L=1.0), fresh())
+                @test msgof(() -> setproperty!(line_entries(l2)[2], key, t)) == "ACCEPTED"
+                @test msgof(() -> with_overrides(Lattice(BeamLine("RSK", DriftSpec(L=1.0), fresh())), "RSK/E" => Dict{Symbol,Any}(key => t))) == "ACCEPTED"
+                shaped = Lattice(BeamLine("RSK", DriftSpec(L=1.0), offset_slices(fresh(), (hoffset = t, pyoffset = t))))
+                @test parse_machine(machine_toml(Machine(shaped)))[:RSK] == shaped
             end
         end
     end

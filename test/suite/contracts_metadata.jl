@@ -1820,8 +1820,9 @@ end
     end
     # (C) The element kinds' flag parameters, from the registered schemas (a declared type that admits
     # Bool, or a Bool default): a Symbol is refused by name AT CONSTRUCTION, before anything is built
-    # or claimed. A number equal to 0 or 1 keeps its meaning (an open owner question; F-1), 2 is refused, and
-    # `nothing` is accepted where the declared type admits it.
+    # or claimed. A number is refused too, 0 and 1 included (plan step 6, the owner's answer 5: a flag is a
+    # Bool; "Element flags given 0 or 1: ..." walks every route), and `nothing` is accepted where the declared
+    # type admits it.
     admits_bool(T) = T === Bool || (T isa Union && Bool in Base.uniontypes(T))
     element_rows = Tuple{Symbol,Symbol}[]
     element_failures = Tuple{Symbol,Symbol,String}[]
@@ -1845,29 +1846,30 @@ end
         @test_throws "bend_fringe must be true or false; got :yes of type Symbol" (d.bend_fringe = :yes)
         @test_throws "kill_ent_fringe must be true or false; got 2 of type Int64" DriftSpec(L=1.0, kill_ent_fringe=2)
         @test_throws "is_damping must be true or false; got \"yes\"" LumpedRadSpec(; damping_turns=(1e3, 1e3, 1e3), is_damping="yes")
-        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=1)) !== nothing        # 0 and 1 keep their meaning
         @test compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=nothing)) !== nothing
-        # F-1 (plan step 5b): the meaning `Bool(v)` gave a flag stays until the owner decides whether to refuse 0
-        # and 1 at all: a Real equal to 0 or 1 is taken (the floats 0.0 and 1.0 included, which unit F's first
-        # cut refused), compiling as the Bool; any other number is refused by name.
-        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=1.0)) == compile_runtime(DriftSpec(L=1.0, bend_fringe=true))
-        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=0.0)) == compile_runtime(DriftSpec(L=1.0, bend_fringe=false))
-        @test compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=1.0)) == compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=true))
+        # F-1 (plan step 5b) decided by the owner (answer 5 of 2026-12-07): a flag is a Bool, so a number equal
+        # to 0 or 1 (an integer or a float) is refused by name like any other number.
+        @test_throws "bend_fringe must be true or false; got 1 of type Int64" DriftSpec(L=1.0, bend_fringe=1)
+        @test_throws "bend_fringe must be true or false; got 1.0 of type Float64" DriftSpec(L=1.0, bend_fringe=1.0)
+        @test_throws "bend_fringe must be true or false; got 0.0 of type Float64" DriftSpec(L=1.0, bend_fringe=0.0)
+        @test_throws "curved must be true or false; got 1.0 of type Float64" QuadrupoleSpec(L=1.0, k1=0.1, curved=1.0)
         @test_throws "bend_fringe must be true or false; got 2.0 of type Float64" DriftSpec(L=1.0, bend_fringe=2.0)
         @test_throws "bend_fringe must be true or false; got 0.5 of type Float64" DriftSpec(L=1.0, bend_fringe=0.5)
         @test_throws "is_damping must be true or false; got 0.5" LumpedRadSpec(; damping_turns=(1e3, 1e3, 1e3), is_damping=0.5)
-        # R1-12: `cavity_totalpath` takes a Bool alone (`_strict_bool_keys`), ONE rule at the door and at the
-        # compile: 1 is refused at construction now (it built and every compile refused it), and the compile keeps
-        # the same rule for a dictionary mutated past the doors.
+        # R1-12: `cavity_totalpath` takes a Bool alone, ONE rule at the door and at the compile (every flag's
+        # since plan step 6): 1 is refused at construction now (it built and every compile refused it), and the
+        # compile keeps the same rule for a dictionary mutated past the doors.
         cav(; kw...) = RFCavitySpec(; L=0.6, frequency=1.97e8, phase=0.2, strength=0.003, nst=2, gamma0=3.2, kw...)
         @test_throws "ElementSpec{:rf_cavity}: cavity_totalpath must be true or false; got 1 of type Int64" cav(cavity_totalpath=1)
         @test_throws "cavity_totalpath must be true or false; got 1.0" cav(cavity_totalpath=1.0)
         @test_throws "cavity_totalpath must be true or false; got 0" (cav().cavity_totalpath = 0)
-        c = cav(); set_param!(c, :cavity_totalpath, 1)
+        @test_throws "set_param!: rf_cavity: cavity_totalpath must be true or false; got 1 of type Int64" set_param!(cav(), :cavity_totalpath, 1)
+        c = cav(); O.params(c)[:cavity_totalpath] = 1                # past every door: the raw dictionary
         @test_throws "cavity_totalpath must be true or false; got 1 of type Int64" compile_runtime(c)
-        # R1-11: past every door (`set_param!`) a Symbol flag is refused by name at the compile, not by an unnamed
-        # `Bool(:yes)`; a flag on a knob is refused where it resolves, naming the element and the knob.
-        q = QuadrupoleSpec(; name="QF1", L=0.4, k1=1.0); set_param!(q, :bend_fringe, :yes)
+        # R1-11: past every door (the raw dictionary; `set_param!` judges a flag since plan step 6) a Symbol flag
+        # is refused by name at the compile, not by an unnamed `Bool(:yes)`; a flag on a knob is refused where it
+        # resolves, naming the element and the knob.
+        q = QuadrupoleSpec(; name="QF1", L=0.4, k1=1.0); O.params(q)[:bend_fringe] = :yes
         @test_throws "compile_runtime(ElementSpec{:quadrupole}): bend_fringe must be true or false; got :yes" compile_runtime(q)
         @knob fx5b.flagsym::Symbol = :yes
         qk = QuadrupoleSpec(; name="QK", L=0.4, k1=1.0, bend_fringe=@knob_expr(fx5b.flagsym))
@@ -1898,6 +1900,112 @@ end
         # no flag refusal: the judge also asks for the flag rule's "true or false" (plan step 5b's review, R1-13).
         @test occursin("not naming flag with the flag rule's \"true or false\"", something(judge(srows[(:other_reason_flag, :flag)]), ""))
     end
+end
+# Plan step 6, the owner's answer 5 of 2026-12-07 (plan step 5b's F-1 and its review's lead R1-15): a flag is a
+# Bool. Until then a flag given 0 or 1 (an integer or a float) read as `Bool(v)` at every door, while the
+# snapshot writers refused it ("outside the type Bool"), so a lattice that tracked could not be written and a
+# run artifact recorded no machine digest. The flags are derived through the registry (a declared type that
+# admits Bool, or a Bool default), and each, given 0, 1, 0.0 and 1.0, is refused by name (the flag, the value,
+# "true or false") on every route that writes a flag, before anything is stored, each route's control (the
+# same flag given a Bool) accepted: the flexible form, the friendly constructor and its class form, an
+# assignment, `set_param!`, a placement assignment, `with_overrides`, a hand-built `LineEntry`, and the
+# snapshot reader's element table and member override, at their location. A knob expression is numeric data:
+# its resolved 0 or 1 is read as the Bool (the MAD-X translator's live `kill_exi_fringe`), any other value
+# refused naming the element and the knob.
+@testset "Element flags given 0 or 1: refused by name on every route that writes a flag, a knob's resolved 0 or 1 read as the Bool (plan step 6, the owner's answer 5)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    admits_bool(T) = T === Bool || (T isa Union && Bool in Base.uniontypes(T))
+    flags = Tuple{Symbol,Symbol}[]
+    for (kind, meta) in sort!(collect(O.ELEMENT_META_BY_KIND); by=first)
+        meta.example isa ElementSpec || continue
+        for (p, pm) in pairs(meta.parameters)
+            (pm isa O.ParamMeta && (admits_bool(pm.type) || pm.default isa Bool)) && push!(flags, (kind, p))
+        end
+    end
+    @test length(flags) >= 29                      # 29 at plan step 6; a floor, never lowered
+    numbers = (0, 1, 0.0, 1.0)
+    named(m, p, v) = occursin("$(p) must be true or false; got $(repr(v)) of type $(typeof(v))", m)
+    failures = String[]
+    fail!(k, p, v, route, m) = push!(failures, "$(k).$(p) = $(repr(v)) on $(route): $(first(m, 200))")
+    Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        for (k, p) in flags
+            meta = O.ELEMENT_META_BY_KIND[k]
+            base = merge(copy(O.params(meta.example)), Dict{Symbol,Any}(:name => "E"))
+            ctor = meta.friendly_constructor
+            # the control: the flag given a Bool builds on the friendly route (`is_excitation = true` asks for an
+            # emittance the example lacks, so the control there is `false`)
+            ok = msg(() -> ctor(; base..., p => true)) == "ACCEPTED"
+            msg(() -> ctor(; base..., p => ok)) == "ACCEPTED" || fail!(k, p, ok, "the friendly constructor (the control)", "refused")
+            # the snapshot's lattice without the flag stored, so an edit adds the one line (the reader refuses a key
+            # given twice as invalid TOML, before any of its own checks)
+            lat = Lattice(BeamLine("FLG", ElementSpec{k}(delete!(copy(base), p))))
+            text = machine_toml(Machine(lat))
+            @test parse_machine(text)[:FLG] == lat                                   # the reader's control
+            at = "[lattices.FLG.elements.E]\n"
+            member = "path = \"FLG/E\" }"
+            @test occursin(at, text) && occursin(member, text)
+            for v in numbers
+                routes = (
+                    "the flexible form" => () -> ElementSpec{k}(merge(copy(base), Dict{Symbol,Any}(p => v))),
+                    "the friendly constructor" => () -> ctor(; base..., p => v),
+                    "the class form" => () -> ctor(ElementSpec{k}(copy(base)); name="E2", p => v),
+                    "spec.k = v" => () -> setproperty!(ElementSpec{k}(copy(base)), p, v),
+                    "set_param!" => () -> set_param!(ElementSpec{k}(copy(base)), p, v),
+                    "entry.k = v" => () -> setproperty!(line_entries(BeamLine("FLG", ElementSpec{k}(copy(base))))[1], p, v),
+                    "with_overrides" => () -> with_overrides(lat, "FLG/E" => Dict{Symbol,Any}(p => v)),
+                    "LineEntry" => () -> O.LineEntry(ElementSpec{k}(copy(base)), [("FLG", 1), ("E", 1)], Set{Symbol}(),
+                                                     Dict{Symbol,Any}(p => v)))
+                for (route, f) in routes
+                    m = msg(f)
+                    named(m, p, v) || fail!(k, p, v, route, m)
+                end
+                # the snapshot reader, at its location: the element table and the member override
+                lit = string(v)
+                for (where, edited) in (("elements.E.$(p)", replace(text, at => at * "$(p) = $(lit)\n"; count=1)),
+                                        ("members[1].overrides", replace(text, member => "path = \"FLG/E\", overrides = { $(p) = $(lit) } }")))
+                    m = msg(() -> parse_machine(edited))
+                    (occursin("machine snapshot: at lattices.FLG.", m) && occursin(where, m) && occursin(string(p), m) &&
+                     occursin("the number $(v) where the kind declares the flag type", m) &&
+                     occursin("write true or false", m)) || fail!(k, p, v, "the reader's $(where)", m)
+                end
+            end
+            # every route's control: the flag given a Bool is accepted
+            for (route, f) in ("the flexible form" => () -> ElementSpec{k}(merge(copy(base), Dict{Symbol,Any}(p => ok))),
+                               "the class form" => () -> ctor(ElementSpec{k}(copy(base)); name="E2", p => ok),
+                               "spec.k = v" => () -> setproperty!(ElementSpec{k}(copy(base)), p, ok),
+                               "set_param!" => () -> set_param!(ElementSpec{k}(copy(base)), p, ok),
+                               "entry.k = v" => () -> setproperty!(line_entries(BeamLine("FLG", ElementSpec{k}(copy(base))))[1], p, ok),
+                               "with_overrides" => () -> with_overrides(lat, "FLG/E" => Dict{Symbol,Any}(p => ok)))
+                m = msg(f)
+                m == "ACCEPTED" || fail!(k, p, ok, route * " (the control)", m)
+            end
+        end
+    end
+    @test isempty(failures)
+    isempty(failures) || (println(length(failures), " flag route failures; the first 20:"); foreach(println, first(failures, 20)))
+    # The typed form, by its own door (the friendly constructor's `{T}` method).
+    @test_throws "kill_ent_fringe must be true or false; got 0 of type Int64" QuadrupoleSpec{Float64}(L=0.4, k1=0.2, kill_ent_fringe=0)
+    # A knob expression: the resolved 0 or 1 is the Bool, bit for bit the run built with it; any other value is
+    # refused where it resolves, naming the element and the knob.
+    @knob qe5flag.k::Float64 = 1.0
+    qk = QuadrupoleSpec(; name="QK", L=0.4, k1=1.7, kill_ent_fringe=@knob_expr(qe5flag.k))
+    @test getparam(resolve_knobs(qk), :kill_ent_fringe) === true
+    @test compile_runtime(qk) == compile_runtime(QuadrupoleSpec(; name="QK", L=0.4, k1=1.7, kill_ent_fringe=true))
+    set_knob!("qe5flag.k", 0.0)
+    @test getparam(resolve_knobs(qk), :kill_ent_fringe) === false
+    @test compile_runtime(qk) == compile_runtime(QuadrupoleSpec(; name="QK", L=0.4, k1=1.7, kill_ent_fringe=false))
+    set_knob!("qe5flag.k", 0.5)
+    @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression qe5flag.k on kill_ent_fringe: kill_ent_fringe must be true or false; got 0.5" compile_runtime(qk)
+    set_knob!("qe5flag.k", 1.0)
+    # ... and a flag on a knob writes and reads back (the codec's class rule admits a knob expression on a flag
+    # since plan step 6; it refused one at write and read while the doors and the compile took it).
+    lk = Lattice(BeamLine("QK5", QuadrupoleSpec(; name="QK", L=0.4, k1=1.7, kill_ent_fringe=@knob_expr(qe5flag.k))); knob_root=:qe5flag)
+    back = parse_machine(machine_toml(Machine(lk)))[:QK5]
+    @test back == lk && compile_runtime(line_entries(back.line)[1]) == compile_runtime(line_entries(lk.line)[1])
+    # R1-15's consequence closed: a lattice built with Bool flags writes and reads back.
+    q1 = Lattice(BeamLine("QF1", DriftSpec(; name="D", L=0.5), QuadrupoleSpec(; name="Q", L=0.4, k1=0.2, bend_fringe=true)))
+    @test parse_machine(machine_toml(Machine(q1)))[:QF1] == q1
 end
 @testset "Configuration rejection" begin
     @test_throws ArgumentError CPUThreadsExecutionPolicy(threads=0)

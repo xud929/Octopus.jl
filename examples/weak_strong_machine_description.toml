@@ -48,6 +48,10 @@
 # the Gaussian constructor stored until then and the reader now refuses by
 # name, were dropped; the rest of the text is what `write_machine` writes for
 # `read_machine` of this file on the current tree, byte for byte.
+# Updated 2026-12-07 (plan step 6, the owner's answer 8): the four
+# `slice_hoffset`/`slice_voffset`/`slice_pxoffset`/`slice_pyoffset =
+# { nothing = true }` lines, the Gaussian constructor's stored "none" until
+# then and refused by name on every route since, were dropped likewise.
 
 format = 3
 
@@ -123,11 +127,7 @@ ns = 7
 numeric_type = "Float64"
 sigz = 0.007
 slice_center = { nothing = true }
-slice_hoffset = { nothing = true }
 slice_method = "equal_area"
-slice_pxoffset = { nothing = true }
-slice_pyoffset = { nothing = true }
-slice_voffset = { nothing = true }
 slice_weight = { nothing = true }
 slice_width = { nothing = true }
 thin = { kind = "thin_strong_beam", angle = [0.0, 0.0, 0.0], center = [0.0, 0.0, 0.0], covariance = { matrix = [[9.025000000000001e-9, -0.0, 0.0, 0.0], [-0.0, 2.983471074380165e-8, 0.0, 0.0], [0.0, 0.0, 7.225e-11, -0.0], [0.0, 0.0, -0.0, 2.303890306122449e-8]] }, curvature = [0.0, 0.0, 0.0], numeric_type = "Float64", tracking_method = { type = "WeakStrongBeamBeamMap" }, virtual_drift = { type = "HirataParaxialDrift" } }

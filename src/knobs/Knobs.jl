@@ -1213,16 +1213,20 @@ function resolve_knobs(spec::ElementSpec{Kind}) where {Kind}
     receipts = Pair{Symbol,Any}[]
     for (key, value) in params(spec)
         r = _resolve_knob_param(value)
+        value isa ElementSpec && (resolved[key] = r; continue)   # the nested spec's receipt is its own
+        if _param_has_knob(value)
+            # A flag on a knob, read by the flag rule where it resolves
+            # (`_resolved_flag`: a knob expression is numeric, so a resolved 0
+            # or 1 is the flag false or true, stored as the Bool; anything else
+            # refused), naming the element and the knob expression (plan step
+            # 5b's review, lead R1-11: the flexible form below refused it naming
+            # neither; plan step 6, the owner's answer 5: a flag is a Bool).
+            r = _resolved_flag(Kind, key, r, () -> "ElementSpec{$(repr(Kind))}" *
+                (haskey(params(spec), :name) ? " $(repr(params(spec)[:name]))" : "") *
+                ", the knob expression $(string(value)) on $(key)")
+            push!(receipts, key => r)
+        end
         resolved[key] = r
-        value isa ElementSpec && continue      # the nested spec's receipt is its own
-        _param_has_knob(value) || continue
-        push!(receipts, key => r)
-        # A flag on a knob, judged by the flag rule where it resolves, naming
-        # the element and the knob expression (plan step 5b's review, lead
-        # R1-11: the flexible form below refused it naming neither).
-        _check_bool_param(Kind, key, r, () -> "ElementSpec{$(repr(Kind))}" *
-            (haskey(params(spec), :name) ? " $(repr(params(spec)[:name]))" : "") *
-            ", the knob expression $(string(value)) on $(key)")
     end
     _record_execution!(:knob_resolution, nothing,
                        (element=Kind, epoch=epoch,

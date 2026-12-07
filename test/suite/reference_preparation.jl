@@ -1208,3 +1208,139 @@ end
         @test compile_runtime(line_entries(with_overrides(lat, "RPS/V" => (; e0=300.0e9)).line)[3]).gamma0 > g
     end
 end
+
+# Plan step 6, the owner's answer 7 of 2026-12-07 (plan step 5b's review, leads R1-4 and R1-5, pre-existing): the
+# PTC finite-length cavities (`RFCavitySpec`, `CrabCavitySpec`) were outside the reference-chain validator and the
+# ramp's cavity checks: a declared `gamma0` downstream of an accelerating cavity, or disagreeing with another
+# cavity's reference in one line, or a plain (or another knob's) `gamma0` beside a `ReferenceRamp`, was accepted
+# where the thin ring cavity was refused. The kinds both checks walk are derived from the registry
+# (`_REFERENCE_CHAIN_KINDS`: every kind whose stored reference keys hold `gamma0`), compared here with an
+# independent enumeration (the kinds whose schema declares a `gamma0` parameter), and each non-thin kind of that
+# enumeration is probed through the validator and the ramp, every refusal by name with a remedy that, built as
+# written, is accepted.
+@testset "Reference chain: every kind that declares a reference is walked, a PTC cavity refused by name where its thin twin is (plan step 6, the owner's answer 7)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    declaring = Set(k for (k, m) in O.ELEMENT_META_BY_KIND if haskey(m.parameters, :gamma0))
+    thin = Set((:thin_rf_cavity, :thin_accelerating_cavity))
+    @test length(declaring) >= 4 && issubset(thin, declaring)
+    @test Set(O._REFERENCE_CHAIN_KINDS) == declaring
+    @test Set(O._PTC_REFERENCE_KINDS) == setdiff(declaring, thin)
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
+    coords() = Phase6DRep([2.0e-3, -1.0e-3], [4.0e-4, 1.0e-4], [-3.0e-3, 1.0e-3], [2.0e-4, -1.0e-4], [4.0e-3, -2.0e-3],
+                          [1.0e-3, -5.0e-4])
+    beam() = Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10)
+    run(line) = msg(() -> execute!(TrackingTask(line; policy=cpu, loss_report=false), beam(); turns=1))
+    acc = ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=ref)
+    thin_at(g) = ThinRFCavitySpec(197.0e6; strength=1e-3, gamma0=g)
+    # the thin twin, the rule's model: refused downstream of the accelerating cavity at the entry gamma
+    @test occursin("cavity reference chain broken", run((acc, DriftSpec(L=1.0), thin_at(3.2))))
+    @knob refchain6.E0 = 3.0e9
+    @knob refchain6.other = 3.2
+    try
+        for k in sort!(collect(setdiff(declaring, thin)); by=string)
+            meta = O.ELEMENT_META_BY_KIND[k]
+            ctor = meta.friendly_constructor
+            name = string(nameof(ctor))
+            base = delete!(copy(O.params(meta.example)), :gamma0)
+            cav(; kw...) = ctor(; base..., kw...)
+            @testset let kind = k
+                # (1) Downstream of an accelerating cavity, a declared gamma0 at the ENTRY reference is refused by
+                #     name, the remedy (the local reference, as the message writes it) accepted; upstream accepted.
+                m = run((acc, DriftSpec(L=1.0), cav(; gamma0=3.2)))
+                @test occursin("cavity reference chain broken at the ring cavity at s = 1.0", m) && occursin("a $(name)", m) &&
+                      occursin("gamma0 = 3.2", m)
+                mm = match(r"Give it the local reference: \w+\(\.\.\.; gamma0 = ([0-9.e+-]+)\)", m)
+                local_g = mm === nothing ? NaN : parse(Float64, mm[1])
+                @test local_g > 3.2
+                isnan(local_g) || @test run((acc, DriftSpec(L=1.0), cav(; gamma0=local_g))) == "ACCEPTED"
+                @test run((cav(; gamma0=3.2), DriftSpec(L=1.0), acc)) == "ACCEPTED"
+                # (2) In a ring, two declared references in one line: refused, beside a thin cavity and beside a
+                #     second cavity of the kind, either order; equal references accepted.
+                @test occursin("cavity reference chain broken", run((thin_at(3.2), DriftSpec(L=1.0), cav(; gamma0=100.0))))
+                @test occursin("cavity reference chain broken", run((cav(; gamma0=100.0), DriftSpec(L=1.0), thin_at(3.2))))
+                @test occursin("cavity reference chain broken", run((cav(; gamma0=3.2), DriftSpec(L=1.0), cav(; gamma0=100.0))))
+                @test run((thin_at(3.2), DriftSpec(L=1.0), cav(; gamma0=3.2))) == "ACCEPTED"
+                # ... the physical-input form takes the beam's reference (3.2): beside a thin cavity declaring 100,
+                #     refused naming the form; beside one declaring 3.2, accepted.
+                mp = run((thin_at(100.0), DriftSpec(L=1.0), cav()))
+                @test occursin("cavity reference chain broken", mp) && occursin("physical-input form", mp) && occursin("a $(name)", mp)
+                @test run((thin_at(3.2), DriftSpec(L=1.0), cav())) == "ACCEPTED"
+                # ... a knob-built gamma0 is read at its resolved value
+                set_knob!("refchain6.other", 100.0)
+                @test occursin("cavity reference chain broken", run((thin_at(3.2), DriftSpec(L=1.0), cav(; gamma0=@knob_expr(refchain6.other)))))
+                set_knob!("refchain6.other", 3.2)
+                @test run((thin_at(3.2), DriftSpec(L=1.0), cav(; gamma0=@knob_expr(refchain6.other)))) == "ACCEPTED"
+                # (3) Beside a ReferenceRamp: a plain gamma0 and another knob's are refused by name, the ramp's
+                #     reference (the remedy as written) accepted, as is the physical-input refusal of plan step 5b.
+                set_knob!("refchain6.E0", 3.2 * O.PMASS_EV)
+                rref = ReferenceParticle(:proton; E0=@knob_expr(refchain6.E0))
+                prog = [3.2 * O.PMASS_EV * (1 + 0.2n) for n in 0:9]
+                go(c) = (set_knob!("refchain6.E0", 3.2 * O.PMASS_EV);
+                         msg(() -> execute!(TrackingTask((DriftSpec(L=0.5), c, ReferenceRamp(prog; reference=rref, name="refchain6"));
+                                                         policy=cpu, loss_report=false), beam(); turns=4)))
+                mr = go(cav(; gamma0=3.2))
+                @test occursin("the $(name) at s = 0.5 m declares gamma0 = 3.2, a plain number, beside a ReferenceRamp", mr) &&
+                      occursin("reference = ref", mr)
+                mo = go(cav(; gamma0=@knob_expr(refchain6.other)))
+                @test occursin("does not depend on the ReferenceRamp's knob", mo) && occursin(name, mo)
+                @test occursin("physical-input form", go(cav()))
+                @test go(cav(; reference=rref)) == "ACCEPTED"
+            end
+        end
+    finally
+        reset_knobs!()
+    end
+end
+
+# Plan step 6, the owner's answer 6 of 2026-12-07: the stored-`nothing` split on a cavity's reference keys is kept
+# (plan step 5b's lead R1-3 and its review's R1-14): stored where the spec holds no value it reads as absent,
+# written over a stored value it is refused, the constructor keyword is refused. One statement
+# (`_REFERENCE_KEY_NOTHING_RULE`) is stated at every consumer (the F-99 rule): every reference key's
+# `ParamMeta.meaning` and every constructor docstring of a kind that stores one, both derived here from
+# `_class_form_reference_keys` over the registry; and the three behaviours hold as stated, on each such kind.
+@testset "Reference keys: the stored-nothing split is stated at every consumer and holds as stated (plan step 6, the owner's answer 6)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    flat(x) = replace(string(x), r"\s+" => " ")
+    rule = flat(O._REFERENCE_KEY_NOTHING_RULE)
+    kinds = sort!([k for (k, m) in O.ELEMENT_META_BY_KIND if !isempty(O._class_form_reference_keys(Val(k)))]; by=string)
+    @test length(kinds) >= 4
+    missing_meaning = Tuple{Symbol,Symbol}[]
+    missing_doc = Symbol[]
+    for k in kinds
+        meta = O.ELEMENT_META_BY_KIND[k]
+        for key in O._class_form_reference_keys(Val(k))
+            occursin(rule, flat(meta.parameters[key].meaning)) || push!(missing_meaning, (k, key))
+        end
+        occursin(rule, flat(Base.Docs.doc(meta.friendly_constructor))) || push!(missing_doc, k)
+    end
+    @test isempty(missing_meaning)
+    @test isempty(missing_doc)
+    # The behaviours, on each kind's example (a spec storing `gamma0`, the key every such kind stores; for the thin
+    # kinds the strength route's): stored on a spec without the key, absent; written over the stored value, refused
+    # by name on the assignment and the placement routes; the constructor keyword, refused by name.
+    ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
+    for k in kinds
+        meta = O.ELEMENT_META_BY_KIND[k]
+        ctor = meta.friendly_constructor
+        @testset let kind = k
+            ex = k in (:thin_rf_cavity, :thin_accelerating_cavity) ? ctor(1.97e8; strength=1.0e-3, gamma0=5.0) :
+                 ctor(; delete!(copy(O.params(meta.example)), :gamma0)..., gamma0=5.0)
+            @test getparam(ex, :gamma0) == 5.0
+            p = delete!(copy(O.params(ex)), :gamma0)
+            @test !hasparam(ElementSpec{k}(merge(p, Dict{Symbol,Any}(:gamma0 => nothing))), :gamma0)      # absent
+            s = ElementSpec{k}(copy(O.params(ex)))
+            @test occursin("would drop the `gamma0 = 5.0`", msg(() -> (s.gamma0 = nothing))) && s.gamma0 == 5.0
+            @test occursin("would drop the `gamma0 = 5.0`", msg(() -> set_param!(s, :gamma0, nothing)))
+            line = BeamLine("RKN", s)
+            @test occursin("would drop the `gamma0 = 5.0`", msg(() -> (line_entries(line)[1].gamma0 = nothing)))
+            @test occursin("would drop the `gamma0 = 5.0`", msg(() -> with_overrides(Lattice(BeamLine("RKN", s)),
+                                                                                    entry_path(line_entries(line)[1]) => (gamma0 = nothing,))))
+            kw = k in (:thin_rf_cavity, :thin_accelerating_cavity) ? msg(() -> ctor(1.97e8; strength=1.0e-3, gamma0=nothing)) :
+                 msg(() -> ctor(; delete!(copy(O.params(meta.example)), :gamma0)..., gamma0=nothing))
+            @test occursin("gamma0", kw) && kw != "ACCEPTED"
+        end
+    end
+end

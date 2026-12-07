@@ -84,7 +84,8 @@ struct ElementSpec{Kind} <: AbstractElementSpec
             _check_misalign_convention(params[own], () -> "ElementSpec{$(repr(Kind))}"; key=own)
         # A `Bool` parameter of the kind's schema given a Symbol, a String, ...
         # is refused by name here, not by an unnamed `Bool(:yes)` at compile
-        # (plan step 5b, item (f); a number equal to 0 or 1 keeps its meaning).
+        # (plan step 5b, item (f)); a number equal to 0 or 1 too (plan step 6,
+        # the owner's answer 5 of 2026-12-07: a flag is a Bool).
         _check_bool_params(Kind, params)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
@@ -176,6 +177,29 @@ constructors' KEYWORDS keep their own rule (`_NOT_GIVEN`: an explicit
 likelier slip than a deliberate absence).
 """
 _class_form_reference_keys(::Val) = ()
+
+"""
+    _REFERENCE_KEY_NOTHING_RULE
+
+The ONE statement of how a `nothing` on a cavity's stored reference key reads
+(the split the owner kept in the answer 6 of 2026-12-07: plan step 5b's lead
+R1-3 and its review's R1-14), interpolated wherever the convention is a
+consumer's to state (the F-99 rule): each reference key's `ParamMeta.meaning`
+(the thin cavities' `gamma0`, `e0`, `mc2`, `charge`, the PTC finite-length
+cavities' `gamma0`) and each cavity constructor's docstring. The suite's
+tripwire ("Reference keys: the stored-nothing split is stated at every
+consumer ...", test/suite/reference_preparation.jl) derives the keys and the
+constructors from `_class_form_reference_keys` and the registry and requires
+the statement in each.
+"""
+const _REFERENCE_KEY_NOTHING_RULE =
+    "A `nothing` on a stored reference key reads three ways (the owner's answer 6 of 2026-12-07): stored where " *
+    "the spec holds no value (the flexible form, a raw dictionary, a snapshot's `{ nothing = true }`, a placement " *
+    "override on a spec without the key), it reads as absent, the form without the key; written over a value the " *
+    "spec stores (`spec.k = nothing`, `set_param!`, a placement override, `with_overrides`, a snapshot's member " *
+    "override), it is refused by name, since it would move a declared cavity to the executing beam's reference " *
+    "without a word; given to the friendly constructor as the keyword `k = nothing`, it is refused by name (omit " *
+    "the keyword for the form without it)."
 _reference_key_reads_absent(Kind::Symbol, key::Symbol, value) =
     value === nothing && key in _class_form_reference_keys(Val(Kind))
 # A `nothing` written over a reference key the spec STORES would silently move a declared cavity to the
@@ -285,7 +309,10 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # construction; the runtime reads the folded tuples, so a
     # post-construction assignment to the sugar name was stored and never
     # read (2026-08-05 audit, U11-4). The line-placement guard owns the
-    # table and throws with the right remedy for both paths.
+    # table and throws with the right remedy for both paths. The removed
+    # stored keys first, with the value (a removed stored VALUE, the
+    # Gaussian's offset `nothing`, is judged on it; plan step 6).
+    _refuse_removed_stored_key(spec, name; value=value)
     _reject_folded_override(spec, name)
     _is_convention_key(Kind, name) &&
         _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
@@ -338,11 +365,14 @@ a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
 Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too, and
 a `nothing` on a cavity's reference key the spec does not store reads as absent, as
 every door reads it (`_reference_key_reads_absent`); over a stored one it is refused
-(`_refuse_masking_reference_key`).
+(`_refuse_masking_reference_key`). A flag parameter of the kind takes a `Bool`
+here too (`_check_bool_param`, the numbers 0 and 1 refused by name).
 """
 function set_param!(spec::ElementSpec, key::Symbol, value)
     # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
     _refuse_removed_stored_key(spec, key; value=value)
+    # A flag is a Bool on this door too (`_check_bool_param`; plan step 6, the owner's answer 5).
+    _check_bool_param(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # A `nothing` on a reference key reads as absent here too (`_reference_key_reads_absent`).
     if _reference_key_reads_absent(kind(spec), key, value)
         _refuse_masking_reference_key(spec, key, value, () -> "set_param!: $(kind(spec))")
@@ -371,7 +401,8 @@ annotated keyword first and reports a wrong type as "TypeError: non-boolean
 (Symbol) used in boolean context", which names neither the keyword nor the
 remedy (measured on 65 public keyword slots, plan step 5b, unit T's survey).
 The element kinds' `Bool` parameters reach it through
-`_check_bool_param` (which keeps the numbers 0 and 1 they accept today).
+`_check_bool_param` (the same rule: a flag is a `Bool`, the numbers 0 and 1
+refused too; the owner's answer 5 of 2026-12-07).
 The suite's tripwire "Every public Bool keyword refuses a wrong type by name"
 (test/suite/contracts_metadata.jl) derives the keywords and holds each to it.
 """
@@ -386,48 +417,59 @@ end
     _is_bool_param_type(T) -> Bool
     _check_bool_param(kind, key, value, source) -> nothing
     _check_bool_params(kind, params) -> nothing
+    _resolved_flag(kind, key, value, source) -> value
 
 The element kinds' flag parameters: a parameter whose declared
 `ParamMeta.type` is `Bool` or `Union{Nothing, Bool}` (`bend_fringe`,
 `kill_ent_fringe`, `kill_exi_fringe`, `is_damping`, `cavity_totalpath`,
 `curved`, `is_excitation`, read from the registered schema, never listed).
-Accepted: a `Bool`; `nothing` where the type admits it; a `Real` equal to 0
-or 1 (the integers and the floats `0.0` and `1.0`), which the compile reads as
-`Bool(v)` today (whether to refuse them is an open owner question, plan step
-5b; until the owner decides, the meaning `Bool(v)` gave them stays); a knob
-expression, judged on its resolved value when `compile_runtime` rebuilds the
-spec through the flexible form. Anything else (a Symbol, a String, the numbers
-2 and 0.5) is refused by name through
-`_require_bool`. `_check_bool_params` runs in the flexible form
-`ElementSpec{kind}(params)`, the door every constructor, the snapshot reader
-and a knob resolve funnel through; `_check_bool_param` in an assignment
-`spec.key = value`. `source` is a `String` or a function returning one.
+A flag is a `Bool` (the owner's answer 5 of 2026-12-07, one rule with
+`_require_bool`): accepted are a `Bool`, `nothing` where the type admits it,
+and a knob expression, judged on its resolved value where `resolve_knobs`
+resolves it (`_resolved_flag`). Anything else is refused by name through
+`_require_bool`, the numbers 0 and 1 included (the integers and the floats
+`0.0` and `1.0`, which read as `Bool(v)` until plan step 6 while the
+snapshot writers refused them, so a lattice that tracked could not be
+written: plan step 5b's F-1 and its review's lead R1-15). Every route that
+writes a flag runs it: `_check_bool_params` in the flexible form
+`ElementSpec{kind}(params)` (the door every friendly, typed and class-form
+constructor, the snapshot reader and a knob resolve funnel through),
+`_check_bool_param` in an assignment `spec.key = value`, in `set_param!`
+and in every placement route (`_guard_bool_flag`,
+src/elements/beam_line.jl). `source` is a `String` or a function returning
+one.
+
+A knob expression is numeric data: every operator of the whitelist returns a
+number, so a flag on a knob (the MAD-X translator's live `kill_exi_fringe`
+from a deferred `FINTX`, src/lattice/madx_translate.jl) resolves to a number.
+`_resolved_flag` is the flag's reading there, the one place a number becomes
+a flag: a resolved value equal to 0 or 1 is `false` or `true`, stored as the
+`Bool` the flexible form then judges; any other resolved value is refused by
+name, naming the element and the knob (`resolve_knobs`).
 """
 _is_bool_param_type(T) = T === Bool || T == Union{Nothing,Bool}
-function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
-    value isa Bool && return nothing
+# The flag schema entry of `key` on `Kind`, `nothing` for a key that is no flag (or a kind without metadata).
+function _flag_param_meta(Kind::Symbol, key::Symbol)
     meta = get(ELEMENT_META_BY_KIND, Kind, nothing)
     meta === nothing && return nothing
     pm = get(meta.parameters, key, nothing)
-    (pm isa ParamMeta && _is_bool_param_type(pm.type)) || return nothing
+    return (pm isa ParamMeta && _is_bool_param_type(pm.type)) ? pm : nothing
+end
+function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
+    value isa Bool && return nothing
+    pm = _flag_param_meta(Kind, key)
+    pm === nothing && return nothing
     value === nothing && pm.type !== Bool && return nothing
     value isa AbstractKnobExpression && return nothing
-    (value isa Real && (value == 0 || value == 1) && !(key in _strict_bool_keys(Val(Kind)))) && return nothing
     _require_bool(source isa AbstractString ? source : source(), key, value)
     return nothing
 end
-
-"""
-    _strict_bool_keys(::Val{kind}) -> Tuple{Vararg{Symbol}}
-
-The flag parameters of a kind that take a `Bool` alone, no number equal to 0 or
-1 (`_check_bool_param` refuses one by name): the PTC finite-length cavities'
-`cavity_totalpath`, whose compile has refused anything but a `Bool` since the
-cavities landed. One rule per key at the door and at the compile (plan step
-5b's review, lead R1-12: the door took `cavity_totalpath = 1`, which every
-compile refused). Empty for every other kind.
-"""
-_strict_bool_keys(::Val) = ()
+function _resolved_flag(Kind::Symbol, key::Symbol, value, source)
+    (value isa Real && !(value isa Bool) && (value == 0 || value == 1) &&
+     _flag_param_meta(Kind, key) !== nothing) && return Bool(value)
+    _check_bool_param(Kind, key, value, source)
+    return value
+end
 function _check_bool_params(Kind::Symbol, params::AbstractDict; source=() -> "ElementSpec{$(repr(Kind))}")
     for (key, value) in params
         value isa Bool && continue
@@ -501,8 +543,13 @@ declares (the rules of `?ParamMeta`): `nothing` and `Any` admit everything; a
 `Union` admits what any member admits; `nothing` is admitted by `Nothing`
 only; a tuple type admits a tuple whose length fits (`NTuple{N,E}`) and whose
 items its element type admits; a knob expression is admitted by a real class
-that is not an integer one; a `Bool` by `Bool` alone (a flag is not a
-number here, as it is not in the snapshot); anything else by `isa`. The
+that is not an integer one, and by `Bool`, a flag, which reads a knob's
+resolved 0 or 1 as `false` or `true` where it resolves (`_resolved_flag`; plan
+step 6: until then the doors and the compile took a flag on a knob, the MAD-X
+translator's live `kill_exi_fringe` among them, while the snapshot's writer
+and reader refused it, so such a lattice tracked and could not be written); a
+`Bool` by `Bool` alone (a flag is not a number here, as it is not in the
+snapshot); anything else by `isa`. The
 validator, the snapshot's writer (before printing a stored value) and its
 reader (after decoding one) all ask this one function, so the three cannot
 disagree about a value's class.
@@ -521,7 +568,7 @@ function _param_type_holds(T::Type, v)
         E = eltype(T)
         return all(x -> _param_type_holds(E, x), v)
     end
-    v isa AbstractKnobExpression && return T <: Real && !(T <: Integer)
+    v isa AbstractKnobExpression && return (T <: Real && !(T <: Integer)) || T === Bool
     v isa Bool && return T === Bool
     return v isa T
 end
@@ -2245,14 +2292,24 @@ const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions
 const _REMOVED_WITH_GREEN_CACHE_SWITCH = "removed with the green_cache switch (owner decision 19, 2026-12-05)"
 
 """
-    _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{NamedTuple{(:key, :replacement, :stamp)}}}
+    _REMOVED_STORED_KEYS :: Dict{Symbol,Vector{NamedTuple{(:key, :replacement, :stamp, :nothing_only)}}}
 
 The ONE table of the stored keys of removed spellings: `kind => [(key,
-replacement, stamp), ...]`, the replacement the refusal writes out and the
-stamp of the batch that removed the spelling (`_REMOVED_IN_API_CLEANUP`, owner
-decision 6, 2026-12-05, for every row but the PTC cavities' `beta0`, which
-carries `_REMOVED_IN_HYGIENE_BATCH`). A row iterates as `key, replacement,
-stamp`. The owner ruled on 2026-12-05 (docs/todo.md,
+replacement, stamp, nothing_only), ...]`, the replacement the refusal writes
+out and the stamp of the batch that removed the spelling
+(`_REMOVED_IN_API_CLEANUP`, owner decision 6, 2026-12-05, for every row but the
+PTC cavities' `beta0`, which carries `_REMOVED_IN_HYGIENE_BATCH`). A row
+iterates as `key, replacement, stamp, nothing_only`. A row with `nothing_only =
+false` is a removed KEY, no parameter of its kind, refused whatever its value;
+a row with `nothing_only = true` is the removed stored VALUE `nothing` of a key
+that stays a parameter (the Gaussian strong beam's four slice-offset tuples,
+which `offset_slices!` writes: their constructor keywords were removed in the
+API cleanup, the constructor stored `nothing` under them until plan step 6, and
+the owner's answer 8 of 2026-12-07 made the keywords strict and the stored
+`nothing` a removed form), refused when the value is `nothing` and accepted
+otherwise (the sibling `_REMOVED_OPTION_SPELLINGS` keeps removed values of
+kept keys the same way). A route that does not see the value judges the key
+rows alone. The owner ruled on 2026-12-05 (docs/todo.md,
 "The stored forms of the removed spellings": refuse everywhere) that such a key
 is refused by name on every route, a machine file written before the cleanup
 included; plan step 4 (2026-12-06) carried it out. Populated beside each owner
@@ -2262,9 +2319,11 @@ at include time through `_register_removed_stored_key!`: the thin cavities'
 (src/elements/ptc_finite_length.jl, one row per kind of
 `_PTC_ONE_REFERENCE_KINDS`, the owner's decision of 2026-12-05 on decision 4's
 rule), the radiation element's `sigma` (src/elements/radiation.jl), the
-Gaussian strong beam's `mean` and `hvoffset` (src/elements/strong_beam.jl). None of these keys is a parameter of its kind
-any more, so nothing reads it; the routes that refuse a row, each before
-anything is stored or built:
+Gaussian strong beam's `mean` and `hvoffset` (src/elements/strong_beam.jl), none of
+them a parameter of its kind any more, so nothing reads it; and the Gaussian
+strong beam's stored `nothing` under `slice_hoffset`, `slice_voffset`,
+`slice_pxoffset` and `slice_pyoffset` (`nothing_only`, plan step 6). The routes
+that refuse a row, each before anything is stored or built:
 
 - the flexible form `ElementSpec{kind}(params)`, the one door of the friendly,
   typed and class-form constructors, the snapshot reader's element tables,
@@ -2286,7 +2345,7 @@ messages. The suite's tripwire ("Removed stored keys: ...",
 test/suite/lattice_machine.jl) derives the expected rows from those refusals,
 through the registry, and walks every route for every row.
 """
-const _RemovedStoredRow = NamedTuple{(:key, :replacement, :stamp),Tuple{Symbol,String,String}}
+const _RemovedStoredRow = NamedTuple{(:key, :replacement, :stamp, :nothing_only),Tuple{Symbol,String,String,Bool}}
 const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{_RemovedStoredRow}}()
 
 """
@@ -2294,7 +2353,8 @@ const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{_RemovedStoredRow}}()
 
 The ONE "not given" marker of a keyword whose PRESENCE is read, not its value:
 the default of every removed keyword (the cavities' `beta0`, the radiation
-element's `sigma`, the Gaussian strong beam's `mean` and `hvoffset`), whose
+element's `sigma`, the Gaussian strong beam's `mean`, `hvoffset` and four
+slice offsets), whose
 refusal tests `_given(x)` (`x !== _NOT_GIVEN`), so a removed keyword given as
 `nothing` is refused as any other value is (the owner's answer 6 of
 2026-12-06; until plan step 5b `LumpedRadSpec(; sigma = nothing)` and
@@ -2306,53 +2366,61 @@ given value refused by name rather than a silent default (the review of unit
 R2, 2026-11-25). A private singleton rather than `nothing`, because `nothing`
 is a value a caller can write. It never reaches a stored parameter, a schema
 default (`ParamMeta`) or `element_help`: a constructor reads it and drops it.
-A keyword removed from a KEPT stored key (the Gaussian's four slice offsets)
-keeps `nothing` as its default: `nothing` is that key's stored "none", which a
-spec's own parameters hand back (`ctor(; params(spec)...)`), and a value is
-refused.
+A keyword removed from a KEPT stored key (the Gaussian's four slice offsets,
+the tuples `offset_slices!` writes) is refused by presence too since plan step
+6 (the owner's answer 8 of 2026-12-07; until then it kept `nothing` as its
+default, the stored "none" the constructor wrote and a spec's own parameters
+handed back): the constructor stores none of the four, and a stored `nothing`
+under one is a removed stored value (`_REMOVED_STORED_KEYS`, `nothing_only`).
 """
 struct _NotGiven end
 const _NOT_GIVEN = _NotGiven()
 _given(x) = x !== _NOT_GIVEN
 
 """
-    _register_removed_stored_key!(kind, key, replacement; stamp = _REMOVED_IN_API_CLEANUP)
+    _register_removed_stored_key!(kind, key, replacement; stamp = _REMOVED_IN_API_CLEANUP, nothing_only = false)
 
-Add the row `(key, replacement, stamp)` of `kind` to `_REMOVED_STORED_KEYS`,
-beside the element file that removed the spelling; a row registered twice is
-refused, and so is a stamp that is not one of the removal stamps.
+Add the row `(key, replacement, stamp, nothing_only)` of `kind` to
+`_REMOVED_STORED_KEYS`, beside the element file that removed the spelling; a
+row registered twice is refused, and so is a stamp that is not one of the
+removal stamps. `nothing_only = true` registers the removed stored value
+`nothing` of a key that stays a parameter.
 """
 function _register_removed_stored_key!(kind::Symbol, key::Symbol, replacement::AbstractString;
-                                       stamp::AbstractString=_REMOVED_IN_API_CLEANUP)
+                                       stamp::AbstractString=_REMOVED_IN_API_CLEANUP, nothing_only::Bool=false)
     stamp in (_REMOVED_IN_API_CLEANUP, _REMOVED_IN_HYGIENE_BATCH) || throw(ArgumentError(
         "_register_removed_stored_key!: the stamp $(repr(stamp)) is not a removal stamp " *
         "(_REMOVED_IN_API_CLEANUP or _REMOVED_IN_HYGIENE_BATCH)"))
     rows = get!(() -> _RemovedStoredRow[], _REMOVED_STORED_KEYS, kind)
     any(r -> r.key === key, rows) && throw(ArgumentError(
         "_register_removed_stored_key!: the row $(repr(kind)) => $(repr(key)) is registered already"))
-    push!(rows, (key=key, replacement=String(replacement), stamp=String(stamp)))
+    push!(rows, (key=key, replacement=String(replacement), stamp=String(stamp), nothing_only=nothing_only))
     return nothing
 end
 
-# The row of a removed stored key, `nothing` for a key that is not one.
-function _removed_stored_row(kind::Symbol, key::Symbol)
+# The "not given" marker of the value a refusal names (a guard that never sees
+# the value passes none).
+struct _NoStoredValue end
+
+# The row refusing `key` (stored with `value`, where the route sees it), `nothing` when no row does: a removed
+# key's row whatever the value; a `nothing_only` row when the value is `nothing` (never where the route does not
+# see the value).
+function _removed_stored_row(kind::Symbol, key::Symbol; value=_NoStoredValue())
     rows = get(_REMOVED_STORED_KEYS, kind, nothing)
     rows === nothing && return nothing
     for r in rows
-        r.key === key && return r
+        r.key === key || continue
+        (r.nothing_only && value !== nothing) && return nothing
+        return r
     end
     return nothing
 end
 
-# The replacement of a removed stored key, `nothing` for a key that is not one.
-function _removed_stored_replacement(kind::Symbol, key::Symbol)
-    r = _removed_stored_row(kind, key)
+# The replacement of a removed stored key (or value), `nothing` for one that is not.
+function _removed_stored_replacement(kind::Symbol, key::Symbol; value=_NoStoredValue())
+    r = _removed_stored_row(kind, key; value=value)
     return r === nothing ? nothing : r.replacement
 end
-
-# The "not given" marker of the value a refusal names (a guard that never sees
-# the value, an assignment's, passes none).
-struct _NoStoredValue end
 
 """
     _removed_stored_key_here(::Val{kind}, ::Val{key}, value, siblings) -> String
@@ -2378,7 +2446,7 @@ written before the spelling's removal.
 """
 function _removed_stored_key_message(kind::Symbol, key::Symbol; source::AbstractString,
                                      value=_NoStoredValue(), siblings=nothing, file::Bool=false)
-    row = _removed_stored_row(kind, key)
+    row = _removed_stored_row(kind, key; value=value)
     row === nothing && throw(ArgumentError(
         "_removed_stored_key_message: $(repr(kind)) => $(repr(key)) is no removed stored key"))
     replacement = row.replacement
@@ -2386,6 +2454,11 @@ function _removed_stored_key_message(kind::Symbol, key::Symbol; source::Abstract
     here = value isa _NoStoredValue ? "" : _removed_stored_key_here(Val(kind), Val(key), value, siblings)
     tail = file ? ". A machine file written before the spelling's removal stores it: re-export the machine with the " *
                   "current Octopus (rebuild it and write_machine), or edit the file as written here" : ""
+    row.nothing_only && return "$(source): `$(key)`$(shown), a stored `nothing`, is the stored form of the " *
+           "$(kind) constructor keyword `$(key)`, $(row.stamp), whose `nothing` the constructor stored until plan " *
+           "step 6; refused on every route since the owner's answer 8 of 2026-12-07 (under the owner's ruling of " *
+           "2026-12-05 on the stored forms of removed spellings). `$(key)` stays a parameter, holding values only. " *
+           "Write $(replacement)" * (isempty(here) ? "" : "; here: $(here)") * tail
     return "$(source): `$(key)`$(shown) is the stored form of a $(kind) spelling $(row.stamp), " *
            "refused on every route since the owner's ruling of 2026-12-05 (no parameter of the kind reads it). " *
            "Write $(replacement)" * (isempty(here) ? "" : "; here: $(here)") * tail
@@ -2404,9 +2477,10 @@ constructor's door allocates nothing on the way through).
 function _refuse_removed_stored_keys(kind::Symbol, params::AbstractDict; source, file::Bool=false)
     rows = get(_REMOVED_STORED_KEYS, kind, nothing)
     (rows === nothing || isempty(params)) && return nothing
-    for (key, _) in rows
-        haskey(params, key) && throw(ArgumentError(_removed_stored_key_message(kind, key;
-            source=source isa Function ? source() : source, value=params[key], siblings=params, file=file)))
+    for r in rows
+        (haskey(params, r.key) && (!r.nothing_only || params[r.key] === nothing)) || continue
+        throw(ArgumentError(_removed_stored_key_message(kind, r.key;
+            source=source isa Function ? source() : source, value=params[r.key], siblings=params, file=file)))
     end
     return nothing
 end
@@ -2415,13 +2489,15 @@ end
     _refuse_removed_stored_key(spec, name; value)
 
 The assignment's and override's guard (`spec.k = v`, `entry.k = v`,
-`with_overrides`, through `_reject_folded_override`; `set_param!`): a removed
-stored key of the spec's kind is refused by name.
+`with_overrides`, through `_reject_folded_override` and the placement guard
+list; `set_param!`): a removed stored key of the spec's kind is refused by
+name, and a removed stored value (`nothing_only`) where the route passes the
+value.
 """
 function _refuse_removed_stored_key(spec, name::Symbol; value=_NoStoredValue())
     spec isa ElementSpec || return nothing
     k = kind(spec)
-    _removed_stored_replacement(k, name) === nothing && return nothing
+    _removed_stored_replacement(k, name; value=value) === nothing && return nothing
     throw(ArgumentError(_removed_stored_key_message(k, name; value=value, siblings=getfield(spec, :params),
         source="ElementSpec{:$(k)}: an assignment or override named `$(name)`")))
 end

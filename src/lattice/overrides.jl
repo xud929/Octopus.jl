@@ -195,17 +195,16 @@ key on a placement whose spec is not an `ElementSpec` (a hook such as
 guard list every override route runs (`_check_placement_override`,
 `_PLACEMENT_OVERRIDE_GUARDS`, src/elements/beam_line.jl: a removed stored key,
 a folded strength, a line placement's structure or length, an element
-placement's `name`, a convention), each message prefixed with `where` and the
-placement's path (until plan step 5b this route ran two of the in-place
-route's guards by hand, and its `name` and `misalign_convention` refusals
-reached only the `LineEntry` constructor, without the prefix: plan step 4's
-review, lead R1-4); then this route's declared-key rule, read from the
-snapshot codec's one table of a kind's keys (`_toml_declared_keys`: the
-registry's parameters, the placement keys, `name`, `numeric_type`), so `L` on
-a marker (an `ElementSpec{:marker}` with no physics parameter) or a misspelled
-key is refused with the kind's declared keys instead of being stored and read
-by nothing; a line placement's own state passes the in-place declared-key
-guard instead.
+placement's `name`, a convention, a flag, a masking `nothing`, and the
+declared-key rule: a key outside the snapshot codec's one table of a kind's
+keys, `_toml_declared_keys`, so `L` on a marker or a misspelled key is refused
+with the kind's declared keys instead of being stored and read by nothing),
+each message prefixed with `where` and the placement's path (until plan step
+5b this route ran two of the in-place route's guards by hand, and its `name`
+and `misalign_convention` refusals reached only the `LineEntry` constructor,
+without the prefix: plan step 4's review, lead R1-4; until plan step 6 the
+declared-key rule was this route's own, beside the list, and the in-place
+route ran another: the owner's answer 9).
 """
 function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString)
     spec = getfield(entry, :spec)
@@ -224,29 +223,9 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::Abstr
     # prefixed with the placement they refuse.
     try
         _check_placement_override(spec, key, value, path)
-        spec isa ElementSpec{:line} && _reject_undeclared_override(spec, key)
     catch err
         err isa ArgumentError || rethrow()
         throw(ArgumentError("$(where): placement $(path): " * err.msg))
-    end
-    # A key the kind does not declare (a marker's `L`, a drift's `k1`, a typo)
-    # would be stored, written by nothing a compile reads, and refused by the
-    # snapshot's writer and reader (`_toml_declared_keys`, the codec's one table
-    # of a kind's keys: its parameters, the placement keys, `name`,
-    # `numeric_type`): refused here, where the message can name the kind's keys.
-    # Line keys passed the in-place declared-key guard above; its registry
-    # includes the allowed assembly state as well as guarded structure.
-    if !(spec isa ElementSpec{:line})
-        meta = _element_meta_or_nothing(kind(spec))
-        if meta !== nothing
-            declared = _toml_declared_keys(meta)
-            key in declared || throw(ArgumentError(
-                "$(where): `$(key)` is not a parameter the kind $(repr(kind(spec))) declares, so " *
-                "an override named `$(key)` on placement $(path) would be stored and read by " *
-                "nothing (and the snapshot would refuse it); its declared keys are " *
-                join(sort!(map(string, collect(declared))), ", ") * ". Check the spelling " *
-                "with element_help($(repr(kind(spec))))"))
-        end
     end
     return nothing
 end

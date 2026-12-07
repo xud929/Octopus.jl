@@ -233,6 +233,20 @@ ThinCrabCavitySpec(; frequency=394.0e6, N=2, strengthX=(2.0e-3, 1.0e-3))  # N gi
 `Float32` cavity. The flexible form `ElementSpec{:thin_crab_cavity}(; ...)`
 never infers: `N` is required there.
 
+An element kind's flag parameter (`bend_fringe`, `kill_ent_fringe`,
+`kill_exi_fringe`, `curved`, `is_damping`, `is_excitation`,
+`cavity_totalpath`: every parameter whose schema type is `Bool` or
+`Union{Nothing, Bool}`) takes `true` or `false` (`nothing` where the type
+admits it). Anything else, the numbers 0 and 1 included (plan step 6, the
+owner's answer 5 of 2026-12-07; until then a 0 or 1 read as the `Bool` while
+the snapshot writer refused it), is refused by name, the flag and the value
+written out, on every route that writes a flag: the friendly, typed, flexible
+and class forms, `spec.k = v`, `set_param!`, a placement override,
+`with_overrides` and the snapshot reader. A flag on a knob expression is read
+where the knob resolves: a resolved 0 or 1 is `false` or `true` (a knob is
+numeric; the MAD-X translator's live `kill_exi_fringe` relies on it), any
+other value refused by name.
+
 The linear-optics consumers take a `LinearOptics` point in place of their
 flat `beta, alpha, zeta, eta, R` keywords, the recommended spelling (design
 D15); one form or the other, never both:
@@ -312,14 +326,19 @@ by name, as is a `reference` that is not a `ReferenceParticle`; the flat
 voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
 given on the strength route (no `voltage`) is refused by name rather than
 ignored, and the flat keywords are read by presence, so an explicit
-`nothing` is refused by name too. A STORED `nothing` on one of these keys (or
-on a PTC cavity's `gamma0`) reads as absent, the schema's documented default:
-the flexible form `ElementSpec{kind}(; ...)` and `set_param!` drop it,
-`spec.k = nothing` deletes it, and a placement override `entry.k = nothing`,
-`with_overrides` or a snapshot's `{ nothing = true }` masks the spec's value,
-so a declared cavity compiles as its physical-input form (plan step 5b's
-review, lead R1-3; it passed every door and died at compile with an unnamed
-`MethodError`). The same rule holds at every override door
+`nothing` is refused by name too. A `nothing` on one of these keys (or on a
+PTC cavity's `gamma0`) reads three ways, the split the owner kept (answer 6 of
+2026-12-07), stated in each key's `parameter_schema` meaning and each cavity
+constructor's help: stored where the spec holds no value (the flexible form
+`ElementSpec{kind}(; ...)`, a snapshot's `{ nothing = true }`, a placement
+override on a spec without the key) it reads as absent, the schema's
+documented default, the form without the key (plan step 5b's review, lead
+R1-3: it passed every door and died at compile with an unnamed `MethodError`);
+written over a value the spec stores (`spec.k = nothing`, `set_param!`,
+`entry.k = nothing`, `with_overrides`, a snapshot's member override) it is
+refused by name, since it would move a declared cavity to the executing beam's
+reference without a word (lead R1-14); given as the constructor keyword it is
+refused by name. The same rule holds at every override door
 (plan step 4): a reference key the cavity's stored route never reads --
 `charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or
 `strength` on a voltage-built one, `mc2` or `charge` on the physical-input form
@@ -340,7 +359,16 @@ follow the same rule with `gamma0` their one reference input: given, or
 `gamma0` is the executing beam's current reference's at compile (or
 `compile_runtime(spec; reference = ref)`'s), refused by name with none in
 scope, beside a `ReferenceRamp` and downstream of a
-`ThinAcceleratingCavitySpec`. The reference chain of a
+`ThinAcceleratingCavitySpec`. A declared PTC `gamma0` is a link of the
+line's reference chain as a thin ring cavity's is (plan step 6, the owner's
+answer 7 of 2026-12-07; until then neither check saw these kinds): downstream
+of an accelerating cavity, or beside another cavity declaring another
+reference, it is refused by name unless it matches the local reference (the
+message writes the matching `gamma0`), and beside a `ReferenceRamp` it must be
+a knob expression reading the ramp's knob (`reference = ref`, `ref` the ramp's
+reference), a plain number or another knob's expression refused by name; the
+kinds both checks walk are derived from the registry (every kind storing a
+`gamma0` reference key). The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
 on the COMPILED cavities since stage 6, so knob-built cavities compose (until
 then two knob-built ring cavities were refused with the eager-conversion
@@ -970,10 +998,16 @@ assignments and overrides, `set_param!`, the snapshot reader and writer, the
 compile), with its replacement written out; the removed KEYWORD of each is
 refused by its presence, so `LumpedRadSpec(; sigma = nothing)` and
 `GaussianStrongBeamSpec(; mean = nothing, hvoffset = nothing)` are refused too
-(plan step 5b, the owner's answer of 2026-12-06), while the Gaussian's four
-slice-offset keywords, whose keys stay stored, pass their stored `nothing`. A machine file written before the
+(plan step 5b, the owner's answer of 2026-12-06), and so are the Gaussian's
+four slice-offset keywords given `nothing` (plan step 6, the owner's answer 8
+of 2026-12-07): their keys stay parameters, the per-slice tuples
+`offset_slices!` writes, absent for none (the constructor stores none of them;
+until then it stored `nothing` under all four), and a stored `nothing` under
+one, the removed keyword's stored form, is refused by name on every route (a
+`nothing_only` row of the same table, the key's tuples accepted). A machine file written before the
 spelling's removal stores some of them (every Gaussian strong beam `mean = {
-nothing = true }` and `hvoffset = { nothing = true }`, every radiation element
+nothing = true }`, `hvoffset = { nothing = true }` and, until plan step 6, the
+four `slice_*offset = { nothing = true }`, every radiation element
 of a snapshot written 2026-11-25 to 12-02 `sigma = (-1, -1, -1)`, and every
 `rf_cavity` or `crab_cavity` the MAD-X translator wrote before 2026-12-06 its
 `beta0`), and so does the snapshot a run artifact of that time embeds:
@@ -1302,7 +1336,12 @@ audit (`docs/history/audit_machine_description_2026_11_25.md`) the
 in-place route refuses the same two classes the derived route refuses (a
 key on a hook or collision-marker placement, an undeclared key) and the
 snapshot's writer and reader refuse them too, so the four routes to one
-override table agree.
+override table agree. Since plan step 6 (the owner's answer 9 of 2026-12-07)
+the declared-key rule is one guard of the list every route runs, a hand-built
+`LineEntry` included, on the refusing side: a key outside the kind's declared
+keys is refused on a placement even where the spec stores it as metadata
+(`set_param!`), which the in-place route took until then; such metadata goes
+on the spec, which every placement reads.
 
 ```julia
 dba_trim = with_overrides(lattice, sel"DBA_RING/QF[2]" => (kn = (0.0, 1.52),))   # one magnet of a family

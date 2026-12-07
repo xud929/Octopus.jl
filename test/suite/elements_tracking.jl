@@ -1640,9 +1640,12 @@ end
     # owner decision 6 (2026-12-05) removed them: `ThinStrongBeamSpec` (both forms), the GaussianStrongBeamSpec
     # constructor keywords `hvoffset` and `slice_hoffset`/`slice_voffset`/`slice_pxoffset`/`slice_pyoffset`, and
     # `mean`. Each is refused by name, the replacement written out, before anything is built and with no log
-    # record. `nothing` for a keyword is the stored form's "none" (a spec's own parameters handed back) and
-    # passes. The four offset tuples stay stored keys (what `offset_slices!` writes), and the class form carries
-    # a template's stored offsets past the constructor; the stored forms of `hvoffset` and `mean` are refused
+    # record. A slice-offset keyword given `nothing` is refused by its presence too since plan step 6 (the owner's
+    # answer 8 of 2026-12-07; until then it passed as the stored form's "none", which the constructor stored under
+    # all four keys and a spec's own parameters handed back): the constructor stores none of the four. The four
+    # offset tuples stay parameters (what `offset_slices!` writes), and the class form carries a template's stored
+    # offsets past the constructor; a stored `nothing` under one is refused on every route ("Removed stored keys:
+    # ...", lattice_machine.jl, its `nothing_only` rows); the stored forms of `hvoffset` and `mean` are refused
     # on every route since plan step 4 (the owner's ruling of 2026-12-05, `_REMOVED_STORED_KEYS`; until then a
     # flexible-form or snapshot spec storing an `hvoffset` Dict or a `mean` compiled, and this testset pinned it).
     kbb = 1.0e-8; β = (0.82, 0.075); α = (0.01, -0.02); σ = (110.0e-6, 12.0e-6)
@@ -1700,6 +1703,20 @@ end
         ("slice_hoffset on the class form", () -> GaussianStrongBeamSpec(gauss(; name="G"); name="G2", slice_hoffset=(0.0, 0.0, 0.0)),
          "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
          "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_hoffset given"),
+        # given `nothing`: refused by presence (plan step 6, the owner's answer 8), on the class form too
+        ("slice_hoffset = nothing", () -> gauss(; slice_hoffset=nothing),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_hoffset = nothing is no " *
+         "offset: drop it"),
+        ("all four = nothing", () -> gauss(; slice_hoffset=nothing, slice_voffset=nothing, slice_pxoffset=nothing,
+                                           slice_pyoffset=nothing),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_hoffset, slice_voffset, " *
+         "slice_pxoffset, slice_pyoffset = nothing is no offset: drop it"),
+        ("slice_pyoffset = nothing on the class form", () -> GaussianStrongBeamSpec(gauss(; name="G"); name="G2", slice_pyoffset=nothing),
+         "ArgumentError: the GaussianStrongBeamSpec constructor keywords `slice_hoffset`, `slice_voffset`, " *
+         "`slice_pxoffset` and `slice_pyoffset` were $(cleanup); $(off_remedy); here: slice_pyoffset = nothing is no " *
+         "offset: drop it"),
     ]
     for (label, f, text) in cases
         @testset let spelling = label
@@ -1717,11 +1734,13 @@ end
         @test startswith(help, "`ThinStrongBeamSpec` was removed in the API cleanup") &&
               occursin("Element kind: :thin_strong_beam", help) && !occursin(":ThinStrongBeamSpec", help)
     end
-    # `nothing` is "not given" (a spec's own parameters handed back): the example rebuilds silently and equal
-    # (since plan step 4 the parameters hold no `mean` or `hvoffset` to hand back).
+    # A spec's own parameters handed back rebuild it silently and equal (since plan step 4 the parameters hold no
+    # `mean` or `hvoffset` to hand back, since plan step 6 no offset `nothing`: the constructor stores none).
     let ex = Octopus.example_spec(ElementSpec{:gaussian_strong_beam})
         logs, back = Test.collect_test_logs(() -> GaussianStrongBeamSpec(; Octopus.params(ex)...))
         @test isempty(logs) && Octopus.params(back) == Octopus.params(ex)
+        @test !any(k -> haskey(Octopus.params(ex), k), Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)
+        @test !any(k -> haskey(Octopus.params(gauss()), k), Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)
     end
     # --- the kernel: the Gaussian builds it; ns = 1 is the one-slice kernel bit for bit ------------------------------
     new = GaussianStrongBeamSpec{Float64}(; kbb=kbb, klum=2.0, beta=β, alpha=α, sigma=σ, center=ctr, angle=ang,
@@ -1768,7 +1787,7 @@ end
                   a.slice_center == b.slice_center && a.slice_weight == b.slice_weight && a.slice_hoffset == b.slice_hoffset &&
                   a.slice_voffset == b.slice_voffset && a.slice_pxoffset == b.slice_pxoffset && a.slice_pyoffset == b.slice_pyoffset)
     base = gauss()
-    @test all(k -> Octopus.params(base)[k] === nothing, (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)) &&
+    @test !any(k -> hasparam(base, k), (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)) &&   # none stored (plan step 6)
           !hasparam(base, :hvoffset) && !hasparam(base, :mean)                                    # no key the constructor no longer reads
     refused(f, needles...) = (err = try f(); nothing catch e; e end;
                               err isa ArgumentError && all(n -> occursin(n, sprint(showerror, err)), (cleanup, needles...)))
@@ -1780,6 +1799,11 @@ end
     with_ca = compile_runtime(gauss(; center=(1.0e-6, -1.0e-6, 0.0), angle=(2.0e-6, 1.0e-6, 0.0)))   # the replacement it names
     @test with_ca.thin.xo == 1.0e-6 && with_ca.thin.pxo == 2.0e-6 && with_ca.thin.yo == -1.0e-6 && with_ca.thin.pyo == 1.0e-6
     @test refused(flex(:mean, nothing), "`mean`", "drop `mean`") && refused(flex(:hvoffset, nothing), "`hvoffset`", "drop `hvoffset`")
+    # ... and a stored `nothing` under a slice offset, the form the constructor wrote until plan step 6 (the owner's
+    # answer 8): refused by name, its remedy to drop it; a stored tuple is the offsets (the key stays a parameter).
+    @test all(k -> refused(flex(k, nothing), "`$(k)`", "a stored `nothing`", "drop `$(k)`"),
+              (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset))
+    @test compile_runtime(flex(:slice_hoffset, (1e-6, 2e-6, 3e-6))()).slice_hoffset == compile_runtime(base).slice_hoffset .+ [1e-6, 2e-6, 3e-6]
     # The class form carries a template's stored offsets past the constructor, as the template had them.
     tmpl = offset_slices(gauss(; name="G"), (hoffset=(1e-6, 2e-6, 3e-6), pyoffset=(1e-5, 0.0, -1e-5)))
     derived = GaussianStrongBeamSpec(tmpl; name="G2")

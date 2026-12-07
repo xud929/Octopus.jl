@@ -536,7 +536,8 @@ continued window passes because the executor moved the field, a bare
 representation has none and no check); every ring cavity of the line follows
 the ramp's knob (its `e0` on the voltage route, its `gamma0` and `strength` on
 the strength route -- `gamma0` its one reference input since owner decision 4
-of 2026-12-05, `beta0` derived from it at compile -- as knob expressions reading the ramp's knob or a
+of 2026-12-05, `beta0` derived from it at compile --, and a PTC finite-length
+cavity's `gamma0` since plan step 6, as knob expressions reading the ramp's knob or a
 companion: a plain number would keep the normalisation of one energy while
 the reference moves, another knob's expression the normalisation of another
 energy -- the stronger guard of amendment 26, ruling 37; a physical-input
@@ -584,18 +585,37 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
     # window, and neither route prepares that kind: it would keep the entrance
     # normalisation. Refused by name, with the spelling whose `gamma0` follows
     # the knob (the ramp's reference: its `gamma0` reads the knob, a consumer
-    # that keeps the recompile route).
+    # that keeps the recompile route). A DECLARED `gamma0` by the thin ring
+    # cavity's rule (plan step 6, the owner's answer 7 of 2026-12-07; plan step
+    # 5b's review, lead R1-4): a plain number would keep the wave number of one
+    # energy while the reference moves, another knob's expression that of
+    # another energy (the stronger guard, `_reads_any_knob`). The kinds are the
+    # reference-declaring kinds other than the thin ones, derived
+    # (`_PTC_REFERENCE_KINDS`, src/tasks/Tasks.jl); the thin ring cavity is read
+    # by its routes below.
     ptc = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(ptc, task.elements, Ref(0.0), Val((:rf_cavity, :crab_cavity)))
+    _collect_spec_s!(ptc, task.elements, Ref(0.0), Val(_PTC_REFERENCE_KINDS))
     for (s, _, ent) in ptc
         spec = _event_spec(ent)
+        ctor = _ptc_cavity_constructor(kind(spec))
         _takes_reference_context(spec) && throw(ArgumentError(
-            "the $(_ptc_cavity_constructor(kind(spec))) at s = $(s) m is the physical-input form (no `gamma0` " *
+            "the $(ctor) at s = $(s) m is the physical-input form (no `gamma0` " *
             "and no `reference`) beside a ReferenceRamp: it compiles against the executing beam's reference, " *
             "which does not follow the program within a window, and no route prepares this kind, so it would " *
             "keep the entrance normalisation. Build it on the ramp's reference " *
-            "($(_ptc_cavity_constructor(kind(spec)))(...; reference = ref), ref the ReferenceRamp's reference) " *
+            "($(ctor)(...; reference = ref), ref the ReferenceRamp's reference) " *
             "so its gamma0 follows the knob."))
+        v = getparam(ent, :gamma0, nothing)
+        v isa AbstractKnobExpression || throw(ArgumentError(
+            "the $(ctor) at s = $(s) m declares gamma0 = $(repr(v)), a plain number, beside a ReferenceRamp: " *
+            "it would keep the normalisation of one energy (its wave number k = 2 pi frequency / (beta0 c), " *
+            "beta0 from gamma0) while the reference moves. Build it on the ramp's reference ($(ctor)(...; " *
+            "reference = ref), ref the ReferenceRamp's reference) so its gamma0 follows the knob."))
+        _reads_any_knob(v, knobs) || throw(ArgumentError(
+            "the $(ctor) at s = $(s) m declares gamma0 = $(string(v)), a knob expression that does not depend " *
+            "on the ReferenceRamp's knob $(ramp.knob)" * (isempty(ramp.companions) ? "" : " or its companions") *
+            ": it would keep the normalisation of another knob's energy while the reference moves. Build it on " *
+            "the ramp's reference ($(ctor)(...; reference = ref)) so its gamma0 follows the knob."))
     end
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, task.elements, Ref(0.0), Val(:thin_rf_cavity))

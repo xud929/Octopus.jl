@@ -225,10 +225,13 @@ end
 # back. `mean` and `hvoffset`, no keys any more, are refused by PRESENCE
 # (their default is `_NOT_GIVEN`, src/knowledge/Knowledge.jl; `nothing`
 # included, the owner's answer 6 of 2026-12-06). The four slice-offset
-# keywords, whose keys stay stored, are refused when given a value; `nothing`,
-# the stored form's "none" that a spec's own parameters hand back
-# (`ctor(; params(spec)...)`), passes, and the class form carries a template's
-# stored values past the constructor (`_stored_only_keys`).
+# keywords, whose keys stay parameters (the per-slice tuples `offset_slices!`
+# writes), are refused by PRESENCE too since plan step 6 (the owner's answer 8
+# of 2026-12-07; until then a `nothing` passed, the stored "none" the
+# constructor wrote under all four keys): the constructor stores none of them,
+# a stored `nothing` under one is a removed stored value refused on every route
+# (`_REMOVED_STORED_KEYS`, `nothing_only`), and the class form carries a
+# template's stored tuples past the constructor (`_stored_only_keys`).
 const _REMOVED_GAUSSIAN_OFFSET_KEYWORDS = (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)
 function _removed_strong_beam_spelling(spelling::Symbol; typed::AbstractString="", here::AbstractString="")
     tail = isempty(here) ? "" : "; here: $(here)"
@@ -250,14 +253,15 @@ function _removed_strong_beam_spelling(spelling::Symbol; typed::AbstractString="
 end
 
 # The refusal of the Gaussian constructor's removed keywords, the constructor's
-# first statement: `hvoffset` and `mean` given at all (`nothing` included:
-# presence is read, `_given`), a slice offset given a value, each refused by
-# name with the replacement (filled in for `mean` and `hvoffset`; for a given
-# `nothing`, "drop it"), before any other check or conversion.
+# first statement: `hvoffset`, `mean` and the four slice offsets given at all
+# (`nothing` included: presence is read, `_given`), each refused by name with
+# the replacement (filled in for `mean` and `hvoffset`; for a given `nothing`,
+# "drop it"), before any other check or conversion.
 function _refuse_removed_gaussian_keywords(; hvoffset, mean, offsets::NamedTuple)
-    given = [String(k) for (k, v) in pairs(offsets) if v !== nothing]
+    given = [String(k) for (k, v) in pairs(offsets) if _given(v)]
     isempty(given) || throw(ArgumentError(_removed_strong_beam_spelling(:slice_offsets;
-        here="$(join(given, ", ")) given")))
+        here=all(k -> offsets[Symbol(k)] === nothing, given) ?
+             "$(join(given, ", ")) = nothing is no offset: drop it" : "$(join(given, ", ")) given")))
     _given(hvoffset) && throw(ArgumentError(_removed_strong_beam_spelling(:hvoffset;
         here=hvoffset === nothing ? "hvoffset = nothing is no offset: drop it" :
              "offset_slices!(spec, $(repr(hvoffset)))")))
@@ -300,6 +304,18 @@ function _removed_stored_key_here(::Val{:gaussian_strong_beam}, ::Val{:hvoffset}
     value === nothing && return "drop `hvoffset`"
     value isa AbstractDict || return ""
     return "offset_slices!(spec, $(repr(value)))"
+end
+# The four slice-offset keys stay parameters (the tuples `offset_slices!` writes); their stored `nothing`, the
+# removed keyword's stored form the constructor wrote until plan step 6, is refused on every route (the owner's
+# answer 8 of 2026-12-07), its remedy to drop the line: an absent offset tuple is no offset.
+for key in _REMOVED_GAUSSIAN_OFFSET_KEYWORDS
+    _register_removed_stored_key!(:gaussian_strong_beam, key,
+        "nothing in its place: drop `$(key)` (an absent offset tuple is no offset, the very offsets a stored nothing " *
+        "meant); offsets go in through offset_slices!(spec, (hoffset = ..., voffset = ..., pxoffset = ..., " *
+        "pyoffset = ...); mode = :replace) or offset_slices(spec, ...) on the built spec, which store the tuples";
+        nothing_only=true)
+    @eval _removed_stored_key_here(::Val{:gaussian_strong_beam}, ::Val{$(QuoteNode(key))}, value, siblings) =
+        $("drop `$(key)`")
 end
 
 # The stored-kernel refusal's remedy for the thin kernel (`_refuse_stored_kernel`,
@@ -970,10 +986,10 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                             sigma_delta=nothing,
                                             slice_center=nothing,
                                             slice_weight=nothing,
-                                            slice_hoffset=nothing,
-                                            slice_voffset=nothing,
-                                            slice_pxoffset=nothing,
-                                            slice_pyoffset=nothing,
+                                            slice_hoffset=_NOT_GIVEN,
+                                            slice_voffset=_NOT_GIVEN,
+                                            slice_pxoffset=_NOT_GIVEN,
+                                            slice_pyoffset=_NOT_GIVEN,
                                             sigz=nothing,
                                             mean=_NOT_GIVEN,
                                             covariance=nothing,
@@ -1141,14 +1157,12 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
             slice_width=slice_width,
             slice_center=slice_center === nothing ? nothing : _strong_tuple(slice_center, Int(ns), T),
             slice_weight=slice_weight === nothing ? nothing : _strong_tuple(slice_weight, Int(ns), T),
-            # The four stored offset tuples, `nothing` from this constructor;
-            # offset_slices! writes them. (`mean` and `hvoffset`, stored as
-            # `nothing` until plan step 4, are no keys any more: the removed
-            # keywords' stored forms are refused on every route.)
-            slice_hoffset=nothing,
-            slice_voffset=nothing,
-            slice_pxoffset=nothing,
-            slice_pyoffset=nothing,
+            # The four offset tuples are not stored here: offset_slices! writes
+            # them (a stored `nothing`, which this constructor wrote until plan
+            # step 6, is refused on every route since: the owner's answer 8).
+            # (`mean` and `hvoffset`, stored as `nothing` until plan step 4,
+            # are no keys any more: the removed keywords' stored forms are
+            # refused on every route.)
             covariance=cov6v,
             tracking_method=tracking_method,
             kwargs...,
@@ -2851,10 +2865,10 @@ end
         ns=ParamMeta(type=Integer, required=true, meaning="number of longitudinal slices"),
         slice_center=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice centers"),
         slice_weight=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="explicit slice weights"),
-        slice_hoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal offsets [m], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
-        slice_voffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical offsets [m], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
-        slice_pxoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal-angle offsets [rad], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
-        slice_pyoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical-angle offsets [rad], the stored form offset_slices! and offset_slices write (nothing from the constructor); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name"),
+        slice_hoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal offsets [m], the stored form offset_slices! and offset_slices write, absent for none (the constructor stores none); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name, `nothing` included, and a stored nothing, the form the constructor wrote until plan step 6, is refused on every route (the owner's answer 8 of 2026-12-07): drop it"),
+        slice_voffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical offsets [m], the stored form offset_slices! and offset_slices write, absent for none (the constructor stores none); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name, `nothing` included, and a stored nothing, the form the constructor wrote until plan step 6, is refused on every route (the owner's answer 8 of 2026-12-07): drop it"),
+        slice_pxoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice horizontal-angle offsets [rad], the stored form offset_slices! and offset_slices write, absent for none (the constructor stores none); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name, `nothing` included, and a stored nothing, the form the constructor wrote until plan step 6, is refused on every route (the owner's answer 8 of 2026-12-07): drop it"),
+        slice_pyoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical-angle offsets [rad], the stored form offset_slices! and offset_slices write, absent for none (the constructor stores none); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name, `nothing` included, and a stored nothing, the form the constructor wrote until plan step 6, is refused on every route (the owner's answer 8 of 2026-12-07): drop it"),
         sigz=ParamMeta(type=Union{Nothing,Real}, meaning="strong-beam longitudinal rms size; required unless explicit slice_center and slice_weight are supplied, a 6 x 6 covariance is stored (then sqrt(cov[5,5])), or ns = 1 (one slice sits at z = 0 with weight 1 for every slice_method but :equal_width, which keeps requiring sigz and slice_width)"),
         covariance=ParamMeta(type=Union{Nothing,AbstractMatrix}, meaning="optional 6 x 6 Gaussian covariance, given or built by the constructor from a LinearOptics point carrying dispersion with sigz and sigma_delta (design S2; the constructor also takes a 4 x 4, the slice's transverse covariance, which goes into thin); slices use conditional transverse moments"),
         slice_method=ParamMeta(type=Symbol, default=:sqrt_density, alternatives=SLICE_METHODS, meaning="longitudinal slicing rule: :sqrt_density (default, Furman #4), :equal_area (#2), :equal_area_centroid (#3), :min_cdf_area (#5), :equal_spacing_density (#1), :gauss_hermite, or :equal_width; see docs/theory/gaussian_longitudinal_slicing.md"),
@@ -2863,7 +2877,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = GaussianStrongBeamSpec(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=3, sigz=0.01)
-    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, covariance (6 x 6)=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case, bit for bit the one-slice kernel. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ElementSpec{:thin_strong_beam}, ns, ...), takes a kernel ready-made (another Gaussian element's stored thin, or one read from a snapshot), spells the same spec and is exclusive with the strong beam's own parameters; ThinStrongBeamSpec, which built a kernel alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and the kernel kind is not a line element. A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset, slice_hoffset, slice_voffset, slice_pxoffset and slice_pyoffset keywords and mean were removed in the API cleanup (owner decision 6, 2026-12-05): a value given is refused by name with its replacement (offset_slices! or offset_slices; center and angle); the four slice offset tuples stay stored keys (what the functions write, nothing from the constructor), while mean and hvoffset are no keys: their stored forms are refused by name on every route, a machine file written before the cleanup included (drop the two lines, or re-export the machine). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. The crab-waveform Dict of offset_slices!: the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, covariance (6 x 6)=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case, bit for bit the one-slice kernel. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ElementSpec{:thin_strong_beam}, ns, ...), takes a kernel ready-made (another Gaussian element's stored thin, or one read from a snapshot), spells the same spec and is exclusive with the strong beam's own parameters; ThinStrongBeamSpec, which built a kernel alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and the kernel kind is not a line element. A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset, slice_hoffset, slice_voffset, slice_pxoffset and slice_pyoffset keywords and mean were removed in the API cleanup (owner decision 6, 2026-12-05): given at all (nothing included) it is refused by name with its replacement (offset_slices! or offset_slices; center and angle); the four slice offset tuples stay parameters (what the functions write, absent for none: the constructor stores none of them, and a stored nothing, which it wrote until plan step 6, is refused on every route, a machine file written before included: drop the line), while mean and hvoffset are no keys: their stored forms are refused by name on every route, a machine file written before the cleanup included (drop the two lines, or re-export the machine). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. The crab-waveform Dict of offset_slices!: the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 default_method(::Type{ElementSpec{:thin_strong_beam}}) = WeakStrongBeamBeamMap()
