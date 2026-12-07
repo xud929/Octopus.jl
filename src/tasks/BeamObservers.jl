@@ -1548,7 +1548,9 @@ if _HAS_CUDA
             reduce_idx = [j for (j, m) in enumerate(moments) if sum(m.powers) >= 2]
             nm2 = length(reduce_idx)
             width = min(nm2, _CUDA_FUSED_MOMENT_CHUNK)
-            blocks = max(min(cld(n, _CUDA_MOMENT_THREADS), 256), 1)
+            # Coverage capped by the one rule (`_cuda_coverage_blocks`,
+            # phase6d_track.jl), floor one block for an empty beam.
+            blocks = max(_cuda_coverage_blocks(n, _CUDA_MOMENT_THREADS), 1)
             ws = observer.reduction_scratch
             valid = ws isa NamedTuple && ws.n == n && ws.reduce_idx == reduce_idx
             valid && return ws

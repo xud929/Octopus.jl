@@ -1521,6 +1521,66 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     end
 end
 end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts")
+@testset "The PIC backend contract takes interaction_grid, and :node is contracted on both backends (plan step 5b)" begin
+    # Plan step 5's question 1, the owner's item (r): the CPU/CUDA parity of the
+    # `:node` route's cross-turn Green cache lived only in the suite, because
+    # `StrongStrongPICBackendConsistencyContract` had no `interaction_grid`.
+    # The field is the solver's, `:slice_pair` by default (inactive nowhere: it
+    # picks the meshes on both backends). INVALID: a value the solver refuses is
+    # `:failed` by the solver's message, and `:source_slice`, which the CUDA PIC
+    # backend does not implement, is `:failed` by the CUDA route's own refusal --
+    # both judged before the CUDA gate, so a CPU-only process sees them.
+    C = StrongStrongPICBackendConsistencyContract
+    @test C().interaction_grid === :slice_pair
+    @test :interaction_grid in fieldnames(C) && Octopus._PIC_BACKEND_CONTRACT_DEFAULTS.interaction_grid === :slice_pair
+    let r = validate(C(interaction_grid=:bogus))
+        @test r.status === :failed && occursin("interaction_grid", r.message) && occursin("bogus", r.message)
+    end
+    let r = validate(C(interaction_grid=:source_slice))
+        @test r.status === :failed && occursin("CUDA PIC backend refused", r.message) &&
+              occursin(":source_slice", r.message) && occursin("interaction_grid = :slice_pair", r.message)
+    end
+    # the remedy as written passes the same two judgements, and so does :node on
+    # both batch modes: the solver it builds is the one the CUDA route accepts
+    # (`batch_mode = :sequential` takes the non-async route, the one sequential
+    # CUDA route that reads node meshes)
+    for (grid, mode) in ((:slice_pair, :wavefront), (:node, :wavefront), (:node, :sequential))
+        solver = Octopus._strong_strong_contract_solver(C(interaction_grid=grid, batch_mode=mode))
+        @testset let interaction_grid = grid, batch_mode = mode
+            @test solver.interaction_grid === grid
+            @test Octopus._require_cuda_pic_options(solver) === nothing
+            @test solver.cuda_async == !(grid === :node && mode === :sequential)
+        end
+    end
+    # EFFECTIVENESS, at the consumer boundary, on the device: the contract run at
+    # `:node` exercises the node route on both backends, shown by what it records
+    # -- the cache holds one entry per NODE mesh on each backend
+    # (2 * nslices * (nslices + 1), against 2 * nslices^2 slice-pair meshes),
+    # the histories agree with reuse, and the physics differs from `:slice_pair`.
+    if CUDA_TESTS_ACTIVE && (!(@isdefined _lane_full) || _lane_full())
+        rpair = validate(C())
+        @test rpair.passed
+        n = rpair.metrics[:nslices]
+        @test rpair.metrics[:interaction_grid] === :slice_pair
+        @test rpair.metrics[:cpu_cache_entries] == rpair.metrics[:gpu_cache_entries] == 2 * n^2
+        for mode in (:wavefront, :sequential)
+            rnode = validate(C(interaction_grid=:node, batch_mode=mode))
+            @testset let batch_mode = mode, message = rnode.message
+                @test rnode.passed
+                @test rnode.metrics[:interaction_grid] === :node
+                @test rnode.metrics[:cuda_route].batch_mode === mode
+                @test rnode.metrics[:cpu_cache_entries] == rnode.metrics[:gpu_cache_entries] == 2 * n * (n + 1)
+                @test rnode.metrics[:cpu_cache_history] == rnode.metrics[:gpu_cache_history]
+                @test rnode.metrics[:cpu_cache_history][1] > 0
+                @test rnode.metrics[:slice_pair_luminosity_records_compared] ==
+                      rnode.metrics[:slice_pair_luminosity_records_expected]
+                @test rnode.metrics[:cpu_luminosity] != rpair.metrics[:cpu_luminosity]
+            end
+        end
+    else
+        @test_skip "CUDA device not available (or the fast lane): the :node contract run is not executed"
+    end
+end
 @testset "Configuration rejection" begin
     @test_throws ArgumentError CPUThreadsExecutionPolicy(threads=0)
     @test_throws ArgumentError CUDALaunchConfig(threads=0)

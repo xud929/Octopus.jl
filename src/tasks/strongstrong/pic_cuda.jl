@@ -116,21 +116,18 @@ if _HAS_CUDA
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
-            green_cache = _cuda_pic_green_cache(solver, eltype(beam1.rep.x))
-            return _cuda_pic_collide!(solver, beam1, beam2, workspace, green_cache, nothing)
+            return _cuda_pic_collide!(solver, beam1, beam2, workspace, nothing)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::Nothing)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
-            green_cache = _cuda_pic_green_cache(solver, eltype(beam1.rep.x))
-            return _cuda_pic_collide!(solver, beam1, beam2, workspace, green_cache, ctx)
+            return _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::TrackingContext)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
-            green_cache = _cuda_pic_green_cache(solver, eltype(beam1.rep.x))
             # Install the timing context, or every luminosity record this route
             # writes is stamped turn = -1 (2026-08-05_b audit, U1-4). The CUDA
             # sink reads the SCOPED value, not the `ctx` argument
@@ -143,7 +140,7 @@ if _HAS_CUDA
             # why nothing reached this through StrongStrongTask.
             return Base.ScopedValues.with(
                     _ACTIVE_PIC_TIMING_CONTEXT => (label=:collide, turn=ctx.turn)) do
-                _cuda_pic_collide!(solver, beam1, beam2, workspace, green_cache, ctx)
+                _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
             end
         end
 
@@ -153,9 +150,8 @@ if _HAS_CUDA
                                          ctx::TrackingContext)
             T = eltype(beam1.rep.x)
             workspace = _cuda_pic_workspace!(task.runtime_cache, label, solver, T)
-            green_cache = _cuda_pic_green_cache!(task.runtime_cache, label, solver, T)
             return Base.ScopedValues.with(_ACTIVE_PIC_TIMING_CONTEXT => (label=label, turn=ctx.turn)) do
-                _cuda_pic_collide!(solver, beam1, beam2, workspace, green_cache, ctx)
+                _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
             end
         end
 
@@ -176,14 +172,14 @@ if _HAS_CUDA
         end
 
         function _cuda_pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam,
-                                    workspace, green_cache, ctx=nothing)
+                                    workspace, ctx=nothing)
             _validate_pic_solver(solver)
             _require_cuda_pic_options(solver)
             _warn_inactive_pic_launch_config(solver)
             # The route is `_cuda_pic_route`'s (gaussian_pic.jl), the one source
             # the suite's CUDA route testsets enumerate (plan step 4, U37-10).
             if _cuda_pic_route(solver).batch_mode === :wavefront
-                return _cuda_pic_collide_wavefront!(solver, beam1, beam2, workspace, green_cache, ctx)
+                return _cuda_pic_collide_wavefront!(solver, beam1, beam2, workspace, ctx)
             end
             timing = _cuda_pic_timing_stats()
             t0 = time_ns()
@@ -227,16 +223,16 @@ if _HAS_CUDA
             # keyed (i, j, dir) by the slice-pair routes and (i, b, dir) by the
             # node meshes below (the workspace is keyed by interaction_grid, so
             # the two never share one; owner decision 19).
-            spc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
-                workspace.slice_pair_green_cache : nothing
+            mesh_cache = solver.green_cache ?
+                workspace.mesh_green_cache : nothing
             if node_mode
                 Tn = eltype(beam1.rep.x)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam1.rep, slices1,
                                                 beam2.rep, slices2, 1, solver.longitudinal_kick;
-                                                green_cache=spc)
+                                                mesh_cache=mesh_cache)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam2.rep, slices2,
                                                 beam1.rep, slices1, 2, solver.longitudinal_kick;
-                                                green_cache=spc)
+                                                mesh_cache=mesh_cache)
             end
             fill!(workspace.dropped, Int32(0))
             pair_count = 0
@@ -261,17 +257,17 @@ if _HAS_CUDA
                             solver,
                             Any[(pair=(time=0.0, i=Int(i), j=Int(j)), p1=p1, p2=p2,
                                  slice1=slice1, slice2=slice2)],
-                            kbb1, kbb2, green_cache, klum, workspace, timing, compute_luminosity,
+                            kbb1, kbb2, klum, workspace, timing, compute_luminosity,
                         ) :
                         _cuda_pic_interaction_pair_batched_fft!(
-                            solver, slice1.coords, p1, slice2.coords, p2, kbb1, kbb2, green_cache, klum,
-                            workspace, timing, compute_luminosity, spc, (Int(i), Int(j)),
+                            solver, slice1.coords, p1, slice2.coords, p2, kbb1, kbb2, klum,
+                            workspace, timing, compute_luminosity, mesh_cache, (Int(i), Int(j)),
                         )
                     compute_luminosity && (luminosity += lum)
                 elseif use_async
                     lum = _cuda_pic_interaction_pair_async!(
-                        solver, slice1.coords, p1, slice2.coords, p2, kbb1, kbb2, green_cache, klum,
-                        workspace, timing, compute_luminosity, spc, (Int(i), Int(j)),
+                        solver, slice1.coords, p1, slice2.coords, p2, kbb1, kbb2, klum,
+                        workspace, timing, compute_luminosity, mesh_cache, (Int(i), Int(j)),
                     )
                     compute_luminosity && (luminosity += lum)
                 else
@@ -283,16 +279,16 @@ if _HAS_CUDA
                         nc2 = get!(() -> Dict{Int,Any}(), node_cache, (Int(j), 2))
                         gL1 = _cuda_pic_node_grid!(nc1, solver, Tc, slice1.coords, p1.center,
                             beam2.rep, slices2.indices, slices2.boundary, Int(j), solver.longitudinal_kick;
-                            green_cache=spc, key=(Int(i), 1))
+                            mesh_cache=mesh_cache, key=(Int(i), 1))
                         gR1 = _cuda_pic_node_grid!(nc1, solver, Tc, slice1.coords, p1.center,
                             beam2.rep, slices2.indices, slices2.boundary, Int(j) + 1, solver.longitudinal_kick;
-                            green_cache=spc, key=(Int(i), 1))
+                            mesh_cache=mesh_cache, key=(Int(i), 1))
                         gL2 = _cuda_pic_node_grid!(nc2, solver, Tc, slice2.coords, p2.center,
                             beam1.rep, slices1.indices, slices1.boundary, Int(i), solver.longitudinal_kick;
-                            green_cache=spc, key=(Int(j), 2))
+                            mesh_cache=mesh_cache, key=(Int(j), 2))
                         gR2 = _cuda_pic_node_grid!(nc2, solver, Tc, slice2.coords, p2.center,
                             beam1.rep, slices1.indices, slices1.boundary, Int(i) + 1, solver.longitudinal_kick;
-                            green_cache=spc, key=(Int(j), 2))
+                            mesh_cache=mesh_cache, key=(Int(j), 2))
                         if gL1 === nothing || gR1 === nothing || gL2 === nothing || gR2 === nothing
                             _cuda_nvtx_pop(CUDABackend, pair_range)
                             continue
@@ -304,10 +300,10 @@ if _HAS_CUDA
                                                     gL2, gR2, workspace.charges[2], timing,
                                                     workspace.dropped)
                     else
-                    _cuda_pic_interaction!(solver, slice1.coords, p1, field2, p2, kbb2, green_cache, workspace.charges[1], timing,
-                                           spc, (Int(i), Int(j), 1))
-                    _cuda_pic_interaction!(solver, slice2.coords, p2, field1, p1, kbb1, green_cache, workspace.charges[2], timing,
-                                           spc, (Int(i), Int(j), 2))
+                    _cuda_pic_interaction!(solver, slice1.coords, p1, field2, p2, kbb2, workspace.charges[1], timing,
+                                           mesh_cache, (Int(i), Int(j), 1))
+                    _cuda_pic_interaction!(solver, slice2.coords, p2, field1, p1, kbb1, workspace.charges[2], timing,
+                                           mesh_cache, (Int(i), Int(j), 2))
                     end
                     if compute_luminosity
                         t_luminosity = time_ns()
@@ -332,8 +328,7 @@ if _HAS_CUDA
                 _cuda_pic_add_time!(timing, :reclaim, t_reclaim)
             end
             _cuda_pic_reclaim_if_pressure(reclaim_policy)
-            _cuda_pic_report_green_cache(green_cache)
-            _cuda_pic_report_slice_pair_green_cache(workspace.slice_pair_green_cache)
+            _cuda_pic_report_mesh_green_cache(workspace.mesh_green_cache)
             _cuda_pic_report_timing(timing, pair_count)
             # Scatter writes are launched on the current stream. Complete them
             # before post-collision tracking starts on independent beam streams.
@@ -343,7 +338,7 @@ if _HAS_CUDA
         end
 
         function _cuda_pic_collide_wavefront!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam,
-                                              workspace, green_cache, ctx=nothing)
+                                              workspace, ctx=nothing)
             timing = _cuda_pic_timing_stats()
             t0 = time_ns()
             slices1 = _cuda_longitudinal_slices(beam1.rep, solver.slicing1)
@@ -367,16 +362,16 @@ if _HAS_CUDA
             node_cache = Dict{Tuple{Int,Int},Dict{Int,Any}}()
             # The persistent Green cache, read by the node meshes at turn start
             # as by the slice-pair routes (see the sequential route above).
-            wspc = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver) ?
-                workspace.slice_pair_green_cache : nothing
+            mesh_cache = solver.green_cache ?
+                workspace.mesh_green_cache : nothing
             if node_mode
                 Tn = eltype(beam1.rep.x)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam1.rep, slices1,
                                                 beam2.rep, slices2, 1, solver.longitudinal_kick;
-                                                green_cache=wspc)
+                                                mesh_cache=mesh_cache)
                 _cuda_pic_prebuild_node_caches!(node_cache, solver, Tn, beam2.rep, slices2,
                                                 beam1.rep, slices1, 2, solver.longitudinal_kick;
-                                                green_cache=wspc)
+                                                mesh_cache=mesh_cache)
             end
             pair_count = 0
             batch_count = 0
@@ -443,16 +438,16 @@ if _HAS_CUDA
                         _cuda_pic_interaction_wavefront_node_indexed!(
                             solver, indexed, beam1.rep, beam2.rep, slices1, slices2,
                             kbb1, kbb2, klum, workspace, node_cache, timing, compute_luminosity;
-                            green_cache=wspc,
+                            mesh_cache=mesh_cache,
                         )
                     elseif _pic_quadratic_slice(solver)
                         _cuda_pic_interaction_wavefront_quadratic_indexed_batched_fft!(
-                            solver, indexed, beam1.rep, beam2.rep, kbb1, kbb2, green_cache, klum,
+                            solver, indexed, beam1.rep, beam2.rep, kbb1, kbb2, klum,
                             workspace, timing, compute_luminosity,
                         )
                     else
                         _cuda_pic_interaction_wavefront_indexed_batched_fft!(
-                            solver, indexed, beam1.rep, beam2.rep, kbb1, kbb2, green_cache, klum,
+                            solver, indexed, beam1.rep, beam2.rep, kbb1, kbb2, klum,
                             workspace, timing, compute_luminosity,
                         )
                     end
@@ -487,10 +482,10 @@ if _HAS_CUDA
                     t_interaction = time_ns()
                     lum = _pic_quadratic_slice(solver) ?
                         _cuda_pic_interaction_wavefront_quadratic_batched_fft!(
-                            solver, gathered, kbb1, kbb2, green_cache, klum, workspace, timing, compute_luminosity,
+                            solver, gathered, kbb1, kbb2, klum, workspace, timing, compute_luminosity,
                         ) :
                         _cuda_pic_interaction_wavefront_batched_fft!(
-                            solver, gathered, kbb1, kbb2, green_cache, klum, workspace, timing, compute_luminosity,
+                            solver, gathered, kbb1, kbb2, klum, workspace, timing, compute_luminosity,
                         )
                     compute_luminosity && (luminosity += lum)
                     _cuda_pic_add_time!(timing, :interaction, t_interaction)
@@ -504,20 +499,20 @@ if _HAS_CUDA
                         if use_batch_fft
                             lum = _pic_quadratic_slice(solver) ?
                                 _cuda_pic_interaction_wavefront_quadratic_batched_fft!(
-                                    solver, Any[item], kbb1, kbb2, green_cache, klum,
+                                    solver, Any[item], kbb1, kbb2, klum,
                                     workspace, timing, compute_luminosity,
                                 ) :
                                 _cuda_pic_interaction_pair_batched_fft!(
                                     solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2,
-                                    kbb1, kbb2, green_cache, klum, workspace, timing, compute_luminosity,
-                                    wspc, (Int(item.pair.i), Int(item.pair.j)),
+                                    kbb1, kbb2, klum, workspace, timing, compute_luminosity,
+                                    mesh_cache, (Int(item.pair.i), Int(item.pair.j)),
                                 )
                             compute_luminosity && (luminosity += lum)
                         elseif use_async
                             lum = _cuda_pic_interaction_pair_async!(
                                 solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2,
-                                kbb1, kbb2, green_cache, klum, workspace, timing, compute_luminosity,
-                                wspc, (Int(item.pair.i), Int(item.pair.j)),
+                                kbb1, kbb2, klum, workspace, timing, compute_luminosity,
+                                mesh_cache, (Int(item.pair.i), Int(item.pair.j)),
                             )
                             compute_luminosity && (luminosity += lum)
                         else
@@ -525,13 +520,13 @@ if _HAS_CUDA
                             field2 = _cuda_pic_copy_coords(item.slice2.coords)
                             _cuda_pic_interaction!(
                                 solver, item.slice1.coords, item.p1, field2, item.p2,
-                                kbb2, green_cache, workspace.charges[1], timing,
-                                wspc, (Int(item.pair.i), Int(item.pair.j), 1),
+                                kbb2, workspace.charges[1], timing,
+                                mesh_cache, (Int(item.pair.i), Int(item.pair.j), 1),
                             )
                             _cuda_pic_interaction!(
                                 solver, item.slice2.coords, item.p2, field1, item.p1,
-                                kbb1, green_cache, workspace.charges[2], timing,
-                                wspc, (Int(item.pair.i), Int(item.pair.j), 2),
+                                kbb1, workspace.charges[2], timing,
+                                mesh_cache, (Int(item.pair.i), Int(item.pair.j), 2),
                             )
                             if compute_luminosity
                                 t_luminosity = time_ns()
@@ -566,8 +561,7 @@ if _HAS_CUDA
                 _cuda_pic_add_time!(timing, :reclaim, t_reclaim)
             end
             _cuda_pic_reclaim_if_pressure(reclaim_policy)
-            _cuda_pic_report_green_cache(green_cache)
-            _cuda_pic_report_slice_pair_green_cache(workspace.slice_pair_green_cache)
+            _cuda_pic_report_mesh_green_cache(workspace.mesh_green_cache)
             _cuda_pic_report_wavefront_timing(timing, pair_count, batch_count, max_batch_size)
             # Scatter writes are launched on the current stream. Complete them
             # before post-collision tracking starts on independent beam streams.
@@ -576,7 +570,7 @@ if _HAS_CUDA
             return luminosity
         end
 
-        mutable struct _CUDAPICSlicePairGreenEntry{T}
+        mutable struct _CUDAPICGreenCacheEntry{T}
             source_grid::Any
             field_grid::Any
             green_fft::Any
@@ -584,8 +578,8 @@ if _HAS_CUDA
             rebuilds::Int
         end
 
-        mutable struct _CUDAPICSlicePairGreenCache{T}
-            entries::Dict{Tuple{Int,Int,Int},_CUDAPICSlicePairGreenEntry{T}}
+        mutable struct _CUDAPICGreenCache{T}
+            entries::Dict{Tuple{Int,Int,Int},_CUDAPICGreenCacheEntry{T}}
             hits::Int
             misses::Int
             rebuilds::Int
@@ -597,7 +591,7 @@ if _HAS_CUDA
             batch_Ex::Any
             batch_Ey::Any
             wavefront_cache::Dict{Any,Any}
-            slice_pair_green_cache::_CUDAPICSlicePairGreenCache{T}
+            mesh_green_cache::_CUDAPICGreenCache{T}
             luminosity_q1::Any
             luminosity_q2::Any
             field_streams::NTuple{4,Any}
@@ -643,7 +637,13 @@ if _HAS_CUDA
 
         _cuda_pic_detailed_timing_enabled() = _strong_strong_diagnostics().pic_timing_detail
 
-        _cuda_pic_slice_pair_green_cache_enabled(solver::PICPoissonSolver) = solver.green_cache
+        # The Green cache's switch is the solver's `green_cache` itself, read
+        # where a route decides (the cache is the workspace's `mesh_green_cache`,
+        # one entry per mesh the interaction grid defines). Until plan step 5b a
+        # second cache argument, always `nothing`, was threaded through every
+        # CUDA PIC route, with three helpers that only ever returned or
+        # reported it and a fourth that forwarded it to the mesh sizing; the
+        # suite's "dead cache argument" tripwire keeps them gone.
 
         # The last constant switch of the strong-strong solvers lived here until
         # plan step 5: an always-true one-line function choosing the fused
@@ -785,7 +785,7 @@ if _HAS_CUDA
                 CUDA.zeros(T, nx, ny, 4),
                 CUDA.zeros(T, nx, ny, 4),
                 Dict{Any,Any}(),
-                _CUDAPICSlicePairGreenCache{T}(Dict{Tuple{Int,Int,Int},_CUDAPICSlicePairGreenEntry{T}}(), 0, 0, 0),
+                _CUDAPICGreenCache{T}(Dict{Tuple{Int,Int,Int},_CUDAPICGreenCacheEntry{T}}(), 0, 0, 0),
                 CUDA.zeros(T, lnx + 1, lny + 1),
                 CUDA.zeros(T, lnx + 1, lny + 1),
                 (CUDA.CuStream(), CUDA.CuStream(), CUDA.CuStream(), CUDA.CuStream()),
@@ -810,7 +810,7 @@ if _HAS_CUDA
                 Symbol(solver.green_type),
                 Bool(solver.longitudinal_kick),
                 Symbol(solver.batch_mode),
-                # The embedded slice-pair Green cache depends on these three;
+                # The embedded mesh Green cache depends on these three;
                 # the CPU key carries them and this one did not, so a solver
                 # differing only here reused a workspace built for the other
                 # (reproducibility drift, no correctness impact — coverage
@@ -822,7 +822,7 @@ if _HAS_CUDA
                 # (2026-08-05_b audit, U1-2). The U1-3 repair added the three
                 # above with the rationale "the CPU key carries them and this
                 # one did not" and stopped one short. Load-bearing since plan
-                # step 5: the :node route writes slice_pair_green_cache too,
+                # step 5: the :node route writes mesh_green_cache too,
                 # under (i, b, dir) where the slice-pair routes write (i, j, dir),
                 # so without it a :slice_pair and a :node solver otherwise alike
                 # would share one cache and read each other's entries (owner
@@ -834,20 +834,7 @@ if _HAS_CUDA
             end
         end
 
-        function _cuda_pic_green_cache(solver::PICPoissonSolver, ::Type{T}) where {T}
-            return nothing
-        end
-
-        function _cuda_pic_green_cache!(runtime_cache::Dict, label::Symbol,
-                                        solver::PICPoissonSolver, ::Type{T}) where {T}
-            return nothing
-        end
-
-        function _cuda_pic_report_green_cache(cache)
-            return nothing
-        end
-
-        function _cuda_pic_report_slice_pair_green_cache(cache::_CUDAPICSlicePairGreenCache)
+        function _cuda_pic_report_mesh_green_cache(cache::_CUDAPICGreenCache)
             isempty(cache.entries) && return nothing
             _strong_strong_diagnostics().cache_stats || return nothing
             total_lookups = cache.hits + cache.misses + cache.rebuilds
@@ -959,30 +946,30 @@ if _HAS_CUDA
 
         function _cuda_pic_interaction_pair_async!(solver::PICPoissonSolver,
                                                    old1, p1, old2, p2,
-                                                   kbb1, kbb2, green_cache, klum,
+                                                   kbb1, kbb2, klum,
                                                    workspace::_CUDAPICWorkspace,
                                                    timing=nothing,
                                                    compute_luminosity::Bool=true,
-                                                   slice_pair_cache=nothing, pair_ij=nothing)
+                                                   mesh_cache=nothing, pair_ij=nothing)
             prepare_range = _cuda_nvtx_push(CUDABackend, "pic prepare interaction")
             t_prepare = time_ns()
-            prep12 = _cuda_pic_prepare_interaction(solver, old1, p1, old2, p2, green_cache, timing)
-            prep21 = _cuda_pic_prepare_interaction(solver, old2, p2, old1, p1, green_cache, timing)
-            if slice_pair_cache !== nothing && pair_ij !== nothing
-                prep12 = _cuda_pic_slice_pair_cached_prep!(
-                    solver, eltype(old1.x), slice_pair_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
-                prep21 = _cuda_pic_slice_pair_cached_prep!(
-                    solver, eltype(old2.x), slice_pair_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
+            prep12 = _cuda_pic_prepare_interaction(solver, old1, p1, old2, p2, timing)
+            prep21 = _cuda_pic_prepare_interaction(solver, old2, p2, old1, p1, timing)
+            if mesh_cache !== nothing && pair_ij !== nothing
+                prep12 = _cuda_pic_cached_green_prep!(
+                    solver, eltype(old1.x), mesh_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
+                prep21 = _cuda_pic_cached_green_prep!(
+                    solver, eltype(old2.x), mesh_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             _cuda_nvtx_pop(CUDABackend, prepare_range)
 
             t_green = time_ns()
             green12 = prep12.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, green_cache, timing) :
+                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing) :
                 prep12.green_fft
             green21 = prep21.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, green_cache, timing) :
+                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing) :
                 prep21.green_fft
             _cuda_pic_add_time!(timing, :field_green, t_green)
 
@@ -1064,30 +1051,30 @@ if _HAS_CUDA
 
         function _cuda_pic_interaction_pair_batched_fft!(solver::PICPoissonSolver,
                                                          old1, p1, old2, p2,
-                                                         kbb1, kbb2, green_cache, klum,
+                                                         kbb1, kbb2, klum,
                                                          workspace::_CUDAPICWorkspace,
                                                          timing=nothing,
                                                          compute_luminosity::Bool=true,
-                                                         slice_pair_cache=nothing, pair_ij=nothing)
+                                                         mesh_cache=nothing, pair_ij=nothing)
             prepare_range = _cuda_nvtx_push(CUDABackend, "pic prepare interaction")
             t_prepare = time_ns()
-            prep12 = _cuda_pic_prepare_interaction(solver, old1, p1, old2, p2, green_cache, timing)
-            prep21 = _cuda_pic_prepare_interaction(solver, old2, p2, old1, p1, green_cache, timing)
-            if slice_pair_cache !== nothing && pair_ij !== nothing
-                prep12 = _cuda_pic_slice_pair_cached_prep!(
-                    solver, eltype(old1.x), slice_pair_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
-                prep21 = _cuda_pic_slice_pair_cached_prep!(
-                    solver, eltype(old2.x), slice_pair_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
+            prep12 = _cuda_pic_prepare_interaction(solver, old1, p1, old2, p2, timing)
+            prep21 = _cuda_pic_prepare_interaction(solver, old2, p2, old1, p1, timing)
+            if mesh_cache !== nothing && pair_ij !== nothing
+                prep12 = _cuda_pic_cached_green_prep!(
+                    solver, eltype(old1.x), mesh_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
+                prep21 = _cuda_pic_cached_green_prep!(
+                    solver, eltype(old2.x), mesh_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             _cuda_nvtx_pop(CUDABackend, prepare_range)
 
             t_green = time_ns()
             green12 = prep12.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, green_cache, timing) :
+                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing) :
                 prep12.green_fft
             green21 = prep21.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, green_cache, timing) :
+                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing) :
                 prep21.green_fft
             _cuda_pic_add_time!(timing, :field_green, t_green)
 
@@ -1161,7 +1148,7 @@ if _HAS_CUDA
 
         function _cuda_pic_interaction_wavefront_batched_fft!(solver::PICPoissonSolver,
                                                               gathered,
-                                                              kbb1, kbb2, green_cache, klum,
+                                                              kbb1, kbb2, klum,
                                                               workspace::_CUDAPICWorkspace,
                                                               timing=nothing,
                                                               compute_luminosity::Bool=true)
@@ -1178,18 +1165,18 @@ if _HAS_CUDA
             for n in 1:npairs
                 item = valid[n]
                 prep12[n] = _cuda_pic_prepare_interaction(
-                    solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2, green_cache, timing,
+                    solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2, timing,
                 )
                 prep21[n] = _cuda_pic_prepare_interaction(
-                    solver, item.slice2.coords, item.p2, item.slice1.coords, item.p1, green_cache, timing,
+                    solver, item.slice2.coords, item.p2, item.slice1.coords, item.p1, timing,
                 )
-                if green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-                    prep12[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                if solver.green_cache
+                    prep12[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 1), prep12[n], timing,
                     )
-                    prep21[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                    prep21[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing,
                     )
                 end
@@ -1207,12 +1194,12 @@ if _HAS_CUDA
             luminosity = compute_luminosity ?
                 _cuda_pic_wavefront_luminosity(solver, valid, klum, workspace, timing) : zero(T)
 
-            use_slice_pair_green = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
+            use_cached_green = solver.green_cache
             # Without a cache the Greens are built fused, in one stacked kernel and
             # one batched FFT inside the field solve; per-pair Greens only where a
-            # cache supplies them (plan step 5's measured verdict, recorded beside
-            # `_cuda_pic_slice_pair_green_cache_enabled`).
-            use_fused_green = green_cache === nothing && !use_slice_pair_green
+            # cache supplies them (plan step 5's measured verdict, recorded in this
+            # file's comment "The last constant switch").
+            use_fused_green = !use_cached_green
             green12 = nothing
             green21 = nothing
             if !use_fused_green
@@ -1222,10 +1209,10 @@ if _HAS_CUDA
                 for n in 1:npairs
                     item = valid[n]
                     green12[n] = prep12[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, green_cache, timing) :
+                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
                         prep12[n].green_fft
                     green21[n] = prep21[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, green_cache, timing) :
+                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
                         prep21[n].green_fft
                 end
                 _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -1505,7 +1492,7 @@ if _HAS_CUDA
         function _cuda_pic_interaction_wavefront_indexed_batched_fft!(solver::PICPoissonSolver,
                                                                       indexed,
                                                                       rep1, rep2,
-                                                                      kbb1, kbb2, green_cache, klum,
+                                                                      kbb1, kbb2, klum,
                                                                       workspace::_CUDAPICWorkspace,
                                                                       timing=nothing,
                                                                       compute_luminosity::Bool=true)
@@ -1519,17 +1506,17 @@ if _HAS_CUDA
             prepare_range = _cuda_nvtx_push(CUDABackend, "pic indexed wavefront prepare")
             t_prepare = time_ns()
             prep12, prep21, luminosity_bounds = _cuda_pic_prepare_interaction_wavefront_indexed!(
-                solver, valid, rep1, rep2, green_cache, wf, timing, compute_luminosity,
+                solver, valid, rep1, rep2, wf, timing, compute_luminosity,
             )
             for n in 1:npairs
                 item = valid[n]
-                if green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-                    prep12[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                if solver.green_cache
+                    prep12[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 1), prep12[n], timing,
                     )
-                    prep21[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                    prep21[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing,
                     )
                 end
@@ -1543,12 +1530,12 @@ if _HAS_CUDA
                 ) :
                 zero(T)
 
-            use_slice_pair_green = green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
+            use_cached_green = solver.green_cache
             # Without a cache the Greens are built fused, in one stacked kernel and
             # one batched FFT inside the field solve; per-pair Greens only where a
-            # cache supplies them (plan step 5's measured verdict, recorded beside
-            # `_cuda_pic_slice_pair_green_cache_enabled`).
-            use_fused_green = green_cache === nothing && !use_slice_pair_green
+            # cache supplies them (plan step 5's measured verdict, recorded in this
+            # file's comment "The last constant switch").
+            use_fused_green = !use_cached_green
             green12 = nothing
             green21 = nothing
             if !use_fused_green
@@ -1557,10 +1544,10 @@ if _HAS_CUDA
                 green21 = Vector{Any}(undef, npairs)
                 for n in 1:npairs
                     green12[n] = prep12[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, green_cache, timing) :
+                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
                         prep12[n].green_fft
                     green21[n] = prep21[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, green_cache, timing) :
+                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
                         prep21[n].green_fft
                 end
                 _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -1622,7 +1609,7 @@ if _HAS_CUDA
                                                                workspace::_CUDAPICWorkspace,
                                                                node_cache, timing=nothing,
                                                                compute_luminosity::Bool=true;
-                                                               green_cache=nothing)
+                                                               mesh_cache=nothing)
             valid = Any[item for item in indexed if length(item.idx1) > 0 && length(item.idx2) > 0]
             isempty(valid) && return zero(eltype(rep1.x))
             npairs = length(valid)
@@ -1642,7 +1629,7 @@ if _HAS_CUDA
                     src === nothing || _cuda_pic_build_node_grids!(
                         nc1, solver, T, src.coords, slices1.center[i], rep2,
                         slices2.indices, slices2.boundary, lon;
-                        green_cache=green_cache, key=(i, 1))
+                        mesh_cache=mesh_cache, key=(i, 1))
                 end
                 nc2 = get!(() -> Dict{Int,Any}(), node_cache, (j, 2))
                 if isempty(nc2)
@@ -1650,7 +1637,7 @@ if _HAS_CUDA
                     src === nothing || _cuda_pic_build_node_grids!(
                         nc2, solver, T, src.coords, slices2.center[j], rep1,
                         slices1.indices, slices1.boundary, lon;
-                        green_cache=green_cache, key=(j, 2))
+                        mesh_cache=mesh_cache, key=(j, 2))
                 end
                 gL1 = get(nc1, j, nothing); gR1 = get(nc1, j + 1, nothing)
                 gL2 = get(nc2, i, nothing); gR2 = get(nc2, i + 1, nothing)
@@ -1772,18 +1759,18 @@ if _HAS_CUDA
 
         function _cuda_pic_interaction!(solver::PICPoissonSolver, source, param_source,
                                         field, param_field, kbb,
-                                        green_cache=nothing, charge=nothing, timing=nothing,
-                                        slice_pair_cache=nothing, cache_key=nothing)
+                                        charge=nothing, timing=nothing,
+                                        mesh_cache=nothing, cache_key=nothing)
             t_prepare = time_ns()
-            prep = _cuda_pic_prepare_interaction(solver, source, param_source, field, param_field, green_cache, timing)
-            if slice_pair_cache !== nothing && cache_key !== nothing
-                prep = _cuda_pic_slice_pair_cached_prep!(
-                    solver, eltype(source.x), slice_pair_cache, cache_key, prep, timing)
+            prep = _cuda_pic_prepare_interaction(solver, source, param_source, field, param_field, timing)
+            if mesh_cache !== nothing && cache_key !== nothing
+                prep = _cuda_pic_cached_green_prep!(
+                    solver, eltype(source.x), mesh_cache, cache_key, prep, timing)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             t_green = time_ns()
             green_fft = prep.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(source.x), prep.source_grid, prep.field_grid, green_cache, timing) :
+                _cuda_pic_green_fft(solver, eltype(source.x), prep.source_grid, prep.field_grid, timing) :
                 prep.green_fft
             _cuda_pic_add_time!(timing, :field_green, t_green)
             t_fields = time_ns()
@@ -1822,7 +1809,7 @@ if _HAS_CUDA
         end
 
         function _cuda_pic_prepare_interaction(solver::PICPoissonSolver, source, param_source,
-                                               field, param_field, green_cache=nothing, timing=nothing)
+                                               field, param_field, timing=nothing)
             T = eltype(source.x)
             sL = T(0.5) * (T(param_source.center) - T(param_field.lb))
             sR = T(0.5) * (T(param_source.center) - T(param_field.rb))
@@ -1858,15 +1845,13 @@ if _HAS_CUDA
                     (x=field.x, px=field.px, y=field.y, py=field.py, z=field.z))
 
             t_grid = time_ns()
-            source_grid0, field_grid0 = _pic_interaction_grids(
+            # The Green FFT is the caller's: a cached route merges its entry
+            # (`_cuda_pic_cached_green_prep!`), the others build it from these grids.
+            source_grid, field_grid = _pic_interaction_grids(
                 solver, source_xmin, source_xmax, source_ymin, source_ymax,
                 field_xmin, field_xmax, field_ymin, field_ymax,
             )
-            source_grid, field_grid, green_fft = _cuda_pic_cached_interaction_grids(
-                solver, T, green_cache, source_grid0, field_grid0,
-                source_xmin, source_xmax, source_ymin, source_ymax,
-                field_xmin, field_xmax, field_ymin, field_ymax,
-            )
+            green_fft = nothing
             _cuda_pic_add_time!(timing, :prepare_grid, t_grid)
             return (
                 sL=sL,
@@ -1882,7 +1867,7 @@ if _HAS_CUDA
 
 
         function _cuda_pic_prepare_interaction_wavefront_indexed!(
-            solver::PICPoissonSolver, valid, rep1, rep2, green_cache, wf,
+            solver::PICPoissonSolver, valid, rep1, rep2, wf,
             timing=nothing, compute_luminosity::Bool=false,
         )
             T = eltype(rep1.x)
@@ -2003,10 +1988,10 @@ if _HAS_CUDA
                 bounds1 = ntuple(row -> wf.bounds_host[row, column1], 8)
                 bounds2 = ntuple(row -> wf.bounds_host[row, column2], 8)
                 prep12[n] = _cuda_pic_finish_interaction_indexed(
-                    solver, T, sL12, sR12, bounds1[1:4], bounds2[5:8], green_cache, timing,
+                    solver, T, sL12, sR12, bounds1[1:4], bounds2[5:8], timing,
                 )
                 prep21[n] = _cuda_pic_finish_interaction_indexed(
-                    solver, T, sL21, sR21, bounds2[1:4], bounds1[5:8], green_cache, timing,
+                    solver, T, sL21, sR21, bounds2[1:4], bounds1[5:8], timing,
                 )
                 if compute_luminosity
                     luminosity_bounds[n] = (
@@ -2020,21 +2005,19 @@ if _HAS_CUDA
 
         function _cuda_pic_finish_interaction_indexed(
             solver::PICPoissonSolver, ::Type{T}, sL, sR,
-            source_bounds, field_bounds, green_cache, timing,
+            source_bounds, field_bounds, timing,
         ) where {T}
             source_xmin, source_xmax, source_ymin, source_ymax = source_bounds
             field_xmin, field_xmax, field_ymin, field_ymax = field_bounds
 
             t_grid = time_ns()
-            source_grid0, field_grid0 = _pic_interaction_grids(
+            # The Green FFT is the caller's: a cached route merges its entry
+            # (`_cuda_pic_cached_green_prep!`), the others build it from these grids.
+            source_grid, field_grid = _pic_interaction_grids(
                 solver, source_xmin, source_xmax, source_ymin, source_ymax,
                 field_xmin, field_xmax, field_ymin, field_ymax,
             )
-            source_grid, field_grid, green_fft = _cuda_pic_cached_interaction_grids(
-                solver, T, green_cache, source_grid0, field_grid0,
-                source_xmin, source_xmax, source_ymin, source_ymax,
-                field_xmin, field_xmax, field_ymin, field_ymax,
-            )
+            green_fft = nothing
             _cuda_pic_add_time!(timing, :prepare_grid, t_grid)
             return (
                 sL=sL,
@@ -2117,7 +2100,7 @@ if _HAS_CUDA
         function _cuda_pic_build_node_grids!(cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                              source, center, rep, slice_indices, boundary,
                                              longitudinal::Bool, field_slices=nothing;
-                                             green_cache=nothing, key=nothing) where {T}
+                                             mesh_cache=nothing, key=nothing) where {T}
             isempty(cache) || return cache
             nb = length(boundary)
             ns = nb - 1
@@ -2163,7 +2146,7 @@ if _HAS_CUDA
                 symin = min(T(syl[b]), T(syl[bn])); symax = max(T(syh[b]), T(syh[bn]))
                 sg, fg = _pic_interaction_grids(solver, sxmin, sxmax, symin, symax,
                                                 fxmin, fxmax, fymin, fymax)
-                cache[b] = _cuda_pic_node_mesh!(green_cache, key, b, solver, T, sg, fg,
+                cache[b] = _cuda_pic_node_mesh!(mesh_cache, key, b, solver, T, sg, fg,
                                                 (xmin=sxmin, xmax=sxmax, ymin=symin, ymax=symax),
                                                 (xmin=fxmin, xmax=fxmax, ymin=fymin, ymax=fymax))
             end
@@ -2171,15 +2154,15 @@ if _HAS_CUDA
         end
 
         """
-            _cuda_pic_node_mesh!(green_cache, key, b, solver, T, source_grid, field_grid,
+            _cuda_pic_node_mesh!(mesh_cache, key, b, solver, T, source_grid, field_grid,
                                  source_bounds, field_bounds) -> (; source_grid, field_grid, green_fft)
 
         Node `b`'s mesh pair and Green FFT for source slice `key[1]` of direction
         `key[2]` (owner decision 19, the `:node` route's cross-turn cache). With
         no cache (`green_cache = false`) the request itself and a fresh Green
         FFT, the route as it was. With the workspace's persistent
-        `_CUDAPICSlicePairGreenCache`, the entry under `(i, b, dir)` through the
-        slice-pair routes' own lookup (`_cuda_pic_slice_pair_cached_prep!`):
+        `_CUDAPICGreenCache`, the entry under `(i, b, dir)` through the
+        slice-pair routes' lookup (`_cuda_pic_cached_green_prep!`):
         the CPU's one reuse rule `_pic_green_entry_usable` on the request and
         the unpadded boxes it was sized from, a miss or a rebuild built on
         `_pic_green_cache_grids`, the cache's hit/miss/rebuild counters. Called
@@ -2194,14 +2177,14 @@ if _HAS_CUDA
         _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
                              source_grid, field_grid, source_bounds, field_bounds) where {T} =
             (source_grid=source_grid, field_grid=field_grid,
-             green_fft=_cuda_pic_green_fft(solver, T, source_grid, field_grid, nothing, nothing))
+             green_fft=_cuda_pic_green_fft(solver, T, source_grid, field_grid, nothing))
 
-        function _cuda_pic_node_mesh!(green_cache::_CUDAPICSlicePairGreenCache{T},
+        function _cuda_pic_node_mesh!(mesh_cache::_CUDAPICGreenCache{T},
                                       key::Tuple{Int,Int}, b::Int, solver::PICPoissonSolver,
                                       ::Type{T}, source_grid, field_grid,
                                       source_bounds, field_bounds) where {T}
-            prep = _cuda_pic_slice_pair_cached_prep!(
-                solver, T, green_cache, (key[1], b, key[2]),
+            prep = _cuda_pic_cached_green_prep!(
+                solver, T, mesh_cache, (key[1], b, key[2]),
                 (source_grid=source_grid, field_grid=field_grid,
                  source_bounds=source_bounds, field_bounds=field_bounds))
             return (source_grid=prep.source_grid, field_grid=prep.field_grid, green_fft=prep.green_fft)
@@ -2217,7 +2200,7 @@ if _HAS_CUDA
         function _cuda_pic_prebuild_node_caches!(node_cache::Dict, solver::PICPoissonSolver,
                                                  ::Type{T}, rep_src, slices_src,
                                                  rep_fld, slices_fld, dir::Int,
-                                                 longitudinal::Bool; green_cache=nothing) where {T}
+                                                 longitudinal::Bool; mesh_cache=nothing) where {T}
             # Gather every field slice ONCE. The gather does not depend on the
             # source centre -- only the drift used in the reduction does -- so
             # gathering inside the per-source-slice loop repeated it N times over.
@@ -2237,7 +2220,7 @@ if _HAS_CUDA
                 _cuda_pic_build_node_grids!(nc, solver, T, src.coords, slices_src.center[i],
                                             rep_fld, slices_fld.indices, slices_fld.boundary,
                                             longitudinal, field_slices;
-                                            green_cache=green_cache, key=(Int(i), dir))
+                                            mesh_cache=mesh_cache, key=(Int(i), dir))
             end
             return node_cache
         end
@@ -2246,10 +2229,10 @@ if _HAS_CUDA
         function _cuda_pic_node_grid!(cache::Dict, solver::PICPoissonSolver, ::Type{T},
                                       source, center, rep, slice_indices, boundary,
                                       b::Int, longitudinal::Bool;
-                                      green_cache=nothing, key=nothing) where {T}
+                                      mesh_cache=nothing, key=nothing) where {T}
             _cuda_pic_build_node_grids!(cache, solver, T, source, center, rep,
                                         slice_indices, boundary, longitudinal;
-                                        green_cache=green_cache, key=key)
+                                        mesh_cache=mesh_cache, key=key)
             return get(cache, b, nothing)
         end
 
@@ -2561,21 +2544,14 @@ if _HAS_CUDA
         end
 
 
-        function _cuda_pic_cached_interaction_grids(solver::PICPoissonSolver, ::Type{T}, cache,
-                                                    source_grid, field_grid,
-                                                    sxmin, sxmax, symin, symax,
-                                                    fxmin, fxmax, fymin, fymax) where {T}
-            return source_grid, field_grid, nothing
-        end
-
-        function _cuda_pic_slice_pair_cached_prep!(solver::PICPoissonSolver, ::Type{T},
-                                                 cache::_CUDAPICSlicePairGreenCache{T},
+        function _cuda_pic_cached_green_prep!(solver::PICPoissonSolver, ::Type{T},
+                                                 cache::_CUDAPICGreenCache{T},
                                                  key::Tuple{Int,Int,Int}, prep,
                                                  timing=nothing) where {T}
             t_lookup = time_ns()
             entry = get(cache.entries, key, nothing)
             if entry !== nothing &&
-               _cuda_pic_slice_pair_entry_usable(solver, entry, prep)
+               _cuda_pic_green_entry_usable(solver, entry, prep)
                 cache.hits += 1
                 entry.uses += 1
                 _cuda_pic_add_time!(timing, :green_lookup, t_lookup)
@@ -2602,7 +2578,7 @@ if _HAS_CUDA
                 cache.rebuilds += 1
                 entry.rebuilds += 1
             end
-            cache.entries[key] = _CUDAPICSlicePairGreenEntry{T}(source_grid, field_grid, green_fft, 1, entry === nothing ? 0 : entry.rebuilds)
+            cache.entries[key] = _CUDAPICGreenCacheEntry{T}(source_grid, field_grid, green_fft, 1, entry === nothing ? 0 : entry.rebuilds)
             return merge(prep, (
                 source_grid=source_grid,
                 field_grid=field_grid,
@@ -2613,7 +2589,7 @@ if _HAS_CUDA
         # The CPU's one reuse rule (`_pic_green_entry_usable`, exact at growth 0),
         # on the host; until plan step 5 this file carried its own copies of the
         # size and coverage checks.
-        _cuda_pic_slice_pair_entry_usable(solver::PICPoissonSolver, entry, prep) =
+        _cuda_pic_green_entry_usable(solver::PICPoissonSolver, entry, prep) =
             _pic_green_entry_usable(solver, entry, prep.source_grid, prep.field_grid,
                                     prep.source_bounds, prep.field_bounds)
 
@@ -3540,7 +3516,7 @@ if _HAS_CUDA
         sequential batched-FFT route as a one-pair wavefront."""
         function _cuda_pic_interaction_wavefront_quadratic_batched_fft!(solver::PICPoissonSolver,
                                                                         gathered,
-                                                                        kbb1, kbb2, green_cache, klum,
+                                                                        kbb1, kbb2, klum,
                                                                         workspace::_CUDAPICWorkspace,
                                                                         timing=nothing,
                                                                         compute_luminosity::Bool=true)
@@ -3555,15 +3531,15 @@ if _HAS_CUDA
             for n in 1:npairs
                 item = valid[n]
                 prep12[n] = _cuda_pic_prepare_interaction(
-                    solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2, green_cache, timing)
+                    solver, item.slice1.coords, item.p1, item.slice2.coords, item.p2, timing)
                 prep21[n] = _cuda_pic_prepare_interaction(
-                    solver, item.slice2.coords, item.p2, item.slice1.coords, item.p1, green_cache, timing)
-                if green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-                    prep12[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                    solver, item.slice2.coords, item.p2, item.slice1.coords, item.p1, timing)
+                if solver.green_cache
+                    prep12[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 1), prep12[n], timing)
-                    prep21[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                    prep21[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing)
                 end
             end
@@ -3580,10 +3556,10 @@ if _HAS_CUDA
             green21 = Vector{Any}(undef, npairs)
             for n in 1:npairs
                 green12[n] = prep12[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, green_cache, timing) :
+                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
                     prep12[n].green_fft
                 green21[n] = prep21[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, green_cache, timing) :
+                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
                     prep21[n].green_fft
             end
             _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -3627,7 +3603,7 @@ if _HAS_CUDA
         """Indexed-wavefront (:quadratic) interaction: the production route."""
         function _cuda_pic_interaction_wavefront_quadratic_indexed_batched_fft!(solver::PICPoissonSolver,
                                                                                 indexed, rep1, rep2,
-                                                                                kbb1, kbb2, green_cache, klum,
+                                                                                kbb1, kbb2, klum,
                                                                                 workspace::_CUDAPICWorkspace,
                                                                                 timing=nothing,
                                                                                 compute_luminosity::Bool=true)
@@ -3643,15 +3619,15 @@ if _HAS_CUDA
             prepare_range = _cuda_nvtx_push(CUDABackend, "pic quadratic indexed prepare")
             t_prepare = time_ns()
             prep12, prep21, luminosity_bounds = _cuda_pic_prepare_interaction_wavefront_indexed!(
-                solver, valid, rep1, rep2, green_cache, wfb, timing, compute_luminosity)
+                solver, valid, rep1, rep2, wfb, timing, compute_luminosity)
             for n in 1:npairs
                 item = valid[n]
-                if green_cache === nothing && _cuda_pic_slice_pair_green_cache_enabled(solver)
-                    prep12[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                if solver.green_cache
+                    prep12[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 1), prep12[n], timing)
-                    prep21[n] = _cuda_pic_slice_pair_cached_prep!(
-                        solver, T, workspace.slice_pair_green_cache,
+                    prep21[n] = _cuda_pic_cached_green_prep!(
+                        solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing)
                 end
             end
@@ -3668,10 +3644,10 @@ if _HAS_CUDA
             green21 = Vector{Any}(undef, npairs)
             for n in 1:npairs
                 green12[n] = prep12[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, green_cache, timing) :
+                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
                     prep12[n].green_fft
                 green21[n] = prep21[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, green_cache, timing) :
+                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
                     prep21[n].green_fft
             end
             _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -3787,7 +3763,7 @@ if _HAS_CUDA
         end
 
         function _cuda_pic_green_fft(solver::PICPoissonSolver, ::Type{T}, source_grid, field_grid,
-                                     cache, timing=nothing) where {T}
+                                     timing=nothing) where {T}
             return _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing)
         end
 
@@ -6064,9 +6040,10 @@ if _HAS_CUDA
 
         Fourteen shared Float64 accumulators per thread make 256 the portable
         thread ceiling even for the optional coupled path, so 256 is both the
-        cap and now the fixed value; blocks follow coverage, capped the same
-        way. The kernel is grid-strided, so this is a partition choice and not
-        a coverage requirement.
+        cap and now the fixed value; blocks follow coverage capped at
+        `_CUDA_COVERAGE_BLOCK_CAP` (`_cuda_coverage_blocks`). The kernel is
+        grid-strided, so this is a partition choice and not a coverage
+        requirement.
 
         The cost is that `threads`/`blocks` on the execution policy no longer
         tune this kernel. That is the intended trade -- the same one the CPU
@@ -6075,7 +6052,7 @@ if _HAS_CUDA
         """
         function _cuda_gaussian_moment_launch(n::Integer)
             threads = 256
-            blocks = max(min(cld(Int(n), threads), 256), 1)
+            blocks = max(_cuda_coverage_blocks(n, threads), 1)
             _record_execution!(:cuda_gaussian_moment_launch, CUDABackend,
                 (threads=threads, blocks=blocks, items=Int(n),
                  resolved_by=:fixed_for_reproducibility))

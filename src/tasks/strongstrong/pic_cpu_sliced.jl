@@ -12,8 +12,17 @@
 # At one rank every message is to oneself (the seam's self-delivery), one
 # group holds every slice with its members in home order, and the deposit,
 # the solve and the luminosity are the undivided collide's operations on the
-# same numbers in the same order: that run is the CPU collide bit for bit,
-# which is the pin that touches this code.
+# same numbers in the same order: that run is the CPU collide bit for bit
+# whenever the collide's working type is the beams' own (Float64 beams, or
+# Float32 beams with the kick scales derived from them), which is the pin that
+# touches this code. Float32 beams under an EXPLICIT Float64 scale run a
+# Float64 working type (`_pic_cpu_scalar_type`): the undivided collide rounds
+# each slice back to Float32 after every pair while the migrated buffers here
+# hold it in the working type, so the two agree at the Float32 class only --
+# measured (plan step 5b; 256 + 192 particles, grid 16, 3 slices, 2 turns) at
+# most 3.1e-7 of a coordinate's largest magnitude and 1.5e-7 relative in the
+# luminosity, held at 1e-6 by the suite ("A one-rank slice-aligned task of
+# Float32 beams agrees with the CPU policy at the Float32 class").
 
 """
     _PICSlicedLayout
@@ -1061,7 +1070,7 @@ function _sliced_owner_grids!(g, solver::PICPoissonSolver, ::Type{T}, red, d::In
     grids === nothing && error(
         "PIC sliced collide: direction $(d) of a pair the joint verdict passed has no finite mesh")
     source_grid0, field_grid0, sbnd, fbnd = grids
-    source_grid, field_grid, green_fft = _pic_slice_pair_green!(
+    source_grid, field_grid, green_fft = _pic_cached_green!(
         workspace, solver, T, green_cache, cache_key, source_grid0, field_grid0, sbnd, fbnd)
     # the no-cache path returns the workspace's own table; keep a copy
     green_fft === workspace.green_fft && (green_fft = copy(green_fft))
@@ -2220,7 +2229,7 @@ function _sliced_collide!(solver, beam1::Beam, beam2::Beam, slices1, slices2, or
                            pairs=npairs, batches=length(sliced_batches),
                            widest_batch=maximum(length, sliced_batches; init=0),
                            pair_workers=1, inner_workers=_cpu_worker_count(),
-                           ranks=P, exchange=:sliced, schedule=loop))
+                           ranks=P, exchange=:sliced, schedule=loop, device=false))
     for (which, sb) in ((1, sb1), (2, sb2))
         _record_execution!(:pic_slice_layout, CPUThreadsBackend,
                            (beam=which, groups=[length(g) for g in sb.layout.groups],

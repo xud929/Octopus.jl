@@ -453,9 +453,17 @@ _requires_cuda_elementwise(c::CompositeLine, ctx::TrackingContext) =
 # outside the CUDA block, as the launch sites are, so a CPU-only machine sees the
 # methods and the suite's tripwire reads the rule.
 const _CUDA_COVERAGE_BLOCK_CAP = 256
+# The coverage arithmetic itself, for any thread count: the policy rule below and
+# the fixed-geometry reductions that do not read a policy (the CUDA moment
+# observer, the soft-Gaussian moment launch) call it, so the cap is spelled once
+# (plan step 5b; until then both spelled `min(cld(n, threads), 256)` by hand,
+# plan step 4's lead A1-5).
+function _cuda_coverage_blocks(nitems::Integer, threads::Integer)
+	return min(cld(Int(nitems), Int(threads)), _CUDA_COVERAGE_BLOCK_CAP)
+end
 function _cuda_resolve_coverage_blocks(policy::ResolvedCUDAExecutionPolicy, nitems::Integer)
 	policy.blocks isa Int && return policy.blocks
-	return min(cld(Int(nitems), policy.threads), _CUDA_COVERAGE_BLOCK_CAP)
+	return _cuda_coverage_blocks(nitems, policy.threads)
 end
 _cuda_blocks_resolved_by(policy::ResolvedCUDAExecutionPolicy) =
 	policy.blocks isa Int ? :explicit : :particle_coverage

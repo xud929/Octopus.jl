@@ -3,7 +3,7 @@ export GaussianPICPoissonSolver
 #=
 Gaussian-subtracted PIC strong-strong collision solver (a control-variate / delta-f
 hybrid). It reuses the entire PICPoissonSolver machinery -- slicing, drifted
-deposition, the integrated-log Green FFT and its slice-pair cache, field
+deposition, the integrated-log Green FFT and its Green cache, field
 interpolation, and luminosity -- but before the Poisson solve it subtracts the
 analytic deposition of a reference Gaussian (the slice's own drifted transverse
 moments) from the charge grid, and after the field interpolation it adds the
@@ -864,7 +864,7 @@ function _gpic_interaction!(gsolver::GaussianPICPoissonSolver, source, param_sou
     )
     source_bounds = (xmin=source_xmin, xmax=source_xmax, ymin=source_ymin, ymax=source_ymax)
     field_bounds = (xmin=field_xmin, xmax=field_xmax, ymin=field_ymin, ymax=field_ymax)
-    source_grid, field_grid, green_fft = _pic_slice_pair_green!(
+    source_grid, field_grid, green_fft = _pic_cached_green!(
         workspace, pic, T, green_cache, cache_key, source_grid0, field_grid0,
         source_bounds, field_bounds,
     )
@@ -1127,7 +1127,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
                                widest_batch=maximum(length, batches; init=0),
                                pair_workers=pool_workers,
                                inner_workers=inner_workers,
-                               ranks=_mp_nranks(), exchange=:none, schedule=:none))
+                               ranks=_mp_nranks(), exchange=:none, schedule=:none, device=false))
         Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => inner_workers) do
         for batch in batches
             nworkers = clamp(pool_workers, 1, length(batch))
@@ -1156,7 +1156,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
                                pairs=npairs, batches=0,
                                widest_batch=0, pair_workers=1,
                                inner_workers=_cpu_worker_count(),
-                               ranks=_mp_nranks(), exchange=:none, schedule=:none))
+                               ranks=_mp_nranks(), exchange=:none, schedule=:none, device=false))
         serial_ws = first(workspaces)
         for (p, entry) in pairs(order)
             ran[p] = _gpic_collide_pair!(
@@ -1480,7 +1480,7 @@ function _sliced_owner_grids!(gmsg, g::GaussianPICPoissonSolver, ::Type{T}, red,
     grids === nothing && error(
         "Gaussian-PIC sliced collide: direction $(d) of a pair the joint verdict passed has no finite mesh")
     source_grid0, field_grid0, sbnd, fbnd = grids
-    source_grid, field_grid, green_fft = _pic_slice_pair_green!(
+    source_grid, field_grid, green_fft = _pic_cached_green!(
         workspace, pic, T, green_cache, cache_key, source_grid0, field_grid0, sbnd, fbnd)
     green_fft === workspace.green_fft && (green_fft = copy(green_fft))
     _sliced_write_grids!(gmsg, source_grid, field_grid, T)

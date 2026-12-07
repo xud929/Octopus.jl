@@ -735,7 +735,7 @@ struct _PICCPUWorkspace{T}
     virtual_y::Vector{Vector{T}}
 end
 
-mutable struct _PICSlicePairGreenEntry{T}
+mutable struct _PICGreenCacheEntry{T}
     source_grid::Any
     field_grid::Any
     green_fft::Matrix{Complex{T}}
@@ -743,14 +743,14 @@ mutable struct _PICSlicePairGreenEntry{T}
     rebuilds::Int
 end
 
-mutable struct _PICSlicePairGreenCache{T}
-    entries::Dict{Tuple{Int,Int,Int},_PICSlicePairGreenEntry{T}}
+mutable struct _PICGreenCache{T}
+    entries::Dict{Tuple{Int,Int,Int},_PICGreenCacheEntry{T}}
     hits::Int
     misses::Int
     rebuilds::Int
     # The CPU pair loop runs conflict-free batches of pairs concurrently
     # (`_pic_batchable`), and they share this one cache. The lock is a field
-    # rather than a parameter threaded through `_pic_slice_pair_green!` so that
+    # rather than a parameter threaded through `_pic_cached_green!` so that
     # every call site is protected by construction — a future caller cannot
     # forget to pass it. It guards ONLY the `entries` Dict and the three
     # counters; the expensive rebuild happens outside it, in the worker's own
@@ -1332,7 +1332,7 @@ slices sharing a source slice, so adjacent field slices reuse it and the jump
 disappears (measured `1e-3` -> `2e-9` relative). Cells coarsen by 11-36% in
 exchange, raising the smooth `O(h^2)` field error.
 
-`:source_slice` is also **faster**: it collapses the slice-pair Green cache from
+`:source_slice` is also **faster**: it collapses the Green cache from
 450 entries to 30 at 15 slices, lifting the hit rate from 0.68 to 0.97, which is
 worth 0.61x turn time at 100k particles/grid 64 and 0.90x at 1M/grid 128. In the
 multi-turn test it lowered artificial vertical emittance growth by 8% (electron)

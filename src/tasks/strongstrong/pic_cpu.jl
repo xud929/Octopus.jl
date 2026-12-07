@@ -81,7 +81,8 @@ _pic_batchable(solver::PICPoissonSolver) = !_pic_source_slice_grid(solver)
 
 """
     _pic_pair_schedule_receipt(; batch_mode, requested, pairs, batches, widest_batch,
-                                pair_workers, inner_workers, ranks, exchange, schedule)
+                                pair_workers, inner_workers, ranks, exchange, schedule,
+                                device)
 
 The ONE shape of the `:pic_pair_schedule` receipt, built here by every PIC and
 Gaussian-PIC route on both backends: the five keys every solver's pair-schedule
@@ -91,9 +92,13 @@ ranks -- `pair_workers` (the host workers the pair loop ran on), `inner_workers`
 (the host workers each pair's particle maps ran on), `ranks`, the `exchange` the
 collide ran (`:per_pair`, `:sliced`, or `:none` undivided) and the `schedule`
 loop it chose (`:batched`, `:dataflow`, or `:none` where there is no loop to
-choose). A CUDA route records `pair_workers = 1` (one host task drives the
-pairs), `inner_workers = 0` (the particle maps are device kernels, no host
-worker runs them), `exchange = :none` and `schedule = :none`.
+choose), and `device`, whether the particle maps ran as device kernels. A CUDA
+route records `pair_workers = 1` (one host task drives the pairs),
+`inner_workers = 0` (no host worker runs the particle maps), `exchange = :none`,
+`schedule = :none` and `device = true`; every CPU route `device = false`. The
+`device` key is the owner's answer of 2026-12-06 (plan step 4's question 9): a
+reader of `inner_workers` learns from `device` that zero means "on the device",
+not "no workers".
 
 Until plan step 4 (owner decision 18 of 2026-12-05; fix batch 4b's lead SS) the
 eight sites spelled the tuple by hand in four shapes -- nine keys on the
@@ -105,19 +110,22 @@ The spectral family's twin is `_spectral_pair_schedule_receipt` (F-39).
 @inline _pic_pair_schedule_receipt(; batch_mode::Symbol, requested::Symbol, pairs::Integer,
                                    batches::Integer, widest_batch::Integer,
                                    pair_workers::Integer, inner_workers::Integer,
-                                   ranks::Integer, exchange::Symbol, schedule::Symbol) =
+                                   ranks::Integer, exchange::Symbol, schedule::Symbol,
+                                   device::Bool) =
     (batch_mode=batch_mode, requested=requested, pairs=Int(pairs), batches=Int(batches),
      widest_batch=Int(widest_batch), pair_workers=Int(pair_workers),
-     inner_workers=Int(inner_workers), ranks=Int(ranks), exchange=exchange, schedule=schedule)
+     inner_workers=Int(inner_workers), ranks=Int(ranks), exchange=exchange, schedule=schedule,
+     device=device)
 
 """
 The worker and rank half of a CUDA route's `:pic_pair_schedule` receipt (see
 `_pic_pair_schedule_receipt`): one host task drives the pairs, no host worker
-runs the particle maps (device kernels do), nothing is exchanged and there is no
-loop to choose. One function, so the five CUDA sites cannot drift apart.
+runs the particle maps (device kernels do, `device = true`), nothing is
+exchanged and there is no loop to choose. One function, so the five CUDA sites
+cannot drift apart.
 """
 _cuda_pic_schedule_host() = (pair_workers=1, inner_workers=0, ranks=_mp_nranks(),
-                             exchange=:none, schedule=:none)
+                             exchange=:none, schedule=:none, device=true)
 
 """
 Whether the CPU pair loop should batch at all: the mesh allows it
@@ -247,8 +255,10 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
 
     # The slice-aligned collide (multi-process step 4d, `pic_cpu_sliced.jl`)
     # is what a multi-process policy runs on the `:slice_pair` mesh -- at
-    # one rank too, where it is the CPU collide bit for bit. The node and
-    # source-slice meshes keep the per-pair paths below.
+    # one rank too, where it is the CPU collide bit for bit when the working
+    # type is the beams' own (Float32 beams under an explicit Float64 scale
+    # agree at the Float32 class; pic_cpu_sliced.jl's header has the numbers).
+    # The node and source-slice meshes keep the per-pair paths below.
     requested = Symbol(_sliced_pic(solver).batch_mode)
     sliced = _mp_multi_process_active() && !node_grid && !share_grid
     if sliced
@@ -350,7 +360,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
                                    widest_batch=maximum(length, batches; init=0),
                                    pair_workers=pool_workers,
                                    inner_workers=inner_workers, ranks=_mp_nranks(),
-                                   exchange=divided ? :per_pair : :none, schedule=:none))
+                                   exchange=divided ? :per_pair : :none, schedule=:none, device=false))
             Base.ScopedValues.with(_PIC_MAP_WORKER_BUDGET => inner_workers) do
             for batch in batches
                 nworkers = clamp(pool_workers, 1, length(batch))
@@ -386,7 +396,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
                                    pairs=npairs, batches=0,
                                    widest_batch=0, pair_workers=1,
                                    inner_workers=_cpu_worker_count(), ranks=_mp_nranks(),
-                                   exchange=divided ? :per_pair : :none, schedule=:none))
+                                   exchange=divided ? :per_pair : :none, schedule=:none, device=false))
             serial_ws = first(workspaces)
             for (p, entry) in pairs(order)
                 ran[p] = _pic_collide_pair!(
@@ -634,6 +644,26 @@ the slice count or the grid, or use :slice_pair." dropped = n
     return nothing
 end
 
+"""
+    _pic_cpu_scalar_type(solver, beam1, beam2) -> Type
+
+The CPU PIC collide's working type: the beams' element types promoted with the
+two kick scales' types, the type its workspaces, meshes, Green cache and kicks
+run in (and the bounds' type `_pic_resolve_transverse_extent` names). The
+scales derived from the beams (`kbb1 = nothing`) are the beams' type, so
+Float32 beams run Float32; an EXPLICIT Float64 scale (`kbb1 = 1.2e-3`) promotes
+Float32 beams to a Float64 working type, where the CUDA collide runs the beams'
+type whatever the scales. Measured (plan step 5b, plan step 4's candidate
+A2-2; 100,000 Float32 particles per beam, 7 slices, grid 64, 4 threads, five
+interleaved process pairs, load 6 to 39 on 128 cores, so relative): the
+promoted Float64 working type costs 1.15x per collide (median 0.563 s against
+0.491 s with the scales converted to Float32) and moves coordinates by at most
+2.1e-7 of their largest magnitude and the luminosity by 1.7e-9 relative from the
+Float32 working type, both inside the Float32 beams' own representation (each
+3.4e-7 from the Float64-beam luminosity). Kept as it is: a working type the
+user's explicit scales chose; the owner decides whether explicit scales should
+convert as values instead.
+"""
 function _pic_cpu_scalar_type(solver::PICPoissonSolver, beam1::Beam, beam2::Beam)
     return promote_type(
         eltype(beam1.rep.x), eltype(beam2.rep.x),
@@ -1315,7 +1345,7 @@ function _pic_interaction!(solver::PICPoissonSolver, source, param_source, field
     )
     source_bounds = (xmin=source_xmin, xmax=source_xmax, ymin=source_ymin, ymax=source_ymax)
     field_bounds = (xmin=field_xmin, xmax=field_xmax, ymin=field_ymin, ymax=field_ymax)
-    source_grid, field_grid, green_fft = _pic_slice_pair_green!(
+    source_grid, field_grid, green_fft = _pic_cached_green!(
         workspace, solver, T, green_cache, cache_key, source_grid0, field_grid0, source_bounds, field_bounds,
     )
     if ge !== :extrema || Symbol(solver.interaction_grid) !== :slice_pair
@@ -1699,9 +1729,7 @@ function _pic_node_mesh(green_cache, solver::PICPoissonSolver, ::Type{T}, key,
     green_cache === nothing &&
         return (source_grid=source_grid, field_grid=field_grid,
                 green_fft=_pic_green_fft(solver, T, source_grid, field_grid))
-    # Loud, not silently uncached: a cache of another element type would make
-    # the slice-pair route's `isa` test fall through without a word.
-    cache = green_cache::_PICSlicePairGreenCache{T}
+    cache = _pic_green_cache_of(green_cache, T, solver)
     (key[1] >= 1 && key[2] >= 1 && key[3] in (1, 2)) || throw(ArgumentError(
         "PIC node Green cache key must be (source slice >= 1, node >= 1, direction 1 or 2); " *
         "got $(key). _pic_prebuild_node_caches! names the source slice and the direction."))
@@ -1735,7 +1763,7 @@ independent function of the distribution, which is what a discretization choice
 should be. Particles move during the turn by far less than the 1.5-cell margin,
 and the zero-weight deposition guard counts any escapee rather than smearing it.
 
-`green_cache` (the solver's persistent `_PICSlicePairGreenCache`, or `nothing`
+`green_cache` (the solver's persistent `_PICGreenCache`, or `nothing`
 under `green_cache = false`) is where each node's mesh comes from: the cache is
 consulted HERE, at turn start, under `(i, b, dir)` for every node `b` of source
 slice `i`, so the hit/miss decision is taken on the same turn-start boxes the
@@ -2139,17 +2167,40 @@ function _pic_interaction_grids_unchecked(solver::PICPoissonSolver, sxmin, sxmax
 end
 
 function _pic_green_cache(solver::PICPoissonSolver, ::Type{T}) where {T}
-    solver.green_cache && return _PICSlicePairGreenCache{T}(
-        Dict{Tuple{Int,Int,Int},_PICSlicePairGreenEntry{T}}(), 0, 0, 0,
+    solver.green_cache && return _PICGreenCache{T}(
+        Dict{Tuple{Int,Int,Int},_PICGreenCacheEntry{T}}(), 0, 0, 0,
         ReentrantLock(),
     )
     return nothing
 end
 
-function _pic_slice_pair_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolver, ::Type{T},
-                                cache, cache_key, source_grid, field_grid,
-                                source_bounds, field_bounds) where {T}
-    if cache isa _PICSlicePairGreenCache{T} && cache_key !== nothing
+"""
+    _pic_green_cache_of(cache, T, solver) -> _PICGreenCache{T}
+
+The cache a mesh of element type `T` may read, or a loud internal error: every
+route that consults the CPU Green cache (`_pic_cached_green!` on the
+`:slice_pair` and `:source_slice` meshes, `_pic_node_mesh` on `:node`) asks
+here, so a cache built for another scalar type is refused rather than skipped.
+Until plan step 5b the slice-pair route tested `cache isa _PICGreenCache{T}`
+and ran uncached, without a word, on a cache of another type (the node route
+asserted); the collide builds the cache and sizes the meshes in the one type
+`_pic_cpu_scalar_type` names, so reaching this error is a defect of the caller.
+"""
+function _pic_green_cache_of(cache, ::Type{T}, solver::PICPoissonSolver) where {T}
+    cache isa _PICGreenCache{T} && return cache
+    held = cache isa _PICGreenCache ? "$(_pic_green_cache_eltype(cache)) entries" : "a $(typeof(cache))"
+    error("internal error: the PIC Green cache handed to a $(T) mesh on interaction_grid = ",
+          "$(repr(Symbol(solver.interaction_grid))) holds $(held); the collide builds the cache in ",
+          "the scalar type it sizes the meshes in (`_pic_cpu_scalar_type`), so a caller passed ",
+          "another solver's or another precision's cache")
+end
+_pic_green_cache_eltype(::_PICGreenCache{S}) where {S} = S
+
+function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolver, ::Type{T},
+                            cache, cache_key, source_grid, field_grid,
+                            source_bounds, field_bounds) where {T}
+    if cache !== nothing && cache_key !== nothing
+        cache = _pic_green_cache_of(cache, T, solver)
         entry, usable = _pic_green_cache_probe!(cache, solver, cache_key, source_grid, field_grid,
                                                 source_bounds, field_bounds)
         if usable
@@ -2172,7 +2223,7 @@ end
         -> (entry, usable)
 
 The hit half of the CPU Green cache's bookkeeping, shared by every route that
-reads it (the slice-pair and source-slice meshes in `_pic_slice_pair_green!`,
+reads it (the slice-pair and source-slice meshes in `_pic_cached_green!`,
 the node meshes in `_pic_node_mesh`): the entry under `key` (or `nothing`) and
 whether it serves the request by the ONE reuse rule (`_pic_green_entry_usable`),
 counting a hit when it does. A miss or a rebuild is counted by
@@ -2181,7 +2232,7 @@ the lock. Explicit lock/unlock rather than `lock(cache.lock) do ... end`: the
 do-block form is a closure over locals, the `Core.Box` shape the permanent
 lowered-code sweep exists to reject.
 """
-function _pic_green_cache_probe!(cache::_PICSlicePairGreenCache, solver::PICPoissonSolver, key,
+function _pic_green_cache_probe!(cache::_PICGreenCache, solver::PICPoissonSolver, key,
                                  source_grid, field_grid, source_bounds, field_bounds)
     lock(cache.lock)
     try
@@ -2206,17 +2257,17 @@ The miss half of `_pic_green_cache_probe!`: store the entry built on
 counting a miss when the probe found no entry and a rebuild when it found one
 the reuse rule refused.
 """
-function _pic_green_cache_store!(cache::_PICSlicePairGreenCache{T}, key, entry,
+function _pic_green_cache_store!(cache::_PICGreenCache{T}, key, entry,
                                  source_grid, field_grid, green_fft) where {T}
     lock(cache.lock)
     try
         if entry === nothing
             cache.misses += 1
-            cache.entries[key] = _PICSlicePairGreenEntry{T}(source_grid, field_grid, green_fft, 1, 0)
+            cache.entries[key] = _PICGreenCacheEntry{T}(source_grid, field_grid, green_fft, 1, 0)
         else
             cache.rebuilds += 1
             entry.rebuilds += 1
-            cache.entries[key] = _PICSlicePairGreenEntry{T}(source_grid, field_grid, green_fft, 1, entry.rebuilds)
+            cache.entries[key] = _PICGreenCacheEntry{T}(source_grid, field_grid, green_fft, 1, entry.rebuilds)
         end
     finally
         unlock(cache.lock)
@@ -2349,7 +2400,7 @@ end
 function _pic_report_green_cache(cache)
     cache === nothing && return nothing
     _strong_strong_diagnostics().cache_stats || return nothing
-    if cache isa _PICSlicePairGreenCache
+    if cache isa _PICGreenCache
         total = cache.hits + cache.misses + cache.rebuilds
         reuse_rate = total == 0 ? 0.0 : cache.hits / total
         initial_fill_rate = total == 0 ? 0.0 : cache.misses / total
@@ -2953,6 +3004,27 @@ const _PIC_LATTICE_GREEN_LOCK = ReentrantLock()
 _pic_lattice_rho_key(rho) = round(Int, log(rho) / log1p(_PIC_LATTICE_GREEN_RHO_TOL))
 _pic_lattice_rho_of_key(key) = exp(key * log1p(_PIC_LATTICE_GREEN_RHO_TOL))
 
+"""
+    _pic_lattice_rho_supported(rho) -> Bool
+
+Whether the `:lattice` table can be built for the cell aspect ratio
+`rho = hx / hy`: finite, positive, and one whose periodic box
+`_pic_lattice_box_mult` can size -- it rounds `8 * max(rho, 1/rho)` of the
+QUANTIZED ratio the table is keyed by (`_pic_lattice_rho_of_key`) to an `Int`
+before clamping it to `_PIC_LATTICE_GREEN_MULT_MAX`, so a ratio beyond about
+1.15e18 either way has no box. Until plan step 5b such a ratio (x span 3e20,
+y span 2e-5: rho ~ 1.5e25) threw an unlocated `InexactError` from inside the
+table build on every route (plan step 4's candidate A2-3); the mesh sizing
+refuses it by name now, through `_pic_green_representable`. Every ratio below
+the bound is built as before: the capped box serves beyond the measured rho = 25.
+"""
+function _pic_lattice_rho_supported(rho)
+    (isfinite(rho) && rho > zero(rho)) || return false
+    q = _pic_lattice_rho_of_key(_pic_lattice_rho_key(Float64(rho)))
+    widest = _PIC_LATTICE_GREEN_MULT * max(q, inv(q))
+    return isfinite(widest) && widest < typemax(Int)
+end
+
 """Free-space lattice Green function, tabulated by integer separation.
 
 Returned array is indexed `[sx + 2nx + 1, sy + 2ny + 1]` for
@@ -3124,7 +3196,8 @@ are both largest, through `_pic_green_cell`, on the grids the build will use:
 grown by `green_cache_growth` when the Green cache is on (the cache builds its
 entry on the grown pair, `_pic_green_cache_grids`). `:lattice` reads only the aspect ratio
 `hx / hy` (an absolute spacing enters as a gauge constant), so only that ratio
-must be finite there.
+is judged there, by `_pic_lattice_rho_supported`: finite, positive, and one the
+table's periodic box can be sized for.
 """
 function _pic_green_representable(solver::PICPoissonSolver, ::Type{T},
                                   source_grid, field_grid) where {T}
@@ -3137,7 +3210,7 @@ function _pic_green_representable(solver::PICPoissonSolver, ::Type{T},
     hx = T(source_grid.width) / (nx - 1)
     hy = T(source_grid.height) / (ny - 1)
     rho = hx / hy
-    Symbol(solver.green_type) === :lattice && return isfinite(rho) && rho > zero(rho)
+    Symbol(solver.green_type) === :lattice && return _pic_lattice_rho_supported(rho)
     dx0 = T(field_grid.x0) - T(source_grid.x0)
     dy0 = T(field_grid.y0) - T(source_grid.y0)
     half_hx = hx / 2
@@ -3159,6 +3232,20 @@ the reason and two working remedies.
 """
 function _pic_green_unrepresentable_error(solver::PICPoissonSolver, ::Type{T}, context,
                                           xspan, yspan, source_grid) where {T}
+    if Symbol(solver.green_type) === :lattice
+        nx, ny = solver.grid
+        rho = (T(source_grid.width) / (nx - 1)) / (T(source_grid.height) / (ny - 1))
+        return ArgumentError(
+            "$(context): the transverse extents (x=$(xspan), y=$(yspan)) size a " *
+            "$(nx) x $(ny) mesh (width $(source_grid.width), height $(source_grid.height)) whose " *
+            "cell aspect ratio hx/hy = $(rho) the :lattice Green table cannot be built for: the " *
+            "table's periodic box is $(_PIC_LATTICE_GREEN_MULT) * max(rho, 1/rho) cells, an Int " *
+            "capped at $(_PIC_LATTICE_GREEN_MULT_MAX) (measured adequate through rho = 25), and " *
+            "this ratio has none. No beam is this flat; the extents come from particles this far " *
+            "out. Remove or mark lost the particles at these coordinates, or use " *
+            "green_type = :integrated, which keeps no aspect-ratio table (in Float64 for " *
+            "extents this large).")
+    end
     return ArgumentError(
         "$(context): the transverse extents (x=$(xspan), y=$(yspan)) are finite, but the " *
         "$(solver.green_type) Green table of the $(solver.grid[1]) x $(solver.grid[2]) mesh they size " *

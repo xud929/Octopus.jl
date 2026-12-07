@@ -699,7 +699,10 @@ cannot batch (its mesh is a union over the partner beam taken at the source
 slice's first use), so it runs sequentially whatever `batch_mode` says and the
 configuration report marks the option inactive. Every route records a
 `:pic_pair_schedule` receipt whose `batch_mode` is the schedule that ran beside
-the request in `requested`; `GaussianPICPoissonSolver` shares all of this.
+the request in `requested`, and whose `device` says whether the particle maps
+ran as device kernels (`true` on the CUDA routes, where `inner_workers` is 0
+because no host worker runs them); `GaussianPICPoissonSolver` shares all of
+this.
 `PICPoissonSolver(luminosity_schedule=EveryNSteps(step=N))` computes PIC
 luminosity only on scheduled turns while still applying beam-beam kicks every
 turn. Use `AtTurns(Int[])` to disable luminosity computation. Skipped
@@ -824,7 +827,9 @@ readable summary through `solver_help(PICPoissonSolver)`. Use
 values and resolved inherited luminosity settings. CUDA-only options are
 explicitly marked with `supported_backends=(CUDABackend,)`.
 CPU/CUDA
-consistency is covered by `StrongStrongPICBackendConsistencyContract`; the
+consistency is covered by `StrongStrongPICBackendConsistencyContract`, on the
+`:slice_pair` and `:node` interaction grids (its `interaction_grid` field, plan
+step 5b; `:source_slice` has no CUDA route and is a `:failed` result); the
 cache remains an accuracy/performance tradeoff relative to an uncached solve,
 so compare luminosity, RMS, cache hit/build counts, and wall time against
 `green_cache=false` for new production studies. In CUDA wavefront mode with

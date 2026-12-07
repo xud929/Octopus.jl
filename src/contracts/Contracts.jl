@@ -130,8 +130,8 @@ end
         luminosity_deposit_method=nothing,
         green_type=:integrated, green_cache=true,
         green_cache_min_ratio=0.50, green_cache_growth=0.25,
-        batch_mode=:wavefront, seed=123456789, atol=1e-10, rtol=1e-10,
-        luminosity_rtol=1e-10)
+        batch_mode=:wavefront, interaction_grid=:slice_pair, seed=123456789,
+        atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10)
 
 Validate CPU/CUDA consistency for a live-beam strong-strong PIC collision.
 The contract constructs identical electron/proton beams, executes matching
@@ -163,6 +163,21 @@ expectation was read off the CPU output itself, so a sink that fell silent on
 both backends passed with 0 records compared (2026-10-18 audit, F-46). The
 per-turn luminosity series is compared whole in both modes.
 
+`interaction_grid` is the solver's (`:slice_pair`, the default, or `:node`;
+plan step 5b), so the `:node` route's cross-turn Green cache is contracted on
+both backends: the meshes, the physics and the cache's hit/miss/rebuild
+history. The CUDA backend implements `:node` on two routes, the fully indexed
+wavefront (`batch_mode = :wavefront`, the solver's CUDA defaults) and the
+sequential route without the async path; under `batch_mode = :sequential`
+the contract's solver takes `cuda_async = false`, the one sequential CUDA
+route that reads node meshes (the CPU ignores the flag). The route that ran is
+recorded as `cuda_route`, and the cache's entry count on each backend as
+`cpu_cache_entries`/`gpu_cache_entries` (`2 * nslices * (nslices + 1)` node
+meshes against `2 * nslices^2` slice-pair ones when every slice is
+populated). A grid the CUDA PIC backend does not implement (`:source_slice`)
+is a `:failed` result naming it, judged before the CUDA gate as every refusal
+of the solver's CUDA route is.
+
 The allowances `atol = rtol = luminosity_rtol = 1e-10` are the repository's
 class for "the same result by another route" (the soft-Gaussian sibling's
 docstring derives it); measured on the defaults (2026-10-19 re-run) the
@@ -186,6 +201,7 @@ struct StrongStrongPICBackendConsistencyContract <: AbstractBackendConsistencyCo
     green_cache_min_ratio::Float64
     green_cache_growth::Float64
     batch_mode::Symbol
+    interaction_grid::Symbol
     seed::UInt64
     atol::Float64
     rtol::Float64
@@ -199,6 +215,7 @@ const _PIC_BACKEND_CONTRACT_DEFAULTS = (
     n_particles=1024, turns=2, grid=(32, 32), nslices=3, deposit_method=:CIC,
     luminosity_deposit_method=nothing, green_type=:integrated, green_cache=true,
     green_cache_min_ratio=0.50, green_cache_growth=0.25, batch_mode=:wavefront,
+    interaction_grid=:slice_pair,
     seed=UInt64(123456789), atol=1e-10, rtol=1e-10, luminosity_rtol=1e-10)
 
 """
@@ -1668,9 +1685,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                                 blocks=contract.cuda_blocks))
     # family => the sorted distinct thread counts the launch consumer read, and
     # every receipt of the run (the algorithm receipts are read off the first run)
+    wavefront_pic_solver(configurations) = PICPoissonSolver(grid=(16, 16), slicing=slicing,
+        green_cache=false, cuda_indexed_wavefront=false, backend_configurations=configurations)
     pic_family_threads = function (configurations, b1, b2)
-        solver = PICPoissonSolver(grid=(16, 16), slicing=slicing, green_cache=false,
-                                  cuda_indexed_wavefront=false, backend_configurations=configurations)
+        solver = wavefront_pic_solver(configurations)
         ip = StrongStrongCollision(:ip; poisson_solver=solver)
         audit = ExecutionAudit()
         with_execution_audit(audit) do
@@ -1698,10 +1716,12 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     fallback_effective = required_families <= Set(keys(inherited)) &&
         all(threads == [contract.cuda_threads] for threads in values(inherited))
     algorithm_receipts = filter(r -> r.consumer === :cuda_pic_algorithm, pic_receipts)
+    # The expected flags are the route the solver selects, from the one route
+    # source the CUDA collide branches on (`_cuda_pic_route`), not a hand copy of
+    # it (plan step 5b; plan step 4's lead A1-4).
     wavefront_algorithm_effective = !isempty(algorithm_receipts) && all(r ->
-        r.values.batch_mode === :wavefront && r.values.cuda_async &&
-        r.values.cuda_batch_fft && r.values.cuda_wavefront_fft &&
-        !r.values.cuda_indexed_wavefront, algorithm_receipts)
+        _cuda_pic_algorithm_ran(r.values, wavefront_pic_solver((pic_launch,))), algorithm_receipts)
+    metrics[:cuda_pic_wavefront_algorithm_expected] = _cuda_pic_route(wavefront_pic_solver((pic_launch,)))
     metrics[:cuda_pic_families_observed] = sort!(collect(keys(overridden)))
     metrics[:cuda_pic_threads_requested] = contract.cuda_pic_threads
     metrics[:cuda_pic_threads_observed] = overridden
@@ -1739,9 +1759,8 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     sequential_receipts = filter(r -> r.consumer === :cuda_pic_algorithm,
                                  execution_receipts(sequential_audit))
     sequential_effective = !isempty(sequential_receipts) && all(r ->
-        r.values.batch_mode === :sequential && !r.values.cuda_async &&
-        !r.values.cuda_batch_fft && !r.values.cuda_wavefront_fft &&
-        !r.values.cuda_indexed_wavefront, sequential_receipts)
+        _cuda_pic_algorithm_ran(r.values, sequential_solver), sequential_receipts)
+    metrics[:cuda_pic_sequential_algorithm_expected] = _cuda_pic_route(sequential_solver)
     metrics[:cuda_pic_sequential_algorithm_effective] = sequential_effective
     sequential_effective || return ContractResult(false,
         "non-default sequential CUDA PIC settings did not reach their consumer.";
@@ -1756,6 +1775,23 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     return ContractResult(true,
         "Public configuration reached CPU, fused CUDA, and CUDA PIC consumers.";
         residual=cuda_coordinate_error, metrics=metrics)
+end
+
+"""
+    _cuda_pic_algorithm_ran(values, solver) -> Bool
+
+Whether a `:cuda_pic_algorithm` receipt's `values` record the route `solver`
+selects, key by key over `_cuda_pic_route(solver)`, the one route source the
+CUDA PIC collides branch on and record: the launch-config effectiveness
+contract's expectation for its two fixed solvers, derived rather than spelled
+flag by flag (plan step 5b; until then the contract wrote each solver's five
+expected flags by hand, plan step 4's lead A1-4). A receipt missing a route key
+does not match.
+"""
+function _cuda_pic_algorithm_ran(values, solver)
+    expected = _cuda_pic_route(solver)
+    return all(k -> hasproperty(values, k) && getproperty(values, k) === getproperty(expected, k),
+               keys(expected))
 end
 
 function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...)
@@ -1918,6 +1954,21 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
     end
     solver_refusal === nothing || return ContractResult(false,
         "the PIC solver refused the contract's configuration: " * solver_refusal)
+    # The CUDA route's own refusals (`_require_cuda_pic_options`, the check the
+    # CUDA collide runs first), judged here too: an `interaction_grid` the CUDA
+    # backend does not implement is `:failed` by name on every process rather
+    # than thrown from inside the CUDA leg (plan step 5b).
+    solver = _strong_strong_contract_solver(contract)
+    cuda_refusal = try
+        _require_cuda_pic_options(solver)
+        nothing
+    catch err
+        err isa ArgumentError ? sprint(showerror, err) : rethrow()
+    end
+    cuda_refusal === nothing || return ContractResult(false,
+        "the CUDA PIC backend refused the contract's configuration " *
+        "(interaction_grid = $(repr(contract.interaction_grid)), batch_mode = " *
+        "$(repr(contract.batch_mode))): " * cuda_refusal)
     available, reason = _contract_backends_available(CPUThreadsBackend, CUDABackend)
     if !available
         return ContractResult(:skipped, reason; metrics=Dict(
@@ -2045,6 +2096,8 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
 
             cpu_history = _strong_strong_contract_cpu_cache_history(cpu_task)
             gpu_history = _strong_strong_contract_cuda_cache_history(gpu_task)
+            cpu_entries = _strong_strong_contract_cpu_cache_entries(cpu_task)
+            gpu_entries = _strong_strong_contract_cuda_cache_entries(gpu_task)
             # `:not_applicable`, not `true`, when there is nothing to compare
             # (2026-08-05_b audit, U4-9). With `green_cache = false` neither
             # side has a cache, so `cpu_history == gpu_history` reduces to
@@ -2074,6 +2127,10 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                 :green_cache_min_ratio => contract.green_cache_min_ratio,
                 :green_cache_growth => contract.green_cache_growth,
                 :batch_mode => contract.batch_mode,
+                :interaction_grid => contract.interaction_grid,
+                # What the CUDA leg ran, from the solver it was handed (the
+                # route source the CUDA collide selects on).
+                :cuda_route => _cuda_pic_route(solver),
                 :max_abs_error => max_abs,
                 :max_allowed_ratio => max_ratio,
                 :global_rel_error => global_rel,
@@ -2097,6 +2154,8 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                 :luminosity_passed_tolerance => luminosity_ok,
                 :cpu_cache_history => cpu_history,
                 :gpu_cache_history => gpu_history,
+                :cpu_cache_entries => cpu_entries,
+                :gpu_cache_entries => gpu_entries,
                 :cache_histories_match => cache_history_ok,
                 :cache_reuse_observed => cache_reuse_ok,
                 :cpu_threads => Threads.nthreads(),
@@ -2352,6 +2411,11 @@ function _strong_strong_contract_solver(contract::StrongStrongPICBackendConsiste
         green_cache_min_ratio=contract.green_cache_min_ratio,
         green_cache_growth=contract.green_cache_growth,
         batch_mode=contract.batch_mode,
+        interaction_grid=contract.interaction_grid,
+        # The one sequential CUDA route that reads node meshes is the one
+        # without the async path (`_require_cuda_pic_options`); the CPU ignores
+        # the flag. Every other configuration keeps the solver's default.
+        cuda_async=!(contract.interaction_grid === :node && contract.batch_mode === :sequential),
         longitudinal_kick=true,
         luminosity_schedule=nothing,
     )
@@ -2684,20 +2748,36 @@ end
 
 function _strong_strong_contract_cpu_cache_history(task)
     caches = [value for value in values(task.runtime_cache)
-              if value isa _PICSlicePairGreenCache]
+              if value isa _PICGreenCache]
     isempty(caches) && return (0, 0, 0)
-    length(caches) == 1 || error("expected one CPU PIC slice-pair cache")
+    length(caches) == 1 || error("expected one CPU PIC Green cache")
     cache = only(caches)
     return (cache.hits, cache.misses, cache.rebuilds)
 end
 
 function _strong_strong_contract_cuda_cache_history(task)
     workspaces = [value for value in values(task.runtime_cache)
-                  if hasproperty(value, :slice_pair_green_cache)]
+                  if hasproperty(value, :mesh_green_cache)]
     isempty(workspaces) && return (0, 0, 0)
     length(workspaces) == 1 || error("expected one CUDA PIC workspace")
-    cache = only(workspaces).slice_pair_green_cache
+    cache = only(workspaces).mesh_green_cache
     return (cache.hits, cache.misses, cache.rebuilds)
+end
+
+# The number of meshes each backend's Green cache holds after the run: one
+# entry per mesh the interaction grid defines, so it says which grid ran
+# (`2 * nslices^2` slice-pair meshes, `2 * nslices * (nslices + 1)` node meshes).
+function _strong_strong_contract_cpu_cache_entries(task)
+    caches = [value for value in values(task.runtime_cache) if value isa _PICGreenCache]
+    isempty(caches) && return 0
+    return length(only(caches).entries)
+end
+
+function _strong_strong_contract_cuda_cache_entries(task)
+    workspaces = [value for value in values(task.runtime_cache)
+                  if hasproperty(value, :mesh_green_cache)]
+    isempty(workspaces) && return 0
+    return length(only(workspaces).mesh_green_cache.entries)
 end
 
 # ---------------------------------------------------------------------------

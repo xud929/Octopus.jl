@@ -1068,6 +1068,62 @@ end
     # every solver's own method to the one a new solver would land on.
     @test invoke(Octopus._solver_divides, Tuple{Octopus.AbstractPoissonSolver}, spec()) === false
 end
+@testset "A one-rank slice-aligned task of Float32 beams agrees with the CPU policy at the Float32 class" begin
+    # Plan step 5b (plan step 4's candidate A2-1, and its PIC neighbour found
+    # measuring it): the pins of the one-rank slice-aligned collides run Float64
+    # beams, where each is the CPU collide bit for bit. On Float32 beams the
+    # spectral 6D map is not -- the undivided collide deposits and solves in its
+    # Float64 grid workspaces, the sliced protocol's planes are the collide's
+    # working type -- nor is PIC under an EXPLICIT Float64 kick scale, whose
+    # Float64 working type the migrated buffers hold where the undivided collide
+    # rounds each slice back to Float32 after every pair. Both headers
+    # (spectral_sliced.jl, pic_cpu_sliced.jl) now state the agreement they have,
+    # measured at most 2.6e-7 (spectral) and 3.1e-7 (PIC) of a coordinate's
+    # largest magnitude and 1.2e-7 / 1.5e-7 relative in the luminosity. This
+    # holds those statements at 1e-6 (about four times the measured worst), and
+    # holds to bits what stays bitwise: the spectral transverse map (no plane in
+    # flight) and PIC with the scales derived from the Float32 beams (a Float32
+    # working type on both routes).
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
+    scales = (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0)
+    spec(; kw...) = SpectralPoissonSolver(; scales..., grid=(16, 16), slicing=slc, kw...)
+    line(solver) = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver),
+                    L6((0.11, 0.07, 0.01)))
+    run_spec(policy, solver, physical) = begin
+        set_global_rng!(seed=4242, method=:philox)
+        reference(q, m, e) = physical ? (charge=q, mc2=m, E0=e) : NamedTuple()
+        b1 = Beam(256, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6),
+                  npart=1.0e11, reference(-1.0, EMASS_EV, 10.0e9)...)
+        b2 = Beam(192, policy, Float32; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6),
+                  npart=1.0e11, reference(1.0, PMASS_EV, 275.0e9)...)
+        path = tempname() * ".h5"
+        execute!(StrongStrongTask(line(solver), line(solver); policy=policy, artifact=path), b1, b2; turns=2)
+        lum = collect(read(TaskOutput(path), :luminosity; name="ip").value)
+        rm(path; force=true)
+        ((map(copy, coordinate_arrays(b1.rep))..., map(copy, coordinate_arrays(b2.rep))...), lum)
+    end
+    scaled(a, b) = maximum(abs.(Float64.(a) .- Float64.(b))) / maximum(abs.(Float64.(a)))
+    arms = ((:spectral_default, spec(), false, false),
+            (:spectral_grid_free, spec(method=:grid_free), false, false),
+            (:spectral_transverse, spec(longitudinal_kick=false), false, true),
+            (:pic_explicit_scales, PICPoissonSolver(; scales..., grid=(16, 16), slicing=slc), false, false),
+            (:pic_derived_scales, PICPoissonSolver(grid=(16, 16), slicing=slc), true, true))
+    for (name, solver, physical, bitwise) in arms
+        cpu = run_spec(CPUThreadsExecutionPolicy(threads=1), solver, physical)
+        mp = run_spec(MultiProcessExecutionPolicy(threads=1), solver, physical)
+        coordinate = maximum(scaled(a, b) for (a, b) in zip(cpu[1], mp[1]))
+        luminosity = maximum(abs.(cpu[2] .- mp[2]) ./ abs.(cpu[2]))
+        @testset let arm = name, coordinate = coordinate, luminosity = luminosity
+            @test eltype(first(cpu[1])) === Float32 && length(cpu[2]) == 2 && all(cpu[2] .> 0)
+            if bitwise
+                @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && cpu[2] == mp[2]
+            else
+                @test coordinate <= 1.0e-6 && luminosity <= 1.0e-6
+            end
+        end
+    end
+end
 @testset "Per-particle output carries the global particle id and gathers to one file" begin
     # Multi-process step 3c. At one rank the gather is the identity and the
     # offset is zero, so everything here is what it was; the divided halves

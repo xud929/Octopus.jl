@@ -313,7 +313,7 @@ for _ in 1:REPEATS
         # The task's own cache objects, read after the collide: what THIS
         # process's cache holds and how it was used, cumulative.
         for (k, v) in bench_task.runtime_cache
-            v isa Octopus._PICSlicePairGreenCache || continue
+            v isa Octopus._PICGreenCache || continue
             @printf("  rank 0 green cache %s: entries %d hits %d misses %d rebuilds %d\n",
                     repr(objectid(v)), length(v.entries), v.hits, v.misses, v.rebuilds)
         end

@@ -124,7 +124,7 @@ end
     end
 end
 @testset "CUDA and CPU PIC cache keys cannot drift apart" begin
-    # The CUDA workspace key embeds the slice-pair Green cache, so every solver
+    # The CUDA workspace key embeds the mesh Green cache, so every solver
     # field the CPU's `_pic_green_cache!` key carries must appear in it too.
     # This has now gone wrong TWICE by hand-copying: U1-3 added three of the
     # four missing fields and stopped one short, and U1-2 added the fourth.
@@ -1715,7 +1715,7 @@ end
                                     green_cache=true, slicing=slc)
     far = (T(-1.5e20), T(1.5e20), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5), T(-1.0e-5), T(1.0e-5))
     # (1) the mesh sizing every route calls: refused by name, for every
-    # non-lattice kernel and with or without the slice-pair cache's growth
+    # non-lattice kernel and with or without the Green cache's growth
     for solver in (pic, PICPoissonSolver(grid=(16, 16), green_type=:standard, slicing=slc),
                    PICPoissonSolver(grid=(16, 16), green_cache=false, slicing=slc))
         err = try
@@ -1842,6 +1842,74 @@ end
         end
     else
         @test_skip "CUDA device not available"
+    end
+end
+@testset "A :lattice mesh whose aspect ratio its table cannot be built for is refused by name (plan step 5b)" begin
+    # Plan step 4's candidate A2-3: `green_type = :lattice` sizes its periodic
+    # box as `round(Int, 8 * max(rho, 1/rho))` before clamping it to the cap,
+    # so an absurd cell aspect ratio (x span 3e20, y span 2e-5: rho ~ 1.5e25)
+    # threw an unlocated `InexactError: Int64(7.57e24)` from inside the table
+    # build, on every route and in either precision (measured, probe
+    # e3_lattice.jl). `_pic_green_representable` now judges the ratio the table
+    # is keyed by (`_pic_lattice_rho_supported`), so `_pic_interaction_grids`
+    # refuses it by name before any table, deposit or kick is built.
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    unwrap(e) = e isa CompositeException ? unwrap(first(e.exceptions)) :
+                e isa TaskFailedException ? unwrap(e.task.exception) : e
+    for T in (Float64, Float32)
+        lat = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
+                               green_type=:lattice, green_cache=false, slicing=slc)
+        far = (T(-1.5e20), T(1.5e20), T(-1.0e-5), T(1.0e-5), T(-1.5e20), T(1.5e20), T(-1.0e-5), T(1.0e-5))
+        err = try
+            Octopus._pic_interaction_grids(lat, far...)
+            nothing
+        catch e
+            e
+        end
+        @testset let T = T
+            @test err isa ArgumentError
+            @test err isa ArgumentError && occursin("aspect ratio", err.msg) &&
+                  occursin("lattice", err.msg) && occursin("green_type = :integrated", err.msg)
+        end
+        # the collide, in process and on the one-rank slice-aligned route: the
+        # named refusal, not the InexactError from inside the build
+        for policy in (CPUThreadsExecutionPolicy(threads=1), MultiProcessExecutionPolicy(threads=1))
+            set_global_rng!(seed=7, method=:philox)
+            b1 = Beam(256, CPUThreadsBackend, T; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+            b2 = Beam(192, CPUThreadsBackend, T; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+            b2.rep.x[1] = T(1.5e20); b2.rep.x[2] = T(-1.5e20)
+            ip = StrongStrongCollision(:ip; poisson_solver=lat)
+            thrown = try
+                execute!(StrongStrongTask((ip,), (ip,); policy=policy), b1, b2; turns=1)
+                nothing
+            catch e
+                unwrap(e)
+            end
+            @testset let T = T, policy = nameof(typeof(policy))
+                @test thrown isa ArgumentError && occursin("aspect ratio", sprint(showerror, thrown))
+            end
+        end
+    end
+    # The remedy as written: the same beams under green_type = :integrated, in
+    # Float64 (the integrated table of a 3e20 m span needs it), run and stay finite.
+    set_global_rng!(seed=7, method=:philox)
+    b1 = Beam(256, CPUThreadsBackend, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+    b2 = Beam(192, CPUThreadsBackend, Float64; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+    b2.rep.x[1] = 1.5e20; b2.rep.x[2] = -1.5e20
+    integrated = PICPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
+                                  green_cache=false, slicing=slc)
+    ip = StrongStrongCollision(:ip; poisson_solver=integrated)
+    execute!(StrongStrongTask((ip,), (ip,); policy=CPUThreadsExecutionPolicy(threads=1)), b1, b2; turns=1)
+    @test all(isfinite, b1.rep.x) && all(isfinite, b1.rep.px)
+    # The boundary is the table's own: what was built before is still built (the
+    # measured range ends at rho = 25, the capped box serves beyond it), and the
+    # inputs the old `isfinite(rho) && rho > 0` refused are still refused.
+    @test all(Octopus._pic_lattice_rho_supported, (1.0, 11.0, 25.0, 1.0e3, 1.0e17, 1.0e-17))
+    @test !any(Octopus._pic_lattice_rho_supported, (1.0e19, 1.0e-19, 1.5e25, Inf, NaN, 0.0, -1.0))
+    nx, ny = 16, 16
+    for rho in (1.0e17, 1.0e-17)
+        @test all(isfinite, Octopus._pic_lattice_green_table(nx, ny, Octopus._pic_lattice_rho_of_key(
+            Octopus._pic_lattice_rho_key(rho))))
     end
 end
 @testset "Gaussian-PIC profile buffers fit every legal grid" begin
@@ -4108,7 +4176,7 @@ if _lane_gate("CUDA GaussianPIC coupled subtraction matches CPU")
 @testset "CUDA GaussianPIC coupled subtraction matches CPU" begin
     # The coupled branch is implemented on the CPU path and on the default CUDA
     # indexed-wavefront route. This testset uses green_cache=false; the
-    # slice-pair cache is covered separately by "CUDA GaussianPIC honours
+    # Green cache is covered separately by "CUDA GaussianPIC honours
     # green_cache=true" below.
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         mk(pol) = begin
@@ -5196,12 +5264,90 @@ end
                         @test length(algorithm) == 1
                         length(algorithm) == 1 &&
                             @test all(k -> getproperty(algorithm[1], k) === getproperty(r.route, k), keys(r.route))
+                        # and nothing beside the route but the timing switch: the
+                        # Gaussian-PIC receipt echoed three flags its route refuses
+                        # unless at their defaults until plan step 5b
+                        length(algorithm) == 1 &&
+                            @test isempty(setdiff(keys(algorithm[1]), (keys(r.route)..., :detailed_timing)))
                     end
                 end
             end
         end
     else
         @test_skip "CUDA device not available"
+    end
+end
+@testset "The :cuda_pic_algorithm receipts carry their route, and the launch-config contract expects the route (plan step 5b)" begin
+    # Plan step 5b, two hand copies of one source. (1) The Gaussian-PIC route's
+    # `:cuda_pic_algorithm` receipt echoed `cuda_async`, `cuda_batch_fft` and
+    # `cuda_wavefront_fft`, which that route refuses unless at their defaults,
+    # so the three fields always read `true` and recorded nothing that ran (plan
+    # step 4's lead A1-3; the owner's answer 9 dropped them): it records its
+    # route, `_cuda_gpic_route`, now. (2) The launch-config effectiveness
+    # contract spelled the expected flags of its two fixed solvers by hand
+    # (lead A1-4); it asks `_cuda_pic_algorithm_ran`, which compares every key
+    # of `_cuda_pic_route`. Through the parser, so a CPU-only process holds it:
+    # (a) every `:cuda_pic_algorithm` receipt in src/ records either a literal
+    # whose keys are the PIC route's plus `detailed_timing`, or the variable
+    # `route` bound to `_cuda_gpic_route` in the same function; the scan sees
+    # all three sites. (b) No code in src/contracts reads a route flag off a
+    # receipt's `values` by hand, and the contract asks the derived check for
+    # both of its solvers.
+    pic_keys = Set((keys(Octopus._cuda_pic_route(PICPoissonSolver()))..., :detailed_timing))
+    gpic_keys = Set(keys(Octopus._cuda_gpic_route(GaussianPICPoissonSolver())))
+    receipt_violations(files) = begin
+        sites = _src_expr_sites(files) do ex
+            ex.head === :call && _callee_name(ex.args[1]) === :_record_execution! &&
+                length(ex.args) == 4 && ex.args[2] == QuoteNode(:cuda_pic_algorithm)
+        end
+        bound = Set(x.func for x in _src_expr_sites(files) do ex
+                        ex.head === :(=) && ex.args[1] === :route && ex.args[2] isa Expr &&
+                            ex.args[2].head === :call && _callee_name(ex.args[2].args[1]) === :_cuda_gpic_route
+                    end)
+        bad = String[]
+        for site in sites
+            x = site.expr.args[4]
+            ok = if x isa Expr && x.head === :tuple && all(a -> a isa Expr && a.head === :(=), x.args)
+                Set(a.args[1] for a in x.args) == pic_keys
+            else
+                x === :route && site.func in bound
+            end
+            ok || push!(bad, "$(site.file):$(site.line) in $(site.func)")
+        end
+        (sites=length(sites), bad=bad)
+    end
+    found = receipt_violations(_src_jl_files())
+    @test found.sites == 3                  # two PIC routes and the Gaussian-PIC route
+    @testset let receipts_off_route = found.bad
+        @test isempty(found.bad)
+    end
+    @test gpic_keys == Set((:batch_mode, :cuda_indexed_wavefront))
+    hand_reads(files) = ["$(x.file):$(x.line) in $(x.func)" for x in _src_expr_sites(files) do ex
+        ex.head === :. && length(ex.args) == 2 && ex.args[2] isa QuoteNode && ex.args[2].value in pic_keys &&
+            ex.args[1] isa Expr && ex.args[1].head === :. && length(ex.args[1].args) == 2 &&
+            ex.args[1].args[2] == QuoteNode(:values)
+    end]
+    contracts = _src_jl_files(joinpath("src", "contracts"))
+    @testset let hand_spelled_flags = hand_reads(contracts)
+        @test isempty(hand_reads(contracts))
+    end
+    asks = filter(x -> x.func !== :_cuda_pic_algorithm_ran,      # not its own signature
+                  _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) === :_cuda_pic_algorithm_ran,
+                                  contracts))
+    @test length(asks) == 2
+    # the derived check compares every key of the route: a receipt off by any one
+    # flag, or missing one, is not the route
+    solver = PICPoissonSolver(grid=(16, 16), cuda_indexed_wavefront=false)
+    route = Octopus._cuda_pic_route(solver)
+    @test Octopus._cuda_pic_algorithm_ran(merge(route, (detailed_timing=false,)), solver)
+    for k in keys(route)
+        v = getproperty(route, k)
+        flipped = merge(route, NamedTuple{(k,)}((v isa Bool ? !v : v === :wavefront ? :sequential : :wavefront,)))
+        missing_key = Base.structdiff(route, NamedTuple{(k,)})
+        @testset let key = k
+            @test !Octopus._cuda_pic_algorithm_ran(flipped, solver)
+            @test !Octopus._cuda_pic_algorithm_ran(missing_key, solver)
+        end
     end
 end
 @testset "The spectral pair-schedule receipt has one shape on every route and backend (F-39)" begin
@@ -5293,7 +5439,7 @@ end
     # Green FFTs measured +11 % (non-indexed wavefront) and +61 % (indexed) per
     # turn at 500k particles, 15 slices, grid 128x128, `green_cache = false`,
     # equal within the run-to-run floor, so the fused build stayed as the plain
-    # code (pic_cuda.jl, beside `_cuda_pic_slice_pair_green_cache_enabled`). The
+    # code (pic_cuda.jl, the comment "The last constant switch"). The
     # source half, through the parser: a zero-argument method of the
     # strong-strong files returning a Bool literal is such a switch; none is
     # allowed, so a new one fails by name.
@@ -5307,6 +5453,105 @@ end
         @test isempty(names)
     end
     @test !isdefined(Octopus, :_cuda_pic_async_luminosity_enabled)
+end
+@testset "The CUDA PIC routes thread no dead cache argument (plan step 5b)" begin
+    # Plan step 5's question 2, the owner's item (s): every CUDA PIC route took a
+    # positional `green_cache` that `_cuda_pic_green_cache`/`_cuda_pic_green_cache!`
+    # always set to `nothing` (the CUDA cache lives in the workspace), reported
+    # by `_cuda_pic_report_green_cache` and forwarded to the mesh sizing by
+    # `_cuda_pic_cached_interaction_grids`, which returned no Green FFT whatever
+    # it got. All four helpers and the argument are gone; the live cache is the
+    # workspace's `mesh_green_cache`, handed on as `mesh_cache`. Through the
+    # parser, over the whole of src/ (it must SEE the CUDA files' routes): no
+    # method defined in a CUDA file takes an argument named `green_cache`, and no
+    # method of the four names is defined or called anywhere.
+    argnames(ex) = begin
+        sig = ex.args[1]
+        while sig isa Expr && sig.head in (:where, :(::))
+            sig = sig.args[1]
+        end
+        names = Symbol[]
+        name_of(a) = a isa Symbol ? a :
+                     a isa Expr && a.head in (:(::), :kw) && a.args[1] isa Symbol ? a.args[1] :
+                     a isa Expr && a.head === :kw ? name_of(a.args[1]) : nothing
+        for a in sig.args[2:end]
+            if a isa Expr && a.head === :parameters
+                foreach(k -> (n = name_of(k); n === nothing || push!(names, n)), a.args)
+            else
+                n = name_of(a); n === nothing || push!(names, n)
+            end
+        end
+        names
+    end
+    dead_cache_sites(files) = begin
+        cuda_files = filter(f -> occursin("cuda", basename(f)), files)
+        defs = _src_expr_sites(ex -> _defined_function_name(ex) !== nothing, cuda_files)
+        with_arg = ["$(d.file):$(d.line) $(d.func)" for d in defs if :green_cache in argnames(d.expr)]
+        removed = (:_cuda_pic_green_cache, :_cuda_pic_green_cache!, :_cuda_pic_report_green_cache,
+                   :_cuda_pic_cached_interaction_grids)
+        named = ["$(x.file):$(x.line) $(x.func)" for x in _src_expr_sites(files) do ex
+                     (_defined_function_name(ex) in removed) ||
+                     (ex.head === :call && _callee_name(ex.args[1]) in removed)
+                 end]
+        (cuda_defs=length(defs), with_arg=with_arg, named=named)
+    end
+    found = dead_cache_sites(_src_jl_files())
+    @test found.cuda_defs > 100                      # the scan sees the CUDA files' routes
+    @testset let dead_cache_argument = found.with_arg, removed_helpers = found.named
+        @test isempty(found.with_arg)
+        @test isempty(found.named)
+    end
+    # the live cache is still threaded: the sequential route hands the workspace's
+    # cache to the node meshes and the slice-pair lookups as `mesh_cache`
+    mesh_args = _src_expr_sites(ex -> _defined_function_name(ex) !== nothing,
+        [joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "pic_cuda.jl")])
+    @test count(d -> :mesh_cache in argnames(d.expr), mesh_args) >= 6
+end
+@testset "The CPU Green cache refuses a cache of another element type on every interaction grid (plan step 5b)" begin
+    # Plan step 5's question 3, the owner's item (t): the slice-pair and
+    # source-slice meshes (`_pic_cached_green!`) tested `cache isa
+    # _PICGreenCache{T}` and, on a cache of another element type, ran
+    # uncached without a word, where the node route asserted. Both ask
+    # `_pic_green_cache_of` now: a loud internal error naming both types.
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    T = Float32
+    bounds = (T(-1.0e-4), T(1.0e-4), T(-2.0e-5), T(2.0e-5), T(-1.2e-4), T(1.1e-4), T(-2.1e-5), T(1.9e-5))
+    sb = (xmin=bounds[1], xmax=bounds[2], ymin=bounds[3], ymax=bounds[4])
+    fb = (xmin=bounds[5], xmax=bounds[6], ymin=bounds[7], ymax=bounds[8])
+    for grid in (:slice_pair, :source_slice, :node)
+        solver = PICPoissonSolver(grid=(16, 16), slicing=slc, interaction_grid=grid)
+        sg, fg = Octopus._pic_interaction_grids(solver, bounds...)
+        ws = Octopus._pic_cpu_workspace(T, 16, 16)
+        cache64 = Octopus._pic_green_cache(solver, Float64)
+        err = try
+            grid === :node ?
+                Octopus._pic_node_mesh(cache64, solver, T, (1, 1, 1), sg, fg, sb, fb) :
+                Octopus._pic_cached_green!(ws, solver, T, cache64, (1, 1, 1), sg, fg, sb, fb)
+            nothing
+        catch e
+            e
+        end
+        @testset let interaction_grid = grid
+            @test err isa ErrorException
+            @test err isa ErrorException && occursin("internal error", err.msg) &&
+                  occursin("Float64 entries", err.msg) && occursin("Float32 mesh", err.msg) &&
+                  occursin(repr(grid), err.msg)
+            @test isempty(cache64.entries) && cache64.misses == 0     # nothing built into it
+            # a cache of the mesh's own type still serves: a miss, then a hit
+            cache32 = Octopus._pic_green_cache(solver, T)
+            for _ in 1:2
+                grid === :node ?
+                    Octopus._pic_node_mesh(cache32, solver, T, (1, 1, 1), sg, fg, sb, fb) :
+                    Octopus._pic_cached_green!(ws, solver, T, cache32, (1, 1, 1), sg, fg, sb, fb)
+            end
+            @test (cache32.hits, cache32.misses, cache32.rebuilds) == (1, 1, 0)
+        end
+    end
+    # `nothing` (green_cache = false) and a missing key still run uncached
+    solver = PICPoissonSolver(grid=(16, 16), slicing=slc, green_cache=false)
+    sg, fg = Octopus._pic_interaction_grids(solver, bounds...)
+    ws = Octopus._pic_cpu_workspace(T, 16, 16)
+    @test Octopus._pic_cached_green!(ws, solver, T, nothing, (1, 1, 1), sg, fg, sb, fb)[3] isa Matrix{Complex{T}}
 end
 @testset "The PIC pair-schedule receipt has one shape on every route and backend" begin
     # Plan step 4 (owner decision 18; fix batch 4b's lead SS): the PIC family's
@@ -5337,6 +5582,10 @@ end
               if r.consumer === :pic_pair_schedule && r.backend === backend]
         @testset let route = label
             @test length(rs) == 1
+            # `device` says where the particle maps ran (the owner's answer of
+            # 2026-12-06 to plan step 4's question 9): true on the device routes
+            # only, so `inner_workers = 0` there reads as "on the device"
+            isempty(rs) || @test rs[1].device === (backend === Octopus.CUDABackend)
         end
         isempty(rs) || (shapes[label] = keys(rs[1]))
         return rs
@@ -5372,13 +5621,15 @@ end
     # (2) The builder: one shape, every key required, the values typed.
     shape = keys(Octopus._pic_pair_schedule_receipt(
         batch_mode=:sequential, requested=:sequential, pairs=1, batches=0, widest_batch=0,
-        pair_workers=1, inner_workers=1, ranks=1, exchange=:none, schedule=:none))
+        pair_workers=1, inner_workers=1, ranks=1, exchange=:none, schedule=:none, device=false))
     @test shape == (:batch_mode, :requested, :pairs, :batches, :widest_batch,
-                    :pair_workers, :inner_workers, :ranks, :exchange, :schedule)
+                    :pair_workers, :inner_workers, :ranks, :exchange, :schedule, :device)
     @test all(==(shape), values(shapes))
     @test_throws UndefKeywordError Octopus._pic_pair_schedule_receipt(
         batch_mode=:sequential, requested=:sequential, pairs=1, batches=0, widest_batch=0,
-        pair_workers=1, inner_workers=1, ranks=1, exchange=:none)
+        pair_workers=1, inner_workers=1, ranks=1, exchange=:none, schedule=:none)
+    # the device routes' half is one function and says `device = true`
+    @test Octopus._cuda_pic_schedule_host().device === true && Octopus._cuda_pic_schedule_host().inner_workers == 0
     # (3) SOURCE, through the parser over src/: every `_record_execution!` of
     #     `:pic_pair_schedule` hands it the builder's result, and the census counts
     #     the sites so the scan cannot pass by finding nothing.
@@ -8030,11 +8281,11 @@ end
             ws = Octopus._cuda_pic_workspace(solver, Float64)
             lums = Float64[]
             for _ in 1:turns
-                push!(lums, Octopus._cuda_pic_collide!(solver, e, p, ws, nothing))
+                push!(lums, Octopus._cuda_pic_collide!(solver, e, p, ws))
                 rotate!(e, 0.7, 2 * 0.55, 2 * 0.056)
                 rotate!(p, 0.9, 2 * 0.8, 2 * 0.072)
             end
-            c = ws.slice_pair_green_cache
+            c = ws.mesh_green_cache
             return (lum=lums, e=flat(e), p=flat(p), counts=(c.hits, c.misses, c.rebuilds),
                     keys=Set(keys(c.entries)))
         end
@@ -8110,8 +8361,8 @@ end
             if device === :cuda
                 e, p = mkpair(CUDAExecutionPolicy())
                 ws = Octopus._cuda_pic_workspace(solver, Float64)
-                cache = ws.slice_pair_green_cache
-                step = () -> Octopus._cuda_pic_collide!(solver, e, p, ws, nothing)
+                cache = ws.mesh_green_cache
+                step = () -> Octopus._cuda_pic_collide!(solver, e, p, ws)
             else
                 e, p = mkpair(CPUThreadsExecutionPolicy(threads=1))
                 ws = Octopus._pic_cpu_workspace(Float64, 32, 32)
@@ -8493,7 +8744,7 @@ end
                             (StrongStrongCollision(:ip; poisson_solver=solver), L6((0.228, 0.31, 0.01)));
                             policy=CPUThreadsExecutionPolicy(threads=1))
     execute!(task, e, p; turns=3)
-    caches = [v for v in values(task.runtime_cache) if v isa Octopus._PICSlicePairGreenCache]
+    caches = [v for v in values(task.runtime_cache) if v isa Octopus._PICGreenCache]
     @test length(caches) == 1
     tc = only(caches)
     @testset let task_counts = (tc.hits, tc.misses, tc.rebuilds)
@@ -8511,7 +8762,11 @@ end
                                                   p.rep, s2.indices, s2.boundary; green_cache=cache)
     err = try; build(Octopus._pic_green_cache(solver, Float64)); nothing; catch x; x; end
     @test err isa ArgumentError && occursin("PIC node Green cache key", sprint(showerror, err))
-    @test_throws TypeError build(Octopus._pic_green_cache(solver, Float32))
+    # since plan step 5b the named internal error both cache routes share
+    # (`_pic_green_cache_of`), where this was a bare typeassert's TypeError
+    err32 = try; build(Octopus._pic_green_cache(solver, Float32)); nothing; catch x; x; end
+    @test err32 isa ErrorException && occursin("Float32 entries", err32.msg) &&
+          occursin("Float64 mesh", err32.msg) && occursin(":node", err32.msg)
 end
 @testset "A :node cache hit hands the pair loop its entry's own mesh with that mesh's Green FFT" begin
     # Plan step 5's review, lead R2-1: on a machine without a GPU nothing pinned

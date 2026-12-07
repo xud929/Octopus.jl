@@ -34,11 +34,12 @@
         end
     end
     # Every `min(cld(` in the CODE of src/track (comment lines may quote the retired
-    # spelling) sits inside one of the two block resolvers of phase6d_track.jl (the fused
-    # route's occupancy rule, the per-element coverage rule); the enclosing `function`
-    # line is found by scanning back from the match.
+    # spelling) sits inside one of the two block rules of phase6d_track.jl (the fused
+    # route's occupancy rule, the coverage arithmetic `_cuda_coverage_blocks` that the
+    # per-element rule `_cuda_resolve_coverage_blocks` calls since plan step 5b); the
+    # enclosing `function` line is found by scanning back from the match.
     track_dir = joinpath(pkgdir(Octopus), "src", "track")
-    resolvers = ("_cuda_fused_occupancy_blocks", "_cuda_resolve_coverage_blocks")
+    resolvers = ("_cuda_fused_occupancy_blocks", "function _cuda_coverage_blocks")
     cap_sites = Tuple{String,Int,String}[]
     for file in filter(f -> endswith(f, ".jl"), readdir(track_dir))
         lines = readlines(joinpath(track_dir, file))
@@ -175,6 +176,54 @@ end
             @test r.values.blocks == got.blocks
             @test r.values.resolved_by === Octopus._cuda_blocks_resolved_by(policy)
         end
+    end
+end
+@testset "Every coverage-capped block count in src/ comes from one function (plan step 5b)" begin
+    # Plan step 4's lead A1-5: the CUDA moment observer (`_cuda_moment_workspace!`,
+    # BeamObservers.jl) and the soft-Gaussian moment launch
+    # (`_cuda_gaussian_moment_launch`, pic_cuda.jl) are fixed-geometry reductions
+    # that read no policy, and each spelled the coverage rule and its cap by hand,
+    # `max(min(cld(n, threads), 256), 1)`, beside the named
+    # `_CUDA_COVERAGE_BLOCK_CAP` the policy rule uses; the policy-rule tripwire
+    # above sees only `min(cld(n, <policy>.threads), cap)`. The arithmetic is ONE
+    # function now, `_cuda_coverage_blocks` (phase6d_track.jl), which the policy
+    # rule calls too. Through the parser over the whole of src/: every
+    # `min(cld(a, b), cap)` whose cap is an integer literal or the named cap sits
+    # in that function (the scan must see it), and the three consumers call it.
+    capped_sites(files) = _src_expr_sites(files) do ex
+        ex.head === :call && ex.args[1] === :min && length(ex.args) == 3 &&
+            ex.args[2] isa Expr && ex.args[2].head === :call && ex.args[2].args[1] === :cld &&
+            (ex.args[3] isa Integer || ex.args[3] === :_CUDA_COVERAGE_BLOCK_CAP)
+    end
+    sites = capped_sites(_src_jl_files())
+    stray = ["$(x.file):$(x.line) in $(x.func)" for x in sites if x.func !== :_cuda_coverage_blocks]
+    @testset let hand_spelled_caps = stray
+        @test isempty(stray)
+    end
+    @test Set(x.func for x in sites) == Set([:_cuda_coverage_blocks])   # the scan sees the rule
+    callers = Set(x.func for x in _src_expr_sites(_src_jl_files()) do ex
+                      ex.head === :call && _callee_name(ex.args[1]) === :_cuda_coverage_blocks
+                  end)
+    @testset let callers = callers
+        @test callers >= Set([:_cuda_moment_workspace!, :_cuda_gaussian_moment_launch,
+                              :_cuda_resolve_coverage_blocks])
+    end
+    # behaviour, host code on every machine: the cap, the zero-item count, and the
+    # policy rule agreeing with the arithmetic it calls
+    @test Octopus._cuda_coverage_blocks(10^6, 256) == Octopus._CUDA_COVERAGE_BLOCK_CAP
+    @test Octopus._cuda_coverage_blocks(4096, 64) == 64 && Octopus._cuda_coverage_blocks(0, 256) == 0
+    for threads in (32, 256), n in (0, 1, 4096, 10^6)
+        auto = Octopus.ResolvedCUDAExecutionPolicy(0, threads, :auto)
+        @test Octopus._cuda_resolve_coverage_blocks(auto, n) == Octopus._cuda_coverage_blocks(n, threads)
+    end
+    if CUDA_TESTS_ACTIVE
+        # the moment launch the soft-Gaussian kernels run, and its receipt
+        for n in (0, 1, 10^6)
+            launch = Octopus._cuda_gaussian_moment_launch(n)
+            @test launch.threads == 256 && launch.blocks == max(Octopus._cuda_coverage_blocks(n, 256), 1)
+        end
+    else
+        @test_skip "CUDA device not available: the moment launches' block counts are checked through the parser only"
     end
 end
 @testset "The CUDA deposit-method code is derived from the one deposit-method tuple" begin
