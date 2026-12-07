@@ -164,7 +164,9 @@ through), `spec.k = nothing` deletes it, and a placement override
 `entry.k = nothing` (or `with_overrides`, or a snapshot's member override
 `{ nothing = true }`) masks the spec's value, so the placement compiles as if
 the key were absent (`_placement_holds`, src/elements/beam_line.jl, for the
-door-time stray-key rule). This is what the schema documents: each key is
+door-time stray-key rule), where the spec stores no value: a `nothing` written over
+a value the spec stores is refused by name (`_refuse_masking_reference_key`,
+lead R1-14). This is what the schema documents: each key is
 declared `Union{Nothing,Real}` with the default `nothing`, the form without
 it (a PTC cavity's or a thin `voltage` cavity's physical-input form, a thin
 cavity's `charge` of 1). Until then a stored `nothing` passed every door and
@@ -176,6 +178,20 @@ likelier slip than a deliberate absence).
 _class_form_reference_keys(::Val) = ()
 _reference_key_reads_absent(Kind::Symbol, key::Symbol, value) =
     value === nothing && key in _class_form_reference_keys(Val(Kind))
+# A `nothing` written over a reference key the spec STORES would silently move a declared cavity to the
+# beam's reference (plan step 5b's review, lead R1-14: an override `gamma0 = nothing` on a cavity declared at
+# 5.0 tracked as at the beam's 3.2): refused by name on every door that writes over a spec, `spec.k = v`,
+# `set_param!` and every placement route (`_guard_reference_mask`, src/elements/beam_line.jl). Where the spec
+# stores no value the `nothing` reads as absent, as above.
+function _refuse_masking_reference_key(spec, key::Symbol, value, where_text)
+    spec isa ElementSpec || return nothing
+    _reference_key_reads_absent(kind(spec), key, value) || return nothing
+    stored = get(getfield(spec, :params), key, nothing)
+    stored === nothing && return nothing
+    throw(ArgumentError("$(where_text()): `$(key) = nothing` would drop the `$(key) = $(repr(stored))` this " *
+                        "$(kind(spec)) stores and take the executing beam's reference instead; give a value, or " *
+                        "build the element without `$(key)` (its physical-input form) to take the beam's reference."))
+end
 function _drop_absent_reference_keys!(Kind::Symbol, params::AbstractDict)
     for key in _class_form_reference_keys(Val(Kind))
         (haskey(params, key) && params[key] === nothing) && delete!(params, key)
@@ -291,6 +307,7 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # deletes the key (`_reference_key_reads_absent`; plan step 5b, lead R1-3),
     # judged by the stray-key rule on the parameters it leaves.
     if _reference_key_reads_absent(Kind, name, value)
+        _refuse_masking_reference_key(spec, name, value, () -> "$(Kind): `spec.$(name) = nothing`")
         _reject_stray_override(spec, k -> k !== name && haskey(p, k))
         delete!(p, name)
         _SPEC_EPOCH[] += 1
@@ -319,14 +336,16 @@ out-of-schema metadata; schema-checked physics parameters read better as
 `spec.key = value`. The stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
 a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
 Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too, and
-a `nothing` on a cavity's reference key deletes it, as every door reads it
-(`_reference_key_reads_absent`).
+a `nothing` on a cavity's reference key the spec does not store reads as absent, as
+every door reads it (`_reference_key_reads_absent`); over a stored one it is refused
+(`_refuse_masking_reference_key`).
 """
 function set_param!(spec::ElementSpec, key::Symbol, value)
     # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
     _refuse_removed_stored_key(spec, key; value=value)
     # A `nothing` on a reference key reads as absent here too (`_reference_key_reads_absent`).
     if _reference_key_reads_absent(kind(spec), key, value)
+        _refuse_masking_reference_key(spec, key, value, () -> "set_param!: $(kind(spec))")
         delete!(getfield(spec, :params), key)
         _SPEC_EPOCH[] += 1
         return value

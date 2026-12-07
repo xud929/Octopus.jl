@@ -330,6 +330,8 @@ _guard_convention(spec, key::Symbol, value, path::AbstractString) =
         _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
 _guard_bool_flag(spec, key::Symbol, value, path::AbstractString) =
     spec isa ElementSpec ? _check_bool_param(kind(spec), key, value, () -> "a placement override on $(path)") : nothing
+_guard_reference_mask(spec, key::Symbol, value, path::AbstractString) =
+    _refuse_masking_reference_key(spec, key, value, () -> "placement $(path): an override")
 
 """
     _PLACEMENT_OVERRIDE_GUARDS
@@ -349,7 +351,11 @@ run, each `(spec, key, value, path) -> nothing`:
 6. `_guard_bool_flag`: an element kind's flag parameter (`_check_bool_param`,
    the flexible form's flag rule; plan step 5b's review, lead R1-10: until then
    a placement took `bend_fringe = :yes`, refused only at compile without its
-   path, and a String flag the snapshot wrote and could not read back).
+   path, and a String flag the snapshot wrote and could not read back);
+7. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
+   stores (`_refuse_masking_reference_key`; the review's lead R1-14: an
+   override `gamma0 = nothing` moved a declared cavity to the beam's
+   reference without a word).
 
 Every route into a placement's override table runs the whole list, through
 `_check_placement_override` (one key) or `_check_placement_overrides` (a
@@ -370,7 +376,7 @@ since the snapshot cannot write an undeclared key back. The suite's tripwire
 test/suite/lattice_machine.jl) probes every guard on every route.
 """
 const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
-                                    _guard_element_name, _guard_convention, _guard_bool_flag)
+                                    _guard_element_name, _guard_convention, _guard_bool_flag, _guard_reference_mask)
 
 """
     _check_placement_override(spec, key, value, path) -> nothing

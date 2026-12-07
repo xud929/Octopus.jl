@@ -1241,7 +1241,10 @@ end
     # charge; a PTC finite-length cavity's gamma0) `Union{Nothing,Real}` with the default `nothing`, the form
     # without it. Until plan step 5b's review a stored `nothing` passed every door (the flexible form,
     # `spec.k = v`, `entry.k = v`, `with_overrides`, the snapshot reader) and died at compile with an unnamed
-    # `MethodError: real(::Nothing)`. Decided: it reads as absent on every door (`_reference_key_reads_absent`).
+    # `MethodError: real(::Nothing)`. Decided: it reads as absent on every door (`_reference_key_reads_absent`)
+    # where the spec stores no value; written over a value the spec stores it is refused by name on every door
+    # (`_refuse_masking_reference_key`, lead R1-14: an override `gamma0 = nothing` moved a declared cavity to the
+    # beam's reference without a word).
     O = Octopus
     msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
     ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
@@ -1263,38 +1266,35 @@ end
         @testset let kind = k, key = q, route = haskey(O.params(s), :voltage) ? :voltage : :strength
             # the flexible form (every constructor, the reader, a knob resolve and a placement's compile)
             @test O.params(ElementSpec{k}(merge(copy(O.params(s)), Dict{Symbol,Any}(q => nothing)))) == absent
-            # `set_param!`
-            c = named(s, "C"); set_param!(c, q, nothing)
-            @test O.params(c) == absent
-            # `spec.k = nothing`
-            c = named(s, "C"); m = msg(() -> setproperty!(c, q, nothing))
-            @test m == "ACCEPTED" ? O.params(c) == absent : (occursin("stores", m) && O.params(c) == O.params(named(s, "C")))
-            # `entry.k = nothing`
-            line = BeamLine("RN", named(s, "C")); e = line_entries(line)[1]
+            # over the stored value, every door that writes over a spec refuses by name and changes nothing (R1-14)
+            drop = "would drop the `$(q) = $(repr(O.params(s)[q]))`"
+            c = named(s, "C"); m = msg(() -> set_param!(c, q, nothing))                    # `set_param!`
+            @test occursin(drop, m) && O.params(c) == O.params(named(s, "C"))
+            c = named(s, "C"); m = msg(() -> setproperty!(c, q, nothing))                  # `spec.k = nothing`
+            @test occursin(drop, m) && O.params(c) == O.params(named(s, "C"))
+            line = BeamLine("RN", named(s, "C")); e = line_entries(line)[1]                 # `entry.k = nothing`
             m = msg(() -> setproperty!(e, q, nothing))
-            @test m == "ACCEPTED" ? O.params(O._effective_spec(e)) == absent : occursin("placement RN/C", m)
-            # `with_overrides`, and its snapshot read back
-            lat = Lattice(BeamLine("RN", named(s, "C")))
+            @test occursin(drop, m) && occursin("placement RN/C", m) && isempty(getfield(e, :overrides))
+            lat = Lattice(BeamLine("RN", named(s, "C")))                                   # `with_overrides`
             m = msg(() -> with_overrides(lat, "RN/C" => Dict{Symbol,Any}(q => nothing)))
-            if m == "ACCEPTED"
-                v = with_overrides(lat, "RN/C" => Dict{Symbol,Any}(q => nothing))
-                @test O.params(O._effective_spec(line_entries(v.line)[1])) == absent
-                back = parse_machine(machine_toml(Machine(v)))[:RN]
-                @test back == v && O.params(O._effective_spec(line_entries(back.line)[1])) == absent
-            else
-                @test occursin("placement RN/C", m)
-            end
+            @test occursin(drop, m) && occursin("placement RN/C", m)
+            # where the spec stores no value it reads as absent: `set_param!` leaves the spec as it was
+            c = ElementSpec{k}(copy(absent)); set_param!(c, q, nothing)
+            @test O.params(c) == absent
             # the absent form compiles or is refused by name (with the reference in scope when it takes one)
             a = ElementSpec{k}(copy(absent))
             @test msg(() -> O._takes_reference_context(a) ? compile_runtime(a; reference=ref) : compile_runtime(a)) isa String
         end
     end
     @test rows >= 7
-    # (2) The PTC physical-input form reached from a declared cavity by an override, executed: the cavity compiles
-    #     against the beam's reference, as the friendly physical-input form does, bit for bit; the snapshot's
+    # (2) An override `gamma0 = nothing` on a DECLARED PTC cavity is refused (R1-14: it tracked as at the beam's
+    #     reference); on the physical-input cavity, which stores none, it is the absent key: the cavity compiles
+    #     against the beam's reference, as the friendly physical-input form does, bit for bit, and the snapshot's
     #     `{ nothing = true }` override reads back to the same.
     kw = (L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2)
     lat = Lattice(BeamLine("L2", DriftSpec(; name="D", L=0.5), RFCavitySpec(; kw..., name="C", gamma0=3.2)))
+    @test occursin("would drop the `gamma0 = 3.2`", msg(() -> with_overrides(lat, "L2/C" => (gamma0=nothing,))))
+    lat = Lattice(BeamLine("L2", DriftSpec(; name="D", L=0.5), RFCavitySpec(; kw..., name="C")))
     v = with_overrides(lat, "L2/C" => (gamma0=nothing,))
     @test compile_runtime(O._effective_spec(line_entries(v.line)[2]); reference=ref) ===
           compile_runtime(RFCavitySpec(; kw..., name="C"); reference=ref)
@@ -1309,8 +1309,9 @@ end
     @test all(getfield(b1.rep, f) == getfield(b2.rep, f) for f in (:x, :px, :y, :py, :z, :pz))
     # (3) A bare compile of the result names what is missing (no reference in scope; a strength route's gamma0).
     @test occursin("no reference is in scope", msg(() -> compile_runtime(O._effective_spec(line_entries(v.line)[2]))))
-    st = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0); st.gamma0 = nothing
-    @test occursin("gamma0", msg(() -> compile_runtime(st)))
+    st0 = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0)
+    st = ElementSpec{:thin_rf_cavity}(merge(copy(O.params(st0)), Dict{Symbol,Any}(:gamma0 => nothing)))
+    @test !haskey(O.params(st), :gamma0) && occursin("gamma0", msg(() -> compile_runtime(st)))
     # (4) The friendly constructors' KEYWORD keeps its own rule: a given `nothing` is refused by name.
     @test occursin("`gamma0` must be a number", msg(() -> RFCavitySpec(; kw..., gamma0=nothing)))
     @test occursin("`e0` must be a number", msg(() -> ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=nothing, mc2=O.PMASS_EV)))
@@ -4846,8 +4847,10 @@ end
     obs = ScheduledObserver(MomentObserver(; name="gl5b_hook"), EveryNSteps(step=2))
     fresh() = BeamLine("GL", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7), obs,
                        BeamLine("GLIN", QuadrupoleSpec(; name="QI", L=0.4, k1=1.7); y_offset=0.0),
-                       PatchSpec(; name="P", angle_x=0.1, angle_y=0.2), DriftSpec(; name="D", L=0.5); expand=false)
-    @test [entry_path(e) for e in line_entries(fresh())] == ["GL/Q", "GL/SCHEDULEDOBSERVER", "GL/GLIN", "GL/P", "GL/D"]
+                       PatchSpec(; name="P", angle_x=0.1, angle_y=0.2), DriftSpec(; name="D", L=0.5),
+                       RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, name="C", gamma0=5.0);
+                       expand=false)
+    @test [entry_path(e) for e in line_entries(fresh())] == ["GL/Q", "GL/SCHEDULEDOBSERVER", "GL/GLIN", "GL/P", "GL/D", "GL/C"]
     cases = ((:_guard_hook_placement, 2, :name, "x", "ScheduledObserver"),
              (:_guard_folded_or_removed, 1, :k1, 1.9, "`kn`"),
              (:_guard_line_structure, 3, :name, "GLX", "structure of line"),
@@ -4855,10 +4858,12 @@ end
              (:_guard_convention, 1, :misalign_convention, :middle, "is not a misalignment convention"),
              (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"),
              # the element kinds' flag rule (plan step 5b's review, lead R1-10)
-             (:_guard_bool_flag, 1, :bend_fringe, :yes, "bend_fringe must be true or false"))
+             (:_guard_bool_flag, 1, :bend_fringe, :yes, "bend_fringe must be true or false"),
+             # a `nothing` over a reference key the cavity stores (plan step 5b's review, lead R1-14)
+             (:_guard_reference_mask, 6, :gamma0, nothing, "would drop the `gamma0 = 5.0`"))
     # A Symbol flag reaches the reader's guard through the typed marker form (a bare string is refused earlier,
     # by the decoder, as a string where the kind declares Bool).
-    toml_value(v) = v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
+    toml_value(v) = v === nothing ? "{ nothing = true }" : v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
     toml_literal(guard, v) = guard === :_guard_bool_flag ? "{ symbol = \"$(v)\" }" : toml_value(v)
     text = machine_toml(Machine(Lattice(fresh())))
     for (guard, i, key, v, needle) in cases
