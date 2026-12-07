@@ -139,9 +139,9 @@ if _HAS_CUDA
             slices1 = _cuda_longitudinal_slices(beam1.rep, pic.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, pic.slicing2)
             batches = collision_pair_batches(slices1, slices2)
-            kbb1 = _pic_kbb1(pic, beam1, beam2)
-            kbb2 = _pic_kbb2(pic, beam1, beam2)
-            klum = _pic_luminosity_scale(pic, beam1, beam2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(pic, beam1, beam2))
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64
@@ -527,9 +527,9 @@ if _HAS_CUDA
             slices1 = _cuda_longitudinal_slices(beam1.rep, pic.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, pic.slicing2)
             batches = collision_pair_batches(slices1, slices2)
-            kbb1 = _pic_kbb1(pic, beam1, beam2)
-            kbb2 = _pic_kbb2(pic, beam1, beam2)
-            klum = _pic_luminosity_scale(pic, beam1, beam2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(pic, beam1, beam2))
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64
@@ -1036,8 +1036,8 @@ if _HAS_CUDA
             t_slice = time_ns()
             slices1 = _cuda_longitudinal_slices(beam1.rep, pic.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, pic.slicing2)
-            kbb1 = _pic_kbb1(pic, beam1, beam2); kbb2 = _pic_kbb2(pic, beam1, beam2)
-            klum = _pic_luminosity_scale(pic, beam1, beam2)
+            kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)   # the beams' type
+            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(pic, beam1, beam2))
             compute_luminosity = _pic_compute_luminosity(pic, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64

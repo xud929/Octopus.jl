@@ -1068,26 +1068,31 @@ end
     # every solver's own method to the one a new solver would land on.
     @test invoke(Octopus._solver_divides, Tuple{Octopus.AbstractPoissonSolver}, spec()) === false
 end
-@testset "A one-rank slice-aligned task of Float32 beams agrees with the CPU policy at the Float32 class" begin
-    # Plan step 5b (plan step 4's candidate A2-1, and its PIC neighbour found
-    # measuring it): the pins of the one-rank slice-aligned collides run Float64
-    # beams, where each is the CPU collide bit for bit. On Float32 beams the
-    # spectral 6D map is not -- the undivided collide deposits and solves in its
-    # Float64 grid workspaces, the sliced protocol's planes are the collide's
-    # working type -- nor is PIC under an EXPLICIT Float64 kick scale, whose
-    # Float64 working type the migrated buffers hold where the undivided collide
-    # rounds each slice back to Float32 after every pair. Both headers
-    # (spectral_sliced.jl, pic_cpu_sliced.jl) now state the agreement they have,
-    # measured at most 2.6e-7 (spectral) and 3.1e-7 (PIC) of a coordinate's
-    # largest magnitude and 1.2e-7 / 1.5e-7 relative in the luminosity. This
-    # holds those statements at 1e-6 (about four times the measured worst), and
-    # holds to bits what stays bitwise: the spectral transverse map (no plane in
-    # flight) and PIC with the scales derived from the Float32 beams (a Float32
-    # working type on both routes).
+@testset "A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, and agrees at the Float32 class for the spectral 6D map" begin
+    # Plan step 5b (plan step 4's candidate A2-1) found the one-rank slice-aligned
+    # collides off the CPU collide's bits on Float32 beams: the spectral 6D map
+    # (the undivided collide deposits and solves in its Float64 grid workspaces,
+    # the sliced protocol's planes are the working type) and PIC under an
+    # EXPLICIT Float64 kick scale (a Float64 working type the migrated buffers
+    # held where the undivided collide rounded each slice back to Float32 after
+    # every pair). The owner's answer 3 of 2026-12-07: every grid solver's collide
+    # works in the beams' type with every scale converted to it
+    # (`_collide_kick_scales`, `_collide_scale`), and the spectral planes stay in
+    # the beams' type. So PIC and Gaussian-PIC are bit for bit at one rank
+    # whatever type the scales are stated in -- the same operations on the same
+    # numbers in the same order (pic_cpu_sliced.jl's header) and now in the same
+    # type on both routes, the beams' -- for the three spellings the API takes:
+    # scales explicit on the default Float64 solver, explicit on a Float32 solver,
+    # derived from the beams. The spectral 6D map stays at the Float32 class,
+    # measured on that tree at most 2.1e-7 (`:grid`), 1.5e-7 (`:grid_free`) and
+    # 2.6e-7 (derived scales) of a coordinate's largest magnitude and 1.2e-7
+    # relative in the luminosity, held at 1e-6 (about four times the worst); its
+    # transverse map (no plane in flight) is bit for bit.
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
-    scales = (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0)
-    spec(; kw...) = SpectralPoissonSolver(; scales..., grid=(16, 16), slicing=slc, kw...)
+    spellings = (explicit_float64=(Float64, (kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0), false),
+                 explicit_float32=(Float32, (kbb1=1.0f-6, kbb2=1.0f-6, luminosity_scale=1.0f0), false),
+                 derived=(Float64, NamedTuple(), true))
     line(solver) = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver),
                     L6((0.11, 0.07, 0.01)))
     run_spec(policy, solver, physical) = begin
@@ -1104,17 +1109,20 @@ end
         ((map(copy, coordinate_arrays(b1.rep))..., map(copy, coordinate_arrays(b2.rep))...), lum)
     end
     scaled(a, b) = maximum(abs.(Float64.(a) .- Float64.(b))) / maximum(abs.(Float64.(a)))
-    arms = ((:spectral_default, spec(), false, false),
-            (:spectral_grid_free, spec(method=:grid_free), false, false),
-            (:spectral_transverse, spec(longitudinal_kick=false), false, true),
-            (:pic_explicit_scales, PICPoissonSolver(; scales..., grid=(16, 16), slicing=slc), false, false),
-            (:pic_derived_scales, PICPoissonSolver(grid=(16, 16), slicing=slc), true, true))
-    for (name, solver, physical, bitwise) in arms
+    families = ((:pic, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), true),
+                (:gaussian_pic, (T, s) -> GaussianPICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), true),
+                (:spectral_transverse, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                                                                            longitudinal_kick=false), true),
+                (:spectral_grid, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc), false),
+                (:spectral_grid_free, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                                                                           method=:grid_free), false))
+    for (family, mk, bitwise) in families, (spelling, (T, scales, physical)) in pairs(spellings)
+        solver = mk(T, scales)
         cpu = run_spec(CPUThreadsExecutionPolicy(threads=1), solver, physical)
         mp = run_spec(MultiProcessExecutionPolicy(threads=1), solver, physical)
         coordinate = maximum(scaled(a, b) for (a, b) in zip(cpu[1], mp[1]))
         luminosity = maximum(abs.(cpu[2] .- mp[2]) ./ abs.(cpu[2]))
-        @testset let arm = name, coordinate = coordinate, luminosity = luminosity
+        @testset let family = family, spelling = spelling, coordinate = coordinate, luminosity = luminosity
             @test eltype(first(cpu[1])) === Float32 && length(cpu[2]) == 2 && all(cpu[2] .> 0)
             if bitwise
                 @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && cpu[2] == mp[2]

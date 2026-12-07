@@ -139,6 +139,66 @@ function _strong_strong_kbb2(solver, beam1, beam2)
 end
 
 """
+    _collide_working_type(beam1, beam2) -> Type
+    _collide_kick_scales(solver, beam1, beam2) -> (kbb1, kbb2)
+    _collide_scale(beam1, beam2, k) -> k in the working type
+
+The one precision rule of the grid solvers' collides (`PICPoissonSolver`,
+`GaussianPICPoissonSolver`, `SpectralPoissonSolver`; every route, undivided,
+slice-aligned and multi-process, on both backends): the collide works in the
+BEAMS' type, `promote_type` of the two beams' coordinate types, and the two kick
+scales enter it as values of that type. A scale the solver states (`kbb1 =
+1.2e-3` on the default Float64 solver) is converted, exactly as a scale derived
+from Float32 beams is already Float32; the scales never choose the working type.
+The luminosity scale enters the same way (`_collide_scale`, at every collide's
+`klum`): the per-pair overlap is computed in the working type, as every CUDA
+route and the CPU slice-aligned collide already did, and the estimate the task
+records is Float64 on every route (N7).
+The owner's answer 3 of 2026-12-07 (plan step 5b's question 3): until then the
+CPU PIC and Gaussian-PIC collides promoted Float32 beams to a Float64 working
+type under an explicit Float64 scale and the CPU spectral kick computed in
+Float64, while every CUDA kernel converted the scale to the beams' type; the
+promotion cost 1.15x per collide and kept the one-rank slice-aligned collide off
+the CPU collide's bits. Each solver family names its raw scales (the solver's
+own or derived, `_strong_strong_kbb1`, divided by the source's macroparticle
+count for PIC) in a method of `_collide_raw_kick_scales`; this function is the
+only reader of them on a collide path (a parser sweep in the suite holds that,
+and the solver registry's coverage of the methods).
+
+The soft-Gaussian solver (`GaussianPoissonSolver`) is not under this rule: its
+moments, kick scales and luminosity run at the promote of the beams' type with
+its own scalars (`min_sigma`), the U3-4 working-precision rule that both its
+backends follow (`_slice_slice_gaussian_kick!`, `_cuda_gaussian_collide_wavefront!`).
+"""
+_collide_working_type(beam1, beam2) = promote_type(eltype(beam1.rep.x), eltype(beam2.rep.x))
+
+_collide_scale(beam1, beam2, k) = _collide_working_type(beam1, beam2)(k)
+
+function _collide_kick_scales(solver, beam1, beam2)
+    k1, k2 = _collide_raw_kick_scales(solver, beam1, beam2)
+    return _collide_scale(beam1, beam2, k1), _collide_scale(beam1, beam2, k2)
+end
+
+"""
+    _collide_raw_kick_scales(solver, beam1, beam2) -> (kbb1, kbb2)
+
+One method per grid solver family: the kick scales before the collide's
+precision rule converts them (`_collide_kick_scales`, the only caller on a
+collide path). A solver family without a method is either under another rule,
+named in `_COLLIDE_KICK_SCALE_OTHER_RULE`, or a defect the suite's coverage
+tripwire reports.
+"""
+function _collide_raw_kick_scales end
+
+# The solver families whose collides keep a precision rule of their own, each
+# with the reason (read by the suite's coverage tripwire over the registry).
+const _COLLIDE_KICK_SCALE_OTHER_RULE = (
+    GaussianPoissonSolver =>
+        "the soft-Gaussian U3-4 rule: moments, scales and luminosity at the promote of the beams' type " *
+        "with the solver's min_sigma, on both backends",
+)
+
+"""
     _strong_strong_luminosity_scales(solver, beam1, beam2, slices1, slices2)
 
 The soft-Gaussian's default luminosity scales, `(klum1, klum2)`: `klum1` goes
@@ -235,11 +295,25 @@ branch without a separate `isfinite` call.
 
 A particle killed by an aperture is NaN by construction, so this is the point
 where a dead particle stops contributing to slicing rather than crashing it.
+
+ONE membership formula for both backends (2026-10-18 audit, F-28): the CPU's
+equal-width slicing and equal-area histogram and the CUDA twins
+(`_cuda_equal_width_slices`, `_cuda_equal_area_histogram_kernel!`) all call
+this function, so a particle sitting on a boundary lands in the same slice on
+both. The CUDA equal-width slicing compared `z` against the
+`range(zmin, zmax; length = ns + 1)` boundaries instead, which round
+differently from `(z - zmin) / width`: 5 of 6 Float32 particles placed exactly
+on a boundary landed one slice apart (0 of 6 in Float64). Device-safe: the
+quotient is clamped to `[0, bins]` before the truncation, so `unsafe_trunc`
+is exact and nothing can throw in a kernel; every finite quotient lands in the
+bin `clamp(floor(Int, d) + 1, 1, bins)` gave before, and a finite quotient
+beyond `Int`'s range takes the extreme bin instead of an `InexactError`.
 """
 @inline function _slice_bin(zi, zmin, width, bins::Int)
     d = (zi - zmin) / width
     !(d > -Inf && d < Inf) && return 0
-    return clamp(floor(Int, d) + 1, 1, bins)
+    dc = clamp(d, zero(d), oftype(d, bins))
+    return clamp(unsafe_trunc(Int, floor(dc)) + 1, 1, bins)
 end
 
 """
@@ -305,15 +379,17 @@ function _lane_z_moment(z::AbstractVector, flags, μ, ::Val{POW};
     # same-shaped (2026-09-07; the mechanism is in
     # `docs/history/cuda_lastbit_fma_2026_09_07.md`).
     #
-    # The CUDA twin writes `acc += (zi - μ) * (zi - μ)` and the NVPTX backend
-    # CONTRACTS that multiply-add into one `fma.rn.f64` -- measured, the
-    # kernel's PTX carries one `fma.rn.f64` and zero `mul.f64`/`add.f64`.
+    # The CUDA twin wrote `acc += (zi - μ) * (zi - μ)` and the NVPTX backend
+    # CONTRACTED that multiply-add into one `fma.rn.f64` -- measured, the
+    # kernel's PTX carried one `fma.rn.f64` and zero `mul.f64`/`add.f64`.
     # Julia's host codegen does not contract, so the CPU rounded twice where
     # the device rounded once, and the two answers differed by 1 ulp on inputs
     # that sit on the boundary. That was the whole of the "CUDA in-suite vs
     # standalone" mystery and of the spectral `_masked_rms` counterexample:
     # emulating this fold with `fma` reproduces the device value exactly, and
     # emulating it with `*` then `+` reproduces the old host value exactly.
+    # Since 2026-12-07 (U37-7) the kernel spells the `fma` too, so the two
+    # agree by construction rather than by the device compiler's choice.
     #
     # It also explains why the MEAN never moved: `Val(1)` accumulates `z[i]`
     # with a bare add, which has no multiply to contract, so it was uniquely

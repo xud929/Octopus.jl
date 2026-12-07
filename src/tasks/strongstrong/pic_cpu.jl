@@ -13,7 +13,7 @@ function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPU
 end
 
 function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx)
-    T = _pic_cpu_scalar_type(solver, beam1, beam2)
+    T = _collide_working_type(beam1, beam2)
     nx, ny = solver.grid
     workspaces = [_pic_cpu_workspace(T, nx, ny; luminosity_grid=_pic_luminosity_grid(solver))
                   for _ in 1:_pic_pool_size(solver)]
@@ -30,7 +30,7 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
                                  solver::PICPoissonSolver,
                                  beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend},
                                  ctx::TrackingContext)
-    T = _pic_cpu_scalar_type(solver, beam1, beam2)
+    T = _collide_working_type(beam1, beam2)
     workspaces = _pic_cpu_workspace_pool!(task.runtime_cache, label, solver, T,
                                           _pic_pool_size(solver))
     green_cache = _pic_green_cache!(task.runtime_cache, label, solver, T)
@@ -177,10 +177,10 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
         "PIC CPU collide needs at least one scratch workspace; got an empty pool."))
     slices1 = longitudinal_slices(beam1.rep, solver.slicing1)
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
-    # Both scales in the collide's working type (`_pic_cpu_kick_scales`), so
-    # every direction's mesh is sized in the type the Green cache was built in.
-    kbb1, kbb2 = _pic_cpu_kick_scales(solver, beam1, beam2)
-    klum = _pic_luminosity_scale(solver, beam1, beam2)
+    # Both scales in the collide's working type, the beams' (`_collide_kick_scales`),
+    # so every direction's mesh is sized in the type the Green cache was built in.
+    kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+    klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
     # Divided (multi-process step 4c): rank 0's answer on every rank, because
     # a `PredicateSchedule` is user code and its verdict gates the luminosity
     # all-sums. ONE assignment -- the batch closure below captures this name,
@@ -256,9 +256,9 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
 
     # The slice-aligned collide (multi-process step 4d, `pic_cpu_sliced.jl`)
     # is what a multi-process policy runs on the `:slice_pair` mesh -- at
-    # one rank too, where it is the CPU collide bit for bit when the working
-    # type is the beams' own (Float32 beams under an explicit Float64 scale
-    # agree at the Float32 class; pic_cpu_sliced.jl's header has the numbers).
+    # one rank too, where it is the CPU collide bit for bit (both work in the
+    # beams' type with every scale converted to it, `_collide_kick_scales`;
+    # pic_cpu_sliced.jl's header has the history).
     # The node and source-slice meshes keep the per-pair paths below.
     requested = Symbol(_sliced_pic(solver).batch_mode)
     sliced = _mp_multi_process_active() && !node_grid && !share_grid
@@ -645,54 +645,22 @@ the slice count or the grid, or use :slice_pair." dropped = n
     return nothing
 end
 
-"""
-    _pic_cpu_scalar_type(solver, beam1, beam2) -> Type
-
-The CPU PIC collide's working type: the beams' element types promoted with the
-two kick scales' types, the type its workspaces, meshes, Green cache and kicks
-run in (and the bounds' type `_pic_resolve_transverse_extent` names). The
-scales derived from the beams (`kbb1 = nothing`) are the beams' type, so
-Float32 beams run Float32; an EXPLICIT Float64 scale (`kbb1 = 1.2e-3`) promotes
-Float32 beams to a Float64 working type, where the CUDA collide runs the beams'
-type whatever the scales. Measured (plan step 5b, plan step 4's candidate
-A2-2; 100,000 Float32 particles per beam, 7 slices, grid 64, 4 threads, five
-interleaved process pairs, load 6 to 39 on 128 cores, so relative): the
-promoted Float64 working type costs 1.15x per collide (median 0.563 s against
-0.491 s with the scales converted to Float32) and moves coordinates by at most
-2.1e-7 of their largest magnitude and the luminosity by 1.7e-9 relative from the
-Float32 working type, both inside the Float32 beams' own representation (each
-3.4e-7 from the Float64-beam luminosity). Kept as it is: a working type the
-user's explicit scales chose; the owner decides whether explicit scales should
-convert as values instead.
-"""
-function _pic_cpu_scalar_type(solver::PICPoissonSolver, beam1::Beam, beam2::Beam)
-    return promote_type(
-        eltype(beam1.rep.x), eltype(beam2.rep.x),
-        typeof(_pic_kbb1(solver, beam1, beam2)),
-        typeof(_pic_kbb2(solver, beam1, beam2)),
-    )
-end
-
-"""
-    _pic_cpu_kick_scales(solver, beam1, beam2) -> (kbb1, kbb2)
-
-The two kick scales converted to the collide's working type
-(`_pic_cpu_scalar_type`), what the CPU PIC and Gaussian-PIC collides hand each
-direction. Each `:slice_pair` and `:source_slice` direction sizes its mesh in
-`promote_type(source, field, typeof(kbb))`, so a raw scale let ONE explicit
-Float64 scale beside a derived Float32 one (Float32 beams) promote the collide,
-and the Green cache, to Float64 while the derived direction asked for a Float32
-mesh: before plan step 5b that direction ran uncached without a word, after
-item (t) the whole collide threw the cache's internal error (plan step 5b's
-review, lead R2-6). Converted, every direction runs in the working type, both
-are cached, and a configuration whose scales share a type is unchanged (the
-conversion is the identity). The `:node` route sized its meshes in the working
-type already.
-"""
-function _pic_cpu_kick_scales(solver::PICPoissonSolver, beam1::Beam, beam2::Beam)
-    T = _pic_cpu_scalar_type(solver, beam1, beam2)
-    return T(_pic_kbb1(solver, beam1, beam2)), T(_pic_kbb2(solver, beam1, beam2))
-end
+# The CPU PIC collide's working type and kick scales are the grid solvers' one
+# precision rule (`_collide_working_type`, `_collide_kick_scales`, slicing.jl;
+# the owner's answer 3 of 2026-12-07): the beams' type, the scales converted to
+# it, the type the workspaces, meshes, Green cache and kicks run in (and the
+# bounds' type `_pic_resolve_transverse_extent` names). Each `:slice_pair` and
+# `:source_slice` direction sizes its mesh in `promote_type(source, field,
+# typeof(kbb))`, so the converted scales also keep every direction in the Green
+# cache's type (plan step 5b's review, lead R2-6). Until the owner's answer an
+# EXPLICIT Float64 scale promoted Float32 beams to a Float64 working type here,
+# where the CUDA collide ran the beams' type; measured then (plan step 5b;
+# 100,000 Float32 particles per beam, 7 slices, grid 64, 4 threads, five
+# interleaved process pairs): 1.15x per collide, coordinates within 2.1e-7 of
+# their largest magnitude and the luminosity within 1.7e-9 relative of the
+# Float32 working type.
+_collide_raw_kick_scales(solver::PICPoissonSolver, beam1, beam2) =
+    (_pic_kbb1(solver, beam1, beam2), _pic_kbb2(solver, beam1, beam2))
 
 """
     _pic_cpu_workspace_pool!(runtime_cache, label, solver, T, n) -> Vector
@@ -1148,8 +1116,8 @@ pair for that direction — valid only until the same slot is asked for again,
 which is within the pair, which is where `_pic_luminosity` consumes them.
 
 The fallback method covers a working type that does not match the workspace's.
-It cannot fire on the collide path — `_pic_cpu_scalar_type` builds the
-workspace from the same promotion — but reusing a `Vector{Float64}` as
+It cannot fire on the collide path — `_collide_working_type` builds the
+workspace in the type the direction runs in — but reusing a `Vector{Float64}` as
 `Vector{Float32}` would be a type error rather than a slow path, so the
 mismatch allocates instead of asserting.
 """
@@ -2206,15 +2174,15 @@ here, so a cache built for another scalar type is refused rather than skipped.
 Until plan step 5b the slice-pair route tested `cache isa _PICGreenCache{T}`
 and ran uncached, without a word, on a cache of another type (the node route
 asserted); the collide builds the cache and sizes the meshes in the one type
-`_pic_cpu_scalar_type` names (both kick scales converted to it,
-`_pic_cpu_kick_scales`), so reaching this error is a defect of the caller.
+`_collide_working_type` names (both kick scales converted to it,
+`_collide_kick_scales`), so reaching this error is a defect of the caller.
 """
 function _pic_green_cache_of(cache, ::Type{T}, solver::PICPoissonSolver) where {T}
     cache isa _PICGreenCache{T} && return cache
     held = cache isa _PICGreenCache ? "$(_pic_green_cache_eltype(cache)) entries" : "a $(typeof(cache))"
     error("internal error: the PIC Green cache handed to a $(T) mesh on interaction_grid = ",
           "$(repr(Symbol(solver.interaction_grid))) holds $(held); the collide builds the cache in ",
-          "the scalar type it sizes the meshes in (`_pic_cpu_scalar_type`), so a caller passed ",
+          "the scalar type it sizes the meshes in (`_collide_working_type`), so a caller passed ",
           "another solver's or another precision's cache")
 end
 _pic_green_cache_eltype(::_PICGreenCache{S}) where {S} = S
@@ -2997,8 +2965,12 @@ const _PIC_LATTICE_GREEN_MULT = 8          # periodic box multiple of the padded
 #
 # The cap bounds the auxiliary FFT: `8*rho` would reach 200 at rho=25, and the FFT
 # is `Mx*My`. Measured adequate through rho=25 at the cap (the 3.18e-3 above is at
-# multy=64, where 8*rho would have asked for 200); beyond that it is unmeasured.
+# multy=64, where 8*rho would have asked for 200); beyond that it is unmeasured,
+# and a table built beyond it warns once (`_pic_lattice_warn_aspect`).
 const _PIC_LATTICE_GREEN_MULT_MAX = 64
+# The largest cell aspect ratio `max(hx/hy, hy/hx)` the capped table is measured
+# at (the table above; docs/theory/pic_free_space_kernels.md Section 3.4).
+const _PIC_LATTICE_MEASURED_ASPECT = 25
 _pic_lattice_box_mult(rho) = (
     clamp(round(Int, _PIC_LATTICE_GREEN_MULT * max(one(rho), inv(rho))),
           _PIC_LATTICE_GREEN_MULT, _PIC_LATTICE_GREEN_MULT_MAX),
@@ -3028,6 +3000,42 @@ _pic_lattice_rho_key(rho) = round(Int, log(rho) / log1p(_PIC_LATTICE_GREEN_RHO_T
 _pic_lattice_rho_of_key(key) = exp(key * log1p(_PIC_LATTICE_GREEN_RHO_TOL))
 
 """
+    _pic_lattice_aspect(rho) -> aspect
+
+The cell aspect ratio of a `:lattice` mesh whose cells are `rho = hx / hy`:
+`max(rho, 1/rho)`, the one quantity every judgement of the table reads -- the
+construction bound (`_pic_lattice_rho_supported`), the warning beyond the
+measured range (`_pic_lattice_warn_aspect`) and the refusal's message. Every
+route, CPU and CUDA, builds its `:lattice` table through
+`_pic_lattice_green_cached`, so the judgements are the same on both backends.
+"""
+_pic_lattice_aspect(rho) = max(rho, inv(rho))
+
+"""
+    _pic_lattice_warn_aspect(rho)
+
+The owner's answer 4 of 2026-12-07: a `:lattice` table built for a cell aspect
+ratio beyond the measured range (`_PIC_LATTICE_MEASURED_ASPECT`, 25) warns by
+name, once per process (`maxlog = 1`, one content-keyed `_id`), with the aspect,
+the bound, the measurement's record and two remedies; the construction refusal
+(`_pic_lattice_rho_supported`, about 1.15e18) is unchanged. Called where every
+route fetches its table (`_pic_lattice_green_cached`); silent at and below 25.
+"""
+function _pic_lattice_warn_aspect(rho)
+    aspect = _pic_lattice_aspect(rho)
+    aspect > _PIC_LATTICE_MEASURED_ASPECT || return nothing
+    @warn "PICPoissonSolver: green_type = :lattice is building its Green table for a cell aspect " *
+          "ratio max(hx/hy, hy/hx) = $(aspect), beyond the measured range: the capped periodic box " *
+          "is measured adequate through aspect $(_PIC_LATTICE_MEASURED_ASPECT) (median field error " *
+          "against Bassetti-Erskine, docs/theory/pic_free_space_kernels.md Section 3.4) and unmeasured " *
+          "beyond it. Use green_type = :integrated (the default, accurate at every aspect ratio), or " *
+          "choose grid = (nx, ny) so that the cells are within $(_PIC_LATTICE_MEASURED_ASPECT):1 " *
+          "(hx/hy = (width/height) * (ny - 1)/(nx - 1); a beam wider than tall wants nx > ny). " *
+          "This message prints once per process." aspect = aspect measured_aspect = _PIC_LATTICE_MEASURED_ASPECT maxlog = 1 _id = :octopus_pic_lattice_aspect_beyond_measured
+    return nothing
+end
+
+"""
     _pic_lattice_rho_supported(rho) -> Bool
 
 Whether the `:lattice` table can be built for the cell aspect ratio
@@ -3039,12 +3047,13 @@ before clamping it to `_PIC_LATTICE_GREEN_MULT_MAX`, so a ratio beyond about
 y span 2e-5: rho ~ 1.5e25) threw an unlocated `InexactError` from inside the
 table build on every route (plan step 4's candidate A2-3); the mesh sizing
 refuses it by name now, through `_pic_green_representable`. Every ratio below
-the bound is built as before: the capped box serves beyond the measured rho = 25.
+the bound is built as before: the capped box serves beyond the measured aspect
+25, with a warning (`_pic_lattice_warn_aspect`, the owner's answer 4).
 """
 function _pic_lattice_rho_supported(rho)
     (isfinite(rho) && rho > zero(rho)) || return false
     q = _pic_lattice_rho_of_key(_pic_lattice_rho_key(Float64(rho)))
-    widest = _PIC_LATTICE_GREEN_MULT * max(q, inv(q))
+    widest = _PIC_LATTICE_GREEN_MULT * _pic_lattice_aspect(q)
     return isfinite(widest) && widest < typemax(Int)
 end
 
@@ -3083,6 +3092,7 @@ function _pic_lattice_green_table(nx::Int, ny::Int, rho::Float64)
 end
 
 function _pic_lattice_green_cached(nx::Int, ny::Int, rho::Real)
+    _pic_lattice_warn_aspect(rho)
     key = (nx, ny, _pic_lattice_rho_key(Float64(rho)))
     lock(_PIC_LATTICE_GREEN_LOCK) do
         cached = get(_PIC_LATTICE_GREEN_CACHE, key, nothing)
@@ -3263,7 +3273,8 @@ function _pic_green_unrepresentable_error(solver::PICPoissonSolver, ::Type{T}, c
             "$(nx) x $(ny) mesh (width $(source_grid.width), height $(source_grid.height)) whose " *
             "cell aspect ratio hx/hy = $(rho) the :lattice Green table cannot be built for: the " *
             "table's periodic box is $(_PIC_LATTICE_GREEN_MULT) * max(rho, 1/rho) cells, an Int " *
-            "capped at $(_PIC_LATTICE_GREEN_MULT_MAX) (measured adequate through rho = 25), and " *
+            "capped at $(_PIC_LATTICE_GREEN_MULT_MAX) (measured adequate through aspect " *
+            "$(_PIC_LATTICE_MEASURED_ASPECT)), and " *
             "this ratio has none. No beam is this flat; the extents come from particles this far " *
             "out. Remove or mark lost the particles at these coordinates, or use " *
             "green_type = :integrated, which keeps no aspect-ratio table (in Float64 for " *

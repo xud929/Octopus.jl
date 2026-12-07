@@ -1041,6 +1041,11 @@ followed the beam, so a Float32 beam under this solver's default `Float64` got
 Float32 moments there and Float64 on the CPU). A beam colliding under the
 default solver therefore always gets Float64 moments; construct
 `GaussianPoissonSolver{Float32}` to make both backends follow a Float32 beam.
+`collide!` returns the luminosity in that same type on every route of both
+backends (the CUDA sequential route returned Float64 under
+`GaussianPoissonSolver{Float32}` until 2026-12-07, 2026-10-18 audit F-30); the
+grid solvers return theirs as Float64 (PIC, Gaussian-PIC) or in the beams' type
+(spectral), and the task records every one as Float64.
 
 `slicing` applies the same longitudinal slicing to both beams. Use `slicing1`
 and `slicing2` to specify different slicing configurations for beam 1 and beam
@@ -1491,6 +1496,21 @@ charge, so the luminosity follows the charge. Since the owner's ruling of
 convention (their slice weights and luminosity scales divide by the whole
 count, `LongitudinalSlices.total`); until then they renormalized to the live
 count.
+
+Precision: the collide works in the beams' type on every route of both
+backends, `kbb1`, `kbb2` and `luminosity_scale` converted to it
+(`_collide_kick_scales`; the owner's answer 3 of 2026-12-07), so the solver's own
+type `T` never chooses the working type; the luminosity estimate is returned as
+`Float64`. On `Float64` beams the CPU and CUDA collides agree at the backend
+contract's 1e-10 class (measured 8e-14 of a plane's largest value). On `Float32`
+beams they agree at the Float32 deposit class, declared 2e-4 of a plane's
+largest value, 1e-5 norm-relative over the coordinates and 2e-6 in the
+luminosity: measured 2026-12-07 (RTX 4500 Ada, 4000 + 4000 particles, grid 32,
+3 slices, 2 turns, the wavefront, sequential and `:node` routes) at most 4.3e-5,
+1.5e-6 and 2.6e-7 between the backends and 4.5e-5, 1.4e-6 and 5.4e-7 between two
+CUDA runs -- the float-atomic deposit's reordering in Float32, not a backend
+difference (2026-10-18 audit, F-27; the suite's "Float32 beams: CPU and CUDA PIC
+agree at the declared Float32 class" holds it).
 
 `min_transverse_extent` is a physical lower bound on the unpadded interaction
 mesh width in `(x, y)`, in the same length units as the particle coordinates. A

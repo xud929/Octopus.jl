@@ -703,9 +703,9 @@ if _HAS_CUDA
                 "CUDA SpectralPoissonSolver supports method=:grid only; got $(repr(solver.method))"))
             slices1 = _cuda_longitudinal_slices(beam1.rep, solver.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, solver.slicing2)
-            kbb1 = _spectral_kbb1(solver, beam1, beam2)
-            kbb2 = _spectral_kbb2(solver, beam1, beam2)
-            klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
             compute_luminosity = _spectral_compute_luminosity(solver, ctx)
             lnx, lny = solver.grid
             T = eltype(beam1.rep.x)
@@ -891,9 +891,9 @@ if _HAS_CUDA
                 "CUDA SpectralPoissonSolver supports method=:grid only; got $(repr(solver.method))"))
             slices1 = _cuda_longitudinal_slices(beam1.rep, solver.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, solver.slicing2)
-            kbb1 = _spectral_kbb1(solver, beam1, beam2)
-            kbb2 = _spectral_kbb2(solver, beam1, beam2)
-            klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
             compute_luminosity = _spectral_compute_luminosity(solver, ctx)
             lnx, lny = solver.grid
             T = eltype(beam1.rep.x)

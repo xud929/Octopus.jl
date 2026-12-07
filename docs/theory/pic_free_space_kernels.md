@@ -353,6 +353,15 @@ a real error source.
 > 64×), and `:lattice` comes out at par with `:integrated` (1.18e-3 vs 1.16e-3)
 > rather than the 1.48x better claimed above. Raising the cap is bounded by the
 > auxiliary FFT cost, not by anything conceptual.
+>
+> **Beyond the measured range (the owner's answer 4, 2026-12-07):** the last row
+> above, a cell aspect ratio of 25, is the edge of what is measured. A table
+> built for a larger `max(hx/hy, hy/hx)` is still built (the construction
+> refusal stays where the periodic box can no longer be sized, about 1.15e18)
+> but warns by name, once per process (`_pic_lattice_warn_aspect`, called where
+> every route, CPU and CUDA, fetches its table), naming the aspect, this bound
+> and the two remedies: `green_type = :integrated`, or a grid whose cells are
+> within 25:1.
 
 ### 3.5 Implemented as `green_type=:lattice` (EXPERIMENTAL) — and what implementing it revealed
 

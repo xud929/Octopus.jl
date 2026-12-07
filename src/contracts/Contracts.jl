@@ -185,7 +185,12 @@ history. The CUDA backend implements `:node` on two routes, the fully indexed
 wavefront (`batch_mode = :wavefront`, the solver's CUDA defaults) and the
 sequential route without the async path; under `batch_mode = :sequential`
 the contract's solver takes `cuda_async = false`, the one sequential CUDA
-route that reads node meshes (the CPU ignores the flag). The route that ran is
+route that reads node meshes (the CPU ignores the flag). That flag is the
+contract's own fixed choice, not a field: the owner accepted it (answer 10 of
+2026-12-07) rather than expose the CUDA flags on the contract, and the receipt
+records it as `cuda_async_fixed` (`false` there, `nothing` wherever the solver
+keeps its default; `_pic_contract_cuda_async`, the one source the solver is
+built from) beside the route that ran. The route that ran is
 recorded as `cuda_route`, the CUDA collides' own `:cuda_pic_algorithm`
 receipt (plan step 5b's review, lead R2-9; until then the route the solver
 requested), and the cache's entry count on each backend as
@@ -202,7 +207,12 @@ CPU/CUDA difference is `max_abs_error = 5.5e-17`, `global_rel_error =
 2.3e-15`, per-pair luminosity 8.2e-15 relative over 18 records, and the CUDA
 deposit's run-to-run spread (float atomics reorder) is 1.7e-11 relative, so
 the allowance is six times that noise class and six orders inside any
-algorithmic divergence (F-50).
+algorithmic divergence (F-50). The contract builds Float64 beams; on Float32
+beams the two backends agree at the Float32 deposit class declared in
+`PICPoissonSolver`'s docstring (2e-4 of a plane's largest value, 1e-5
+norm-relative, 2e-6 in the luminosity; measured at most 4.3e-5, 1.5e-6, 2.6e-7,
+the size of CUDA's own run-to-run spread; 2026-10-18 audit F-27), which the
+suite holds outside this contract.
 
 If CUDA is unavailable, validation returns `status=:skipped`.
 """
@@ -2289,6 +2299,9 @@ function validate(contract::StrongStrongPICBackendConsistencyContract; kwargs...
                 # receipt (one route for every collide of the run; the vector of
                 # the distinct receipts, empty when none was recorded, otherwise).
                 :cuda_route => length(gpu_routes) == 1 ? only(gpu_routes) : gpu_routes,
+                # The CUDA flag the contract fixed on its solver, `nothing` where
+                # the solver kept its default (the owner's answer 10).
+                :cuda_async_fixed => _pic_contract_cuda_async(contract),
                 :max_abs_error => max_abs,
                 :max_allowed_ratio => max_ratio,
                 :global_rel_error => global_rel,
@@ -2550,16 +2563,31 @@ function _strong_strong_contract_beam(beam, ::Type{CUDABackend})
 end
 
 """
+    _pic_contract_cuda_async(contract) -> Union{Nothing,Bool}
+
+The `cuda_async` the PIC backend-consistency contract fixes on its solver, or
+`nothing` where the solver keeps its default: `false` under `interaction_grid =
+:node` with `batch_mode = :sequential`, because the one sequential CUDA route
+that reads node meshes is the one without the async path
+(`_require_cuda_pic_options`); the CPU ignores the flag. The owner's answer 10
+of 2026-12-07 accepted the fixed flag; the solver is built from this function
+and the receipt records it as `cuda_async_fixed`, beside `cuda_route`.
+"""
+_pic_contract_cuda_async(contract::StrongStrongPICBackendConsistencyContract) =
+    contract.interaction_grid === :node && contract.batch_mode === :sequential ? false : nothing
+
+"""
 The PIC solver of the contract's task, built from its fields alone (so the
 solver's own refusal of a field value is judged before anything runs).
 """
 function _strong_strong_contract_solver(contract::StrongStrongPICBackendConsistencyContract)
+    fixed = _pic_contract_cuda_async(contract)
     slicing = LongitudinalSlicing(
         method=:normal_quantile,
         nslices=contract.nslices,
         center_position=:centroid,
     )
-    return PICPoissonSolver(
+    return PICPoissonSolver(;
         slicing=slicing,
         grid=contract.grid,
         deposit_method=contract.deposit_method,
@@ -2570,12 +2598,12 @@ function _strong_strong_contract_solver(contract::StrongStrongPICBackendConsiste
         green_cache_growth=contract.green_cache_growth,
         batch_mode=contract.batch_mode,
         interaction_grid=contract.interaction_grid,
-        # The one sequential CUDA route that reads node meshes is the one
-        # without the async path (`_require_cuda_pic_options`); the CPU ignores
-        # the flag. Every other configuration keeps the solver's default.
-        cuda_async=!(contract.interaction_grid === :node && contract.batch_mode === :sequential),
         longitudinal_kick=true,
         luminosity_schedule=nothing,
+        # The one sequential CUDA route that reads node meshes is the one
+        # without the async path (`_pic_contract_cuda_async`); every other
+        # configuration keeps the solver's default.
+        (fixed === nothing ? NamedTuple() : (cuda_async=fixed,))...,
     )
 end
 

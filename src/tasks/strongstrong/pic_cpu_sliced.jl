@@ -12,17 +12,18 @@
 # At one rank every message is to oneself (the seam's self-delivery), one
 # group holds every slice with its members in home order, and the deposit,
 # the solve and the luminosity are the undivided collide's operations on the
-# same numbers in the same order: that run is the CPU collide bit for bit
-# whenever the collide's working type is the beams' own (Float64 beams, or
-# Float32 beams with the kick scales derived from them), which is the pin that
-# touches this code. Float32 beams under an EXPLICIT Float64 scale run a
-# Float64 working type (`_pic_cpu_scalar_type`): the undivided collide rounds
-# each slice back to Float32 after every pair while the migrated buffers here
-# hold it in the working type, so the two agree at the Float32 class only --
-# measured (plan step 5b; 256 + 192 particles, grid 16, 3 slices, 2 turns) at
-# most 3.1e-7 of a coordinate's largest magnitude and 1.5e-7 relative in the
-# luminosity, held at 1e-6 by the suite ("A one-rank slice-aligned task of
-# Float32 beams agrees with the CPU policy at the Float32 class").
+# same numbers, in the same order and in the same type: that run is the CPU
+# collide bit for bit, on Float64 and on Float32 beams, whatever type the
+# solver states its scales in. Both collides work in the beams' type with every
+# scale converted to it (`_collide_kick_scales`, `_collide_scale`; the owner's
+# answer 3 of 2026-12-07). Until then an EXPLICIT Float64 scale promoted the
+# undivided collide's working type to Float64 for Float32 beams; the migrated
+# buffers here held that type while the undivided collide rounded each slice
+# back to Float32 after every pair, and the two agreed only at the Float32 class
+# (at most 3.1e-7 of a coordinate's largest magnitude, plan step 5b). The suite
+# pins every scale spelling to bits ("A one-rank slice-aligned task of Float32
+# beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, and agrees
+# at the Float32 class for the spectral 6D map").
 
 """
     _PICSlicedLayout

@@ -35,14 +35,20 @@
 # the pin the launcher child holds this code to. On Float32 beams it is not:
 # the undivided collide deposits and solves in its Float64 grid workspaces
 # (`_SpectralGridWS`), where this protocol's planes and payloads are the
-# collide's working type, so the planes lose precision before the solve.
-# Measured (plan step 5b, every 6D variant of the suite pin, 256 + 192
-# particles, grid 16, 3 slices, 2 turns, the solver's scalars in Float64 and in
-# Float32): at most 2.6e-7 of a coordinate's largest magnitude and 1.2e-7
-# relative in the luminosity, the Float32 class, while the transverse map (the
-# home layout, no planes in flight) stays bit for bit. The suite holds both
-# ("A one-rank slice-aligned task of Float32 beams agrees with the CPU policy at
-# the Float32 class", tolerance 1e-6).
+# collide's working type, the beams' (`_collide_working_type`), so the planes
+# lose precision before the solve. The owner's answer 3 of 2026-12-07 kept the
+# planes in the beams' type (Float64 planes would double a Float32 run's plane
+# bytes on the wire) and made every scale enter as a value of that type, so the
+# solver's own type no longer matters (an explicit Float64 scale is the Float32
+# solver's run bit for bit). Measured on that tree (256 + 192 particles, grid
+# 16, 3 slices, 2 turns, threads 1): the 6D map at most 2.1e-7 (`:grid`) and
+# 1.5e-7 (`:grid_free`) of a coordinate's largest magnitude with the scales
+# stated, 2.6e-7 with them derived, and at most 1.2e-7 relative in the
+# luminosity -- the Float32 class -- while the transverse map (the home layout,
+# no planes in flight) stays bit for bit. The suite holds both ("A one-rank
+# slice-aligned task of Float32 beams is the CPU policy's run bit for bit for
+# PIC and Gaussian-PIC, and agrees at the Float32 class for the spectral 6D
+# map", tolerance 1e-6).
 
 const _SPECTRAL_TAG_CODES = 16
 const _SPEC_TAG_PARTIAL = 0     # 0..3 : (direction, plane) source deposits

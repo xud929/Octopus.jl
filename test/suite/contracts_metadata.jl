@@ -1550,6 +1550,9 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
             @test solver.interaction_grid === grid
             @test Octopus._require_cuda_pic_options(solver) === nothing
             @test solver.cuda_async == !(grid === :node && mode === :sequential)
+            # the fixed flag's one source, which the receipt records (the owner's answer 10)
+            @test Octopus._pic_contract_cuda_async(C(interaction_grid=grid, batch_mode=mode)) ===
+                  (grid === :node && mode === :sequential ? false : nothing)
         end
     end
     # EFFECTIVENESS, at the consumer boundary, on the device: the contract run at
@@ -1563,6 +1566,7 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
         # `cuda_route` is the CUDA collides' own `:cuda_pic_algorithm` receipt (plan step 5b's review, lead
         # R2-9), shown by the field only the receipt carries (`detailed_timing`), not the solver's request.
         @test rpair.metrics[:cuda_route] isa NamedTuple && rpair.metrics[:cuda_route].detailed_timing === false
+        @test haskey(rpair.metrics, :cuda_async_fixed) && rpair.metrics[:cuda_async_fixed] === nothing
         n = rpair.metrics[:nslices]
         @test rpair.metrics[:interaction_grid] === :slice_pair
         @test rpair.metrics[:cpu_cache_entries] == rpair.metrics[:gpu_cache_entries] == 2 * n^2
@@ -1574,6 +1578,8 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
                 @test rnode.metrics[:cuda_route].batch_mode === mode
                 @test hasproperty(rnode.metrics[:cuda_route], :detailed_timing) &&
                       rnode.metrics[:cuda_route].cuda_async == (mode === :wavefront)
+                # the fixed flag recorded beside the route that ran (the owner's answer 10)
+                @test rnode.metrics[:cuda_async_fixed] === (mode === :sequential ? false : nothing)
                 @test rnode.metrics[:cpu_cache_entries] == rnode.metrics[:gpu_cache_entries] == 2 * n * (n + 1)
                 @test rnode.metrics[:cpu_cache_history] == rnode.metrics[:gpu_cache_history]
                 @test rnode.metrics[:cpu_cache_history][1] > 0

@@ -145,7 +145,12 @@ reconstruction in `Float32` while keeping particle coordinates in `Float64`. The
 field is smooth, so `:single` keeps the kick accurate to ~1e-6 (far under the ~1%
 physics floor) and greatly speeds the FFTs on GPUs with weak `Float64` throughput;
 it is not bit-parity with the CPU path and is not intended for production. The CPU
-path always uses `Float64`.
+path always uses `Float64`. Under `:single` the 6D map's luminosity accumulators
+and its snapshot of the second beam's slice are `Float32` too: the 6D luminosity
+is declared at 6.6e-9 relative to `:double` (measured 2026-12-07, RTX 4500 Ada,
+20,000 + 20,000 particles, grid 64 x 128, 5 slices; `:single` against itself
+2.1e-9), held at 1e-7 by the suite; the transverse luminosity is computed in the
+coordinates' type and is `:double`'s bit for bit (2026-10-18 audit, F-33).
 
 For the production ~11:1 flat beams the recommended grid is `grid=(127, 383)` with
 `domain_factor=8`, which reproduces the PIC/analytic kick to ~1% (the graininess
@@ -239,7 +244,7 @@ whose route solves every pair through one workspace and always runs in collision
     # ignores it -- the CPU path is always Float64 (audit part 6, R11). The
     # same machinery PIC's cuda_* options use one file over.
     field_precision = SolverOptionMeta(Symbol, :double,
-        "CUDA field-solve precision; :double (bit-parity) or :single (faster, ~1e-7 field error)."; category=:accuracy_performance,
+        "CUDA field-solve precision; :double (bit-parity) or :single (faster, ~1e-7 field error; the 6D luminosity's accumulators Float32 too, declared at ~7e-9 relative, the transverse luminosity :double's bit for bit)."; category=:accuracy_performance,
         supported_backends=(CUDABackend,)),
     luminosity_schedule = SolverOptionMeta(Union{Nothing,AbstractSchedule}, nothing,
         "Schedule for luminosity evaluation; nothing evaluates every turn. Same convention as PICPoissonSolver: skipped turns return NaN and leave no row in the artifact's luminosity channel.";
@@ -307,6 +312,11 @@ end
 # kbb * slice_weight is applied by the caller exactly as in the Gaussian path.
 _spectral_kbb1(solver, beam1, beam2) = _strong_strong_kbb1(solver, beam1, beam2)
 _spectral_kbb2(solver, beam1, beam2) = _strong_strong_kbb2(solver, beam1, beam2)
+# The grid solvers' one precision rule (`_collide_kick_scales`, slicing.jl; the
+# owner's answer 3): every spectral collide, CPU and CUDA, takes its scales
+# through it, so an explicit Float64 scale on Float32 beams kicks in Float32.
+_collide_raw_kick_scales(solver::SpectralPoissonSolver, beam1, beam2) =
+    (_spectral_kbb1(solver, beam1, beam2), _spectral_kbb2(solver, beam1, beam2))
 
 # Density-overlap luminosity scale, the PIC form: divides by both
 # macroparticle counts (a grid overlap of the two deposited slices carries both
@@ -1752,13 +1762,13 @@ end
 function _spectral_collide_transverse!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ctx=nothing)
     slices1 = longitudinal_slices(beam1.rep, solver.slicing1)
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
-    kbb1 = _spectral_kbb1(solver, beam1, beam2)
-    kbb2 = _spectral_kbb2(solver, beam1, beam2)
+    # In the beams' type (`_collide_kick_scales`, the owner's answer 3).
+    kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
     # Density-overlap luminosity uses the PIC form npart1*npart2/(nlive1*nlive2)
     # over the beams' LIVE counts (the Gaussian's klum divides by only one count
     # because its per-particle kick sum supplies the other factor; a grid
     # overlap needs both).
-    klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
+    klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
     divided = _mp_nranks() > 1
     # Divided (step 4g): rank 0's verdict on every rank, because a
     # `PredicateSchedule` is user code and its answer gates collectives.
@@ -1886,9 +1896,9 @@ function _spectral_collide_longitudinal!(solver::SpectralPoissonSolver, beam1::B
                                         sliced_migration_ref::Base.RefValue{Any}=Ref{Any}(nothing))
     slices1 = longitudinal_slices(beam1.rep, solver.slicing1)
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
-    kbb1 = _spectral_kbb1(solver, beam1, beam2)
-    kbb2 = _spectral_kbb2(solver, beam1, beam2)
-    klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
+    # In the beams' type (`_collide_kick_scales`, the owner's answer 3).
+    kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+    klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
     divided = _mp_nranks() > 1
     # Divided (step 4g): rank 0's verdict on every rank, because a
     # `PredicateSchedule` is user code and its answer gates the luminosity

@@ -186,9 +186,9 @@ if _HAS_CUDA
             slices1 = _cuda_longitudinal_slices(beam1.rep, solver.slicing1)
             slices2 = _cuda_longitudinal_slices(beam2.rep, solver.slicing2)
             _cuda_pic_add_time!(timing, :slicing, t0)
-            kbb1 = _pic_kbb1(solver, beam1, beam2)
-            kbb2 = _pic_kbb2(solver, beam1, beam2)
-            klum = _pic_luminosity_scale(solver, beam1, beam2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64
@@ -345,9 +345,9 @@ if _HAS_CUDA
             slices2 = _cuda_longitudinal_slices(beam2.rep, solver.slicing2)
             batches = collision_pair_batches(slices1, slices2)
             _cuda_pic_add_time!(timing, :slicing, t0)
-            kbb1 = _pic_kbb1(solver, beam1, beam2)
-            kbb2 = _pic_kbb2(solver, beam1, beam2)
-            klum = _pic_luminosity_scale(solver, beam1, beam2)
+            # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
+            kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
+            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64
@@ -2171,8 +2171,10 @@ if _HAS_CUDA
         to device rounding (the device box reductions may contract `x + px * d`
         into an FMA), so the counts agree away from the rule's edges (the suite's
         CPU/CUDA parity testset pins them on Float64 beams); on Float32 beams
-        with an explicit Float64 `kbb` the CPU sizes and decides in Float64 and
-        CUDA in Float32 (plan step 5's review, lead R2-2).
+        both size and decide in Float32, whatever type the scales are stated in
+        (`_collide_kick_scales`, the owner's answer 3 of 2026-12-07; until then
+        an explicit Float64 `kbb` made the CPU decide in Float64, plan step 5's
+        review, lead R2-2).
         """
         _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
                              source_grid, field_grid, source_bounds, field_bounds) where {T} =
@@ -5432,12 +5434,19 @@ if _HAS_CUDA
                     solver.virtual_drift, Val(LONGITUDINAL),
                     sample_beam1, 0, one(MT),
                 )
+                # Each pair's term in MT, the accumulator's type, as the CPU
+                # twin stores each pair's term in its MT `lum_parts`: the
+                # Float64 `TWOPI` promoted this sum to Float64 under a Float32
+                # solver on Float32 beams, where the wavefront route and the
+                # CPU return Float32 (2026-10-18 audit, F-30; the solver's
+                # docstring states the luminosity's type, the promote of the
+                # beams' type with the solver's).
                 if sample_beam1
-                    luminosity += sum(@view lum[1:length(slices2.indices[j])]) /
-                                  TWOPI * slices1.weight[i] * klum2
+                    luminosity += MT(sum(@view lum[1:length(slices2.indices[j])]) /
+                                     TWOPI * slices1.weight[i] * klum2)
                 else
-                    luminosity += sum(@view lum[1:length(slices1.indices[i])]) /
-                                  TWOPI * slices2.weight[j] * klum1
+                    luminosity += MT(sum(@view lum[1:length(slices1.indices[i])]) /
+                                     TWOPI * slices2.weight[j] * klum1)
                 end
             end
             return luminosity
@@ -5481,7 +5490,17 @@ if _HAS_CUDA
                 live = flags === nothing || @inbounds flags[i]
                 if live
                     @inbounds zi = z[i]
-                    acc += POW == 2 ? (zi - μ) * (zi - μ) : zi
+                    # `fma`, spelled, as the host fold `_lane_z_moment` spells
+                    # it: one rounding on both backends by construction. The
+                    # kernel wrote `acc += (zi - μ) * (zi - μ)` and matched the
+                    # host only because NVPTX contracted it (2026-10-18 audit,
+                    # U37-7; docs/history/cuda_lastbit_fma_2026_09_07.md).
+                    if POW == 2
+                        d = zi - μ
+                        acc = fma(d, d, acc)
+                    else
+                        acc += zi
+                    end
                 end
                 i += L
             end
@@ -5587,7 +5606,14 @@ if _HAS_CUDA
             zmin = stats.zmin
             zmax = stats.zmax
             boundaries = collect(range(zmin, zmax; length=ns + 1))
-            return _cuda_slices_from_boundaries(rep, slicing, boundaries, flags)
+            zmin == zmax && return _cuda_slices_from_boundaries(rep, slicing, boundaries, flags)
+            # Membership by the CPU's formula, `_slice_bin` on the same
+            # `width`, not by comparing z against the `range` boundaries, which
+            # round differently: 5 of 6 Float32 particles sitting on a boundary
+            # landed one slice apart from the CPU's (2026-10-18 audit, F-28).
+            width = (zmax - zmin) / ns
+            bins = _slice_bin.(z, zmin, width, ns)
+            return _cuda_slices_from_boundaries(rep, slicing, boundaries, flags; bins=bins)
         end
 
         # Single-pass histogram for :equal_area. One thread per particle,
@@ -5609,14 +5635,11 @@ if _HAS_CUDA
                 @inbounds flags[i] || return nothing
             end
             @inbounds zi = z[i]
-            # `_slice_bin`, inlined for the kernel: the non-finite guard is
-            # the same both-comparisons-fail-for-NaN trick, and its
-            # `floor(Int, d)` becomes `unsafe_trunc(Int, floor(d))` -- exact
-            # here because d is confined to [0, bins] (zi lies inside the
-            # live extrema that defined zmin and width).
-            d = (zi - zmin) / width
-            (d > -Inf && d < Inf) || return nothing
-            b = clamp(unsafe_trunc(Int, floor(d)) + 1, 1, Int(bins))
+            # The CPU's own `_slice_bin` (slicing.jl), the one membership
+            # formula of both backends (F-28); device-safe, `0` for a
+            # non-finite coordinate.
+            b = _slice_bin(zi, zmin, width, Int(bins))
+            b == 0 && return nothing
             CUDA.@atomic counts[b] += Int32(1)
             return nothing
         end
@@ -5816,7 +5839,7 @@ if _HAS_CUDA
         end
 
         function _cuda_slices_from_boundaries(rep::Phase6DRep, slicing::LongitudinalSlicing,
-                                              boundaries, flags=nothing)
+                                              boundaries, flags=nothing; bins=nothing)
             # Earliest non-finite chokepoint (N1, docs/history/todo_ledger_archive.md): a NaN/Inf z lands
             # in the boundary extrema/quantiles of every slicing method.
             #
@@ -5852,7 +5875,12 @@ if _HAS_CUDA
                 lb = boundaries[s]
                 rb = boundaries[s + 1]
                 include_hi = s == ns
-                mask = include_hi ? ((z .>= lb) .& (z .<= rb)) : ((z .>= lb) .& (z .< rb))
+                # `bins` (equal-width): each particle's slice by `_slice_bin`,
+                # the CPU's formula (F-28); otherwise the boundary comparison,
+                # the CPU's `searchsortedlast` rule on boundaries that hold the
+                # live extrema.
+                mask = bins !== nothing ? (bins .== s) :
+                       include_hi ? ((z .>= lb) .& (z .<= rb)) : ((z .>= lb) .& (z .< rb))
                 flags === nothing || (mask = mask .& flags)
                 idx = _cuda_indices_from_mask(mask)
                 count = length(idx)

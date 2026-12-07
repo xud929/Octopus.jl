@@ -784,6 +784,62 @@ end
         end
     end
 end
+@testset "Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28)" begin
+    # 2026-10-18 audit F-28 (U3-2): the CPU's `:equal_width` slicing bins by division (`_slice_bin`), the CUDA
+    # twin compared z against `collect(range(zmin, zmax; length = ns + 1))`, which rounds differently: 5 of 6
+    # Float32 particles placed exactly on a boundary landed one slice apart (0 of 6 in Float64), while the suite's
+    # parity pin on random beams said bit-identical. `_slice_bin` is now device-safe and both backends' equal-width
+    # slicing (and the equal-area histogram) call it. (1) Through the parser: the CUDA equal-width slicing and the
+    # equal-area histogram kernel call `_slice_bin`, and no CUDA kernel spells its own `floor(d)` bin. (2) The
+    # function keeps the CPU's decisions: `clamp(floor(Int, d) + 1, 1, bins)` for every representable quotient.
+    # (3) On the GPU: boundary-sitting particles, every method, both precisions, the same members per slice.
+    O = Octopus
+    cuda_file = joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "pic_cuda.jl")
+    calls = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) === :_slice_bin, [cuda_file])
+    broadcasts = _src_expr_sites(ex -> ex.head === :. && ex.args[1] === :_slice_bin, [cuda_file])
+    @test Set(x.func for x in vcat(calls, broadcasts)) ==
+          Set([:_cuda_equal_area_histogram_kernel!, :_cuda_equal_width_slices])
+    floors = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) === :unsafe_trunc &&
+                                   any(a -> a isa Expr && a.head === :call && _callee_name(a.args[1]) === :floor,
+                                       ex.args), [cuda_file])
+    @testset let own_bin_formulas = ["$(x.file):$(x.line) $(x.func)" for x in floors]
+        @test isempty(floors)
+    end
+    for d in (-1.0e30, -2.5, -0.0, 0.0, 0.3, 0.9999999, 1.0, 2.0f0, 6.9999995f0, 7.0, 7.2, 1.0e30), bins in (1, 7)
+        d > -1.0e18 && d < 1.0e18 && @test O._slice_bin(d, zero(d), one(d), bins) == clamp(floor(Int, d) + 1, 1, bins)
+    end
+    @test O._slice_bin(1.0e30, 0.0, 1.0, 7) == 7 && O._slice_bin(-1.0e30, 0.0, 1.0, 7) == 1
+    @test O._slice_bin(NaN, 0.0, 1.0, 7) == 0 && O._slice_bin(Inf32, 0.0f0, 1.0f0, 7) == 0
+    if CUDA_TESTS_ACTIVE
+        CuA = O.CUDA.CuArray
+        for T in (Float32, Float64)
+            zmin, zmax, ns = T(-3.1), T(2.7), 7
+            boundary = collect(range(zmin, zmax; length=ns + 1))
+            interior = T[zmin + (zmax - zmin) * T((k - 0.5) / 40) for k in 1:40]
+            z = vcat(boundary, interior, boundary[2:end-1] .+ eps.(boundary[2:end-1]),
+                     boundary[2:end-1] .- eps.(boundary[2:end-1]))
+            n = length(z)
+            o = zeros(T, n)
+            rep = O.Phase6DRep(copy(o), copy(o), copy(o), copy(o), z, copy(o))
+            drep = O.Phase6DRep(CuA(o), CuA(o), CuA(o), CuA(o), CuA(z), CuA(o))
+            for method in (:equal_width, :equal_area, :equal_count, :normal_quantile, :specified)
+                sl = method === :specified ?
+                    LongitudinalSlicing(nslices=4, method=method, positions=[boundary[3], boundary[4], boundary[6]]) :
+                    LongitudinalSlicing(nslices=ns, method=method)
+                c = O.longitudinal_slices(rep, sl)
+                g = O._cuda_longitudinal_slices(drep, sl)
+                apart = [(s, setdiff(c.indices[s], Array(g.indices[s]))) for s in eachindex(c.indices)
+                         if sort(c.indices[s]) != sort(Array(g.indices[s]))]
+                @testset let T = T, method = method, slices_apart = apart
+                    @test isempty(apart)
+                    @test c.boundary == g.boundary && c.weight == g.weight
+                end
+            end
+        end
+    else
+        @test_skip "CUDA device not available"
+    end
+end
 @testset "CUDA equal_area histogram matches the CPU membership rule" begin
     # R8 (part 6): the histogram is now one atomic kernel pass instead of a
     # device broadcast + reduction PER BIN (57.8 ms -> 3.2 ms at n=1e6,
@@ -1902,7 +1958,8 @@ end
     execute!(StrongStrongTask((ip,), (ip,); policy=CPUThreadsExecutionPolicy(threads=1)), b1, b2; turns=1)
     @test all(isfinite, b1.rep.x) && all(isfinite, b1.rep.px)
     # The boundary is the table's own: what was built before is still built (the
-    # measured range ends at rho = 25, the capped box serves beyond it), and the
+    # measured range ends at aspect 25, the capped box serves beyond it with a
+    # warning, the owner's answer 4), and the
     # inputs the old `isfinite(rho) && rho > 0` refused are still refused.
     @test all(Octopus._pic_lattice_rho_supported, (1.0, 11.0, 25.0, 1.0e3, 1.0e17, 1.0e-17))
     @test !any(Octopus._pic_lattice_rho_supported, (1.0e19, 1.0e-19, 1.5e25, Inf, NaN, 0.0, -1.0))
@@ -1911,6 +1968,60 @@ end
         @test all(isfinite, Octopus._pic_lattice_green_table(nx, ny, Octopus._pic_lattice_rho_of_key(
             Octopus._pic_lattice_rho_key(rho))))
     end
+end
+@testset "A :lattice table beyond the measured cell aspect ratio warns by name once, is silent at 25, and the construction bound still refuses (the owner's answer 4)" begin
+    # The owner's answer 4 of 2026-12-07 (plan step 5b's question 4): the `:lattice` kernel is measured through a
+    # cell aspect ratio of 25 and refused only where its periodic box can no longer be sized (about 1.15e18).
+    # Kept, and a table built beyond 25 now warns by name, once per process (`_pic_lattice_warn_aspect`, called
+    # where every route, CPU and CUDA, fetches its table; one aspect function `_pic_lattice_aspect` for the bound,
+    # the warning and the refusal's message). Counted through the test logger, which honours `maxlog`.
+    O = Octopus
+    id = :octopus_pic_lattice_aspect_beyond_measured
+    warned(f) = count(r -> r.id === id, first(Test.collect_test_logs(f; min_level=Logging.Warn)))
+    record(f) = only([r for r in first(Test.collect_test_logs(f; min_level=Logging.Warn)) if r.id === id])
+    # At the consumer boundary: a collide whose mesh cells are about 30:1 (a beam 30 times wider than tall on a
+    # 16 x 16 grid) warns once over two turns; about 10:1 is silent; and both remedies as written are silent.
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    function collide_logs(ratio; kw...)
+        set_global_rng!(seed=7, method=:philox)
+        b1 = Beam(256, CPUThreadsBackend, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
+                  emit=(1.0e-9 * ratio^2, 1.0e-9, 1.0e-6), npart=1.0e11)
+        b2 = Beam(192, CPUThreadsBackend, Float64; rng_id=2, beta=(1.0, 1.0, 1.0),
+                  emit=(1.0e-9 * ratio^2, 1.0e-9, 1.0e-6), npart=1.0e11)
+        solver = PICPoissonSolver(; kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
+                                  green_type=:lattice, green_cache=false, slicing=slc, kw...)
+        ip = StrongStrongCollision(:ip; poisson_solver=solver)
+        n = warned(() -> execute!(StrongStrongTask((ip,), (ip,); policy=CPUThreadsExecutionPolicy(threads=1)),
+                                  b1, b2; turns=2))
+        (n, all(isfinite, b1.rep.px) && all(isfinite, b2.rep.px))
+    end
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        @test collide_logs(30.0) == (1, true)
+        @test collide_logs(10.0) == (0, true)
+        @test collide_logs(30.0; green_type=:integrated) == (0, true)
+        @test collide_logs(30.0; grid=(64, 16)) == (0, true)
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+    # The mechanism at its edges.
+    @test O._PIC_LATTICE_MEASURED_ASPECT == 25
+    @test O._pic_lattice_aspect(4.0) == O._pic_lattice_aspect(0.25) == 4.0
+    # the mechanism at its edge: silent at 25 either way, once at 26 however often it is asked
+    @test warned(() -> (O._pic_lattice_warn_aspect(25.0); O._pic_lattice_warn_aspect(1 / 25))) == 0
+    @test warned(() -> (O._pic_lattice_warn_aspect(26.0); O._pic_lattice_warn_aspect(26.0);
+                        O._pic_lattice_warn_aspect(1 / 30))) == 1
+    r = record(() -> O._pic_lattice_warn_aspect(26.0))
+    msg = string(r.message)
+    @test r.level == Logging.Warn && r.kwargs[:aspect] == 26.0 && r.kwargs[:measured_aspect] == 25
+    @test occursin("green_type = :lattice", msg) && occursin("= 26.0", msg) && occursin("aspect 25", msg) &&
+          occursin("pic_free_space_kernels.md Section 3.4", msg) && occursin("green_type = :integrated", msg) &&
+          occursin("grid = (nx, ny)", msg)
+    # the table fetch, the one place every route builds from, warns; the build helper itself is not a route
+    @test warned(() -> O._pic_lattice_green_cached(16, 16, 26.0)) == 1
+    @test warned(() -> O._pic_lattice_green_cached(16, 16, 25.0)) == 0
+    # the construction bound as before: built (with the warning) below it, refused by name beyond it
+    @test O._pic_lattice_rho_supported(1.0e17) && !O._pic_lattice_rho_supported(1.0e19)
 end
 @testset "Gaussian-PIC profile buffers fit every legal grid" begin
     # 2026-10-18 audit F-41 (U9-1): `_gpic_profile_buffers` carved its three
@@ -3122,16 +3233,22 @@ end
     b64a, b64b = mkbeam(Float64), mkbeam(Float64)
     lum64 = collide!(mkgpic(), b64a, b64b, CPUThreadsBackend)
     @test isfinite(lum32)
-    # rtol tied to what the hybrid actually delivers, not to Float32's eps.
-    # `rtol=1.0e-5` was 1656x looser than the measured agreement (6.0e-9) and
-    # ~80x looser than eps(Float32) = 1.19e-7, so a regression that carried the
-    # luminosity accumulation in Float32 would land near 1e-7 and still pass --
-    # i.e. the check could only ever catch a MethodError, which the lines around
-    # it already pin. The measured 6.0e-9 is BELOW eps(Float32), which is itself
-    # the evidence that the accumulation is promoted to Float64 internally, and
-    # that is the property worth pinning (2026-08-05_b audit, U19-10).
-    @test isapprox(lum32, lum64; rtol=1.0e-7)
-    @test abs(lum32 - lum64) / abs(lum64) < eps(Float32)   # promotion, not luck
+    # Until the owner's answer 3 (2026-12-07) the solver's explicit Float64 kbb
+    # promoted these Float32 beams to a Float64 working type, and this pinned
+    # that promotion: the Float32 run's luminosity 6.0e-9 from the Float64 run,
+    # below eps(Float32) (2026-08-05_b audit, U19-10). The collide now works in
+    # the beams' type with the scales converted (`_collide_kick_scales`), so
+    # the property is the rule's: the Float32 beams under this Float64 solver
+    # are the Float32 solver's run bit for bit, and the Float64 beams' answer
+    # is reached at the Float32 class -- measured 2.7e-6 relative on this
+    # fixture (64 particles of a sine pattern, kbb 1e-4, grid 16), held at 1e-5.
+    mkgpic32() = GaussianPICPoissonSolver{Float32}(kbb1=1.0f-4, kbb2=1.0f-4,
+        luminosity_scale=1.0f0, grid=(16, 16), green_cache=false, slicing=sl)
+    c32a, c32b = mkbeam(Float32), mkbeam(Float32)
+    @test collide!(mkgpic32(), c32a, c32b, CPUThreadsBackend) == lum32
+    @test all(coordinate_arrays(c32a.rep) .== coordinate_arrays(b32a.rep)) &&
+          all(coordinate_arrays(c32b.rep) .== coordinate_arrays(b32b.rep))
+    @test isapprox(lum32, lum64; rtol=1.0e-5)
     @test all(all(isfinite, a) for a in coordinate_arrays(b32a.rep))
     @test all(all(isfinite, a) for a in coordinate_arrays(b32b.rep))
 end
@@ -5558,8 +5675,9 @@ end
     # Float64 and its Green cache `_PICGreenCache{Float64}`, while the `:slice_pair`/`:source_slice` direction
     # kicked by the raw derived scale sized its mesh in Float32. Before plan step 5b that direction ran uncached
     # without a word; after item (t) the collide threw the cache's internal error (red on 2b096fd:
-    # "internal error: the PIC Green cache handed to a Float32 mesh ..."). Now both scales are converted to the
-    # working type at the collide (`_pic_cpu_kick_scales`), so both directions mesh in it and are cached.
+    # "internal error: the PIC Green cache handed to a Float32 mesh ..."). Both scales were then converted to the
+    # working type at the collide, so both directions meshed in it and were cached. Since the owner's answer 3 of
+    # 2026-12-07 the working type is the beams' (`_collide_working_type`), so the one cache is Float32 here.
     O = Octopus
     slc = LongitudinalSlicing(nslices=3, method=:equal_area)
     L6(dmu) = Linear6DSpec{Float32}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
@@ -5601,9 +5719,10 @@ end
             @testset let solver = name
                 @test k1 isa Float32 && k2 isa Float32
                 @test mixed.err === nothing
-                # Both directions cached: entries of both directions in the one Float64 cache (whether turn 2
-                # hits depends on how far this strong fixture moves the beams, so it is not asserted).
-                @test cache_of(mixed.task) isa O._PICGreenCache{Float64}
+                # Both directions cached: entries of both directions in the one cache, in the beams' type
+                # (whether turn 2 hits depends on how far this strong fixture moves the beams, so it is not
+                # asserted).
+                @test cache_of(mixed.task) isa O._PICGreenCache{Float32}
                 @test Set(last(k) for k in keys(cache_of(mixed.task).entries)) == Set((1, 2))
                 # The same configuration written with both scales explicit at the same values runs the same
                 # working type, the same converted scales and the same cache: bit for bit.
@@ -5624,6 +5743,145 @@ end
         end
     finally
         set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+@testset "Every grid solver's collide takes its scales in the beams' type: scales stated in Float64 are the Float32 solver's run bit for bit (the owner's answer 3)" begin
+    # The owner's answer 3 of 2026-12-07 (plan step 5b's question 3): the CPU collides converted no scale. An
+    # explicit Float64 `kbb` (the default solver's type) promoted Float32 beams to a Float64 working type in the
+    # PIC and Gaussian-PIC collides and to a Float64 kick in the spectral 6D map, and an explicit Float64
+    # `luminosity_scale` a Float64 overlap, where every CUDA kernel converted them to the beams' type. Measured
+    # on f726c0c with this fixture: 2364 (PIC), 2253 (Gaussian-PIC), 511 (spectral) of 2688 coordinates differ
+    # between the two spellings of the same scales. Now every grid solver's collide works in the beams' type and
+    # takes every scale through `_collide_kick_scales`/`_collide_scale`, so the spellings are one run: at the
+    # consumer boundary (the task's coordinates and recorded luminosity, and the Green cache's type), on every
+    # interaction grid, for Float32 beams, and for Float64 beams (a Float32 scale widens exactly, as before).
+    O = Octopus
+    slc = LongitudinalSlicing(nslices=3, method=:equal_area)
+    line(solver, B) = (Linear6DSpec{B}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02)),
+                       StrongStrongCollision(:ip; poisson_solver=solver),
+                       Linear6DSpec{B}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.11, 0.07, 0.01)))
+    function run(solver, B)
+        set_global_rng!(seed=4242, method=:philox)
+        policy = CPUThreadsExecutionPolicy(threads=1)
+        b1 = Beam(256, policy, B; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+        b2 = Beam(192, policy, B; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+        path = tempname() * ".h5"
+        task = StrongStrongTask(line(solver, B), line(solver, B); policy=policy, artifact=path)
+        execute!(task, b1, b2; turns=2)
+        lum = collect(read(TaskOutput(path), :luminosity; name="ip").value)
+        rm(path; force=true)
+        caches = [v for v in values(task.runtime_cache) if v isa O._PICGreenCache]
+        return (coords=(map(copy, coordinate_arrays(b1.rep))..., map(copy, coordinate_arrays(b2.rep))...),
+                lum=lum, caches=caches, b1=b1, b2=b2)
+    end
+    families = (
+        (:pic_slice_pair, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
+        (:pic_source_slice, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                                                            interaction_grid=:source_slice)),
+        (:pic_node, (T, s) -> PICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc, interaction_grid=:node)),
+        (:gaussian_pic, (T, s) -> GaussianPICPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
+        (:spectral_grid, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc)),
+        (:spectral_grid_free, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                                                                   method=:grid_free)),
+        (:spectral_transverse, (T, s) -> SpectralPoissonSolver{T}(; s..., grid=(16, 16), slicing=slc,
+                                                                    longitudinal_kick=false)))
+    s32 = (kbb1=1.0f-6, kbb2=1.0f-6, luminosity_scale=1.0f0)
+    s64 = map(Float64, s32)                       # the same values, stated in Float64
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        for (family, mk) in families, B in (Float32, Float64)
+            stated64 = run(mk(Float64, s64), B)
+            stated32 = run(mk(Float32, s32), B)
+            @testset let family = family, beams = B
+                @test eltype(first(stated64.coords)) === B && length(stated64.lum) == 2 && all(stated64.lum .> 0)
+                @test all(a == b for (a, b) in zip(stated64.coords, stated32.coords))
+                @test stated64.lum == stated32.lum
+                # the kick scales the collide hands its directions, and the PIC Green cache, in the beams' type
+                @test all(k -> k isa B, O._collide_kick_scales(mk(Float64, s64), stated64.b1, stated64.b2))
+                @test all(c -> c isa O._PICGreenCache{B}, stated64.caches)
+                family in (:pic_slice_pair, :pic_source_slice, :pic_node, :gaussian_pic) &&
+                    @test length(stated64.caches) == 1
+            end
+        end
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+@testset "The grid solvers' collides read their scales only through the one precision rule, and every solver family is under it or named with its own (the owner's answer 3)" begin
+    # `_collide_kick_scales`/`_collide_scale` (slicing.jl) are the rule; each grid solver family names its raw
+    # scales in a method of `_collide_raw_kick_scales`. Two derived checks, each shown failing on a synthetic
+    # omission: (1) over the solver registry (`_concrete_octopus_subtypes`), every concrete solver has a raw-scale
+    # method or is named in `_COLLIDE_KICK_SCALE_OTHER_RULE` (the soft-Gaussian, whose U3-4 rule both backends
+    # follow), and none is both; (2) through the parser over src/, a raw grid scale (`_pic_kbb1`, `_pic_kbb2`,
+    # `_spectral_kbb1`, `_spectral_kbb2`) is read only inside a `_collide_raw_kick_scales` method, a raw luminosity
+    # scale (`_pic_luminosity_scale`, `_spectral_luminosity_scale`) only as the argument of `_collide_scale`, and
+    # the derivation `_strong_strong_kbb1/2` only by the raw-scale functions, the soft-Gaussian family's
+    # collides, the task's preflight and receipt, and the weak-strong-limit contract's Gaussian reference.
+    O = Octopus
+    other = Dict(O._COLLIDE_KICK_SCALE_OTHER_RULE...)
+    has_raw(S) = hasmethod(O._collide_raw_kick_scales, Tuple{S,Beam,Beam})
+    coverage(solvers, other; has=has_raw) =
+        (uncovered=[S for S in solvers if !haskey(other, S) && !has(S)],
+         both=[S for S in solvers if haskey(other, S) && has(S)])
+    solvers = O._concrete_octopus_subtypes(O.AbstractPoissonSolver)
+    @test PICPoissonSolver in solvers && SpectralPoissonSolver in solvers && GaussianPoissonSolver in solvers
+    found = coverage(solvers, other)
+    @testset let uncovered = found.uncovered, under_two_rules = found.both
+        @test isempty(found.uncovered) && isempty(found.both)
+    end
+    @test all(S -> S in solvers, keys(other))
+    # the synthetic omissions: a family whose method is missing, a family named nowhere, a family under both
+    @test coverage(solvers, other; has=S -> S !== SpectralPoissonSolver && has_raw(S)).uncovered ==
+          [SpectralPoissonSolver]
+    @test coverage(solvers, Dict{Any,String}()).uncovered == [GaussianPoissonSolver]
+    @test coverage(solvers, Dict{Any,String}(PICPoissonSolver => "x", GaussianPoissonSolver => "y")).both ==
+          [PICPoissonSolver]
+
+    raw_kick = (:_pic_kbb1, :_pic_kbb2, :_spectral_kbb1, :_spectral_kbb2)
+    raw_lum = (:_pic_luminosity_scale, :_spectral_luminosity_scale)
+    derivation = (:_strong_strong_kbb1, :_strong_strong_kbb2)
+    derivation_readers = Set([:_pic_kbb1, :_pic_kbb2, :_spectral_kbb1, :_spectral_kbb2,
+                              :_cpu_gaussian_collide!, :_cuda_gaussian_collide_wavefront!,
+                              :_cuda_gaussian_collide_sequential!, :_preflight_solver_kbb, :_solver_kick_scales,
+                              :_wsl_weakstrong_reference!])
+    sweep(files) = begin
+        names = (raw_kick..., raw_lum..., derivation..., :_collide_scale)
+        callee(x) = _callee_name(x.expr.args[1])
+        # a definition's own signature parses as a call of its name: not a read
+        sites = filter(x -> callee(x) !== x.func,
+                       _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) in names, files))
+        wrapped = Set{UInt}(objectid(a) for x in sites if callee(x) === :_collide_scale
+                            for a in x.expr.args[2:end] if a isa Expr)
+        (kick=["$(x.file):$(x.line) $(x.func)" for x in sites
+               if callee(x) in raw_kick && x.func !== :_collide_raw_kick_scales],
+         lum=["$(x.file):$(x.line) $(x.func)" for x in sites
+              if callee(x) in raw_lum && !(objectid(x.expr) in wrapped)],
+         derivation=["$(x.file):$(x.line) $(x.func)" for x in sites
+                     if callee(x) in derivation && !(x.func in derivation_readers)],
+         readers=Set(x.func for x in sites if callee(x) in derivation),
+         rule_sites=count(x -> callee(x) === :_collide_scale, sites))
+    end
+    src = sweep(_src_jl_files())
+    @testset let raw_kick_reads = src.kick, unwrapped_luminosity_scales = src.lum, derivation_reads = src.derivation
+        @test isempty(src.kick) && isempty(src.lum) && isempty(src.derivation)
+    end
+    @test src.readers == derivation_readers          # no stale entry in the allowed list
+    @test src.rule_sites >= 11                       # the scan sees every collide's luminosity scale, CUDA's too
+    # the synthetic omission: a collide that reads a raw scale, an unwrapped luminosity scale, a derivation
+    mktempdir() do dir
+        file = joinpath(dir, "omission.jl")
+        write(file, """
+        function _fake_collide!(solver, beam1, beam2)
+            kbb1 = _pic_kbb1(solver, beam1, beam2)
+            klum = _pic_luminosity_scale(solver, beam1, beam2)
+            k2 = _strong_strong_kbb2(solver, beam1, beam2)
+            ok = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, s1, s2))
+        end
+        """)
+        fake = sweep([file])
+        @test length(fake.kick) == 1 && occursin("_fake_collide!", only(fake.kick))
+        @test length(fake.lum) == 1 && occursin(":3 ", only(fake.lum))
+        @test length(fake.derivation) == 1 && occursin("_fake_collide!", only(fake.derivation))
     end
 end
 @testset "The PIC pair-schedule receipt has one shape on every route and backend" begin
@@ -6322,14 +6580,20 @@ if Octopus._HAS_CUDA && Octopus.CUDA.functional()
                                        domain_factor=16.0, longitudinal_kick=true,
                                        field_precision=:single)
         ecpu, pcpu = flat_pair(); egpu, pgpu = to_gpu(ecpu), to_gpu(pcpu)
-        collide!(single, ecpu, pcpu, CPUThreadsBackend)
-        collide!(single, egpu, pgpu, Octopus.CUDABackend); Octopus.CUDA.synchronize()
+        lum_single_cpu = collide!(single, ecpu, pcpu, CPUThreadsBackend)
+        lum_single_gpu = collide!(single, egpu, pgpu, Octopus.CUDABackend); Octopus.CUDA.synchronize()
         for (cpu_beam, gpu_beam) in ((ecpu, egpu), (pcpu, pgpu))
             for (expected, actual) in zip(coordinate_arrays(cpu_beam),
                                           coordinate_arrays(gpu_beam))
                 @test Array(actual) ≈ expected rtol=1.0e-5 atol=1.0e-16
             end
         end
+        # The 6D luminosity under `:single` is declared, not bit-parity (2026-10-18 audit F-33): its accumulators
+        # (`qlum1/2`) and the snapshot of the second beam's slice are the Float32 workspace's. Measured on the plan
+        # step 6 tree (RTX 4500 Ada, 20,000 + 20,000 particles, grid 64 x 128, 5 slices): 6.6e-9 relative to the
+        # `:double` and CPU luminosity, `:single` against itself 2.1e-9; the transverse luminosity is computed in
+        # the coordinates' type and is `:double`'s bit for bit. Held at 1e-7 (fifteen times the reading).
+        @test lum_single_gpu isa Float64 && abs(lum_single_gpu - lum_single_cpu) <= 1.0e-7 * abs(lum_single_cpu)
         # grid-free is CPU-only on CUDA
         gf = SpectralPoissonSolver(slicing=sl, method=:grid_free, grid=(48, 48),
                                    longitudinal_kick=false)
@@ -8048,8 +8312,35 @@ end
             g1, g2 = mkpair()
             @test collide!(s, g1, g2, Octopus.CUDABackend) isa Float64
         end
+        # 2026-10-18 audit F-30: under `GaussianPoissonSolver{Float32}` on Float32 beams the luminosity's type is
+        # the solver's working type, Float32 (the docstring's rule, the CPU's answer and the wavefront route's),
+        # where the sequential route's Float64 `TWOPI` promoted its sum to Float64 (red on f726c0c).
+        for mode in (:sequential, :wavefront)
+            s = GaussianPoissonSolver{Float32}(; slicing=LongitudinalSlicing(
+                nslices=3, method=:normal_quantile), batch_mode=mode)
+            g1, g2 = mkpair()
+            @testset let batch_mode = mode
+                @test collide!(s, g1, g2, Octopus.CUDABackend) isa Float32
+            end
+        end
     else
         @test_skip "CUDA device not available"
+    end
+    # The CPU twin of F-30's rule, on every lane: the promote of the beams' type with the solver's, on both
+    # batch modes.
+    for S in (Float32, Float64), B in (Float32, Float64), mode in (:sequential, :wavefront)
+        set_global_rng!(seed=4242, method=:philox)
+        b1 = Beam(2000, Octopus.CPUThreadsBackend, B; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                  emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                  rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        b2 = Beam(2000, Octopus.CPUThreadsBackend, B; beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0),
+                  emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.9), cutoff=5.0,
+                  rng_id=2, charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=0.7e11)
+        s = GaussianPoissonSolver{S}(; slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile),
+                                     batch_mode=mode)
+        @testset let solver = S, beams = B, batch_mode = mode
+            @test collide!(s, b1, b2, Octopus.CPUThreadsBackend) isa promote_type(S, B)
+        end
     end
 end
 @testset "The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29)" begin
@@ -8120,9 +8411,10 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
     # collide! returns a Float64 luminosity estimate everywhere, which is
     # what the task layer writes into the artifact's luminosity channel
     # (originally its .lum files). The per-pair
-    # computation stays at the pipeline's own precision; the CPU-Float64 vs
-    # CUDA-Float32 pipeline asymmetry for Float32 beams remains a recorded
-    # ledger row, and the measured Float32 cross-backend envelope
+    # computation stays at the pipeline's own precision -- the beams' type on
+    # both backends since the owner's answer 3 (2026-12-07), which retired the
+    # CPU-Float64 vs CUDA-Float32 pipeline asymmetry for Float32 beams under
+    # explicit Float64 scales -- and the measured Float32 cross-backend envelope
     # (kick 1.55e-6, luminosity ~1e-7 relative) is pinned here so a
     # regression to garbage cannot hide behind "Float32 is imprecise".
     mkbn(::Type{T}) where {T} = begin
@@ -8182,6 +8474,55 @@ if _lane_gate("PIC-family luminosity returns Float64 on every backend and precis
     end
 end
 end # _lane_gate("PIC-family luminosity returns Float64 on every backend and precision")
+@testset "Float32 beams: CPU and CUDA PIC agree at the declared Float32 class, the size of CUDA's own run-to-run spread (F-27)" begin
+    # 2026-10-18 audit F-27: on Float32 beams the CPU/CUDA PIC gap (4.1e-7 of sigma_x to 2.6e-5 of max py) had no
+    # declared class. Measured on the plan step 6 tree (the owner's answer 3: both backends now collide in the
+    # beams' type), RTX 4500 Ada, this fixture (4000 + 4000 particles, grid 32, 3 slices, 2 turns), each route
+    # also run twice on the GPU: CPU vs CUDA at most 4.3e-5 of a plane's largest value (py), 1.5e-6 globally
+    # (norm-relative over all twelve planes), 2.6e-7 in the luminosity; CUDA against itself 4.5e-5, 1.4e-6 and
+    # 5.4e-7 -- the same size: the Float32 float-atomic deposit's reordering, not a backend difference. The class
+    # declared (PICPoissonSolver's docstring) and held here with about four times the larger reading: 2e-4 per
+    # plane, 1e-5 globally, 2e-6 in the luminosity; Float64 beams on the same fixture 8e-14, 2.6e-15, 1.3e-15
+    # (the backend contract's 1e-10 class).
+    if CUDA_TESTS_ACTIVE
+        sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
+        mkb(pol, id) = Beam(4000, pol, Float32; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                            rng_id=id, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        function run_once(pol; kw...)
+            solver = PICPoissonSolver(; slicing=sl, grid=(32, 32), longitudinal_kick=true, kw...)
+            set_global_rng!(seed=123, method=:philox)
+            ip = StrongStrongCollision(:ip; poisson_solver=solver)
+            path = tempname() * ".h5"
+            b1, b2 = mkb(pol, 1), mkb(pol, 2)
+            execute!(StrongStrongTask((ip,), (ip,); policy=pol, artifact=path), b1, b2; turns=2)
+            lum = collect(read(TaskOutput(path), :luminosity; name="ip").value)
+            rm(path; force=true)
+            (c=[Float64.(Array(a)) for b in (b1, b2) for a in coordinate_arrays(b.rep)], lum=lum)
+        end
+        gap(a, b) = (plane=maximum(maximum(abs.(x .- y)) / maximum(abs.(x)) for (x, y) in zip(a.c, b.c)),
+                     global_rel=sqrt(sum(sum(abs2, x .- y) for (x, y) in zip(a.c, b.c)) /
+                                     sum(sum(abs2, x) for x in a.c)),
+                     lum=maximum(abs.(a.lum .- b.lum) ./ abs.(a.lum)))
+        old_seed, old_method = global_rng_seed(), global_rng_method()
+        try
+            for kw in ((batch_mode=:wavefront,), (batch_mode=:sequential,),
+                       (batch_mode=:wavefront, interaction_grid=:node))
+                cpu = run_once(CPUThreadsExecutionPolicy(threads=4); kw...)
+                gpu = run_once(CUDAExecutionPolicy(); kw...)
+                g = gap(cpu, gpu)
+                @testset let route = kw, gap = g
+                    @test all(isfinite, gpu.lum) && length(gpu.lum) == 2
+                    @test g.plane <= 2.0e-4 && g.global_rel <= 1.0e-5 && g.lum <= 2.0e-6
+                end
+            end
+        finally
+            set_global_rng!(seed=old_seed, method=old_method)
+        end
+    else
+        @test_skip "CUDA device not available"
+    end
+end
 @testset "Flipping gaussian_when_luminosity moves luminosity and nothing else" begin
     # 2026-08-07 neighbour audit, N6. The Val{COMPUTE_LUMINOSITY} gate
     # compiled two specializations of the whole soft-Gaussian kick body to
@@ -8229,6 +8570,37 @@ end # _lane_gate("PIC-family luminosity returns Float64 on every backend and pre
         @test l1 != l2      # anti-vacuity: the option does move luminosity
     end
 end
+@testset "The device lane folds spell their fma: no lane kernel leaves a multiply-add to the compiler (U37-7)" begin
+    # 2026-10-18 audit U37-7: the host lane fold `_lane_z_moment` accumulates its second moment with an explicit
+    # `fma(d, d, acc)`, and the device twin `_cuda_lane_z_moment_kernel!` wrote `acc += (zi - mu) * (zi - mu)`;
+    # the bitwise pins of `_masked_rms` and of the slice sigma held because NVPTX contracts that into one fma, a
+    # compiler choice. The kernel spells the fma now. Through the parser over the CUDA files: no `_cuda_lane_*`
+    # function updates an accumulator with `+=` of an expression holding a multiply (red on f726c0c, the z-moment
+    # kernel), and the z-moment kernel calls `fma`; shown failing on a synthetic kernel of the old shape.
+    has_mul(ex) = ex isa Expr && ((ex.head === :call && _callee_name(ex.args[1]) === :*) || any(has_mul, ex.args))
+    lane_madd(files) = ["$(x.file):$(x.line) $(x.func)" for x in _src_expr_sites(files) do ex
+                            ex.head === :+= && has_mul(ex.args[2])
+                        end if x.func isa Symbol && startswith(String(x.func), "_cuda_lane_")]
+    cuda_files = filter(f -> occursin("cuda", basename(f)), _src_jl_files())
+    @test length(cuda_files) >= 3                    # pic_cuda.jl, gaussian_pic_cuda.jl, spectral_cuda.jl
+    @testset let contractible_lane_folds = lane_madd(cuda_files)
+        @test isempty(lane_madd(cuda_files))
+    end
+    fmas = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) === :fma, cuda_files)
+    @test any(x -> x.func === :_cuda_lane_z_moment_kernel!, fmas)
+    mktempdir() do dir
+        file = joinpath(dir, "old_shape.jl")
+        write(file, """
+        function _cuda_lane_z_moment_kernel!(lane_sums, z, flags, μ, ::Val{POW}) where {POW}
+            acc = zero(eltype(lane_sums))
+            @inbounds zi = z[1]
+            acc += POW == 2 ? (zi - μ) * (zi - μ) : zi
+            return nothing
+        end
+        """)
+        @test length(lane_madd([file])) == 1
+    end
+end
 @testset "The spectral rms and Dirichlet box are bit-identical across backends" begin
     # 2026-08-07 neighbour audit, N5. `_masked_rms` fed the Dirichlet box
     # half-width L = max(d*smax, 1.05*emax) — the mesh every spectral kick is
@@ -8250,19 +8622,17 @@ end
     @test Octopus._masked_rms(v, nothing) isa Float64
     if CUDA_TESTS_ACTIVE
         CuA = Octopus.CUDA.CuArray
-        # Bitwise today, and stated as the one-ulp bound it is (2026-10-18
-        # audit F-221/U37-7): the host fold writes `fma(d, d, acc)` while the
-        # device kernel writes `acc += (zi - mu) * (zi - mu)` and the NVPTX
-        # backend CONTRACTS it to one fma -- the same rounding by a compiler
-        # choice, not by construction. A toolkit that stopped contracting would
-        # part the two by one ulp with no defect anywhere; the structural fix
-        # (an explicit `fma` in the kernel) belongs to the kernel's owner.
-        within_ulp(a, b) = abs(a - b) <= eps(max(abs(a), abs(b)))
+        # Bitwise by construction since 2026-12-07 (2026-10-18 audit
+        # F-221/U37-7): the host fold and the device lane kernel both spell
+        # `fma(d, d, acc)` (the kernel relied on NVPTX contracting
+        # `acc += (zi - mu) * (zi - mu)` until then, and this pin was a
+        # one-ulp bound while it did); the lane order is the constant stride,
+        # the lane sums fold serially on the host on both backends.
         @testset let host = Octopus._masked_rms(v, nothing), device = Octopus._cuda_masked_rms(CuA(v), nothing)
-            @test within_ulp(host, device)
+            @test host == device
         end
         @testset let host = Octopus._masked_rms(v, flags), device = Octopus._cuda_masked_rms(CuA(v), CuA(flags))
-            @test within_ulp(host, device)
+            @test host == device
         end
     else
         @test_skip "CUDA device not available"
@@ -8572,11 +8942,12 @@ end
                 # count, extrema and the MEAN have no multiply to contract.
                 # Record: docs/history/cuda_lastbit_fma_2026_09_07.md.
                 #
-                # Stated as the one-ulp bound it is (2026-10-18 audit
-                # F-221/U37-7): the device's single rounding is the NVPTX
-                # contraction of `(zi - mu) * (zi - mu)`, a compiler choice the
-                # host matches with an explicit `fma`; bitwise today.
-                @test abs(sc.sigma - sg.sigma) <= eps(max(abs(sc.sigma), abs(sg.sigma)))
+                # Bitwise by construction since 2026-12-07 (2026-10-18 audit
+                # F-221/U37-7): the device lane kernel spells the same `fma`
+                # as the host fold, where it relied on the NVPTX contraction
+                # of `(zi - mu) * (zi - mu)` before (and this pin was a
+                # one-ulp bound while it did).
+                @test sc.sigma == sg.sigma
             end
         end
         # Whole-structure equality for every method, Float64 and Float32, on
