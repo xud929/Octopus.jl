@@ -2457,22 +2457,23 @@ kind sweep, its polynomial route)
 and 1.8e-2 among the window driver's kernel rows; every benchmark map stays
 below 1e-8. The record is the batch's (plan step 4) history section.
 
-Plan step 5b (the owner's answer 2 of 2026-12-06) closed the band below the
-cap: on a map with `||M_rl||_F < 1` a floor that reaches the zero graph's own
-residual `||M_rl||_F` is refused too, unless the map's own unamplified floor
-`c_inv eps max(1, ||M||_F)` admits the zero graph as well (`M_rl` zero or at
-roundoff: there the zero graph is the dispersion). The predicate is one
-function, `_zero_graph_admitted` (`src/analysis/dispersion_routes.jl`), which
-the kernel refuses by and this driver's verdict check calls. Measured before the
-rule was written (the census's recorder with the zero graph's residual added,
-12735 rows over the five families): no row inside `analyze` has a finite floor
-in `[||M_rl||_F, 1)` with `||M_rl||_F` above the zero graph's floor, so the
-sub-cap clause refuses only the kernel fixtures of the two suite blocks that pin
-it; and 42 rows have a floor at or above `||M_rl||_F` with `M_rl` zero (or
-6.9e-21), 25 of them valid `:none` rows inside `analyze` in three suite blocks
-(the map-uncertainty driver, LinearOptics, a mode-cluster tie) and two of the
-window driver's guard rows: a literal `floor >= ||M_rl||_F` would have refused
-every one of them. The plan step 5b record has the numbers.
+Plan step 5b (the owner's answer 2 of 2026-12-06: refuse the band below the
+cap where the floor reaches the zero graph's own residual `||M_rl||_F`)
+measured two readings and shipped neither; the band stays admitted and the
+predicate, one function, `_zero_graph_admitted` (`src/analysis/dispersion_routes.jl`),
+which the kernel refuses by and this driver's verdict check calls, is the cap.
+Over the census's recorder with the zero graph's residual added (12735 rows,
+five families), 42 rows have a floor at or above `||M_rl||_F` with `M_rl` zero
+(or 6.9e-21), 25 of them valid `:none` rows inside `analyze` in three suite
+blocks (the map-uncertainty driver, LinearOptics, a mode-cluster tie): the
+literal `floor >= ||M_rl||_F` refuses every one. Exempting the maps whose
+zero graph the map's own unamplified floor `c_inv eps max(1, ||M||_F)` admits
+spares those, but the review found what no census fixture holds: a
+dispersion-suppressed point (block betas 20 / 5 / 300, dispersion 1e-11 to
+1e-10 m) with every route, the primary included, refused, and a wrong graph
+(0.25 m) still certified at floor 0.5 on a dispersion-free map. The rule needs
+a scale below which a floor is negligible: the owner's decision (`docs/todo.md`;
+the plan step 5b record, section 4).
 
 ## BBSCL Comparison
 

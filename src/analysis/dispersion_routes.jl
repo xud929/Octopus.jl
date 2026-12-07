@@ -214,12 +214,14 @@ residual is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever `||M_rl||_F
 graph from no graph certifies nothing. `_route_from_graph` therefore refuses
 to judge with such a floor: `:singular_coefficient`, the graph and its
 residuals reported, zeta, eta, h unavailable, the detail naming the floor,
-the cap and the decision. Below the cap, on a map with `||M_rl||_F < 1`, the
-zero graph's residual is `||M_rl||_F`, and a floor between it and 1 admitted
-it until plan step 5b; the owner's answer 2 of 2026-12-06 closed that band
-too: `_zero_graph_admitted` refuses a floor that reaches the zero graph's own
-residual wherever the map itself rejects the zero graph (see there for the
-one exemption, a zero graph the map's own unamplified floor admits).
+the cap and the decision. What the cap does not close: on a map with
+`||M_rl||_F < 1` the zero graph's residual is `||M_rl||_F`, and a floor
+between it and 1 still admits it (the decision closes the band [1, 3) the
+stage 9 skeptic named, not every floor above a small coupling column). The
+owner's answer 2 of 2026-12-06 asked to refuse that band too; plan step 5b
+measured two readings of it and shipped neither (`_zero_graph_admitted`, and
+the record `docs/history/leftovers_2026_12_06.md`): the band stays admitted
+until the owner decides the rule.
 
 The amplification that lifts the floor to the cap, `kappa_route = 1 / (256
 eps) = 1.8e13` (`3 / (256 eps) = 5.3e13` under the cap 3), is a singular
@@ -261,48 +263,41 @@ const _INVARIANCE_RESIDUAL_CAP = 1.0
 """
     _zero_graph_admitted(M, inv_floor) -> NamedTuple
 
-Whether the (I1) floor `inv_floor` of a graph of the 6x6 map `M` admits the
-zero graph in a way that leaves the acceptance unable to tell the graph from
-no graph, the one predicate `_route_from_graph` refuses by (and the census
+Whether the (I1) floor `inv_floor` of a graph of the 6x6 map `M` leaves the
+acceptance unable to tell the graph from no graph, the one predicate
+`_route_from_graph` refuses by (and the census
 validation/twiss_invariance_floor_census.jl recomputes through). Returns
 `(refused, cap, zero_residual, zero_floor)`:
 
-- `zero_residual = _graph_invariance_residual(M, 0).normalized`, the zero
-  graph's own normalized (I1) residual, `||M_rl||_F / max(1, ||M_rl||_F)`;
-- `zero_floor = c_inv eps _kappa_route(M, 0, 1)`, the floor the acceptance
-  judges the zero graph by: amplification 1 (the zero graph is no solve's
-  output; its residual is `M_rl` read off the map) and bracket 1;
 - `cap`: the floor is not finite or at or above `_INVARIANCE_RESIDUAL_CAP`
   (owner decision 14 of 2026-12-05: from 1 every map's zero graph is admitted);
-- `refused`: `cap`, or the floor reaches the zero graph's residual
-  (`inv_floor >= zero_residual`) while the map rejects the zero graph at its
-  own floor (`zero_residual > zero_floor`); the owner's answer 2 of 2026-12-06
-  ("refuse once the floor reaches the zero graph's own residual").
+- `refused`: `cap`, and nothing else (below);
+- `zero_residual = _graph_invariance_residual(M, 0).normalized`, the zero
+  graph's own normalized (I1) residual, `||M_rl||_F / max(1, ||M_rl||_F)`,
+  and `zero_floor = c_inv eps _kappa_route(M, 0, 1)`, the floor the
+  acceptance would judge the zero graph by (amplification 1, bracket 1):
+  reported, not used.
 
-The exemption, measured before the rule was written (plan step 5b, unit A):
-where `zero_residual <= zero_floor` the zero graph IS a dispersion of the map
-at the acceptance's own unamplified precision (`M_rl` exactly zero, a
-dispersion-free point, or at the map's roundoff), so admitting it tells
-nothing false. The literal predicate `inv_floor >= zero_residual` refuses every
-route of every dispersion-free map (`M_rl = 0`: every floor is at or above 0;
-a block-diagonal map with an RF-like rotation has all five routes exact with
-`D = 0`), and every route of a map whose dispersion is at roundoff (the
-`(I1)` floor is absolute, its normalizer `max(1, ...)`, so at `||M_rl||_F =
-1.1e-16` the floors 1.4e-13 to 4.3e-12 exceed the zero graph's residual with
-no amplification at all). Between `zero_floor` and the cap the rule refuses
-what the owner decided: on a map of dispersion 2.5e-12 m (`||M_rl||_F =
-1.5e-12`, `zero_floor = 1.4e-13`) the polynomial and projector routes (floors
-2.3e-12 and 4.3e-12) are refused although their eta is right to 15 digits,
-and the eigenplane, Newton and fixed-point routes (floors 1.4e-13 and 3.3e-13)
-are judged. The tree's fixtures (12691 route rows of the census) hold no valid
-row in that band (plan step 5b record).
+Below the cap a floor at or above `zero_residual` admits the zero graph too.
+The owner's answer 2 of 2026-12-06 asked to refuse that band; plan step 5b
+measured two readings and shipped neither, so the band is admitted as before
+(the record `docs/history/leftovers_2026_12_06.md`, section 4, and the
+`docs/todo.md` row it opened): the literal `inv_floor >= zero_residual`
+refuses every route of every dispersion-free map (the floor is absolute, so
+at `M_rl = 0` every floor reaches it; 25 valid `:none` rows of three suite
+blocks); exempting maps whose `zero_residual <= zero_floor` left a band of
+valid dispersion-suppressed maps (block betas 20 / 5 / 300, dispersion 1e-11
+to 1e-10 m) with every route refused, eta unavailable, between an exempt
+1e-12 m and a judged 1e-9 m, and still certified a wrong graph (0.25 m) at
+floor 0.5 on a dispersion-free map. A rule that holds needs a scale below
+which a floor is negligible, a decision the owner has not made.
 """
 function _zero_graph_admitted(M::AbstractMatrix{<:Real}, inv_floor::Real)
     D0 = zeros(4, 2)
     zero_residual = _graph_invariance_residual(M, D0).normalized
     zero_floor = _ROUTE_INVARIANCE_MULTIPLIER * eps(Float64) * _kappa_route(M, D0, 1.0)
     cap = !isfinite(inv_floor) || inv_floor >= _INVARIANCE_RESIDUAL_CAP
-    refused = cap || (inv_floor >= zero_residual && zero_residual > zero_floor)
+    refused = cap                     # the sub-cap band stays admitted (the docstring; the owner's rule is open)
     return (refused=refused, cap=cap, zero_residual=zero_residual, zero_floor=zero_floor)
 end
 
@@ -924,9 +919,7 @@ Before any of these, a CONVERGED graph whose floor is at or above `_INVARIANCE_R
 admits the zero graph, whose normalized residual is 1 when `||M_rl||_F >= 1`, and from 3, the residual's
 triangle-inequality bound, every graph) is `:singular_coefficient` with the graph reported and zeta, eta, h
 unavailable: it certifies none (stage 9, S2b-1, 2026-09-16, with the cap 3; owner decision 14 of 2026-12-05 moved
-the cap to 1); so is one whose floor, below the cap, reaches the zero graph's own residual `||M_rl||_F` on a map
-that rejects the zero graph at its own floor (`_zero_graph_admitted`, the owner's answer 2 of 2026-12-06); an
-unconverged iterate keeps the flag's `:not_invariant`.
+the cap to 1; `_zero_graph_admitted`); an unconverged iterate keeps the flag's `:not_invariant`.
 """
 function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, tau_s::Real; rho_M1::Real,
                            coefficient_condition::Determined{Float64}=Determined{Float64}(:not_derived_for_cluster, "no linear solve in this route"),
@@ -953,16 +946,13 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         # every graph's is at most 3 (the triangle inequality), so a floor at or above the cap 1 admits the zero graph
         # (from 3 on, every graph): the route's amplification has left the (I1) acceptance unable to tell this graph
         # from no graph (stage 9, S2b-1, with the cap 3; owner decision 14 of 2026-12-05 moved it to 1, so the band
-        # [1, 3) that admitted the zero graph is refused too). Below the cap the floor admits the zero graph once it
-        # reaches ||M_rl||_F (the owner's answer 2 of 2026-12-06), refused unless the map's own unamplified floor
-        # admits the zero graph too (_zero_graph_admitted). Refuse, report. A non-finite floor (an overflowed
+        # [1, 3) that admitted the zero graph is refused too; below the cap the band stays admitted,
+        # _zero_graph_admitted). Refuse, report. A non-finite floor (an overflowed
         # kappa_route) is refused here too: every comparison below would be false and the graph would fall through
         # to :none (stage 9, U5-1-4).
         reason = :singular_coefficient
         gamma_text = is_determined(coefficient_condition) ? string(determined_value(coefficient_condition)) : "unavailable"
-        d = zero.cap ?
-            "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): a floor that high admits the zero graph, whose normalized residual is at most 1 (from 3 on, every graph), so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (owner decision 14 of 2026-12-05: the cap is 1)" :
-            "the (I1) floor c_inv eps kappa_route = $(inv_floor) (kappa_route = $(kappa_route), amplification $(gamma_text)) reaches the zero graph's own normalized residual ||M_rl||_F = $(zero.zero_residual), which the map rejects at its unamplified floor $(zero.zero_floor): a floor that high admits the zero graph, so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (the owner's answer 2 of 2026-12-06: below the cap 1 the floor is refused once it reaches the zero graph's residual)"
+        d = "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): a floor that high admits the zero graph, whose normalized residual is at most 1 (from 3 on, every graph), so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (owner decision 14 of 2026-12-05: the cap is 1)"
         d *= isempty(detail) ? "" : "; " * detail
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
                                Determined{Float64}(reason, d), common[2:end]...)

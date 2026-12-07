@@ -9,9 +9,9 @@ What it measures
 `_route_from_graph` (src/analysis/dispersion_routes.jl) accepts a converged graph `D` when its normalized (I1)
 residual is at or below `inv_floor = _ROUTE_INVARIANCE_MULTIPLIER * eps * _kappa_route(M, D, gamma)` and refuses
 the graph as `:singular_coefficient` when `inv_floor` reaches `_INVARIANCE_RESIDUAL_CAP` (under the cap 3 such a
-floor could not fail; under the cap 1 it admits the zero graph), and since plan step 5b also when, below the cap, it
-reaches the zero graph's own residual on a map that rejects the zero graph (`_zero_graph_admitted`, the one predicate
-the kernel refuses by and this driver's verdict check calls). The normalized residual of the zero graph is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever
+floor could not fail; under the cap 1 it admits the zero graph); `_zero_graph_admitted` is the one predicate the
+kernel refuses by and this driver's verdict check calls (plan step 5b measured a sub-cap rule and shipped none: the
+predicate is the cap). The normalized residual of the zero graph is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever
 `||M_rl||_F >= 1`, so a floor in [1, 3) admitted the zero graph under the cap 3. This driver records, for every
 call of `_route_from_graph` the fixtures make, the floor the source computes (recomputed here by the source's own
 `_kappa_route` and constants on the same arguments, and checked against the kernel's verdict: a converged row at
@@ -152,8 +152,7 @@ function _census_record(route::Symbol, M, D, r, kw)
         floor = _CENSUS_O._ROUTE_INVARIANCE_MULTIPLIER * eps(Float64) * kappa
         normalized = _CENSUS_O._graph_invariance_residual(M, Df).normalized
         # the kernel's verdict and the recomputed floor must agree: a converged row the source's own predicate refuses
-        # (the cap, or below it a floor reaching the zero graph's residual, `_zero_graph_admitted`, plan step 5b) is
-        # the refusal, no other row is
+        # (`_zero_graph_admitted`: the cap) is the refusal, no other row is
         capped = converged && _CENSUS_O._zero_graph_admitted(M, floor).refused
         by_cap = r.status === :singular_coefficient &&     # the cap's detail: under the cap 3, then under the cap 1
                  (occursin("the acceptance cannot fail", r.detail) || occursin("admits the zero graph", r.detail))
@@ -364,7 +363,7 @@ end
 # (`_CENSUS_ROUTE_CALLEES`, bare, module-qualified or broadcast) must be listed, and every listed block must still
 # call one, so a renamed, new, removed or duplicated block stops the census by name before anything runs (shown
 # red on a synthetic renamed block, plan step 5b's record). On 93ecfd4 the list equals both the old needle selection
-# and the parser's call enumeration: 44 blocks. Not covered by either (R1-9, measured clean: 97 route rows, largest
+# and the parser's call enumeration: 44 blocks (45 since the plan step 5b review's regression block). Not covered by either (R1-9, measured clean: 97 route rows, largest
 # floor 3.4e-7): a block that reaches `analyze` only through a contract's `validate` ("4b-B registry, description,
 # snapshot lines, the real validate"); a call graph through src/ is not what this list encodes.
 const _CENSUS_ROUTE_CALLEES = (:analyze, :_dispersion_routes, :_route_from_graph, :_eigenplane_route, :_polynomial_route,
@@ -378,6 +377,7 @@ const _CENSUS_SUITE_TITLES = (
     "Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195)",
     "Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels)",
     "Dispersion routes: the (I1) cap is 1, so a floor that admits the zero graph certifies nothing (owner decision 14, 2026-12-05)",
+    "Dispersion routes: maps with zero, roundoff or suppressed dispersion keep every route certified below the cap",
     "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
     "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
     "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",
