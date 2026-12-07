@@ -411,12 +411,63 @@ end
                 _lattice_drift(Val(true), h, L, x, px, y, py, z, pz)
 
 """
+    _mul_rn(a, b)
+
+`a * b` rounded once, as a product that no backend fuses into a neighbouring
+add. On the host it is the plain product (Julia's codegen does not contract);
+on CUDA it is `mul.rn.f64` / `mul.rn.f32` (`llvm.nvvm.mul.rn.d` / `.f`, the
+device overrides in `src/track/phase6d_track.jl`), which ptxas never contracts,
+where a plain `fmul` feeding an `fadd` becomes one `fma` (docs/experiences.md,
+"The device flips that coin for you"). Other number types (dual numbers, a
+complex step, `BigFloat`) take the plain product on either side.
+"""
+@inline _mul_rn(a, b) = a * b
+
+"""
+    _straight_body_drift(L, x, px, y, py, z, pz)
+
+The straight-frame body drift of a `LatticeMagnet` without a dipole in its
+exact map (`CURVED = false`, `BEND = false`): `_lattice_drift(Val(false))` with
+its two position updates' products spelled `_mul_rn`, so `x + (px/ps0) L` and
+`y + (py/ps0) L` round twice on both backends, as they always did on the CPU.
+
+Why a twin of the shared drift: until plan step 7 (a) this body ran behind the
+runtime `b0 == 0` test, whose untaken `_lattice_bend` arm kept the device from
+contracting these two updates into an fma -- the CUDA drift was the CPU's to the
+bit (2000 of 2000 particles at L = 0.35 and L = 100 reproduce the host's
+`x + (px/ps0)*L`, none of them needed the fused form), by an accident of the
+branch. With the bend arm compiled out the device contracted them (2000 of 2000
+then matched `fma(px/ps0, L, x)`; 108 and 543 of them differ from the CPU), and
+every straight thick magnet moved on CUDA by up to 46 ulps of scale through its
+kicks. Spelling the rounding restores the old bits on both backends
+(docs/experiences.md, "A bitwise cross-backend agreement is only as explained as
+its last accident"). The shared `_lattice_drift(Val(false))` keeps its own form:
+the cavities' and PTC elements' drift halves call it, and their device rounding
+is what it is. `z`'s products feed divisions, which nothing contracts.
+"""
+@inline function _straight_body_drift(L, x, px, y, py, z, pz)
+    ps0 = _ps_or_dead(_ps_radicand(px, py, pz))
+    return x + _mul_rn(px / ps0, L), px, y + _mul_rn(py / ps0, L), py,
+           z - L * _pt2_fused(px, py) / (ps0 * ((1 + pz) + ps0)), pz
+end
+
+"""
 Exact sector bend: frame curvature `h`, dipole strength `b0`, independent.
 
 `h == 0` is a straight-frame bend; `b0 == 0` is a curved drift; `h == b0` is a
 sector bend on its design orbit.
+
+`mul` forms the one product of the vertical update `y + py Δ`: `*` everywhere
+except a straight-frame bend body inside the `nst` loop (a magnet with
+multipoles and `b0 != 0` in the exact map, `CURVED = false`), whose
+`_body_step` passes `_mul_rn`. Until plan step 7 (a) that body sat beside the
+straight drift behind the runtime `b0 == 0` test, and the device kept this
+update in two roundings there and only there (measured: with `_mul_rn` the
+quadrupole with an exact-map dipole is e3eb90d's CUDA result to the bit, and
+every other bend, which the device had always contracted, moves if it is given
+`_mul_rn` too); see `_straight_body_drift` for the drift's half of the same story.
 """
-@inline function _lattice_bend(h::T, b0::T, L::T, x, px, y, py, z, pz) where {T}
+@inline function _lattice_bend(mul::F, h::T, b0::T, L::T, x, px, y, py, z, pz) where {F,T}
     ps0 = _ps_or_dead((1 + pz)^2 - px * px - py * py)
     w2 = (1 + pz)^2 - py * py
     C1 = _curv_sin(h, L)
@@ -506,8 +557,10 @@ sector bend on its design orbit.
     else
         E = (1 + pz) * Δ - L
     end
-    return xn, pxn, y + py * Δ, py, z - E, pz
+    return xn, pxn, y + mul(py, Δ), py, z - E, pz
 end
+@inline _lattice_bend(h::T, b0::T, L::T, x, px, y, py, z, pz) where {T} =
+    _lattice_bend(*, h, b0, L, x, px, y, py, z, pz)
 
 """
 Thin multipole kick of length `L`, straight frame.
@@ -969,7 +1022,7 @@ end
 # power series is `<:Number`, so the tighter bound would refuse both and with them
 # every parameter derivative. Ordinary magnets are still built at Float64.
 """
-    LatticeMagnet{M,T,N,ORDER,FRINGE}
+    LatticeMagnet{M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND}
 
 Compiled runtime for a straight or curved lattice magnet. One type covers
 drift, quadrupole, sextupole, octupole, general multipole and sector bend: the
@@ -979,14 +1032,17 @@ magnet *kind* is data (which `kn`/`ks` entries are nonzero, and whether `h` and
 `N` (number of multipole orders) and `ORDER` (integrator order) are type
 parameters because they are bounded and cluster across a lattice. `nst` is
 runtime data, so a convergence study over step count does not recompile.
+`CURVED` (the frame is curved) and `BEND` (the integrable body carries a dipole,
+`b0 != 0`) are decided by the compile, so a straight magnet's kernel contains
+no bend map and a bend's no drift-or-bend test (plan step 7 (a); `_body_step`).
 
 Derivations: `docs/theory/lattice_hamiltonian_and_conventions.md`.
 """
-struct LatticeMagnet{M<:AbstractTrackingMethod,T<:Number,N,ORDER,FRINGE,MC,NC,CURVED} <: AbstractTrackOp
+struct LatticeMagnet{M<:AbstractTrackingMethod,T<:Number,N,ORDER,FRINGE,MC,NC,CURVED,BEND} <: AbstractTrackOp
     method::M
     L::T
     h::T                     # reference-frame curvature
-    b0::T                    # dipole strength carried by the exact map
+    b0::T                    # dipole strength carried by the exact map; BEND === (b0 != 0)
     kn::NTuple{N,T}          # kn[i] = K_{i-1}, normal, kicked
     ks::NTuple{N,T}          # skew partners
     psi::NTuple{NC,T}        # curved-frame potential table; empty unless combined-function
@@ -1086,23 +1142,43 @@ straight closed form of Section 4.5, which is exact and cheaper.
     NC == 0 ? _lattice_kick(elem.kn, elem.ks, elem.h, d, x, px, y, py, z, pz) :
               _curved_kick(elem.psi, Val(MC), d, x, px, y, py, z, pz)
 
-# The frame is straight or curved by TYPE, decided in `compile_runtime`, so the
-# kernel contains only the branch it needs.
+# The frame is straight or curved by TYPE (`CURVED`), and the body carries a
+# dipole or not by TYPE (`BEND`, `b0 != 0`), both decided in `compile_runtime`,
+# so the kernel contains only the body map it needs.
 #
-# `b0 == 0` remains a field test, and it is a FAST PATH rather than a guard.
-# Every quadrupole, sextupole, octupole, multipole and drift has b0 = 0, and so
-# does every bend running `bend_model = :drift_kick`, which is what a PTC
-# comparison requires -- so this branch is the common case, not the exception,
-# and it is what keeps their integrable step at a handful of flops instead of
-# routing it through the bend's trigonometry and two square roots.
+# `b0 == 0` was a field test inside the runtime-trip-count `nst` loops until
+# plan step 7 (a), and it was a FAST PATH rather than a guard. Every quadrupole,
+# sextupole, octupole, multipole and drift has b0 = 0, and so does every bend
+# running `bend_model = :drift_kick`, which is what a PTC comparison requires --
+# so the drift is the common case, and it keeps their integrable step at a
+# handful of flops instead of the bend's trigonometry and two square roots. As
+# a field test it still compiled the untaken `_lattice_bend` arm into every loop
+# body: on the RTX 4500 Ada a quadrupole at nst = 1 cost 2.37 ns per
+# particle-element against 0.41 for a drift-thin-quadrupole-drift, and the
+# BBSCL case L kernel compiled in ~340 s against ~100 s without it
+# (`docs/history/bbscl_comparison_2026_11_22.md`, section 9.3 item 2). The test
+# moved into the compile (`_lattice_magnet`, the `BEND` parameter), with the
+# same `b0 == 0` on the same stored value, so every particle takes the arm it
+# took before, and on both backends to the bit: the straight frame's drift is
+# `_straight_body_drift`, which spells the device rounding the runtime test had
+# kept by accident (see there); the suite's tripwire "A straight lattice magnet
+# compiles with no bend map (plan step 7 (a))" holds the straight kernel free of
+# `_lattice_bend`.
 #
 # It used to be a division-by-zero guard as well, because `_lattice_bend` formed
 # 1/b0. It no longer is: that map is cancellation-free and its own b0 -> 0 limit
-# is finite, so the two paths now agree at b0 = 0 rather than one of them being
-# undefined there. Deleting the test would be correct and slow.
-@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
-    elem.b0 == 0 ? _lattice_drift(Val(C), elem.h, d, x, px, y, py, z, pz) :
-                   _lattice_bend(elem.h, elem.b0, d, x, px, y, py, z, pz)
+# is finite, so the two paths agree at b0 = 0 rather than one of them being
+# undefined there. Sending b0 = 0 to the bend would be correct and slow.
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,false,false}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
+    _straight_body_drift(d, x, px, y, py, z, pz)
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,true,false}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
+    _lattice_drift(Val(true), elem.h, d, x, px, y, py, z, pz)
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,true}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
+    _lattice_bend(elem.h, elem.b0, d, x, px, y, py, z, pz)
+# A straight-frame bend body inside the `nst` loop (multipoles present): the
+# vertical update's product spelled `_mul_rn` (see `_lattice_bend`).
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,false,true}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
+    _lattice_bend(N == 0 && NC == 0 ? (*) : _mul_rn, elem.h, elem.b0, d, x, px, y, py, z, pz)
 
 @inline function track_particle(::Symplectic6DMap, elem::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C},
                                 x, px, y, py, z, pz) where {M,T,N,ORDER,F,MC,NC,C}
@@ -1501,7 +1577,12 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     wc = getparam(spec, :wedge_coeff, (1, 2))
     length(wc) == 2 || throw(ArgumentError(
         "wedge_coeff must hold two values, got $(length(wc))"))
-    return LatticeMagnet{typeof(method),T,length(kn),order,bits,mc,length(psi),curved}(
+    # `bend` sends the body to `_lattice_bend` (b0 != 0) or `_lattice_drift`
+    # (b0 == 0) by TYPE: the test the body step made per particle and per step
+    # until plan step 7 (a), made once here on the value the element stores, so
+    # the arm is the same and the other is not compiled (`_body_step`).
+    bend = !(b0 == 0)
+    return LatticeMagnet{typeof(method),T,length(kn),order,bits,mc,length(psi),curved,bend}(
         method, L, hc, b0, kn, ks, psi, nst,
         e1, e2, fint1, fint2, hgap1, hgap2, hface1, hface2,
         T(getparam(spec, :va, zero(T))), T(getparam(spec, :vs, zero(T))),

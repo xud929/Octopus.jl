@@ -3200,6 +3200,145 @@ end
         @test_skip "CUDA device not available: the wrapped-aperture record on the device is not checked"
     end
 end
+@testset "A straight lattice magnet compiles with no bend map (plan step 7 (a))" begin
+    # Plan step 7 (a) (docs/history/bbscl_comparison_2026_11_22.md, section 9.3
+    # item 2): `_body_step` tested `elem.b0 == 0` per particle inside the
+    # runtime-trip-count `nst` loops, so every straight magnet's loop body
+    # compiled the untaken `_lattice_bend` arm (3508 SASS instructions against
+    # about 70 for the drift's; 2.37 ns per particle-element on a quadrupole at
+    # nst = 1 against 0.41 on the RTX 4500 Ada). The test moved into the compile
+    # (`LatticeMagnet`'s `BEND` parameter). This reads the methods inlined into,
+    # or invoked from, the compiled `track_particle` (the optimized typed IR's
+    # inlining tree, `debuginfo=:source`, and Octopus's own `:invoke`s, walked)
+    # and asks that a body with b0 == 0 carries `_lattice_drift` and not
+    # `_lattice_bend`, and one with b0 != 0 the reverse: the second is the
+    # control that the walk sees an inlined map at all. Red when the runtime
+    # test is put back (the unit's report, plan step 7 unit MA).
+    O = Octopus
+    callees(op, ::Type{T}) where {T} = begin
+        names = Set{Symbol}()
+        todo = Any[Tuple{typeof(O.track_particle),Symplectic6DMap,typeof(op),ntuple(_ -> T, 6)...}]
+        seen = Set{Any}()
+        while !isempty(todo)
+            sig = pop!(todo)
+            sig in seen && continue
+            push!(seen, sig)
+            for (ci, _) in Base.code_typed_by_type(sig; optimize=true, debuginfo=:source)
+                stack = Any[ci.debuginfo]
+                while !isempty(stack)
+                    di = pop!(stack)
+                    di.def isa Core.MethodInstance && di.def.def isa Method && push!(names, di.def.def.name)
+                    append!(stack, di.edges)
+                end
+                for st in ci.code
+                    Meta.isexpr(st, :invoke) || continue
+                    mi = st.args[1]
+                    mi isa Core.CodeInstance && (mi = mi.def)
+                    mi isa Core.MethodInstance && mi.def isa Method || continue
+                    push!(names, mi.def.name)
+                    mi.def.module === O && push!(todo, mi.specTypes)
+                end
+            end
+        end
+        return names
+    end
+    bare(e) = begin
+        while e isa O.MisalignedElement || e isa O.RefTilted
+            e = e.inner
+        end
+        e
+    end
+    bend_param(op) = typeof(op).parameters[end]
+    # The straight frame's drift is `_straight_body_drift`, the curved frame's `_lattice_drift`.
+    drifts(names) = :_straight_body_drift in names || :_lattice_drift in names
+    # Every kind whose declared runtime is `LatticeMagnet`, against an
+    # independent enumeration: the kinds whose registered example compiles to one.
+    kinds = sort!([k for (k, meta) in O.ELEMENT_META_BY_KIND
+                   if any(rt -> rt === O.LatticeMagnet, O._declared_runtime_types(meta))])
+    compiled = sort!([k for (k, meta) in O.ELEMENT_META_BY_KIND
+                      if meta.example !== nothing && bare(compile_runtime(meta.example)) isa O.LatticeMagnet])
+    @test !isempty(kinds) && kinds == compiled
+    cache = Dict{Any,Set{Symbol}}()
+    walk(op, T) = get!(() -> callees(op, T), cache, typeof(op))
+    straight_failures = String[]
+    bend_failures = String[]
+    for k in kinds, (T, routes) in ((Float64, ((1, 2), (4, 4))), (Float32, ((4, 4),))), (nst, order) in routes
+        loaded = (; L=0.6, nst, integrator_order=order, numeric_type=T)
+        straight = (("drift body", (; L=0.6, numeric_type=T)),
+                    ("loaded body", (; loaded..., kn=(0.0, 0.5, 2.0))),
+                    ("curved drift body", (; L=0.6, h=0.05, numeric_type=T)),
+                    ("loaded curved body", (; loaded..., h=0.05, kn=(0.0, 0.5, 2.0))),
+                    ("drift-kick bend", (; loaded..., h=0.05, b0=0.05, bend_model=:drift_kick)),
+                    ("curved = true at h = 0", (; loaded..., kn=(0.0, 0.5), curved=true)))
+        bent = (("exact bend", (; L=0.6, h=0.05, b0=0.05, numeric_type=T)),
+                ("loaded exact bend", (; loaded..., h=0.05, b0=0.05, kn=(0.0, 0.5, 2.0))),
+                ("straight-frame bend", (; loaded..., b0=0.05, kn=(0.0, 0.5))))
+        for (label, kw) in straight
+            op = bare(compile_runtime(ElementSpec{k}(; kw...)))
+            names = walk(op, T)
+            (bend_param(op) === false && drifts(names) && !(:_lattice_bend in names)) ||
+                push!(straight_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
+                                         "drift $(drifts(names)), bend $(:_lattice_bend in names)")
+        end
+        for (label, kw) in bent
+            op = bare(compile_runtime(ElementSpec{k}(; kw...)))
+            names = walk(op, T)
+            (bend_param(op) === true && :_lattice_bend in names && !drifts(names)) ||
+                push!(bend_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
+                                     "drift $(drifts(names)), bend $(:_lattice_bend in names)")
+        end
+    end
+    foreach(f -> @info("straight magnet carries a bend map or no drift: " * f), straight_failures)
+    foreach(f -> @info("bend carries no bend map or a drift: " * f), bend_failures)
+    @test isempty(straight_failures)
+    @test isempty(bend_failures)
+    # The decision follows the stored b0 through a knob that moves it through
+    # zero between compiles (a signed zero included: `-0.0 == 0`, as the runtime
+    # test read it).
+    @knob ma_p7a.b0 = 0.0
+    spec = SBendSpec(L=0.6, h=0.05, b0=@knob_expr(ma_p7a.b0), kn=[0.0, 0.5], nst=2)
+    for (value, bend) in ((0.0, false), (1.0e-3, true), (-0.0, false), (-2.0e-2, true), (0.0, false))
+        set_knob!("ma_p7a.b0", value)
+        op = compile_runtime(spec)
+        @test op.b0 === value && bend_param(op) === bend
+        @test (:_lattice_bend in walk(op, Float64)) === bend
+    end
+    # The straight body drift rounds as the CPU's on both backends (plan step 7
+    # (a)): with the runtime test gone the device contracted `x + (px/ps0) L`
+    # into one fma (all 2000 particles of a 0.35 m drift matched the fused
+    # form, 108 of them off the CPU's), where the untaken branch had kept the
+    # CPU's two roundings by accident; `_straight_body_drift` spells them with
+    # `_mul_rn`. On the host it is the shared straight drift to the bit. On the
+    # device, at lengths that are not powers of two (at L = 0.5 the two forms
+    # coincide, which is why the 0.5 m pins never saw it), three turns of the
+    # contract's default beam: two drifts and the registered octupole and
+    # sextupole examples are bitwise across backends in x and y, as they were
+    # before the change (a quadrupole's kick parts them by a few ulps on any
+    # tree, so it is not pinned here).
+    rng = MersenneTwister(77)
+    for T in (Float64, Float32)
+        for _ in 1:200
+            u = Tuple(T(1.0e-3) .* randn(rng, T, 6))
+            L = T(0.35)
+            @test O._straight_body_drift(L, u...) === O._lattice_drift(Val(false), zero(T), L, u...)
+        end
+    end
+    if O._HAS_CUDA && O.CUDA.functional()
+        base = O._contract_default_initial_rep(2000, Float64)
+        for spec in (DriftSpec(L=0.35), DriftSpec(L=100.0), example_spec(ElementSpec{:octupole}),
+                     example_spec(ElementSpec{:sextupole}))
+            op = compile_runtime(spec)
+            cpu = O._contract_rep_for_backend(base, CPUThreadsBackend)
+            dev = O._contract_rep_for_backend(base, CUDABackend)
+            track!(cpu, (op,), 3; policy=CPUThreadsExecutionPolicy())
+            track!(dev, (op,), 3; policy=CUDAExecutionPolicy())
+            ag = O._cross_backend_agreement(cpu, dev)
+            @test ag.x.bitwise && ag.y.bitwise
+        end
+    else
+        @test_skip "CUDA device not available: the straight body drift's device rounding is not checked"
+    end
+end
 @testset "The bend map is cancellation-free as b0 goes to zero" begin
     lb(h, b0, L, v) = collect(Octopus._lattice_bend(h, b0, L, v...))
     ld(h, L, v) = collect(Octopus._lattice_drift(h, L, v...))
@@ -3233,7 +3372,7 @@ end
     end
 
     # The two paths now meet at the seam. `_body_step` still sends b0 = 0 to the
-    # drift -- it is the fast path for every quadrupole, sextupole, octupole,
+    # drift (by the compile's `BEND` type parameter since plan step 7 (a)) -- it is the fast path for every quadrupole, sextupole, octupole,
     # multipole and drift -- but that is now a speed choice rather than the only
     # defined option, and the bend agrees there instead of dividing by zero.
     for (h, L) in ((0.18, 1.1), (0.0, 0.8), (0.5, 1.0), (-0.4, 1.3))

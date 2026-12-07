@@ -516,7 +516,7 @@ wraps. There is also nothing to protect there — no small-$b_0$ limit exists,
 because such an element is unphysical without a field — so the direct forms are
 kept for that case and are well conditioned in it.
 
-**The `b0 == 0` test in `_body_step` stays, and is now purely a fast path.**
+**The `b0 == 0` test stays, and is purely a fast path, decided at compile.**
 It had been read as a division-by-zero guard; it is not, and it never was only
 that. Every quadrupole, sextupole, octupole, multipole and drift carries
 $b_0=0$, as does every bend under `bend_model = :drift_kick` — which is what a
@@ -524,6 +524,20 @@ PTC comparison requires — so it is the common path, and it is what keeps their
 integrable step at a few flops rather than the bend's trigonometry and two
 square roots. With the rewrite the two paths agree at $b_0=0$ instead of one
 being undefined there, so removing the test would now be correct, and slow.
+Until plan step 7 (a) the test sat in `_body_step`, read per particle inside the
+`nst` loops, so a straight magnet's kernel still compiled the untaken bend map
+(on the RTX 4500 Ada a quadrupole at `nst = 1` cost 2.37 ns per
+particle-element against 0.41 for a drift, thin quadrupole, drift;
+`docs/history/bbscl_comparison_2026_11_22.md`, section 9.3). The compile now
+makes it once, on the stored $b_0$, as the `BEND` type parameter of
+`LatticeMagnet` (as `CURVED` decides the frame), and `_body_step` dispatches on
+it: every particle takes the arm it took before, and the other arm is not
+compiled. The branch had one side effect on the device that is now spelled
+out: it kept CUDA from contracting the straight drift's $x + (p_x/p_s)\,L$ and
+$y + (p_y/p_s)\,L$ into one fma, so the device rounded them as the CPU does. The
+straight body's drift (`_straight_body_drift`) forms those two products with
+`_mul_rn`, a product no backend fuses (`mul.rn` on CUDA), and every result is
+the old one to the bit on both backends.
 
 ### 5.3 Pole-face geometry: `ROT_XZ` and `WEDGE`
 

@@ -748,3 +748,16 @@ else
 		error("CUDA tracking requires CUDA.jl to be available.")
 	end
 end
+
+# The device's `_mul_rn` (src/elements/lattice_magnets.jl): a product rounded
+# once that ptxas never contracts into a neighbouring add (`mul.rn`), so the
+# straight lattice-magnet drift rounds on CUDA as on the CPU (plan step 7 (a)).
+# Overlay methods: device code sees them, the host keeps the plain product.
+if _HAS_CUDA
+	@eval begin
+		CUDA.@device_override @inline _mul_rn(a::Float64, b::Float64) =
+			ccall("llvm.nvvm.mul.rn.d", llvmcall, Float64, (Float64, Float64), a, b)
+		CUDA.@device_override @inline _mul_rn(a::Float32, b::Float32) =
+			ccall("llvm.nvvm.mul.rn.f", llvmcall, Float32, (Float32, Float32), a, b)
+	end
+end
