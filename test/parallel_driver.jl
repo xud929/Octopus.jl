@@ -460,24 +460,25 @@ end
 # worker already; its children remain in the group) and exits. A worker that ends with
 # its parent alive leaves its children for the parent's leftover sweep. Plain POSIX sh
 # (CI's /bin/sh is dash): read, set, case, kill, sleep; `kill -KILL -<group>` without
-# `--`, which dash's kill takes for a process id.
+# `--`, which dash's kill takes for a process id; the pattern `*") "` quoted, which ksh93
+# needs. The parent is read first, so a parent already gone takes the group at once.
 const _PW_GROUP_WATCH_SH = raw"""
 state_of() {
     [ -r "/proc/$1/stat" ] || return 1
     read -r line < "/proc/$1/stat" 2>/dev/null || return 1
-    set -- ${line##*) }
+    set -- ${line##*") "}
     case "$1" in Z|X|x) return 1 ;; esac
     start=${20}
     return 0
 }
 alive() { state_of "$1" && [ "$start" = "$2" ]; }
-state_of "$1" || exit 0
-worker_start=$start
 if ! state_of "$2"; then
     kill -KILL "-$3" 2>/dev/null
     exit 0
 fi
 parent_start=$start
+state_of "$1" || exit 0
+worker_start=$start
 while alive "$1" "$worker_start" && alive "$2" "$parent_start"; do
     sleep 1
 done

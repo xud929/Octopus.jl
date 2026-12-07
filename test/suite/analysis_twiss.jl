@@ -5046,15 +5046,22 @@ end
     end
     # the dispersion-suppressed point, dispersion 1e-12 .. 1e-9 m (R1-1's band is 1e-11 and 1e-10), and the default
     # strict analysis there too
+    # (`e` is the fixture's dispersion argument; the analysis's eta_x is linear in it, 0.0689 e on this map, so
+    # the value is pinned as linear across the four, which a certified zero graph would break: review lead R2-13)
     Mip = cat(blk(0.61, 20.0), blk(1.37, 5.0), blk(0.05, 300.0); dims=(1, 2))
+    ipmap(e) = (Mc = Octopus._dispersion_transformation(zeros(4), [e, 0.0, 0.0, 0.0]).M_cal; Mc * Mip * Octopus._symplectic_inverse(Mc))
+    _, res9 = certified(ipmap(1.0e-9))
+    slope = Octopus.determined_value(res9.dispersion.eta)[1] / 1.0e-9
+    @test 0.06 < slope < 0.08
     for e in (1.0e-12, 1.0e-11, 1.0e-10, 1.0e-9)
         @testset let dispersion = e
-            Mc = Octopus._dispersion_transformation(zeros(4), [e, 0.0, 0.0, 0.0]).M_cal
-            M = Mc * Mip * Octopus._symplectic_inverse(Mc)
+            M = ipmap(e)
             @test 0 < Octopus._graph_invariance_residual(M, D0).normalized < Octopus._INVARIANCE_RESIDUAL_CAP
-            ok, _ = certified(M)
+            ok, res = certified(M)
             @test ok
-            @test Octopus.is_determined(analyze(TwissDispersionAnalysis(), M).dispersion.eta)
+            @test isapprox(Octopus.determined_value(res.dispersion.eta)[1], slope * e; rtol=1.0e-8)
+            strict = analyze(TwissDispersionAnalysis(), M).dispersion.eta
+            @test Octopus.is_determined(strict) && isapprox(Octopus.determined_value(strict)[1], slope * e; rtol=1.0e-8)
         end
     end
 end
@@ -5067,9 +5074,14 @@ end
     root = pkgdir(Octopus)
     path = joinpath(root, "validation", "twiss_invariance_floor_census.jl")
     wanted = Set([:_CENSUS_ROUTE_CALLEES, :_CENSUS_SUITE_TITLES, :_census_callee, :_census_calls!, :_census_suite_selection])
+    # the name a top-level definition binds: `const X = ...`, `function f(...)`, `f(...) = ...`, either with a
+    # `where` clause or under a docstring (review lead R2-14)
+    callname(sig) = sig isa Expr && sig.head === :where ? callname(sig.args[1]) :
+                    sig isa Expr && sig.head === :call ? sig.args[1] : nothing
     defname(ex) = !(ex isa Expr) ? nothing :
+                  ex.head === :macrocall && length(ex.args) >= 4 && ex.args[1] == GlobalRef(Core, Symbol("@doc")) ? defname(ex.args[4]) :
                   ex.head === :const && ex.args[1] isa Expr && ex.args[1].head === :(=) ? ex.args[1].args[1] :
-                  ex.head in (:function, :(=)) && ex.args[1] isa Expr && ex.args[1].head === :call ? ex.args[1].args[1] : nothing
+                  ex.head in (:function, :(=)) ? callname(ex.args[1]) : nothing
     sandbox = Module(:TwissCensusSelection)
     Core.eval(sandbox, :(include(p) = Base.include($sandbox, p)))
     Base.include(sandbox, joinpath(root, "test", "suite_structure.jl"))
