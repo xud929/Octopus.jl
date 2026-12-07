@@ -1158,8 +1158,12 @@ end
 function _spectral_luminosity_pair(solver::SpectralPoissonSolver,
                                    x1, y1, x2, y2, klum, nx, ny)
     T = promote_type(eltype(x1), eltype(x2), typeof(klum))
-    xmin = min(minimum(x1), minimum(x2)); xmax = max(maximum(x1), maximum(x2))
-    ymin = min(minimum(y1), minimum(y2)); ymax = max(maximum(y1), maximum(y2))
+    # The extrema in `T` before the extents subtract them, as the PIC twin
+    # (`_pic_luminosity!`) and the transverse route (`_spectral_transverse_luminosity!`,
+    # its extrema read in `LT`) do: Float32 positions under a Float64
+    # luminosity scale otherwise rounded the extent in Float32 (plan step 6, R2-1).
+    xmin = T(min(minimum(x1), minimum(x2))); xmax = T(max(maximum(x1), maximum(x2)))
+    ymin = T(min(minimum(y1), minimum(y2))); ymax = T(max(maximum(y1), maximum(y2)))
     width, height = _spectral_luminosity_extents(
         solver, xmax - xmin, ymax - ymin, T)
     mesh = _spectral_luminosity_mesh(T, xmin, ymin, width, height, nx, ny)
@@ -1768,7 +1772,7 @@ function _spectral_collide_transverse!(solver::SpectralPoissonSolver, beam1::Bea
     # over the beams' LIVE counts (the Gaussian's klum divides by only one count
     # because its per-particle kick sum supplies the other factor; a grid
     # overlap needs both).
-    klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
+    klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
     divided = _mp_nranks() > 1
     # Divided (step 4g): rank 0's verdict on every rank, because a
     # `PredicateSchedule` is user code and its answer gates collectives.
@@ -1898,7 +1902,7 @@ function _spectral_collide_longitudinal!(solver::SpectralPoissonSolver, beam1::B
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
     # In the beams' type (`_collide_kick_scales`, the owner's answer 3).
     kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
-    klum = _collide_scale(beam1, beam2, _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2))
+    klum = _spectral_luminosity_scale(solver, beam1, beam2, slices1, slices2)
     divided = _mp_nranks() > 1
     # Divided (step 4g): rank 0's verdict on every rank, because a
     # `PredicateSchedule` is user code and its answer gates the luminosity

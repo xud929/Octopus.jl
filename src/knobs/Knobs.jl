@@ -1188,6 +1188,43 @@ _resolve_knob_param(v::AbstractArray) =
 _resolve_knob_param(v::ElementSpec) = resolve_knobs(v)
 
 """
+    _knob_flag_refusal(source, key, knob, value) -> String
+
+The refusal of a flag parameter (`_resolved_flag`) whose knob expression `knob`
+resolved to `value`, neither 0 nor 1 (plan step 6, review lead R2-6): it names
+the knob expression, its value and a remedy that works as written. One
+independent knob of a numeric or Bool type: `set_knob!` it to 0 or 1. Any other
+expression (several knobs, a constant, a dependent knob): set the independent
+knobs it reads, through every dependent one, so that it resolves to 0 or 1. A
+knob of another type (a `Symbol` knob):
+it cannot read as a flag. Every case also names the literal that replaces the
+expression, `key = true` or `key = false`.
+"""
+function _knob_flag_refusal(source::AbstractString, key::Symbol, knob, value)
+    literal = "or give $(key) = true or $(key) = false in place of the expression"
+    head = "$(source): the knob expression resolves to $(repr(value)), and a flag on a knob reads a resolved 0 " *
+           "as false and 1 as true and nothing else, so the knob's value is what to fix: "
+    if knob isa KnobRef
+        entry = lock(() -> get(_KNOB_TABLE, knob.path, nothing), _KNOB_LOCK)
+        if entry !== nothing && !(entry.type <: Real)
+            return head * "knob $(knob.path) is $(entry.type)-typed and cannot read as a flag; drive $(key) by a " *
+                   "numeric or Bool knob, " * literal * "."
+        elseif entry !== nothing && entry.expression === nothing
+            return head * "set_knob!(\"$(knob.path)\", 0) or set_knob!(\"$(knob.path)\", 1), " * literal * "."
+        end
+    end
+    # The independent knobs it reads, through every dependent knob (the ones `set_knob!` takes).
+    reads = lock(_KNOB_LOCK) do
+        closure = _knob_closure_locked(_knob_direct_dependencies(knob))
+        sort!([string(p) for p in closure
+               if (e = get(_KNOB_TABLE, p, nothing); e !== nothing && e.expression === nothing)])
+    end
+    return head * "set the independent knobs it reads (" *
+           (isempty(reads) ? "none: it is a constant" : join(reads, ", ")) *
+           ") so that it resolves to 0 or 1, " * literal * "."
+end
+
+"""
     resolve_knobs(spec)
 
 Return `spec` with every knob-expression parameter evaluated to its value
@@ -1223,7 +1260,7 @@ function resolve_knobs(spec::ElementSpec{Kind}) where {Kind}
             # neither; plan step 6, the owner's answer 5: a flag is a Bool).
             r = _resolved_flag(Kind, key, r, () -> "ElementSpec{$(repr(Kind))}" *
                 (haskey(params(spec), :name) ? " $(repr(params(spec)[:name]))" : "") *
-                ", the knob expression $(string(value)) on $(key)")
+                ", the knob expression $(string(value)) on $(key)"; knob=value)
             push!(receipts, key => r)
         end
         resolved[key] = r

@@ -195,21 +195,34 @@ the statement in each.
 const _REFERENCE_KEY_NOTHING_RULE =
     "A `nothing` on a stored reference key reads three ways (the owner's answer 6 of 2026-12-07): stored where " *
     "the spec holds no value (the flexible form, a raw dictionary, a snapshot's `{ nothing = true }`, a placement " *
-    "override on a spec without the key), it reads as absent, the form without the key; written over a value the " *
-    "spec stores (`spec.k = nothing`, `set_param!`, a placement override, `with_overrides`, a snapshot's member " *
-    "override), it is refused by name, since it would move a declared cavity to the executing beam's reference " *
-    "without a word; given to the friendly constructor as the keyword `k = nothing`, it is refused by name (omit " *
-    "the keyword for the form without it)."
+    "override on a spec and a placement without the key), it reads as absent, the form without the key; written " *
+    "over a value the spec stores (`spec.k = nothing`, `set_param!`, a placement override, `with_overrides`, a " *
+    "snapshot's member override) or a value the placement's own override declares (`entry.k = nothing`, " *
+    "`with_overrides`), it is refused by name, since it would move a declared cavity to the executing beam's " *
+    "reference without a word; given to the friendly constructor as the keyword `k = nothing`, it is refused by " *
+    "name (omit the keyword for the form without it)."
 _reference_key_reads_absent(Kind::Symbol, key::Symbol, value) =
     value === nothing && key in _class_form_reference_keys(Val(Kind))
 # A `nothing` written over a reference key the spec STORES would silently move a declared cavity to the
 # beam's reference (plan step 5b's review, lead R1-14: an override `gamma0 = nothing` on a cavity declared at
 # 5.0 tracked as at the beam's 3.2): refused by name on every door that writes over a spec, `spec.k = v`,
 # `set_param!` and every placement route (`_guard_reference_mask`, src/elements/beam_line.jl). Where the spec
-# stores no value the `nothing` reads as absent, as above.
-function _refuse_masking_reference_key(spec, key::Symbol, value, where_text)
+# stores no value the `nothing` reads as absent, as above. On a placement route `held` is the placement's
+# override table before the write: a value the PLACEMENT declares there is refused the same way (plan step 6,
+# review lead R2-4: `entry.gamma0 = nothing` over a placement's `gamma0 = 5.0` on a physical-input cavity
+# moved it to the beam's reference without a word, the spec storing no value), and it is judged first, since
+# the placement's value is the one the compile reads.
+function _refuse_masking_reference_key(spec, key::Symbol, value, where_text; held=nothing)
     spec isa ElementSpec || return nothing
     _reference_key_reads_absent(kind(spec), key, value) || return nothing
+    declared = held === nothing ? nothing : get(held, key, nothing)
+    if declared !== nothing
+        throw(ArgumentError("$(where_text()): `$(key) = nothing` would drop the `$(key) = $(repr(declared))` " *
+                            "this placement's override declares on the $(kind(spec)) and take the executing " *
+                            "beam's reference instead; give a value, or place the element without the `$(key)` " *
+                            "override (an override is not removed by writing `nothing`: build the line again " *
+                            "with the element placed as it is) to take the beam's reference."))
+    end
     stored = get(getfield(spec, :params), key, nothing)
     stored === nothing && return nothing
     throw(ArgumentError("$(where_text()): `$(key) = nothing` would drop the `$(key) = $(repr(stored))` this " *
@@ -426,7 +439,9 @@ The element kinds' flag parameters: a parameter whose declared
 A flag is a `Bool` (the owner's answer 5 of 2026-12-07, one rule with
 `_require_bool`): accepted are a `Bool`, `nothing` where the type admits it,
 and a knob expression, judged on its resolved value where `resolve_knobs`
-resolves it (`_resolved_flag`). Anything else is refused by name through
+resolves it (`_resolved_flag`; a knob resolving to anything but 0 or 1 is
+refused naming the knob, its value and how to fix it, `_knob_flag_refusal`).
+Anything else is refused by name through
 `_require_bool`, the numbers 0 and 1 included (the integers and the floats
 `0.0` and `1.0`, which read as `Bool(v)` until plan step 6 while the
 snapshot writers refused them, so a lattice that tracked could not be
@@ -464,9 +479,14 @@ function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
     _require_bool(source isa AbstractString ? source : source(), key, value)
     return nothing
 end
-function _resolved_flag(Kind::Symbol, key::Symbol, value, source)
+function _resolved_flag(Kind::Symbol, key::Symbol, value, source; knob=nothing)
     (value isa Real && !(value isa Bool) && (value == 0 || value == 1) &&
      _flag_param_meta(Kind, key) !== nothing) && return Bool(value)
+    # A flag on a knob that resolved to anything else: the KNOB's value is at fault, not the element's spelling,
+    # so the refusal names the knob, its value and the remedy that fixes it (plan step 6, review lead R2-6: it
+    # offered "Give k = true or k = false", a literal the expression stands in place of).
+    (knob !== nothing && !(value isa Bool) && _flag_param_meta(Kind, key) !== nothing) &&
+        throw(ArgumentError(_knob_flag_refusal(source isa AbstractString ? source : source(), key, knob, value)))
     _check_bool_param(Kind, key, value, source)
     return value
 end

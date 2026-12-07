@@ -631,17 +631,29 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
             # the line recompiles per step against the executing beam's
             # reference, which does not follow the program within a window, so
             # the cavity would keep the entrance normalisation: refused by name.
-            prep.route === :recompile && throw(ArgumentError(
-                "the ring cavity at s = $(s) m is the physical-input form (`voltage` alone) beside a " *
-                "ReferenceRamp whose line takes the recompile route ($(prep.reason)): on that route the " *
-                "line is recompiled per step against the executing beam's reference, which does not follow " *
-                "the program within a window, so this cavity would keep the entrance normalisation. Build " *
-                "it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference = ref)) so it " *
-                "recompiles with the knob, or take the forcing parameter off the ramp's knobs so the line " *
-                "is prepared."))
+            # The second remedy (prepare the line) only where it is a route: when every parameter that
+            # forces the recompile route may come off the ramp's knobs. One the run check requires to read
+            # the knob (`_ramp_required_keys`: a PTC cavity's `gamma0`, another ring cavity's reference
+            # inputs) cannot, so it is not offered there (plan step 6, review lead R2-7: beside a PTC cavity on
+            # the ramp's reference it named the PTC `gamma0`, which the check above refuses off the knob).
+            if prep.route === :recompile
+                required = [c for c in _ramp_forcing_consumers(task.elements, ramp, knobs)
+                            if c.key in _ramp_required_keys(c.spec)]
+                tail = isempty(required) ?
+                    ", or take the forcing parameter off the ramp's knobs so the line is prepared." :
+                    ". The line cannot be prepared: it takes the recompile route because $(first(required).text), " *
+                    "a reading the ReferenceRamp requires of that element."
+                throw(ArgumentError(
+                    "the ring cavity at s = $(s) m is the physical-input form (`voltage` alone) beside a " *
+                    "ReferenceRamp whose line takes the recompile route ($(prep.reason)): on that route the " *
+                    "line is recompiled per step against the executing beam's reference, which does not follow " *
+                    "the program within a window, so this cavity would keep the entrance normalisation. Build " *
+                    "it on the ramp's reference (ThinRFCavitySpec(...; voltage, reference = ref)) so it " *
+                    "recompiles with the knob" * tail))
+            end
             continue
         end
-        for key in (voltage_route ? (:e0,) : (:gamma0, :strength))
+        for key in _ramp_required_keys(_event_spec(ent))
             v = getparam(ent, key, nothing)
             v isa AbstractKnobExpression || throw(ArgumentError(
                 "the ring cavity at s = $(s) m declares $(key) = $(repr(v)), a plain number, beside " *
@@ -900,31 +912,60 @@ end
 
 """
     _ramp_forcing_consumer(elements, ramp, knobs) -> Union{Nothing,String}
+    _ramp_forcing_consumers(elements, ramp, knobs) -> Vector{(; spec, key, value, text)}
 
-The first parameter of the line that reads one of the ramp's knobs in a shape
-the prepared route does not cover (a magnet on the energy knob, a strong beam's
+The parameters of the line that read one of the ramp's knobs in a shape the
+prepared route does not cover (a magnet on the energy knob, a strong beam's
 `kbb` over it, a cavity's `e0` in another expression, a companion read anywhere
-but a bare cavity phase), described for the receipt and the refusals; `nothing`
-when the prepared route covers every consumer.
+but a bare cavity phase), in line order, each described (`text`) for the
+receipt and the refusals; `_ramp_forcing_consumer` is the first one's text, or
+`nothing` when the prepared route covers every consumer.
 """
-function _ramp_forcing_consumer(elements, ramp::ReferenceRamp, knobs::Set{Symbol})
-    found = Ref{Any}(nothing)
+function _ramp_forcing_consumers(elements, ramp::ReferenceRamp, knobs::Set{Symbol})
+    found = NamedTuple[]
     _each_knob_parameter(elements) do spec, key, value
-        found[] === nothing || return nothing
         if kind(spec) === :thin_rf_cavity && !(key === :e0 || key === :phase) && _param_has_knob(value)
             # A ring cavity's other inputs on ANY knob (voltage, mc2, charge,
             # L, frequency): the payload stores them as numbers, so a cavity
             # that would need them resolved per compile keeps the recompile
             # route.
-            found[] = "thin_rf_cavity $(key) = $(string(value)) is a knob expression"
+            push!(found, (spec=spec, key=key, value=value,
+                          text="thin_rf_cavity $(key) = $(string(value)) is a knob expression"))
             return nothing
         end
         _param_reads_any(value, knobs) || return nothing
         _prepared_rf_shape(spec, key, value, ramp) && return nothing
-        found[] = "$(kind(spec)) $(key) = $(string(value)) reads the ramp's knob"
+        push!(found, (spec=spec, key=key, value=value,
+                      text="$(kind(spec)) $(key) = $(string(value)) reads the ramp's knob"))
         return nothing
     end
-    return found[]
+    return found
+end
+function _ramp_forcing_consumer(elements, ramp::ReferenceRamp, knobs::Set{Symbol})
+    found = _ramp_forcing_consumers(elements, ramp, knobs)
+    return isempty(found) ? nothing : first(found).text
+end
+
+"""
+    _ramp_required_keys(spec) -> Tuple
+
+The parameters a ReferenceRamp's run check (`_check_reference_ramp_run`)
+REQUIRES to be knob expressions reading the ramp's knob, on a cavity that
+declares its reference beside the ramp: a PTC finite-length cavity's `gamma0`
+(`_PTC_REFERENCE_KINDS`, the owner's answer 7 of 2026-12-07), a thin ring
+cavity's `e0` on the voltage route and its `gamma0` and `strength` on the
+strength route; `()` for any other element and for the physical-input forms
+(which declare none). The one statement the check's loops and the refusal's
+remedies read: such a parameter cannot be taken off the ramp's knobs, so a
+remedy that would take it off is no route (plan step 6, review lead R2-7).
+"""
+function _ramp_required_keys(spec)
+    spec isa ElementSpec || return ()
+    k = kind(spec)
+    k in _PTC_REFERENCE_KINDS && return _takes_reference_context(spec) ? () : (:gamma0,)
+    k === :thin_rf_cavity || return ()
+    getparam(spec, :voltage, nothing) === nothing && return (:gamma0, :strength)
+    return getparam(spec, :e0, nothing) === nothing ? () : (:e0,)
 end
 
 """

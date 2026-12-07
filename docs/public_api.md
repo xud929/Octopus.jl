@@ -331,13 +331,15 @@ PTC cavity's `gamma0`) reads three ways, the split the owner kept (answer 6 of
 2026-12-07), stated in each key's `parameter_schema` meaning and each cavity
 constructor's help: stored where the spec holds no value (the flexible form
 `ElementSpec{kind}(; ...)`, a snapshot's `{ nothing = true }`, a placement
-override on a spec without the key) it reads as absent, the schema's
+override on a spec and a placement without the key) it reads as absent, the schema's
 documented default, the form without the key (plan step 5b's review, lead
 R1-3: it passed every door and died at compile with an unnamed `MethodError`);
 written over a value the spec stores (`spec.k = nothing`, `set_param!`,
-`entry.k = nothing`, `with_overrides`, a snapshot's member override) it is
-refused by name, since it would move a declared cavity to the executing beam's
-reference without a word (lead R1-14); given as the constructor keyword it is
+`entry.k = nothing`, `with_overrides`, a snapshot's member override) or a
+value the placement's own override declares (`entry.k = nothing`,
+`with_overrides`; plan step 6, review lead R2-4) it is refused by name, since
+it would move a declared cavity to the executing beam's reference without a
+word (lead R1-14); given as the constructor keyword it is
 refused by name. The same rule holds at every override door
 (plan step 4): a reference key the cavity's stored route never reads --
 `charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or

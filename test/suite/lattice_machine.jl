@@ -1316,6 +1316,62 @@ end
     @test occursin("`gamma0` must be a number", msg(() -> RFCavitySpec(; kw..., gamma0=nothing)))
     @test occursin("`e0` must be a number", msg(() -> ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=nothing, mc2=O.PMASS_EV)))
 end
+@testset "A nothing written over a reference value the PLACEMENT declares is refused by name on every route (plan step 6, review lead R2-4)" begin
+    # Plan step 6's review, lead R2-4 (pre-existing, a neighbour of the owner's answer 6): the masking refusal
+    # (`_refuse_masking_reference_key`) judged the SPEC's stored keys only, so on a spec without the key (a PTC
+    # cavity's or a thin cavity's physical-input form) a placement that declared the reference by override
+    # (`entry.gamma0 = 5.0`) took a later `entry.gamma0 = nothing` or `with_overrides(..., gamma0 = nothing)`
+    # without a word, and compiled against the executing beam's reference: the harm the rule names. Now the
+    # placement route hands the guard list the placement's override table before the write (`held`), and a
+    # `nothing` over a value it declares is refused by name, naming the value, on both routes that write over a
+    # placement (`entry.k =`, `with_overrides`, its earlier pairs in the same call included). The routes that
+    # build a table whole (a hand-built `LineEntry`, a snapshot's member override) have nothing to write over.
+    # Every kind declaring reference keys (the registry), every stored key, from the form without it.
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
+    named(s, n) = ElementSpec{kind(s)}(merge(copy(O.params(s)), Dict{Symbol,Any}(:name => n)))
+    declared = sort!([k for k in keys(O.ELEMENT_META_BY_KIND) if !isempty(O._class_form_reference_keys(Val(k)))])
+    @test declared == [:crab_cavity, :rf_cavity, :thin_accelerating_cavity, :thin_rf_cavity]
+    templates = [named(O.ELEMENT_META_BY_KIND[k].example, "C") for k in declared]
+    push!(templates, ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=O.PMASS_EV, charge=1, name="C"),
+                     ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0, name="C"))
+    rows = 0
+    for s in templates, q in O._class_form_reference_keys(Val(kind(s)))
+        haskey(O.params(s), q) || continue
+        k = kind(s); v = O.params(s)[q]
+        absent() = ElementSpec{k}(Dict{Symbol,Any}(p => x for (p, x) in O.params(s) if p !== q))
+        line = BeamLine("RP", absent()); e = line_entries(line)[1]
+        msg(() -> setproperty!(e, q, v)) == "ACCEPTED" || continue      # the placement declares the value
+        rows += 1
+        drop = "would drop the `$(q) = $(repr(v))` this placement's override declares"
+        @testset let kind = k, key = q, route = haskey(O.params(s), :voltage) ? :voltage : :strength
+            # `entry.k = nothing` over the placement's value: refused by name, the placement unchanged
+            m = msg(() -> setproperty!(e, q, nothing))
+            @test occursin(drop, m) && occursin("placement RP/C", m) && getfield(e, :overrides) == Dict(q => v)
+            # `with_overrides` over the placement's value, at its location
+            m = msg(() -> with_overrides(Lattice(line), "RP/C" => Dict{Symbol,Any}(q => nothing)))
+            @test occursin(drop, m) && occursin("with_overrides(\"RP\"): placement RP/C", m)
+            # ... and over a value an earlier pair of the same call writes
+            fresh = Lattice(BeamLine("RP", absent()))
+            m = msg(() -> with_overrides(fresh, "RP/C" => Dict{Symbol,Any}(q => v), "RP/C" => Dict{Symbol,Any}(q => nothing)))
+            @test occursin(drop, m)
+            # where neither the spec nor the placement holds a value this refusal does not fire (answer 6: it
+            # reads as absent; a form whose other keys need this one, the voltage route's `mc2` and `charge`
+            # without `e0`, is the stray-key rule's, as before)
+            e2 = line_entries(BeamLine("RP", absent()))[1]
+            m2 = msg(() -> setproperty!(e2, q, nothing))
+            @test !occursin("would drop", m2) && (m2 == "ACCEPTED" ? getparam(e2, q) === nothing : occursin("stores", m2))
+            # the remedy the message writes, built as written: the element placed again without the override
+            # passes every door and compiles against the reference in scope, or is refused by name without it
+            again = line_entries(BeamLine("RP", absent()))[1]
+            @test isempty(getfield(again, :overrides)) && getparam(again, q) === nothing
+            a = O._effective_spec(again)
+            @test msg(() -> O._takes_reference_context(a) ? compile_runtime(a; reference=ref) : compile_runtime(a)) isa String
+        end
+    end
+    @test rows >= 5
+end
 @testset "Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it" begin
     # R8d, batch B of docs/design/machine_description_followups.md (2026-11-26).
     # Red on cb4045e (result/gates/pmb/red/b1_red.log): ParamMeta had no `type`

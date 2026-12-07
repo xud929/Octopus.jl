@@ -1058,7 +1058,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
     # Both scales in the working type, the beams' (`_collide_kick_scales`, the
     # plain PIC collide's rule; lead R2-6, the owner's answer 3).
     kbb1, kbb2 = _collide_kick_scales(pic, beam1, beam2)
-    klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(pic, beam1, beam2))
+    klum = _pic_luminosity_scale(pic, beam1, beam2)
     # Divided (step 4f, and MISSING until the 2026-09-06 neighbour audit): rank
     # 0's verdict on every rank, because a `PredicateSchedule` is user code and
     # its answer gates COLLECTIVES here, not just arithmetic. Under a
@@ -1270,7 +1270,8 @@ function _gpic_collide_fresh!(solver::GaussianPICPoissonSolver, beam1::Beam,
                               beam2::Beam, ctx)
     T = _collide_working_type(beam1, beam2)
     nx, ny = solver.pic.grid
-    workspaces = [_pic_cpu_workspace(T, nx, ny; luminosity_grid=_pic_luminosity_grid(solver.pic))
+    workspaces = [_pic_cpu_workspace(T, nx, ny; luminosity_grid=_pic_luminosity_grid(solver.pic),
+                                     luminosity_type=_pic_luminosity_type(solver.pic, T))
                   for _ in 1:_pic_pool_size(solver.pic)]
     green_cache = _pic_green_cache(solver.pic, T)
     # Both beams' shards in scope for the whole collide, as `_pic_collide!`,

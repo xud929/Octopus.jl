@@ -708,7 +708,7 @@ struct _PICFieldWorkspace{T}
     Ey::Matrix{T}
 end
 
-struct _PICCPUWorkspace{T}
+struct _PICCPUWorkspace{T,L}
     charge::Matrix{T}
     spectral::Matrix{Complex{T}}
     green::Matrix{T}
@@ -726,8 +726,12 @@ struct _PICCPUWorkspace{T}
     # branch. Always zero under `grid_extent = :extrema`; non-zero means a robust
     # estimator under-covered and the field lost charge. Never silent.
     dropped::Base.RefValue{Int}
-    luminosity_q1::Matrix{T}
-    luminosity_q2::Matrix{T}
+    # The luminosity overlap's deposits, in the LUMINOSITY's type `L`, the
+    # promote of the collide's working type with the luminosity scale's
+    # (`_pic_luminosity_type`): the kick scales follow the beams' type, the
+    # luminosity scale does not (plan step 6, review lead R2-1).
+    luminosity_q1::Matrix{L}
+    luminosity_q2::Matrix{L}
     # Virtual source positions at the luminosity overlap plane, one reusable
     # pair of buffers per DIRECTION of a slice pair. Both directions' results
     # are alive at once -- `_pic_luminosity` consumes all four together -- so
@@ -779,7 +783,7 @@ end
 # and the pool pass the luminosity grid; the default keeps the direct callers
 # (tests, validation) that size their own arrays unchanged.
 function _pic_cpu_workspace(::Type{T}, nx::Integer, ny::Integer;
-                            luminosity_grid=(nx, ny)) where {T}
+                            luminosity_grid=(nx, ny), luminosity_type::Type{L}=T) where {T,L}
     lnx, lny = Int(luminosity_grid[1]), Int(luminosity_grid[2])
     charge = zeros(T, 2nx, 2ny)
     spectral = zeros(Complex{T}, 2nx, 2ny)
@@ -791,9 +795,9 @@ function _pic_cpu_workspace(::Type{T}, nx::Integer, ny::Integer;
     left = _PICFieldWorkspace(zeros(T, nx, ny), zeros(T, nx, ny), zeros(T, nx, ny))
     right = _PICFieldWorkspace(zeros(T, nx, ny), zeros(T, nx, ny), zeros(T, nx, ny))
     mid = Base.RefValue{Union{Nothing,_PICFieldWorkspace{T}}}(nothing)
-    return _PICCPUWorkspace{T}(
+    return _PICCPUWorkspace{T,L}(
         charge, spectral, green, green_fft, fft_plan, ifft_plan, local_charge, left, right, mid,
-        Base.RefValue(0), zeros(T, lnx + 1, lny + 1), zeros(T, lnx + 1, lny + 1),
+        Base.RefValue(0), zeros(L, lnx + 1, lny + 1), zeros(L, lnx + 1, lny + 1),
         [T[], T[]], [T[], T[]],
     )
 end
@@ -1044,8 +1048,11 @@ default solver therefore always gets Float64 moments; construct
 `collide!` returns the luminosity in that same type on every route of both
 backends (the CUDA sequential route returned Float64 under
 `GaussianPoissonSolver{Float32}` until 2026-12-07, 2026-10-18 audit F-30); the
-grid solvers return theirs as Float64 (PIC, Gaussian-PIC) or in the beams' type
-(spectral), and the task records every one as Float64.
+grid solvers return theirs as Float64 (PIC, Gaussian-PIC) or, spectral, in the
+promote of the beams' type with the luminosity scale's on the CPU 6D map and in
+the beams' type on its transverse map and on CUDA (the luminosity scale keeps
+its own type: plan step 6, review lead R2-1), and the task records every one
+as Float64.
 
 `slicing` applies the same longitudinal slicing to both beams. Use `slicing1`
 and `slicing2` to specify different slicing configurations for beam 1 and beam
@@ -1498,19 +1505,44 @@ count, `LongitudinalSlices.total`); until then they renormalized to the live
 count.
 
 Precision: the collide works in the beams' type on every route of both
-backends, `kbb1`, `kbb2` and `luminosity_scale` converted to it
-(`_collide_kick_scales`; the owner's answer 3 of 2026-12-07), so the solver's own
-type `T` never chooses the working type; the luminosity estimate is returned as
-`Float64`. On `Float64` beams the CPU and CUDA collides agree at the backend
-contract's 1e-10 class (measured 8e-14 of a plane's largest value). On `Float32`
-beams they agree at the Float32 deposit class, declared 2e-4 of a plane's
-largest value, 1e-5 norm-relative over the coordinates and 2e-6 in the
-luminosity: measured 2026-12-07 (RTX 4500 Ada, 4000 + 4000 particles, grid 32,
-3 slices, 2 turns, the wavefront, sequential and `:node` routes) at most 4.3e-5,
-1.5e-6 and 2.6e-7 between the backends and 4.5e-5, 1.4e-6 and 5.4e-7 between two
-CUDA runs -- the float-atomic deposit's reordering in Float32, not a backend
-difference (2026-10-18 audit, F-27; the suite's "Float32 beams: CPU and CUDA PIC
-agree at the declared Float32 class" holds it).
+backends, `kbb1` and `kbb2` converted to it (`_collide_kick_scales`; the
+owner's answer 3 of 2026-12-07), so the solver's own type `T` never chooses the
+working type. `luminosity_scale` is not converted: the CPU overlap of the
+undivided collide runs in the promote of the beams' type with the scale's
+(`_pic_luminosity_type`), so Float32 beams under a stated Float64 scale keep a
+Float64 luminosity (within 6.4e-9 of the same coordinates widened to Float64,
+where a Float32 overlap lands up to 5.1e-6 away at grid 256; plan step 6,
+review lead R2-1); the slice-aligned and CUDA overlaps run in the beams' type.
+The luminosity estimate is returned as `Float64`.
+
+On `Float64` beams the CPU and CUDA collides agree at the backend contract's
+1e-10 class (measured 8e-14 of a plane's largest value). On `Float32` beams
+they differ by CUDA's own run-to-run spread, the float-atomic deposit's
+reordering in Float32, not a backend difference (2026-10-18 audit, F-27): the
+CPU/CUDA gap measured 0.6 to 1.5 times the spread between CUDA runs of the same
+configuration per plane and norm-relative over the coordinates, and 0.6 to 4.8
+times in the luminosity, at every point of plan step 6's sweep (RTX 4500 Ada,
+the suite's fixture: 3 `:normal_quantile` slices, 2 turns, derived scales,
+`longitudinal_kick = true`; grids 32, 64, 128, 256; 4000 and 50,000 particles
+per beam; the wavefront and sequential routes; three CUDA runs per point). The
+spread is not one class: it grows as the grid refines and as the particles per
+cell fall -- from 5e-5 of a plane's largest value at grid 32 to 1.5e-2 at grid
+256 with 4000 particles, 3e-3 with 50,000. So the class is declared at its
+measured points, as (of a plane's largest value, norm-relative over the
+coordinates, relative in the luminosity):
+
+- grid 32, 4000 + 4000 particles: 2e-4, 1e-5, 2e-6 (measured at most 5.2e-5,
+  1.4e-6, 3.8e-7; CUDA against itself 7.2e-5, 1.3e-6, 3.1e-7);
+- the default grid 128, 50,000 + 50,000 particles: 2e-3, 4e-5, 1e-5 (measured at
+  most 4.8e-4, 9.0e-6, 2.0e-6; CUDA against itself 4.6e-4, 7.1e-6, 1.3e-6).
+
+Elsewhere the class is the spread at that point, measured by running CUDA
+twice (review lead R2-2 of plan step 6: the grid-32 bounds, declared as THE
+class, were exceeded 2x at grid 128 and up to 13x at grid 256, by CUDA against
+itself as much as by the CPU). The suite's "Float32 beams: CPU and CUDA PIC
+agree at the declared Float32 class at its two measured points, the size of
+CUDA's own run-to-run spread (F-27)" holds both points and, at the default
+grid, the gap within four times the spread measured in the same run.
 
 `min_transverse_extent` is a physical lower bound on the unpadded interaction
 mesh width in `(x, y)`, in the same length units as the particle coordinates. A

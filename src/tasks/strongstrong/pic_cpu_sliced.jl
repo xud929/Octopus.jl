@@ -14,16 +14,28 @@
 # the solve and the luminosity are the undivided collide's operations on the
 # same numbers, in the same order and in the same type: that run is the CPU
 # collide bit for bit, on Float64 and on Float32 beams, whatever type the
-# solver states its scales in. Both collides work in the beams' type with every
-# scale converted to it (`_collide_kick_scales`, `_collide_scale`; the owner's
-# answer 3 of 2026-12-07). Until then an EXPLICIT Float64 scale promoted the
-# undivided collide's working type to Float64 for Float32 beams; the migrated
-# buffers here held that type while the undivided collide rounded each slice
-# back to Float32 after every pair, and the two agreed only at the Float32 class
-# (at most 3.1e-7 of a coordinate's largest magnitude, plan step 5b). The suite
-# pins every scale spelling to bits ("A one-rank slice-aligned task of Float32
-# beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, and agrees
-# at the Float32 class for the spectral 6D map").
+# solver states its KICK scales in. Both collides work in the beams' type with
+# the kick scales converted to it (`_collide_kick_scales`; the owner's answer 3
+# of 2026-12-07). Until then an EXPLICIT Float64 scale promoted the undivided
+# collide's working type to Float64 for Float32 beams; the migrated buffers
+# here held that type while the undivided collide rounded each slice back to
+# Float32 after every pair, and the two agreed only at the Float32 class (at
+# most 3.1e-7 of a coordinate's largest magnitude, plan step 5b).
+#
+# The LUMINOSITY scale is not converted (plan step 6, review lead R2-1): the
+# undivided collide overlaps in the promote of the beams' type with the scale's
+# (`_pic_luminosity_type`), this protocol's deposits and overlap in the working
+# type (`_pic_sliced_overlap`), as before answer 3. So on Float32 beams under a
+# STATED Float64 `luminosity_scale` the one-rank luminosity is this protocol's
+# Float32 overlap, not the undivided collide's Float64 one: DECLARED at 1e-6
+# relative, measured (plan step 6; 256 + 192 and 4096 + 3072 particles, grid
+# 16, 3 slices, 2 turns, seeds 4242, 7, 11) at most 2.3e-7 for PIC and 1.1e-7
+# for Gaussian-PIC (4.1e-8 and 1.0e-7 on the suite's fixture), the coordinates
+# bit for bit; the Float32 and derived spellings are bit for bit throughout.
+# The suite holds both ("A one-rank slice-aligned task of Float32 beams is the
+# CPU policy's run bit for bit for PIC and Gaussian-PIC (its luminosity at the
+# Float32 class under a stated Float64 luminosity scale), and agrees at the
+# Float32 class for the spectral 6D map").
 
 """
     _PICSlicedLayout

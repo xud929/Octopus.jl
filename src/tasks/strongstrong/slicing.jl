@@ -150,10 +150,23 @@ BEAMS' type, `promote_type` of the two beams' coordinate types, and the two kick
 scales enter it as values of that type. A scale the solver states (`kbb1 =
 1.2e-3` on the default Float64 solver) is converted, exactly as a scale derived
 from Float32 beams is already Float32; the scales never choose the working type.
-The luminosity scale enters the same way (`_collide_scale`, at every collide's
-`klum`): the per-pair overlap is computed in the working type, as every CUDA
-route and the CPU slice-aligned collide already did, and the estimate the task
-records is Float64 on every route (N7).
+The LUMINOSITY scale does not follow this rule (plan step 6, review lead R2-1):
+`_collide_scale` has one caller, `_collide_kick_scales`, and every collide reads
+its raw luminosity scale (`_pic_luminosity_scale`, `_spectral_luminosity_scale`)
+unconverted, so the luminosity runs in the type it had before answer 3 on every
+route. The CPU undivided PIC and Gaussian-PIC overlap and the CPU spectral
+overlap run in the promote of the working type with the scale's type
+(`_pic_luminosity_type`; Float64 for a stated Float64 `luminosity_scale` on
+Float32 beams); the CPU slice-aligned collides and every CUDA route in the
+working type. The estimate the task records is Float64 on every route (N7).
+Converting the luminosity scale too (d50fb93, for one day) put the CPU overlap
+of Float32 beams in Float32: 5.0e-7 to 5.1e-6 from the same coordinates widened
+to Float64 (4000 to 100,000 particles, grids 32 to 256, growing with the grid)
+against at most 6.4e-9 in Float64, and `Inf` beyond `floatmax(Float32)`. Its
+price: at one rank the slice-aligned collide's luminosity under a stated
+Float64 `luminosity_scale` on Float32 beams is its own working-type overlap,
+not the undivided collide's Float64 one (pic_cpu_sliced.jl's header states the
+measured gap).
 The owner's answer 3 of 2026-12-07 (plan step 5b's question 3): until then the
 CPU PIC and Gaussian-PIC collides promoted Float32 beams to a Float64 working
 type under an explicit Float64 scale and the CPU spectral kick computed in
@@ -163,7 +176,8 @@ the CPU collide's bits. Each solver family names its raw scales (the solver's
 own or derived, `_strong_strong_kbb1`, divided by the source's macroparticle
 count for PIC) in a method of `_collide_raw_kick_scales`; this function is the
 only reader of them on a collide path (a parser sweep in the suite holds that,
-and the solver registry's coverage of the methods).
+and that no luminosity scale passes through `_collide_scale`, and the solver
+registry's coverage of the methods).
 
 The soft-Gaussian solver (`GaussianPoissonSolver`) is not under this rule: its
 moments, kick scales and luminosity run at the promote of the beams' type with

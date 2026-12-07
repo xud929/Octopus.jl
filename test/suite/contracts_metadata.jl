@@ -1879,7 +1879,8 @@ end
         @test_throws "compile_runtime(ElementSpec{:quadrupole}): bend_fringe must be true or false; got :yes" compile_runtime(q)
         @knob fx5b.flagsym::Symbol = :yes
         qk = QuadrupoleSpec(; name="QK", L=0.4, k1=1.0, bend_fringe=@knob_expr(fx5b.flagsym))
-        @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression fx5b.flagsym on bend_fringe: bend_fringe must be true or false; got :yes" compile_runtime(qk)
+        # (the knob's value is what is wrong, so the refusal says so: plan step 6, review lead R2-6)
+        @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression fx5b.flagsym on bend_fringe: the knob expression resolves to :yes" compile_runtime(qk)
     end
     # (D) The judgement shown failing on synthetic methods (the derivation and the probe above, run on a
     # module of three): a typed `::Bool` keyword and an untyped one read in a boolean context answer
@@ -2002,7 +2003,7 @@ end
     @test getparam(resolve_knobs(qk), :kill_ent_fringe) === false
     @test compile_runtime(qk) == compile_runtime(QuadrupoleSpec(; name="QK", L=0.4, k1=1.7, kill_ent_fringe=false))
     set_knob!("qe5flag.k", 0.5)
-    @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression qe5flag.k on kill_ent_fringe: kill_ent_fringe must be true or false; got 0.5" compile_runtime(qk)
+    @test_throws "ElementSpec{:quadrupole} \"QK\", the knob expression qe5flag.k on kill_ent_fringe: the knob expression resolves to 0.5" compile_runtime(qk)
     set_knob!("qe5flag.k", 1.0)
     # ... and a flag on a knob writes and reads back (the codec's class rule admits a knob expression on a flag
     # since plan step 6; it refused one at write and read while the doors and the compile took it).
@@ -2012,6 +2013,51 @@ end
     # R1-15's consequence closed: a lattice built with Bool flags writes and reads back.
     q1 = Lattice(BeamLine("QF1", DriftSpec(; name="D", L=0.5), QuadrupoleSpec(; name="Q", L=0.4, k1=0.2, bend_fringe=true)))
     @test parse_machine(machine_toml(Machine(q1)))[:QF1] == q1
+end
+@testset "A knob-driven flag resolving to neither 0 nor 1 is refused naming the knob, its value and a remedy that works as written (plan step 6, review lead R2-6)" begin
+    # Plan step 6's review, lead R2-6: a flag on a knob that resolved to 0.5 was refused as "...: bend_fringe must
+    # be true or false; got 0.5 of type Float64. Give bend_fringe = true or bend_fringe = false." -- the element's
+    # spelling blamed and a literal offered where the expression stands, while the knob's VALUE is what is wrong.
+    # Now (`_knob_flag_refusal`) the refusal names the knob expression, its resolved value and the remedy for the
+    # knob's shape, and each remedy is built as written and run through the same compile: one independent numeric
+    # knob (set it to 0 or 1), a dependent knob (set the independent knobs it reads), a Symbol-typed knob (it
+    # cannot read as a flag: the literal in place of the expression), and a knob flag on a placement override.
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    @knob fx2flag.k::Float64 = 1.0
+    @knob fx2flag.base::Float64 = 0.25
+    @knob fx2flag.dep = 2 * fx2flag.base
+    @knob fx2flag.sym::Symbol = :yes
+    q(flag) = QuadrupoleSpec(; name="QR", L=0.4, k1=1.7, kill_ent_fringe=flag)
+    ref(flag::Bool) = compile_runtime(q(flag))
+    # (1) one independent numeric knob
+    set_knob!("fx2flag.k", 0.5)
+    m = msg(() -> compile_runtime(q(@knob_expr(fx2flag.k))))
+    @test occursin("the knob expression fx2flag.k on kill_ent_fringe: the knob expression resolves to 0.5", m)
+    @test occursin("the knob's value is what to fix", m) && occursin("set_knob!(\"fx2flag.k\", 0) or set_knob!(\"fx2flag.k\", 1)", m)
+    @test occursin("kill_ent_fringe = true or kill_ent_fringe = false in place of the expression", m)
+    @test !occursin("must be true or false", m)
+    set_knob!("fx2flag.k", 1)                                     # the remedy, as written
+    @test compile_runtime(q(@knob_expr(fx2flag.k))) == ref(true)
+    set_knob!("fx2flag.k", 0)
+    @test compile_runtime(q(@knob_expr(fx2flag.k))) == ref(false)
+    # (2) a dependent knob: `set_knob!` refuses it, so the remedy names the independent knob it reads
+    m = msg(() -> compile_runtime(q(@knob_expr(fx2flag.dep))))
+    @test occursin("resolves to 0.5", m) && occursin("set the independent knobs it reads (fx2flag.base)", m)
+    @test occursin("is defined by the expression", msg(() -> set_knob!("fx2flag.dep", 1)))   # why not the dependent
+    set_knob!("fx2flag.base", 0.5)                                # the remedy: 2 * 0.5 = 1
+    @test compile_runtime(q(@knob_expr(fx2flag.dep))) == ref(true)
+    # (3) a Symbol-typed knob cannot read as a flag: the remedy is the literal, or a numeric knob
+    m = msg(() -> compile_runtime(q(@knob_expr(fx2flag.sym))))
+    @test occursin("resolves to :yes", m) && occursin("knob fx2flag.sym is Symbol-typed and cannot read as a flag", m)
+    @test compile_runtime(q(true)) == ref(true)
+    # (4) on a placement override, the same refusal from the merged compile
+    set_knob!("fx2flag.k", 0.5)
+    line = BeamLine("FX2R", QuadrupoleSpec(; name="QR", L=0.4, k1=1.7), DriftSpec(; name="D", L=1.0))
+    line_entries(line)[1].kill_ent_fringe = @knob_expr(fx2flag.k)
+    m = msg(() -> compile_runtime(line))
+    @test occursin("resolves to 0.5", m) && occursin("set_knob!(\"fx2flag.k\", 1)", m)
+    set_knob!("fx2flag.k", 1)
+    @test msg(() -> compile_runtime(line)) == "ACCEPTED"
 end
 @testset "Configuration rejection" begin
     @test_throws ArgumentError CPUThreadsExecutionPolicy(threads=0)

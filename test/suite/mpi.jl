@@ -1068,7 +1068,7 @@ end
     # every solver's own method to the one a new solver would land on.
     @test invoke(Octopus._solver_divides, Tuple{Octopus.AbstractPoissonSolver}, spec()) === false
 end
-@testset "A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, and agrees at the Float32 class for the spectral 6D map" begin
+@testset "A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC (its luminosity at the Float32 class under a stated Float64 luminosity scale), and agrees at the Float32 class for the spectral 6D map" begin
     # Plan step 5b (plan step 4's candidate A2-1) found the one-rank slice-aligned
     # collides off the CPU collide's bits on Float32 beams: the spectral 6D map
     # (the undivided collide deposits and solves in its Float64 grid workspaces,
@@ -1076,14 +1076,20 @@ end
     # EXPLICIT Float64 kick scale (a Float64 working type the migrated buffers
     # held where the undivided collide rounded each slice back to Float32 after
     # every pair). The owner's answer 3 of 2026-12-07: every grid solver's collide
-    # works in the beams' type with every scale converted to it
-    # (`_collide_kick_scales`, `_collide_scale`), and the spectral planes stay in
-    # the beams' type. So PIC and Gaussian-PIC are bit for bit at one rank
-    # whatever type the scales are stated in -- the same operations on the same
-    # numbers in the same order (pic_cpu_sliced.jl's header) and now in the same
-    # type on both routes, the beams' -- for the three spellings the API takes:
-    # scales explicit on the default Float64 solver, explicit on a Float32 solver,
-    # derived from the beams. The spectral 6D map stays at the Float32 class,
+    # works in the beams' type with the kick scales converted to it
+    # (`_collide_kick_scales`), and the spectral planes stay in the beams' type.
+    # So PIC and Gaussian-PIC kick bit for bit at one rank whatever type the
+    # scales are stated in -- the same operations on the same numbers in the
+    # same order (pic_cpu_sliced.jl's header) and now in the same type on both
+    # routes, the beams' -- for the three spellings the API takes: scales
+    # explicit on the default Float64 solver, explicit on a Float32 solver,
+    # derived from the beams. The luminosity scale keeps its own type (plan step
+    # 6, review lead R2-1): under the stated Float64 scale the undivided collide
+    # overlaps in Float64 and the slice-aligned one in Float32, so that one
+    # spelling's luminosity is DECLARED at 1e-6 (measured 4.1e-8 for PIC and
+    # 1.0e-7 for Gaussian-PIC on this fixture, at most 2.3e-7 over three seeds
+    # and two sizes; pic_cpu_sliced.jl's header); the other two stay bit for bit.
+    # The spectral 6D map stays at the Float32 class,
     # measured on that tree at most 2.1e-7 (`:grid`), 1.5e-7 (`:grid_free`) and
     # 2.6e-7 (derived scales) of a coordinate's largest magnitude and 1.2e-7
     # relative in the luminosity, held at 1e-6 (about four times the worst); its
@@ -1124,7 +1130,9 @@ end
         luminosity = maximum(abs.(cpu[2] .- mp[2]) ./ abs.(cpu[2]))
         @testset let family = family, spelling = spelling, coordinate = coordinate, luminosity = luminosity
             @test eltype(first(cpu[1])) === Float32 && length(cpu[2]) == 2 && all(cpu[2] .> 0)
-            if bitwise
+            if bitwise && family in (:pic, :gaussian_pic) && spelling === :explicit_float64
+                @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && luminosity <= 1.0e-6
+            elseif bitwise
                 @test all(a == b for (a, b) in zip(cpu[1], mp[1])) && cpu[2] == mp[2]
             else
                 @test coordinate <= 1.0e-6 && luminosity <= 1.0e-6

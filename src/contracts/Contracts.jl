@@ -217,11 +217,15 @@ CPU/CUDA difference is `max_abs_error = 5.5e-17`, `global_rel_error =
 deposit's run-to-run spread (float atomics reorder) is 1.7e-11 relative, so
 the allowance is six times that noise class and six orders inside any
 algorithmic divergence (F-50). The contract builds Float64 beams; on Float32
-beams the two backends agree at the Float32 deposit class declared in
-`PICPoissonSolver`'s docstring (2e-4 of a plane's largest value, 1e-5
-norm-relative, 2e-6 in the luminosity; measured at most 4.3e-5, 1.5e-6, 2.6e-7,
-the size of CUDA's own run-to-run spread; 2026-10-18 audit F-27), which the
-suite holds outside this contract.
+beams the two backends differ by CUDA's own run-to-run spread (the Float32
+deposit's float-atomic reordering; 0.6 to 1.5 times it per plane and
+norm-relative, 0.6 to 4.8 times in the luminosity, grids 32 to 256), which
+grows as the grid refines and the particles per cell fall, so the Float32 class
+is declared at its measured points in `PICPoissonSolver`'s docstring: grid 32
+with 4000 + 4000 particles 2e-4 of a plane's largest value, 1e-5 norm-relative,
+2e-6 in the luminosity; the default grid 128 with 50,000 + 50,000 particles
+2e-3, 4e-5, 1e-5 (2026-10-18 audit F-27; plan step 6, review lead R2-2). The
+suite holds both points outside this contract.
 
 If CUDA is unavailable, validation returns `status=:skipped`.
 """

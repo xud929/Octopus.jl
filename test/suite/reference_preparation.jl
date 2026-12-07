@@ -391,6 +391,52 @@ end
           occursin("quadrupole kn", m3) && occursin("rp6e.E0", m3)
 end
 
+@testset "Reference preparation: the physical-input ring cavity's recompile-route refusal offers to prepare the line only where that is a route, and every remedy it prints runs (plan step 6, review lead R2-7)" begin
+    # Plan step 6's review, lead R2-7: since the owner's answer 7 a PTC cavity beside a ReferenceRamp must read the
+    # ramp's knob (its `gamma0`, `reference = ref`), which forces the recompile route; a thin physical-input
+    # cavity in the same line was then refused with "Build it on the ramp's reference ..., or take the forcing
+    # parameter off the ramp's knobs so the line is prepared" -- the second remedy naming the PTC `gamma0`, which
+    # the run check refuses off the knob. Now the second remedy is offered only when no forcing parameter is one
+    # the run check requires to read the knob (`_ramp_required_keys`), and the refusal says why otherwise; each
+    # remedy the refusal prints is built as written and run through the same checks.
+    O = Octopus
+    @knob rp7r.E0 = 2.5e9
+    ref = ReferenceParticle(:proton; E0=@knob_expr(rp7r.E0))
+    program = [2.5e9 + 1.0e5 * i for i in 0:3]
+    function run(elements...; turns=2)
+        set_knob!("rp7r.E0", 2.5e9)
+        b = _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9))
+        task = TrackingTask((DriftSpec(L=100.0), elements..., ReferenceRamp(program; reference=ref, name="rp7r"));
+                            policy=_RP_CPU, loss_report=false)
+        return _rp_msg(() -> execute!(task, b; turns=turns))
+    end
+    phys() = ThinRFCavitySpec(; harmon=1, voltage=2.0e5)
+    onramp() = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=ref)
+    ptc() = RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, reference=ref)
+    magnet(k1) = QuadrupoleSpec(; L=0.4, k1=k1)
+    # (a) The forcing parameter may come off the knobs (a magnet): both remedies offered, both run.
+    m = run(magnet(@knob_expr(1.0e-3 + 0 * rp7r.E0)), phys())
+    @test occursin("physical-input", m) && occursin("take the forcing parameter off the ramp's knobs", m)
+    @test run(magnet(@knob_expr(1.0e-3 + 0 * rp7r.E0)), onramp()) == "ACCEPTED"      # remedy 1, as written
+    @test run(magnet(1.0e-3), phys()) == "ACCEPTED"                                  # remedy 2, as written
+    # (b) The forcing parameter is one the ramp requires (the PTC cavity's gamma0 on the ramp's reference): only
+    #     the first remedy, and the reason the line cannot be prepared; it runs.
+    m = run(ptc(), phys())
+    @test occursin("physical-input", m) && occursin("reference = ref", m)
+    @test !occursin("take the forcing parameter off", m)
+    @test occursin("The line cannot be prepared", m) && occursin("rf_cavity gamma0", m) &&
+          occursin("a reading the ReferenceRamp requires of that element", m)
+    @test run(ptc(), onramp()) == "ACCEPTED"                                         # remedy 1, as written
+    # ... and the impossible remedy really is: the PTC cavity off the ramp's knob is refused by the run check.
+    @test occursin("plain number", run(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2,
+                                                    gamma0=2.5e9 / PMASS_EV), phys()))
+    # (c) The required keys are the ones the run check refuses as plain numbers, per kind and route.
+    @test O._ramp_required_keys(ptc()) == (:gamma0,) && O._ramp_required_keys(onramp()) == (:e0,)
+    @test O._ramp_required_keys(ThinRFCavitySpec(; harmon=1, strength=1.0e-4, gamma0=3.0)) == (:gamma0, :strength)
+    @test O._ramp_required_keys(phys()) == () && O._ramp_required_keys(magnet(1.0e-3)) == () &&
+          O._ramp_required_keys(RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2)) == ()
+end
+
 if _lane_gate("Reference preparation: the effectiveness contract decides the four physical inputs and the normalized triple of both cavity kinds")
 @testset "Reference preparation: the effectiveness contract decides the four physical inputs and the normalized triple of both cavity kinds" begin
     r = validate(ElementParameterEffectivenessContract())

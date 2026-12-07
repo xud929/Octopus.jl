@@ -126,7 +126,10 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
             table_at_path = get!(changes, id, Dict{Symbol,Any}())
             targets[id] = row
             for (key, value) in table
-                _overrides_check_key(target, key, value, where)
+                # `held`: the placement's overrides with this call's earlier pairs on top, the table the
+                # write lands on (a `nothing` over either's reference value is refused: plan step 6, R2-4).
+                _overrides_check_key(target, key, value, where;
+                                     held=merge(getfield(target, :overrides), table_at_path))
                 table_at_path[key] = value
             end
             for n in 1:(length(row.indices) - 1)
@@ -187,7 +190,7 @@ function _copy_override_branch(line, prefix, changes, branches; top_name::String
 end
 
 """
-    _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString) -> nothing
+    _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString; held) -> nothing
 
 The guards of an override, by name: a structural key (`LineEntry`'s fields), a
 key on a placement whose spec is not an `ElementSpec` (a hook such as
@@ -206,7 +209,8 @@ without the prefix: plan step 4's review, lead R1-4; until plan step 6 the
 declared-key rule was this route's own, beside the list, and the in-place
 route ran another: the owner's answer 9).
 """
-function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString)
+function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString;
+                              held::AbstractDict=getfield(entry, :overrides))
     spec = getfield(entry, :spec)
     path = entry_path(entry)
     key in _ENTRY_FIELDS && throw(ArgumentError(
@@ -222,7 +226,7 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::Abstr
     # The one guard list of every override route, its messages kept and
     # prefixed with the placement they refuse.
     try
-        _check_placement_override(spec, key, value, path)
+        _check_placement_override(spec, key, value, path; held=held)
     catch err
         err isa ArgumentError || rethrow()
         throw(ArgumentError("$(where): placement $(path): " * err.msg))

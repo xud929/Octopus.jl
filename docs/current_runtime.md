@@ -223,13 +223,20 @@ is Float64, Float32 only when everything is -- to compile in `Float32`; the
 strong-strong solvers pass their working type to the drift explicitly, so a
 Float32 beam under the Float64 soft-Gaussian solver tracks bit-identically on
 both backends as before). The grid solvers (PIC, Gaussian-PIC, spectral) collide
-in the beams' type on every route of both backends, every scale the solver
-states (`kbb1`, `kbb2`, `luminosity_scale`) converted to it
-(`_collide_kick_scales`, the owner's answer 3 of 2026-12-07): an explicit Float64
-scale on Float32 beams is the `Float32` solver's run bit for bit, and the
-one-rank slice-aligned PIC and Gaussian-PIC collides are the CPU collide's bits
-on Float32 beams as on Float64; until then an explicit Float64 scale promoted
-the CPU collide to Float64 while CUDA converted it. The soft-Gaussian solver
+in the beams' type on every route of both backends, the kick scales the solver
+states (`kbb1`, `kbb2`) converted to it (`_collide_kick_scales`, the owner's
+answer 3 of 2026-12-07): an explicit Float64 kick scale on Float32 beams kicks
+as the `Float32` solver's run bit for bit, and the one-rank slice-aligned PIC
+and Gaussian-PIC collides are the CPU collide's coordinates bit for bit on
+Float32 beams as on Float64; until then an explicit Float64 scale promoted the
+CPU collide to Float64 while CUDA converted it. The `luminosity_scale` keeps its
+own type (plan step 6, review lead R2-1): the CPU undivided overlap runs in the
+promote of the beams' type with it (`_pic_luminosity_type`), so Float32 beams
+under a stated Float64 scale keep a Float64 luminosity (within 6.4e-9 of the
+same coordinates widened, where a Float32 overlap lands up to 5.1e-6 away and
+overflows beyond `floatmax(Float32)`); the slice-aligned and CUDA overlaps run
+in the beams' type, so that spelling's one-rank luminosity is declared at 1e-6
+(measured at most 2.3e-7). The soft-Gaussian solver
 keeps its own rule (the promote of the beams' type with its `min_sigma`, on both
 backends). Before the rule (the same probe on fix D's tree): every kind ran on the CPU with the
 coordinates narrowed on store, and on CUDA 19 ran narrowed and 12 failed at

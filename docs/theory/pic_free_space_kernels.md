@@ -361,7 +361,9 @@ a real error source.
 > but warns by name, once per process (`_pic_lattice_warn_aspect`, called where
 > every route, CPU and CUDA, fetches its table), naming the aspect, this bound
 > and the two remedies: `green_type = :integrated`, or a grid whose cells are
-> within 25:1.
+> within 25:1. Once per process means the first such table: one fixed log id
+> for every aspect, so a later table at a larger aspect is silent; under
+> `MultiProcessExecutionPolicy` each rank is a process and prints it once.
 
 ### 3.5 Implemented as `green_type=:lattice` (EXPERIMENTAL) — and what implementing it revealed
 

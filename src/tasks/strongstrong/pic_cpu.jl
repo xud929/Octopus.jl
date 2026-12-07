@@ -15,7 +15,8 @@ end
 function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx)
     T = _collide_working_type(beam1, beam2)
     nx, ny = solver.grid
-    workspaces = [_pic_cpu_workspace(T, nx, ny; luminosity_grid=_pic_luminosity_grid(solver))
+    workspaces = [_pic_cpu_workspace(T, nx, ny; luminosity_grid=_pic_luminosity_grid(solver),
+                                     luminosity_type=_pic_luminosity_type(solver, T))
                   for _ in 1:_pic_pool_size(solver)]
     green_cache = _pic_green_cache(solver, T)
     # Both beams' shards in scope for the whole collide (step 4c, as the
@@ -180,7 +181,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
     # Both scales in the collide's working type, the beams' (`_collide_kick_scales`),
     # so every direction's mesh is sized in the type the Green cache was built in.
     kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
-    klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
+    klum = _pic_luminosity_scale(solver, beam1, beam2)
     # Divided (multi-process step 4c): rank 0's answer on every rank, because
     # a `PredicateSchedule` is user code and its verdict gates the luminosity
     # all-sums. ONE assignment -- the batch closure below captures this name,
@@ -688,11 +689,14 @@ function _pic_cpu_workspace_pool!(runtime_cache::Dict, label::Symbol,
                                   n::Integer) where {T}
     # Keyed by the luminosity grid as well: the luminosity buffers are sized
     # from it (F-26), so two solvers differing only there cannot share a pool.
-    key = (:cpu_pic_workspace_pool, label, T, solver.grid, _pic_luminosity_grid(solver))
-    pool = get!(() -> _PICCPUWorkspace{T}[], runtime_cache, key)::Vector{_PICCPUWorkspace{T}}
+    # And by the luminosity's type (`_pic_luminosity_type`), which sizes the
+    # luminosity buffers' element type.
+    L = _pic_luminosity_type(solver, T)
+    key = (:cpu_pic_workspace_pool, label, T, L, solver.grid, _pic_luminosity_grid(solver))
+    pool = get!(() -> _PICCPUWorkspace{T,L}[], runtime_cache, key)::Vector{_PICCPUWorkspace{T,L}}
     while length(pool) < n
         push!(pool, _pic_cpu_workspace(T, solver.grid...;
-                                       luminosity_grid=_pic_luminosity_grid(solver)))
+                                       luminosity_grid=_pic_luminosity_grid(solver), luminosity_type=L))
     end
     return pool
 end
@@ -1036,6 +1040,27 @@ _pic_kbb1(solver::PICPoissonSolver, beam1, beam2) =
 _pic_kbb2(solver::PICPoissonSolver, beam1, beam2) =
     (solver.kbb2 !== nothing ? solver.kbb2 : _strong_strong_kbb2(solver, beam1, beam2)) /
     last(_mp_current_shard(beam1.rep))
+
+"""
+    _pic_luminosity_type(solver::PICPoissonSolver, T) -> Type
+
+The type the CPU PIC and Gaussian-PIC luminosity overlap runs in (its deposits,
+its sum and its scale, `_pic_luminosity!`): the promote of the collide's
+working type `T` (the beams', `_collide_working_type`) with the luminosity
+scale's type -- the solver's `luminosity_scale` when stated, else the scale
+derived from the beams, which is of their type. The kick scales follow the
+beams' type (`_collide_kick_scales`, the owner's answer 3); the luminosity
+scale does not, so Float32 beams under a stated Float64 `luminosity_scale` (the
+default solver's type) keep the Float64 overlap they had before answer 3:
+measured (plan step 6, review lead R2-1; 4000 to 100,000 Float32 particles,
+grids 32 to 256) within 6.4e-9 of the same coordinates widened to Float64,
+where the overlap in Float32 lands 5.0e-7 to 5.1e-6 away, growing with the
+grid, and overflows to `Inf` beyond `floatmax(Float32)`. The workspaces size
+their luminosity buffers in this type (`_pic_cpu_workspace`'s
+`luminosity_type`).
+"""
+_pic_luminosity_type(solver::PICPoissonSolver, ::Type{T}) where {T} =
+    solver.luminosity_scale === nothing ? T : promote_type(T, typeof(solver.luminosity_scale))
 
 function _pic_luminosity_scale(solver::PICPoissonSolver, beam1, beam2)
     solver.luminosity_scale !== nothing && return solver.luminosity_scale
@@ -3003,11 +3028,17 @@ _pic_lattice_rho_of_key(key) = exp(key * log1p(_PIC_LATTICE_GREEN_RHO_TOL))
     _pic_lattice_aspect(rho) -> aspect
 
 The cell aspect ratio of a `:lattice` mesh whose cells are `rho = hx / hy`:
-`max(rho, 1/rho)`, the one quantity every judgement of the table reads -- the
-construction bound (`_pic_lattice_rho_supported`), the warning beyond the
-measured range (`_pic_lattice_warn_aspect`) and the refusal's message. Every
-route, CPU and CUDA, builds its `:lattice` table through
-`_pic_lattice_green_cached`, so the judgements are the same on both backends.
+`max(rho, 1/rho)`, the one aspect function every judgement of the table calls --
+the construction bound (`_pic_lattice_rho_supported`), the warning beyond the
+measured range (`_pic_lattice_warn_aspect`) and the refusal's message. They
+call it on different ratios, stated: the construction bound on the QUANTIZED
+ratio the table is keyed by and built at (`_pic_lattice_rho_of_key`, within
+`_PIC_LATTICE_GREEN_RHO_TOL`/2 = 0.25% of the requested one), the warning on the
+REQUESTED ratio `hx / hy` the user's grid and beam produce (so a requested
+25.00 to 25.06 is silent or warns by its own value while its table is built at
+24.95 or 25.07: a band far inside the measurement's resolution). Every route,
+CPU and CUDA, builds its `:lattice` table through `_pic_lattice_green_cached`,
+so the judgements are the same on both backends.
 """
 _pic_lattice_aspect(rho) = max(rho, inv(rho))
 
@@ -3016,10 +3047,23 @@ _pic_lattice_aspect(rho) = max(rho, inv(rho))
 
 The owner's answer 4 of 2026-12-07: a `:lattice` table built for a cell aspect
 ratio beyond the measured range (`_PIC_LATTICE_MEASURED_ASPECT`, 25) warns by
-name, once per process (`maxlog = 1`, one content-keyed `_id`), with the aspect,
-the bound, the measurement's record and two remedies; the construction refusal
-(`_pic_lattice_rho_supported`, about 1.15e18) is unchanged. Called where every
-route fetches its table (`_pic_lattice_green_cached`); silent at and below 25.
+name, with the aspect, the bound, the measurement's record and two remedies;
+the construction refusal (`_pic_lattice_rho_supported`, about 1.15e18) is
+unchanged. Called where every route fetches its table
+(`_pic_lattice_green_cached`); silent at and below 25, judged on the requested
+ratio (`_pic_lattice_aspect` states which ratio each judgement reads).
+
+Once per PROCESS: `maxlog = 1` under ONE fixed id,
+`_id = :octopus_pic_lattice_aspect_beyond_measured`, the same symbol for every
+aspect (not keyed by the aspect or any other content), so the first table built
+beyond 25 warns and every later one in the process, at any aspect up to the
+construction bound, is silent -- the owner's "once" (plan step 6, review lead
+R2-5: this docstring called the id content-keyed). Under
+`MultiProcessExecutionPolicy` every rank is a process, so each rank that builds
+such a table prints it once: up to P lines on P ranks (on the slice-aligned
+route only the ranks owning a pair whose mesh is beyond 25). Rank 0 only, as
+the dropped-particle warning does, would move the warning out of the table
+fetch; that is an owner question recorded by plan step 6 (unit JF, Q3).
 """
 function _pic_lattice_warn_aspect(rho)
     aspect = _pic_lattice_aspect(rho)
@@ -3031,7 +3075,7 @@ function _pic_lattice_warn_aspect(rho)
           "beyond it. Use green_type = :integrated (the default, accurate at every aspect ratio), or " *
           "choose grid = (nx, ny) so that the cells are within $(_PIC_LATTICE_MEASURED_ASPECT):1 " *
           "(hx/hy = (width/height) * (ny - 1)/(nx - 1); a beam wider than tall wants nx > ny). " *
-          "This message prints once per process." aspect = aspect measured_aspect = _PIC_LATTICE_MEASURED_ASPECT maxlog = 1 _id = :octopus_pic_lattice_aspect_beyond_measured
+          "This message prints once per process (once per rank under MPI), for the first such table." aspect = aspect measured_aspect = _PIC_LATTICE_MEASURED_ASPECT maxlog = 1 _id = :octopus_pic_lattice_aspect_beyond_measured
     return nothing
 end
 
@@ -3473,10 +3517,12 @@ end
 function _pic_luminosity(solver::PICPoissonSolver, x1, y1, x2, y2, klum,
                          workspace::_PICCPUWorkspace; divided::Bool=false)
     nx, ny = _pic_luminosity_grid(solver)
-    if size(workspace.luminosity_q1) != (nx + 1, ny + 1)
-        # A workspace not built for this solver's luminosity grid: a direct
-        # caller's. The collide paths and the pool size their buffers from
-        # `_pic_luminosity_grid(solver)` (F-26), so they never take this
+    if size(workspace.luminosity_q1) != (nx + 1, ny + 1) ||
+       eltype(workspace.luminosity_q1) !== promote_type(eltype(x1), eltype(x2), typeof(klum))
+        # A workspace not built for this solver's luminosity grid, or for its
+        # luminosity type: a direct caller's. The collide paths and the pool
+        # size their buffers from `_pic_luminosity_grid(solver)` (F-26) in
+        # `_pic_luminosity_type` (plan step 6, R2-1), so they never take this
         # allocating branch -- which they did for every slice pair of every
         # turn whenever `luminosity_grid` differed from `grid`, silently.
         return _pic_luminosity(solver, x1, y1, x2, y2, klum; divided=divided)
@@ -3517,10 +3563,15 @@ function _pic_luminosity!(solver::PICPoissonSolver, x1, y1, x2, y2, klum, q1, q2
                           divided::Bool=false)
     nx, ny = _pic_luminosity_grid(solver)
     T = promote_type(eltype(x1), eltype(x2), typeof(klum))
-    xmin = min(_pic_extremum(minimum, x1, T(Inf)), _pic_extremum(minimum, x2, T(Inf)))
-    xmax = max(_pic_extremum(maximum, x1, T(-Inf)), _pic_extremum(maximum, x2, T(-Inf)))
-    ymin = min(_pic_extremum(minimum, y1, T(Inf)), _pic_extremum(minimum, y2, T(Inf)))
-    ymax = max(_pic_extremum(maximum, y1, T(-Inf)), _pic_extremum(maximum, y2, T(-Inf)))
+    # The extrema in `T`, the overlap's type, before the mesh subtracts them:
+    # on Float32 positions under a Float64 luminosity scale (`_pic_luminosity_type`)
+    # the extent was otherwise rounded in Float32 (`xmax - xmin`), which moved
+    # the mesh and the luminosity by 3.5e-7 relative on the suite's 64-particle
+    # fixture (plan step 6, R2-1). The identity whenever the positions are `T`.
+    xmin = T(min(_pic_extremum(minimum, x1, T(Inf)), _pic_extremum(minimum, x2, T(Inf))))
+    xmax = T(max(_pic_extremum(maximum, x1, T(-Inf)), _pic_extremum(maximum, x2, T(-Inf))))
+    ymin = T(min(_pic_extremum(minimum, y1, T(Inf)), _pic_extremum(minimum, y2, T(Inf))))
+    ymax = T(max(_pic_extremum(maximum, y1, T(-Inf)), _pic_extremum(maximum, y2, T(-Inf))))
     if divided
         # The overlap mesh covers BOTH beams' virtual positions across every
         # rank; the deposits below are then each rank's own particles, and

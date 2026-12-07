@@ -188,7 +188,7 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :slicing, t0)
             # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
             kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
-            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
+            klum = _pic_luminosity_scale(solver, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64
@@ -347,7 +347,7 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :slicing, t0)
             # In the beams' type, the CPU twin's rule (`_collide_kick_scales`).
             kbb1, kbb2 = _collide_kick_scales(solver, beam1, beam2)
-            klum = _collide_scale(beam1, beam2, _pic_luminosity_scale(solver, beam1, beam2))
+            klum = _pic_luminosity_scale(solver, beam1, beam2)
             compute_luminosity = _pic_compute_luminosity(solver, ctx)
             # N7: the luminosity estimate returns Float64 everywhere (see pic_cpu.jl).
             LT = Float64

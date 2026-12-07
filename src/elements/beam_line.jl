@@ -97,7 +97,7 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
     # The one guard list (`_PLACEMENT_OVERRIDE_GUARDS`, the declared-key rule
     # among them since plan step 6), then the stray-key rule on the table the
     # assignment leaves.
-    _check_placement_override(spec, name, value, path)
+    _check_placement_override(spec, name, value, path; held=getfield(entry, :overrides))
     _reject_stray_override(spec, k -> _placement_holds(spec, k, Dict{Symbol,Any}(name => value),
                                                        getfield(entry, :overrides)); placement=path)
     getfield(entry, :overrides)[name] = value
@@ -319,30 +319,36 @@ end
 # No rule for a kind that declares none (src/elements/rf_cavity.jl adds the thin cavities').
 _stray_override_message(spec, has) = nothing
 
-# The guards of `_PLACEMENT_OVERRIDE_GUARDS`, each `(spec, key, value, path) -> nothing`, throwing an
-# `ArgumentError` whose message names the key (a route adds its location in front).
-_guard_hook_placement(spec, key::Symbol, value, path::AbstractString) = _reject_hook_placement_override(spec, key)
-function _guard_folded_or_removed(spec, key::Symbol, value, path::AbstractString)
+# The guards of `_PLACEMENT_OVERRIDE_GUARDS`, each `(spec, key, value, path, held) -> nothing`, throwing an
+# `ArgumentError` whose message names the key (a route adds its location in front). `held` is the placement's
+# override table BEFORE the write (empty for a table built whole: a hand-built `LineEntry`, a snapshot member);
+# `_guard_reference_mask` reads it, the others judge the key and value alone.
+_guard_hook_placement(spec, key::Symbol, value, path::AbstractString, held) = _reject_hook_placement_override(spec, key)
+function _guard_folded_or_removed(spec, key::Symbol, value, path::AbstractString, held)
     _refuse_removed_stored_key(spec, key; value=value)
     return _reject_folded_override(spec, key)
 end
-_guard_line_structure(spec, key::Symbol, value, path::AbstractString) = _reject_line_placement_override(spec, key)
-_guard_element_name(spec, key::Symbol, value, path::AbstractString) =
+_guard_line_structure(spec, key::Symbol, value, path::AbstractString, held) = _reject_line_placement_override(spec, key)
+_guard_element_name(spec, key::Symbol, value, path::AbstractString, held) =
     _reject_element_placement_name(spec, key, path, value)
-_guard_convention(spec, key::Symbol, value, path::AbstractString) =
+_guard_convention(spec, key::Symbol, value, path::AbstractString, held) =
     (spec isa ElementSpec && _is_convention_key(kind(spec), key)) ?
         _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
-_guard_bool_flag(spec, key::Symbol, value, path::AbstractString) =
+_guard_bool_flag(spec, key::Symbol, value, path::AbstractString, held) =
     spec isa ElementSpec ? _check_bool_param(kind(spec), key, value, () -> "a placement override on $(path)") : nothing
-_guard_reference_mask(spec, key::Symbol, value, path::AbstractString) =
-    _refuse_masking_reference_key(spec, key, value, () -> "placement $(path): an override")
-_guard_declared_key(spec, key::Symbol, value, path::AbstractString) = _reject_undeclared_override(spec, key, path)
+_guard_reference_mask(spec, key::Symbol, value, path::AbstractString, held) =
+    _refuse_masking_reference_key(spec, key, value, () -> "placement $(path): an override"; held=held)
+_guard_declared_key(spec, key::Symbol, value, path::AbstractString, held) = _reject_undeclared_override(spec, key, path)
+
+# The `held` of a table built whole: nothing written before it.
+const _NO_HELD_OVERRIDES = Base.ImmutableDict{Symbol,Any}()
 
 """
     _PLACEMENT_OVERRIDE_GUARDS
 
 The ONE list of the per-key guards of a placement override, in the order they
-run, each `(spec, key, value, path) -> nothing`:
+run, each `(spec, key, value, path, held) -> nothing` (`held`: the placement's
+override table before the write):
 
 1. `_guard_hook_placement`: no key on a placement whose spec is not an element
    spec (an in-line hook, a collision marker);
@@ -360,7 +366,9 @@ run, each `(spec, key, value, path) -> nothing`:
 7. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
    stores (`_refuse_masking_reference_key`; the review's lead R1-14: an
    override `gamma0 = nothing` moved a declared cavity to the beam's
-   reference without a word).
+   reference without a word), or one the placement's own override declares
+   (`held`; plan step 6, review lead R2-4: `entry.gamma0 = nothing` over the
+   placement's `gamma0 = 5.0` on a physical-input cavity did the same).
 8. `_guard_declared_key`: a key outside the kind's declared keys
    (`_reject_undeclared_override`, the snapshot codec's table
    `_toml_declared_keys`), a key the spec stores as metadata included (plan
@@ -389,14 +397,17 @@ const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_remo
                                     _guard_declared_key)
 
 """
-    _check_placement_override(spec, key, value, path) -> nothing
+    _check_placement_override(spec, key, value, path; held) -> nothing
 
 Run `_PLACEMENT_OVERRIDE_GUARDS` on one override `key = value` of the
-placement at `path`, in order; the first refusal propagates.
+placement at `path`, in order; the first refusal propagates. `held` is the
+placement's override table before this write (an assignment's and
+`with_overrides`' routes pass it; a table built whole has none).
 """
-function _check_placement_override(spec, key::Symbol, value, path::AbstractString)
+function _check_placement_override(spec, key::Symbol, value, path::AbstractString;
+                                   held::AbstractDict=_NO_HELD_OVERRIDES)
     for guard in _PLACEMENT_OVERRIDE_GUARDS
-        guard(spec, key, value, path)
+        guard(spec, key, value, path, held)
     end
     return nothing
 end
