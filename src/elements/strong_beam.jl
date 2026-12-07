@@ -222,8 +222,11 @@ end
 # 2026-12-05): each is refused by name with its replacement written out, before
 # anything is built and without a warning. `thin =` is NOT among them: it is the
 # stored form's keyword, which the validators and `ElementSpec` round trips pass
-# back. The constructor keywords are refused when given a value; `nothing`, the
-# stored form's "none" that a spec's own parameters hand back
+# back. `mean` and `hvoffset`, no keys any more, are refused by PRESENCE
+# (their default is `_NOT_GIVEN`, src/knowledge/Knowledge.jl; `nothing`
+# included, the owner's answer 6 of 2026-12-06). The four slice-offset
+# keywords, whose keys stay stored, are refused when given a value; `nothing`,
+# the stored form's "none" that a spec's own parameters hand back
 # (`ctor(; params(spec)...)`), passes, and the class form carries a template's
 # stored values past the constructor (`_stored_only_keys`).
 const _REMOVED_GAUSSIAN_OFFSET_KEYWORDS = (:slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset)
@@ -247,17 +250,21 @@ function _removed_strong_beam_spelling(spelling::Symbol; typed::AbstractString="
 end
 
 # The refusal of the Gaussian constructor's removed keywords, the constructor's
-# first statement: a value given for any of them is refused by name with the
-# replacement (filled in for `mean`), before any other check or conversion.
+# first statement: `hvoffset` and `mean` given at all (`nothing` included:
+# presence is read, `_given`), a slice offset given a value, each refused by
+# name with the replacement (filled in for `mean` and `hvoffset`; for a given
+# `nothing`, "drop it"), before any other check or conversion.
 function _refuse_removed_gaussian_keywords(; hvoffset, mean, offsets::NamedTuple)
     given = [String(k) for (k, v) in pairs(offsets) if v !== nothing]
     isempty(given) || throw(ArgumentError(_removed_strong_beam_spelling(:slice_offsets;
         here="$(join(given, ", ")) given")))
-    hvoffset === nothing || throw(ArgumentError(_removed_strong_beam_spelling(:hvoffset;
-        here="offset_slices!(spec, $(repr(hvoffset)))")))
-    if mean !== nothing
-        m = Tuple(mean)
-        here = length(m) == 6 ? "center = $((m[1], m[3], m[5])), angle = $((m[2], m[4], m[6]))" : "mean = $(repr(mean))"
+    _given(hvoffset) && throw(ArgumentError(_removed_strong_beam_spelling(:hvoffset;
+        here=hvoffset === nothing ? "hvoffset = nothing is no offset: drop it" :
+             "offset_slices!(spec, $(repr(hvoffset)))")))
+    if _given(mean)
+        m = mean isa Union{Tuple,AbstractVector} ? Tuple(mean) : ()
+        here = mean === nothing ? "mean = nothing is no centroid: drop it" :
+               length(m) == 6 ? "center = $((m[1], m[3], m[5])), angle = $((m[2], m[4], m[6]))" : "mean = $(repr(mean))"
         throw(ArgumentError(_removed_strong_beam_spelling(:mean; here=here)))
     end
     return nothing
@@ -937,11 +944,11 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                             slice_pxoffset=nothing,
                                             slice_pyoffset=nothing,
                                             sigz=nothing,
-                                            mean=nothing,
+                                            mean=_NOT_GIVEN,
                                             covariance=nothing,
                                             slice_method=:sqrt_density,
                                             slice_width=nothing,
-                                            hvoffset=nothing,
+                                            hvoffset=_NOT_GIVEN,
                                             tracking_method=WeakStrongBeamBeamMap(),
                                             kwargs...) where {T}
     # The removed keywords (owner decision 6, 2026-12-05), refused by name

@@ -74,6 +74,11 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # 18), before anything is folded or built.
         haskey(params, :misalign_convention) &&
             _check_misalign_convention(params[:misalign_convention], () -> "ElementSpec{$(repr(Kind))}")
+        # A kind's own rotation-order key (the patch's `convention`), by the
+        # same table (plan step 5b, the owner's answer 5 of 2026-12-06).
+        own = _own_convention_key(Val(Kind))
+        (own === nothing || !haskey(params, own)) ||
+            _check_misalign_convention(params[own], () -> "ElementSpec{$(repr(Kind))}"; key=own)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
         spec = new{Kind}(params)
@@ -221,8 +226,8 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # read (2026-08-05 audit, U11-4). The line-placement guard owns the
     # table and throws with the right remedy for both paths.
     _reject_folded_override(spec, name)
-    name === :misalign_convention &&
-        _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.misalign_convention = ...")
+    _is_convention_key(Kind, name) &&
+        _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
     p = getfield(spec, :params)
     if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS)
         meta = _element_meta_or_nothing(spec)
@@ -456,7 +461,8 @@ here, so the accepted path builds no string). `alternatives` is a parameter so
 the suite can show the check failing on a shortened table.
 """
 function _check_misalign_convention(value, source;
-                                    alternatives::Tuple=_PLACEMENT_PARAMS.misalign_convention.alternatives)
+                                    alternatives::Tuple=_PLACEMENT_PARAMS.misalign_convention.alternatives,
+                                    key::Symbol=:misalign_convention)
     (value isa Symbol && value in alternatives) && return nothing
     # A knob expression (a `Symbol`-typed knob, docs/knob_control.md) is judged
     # where it resolves: `compile_runtime` resolves the knobs first and the
@@ -465,14 +471,36 @@ function _check_misalign_convention(value, source;
     # a convention the compile accepts).
     value isa AbstractKnobExpression && return nothing
     where = source isa AbstractString ? source : source()
+    what, why = key === :misalign_convention ?
+        ("a misalignment convention", "(the conventions the misalignment wrap implements). It is refused whether " *
+         "or not an alignment error is set: a convention no offset reads yet is the one the first offset would be " *
+         "measured in") :
+        ("a rotation-composition order", "(the orders the patch map implements, the misalignment's own two, read " *
+         "from one table). It is refused whether or not more than one angle is set: an order no rotation reads " *
+         "yet is the one the next angle would be composed in")
     throw(ArgumentError(
-        "$(where): misalign_convention = $(repr(value)) is not a misalignment convention; it must be the " *
-        "Symbol " * join(map(repr, alternatives), " or ") * " (the conventions the misalignment wrap " *
-        "implements). It is refused whether or not an alignment error is set: a convention no offset reads " *
-        "yet is the one the first offset would be measured in. Write " *
-        join(("misalign_convention = $(repr(a))" for a in alternatives), " or ") *
+        "$(where): $(key) = $(repr(value)) is not $(what); it must be the " *
+        "Symbol " * join(map(repr, alternatives), " or ") * " $(why). Write " *
+        join(("$(key) = $(repr(a))" for a in alternatives), " or ") *
         " (a Symbol, not a String), or leave it out for the default $(repr(first(alternatives)))."))
 end
+
+"""
+    _own_convention_key(::Val{kind}) -> Union{Symbol,Nothing}
+    _is_convention_key(kind, key) -> Bool
+
+The keys `_check_misalign_convention` judges, from its one table
+(`_PLACEMENT_PARAMS.misalign_convention`'s `alternatives`): every kind's
+placement key `misalign_convention`, and a kind's OWN rotation-order key, a
+method beside the kind (the patch's `convention`, src/elements/patch.jl: the
+same split the misalignments carry, the owner's answer 5 of 2026-12-06,
+plan step 5b). Every door that judges `misalign_convention` judges both: the
+flexible form, an assignment, the placement-override guard list
+(`_PLACEMENT_OVERRIDE_GUARDS`, src/elements/beam_line.jl) and the compile.
+"""
+_own_convention_key(::Val) = nothing
+_is_convention_key(kind::Symbol, key::Symbol) =
+    key === :misalign_convention || key === _own_convention_key(Val(kind))
 
 """
     ElementMeta(; kind, spec_type, friendly_constructor, runtime_type, runtime_types,
@@ -2099,6 +2127,32 @@ const _RemovedStoredRow = NamedTuple{(:key, :replacement, :stamp),Tuple{Symbol,S
 const _REMOVED_STORED_KEYS = Dict{Symbol,Vector{_RemovedStoredRow}}()
 
 """
+    _NotGiven, _NOT_GIVEN, _given(x)
+
+The ONE "not given" marker of a keyword whose PRESENCE is read, not its value:
+the default of every removed keyword (the cavities' `beta0`, the radiation
+element's `sigma`, the Gaussian strong beam's `mean` and `hvoffset`), whose
+refusal tests `_given(x)` (`x !== _NOT_GIVEN`), so a removed keyword given as
+`nothing` is refused as any other value is (the owner's answer 6 of
+2026-12-06; until plan step 5b `LumpedRadSpec(; sigma = nothing)` and
+`GaussianStrongBeamSpec(; mean = nothing, hvoffset = nothing)` were accepted,
+the default being `nothing` and the refusal testing `=== nothing`); and the
+default of the thin cavities' flat reference keywords (`gamma0`, `e0`, `mc2`,
+`charge`) and the PTC cavities' `gamma0`, where an explicit `nothing` is a
+given value refused by name rather than a silent default (the review of unit
+R2, 2026-11-25). A private singleton rather than `nothing`, because `nothing`
+is a value a caller can write. It never reaches a stored parameter, a schema
+default (`ParamMeta`) or `element_help`: a constructor reads it and drops it.
+A keyword removed from a KEPT stored key (the Gaussian's four slice offsets)
+keeps `nothing` as its default: `nothing` is that key's stored "none", which a
+spec's own parameters hand back (`ctor(; params(spec)...)`), and a value is
+refused.
+"""
+struct _NotGiven end
+const _NOT_GIVEN = _NotGiven()
+_given(x) = x !== _NOT_GIVEN
+
+"""
     _register_removed_stored_key!(kind, key, replacement; stamp = _REMOVED_IN_API_CLEANUP)
 
 Add the row `(key, replacement, stamp)` of `kind` to `_REMOVED_STORED_KEYS`,
@@ -2928,8 +2982,9 @@ compile_runtime(spec::AbstractElementSpec; reference=nothing) =
     _REFERENCE_CONTEXT
 
 The reference a PHYSICAL-INPUT element compiles against (API migration stage 6,
-ruling 42; today the RF cavities built from `voltage` alone,
-`_takes_reference_context`): a numeric `ReferenceParticle` or `nothing`. Set by
+ruling 42; today the thin RF cavities built from `voltage` alone and the PTC
+finite-length cavities built without `gamma0` (plan step 5b, the owner's
+answer 4 of 2026-12-06), `_takes_reference_context`): a numeric `ReferenceParticle` or `nothing`. Set by
 `execute!(task, beam)` to the executing beam's current reference for the line's
 compile (and per beam by the strong-strong executor) and by
 `compile_runtime(spec; reference = ...)` for one compile; a physical-input
@@ -2940,7 +2995,8 @@ keyword, so nothing takes precedence silently.
 const _REFERENCE_CONTEXT = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 # Whether a spec takes its reference from the compile context: `false` for
-# every kind but the physical-input cavities (src/elements/rf_cavity.jl).
+# every kind but the physical-input cavities (src/elements/rf_cavity.jl,
+# src/elements/ptc_finite_length.jl).
 _takes_reference_context(spec::AbstractElementSpec) = false
 
 function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
@@ -2989,8 +3045,9 @@ function _compile_in_reference_context(spec::AbstractElementSpec, method, refere
     _takes_reference_context(spec) || throw(ArgumentError(
         "compile_runtime: `reference` was given for an element that declares its own reference or takes \
          none (ElementSpec{:$(kind(spec))}); the context serves the physical-input cavities alone \
-         (`voltage` with no e0, mc2, charge, gamma0 or reference). Drop the keyword, or build the \
-         cavity as the physical-input form"))
+         (a thin cavity's `voltage` with no e0, mc2, charge, gamma0 or reference; a PTC finite-length \
+         cavity with no gamma0 or reference). Drop the keyword, or build the cavity as the \
+         physical-input form"))
     return Base.ScopedValues.with(_REFERENCE_CONTEXT => reference) do
         compile_runtime(spec, method)
     end

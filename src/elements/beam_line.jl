@@ -61,21 +61,14 @@ struct LineEntry
     # 2026-12-05 on `:thin_strong_beam`) is refused by name at this one door.
     function LineEntry(spec, path, tags, overrides)
         _refuse_stored_kernel(spec, "a line placement")
-        # A placement's convention override, by the one rule (U31-6): the
-        # derived lattice and the snapshot's overrides build here.
-        haskey(overrides, :misalign_convention) && _check_misalign_convention(
-            overrides[:misalign_convention], () -> "a placement override on $(_render_entry_path(path))")
-        # A `name` override on any placement, by the in-place route's guards
-        # (the derived lattice, the snapshot's overrides and a hand-built
-        # entry build here; hygiene batch, owner decision 18).
-        haskey(overrides, :name) && (_reject_line_placement_override(spec, :name);
-                                     _reject_element_placement_name(spec, :name, _render_entry_path(path),
-                                                                    overrides[:name]))
-        # A removed stored key in the override table (`_REMOVED_STORED_KEYS`,
-        # src/knowledge/Knowledge.jl), by name, before the placement exists.
-        spec isa ElementSpec && _refuse_removed_stored_keys(kind(spec), overrides;
-            source=() -> "a placement override on " *
-                join((o == 1 ? n : "$(n)[$(o)]" for (n, o) in path), "/"))
+        # The override table, by the ONE guard list every override route runs
+        # (`_check_placement_overrides`: the removed stored keys, then
+        # `_PLACEMENT_OVERRIDE_GUARDS` on each key, then the stray-key rule on
+        # the whole table), before the placement exists. The derived lattice,
+        # the snapshot's members and a hand-built entry build here; the first
+        # two ran the list already at their own location (plan step 5b, review
+        # leads R1-4 to R1-6 of plan step 4).
+        isempty(overrides) || _check_placement_overrides(spec, overrides, _render_entry_path(path))
         return new(spec, path, tags, overrides)
     end
 end
@@ -99,15 +92,15 @@ function Base.setproperty!(entry::LineEntry, name::Symbol, value)
     name in _ENTRY_FIELDS &&
         throw(ArgumentError("LineEntry.$(name) is structural and cannot be assigned; \
                              set a parameter instead, or rebuild the line"))
-    _reject_hook_placement_override(getfield(entry, :spec), name)
-    _reject_folded_override(getfield(entry, :spec), name)
-    _reject_line_placement_override(getfield(entry, :spec), name)
-    _reject_element_placement_name(getfield(entry, :spec), name, entry_path(entry), value)
-    _reject_undeclared_override(getfield(entry, :spec), name)
-    name === :misalign_convention &&
-        _check_misalign_convention(value, () -> "a placement override on $(entry_path(entry))")
-    _reject_stray_override(getfield(entry, :spec), k -> k === name || haskey(getfield(entry, :overrides), k) ||
-                           hasparam(getfield(entry, :spec), k); placement=entry_path(entry))
+    spec = getfield(entry, :spec)
+    path = entry_path(entry)
+    # The one guard list (`_PLACEMENT_OVERRIDE_GUARDS`), then this route's
+    # declared-key rule (the spec route's: a key the spec stores passes) and
+    # the stray-key rule on the table the assignment leaves.
+    _check_placement_override(spec, name, value, path)
+    _reject_undeclared_override(spec, name)
+    _reject_stray_override(spec, k -> k === name || haskey(getfield(entry, :overrides), k) ||
+                           hasparam(spec, k); placement=path)
     getfield(entry, :overrides)[name] = value
     _SPEC_EPOCH[] += 1
     # An `rng_id` override is a stream claim under the spec's class (R8b, 2026-11-26).
@@ -321,6 +314,89 @@ function _reject_stray_override(spec, has; placement=nothing)
 end
 # No rule for a kind that declares none (src/elements/rf_cavity.jl adds the thin cavities').
 _stray_override_message(spec, has) = nothing
+
+# The guards of `_PLACEMENT_OVERRIDE_GUARDS`, each `(spec, key, value, path) -> nothing`, throwing an
+# `ArgumentError` whose message names the key (a route adds its location in front).
+_guard_hook_placement(spec, key::Symbol, value, path::AbstractString) = _reject_hook_placement_override(spec, key)
+function _guard_folded_or_removed(spec, key::Symbol, value, path::AbstractString)
+    _refuse_removed_stored_key(spec, key; value=value)
+    return _reject_folded_override(spec, key)
+end
+_guard_line_structure(spec, key::Symbol, value, path::AbstractString) = _reject_line_placement_override(spec, key)
+_guard_element_name(spec, key::Symbol, value, path::AbstractString) =
+    _reject_element_placement_name(spec, key, path, value)
+_guard_convention(spec, key::Symbol, value, path::AbstractString) =
+    (spec isa ElementSpec && _is_convention_key(kind(spec), key)) ?
+        _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
+
+"""
+    _PLACEMENT_OVERRIDE_GUARDS
+
+The ONE list of the per-key guards of a placement override, in the order they
+run, each `(spec, key, value, path) -> nothing`:
+
+1. `_guard_hook_placement`: no key on a placement whose spec is not an element
+   spec (an in-line hook, a collision marker);
+2. `_guard_folded_or_removed`: the stored key of a removed spelling
+   (`_REMOVED_STORED_KEYS`, its value named) and a folded named strength or
+   bend sugar (`k1`, `angle`, `chord`);
+3. `_guard_line_structure`: a line placement's `L`, `entries`, `name`;
+4. `_guard_element_name`: an element placement's `name` (its provenance path);
+5. `_guard_convention`: a convention key (`misalign_convention`, the patch's
+   `convention`) judged from the one table (`_check_misalign_convention`).
+
+Every route into a placement's override table runs the whole list, through
+`_check_placement_override` (one key) or `_check_placement_overrides` (a
+table, with the removed stored keys first and the stray-key rule after): an
+assignment `entry.k = v`, `with_overrides` (src/lattice/overrides.jl, its
+location `with_overrides(...): placement P:` in front), the snapshot reader's
+member overrides (src/lattice/toml.jl, at `lattices.X.lines.Y.members[i]`),
+and the `LineEntry` constructor, the last door every placement passes (a
+hand-built one included). Until plan step 5b `with_overrides` ran two of the
+in-place route's guards by hand and its `name` and `misalign_convention`
+refusals reached only the constructor, without its location (plan step 4's
+review, leads R1-4 to R1-6). The declared-key rule is route-specific and runs
+beside the list: the in-place route takes a key the spec stores
+(`_reject_undeclared_override`, the spec route's rule), `with_overrides` and
+the snapshot read the codec's table of a kind's keys (`_toml_declared_keys`),
+since the snapshot cannot write an undeclared key back. The suite's tripwire
+("Placement overrides: every route runs the one guard list ...",
+test/suite/lattice_machine.jl) probes every guard on every route.
+"""
+const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
+                                    _guard_element_name, _guard_convention)
+
+"""
+    _check_placement_override(spec, key, value, path) -> nothing
+
+Run `_PLACEMENT_OVERRIDE_GUARDS` on one override `key = value` of the
+placement at `path`, in order; the first refusal propagates.
+"""
+function _check_placement_override(spec, key::Symbol, value, path::AbstractString)
+    for guard in _PLACEMENT_OVERRIDE_GUARDS
+        guard(spec, key, value, path)
+    end
+    return nothing
+end
+
+"""
+    _check_placement_overrides(spec, overrides, path) -> nothing
+
+A placement's whole override table: the removed stored keys
+(`_refuse_removed_stored_keys`, the table the siblings), each key through
+`_check_placement_override` (in sorted order, so the refusal does not depend
+on the dictionary's), then the stray-key rule on the table
+(`_reject_stray_override`). The `LineEntry` constructor's door.
+"""
+function _check_placement_overrides(spec, overrides::AbstractDict, path::AbstractString)
+    spec isa ElementSpec && _refuse_removed_stored_keys(kind(spec), overrides;
+        source=() -> "a placement override on " * path)
+    for key in sort!(collect(keys(overrides)); by=string)
+        _check_placement_override(spec, key, overrides[key], path)
+    end
+    _reject_stray_override(spec, q -> haskey(overrides, q) || hasparam(spec, q); placement=path)
+    return nothing
+end
 
 # `_FOLDED_NAMED_STRENGTHS` / `_FOLDED_TUPLE_KEYS`, which this guard reads,
 # are declared in lattice_magnets.jl and POPULATED BESIDE EACH FOLD SITE

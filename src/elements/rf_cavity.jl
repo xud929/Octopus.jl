@@ -542,7 +542,7 @@ end
 # The value-specific remedy of a stored `beta0` (`_removed_stored_key_message`): the `gamma0` it implies, or
 # the `gamma0` stored beside it.
 _removed_stored_key_here(::Val, ::Val{:beta0}, value, siblings) =
-    "gamma0 = " * _replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _UNGIVEN) : _UNGIVEN)
+    "gamma0 = " * _replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _NOT_GIVEN) : _NOT_GIVEN)
 
 """
     _removed_beta0_message(source, beta0, gamma0, remedy) -> String
@@ -551,9 +551,9 @@ The refusal of the removed reference spellings of the thin cavities (owner
 decision 6, 2026-12-05): names the spelling met (`beta0` plus `gamma0`, or
 `beta0` alone, or `beta0` beside `voltage` or `reference`), writes the
 replacement out (`remedy`, a call or an assignment with `gamma0 = <value>`),
-and says why. `gamma0` is `_UNGIVEN` when the spelling carried none; then the
+and says why. `gamma0` is `_NOT_GIVEN` when the spelling carried none; then the
 replacement's value is `1/sqrt((1 - beta0)(1 + beta0))` evaluated on a numeric
-`beta0` in (0, 1), the formula otherwise; `beta0` is `_UNGIVEN` when the route
+`beta0` in (0, 1), the formula otherwise; `beta0` is `_NOT_GIVEN` when the route
 does not see the value (an assignment's guard).
 """
 function _removed_beta0_message(source::AbstractString, beta0, gamma0, remedy::AbstractString;
@@ -646,6 +646,10 @@ end
 # src/knowledge/Knowledge.jl); every other spelling of the two kinds declares its own reference.
 _takes_reference_context(spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:thin_accelerating_cavity}}) =
     hasparam(spec, :voltage) && !hasparam(spec, :e0)
+# The flat reference keywords `reference = ReferenceParticle(...)` stands in for (`_fold_reference`): the
+# class form drops a template's stored ones when `reference` is given (`_derive_spec`, src/elements/templates.jl).
+const _RF_REFERENCE_KEYWORDS = (:gamma0, :e0, :mc2, :charge)
+_class_form_reference_keys(::Union{Val{:thin_rf_cavity},Val{:thin_accelerating_cavity}}) = _RF_REFERENCE_KEYWORDS
 # The snapshot keeps these keys at the precision they were given in, never re-narrowed by the element's
 # `numeric_type` (`_toml_element_table`, `_toml_decode_element`, src/lattice/toml.jl): a Float64 input
 # prints plain, a narrower one in the typed-value form `{ type = "Float32", value = ... }` and reads back
@@ -749,17 +753,19 @@ _stray_override_message(spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:th
     _rf_stray_reference_message("ElementSpec{:$(kind(spec))}", has)
 
 """
-    _reference_context(source) -> ReferenceParticle
+    _reference_context(source; form = "`voltage` alone") -> ReferenceParticle
 
 The reference the physical-input form compiles against: `_REFERENCE_CONTEXT[]`
 (src/knowledge/Knowledge.jl), the executing beam's current reference under
 `execute!(task, beam)` or the `reference` keyword of `compile_runtime`; refused
 by name when none is in scope (a bare compile, or a beam built without one).
+`form` names the spelling that took the form (the thin cavities' `voltage`
+alone; the PTC finite-length cavities' omitted `gamma0`, plan step 5b).
 """
-function _reference_context(source::AbstractString)
+function _reference_context(source::AbstractString; form::AbstractString="`voltage` alone")
     ref = _REFERENCE_CONTEXT[]
     ref === nothing && throw(ArgumentError(
-        "$(source): this cavity is the physical-input form (`voltage` alone) and compiles against a \
+        "$(source): this cavity is the physical-input form ($(form)) and compiles against a \
          reference it does not declare, but no reference is in scope (a bare compile, or an executing \
          beam built with no reference). Compile it through a task with a beam that holds one, \
          execute!(task, beam) (the executing beam's current reference), or give the context, \
@@ -767,21 +773,12 @@ function _reference_context(source::AbstractString)
     return ref
 end
 
-"""
-    _Ungiven, _UNGIVEN, _given(x)
-
-The "not given" marker of the cavity constructors' flat reference keywords
-(`beta0`, `gamma0`, `e0`, `mc2`, `charge`), which default to `_UNGIVEN` so that
-PRESENCE is read, not value: an explicit `nothing` is a given value and meets
-the refusals a wrong number meets, never a silent default (until the review of
-unit R2, 2026-11-25, a flat `charge = nothing` on the voltage route meant
-charge 1 and `charge = nothing` beside `reference` was accepted silently). A
-private singleton rather than `nothing`, because `nothing` is a value a caller
-can write; `_given(x)` is the one test of presence.
-"""
-struct _Ungiven end
-const _UNGIVEN = _Ungiven()
-_given(x) = x !== _UNGIVEN
+# The "not given" marker of the cavity constructors' flat reference keywords
+# (`gamma0`, `e0`, `mc2`, `charge`) and of the removed `beta0` is the one
+# `_NOT_GIVEN` (`_NotGiven`, `_given`; src/knowledge/Knowledge.jl): PRESENCE is
+# read, not value, so an explicit `nothing` meets the refusals a wrong number
+# meets, never a silent default. (This file held its own copy, `_NOT_GIVEN`,
+# until plan step 5b.)
 
 """
     _fold_reference(source, reference, voltage; gamma0, e0, mc2, charge)
@@ -791,7 +788,7 @@ The cavity constructors' reading of `reference` (design D12,
 `docs/design/machine_description.md`): a `ReferenceParticle` stands in for the
 flat reference keywords. With `reference = nothing` the flat keywords pass
 through, `charge` defaulting to 1 as before; the flat keywords default to
-`_UNGIVEN`, so presence is read, not value, and an explicit `nothing` (no
+`_NOT_GIVEN`, so presence is read, not value, and an explicit `nothing` (no
 number) is refused by name on the pass-through rather than read as absent. With a
 `ReferenceParticle`, the `strength` route gets its `gamma0` (the ONE reference
 input of that route since owner decision 4, 2026-12-05; `beta0` is derived from
@@ -855,7 +852,7 @@ refused by name instead of being ignored: until 2026-11-25 a
 `ThinRFCavitySpec(f; strength, beta0, gamma0, e0 = ...)` built silently with
 the `e0` unread (the R2 neighbour finding of the reference-particle batch). The
 message lists every such keyword given, says what reads them, and gives the
-remedy; `charge` keeps its default of 1 when not given (`_UNGIVEN` here).
+remedy; `charge` keeps its default of 1 when not given (`_NOT_GIVEN` here).
 """
 function _check_voltage_route_keywords(source::AbstractString; e0, mc2, charge)
     given = [name for (name, value) in ((:e0, e0), (:mc2, mc2), (:charge, charge))
@@ -915,8 +912,8 @@ end
 # reference input's refusals and the rule coercion, shared so the two forms
 # cannot drift apart.
 function _rf_cavity_params(frequency;
-                      strength=nothing, beta0=_UNGIVEN, gamma0=_UNGIVEN,
-                      voltage=nothing, e0=_UNGIVEN, mc2=_UNGIVEN, charge=_UNGIVEN,
+                      strength=nothing, beta0=_NOT_GIVEN, gamma0=_NOT_GIVEN,
+                      voltage=nothing, e0=_NOT_GIVEN, mc2=_NOT_GIVEN, charge=_NOT_GIVEN,
                       reference=nothing,
                       phase=0, L=0, phase_noise=nothing, strength_noise=nothing,
                       tracking_method=Symplectic6DMap(), kwargs...)
@@ -1533,8 +1530,8 @@ end
 # The stored parameters of both forms (the RF cavity's `_rf_cavity_params`
 # twin): the derivation and every refusal, shared.
 function _accelerating_cavity_params(frequency;
-                      strength=nothing, beta0=_UNGIVEN, gamma0=_UNGIVEN,
-                      voltage=nothing, e0=_UNGIVEN, mc2=_UNGIVEN, charge=_UNGIVEN,
+                      strength=nothing, beta0=_NOT_GIVEN, gamma0=_NOT_GIVEN,
+                      voltage=nothing, e0=_NOT_GIVEN, mc2=_NOT_GIVEN, charge=_NOT_GIVEN,
                       reference=nothing,
                       phase=0, L=0, tracking_method=NonSymplectic6DMap(), kwargs...)
     # The removed spellings first, before anything is derived or built (owner

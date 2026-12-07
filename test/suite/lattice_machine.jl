@@ -1166,6 +1166,62 @@ end
     reread = parse_machine(hand)[:CELL]
     @test getparam(line_entries(reread.line)[1], :kn) == (0.0, 1.0) && machine_toml(Machine(reread)) == text
 end
+@testset "The class form's reference replaces the template's stored reference keys on every kind whose constructor takes one (plan step 5b, lead R1-3)" begin
+    # Plan step 4's review, lead R1-3: `RFCavitySpec(template; name, reference = ref)` over a template storing
+    # `gamma0` was refused with "`gamma0` was given beside `reference` ... drop `gamma0`", a key the caller never
+    # gave (the template's was merged in); the thin cavities alike. Decided: the form works, by the class form's
+    # own rule (R11: a keyword that spells a stored key replaces it, as `angle` resets a bend's `h` and `b0`):
+    # a given `reference` drops the template's stored reference keys (`_class_form_reference_keys`).
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    ref = ReferenceParticle(:proton; E0=3.2 * O.PMASS_EV)
+    # (1) Both routes of a thin cavity, and a PTC cavity (the strength route stores gamma0, the voltage route e0, mc2, charge),
+    #     and the compiled cavity is the reference's.
+    pt = RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, gamma0=5.0, name="PT")
+    @test msg(() -> RFCavitySpec(pt; name="P2", reference=ref)) == "ACCEPTED"
+    st = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0, name="ST")
+    @test msg(() -> ThinRFCavitySpec(st; name="S2", reference=ref)) == "ACCEPTED"
+    vt = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=O.PMASS_EV, name="VT")
+    @test getparam(ThinRFCavitySpec(st; name="S2", reference=ref), :gamma0) === ref.gamma0
+    v2 = ThinRFCavitySpec(vt; name="V2", reference=ref)
+    @test getparam(v2, :e0) === ref.E0 && getparam(v2, :mc2) === ref.mc2 && getparam(v2, :voltage) === 12.0e6
+    @test compile_runtime(v2).gamma0 == compile_runtime(ThinRFCavitySpec(400.8e6; voltage=12.0e6, reference=ref)).gamma0
+    # (2) The independent enumeration, through the registry: the kinds whose friendly constructor refuses its
+    #     own example's stored keys beside `reference` (so it takes `reference` and stores what it spells) are
+    #     exactly the kinds that declare class-form reference keys.
+    takes = Set{Symbol}()
+    declared = Set{Symbol}()
+    Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        for (k, meta) in O.ELEMENT_META_BY_KIND
+            ctor = meta.friendly_constructor
+            (ctor === nothing || !(meta.example isa ElementSpec)) && continue
+            isempty(O._class_form_reference_keys(Val(k))) || push!(declared, k)
+            m = msg(() -> ctor(; O.params(meta.example)..., reference=ref))
+            occursin("beside `reference`", m) && push!(takes, k)
+        end
+    end
+    @test !isempty(takes) && takes == declared
+    # (3) Each such kind: the class form with `reference` builds, equal to the constructor given the template's
+    #     other keys and `reference`; the table's keys are exactly those the constructor refuses beside
+    #     `reference` (a key the caller gives with it is still refused: the caller wrote the pair).
+    for k in sort!(collect(declared))
+        meta = O.ELEMENT_META_BY_KIND[k]
+        ctor = meta.friendly_constructor
+        t = ElementSpec{k}(merge(copy(O.params(meta.example)), Dict{Symbol,Any}(:name => "T")))
+        keys_k = O._class_form_reference_keys(Val(k))
+        @testset let k = k
+            derived = ctor(t; name="D", reference=ref)
+            rest = Dict{Symbol,Any}(q => v for (q, v) in O.params(t) if !(q in keys_k) && q !== :name)
+            @test O.params(derived) == O.params(ctor(; rest..., name="D", reference=ref))
+            stored = [q for q in keys_k if haskey(O.params(t), q)]
+            @test !isempty(stored)
+            for q in stored
+                @test occursin("`$(q)`", msg(() -> ctor(t; name="D", reference=ref, (q => O.params(t)[q],)...))) &&
+                      occursin("beside `reference`", msg(() -> ctor(t; name="D", reference=ref, (q => O.params(t)[q],)...)))
+            end
+        end
+    end
+end
 @testset "Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it" begin
     # R8d, batch B of docs/design/machine_description_followups.md (2026-11-26).
     # Red on cb4045e (result/gates/pmb/red/b1_red.log): ParamMeta had no `type`
@@ -3538,10 +3594,14 @@ end
     @test O._spec_epoch() == epoch0
     entries[3].x_offset = 1.0e-3
     @test getfield(entries[3], :overrides) == Dict(:x_offset => 1.0e-3) && O._spec_epoch() == epoch0 + 1
-    # The writer: a hand-built hook placement carrying an override (the one way left to
-    # make one) is refused by name at write, never printed as placement data.
-    hand = O.LineEntry(obs, [("K", 1), ("SCHEDULEDOBSERVER", 1)], Set{Symbol}(), Dict{Symbol,Any}(:name => "x"))
-    handline = BeamLine(; name="K", entries=[entries[1], hand, entries[3]])
+    # A hand-built hook placement carrying an override is refused at the `LineEntry` door
+    # (the one guard list, plan step 5b); the writer refuses one made past every door (the
+    # raw override table, the one way left to make one), never printing it as placement data.
+    let m = msg(() -> O.LineEntry(obs, [("K", 1), ("SCHEDULEDOBSERVER", 1)], Set{Symbol}(), Dict{Symbol,Any}(:name => "x")))
+        @test occursin("`name` cannot be overridden on this placement", m) && occursin("ScheduledObserver", m)
+    end
+    handline = BeamLine(; name="K", entries=[entries[1], O.LineEntry(obs, [("K", 1), ("SCHEDULEDOBSERVER", 1)]), entries[3]])
+    getfield(line_entries(handline)[2], :overrides)[:name] = "x"
     let m = msg(() -> machine_toml(Machine(Lattice(handline))))
         @test occursin("machine snapshot: at", m) && occursin("members[2].overrides", m) &&
               occursin("ScheduledObserver", m) && occursin("no compile reads", m)
@@ -4524,20 +4584,28 @@ end
     # in the :madx order and surveyed in the :bmad order (5.9e-2 apart in the
     # rotation matrix at 0.2 and 0.3 rad), and a misspelt String was accepted
     # by the survey silently. One normaliser (`_patch_madx`) now serves both
-    # consumers, refusing by name what it does not know.
-    s = PatchSpec(angle_x=0.2, angle_y=0.3, convention="madx")
+    # consumers, refusing by name what it does not know. Since plan step 5b the
+    # String is refused at construction (the one convention table, the owner's
+    # answer 5), so the shared order is pinned on the Symbol and the String
+    # reaches the normaliser only past every door (`set_param!`).
+    s = PatchSpec(angle_x=0.2, angle_y=0.3, convention=:madx)
     @test Octopus.Patch(s).madx
     d, R = Octopus._floor_step(s)
     @test R == Octopus._fp_transpose(Octopus._patch_rotation(Float64, 0.2, 0.3, 0.0, true))
     # The geometric step and the tracking map are ONE transformation read two
     # ways (floor-plan note, section 4 item 2): a particle launched on the
-    # new reference tracks to transverse zeros -- for the String spelling too.
+    # new reference tracks to transverse zeros.
     pop = compile_runtime(s)
     out = pop(d[1] - d[3] * R[3] / R[9], R[3], d[2] - d[3] * R[6] / R[9], R[6], 0.0, 0.0)
     @test maximum(abs, out[1:4]) < 1.0e-14
-    @test_throws ArgumentError Octopus._floor_step(PatchSpec(angle_x=0.1, convention="bogus"))
-    @test_throws ArgumentError compile_runtime(PatchSpec(angle_x=0.1, convention="bogus"))
-    @test_throws ArgumentError survey((PatchSpec(angle_x=0.1, convention=:sideways),))
+    @test_throws ArgumentError PatchSpec(angle_x=0.1, convention="madx")
+    for bad in ("madx", "bogus", :sideways)
+        raw = PatchSpec(angle_x=0.1)
+        set_param!(raw, :convention, bad)
+        @test_throws ArgumentError Octopus._floor_step(raw)
+        @test_throws ArgumentError compile_runtime(raw)
+        @test_throws ArgumentError survey((raw,))
+    end
     # F-134: `_floor_arc_step` formed the sagitta as rho (cos a - 1), which
     # loses every digit as a -> 0 (relative error 1.0 at h L = 1e-10, 8e-4
     # at 1e-7, 8e-8 at 1e-5; absolute error below 4e-15 m), where
@@ -4564,12 +4632,16 @@ end
     # F-131: an `L` override on a line placement was stored at assignment and
     # refused only by the next arc-length walk (s_positions, total_length,
     # compile_runtime), against the docstring's "the placement refuses it
-    # too". Refused where it is written, with the walker's own message; the
-    # walker keeps its refusal for a hand-built entry.
+    # too". Refused where it is written, with the walker's own message; since
+    # plan step 5b a hand-built entry is refused at the `LineEntry` door too
+    # (the one guard list), and the walker keeps its refusal for a table
+    # mutated past every door.
     @test_throws ArgumentError outer[1].L = 5.0
     @test isempty(getfield(outer[1], :overrides))
     @test s_positions(outer) == [0.0, 0.4]
-    hand = Octopus.LineEntry(inner, [("IN", 1)], Set{Symbol}(), Dict{Symbol,Any}(:L => 5.0))
+    @test_throws ArgumentError Octopus.LineEntry(inner, [("IN", 1)], Set{Symbol}(), Dict{Symbol,Any}(:L => 5.0))
+    hand = Octopus.LineEntry(inner, [("IN", 1)])
+    getfield(hand, :overrides)[:L] = 5.0                     # past every door: the raw table
     @test_throws ArgumentError Octopus._placement_length(hand)
     # F-138: an `entries` override was stored and COMPILED by the placement
     # (a 7 m drift tracked in place of the 0.4 m quadrupole, x = 2.396e-3
@@ -4667,6 +4739,86 @@ end
     q = QuadrupoleSpec(L=0.4, k1=1.7, name="QF")
     q.name = "QG"
     @test getparam(q, :name) == "QG"
+end
+@testset "Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6)" begin
+    # Plan step 4's review (leads R1-4, R1-5, R1-6): `with_overrides` ran two of the in-place route's six guards
+    # by hand, so its `name` and `misalign_convention` refusals reached only the `LineEntry` constructor and lost
+    # the `with_overrides(...)` prefix; the snapshot reader's refusals of a member's `name` and
+    # `misalign_convention` (and of an element table's convention) carried no location, and it accepted a
+    # member `k1` (stored, refused only at compile); the stray-key rule was not run at the `LineEntry` door.
+    # Now ONE list (`_PLACEMENT_OVERRIDE_GUARDS`) that every route runs. (1) Every guard of the list has a case,
+    # and every case is refused on every route, `with_overrides` and the reader at their location.
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    obs = ScheduledObserver(MomentObserver(; name="gl5b_hook"), EveryNSteps(step=2))
+    fresh() = BeamLine("GL", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7), obs,
+                       BeamLine("GLIN", QuadrupoleSpec(; name="QI", L=0.4, k1=1.7); y_offset=0.0),
+                       PatchSpec(; name="P", angle_x=0.1, angle_y=0.2), DriftSpec(; name="D", L=0.5); expand=false)
+    @test [entry_path(e) for e in line_entries(fresh())] == ["GL/Q", "GL/SCHEDULEDOBSERVER", "GL/GLIN", "GL/P", "GL/D"]
+    cases = ((:_guard_hook_placement, 2, :name, "x", "ScheduledObserver"),
+             (:_guard_folded_or_removed, 1, :k1, 1.9, "`kn`"),
+             (:_guard_line_structure, 3, :name, "GLX", "structure of line"),
+             (:_guard_element_name, 1, :name, "QX", "provenance path"),
+             (:_guard_convention, 1, :misalign_convention, :middle, "is not a misalignment convention"),
+             (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"))
+    toml_value(v) = v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
+    text = machine_toml(Machine(Lattice(fresh())))
+    for (guard, i, key, v, needle) in cases
+        @testset let guard = guard, key = key
+            line = fresh()
+            e = line_entries(line)[i]
+            path = entry_path(e)
+            # the assignment, in place: refused before anything is stored
+            @test occursin(needle, msg(() -> setproperty!(e, key, v))) && isempty(getfield(e, :overrides))
+            # the derived lattice, at its location
+            m = msg(() -> with_overrides(Lattice(fresh()), path => Dict{Symbol,Any}(key => v)))
+            @test occursin(needle, m) && occursin("with_overrides(\"GL\"): placement $(path)", m)
+            # the snapshot reader's member override, at its location
+            member = "path = \"$(path)\" }"
+            @test occursin(member, text)
+            edited = replace(text, member => "path = \"$(path)\", overrides = { $(key) = $(toml_value(v)) } }")
+            m = msg(() -> parse_machine(edited))
+            @test occursin(needle, m) && occursin("machine snapshot: at lattices.GL.lines.GL.members[$(i)].overrides", m)
+            # a hand-built placement, the last door
+            @test occursin(needle, msg(() -> O.LineEntry(getfield(e, :spec), copy(getfield(e, :path)), Set{Symbol}(),
+                                                         Dict{Symbol,Any}(key => v))))
+        end
+    end
+    @test Set(nameof.(O._PLACEMENT_OVERRIDE_GUARDS)) == Set(first.(cases))    # a guard without a case fails here
+    # (2) The element table's convention keys, at their location (R1-5's last case).
+    for (elem, key) in (("Q", :misalign_convention), ("P", :convention))
+        at = "[lattices.GL.elements.$(elem)]\n"
+        @test occursin(at, text)
+        m = msg(() -> parse_machine(replace(text, at => at * "$(key) = \"middle\"\n"; count=1)))
+        @test occursin("machine snapshot: at lattices.GL.elements.$(elem).$(key)", m) && occursin(":middle", m)
+    end
+    # (3) The stray-key rule at the `LineEntry` door (R1-6): a strength-route thin cavity given `e0` by a
+    # hand-built placement is refused there, with the placement's path, not at compile.
+    cav = ThinRFCavitySpec(400.8e6; strength=1.0e-3, gamma0=100.0)
+    m = msg(() -> O.LineEntry(cav, [("GS", 1), ("C", 1)], Set{Symbol}(), Dict{Symbol,Any}(:e0 => 1.0e9)))
+    @test occursin("placement GS/C", m) && occursin("stores `strength` with `e0`", m)
+    @test O.LineEntry(cav, [("GS", 1), ("C", 1)], Set{Symbol}(), Dict{Symbol,Any}(:x_offset => 1.0e-4)) isa O.LineEntry
+    # (4) Anti-vacuity: an accepted override passes every route and lands.
+    line = fresh()
+    line_entries(line)[1].x_offset = 1.0e-4
+    @test getfield(line_entries(line)[1], :overrides) == Dict(:x_offset => 1.0e-4)
+    v = with_overrides(Lattice(fresh()), "GL/P" => (convention = :madx,))
+    @test getparam(line_entries(v.line)[4], :convention) === :madx
+    @test parse_machine(machine_toml(Machine(v)))[:GL] == v
+    # (5) Through the parser: every route calls the list (`_check_placement_override` or the table form), and no
+    #     function outside the list's adapters calls a guard by hand (the spec route's own `setproperty!` aside).
+    calls(names) = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) in names, _src_jl_files())
+    routes = Set((s.file, s.func) for s in calls((:_check_placement_override, :_check_placement_overrides)))
+    for r in (("src/elements/beam_line.jl", :setproperty!), ("src/elements/beam_line.jl", :LineEntry),
+              ("src/lattice/overrides.jl", :_overrides_check_key), ("src/lattice/toml.jl", :_toml_decode_line))
+        @test r in routes
+    end
+    adapters = Set(nameof.(O._PLACEMENT_OVERRIDE_GUARDS))
+    by_hand = [(s.file, s.line, s.func) for s in calls((:_reject_hook_placement_override, :_reject_line_placement_override,
+                                                        :_reject_element_placement_name, :_reject_folded_override))
+               if _callee_name(s.expr.args[1]) !== s.func &&                      # not the definition's own signature
+                  !(s.func in adapters) && !(s.file == "src/knowledge/Knowledge.jl" && s.func === :setproperty!)]
+    @test isempty(by_hand)
 end
 @testset "knob_report sees a line's own knob parameters and a placement's knob override (fix batch 3, F-130)" begin
     # A girder whose own x_offset is a knob expression, or whose placement
@@ -6477,6 +6629,19 @@ end
     rows = Set{Tuple{Symbol,Symbol}}((k, r.key) for (k, ps) in table for r in ps)
     @test all(r -> r.stamp in stamps, (r for (_, ps) in table for r in ps))      # every row carries a removal stamp
     @test !isempty(derived) && derived == rows
+    # A removed keyword given as `nothing` is refused by its PRESENCE (the owner's answer 6 of 2026-12-06; the
+    # default is `_NOT_GIVEN`, src/knowledge/Knowledge.jl), by name, like any other value: until plan step 5b
+    # `LumpedRadSpec(; sigma = nothing)` and `GaussianStrongBeamSpec(; mean = nothing, hvoffset = nothing)` built.
+    accepted_nothing = Tuple{Symbol,Symbol}[]
+    Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
+        for (k, kw) in derived
+            meta = Octopus.ELEMENT_META_BY_KIND[k]
+            m = msgof(() -> meta.friendly_constructor(; merge(copy(Octopus.params(meta.example)),
+                                                               Dict{Symbol,Any}(kw => nothing))...))
+            (any(st -> occursin(st, m), stamps) && occursin("`$(kw)`", m)) || push!(accepted_nothing, (k, kw))
+        end
+    end
+    @test isempty(accepted_nothing)
     @test all(k -> haskey(Octopus.ELEMENT_META_BY_KIND, k), keys(table))
     # Every row's key has left its kind's schema (the snapshot's declared keys, `_toml_declared_keys`, too).
     @test all(((k, key),) -> !haskey(Octopus.ELEMENT_META_BY_KIND[k].parameters, key) &&

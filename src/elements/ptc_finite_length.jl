@@ -45,7 +45,17 @@ The reference is ONE input, `gamma0` (finite and above 1), or
 stored: `beta0 = sqrt((gamma0 - 1)(gamma0 + 1))/gamma0` is derived from it at
 compile and sets the frequency conversion `k`, not a hidden energy conversion
 (the thin cavities' rule, owner decision 4, applied to these kinds by the
-owner's decision of 2026-12-05). `beta0` is no input: given alone, beside
+owner's decision of 2026-12-05). Neither given is the PHYSICAL-INPUT form, as
+the thin cavities' `voltage` alone is (the owner's answer 4 of 2026-12-06,
+plan step 5b): no `gamma0` is stored, and the compile takes it from the
+reference in scope, the executing beam's current reference under
+`execute!(task, beam)` (a task recompiles the line when the beam's reference
+moves) or `compile_runtime(spec; reference = ReferenceParticle(...))`, refused
+by name without either; a cavity that stores `gamma0` refuses that keyword.
+The form is refused by name beside a `ReferenceRamp` and downstream of a
+`ThinAcceleratingCavitySpec`, where the beam's reference is not the local one;
+give `reference` there (the ramp's own reference, so `gamma0` follows its
+knob). `beta0` is no input: given alone, beside
 `gamma0`, or stored by any route (the flexible form, an assignment or
 placement override, `with_overrides`, a snapshot), it is refused by name with
 the `gamma0` that replaces it, before anything is built; a reference at rest
@@ -58,11 +68,11 @@ abstract type RFCavitySpec{T} end
 # the removed keyword is visible to reflection: the suite's tripwire of the one
 # table of removed stored keys derives its rows from the keywords a constructor
 # declares and refuses ("Removed stored keys: ...", test/suite/lattice_machine.jl).
-function RFCavitySpec(; numeric_type=nothing, beta0=_UNGIVEN, kwargs...)
+function RFCavitySpec(; numeric_type=nothing, beta0=_NOT_GIVEN, kwargs...)
     numeric_type === nothing || return RFCavitySpec{numeric_type}(; beta0=beta0, kwargs...)
     return ElementSpec{:rf_cavity}(_spec_params(; _ptc_cavity_reference("RFCavitySpec"; beta0=beta0, kwargs...)...))
 end
-(::Type{RFCavitySpec{T}})(; beta0=_UNGIVEN, kwargs...) where {T} =
+(::Type{RFCavitySpec{T}})(; beta0=_NOT_GIVEN, kwargs...) where {T} =
     ElementSpec{:rf_cavity}(_typed_spec_params(T; _ptc_cavity_reference("RFCavitySpec{$(T)}"; beta0=beta0, kwargs...)...))
 
 """
@@ -89,11 +99,11 @@ abstract type CrabCavitySpec{T} end
 # the removed keyword is visible to reflection: the suite's tripwire of the one
 # table of removed stored keys derives its rows from the keywords a constructor
 # declares and refuses ("Removed stored keys: ...", test/suite/lattice_machine.jl).
-function CrabCavitySpec(; numeric_type=nothing, beta0=_UNGIVEN, kwargs...)
+function CrabCavitySpec(; numeric_type=nothing, beta0=_NOT_GIVEN, kwargs...)
     numeric_type === nothing || return CrabCavitySpec{numeric_type}(; beta0=beta0, kwargs...)
     return ElementSpec{:crab_cavity}(_spec_params(; _ptc_cavity_reference("CrabCavitySpec"; beta0=beta0, kwargs...)...))
 end
-(::Type{CrabCavitySpec{T}})(; beta0=_UNGIVEN, kwargs...) where {T} =
+(::Type{CrabCavitySpec{T}})(; beta0=_NOT_GIVEN, kwargs...) where {T} =
     ElementSpec{:crab_cavity}(_typed_spec_params(T; _ptc_cavity_reference("CrabCavitySpec{$(T)}"; beta0=beta0, kwargs...)...))
 
 # ---------------------------------------------------------------------------
@@ -122,11 +132,14 @@ _ptc_cavity_constructor(kind::Symbol) = kind === :rf_cavity ? "RFCavitySpec" : "
 # The replacement written out for a removed `beta0`: the value the given
 # `gamma0` or `beta0` implies (`_replacement_gamma0`, the thin cavities'
 # arithmetic); `beta0 = 1`, the old default, is the ultra-relativistic limit no
-# finite reference reaches, so the remedy names the beam's gamma0 instead.
+# finite reference reaches, so the remedy names the beam's gamma0 instead, or
+# the physical-input form that takes it (plan step 5b).
 function _ptc_replacement_gamma0(beta0, gamma0)
     (!_given(gamma0) && beta0 isa Real && !(beta0 isa Bool) && beta0 == 1) &&
         return "<the beam's Lorentz factor> (beta0 = 1 is the ultra-relativistic limit, which no finite " *
-               "reference reaches; from gamma0 = 1e8 on the derived beta0 is 1.0 in Float64)"
+               "reference reaches; from gamma0 = 1e8 on the derived beta0 is 1.0 in Float64), or neither " *
+               "`beta0` nor `gamma0`: the physical-input form, which takes gamma0 from the executing beam's " *
+               "reference at compile"
     return _replacement_gamma0(beta0, gamma0)
 end
 
@@ -136,7 +149,7 @@ end
 The refusal of the PTC finite-length cavities' removed `beta0` (alone, or
 beside `gamma0`): names the spelling, says it was removed in the hygiene batch
 and why, and writes the replacement out (`remedy`). `beta0`/`gamma0` are
-`_UNGIVEN` where the route does not see the value.
+`_NOT_GIVEN` where the route does not see the value.
 """
 function _removed_ptc_beta0_message(source::AbstractString, beta0, gamma0, remedy::AbstractString)
     value = _given(beta0) ? " (beta0 = $(repr(beta0))" * (_given(gamma0) ? ", gamma0 = $(repr(gamma0)))" : ")") : ""
@@ -157,11 +170,18 @@ for k in _PTC_ONE_REFERENCE_KINDS
         "thin cavities do (owner decision 4's rule, applied to these kinds 2026-12-05)";
         stamp=_REMOVED_IN_HYGIENE_BATCH)
 end
+# The physical-input form takes the compile's reference context (`compile_runtime(spec; reference)`,
+# src/knowledge/Knowledge.jl, `_REFERENCE_CONTEXT`): a PTC cavity that stores no `gamma0`.
+_takes_reference_context(spec::Union{ElementSpec{:rf_cavity},ElementSpec{:crab_cavity}}) = !hasparam(spec, :gamma0)
+# The stored key `reference = ReferenceParticle(...)` stands in for: the class form drops a template's
+# `gamma0` when `reference` is given (`_derive_spec`, src/elements/templates.jl; plan step 5b).
+_class_form_reference_keys(::Union{Val{:rf_cavity},Val{:crab_cavity}}) = (:gamma0,)
+
 # The value-specific remedy of a stored PTC `beta0` (`_removed_stored_key_message`): the `gamma0` it implies
 # (`_ptc_replacement_gamma0`: `beta0 = 1`, the old default, names the beam's gamma0), or the one stored beside it.
 for k in _PTC_ONE_REFERENCE_KINDS
     @eval _removed_stored_key_here(::Val{$(QuoteNode(k))}, ::Val{:beta0}, value, siblings) =
-        "gamma0 = " * _ptc_replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _UNGIVEN) : _UNGIVEN)
+        "gamma0 = " * _ptc_replacement_gamma0(value, siblings isa AbstractDict ? get(siblings, :gamma0, _NOT_GIVEN) : _NOT_GIVEN)
 end
 
 """
@@ -170,13 +190,14 @@ end
 The friendly constructors' reading of the ONE reference input, run first:
 `beta0` refused by name (alone or beside `gamma0`, `nothing` included:
 presence is read); `reference = ReferenceParticle(...)` folded to its
-`gamma0` (`gamma0` beside it refused by name); neither refused by name with
-the two spellings; a numeric `gamma0` judged now by the compile's derivation
+`gamma0` (`gamma0` beside it refused by name); neither is the physical-input
+form (plan step 5b), the keywords returned without `gamma0`; a numeric
+`gamma0` judged now by the compile's derivation
 (`_beta_from_gamma`: below 1, at rest, non-finite refused by name), a knob
 expression stored and judged where it resolves. Returns the keywords with
 `gamma0` in place.
 """
-function _ptc_cavity_reference(source::AbstractString; beta0=_UNGIVEN, gamma0=_UNGIVEN,
+function _ptc_cavity_reference(source::AbstractString; beta0=_NOT_GIVEN, gamma0=_NOT_GIVEN,
                                reference=nothing, kwargs...)
     _given(beta0) && throw(ArgumentError(_removed_ptc_beta0_message(source, beta0, gamma0,
         "$(source)(; ..., gamma0 = $(_ptc_replacement_gamma0(beta0, gamma0))) without `beta0`, or " *
@@ -190,10 +211,10 @@ function _ptc_cavity_reference(source::AbstractString; beta0=_UNGIVEN, gamma0=_U
             "`gamma0` and let `reference` supply it, or drop `reference` and give `gamma0`"))
         reference_gamma(reference)
     else
-        _given(gamma0) || throw(ArgumentError(
-            "$(source) needs its reference: `gamma0` (the reference Lorentz factor, finite and above 1), or " *
-            "`reference = ReferenceParticle(; charge, mc2, E0 | p0c)`. beta0 is derived from it at compile for " *
-            "the wave number k = 2*pi*frequency/(beta0*c); `beta0` itself is no input since the hygiene batch"))
+        # Neither: the physical-input form (the owner's answer 4 of 2026-12-06),
+        # no `gamma0` stored, the reference in scope read at compile
+        # (`_ptc_cavity_parameters`, `_takes_reference_context`).
+        _given(gamma0) || return (; kwargs...)
         gamma0
     end
     (g isa Number || g isa AbstractKnobExpression) || throw(ArgumentError(
@@ -273,7 +294,15 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
     # non-finite (a knob resolving there included), and rounded to `T`.
     _refuse_removed_stored_keys(kind(spec), getfield(spec, :params);
                                 source=() -> "the $(_ptc_cavity_constructor(kind(spec))) runtime constructor")
-    beta0 = T(_beta_from_gamma(_declared_param(spec, :gamma0); source=_ptc_cavity_constructor(kind(spec))))
+    # The physical-input form (no `gamma0` stored; the owner's answer 4 of
+    # 2026-12-06) takes the reference in scope (`_reference_context`: the
+    # executing beam's current reference, or compile_runtime's `reference`),
+    # the very `gamma0` the friendly constructor's `reference = ref` stores,
+    # so the two compile alike bit for bit.
+    source = _ptc_cavity_constructor(kind(spec))
+    gamma0 = hasparam(spec, :gamma0) ? _declared_param(spec, :gamma0) :
+             reference_gamma(_reference_context(source; form="no `gamma0` and no `reference`"))
+    beta0 = T(_beta_from_gamma(gamma0; source=source))
     totalpath = getparam(spec, :cavity_totalpath, true)
     totalpath isa Bool || throw(ArgumentError("$(kind(spec)): cavity_totalpath must be Bool"))
     k = T(2) * T(pi) * frequency / (T(CLIGHT) * beta0)
@@ -402,7 +431,7 @@ const _PTC_SPLIT_SCHEMA = (
 const _PTC_CAVITY_SCHEMA = (
     frequency=ParamMeta(type=Real, required=true, unit="Hz", meaning="nonnegative RF frequency; k=2π frequency/(beta0 c), beta0 derived from gamma0, PTC TIME=false with piotr_freq=true"),
     phase=ParamMeta(type=Real, default=0, unit="rad", meaning="additive RF phase at the reference cavity centre; kick argument k*(z+L/2-s)+phase with cavity_totalpath=true, k*z+phase otherwise"),
-    gamma0=ParamMeta(type=Real, required=true, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0; beta0 is no input (removed in the hygiene batch, refused by name on every route)"),
+    gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0. Absent (neither gamma0 nor reference given): the physical-input form, which takes gamma0 at compile from the reference in scope, the executing beam's current reference under execute!(task, beam) or compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec (plan step 5b). beta0 is no input (removed in the hygiene batch, refused by name on every route)"),
     cavity_totalpath=ParamMeta(type=Bool, default=true, meaning="advance the RF phase with the actual local reference path through the finite cavity, centred at L/2; false models PTC no_cavity_totalpath=1; inactive at L=0 or when method 2 with nst=1 samples only the centre"),
 )
 
@@ -445,7 +474,7 @@ end
         _PLACEMENT_PARAMS...,
     )
     example = RFCavitySpec(L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2, nst=2)
-    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end
 
 @element_spec begin
@@ -467,5 +496,5 @@ end
     )
     example = CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=0.002, strengthY=-0.001,
                             phase=0.2, gamma0=3.2, nst=2)
-    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=0, strengthY=0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=0, strengthY=0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end

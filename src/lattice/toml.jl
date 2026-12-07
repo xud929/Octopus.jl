@@ -1214,7 +1214,27 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
             "$(repr(String(kname))) declares for it")
         params[sym] = v
     end
+    # A convention key (`misalign_convention`, a kind's own such as the patch's `convention`), judged
+    # here from the one table so the refusal names its place (plan step 4's review, lead R1-5: it came
+    # out of the flexible form's door unlocated).
+    for (sym, v) in params
+        _is_convention_key(k, sym) || continue
+        _toml_located(_toml_at(ctx, string(sym))) do
+            _check_misalign_convention(v, "the snapshot's $(kname) element"; key=sym)
+        end
+    end
     return ElementSpec{k}(params)
+end
+
+# Run `f`, relocating the `ArgumentError` it throws to the snapshot location `ctx` (`_toml_refuse`), so a
+# refusal made by a shared rule names the file's place as the reader's own refusals do.
+function _toml_located(f, ctx::_TomlContext)
+    try
+        return f()
+    catch err
+        err isa ArgumentError || rethrow()
+        _toml_refuse(ctx, err.msg)
+    end
 end
 
 # The typed-value form of a scalar float, `{ type = "Float32", value = 1.0e6 }` (the knob tables'
@@ -1460,6 +1480,14 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                 end
                 hint = ometa === nothing ? nothing : _toml_element_hint(ometa, sym)
                 overrides[sym] = _toml_decode_value(ov[key], hint, _toml_at(octx, "overrides.$(key)"))
+                # The one guard list every override route runs (`_PLACEMENT_OVERRIDE_GUARDS`,
+                # src/elements/beam_line.jl: an element placement's `name`, a line placement's
+                # structure, a convention, a folded strength), refused HERE, at the member's location,
+                # as every other reader refusal is (plan step 4's review, lead R1-5: the `name` and
+                # `misalign_convention` refusals came out of the `LineEntry` constructor unlocated).
+                _toml_located(_toml_at(mctx, "overrides.$(key)")) do
+                    _check_placement_override(obj, sym, overrides[sym], String(m["path"]))
+                end
             end
             # A key the element's stored route never reads beside the ones it stores (a thin cavity's
             # reference key on the other route), refused here as `entry.k = v` and `with_overrides`

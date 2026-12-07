@@ -3264,6 +3264,7 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_rf_cavity, :thin_accelerating_cavity)))
     any(e -> kind(_event_spec(e[3])) === :thin_accelerating_cavity, events) || return entries
+    _refuse_ptc_physical_input_downstream(elements)
     compiled = Any[]
     _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
     # A count mismatch is the two-walker divergence the chain validator
@@ -3306,6 +3307,34 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
     all(r -> r === nothing, replacements) && return entries
     id = Ref(0)
     return _map_tuple_bounded(entry -> _chain_rebind_entry(entry, replacements, id), entries)
+end
+
+# A PTC finite-length cavity in the physical-input form (no `gamma0`; plan step
+# 5b, the owner's answer 4 of 2026-12-06) compiles against the reference in
+# scope, the executing beam's ENTRY reference; downstream of an accelerating
+# cavity that is not the local reference, and the ordered walk above
+# re-prepares the thin cavities alone: refused by name, with the spelling that
+# declares the local reference.
+function _refuse_ptc_physical_input_downstream(elements)
+    events = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_accelerating_cavity, :rf_cavity, :crab_cavity)))
+    accelerated = false
+    for (s, _, ent) in events
+        spec = _event_spec(ent)
+        if kind(spec) === :thin_accelerating_cavity
+            accelerated = true
+        elseif accelerated && _takes_reference_context(spec)
+            ctor = _ptc_cavity_constructor(kind(spec))
+            throw(ArgumentError(
+                "the $(ctor) at s = $(s) m is the physical-input form (no `gamma0` and no `reference`) " *
+                "downstream of a ThinAcceleratingCavitySpec: it compiles against the executing beam's ENTRY " *
+                "reference, not the chain's local reference there, and the ordered walk that re-prepares a " *
+                "physical-input cavity downstream of an accelerating cavity covers the thin cavities alone. " *
+                "Give it the local reference: $(ctor)(...; gamma0 = <the local Lorentz factor>), or " *
+                "$(ctor)(...; reference = ReferenceParticle(; charge, mc2, E0 = <the local energy>))."))
+        end
+    end
+    return nothing
 end
 
 # The spec behind a cavity event of `_collect_spec_s!`: a placement's merged

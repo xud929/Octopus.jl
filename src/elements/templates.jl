@@ -18,7 +18,9 @@ The MAD-X class form (`Q: QUADRUPOLE, L = 1.0; QF: Q, K1 = 1.0;` R11 of
 `docs/design/machine_description_followups.md`, 2026-11-26) on every kind's
 friendly constructor, generated over the registry: a new spec derived from a
 template of the SAME kind. Semantics: start from the template's stored
-parameters; a keyword replaces its key (a template holds no stored key of a
+parameters; a keyword replaces its key, and `reference = ReferenceParticle(...)`
+on a cavity replaces the stored reference keys it spells (`gamma0`, or `e0`,
+`mc2` and `charge`; plan step 5b) (a template holds no stored key of a
 spelling removed in the API cleanup: since plan step 4 every route into a spec
 refuses one, `_REMOVED_STORED_KEYS`); a named strength replaces its slot in
 the stored tuple (`k1` sets `kn[2]`, `k2` `kn[3]`, `k1s` `ks[2]`; the thin
@@ -121,6 +123,20 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
     # reaches the constructor below as its removed keyword and is refused there
     # by name. (Until then the radiation template's stored `sigma` was replaced
     # by a given `emit` here and refused when it would have been passed on.)
+    # `reference = ReferenceParticle(...)` is the spelling of the reference
+    # keys the kind stores (`_class_form_reference_keys`: a thin cavity's
+    # `gamma0` or `e0`/`mc2`/`charge`, a PTC cavity's `gamma0`), so a given
+    # `reference` replaces them, as `angle` resets a bend's `h` and `b0`: the
+    # template's stored reference is dropped unless the caller gave that key
+    # too (then the constructor refuses the pair the caller wrote). Until plan
+    # step 5b the stored `gamma0` was merged in and the constructor refused
+    # "`gamma0` was given beside `reference`", a key the caller never gave
+    # (plan step 4's review, lead R1-3).
+    if haskey(kw, :reference)
+        for key in _class_form_reference_keys(Val(kind))
+            haskey(kw, key) || delete!(merged, key)
+        end
+    end
     for (k, v) in kw
         merged[k] = v
     end
@@ -145,6 +161,12 @@ end
 # class form carries from the template past it (see `_derive_spec`): none for
 # every kind but the Gaussian strong beam (src/elements/strong_beam.jl).
 _stored_only_keys(::Val) = ()
+
+# The stored reference keys a given `reference` keyword replaces in the class
+# form (see `_derive_spec`): none for a kind whose constructor takes no
+# `reference`; the thin cavities (src/elements/rf_cavity.jl) and the PTC
+# finite-length cavities (src/elements/ptc_finite_length.jl) declare theirs.
+_class_form_reference_keys(::Val) = ()
 
 # `RBendSpec(template::ElementSpec{:sbend}; name, kwargs...)`: the class form
 # of the RBEND alias (`register_friendly_alias!`; an RBEND is an

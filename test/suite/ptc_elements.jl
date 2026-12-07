@@ -182,9 +182,11 @@ end
         g = parse(Float64, match(r"gamma0 = ([0-9.eE+-]+)", m).captures[1])
         op = compile_runtime(build(gamma0=g))
         @test isapprox(op.beta0, 0.95; rtol=1e-15)
-        # (3) No reference at all, and the degenerate references, by name,
-        # at construction (numbers) and at compile (a knob, a raw dictionary).
-        @test occursin("needs its reference", msg(() -> build()))
+        # (3) No reference at all is the physical-input form since plan step 5b
+        # (its own testset below): it builds, and a bare compile is refused by
+        # name. The degenerate references, by name, at construction (numbers)
+        # and at compile (a knob, a raw dictionary).
+        @test occursin("no reference is in scope", msg(() -> compile_runtime(build())))
         for bad in (1, 1.0, 0.5, 0.0, Inf, NaN, -3.0)
             @test occursin("gamma0", msg(() -> build(gamma0=bad)))
         end
@@ -254,10 +256,92 @@ end
                             (k === :rf_cavity ? (strength=0.003f0,) : (strengthX=0.002f0,))...)
         @test getparam(t32, :gamma0) === 3.2f0 && compile_runtime(t32).beta0 isa Float32
     end
-    # (10) The schema says it: gamma0 required, beta0 undeclared on both kinds.
+    # (10) The schema says it: gamma0 declared (optional since plan step 5b: absent is the physical-input
+    # form, its meaning says so), beta0 undeclared on both kinds.
     for ctor in (RFCavitySpec, CrabCavitySpec)
         pm = Octopus.parameter_schema(ctor)
-        @test haskey(pm, :gamma0) && pm.gamma0.required && !haskey(pm, :beta0)
+        @test haskey(pm, :gamma0) && !pm.gamma0.required && occursin("physical-input form", pm.gamma0.meaning) &&
+              !haskey(pm, :beta0)
         @test occursin("gamma0", Octopus.construction_help(ctor)) && !occursin("beta0=1", Octopus.construction_help(ctor))
+    end
+end
+@testset "The PTC finite-length cavities' omitted gamma0 is the executing beam's reference, as the thin cavities' physical-input form (plan step 5b)" begin
+    # The owner's answer 4 of 2026-12-06: `gamma0` omitted (no `reference` either) is taken from the executing
+    # beam's reference, as the thin cavities' `voltage` alone is; until plan step 5b it was refused ("needs its
+    # reference"). The thin twin (src/elements/rf_cavity.jl) is the model: `_takes_reference_context`, the
+    # compile context `_REFERENCE_CONTEXT`, the bare compile refused by name.
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    ref = ReferenceParticle(:proton; E0=3.2 * Octopus.PMASS_EV)
+    ref2 = ReferenceParticle(:proton; E0=2.0 * Octopus.PMASS_EV)
+    fields(op) = map(f -> getfield(op, f), fieldnames(typeof(op)))
+    coords() = Phase6DRep([2.0e-3, -1.0e-3, 5.0e-4], [4.0e-4, 1.0e-4, -2.0e-4], [-3.0e-3, 1.0e-3, 2.0e-4],
+                          [2.0e-4, -1.0e-4, 3.0e-5], [4.0e-3, -2.0e-3, 1.0e-2], [1.0e-3, -5.0e-4, 2.0e-4])
+    function run(cav, r)
+        beam = Beam(coords(), CPUThreadsBackend; reference=r, npart=1.0e10)
+        execute!(TrackingTask((DriftSpec(L=0.5), cav, DriftSpec(L=0.5)); policy=cpu, loss_report=false), beam; turns=3)
+        return map(a -> copy(Array(a)), coordinate_arrays(beam))
+    end
+    for (ctor, kw) in ((RFCavitySpec, (L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2)),
+                       (CrabCavitySpec, (L=0.6, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, phase=0.2, nst=2)))
+        @testset let ctor = ctor
+            # (1) The spec stores no gamma0 and takes the compile context; one that stores it does not.
+            s = ctor(; kw...)
+            @test !hasparam(s, :gamma0) && Octopus._takes_reference_context(s)
+            @test !Octopus._takes_reference_context(ctor(; kw..., gamma0=3.2))
+            # (2) A bare compile is refused by name; under a context it is the `reference = ref` cavity bit for bit
+            #     (both read the same Float64 `ref.gamma0` into the same `_beta_from_gamma` and round it to the
+            #     element's type once: the same operations on the same operands, hence a bitwise pin), untyped
+            #     and Float32; a cavity that declares its reference refuses the context.
+            @test occursin("physical-input form (no `gamma0` and no `reference`)", msg(() -> compile_runtime(s)))
+            @test fields(compile_runtime(s; reference=ref)) == fields(compile_runtime(ctor(; kw..., reference=ref)))
+            kw32 = map(v -> v isa Float64 ? Float32(v) : v, kw)
+            @test fields(compile_runtime(ctor{Float32}(; kw32...); reference=ref)) ==
+                  fields(compile_runtime(ctor{Float32}(; kw32..., reference=ref)))
+            @test occursin("declares its own reference", msg(() -> compile_runtime(ctor(; kw..., gamma0=3.2); reference=ref)))
+            # (3) Effectiveness at the consumer, `execute!(task, beam)`: the omitted form tracks exactly as the
+            #     explicit `gamma0 = reference_gamma(beam.reference)` (the same compiled cavity, (2)); a beam at
+            #     another reference moves the coordinates (the reference is read, not a default), and one task
+            #     re-executed on that beam recompiles against it.
+            omitted = run(s, ref)
+            @test omitted == run(ctor(; kw..., gamma0=Octopus.reference_gamma(ref)), ref)
+            @test run(s, ref2) == run(ctor(; kw..., gamma0=Octopus.reference_gamma(ref2)), ref2) && run(s, ref2) != omitted
+            task = TrackingTask((DriftSpec(L=0.5), s, DriftSpec(L=0.5)); policy=cpu, loss_report=false)
+            for (r, expected) in ((ref, omitted), (ref2, run(s, ref2)))
+                b = Beam(coords(), CPUThreadsBackend; reference=r, npart=1.0e10)
+                execute!(task, b; turns=3)
+                @test map(a -> copy(Array(a)), coordinate_arrays(b)) == expected
+            end
+            # (4) The class form derives one from a template storing gamma0 by `reference`, and a physical-input
+            #     template takes one; the snapshot round-trips the form (no gamma0 written or read).
+            @test getparam(ctor(ctor(; kw..., gamma0=5.0); name="D", reference=ref), :gamma0) === Octopus.reference_gamma(ref)
+            @test getparam(ctor(s; name="D", reference=ref), :gamma0) === Octopus.reference_gamma(ref)
+            lat = Lattice(BeamLine("PTCPI", DriftSpec(; name="D", L=0.5), ctor(; kw..., name="C")))
+            back = parse_machine(machine_toml(Machine(lat)))[:PTCPI]
+            @test back == lat && !hasparam(getfield(line_entries(back.line)[2], :spec), :gamma0)
+            # (5) Where the beam's reference is not the local one, refused by name with the spelling that
+            #     declares it: downstream of an accelerating cavity (the thin cavities' ordered walk covers the
+            #     thin kinds alone), and beside a ReferenceRamp (no route prepares this kind).
+            acc = ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=ref)
+            m = msg(() -> execute!(TrackingTask((acc, DriftSpec(L=1.0), s); policy=cpu, loss_report=false),
+                                   Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=1))
+            @test occursin("downstream of a ThinAcceleratingCavitySpec", m) && occursin("physical-input form", m)
+            @test msg(() -> execute!(TrackingTask((s, DriftSpec(L=1.0), acc); policy=cpu, loss_report=false),
+                                     Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=1)) == "ACCEPTED"
+            @knob ptc5b.E0 = 3.0e9
+            try
+                set_knob!("ptc5b.E0", 3.2 * Octopus.PMASS_EV)
+                rref = ReferenceParticle(:proton; E0=@knob_expr(ptc5b.E0))
+                go(c) = msg(() -> execute!(TrackingTask((DriftSpec(L=0.5), c, ReferenceRamp([3.2 * Octopus.PMASS_EV + 1.0e6 * n for n in 0:9];
+                                                                                           reference=rref, name="ptc5b"));
+                                                        policy=cpu, loss_report=false),
+                                           Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=2))
+                mr = go(s)
+                @test occursin("beside a ReferenceRamp", mr) && occursin("reference = ref", mr)
+                @test go(ctor(; kw..., reference=rref)) == "ACCEPTED"      # the remedy as written
+            finally
+                reset_knobs!()
+            end
+        end
     end
 end

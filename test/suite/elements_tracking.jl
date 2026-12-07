@@ -2902,6 +2902,54 @@ end
     @test named(msg(() -> compile_runtime(kq)), :middle)                  # judged where it resolves
     set_knob!(Symbol("u316k.conv"), :madx)
 end
+@testset "The patch's own convention is judged from the misalignment's one table at construction and on every route (plan step 5b)" begin
+    # The owner's answer 5 of 2026-12-06: the patch's `convention` comes under the construction-time one-table
+    # rule `misalign_convention` follows. Until plan step 5b the patch's normaliser (`_patch_madx`) judged it at
+    # compile and survey only, and converted a String (`PatchSpec(convention = "madx")` built and tracked in the
+    # :madx order); a misspelt Symbol built and was refused at the first compile.
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    table = O._PLACEMENT_PARAMS.misalign_convention.alternatives
+    named(m, v) = occursin("convention = $(repr(v))", m) && occursin("rotation-composition order", m) &&
+                  all(a -> occursin(repr(a), m), table)
+    p(c; kw...) = PatchSpec(; angle_x=0.2, angle_y=0.3, convention=c, kw...)
+    for v in (:middle, "madx", "bmad", :MADX, nothing, 1)
+        # (2) Construction: friendly, typed, flexible, with one angle or two.
+        @test named(msg(() -> p(v)), v)
+        @test named(msg(() -> PatchSpec(; angle_x=0.2, convention=v)), v)
+        @test named(msg(() -> PatchSpec{Float32}(; angle_x=0.2f0, convention=v)), v)
+        @test named(msg(() -> ElementSpec{:patch}(; angle_x=0.2, convention=v)), v)
+        # (3) An assignment and a placement override, in place and derived: refused before anything is stored.
+        s = p(:bmad)
+        @test named(msg(() -> (s.convention = v)), v) && getparam(s, :convention) === :bmad
+        line = BeamLine("PC5B", DriftSpec(L=0.5), p(:bmad))
+        @test named(msg(() -> (line[2].convention = v)), v) && !haskey(line[2].overrides, :convention)
+        @test named(msg(() -> with_overrides(Lattice(line), PatchSpec => (convention=v,))), v)
+        # (4) Compile and survey: a dictionary mutated past every door (`set_param!`).
+        raw = p(:bmad)
+        set_param!(raw, :convention, v)
+        @test named(msg(() -> compile_runtime(raw)), v) && named(msg(() -> survey((raw,))), v)
+    end
+    # (5) The table's two are accepted on every route, and they are two maps.
+    for v in table
+        s = p(:bmad); s.convention = v
+        l = BeamLine("PC5V", DriftSpec(L=0.5), p(:bmad)); l[2].convention = v
+        @test getparam(s, :convention) === v && compile_runtime(l[2]).madx == (v === :madx)
+        @test compile_runtime(p(v)).madx == (v === :madx)
+    end
+    @test compile_runtime(p(:madx))(1.0e-3, 0.0, 0.0, 0.0, 0.0, 0.0) != compile_runtime(p(:bmad))(1.0e-3, 0.0, 0.0, 0.0, 0.0, 0.0)
+    # (6) A `Symbol`-typed knob drives it, judged where it resolves.
+    @knob pc5b.conv::Symbol = :madx
+    kp = p(@knob_expr(pc5b.conv))
+    @test compile_runtime(kp).madx && Octopus._floor_step(kp) == Octopus._floor_step(p(:madx))
+    # (7) One table: the convention keys the rule judges are exactly the registry's Symbol parameters whose
+    #     alternatives are the misalignment's table (an independent enumeration through the registry).
+    by_registry = Set((k, key) for (k, meta) in O.ELEMENT_META_BY_KIND for (key, pm) in pairs(meta.parameters)
+                      if pm.type === Symbol && pm.alternatives == table)
+    by_rule = Set((k, key) for (k, meta) in O.ELEMENT_META_BY_KIND for key in keys(meta.parameters)
+                  if O._is_convention_key(k, key))
+    @test (:patch, :convention) in by_rule && by_registry == by_rule
+end
 @testset "Aperture ids thread through the frame wrappers and kept-whole lines" begin
     # 2026-10-18, todo row "Unbound aperture: `_bind_aperture_entry` neither
     # descends wrappers nor records losses" (U2-5 of the 2026-10-13

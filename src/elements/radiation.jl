@@ -91,9 +91,9 @@ raw `ElementSpec{:lumped_radiation}` built without the key, or a placement
 override `rng_id = 0` -- is therefore refused there by name rather than
 drawing on stream 0 (2026-10-16 neighbour audit S1-2).
 """
-function LumpedRadSpec(; damping_turns, beta=nothing, alpha=nothing, emit=nothing, sigma=nothing, zeta=nothing,
+function LumpedRadSpec(; damping_turns, beta=nothing, alpha=nothing, emit=nothing, sigma=_NOT_GIVEN, zeta=nothing,
                        eta=nothing, R=nothing, form=nothing, optics=nothing, numeric_type=nothing, kwargs...)
-    sigma === nothing || _lumped_rad_sigma_removed()
+    _given(sigma) && _lumped_rad_sigma_removed(sigma)
     parts = optics isa LinearOptics ? (optics.twiss.beta, optics.twiss.alpha, optics.twiss.R,
                                        optics.dispersion.zeta, optics.dispersion.eta) : ()
     T = something(numeric_type, _linear_map_eltype(damping_turns, beta, alpha, emit, zeta, eta, R, parts...))
@@ -104,12 +104,15 @@ end
 # removed in the API cleanup (owner decision 6, 2026-12-05): refused by name
 # with the replacement written out, first, before anything is read, built or
 # claimed. Its stored form is refused on every other route, through the one
-# table of removed stored keys (registered below; plan step 4).
-@noinline _lumped_rad_sigma_removed() = throw(ArgumentError(
+# table of removed stored keys (registered below; plan step 4). PRESENCE is
+# read (the default is `_NOT_GIVEN`, src/knowledge/Knowledge.jl): `sigma =
+# nothing` is refused too, "drop it" its remedy (the owner's answer 6 of
+# 2026-12-06).
+@noinline _lumped_rad_sigma_removed(sigma) = throw(ArgumentError(
     "the `LumpedRadSpec` keyword `sigma` was $(_REMOVED_IN_API_CLEANUP); give " *
     "emit = sigma .^ 2 ./ beta (with optics = o: sigma .^ 2 ./ o.twiss.beta), the geometric rms equilibrium " *
     "emittances, stored and kept under a beta override, or omit emit for damping only (a negative sigma, the " *
-    "old off switch)"))
+    "old off switch)" * (sigma === nothing ? "; here: sigma = nothing is no size: drop it" : "")))
 # The keyword's stored form, refused on every route through the one table
 # (`_REMOVED_STORED_KEYS`, src/knowledge/Knowledge.jl; the owner's ruling of
 # 2026-12-05, plan step 4), with the replacement written out.
@@ -140,7 +143,7 @@ function (::Type{LumpedRadSpec{T}})(;
                                     beta=nothing,
                                     alpha=nothing,
                                     emit=nothing,
-                                    sigma=nothing,
+                                    sigma=_NOT_GIVEN,
                                     zeta=nothing,
                                     eta=nothing,
                                     R=nothing,
@@ -151,7 +154,7 @@ function (::Type{LumpedRadSpec{T}})(;
                                     tracking_method=Radiation6DMap(),
                                     rng_id=zero(UInt64),
                                     kwargs...) where {T}
-    sigma === nothing || _lumped_rad_sigma_removed()
+    _given(sigma) && _lumped_rad_sigma_removed(sigma)
     # The registry refuses a negative id by name (todo row 40; the `UInt64`
     # conversion here died with an `InexactError` before fix group F,
     # 2026-10-16); a non-integer is refused here, by name, for the same reason.

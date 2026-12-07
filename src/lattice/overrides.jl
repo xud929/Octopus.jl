@@ -28,10 +28,13 @@ a `String` parsed as one, a `Regex` matched against the rendered path, a
 `QuadrupoleSpec`, a hook type), or a predicate `LineEntry -> Bool`. The
 right-hand side is a `NamedTuple` or a `Dict{Symbol}` of parameter => value;
 a value is anything a placement override holds (a number, a knob expression,
-a tuple, a rule object). Every key passes the guards an in-place override
-passes (`setproperty!(::LineEntry, ...)`): a folded named strength (`k1` on a
+a tuple, a rule object). Every key passes the one guard list every override
+route runs (`_PLACEMENT_OVERRIDE_GUARDS`, the in-place `setproperty!(::LineEntry,
+...)` included): a folded named strength (`k1` on a
 quadrupole: write `kn`), a line placement's structure or length (`entries`,
-`name`, `L`), a key on a hook placement (a `ScheduledObserver` is not an
+`name`, `L`), an element placement's `name` (its provenance path), a convention
+key that is not the Symbol `:bmad` or `:madx` (`misalign_convention`, a patch's
+`convention`), a key on a hook placement (a `ScheduledObserver` is not an
 element spec and has no parameters to override) and a key the placement's
 kind does not declare (`L` on a marker, `k1` on a drift, a misspelling: the
 snapshot's own table of a kind's keys, `_toml_declared_keys`) are refused by
@@ -123,7 +126,7 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
             table_at_path = get!(changes, id, Dict{Symbol,Any}())
             targets[id] = row
             for (key, value) in table
-                _overrides_check_key(target, key, where)
+                _overrides_check_key(target, key, value, where)
                 table_at_path[key] = value
             end
             for n in 1:(length(row.indices) - 1)
@@ -184,24 +187,27 @@ function _copy_override_branch(line, prefix, changes, branches; top_name::String
 end
 
 """
-    _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractString) -> nothing
+    _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString) -> nothing
 
-The guards of an in-place override, by name: `_reject_folded_override` and
-`_reject_line_placement_override` as `setproperty!(::LineEntry, ...)` runs
-them (their messages prefixed with `where` and the placement's path), and two
-refusals the in-place route does not make today (stage-3 lead; the audit of
-stage 5 decides whether it should): a key on a placement whose spec is not an
-`ElementSpec` (a hook such as `ScheduledObserver`: `compile_runtime(entry)`
-would die on `kind(spec)` with a non-empty override table), and a key the
-placement's kind does not declare, read from the snapshot codec's one table
-of a kind's keys (`_toml_declared_keys`: the registry's parameters, the
-placement keys, `name`, `numeric_type`), so `L` on a marker (an
-`ElementSpec{:marker}` with no physics parameter) or a misspelled key is
-refused with the kind's declared keys instead of being stored and read by
-nothing. A line placement's own state also passes the declared-key guard; its
-structure and length are refused before that check.
+The guards of an override, by name: a structural key (`LineEntry`'s fields), a
+key on a placement whose spec is not an `ElementSpec` (a hook such as
+`ScheduledObserver`, refused with the route's own message first), then the ONE
+guard list every override route runs (`_check_placement_override`,
+`_PLACEMENT_OVERRIDE_GUARDS`, src/elements/beam_line.jl: a removed stored key,
+a folded strength, a line placement's structure or length, an element
+placement's `name`, a convention), each message prefixed with `where` and the
+placement's path (until plan step 5b this route ran two of the in-place
+route's guards by hand, and its `name` and `misalign_convention` refusals
+reached only the `LineEntry` constructor, without the prefix: plan step 4's
+review, lead R1-4); then this route's declared-key rule, read from the
+snapshot codec's one table of a kind's keys (`_toml_declared_keys`: the
+registry's parameters, the placement keys, `name`, `numeric_type`), so `L` on
+a marker (an `ElementSpec{:marker}` with no physics parameter) or a misspelled
+key is refused with the kind's declared keys instead of being stored and read
+by nothing; a line placement's own state passes the in-place declared-key
+guard instead.
 """
-function _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractString)
+function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString)
     spec = getfield(entry, :spec)
     path = entry_path(entry)
     key in _ENTRY_FIELDS && throw(ArgumentError(
@@ -214,11 +220,10 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, where::AbstractStri
             "parameters to override (`$(key)` was given): a hook is placed as the object it " *
             "is. Build the line with the $(what) you mean in that position instead"))
     end
-    # The two guards of the in-place route, their messages kept and prefixed
-    # with the placement they refuse.
+    # The one guard list of every override route, its messages kept and
+    # prefixed with the placement they refuse.
     try
-        _reject_folded_override(spec, key)
-        _reject_line_placement_override(spec, key)
+        _check_placement_override(spec, key, value, path)
         spec isa ElementSpec{:line} && _reject_undeclared_override(spec, key)
     catch err
         err isa ArgumentError || rethrow()

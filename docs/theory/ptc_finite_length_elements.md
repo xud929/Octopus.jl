@@ -139,6 +139,14 @@ ill-conditioned spelling of the reference (about 0.5 % in \(\gamma_0\) at
 275 GeV in Float32). A derived \(\beta_0\) differs from a typed one in the
 last bits, which moves the PTC comparisons by rounding only (recorded with the
 batch).
+Neither `gamma0` nor `reference` given is the physical-input form (plan
+step 5b, the owner's answer of 2026-12-06), as the thin cavities' `voltage`
+alone is: no \(\gamma_0\) is stored, and the compile takes it from the
+reference in scope, the executing beam's current reference under
+`execute!(task, beam)` or `compile_runtime(spec; reference = ...)`, so the
+cavity is the `reference = ref` one at that reference, bit for bit; it is
+refused by name with none in scope, beside a `ReferenceRamp` and downstream of
+an accelerating cavity, where the beam's reference is not the local one.
 
 ## 4. `CrabCavitySpec`: distributed RF dipole and longitudinal coupling
 

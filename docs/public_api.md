@@ -319,8 +319,20 @@ ignored, and the flat keywords are read by presence, so an explicit
 without `e0` -- given by `spec.k = v`, `entry.k = v`, `with_overrides` or a
 snapshot's member override is refused there, naming the placement, rather than
 at compile; `with_overrides` judges one call's table together (`e0` with
-`mc2` on the physical-input form is the voltage route). `construction_help` and
-`element_help` of both kinds name the keyword. The reference chain of a
+`mc2` on the physical-input form is the voltage route), and a hand-built
+`LineEntry` is judged at its constructor (plan step 5b). `construction_help` and
+`element_help` of both kinds name the keyword. The class form takes
+`reference` too: `ThinRFCavitySpec(template; name, reference = ref)` replaces
+the template's stored reference keys (`gamma0`, or `e0`, `mc2` and `charge`)
+with the reference's, as `angle` resets a bend's `h` and `b0` (plan step 5b;
+it was refused, "`gamma0` was given beside `reference`", a key the caller had
+not given). The PTC finite-length cavities (`RFCavitySpec`, `CrabCavitySpec`)
+follow the same rule with `gamma0` their one reference input: given, or
+`reference = ref`, or neither, their physical-input form (plan step 5b), whose
+`gamma0` is the executing beam's current reference's at compile (or
+`compile_runtime(spec; reference = ref)`'s), refused by name with none in
+scope, beside a `ReferenceRamp` and downstream of a
+`ThinAcceleratingCavitySpec`. The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
 on the COMPILED cavities since stage 6, so knob-built cavities compose (until
 then two knob-built ring cavities were refused with the eager-conversion
@@ -945,7 +957,11 @@ the API cleanup), and the PTC finite-length cavities' `beta0` (removed in the
 hygiene batch, 2026-12-06) -- is refused by name on every route (the owner's
 ruling of 2026-12-05, carried out by plan step 4: the flexible form,
 assignments and overrides, `set_param!`, the snapshot reader and writer, the
-compile), with its replacement written out. A machine file written before the
+compile), with its replacement written out; the removed KEYWORD of each is
+refused by its presence, so `LumpedRadSpec(; sigma = nothing)` and
+`GaussianStrongBeamSpec(; mean = nothing, hvoffset = nothing)` are refused too
+(plan step 5b, the owner's answer of 2026-12-06), while the Gaussian's four
+slice-offset keywords, whose keys stay stored, pass their stored `nothing`. A machine file written before the
 spelling's removal stores some of them (every Gaussian strong beam `mean = {
 nothing = true }` and `hvoffset = { nothing = true }`, every radiation element
 of a snapshot written 2026-11-25 to 12-02 `sigma = (-1, -1, -1)`, and every
@@ -1247,11 +1263,15 @@ or friendly-constructor `Type` (`QuadrupoleSpec`), or a predicate
 `Dict{Symbol}` of parameter => value (a number, a knob expression, a tuple,
 a rule object); later pairs win on the same placement and key, and an
 override the source placement already carries is replaced. Every key
-passes the guards an in-place override passes: a folded named strength
+passes the one guard list every override route runs (an assignment
+`entry.k = v`, `with_overrides`, the snapshot reader's member overrides and
+a hand-built `LineEntry`; each refusal carries its route's location): a
+folded named strength
 (`k1`: write `kn`), a line placement's structure or length, an element
 placement's `name` (its provenance path, built from the element's own
 `name`: name the element, or place a spec of its own), an invalid
-`misalign_convention`, a key on an in-line hook placement, and a key the
+`misalign_convention` or patch `convention` (the Symbol `:bmad` or
+`:madx`), a key on an in-line hook placement, and a key the
 placement's kind does not declare
 (`L` on a marker, a misspelling: the snapshot's own table of a kind's keys)
 are refused by name with the remedy, as are a selector matching no

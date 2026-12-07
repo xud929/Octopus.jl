@@ -184,7 +184,7 @@ end
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
 """
-    PatchSpec(; dx, dy, dz, angle_x, angle_y, angle_s, t_offset)
+    PatchSpec(; dx, dy, dz, angle_x, angle_y, angle_s, t_offset, convention = :bmad)
 
 A deliberate change of reference frame — a crossing angle, a beamline junction,
 a spectrometer arm, or a straight magnet entered at an angle.
@@ -224,10 +224,26 @@ reference particles' paths -- which `t_offset = -(R1 + R2)` on the inverse
 removes (measured -1.033905e-3 at `dx=0.03, dy=-0.02, dz=0.4` with all three
 angles nonzero, equal to the derivation; 2026-10-18 audit, F-135).
 
+`convention` (`:bmad`, the default, or `:madx`) is the rotation-composition
+order when more than one angle is nonzero, the misalignments' split read from
+their one table: anything else -- a String such as `"madx"`, a misspelling,
+`nothing` -- is refused by name at construction and on every other route (an
+assignment, a placement override, the snapshot reader, the compile), whether
+or not more than one angle is set.
+
 `PatchSpec{T}(; ...)` is the typed form: `T` is the number type the patch
 compiles in (`numeric_type`; `Float32` for a Float32 line).
 """
 abstract type PatchSpec{T} end
+
+# The patch's own rotation-composition order is judged by the one convention
+# rule (`_check_misalign_convention`, src/knowledge/Knowledge.jl), from the
+# misalignment's one table, at construction and on every other door
+# (`_own_convention_key`; plan step 5b, the owner's answer 5 of 2026-12-06):
+# a misspelt Symbol, a String (`"madx"`, until then normalised by `Symbol`),
+# `nothing` are refused by name whether or not more than one angle is set; a
+# `Symbol`-typed knob is judged where it resolves.
+_own_convention_key(::Val{:patch}) = :convention
 
 # Untyped: stored as given, compiled in `numeric_type(spec)` (the Float64-floor
 # promotion); `numeric_type=T` by keyword routes to the typed form, which
@@ -261,19 +277,22 @@ end
     _patch_madx(spec_or_entry) -> Bool
 
 The patch's rotation-composition order as the ONE normalisation both consumers
-read: `true` for `:madx`, `false` for `:bmad`, a String spelling accepted
-either way, anything else refused by name. The tracking constructor above and
-the floor plan's `_floor_step` each had their own reading -- `Symbol(...)` here,
-`=== :madx` there -- so `convention="madx"` tracked in the `:madx` order and
-surveyed in the `:bmad` order (5.9e-2 apart in the rotation matrix at 0.2 and
-0.3 rad), and a misspelt String surveyed silently as `:bmad` (2026-10-18 audit,
-F-133). A `LineEntry` reads through its merged parameters, like every placement
-parameter.
+read: `true` for `:madx`, `false` for `:bmad`, anything else refused by name by
+the one convention rule (`_check_misalign_convention` with `key =
+:convention`, the misalignment's table), a knob expression resolved first.
+The tracking constructor above and the floor plan's `_floor_step` each had
+their own reading -- `Symbol(...)` here, `=== :madx` there -- so
+`convention="madx"` tracked in the `:madx` order and surveyed in the `:bmad`
+order (5.9e-2 apart in the rotation matrix at 0.2 and 0.3 rad), and a misspelt
+String surveyed silently as `:bmad` (2026-10-18 audit, F-133). Since plan step
+5b a String is refused at construction (every door, `_own_convention_key`),
+and here only for a dictionary mutated past them (`set_param!`). A `LineEntry`
+reads through its merged parameters, like every placement parameter.
 """
 function _patch_madx(entry)
-    conv = Symbol(getparam(entry, :convention, :bmad))
-    conv in (:bmad, :madx) || throw(ArgumentError(
-        "patch convention must be :bmad or :madx; got $(repr(conv))"))
+    conv = _resolve_knob_param(getparam(entry, :convention, :bmad))
+    _check_misalign_convention(conv, () -> "the patch map of $(entry isa LineEntry ? entry_path(entry) : "a patch")";
+                               key=:convention)
     return conv === :madx
 end
 
@@ -294,7 +313,7 @@ end
         angle_x=ParamMeta(type=Real, default=0, meaning="rotation of the new frame about the x axis, in radians"),
         angle_y=ParamMeta(type=Real, default=0, meaning="rotation about the y axis, in radians"),
         angle_s=ParamMeta(type=Real, default=0, meaning="roll of the new frame about the longitudinal axis, in radians"),
-        convention=ParamMeta(type=Symbol, default=:bmad, alternatives=(:bmad, :madx), meaning="rotation composition order when more than one angle is nonzero, :bmad or :madx. The same split the misalignments carry, and the same default; single-axis rotations agree either way"),
+        convention=ParamMeta(type=Symbol, default=:bmad, alternatives=_PLACEMENT_PARAMS.misalign_convention.alternatives, meaning="rotation composition order when more than one angle is nonzero, :bmad or :madx. The same split the misalignments carry, read from their one table, and the same default; single-axis rotations agree either way. A Symbol: anything else (a String, a misspelling, nothing) is refused by name on every route, whether or not more than one angle is set"),
         t_offset=ParamMeta(type=Real, default=0, meaning="reference arrival-time offset, in the same units as z. Lets a patch express a path-length difference between two branches rather than only a geometric one"),
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=NonSymplectic6DMap(), meaning="per-element tracking method"),
         _PLACEMENT_PARAMS...,

@@ -578,6 +578,25 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
     end
     knobs = _ramp_knobs(ramp)
     prep = _preparation(task)
+    # A PTC finite-length cavity in the physical-input form (no `gamma0`; plan
+    # step 5b, the owner's answer 4 of 2026-12-06) compiles against the
+    # executing beam's reference, which does not follow the program within a
+    # window, and neither route prepares that kind: it would keep the entrance
+    # normalisation. Refused by name, with the spelling whose `gamma0` follows
+    # the knob (the ramp's reference: its `gamma0` reads the knob, a consumer
+    # that keeps the recompile route).
+    ptc = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(ptc, task.elements, Ref(0.0), Val((:rf_cavity, :crab_cavity)))
+    for (s, _, ent) in ptc
+        spec = _event_spec(ent)
+        _takes_reference_context(spec) && throw(ArgumentError(
+            "the $(_ptc_cavity_constructor(kind(spec))) at s = $(s) m is the physical-input form (no `gamma0` " *
+            "and no `reference`) beside a ReferenceRamp: it compiles against the executing beam's reference, " *
+            "which does not follow the program within a window, and no route prepares this kind, so it would " *
+            "keep the entrance normalisation. Build it on the ramp's reference " *
+            "($(_ptc_cavity_constructor(kind(spec)))(...; reference = ref), ref the ReferenceRamp's reference) " *
+            "so its gamma0 follows the knob."))
+    end
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, task.elements, Ref(0.0), Val(:thin_rf_cavity))
     for (s, _, ent) in events
