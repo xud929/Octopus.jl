@@ -46,7 +46,8 @@ fails the testset by name; a run line on a script with no marker fails as
 stale; an `excluded` line is printed, so an exclusion is a decision on record
 (today the two CUPTI profiler wrappers, `profiling/profile_strong_strong_cuda.jl`
 and `profiling/cuda_device_profile.jl`, which need the external profiler and
-read nothing a gate could assert). The testset also fails by name on a derived
+read nothing a gate could assert, and `lattice_magnet_fingerprint.jl`, which
+compares two trees run in separate processes and has no single-tree verdict). The testset also fails by name on a derived
 script this section does not list, so the table below cannot drift from the
 derivation. The script's own
 switch for insisting on its CUDA leg is `OCTOPUS_REQUIRE_GPU_CONTRACT=1`
@@ -1941,6 +1942,30 @@ the run instead of printing `cpu/cuda skipped` and closing with
 arm runs it with the leg required. Outputs `result/lattice_cells.tsv`.
 Derivations for every map:
 `../docs/theory/lattice_hamiltonian_and_conventions.md`.
+
+## Lattice-Magnet Bitwise Fingerprint
+
+`lattice_magnet_fingerprint.jl` holds a change to `LatticeMagnet` against the
+tree before it, bit for bit: every lattice-magnet kind and route (drift
+straight, curved and with faces; quadrupole, sextupole, sector bend `:exact`
+and `:drift_kick`, combined-function bend at nst 1/2/4 and order 2/4;
+octupole; general multipole; straight-frame, h != b0 and RBEND bends; every
+fringe option; misaligned and ref-tilted magnets; knob-driven strengths and a
+b0 moved through zero between compiles; straight-frame bodies with b0 inside
+the nst loop at order 4; the explicit `bend_fringe_model = :exact` and a
+new-only `:sad` row), a control set of the shared drift's other callers (the
+PTC cavities and corrector, the thin RF cavity with length, the solenoid) and
+one fused 20-element line, each alone for 3 turns on 4096 particles, CPU and
+CUDA, Float64 and Float32. Run it on each tree in its own process and depot
+(`--project=<tree>`, `run <dir> cuda`), then `compare <dirA> <dirB>` (raw
+arrays: bitwise, or the worst ulps of each coordinate's scale; exit 1 on any
+difference) or `stored <dir>` against the committed digest table
+`lattice_magnet_fingerprint_digests.tsv` (e3eb90d, the tree before plan step 7
+(a), on the machine its header names; digests are a property of the device as
+much as of the source). Built by plan step 7 (a) and its fix unit FXA, where the
+measured state is recorded: CPU bitwise everywhere; on CUDA a straight magnet's
+drift spells the base's rounding (`_straight_body_drift`, `_mul_rn`) and a
+magnet with a dipole in its exact map keeps e3eb90d's body step verbatim.
 
 ## SAD Hard-Edge Dipole Fringe Against BBSCL
 

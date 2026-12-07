@@ -220,7 +220,7 @@ function _cross_backend_rounding(op::ThinRFCavity)
         if thick
             return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=slip ? 16 : 8, ulp_bound_float32=slip ? 16 : 4,
                 turns=3, regime=slip ? "a surveyed thick cavity at zero voltage" : "a bare thick cavity at zero voltage",
-                why="a cavity at zero voltage is its two drift halves: the straight drift's fused `x + px/ps0 L` (see LatticeMagnet)" *
+                why="a cavity at zero voltage is its two drift halves, the shared straight drift `_lattice_drift(Val(false))`, whose `x + px/ps0 L` the device may fuse into one fma (a LatticeMagnet's straight body spells that product unfused, `_straight_body_drift`; the cavity's halves do not)" *
                     (slip ? ", with the surveyed slip `z + ds_turn g(pz)` between them (3 ulps of z's scale measured at 2.5 GeV, ds_turn = 100 m)" : ""))
         end
         slip && return _rounding_class(untouched=(:x, :px, :y, :py, :pz), ulp=(:z,), ulp_bound=16, ulp_bound_float32=16,
@@ -1723,7 +1723,7 @@ function _cross_backend_rounding(op::ThinAcceleratingCavity)
     if iszero(op.strength)
         thick && return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8, ulp_bound_float32=4,
             turns=1, regime="a thick accelerating cavity at zero voltage, one pass",
-            why="an accelerating cavity at zero voltage is its two drift halves (see LatticeMagnet)")
+            why="an accelerating cavity at zero voltage is its two drift halves, the shared straight drift `_lattice_drift(Val(false))`, whose `x + px/ps0 L` the device may fuse into one fma")
         return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0, turns=1, regime="a thin accelerating cavity at zero voltage: the identity",
                                why="a thin accelerating cavity at zero voltage: the identity")
     end

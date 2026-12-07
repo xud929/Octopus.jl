@@ -531,13 +531,23 @@ particle-element against 0.41 for a drift, thin quadrupole, drift;
 `docs/history/bbscl_comparison_2026_11_22.md`, section 9.3). The compile now
 makes it once, on the stored $b_0$, as the `BEND` type parameter of
 `LatticeMagnet` (as `CURVED` decides the frame), and `_body_step` dispatches on
-it: every particle takes the arm it took before, and the other arm is not
-compiled. The branch had one side effect on the device that is now spelled
-out: it kept CUDA from contracting the straight drift's $x + (p_x/p_s)\,L$ and
-$y + (p_y/p_s)\,L$ into one fma, so the device rounded them as the CPU does. The
-straight body's drift (`_straight_body_drift`) forms those two products with
-`_mul_rn`, a product no backend fuses (`mul.rn` on CUDA), and every result is
-the old one to the bit on both backends.
+it: a magnet without a dipole in its exact map takes the drift with no bend map
+compiled, and every particle takes the arm it took before. The branch had one
+side effect on the device that is now spelled out: it kept CUDA from
+contracting the straight drift's $x + (p_x/p_s)\,L$ and $y + (p_y/p_s)\,L$ into
+one fma, so the device rounded them as the CPU does. The straight body's drift
+(`_straight_body_drift`) forms those two products with `_mul_rn`, a product no
+backend fuses (`mul.rn` on CUDA). A magnet WITH a dipole in its exact map keeps
+the runtime test verbatim (its taken arm is always the bend, so it never paid
+for the untaken one): its device kernel is the recorded one by construction,
+because without the test the device's whole-kernel fma contraction moved a few
+bend cases by tens of ulps in places no list of spelled products could be shown
+to close. What is bitwise and what is not, against the tree before the change,
+is the fingerprint `validation/lattice_magnet_fingerprint.jl` records: every
+fingerprinted case on both backends (each route alone and a fused 20-element
+line), the CPU everywhere; a larger fused CUDA kernel of straight magnets
+(the 81-element BBSCL case L line) still moves in the last digits of its
+moments, because only the runtime test itself reproduces the old kernel there.
 
 ### 5.3 Pole-face geometry: `ROT_XZ` and `WEDGE`
 

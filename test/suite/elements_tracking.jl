@@ -3210,10 +3210,12 @@ end
     # (`LatticeMagnet`'s `BEND` parameter). This reads the methods inlined into,
     # or invoked from, the compiled `track_particle` (the optimized typed IR's
     # inlining tree, `debuginfo=:source`, and Octopus's own `:invoke`s, walked)
-    # and asks that a body with b0 == 0 carries `_lattice_drift` and not
-    # `_lattice_bend`, and one with b0 != 0 the reverse: the second is the
+    # and asks that a body with b0 == 0 carries a drift and not `_lattice_bend`,
+    # and that one with b0 != 0 carries `_lattice_bend` beside e3eb90d's drift
+    # arm: a bend keeps the runtime test verbatim so its device kernel is the
+    # recorded one (plan step 7 fix unit FXA; `_body_step`), and it is the
     # control that the walk sees an inlined map at all. Red when the runtime
-    # test is put back (the unit's report, plan step 7 unit MA).
+    # test is put back into a straight magnet (plan step 7 unit MA's report).
     O = Octopus
     callees(op, ::Type{T}) where {T} = begin
         names = Set{Symbol}()
@@ -3283,13 +3285,14 @@ end
         for (label, kw) in bent
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
             names = walk(op, T)
-            (bend_param(op) === true && :_lattice_bend in names && !drifts(names)) ||
+            (bend_param(op) === true && :_lattice_bend in names && :_lattice_drift in names &&
+             !(:_straight_body_drift in names)) ||
                 push!(bend_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
                                      "drift $(drifts(names)), bend $(:_lattice_bend in names)")
         end
     end
     foreach(f -> @info("straight magnet carries a bend map or no drift: " * f), straight_failures)
-    foreach(f -> @info("bend carries no bend map or a drift: " * f), bend_failures)
+    foreach(f -> @info("bend is not e3eb90d's body step (bend map and its drift arm): " * f), bend_failures)
     @test isempty(straight_failures)
     @test isempty(bend_failures)
     # The decision follows the stored b0 through a knob that moves it through
@@ -3311,10 +3314,11 @@ end
     # `_mul_rn`. On the host it is the shared straight drift to the bit. On the
     # device, at lengths that are not powers of two (at L = 0.5 the two forms
     # coincide, which is why the 0.5 m pins never saw it), three turns of the
-    # contract's default beam: two drifts and the registered octupole and
-    # sextupole examples are bitwise across backends in x and y, as they were
-    # before the change (a quadrupole's kick parts them by a few ulps on any
-    # tree, so it is not pinned here).
+    # contract's default beam in Float64 and in Float32 (each precision has its
+    # own device override, review lead R1-3): two drifts and the registered
+    # octupole and sextupole examples are bitwise across backends in x and y, as
+    # they were before the change (a quadrupole's kick parts them by a few ulps
+    # on any tree, so it is not pinned here).
     rng = MersenneTwister(77)
     for T in (Float64, Float32)
         for _ in 1:200
@@ -3324,16 +3328,18 @@ end
         end
     end
     if O._HAS_CUDA && O.CUDA.functional()
-        base = O._contract_default_initial_rep(2000, Float64)
-        for spec in (DriftSpec(L=0.35), DriftSpec(L=100.0), example_spec(ElementSpec{:octupole}),
-                     example_spec(ElementSpec{:sextupole}))
-            op = compile_runtime(spec)
-            cpu = O._contract_rep_for_backend(base, CPUThreadsBackend)
-            dev = O._contract_rep_for_backend(base, CUDABackend)
-            track!(cpu, (op,), 3; policy=CPUThreadsExecutionPolicy())
-            track!(dev, (op,), 3; policy=CUDAExecutionPolicy())
-            ag = O._cross_backend_agreement(cpu, dev)
-            @test ag.x.bitwise && ag.y.bitwise
+        typed(k, T) = ElementSpec{k}(; example_spec(ElementSpec{k}).params..., numeric_type=T)
+        for T in (Float64, Float32)
+            base = O._contract_default_initial_rep(2000, T)
+            for spec in (DriftSpec{T}(L=0.35), DriftSpec{T}(L=100.0), typed(:octupole, T), typed(:sextupole, T))
+                op = compile_runtime(spec)
+                cpu = O._contract_rep_for_backend(base, CPUThreadsBackend)
+                dev = O._contract_rep_for_backend(base, CUDABackend)
+                track!(cpu, (op,), 3; policy=CPUThreadsExecutionPolicy())
+                track!(dev, (op,), 3; policy=CUDAExecutionPolicy())
+                ag = O._cross_backend_agreement(cpu, dev)
+                @test ag.x.bitwise && ag.y.bitwise
+            end
         end
     else
         @test_skip "CUDA device not available: the straight body drift's device rounding is not checked"
