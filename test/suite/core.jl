@@ -1180,11 +1180,16 @@ end
         @test occursin("orphan.jl left processes in its process group", log_text)
         # A worker whose parent dies stops its own group; before that, its
         # housekeeping flushed what it printed into its (block-buffered) log.
+        # The stop is the housekeeping task's own (the watch off Linux): the
+        # group watch the housekeeping starts on Linux is stopped first, or it
+        # would do the stopping (review lead R2-2 of plan step 5b).
         hk = joinpath(dir, "hk.jl")
         write(hk, """
             include($(repr(joinpath(testdir, "suite_structure.jl"))))
             include($(repr(joinpath(testdir, "parallel_driver.jl"))))
             pw_worker_housekeeping(parse(Int, ARGS[1]); interval=0.5)
+            w = _PW_GROUP_WATCH[]
+            w === nothing || (kill(w, Base.SIGKILL); wait(w))
             println("HK alive")
             sleep(300)
             """)
@@ -1293,6 +1298,11 @@ end
                 @test occursin("BUSY 9\n", read(wq_log, String))   # the kernel holds SIGKILL after the loads too
                 if mode == "orphaned"
                     @test !gone(qpid) && !gone(child) && !gone(watch)
+                    # the watch leads a group (and session) of its own, outside the worker's, so the parent's
+                    # leftover sweep of the worker's group does not count it (review lead R2-8)
+                    wst = read("/proc/$(watch)/stat", String)
+                    wf = split(wst[findlast(')', wst)+2:end])
+                    @test parse(Int, wf[3]) == watch && parse(Int, wf[4]) == watch && watch != shqpid
                     kill(shq)                                   # its parent dies while the main task spins
                     @test waited(() -> gone(qpid), 30.0, qpid, wq_log)                  # the kernel's SIGKILL
                     @test waited(() -> gone(child) && gone(watch), 30.0, child, wq_log) # the group watch's

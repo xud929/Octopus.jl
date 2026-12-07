@@ -51,10 +51,11 @@ if [ -f "$LOG" ]; then
     grep -E 'PARALLEL GATE \[[0-9.]+ min\]: [^ ]+ ended: (failed|crashed|hung|missing)|^      (failed in|ended inside|stopped by the driver): ' \
         "$scratch/log.txt" | head -n 8 | cut -c1-200 >> "$scratch/site.txt"
     annotate error "Last testset summaries before the failure" "$scratch/site.txt"
-    # the failed assertions: each block from its header to its stack trace, at most eight lines,
+    # the failed assertions: each block from its header to its stack trace (indented inside an
+# `Error During Test` block), at most eight lines,
     # the first three blocks, the checkout's absolute paths cut to the repository's
     awk '/(Test Failed|Error During Test) at / { n++; c = 8 }
-         /^Stacktrace:/ { c = 0 }
+         /^[[:space:]]*Stacktrace:/ { c = 0 }
          c > 0 && n <= 3 { print; c-- }' "$scratch/log.txt" |
         sed -E 's#/home/runner/work/[^/ ]+/[^/ ]+/##g; s#[^ ]*/share/julia/stdlib/#stdlib/#g' | cut -c1-240 > "$scratch/failed.txt"
     [ -s "$scratch/failed.txt" ] && annotate error "Failed assertions (the first three)" "$scratch/failed.txt"

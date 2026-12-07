@@ -220,7 +220,8 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   watches the parent for the worker's whole life (`prctl(PR_SET_PDEATHSIG)`, SIGKILL, asked for
   before the package loads, which do not yield to that task), and after the loads a shell process in
   a session of its own (the group watch) sends SIGKILL to the worker's process group, where its
-  children run, once the parent is gone. No Julia code is in that path: Julia's first SIGTERM is a
+  children run, once the parent is gone (an MPI launch's ranks run in sessions of their own; MPICH's
+  hydra proxy SIGKILLs them once `mpiexec`, which is in the group, dies). No Julia code is in that path: Julia's first SIGTERM is a
   graceful exit that can stall (CI run 515; plan step 5b). Each worker has a
   directory of its own (log, report) and its own `TMPDIR`, so nothing it or its children write
   under `tempdir()` meets another worker's files; the repository's `result/<seed>/` has one

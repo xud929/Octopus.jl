@@ -415,11 +415,14 @@ stops the worker first, and its timer fires only when the main task yields.
 
 Called after the package loads, on Linux it also starts the group watch
 (`_pw_start_group_watch`): a shell process in a session of its own that, once
-the parent is gone, sends SIGKILL to the worker's process group, where every
-child the suite starts runs (none is started in a group of its own outside the
-driver's self-test). The kernel's SIGKILL takes only the worker; the group
-watch takes its children, the MPI launches among them, with no Julia code in
-the path (the owner's answer of 2026-12-06 to plan step 4's question 10: the
+the parent is gone, sends SIGKILL to the worker's process group, where the
+children it starts run (the suite starts none in a group of its own outside
+the driver's self-test). The kernel's SIGKILL takes only the worker; the group
+watch takes its children, with no Julia code in the path. An MPI launch's
+`mpiexec` is in the group; MPICH's hydra starts its proxy and the ranks in
+sessions of their own and its proxy SIGKILLs them once `mpiexec` dies (within
+a second, ranks that ignore SIGTERM included: measured, plan step 5b's review
+lead R2-1); a launcher that does not is not covered (the owner's answer of 2026-12-06 to plan step 4's question 10: the
 watch for the worker's whole life, its children stopped with it). An exit hook
 cannot do this: Julia reaches its exit hooks through the graceful exit a
 SIGTERM starts, and that exit stalled before the hooks on this host under
@@ -448,25 +451,37 @@ function _pw_housekeeping(parent::Int, interval::Float64)
     end
 end
 
-# The group watch (Linux): `sh -c <this> group_watch <worker> <parent> <group>`. Once a
-# second it reads the third field (the state) of /proc/<pid>/stat for the worker and the
-# parent (a zombie, Z or X, is gone); when either is gone it stops watching, and if the
-# parent is gone it sends SIGKILL to the worker's process group (the kernel's SIGKILL has
-# usually taken the worker already; its children remain in the group). A worker that ends
-# with its parent alive leaves its children for the parent's leftover sweep. Plain
-# POSIX sh (CI's /bin/sh is dash): read, case, kill, sleep; `kill -KILL -<group>` without
+# The group watch (Linux): `sh -c <this> group_watch <worker> <parent> <group>`. It reads
+# /proc/<pid>/stat once a second, the fields after the command name's last ")" (a name
+# may hold a space): the state (a zombie, Z or X, is gone) and the start time (field 22),
+# taken at its own start for the worker and the parent, so a reused pid is not the same
+# process. When either is gone it stops watching, and if the parent is gone it sends
+# SIGKILL to the worker's process group (the kernel's SIGKILL has usually taken the
+# worker already; its children remain in the group) and exits. A worker that ends with
+# its parent alive leaves its children for the parent's leftover sweep. Plain POSIX sh
+# (CI's /bin/sh is dash): read, set, case, kill, sleep; `kill -KILL -<group>` without
 # `--`, which dash's kill takes for a process id.
 const _PW_GROUP_WATCH_SH = raw"""
-alive() {
+state_of() {
     [ -r "/proc/$1/stat" ] || return 1
-    read -r _pid _comm state _rest < "/proc/$1/stat" 2>/dev/null || return 1
-    case "$state" in Z|X|x) return 1 ;; esac
+    read -r line < "/proc/$1/stat" 2>/dev/null || return 1
+    set -- ${line##*) }
+    case "$1" in Z|X|x) return 1 ;; esac
+    start=${20}
     return 0
 }
-while alive "$1" && alive "$2"; do
+alive() { state_of "$1" && [ "$start" = "$2" ]; }
+state_of "$1" || exit 0
+worker_start=$start
+if ! state_of "$2"; then
+    kill -KILL "-$3" 2>/dev/null
+    exit 0
+fi
+parent_start=$start
+while alive "$1" "$worker_start" && alive "$2" "$parent_start"; do
     sleep 1
 done
-alive "$2" || kill -KILL "-$3" 2>/dev/null
+alive "$2" "$parent_start" || kill -KILL "-$3" 2>/dev/null
 exit 0
 """
 # Start the group watch of this worker (Linux; elsewhere nothing). Returns its process, or
