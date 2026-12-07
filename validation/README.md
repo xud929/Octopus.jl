@@ -2435,7 +2435,12 @@ ESR and HSR cases, the large-lattice run, the BBSCL lattice optics, the
 acceptance-window driver), each in its own process with the census loaded
 first (`julia -L`), and the suite blocks that call a route, listed by title
 in the driver and checked against the parser's enumeration of those calls
-before anything runs (since plan step 5b; text needles before), run by
+before anything runs (since plan step 5b; text needles before; since plan
+step 6 also the blocks that reach a route only through a Twiss contract's
+`validate`, each with an entry in `_CENSUS_CONTRACT_DRIVEN` saying whether it
+is selected and why, the route-reaching contracts derived from `src/contracts`;
+the suite's testset "The Twiss census's suite selection ..." runs the same
+check in every gate), run by
 `test/run_extracted_testsets.jl`, whose failing blocks are counted by name
 against the two known to fail under the recorder. Each row carries its case's name (fixture
 name, table id, testset title, script), its analyze-call index, the tunes of
@@ -2480,6 +2485,14 @@ dispersion-suppressed point (block betas 20 / 5 / 300, dispersion 1e-11 to
 (0.25 m) still certified at floor 0.5 on a dispersion-free map. The rule needs
 a scale below which a floor is negligible: the owner's decision (`docs/todo.md`;
 the plan step 5b record, section 4).
+The owner decided it on 2026-12-07 (answer 1, plan step 6): the band is
+certified, the verdict the cap alone, and every certified route reports the
+bound its floor puts on the graph, `graph_error` (theory note Section 8.9,
+`_graph_stated_error`), carried to the caller's units as
+`physical.graph_error` and `physical.eta_error`; the wrong 0.25 m graph is
+certified with a stated error of 0.905, and the suppressed point's `eta_x`
+error is 3.0e-10 m, flat from zero dispersion to 1e-4 m. The census's verdict
+check is unchanged (the predicate is still the cap).
 
 ## BBSCL Comparison
 

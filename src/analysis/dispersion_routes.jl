@@ -112,8 +112,8 @@ of a FORMED 4x2 graph `D` of the 6x6 map `M`:
     kappa_route = max(1, map_norm) * max(1, gamma) * max(1, ||D||_F^2 / N(D)),
     N(D) = max(1, ||M_rr D||_F, ||M_rl||_F, ||D (M_lr D + M_ll)||_F)
 
-with `N` the normalizer of `_graph_invariance_residual` (its expressions are copied here so the two agree bit
-for bit), `gamma` the route's roundoff amplification into its graph, i.e. its REPORTED `coefficient_condition`
+with `N` the normalizer of `_graph_invariance_residual` (both read it from `_graph_residual_terms`, so the two
+agree bit for bit), `gamma` the route's roundoff amplification into its graph, i.e. its REPORTED `coefficient_condition`
 (the `Determined{Float64}` method counts an unavailable condition as 1: the direct kernel call has no solve), and
 `map_norm` the map's Frobenius norm (`||M||_F` by default; the identity contract's c_d14 row passes `||M_s||_F`
 while `M` is the caller's matrix with the physical normalizer). Every floor in the package (the kernel
@@ -146,11 +146,8 @@ function _kappa_route(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, gamm
     size(D) == (4, 2) || throw(ArgumentError("_kappa_route takes a 4x2 graph, got $(size(D))"))
     (isfinite(gamma) && gamma >= 0) || throw(ArgumentError("_kappa_route: gamma must be a non-negative finite number, got $(gamma)"))
     (isfinite(map_norm) && map_norm >= 0) || throw(ArgumentError("_kappa_route: map_norm must be a non-negative finite number, got $(map_norm)"))
-    Mrr = M[1:4, 1:4]; Mrl = M[1:4, 5:6]; Mlr = M[5:6, 1:4]; Mll = M[5:6, 5:6]
-    # the normalizer N(D) of _graph_invariance_residual, expression for expression
-    A = Mrr * D
-    B = D * (Mlr * D + Mll)
-    N = max(1.0, norm(A), norm(Mrl), norm(B))
+    # the normalizer N(D) of _graph_invariance_residual, from the one place its terms are written
+    N = _graph_residual_terms(M, D).N
     # the first power of max(1, ||M||_F) is K11, accepted and closed by owner decision 14 of 2026-12-05
     return max(1.0, Float64(map_norm)) * max(1.0, Float64(gamma)) * max(1.0, norm(D)^2 / N)
 end
@@ -220,8 +217,12 @@ between it and 1 still admits it (the decision closes the band [1, 3) the
 stage 9 skeptic named, not every floor above a small coupling column). The
 owner's answer 2 of 2026-12-06 asked to refuse that band too; plan step 5b
 measured two readings of it and shipped neither (`_zero_graph_admitted`, and
-the record `docs/history/leftovers_2026_12_06.md`): the band stays admitted
-until the owner decides the rule.
+the record `docs/history/leftovers_2026_12_06.md`), and the owner's answer 1 of
+2026-12-07 (plan step 6) decided it: the band is certified, the verdict stays
+the cap alone (no new acceptance constant), and every certified route reports
+the bound its floor puts on the graph, `graph_error` (`_graph_stated_error`,
+theory 8.9), so a graph certified where the floor reaches the zero graph's
+residual states how far from the invariant graph it can be.
 
 The amplification that lifts the floor to the cap, `kappa_route = 1 / (256
 eps) = 1.8e13` (`3 / (256 eps) = 5.3e13` under the cap 3), is a singular
@@ -278,11 +279,15 @@ validation/twiss_invariance_floor_census.jl recomputes through). Returns
   acceptance would judge the zero graph by (amplification 1, bracket 1):
   reported, not used.
 
-Below the cap a floor at or above `zero_residual` admits the zero graph too.
-The owner's answer 2 of 2026-12-06 asked to refuse that band; plan step 5b
-measured two readings and shipped neither, so the band is admitted as before
-(the record `docs/history/leftovers_2026_12_06.md`, section 4, and the
-`docs/todo.md` row it opened): the literal `inv_floor >= zero_residual`
+Below the cap a floor at or above `zero_residual` admits the zero graph too,
+and the band is CERTIFIED: the owner's answer 1 of 2026-12-07 (plan step 6)
+keeps the verdict the cap alone and has the route report the bound its floor
+puts on the graph instead ([`_graph_stated_error`](@ref), the route's
+`graph_error`, theory 8.9): on a dispersion-free map the wrong graph below
+(0.25 m at floor 0.5) is certified with a stated error of 0.90, which covers
+it. The owner's answer 2 of 2026-12-06 had asked to refuse that band; plan
+step 5b measured two readings and shipped neither (the record
+`docs/history/leftovers_2026_12_06.md`, section 4): the literal `inv_floor >= zero_residual`
 refuses every route of every dispersion-free map (the floor is absolute, so
 at `M_rl = 0` every floor reaches it; 25 valid `:none` rows of three suite
 blocks); exempting maps whose `zero_residual <= zero_floor` left a band of
@@ -290,15 +295,65 @@ valid dispersion-suppressed maps (block betas 20 / 5 / 300, dispersion 1e-11
 to 1e-10 m) with every route refused, eta unavailable, between an exempt
 1e-12 m and a judged 1e-9 m, and still certified a wrong graph (0.25 m) at
 floor 0.5 on a dispersion-free map. A rule that holds needs a scale below
-which a floor is negligible, a decision the owner has not made.
+which a floor is negligible, a constant the owner's answer declined.
 """
 function _zero_graph_admitted(M::AbstractMatrix{<:Real}, inv_floor::Real)
     D0 = zeros(4, 2)
     zero_residual = _graph_invariance_residual(M, D0).normalized
     zero_floor = _ROUTE_INVARIANCE_MULTIPLIER * eps(Float64) * _kappa_route(M, D0, 1.0)
     cap = !isfinite(inv_floor) || inv_floor >= _INVARIANCE_RESIDUAL_CAP
-    refused = cap                     # the sub-cap band stays admitted (the docstring; the owner's rule is open)
+    refused = cap                     # the sub-cap band is certified with its stated error (owner's answer 1, 2026-12-07)
     return (refused=refused, cap=cap, zero_residual=zero_residual, zero_floor=zero_floor)
+end
+
+"""
+    _graph_stated_error(M, D, inv_floor) -> Determined{Float64}
+
+The stated error of a graph `D` of the 6x6 map `M` that the (I1) acceptance certified with the floor `inv_floor`
+(theory 8.9; the owner's answer 1 of 2026-12-07): the first-order bound
+
+    e_D = inv_floor * N(D) / sigma_min(J_D),
+    J_D(X) = (M_rr - D M_lr) X - X (M_ll + M_lr D),
+
+on `||D - D*||_F`, the distance from `D` to the invariant graph `D*` of (D14) nearest it, in the coordinates of
+`M` (the analysis passes the SCALED map; `PhysicalOptics` carries the bound to the caller's coordinates).
+`N(D)` is the residual's normalizer (`_graph_residual_terms`), so `inv_floor * N` is the largest RAW residual
+`||M_rr D + M_rl - D (M_lr D + M_ll)||_F` the acceptance admits, and `J_D` is the Frechet derivative of that
+residual at `D` (the operator of Newton's step (D21), `vec(J_D X) = (I_2 (x) (M_rr - D M_lr) - (M_ll + M_lr
+D)^T (x) I_4) vec(X)`): the residual of `D* = D + X` is exactly `R(D) + J_D X - X M_lr X = 0`, so to first order
+`X = -J_D^{-1} R(D)` and `||X||_F <= ||R(D)||_F / sigma_min(J_D) <= e_D`. The floor already carries the route's
+amplification `gamma` (`_kappa_route`); `1 / sigma_min(J_D)` is the problem's own conditioning, the separation of
+the betatron spectrum of `M_rr - D M_lr` from the longitudinal one of `M_ll + M_lr D` (theory 8.6): the
+route's `gamma` cannot stand in for it (the eigenplane route's is `cond(U_ls)`). The a-priori reading, the floor
+divided by the residual's Lipschitz constant `max(1, ||M||_F) (1 + ||D||_F)`, is the error the route is
+expected to make, not the error the acceptance admits: on the dispersion-free fixture of the suite (rotations
+0.61, 1.37, 0.05, `M_rl = 0`) the wrong graph `[0 eta]`, `eta = (0.25, 0.06, 0, 0)`, normalized residual 0.155,
+is certified at the floor 0.5; this bound states 0.905 (`sigma_min = 0.553`), which covers its distance 0.257 to
+the true graph `0`, where the a-priori reading states 0.162, which does not. Measured in plan step 6 (unit QA,
+2026-12-07): along the worst direction a graph whose residual sits exactly at the floor lies at 1.000 of the bound;
+over 998 certified route rows of 200 dense maps of known dispersion the largest actual error is 9.6e-3 of it.
+
+Reported for EVERY certified route (status `:none`), not only where the floor reaches the zero graph's residual
+`||M_rl||_F`: a reporting threshold would be the comparison whose two readings plan step 5b withdrew, and the
+bound is continuous in the map (flat across the suite's dispersion-suppressed family, dispersion 0 to 1e-4 m:
+3.0e-10 m on eta_x at block betas 20 / 5 / 300). Unavailable with
+`:singular_coefficient` when `sigma_min(J_D)` is zero or the quotient is not finite (no `Inf` stands in: the
+acceptance then does not bound the graph at all). The quadratic term `X M_lr X` is neglected (first order, as
+the floor's kappa is derived); it is below `||M_lr||_F e_D^2`, at most `||M_lr||_F e_D / sigma_min(J_D)` of the
+bound.
+"""
+function _graph_stated_error(M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, inv_floor::Real)
+    size(M) == (6, 6) || throw(ArgumentError("_graph_stated_error takes a 6x6 matrix, got $(size(M))"))
+    size(D) == (4, 2) || throw(ArgumentError("_graph_stated_error takes a 4x2 graph, got $(size(D))"))
+    (isfinite(inv_floor) && inv_floor >= 0) || throw(ArgumentError("_graph_stated_error: the floor must be a non-negative finite number, got $(inv_floor)"))
+    Mrr = M[1:4, 1:4]; Mlr = M[5:6, 1:4]; Mll = M[5:6, 5:6]
+    N = _graph_residual_terms(M, D).N
+    J = kron(Matrix{Float64}(I, 2, 2), Mrr - D * Mlr) - kron(transpose(Mll + Mlr * D), Matrix{Float64}(I, 4, 4))
+    smin = svdvals(J)[end]
+    e = inv_floor * N / smin
+    (smin > 0 && isfinite(e)) || return Determined{Float64}(:singular_coefficient,
+        "the (I1) linearization J_D has sigma_min = $(smin): the floor $(inv_floor) does not bound the graph's distance to an invariant graph (theory 8.9)")
+    return Determined(Float64(e))
 end
 
 """
@@ -509,7 +564,12 @@ trace gap is exactly zero: no `Inf` stands in for an infinite condition);
 `h_alternative` (a second evaluation of `h` where the theory gives one:
 (D12) against `det U_ls`, `tr((P_s)_ll) / 2` against (D8)); `singular_values`
 (of `U_ls` or `A_s`; empty otherwise); `iterations`, `halvings`, `converged`
-(iterative routes; zeros and `true` for direct ones).
+(iterative routes; zeros and `true` for direct ones); `graph_error`, the stated error of a CERTIFIED graph
+(status `:none`): the first-order bound `c_inv eps kappa_route N(D) / sigma_min(J_D)` its (I1) floor puts on the
+Frobenius distance from `graph` to the invariant graph of (D14), in the map's (scaled) coordinates
+([`_graph_stated_error`](@ref), theory 8.9; the owner's answer 1 of 2026-12-07: a graph certified where the floor
+reaches the zero graph's own residual says how far from the true one it can be); unavailable with the status's
+reason on every other route, and with `:singular_coefficient` when the linearization is singular.
 """
 struct DispersionRoute
     route::Symbol
@@ -528,6 +588,7 @@ struct DispersionRoute
     iterations::Int
     halvings::Int
     converged::Bool
+    graph_error::Determined{Float64}
 end
 
 """
@@ -877,7 +938,7 @@ function _unavailable_route(route::Symbol, reason::Symbol, detail::AbstractStrin
                            Determined{Vector{Float64}}(reason, detail), Determined{Float64}(reason, detail),
                            Determined{Float64}(reason, detail), Determined{_ROUTE_RESIDUAL_T}(reason, detail),
                            Determined{Float64}(reason, detail), coefficient_condition, Determined{Float64}(reason, detail),
-                           singular_values, Int(iterations), Int(halvings), converged)
+                           singular_values, Int(iterations), Int(halvings), converged, Determined{Float64}(reason, detail))
 end
 
 """
@@ -920,6 +981,10 @@ admits the zero graph, whose normalized residual is 1 when `||M_rl||_F >= 1`, an
 triangle-inequality bound, every graph) is `:singular_coefficient` with the graph reported and zeta, eta, h
 unavailable: it certifies none (stage 9, S2b-1, 2026-09-16, with the cap 3; owner decision 14 of 2026-12-05 moved
 the cap to 1; `_zero_graph_admitted`); an unconverged iterate keeps the flag's `:not_invariant`.
+A certified graph (`:none`) carries its stated error `graph_error = _graph_stated_error(M, D, inv_floor)`, the bound
+its floor puts on its distance to the invariant graph (theory 8.9; the owner's answer 1 of 2026-12-07: below the
+cap a floor that reaches the zero graph's residual is certified, and this bound says what the certificate is
+worth); every other status carries it unavailable with its own reason.
 """
 function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::AbstractMatrix{<:Real}, tau_s::Real; rho_M1::Real,
                            coefficient_condition::Determined{Float64}=Determined{Float64}(:not_derived_for_cluster, "no linear solve in this route"),
@@ -955,7 +1020,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "the (I1) floor c_inv eps kappa_route = $(inv_floor) " * (isfinite(inv_floor) ? "is at or above" : "is not finite, so it cannot fall below") * " the cap $(_INVARIANCE_RESIDUAL_CAP) (kappa_route = $(kappa_route), amplification $(gamma_text)): a floor that high admits the zero graph, whose normalized residual is at most 1 (from 3 on, every graph), so the acceptance cannot tell this graph from no graph; the graph is reported but not certified as a dispersion (owner decision 14 of 2026-12-05: the cap is 1)"
         d *= isempty(detail) ? "" : "; " * detail
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]...)
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
     end
     if converged && abs(res.area) <= iso_floor
         # an iterate that stopped short of its stop floor is :not_invariant below whatever its area: the stall,
@@ -964,7 +1029,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "canonical area $(res.area) at or below the isotropy floor $(iso_floor); no canonical normalization exists" *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]...)
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
     end
     if check_branch && converged && abs(res.trace_residual) > inv_floor * max(1.0, norm(M))
         # An iteration converged on ANOTHER invariant plane (theory 8.6: every invariant plane solves (D14);
@@ -973,7 +1038,7 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
         d = "the graph is invariant but lies on another branch: tr(M_lr D + M_ll) - tau_s = $(res.trace_residual) exceeds $(inv_floor * max(1.0, norm(M))); the (D15) start did not continue from the selected mode" *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]...)
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
     end
     if !converged || res.invariance.normalized > inv_floor
         # An iterate that stopped short of its stop floor is judged by convergence, not by the (I1) floor: the floor
@@ -984,10 +1049,12 @@ function _route_from_graph(route::Symbol, M::AbstractMatrix{<:Real}, D::Abstract
                          "the iteration stopped short of the stop floor (converged = false): normalized (I1) residual $(res.invariance.normalized) against the floor $(inv_floor) (kappa_route = $(kappa_route)); the graph is reported but is not a dispersion") *
             (isempty(detail) ? "" : "; " * detail)
         return DispersionRoute(route, reason, d, common[1], Determined{Vector{Float64}}(reason, d), Determined{Vector{Float64}}(reason, d),
-                               Determined{Float64}(reason, d), common[2:end]...)
+                               Determined{Float64}(reason, d), common[2:end]..., Determined{Float64}(reason, d))
     end
     g = _graph_to_dispersion(Df)
-    return DispersionRoute(route, :none, String(detail), common[1], Determined(g.zeta), Determined(g.eta), Determined(g.h), common[2:end]...)
+    # certified: the bound the floor puts on the graph, its stated error (owner's answer 1 of 2026-12-07; theory 8.9)
+    return DispersionRoute(route, :none, String(detail), common[1], Determined(g.zeta), Determined(g.eta), Determined(g.h), common[2:end]...,
+                           _graph_stated_error(M, Df, inv_floor))
 end
 
 """
@@ -1033,7 +1100,7 @@ function _eigenplane_route(M::AbstractMatrix{<:Real}, u_s::AbstractVector{<:Comp
     if r.status === :none
         r = DispersionRoute(r.route, r.status, r.detail, r.graph, r.zeta, r.eta, Determined(h_det), r.canonical_area,
                             r.invariance_residual, r.trace_residual, r.coefficient_condition, r.h_alternative,
-                            r.singular_values, r.iterations, r.halvings, r.converged)
+                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error)
     end
     return r
 end
@@ -1152,7 +1219,7 @@ function _projector_route(M::AbstractMatrix{<:Real}, taus::AbstractVector{<:Real
     if r.status === :none
         r = DispersionRoute(r.route, r.status, r.detail, r.graph, r.zeta, r.eta, Determined(h), r.canonical_area,
                             r.invariance_residual, r.trace_residual, r.coefficient_condition, r.h_alternative,
-                            r.singular_values, r.iterations, r.halvings, r.converged)
+                            r.singular_values, r.iterations, r.halvings, r.converged, r.graph_error)
     end
     return r
 end

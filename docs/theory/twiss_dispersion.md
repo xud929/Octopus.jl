@@ -1597,6 +1597,84 @@ Two failures must remain distinct:
   invariant cluster may remain continuable, but its individual mode
   labels and dispersion are no longer uniquely resolved.
 
+### 8.9 Stated error of a certified graph
+
+A route's graph $\mathscr D$ is certified when the normalized residual of (D14),
+
+$$
+\mathcal R(\mathscr D)=M_{rr}\mathscr D+M_{r\ell}-\mathscr D(M_{\ell r}\mathscr D+M_{\ell\ell}),
+\qquad
+\frac{\|\mathcal R(\mathscr D)\|_F}{N(\mathscr D)}\le f,
+\qquad
+N(\mathscr D)=\max\bigl(1,\|M_{rr}\mathscr D\|_F,\|M_{r\ell}\|_F,\|\mathscr D(M_{\ell r}\mathscr D+M_{\ell\ell})\|_F\bigr),
+$$
+
+with the floor $f=c_\mathrm{inv}\,\epsilon\,\kappa_\mathrm{route}$ (the route's roundoff amplification
+$\gamma$ enters through $\kappa_\mathrm{route}$) below the cap 1. The zero graph's normalized residual is
+$\|M_{r\ell}\|_F$ when $\|M_{r\ell}\|_F<1$, so on a dispersion-free or dispersion-suppressed map the floor can
+reach it: the acceptance then cannot tell the computed graph from no graph. Refusing there refuses every
+dispersion-free map (the floor is absolute while $M_{r\ell}=0$), and no exemption tried in plan step 5b held
+without a scale below which a floor is negligible. The owner's decision of 2026-12-07 keeps the graph certified,
+the verdict the cap alone, and reports what the certificate guarantees: the distance from the certified graph to
+an invariant one.
+
+The residual is quadratic in the graph. With $\mathscr D_\star=\mathscr D+X$ invariant,
+
+$$
+0=\mathcal R(\mathscr D+X)=\mathcal R(\mathscr D)+J_{\mathscr D}X-XM_{\ell r}X,
+\qquad
+J_{\mathscr D}X=(M_{rr}-\mathscr DM_{\ell r})X-X(M_{\ell\ell}+M_{\ell r}\mathscr D),
+$$
+
+where $J_{\mathscr D}$ is the Fréchet derivative of $\mathcal R$ at $\mathscr D$, the operator of the Newton step
+(D21), and in column-major vectorization
+$I_2\otimes(M_{rr}-\mathscr DM_{\ell r})-(M_{\ell\ell}+M_{\ell r}\mathscr D)^T\otimes I_4$ as in (D16). To first
+order $X=-J_{\mathscr D}^{-1}\mathcal R(\mathscr D)$, so every graph the acceptance admits lies within
+
+$$
+\boxed{\|\mathscr D-\mathscr D_\star\|_F\le e_{\mathscr D}
+=\frac{f\,N(\mathscr D)}{\sigma_{\min}(J_{\mathscr D})}}
+\tag{D30}
+$$
+
+of an invariant graph, in the coordinates of the map (the scaled ones inside the analysis). The floor carries the
+route's amplification; $1/\sigma_{\min}(J_{\mathscr D})$ is the problem's own conditioning, the separation of the
+betatron spectrum of $M_{rr}-\mathscr DM_{\ell r}$ from the longitudinal spectrum of $M_{\ell\ell}+M_{\ell r}\mathscr D$
+(Section 8.6), which no route's $\gamma$ replaces: the eigenplane route's $\gamma$ is $\operatorname{cond}(U_{\ell s})$.
+Dividing the floor by the residual's Lipschitz constant $\max(1,\|M\|_F)(1+\|\mathscr D\|_F)$ instead gives the
+error a route is expected to make, not the error the acceptance admits, and it under-covers: on the rotation map
+$R(0.61)\oplus R(1.37)\oplus R(0.05)$ ($M_{r\ell}=0$, invariant graph 0) the graph $[\mathbf 0\ \boldsymbol\eta]$,
+$\boldsymbol\eta=(0.25,0.06,0,0)^T$, has normalized residual 0.155 and is certified at $f=0.5$; there
+$\sigma_{\min}(J)=2\sin(0.28)=0.553$ and $N=1$, so (D30) states 0.905, which covers its distance 0.257, where the
+Lipschitz reading states 0.162. Along the weakest singular direction of $J_{\mathscr D}$ a graph whose residual sits
+exactly at a floor lies at 1.000 of (D30) (plan step 6, measured): the bound is sharp to first order. The neglected
+term $XM_{\ell r}X$ is at most $\|M_{\ell r}\|_F e_{\mathscr D}^2$, a fraction
+$\|M_{\ell r}\|_F e_{\mathscr D}/\sigma_{\min}(J_{\mathscr D})$ of the bound. Where $\sigma_{\min}(J_{\mathscr D})=0$
+the acceptance bounds nothing and the error is unavailable (`:singular_coefficient`).
+
+In the caller's coordinates the graph is $C_r^{-1}\tilde{\mathscr D}C_\ell$ (the analysis's back-transformation
+table, `_unscale_graph`), so each entry of the error is bounded by $(C_r^{-1})_{ii}\,e_{\mathscr D}\,(C_\ell)_{jj}$; the first column
+bounds $\boldsymbol\zeta$. For $\boldsymbol\eta=h\mathscr D_{:2}$, with $h^{-1}=1+\tilde{\mathscr D}_{:1}^TS_4\tilde{\mathscr D}_{:2}$
+scaling invariant and the gradient of the canonical area of Frobenius norm $\|\tilde{\mathscr D}\|_F$,
+
+$$
+|\delta\eta_a|\le|h|\,(C_r^{-1})_{aa}\,e_{\mathscr D}\,(C_\ell)_{22}+|\eta_a|\,|h|\,e_{\mathscr D}\,\|\tilde{\mathscr D}\|_F .
+\tag{D31}
+$$
+
+These are bounds, reported beside the values they bound (`DispersionRoute.graph_error` per route in scaled
+coordinates; `PhysicalOptics.graph_error` and `eta_error` from the primary route in the caller's), for every
+certified route: a reporting threshold at $f\ge\|M_{r\ell}\|_F$ would reintroduce the comparison plan step 5b
+withdrew, while (D30) is continuous in the map. They are formed in the scaled coordinates and are not scaling
+invariant. A dispersion below its stated error is certified but not resolved. Measured (plan step 6): at block
+betas 20 / 5 / 300 the stated error of $\eta_x$ is $3.0\times10^{-10}$ m, flat from zero dispersion through
+$10^{-4}$ m, so dispersions of $10^{-12}$ to $10^{-10}$ m are certified with an error above them and $10^{-8}$ m and
+up are resolved; the analysis's actual error there is below $10^{-18}$ m, since the floor's constant $c_\mathrm{inv}$
+and the route's $\gamma$ bound the worst graph the acceptance admits, not the graph the route formed. Over 998
+certified route rows of 200 dense maps of known dispersion the largest actual error is $9.6\times10^{-3}$ of (D31).
+The coasting branch's (D24) $\boldsymbol\eta$ is a linear solve that no (I1) floor judges; no stated error is
+derived for it.
+
 ## 9. Canonical separation of betatron and longitudinal motion
 
 ### 9.1 Canonical transformation and inverse

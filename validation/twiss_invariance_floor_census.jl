@@ -106,6 +106,13 @@ the suite's 8875 rows add the new zero-graph testset's kernel calls (floors 2.0 
 suite family's extracted run fails two blocks under the recorder, both outside the census's question: "Analysis
 object: constructor rules ..." reads the file of `first(methods(_analyze_matrix))`, which is this driver's method,
 and "Particle tunes: ..." needs a helper an earlier block of its file defines.
+Plan step 6 (2026-12-07, native arm, the batch's unit QA tree over f726c0c, cap 1): with the contract-driven block "4b-B
+registry, description, snapshot lines, the real validate" selected (the owner's answer 11) and the stated-error
+testset of the owner's answer 1 added, 13035 route rows, 0 floor/verdict mismatches: identity 1046, maps 40, contracts
+535, scripts 2219 (the same counts as above), suite 47 blocks, 9195 rows of which 1429 kernel calls (the 4b-B block 97
+rows, largest floor 3.4e-7; the stated-error testset 168). Five rows in [1, 3), all refused by the cap by name: the n5b
+projector (1.063) and four kernel fixtures (2.0, 1.01, 1.01 and the stated-error testset's 1.0). Largest floor below 1
+inside analyze 5.3e-4 (unchanged); the same two blocks fail under the recorder, both known.
 =#
 using Octopus, LinearAlgebra, Printf, Random, Test
 const _CENSUS_O = Octopus
@@ -363,9 +370,17 @@ end
 # (`_CENSUS_ROUTE_CALLEES`, bare, module-qualified or broadcast) must be listed, and every listed block must still
 # call one, so a renamed, new, removed or duplicated block stops the census by name before anything runs (shown
 # red on a synthetic renamed block, plan step 5b's record). On 93ecfd4 the list equals both the old needle selection
-# and the parser's call enumeration: 44 blocks (45 since the plan step 5b review's regression block). Not covered by either (R1-9, measured clean: 97 route rows, largest
-# floor 3.4e-7): a block that reaches `analyze` only through a contract's `validate` ("4b-B registry, description,
-# snapshot lines, the real validate"); a call graph through src/ is not what this list encodes.
+# and the parser's call enumeration: 44 blocks (45 since the plan step 5b review's regression block).
+# A block can also reach a route only through a contract's `validate` (review lead R1-9 of plan step 4: "4b-B
+# registry, description, snapshot lines, the real validate", 97 route rows, largest floor 3.4e-7), which the call
+# enumeration cannot see. Plan step 6 (the owner's answer 11 of 2026-12-07) lists that block by title with its entry
+# on `_CENSUS_CONTRACT_DRIVEN`, and the parser now enumerates those blocks too: a block that calls `validate` and
+# constructs a ROUTE-REACHING contract, the contract types of the src/contracts files whose code names a route
+# callee (`_census_route_contracts`, derived: today TwissDispersionIdentityContract, TwissExternalReferenceContract
+# and AnalysisOptionEffectivenessContract, which hands `analyze` to its probe as a value; no other src/ file outside
+# src/analysis calls `analyze`). Every such block has an entry, selected or not (with the reason), so a dropped
+# title, a stale entry or a new contract-driven block stops the census by name, and the suite's gate testset "The
+# Twiss census's suite selection names every block ..." fails where the census would.
 const _CENSUS_ROUTE_CALLEES = (:analyze, :_dispersion_routes, :_route_from_graph, :_eigenplane_route, :_polynomial_route,
                                :_projector_route, :_newton_route, :_fixed_point_route)
 const _CENSUS_SUITE_TITLES = (
@@ -378,6 +393,7 @@ const _CENSUS_SUITE_TITLES = (
     "Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels)",
     "Dispersion routes: the (I1) cap is 1, so a floor that admits the zero graph certifies nothing (owner decision 14, 2026-12-05)",
     "Dispersion routes: maps with zero, roundoff or suppressed dispersion keep every route certified below the cap",
+    "Dispersion routes: a certified graph states the error its (I1) floor admits, below the cap and at the zero graph (owner's answer 1, 2026-12-07)",
     "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
     "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
     "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",
@@ -408,6 +424,7 @@ const _CENSUS_SUITE_TITLES = (
     "Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177)",
     "Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199)",
     "4b-B probe fixtures: forms, determinism, coasting structure, exact provenance",
+    "4b-B registry, description, snapshot lines, the real validate",   # contract-driven: _CENSUS_CONTRACT_DRIVEN
     # beam_core.jl
     "Particle tunes: fixed-label symplecticity and analytic phase-mixing response",
     # elements_tracking.jl
@@ -422,6 +439,49 @@ const _CENSUS_SUITE_TITLES = (
     "Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine",
 )
 
+# The suite blocks that reach a route only through a contract's `validate`, each by title, with whether the census
+# selects it and why (the allow-list of the owner's answer 11 of 2026-12-07; route rows measured under the recorder,
+# plan step 6, unit QA). A selected entry's title is also in `_CENSUS_SUITE_TITLES`; an unselected one is not.
+const _CENSUS_CONTRACT_DRIVEN = (
+    (title="4b-B registry, description, snapshot lines, the real validate", selected=true,
+     reason="validate(AnalysisOptionEffectivenessContract()) runs analyze on the contract's fixtures, which no family " *
+            "of the census runs otherwise (97 route rows, largest floor 3.4e-7)"),
+    (title="Physics contracts", selected=false,
+     reason="its Twiss validates are TwissDispersionIdentityContract() and TwissExternalReferenceContract() at their " *
+            "defaults, the contracts family's own runs (575 route rows under the recorder, largest floor 3.8e6, the " *
+            "identity contract's cap fixtures)"),
+    (title="Stage 8: the external-reference tables' versions are read from their headers, and the fixture lists are tripwired against the scripts and the tables (F-144)",
+     selected=false,
+     reason="validate(TwissExternalReferenceContract()) at its default, the contracts family's own run, and on a " *
+            "copied reference directory that fails at its header check (170 route rows, largest floor 5.2e-9)"),
+    (title="Stage 6 registers TwissDispersionIdentityContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection",
+     selected=false, reason="its one validate is refused at an unknown keyword before any fixture runs (0 route rows)"),
+    (title="Stage 8 registers TwissExternalReferenceContract: description, supertype, export, docstring, registry, snapshot, kwarg rejection, skipped path",
+     selected=false, reason="its validates are an unknown-keyword refusal and the skipped path of an empty reference " *
+                            "directory, neither of which reaches analyze (0 route rows)"),
+)
+
+# The route-reaching contracts, derived: the contract types (`struct X <: Abstract...Contract`) defined in a
+# src/contracts file whose code names a route callee, as a call or as a value (AnalysisOptionEffectivenessContract
+# passes `analyze` to its probe). Docstrings and comments are not code, so a file that only mentions `analyze` in
+# prose does not count.
+function _census_route_contracts(contracts_dir::AbstractString=joinpath(_CENSUS_ROOT, "src", "contracts"))
+    names!(acc, x) = (x isa Symbol ? push!(acc, x) : x isa Expr ? foreach(a -> names!(acc, a), x.args) : nothing; acc)
+    code(x) = x isa Expr && x.head === :macrocall && length(x.args) >= 4 && x.args[1] == GlobalRef(Core, Symbol("@doc")) ? code(x.args[4]) :
+              x isa Expr ? Expr(x.head, (code(a) for a in x.args if !(a isa String))...) : x
+    structname(x) = x isa Symbol ? x : x isa Expr && x.head in (:(<:), :curly) ? structname(x.args[1]) : nothing
+    contracts!(acc, x) = x isa Expr ? (x.head === :struct ? (n = structname(x.args[2]); n isa Symbol && x.args[2] isa Expr &&
+                                       x.args[2].head === :(<:) && endswith(string(x.args[2].args[2]), "Contract") && push!(acc, n)) :
+                                       foreach(a -> contracts!(acc, a), x.args); acc) : acc
+    found = Set{Symbol}()
+    for f in sort(filter(f -> endswith(f, ".jl"), readdir(contracts_dir)))
+        ex = code(Meta.parseall(read(joinpath(contracts_dir, f), String)))
+        isdisjoint(names!(Set{Symbol}(), ex), _CENSUS_ROUTE_CALLEES) && continue
+        contracts!(found, ex)
+    end
+    return found
+end
+
 _census_callee(f) = f isa Symbol ? f :
                     f isa Expr && f.head === :. && length(f.args) == 2 && f.args[2] isa QuoteNode ? f.args[2].value : nothing
 # the functions an expression calls: `f(x)`, `M.f(x)`, `f.(x)`
@@ -434,29 +494,52 @@ function _census_calls!(acc::Set{Symbol}, x)
     return acc
 end
 
-# The listed titles, checked against the suite files under `suite_dir` through the parser; an error naming every
-# disagreement otherwise.
-function _census_suite_selection(suite_dir::AbstractString=joinpath(_CENSUS_ROOT, "test", "suite"))
+# The listed titles, checked against the suite files under `suite_dir` through the parser (and the contract-driven
+# blocks against the route-reaching contracts of `contracts_dir`); an error naming every disagreement otherwise.
+function _census_suite_selection(suite_dir::AbstractString=joinpath(_CENSUS_ROOT, "test", "suite");
+                                 contracts_dir::AbstractString=joinpath(_CENSUS_ROOT, "src", "contracts"))
     blocks = Tuple{String,Any}[]
     for f in sort(filter(f -> endswith(f, ".jl"), readdir(suite_dir)))
         for u in suite_units(read(joinpath(suite_dir, f), String); filename=f)
             u.kind in (:testset, :gated) && push!(blocks, (f, u))
         end
     end
+    reaching = _census_route_contracts(contracts_dir)
     calls_route(u) = !isdisjoint(_census_calls!(Set{Symbol}(), u.expr), _CENSUS_ROUTE_CALLEES)
+    # a block that calls `validate` and constructs a route-reaching contract reaches a route through the contract
+    via_contract(u) = (c = _census_calls!(Set{Symbol}(), u.expr); :validate in c && !isdisjoint(c, reaching))
+    entries = Dict(e.title => e for e in _CENSUS_CONTRACT_DRIVEN)
     problems = String[]
     allunique(_CENSUS_SUITE_TITLES) || push!(problems, "_CENSUS_SUITE_TITLES lists a title twice")
+    allunique([e.title for e in _CENSUS_CONTRACT_DRIVEN]) || push!(problems, "_CENSUS_CONTRACT_DRIVEN lists a title twice")
     for t in _CENSUS_SUITE_TITLES
         hits = [(f, u) for (f, u) in blocks if u.name == t]
         if length(hits) != 1
             push!(problems, "listed title $(repr(t)): $(length(hits)) blocks under $(suite_dir) (renamed, removed or duplicated)")
-        elseif !calls_route(hits[1][2])
-            push!(problems, "listed title $(repr(t)) ($(hits[1][1])): the block no longer calls a route")
+        elseif !calls_route(hits[1][2]) && !(haskey(entries, t) && via_contract(hits[1][2]))
+            push!(problems, "listed title $(repr(t)) ($(hits[1][1])): the block no longer calls a route" *
+                            (via_contract(hits[1][2]) ? " directly; it reaches one through validate, so give it an entry in _CENSUS_CONTRACT_DRIVEN" : ""))
         end
+    end
+    for e in _CENSUS_CONTRACT_DRIVEN
+        hits = [(f, u) for (f, u) in blocks if u.name == e.title]
+        if length(hits) != 1
+            push!(problems, "_CENSUS_CONTRACT_DRIVEN entry $(repr(e.title)): $(length(hits)) blocks under $(suite_dir) (renamed, removed or duplicated)")
+        elseif !via_contract(hits[1][2])
+            push!(problems, "_CENSUS_CONTRACT_DRIVEN entry $(repr(e.title)) ($(hits[1][1])): the block no longer calls validate on a route-reaching contract ($(join(sort(collect(reaching)), ", ")))")
+        elseif calls_route(hits[1][2])
+            push!(problems, "_CENSUS_CONTRACT_DRIVEN entry $(repr(e.title)) ($(hits[1][1])): the block calls a route directly, so the entry is stale (drop it)")
+        end
+        e.selected == (e.title in _CENSUS_SUITE_TITLES) ||
+            push!(problems, "_CENSUS_CONTRACT_DRIVEN entry $(repr(e.title)): selected = $(e.selected) but the title is " *
+                            (e.selected ? "not in" : "in") * " _CENSUS_SUITE_TITLES")
     end
     for (f, u) in blocks
         calls_route(u) && !(u.name in _CENSUS_SUITE_TITLES) &&
             push!(problems, "$(f):$(u.first) $(repr(u.name)) calls a route but is not in _CENSUS_SUITE_TITLES")
+        !calls_route(u) && via_contract(u) && !haskey(entries, u.name) &&
+            push!(problems, "$(f):$(u.first) $(repr(u.name)) reaches a route through validate of a route-reaching contract " *
+                            "but has no entry in _CENSUS_CONTRACT_DRIVEN (select it or state why not)")
     end
     isempty(problems) || error("the census's suite selection disagrees with the suite files (list it or rename it in " *
                                "_CENSUS_SUITE_TITLES):\n  " * join(problems, "\n  "))

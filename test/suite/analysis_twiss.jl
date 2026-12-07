@@ -5065,15 +5065,127 @@ end
         end
     end
 end
+@testset "Dispersion routes: a certified graph states the error its (I1) floor admits, below the cap and at the zero graph (owner's answer 1, 2026-12-07)" begin
+    # The owner's answer 1 of 2026-12-07: below the cap 1 the zero graph is certified (the verdict stays the cap
+    # alone, no new acceptance constant) and the route's floor is reported as the stated error of the dispersion.
+    # Theory 8.9: e_D = floor N(D) / sigma_min(J_D), J_D X = (M_rr - D M_lr) X - X (M_ll + M_lr D) (the operator of
+    # (D16) at D = 0), is the first-order bound on the distance from a graph the acceptance admits to the invariant
+    # graph; `PhysicalOptics` carries it to the caller's coordinates component by component. Before the answer a
+    # certified route stated no error (on f726c0c `hasproperty(route, :graph_error)` is false), so the wrong graph
+    # below was certified as 25 cm of dispersion on a dispersion-free map (plan step 5b, review lead R1-2).
+    rot(mu) = Octopus._rotation2(mu)
+    blk(mu, b) = [cos(mu) b*sin(mu); -sin(mu)/b cos(mu)]
+    dv = Octopus.determined_value
+    floor_of(M, D, g) = Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * Octopus._kappa_route(M, D, g)
+    sylvester(M, D) = kron(Matrix(1.0I, 2, 2), M[1:4, 1:4] - D * M[5:6, 1:4]) - kron(transpose(M[5:6, 5:6] + M[5:6, 1:4] * D), Matrix(1.0I, 4, 4))
+    # (1) the plan step 5b witness: the wrong graph [0 eta] on the dispersion-free M0 (true graph 0), certified at
+    # the floor 0.5; its stated error covers its distance 0.257 to the true graph. On M0 (rotations, M_lr = 0) the
+    # smallest singular value of J is the nearest eigenvalue chord 2 sin((0.61 - 0.05) / 2) and N(Dw) = 1, so the
+    # stated error is 0.5 / 0.5527 = 0.905 analytically (the a-priori reading floor / (||M||_F (1 + ||D||_F)) = 0.162
+    # would not cover it).
+    M0 = cat(rot(0.61), rot(1.37), rot(0.05); dims=(1, 2))
+    Dw = hcat(zeros(4), [0.25, 0.06, 0.0, 0.0])
+    g = 0.5 / (Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * max(1.0, norm(M0)))
+    r = Octopus._route_from_graph(:projector, M0, Dw, 2cos(0.05); rho_M1=1.0e-15, coefficient_condition=Octopus.Determined(g))
+    @test r.status === :none                                      # certified, as the answer keeps it
+    @test hasproperty(r, :graph_error) && Octopus.is_determined(r.graph_error)
+    if hasproperty(r, :graph_error) && Octopus.is_determined(r.graph_error)
+        @test dv(r.graph_error) >= norm(Dw)                       # the certificate no longer overstates
+        @test isapprox(dv(r.graph_error), floor_of(M0, Dw, g) / (2sin(0.28)); rtol=1.0e-12)
+        @test 0.85 < dv(r.graph_error) < 0.95                    # measured 0.9046
+    end
+    # (2) the bound is first-order sharp: a graph whose residual sits exactly at a floor along J's weakest direction
+    # lies at 1.000 of its stated error (measured 1.0000 on both maps); a random direction lies inside it
+    analysis = TwissDispersionAnalysis(strict=false, dispersion_routes=Octopus.DISPERSION_ROUTES)
+    Mip = cat(blk(0.61, 20.0), blk(1.37, 5.0), blk(0.05, 300.0); dims=(1, 2))
+    ipmap(e) = (Mc = Octopus._dispersion_transformation(zeros(4), [e, 0.0, 0.0, 0.0]).M_cal; Mc * Mip * Octopus._symplectic_inverse(Mc))
+    rng = MersenneTwister(20261207)
+    for (label, Mx) in (("M0", M0), ("suppressed point 1e-10 m", ipmap(1.0e-10)))
+        @testset let map = label
+            res = analyze(analysis, Mx)
+            Ms = res.matrix_scaled
+            Dstar = dv(res.dispersion.routes[1].graph)          # the certified primary graph: within 1e-15 of D*
+            fl = 1.0e-6
+            for (dir, x) in (("weakest", svd(sylvester(Ms, Dstar)).V[:, end]), ("random", normalize(randn(rng, 8))))
+                X = reshape(x, 4, 2)
+                t = 1.0e-3 * fl / Octopus._graph_invariance_residual(Ms, Dstar + 1.0e-3 * X).normalized
+                D = Dstar + t * X
+                distance = norm(D - Dstar) / dv(Octopus._graph_stated_error(Ms, D, fl))
+                @test distance <= 1 + 1.0e-6
+                dir == "weakest" && @test distance > 0.999
+            end
+        end
+    end
+    # (3) the dispersion-suppressed point across the decades (plan step 5b's witnesses 1e-12 .. 1e-9 m and both sides,
+    # zero and roundoff included): every route certified with its stated error; the primary's eta_x error flat
+    # (3.000e-10 m, no non-monotone step at the zero-graph band 1e-11 .. 1e-10 m), covering the analysis's own error,
+    # above the dispersion where it is not resolved and far below it where it is
+    Mcal = Octopus._dispersion_transformation(zeros(4), [0.25, 0.06, 0.0, 0.0]).M_cal
+    Mback = Octopus._symplectic_inverse(Mcal) * (Mcal * Mip * Octopus._symplectic_inverse(Mcal)) * Mcal
+    errs = Float64[]
+    for (e, Mx) in vcat([(0.0, Mip), (0.0, Mback)], [(e, ipmap(e)) for e in (1.0e-16, 1.0e-14, 1.0e-12, 1.0e-11, 1.0e-10, 1.0e-9, 1.0e-8, 1.0e-6, 1.0e-4)])
+        @testset let dispersion = e
+            res = analyze(analysis, Mx)
+            @test all(rt -> rt.status === :none && Octopus.is_determined(rt.graph_error), res.dispersion.routes)
+            ee = res.physical.eta_error
+            @test Octopus.is_determined(ee) && Octopus.is_determined(res.physical.graph_error)
+            if Octopus.is_determined(ee)
+                push!(errs, dv(ee)[1])
+                @test abs(dv(res.physical.eta)[1] - e) <= dv(ee)[1]
+                e >= 1.0e-8 && @test dv(ee)[1] <= 0.05 * e                         # resolved: the error far below it
+                0 < e <= 1.0e-10 && @test dv(ee)[1] > e                            # not resolved: certified, with a stated error above it
+            end
+        end
+    end
+    @test length(errs) == 11 && maximum(errs) <= (1 + 1.0e-6) * minimum(errs)
+    @test 2.5e-10 < minimum(errs) && maximum(errs) < 3.5e-10                       # measured 3.000e-10 m
+    # (4) maps with a known dispersion: every certified route's graph lies within its stated error of the primary's
+    # (both bound the distance to the one invariant graph), and the primary's physical eta error covers the
+    # analysis's own error component by component (measured on 200 such maps in plan step 6: the largest actual
+    # error 9.6e-3 of the stated one)
+    for k in 1:20
+        A = cat(blk(2pi * rand(rng), 0.2 + 30rand(rng)), blk(2pi * rand(rng), 0.2 + 30rand(rng)); dims=(1, 2))
+        Mb = cat(A, blk(2pi * (0.002 + 0.3rand(rng)), 0.5 + 500rand(rng)); dims=(1, 2))
+        zeta = 1.0e-3 .* randn(rng, 4); eta = randn(rng, 4) .* 10.0^(-4 + 4rand(rng))
+        T = Octopus._dispersion_transformation(zeta, eta)
+        res = analyze(analysis, T.M_cal * Mb * Octopus._symplectic_inverse(T.M_cal))
+        Octopus.is_determined(res.physical.eta_error) || continue
+        @test all(abs.(dv(res.physical.eta) .- eta) .<= dv(res.physical.eta_error))
+        @test all(abs.(dv(res.physical.zeta) .- zeta) .<= dv(res.physical.graph_error)[:, 1])
+        pr = res.dispersion.routes[1]
+        for rt in res.dispersion.routes
+            rt.status === :none || continue
+            @test norm(dv(rt.graph) - dv(pr.graph)) <= dv(rt.graph_error) + dv(pr.graph_error)
+        end
+    end
+    # (5) where no floor bounds a graph the error is unavailable by name, never a number standing in
+    refused = Octopus._route_from_graph(:projector, M0, zeros(4, 2), 2cos(0.05); rho_M1=1.0e-15, coefficient_condition=Octopus.Determined(2.0 * g))
+    @test refused.status === :singular_coefficient && refused.graph_error.reason === :singular_coefficient
+    @test Octopus._graph_stated_error(zeros(6, 6), zeros(4, 2), 0.1).reason === :singular_coefficient
+    @test_throws ArgumentError Octopus._graph_stated_error(M0, Dw, -1.0)
+    @test_throws ArgumentError Octopus._graph_stated_error(M0, Dw, Inf)
+    one = analyze(TwissDispersionAnalysis(strict=false, dispersion_routes=(:eigenplane,)), ipmap(1.0e-9))
+    @test all(rt -> rt.route === :eigenplane || rt.graph_error.reason === :route_not_selected, one.dispersion.routes)
+    coasting = analyze(TwissDispersionAnalysis(strict=false), cat(blk(0.61, 20.0), blk(1.37, 5.0), [1.0 0.7; 0.0 1.0]; dims=(1, 2)))
+    @test Octopus.is_determined(coasting.physical.eta) && coasting.physical.eta_error.reason === :coasting_structure
+    flat = analyze(TwissDispersionAnalysis(), Mip[1:4, 1:4])
+    @test flat.physical.eta_error.reason === :not_requested && flat.physical.graph_error.reason === :not_requested
+end
 @testset "The Twiss census's suite selection names every block of the suite that calls a route, in every gate" begin
     # validation/twiss_invariance_floor_census.jl checks its by-title selection against the parser before it runs
     # (plan step 5b, item (i)), but only when someone runs the census: review lead R2-5 found a route-calling block
     # this batch added that would have stopped it, with every gate green. The same check runs here, from the
     # census file's own definitions evaluated in a sandbox module (loading the whole file installs its recorder in
-    # this process), and is shown red on a synthetic route-calling block the list does not name.
+    # this process), and is shown red on a synthetic route-calling block the list does not name. Plan step 6 (the
+    # owner's answer 11 of 2026-12-07): the contract-driven block "4b-B registry, description, snapshot lines, the
+    # real validate" (it reaches `analyze` only through `validate`) is listed with its `_CENSUS_CONTRACT_DRIVEN`
+    # entry, the parser enumerates the blocks that call `validate` on a route-reaching contract (derived from
+    # src/contracts by `_census_route_contracts`), and the selection is shown red when that block is dropped again,
+    # when only its title is dropped, and when the derivation loses its contract.
     root = pkgdir(Octopus)
     path = joinpath(root, "validation", "twiss_invariance_floor_census.jl")
-    wanted = Set([:_CENSUS_ROUTE_CALLEES, :_CENSUS_SUITE_TITLES, :_census_callee, :_census_calls!, :_census_suite_selection])
+    wanted = Set([:_CENSUS_ROUTE_CALLEES, :_CENSUS_SUITE_TITLES, :_CENSUS_CONTRACT_DRIVEN, :_census_route_contracts,
+                  :_census_callee, :_census_calls!, :_census_suite_selection])
     # the name a top-level definition binds: `const X = ...`, `function f(...)`, `f(...) = ...`, either with a
     # `where` clause or under a docstring (review lead R2-14)
     callname(sig) = sig isa Expr && sig.head === :where ? callname(sig.args[1]) :
@@ -5082,28 +5194,70 @@ end
                   ex.head === :macrocall && length(ex.args) >= 4 && ex.args[1] == GlobalRef(Core, Symbol("@doc")) ? defname(ex.args[4]) :
                   ex.head === :const && ex.args[1] isa Expr && ex.args[1].head === :(=) ? ex.args[1].args[1] :
                   ex.head in (:function, :(=)) ? callname(ex.args[1]) : nothing
-    sandbox = Module(:TwissCensusSelection)
-    Core.eval(sandbox, :(include(p) = Base.include($sandbox, p)))
-    Base.include(sandbox, joinpath(root, "test", "suite_structure.jl"))
-    Core.eval(sandbox, :(const _CENSUS_ROOT = $root))
-    found = Set{Symbol}()
-    for ex in Meta.parseall(read(path, String)).args
-        n = defname(ex)
-        n in wanted || continue
-        Core.eval(sandbox, ex)
-        push!(found, n)
+    # `const X = (a, b, ...)` with the members `drop` selects removed (a synthetic omission of a list's member)
+    without(ex, drop) = Expr(:const, Expr(:(=), ex.args[1].args[1], Expr(:tuple, filter(!drop, ex.args[1].args[2].args)...)))
+    is_entry(title) = a -> a isa Expr && a.head === :tuple && any(p -> p isa Expr && p.head === :(=) && p.args[1] === :title && p.args[2] == title, a.args)
+    function sandbox(; drop_title=nothing, drop_entry=nothing)
+        m = Module(:TwissCensusSelection)
+        Core.eval(m, :(include(p) = Base.include($m, p)))
+        Base.include(m, joinpath(root, "test", "suite_structure.jl"))
+        Core.eval(m, :(const _CENSUS_ROOT = $root))
+        found = Set{Symbol}()
+        for ex in Meta.parseall(read(path, String)).args
+            n = defname(ex)
+            n in wanted || continue
+            n === :_CENSUS_SUITE_TITLES && drop_title !== nothing && (ex = without(ex, ==(drop_title)))
+            n === :_CENSUS_CONTRACT_DRIVEN && drop_entry !== nothing && (ex = without(ex, is_entry(drop_entry)))
+            Core.eval(m, ex)
+            push!(found, n)
+        end
+        return m, found
     end
+    selection_error(m, args...; kw...) = try Base.invokelatest(getfield(m, :_census_suite_selection), args...; kw...); nothing catch e; e end
+    box, found = sandbox()
     @test found == wanted
-    select = getfield(sandbox, :_census_suite_selection)
+    select = getfield(box, :_census_suite_selection)
     titles = Base.invokelatest(select)
-    @test length(titles) == length(getfield(sandbox, :_CENSUS_SUITE_TITLES)) >= 45
+    @test length(titles) == length(getfield(box, :_CENSUS_SUITE_TITLES)) >= 46
+    block = "4b-B registry, description, snapshot lines, the real validate"
+    @test block in titles
+    # the derived route-reaching contracts, and the answer 11 block selected through its entry
+    reaching = Base.invokelatest(getfield(box, :_census_route_contracts))
+    @test reaching == Set([:TwissDispersionIdentityContract, :TwissExternalReferenceContract, :AnalysisOptionEffectivenessContract])
+    entry = only(filter(e -> e.title == block, collect(getfield(box, :_CENSUS_CONTRACT_DRIVEN))))
+    @test entry.selected
     mktempdir() do dir
         for f in filter(f -> endswith(f, ".jl"), readdir(joinpath(root, "test", "suite")))
             cp(joinpath(root, "test", "suite", f), joinpath(dir, f))
         end
-        write(joinpath(dir, "zz_synthetic.jl"), "@testset \"a synthetic block that calls a route\" begin\n    analyze(nothing)\nend\n")
-        err = try Base.invokelatest(select, dir); nothing catch e; e end
+        write(joinpath(dir, "zz_synthetic.jl"), "@testset \"a synthetic block that calls a route\" begin\n    analyze(nothing)\nend\n" *
+              "@testset \"a synthetic block that validates a Twiss contract\" begin\n    validate(TwissDispersionIdentityContract())\nend\n")
+        err = selection_error(box, dir)
         @test err isa ErrorException && occursin("\"a synthetic block that calls a route\" calls a route but is not in", err.msg)
+        @test err isa ErrorException && occursin("\"a synthetic block that validates a Twiss contract\" reaches a route through validate", err.msg)
+    end
+    # red when the block is dropped again (title and entry: the state before answer 11), naming it ...
+    dropped, _ = sandbox(drop_title=block, drop_entry=block)
+    err = selection_error(dropped)
+    @test err isa ErrorException && occursin(repr(block) * " reaches a route through validate", err.msg) &&
+          occursin("no entry in _CENSUS_CONTRACT_DRIVEN", err.msg)
+    # ... when only its title is dropped (the entry says selected) ...
+    untitled, _ = sandbox(drop_title=block)
+    err = selection_error(untitled)
+    @test err isa ErrorException && occursin("entry $(repr(block)): selected = true but the title is not in", err.msg)
+    # ... and when the derivation loses the contract the block validates (AnalysisOptionEffectivenessContract hands
+    # `analyze` to its probe as a value: a copy of src/contracts with that name renamed in its file)
+    mktempdir() do dir
+        for f in filter(f -> endswith(f, ".jl"), readdir(joinpath(root, "src", "contracts")))
+            text = read(joinpath(root, "src", "contracts", f), String)
+            f == "analysis_effectiveness.jl" && (text = replace(text, r"\banalyze\b" => "renamed_verb"))
+            write(joinpath(dir, f), text)
+        end
+        @test Base.invokelatest(getfield(box, :_census_route_contracts), dir) ==
+              Set([:TwissDispersionIdentityContract, :TwissExternalReferenceContract])
+        err = selection_error(box; contracts_dir=dir)
+        @test err isa ErrorException && occursin("entry $(repr(block))", err.msg) &&
+              occursin("no longer calls validate on a route-reaching contract", err.msg)
     end
 end
 @testset "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)" begin

@@ -1596,6 +1596,17 @@ other labelling (a form-2 point whose first mode is y-dominant) comes back as
 the equivalent form-1 point with the two transverse modes exchanged; the map it
 rebuilds is the same ((T4) of the theory note).
 
+A certified dispersion carries its stated error: `result.physical.graph_error`
+and `result.physical.eta_error` bound, component by component in the caller's
+units, how far the reported graph and `eta` can be from the invariant ones
+given the primary route's (I1) acceptance floor (theory note, Section 8.9), and
+each certified route of `result.dispersion.routes` reports its own
+`graph_error` in scaled coordinates. A dispersion below its stated error is
+certified but not resolved (a dispersion-suppressed point); the bound is the
+acceptance's guarantee, not an estimate of the route's actual error, which is
+usually many decades smaller. The coasting branch's `eta` has none
+(`:coasting_structure`).
+
 ## Validation
 
 The package regression suite runs at CI settings: plain `Pkg.test` at

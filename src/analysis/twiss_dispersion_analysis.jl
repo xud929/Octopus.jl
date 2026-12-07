@@ -526,9 +526,18 @@ caller's coordinates by the stage 1 table (`_unscale_normalizer`,
 quantity it came from: `normalizer` (`U_4` or `U_6`), `tunes` (scaling
 invariant, repeated for convenience), `beta`, `alpha`, `gamma` (`[mode,
 plane]` arrays), `edwards_teng_R` (of the presented form), `graph` (`D =
-[zeta, eta / h]`), `zeta`, `eta`, `h`, `projectors`, `covariances` (`P_j`,
-`G_j` per mode), `covariance` (the matched `Sigma` when emittances were
-given). Shapes: on 4x4 input and on a 6x6 map whose `U_6` is unavailable
+[zeta, eta / h]`), `zeta`, `eta`, `h`, `graph_error` and `eta_error` (the
+STATED ERROR of the graph and of `eta`, component by component in the same
+units: the bound the primary route's (I1) floor puts on them, its
+`graph_error` carried here by `_unscale_dispersion_error`; theory 8.9 and the
+owner's answer 1 of 2026-12-07: a dispersion below its stated error is
+certified but not resolved, e.g. a dispersion-suppressed point; the first
+column of `graph_error` bounds `zeta`. Bounds formed in the scaled
+coordinates, so not scaling invariant; unavailable with the primary route's
+reason, with `:coasting_structure` on a coasting map, whose (D24) `eta` no
+route forms, and with `eta`'s reason where it is unavailable or an ambiguity
+set), `projectors`, `covariances` (`P_j`, `G_j` per mode), `covariance` (the
+matched `Sigma` when emittances were given). Shapes: on 4x4 input and on a 6x6 map whose `U_6` is unavailable
 while the transverse frame is unique (a coasting map: the frame of `M_rr`,
 design return table) the transverse rows are the 4D frame's, in the
 caller's transverse coordinates (the barred ones, `r - eta delta`, on a
@@ -549,6 +558,8 @@ struct PhysicalOptics
     zeta::Determined{Vector{Float64}}
     eta::Determined{Vector{Float64}}
     h::Determined{Float64}
+    graph_error::Determined{Matrix{Float64}}
+    eta_error::Determined{Vector{Float64}}
     projectors::Determined{Vector{Matrix{Float64}}}
     covariances::Determined{Vector{Matrix{Float64}}}
     covariance::Determined{Matrix{Float64}}
@@ -1393,8 +1404,9 @@ boundary"): `_unscale_normalizer` (U_4 or U_6), `_unscale_twiss` per mode
 and plane, `_unscale_edwards_teng_R` of the presented form,
 `_unscale_graph`, `_unscale_crab_dispersion`,
 `_unscale_momentum_dispersion`, `_unscale_longitudinal_factor`,
-`_unscale_projector`, `_unscale_covariance` (G_j and Sigma). Every output
-`Determined` carries the reason of its scaled source.
+`_unscale_projector`, `_unscale_covariance` (G_j and Sigma), and
+`_unscale_dispersion_error` (the primary route's stated `graph_error`, theory
+8.9). Every output `Determined` carries the reason of its scaled source.
 """
 function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion, separation, projected_optics, form, covariance)
     d = rec.dimension
@@ -1424,6 +1436,8 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
         graph = Determined{Matrix{Float64}}(:not_requested, "a 4x4 map has no longitudinal graph")
         zeta = eta = Determined{Vector{Float64}}(:not_requested, "a 4x4 map has no dispersion")
         h = Determined{Float64}(:not_requested, "a 4x4 map has no longitudinal factor")
+        graph_error = Determined{Matrix{Float64}}(:not_requested, "a 4x4 map has no longitudinal graph")
+        eta_error = Determined{Vector{Float64}}(:not_requested, "a 4x4 map has no dispersion")
     else
         if is_determined(projected_optics)
             o = determined_value(projected_optics)
@@ -1456,10 +1470,29 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
             eta = Determined(_unscale_momentum_dispersion(rec, s.eta))
             h = Determined(_unscale_longitudinal_factor(rec, s.h))
             graph = Determined(_unscale_graph(rec, hcat(s.zeta, s.eta ./ s.h)))
+            # the stated error (theory 8.9): the primary route's bound, the separation's triple being the primary's
+            # graph by one (D8) evaluation (`_canonical_separation(M, routes)`); none on the coasting branch
+            if dispersion.coasting.holds
+                d = "a coasting map: the (D24) eta is a linear solve no route forms, so no (I1) floor bounds it (theory 8.9)"
+                graph_error = Determined{Matrix{Float64}}(:coasting_structure, d)
+                eta_error = Determined{Vector{Float64}}(:coasting_structure, d)
+            else
+                pr = dispersion.routes[findfirst(rt -> rt.route === dispersion.primary, dispersion.routes)]
+                if is_determined(pr.graph_error)
+                    err = _unscale_dispersion_error(rec, determined_value(pr.graph_error), hcat(s.zeta, s.eta ./ s.h))
+                    graph_error = Determined(err.graph)
+                    eta_error = Determined(err.eta)
+                else
+                    graph_error = unavailable(Matrix{Float64}, pr.graph_error)
+                    eta_error = unavailable(Vector{Float64}, pr.graph_error)
+                end
+            end
         else
             zeta = unavailable(Vector{Float64}, separation)
             h = unavailable(Float64, separation)
             graph = unavailable(Matrix{Float64}, separation)
+            graph_error = unavailable(Matrix{Float64}, separation)
+            eta_error = unavailable(Vector{Float64}, separation)
             reta = dispersion.eta
             if is_ambiguous(reta)
                 set = ambiguity_set(reta)
@@ -1480,7 +1513,8 @@ function _analysis_back_transform(rec::ReciprocalScaling, transverse, dispersion
         et_R = unavailable(Matrix{Float64}, form)
     end
     Sigma = is_determined(covariance) ? Determined(_unscale_covariance(rec, determined_value(covariance))) : unavailable(Matrix{Float64}, covariance)
-    return PhysicalOptics(normalizer, tunes, beta, alpha, gamma, et_R, graph, zeta, eta, h, projectors, covariances, Sigma)
+    return PhysicalOptics(normalizer, tunes, beta, alpha, gamma, et_R, graph, zeta, eta, h, graph_error, eta_error,
+                          projectors, covariances, Sigma)
 end
 
 """

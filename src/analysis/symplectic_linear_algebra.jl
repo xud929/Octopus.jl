@@ -348,6 +348,30 @@ function _unscale_momentum_dispersion(rec::ReciprocalScaling, eta::AbstractVecto
 end
 
 """
+    _unscale_dispersion_error(rec, e_D, D~) -> (graph, eta)
+
+The stated error of a certified graph carried to the caller's coordinates, component by component (theory 8.9;
+the owner's answer 1 of 2026-12-07). `e_D` bounds the Frobenius distance of the SCALED graph `D~` from the
+invariant one (`_graph_stated_error`), so every entry of `dD~` is at most `e_D`, and the table row `D = C_r^{-1}
+D~ C_l` gives `|dD[i, j]| <= (C_r^{-1})_ii e_D (C_l)_jj`: the 4x2 `graph` bound (its first column is the bound on
+`zeta`, which is the graph's first column). For `eta = h D[:, 2]` with `h = 1 / (1 + D~[:, 1]' S_4 D~[:, 2])`
+(a scaling invariant, `det C_l = 1`): `d eta = h dD[:, 2] + D[:, 2] dh` and `|dh| <= h^2 e_D ||D~||_F` (the
+gradient of the canonical area is `[S_4 D~[:, 2], S_4' D~[:, 1]]`, Frobenius norm `||D~||_F`), so
+`|d eta_a| <= |h| graph[a, 2] + |eta_a| |h| e_D ||D~||_F`: the 4-vector `eta` bound, first order like `e_D`.
+Bounds, not errors of a measured quantity: they are not scaling invariant (the floor is formed in the scaled
+coordinates), and the analysis reports them beside the values they bound.
+"""
+function _unscale_dispersion_error(rec::ReciprocalScaling, e_D::Real, D::AbstractMatrix)
+    size(D) == (4, 2) || throw(ArgumentError("_unscale_dispersion_error: the graph is 4x2, got $(size(D))"))
+    (isfinite(e_D) && e_D >= 0) || throw(ArgumentError("_unscale_dispersion_error: e_D must be a non-negative finite number, got $(e_D)"))
+    b = _transverse_block(rec)
+    graph = [b.Cr_inv[i, i] * Float64(e_D) * b.Cl[j, j] for i in 1:4, j in 1:2]
+    g = _graph_to_dispersion(D)
+    eta = _unscale_momentum_dispersion(rec, g.eta)
+    return (graph=graph, eta=abs(g.h) .* graph[:, 2] .+ abs.(eta) .* (abs(g.h) * Float64(e_D) * norm(D)))
+end
+
+"""
     _unscale_longitudinal_factor(rec, h) -> h
 
 Table row `h` unchanged: `det C_l = 1`, so the longitudinal factor
@@ -430,11 +454,25 @@ is reported beside it.
 function _graph_invariance_residual(M::AbstractMatrix, D::AbstractMatrix)
     size(M) == (6, 6) || throw(ArgumentError("_graph_invariance_residual: M must be 6x6, got $(size(M))"))
     size(D) == (4, 2) || throw(ArgumentError("_graph_invariance_residual: D must be 4x2, got $(size(D))"))
+    t = _graph_residual_terms(M, D)
+    raw = norm(t.A + t.Mrl - t.B)
+    return (normalized=raw / t.N, raw=raw)
+end
+
+"""
+    _graph_residual_terms(M, D) -> (A, Mrl, B, N)
+
+The terms of the (I1) graph residual of [`_graph_invariance_residual`](@ref) for a 6x6 `M` and a 4x2 `D`:
+`A = M_rr D`, `M_rl`, `B = D (M_lr D + M_ll)` and the residual's normalizer `N = max(1, ||A||_F, ||M_rl||_F,
+||B||_F)`. The one place they are written: the residual, the floor's conditioning factor `_kappa_route` and the
+stated error of a certified graph `_graph_stated_error` (which converts the floor on the NORMALIZED residual back
+to a raw one by this `N`) all read them here, so the three agree bit for bit.
+"""
+function _graph_residual_terms(M::AbstractMatrix, D::AbstractMatrix)
     Mrr = M[1:4, 1:4]; Mrl = M[1:4, 5:6]; Mlr = M[5:6, 1:4]; Mll = M[5:6, 5:6]
     A = Mrr * D
     B = D * (Mlr * D + Mll)
-    raw = norm(A + Mrl - B)
-    return (normalized=raw / max(1.0, norm(A), norm(Mrl), norm(B)), raw=raw)
+    return (A=A, Mrl=Mrl, B=B, N=max(1.0, norm(A), norm(Mrl), norm(B)))
 end
 
 """
