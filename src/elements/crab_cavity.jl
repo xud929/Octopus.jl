@@ -456,7 +456,7 @@ const _ROUNDING_EDGE_CRAB_STRENGTH = 100.0
 function _cross_backend_rounding(op::ThinCrabCavity{N}) where {N}
     strength = maximum(abs(real(v)) for v in (op.strengthX..., op.strengthY...); init=0.0)
     N <= _ROUNDING_EDGE_CRAB_HARMONICS && strength <= _ROUNDING_EDGE_CRAB_STRENGTH &&
-        return _rounding_class(untouched=(:x, :y, :z), ulp=(:px, :py, :pz), ulp_bound=16,
+        return _rounding_class(untouched=(:x, :y, :z), ulp=(:px, :py, :pz), ulp_bound=16, ulp_bound_float32=16,
             turns=3, regime="a thin crab cavity of up to 8 harmonics with strengths up to 100",
             why="`sin` and `cos` of `i kcc z + phase_i` on each backend's libm, the device fusing `i kcc z + phase` into one FMA once the phase is nonzero, and the harmonic sums `dpx -= sx s/(i kcc)`, `dpz -= (sx x + sy y) c` (8.6% of 1e5 particles part in px and py, 6.5% in pz; on 10000 particles over 3 turns at most 3 ulps of scale for strengths 1e-5 to 100, 4 with eight harmonics); x, y, z are never written")
     return _rounding_class(untouched=(:x, :y, :z), ulp=(:px, :py, :pz), ulp_bound=16,

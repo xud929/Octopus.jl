@@ -305,10 +305,10 @@ function _cross_backend_rounding(op::Linear6D)
     unit_row(i) = all(j -> op.matrix[(i - 1) * 6 + j] == (i == j ? 1 : 0), 1:6)
     passed = Tuple(c for (i, c) in enumerate(_COORDINATE_NAMES) if unit_row(i))
     fused = Tuple(c for (i, c) in enumerate(_COORDINATE_NAMES) if !unit_row(i))
-    isempty(fused) && return _rounding_class(untouched=_COORDINATE_NAMES,
+    isempty(fused) && return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
         turns=3, regime="the identity matrix",
         why="the identity matrix: every row is its coordinate's unit row and returns it as it came")
-    return _rounding_class(untouched=passed, ulp=fused, ulp_bound=8,
+    return _rounding_class(untouched=passed, ulp=fused, ulp_bound=8, ulp_bound_float32=8,
         turns=3, regime="a matrix with a row other than its coordinate's unit row",
         why="a dense row `m1 x + m2 px + ... + m6 pz` is fused term by term on the device and rounded per term on the host (54% of 1e5 random rows part; 3 ulps of scale over 3 turns on the backend script's instance, 1.5 on a z-pz coupling); a unit row returns its coordinate as it came")
 end

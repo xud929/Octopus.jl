@@ -533,8 +533,12 @@ end
         devrep() = Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(base))...)
         coords(rep) = Tuple(Array(a) for a in coordinate_arrays(rep))
         bitwise(ra, rb) = all(all(a .=== b) for (a, b) in zip(coords(ra), coords(rb)))
+        # The point's RNG state is part of the point (plan step 7): every run here draws at it.
+        point_rng = Octopus._cross_backend_point_rng()
+        at_point_rng!() = set_global_rng!(seed=point_rng.seed, method=point_rng.method)
         function tracked(spec, policy, turns)
             rep = policy isa CUDAExecutionPolicy ? devrep() : hostrep()
+            at_point_rng!()
             audit = ExecutionAudit()
             with_execution_audit(audit) do
                 execute!(TrackingTask((spec,); policy=policy), rep; turns=turns)
@@ -574,7 +578,7 @@ end
             println("    ", rpad(label, 52), Octopus._cross_backend_summary(class, agreement))
             launches = filter(r -> r.consumer === :cuda_weak_strong_launch, execution_receipts(audit))
             @testset let case = label, judgement = Octopus._cross_backend_judgement(class, agreement; turns=3,
-                                                                                     beam=hostrep(), label=label),
+                                                                                     beam=hostrep(), rng=point_rng, label=label),
                          violations = judgement.violations
                 @test judgement.judged
                 @test elem isa W
@@ -633,6 +637,7 @@ end
         two = BeamLine("two", one_slice(elliptic()), DriftSpec(L=0.3), one_slice(elliptic(kbb=2.0e-8)); x_offset=1.0e-4)
         elem2 = compile_runtime(two)
         rep2 = devrep()
+        at_point_rng!()
         track!(rep2, (elem2,), 1; policy=CUDAExecutionPolicy())
         CU.synchronize()
         beams2 = Octopus._collect_strong_beams!(Any[], elem2)
@@ -646,6 +651,7 @@ end
         task2 = TrackingTask((two,); artifact=RunArtifact(joinpath(mktempdir(), "wrapped_cuda.h5")),
                              luminosity_tracking=:fused)
         hrep2 = hostrep()
+        at_point_rng!()
         execute!(task2, hrep2; turns=1)
         cpu_beams = Octopus._strong_beams_of(Octopus._physics_line(Octopus._runtime_entries(task2, hrep2)))
         @test length(cpu_beams) == 2
@@ -655,7 +661,7 @@ end
         @testset let judgement = Octopus._cross_backend_judgement(
                          Octopus._tracked_rounding_class(elem2),
                          Octopus._cross_backend_agreement(hrep2, rep2); turns=1, beam=hostrep(),
-                         label="two beams, one misaligned sub-line")
+                         rng=point_rng, label="two beams, one misaligned sub-line")
             @test judgement.judged
             @test isempty(judgement.violations)
         end

@@ -707,7 +707,7 @@ end
             host = _ei_track((op,), _ei_rep(4096, T), 3)
             device = _ei_track((op,), Phase6DRep(map(a -> Octopus.CUDA.CuArray(a), coordinate_arrays(_ei_rep(4096, T)))...), 3;
                                policy=CUDAExecutionPolicy())
-            bound = Octopus._cross_backend_rounding(op).ulp_bound
+            bound = Octopus._cross_backend_bound(Octopus._cross_backend_rounding(op), T)   # the bound in T (plan step 7)
             @test bound >= 8
             for k in 1:6
                 @test maximum(abs.(device[k] .- host[k])) <= bound * eps(maximum(max.(abs.(device[k]), abs.(host[k]))))

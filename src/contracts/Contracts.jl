@@ -82,13 +82,15 @@ OR BELOW its measurement point, that is when `turns <= class.turns`, the beam
 tracked from is the point's beam at a count the classes were measured at (the
 default beam, `initial_rep = nothing`, with `n_particles` one of
 `_cross_backend_measured_particles()` -- the default 1024 is one -- or an
-`initial_rep` equal to the first particles of that count;
-`_CROSS_BACKEND_POINT_PARTICLES`) and the instance lies inside a measured
-regime. Then a coordinate declared bitwise must agree to the bit and a
+`initial_rep` equal to the first particles of that count, in Float64 or in
+Float32, `_CROSS_BACKEND_POINT_PARTICLES`; a Float32 line is judged against
+its class's own Float32 bound, `_cross_backend_bound`), `seed` and
+`rng_method` are the defaults (the point's RNG state,
+`_cross_backend_point_rng`) and the instance lies inside a measured regime. Then a coordinate declared bitwise must agree to the bit and a
 ulp-class one within the declared bound in ulps of its scale
 (`_cross_backend_violations`), and a violation fails the contract by name
 beside the `atol`/`rtol` verdict (plan step 6; owner decision 2026-10-24,
-option 1a). Above the point -- more turns, another particle count, another
+option 1a). Above the point -- more turns, another particle count, another seed, another
 beam -- or outside every measured regime the class is NOT JUDGED, which is
 never a pass OF THE CLASS: `metrics[:rounding_class_judged]` is `false`, the
 measurement is recorded as a diagnostic (`:rounding_class_diagnostic`) and the
@@ -1916,7 +1918,8 @@ function _contract_rounding_class_verdict!(metrics, contract, task, base, rep_a,
     contract.backend_a === contract.backend_b && return true, ""
     class = _tracked_rounding_class(task)
     agreement = _cross_backend_agreement(rep_a, rep_b)
-    judgement = _cross_backend_judgement(class, agreement; turns=contract.turns, beam=base, label="the line")
+    judgement = _cross_backend_judgement(class, agreement; turns=contract.turns, beam=base,
+                                         rng=(seed=contract.seed, method=contract.rng_method), label="the line")
     metrics[:rounding_class_turns] = class.turns
     metrics[:rounding_class_regime] = class.regime
     metrics[:rounding_class_measured] = class.measured
@@ -2008,7 +2011,7 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
 end
 
 """
-    _cross_backend_regime_instances() -> Vector{NamedTuple{(:label, :element, :edge)}}
+    _cross_backend_regime_instances(T=Float64) -> Vector{NamedTuple{(:label, :element, :edge)}}
 
 THE table of measured instances beyond the registry examples, one source for
 the suite's class testset, `validation/tracking_backend_consistency.jl` and
@@ -2032,14 +2035,32 @@ the next range, or the UNMEASURED class beyond the last); the suite derives
 the constants through the parser and requires both rows for each, on two
 different regimes. Every other row has `edge = nothing`. Only an outside row
 may carry an UNMEASURED class (`_cross_backend_may_be_unmeasured`).
+
+`T`, a precision of the measurement point (`_CROSS_BACKEND_POINT_PRECISIONS`;
+the owner's answer of 2026-12-07 to plan step 6's question 9), builds every
+row in that type: a spec through `_cross_backend_in_precision` (a line with
+its members), a runtime row from its spec in `T`, a turn table in `T`. The
+Float64 table is the rows as written, untouched; the Float32 table is the same
+rows, label for label, so every regime measured in Float64 is measured in
+Float32 by the same instance.
 """
-function _cross_backend_regime_instances()
+function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFloat}
+    T in _CROSS_BACKEND_POINT_PRECISIONS || throw(ArgumentError(
+        "_cross_backend_regime_instances: $(T) is no precision of the measurement point " *
+        "($(join(_CROSS_BACKEND_POINT_PRECISIONS, ", ")))"))
+    P(spec) = _cross_backend_in_precision(spec, T)
+    # An inside edge row's value as T holds it: the largest T at or below the edge (in Float64 the edge
+    # itself), so a Float32 row rounded above its edge does not leave the range it stands for.
+    edge_in(e) = (t = T(e); Float64(t) > e ? Float64(prevfloat(t)) : e)
     zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
     coupled = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
     coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
     maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
               eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
-    rf_off(L) = _attach_survey(compile_runtime(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L)), 100.0)
+    rf_off(L) = _attach_survey(compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L))), 100.0)
+    # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
+    near_round(eta; kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
+        sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6), kw...))
     fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
     rows = Any[
         # lattice magnets: the straight drift at two lengths, the curved frame, the fringes, the faces
@@ -2061,7 +2082,7 @@ function _cross_backend_regime_instances()
         ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
         # the regime edges (plan step 6, FX1): built from the guards' constants, both sides of each
         ("curved drift, 0.5 rad per pass", DriftSpec(L=1.0, h=0.5)),
-        ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS, b0=_ROUNDING_EDGE_BEND_PASS),
+        ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS)),
          (:_ROUNDING_EDGE_BEND_PASS, :inside)),
         ("sbend beyond the 1.2 rad per pass edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_BEND_PASS, :outside)),
@@ -2069,35 +2090,35 @@ function _cross_backend_regime_instances()
          (:_ROUNDING_EDGE_QUARTER_TURN, :inside)),
         ("sbend at the quarter-turn edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_QUARTER_TURN, b0=_ROUNDING_EDGE_QUARTER_TURN),
          (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
-        ("sbend at the half-turn edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_HALF_TURN, b0=_ROUNDING_EDGE_HALF_TURN),
+        ("sbend at the half-turn edge", SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_HALF_TURN), b0=edge_in(_ROUNDING_EDGE_HALF_TURN)),
          (:_ROUNDING_EDGE_HALF_TURN, :inside)),
         ("sbend beyond the half-turn edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_HALF_TURN * (1 + 1.0e-6), b0=_ROUNDING_EDGE_HALF_TURN * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_HALF_TURN, :outside)),
-        ("sbend fringes, faces at the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE, e2=_ROUNDING_EDGE_FACE, fringe=:all, nst=2),
+        ("sbend fringes, faces at the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE), fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE, :inside)),
         ("sbend fringes, faces beyond the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE, fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE, :outside)),
-        ("sbend fringes, faces at the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX, e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
+        ("sbend fringes, faces at the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX), fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
         ("sbend fringes, faces beyond the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
         # the face classes' worst instance, a FIELD-FREE magnet (no field sets px's scale; the review's
         # lead S1-3): a drift with pole faces, and a bend of angle 1e-9, at each face edge and beyond
-        ("drift, both pole faces at the 0.1 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE, e2=_ROUNDING_EDGE_FACE),
+        ("drift, both pole faces at the 0.1 rad edge", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE)),
          (:_ROUNDING_EDGE_FACE, :inside)),
-        ("bend of angle 1e-9, pole faces at the 0.1 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE, e2=_ROUNDING_EDGE_FACE),
+        ("bend of angle 1e-9, pole faces at the 0.1 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE)),
          (:_ROUNDING_EDGE_FACE, :inside)),
         ("drift, a pole face beyond the 0.1 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_FACE, :outside)),
-        ("drift, an entry pole face at the 0.5 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE_MAX),
+        ("drift, an entry pole face at the 0.5 rad edge", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE_MAX)),
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("bend of angle 1e-9, pole faces at the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE_MAX, e2=_ROUNDING_EDGE_FACE_MAX),
+        ("bend of angle 1e-9, pole faces at the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX)),
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
         ("drift, a pole face beyond the 0.5 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
-        ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=_ROUNDING_EDGE_SOLENOID_STEP),
+        ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),
          (:_ROUNDING_EDGE_SOLENOID_STEP, :inside)),
         ("solenoid beyond the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=_ROUNDING_EDGE_SOLENOID_STEP * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_SOLENOID_STEP, :outside)),
@@ -2108,12 +2129,12 @@ function _cross_backend_regime_instances()
         # kernels, reachable through `track!` on a compiled op, are their own rows
         ("rf zero voltage, thin", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)),
         ("rf zero voltage, thick", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)),
-        ("rf bare, zero voltage, thin", compile_runtime(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV))),
-        ("rf bare, zero voltage, thick", compile_runtime(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5))),
+        ("rf bare, zero voltage, thin", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)))),
+        ("rf bare, zero voltage, thick", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)))),
         ("rf surveyed, zero voltage, thin", rf_off(0.0)),
         ("rf surveyed, zero voltage, thick", rf_off(0.5)),
         ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
-                                          phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
+                                          phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
                                           strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
         ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
                                                  phase_noise=(WhiteNoise(2.0e-3; rng_id=fresh_id()), nothing))),
@@ -2152,6 +2173,18 @@ function _cross_backend_regime_instances()
         ("strong beam round at IP, alpha (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)))),
         ("strong beam round at IP, beta (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 0.1), sigma=(1.0e-4, 1.0e-4)))),
         ("strong beam round at IP, x-py (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled))),
+        # nearly round beams (plan step 7; the owner's answer of 2026-12-07 to plan step 6's question 7):
+        # the regime edge on the kernel's roundness eta, both sides, the series blend, the drifts
+        ("strong beam near round, eta 0.002", near_round(0.002)),
+        ("strong beam near round at the 0.01 eta edge", near_round(_ROUNDING_EDGE_NEAR_ROUND_ETA * (1 - 1.0e-9)),
+         (:_ROUNDING_EDGE_NEAR_ROUND_ETA, :inside)),
+        ("strong beam near round beyond the 0.01 eta edge", near_round(_ROUNDING_EDGE_NEAR_ROUND_ETA * (1 + 1.0e-6)),
+         (:_ROUNDING_EDGE_NEAR_ROUND_ETA, :outside)),
+        ("strong beam near round, eta 0.001", near_round(0.001)),
+        ("strong beam near round, eta 5e-4", near_round(5.0e-4)),
+        ("strong beam near round, eta 3e-4 (the series blend)", near_round(3.0e-4)),
+        ("strong beam near round, eta 0.002, exact drift", near_round(0.002; virtual_drift=ExactHamiltonianDrift())),
+        ("strong beam near round, eta 0.002, chromatic drift", near_round(0.002; virtual_drift=ChromaticDrift())),
         ("strong beam round at IP, 3 slices (F-118)",
          GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)),
                                 ns=3, sigz=7.0e-3, slice_method=:equal_area)),
@@ -2166,26 +2199,34 @@ function _cross_backend_regime_instances()
         ("crab dispersion zero", CrabDispersionSpec(zeta1=0.0)),
         ("momentum dispersion zero", MomentumDispersionSpec(eta1=0.0)),
         ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
-        ("patch at the angle edge", PatchSpec(angle_x=_ROUNDING_EDGE_PATCH_ANGLE, angle_y=_ROUNDING_EDGE_PATCH_ANGLE, angle_s=_ROUNDING_EDGE_PATCH_ANGLE),
+        ("patch at the angle edge", PatchSpec(angle_x=edge_in(_ROUNDING_EDGE_PATCH_ANGLE), angle_y=edge_in(_ROUNDING_EDGE_PATCH_ANGLE), angle_s=edge_in(_ROUNDING_EDGE_PATCH_ANGLE)),
          (:_ROUNDING_EDGE_PATCH_ANGLE, :inside)),
         ("patch beyond the angle edge", PatchSpec(angle_y=_ROUNDING_EDGE_PATCH_ANGLE * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PATCH_ANGLE, :outside)),
-        ("patch at the offset edge", PatchSpec(dx=_ROUNDING_EDGE_PATCH_OFFSET, dy=_ROUNDING_EDGE_PATCH_OFFSET, dz=_ROUNDING_EDGE_PATCH_OFFSET),
+        ("patch at the offset edge", PatchSpec(dx=edge_in(_ROUNDING_EDGE_PATCH_OFFSET), dy=edge_in(_ROUNDING_EDGE_PATCH_OFFSET), dz=edge_in(_ROUNDING_EDGE_PATCH_OFFSET)),
          (:_ROUNDING_EDGE_PATCH_OFFSET, :inside)),
         ("patch beyond the offset edge", PatchSpec(dz=_ROUNDING_EDGE_PATCH_OFFSET * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PATCH_OFFSET, :outside)),
-        ("xy coupling at the edge", XYCouplingSpec(r1=_ROUNDING_EDGE_XY_COUPLING, r2=-_ROUNDING_EDGE_XY_COUPLING, r3=_ROUNDING_EDGE_XY_COUPLING, r4=_ROUNDING_EDGE_XY_COUPLING),
+        ("xy coupling at the edge", XYCouplingSpec(r1=edge_in(_ROUNDING_EDGE_XY_COUPLING), r2=-edge_in(_ROUNDING_EDGE_XY_COUPLING), r3=edge_in(_ROUNDING_EDGE_XY_COUPLING), r4=edge_in(_ROUNDING_EDGE_XY_COUPLING)),
          (:_ROUNDING_EDGE_XY_COUPLING, :inside)),
         ("xy coupling beyond the edge", XYCouplingSpec(r1=_ROUNDING_EDGE_XY_COUPLING * (1 + 1.0e-6)), (:_ROUNDING_EDGE_XY_COUPLING, :outside)),
-        ("lorentz boost at the edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST), (:_ROUNDING_EDGE_BOOST, :inside)),
-        ("lorentz boost beyond the edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
-        ("inverse lorentz boost at the edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST), (:_ROUNDING_EDGE_BOOST, :inside)),
-        ("inverse lorentz boost beyond the edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
+        # the half crossing angle in two measured ranges (plan step 7: up to 0.05 rad, the owner's
+        # answer of 2026-12-07; SuperKEKB's 41.5 mrad inside the second)
+        ("lorentz boost at the 0.03 rad edge", LorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST)), (:_ROUNDING_EDGE_BOOST, :inside)),
+        ("lorentz boost beyond the 0.03 rad edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
+        ("lorentz boost at 41.5 mrad (SuperKEKB)", LorentzBoostSpec(0.0415)),
+        ("lorentz boost at the 0.05 rad edge", LorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST_MAX)), (:_ROUNDING_EDGE_BOOST_MAX, :inside)),
+        ("lorentz boost beyond the 0.05 rad edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST_MAX, :outside)),
+        ("inverse lorentz boost at the 0.03 rad edge", RevLorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST)), (:_ROUNDING_EDGE_BOOST, :inside)),
+        ("inverse lorentz boost beyond the 0.03 rad edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
+        ("inverse lorentz boost at 41.5 mrad (SuperKEKB)", RevLorentzBoostSpec(0.0415)),
+        ("inverse lorentz boost at the 0.05 rad edge", RevLorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST_MAX)), (:_ROUNDING_EDGE_BOOST_MAX, :inside)),
+        ("inverse lorentz boost beyond the 0.05 rad edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST_MAX, :outside)),
         # the frame wrappers and lines
         ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
         ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
         ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
-        ("marker y_pitch at the 1 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH), (:_ROUNDING_EDGE_PITCH, :inside)),
+        ("marker y_pitch at the 1 mrad edge", MarkerSpec(y_pitch=edge_in(_ROUNDING_EDGE_PITCH)), (:_ROUNDING_EDGE_PITCH, :inside)),
         ("marker y_pitch beyond the 1 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PITCH, :outside)),
-        ("marker y_pitch at the 10 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH_MAX), (:_ROUNDING_EDGE_PITCH_MAX, :inside)),
+        ("marker y_pitch at the 10 mrad edge", MarkerSpec(y_pitch=edge_in(_ROUNDING_EDGE_PITCH_MAX)), (:_ROUNDING_EDGE_PITCH_MAX, :inside)),
         ("marker y_pitch beyond the 10 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PITCH_MAX, :outside)),
         ("marker roll", MarkerSpec(tilt=1.5)),
         ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
@@ -2195,7 +2236,32 @@ function _cross_backend_regime_instances()
         ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
-    return [(label=String(first(r)), element=r[2], edge=length(r) >= 3 ? r[3] : nothing) for r in rows]
+    return [(label=String(first(r)), element=r[2] isa ElementSpec ? P(r[2]) : r[2], edge=length(r) >= 3 ? r[3] : nothing)
+            for r in rows]
+end
+
+"""
+    _cross_backend_in_precision(element, T) -> element
+
+`element` built in the precision `T` for a cross-backend measurement in that
+precision (`_cross_backend_regime_instances(T)`, the class testset's registry
+examples): a spec with `numeric_type = T` (`_with_numeric_type`; the Gaussian
+compiles its thin in its own type), a line with its members converted the same
+way, its placements and its own keywords kept. In Float64 the element itself,
+untouched (the rows as written). A runtime op or a turn table is built in `T`
+by its row, not converted here.
+"""
+function _cross_backend_in_precision(spec, ::Type{T}) where {T}
+    T === Float64 && return spec
+    spec isa ElementSpec || throw(ArgumentError(
+        "_cross_backend_in_precision: a $(nameof(typeof(spec))) is built in $(T) by its row, not converted"))
+    spec isa ElementSpec{:line} || return _with_numeric_type(spec, T)
+    params = copy(getfield(spec, :params))
+    params[:entries] = LineEntry[LineEntry(_cross_backend_in_precision(getfield(e, :spec), T), copy(getfield(e, :path)),
+                                           copy(getfield(e, :tags)), copy(getfield(e, :overrides)))
+                                 for e in params[:entries]]
+    params[:numeric_type] = T
+    return ElementSpec{:line}(params)
 end
 
 """

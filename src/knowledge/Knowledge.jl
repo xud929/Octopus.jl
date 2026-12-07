@@ -1142,7 +1142,10 @@ end
 # per coordinate, whether the CPU and CUDA kernels agree bitwise (never written,
 # or written by arithmetic exact under any FMA fusion) or within a stated
 # number of ulps of the coordinate's scale, and why, with the measurement point:
-# the turns and the regime (the instance conditions) the bound was measured at.
+# the turns and the regime (the instance conditions) the bound was measured at,
+# and a bound per precision of the point (`ulp_bound` in Float64,
+# `ulp_bound_float32` in Float32, each measured x 4 to a power of two; a
+# declaration with no Float32 bound is NOT JUDGED for a Float32 beam).
 # No default: a kind without a method is refused by name, and the suite
 # measures every declaration at its point. A regime that states a range is
 # guarded on the parameter the kernel uses, with rows at the edge in
@@ -1151,7 +1154,7 @@ end
 const _ROUNDING_EDGE_MY_ELEMENT = 0.1
 function _cross_backend_rounding(op::MyElement)
     abs(op.strength) <= _ROUNDING_EDGE_MY_ELEMENT && return _rounding_class(
-        untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=8,
+        untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=8, ulp_bound_float32=8,
         turns=3, regime="a thin kick of strength up to 0.1",
         why="the kick `px - strength x` fuses on the device and rounds twice on the host")
     return _rounding_class(untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=8,

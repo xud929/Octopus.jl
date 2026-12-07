@@ -1148,7 +1148,7 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
     # compiles with the edge bits set and is still the pure drift.
     content = N > 0 || NC > 0 || faces
     if !curved && !content
-        return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8,
+        return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8, ulp_bound_float32=4,
             turns=3, regime="a straight drift: no field and no pole face",
             why="the straight drift: the device may fuse `x + px/ps0 L` into one FMA where the host rounds the product first -- it did on 7% of 1e5 particles at L = 0.35 and 26% at L = 100 m in the 2026-10-17 kernel, on none of 1e5 at either length in the one-drift kernel of 2026-10-22, the choice being the compiler's in the surrounding kernel, so the bound stays; at a power-of-two L the scaling is exact and the radicand is `_ps_radicand`, one fma on both sides (fix batch 3b), so the drift is bitwise there by construction -- the aperture-identity test's premise; z reads them through the cancellation-free excess (coincident at this beam's amplitudes); px, py, pz are never written")
     end
@@ -1161,11 +1161,11 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
                 measured=false,
                 why="pole faces on a body turning a quarter turn or more per step: no declaration was measured on the pair (16917 ulps of x's scale seen once at h = b0 = 2.5, e1 = 0.05, not claimed); pz is never written")
         face <= _ROUNDING_EDGE_FACE &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=262144,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=262144, ulp_bound_float32=8388608,
                 turns=3, regime="a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component",
                 why="pole faces: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back (`_rot_xz(-e)` itself at b1 = 0), so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result whatever the dipole component -- a dipole of 0.1 only raises px's scale (7 ulps), one of 1e-9 keeps the cancellation (5304; the review's lead R1-4) -- and most where no field sets px's scale: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, 45108 ulps of a coordinate's scale on a bend of angle 1e-9, 38285.5 (px) on a drift with both faces (the review's lead S1-3: 4.3 times the 8897 this bound was declared from until then), 8897 of x's on a bend with every fringe, 8579 of px's on a straight quadrupole with every fringe, 2866 on a bend without (2026-10-18 audit U32-3 and F-162: the cancellation class unit K removed from the body, declared here rather than removed); pz is never written")
         face <= _ROUNDING_EDGE_FACE_MAX &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576, ulp_bound_float32=8388608,
                 turns=3, regime="a magnet with pole-face angles above 0.1 and up to 0.5 rad",
                 why="pole faces as up to 0.1 rad, the cancellation growing with sin e: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.5, 229704 ulps of a coordinate's scale on a bend of angle 1e-9, 169894 (px) on a drift with an entry face alone (the review's lead S1-3: 3.3 times the 52089 this bound was declared from until then), 87059 on a straight quadrupole with every fringe (its first 400 particles; 57701 over 10000), 58938 on a bend with every fringe, 20645 on a bend without (a rectangular bend of 1 rad: 3632); pz is never written")
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
@@ -1174,21 +1174,21 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
             why="pole faces beyond the last measured face angle (0.5 rad): the cancellation keeps growing with sin e (23460 ulps of px's scale at 0.785 on a bend without fringes, not claimed); pz is never written")
     end
     if !curved
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64,
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64, ulp_bound_float32=64,
             turns=3, regime="a straight magnet without a pole face",
             why="a straight magnet: the kick `px - L g ar` and the recurrence `kn tr - ks ti` fuse on the device (34% of 1e5 particles part in px through a quadrupole), the fringe maps use `exp`, `tan` and `atan`, and the drift's x, y, z read the kicked momenta; pz is never written (3 ulps of scale over 3 turns on 10000 particles bare, 14 with soft fringes and an offset)")
     end
     if turn < _ROUNDING_EDGE_QUARTER_TURN
         abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=128,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=128, ulp_bound_float32=128,
                 turns=3, regime="a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step",
                 why="a curved frame or a bend without pole-face angles: sin and cos of h d on each backend's libm and the device's fused rotation and kick products, on a body whose exit momentum and path-length excess are formed from small quantities (fix batch 3 unit K, 2026-10-17: 932 to 1260 ulps of scale over 3 turns before, when `px c + ps0 s` was cancelled against `b0 q C1` and z carried `z + L - (1+pz) Delta`; 2 to 10 after); on 10000 particles at every turn count up to 3, at most 31 ulps of scale up to 1.2 rad per pass (a curved drift of h L = 0.5 at its third turn; sector bends at most 28); pz is never written")
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1024,
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1024, ulp_bound_float32=1024,
             turns=3, regime="a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step",
             why="a curved body turning near a quarter turn per pass: the arithmetic of the base class, but the beam's px rotates through a small scale at the second turn (1.42e-5 against 3e-5), so an absolute 3.7e-19 is 218 ulps of px's scale (on 10000 particles at every turn count up to 3: 152 at 1.5 rad per pass, 218 and 227 at 1.55 and just under 1.56, 39 on a bend of 3 rad stepped at 0.75 rad; the review's lead R1-8 made every turn count up to 3 judged); pz is never written")
     end
     if turn <= _ROUNDING_EDGE_HALF_TURN
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536, ulp_bound_float32=65536,
             turns=3, regime="a curved body without pole faces turning 1.56 to 3.14 rad per body step",
             why="a body turning near or beyond a quarter turn per step: `_lattice_bend` takes its cancellation-free form only while `|h d| < pi/2` and the particle's `den` and `D` stay positive, and leaves it for the direct `(psn - ps0 + px s + dpx0 C2)/b0` and the two asin's, turning the frame by O(1) angles through each backend's sin and cos, so O(1) intermediates cancel onto x (on 10000 particles over 3 turns: 3806 ulps of x's scale at 1.5705 rad, 10551 of px's at 2.0, 16102 of x's at 2.5, 6049 at 3.14; 2026-10-18 audit F-162, the review's lead R1-3); pz is never written")
     end

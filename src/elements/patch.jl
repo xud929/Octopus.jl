@@ -81,7 +81,7 @@ function _cross_backend_rounding(op::Patch)
     angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
     offset = max(abs(real(op.dx)), abs(real(op.dy)), abs(real(op.dz)), abs(real(op.t_offset)))
     angle <= _ROUNDING_EDGE_PATCH_ANGLE && offset <= _ROUNDING_EDGE_PATCH_OFFSET &&
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32,
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32, ulp_bound_float32=16,
             turns=3, regime="a patch with angles up to 0.1 rad and offsets up to 1 m",
             why="the rotation `_patch_rotation` from `sin`/`cos` of the angles, evaluated per particle on each backend's libm, and the fused frame products `W1 x + W2 y + W3 dz` (33% of 1e5 particles part in py for a rotation about x); z through the face drift and the reference excess (on 10000 particles over 3 turns at most 5 ulps of scale up to 0.1 rad, 7 with a 1 m offset); pz is never written")
     return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32,

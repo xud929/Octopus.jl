@@ -550,7 +550,7 @@ end
     throw(ArgumentError(_PARTICLE_TUNES_TASK_REQUIRED))
 Base.Matrix(::ParticleLinear6D) = throw(ArgumentError(_PARTICLE_TUNES_TASK_REQUIRED))
 
-_cross_backend_rounding(::ParticleLinear6D) = _rounding_class(bitwise=_COORDINATE_NAMES,
+_cross_backend_rounding(::ParticleLinear6D) = _rounding_class(bitwise=_COORDINATE_NAMES, ulp_bound_float32=0,
     turns=3, regime="a Linear6D with particle tunes",
     why="shared normalization and frozen rotation coefficients are prepared on the host; every device/host matrix sum and rotation uses explicit IEEE fma with the same order")
 

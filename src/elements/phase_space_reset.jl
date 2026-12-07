@@ -75,7 +75,7 @@ _requires_tracking_task(::PhaseSpaceReset) = true
 @inline (::PhaseSpaceReset)(::TrackingContext, particle_id, x, px, y, py, z, pz) =
     throw(ArgumentError(_PHASE_SPACE_RESET_TASK_REQUIRED))
 
-_cross_backend_rounding(::PhaseSpaceReset) = _rounding_class(bitwise=_COORDINATE_NAMES,
+_cross_backend_rounding(::PhaseSpaceReset) = _rounding_class(bitwise=_COORDINATE_NAMES, ulp_bound_float32=0,
     turns=3, regime="a phase-space reset leading its line",
     why="capture and restoration copy all six coordinates without arithmetic on either backend; bitwise for every restore, at any turn count with a fixed reference and storage")
 

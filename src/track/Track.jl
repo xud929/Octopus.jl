@@ -305,11 +305,20 @@ amplitudes and phases), no random draw, evaluated by Julia's own `sin` and
 `cos` (the same on every host), and particle `i` is the same at every `n`.
 What the beam does not fix is a stochastic element's draws, keyed by the
 global RNG's seed and method, the element's `rng_id`, the particle index and
-the turn: the class testset draws at the element contract's default seed and
-method (`ElementTrackingBackendConsistencyContract`'s `seed`, `rng_method`),
-which the backend-consistency script's default `OCTOPUS_CONTRACT_SEED` reads,
-so the default readers judge the draws that were measured; a reader at another
-seed is judged against a class measured on other draws of the same arithmetic.
+the turn: so the RNG STATE is part of the point too (the owner's answer of
+2026-12-07 to plan step 6's question 9b), `_cross_backend_point_rng()`, the
+element contract's default seed and method (`ElementTrackingBackendConsistencyContract`'s
+`seed`, `rng_method`), at which the class testset draws and which the
+backend-consistency script's default `OCTOPUS_CONTRACT_SEED` reads; every
+reader passes the state it drew at and a reader at another state is NOT JUDGED.
+THE PRECISION is part of the point as well (the owner's answer to question 9):
+the point's beam in each type of `_CROSS_BACKEND_POINT_PRECISIONS` (Float64
+and Float32), the elements built in that type (the one precision rule), and a
+bound per precision, each measured in its own type and set by the x4 rule in
+it: `ulp_bound` (Float64) and `ulp_bound_float32` (Float32, ulps of the
+coordinate's scale in Float32, F-103), read by `_cross_backend_bound`. A
+declaration whose Float32 form was not measured states `nothing` there and a
+Float32 reader of it is NOT JUDGED.
 The measured difference GROWS with the turns,
 by the amplification of the tracked motion rather than by rounding (a 1 mrad
 pitched marker's px: 95.5, 223.5, 671.5, 1951.5 and 6431.5 ulps of scale at 1,
@@ -329,8 +338,12 @@ class with `measured = false`, which every reader reports as NOT JUDGED,
 outside the measured regime -- never a silent pass and never a false
 violation.
 
-Composition: a line's (`_cross_backend_rounding(ops::Tuple)`) `turns` is the
-smallest of its members' (a bound that holds at fewer turns does not hold at
+Composition: a line's (`_cross_backend_rounding(ops::Tuple)`) bound is the
+SUM of its members' (each member adds its own rounding to what the earlier ones
+passed on; until plan step 7 the largest, which the first judged lattice cell
+contradicted: a DBA cell, nine members of at most 128, measured px 149 ulps of
+its scale at 2 turns on 1024 particles, validation/lattice_cells.jl), its `turns`
+the smallest of its members' (a bound that holds at fewer turns does not hold at
 more) and its regime names the members' regimes; a wrapper
 (`_rounding_written_over`, `_rounding_through`) carries its inner's point,
 taking the smaller `turns` with its own where it states one.
@@ -343,8 +356,9 @@ coupled one: the methods read the instance. `why` names the operations.
 Every value is built through ONE constructor rule (`_check_rounding_class`,
 run by the inner constructor), so no construction, positional or keyword,
 skips the checks: each class one of the three symbols, a bound of 0 without a
-ulp coordinate and at least 4 with one, `turns >= 1`, a non-empty `regime`
-and `why`.
+ulp coordinate and at least 4 with one (in each precision: `ulp_bound`, and
+`ulp_bound_float32` when declared, `_check_rounding_bound`), `turns >= 1`, a
+non-empty `regime` and `why`.
 """
 struct CrossBackendRounding
     x::Symbol
@@ -354,22 +368,29 @@ struct CrossBackendRounding
     z::Symbol
     pz::Symbol
     ulp_bound::Int
+    ulp_bound_float32::Union{Nothing,Int}
     turns::Int
     regime::String
     measured::Bool
     why::String
     function CrossBackendRounding(x::Symbol, px::Symbol, y::Symbol, py::Symbol, z::Symbol, pz::Symbol,
-                                  ulp_bound::Integer, turns::Integer, regime::AbstractString,
+                                  ulp_bound::Integer, ulp_bound_float32::Union{Nothing,Integer},
+                                  turns::Integer, regime::AbstractString,
                                   measured::Bool, why::AbstractString)
         _check_rounding_class((x, px, y, py, z, pz), ulp_bound, turns, regime, why)
-        return new(x, px, y, py, z, pz, Int(ulp_bound), Int(turns), String(regime), measured, String(why))
+        ulp_bound_float32 === nothing ||
+            _check_rounding_bound((x, px, y, py, z, pz), ulp_bound_float32, "ulp_bound_float32")
+        return new(x, px, y, py, z, pz, Int(ulp_bound),
+                   ulp_bound_float32 === nothing ? nothing : Int(ulp_bound_float32),
+                   Int(turns), String(regime), measured, String(why))
     end
 end
 
-# The positional form without `measured`: a measured class (the same inner rule runs).
+# The positional form without `measured` and without a Float32 bound: a measured class whose
+# Float32 form was not measured (the same inner rule runs).
 CrossBackendRounding(x::Symbol, px::Symbol, y::Symbol, py::Symbol, z::Symbol, pz::Symbol,
                      ulp_bound::Integer, turns::Integer, regime::AbstractString, why::AbstractString) =
-    CrossBackendRounding(x, px, y, py, z, pz, ulp_bound, turns, regime, true, why)
+    CrossBackendRounding(x, px, y, py, z, pz, ulp_bound, nothing, turns, regime, true, why)
 
 const _COORDINATE_NAMES = (:x, :px, :y, :py, :z, :pz)
 const _ROUNDING_CLASSES = (:untouched, :bitwise, :ulp)
@@ -379,7 +400,8 @@ const _ROUNDING_CLASSES = (:untouched, :bitwise, :ulp)
 
 The beam of every cross-backend rounding class's measurement point: the first
 `_CROSS_BACKEND_POINT_PARTICLES` particles of `_contract_default_initial_rep`
-in Float64 (plan step 6, the review's lead R1-11). ONE protocol constant every
+in each precision of `_CROSS_BACKEND_POINT_PRECISIONS` (plan step 6, the
+review's lead R1-11; Float32 since plan step 7). ONE protocol constant every
 declaration shares rather than a field per declaration: every class is
 measured on the same fixture by the same testset, so a per-declaration count
 would be the same number hand-copied into every method, and a line's point
@@ -408,36 +430,71 @@ const _CROSS_BACKEND_SUITE_PARTICLES = 400
     _CROSS_BACKEND_GATE_ARM_PARTICLES
 
 The `OCTOPUS_CONTRACT_N` of the gate's CUDA arm of
-`validation/tracking_backend_consistency.jl` (its `GATE-CUDA-ARM` run line, a
-comment the gate parses, which cannot read a constant): one of the counts every
-class is measured at (`_cross_backend_measured_particles`). The suite's
-tripwire "a class is measured at every particle count a reader judges by
-default" reads the run line through the gate's own parser and fails when the
-two part (plan step 6, the review's lead S1-5).
+`validation/tracking_backend_consistency.jl`: one of the counts every class is
+measured at (`_cross_backend_measured_particles`). The gate does not copy it:
+its `GATE-CUDA-ARM` run line names the count by its reader,
+`OCTOPUS_CONTRACT_N=gate`, and the script resolves the name here through
+`_cross_backend_particles` (the owner's answer of 2026-12-07 to plan step 6's
+question 9b; until then the run line carried a guarded copy, 2000).
 """
 const _CROSS_BACKEND_GATE_ARM_PARTICLES = 2000
+
+"""
+    _cross_backend_reader_particles() -> NamedTuple{(:suite, :contract, :gate, :point)}
+
+THE particle count each default reader of a class judges at, by the reader's
+name: `suite`, the suite's CPU/CUDA readers outside the class testset
+(`_CROSS_BACKEND_SUITE_PARTICLES`); `contract`, the element contract's default
+`n_particles` (read off `ElementTrackingBackendConsistencyContract` itself,
+and `validation/lattice_cells.jl`'s default); `gate`, the gate's CUDA arm of
+the backend-consistency script (`_CROSS_BACKEND_GATE_ARM_PARTICLES`); `point`,
+the point's own `_CROSS_BACKEND_POINT_PARTICLES` (the script's default). A
+script takes its count by one of these names (`_cross_backend_particles`), so
+no script and no run line holds a copy of a count.
+"""
+_cross_backend_reader_particles() =
+    (suite=_CROSS_BACKEND_SUITE_PARTICLES,
+     contract=ElementTrackingBackendConsistencyContract(; line=()).n_particles,
+     gate=_CROSS_BACKEND_GATE_ARM_PARTICLES,
+     point=_CROSS_BACKEND_POINT_PARTICLES)
+
+"""
+    _cross_backend_particles(value::AbstractString) -> Int
+
+A script's particle count from its environment variable: the NAME of a
+default reader in `_cross_backend_reader_particles()` (`"suite"`,
+`"contract"`, `"gate"`, `"point"`), resolved here, or a positive integer.
+Anything else is refused by name with the names that resolve. The
+backend-consistency script's `OCTOPUS_CONTRACT_N` (default `"point"`, the
+gate's run line `"gate"`) and `validation/lattice_cells.jl`'s
+`OCTOPUS_LATTICE_N` (default `"contract"`) read through it.
+"""
+function _cross_backend_particles(value::AbstractString)
+    named = _cross_backend_reader_particles()
+    key = Symbol(strip(value))
+    haskey(named, key) && return Int(named[key])
+    n = tryparse(Int, strip(value))
+    (n === nothing || n < 1) && throw(ArgumentError(
+        "a particle count $(repr(value)): give a positive integer or the name of a default reader " *
+        "of the cross-backend rounding classes, one of $(join(string.(keys(named)), ", ")) " *
+        "($(join(("$(k) = $(v)" for (k, v) in pairs(named)), ", ")); `_cross_backend_reader_particles`)"))
+    return n
+end
 
 """
     _cross_backend_measured_particles() -> Vector{Int}
 
 THE particle counts every cross-backend rounding class is measured at, sorted:
-each count a reader judges by default, read from where that reader takes it --
-the suite's CPU/CUDA readers (`_CROSS_BACKEND_SUITE_PARTICLES`), the element
-contract's default `n_particles` (read off `ElementTrackingBackendConsistencyContract`
-itself), the gate's CUDA arm of the backend-consistency script
-(`_CROSS_BACKEND_GATE_ARM_PARTICLES`) and the point's own
-`_CROSS_BACKEND_POINT_PARTICLES` (the script's default). The judgement
-(`_within_cross_backend_point_beam`) and the measuring loop (the suite's class
-testset) read this one set (plan step 6, the review's lead S1-5): the ulps of
-a coordinate's scale over the first `n` particles are not bounded by those
-over more (the scale of a prefix can be smaller), so a class judged at a count
-is measured at that count, and any other count is NOT JUDGED, loudly.
+the counts of `_cross_backend_reader_particles()`, each read from where its
+reader takes it. The judgement (`_within_cross_backend_point_beam`) and the
+measuring loop (the suite's class testset) read this one set (plan step 6, the
+review's lead S1-5): the ulps of a coordinate's scale over the first `n`
+particles are not bounded by those over more (the scale of a prefix can be
+smaller), so a class judged at a count is measured at that count, and any
+other count is NOT JUDGED, loudly.
 """
 _cross_backend_measured_particles() =
-    sort!(unique!(Int[_CROSS_BACKEND_SUITE_PARTICLES,
-                      ElementTrackingBackendConsistencyContract(; line=()).n_particles,
-                      _CROSS_BACKEND_GATE_ARM_PARTICLES,
-                      _CROSS_BACKEND_POINT_PARTICLES]))
+    sort!(unique!(Int[v for v in values(_cross_backend_reader_particles())]))
 
 """
     _check_rounding_class(classes, ulp_bound, turns, regime, why)
@@ -454,14 +511,7 @@ function _check_rounding_class(classes, ulp_bound, turns, regime, why)
         c in _ROUNDING_CLASSES || throw(ArgumentError(
             "CrossBackendRounding: coordinate $(k) has class $(repr(c)); the classes are $(_ROUNDING_CLASSES)"))
     end
-    if any(c -> c === :ulp, classes)
-        ulp_bound >= 4 || throw(ArgumentError(
-            "_rounding_class: ulp_bound must be at least 4 ulps of the coordinate's scale when a " *
-            "coordinate is of the ulp class; got $(ulp_bound)"))
-    else
-        ulp_bound == 0 || throw(ArgumentError(
-            "_rounding_class: ulp_bound = $(ulp_bound) with no coordinate of the ulp class; declare 0"))
-    end
+    _check_rounding_bound(classes, ulp_bound, "ulp_bound")
     turns >= 1 || throw(ArgumentError(
         "_rounding_class: turns = $(turns); a declaration states the number of turns (at least 1) " *
         "its bound was measured at, and is measured there"))
@@ -474,12 +524,37 @@ function _check_rounding_class(classes, ulp_bound, turns, regime, why)
 end
 
 """
-    _rounding_class(; untouched=(), bitwise=(), ulp=(), ulp_bound=0, turns, regime, measured=true, why) -> CrossBackendRounding
+    _check_rounding_bound(classes, bound, name)
+
+The bound rule of one precision, shared by `ulp_bound` (Float64) and
+`ulp_bound_float32` (Float32, when declared): at least 4 ulps of the
+coordinate's scale when a coordinate is of the ulp class, 0 when none is.
+Refuses by name with an `ArgumentError`.
+"""
+function _check_rounding_bound(classes, bound, name)
+    if any(c -> c === :ulp, classes)
+        bound >= 4 || throw(ArgumentError(
+            "_rounding_class: $(name) must be at least 4 ulps of the coordinate's scale when a " *
+            "coordinate is of the ulp class; got $(bound)"))
+    else
+        bound == 0 || throw(ArgumentError(
+            "_rounding_class: $(name) = $(bound) with no coordinate of the ulp class; declare 0"))
+    end
+    return nothing
+end
+
+"""
+    _rounding_class(; untouched=(), bitwise=(), ulp=(), ulp_bound=0, ulp_bound_float32=nothing, turns, regime, measured=true, why) -> CrossBackendRounding
 
 Build a `CrossBackendRounding` from the three coordinate sets, which must
 partition `(:x, :px, :y, :py, :z, :pz)` exactly; `ulp_bound` (ulps of the
-coordinate's scale) is required and at least 4 when `ulp` is non-empty and
-must be 0 otherwise; `turns` and `regime`, the measurement point, are
+coordinate's scale, the Float64 bound) is required and at least 4 when `ulp`
+is non-empty and must be 0 otherwise; `ulp_bound_float32` is the bound
+measured on the point's beam in Float32 under the same rule (0 with no ulp
+coordinate: the bitwise claim measured in Float32 too), or `nothing` when the
+declaration's Float32 form was not measured, which every reader reports NOT
+JUDGED for a Float32 beam (the owner's answer of 2026-12-07 to plan step 6's
+question 9: the precision is part of the point); `turns` and `regime`, the measurement point, are
 REQUIRED (no default: a declaration that does not state where it was measured
 does not construct); `why` must name the operations responsible. A `regime`
 is a string literal or a ternary of literals (the suite reads every one from
@@ -490,6 +565,7 @@ are kept for the record): every reader reports such a class NOT JUDGED,
 outside the measured regime (`_cross_backend_judgement`), never a pass.
 """
 function _rounding_class(; untouched=(), bitwise=(), ulp=(), ulp_bound::Integer=0,
+                         ulp_bound_float32::Union{Nothing,Integer}=nothing,
                          turns::Integer, regime::AbstractString, measured::Bool=true,
                          why::AbstractString)
     classes = Dict{Symbol,Symbol}()
@@ -504,8 +580,8 @@ function _rounding_class(; untouched=(), bitwise=(), ulp=(), ulp_bound::Integer=
     isempty(undeclared) || throw(ArgumentError(
         "_rounding_class: no class for $(undeclared); every coordinate must be declared " *
         "untouched, bitwise or ulp"))
-    return CrossBackendRounding((classes[c] for c in _COORDINATE_NAMES)..., ulp_bound, turns, regime,
-                                measured, why)
+    return CrossBackendRounding((classes[c] for c in _COORDINATE_NAMES)..., ulp_bound, ulp_bound_float32,
+                                turns, regime, measured, why)
 end
 
 """The coordinates `class` declares bitwise across backends (`:untouched` or `:bitwise`)."""
@@ -543,7 +619,7 @@ _cross_backend_rounding(op::AbstractTrackOp) = throw(ArgumentError(
 _composed_regime(regimes) = join(unique!(String[r for r in regimes]), " | ")
 
 """
-    _rounding_written_over(inner, written, ulp_bound, why; turns, regime) -> CrossBackendRounding
+    _rounding_written_over(inner, written, ulp_bound, why; turns, regime, ulp_bound_float32=nothing) -> CrossBackendRounding
 
 The class of a map that WRITES the coordinates `written` through fused or
 transcendental arithmetic at the entry and the exit of the map whose class is
@@ -553,7 +629,9 @@ inner, exit: a coordinate stays `:untouched` only when the inner leaves it
 untouched and the frame does not write it, and every other one is of the ulp
 class (an ulp parted at the entry is the inner's input, so the inner's
 `:bitwise` coordinates do not survive a written frame; 2026-10-18 audit
-F-105); the bound is the larger of the two. `turns` and `regime` are the
+F-105); the bound is the larger of the two, in each precision (the Float32
+bound only when the inner's and the frame's `ulp_bound_float32` are both
+declared, else `nothing`: not measured in Float32). `turns` and `regime` are the
 frame's own measurement point, required: the result's `turns` is the smaller
 of the inner's and the frame's and its regime names both; it is measured only
 when both are (`measured = false`: the frame lies beyond its last measured
@@ -561,12 +639,14 @@ range, see `_rounding_class`).
 """
 function _rounding_written_over(inner::CrossBackendRounding, written, ulp_bound::Integer,
                                 why::AbstractString; turns::Integer, regime::AbstractString,
-                                measured::Bool=true)
+                                measured::Bool=true, ulp_bound_float32::Union{Nothing,Integer}=nothing)
     isempty(written) && throw(ArgumentError(
         "_rounding_written_over: no written coordinate; a frame that writes nothing is `_rounding_through`"))
     cls(k) = (!(k in written) && getfield(inner, k) === :untouched) ? :untouched : :ulp
+    f32 = (ulp_bound_float32 === nothing || inner.ulp_bound_float32 === nothing) ? nothing :
+          max(Int(ulp_bound_float32), inner.ulp_bound_float32)
     return CrossBackendRounding((cls(k) for k in _COORDINATE_NAMES)...,
-                                max(Int(ulp_bound), inner.ulp_bound), min(Int(turns), inner.turns),
+                                max(Int(ulp_bound), inner.ulp_bound), f32, min(Int(turns), inner.turns),
                                 _composed_regime((inner.regime, regime)), inner.measured && measured, why)
 end
 
@@ -579,7 +659,8 @@ translation, the host-side realisation of a turn-modulation rule).
 """
 _rounding_through(inner::CrossBackendRounding, why::AbstractString) =
     CrossBackendRounding((getfield(inner, k) for k in _COORDINATE_NAMES)..., inner.ulp_bound,
-                         inner.turns, inner.regime, inner.measured, inner.why * "; " * String(why))
+                         inner.ulp_bound_float32, inner.turns, inner.regime, inner.measured,
+                         inner.why * "; " * String(why))
 
 """
     _cross_backend_rounding(ops::Tuple) -> CrossBackendRounding
@@ -590,14 +671,17 @@ coordinate no member writes stays bitwise (`:untouched`); a written one is
 bitwise only when every member is bitwise, because an ulp parted in one
 member's output is the next member's input and spreads through every
 coordinate that member reads (a drift reads the momenta into x, y and z); the
-bound is the members' largest, `turns` the members' smallest and the regime
+bound is the SUM of the members' bounds in each precision (a Float32 bound only
+when every member declares one: `ulp_bound_float32`; the largest until plan
+step 7, contradicted by a judged DBA cell, px 149 against 128 at 2 turns),
+`turns` the members' smallest and the regime
 names the members' regimes; the line is measured only when every member is.
 A line of one member is that member's class.
 Host-side reflection, never on a kernel path.
 """
 function _cross_backend_rounding(ops::Tuple)
     members = Any[_cross_backend_rounding(op) for op in ops]
-    isempty(members) && return _rounding_class(untouched=_COORDINATE_NAMES,
+    isempty(members) && return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
                                                turns=1, regime="an empty line",
                                                why="an empty line: the identity")
     # One member mixes with nothing: the line is the element (a lone element in a
@@ -606,9 +690,11 @@ function _cross_backend_rounding(ops::Tuple)
     all_bitwise = all(_all_bitwise, members)
     cls(k) = all(m -> getfield(m, k) === :untouched, members) ? :untouched :
              all_bitwise ? :bitwise : :ulp
-    bound = all_bitwise ? 0 : maximum(m.ulp_bound for m in members)
+    bound = all_bitwise ? 0 : sum(m.ulp_bound for m in members)
+    bound32 = any(m -> m.ulp_bound_float32 === nothing, members) ? nothing :
+              all_bitwise ? 0 : sum(m.ulp_bound_float32 for m in members)
     whys = unique!(String[m.why for m in members])
-    return CrossBackendRounding((cls(k) for k in _COORDINATE_NAMES)..., bound,
+    return CrossBackendRounding((cls(k) for k in _COORDINATE_NAMES)..., bound, bound32,
         minimum(m.turns for m in members), _composed_regime(m.regime for m in members),
         all(m -> m.measured, members),
         "a line of $(length(members)) member(s): a coordinate no member writes stays bitwise; " *
@@ -628,8 +714,10 @@ both and the backends need not write the same NaN), `max_abs` and `scale`
 type `T` -- the quantity a `CrossBackendRounding` bound is stated in; a
 Float32 beam is counted in Float32 ulps (2026-10-18 audit F-103: counted in
 Float64 ulps, two Float32 values one Float32 ulp apart measured 5.4e8) --
-`lost_one_backend` (NaN on one side only) and `compared`. Host-side: both
-arrays are copied to the host.
+`lost_one_backend` (NaN on one side only), `compared` and `precision` (that
+type `T`, the precision half of the measurement point: the bound a reader
+holds the coordinate to is the class's bound in `T`, `_cross_backend_bound`).
+Host-side: both arrays are copied to the host.
 """
 function _cross_backend_agreement(rep_a, rep_b)
     rows = Any[]
@@ -663,9 +751,58 @@ function _cross_backend_agreement(rep_a, rep_b)
         ulps = scale == 0 ? (max_abs == 0 ? 0.0 : Inf) : max_abs / Float64(eps(T(scale)))
         push!(rows, _COORDINATE_NAMES[k] => (bitwise=bitwise, max_abs=max_abs, scale=scale,
                                              ulps_of_scale=ulps, lost_one_backend=lost_one,
-                                             compared=compared))
+                                             compared=compared, precision=T))
     end
     return (; rows...)
+end
+
+"""
+    _CROSS_BACKEND_POINT_PRECISIONS
+
+The precisions of the measurement point (the owner's answer of 2026-12-07 to
+plan step 6's question 9): the point's beam is `_contract_default_initial_rep`
+in one of these types, the elements in the same type (the one precision
+rule), and a class holds a bound per precision -- `ulp_bound` in Float64,
+`ulp_bound_float32` in Float32, each the measurement in that precision times
+four rounded up to a power of two (`_cross_backend_bound`). A beam of another
+type lies outside every point.
+"""
+const _CROSS_BACKEND_POINT_PRECISIONS = (Float64, Float32)
+
+"""
+    _cross_backend_bound(class, T) -> Union{Int,Nothing}
+
+The bound `class` declares for a beam of element type `T`: `ulp_bound` for
+Float64, `ulp_bound_float32` for Float32 (`nothing` when the declaration's
+Float32 form was not measured), `nothing` for any other type. The one reader
+of a class's bound by precision (`_cross_backend_violations`,
+`_cross_backend_judgement`, `_cross_backend_summary`, the class testset's x4
+check).
+"""
+_cross_backend_bound(class::CrossBackendRounding, ::Type{Float64}) = class.ulp_bound
+_cross_backend_bound(class::CrossBackendRounding, ::Type{Float32}) = class.ulp_bound_float32
+_cross_backend_bound(::CrossBackendRounding, ::Type) = nothing
+
+"""The element type an agreement (`_cross_backend_agreement`) was counted in."""
+_agreement_precision(agreement) = agreement.x.precision
+
+"""
+    _cross_backend_point_rng() -> NamedTuple{(:seed, :method)}
+
+The RNG state of the measurement point (the owner's answer of 2026-12-07 to
+plan step 6's question 9b): the global RNG's seed and method every class is
+measured at, read off `ElementTrackingBackendConsistencyContract`'s defaults
+(`seed`, `rng_method`), which the class testset sets before each backend and
+the backend-consistency script's default `OCTOPUS_CONTRACT_SEED` reads. A
+stochastic element's draws are keyed by this state (with its `rng_id`, the
+particle index and the turn), so a reader drawing at another state tracks
+draws the class was not measured on: `_cross_backend_judgement` reports it NOT
+JUDGED. The rule applies to every line, drawing or not: no trait states which
+kernels draw, and a deterministic line's reader draws at the point's state at
+no cost.
+"""
+_cross_backend_point_rng() = let c = ElementTrackingBackendConsistencyContract(; line=())
+    (seed=c.seed, method=c.rng_method)
 end
 
 """
@@ -674,15 +811,23 @@ end
 Every way the measured `agreement` (`_cross_backend_agreement`) contradicts the
 declared `class`, each as one sentence naming `label`, the coordinate, the
 declaration and the measurement: a bitwise coordinate (`:untouched` or
-`:bitwise`) that parted, a ulp-class coordinate beyond its bound, a particle
-lost on one backend only, or a coordinate that compared nothing. Empty when the
-declaration holds. A `:ulp` coordinate that happens to agree bitwise is NOT a
-violation: the class says it may part, not that it does. Whether the
-violations are the verdict or a diagnostic is `_cross_backend_judgement`'s
-rule (at or below the class's point); a violation names the class's turns.
+`:bitwise`) that parted, a ulp-class coordinate beyond its bound IN THE
+AGREEMENT'S PRECISION (`_cross_backend_bound`; a Float32 agreement against a
+class with no Float32 bound is held to the Float64 bound and says so, a
+diagnostic the judgement never passes), a particle lost on one backend only,
+or a coordinate that compared nothing. Empty when the declaration holds. A
+`:ulp` coordinate that happens to agree bitwise is NOT a violation: the class
+says it may part, not that it does. Whether the violations are the verdict or
+a diagnostic is `_cross_backend_judgement`'s rule (at or below the class's
+point); a violation names the class's turns.
 """
 function _cross_backend_violations(class::CrossBackendRounding, agreement; label="element")
     found = String[]
+    P = _agreement_precision(agreement)
+    declared_bound = _cross_backend_bound(class, P)
+    bound, in_words = declared_bound === nothing ?
+        (class.ulp_bound, "$(P), held to the Float64 bound: no $(P) bound is declared") :
+        (declared_bound, "$(P)")
     for k in _COORDINATE_NAMES
         a = getfield(agreement, k)
         declared = getfield(class, k)
@@ -690,14 +835,14 @@ function _cross_backend_violations(class::CrossBackendRounding, agreement; label
             "$(label): $(k) is NaN on one backend only for $(a.lost_one_backend) particle(s)")
         a.compared > 0 || push!(found, "$(label): $(k) compared no particle finite on both backends")
         if declared === :ulp
-            a.ulps_of_scale <= class.ulp_bound || push!(found,
-                "$(label): $(k) is declared :ulp within $(class.ulp_bound) ulps of its scale at " *
+            a.ulps_of_scale <= bound || push!(found,
+                "$(label): $(k) is declared :ulp within $(bound) ulps of its scale ($(in_words)) at " *
                 "$(class.turns) turn(s) ($(class.regime)) but measured $(a.ulps_of_scale) " *
                 "(max |a - b| = $(a.max_abs), scale = $(a.scale))")
         else
             a.bitwise || push!(found,
                 "$(label): $(k) is declared $(repr(declared)), bitwise across backends, but measured " *
-                "max |a - b| = $(a.max_abs), $(a.ulps_of_scale) ulps of its scale $(a.scale)")
+                "max |a - b| = $(a.max_abs), $(a.ulps_of_scale) ulps of its scale $(a.scale) ($(P))")
         end
     end
     return found
@@ -708,50 +853,58 @@ end
 
 Whether the host or device representation `beam` (the state a reader TRACKED
 FROM, not the tracked result) is the measurement point's beam at a measured
-count: Float64 coordinates, a particle count `n` in
+count in a measured precision: coordinates of a type `T` in
+`_CROSS_BACKEND_POINT_PRECISIONS`, a particle count `n` in
 `_cross_backend_measured_particles()`, each particle bitwise the corresponding
-particle of `_contract_default_initial_rep` (which is prefix-stable). Any other
-beam -- another count (more particles than the point's, or a count the classes
-were not measured at: the review's lead S1-5), Float32, a different
-distribution -- lies outside every class's point. Host-side.
+particle of `_contract_default_initial_rep(n, T)` (which is prefix-stable).
+Any other beam -- another count (more particles than the point's, or a count
+the classes were not measured at: the review's lead S1-5), another type, a
+different distribution -- lies outside every class's point. Host-side.
 """
 function _within_cross_backend_point_beam(beam)
     arrays = coordinate_arrays(beam)
     n = length(first(arrays))
-    eltype(first(arrays)) === Float64 || return false
+    T = eltype(first(arrays))
+    T in _CROSS_BACKEND_POINT_PRECISIONS || return false
     n in _cross_backend_measured_particles() || return false
-    point = coordinate_arrays(_contract_default_initial_rep(n, Float64))
-    return all(isequal(Array(a), p) for (a, p) in zip(arrays, point))
+    point = coordinate_arrays(_contract_default_initial_rep(n, T))
+    return all(eltype(a) === T && isequal(Array(a), p) for (a, p) in zip(arrays, point))
 end
 
 """
-    _cross_backend_judgement(class, agreement; turns, beam, label="element")
+    _cross_backend_judgement(class, agreement; turns, beam, rng, label="element")
         -> NamedTuple{(:judged, :violations, :note)}
 
 THE rule by which every reader of a `CrossBackendRounding` (the suite's class
 testset, `validation/tracking_backend_consistency.jl`,
-`ElementTrackingBackendConsistencyContract`) judges a CPU/CUDA measurement
-(plan step 6, the review's leads R1-8, R1-11 and S1-5): the class is JUDGED
-when the reader tracked at its point -- `turns <= class.turns` and `beam` (the
-state tracked from) the first `n` particles of the point's beam, `n` one of
-the measured counts (`_within_cross_backend_point_beam`): a turn count the
-class was measured at (every count up to its turns,
-`_cross_backend_measured_turns`) and a particle count it was measured at
-(`_cross_backend_measured_particles`) -- and the class was measured
-(`class.measured`). Then `violations` (`_cross_backend_violations`) decide.
-Otherwise the class is NOT judged: the violations are a diagnostic and `note`
-says NOT JUDGED and which side of the point the reader stood on (above the
-turns, outside the beam or its measured counts, or outside every measured
-regime) so the reader reports it loudly. NOT JUDGED is never a pass OF THE
-CLASS, and it withholds nothing else: a reader's own verdict beside it (the
-element contract's `status`, its stated `atol`/`rtol`) stands as it is, so a
-reader that stands for the class reads `judged` (the contract records it as
-`metrics[:rounding_class_judged]`; the review's lead S1-1). `violations` is
-computed in both cases.
+`ElementTrackingBackendConsistencyContract`, `validation/lattice_cells.jl`
+through it, test/suite/cuda.jl's readers) judges a CPU/CUDA measurement (plan
+step 6, the review's leads R1-8, R1-11 and S1-5; the owner's answers of
+2026-12-07 to its questions 9 and 9b): the class is JUDGED when the reader
+tracked at its point -- `turns <= class.turns`; `beam` (the state tracked
+from) the first `n` particles of the point's beam in a precision `T` of
+`_CROSS_BACKEND_POINT_PRECISIONS`, `n` one of the measured counts
+(`_within_cross_backend_point_beam`); `rng`, the `(seed, method)` the reader
+set before each backend, the point's (`_cross_backend_point_rng`) -- the class
+was measured (`class.measured`) and it declares a bound in `T`
+(`_cross_backend_bound`: Float32 is judged against its own bound, NOT JUDGED
+where the declaration's Float32 form was not measured). Then `violations`
+(`_cross_backend_violations`) decide. Otherwise the class is NOT judged: the
+violations are a diagnostic and `note` says NOT JUDGED and which side of the
+point the reader stood on (above the turns, outside the beam or its measured
+counts, another RNG state, a precision the class was not measured in, or
+outside every measured regime) so the reader reports it loudly. NOT JUDGED is
+never a pass OF THE CLASS, and it withholds nothing else: a reader's own
+verdict beside it (the element contract's `status`, its stated `atol`/`rtol`)
+stands as it is, so a reader that stands for the class reads `judged` (the
+contract records it as `metrics[:rounding_class_judged]`; the review's lead
+S1-1). `violations` is computed in both cases.
 """
 function _cross_backend_judgement(class::CrossBackendRounding, agreement; turns::Integer, beam,
-                                  label="element")
+                                  rng::NamedTuple{(:seed, :method)}, label="element")
     violations = _cross_backend_violations(class, agreement; label=label)
+    P = _agreement_precision(agreement)
+    point_rng = _cross_backend_point_rng()
     reasons = String[]
     class.measured || push!(reasons, "outside the measured regime: the instance lies beyond the " *
                                      "last range its declaration was measured in ($(class.regime))")
@@ -759,11 +912,17 @@ function _cross_backend_judgement(class::CrossBackendRounding, agreement; turns:
                                            "the class was measured at $(class.turns)")
     _within_cross_backend_point_beam(beam) || push!(reasons,
         "outside the measurement point's beam: the class was measured on the first n particles of " *
-        "`_contract_default_initial_rep` in Float64 for n in $(_cross_backend_measured_particles()), " *
-        "and the tracked beam is not one of them")
+        "`_contract_default_initial_rep` in $(join(_CROSS_BACKEND_POINT_PRECISIONS, " or ")) for n in " *
+        "$(_cross_backend_measured_particles()), and the tracked beam is not one of them")
+    (rng.seed == point_rng.seed && rng.method === point_rng.method) || push!(reasons,
+        "another RNG state: the reader drew at seed $(rng.seed) ($(rng.method)), the class was measured " *
+        "at seed $(point_rng.seed) ($(point_rng.method)), the element contract's default")
+    _cross_backend_bound(class, P) === nothing && push!(reasons,
+        "a precision the class was not measured in: the beam is $(P) and the declaration states no " *
+        "$(P) bound")
     isempty(reasons) && return (judged=true, violations=violations,
                                 note=isempty(violations) ? "within the declared class at or below its point " *
-                                     "($(class.turns) turn(s); $(length(first(coordinate_arrays(beam)))) particles, a measured count)" :
+                                     "($(class.turns) turn(s); $(length(first(coordinate_arrays(beam)))) particles, a measured count; $(P))" :
                                      "the declared class is violated at or below its point: " * join(violations, "; "))
     return (judged=false, violations=violations,
             note="NOT JUDGED (" * join(reasons, "; ") * "); the measurement is a diagnostic, never a pass of the class" *
@@ -775,9 +934,11 @@ end
 
 One line per element for a measurement table: each coordinate as `B` (measured
 bitwise) or the measured ulps of scale, with the declared class (`u` for ulp,
-`b` for bitwise, `-` for untouched) beside it, then the declared bound and
-the declaration's measurement point (its turns and its regime), marked
-`UNMEASURED` for an instance beyond its declaration's last measured range.
+`b` for bitwise, `-` for untouched) beside it, then the declared bound in the
+agreement's precision (`_cross_backend_bound`; `none` where no bound is
+declared in it) and the declaration's measurement point (its turns and its
+regime), marked `UNMEASURED` for an instance beyond its declaration's last
+measured range.
 """
 function _cross_backend_summary(class::CrossBackendRounding, agreement)
     mark(c) = c === :ulp ? "u" : c === :bitwise ? "b" : "-"
@@ -787,7 +948,10 @@ function _cross_backend_summary(class::CrossBackendRounding, agreement)
         measured = a.bitwise ? "B" : string(round(a.ulps_of_scale; digits=2))
         push!(cells, "$(k)=$(measured)/$(mark(getfield(class, k)))")
     end
-    return join(cells, " ") * "  bound=$(class.ulp_bound) turns=$(class.turns)" *
+    P = _agreement_precision(agreement)
+    bound = _cross_backend_bound(class, P)
+    return join(cells, " ") * "  bound=$(bound === nothing ? "none" : bound)" *
+           (P === Float64 ? "" : " ($(P))") * " turns=$(class.turns)" *
            (class.measured ? "" : " UNMEASURED") * " [$(class.regime)]"
 end
 

@@ -20,7 +20,11 @@ Error metric
   that is symplectic once but not stably so. Measured **on momentum**: cells
   containing bends have dispersion, so an off-momentum particle oscillates about
   the dispersion orbit and the on-axis invariant is not conserved for it;
-- `max|coordinate|` between CPU and CUDA tracking of the same particles.
+- `max|coordinate|` between CPU and CUDA tracking of the same particles, and the
+  cell's declared cross-backend rounding class (`CrossBackendRounding`), JUDGED:
+  the leg runs at the classes' measurement point (the element contract's
+  default particle count, a measured one, no more turns than the class states,
+  the point's seed), and a class not judged there fails the run.
 
 Cells
 -----
@@ -43,8 +47,17 @@ Run
 
 Environment
 -----------
-    OCTOPUS_LATTICE_N       particles for the backend comparison (default 4096)
-    OCTOPUS_LATTICE_TURNS   turns for the backend comparison (default 4)
+    OCTOPUS_LATTICE_N       particles for the backend comparison: a count or the
+                            name of a default reader of the rounding classes,
+                            resolved in Octopus (`_cross_backend_particles`);
+                            default `contract`, the element contract's default
+                            (1024), a measured count, so the CPU/CUDA leg judges
+                            each cell's class (the owner's answer of 2026-12-07
+                            to plan step 6's question 9b; 4096 until then, where
+                            the class was NOT JUDGED)
+    OCTOPUS_LATTICE_TURNS   turns for the backend comparison (default `class`:
+                            each cell's class's turns, `_tracked_rounding_class`;
+                            4 until plan step 7, above every class's point)
     OCTOPUS_LATTICE_LONG    turns for the invariant-drift check (default 2000)
     OCTOPUS_REQUIRE_GPU_CONTRACT=1
                             the CPU/CUDA leg must RUN: a skipped CUDA contract
@@ -61,7 +74,7 @@ The gate's CUDA arm runs this script with the leg required (the testset
 "CUDA-requiring validation scripts run in the gate's CUDA arm" in
 the suite reads the line below; validation/README.md):
 
-GATE-CUDA-ARM: env OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_LATTICE_N=512 OCTOPUS_LATTICE_TURNS=2 OCTOPUS_LATTICE_LONG=200 ; verdict "backend-consistent on CPU/CPU and CPU/CUDA" ; outputs result/lattice_cells.tsv
+GATE-CUDA-ARM: env OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_LATTICE_N=contract OCTOPUS_LATTICE_TURNS=2 OCTOPUS_LATTICE_LONG=200 ; verdict "backend-consistent on CPU/CPU and CPU/CUDA" ; outputs result/lattice_cells.tsv
 """
 
 # Guarded like every other script in `validation/`: without it this file
@@ -76,8 +89,10 @@ using .Octopus
 using LinearAlgebra
 using Printf
 
-const N = parse(Int, get(ENV, "OCTOPUS_LATTICE_N", "4096"))
-const TURNS = parse(Int, get(ENV, "OCTOPUS_LATTICE_TURNS", "4"))
+const N = Octopus._cross_backend_particles(get(ENV, "OCTOPUS_LATTICE_N", "contract"))
+const TURNS_SETTING = strip(get(ENV, "OCTOPUS_LATTICE_TURNS", "class"))
+# The backend comparison's turns for a cell: its class's (the point) unless a count is given.
+cell_turns(cell) = TURNS_SETTING == "class" ? Octopus._tracked_rounding_class(cell).turns : parse(Int, TURNS_SETTING)
 const LONG = parse(Int, get(ENV, "OCTOPUS_LATTICE_LONG", "2000"))
 const NST = 4
 const ORDER = 4
@@ -212,7 +227,7 @@ const CELLS = (
 u0 = (1.0e-4, 2.0e-5, -0.8e-4, -1.5e-5, 1.0e-3, 2.0e-4)
 
 println("Lattice cells built from LatticeMagnet elements")
-println("nst = $NST, integrator_order = $ORDER, particles = $N, turns = $TURNS\n")
+println("nst = $NST, integrator_order = $ORDER, particles = $N, backend turns = $TURNS_SETTING\n")
 @printf("%-10s %8s %12s %8s %8s %12s\n",
         "cell", "elems", "symplectic", "|tr_x|", "|tr_y|", "inv drift")
 rows = Tuple[]
@@ -227,27 +242,35 @@ end
 
 println("\nCPU/CUDA consistency (ElementTrackingBackendConsistencyContract)")
 backend_rows = Tuple[]
-# What this arm checks: the stated tolerance only (atol = rtol = 1e-10 on CPU/CUDA, 1e-12 on CPU/CPU), the
-# contract's `status`. The contract also judges the line's cross-backend rounding class, but only at the
-# class's point (3 turns, a measured particle count, `_cross_backend_measured_particles()`): this script's
-# default (4096 particles, 4 turns) and its gate settings (512 particles, 2 turns) both lie outside it, so the
-# class is NOT JUDGED here, which leaves the tolerance verdict standing (plan step 6, the review's lead S1-1);
-# `metrics[:rounding_class_judged]` is printed beside the status for the record. The class is judged on these
-# kinds by the suite's class testset and validation/tracking_backend_consistency.jl.
+# What this arm checks: the stated tolerance (atol = rtol = 1e-10 on CPU/CUDA, 1e-12 on CPU/CPU) AND the
+# cell's cross-backend rounding class, which the contract judges at the class's point (plan step 7, the
+# owner's answer of 2026-12-07 to plan step 6's question 9b): this script's defaults put the leg there (the
+# element contract's default particle count, a measured one; each cell's class's turns; the point's seed,
+# the contract's default), so the class must come back JUDGED (`metrics[:rounding_class_judged]`) and
+# within its bound, or the run fails; a run outside the point (another count or more turns given in the
+# environment) says NOT JUDGED and checks the stated tolerance only.
 for (name, cell) in CELLS
+    nturns = cell_turns(cell)
     cpu = validate(ElementTrackingBackendConsistencyContract(;
-        line=cell, n_particles=N, turns=TURNS,
+        line=cell, n_particles=N, turns=nturns,
         backend_a=CPUThreadsBackend, backend_b=CPUThreadsBackend,
         atol=1.0e-12, rtol=1.0e-12))
     gpu = validate(ElementTrackingBackendConsistencyContract(;
-        line=cell, n_particles=N, turns=TURNS,
+        line=cell, n_particles=N, turns=nturns,
         backend_a=CPUThreadsBackend, backend_b=CUDABackend,
         atol=1.0e-10, rtol=1.0e-10))
     gd = get(gpu.metrics, :max_abs_error, NaN)
-    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s  (the tolerance; rounding class %s)\n",
+    judged = get(gpu.metrics, :rounding_class_judged, false)
+    class = Octopus._tracked_rounding_class(cell)
+    at_point = nturns <= class.turns && N in Octopus._cross_backend_measured_particles()
+    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s  turns = %d  (rounding class %s)\n",
             name, cpu.status, gpu.status,
-            gpu.status === :skipped ? "n/a" : @sprintf("%.3e", gd),
-            gpu.status === :skipped ? "n/a" : get(gpu.metrics, :rounding_class_judged, false) ? "judged" : "NOT JUDGED")
+            gpu.status === :skipped ? "n/a" : @sprintf("%.3e", gd), nturns,
+            gpu.status === :skipped ? "n/a" : judged ? "JUDGED: " * gpu.metrics[:rounding_class_summary] :
+                                                  "NOT JUDGED: " * get(gpu.metrics, :rounding_class_note, ""))
+    gpu.status === :skipped || !at_point || judged || error(
+        "cell $(name): the CPU/CUDA leg ran at its rounding class's point ($(N) particles, $(nturns) turn(s), " *
+        "the class measured at $(class.turns)) but the class was NOT JUDGED: " * get(gpu.metrics, :rounding_class_note, ""))
     push!(backend_rows, (name, string(cpu.status), string(gpu.status), gd))
 end
 

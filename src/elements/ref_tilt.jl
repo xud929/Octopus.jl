@@ -75,7 +75,7 @@ function _cross_backend_rounding(elem::RefTilted)
     # 0.05 rad" unguarded and the measurement flat; plan step 6, unit FX1).
     return _rounding_written_over(inner, (:x, :px, :y, :py), 64, inner.why *
         "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; at most 9 ulps of scale over 3 turns on 10000 particles around a marker, at any angle measured); the roll does not write z and pz, which keep the inner's class only where it leaves them untouched (the line rule)";
-        turns=3, regime="a design roll (ref_tilt) of any angle")
+        turns=3, regime="a design roll (ref_tilt) of any angle", ulp_bound_float32=32)
 end
 
 """

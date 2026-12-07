@@ -705,25 +705,112 @@ _strong_beam_round(m::StrongTransverseMoments) =
     m.a0 == m.d0 && m.bxx == m.bypy && m.qxx == m.qyy &&
     iszero(m.b0) && iszero(m.bxpy + m.bypx) && iszero(m.qxy)
 
+# The near-round edge of the non-round strong beams' cross-backend rounding
+# class (plan step 7; the owner's answer of 2026-12-07 to plan step 6's question
+# 7, JC's Q2): the kernel's own roundness, `eta = hypot(a - d, 2b) / (a + d)`
+# of the transported moments (`_cp_covariance_kick`, which branches on it into
+# the near-round series, the blend and the Bassetti-Erskine kick), read at every
+# collision point the kernel evaluates on the measurement point's beam
+# (`_strong_beam_min_eta`). The Bassetti-Erskine difference of two Faddeeva
+# functions cancels more as the beam nears round, and the two backends' two
+# Faddeeva algorithms part more: measured (one slice, beta (1, 1), kbb 1e-8,
+# sigma_y 100 um, 3 turns, the worst over every turn count and measured
+# particle count) 526 ulps of the momenta's scale at eta = 0.18, 849.5 at
+# 0.0198, 892 at 0.00995, 749.5 at 0.005, 1070 at 0.001998 (100.2 by 100 um),
+# 1043.5 at 0.001, 1033 at 5e-4, 366 at 3e-4 (the blend), 2 at 1.5e-4 (the
+# series alone); the table's rows (`_cross_backend_regime_instances`) 979 at
+# eta 0.002, 1003 at 0.001, 1204 at 5e-4, 844.5 at the edge; a beam round at
+# the IP but not at the collision point (2026-10-18 audit F-118) is near round
+# there (1009.5). Up to the edge the bound is the near-round worst times four,
+# rounded up (4 x 1204 = 4816: 8192); above it the elliptic class keeps its
+# 4096 (610.5 on the 110 by 12 um fixture, 863.5 at the edge's outside).
+const _ROUNDING_EDGE_NEAR_ROUND_ETA = 0.01
+const _NEAR_ROUND_STRONG_BEAM_BOUND = 8192
+# Float32 (plan step 7, the owner's answer to plan step 6's question 9: a bound per precision, each
+# its own measurement times four): the Faddeeva algorithms' difference is far below a Float32 ulp, so
+# the Float32 class is the rounding of the kick alone -- 6 ulps of scale on a beam round at the IP but
+# not at the collision point (x-py coupled), 13 on the 110 by 12 um elliptic beam, 2049 through the
+# chromatic drift (its `sqrt(1 - q) - 1` in Float32), on 10000 particles over 3 turns.
+const _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 = 32
+const _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32 = 64
+const _CHROMATIC_STRONG_BEAM_BOUND_FLOAT32 = 16384
+
+"""
+    _strong_beam_min_eta(moments, zo, slice_centers) -> Float64
+
+The smallest roundness `eta = hypot(a - d, 2b) / (a + d)` the strong-beam
+kernel evaluates on the measurement point's beam: the moments transported to
+the collision point `S` (`_transport_transverse_moments`: `a`, `b`, `d`
+quadratics in `S`), over `|S| <= R`, `R = max|z| of the point's beam +
+|zo| + max|slice centre|`, twice the reach of `S = (z - z_slice)/2` (a margin
+for a line whose other members move z within the point's three turns).
+Exact up to the roots of a polynomial: `eta^2 = N/D` with `N = (a - d)^2 +
+4b^2` and `D = (a + d)^2` quartics, its critical points the real roots of
+`N'D - ND'` (degree at most 6, by its companion matrix), evaluated with the
+interval's ends and `S = 0`. The regime guard of the non-round strong beams'
+class (`_ROUNDING_EDGE_NEAR_ROUND_ETA`). Host-side; the moments in Float64
+whatever the element's type.
+"""
+function _strong_beam_min_eta(m::StrongTransverseMoments, zo, slice_centers)
+    zmax = maximum(abs, _contract_default_initial_rep(_CROSS_BACKEND_POINT_PARTICLES, Float64).z)
+    R = zmax + abs(Float64(zo)) + maximum(c -> abs(Float64(c)), slice_centers; init=0.0)
+    f(x) = Float64(x)
+    a = [f(m.a0), -2 * f(m.bxx), f(m.qxx)]
+    b = [f(m.b0), -(f(m.bxpy) + f(m.bypx)), f(m.qxy)]
+    d = [f(m.d0), -2 * f(m.bypy), f(m.qyy)]
+    mul(p, q) = [sum(p[i] * q[k - i + 1] for i in max(1, k - length(q) + 1):min(k, length(p))) for k in 1:(length(p) + length(q) - 1)]
+    der(p) = [p[i] * (i - 1) for i in 2:length(p)]
+    pad(p, n) = vcat(p, zeros(n - length(p)))
+    u = a .- d
+    s = a .+ d
+    N = mul(u, u) .+ 4 .* mul(b, b)
+    D = mul(s, s)
+    crit = pad(mul(der(N), D), 8) .- pad(mul(N, der(D)), 8)
+    scale = maximum(abs, crit; init=0.0)
+    while length(crit) > 1 && abs(crit[end]) <= 1.0e-12 * scale
+        pop!(crit)
+    end
+    candidates = Float64[-R, 0.0, R]
+    if length(crit) >= 2 && scale > 0
+        n = length(crit) - 1
+        companion = zeros(n, n)
+        for i in 2:n
+            companion[i, i - 1] = 1.0
+        end
+        companion[:, n] .= -crit[1:n] ./ crit[end]
+        for r in eigvals(companion)
+            abs(imag(r)) <= 1.0e-9 * (1 + abs(real(r))) && abs(real(r)) <= R && push!(candidates, real(r))
+        end
+    end
+    ev(p, x) = foldr((c, acc) -> c + x * acc, p; init=0.0)
+    return minimum(S -> sqrt(max(ev(N, S), 0.0) / ev(D, S)), candidates)
+end
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
 # the virtual drift model decides whether z is written, the beam's shape at
-# every point the kernel evaluates (`_strong_beam_round`) the bound.
+# every point the kernel evaluates (`_strong_beam_round`, then its roundness
+# against `_ROUNDING_EDGE_NEAR_ROUND_ETA`) the bound.
 function _cross_backend_rounding(op::ThinStrongBeam)
     moves_z = _virtual_drift_writes_z(op.virtual_drift)
     round_beam = _strong_beam_round(op.moments)
     op.virtual_drift isa ChromaticDrift &&
-        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND, turns=3,
+        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND,
+            ulp_bound_float32=_CHROMATIC_STRONG_BEAM_BOUND_FLOAT32, turns=3,
             regime="a strong beam of any shape and slice count through the chromatic virtual drift",
             why=_CHROMATIC_STRONG_BEAM_WHY)
+    # the regime guard: nearly round where the kernel evaluates on the point's beam
+    near = !round_beam && _strong_beam_min_eta(op.moments, op.zo, ()) <= _ROUNDING_EDGE_NEAR_ROUND_ETA
     return _rounding_class(untouched=moves_z ? () : (:z,),
                            ulp=moves_z ? _COORDINATE_NAMES : (:x, :px, :y, :py, :pz),
-                           ulp_bound=round_beam ? 32 : _ELLIPTIC_STRONG_BEAM_BOUND,
+                           ulp_bound=round_beam ? 32 : near ? _NEAR_ROUND_STRONG_BEAM_BOUND : _ELLIPTIC_STRONG_BEAM_BOUND,
+                           ulp_bound_float32=round_beam ? 32 : near ? _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 : _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32,
         turns=3,
         regime=round_beam ? "a beam round at every point the kernel evaluates, one slice" :
-                            "a beam not round at every point the kernel evaluates: the near-round series where it is nearly round, elsewhere the Bassetti-Erskine kick by two Faddeeva algorithms",
+               near ? "a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms" :
+                      "a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms",
         why="the Gaussian kick through `exp` on each backend's libm, the fused virtual-drift updates `x + S px` and the synchro-beam energy term `pz -= (px^2 + py^2)/4`; " *
             (round_beam ? "a round beam takes the `(1 - exp(-r^2/2v))/r^2` branch (4 ulps of scale over 3 turns on 10000 particles, 5 through the exact drift; 2 on 400, declared 8 until plan step 6 moved the point's beam)" :
-                          _ELLIPTIC_STRONG_BEAM_WHY) *
+             near ? _NEAR_ROUND_STRONG_BEAM_WHY : _ELLIPTIC_STRONG_BEAM_WHY) *
             "; the $(nameof(typeof(op.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone"))
 end
 
@@ -732,10 +819,11 @@ end
 # class as well as a rounding one, measured at 3 turns on the measurement
 # point's beam (the first 10000 particles of `_contract_default_initial_rep`,
 # plan step 6 FX1): 610.5 and 210.3 ulps of px's and py's scale on the 110 by
-# 12 um beam, 1009.5 and 912.5 on a beam round at the IP with alpha = (0.5,
-# 0), 848.75 and 763 on an x-py coupled one, 278.5 and 558.3 with 3 slices
-# (605.5, 1000, 503.5 and 228 on 400 particles); the bound is the widest
-# times four, rounded up to a power of two.
+# 12 um beam (605.5 on 400 particles); since plan step 7 a beam whose roundness
+# reaches `_ROUNDING_EDGE_NEAR_ROUND_ETA` where the kernel evaluates is of the
+# near-round class (the beams round at the IP but not at the collision point,
+# 1009.5, among them); the bound is the widest times four, rounded up to a
+# power of two.
 const _ELLIPTIC_STRONG_BEAM_BOUND = 4096
 const _ELLIPTIC_STRONG_BEAM_WHY =
     "an elliptic beam's Bassetti-Erskine kick, the difference of two Faddeeva functions, cancels and " *
@@ -745,9 +833,14 @@ const _ELLIPTIC_STRONG_BEAM_WHY =
     "real axis near 5; evaluated both on the host on the same arguments, the two kicks differ by 599.5 " *
     "and 209.9 ulps of Kx's and Ky's scale on the 110 by 12 um fixture (6 of 400 equal), the algorithm " *
     "class within the bound; end to end, CPU against CUDA, 610.5 and 210.3 ulps of px's and py's scale " *
-    "over 3 turns there, 1009.5 on a beam round at the IP but not at the collision point (10000 " *
-    "particles); a beam near enough to round takes the near-round series instead (no Faddeeva " *
-    "function: 3.75 ulps on a 25 by 24.98 um beam), within the same bound"
+    "over 3 turns there (10000 particles), 892 at the near-round edge's outside (eta 0.01)"
+const _NEAR_ROUND_STRONG_BEAM_WHY =
+    "a nearly round beam's Bassetti-Erskine kick cancels the two Faddeeva functions more as the beam " *
+    "nears round, and the two backends' two Faddeeva algorithms (`erfcx` on the host, the N = 32 " *
+    "Weideman form on the device) part more (JC, plan step 6: up to 2150 ulps of Kx's scale on a " *
+    "10-sigma host grid at 120 by 100 um); end to end, CPU against CUDA over 3 turns on 10000 " *
+    "particles, 1204 ulps of the momenta's scale at eta = 5e-4, 1009.5 on a beam round at the IP but " *
+    "not at the collision point, 366 in the series blend and 2 where the series alone runs"
 
 # The chromatic virtual drift's class, one source for the thin kernel and the
 # sliced element (plan step 6 FX1, the review's lead R1-11): `ChromaticDrift`
@@ -759,7 +852,7 @@ const _ELLIPTIC_STRONG_BEAM_WHY =
 # 1 particle of 10000 over 3 turns (1.5 on 400 particles, 2.0 on 2000). Not
 # rewritten (the quick path); the small-quantity form `phi = -q/(1 + sqrt(1 -
 # q))` would remove it. Any beam shape, any slice count: the drift's bound
-# covers the shapes' (at most `_ELLIPTIC_STRONG_BEAM_BOUND`).
+# covers the shapes' (at most `_NEAR_ROUND_STRONG_BEAM_BOUND`).
 const _CHROMATIC_STRONG_BEAM_BOUND = 16384
 const _CHROMATIC_STRONG_BEAM_WHY =
     "the chromatic virtual drift forms `phi = sqrt(1 - (px^2 + py^2)/2(1+pz)^2) - 1` (and `psi` with a " *
@@ -1228,25 +1321,34 @@ end
 
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl): as
 # the thin beam's, slice by slice (the round example measured 11 ulps of y's
-# scale with 3 slices over 3 turns).
+# scale with 3 slices over 3 turns), the near-round edge read over every
+# slice's collision points.
 function _cross_backend_rounding(op::GaussianStrongBeam)
     moves_z = _virtual_drift_writes_z(op.thin.virtual_drift)
     round_beam = _strong_beam_round(op.thin.moments)
     op.thin.virtual_drift isa ChromaticDrift &&
-        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND, turns=3,
+        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND,
+            ulp_bound_float32=_CHROMATIC_STRONG_BEAM_BOUND_FLOAT32, turns=3,
             regime="a strong beam of any shape and slice count through the chromatic virtual drift",
             why="$(op.ns) slices, each the thin kick at its own centre; " * _CHROMATIC_STRONG_BEAM_WHY)
+    # the regime guard over every slice's collision points, each slice centred at `zo + slice_center[i]`
+    near = !round_beam && _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) <= _ROUNDING_EDGE_NEAR_ROUND_ETA
     return _rounding_class(untouched=moves_z ? () : (:z,),
                            ulp=moves_z ? _COORDINATE_NAMES : (:x, :px, :y, :py, :pz),
-                           ulp_bound=round_beam ? (op.ns == 1 ? 32 : 64) : _ELLIPTIC_STRONG_BEAM_BOUND,
+                           ulp_bound=round_beam ? (op.ns == 1 ? 32 : 64) :
+                                     near ? _NEAR_ROUND_STRONG_BEAM_BOUND : _ELLIPTIC_STRONG_BEAM_BOUND,
+                           ulp_bound_float32=round_beam ? 32 :
+                                     near ? _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 : _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32,
         turns=3,
         regime=round_beam ? (op.ns == 1 ? "a beam round at every point the kernel evaluates, one slice" :
                                           "a beam round at every point the kernel evaluates, several slices") :
-                            "a beam not round at every point the kernel evaluates: the near-round series where it is nearly round, elsewhere the Bassetti-Erskine kick by two Faddeeva algorithms",
+               near ? "a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms" :
+                      "a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms",
         why="$(op.ns) slices, each the thin kick (`exp`, the fused virtual drift to the slice centre and back, the synchro-beam energy term) at its own centre; " *
             (round_beam ? (op.ns == 1 ? "a round beam, one slice: the thin kernel itself, with its bound (audit U2-1)" :
                                         "a round beam (11 ulps of scale over 3 turns with 3 slices on 400 particles, 7 on 10000)") :
-                          _ELLIPTIC_STRONG_BEAM_WHY * " (228 and 160 with 3 slices)") *
+             near ? _NEAR_ROUND_STRONG_BEAM_WHY * " (228 and 160 with 3 slices on a beam round at the IP)" :
+                    _ELLIPTIC_STRONG_BEAM_WHY) *
             "; the $(nameof(typeof(op.thin.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone"))
 end
 

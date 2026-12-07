@@ -70,7 +70,7 @@ whole arm:
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
 | `high_energy_weakstrong_limit.jl` | 4000 particles, 3 slices, grid 48, spectral (63,255), CUDA spectral leg | 73.7 s |
-| `lattice_cells.jl` | 512 particles, 2 turns, 200 drift turns, GPU leg required | 184.6 s |
+| `lattice_cells.jl` | `contract` (1024) particles, 2 turns, 200 drift turns, GPU leg required, each cell's class judged (plan step 7) | 125 s (plan step 7, 2026-12-07, alone on the GPU; 184.6 s at 512 particles in the arm before) |
 | `moment_observer_backend_consistency.jl` | 20000 particles | 13.4 s |
 | `near_round_gaussian_transition.jl` | the full sweep, parity required | 70.6 s |
 | `particle_tunes_consistency.jl` | 17 particles, 24 turns, both precisions, CPU threads 1/2/4 and CUDA threads 64/256 | 59.5 s (2026-10-30 full gate) |
@@ -84,7 +84,7 @@ whole arm:
 | `strong_strong_pic_cache_backend_consistency.jl` | 1000 particles, 2 turns (the cache contract refuses one: nothing is reused), GPU leg required | 92.5 s |
 | `strong_strong_pic_extreme_benchmark.jl` | 4000 per beam, 20 turns | 86.3 s |
 | `strong_strong_spectral_comparison.jl` | CUDA, 4000 particles, 2 turns, 5 slices, grid (64,256) | 94.9 s |
-| `tracking_backend_consistency.jl` | 2000 particles, GPU legs required | 132.0 s |
+| `tracking_backend_consistency.jl` | `gate` (2000) particles, GPU legs required, every instance in Float64 and Float32 (plan step 7) | 428 s (plan step 7, 2026-12-07, alone on the GPU, both precisions; 132.0 s Float64 alone in the arm before) |
 | `tracking_context_policy_consistency.jl` | GPU legs required | 41.2 s |
 | `profiling/benchmark_strong_strong_pic.jl` | 2000 per beam, grid 32, 5 slices, 1 turn, 1 repeat | 120.6 s |
 | `profiling/crab_cavity_noise_backends.jl` | crab harness, 2000 macroparticles, 30 turns, arms `threads:4` and `cuda` | 102.4 s |
@@ -579,10 +579,17 @@ or below their class's turns, and where it differs from a class's turns a
 diagnostic arm that is printed and never the verdict; the classes' point beam
 is the first N particles of `_contract_default_initial_rep` for N one of the
 counts every class is measured at, `_cross_backend_measured_particles()`, so
-the default `OCTOPUS_CONTRACT_N` = 10000 and the gate's 2000 are judged, and
-any other N withholds the verdict line and says NOT JUDGED (plan step 6, the
+the default `OCTOPUS_CONTRACT_N` = `point` (10000) and the gate's `gate`
+(2000) are judged -- the variable takes a count or a default reader's NAME,
+resolved in Octopus (`_cross_backend_particles`), so the gate's run line holds
+no copy of its count (plan step 7) -- and any other N, or a seed other than the
+point's (`OCTOPUS_CONTRACT_SEED`; the RNG state is part of the point since plan
+step 7), withholds the verdict line and says NOT JUDGED (plan step 6, the
 review's lead S1-5: ulps of a coordinate's scale over fewer particles are not
-bounded by those over more); every CPU/GPU line arm tracking at its class's
+bounded by those over more); every instance is measured in Float64 and again
+built in Float32 from the point's Float32 beam, judged against its class's own
+Float32 bound (plan step 7, the owner's answer of 2026-12-07 to plan step 6's
+question 9); every CPU/GPU line arm tracking at its class's
 point requires the class JUDGED, the contract's status being its tolerance
 verdict alone (lead S1-1); a regime row built beyond a guard's last measured
 range, only an outside edge row of the table, is reported NOT JUDGED, never
@@ -1921,8 +1928,12 @@ julia --project=. validation/lattice_cells.jl
 OCTOPUS_REQUIRE_GPU_CONTRACT=1 julia --project=. validation/lattice_cells.jl
 ```
 
-Overrides: `OCTOPUS_LATTICE_N`, `OCTOPUS_LATTICE_TURNS`, `OCTOPUS_LATTICE_LONG`,
-and `OCTOPUS_REQUIRE_GPU_CONTRACT=1`, under which a skipped CPU/CUDA leg fails
+Overrides: `OCTOPUS_LATTICE_N` (a count or a default reader's name; default
+`contract`, the element contract's 1024, a count the rounding classes are
+measured at, so each cell's class is JUDGED on the CPU/CUDA leg and a class not
+judged there fails the run; 4096 until plan step 7, where it was NOT JUDGED),
+`OCTOPUS_LATTICE_TURNS` (default `class`, each cell's class's turns),
+`OCTOPUS_LATTICE_LONG`, and `OCTOPUS_REQUIRE_GPU_CONTRACT=1`, under which a skipped CPU/CUDA leg fails
 the run instead of printing `cpu/cuda skipped` and closing with
 "backend-consistent" (which it did until 2026-10-20; comprehensive audit
 2026-10-18, F-229); the closing line now says which legs ran. The gate's CUDA

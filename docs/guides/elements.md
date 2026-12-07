@@ -122,7 +122,7 @@ docstrings of public objects.
    - Cross-backend rounding class (fix I, 2026-10-17): declare
      `_cross_backend_rounding(::MyElement)` beside the struct, built with
      `_rounding_class(untouched=..., bitwise=..., ulp=..., ulp_bound=...,
-     turns=..., regime=..., why=...)` (`CrossBackendRounding` in
+     ulp_bound_float32=..., turns=..., regime=..., why=...)` (`CrossBackendRounding` in
      `src/track/Track.jl` states the rule). `turns` and `regime` are required:
      the measurement point, the number of turns and the instance conditions
      (a string literal, or a ternary of literals) the bound was measured at
@@ -150,7 +150,15 @@ docstrings of public objects.
      judge at, up to the point's 10000, `_CROSS_BACKEND_POINT_PARTICLES`;
      the bound is the worst over every count and turn), and the bound is that
      measurement times four rounded up to a power of two, which the class
-     testset checks per regime. There is no default: a
+     testset checks per regime. The point also fixes the RNG state (the
+     element contract's default seed and method, `_cross_backend_point_rng()`)
+     and the precision (plan step 7): every row is measured in Float64 and in
+     Float32 (`_cross_backend_regime_instances(Float32)`, the element built in
+     Float32 by `_cross_backend_in_precision`), and the declaration states a
+     bound for each, `ulp_bound` and `ulp_bound_float32`, each its own
+     precision's measurement times four (a declaration without a Float32 bound
+     is NOT JUDGED for a Float32 beam, and the suite fails a measured row
+     without one). There is no default: a
      type without a method fails the suite's "Cross-backend rounding classes"
      testset by name; that testset also tracks the registry example and every
      table row on both backends for its class's turns and fails a declaration

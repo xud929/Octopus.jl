@@ -293,18 +293,18 @@ function _cross_backend_rounding(elem::MisalignedElement)
     elseif translation
         return _rounding_written_over(inner, (:x, :y, :z), 8, inner.why *
             "; the longitudinal offset drifts onto the displaced face, `x + ds qx/qz` and `z - ds (1+pz)/qz`, which read the momenta (bitwise on 1e5 particles around a marker, declared ulp as a written chain)";
-            turns=3, regime="a misalignment with a longitudinal offset and no pitch or roll")
+            turns=3, regime="a misalignment with a longitudinal offset and no pitch or roll", ulp_bound_float32=4)
     end
     pitch = _frame_pitch_sine(elem)
     growth = " The bound holds at the stated turns only: a 1 mrad x pitch measured 95.5, 671.5, 1951.5 and 6431.5 at 1, 10, 30 and 100 turns (400 particles), the amplification of the tracked motion (2026-10-18 audit F-100; no per-turn growth model, owner decision 2026-10-24)"
     pitch <= sin(_ROUNDING_EDGE_PITCH) &&
         return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 2048, inner.why *
             "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (224 and 448 ulps of px's and py's scale over 3 turns on 10000 particles for x and y pitches of 1 mrad, 6 for a roll of any angle); pz is never written by a frame change." * growth;
-            turns=3, regime="a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad")
+            turns=3, regime="a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad", ulp_bound_float32=2048)
     pitch <= sin(_ROUNDING_EDGE_PITCH_MAX) &&
         return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
             "; the pitched frame change as up to 1 mrad, the cancelled O(sin) momentum term growing with the pitch: 1792 and 3584 ulps of px's and py's scale over 3 turns on 10000 particles at 10 mrad, 5497 at 10.1 mrad (the measured neighbourhood of the edge: the count is not monotone in the pitch); pz is never written by a frame change." * growth;
-            turns=3, regime="a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad")
+            turns=3, regime="a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad", ulp_bound_float32=32768)
     return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
         "; a pitch beyond the last measured range (10 mrad): 13335 ulps of py's scale at 30 mrad and 51273 at 0.1 rad seen, not claimed";
         turns=3, regime="a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime",

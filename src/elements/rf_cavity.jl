@@ -218,19 +218,19 @@ function _cross_backend_rounding(op::ThinRFCavity)
         # z's ulp. Bare, it is exactly the identity.
         slip = _has_survey(op)
         if thick
-            return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=slip ? 16 : 8,
+            return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=slip ? 16 : 8, ulp_bound_float32=slip ? 16 : 4,
                 turns=3, regime=slip ? "a surveyed thick cavity at zero voltage" : "a bare thick cavity at zero voltage",
                 why="a cavity at zero voltage is its two drift halves: the straight drift's fused `x + px/ps0 L` (see LatticeMagnet)" *
                     (slip ? ", with the surveyed slip `z + ds_turn g(pz)` between them (3 ulps of z's scale measured at 2.5 GeV, ds_turn = 100 m)" : ""))
         end
-        slip && return _rounding_class(untouched=(:x, :px, :y, :py, :pz), ulp=(:z,), ulp_bound=16,
+        slip && return _rounding_class(untouched=(:x, :px, :y, :py, :pz), ulp=(:z,), ulp_bound=16, ulp_bound_float32=16,
             turns=3, regime="a surveyed thin cavity at zero voltage",
             why="a surveyed cavity at zero voltage is its slip alone: `z + ds_turn g(pz)`, the product fused into the add on the device and the `beta0 pt` terms of g likewise (3 ulps of z's scale over 3 turns on 10000 particles at 2.5 GeV, ds_turn = 100 m, 2 on 400; bitwise at 275 GeV); x, px, y, py, pz are never written")
-        return _rounding_class(untouched=_COORDINATE_NAMES, turns=3, regime="a bare thin cavity at zero voltage: the identity",
+        return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0, turns=3, regime="a bare thin cavity at zero voltage: the identity",
                                why="a bare thin cavity at zero voltage: the identity")
     end
     return _rounding_class(untouched=thick ? (:px, :py) : (:x, :px, :y, :py),
-                           ulp=thick ? (:x, :y, :z, :pz) : (:z, :pz), ulp_bound=thick ? 8 : 16,
+                           ulp=thick ? (:x, :y, :z, :pz) : (:z, :pz), ulp_bound=thick ? 8 : 16, ulp_bound_float32=thick ? 8 : 16,
         turns=3, regime=thick ? "a thick cavity at nonzero voltage" : "a thin cavity at nonzero voltage",
         why="the kick `pt += V sin(k z1 + phase)` on each backend's libm (935 of 1e5 particles part in pz by one ulp; 3 ulps of pz's scale thin and 2 thick over 3 turns on 10000 particles) and z through the kicked particle's velocity in the conversion back to path length (25 of 1e5); a surveyed cavity adds the slip `ds_turn g(pz)` to z before the kick; " *
             (thick ? "the drift halves read the kicked pz into x and y; px, py are never written" :
@@ -1721,14 +1721,14 @@ end
 function _cross_backend_rounding(op::ThinAcceleratingCavity)
     thick = !iszero(op.L)
     if iszero(op.strength)
-        thick && return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8,
+        thick && return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8, ulp_bound_float32=4,
             turns=1, regime="a thick accelerating cavity at zero voltage, one pass",
             why="an accelerating cavity at zero voltage is its two drift halves (see LatticeMagnet)")
-        return _rounding_class(untouched=_COORDINATE_NAMES, turns=1, regime="a thin accelerating cavity at zero voltage: the identity",
+        return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0, turns=1, regime="a thin accelerating cavity at zero voltage: the identity",
                                why="a thin accelerating cavity at zero voltage: the identity")
     end
     return _rounding_class(untouched=thick ? () : (:x, :y), bitwise=(:px, :py),
-                           ulp=thick ? (:x, :y, :z, :pz) : (:z, :pz), ulp_bound=128,
+                           ulp=thick ? (:x, :y, :z, :pz) : (:z, :pz), ulp_bound=128, ulp_bound_float32=128,
         turns=1, regime=thick ? "a thick accelerating cavity, one pass" : "a thin accelerating cavity, one pass",
         why="`pt += V cos(k z1 + phase)` on each backend's libm, then `(pt - V cos(phase)) rho` cancels the design gain, so one ulp of the O(V) cosine is many ulps of the O(1e-3) pz (16 ulps of scale in one pass on the 1.3 GHz example, 31.5 on the backend script's 51 MeV instance; 25% of 1e5 particles part) and z follows through the exit conversion; px, py are one multiply by rho each" *
             (thick ? "; the drift halves read the kicked pz into x and y" : ""))
