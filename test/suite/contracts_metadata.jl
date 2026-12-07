@@ -88,9 +88,14 @@ if _lane_gate("Element parameter effectiveness")
     # including legal beta0 perturbations and runtime integration controls.
     @test r.metrics[:checked] >= 608
     # Plan step 7 (c): `bend_fringe_model` on the six lattice kinds, checked through the coupled
-    # move of `_perturb_coupled_overrides` (the probes carry fint * hgap, which :sad refuses), so
-    # its movement holds the gaps' as well; the move of the model alone is proved at a gap-free
-    # working point by "bend_fringe_model selects SAD's hard-edge dipole fringe ..." (elements_tracking.jl).
+    # move of `_perturb_coupled_overrides` (the probes carry fint * hgap, which :sad refuses) and,
+    # since fix unit FXB (the review's lead R1-5), against a baseline with the same gaps withdrawn
+    # (`_perturb_coupled_baseline`), so the deviation is the MODEL's alone: measured 1.7e-12 (multipole)
+    # to 3.1e-11 (drift); with the model ignored (`_fringe_bits` redefined to drop its bit) every one
+    # reads 0.0 and the contract fails, where against the probe's baseline (ab1ae6f) the gaps' own
+    # movement (1.4e-6 to 3.3e-6) kept this pin green (/tmp/claude-octopus-plan7/RC/logs/r15_*.log).
+    # The suite's sweep at a gap-free point ("bend_fringe_model selects SAD's hard-edge dipole fringe
+    # ...", elements_tracking.jl) remains the second proof.
     @test all(get(r.metrics[:deviations], "$(k).bend_fringe_model", 0.0) > 0
               for k in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend))
 

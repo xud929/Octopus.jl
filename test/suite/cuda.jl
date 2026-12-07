@@ -556,9 +556,9 @@ end
                   ("misaligned sliced", sliced(x_offset=1.0e-4), Octopus.MisalignedElement),
                   ("ref-tilted one-slice", one_slice(elliptic(); ref_tilt=0.3), Octopus.RefTilted),
                   ("sub-line, round beam between drifts",
-                   BeamLine("ip", DriftSpec(L=0.5), one_slice(round_beam()), DriftSpec(L=0.5)), Octopus.CompositeLine),
+                   Octopus._cross_backend_strong_beam_line(:round_between_drifts), Octopus.CompositeLine),
                   ("misaligned sub-line, elliptic beam between drifts",
-                   BeamLine("ipm", DriftSpec(L=0.5), one_slice(elliptic()), DriftSpec(L=0.5); x_offset=1.0e-4), Octopus.MisalignedElement))
+                   Octopus._cross_backend_strong_beam_line(:elliptic_between_drifts), Octopus.MisalignedElement))
         println("wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (measured B or ulps of scale / declared):")
         for (label, spec, W) in shapes
             elem = compile_runtime(spec)
@@ -580,6 +580,9 @@ end
             @testset let case = label, judgement = Octopus._cross_backend_judgement(class, agreement; turns=3,
                                                                                      beam=hostrep(), rng=point_rng, label=label),
                          violations = judgement.violations
+                # The two sub-lines (drifts around a beam) are lines of several rounding members, judged since
+                # fix unit FXB because the regime table measures them as rows: they are built there
+                # (`_cross_backend_strong_beam_line`), so the line judged here is the line measured.
                 @test judgement.judged
                 @test elem isa W
                 @test Octopus._requires_cuda_elementwise(elem) && Octopus._requires_cuda_elementwise(elem, ctx0)
@@ -634,7 +637,7 @@ end
         # beam reads ulp-class coordinates, so rtol = 1e-12 (measured 1.3e-16
         # and 1.2e-14). The first beam sees the translated, untouched bunch, so
         # its number is the lone misaligned beam's to the bit.
-        two = BeamLine("two", one_slice(elliptic()), DriftSpec(L=0.3), one_slice(elliptic(kbb=2.0e-8)); x_offset=1.0e-4)
+        two = Octopus._cross_backend_strong_beam_line(:two_beams)   # the regime table's measured row (fix unit FXB)
         elem2 = compile_runtime(two)
         rep2 = devrep()
         at_point_rng!()
@@ -662,6 +665,8 @@ end
                          Octopus._tracked_rounding_class(elem2),
                          Octopus._cross_backend_agreement(hrep2, rep2); turns=1, beam=hostrep(),
                          rng=point_rng, label="two beams, one misaligned sub-line")
+            # two beams and a drift in one sub-line: a line of several rounding members, judged because the regime
+            # table measures it as a row (fix unit FXB)
             @test judgement.judged
             @test isempty(judgement.violations)
         end

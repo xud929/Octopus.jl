@@ -300,7 +300,7 @@ step 7, the owner's answers of 2026-12-07 to plan step 6's questions 9 and 9b;
 until then Float32 readings were a recorded diagnostic against the Float64
 bounds; measured 2026-12-07 on the RTX 4500 Ada, no coordinate declared bitwise
 parts in Float32, and the Float32 bounds are mostly the Float64 ones or smaller
--- the boosts 4 and 8, an elliptic strong beam 64, a near-round one 32, since
+-- the boosts 4 and 8, an elliptic strong beam 64, a near-round one 64 (its own 32, raised to the elliptic class it refines), since
 the cancellations that cost Float64 thousands of ulps sit below a Float32 ulp --
 with one exception: a field-free magnet's pole faces part by 1.46e6 Float32 ulps
 of the coordinate's scale, about 17 % of it, at 0.1 and at 0.5 rad, so the face
@@ -394,9 +394,14 @@ and the solenoid were 8192 and 4096 while their path lengths cancelled two
 numbers near L, and are 64 and 128 since fix batch 3 unit K formed the excess
 from small quantities, 2026-10-17 (1024 for the solenoid since plan step 6
 measured it up to 3.14 rad per step). A line is bitwise in a coordinate only when no member writes it or
-every member is bitwise, and its bound is the SUM of its members' (the largest until plan step 7, when
-`validation/lattice_cells.jl`'s CPU/CUDA leg was first judged and a DBA cell of nine members of at most 128
-measured px 149 ulps of its scale at 2 turns on 1024 particles). A pin that compares the two backends consults the
+every member is bitwise. A line with at most one member of the ulp class takes that member's bound; a line
+of SEVERAL is judged only where a row of the regime table measures it as a line (`line_bound`, its own
+measurement times four in each precision; `_measured_lines`), and every other such line is UNMEASURED and
+NOT JUDGED (fix unit FXB, the review's lead R1-1): no bound composes over members, since a line can map a
+large intermediate scale onto a small output one -- a thin lens of k1l = 100 then a 1 cm drift measured x
+512 ulps of its scale against the members' summed 24, and the DBA cell of `validation/lattice_cells.jl`
+px 149 against its largest member's 128. The six cells that script judges (`_lattice_cell_specs`, at
+`_LATTICE_CELL_WORKING_POINTS`) are such rows. A pin that compares the two backends consults the
 class instead of claiming "bit for bit" by observation: the surveyed-cavity
 pin did, and held for z alone until the drift changed under it.
 

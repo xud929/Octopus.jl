@@ -4710,15 +4710,23 @@ end
             # FX1 a single spec or a `Lattice` threw a MethodError after both backends had
             # tracked, and a `BeamLine`'s line-level placement was dropped from the class, so a
             # correct run of pitched markers failed by name).
-            forms = (("a single spec", DriftSpec(L=0.35)),
-                     ("a tuple", (MarkerSpec(x_pitch=1.0e-3), DriftSpec(L=0.35))),
-                     ("a BeamLine with a line-level pitch", BeamLine("P", MarkerSpec(), MarkerSpec(); x_pitch=1.0e-3)),
-                     ("a Lattice", Lattice(BeamLine("L", DriftSpec(L=0.35), QuadrupoleSpec(L=0.4, k1=0.8, nst=2)))))
-            for (label, line) in forms
+            # Since fix unit FXB (the review's lead R1-1) a line of several rounding members is judged only
+            # where a row measures it: the measured DBA cell as a tuple and as a Lattice is JUDGED; an unmeasured
+            # two-member tuple, and R1-1's lens, read NOT JUDGED (outside every measured regime) and the contract
+            # keeps its tolerance verdict -- the lens failed `passed` on correct kernels on ab1ae6f.
+            dba = only(r for r in Octopus._cross_backend_regime_instances() if r.label == "lattice cell DBA").element
+            forms = (("a single spec", DriftSpec(L=0.35), true),
+                     ("a measured line as a tuple", dba, true),
+                     ("a BeamLine with a line-level pitch", BeamLine("P", MarkerSpec(), MarkerSpec(); x_pitch=1.0e-3), true),
+                     ("a measured line as a Lattice", Lattice(BeamLine("L", dba...)), true),
+                     ("an unmeasured tuple", (MarkerSpec(x_pitch=1.0e-3), DriftSpec(L=0.35)), false),
+                     ("R1-1's lens", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01)), false))
+            for (label, line, measured) in forms
                 r = validate(ElementTrackingBackendConsistencyContract(; line=line, n_particles=2000, turns=3,
                                                                       backend_a=CPUThreadsBackend, backend_b=CUDABackend))
                 @testset let form = label, judged = r.metrics[:rounding_class_judged], summary = r.metrics[:rounding_class_summary]
-                    @test r.passed && judged
+                    @test r.passed && judged === measured
+                    measured || @test occursin("outside the measured regime", r.metrics[:rounding_class_note])
                     @test r.metrics[:rounding_class_regime] == Octopus._tracked_rounding_class(line).regime
                 end
             end
@@ -4893,13 +4901,47 @@ end
         struct_line =Octopus._cross_backend_rounding((compile_runtime(MarkerSpec(x_pitch=1.0e-3)), compile_runtime(DriftSpec(L=0.35))))
         @test struct_line.turns == min(class_of(MarkerSpec(x_pitch=1.0e-3)).turns, class_of(DriftSpec(L=0.35)).turns)
         @test occursin(class_of(DriftSpec(L=0.35)).regime, struct_line.regime)
-        # Plan step 7: a line's bound is the SUM of its members' (each adds its own rounding), in each
-        # precision; red on e3eb90d, where it was the largest and validation/lattice_cells.jl's DBA cell, judged
-        # for the first time, measured px 149 ulps of its scale at 2 turns against the largest member's 128
-        cell = (compile_runtime(DriftSpec(L=0.35)), compile_runtime(QuadrupoleSpec(L=0.4, k1=0.8, nst=2)))
-        @test Octopus._cross_backend_rounding(cell).ulp_bound == class_of(DriftSpec(L=0.35)).ulp_bound + class_of(QuadrupoleSpec(L=0.4, k1=0.8, nst=2)).ulp_bound
-        @test Octopus._cross_backend_rounding(cell).ulp_bound_float32 ==
-              class_of(DriftSpec(L=0.35)).ulp_bound_float32 + class_of(QuadrupoleSpec(L=0.4, k1=0.8, nst=2)).ulp_bound_float32
+        # Fix unit FXB (the review's lead R1-1): no bound composes over SEVERAL rounding members -- a thin
+        # lens of k1l = 100 imaging x onto px, then a 1 cm drift, measured x 512 ulps of its scale against
+        # plan step 7's summed 24 (and the largest member's 16 before it) -- so such a line is UNMEASURED,
+        # NOT JUDGED, unless a row of the regime table measures it (`line_bound`, `_measured_lines`). Red on
+        # ab1ae6f, where the line was measured with the sum and the contract failed on correct kernels.
+        lens = (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01))
+        @testset let r1_1_line = Octopus._tracked_rounding_class(lens).regime
+            @test !Octopus._tracked_rounding_class(lens).measured
+            @test occursin("no table row measures", r1_1_line)
+        end
+        @test !Octopus._tracked_rounding_class((DriftSpec(L=0.35), QuadrupoleSpec(L=0.4, k1=0.8, nst=2))).measured
+        # one rounding member among bitwise ones: that member's bound, measured
+        one_rounding = Octopus._tracked_rounding_class((ThinQuadrupoleSpec(k1l=0.05), DriftSpec(L=0.35)))
+        @test one_rounding.measured && one_rounding.ulp_bound == class_of(DriftSpec(L=0.35)).ulp_bound
+        # a line a row measures takes that row's bounds, in each precision, whatever form holds it
+        row = only(r for r in Octopus._cross_backend_regime_instances() if r.label == "lattice cell DBA")
+        for form in (row.element, map(compile_runtime, row.element), BeamLine("DBA", row.element...))
+            cl = Octopus._tracked_rounding_class(form)
+            @test cl.measured && (cl.ulp_bound, cl.ulp_bound_float32) == row.line_bound &&
+                  occursin("the measured line \"lattice cell DBA\"", cl.regime)
+        end
+        # the lines readers judged before fix unit FXB are measured rows, so they stay JUDGED (the coordinator's
+        # ruling): test/suite/cuda.jl's two sub-lines and its two-beam attribution line, compiled (as cuda.jl tracks
+        # them) and as specs, and the backend-consistency script's composed line, as its task holds it after tracking
+        for w in (:round_between_drifts, :elliptic_between_drifts, :two_beams)
+            spec = Octopus._cross_backend_strong_beam_line(w)
+            @testset let reader_line = w
+                @test Octopus._tracked_rounding_class(spec).measured && Octopus._tracked_rounding_class(compile_runtime(spec)).measured
+            end
+        end
+        composed = TrackingTask(Octopus._cross_backend_composed_line(Float64))
+        execute!(composed, Octopus._contract_default_initial_rep(16, Float64); turns=2)
+        @test Octopus._tracked_rounding_class(composed).measured                       # keyed without the task's state
+        @test !Octopus._tracked_rounding_class(Octopus._cross_backend_composed_line(Float64; table_turns=17)).measured
+        # the row discipline (the review's lead R1-1): every measured line's row measures one, and the regression
+        # row reads unmeasured by its tag only
+        @test all(r -> r.line_bound === nothing || r.line_bound === :not_measured ||
+                       (r.line_bound isa Tuple && length(r.line_bound) == 2 && all(>=(4), r.line_bound)),
+                  Octopus._cross_backend_regime_instances())
+        @test Octopus._cross_backend_may_be_unmeasured(only(r for r in Octopus._cross_backend_regime_instances()
+                                                            if r.line_bound === :not_measured))
     end
 
     # (c) F-103: ulps of scale in the representation's own type, and NaN
@@ -4948,6 +4990,12 @@ end
         near_class = class_of(near(0.002))
         edge = Octopus._ROUNDING_EDGE_NEAR_ROUND_ETA
         @test near_class.ulp_bound == 8192 && near_class.regime != elliptic_class.regime && near_class.measured
+        # The near-round regime refines the elliptic one (its guard reads the SMALLEST eta) and never judges
+        # tighter than it, in either precision (fix unit FXB, the review's lead R1-4; red on ab1ae6f: Float32 32 < 64)
+        @testset let near_bounds = (near_class.ulp_bound, near_class.ulp_bound_float32),
+                     elliptic_bounds = (elliptic_class.ulp_bound, elliptic_class.ulp_bound_float32)
+            @test all(near_bounds .>= elliptic_bounds)
+        end
         @test class_of(near(edge * (1 - 1.0e-9))).regime == near_class.regime                    # at the edge: near round
         @test class_of(near(edge * (1 + 1.0e-6))).regime == elliptic_class.regime                # just beyond: elliptic
         @test class_of(near(3.0e-4)).regime == near_class.regime                                 # the series blend

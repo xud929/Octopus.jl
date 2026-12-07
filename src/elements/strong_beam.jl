@@ -731,8 +731,13 @@ const _NEAR_ROUND_STRONG_BEAM_BOUND = 8192
 # the Float32 class is the rounding of the kick alone -- 6 ulps of scale on a beam round at the IP but
 # not at the collision point (x-py coupled), 13 on the 110 by 12 um elliptic beam, 2049 through the
 # chromatic drift (its `sqrt(1 - q) - 1` in Float32), on 10000 particles over 3 turns.
-const _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 = 32
+# The near-round regime REFINES the elliptic one and never judges tighter than it (fix unit FXB, the
+# review's lead R1-4): its guard reads the SMALLEST roundness over the collision points, so a beam of
+# that regime may be round at one S and strongly elliptic at another, where the elliptic class's
+# measurement applies; its bound in each precision is therefore the larger of its own measurement times
+# four (Float64 8192 from 1204, Float32 32 from 6) and the elliptic regime's (4096, 64).
 const _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32 = 64
+const _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 = max(32, _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32)
 const _CHROMATIC_STRONG_BEAM_BOUND_FLOAT32 = 16384
 
 """

@@ -94,44 +94,31 @@ const TURNS_SETTING = strip(get(ENV, "OCTOPUS_LATTICE_TURNS", "class"))
 # The backend comparison's turns for a cell: its class's (the point) unless a count is given.
 cell_turns(cell) = TURNS_SETTING == "class" ? Octopus._tracked_rounding_class(cell).turns : parse(Int, TURNS_SETTING)
 const LONG = parse(Int, get(ENV, "OCTOPUS_LATTICE_LONG", "2000"))
-const NST = 4
-const ORDER = 4
+# the cells' magnets' settings, read off the one source for the header (`Octopus._lattice_cell_specs`)
+const NST = first(Octopus._lattice_cell_specs(:fodo)).params[:nst]
+const ORDER = first(Octopus._lattice_cell_specs(:fodo)).params[:integrator_order]
+
+# The cells are built in ONE place, `Octopus._lattice_cell_specs` (nst 4, integrator order 4 on every
+# magnet), so the cells this script judges on the CPU/CUDA leg are the rows the regime table measures as
+# lines (`_cross_backend_regime_instances`, fix unit FXB: a line of several rounding members is judged only
+# where a row measures it). Compiled here into runtime tuples for the scan, the Jacobian and the tracking.
+cell_of(name, point; sextupole=false) = map(compile_runtime, Octopus._lattice_cell_specs(name, point; sextupole=sextupole))
 
 "FODO cell: focusing quad, drift, defocusing quad, drift."
-fodo_cell(kq) = (
-    compile_runtime(QuadrupoleSpec(L=0.3, kn=(0.0, kq), nst=NST, integrator_order=ORDER)),
-    compile_runtime(DriftSpec(L=1.2)),
-    compile_runtime(QuadrupoleSpec(L=0.3, kn=(0.0, -kq), nst=NST, integrator_order=ORDER)),
-    compile_runtime(DriftSpec(L=1.2)))
+fodo_cell(kq) = cell_of(:fodo, (kq=kq,))
 
 """
 Double-bend achromat. A bare Chasman-Green cell (two bends and one focusing
 quad) has no vertical focusing at all, so the cell is wrapped in a defocusing
 quad on each side -- this is why `kd` exists rather than being an embellishment.
 """
-function dba_cell(kf, kd; Lb=1.0, angle=0.20)
-    bend = compile_runtime(SBendSpec(L=Lb, h=angle / Lb, b0=angle / Lb,
-                                     nst=NST, integrator_order=ORDER))
-    qf = compile_runtime(QuadrupoleSpec(L=0.35, kn=(0.0, kf), nst=NST, integrator_order=ORDER))
-    qd = compile_runtime(QuadrupoleSpec(L=0.25, kn=(0.0, kd), nst=NST, integrator_order=ORDER))
-    d = compile_runtime(DriftSpec(L=0.6))
-    return (qd, d, bend, d, qf, d, bend, d, qd)
-end
+dba_cell(kf, kd) = cell_of(:dba, (kf=kf, kd=kd))
 
 "Triple-bend achromat: three bends, focusing between them, defocusing outside."
-function tba_cell(kf, kd; Lb=0.9, angle=0.14)
-    bend = compile_runtime(SBendSpec(L=Lb, h=angle / Lb, b0=angle / Lb,
-                                     nst=NST, integrator_order=ORDER))
-    qf = compile_runtime(QuadrupoleSpec(L=0.3, kn=(0.0, kf), nst=NST, integrator_order=ORDER))
-    qd = compile_runtime(QuadrupoleSpec(L=0.25, kn=(0.0, kd), nst=NST, integrator_order=ORDER))
-    d = compile_runtime(DriftSpec(L=0.5))
-    return (qd, d, bend, d, qf, d, bend, d, qf, d, bend, d, qd)
-end
+tba_cell(kf, kd) = cell_of(:tba, (kf=kf, kd=kd))
 
-"Add a chromaticity-correcting sextupole, exercising a nonlinear element."
-with_sextupole(cell; L=0.2, k2=8.0) =
-    (cell..., compile_runtime(SextupoleSpec(L=L, kn=(0.0, 0.0, k2),
-                                            nst=NST, integrator_order=ORDER)))
+"""A cell with the chromaticity-correcting sextupole appended (L = 0.2, k2 = 8), exercising a nonlinear element."""
+with_sextupole(name, point) = cell_of(name, point; sextupole=true)
 
 track_cell(cell, u) = foldl((c, e) -> e(c...), cell; init=u)
 
@@ -215,13 +202,22 @@ end
 @printf("stable working points: FODO kq=%.2f | DBA kf=%.2f kd=%.2f | TBA kf=%.2f kd=%.2f\n\n",
         fodo_k[1], dba_k[1], dba_k[2], tba_k[1], tba_k[2])
 
+# The scan must find the working points the regime table measures the cells at
+# (`Octopus._LATTICE_CELL_WORKING_POINTS`): the cells' rounding classes are measured as lines there, and a
+# cell at another point is a line no row measures (NOT JUDGED). A moved scan fails here by name.
+scanned = (fodo=(kq=fodo_k[1],), dba=(kf=dba_k[1], kd=dba_k[2]), tba=(kf=tba_k[1], kd=tba_k[2]))
+scanned == Octopus._LATTICE_CELL_WORKING_POINTS || error(
+    "the stability scan found $(scanned), not the working points the cells are measured at as rows of the " *
+    "rounding-class table, Octopus._LATTICE_CELL_WORKING_POINTS = $(Octopus._LATTICE_CELL_WORKING_POINTS): " *
+    "re-measure the cells' rows (_cross_backend_regime_instances, line_bound) at the new points")
+const POINTS = Octopus._LATTICE_CELL_WORKING_POINTS
 const CELLS = (
-    ("FODO", fodo_cell(fodo_k[1])),
-    ("FODO+sext", with_sextupole(fodo_cell(fodo_k[1]))),
-    ("DBA", dba_cell(dba_k[1], dba_k[2])),
-    ("DBA+sext", with_sextupole(dba_cell(dba_k[1], dba_k[2]))),
-    ("TBA", tba_cell(tba_k[1], tba_k[2])),
-    ("TBA+sext", with_sextupole(tba_cell(tba_k[1], tba_k[2]))),
+    ("FODO", cell_of(:fodo, POINTS.fodo)),
+    ("FODO+sext", with_sextupole(:fodo, POINTS.fodo)),
+    ("DBA", cell_of(:dba, POINTS.dba)),
+    ("DBA+sext", with_sextupole(:dba, POINTS.dba)),
+    ("TBA", cell_of(:tba, POINTS.tba)),
+    ("TBA+sext", with_sextupole(:tba, POINTS.tba)),
 )
 
 u0 = (1.0e-4, 2.0e-5, -0.8e-4, -1.5e-5, 1.0e-3, 2.0e-4)

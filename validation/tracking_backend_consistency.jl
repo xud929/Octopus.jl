@@ -152,180 +152,26 @@ table_turns = max(turns, 16)
 # says so. `judged` is the contract's `metrics[:rounding_class_judged]`.
 function _line_arm_class(label, judged::Bool, line, nturns)
     class = Octopus._tracked_rounding_class(line)
-    at_point = nturns <= class.turns && rng_at_point &&
+    # A composed line of several rounding members is judged only where a regime-table row measures it
+    # (fix unit FXB, the review's lead R1-1); this script's composed line is no such row, so its class is
+    # UNMEASURED and this arm checks the stated tolerance only, saying so.
+    at_point = class.measured && nturns <= class.turns && rng_at_point &&
                Octopus._within_cross_backend_point_beam(Octopus._contract_default_initial_rep(N, Float64))
     at_point && !judged && error("$(label): tracked at its rounding class's point ($(N) particles, $(nturns) " *
                                  "turn(s), the class measured at $(class.turns)) but the class was NOT JUDGED " *
                                  "(the regime: $(class.regime)); the status is the tolerance verdict alone")
     println("  ", label, judged ? ": the rounding class JUDGED (within it at its point)" :
-                                  ": the stated tolerance only; the rounding class NOT JUDGED (this run lies outside its point)")
+                                  ": the stated tolerance only; the rounding class NOT JUDGED (this run lies outside its point, or the line is one no table row measures)")
     return nothing
 end
-line = (
-    Linear6DSpec{Float64}(;
-        beta1=(0.8, 0.072, 90.0),
-        beta2=(0.82, 0.075, 91.0),
-        alpha1=(0.0, 0.0, 0.0),
-        alpha2=(0.01, -0.02, 0.0),
-        dmu=(0.08, 0.12, 0.02),
-    ),
-    # Same registered kind, distinct indexed runtime: a kind-only census
-    # cannot prove that this variant reaches the CPU/CUDA consumer.
-    Linear6DSpec{Float64}(;
-        beta1=(0.82, 0.075, 91.0), beta2=(0.8, 0.072, 90.0),
-        alpha1=(0.01, -0.02, 0.0), alpha2=(0.0, 0.0, 0.0),
-        dmu=(0.08, 0.12, 0.02), particle_tunes=(nux=0.0127, nuz=-0.0031),
-    ),
-    CrabDispersionSpec{Float64}(zeta1=0.02, zeta2=-0.01, zeta3=0.004, zeta4=0.002),
-    MomentumDispersionSpec{Float64}(eta1=0.03, eta2=-0.006, eta3=0.002, eta4=0.01),
-    XYCouplingSpec{Float64}(r1=0.01, r2=-0.003, r3=0.002, r4=0.004),
-    LorentzBoostSpec(0.01),
-    ThinCrabCavitySpec{2}(197.0e6;
-        strengthX=(1.0e-5, -2.0e-6),
-        strengthY=(3.0e-6, 0.0),
-        phase=(0.0, 0.2),
-    ),
-    RevLorentzBoostSpec(0.01),
-    ChromaticityKickSpec{Float64}(;
-        xi=(1.2, -0.8),
-        beta=(0.82, 0.075),
-        alpha=(0.01, -0.02),
-        zeta=(0.002, -0.001, 0.0, 0.0),
-        eta=(0.001, 0.0, -0.001, 0.0),
-        R=(0.001, -0.0005, 0.0003, 0.0007),
-    ),
-    # The one-slice strong beam: until the API cleanup (owner decision 6 and the
-    # ruling of 2026-12-05) the bare thin kind, built through its internal
-    # builder; the kind is now only the Gaussian element's stored kernel and a
-    # standalone one in a line is refused by name, so the one-slice case is the
-    # Gaussian with ns = 1, bit for bit the one-slice kernel (its CPU route and
-    # its wrapped CUDA route below are the kernel's, measured here).
-    GaussianStrongBeamSpec{Float64}(;
-        kbb=1.0e-8,
-        klum=1.0,
-        beta=(0.82, 0.075),
-        alpha=(0.01, -0.02),
-        sigma=(110.0e-6, 12.0e-6),
-        center=(2.0e-6, -1.0e-6, 0.0),
-        angle=(0.0, 0.0, 0.0),
-        ns=1,
-    ),
-    GaussianStrongBeamSpec{Float64}(;
-        kbb=8.0e-9,
-        klum=1.0,
-        beta=(0.82, 0.075),
-        alpha=(0.01, -0.02),
-        sigma=(115.0e-6, 13.0e-6),
-        center=(-1.0e-6, 1.5e-6, 0.0),
-        angle=(0.0, 0.0, 0.0),
-        ns=3,
-        sigz=7.0e-3,
-        slice_method=:equal_area,
-    ),
-    # The misaligned thin strong beam (fix M, 2026-10-18): a strong beam behind
-    # a `MisalignedElement` reached the fused CUDA launch as a kernel argument
-    # and failed it (`KernelError: passing non-bitstype argument`); it is now
-    # lifted out through the wrapper and tracked by the wrapped-strong-beam
-    # kernel (`_track_cuda_wrapped_strong_beam!`, src/track/strong_beam_track.jl),
-    # which this instance exercises in the line and alone (the per-kind arm
-    # below, tagged "(misaligned)"). The one-slice instance above, translated.
-    GaussianStrongBeamSpec{Float64}(;
-        kbb=1.0e-8,
-        klum=1.0,
-        beta=(0.82, 0.075),
-        alpha=(0.01, -0.02),
-        sigma=(110.0e-6, 12.0e-6),
-        center=(2.0e-6, -1.0e-6, 0.0),
-        angle=(0.0, 0.0, 0.0),
-        ns=1,
-        x_offset=1.0e-4,
-    ),
-    LumpedRadSpec{Float64}(;
-        damping_turns=(4000.0, 4000.0, 2000.0),
-        beta=(0.8, 0.072, 90.0),
-        alpha=(0.0, 0.0, 0.0),
-        emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0),
-        rng_id=101,
-    ),
-    # Every kind that declares ElementTrackingBackendConsistencyContract in
-    # its metadata tracks here. The line used to carry 11 hand-picked kinds
-    # while 18 declaring kinds — the whole thick-magnet family and every thin
-    # element — were covered by neither this script nor the suite's
-    # composed-cell testset; the tripwire after the contract definitions
-    # fails the run when a newly declaring kind is not added (2026-08-05
-    # audit, U21-5). Strengths are mild and the aperture generous: this is a
-    # parity check, and a lost or wildly nonlinear particle tests less of the
-    # map, not more.
-    DriftSpec(L=0.35, h=0.02),
-    QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4,
-                   x_offset=1.0e-4),
-    SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01),
-    OctupoleSpec(L=0.15, k3=80.0, nst=2),
-    MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=1.0e-4),
-    SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all,
-              nst=2, ref_tilt=0.05),
-    SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2),
-    # Derived pair, not hand-picked: the U14-4 reference-pair invariant rejected
-    # (0.99, 100.0) from 2026-08-07 -- this script was un-runnable for three
-    # days because the invariant's blast radius was not re-walked over the
-    # validations that construct cavities. Since the API cleanup (owner
-    # decisions 4 and 6, 2026-12-05) the cavity takes gamma0 alone and derives
-    # beta0 at compile, bit for bit the reference_beta this call typed.
-    ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                     gamma0=reference_gamma(51.1e6, 0.511e6)),
-    # The two cavities WITH turn-modulation rules (2026-10-16 neighbour audit,
-    # S2-1). The bare cavities above cover the kernels; these cover what a
-    # rule adds -- the `TurnModulated` wrap, its device conversion
-    # (`adapt_structure` drops to the realised element at the launch) and the
-    # per-turn `update_line` on the host -- which the Verification Matrix names
-    # this script for and which no case here exercised. A white rule on a
-    # fixed stream id (realised on the host, identically for both backends,
-    # from the seed in force, the id, the turn and the slot) beside a table of
-    # `table_turns` entries (the task refuses a shorter window, by name: the
-    # line contracts run `turns` and the per-kind arm each instance's class
-    # turns, 3 for both cavities since plan step 6, so the table covers the
-    # larger, 16 at least), so a
-    # stream rule and a table rule each ride both cavity kinds; mild
-    # strengths, as for every element here. The wrap tripwire after the
-    # coverage tripwire fails the run if a cavity kind compiles to no wrapper.
-    ThinCrabCavitySpec{2}(197.0e6;
-        strengthX=(1.0e-5, -2.0e-6),
-        strengthY=(3.0e-6, 0.0),
-        phase=(0.0, 0.2),
-        phase_noise=(WhiteNoise(2.0e-3; rng_id=7001), nothing),
-        strength_noise=(nothing, TurnTable([0.05 * sin(2pi * k / 7) for k in 1:table_turns];
-                                           name="contract_crab_amp")),
-    ),
-    ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                     gamma0=reference_gamma(51.1e6, 0.511e6),
-                     phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:table_turns];
-                                           name="contract_rf_phase"),
-                     strength_noise=WhiteNoise(5.0e-3; rng_id=7002)),
-    # The accelerating cavity is NOT here: it is single-pass by contract and
-    # rides its own one-turn line below.
-    PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01),
-    MarkerSpec(),
-    ThinMultipoleSpec(knl=(0.0, 0.05, 1.2)),
-    ThinDipoleSpec(k0l=1.0e-3),
-    ThinQuadrupoleSpec(k1l=0.05),
-    ThinSextupoleSpec(k2l=1.2),
-    HKickerSpec(hkick=1.0e-4),
-    VKickerSpec(vkick=1.0e-4),
-    KickerSpec(hkick=1.0e-4, vkick=-5.0e-5),
-    # Distributed field maps: finite length and active fields make their
-    # integration stages and the coupled crab longitudinal kick observable.
-    CorrectorSpec(L=0.23, hkick=1.0e-4, vkick=-5.0e-5, nst=2),
-    # The PTC cavities declare the line's ONE reference, the thin cavities'
-    # gamma0 above: since plan step 6 (unit QE, owner answer 7) a PTC
-    # cavity's gamma0 is a link of the line's reference chain, and the 22.4
-    # these carried until then beside the thin ring cavities' 100 was refused
-    # by name at the first `validate` (the review's leads R1-7 and R2-3).
-    RFCavitySpec(L=0.31, frequency=197.0e6, strength=1.0e-4,
-                 gamma0=reference_gamma(51.1e6, 0.511e6), phase=0.17, nst=2),
-    CrabCavitySpec(L=0.29, frequency=197.0e6, strengthX=1.0e-5,
-                   strengthY=-3.0e-6, gamma0=reference_gamma(51.1e6, 0.511e6), phase=-0.13, nst=2),
-    ApertureSpec(shape=:ellipse, x_limit=1.0, y_limit=1.0),
-)
+# The composed line, built in ONE place (`Octopus._cross_backend_composed_line`): the regime table measures
+# it as a row at the default table length, so the CPU/GPU line arm below judges its class (fix unit FXB).
+line = Octopus._cross_backend_composed_line(Float64; table_turns=table_turns)
+# At the default table length the line IS the measured row, so its CPU/GPU arm is judged; a row lost (or a
+# member whose key drifted) fails here by name rather than turning the arm into "tolerance only".
+table_turns == 16 && !Octopus._tracked_rounding_class(line).measured && error(
+    "the composed line at its default table length is not the regime table's measured row \"the " *
+    "backend-consistency script's composed line\" (`_measured_lines`): its CPU/GPU arm would not be judged")
 
 # `execute!` refuses a window that re-traverses an accelerating cavity (the
 # second pass would track against a stale reference energy; single-pass
@@ -735,7 +581,7 @@ else
             gpu_arm && _cuda_visible() ? " on CPU/CPU and CPU/GPU" : " on CPU/CPU (CPU/GPU not run)",
             ", each at its class's turns; ",
             join(("$(per_kind_counts[T][2]) in $(T)" for T in Octopus._CROSS_BACKEND_POINT_PRECISIONS), " and "),
-            " outside edge row(s) of the regime table (beyond a guard's last measured range) reported NOT JUDGED")
+            " row(s) of the regime table that may be unmeasured (beyond a guard's last measured range, or a line no row measures) reported NOT JUDGED")
 end
 
 println("tracking backend consistency validation complete")

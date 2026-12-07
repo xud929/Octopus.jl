@@ -2032,7 +2032,7 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
 end
 
 """
-    _cross_backend_regime_instances(T=Float64) -> Vector{NamedTuple{(:label, :element, :edge)}}
+    _cross_backend_regime_instances(T=Float64) -> Vector{NamedTuple{(:label, :element, :edge, :line_bound)}}
 
 THE table of measured instances beyond the registry examples, one source for
 the suite's class testset, `validation/tracking_backend_consistency.jl` and
@@ -2055,7 +2055,12 @@ just under it for a strict edge) and `edge = (name, :outside)` (just past it:
 the next range, or the UNMEASURED class beyond the last); the suite derives
 the constants through the parser and requires both rows for each, on two
 different regimes. Every other row has `edge = nothing`. Only an outside row
-may carry an UNMEASURED class (`_cross_backend_may_be_unmeasured`).
+may carry an UNMEASURED class (`_cross_backend_may_be_unmeasured`). A row
+that measures a LINE of several rounding members carries `line_bound =
+(Float64, Float32)`, its own measurement times four, which the line rule
+reads for that line (`_measured_lines`; fix unit FXB, the review's lead R1-1);
+`line_bound = :not_measured` keeps a line no measurement covers as a row that
+must read NOT JUDGED; every other row has `line_bound = nothing`.
 
 `T`, a precision of the measurement point (`_CROSS_BACKEND_POINT_PRECISIONS`;
 the owner's answer of 2026-12-07 to plan step 6's question 9), builds every
@@ -2262,12 +2267,292 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
         ("marker ref_tilt 3.0", MarkerSpec(ref_tilt=3.0)),
         ("marker ref_tilt -2.0", MarkerSpec(ref_tilt=-2.0)),
-        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)),
+        # A line of several rounding members is measured only as a line (fix unit FXB, the review's lead
+        # R1-1): `line_bound`, its measurement times four in (Float64, Float32), the fourth entry. Measured
+        # 2026-12-07 (RTX 4500 Ada, every turn count up to 3 and every measured count, the worst ulps of a
+        # coordinate's scale; /tmp/claude-octopus-plan7/RC/logs/fxb_lines.log), Float64 / Float32:
+        # line misaligned 5 / 6; FODO 20 / 22; FODO+sext 44 / 48; DBA 235 / 259 (px at 2 turns: its scale
+        # passes near its smallest there); DBA+sext 141 / 139; TBA 115 / 97; TBA+sext 55 / 55.
+        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4), nothing,
+         (32, 32)),
         ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
+        # the cells validation/lattice_cells.jl and the suite judge (`_lattice_cell_specs`)
+        ("lattice cell FODO", _lattice_cell_specs(:fodo), nothing, (128, 128)),
+        ("lattice cell FODO+sext", _lattice_cell_specs(:fodo; sextupole=true), nothing, (256, 256)),
+        ("lattice cell DBA", _lattice_cell_specs(:dba), nothing, (1024, 2048)),
+        ("lattice cell DBA+sext", _lattice_cell_specs(:dba; sextupole=true), nothing, (1024, 1024)),
+        ("lattice cell TBA", _lattice_cell_specs(:tba), nothing, (512, 512)),
+        ("lattice cell TBA+sext", _lattice_cell_specs(:tba; sextupole=true), nothing, (256, 256)),
+        # the lines test/suite/cuda.jl's CPU/CUDA readers judge (the wrapped-beam table's two sub-lines, the
+        # two-beam attribution) and the backend-consistency script's composed line: measured as rows, so the
+        # readers JUDGED before fix unit FXB stay JUDGED (the coordinator's ruling); cuda.jl builds its lines
+        # from these rows (`_cross_backend_strong_beam_line`). Measured 2026-12-07 as the rows above
+        # (/tmp/claude-octopus-plan7/RC/logs/fxb_lines2.log), Float64 / Float32: round between drifts 4 / 4;
+        # elliptic between drifts 914.8 / 18.6; two beams 1427.2 / 34.1; the composed line 516 / 40.
+        ("a round strong beam between drifts (cuda.jl sub-line)", _cross_backend_strong_beam_line(:round_between_drifts),
+         nothing, (16, 16)),
+        ("an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)",
+         _cross_backend_strong_beam_line(:elliptic_between_drifts), nothing, (4096, 128)),
+        ("two strong beams in one misaligned line (cuda.jl attribution)", _cross_backend_strong_beam_line(:two_beams),
+         nothing, (8192, 256)),
+        ("the backend-consistency script's composed line", _cross_backend_composed_line(T), nothing, (4096, 256)),
+        # the review's counterexample (R1-1): a thin lens imaging x onto px, then a 1 cm drift; x measured 512
+        # ulps of its scale against a summed 24 -- a line nobody measures, which must read NOT JUDGED
+        ("thin lens k1l 100 then a 1 cm drift (R1-1)", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01)),
+         nothing, :not_measured),
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
-    return [(label=String(first(r)), element=r[2] isa ElementSpec ? P(r[2]) : r[2], edge=length(r) >= 3 ? r[3] : nothing)
+    convert_element(e) = e isa ElementSpec ? P(e) : e isa Tuple ? map(P, e) : e
+    return [(label=String(first(r)), element=convert_element(r[2]), edge=length(r) >= 3 ? r[3] : nothing,
+             line_bound=length(r) >= 4 ? r[4] : nothing)
             for r in rows]
+end
+
+"""
+    _cross_backend_composed_line(T=Float64; table_turns=16) -> Tuple
+
+The composed line of `validation/tracking_backend_consistency.jl` (one source:
+the script builds its line here, the regime table measures it as a row), every
+registered kind's instance in one line, the two modulated cavities' turn tables
+`table_turns` long and in `T` (the script's `max(OCTOPUS_CONTRACT_TURNS, 16)`;
+16 at its default), each member built in `T` (`_cross_backend_in_precision`).
+A line of many rounding members, judged only as the measured row "the
+backend-consistency script's composed line" (fix unit FXB, the review's lead
+R1-1; the coordinator's ruling that a reader JUDGED before stays JUDGED).
+"""
+function _cross_backend_composed_line(::Type{T}=Float64; table_turns::Integer=16) where {T<:AbstractFloat}
+    line = (
+        Linear6DSpec{Float64}(;
+            beta1=(0.8, 0.072, 90.0),
+            beta2=(0.82, 0.075, 91.0),
+            alpha1=(0.0, 0.0, 0.0),
+            alpha2=(0.01, -0.02, 0.0),
+            dmu=(0.08, 0.12, 0.02),
+        ),
+        # Same registered kind, distinct indexed runtime: a kind-only census
+        # cannot prove that this variant reaches the CPU/CUDA consumer.
+        Linear6DSpec{Float64}(;
+            beta1=(0.82, 0.075, 91.0), beta2=(0.8, 0.072, 90.0),
+            alpha1=(0.01, -0.02, 0.0), alpha2=(0.0, 0.0, 0.0),
+            dmu=(0.08, 0.12, 0.02), particle_tunes=(nux=0.0127, nuz=-0.0031),
+        ),
+        CrabDispersionSpec{Float64}(zeta1=0.02, zeta2=-0.01, zeta3=0.004, zeta4=0.002),
+        MomentumDispersionSpec{Float64}(eta1=0.03, eta2=-0.006, eta3=0.002, eta4=0.01),
+        XYCouplingSpec{Float64}(r1=0.01, r2=-0.003, r3=0.002, r4=0.004),
+        LorentzBoostSpec(0.01),
+        ThinCrabCavitySpec{2}(197.0e6;
+            strengthX=(1.0e-5, -2.0e-6),
+            strengthY=(3.0e-6, 0.0),
+            phase=(0.0, 0.2),
+        ),
+        RevLorentzBoostSpec(0.01),
+        ChromaticityKickSpec{Float64}(;
+            xi=(1.2, -0.8),
+            beta=(0.82, 0.075),
+            alpha=(0.01, -0.02),
+            zeta=(0.002, -0.001, 0.0, 0.0),
+            eta=(0.001, 0.0, -0.001, 0.0),
+            R=(0.001, -0.0005, 0.0003, 0.0007),
+        ),
+        # The one-slice strong beam: until the API cleanup (owner decision 6 and the
+        # ruling of 2026-12-05) the bare thin kind, built through its internal
+        # builder; the kind is now only the Gaussian element's stored kernel and a
+        # standalone one in a line is refused by name, so the one-slice case is the
+        # Gaussian with ns = 1, bit for bit the one-slice kernel (its CPU route and
+        # its wrapped CUDA route below are the kernel's, measured here).
+        GaussianStrongBeamSpec{Float64}(;
+            kbb=1.0e-8,
+            klum=1.0,
+            beta=(0.82, 0.075),
+            alpha=(0.01, -0.02),
+            sigma=(110.0e-6, 12.0e-6),
+            center=(2.0e-6, -1.0e-6, 0.0),
+            angle=(0.0, 0.0, 0.0),
+            ns=1,
+        ),
+        GaussianStrongBeamSpec{Float64}(;
+            kbb=8.0e-9,
+            klum=1.0,
+            beta=(0.82, 0.075),
+            alpha=(0.01, -0.02),
+            sigma=(115.0e-6, 13.0e-6),
+            center=(-1.0e-6, 1.5e-6, 0.0),
+            angle=(0.0, 0.0, 0.0),
+            ns=3,
+            sigz=7.0e-3,
+            slice_method=:equal_area,
+        ),
+        # The misaligned thin strong beam (fix M, 2026-10-18): a strong beam behind
+        # a `MisalignedElement` reached the fused CUDA launch as a kernel argument
+        # and failed it (`KernelError: passing non-bitstype argument`); it is now
+        # lifted out through the wrapper and tracked by the wrapped-strong-beam
+        # kernel (`_track_cuda_wrapped_strong_beam!`, src/track/strong_beam_track.jl),
+        # which this instance exercises in the line and alone (the per-kind arm
+        # below, tagged "(misaligned)"). The one-slice instance above, translated.
+        GaussianStrongBeamSpec{Float64}(;
+            kbb=1.0e-8,
+            klum=1.0,
+            beta=(0.82, 0.075),
+            alpha=(0.01, -0.02),
+            sigma=(110.0e-6, 12.0e-6),
+            center=(2.0e-6, -1.0e-6, 0.0),
+            angle=(0.0, 0.0, 0.0),
+            ns=1,
+            x_offset=1.0e-4,
+        ),
+        LumpedRadSpec{Float64}(;
+            damping_turns=(4000.0, 4000.0, 2000.0),
+            beta=(0.8, 0.072, 90.0),
+            alpha=(0.0, 0.0, 0.0),
+            emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0),
+            rng_id=101,
+        ),
+        # Every kind that declares ElementTrackingBackendConsistencyContract in
+        # its metadata tracks here. The line used to carry 11 hand-picked kinds
+        # while 18 declaring kinds — the whole thick-magnet family and every thin
+        # element — were covered by neither this script nor the suite's
+        # composed-cell testset; the tripwire after the contract definitions
+        # fails the run when a newly declaring kind is not added (2026-08-05
+        # audit, U21-5). Strengths are mild and the aperture generous: this is a
+        # parity check, and a lost or wildly nonlinear particle tests less of the
+        # map, not more.
+        DriftSpec(L=0.35, h=0.02),
+        QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4,
+                       x_offset=1.0e-4),
+        SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01),
+        OctupoleSpec(L=0.15, k3=80.0, nst=2),
+        MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=1.0e-4),
+        SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all,
+                  nst=2, ref_tilt=0.05),
+        SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2),
+        # Derived pair, not hand-picked: the U14-4 reference-pair invariant rejected
+        # (0.99, 100.0) from 2026-08-07 -- this script was un-runnable for three
+        # days because the invariant's blast radius was not re-walked over the
+        # validations that construct cavities. Since the API cleanup (owner
+        # decisions 4 and 6, 2026-12-05) the cavity takes gamma0 alone and derives
+        # beta0 at compile, bit for bit the reference_beta this call typed.
+        ThinRFCavitySpec(197.0e6; strength=1.0e-4,
+                         gamma0=reference_gamma(51.1e6, 0.511e6)),
+        # The two cavities WITH turn-modulation rules (2026-10-16 neighbour audit,
+        # S2-1). The bare cavities above cover the kernels; these cover what a
+        # rule adds -- the `TurnModulated` wrap, its device conversion
+        # (`adapt_structure` drops to the realised element at the launch) and the
+        # per-turn `update_line` on the host -- which the Verification Matrix names
+        # this script for and which no case here exercised. A white rule on a
+        # fixed stream id (realised on the host, identically for both backends,
+        # from the seed in force, the id, the turn and the slot) beside a table of
+        # `table_turns` entries (the task refuses a shorter window, by name: the
+        # line contracts run `turns` and the per-kind arm each instance's class
+        # turns, 3 for both cavities since plan step 6, so the table covers the
+        # larger, 16 at least), so a
+        # stream rule and a table rule each ride both cavity kinds; mild
+        # strengths, as for every element here. The wrap tripwire after the
+        # coverage tripwire fails the run if a cavity kind compiles to no wrapper.
+        ThinCrabCavitySpec{2}(197.0e6;
+            strengthX=(1.0e-5, -2.0e-6),
+            strengthY=(3.0e-6, 0.0),
+            phase=(0.0, 0.2),
+            phase_noise=(WhiteNoise(2.0e-3; rng_id=7001), nothing),
+            strength_noise=(nothing, TurnTable(T[0.05 * sin(2pi * k / 7) for k in 1:table_turns];
+                                               name="contract_crab_amp")),
+        ),
+        ThinRFCavitySpec(197.0e6; strength=1.0e-4,
+                         gamma0=reference_gamma(51.1e6, 0.511e6),
+                         phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:table_turns];
+                                               name="contract_rf_phase"),
+                         strength_noise=WhiteNoise(5.0e-3; rng_id=7002)),
+        # The accelerating cavity is NOT here: it is single-pass by contract and
+        # rides its own one-turn line below.
+        PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01),
+        MarkerSpec(),
+        ThinMultipoleSpec(knl=(0.0, 0.05, 1.2)),
+        ThinDipoleSpec(k0l=1.0e-3),
+        ThinQuadrupoleSpec(k1l=0.05),
+        ThinSextupoleSpec(k2l=1.2),
+        HKickerSpec(hkick=1.0e-4),
+        VKickerSpec(vkick=1.0e-4),
+        KickerSpec(hkick=1.0e-4, vkick=-5.0e-5),
+        # Distributed field maps: finite length and active fields make their
+        # integration stages and the coupled crab longitudinal kick observable.
+        CorrectorSpec(L=0.23, hkick=1.0e-4, vkick=-5.0e-5, nst=2),
+        # The PTC cavities declare the line's ONE reference, the thin cavities'
+        # gamma0 above: since plan step 6 (unit QE, owner answer 7) a PTC
+        # cavity's gamma0 is a link of the line's reference chain, and the 22.4
+        # these carried until then beside the thin ring cavities' 100 was refused
+        # by name at the first `validate` (the review's leads R1-7 and R2-3).
+        RFCavitySpec(L=0.31, frequency=197.0e6, strength=1.0e-4,
+                     gamma0=reference_gamma(51.1e6, 0.511e6), phase=0.17, nst=2),
+        CrabCavitySpec(L=0.29, frequency=197.0e6, strengthX=1.0e-5,
+                       strengthY=-3.0e-6, gamma0=reference_gamma(51.1e6, 0.511e6), phase=-0.13, nst=2),
+        ApertureSpec(shape=:ellipse, x_limit=1.0, y_limit=1.0),
+    )
+    return map(s -> _cross_backend_in_precision(s, T), line)
+end
+
+"""
+    _cross_backend_strong_beam_line(which) -> ElementSpec{:line}
+
+The strong-beam lines test/suite/cuda.jl's CPU/CUDA readers judge, one source
+for those readers and the regime table's rows (fix unit FXB): `:round_between_drifts`
+(a round one-slice beam between two 0.5 m drifts), `:elliptic_between_drifts`
+(the 110 by 12 um beam between them, the line offset by 0.1 mm) and
+`:two_beams` (two elliptic one-slice beams, kbb 1e-8 and 2e-8, around a 0.3 m
+drift, the line offset by 0.1 mm). The kernels are the readers' (`_thin_strong_beam_spec`,
+each placed as a one-slice Gaussian).
+"""
+function _cross_backend_strong_beam_line(which::Symbol)
+    elliptic(; kw...) = _thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02),
+                                              sigma=(110.0e-6, 12.0e-6), kw...)
+    one_slice(kernel) = GaussianStrongBeamSpec(; thin=kernel, ns=1)
+    which === :round_between_drifts && return BeamLine("ip", DriftSpec(L=0.5),
+        one_slice(_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))), DriftSpec(L=0.5))
+    which === :elliptic_between_drifts && return BeamLine("ipm", DriftSpec(L=0.5), one_slice(elliptic()), DriftSpec(L=0.5);
+                                                          x_offset=1.0e-4)
+    which === :two_beams && return BeamLine("two", one_slice(elliptic()), DriftSpec(L=0.3), one_slice(elliptic(kbb=2.0e-8));
+                                            x_offset=1.0e-4)
+    throw(ArgumentError("_cross_backend_strong_beam_line: the lines are :round_between_drifts, " *
+                        ":elliptic_between_drifts and :two_beams; got $(repr(which))"))
+end
+
+"""
+    _LATTICE_CELL_WORKING_POINTS
+
+The quadrupole strengths of the FODO, DBA and TBA cells of
+`validation/lattice_cells.jl`, the points its stability scan finds (the script
+checks its scan against these and fails by name if they part): the cells are
+rows of `_cross_backend_regime_instances` measured as lines, so the cells the
+script judges are these.
+"""
+const _LATTICE_CELL_WORKING_POINTS = (fodo=(kq=1.6,), dba=(kf=1.5, kd=-1.1), tba=(kf=0.9, kd=-1.0))
+
+"""
+    _lattice_cell_specs(cell, point=_LATTICE_CELL_WORKING_POINTS[cell]; sextupole=false) -> Tuple
+
+The specs of a lattice cell of `validation/lattice_cells.jl`, in order, nst 4
+and integrator order 4 on every magnet (the ONE source of the cells: the script
+builds its scan and its cells here, the regime table its measured rows):
+`:fodo` (focus, drift, defocus, drift; `kq`), `:dba` (a double-bend achromat
+wrapped in defocusing quadrupoles; `kf`, `kd`), `:tba` (a triple-bend
+achromat; `kf`, `kd`), with a chromatic sextupole appended when `sextupole`.
+"""
+function _lattice_cell_specs(cell::Symbol, point=_LATTICE_CELL_WORKING_POINTS[cell]; sextupole::Bool=false)
+    q(L, k) = QuadrupoleSpec(L=L, kn=(0.0, k), nst=4, integrator_order=4)
+    b(L, angle) = SBendSpec(L=L, h=angle / L, b0=angle / L, nst=4, integrator_order=4)
+    body = if cell === :fodo
+        (q(0.3, point.kq), DriftSpec(L=1.2), q(0.3, -point.kq), DriftSpec(L=1.2))
+    elseif cell === :dba
+        d = DriftSpec(L=0.6)
+        bend = b(1.0, 0.20)
+        (q(0.25, point.kd), d, bend, d, q(0.35, point.kf), d, bend, d, q(0.25, point.kd))
+    elseif cell === :tba
+        d = DriftSpec(L=0.5)
+        bend = b(0.9, 0.14)
+        (q(0.25, point.kd), d, bend, d, q(0.3, point.kf), d, bend, d, q(0.3, point.kf), d, bend, d, q(0.25, point.kd))
+    else
+        throw(ArgumentError("_lattice_cell_specs: the cells are :fodo, :dba and :tba; got $(repr(cell))"))
+    end
+    sextupole || return body
+    return (body..., SextupoleSpec(L=0.2, kn=(0.0, 0.0, 8.0), nst=4, integrator_order=4))
 end
 
 """
@@ -2299,14 +2584,18 @@ end
 
 Whether a row of `_cross_backend_regime_instances()` may carry an UNMEASURED
 class (`measured = false`, reported NOT JUDGED): only a row built beyond a
-regime edge, tagged `edge = (name, :outside)`. A registry example (not a row:
+regime edge, tagged `edge = (name, :outside)`, or a line kept as a regression
+row that no measurement covers, tagged `line_bound = :not_measured` (fix unit
+FXB, the review's lead R1-1: a line of several rounding members is NOT JUDGED
+unless a row measures it). A registry example (not a row:
 pass `nothing`) or any other row must be measured, so a regime that loses its
 measurement (an edge constant lowered under a row, a guard that misplaces an
 instance) fails by name rather than turning a verdict into a printed NOT
 JUDGED (plan step 6, the review's lead S1-2). The one rule of the suite's class
 testset and `validation/tracking_backend_consistency.jl`.
 """
-_cross_backend_may_be_unmeasured(row) = row !== nothing && row.edge !== nothing && row.edge[2] === :outside
+_cross_backend_may_be_unmeasured(row) = row !== nothing &&
+    ((row.edge !== nothing && row.edge[2] === :outside) || get(row, :line_bound, nothing) === :not_measured)
 
 function validate(contract::StrongStrongGaussianBackendConsistencyContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
@@ -5147,6 +5436,26 @@ end
 # voltage-built, so `strength` and `gamma0` are proved through the strength
 # spelling, the voltage inputs withdrawn. Returns `nothing` for the ordinary
 # case.
+"""
+    _perturb_coupled_baseline(kind, key, probe) -> Union{Nothing,Dict{Symbol,Any}}
+
+The override of the BASELINE a coupled move of `_perturb_coupled_overrides` is
+measured against, when the move changes more than the key under test and the
+other changes would move the map on their own; `nothing` (the probe's own
+baseline) otherwise. The lattice magnets' `bend_fringe_model`: the move to
+`:sad` withdraws the face gaps (`hgap1 = hgap2 = 0`, refused beside `fint *
+hgap` otherwise), so its baseline withdraws them too and keeps the probe's
+model, and the deviation measures the model alone (fix unit FXB, the review's
+lead R1-5: against the probe's baseline a map that ignored the model still
+moved, by the gaps).
+"""
+function _perturb_coupled_baseline(kind::Symbol, key::Symbol, probe)
+    key === :bend_fringe_model &&
+        any(!iszero(get(probe, f, 0) * get(probe, h, 0)) for (f, h) in ((:fint1, :hgap1), (:fint2, :hgap2))) &&
+        return Dict{Symbol,Any}(:hgap1 => 0.0, :hgap2 => 0.0)
+    return nothing
+end
+
 function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # The PTC finite-length cavities stored `beta0` alone until the hygiene
     # batch and needed an inward move here (both generic candidates, +0.13 and
@@ -5166,10 +5475,11 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # term; `_check_sad_fringe_integrals`, plan step 7 (c)), and the lattice
     # probes carry both integrals on both faces to keep them reachable, so the
     # generic move would be counted REJECTED. The legal move withdraws the gaps
-    # beside the model. The gaps' own movement is inside this move, so it
-    # proves less than a move of the model alone: that proof is the suite's
-    # sweep at a gap-free working point ("bend_fringe_model selects ..."),
-    # where this branch does not apply and the generic move runs alone.
+    # beside the model, and it is measured against a baseline with the same gaps
+    # withdrawn and the probe's own model (`_perturb_coupled_baseline`; fix unit
+    # FXB, the review's lead R1-5: against the probe's baseline the gaps' own
+    # movement credited a model the map might ignore), so the deviation is the
+    # model's alone.
     if key === :bend_fringe_model &&
        any(!iszero(get(probe, f, 0) * get(probe, h, 0)) for (f, h) in ((:fint1, :hgap1), (:fint2, :hgap2)))
         # (its own name: `current` is assigned again below, and a closure over
@@ -5750,6 +6060,19 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
             # bit, which credited a 4e8 Hz frequency on +0.13 Hz before x1.37
             # was tried (F-112). Construction and compile-or-track are judged
             # apart, so a refusal is named by its stage (F-111).
+            # A coupled move that changes more than the key is measured against a baseline with the
+            # same other changes (`_perturb_coupled_baseline`), so the deviation is the key's alone.
+            key_baseline = let o = _perturb_coupled_baseline(meta.kind, key, probe)
+                o === nothing ? baseline : try
+                    _element_metadata_probe(ctor(; _probe_merge(probe, o)...), u)
+                catch err
+                    "baseline: " * first(split(sprint(showerror, err), '\n'))
+                end
+            end
+            if key_baseline isa String
+                rejected_reasons["$(meta.kind).$(key)"] = key_baseline
+                continue
+            end
             accepted = false
             deviation = 0.0
             refusals = String[]
@@ -5771,7 +6094,7 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
                 end
                 moved === nothing && continue
                 accepted = true
-                deviation = max(deviation, _probe_deviation(moved, baseline))
+                deviation = max(deviation, _probe_deviation(moved, key_baseline))
             end
             if !accepted
                 downstream = findfirst(startswith("compile_or_map:"), refusals)

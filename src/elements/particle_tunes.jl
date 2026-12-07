@@ -328,6 +328,10 @@ struct ParticleLinear6D{M<:AbstractTrackingMethod,T<:Number,S,V} <: AbstractTrac
 end
 
 _particle_tunes_bound(op::ParticleLinear6D) = op.tunes[1] !== nothing
+# The key of a measured line (`_line_key`, src/track/Track.jl): everything but the per-particle tunes and
+# rotations and the index offset a task binds when it starts (on the backend and rank it runs on): state.
+_line_key(op::ParticleLinear6D) = (typeof(op).name.wrapper, _line_key(op.method), op.A, op.inv_A, op.nominal_tunes,
+                                   _line_key(op.source), op.rng_id)
 _requires_tracking_task(::ParticleLinear6D) = true
 _requires_tracking_task(spec::ElementSpec{:linear6d}) = getparam(spec, :particle_tunes, nothing) !== nothing
 

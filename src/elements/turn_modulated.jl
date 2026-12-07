@@ -1456,6 +1456,10 @@ _required_beam_eltype(w::TurnModulated) = _required_beam_eltype(w.base)
 # values for both backends, so a rule changes WHAT is kicked, not which
 # coordinates the kernel writes or through which functions (the device fuses
 # `i kcc z + phase` once the realised phase is nonzero -- the same coordinates).
+# The key of a measured line (`_line_key`, src/track/Track.jl): the nominal element and the rule, not `inner`,
+# which the task realises anew every turn (fix unit FXB).
+_line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.rule), _line_key(w.dependence))
+
 _cross_backend_rounding(w::TurnModulated) = _rounding_through(_cross_backend_rounding(w.base),
     "the turn-modulation wrap realises the element on the host, identically for both backends, so the classes are the nominal element's")
 

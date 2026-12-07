@@ -329,6 +329,10 @@ end
 @inline (elem::Aperture{F,M,Nothing})(x, px, y, py, z, pz) where {F,M} =
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
+# The key of a measured line (`_line_key`, src/track/Track.jl): the aperture's geometry, not the survival mask
+# and the loss record a task binds (state) nor its element id (fix unit FXB).
+_line_key(op::Aperture) = (Aperture, _line_key(op.method), op.shape, op.x_limit, op.y_limit, op.dx, op.dy)
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 _cross_backend_rounding(::Aperture) = _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
     turns=3, regime="an aperture: survivors untouched, a lost particle NaN on both backends",
