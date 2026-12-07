@@ -923,6 +923,156 @@ $$
 plus the same SAD cubic. This is **not a truncation of the exact branch** — it
 is a structurally different map. Benchmarks must state which one they target.
 
+#### 6.3.3 SAD's hard-edge map (`bend_fringe_model = :sad`)
+
+An opt-in alternative to the map of 6.3.1 at both faces (owner decision 16 of
+2026-12-05, plan step 7 (c)): the hard-edge dipole fringe of K. Oide's SAD, as
+BBSCL applies it inline in its bend core (`MAP_bend.cu`, `mbcore_KO`, step 3
+at the entrance and step 5 at the exit; BBSCL commit 24b5eaffb9e0). Wanted for
+its cost: one square root and three divisions per face against the exact
+map's `atan`, `cos^2`, `tan`, two square roots and about eight divisions.
+Selected by `bend_fringe_model = :sad` beside `bend_fringe = true`
+(`:exact` stays the default; with `bend_fringe = false` the option is inert).
+
+**Source dictionary.** BBSCL's bend works in momenta over the particle's own
+momentum (`bend_map` divides on entry and multiplies on exit); translated:
+
+| BBSCL (`mbcore_KO`) | here |
+|---|---|
+| `*g` | $\delta$, with $p\equiv1+\delta$ (`pr`) |
+| `px2`, `py2` (step 3) | $p_x/p$, $p_y/p$ |
+| `px4` (step 5) | $-p_x/p$: the body frame's, opposite in sign to the exit face's physical $p_x$ (measured: fed the physical $p_x$ the exit face is off by the fringe's own size) |
+| `rhob` $=L_s/(\texttt{ANGLE}+\texttt{K0})$ | $1/b_1$, the field's bending radius (`K0` is SAD's integrated field error) |
+| `rhoe` $=$ `rhob pr` | $p/b_1$ |
+| `pv1sqi` $=1/\max(10^{-4},1-\texttt{px2}^2)$ | $p^2/r^2$, $\;r\equiv\sqrt{p^2-p_x^2}$ |
+| `fa`, `f`, `ff` | $f_a$, $f$, $f_f$ below |
+| `z` | $z$ of convention #3 once the body's velocity term is off (`gg0` $\to\infty$, `FSHIFT` $=0$) |
+
+**The map.** With $b=\sigma b_1$ ($\sigma=+1$ entering, $-1$ leaving, as in
+6.3.1),
+
+$$
+    f_a=\frac{b\,y}{r},\qquad
+    f=\Big(1-\frac{b_1^2y^2}{6}\Big)f_a,\qquad
+    f_f=\frac{(f+f_a)\,y\,p^2}{4r^2},
+$$
+$$
+    x\to x+f_f,\qquad p_y\to p_y-p_x f,\qquad z\to z-\frac{p_x f_f}{p},
+$$
+
+with $y$, $p_x$ and $\delta$ unchanged (`_fringe_dipole_sad`). The exit's
+sign is carried by $b$ alone: BBSCL's step 5 writes `x - ff`, `py - px f`,
+`z - px ff` in its body-frame $p_x$, which is this map at $\sigma=-1$.
+
+**Exactly symplectic.** The map is the time-one flow of
+
+$$
+    F(y,p_x,\delta)=Y(y)\,\frac{p_x}{r},\qquad
+    Y(y)=\frac{b\,y^2}{2}-\frac{b\,b_1^2\,y^4}{24}:
+$$
+
+$F$ contains neither $x$, $p_y$ nor $z$, so $y$, $p_x$, $\delta$ are constants
+of its flow and the flow is the explicit shear
+$x\mathrel{+}=\partial F/\partial p_x=Y p^2/r^3$,
+$p_y\mathrel{-}=\partial F/\partial y=p_xY'/r$,
+$z\mathrel{+}=\partial F/\partial\delta=-Y p_x p/r^3$; with
+$Y'=b\,y\,(1-b_1^2y^2/6)$ these are $f_f$, $p_xf$ and $-p_xf_f/p$ term by
+term. The flow of a Hamiltonian is symplectic, so the map is symplectic to
+machine precision, not to an order (measured: $\max|J^TSJ-S|\le1.7\times10^{-18}$
+per face over 288 points, `validation/sad_fringe_bbscl_comparison.jl`).
+BBSCL clamps $1-p_x^2/p^2$ at $10^{-4}$ (`smin`), which breaks the property
+for $|p_x/p|>0.99995$; Octopus does not copy the clamp: a particle with
+$p^2-p_x^2<0$ is dead through `_ps_or_dead`, as in every other map.
+
+**Against the exact map.** At $FG=0$ the map of 6.3.1 is the canonical
+transformation of the mixed-variable generating function
+$S=\mathbf q_{\rm new}\cdot\mathbf p_{\rm old}+G$ with
+$q_{\rm new}=q-\partial G/\partial p$, $p_{\rm new}=p+\partial G/\partial q_{\rm new}$ and
+
+$$
+    G_{\rm PTC}=-\frac{b}{2}\,y_{\rm new}^2\tan\Phi_0,\qquad
+    \tan\Phi_0=\frac{x'}{1+y'^2}=\frac{p_x\,p_s}{r^2},\qquad
+    p_s=\sqrt{p^2-p_x^2-p_y^2}
+$$
+
+(its $B$, $B_1$, $B_3$ are $\partial(b\tan\Phi_0)/\partial(p_y,p_x,\delta)$, and
+$y_{\rm new}=y+\tfrac B2y_{\rm new}^2$ is the $y$ row of that relation); the
+SAD map is the same construction with $G_{\rm SAD}=-Y(y)\,p_x/r$, whose
+mixed and explicit forms coincide because it does not depend on $p_y$. Since
+$p_s/r=\sqrt{1-p_y^2/r^2}$, the two differ in two places and nowhere else:
+
+1. **$p_y$ is dropped from the entrance angle.** SAD's $p_x/r$ is PTC's
+   $\tan\Phi_0$ at $p_y=0$, so SAD keeps $y$ fixed where PTC moves it, and
+   loses PTC's $p_y^2$ corrections. Both are exact in $\delta$ (every
+   $1/(1+\delta)$ kept) and, at $p_y=0$, in $p_x$.
+2. **SAD adds a $b\,b_1^2y^4$ term**, the $(1-(y/\rho)^2/6)$ of `f`, which
+   PTC's map does not have. Its origin is SAD's and is not derived here
+   (Section 8); it enters at the same order as item 1.
+
+$$
+    G_{\rm PTC}-G_{\rm SAD}=\frac{b}{4}\,\frac{p_x\,p_y^2\,y^2}{p^3}
+      -\frac{b\,b_1^2}{24}\,\frac{p_x\,y^4}{p}+O(6),
+$$
+
+fifth order in the transverse coordinates against the leading third-order
+$-\tfrac b2\,p_xy^2/p$ both share. The maps therefore agree to third order and
+differ at fourth (PTC's $y_{\rm new}\ne y$ enters $p_y$ only at fifth):
+
+| coordinate | exact minus SAD, leading order | order |
+|---|---|---|
+| $x$ | $-\dfrac b4\,\dfrac{y^2p_y^2}{p^3}+\dfrac{b\,b_1^2}{24}\,\dfrac{y^4}{p}$ | 4 |
+| $y$ | $-\dfrac b2\,\dfrac{p_x\,p_y\,y^2}{p^3}$ | 4 |
+| $p_y$ | $\dfrac b2\,\dfrac{p_x\,p_y^2\,y}{p^3}-\dfrac{b\,b_1^2}{6}\,\dfrac{p_x\,y^3}{p}$ | 4 |
+| $z$ | $\dfrac{3b}4\,\dfrac{p_x\,p_y^2\,y^2}{p^4}-\dfrac{b\,b_1^2}{24}\,\dfrac{p_x\,y^4}{p^2}$ | 5 |
+| $p_x$, $\delta$ | 0 | |
+
+Measured per face on an amplitude scan (`validation/sad_fringe_bbscl_comparison.jl`,
+section 3): log-log slopes 4.00 and 5.00, and measured over predicted within
+$5.1\times10^{-4}$ of 1 at $\delta=0,\pm0.05$, entrance and exit, with and
+without $p_y$ (the $b_1^2$ terms alone). For a sense of size: at
+$|y|\le2\,$mm and $|p_x|,|p_y|\le2\times10^{-4}$ on the 3 m, 22.5° bend of the
+BBSCL comparison the two models' whole bends part by at most $3\times10^{-14}$
+in $y$ ($1.1\times10^{-15}$ in $x$); at 2 cm and $5\times10^{-3}$, by
+$2.7\times10^{-9}$.
+
+**`FINT`/`HGAP`.** The exact map folds $FG$ into $\Phi_0$ and adds the cubic
+of 6.3.1; SAD's hard-edge map has neither. SAD carries a finite fringe in a
+separate soft-edge map (BBSCL steps 2 and 6, extent $F_B$ = `F1`+`FB1`):
+$\Delta p_y=\big(\tfrac{F_Bb_1^2}{6}y-\tfrac{2b_1^2}{3F_B}y^3\big)/p$ plus
+horizontal terms of order $F_B^2b_1$. With $F_B=12\,FG$ its cubic is exactly
+the cubic of 6.3.1, $b^2y^3/(18FG\,p)$ in $p_y$ and $b^2y^4/(72FG\,p^2)$ in
+$z$ (the identification behind "inherited from SAD"), and its linear term
+matches the exact map's $2b^2FG\,p_s\,y$ at $\delta=0$ but scales as $1/p$
+where PTC's scales as $p_s$. Octopus implements the hard edge only, so under
+`:sad` a face whose fringe runs with $FG\ne0$ is refused at compile by name
+(`_check_sad_fringe_integrals`); the remedies are `:exact` or $FG=0$ at that
+face. Whether `:sad` should carry SAD's soft edge with $F_B=12FG$ is an open
+owner question (Section 8).
+
+**Agreement with BBSCL** (`validation/sad_fringe_bbscl_comparison.jl`,
+BBSCL's own code compiled into a host harness, 288 particles over four bends
+and three amplitude classes up to $|x|,|p_x|=5\times10^{-2}$, $|\delta|=0.1$):
+each face against BBSCL's verbatim step-3/step-5 lines to 1.0 ulp of each
+coordinate's scale; the whole `:sad` bend against `mbcore_KO` to 5 ulps
+without pole faces; BBSCL's bend against Octopus's `:sad` bend evaluated at
+256 bits to 38.7 ulps. With pole faces Octopus's Float64 bend sits up to 507
+ulps of $p_x$'s scale from its own 256-bit value at beam amplitudes (BBSCL
+1.5): the angled-face composition of Section 5.3, which the exact model
+shares, not the fringe.
+
+**Cost** (measured 2026-12-07, RTX 4500 Ada, the BBSCL comparison's per-kind
+bend arm: 16 sector bends of 3 m, 22.5° after a one-turn map, 1,048,576
+particles, the four arms interleaved in one process): 2.83 ns per bend and
+particle without the fringe, 4.75 with the exact one, 3.28 with SAD's, so the
+two faces cost 1.92 ns exact and 0.45 ns SAD (BBSCL's whole bend: 2.49 ns,
+`docs/history/bbscl_comparison_2026_11_22.md` section 9.2).
+
+**Numerics.** The $y$ polynomial's literals are integers, so a Float32 magnet
+computes in Float32 (no Float64 promotion on the device). The face's
+cross-backend rounding class is the lattice magnets' (the regime guards read
+the body and the face angles, not the fringe model); its rows in
+`_cross_backend_regime_instances()` carry the measurement.
+
 ### 6.4 Soft-edge quadrupole fringe (`FRINGE2QUAD`)
 
 Independent of everything above and gated only by `permfringe∈{2,3}`. Where
@@ -1062,6 +1212,7 @@ Beyond the flags in Section 7, fringe comparisons additionally require:
 | `wedge_coeff(1:2)` | **has no default assignment** — confirmed in `Sh_def_kind.f90:124` of 5.03.06, where the declaration carries no initializer while its neighbours (`phase0`, `MAD8_WEDGE`) do. It is exposed as the settable pointer `c_%wedge_coeff`. |
 | `VA`, `VS` | soft-edge quadrupole fringe parameters |
 | `FINT`, `HGAP` | per-face arrays `FINT(1:2)`, `HGAP(1:2)` — entrance and exit may differ |
+| `bend_fringe_model` (Octopus) | `:exact` (the default) for any PTC comparison; `:sad` is SAD's hard-edge map (Section 6.3.3), which is not PTC's and refuses `FINT`·`HGAP` |
 
 **Resolved (2026-08-01).** The missing default does not mean the term is absent,
 because `wedge_coeff` is only *reachable* on the fringes-on branch. With fringes
@@ -1151,6 +1302,24 @@ Two practical points for the contract:
   `src/elements/lattice_magnets.jl`); the item sits as item 8 of a closed
   record in `docs/history/todo_ledger_archive.md` and has no `docs/todo.md`
   row.**
+- SAD's hard-edge dipole fringe (Section 6.3.3, `bend_fringe_model = :sad`)
+  carries a factor $(1-b_1^2y^2/6)$ in its kick, a $b\,b_1^2y^4$ term of its
+  generator that PTC's map does not have; its physical origin (a hard-edge
+  limit of the field's $y^3$ expansion, presumably) is SAD's and is not
+  derived here. Implemented as BBSCL applies it and measured against BBSCL
+  (2026-12-07), not derived.
+- Whether `:sad` should also carry SAD's soft-edge fringe (BBSCL steps 2 and
+  6) with $F_B=12\,\mathrm{FINT}\cdot\mathrm{HGAP}$, whose cubic is exactly the
+  cubic of 6.3.1, instead of refusing $FG\ne0$: an owner question recorded
+  with plan step 7 (c); today the compile refuses.
+- The angled-face composition of Section 5.3 (`ROT_XZ(e)` then `WEDGE(-e)`)
+  rounds an $O(\sin e)$ share of $p_s$ onto $p_x$: measured 2026-12-07 at
+  beam amplitudes (1.1 m bend, $e_1=0.0495$, $e_2=0.0792$), the Float64 bend is
+  507 ulps of $p_x$'s scale from its own 256-bit evaluation, where BBSCL's SAD
+  body, which folds the faces into one closed form, holds 1.5. Physically
+  negligible ($1.4\times10^{-17}$ absolute); recorded beside the
+  cross-backend face classes, which describe the same cancellation as a
+  backend disagreement.
 - Reference-energy change (ramping) makes conventions #3/#4 explicitly
   $s$-dependent through $\beta_0$; out of scope here, but it is where the
   conversion in Section 2.2 stops being a constant-coefficient map.

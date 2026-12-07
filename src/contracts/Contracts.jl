@@ -2098,6 +2098,15 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("quad pole face, dipole 1e-9 (R1-4)", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
         ("quad pole faces 0.5, every fringe", QuadrupoleSpec(L=0.4, k1=0.8, e1=0.5, e2=0.5, fringe=:all, nst=2)),
         ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
+        # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`): its face
+        # map is no regime of its own (the guards read the body and the face angles, not the
+        # model), so its rows sit in the classes they reach, a bend's, a faced bend's and a
+        # straight magnet's with a dipole, and are measured there
+        ("sbend, SAD fringe", SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad)),
+        ("sbend, SAD fringe, pole faces 0.1, every fringe",
+         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, bend_fringe_model=:sad)),
+        ("quad with a dipole, SAD fringe",
+         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, bend_fringe_model=:sad)),
         # beyond the quarter-turn edge WITH pole faces: the unmeasured pair (an outside row of that edge, the
         # only rows that may be unmeasured: `_cross_backend_may_be_unmeasured`; the review's lead S1-2)
         ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
@@ -3531,6 +3540,15 @@ function _symplecticity_contract_cases()
          element=compile_runtime(SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02,
                                            e2=0.015, nst=2)),
          q0=q0, tolerance=1.0e-8),
+        # The same bend with SAD's hard-edge dipole fringe (`bend_fringe_model
+        # = :sad`, plan step 7 (c)): exactly symplectic, the flow of its own
+        # generator (theory note, Section 6.3.3); measured 2026-12-07 1.07e-11,
+        # the finite-difference floor (the :exact case above 7.6e-12 the same
+        # day), held to about 100 times that.
+        (name=:SBendSADFringe,
+         element=compile_runtime(SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02,
+                                           e2=0.015, nst=2, bend_fringe_model=:sad)),
+         q0=q0, tolerance=1.0e-9),
         # beta0 DERIVED from gamma0, not chosen alongside it. This case
         # carried `beta0=0.99, gamma0=100.0` -- a pair no particle can have,
         # since gamma0 = 100 means beta0 = 0.99994999... The two conversions it
@@ -4590,7 +4608,7 @@ end
 
 # The bend-family working point merged into every lattice-magnet probe except
 # the sbend's (whose own probe already carries it, with `angle` sugar on top).
-# The completed body schemas (U9-2) declare all 23 `_LATTICE_BODY_KEYS` on all
+# The completed body schemas (U9-2) declare all the `_LATTICE_BODY_KEYS` on all
 # six kinds, and these are the keys that are conditional on each other: the
 # FINT/HGAP correction needs the dipole field and both factors nonzero,
 # `curved_order` and `curved` need a curved frame (and 3, not the default 8,
@@ -5143,6 +5161,26 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # legal move perturbs the two transverse components and keeps the third at
     # zero: what is proved is that the transverse angle (curvature) reaches
     # the map, which is the whole of what the parameter carries.
+    # The lattice magnets' `bend_fringe_model = :sad` is refused on a running
+    # face whose `fint * hgap` is nonzero (SAD's hard-edge map has no FINT/HGAP
+    # term; `_check_sad_fringe_integrals`, plan step 7 (c)), and the lattice
+    # probes carry both integrals on both faces to keep them reachable, so the
+    # generic move would be counted REJECTED. The legal move withdraws the gaps
+    # beside the model. The gaps' own movement is inside this move, so it
+    # proves less than a move of the model alone: that proof is the suite's
+    # sweep at a gap-free working point ("bend_fringe_model selects ..."),
+    # where this branch does not apply and the generic move runs alone.
+    if key === :bend_fringe_model &&
+       any(!iszero(get(probe, f, 0) * get(probe, h, 0)) for (f, h) in ((:fint1, :hgap1), (:fint2, :hgap2)))
+        # (its own name: `current` is assigned again below, and a closure over
+        # a twice-assigned local is a Core.Box)
+        probe_model = get(probe, key, first(_BEND_FRINGE_MODELS))
+        moves = Dict{Symbol,Any}[]
+        for model in _BEND_FRINGE_MODELS
+            model === probe_model || push!(moves, Dict{Symbol,Any}(key => model, :hgap1 => 0.0, :hgap2 => 0.0))
+        end
+        return moves
+    end
     if kind === :thin_strong_beam && (key === :angle || key === :curvature)
         current = get(probe, key, (0.0, 0.0, 0.0))
         return [Dict{Symbol,Any}(key => (Float64(current[1]) + 0.17, Float64(current[2]) + 0.34, 0.0))]

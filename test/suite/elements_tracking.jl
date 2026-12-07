@@ -5879,6 +5879,187 @@ end
     # (vi) the effectiveness contract's straight probes keep fint/hgap reachable
     @test O._LATTICE_BODY_PROBE.bend_fringe === true
 end
+@testset "bend_fringe_model selects SAD's hard-edge dipole fringe: refused by name, inert without bend_fringe, its map against an independent reference and BBSCL, symplectic (plan step 7 (c))" begin
+    # Plan step 7 (c), owner decision 16 of 2026-12-05 (spelling 2026-12-07): an opt-in
+    # SAD-style hard-edge dipole fringe beside PTC's exact map (theory note, Section 6.3.3;
+    # `_fringe_dipole_sad`), `:exact` the default. Validation against BBSCL's own code and the
+    # order scan: validation/sad_fringe_bbscl_comparison.jl.
+    O = Octopus
+    lattice_kinds = (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend)
+    u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)
+    # (a) The declaration: one table, every lattice kind, the default first.
+    @test O._BEND_FRINGE_MODELS == (:exact, :sad)
+    for k in lattice_kinds
+        pm = O.parameter_schema(O.ElementSpec{k})[:bend_fringe_model]
+        @test pm.type === Symbol && pm.default === :exact && pm.alternatives === O._BEND_FRINGE_MODELS
+        @test occursin("Inert when bend_fringe is false", pm.meaning)
+    end
+    @test occursin("bend_fringe_model=:exact", construction_help(SBendSpec))
+    @test occursin("bend_fringe_model (its face map", O._LATTICE_BODY_HELP)
+    # The one table maps each model to the FRINGE bit its face map is selected on. Tripwire: the
+    # table's nonzero bits, by name, are exactly the `FRINGE_BEND_*` bits the two face kernels
+    # (`_entrance`, `_exit`) read, enumerated through the parser -- a model added to the table
+    # without a face map, or a face map without its model, fails here; the control shows the
+    # comparison failing on a synthetic omission (the table without :sad).
+    kernel_bits = let src = Meta.parseall(read(joinpath(pkgdir(Octopus), "src", "elements", "lattice_magnets.jl"), String)),
+                      found = Set{Symbol}()
+        walk(ex, inside) = if ex isa Symbol
+            inside && startswith(string(ex), "FRINGE_BEND_") && push!(found, ex)
+        elseif ex isa Expr
+            fname = ex.head === :function && ex.args[1] isa Expr ?
+                (ex.args[1].head === :where ? ex.args[1].args[1] : ex.args[1]).args[1] : nothing
+            here = inside || fname in (:_entrance, :_exit)
+            foreach(a -> walk(a, here), ex.args)
+        end
+        walk(src, false)
+        found
+    end
+    table_bits(table) = Set(n for n in names(O; all=true)
+                            if startswith(string(n), "FRINGE_BEND_") && getfield(O, n) in values(table) && getfield(O, n) != 0)
+    @test !isempty(kernel_bits) && table_bits(O._BEND_FRINGE_MODEL_BITS) == kernel_bits
+    @test table_bits((exact=0,)) != kernel_bits                 # the control: the omission is seen
+    @test O._BEND_FRINGE_MODELS == keys(O._BEND_FRINGE_MODEL_BITS)
+    # (b) The selection is the FRINGE type parameter's: the SAD bit rides beside FRINGE_BEND only.
+    sad = compile_runtime(SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad))
+    exact = compile_runtime(SBendSpec(L=1.1, angle=0.198))
+    @test O._has(sad, O.FRINGE_BEND) && O._has(sad, O.FRINGE_BEND_SAD)
+    @test O._has(exact, O.FRINGE_BEND) && !O._has(exact, O.FRINGE_BEND_SAD)
+    @test collect(sad(u...)) != collect(exact(u...))
+    # (c) An invalid model is refused by name at compile, as `bend_model` and `fringe` are, and
+    # the message's two remedies build and compile.
+    bad = SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:ptc)
+    @test_throws "bend_fringe_model must be one of (:exact, :sad); got :ptc. Give bend_fringe_model = :exact" compile_runtime(bad)
+    for remedy in (:exact, :sad)
+        @test compile_runtime(SBendSpec(L=1.1, angle=0.198, bend_fringe_model=remedy)) isa O.LatticeMagnet
+    end
+    # (d) FINT/HGAP under :sad: SAD's hard-edge map has no such term, so a running face with
+    # fint * hgap != 0 is refused by name; each remedy the message names compiles; a killed face,
+    # or a product that is zero, is not refused (the exact map reads only the product).
+    gap(; kw...) = SBendSpec(; L=1.1, angle=0.198, bend_fringe_model=:sad, kw...)
+    @test_throws "the entrance face carries fint1 = 0.5 with hgap1 = 0.03" compile_runtime(gap(fint1=0.5, hgap1=0.03))
+    @test_throws "the exit face carries fint2 = 0.4 with hgap2 = 0.02" compile_runtime(gap(fint2=0.4, hgap2=0.02))
+    @test_throws "give bend_fringe_model = :exact to keep the integrals, or fint1 = 0 or hgap1 = 0" compile_runtime(gap(fint1=0.5, hgap1=0.03))
+    @test compile_runtime(SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, bend_fringe_model=:exact)) isa O.LatticeMagnet
+    @test compile_runtime(gap(fint1=0.0, hgap1=0.03)) isa O.LatticeMagnet
+    @test compile_runtime(gap(fint1=0.5, hgap1=0.0)) isa O.LatticeMagnet
+    @test compile_runtime(gap(fint1=0.5, hgap1=0.03, kill_ent_fringe=true)) isa O.LatticeMagnet
+    # With the switch off the integrals feed nothing, so nothing is refused either.
+    @test compile_runtime(gap(fint1=0.5, hgap1=0.03, bend_fringe=false)) isa O.LatticeMagnet
+    # (e) Inert with bend_fringe off: the same type and the same map as without the option.
+    off_sad = compile_runtime(SBendSpec(L=1.1, angle=0.198, e1=0.05, bend_fringe=false, bend_fringe_model=:sad))
+    off = compile_runtime(SBendSpec(L=1.1, angle=0.198, e1=0.05, bend_fringe=false))
+    @test typeof(off_sad) === typeof(off) && off_sad(u...) === off(u...)
+    # A straight kind's switch is off by its declared default: a :sad request there would be read
+    # and do nothing, so it warns once by name; given bend_fringe either way, silence.
+    @test_logs (:warn, r"bend_fringe_model = :sad selects the face map") compile_runtime(
+        QuadrupoleSpec(L=0.4, k1=1.2, b0=0.05, bend_fringe_model=:sad))
+    @test_logs compile_runtime(QuadrupoleSpec(L=0.4, k1=1.2, b0=0.05, bend_fringe=false, bend_fringe_model=:sad))
+    @test_logs compile_runtime(QuadrupoleSpec(L=0.4, k1=1.2, b0=0.05, bend_fringe=true, bend_fringe_model=:sad))
+    @test compile_runtime(QuadrupoleSpec(L=0.4, k1=1.2, b0=0.05, bend_fringe=false, bend_fringe_model=:sad))(u...) ===
+          compile_runtime(QuadrupoleSpec(L=0.4, k1=1.2, b0=0.05))(u...)
+    # (f) The face's values against a reference computed independently: the time-one flow of
+    # its generator F(y, px, delta) = Y(y) px / sqrt((1+delta)^2 - px^2),
+    # Y = b y^2/2 - b b1^2 y^4/24 (b = sigma b1), whose y, px, delta are constants of the flow,
+    # so x += dF/dpx, py -= dF/dy, z += dF/ddelta with the derivatives by ForwardDiff, not by
+    # the kernel's closed form. Agreement to 4 ulps of each coordinate's value at points from
+    # beam size to 5 cm, both faces, three momenta.
+    generator(b1, σ) = v -> begin                    # v = (y, px, delta)
+        b = σ * b1
+        (b * v[1]^2 / 2 - b * b1^2 * v[1]^4 / 24) * v[2] / sqrt((1 + v[3])^2 - v[2]^2)
+    end
+    for b1 in (0.1309, -0.15, 0.18), σ in (1.0, -1.0), delta in (0.0, 0.05, -0.08),
+        (x, px, y, py, z) in ((1.0e-3, 2.0e-4, -2.0e-3, 1.0e-4, 3.0e-3), (-2.0e-2, 5.0e-3, 1.5e-2, -4.0e-3, -1.0e-2),
+                              (4.0e-2, -4.0e-2, -5.0e-2, 3.0e-2, 5.0e-2))
+        g = ForwardDiff.gradient(generator(b1, σ), [y, px, delta])
+        ref = (x + g[2], px, y, py - g[1], z + g[3], delta)
+        got = O._fringe_dipole_sad(b1, σ, x, px, y, py, z, delta)
+        @test all(abs(got[k] - ref[k]) <= 4 * eps(abs(ref[k])) for k in 1:6)
+    end
+    # The identity without a dipole, as the exact face.
+    @test O._fringe_dipole_sad(0.0, 1.0, u...) === u
+    # (g) Against BBSCL's own lines (the step-3 and step-5 extracts of `mbcore_KO`, run by the
+    # harness of validation/sad_fringe_bbscl/ and stored with their inputs): every row of the
+    # committed table, both faces, within the comparison script's 4 ulps of each coordinate's
+    # scale over a (bend, amplitude class) group of 24 rows (measured 1.0). BBSCL's step-5 px is
+    # its body frame's, opposite in sign to the exit's physical px (measured: fed unchanged, the
+    # exit face is off by the fringe's own size).
+    table = joinpath(pkgdir(Octopus), "validation", "reference", "sad_fringe_bbscl_24b5eaf.tsv")
+    rows = [parse.(Float64, split(l, '\t')) for l in eachline(table) if !startswith(l, "#")]
+    @test length(rows) == 288
+    worst_face = 0.0
+    for first_row in 1:24:length(rows)
+        group = rows[first_row:first_row + 23]
+        for (cols, σ, flip) in ((18:23, 1.0, false), (24:29, -1.0, true))
+            got = map(group) do r
+                b1 = (r[2] + r[3]) / r[1]
+                q = r[6:11]
+                o = O._fringe_dipole_sad(b1, σ, q[1], flip ? -q[2] : q[2], q[3], q[4], q[5], q[6])
+                (o[1], flip ? -o[2] : o[2], o[3], o[4], o[5], o[6])
+            end
+            for k in 1:6
+                scale = maximum(r -> abs(r[cols[k]]), group)
+                d = maximum(i -> abs(got[i][k] - group[i][cols[k]]), eachindex(group))
+                worst_face = max(worst_face, iszero(d) ? 0.0 : d / eps(scale))
+            end
+        end
+    end
+    @test worst_face <= 4
+    # (h) The element applies the face at both ends, in the face frame, honouring the kill flags
+    # and the dipole strength the exact face sees (`_bend_strength`, b0 or the drift-kick kn[1]):
+    # without pole faces a :sad bend IS sad-face(+1) . body . sad-face(-1), bit for bit, the
+    # body being the same bend compiled without its fringe.
+    for (spec_kw, b1) in (((L=1.1, angle=0.198), 0.198 / 1.1),
+                          ((L=1.1, angle=0.198, nst=4, bend_model=:drift_kick), 0.198 / 1.1),
+                          ((L=0.8, h=0.1, b0=0.12), 0.12))
+        body = compile_runtime(SBendSpec(; spec_kw..., bend_fringe=false))
+        whole = compile_runtime(SBendSpec(; spec_kw..., bend_fringe_model=:sad))
+        entry_killed = compile_runtime(SBendSpec(; spec_kw..., bend_fringe_model=:sad, kill_ent_fringe=true))
+        exit_killed = compile_runtime(SBendSpec(; spec_kw..., bend_fringe_model=:sad, kill_exi_fringe=true))
+        @test whole(u...) === O._fringe_dipole_sad(b1, -1.0, body(O._fringe_dipole_sad(b1, 1.0, u...)...)...)
+        @test entry_killed(u...) === O._fringe_dipole_sad(b1, -1.0, body(u...)...)
+        @test exit_killed(u...) === body(O._fringe_dipole_sad(b1, 1.0, u...)...)
+    end
+    # (i) Symplectic exactly, not to an order: the dual Jacobian of a face and of a whole :sad
+    # combined-function bend with pole faces and every other fringe, max |J' S J - S|, at points up
+    # to 5 cm (measured 2026-12-07 at most 1.7e-18 for a face and 1.9e-15 for the bend, whose
+    # :exact twin measures 2.3e-15; tolerance 1e-13, about fifty times the bend's).
+    S6 = zeros(6, 6)
+    for (q, p) in ((1, 2), (3, 4), (5, 6))
+        S6[q, p] = 1.0; S6[p, q] = -1.0
+    end
+    residual(f, q) = (J = ForwardDiff.jacobian(v -> collect(f(v...)), collect(q)); maximum(abs, J' * S6 * J - S6))
+    cfbend = compile_runtime(SBendSpec(L=1.1, angle=0.198, k1=0.6, k2=5.0, nst=2, e1=0.1, e2=0.05,
+                                       hface1=0.02, fringe=:all, highest_fringe=2, bend_fringe_model=:sad))
+    for q in (u, (2.0e-2, -1.0e-2, 3.0e-2, 2.0e-2, -1.0e-2, 0.05), (-5.0e-2, 4.0e-2, 5.0e-2, -3.0e-2, 1.0e-2, -0.08))
+        @test residual((v...) -> O._fringe_dipole_sad(0.18, 1.0, v...), q) < 1.0e-13
+        @test residual((v...) -> O._fringe_dipole_sad(0.18, -1.0, v...), q) < 1.0e-13
+        @test residual(cfbend, q) < 1.0e-13
+    end
+    # (j) Float32 computes in Float32 (the polynomial's literals are integers): the face infers
+    # an all-Float32 tuple and a Float32 :sad bend tracks within Float32 rounding of the Float64 one.
+    u32 = Float32.(u)
+    @test @inferred(O._fringe_dipole_sad(0.18f0, 1.0f0, u32...)) isa NTuple{6,Float32}
+    b32 = compile_runtime(SBendSpec{Float32}(L=1.1f0, angle=0.198f0, bend_fringe_model=:sad))
+    @test b32(u32...) isa NTuple{6,Float32}
+    @test all(isapprox.(collect(b32(u32...)), collect(sad(Float64.(u32)...)); rtol=1.0e-5, atol=1.0e-9))
+    # (k) The effectiveness probe reaches the option: at a gap-free working point the generic
+    # move (:exact -> :sad) alone moves every lattice kind's map; at the shared probe, whose
+    # integrals keep fint/hgap reachable, the contract's coupled move withdraws the gaps beside
+    # the model (`_perturb_coupled_overrides`), and only there.
+    for k in lattice_kinds
+        probe = Dict{Symbol,Any}(pairs(O.DEFAULT_ELEMENT_PARAM_PROBES[k]))
+        ctor = O.element_meta(O.ElementSpec{k}).friendly_constructor
+        moves = O._perturb_coupled_overrides(k, :bend_fringe_model, probe)
+        @test moves == [Dict{Symbol,Any}(:bend_fringe_model => :sad, :hgap1 => 0.0, :hgap2 => 0.0)]
+        gapfree = merge(probe, Dict{Symbol,Any}(:hgap1 => 0.0, :hgap2 => 0.0))
+        @test O._perturb_coupled_overrides(k, :bend_fringe_model, gapfree) === nothing
+        base = compile_runtime(ctor(; gapfree...))(u...)
+        moved = compile_runtime(ctor(; merge(gapfree, Dict{Symbol,Any}(:bend_fringe_model => :sad))...))(u...)
+        @testset let kind = k
+            @test maximum(abs.(collect(moved) .- collect(base))) > 1.0e-15
+        end
+    end
+end
 @testset "The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164)" begin
     # docs/theory/lattice_hamiltonian_and_conventions.md 6.3.1 wrote the SAD
     # cubic of the hard-edge dipole fringe without the `1/(1+delta)` that the
@@ -6071,13 +6252,14 @@ end
 end
 @testset "Lattice-magnet body schemas are complete (U9-2)" begin
     # The six kinds compile through ONE `_lattice_magnet`, which reads the
-    # same 23 body keys for every kind; each schema now declares all of them,
+    # same body keys for every kind (23 at U9-2; 24 since plan step 7's
+    # `bend_fringe_model`); each schema now declares all of them,
     # merged from one table, so `element_help` is accurate, the unknown-key
     # warning needs no `_extra_tracked_keys` side list, and every key sits
     # under the effectiveness sweep. The key list is DERIVED from the table
-    # (`keys(_LATTICE_BODY_PARAMS)`), so the 23 here pins table size, and the
+    # (`keys(_LATTICE_BODY_PARAMS)`), so the 24 here pins table size, and the
     # per-kind loop pins that the merge actually happened everywhere.
-    @test length(Octopus._LATTICE_BODY_KEYS) == 23
+    @test length(Octopus._LATTICE_BODY_KEYS) == 24
     for k in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend)
         sch = Octopus.parameter_schema(Octopus.ElementSpec{k})
         @test all(b -> haskey(sch, b), Octopus._LATTICE_BODY_KEYS)

@@ -87,6 +87,12 @@ if _lane_gate("Element parameter effectiveness")
     # 608 measured on 2026-11-29: the distributed corrector/RF/crab kinds,
     # including legal beta0 perturbations and runtime integration controls.
     @test r.metrics[:checked] >= 608
+    # Plan step 7 (c): `bend_fringe_model` on the six lattice kinds, checked through the coupled
+    # move of `_perturb_coupled_overrides` (the probes carry fint * hgap, which :sad refuses), so
+    # its movement holds the gaps' as well; the move of the model alone is proved at a gap-free
+    # working point by "bend_fringe_model selects SAD's hard-edge dipole fringe ..." (elements_tracking.jl).
+    @test all(get(r.metrics[:deviations], "$(k).bend_fringe_model", 0.0) > 0
+              for k in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend))
 
     # What the contract does NOT decide has to be visible, and bounded
     # (2026-08-05_b audit, U4-2). 112 of 501 declared parameters used to be
@@ -1204,6 +1210,7 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     # structural set is 22 kinds, of which 7 had a case; all 22 do now.
     @test haskey(r.metrics, :Drift_residual)          # thick family, was uncovered
     @test haskey(r.metrics, :SBend_residual)
+    @test haskey(r.metrics, :SBendSADFringe_residual)   # plan step 7 (c), bend_fringe_model = :sad
     @test haskey(r.metrics, :Kicker_residual)         # covered by neither PTC nor this
     @test haskey(r.metrics, :ThinRFCavity_residual)
     let declaring = 0

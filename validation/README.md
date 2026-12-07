@@ -1942,6 +1942,44 @@ arm runs it with the leg required. Outputs `result/lattice_cells.tsv`.
 Derivations for every map:
 `../docs/theory/lattice_hamiltonian_and_conventions.md`.
 
+## SAD Hard-Edge Dipole Fringe Against BBSCL
+
+`sad_fringe_bbscl_comparison.jl` validates `bend_fringe_model = :sad` (plan
+step 7 (c); theory: `../docs/theory/lattice_hamiltonian_and_conventions.md`,
+Section 6.3.3). BBSCL applies SAD's hard-edge dipole fringe inline in its bend
+core `mbcore_KO`; the host harness in `sad_fringe_bbscl/` compiles BBSCL's own
+translation units unmodified (commit 24b5eaffb9e0) and runs the whole bend and
+the two faces (the step-3 and step-5 lines extracted verbatim by line range,
+markers checked, sha256 recorded) over 288 particles: four bends (the case L
+bend, pole faces, a rectangular bend with a field error, a negative bend) by
+three amplitude classes up to 5 cm, 50 mrad and |delta| = 0.1. Its outputs are
+stored in `reference/sad_fringe_bbscl_24b5eaf.tsv` (CI has no nvcc), and the
+script compares Octopus against them, CPU only:
+
+| arm | measured 2026-12-07 (ulps of scale) | tolerance |
+|---|---|---|
+| each face against BBSCL's lines | 1.0 | 4 |
+| whole `:sad` bend against `mbcore_KO`, no pole faces | 5.0 | 32 |
+| whole `:sad` bend against `mbcore_KO`, pole faces | 507.0 | 2048 |
+| BBSCL against Octopus's `:sad` bend at 256 bits | 38.7 | 256 |
+
+The pole-face rows are Octopus's own rounding of its angled-face composition
+(507.5 ulps of px's scale from its 256-bit value, BBSCL 1.5), which the exact
+model shares. The script also checks the SAD face's and the whole `:sad`
+bend's symplecticity by the complex-step Jacobian at every row (at most
+1.7e-18 and 1.9e-14 against 1e-13) and the exact map minus the SAD map on an
+amplitude scan against the theory note's leading orders (slopes 4 and 5;
+measured over predicted within 5.1e-4 of 1). Conventions were measured: SAD's
+E1/E2 are fractions of the angle, its K0 an integrated field error, and its
+step-5 px the body frame's (opposite in sign to the exit's physical px).
+
+```bash
+julia --project=. validation/sad_fringe_bbscl_comparison.jl
+# regenerate the table (BBSCL checkout and nvcc needed)
+sh validation/sad_fringe_bbscl/build.sh <bbscl dir> <build dir>
+SAD_FRINGE_HARNESS=<build dir>/sad_fringe_harness julia --project=. validation/sad_fringe_bbscl_comparison.jl
+```
+
 ## Twiss Benchmark Against MAD-X Twiss
 
 **Script:** validation/twiss_madx_benchmark.jl (consumer) and
