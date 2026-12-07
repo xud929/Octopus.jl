@@ -1,6 +1,8 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-07 by the session that carried out plan step 6, unit J and
+**Status: approved** (2026-12-07, at the plan step 7 session's interview, with the owner's answers to
+section 6 in section 8; one answer, the luminosity's type, differs from the session's recommendation).
+Written 2026-12-07 by the session that carried out plan step 6, unit J and
 the owner's answers to plan step 5b's questions ([record](history/rounding_classes_2026_12_07.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -129,5 +131,60 @@ Questions for the owner at approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the
-answers to section 6.)*
+**Approved**, 2026-12-07, at the plan step 7 session's interview (one interview, every approval of the
+session asked in it). The state of section 1 verified: `main` level with `origin/main` at `e3eb90d`, the
+tree clean, the worktrees the main checkout and `paper-cpc`, no job running. The one difference: CI run
+517 (id 47826525819) on `e3eb90d` was still running at 13:20 UTC; it completed green at 13:47:35 UTC (six
+shards and the accounting job, 43 min 25 s), recorded in the ledger archive's CI table with this batch.
+
+The answers to section 6:
+
+1. Plan step 6's fifteen groups (record [`history/rounding_classes_2026_12_07.md`](history/rounding_classes_2026_12_07.md),
+   section 6):
+   1. **(1), (2), (4a), (4b) the luminosity's type: the owner's own answer**, differing from the
+      session's recommendation (widen every luminosity to Float64). A user of Float32 beams wants speed, so
+      a Float64 luminosity makes no sense there; a solver's type is defined when it is constructed, and a
+      solver whose type disagrees with the beam's is refused. Confirmed as the rule: (i) an explicitly
+      typed solver (`PICPoissonSolver{Float32}(...)` and its siblings) is refused by name at task compile
+      when the beam's type differs, as an element is; (ii) the untyped form takes the beam's type at
+      compile, any values given converted to it; (iii) kicks, moments and the luminosity are all in that
+      one type, so Float32 beams give a Float32 luminosity. This supersedes the part of plan step 5b's
+      answer 3 that converted an explicitly Float64 solver's scales to Float32 beams (such a pair is now
+      refused). The Float32 luminosity's overflow (scale times overlap beyond 3.4e38): **warned once by
+      name** at the first non-finite luminosity (a host check after the reduction), naming the Float32
+      range and the remedy (Float64 beams); tracking continues, the artifact keeps the rows.
+   2. (3) The soft Gaussian follows the beams' type (under 1.1 it is one rule).
+   3. (4c), (4d) A beam-precision field on the PIC backend contract; the `:lattice` aspect warning on
+      rank 0 only.
+   4. (5) The rounding-class kernel rewrites: a later `todo.md` row, after plan step 7 (its (a) must be
+      bitwise).
+   5. (6) No compile refusal of a curved body turning a quarter turn or more per step; such instances
+      stay unmeasured, NOT JUDGED.
+   6. (7) The half crossing angle's measured range widened to 0.05 rad (SuperKEKB's 41.5 mrad), and a
+      near-round elliptic beam row added; every other range as measured.
+   7. (8) The x4 bound rule kept.
+   8. (9) Float32 judged: the precision is part of the measurement point, Float32 rows measured and
+      judged against bounds of their own.
+   9. (9b) All three: the RNG seed part of the point; `validation/lattice_cells.jl` at 1024 particles so
+      its CPU/CUDA leg is judged; the gate's backend-consistency script reads its N from Octopus.
+   10. (10), (11) All four: the Kantorovich bound at the graph's actual residual reported beside the
+       guarantee; `h_error`; a stated error for the coasting (D24) eta; a dedicated determination
+       reason for "certified, but the floor bounds no error" (an addendum to the frozen vocabulary).
+   11. (12) The PTC finite-length cavities get a physical-strength (voltage) route, then a plain
+       `strength` beside a ramp is refused by name, as the thin cavity's is.
+   12. (13) A knob-driven flag's resolved 0/1 reads as false/true (kept).
+   13. (14) `green_cache_growth = 0.25` kept; the effective cell size recorded in the run artifact; a
+       field-structure measurement at a production point before any default change, a later `todo.md`
+       row.
+   14. (15) The emittance harness's header names the early beam-beam relaxation; a slope over turns 100
+       onward is added beside the existing whole-run slope (every recorded number stays comparable).
+2. Plan step 7: the SAD fringe is spelled `bend_fringe_model = :exact | :sad`, `:exact` (PTC's map) the
+   default, stated inert when `bend_fringe = false`; the timing survey is a committed table and script
+   with no timing or instruction-count pin, and (a) gets a structural tripwire (a straight magnet
+   compiles with no bend arm).
+3. The setup of section 4, as written.
+4. The push: once the batch's full gate (parallel, CUDA active) is green on its final tree, and a fast
+   lane on any markdown-only closing commit, push without asking again.
+5. The answers' work goes beside plan step 7, as one or two units of its own in this batch sharing its
+   review, neighbour audit and gate; the kernel rewrites (5) and the field-structure study (14) become
+   later `todo.md` rows.
