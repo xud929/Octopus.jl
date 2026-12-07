@@ -3151,9 +3151,10 @@ _ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
 # cache's grown entry or the request itself, never the options. Columns: the
 # ledger `slot`; `label`; `solves` (meshes settled: per slice pair and
 # direction on `:slice_pair` and `:source_slice`, per node and direction on
-# `:node`; under MPI summed over the ranks that settled them -- every rank
-# settles every mesh on the per-pair routes, one rank each on the
-# slice-aligned `:slice_pair` route); `cached_solves` (those a Green cache
+# `:node`; the undivided run's counts at every rank count -- under MPI each
+# mesh is counted by one rank, its owner on the slice-aligned `:slice_pair`
+# route, rank 0 on the per-pair `:node` and `:source_slice` routes where every
+# rank settles it, `_pic_mesh_settled_redundantly`); `cached_solves` (those a Green cache
 # decided; 0 with `green_cache = false`, where every mesh is the request);
 # `requested_cell_x`/`_y` and `effective_cell_x`/`_y` (the mean source-mesh
 # cell `width/(nx-1)`, `height/(ny-1)` in metres, requested and solved on);

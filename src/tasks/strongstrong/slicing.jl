@@ -165,7 +165,8 @@ R2-1). Both are superseded by the rule: such a typed pair is refused, an untyped
 solver's luminosity scale is converted with its other values, and the overlap
 runs in the beams' type (5.0e-7 to 5.1e-6 relative from the same coordinates
 widened to Float64 at 4000 to 100,000 particles and grids 32 to 256, plan step
-6; `Inf` beyond `floatmax(Float32)`, warned once by the task,
+6; non-finite beyond `floatmax(Float32)`, `Inf` on the CPU routes and `NaN` on the
+CUDA PIC routes, which scale each overlap cell before summing; warned once by the task,
 `_warn_nonfinite_luminosity`). Each solver family names its raw scales (the
 solver's own or derived, `_strong_strong_kbb1`, divided by the source's
 macroparticle count for PIC) in a method of `_collide_raw_kick_scales`; this

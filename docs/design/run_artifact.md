@@ -168,8 +168,11 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > axis and the min/mean/max ratio of effective to requested cell per axis,
 > recorded by each route where it settles a solve's mesh (CPU and CUDA, cache
 > on or off; with the cache off the ratio is 1 because nothing grew the mesh),
-> written at the window's end; under MPI summed and reduced over the ranks and
-> written by rank 0; the row-cursor rules of `/beam_references`, through the
+> written at the window's end; under MPI each mesh counted once (a mesh every
+> rank settles, on the `:node` and `:source_slice` routes, is counted on rank
+> 0; the slice-aligned routes' shares are summed), so the row is the undivided
+> run's at any rank count, the cells and ratios reduced over the ranks, and
+> rank 0 writes; the row-cursor rules of `/beam_references`, through the
 > one set of column-table functions both now share (`_ra_column_table_*`); no
 > row for a solver without a mesh or a window that did not complete. (ii) The
 > luminosity's values follow the solver's one numeric type: on Float32 beams

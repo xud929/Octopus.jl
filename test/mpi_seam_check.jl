@@ -978,6 +978,27 @@ let policy = mp_policy(threads=1)
 end
 flush(stdout)
 
+# --- step 4c on a per-pair route: `/pic_mesh_cells` counts are the undivided ones ---
+#
+# Plan step 7's review, lead R2-7: on the per-pair divided routes (`:node`,
+# `:source_slice`) every rank settles every mesh, and the window's all-sum
+# recorded P times the undivided solves. Each such mesh is counted on rank 0
+# alone now (`_pic_mesh_settled_redundantly`), so the row is the undivided
+# run's at every rank count; the parent holds it against that row.
+let policy = mp_policy(threads=1)
+    path = _mpi_check_artifact_path(_ARTIFACT_DIR, "4c_node")
+    b1, b2 = _mpi_check_ss_beams(policy)
+    resolved = Octopus._resolve_execution_policy(policy, b1.rep)
+    Octopus._with_execution_policy(resolved) do
+        Octopus._mp_is_root() && isfile(path) && rm(path)
+        Octopus._mp_barrier()
+    end
+    execute!(_mpi_check_ss_task(policy, path; solver=_mpi_check_pic_solver(interaction_grid=:node)),
+             b1, b2; turns=2)
+    child_rank() == 0 && println("MPI-PICMESHCELLSNODE ", _mpi_check_mesh_cells_line(path))
+end
+flush(stdout)
+
 # --- step 4b, above the chunked thresholds ---------------------------------
 #
 # The pair above never enters the chunked moment and kick branches; this one

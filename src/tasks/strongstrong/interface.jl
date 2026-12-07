@@ -490,10 +490,16 @@ cache's entry, or the request itself when no cache decided), each cell
 `width / (nx - 1)`, `height / (ny - 1)` of the solver's grid. `cached` is
 whether a Green cache decided the mesh. A no-op without a sink. Host code
 only (the CUDA routes call it on the host, where they settle the mesh).
+
+A mesh every rank settles alike is counted once, on rank 0
+(`_pic_mesh_settled_redundantly`): the recorded counts are then the undivided
+run's at every rank count (plan step 7's review, lead R2-7; until then the
+per-pair MPI routes recorded `P` times the solves of the same physics).
 """
 function _pic_record_mesh_cell!(solver, requested, used, cached::Bool)
     sink = _ACTIVE_PIC_MESH_CELL_SINK[]
     sink === nothing && return nothing
+    _pic_mesh_settled_redundantly(solver) && !_mp_is_root() && return nothing
     nx, ny = solver.grid
     rx = Float64(requested.width) / (nx - 1); ry = Float64(requested.height) / (ny - 1)
     ex = Float64(used.width) / (nx - 1); ey = Float64(used.height) / (ny - 1)
@@ -512,6 +518,22 @@ function _pic_record_mesh_cell!(solver, requested, used, cached::Bool)
     end
     return nothing
 end
+
+"""
+    _pic_mesh_settled_redundantly(solver) -> Bool
+
+Whether every rank settles every mesh of this collide: the per-pair divided
+routes, `interaction_grid = :node` or `:source_slice` at more than one rank,
+where the deposits are all-summed per pair and each rank then solves the
+identical field (the meshes come from global extents, so each rank's
+settlement, cache decision and cell are the others'). There the solve is
+counted on rank 0 alone, as an undivided run counts it. The slice-aligned
+`:slice_pair` route (and the Gaussian-PIC hybrid, which runs only it) settles
+each mesh on its owner rank alone, so every rank counts its own and the
+all-sum is again the undivided count. One rank: never redundant.
+"""
+_pic_mesh_settled_redundantly(solver) =
+    _mp_nranks() > 1 && (_pic_node_grid_mode(solver) || _pic_source_slice_grid(solver))
 
 """Record settled meshes that no cache decided: each `prep`'s source grid is both the
 request and the mesh the solve uses (`_pic_record_mesh_cell!`, `cached = false`)."""
@@ -567,16 +589,19 @@ solver_option_schema(::Type{<:AbstractPoissonSolver}) = NamedTuple()
 solver_option_schema(solver::AbstractPoissonSolver) = solver_option_schema(typeof(solver))
 
 """Return current public option fields, plus solver-specific resolved values,
-plus the solver's `numeric_type`, `(type = T, source = :chosen | :derived)`, for
-a solver that has one (`_solver_numeric_type`): the type it runs in and whether
-the typed constructor chose it or the untyped one took it from the beams
-(`_resolve_solver_type`)."""
+plus the solver's `numeric_type`, for a solver that has one
+(`_solver_numeric_type`): `(type = T, source = :chosen)` for a typed solver,
+`(type = :unresolved, source = :derived)` for an untyped one that has not met
+beams (its type is the beams', unknown until then), and `(type = T, source =
+:derived)` once `_resolve_solver_type` rebuilt it in the beams' type `T`."""
 function _solver_configured_values(solver::AbstractPoissonSolver)
     schema = solver_option_schema(solver)
     values = (; (name => getproperty(solver, name) for name in keys(schema))...)
     T = _solver_numeric_type(solver)
     T === nothing && return values
-    return merge(values, (numeric_type=(type=T, source=_solver_type_source(solver)),))
+    src = _solver_type_source(solver)
+    return merge(values, (numeric_type=src === :untyped ? (type=:unresolved, source=:derived) :
+                                       (type=T, source=src),))
 end
 """
     solver_configuration(solver::AbstractPoissonSolver)
@@ -594,14 +619,15 @@ solver_configuration(solver::AbstractPoissonSolver) = _solver_configured_values(
 # ---------------------------------------------------------------------------
 """
     _solver_numeric_type(solver) -> Type or nothing
-    _solver_type_source(solver) -> :chosen or :derived
+    _solver_type_source(solver) -> :chosen, :untyped or :derived
 
 The numeric type a solver runs in, the first parameter of each in-repo solver
 type (`PICPoissonSolver{T}`, `GaussianPoissonSolver{T,D,Coupled,Longitudinal}`,
 `SpectralPoissonSolver{T}`, `GaussianPICPoissonSolver{T}`), and where it came
 from: `:chosen` by the typed constructor (`PICPoissonSolver{Float32}(; ...)`),
-`:derived` by the untyped one (`PICPoissonSolver(; ...)`, which builds at
-`Float64` and takes the beams' type at compile, `_resolve_solver_type`). A
+`:untyped` by the untyped one (`PICPoissonSolver(; ...)`, which builds at
+`Float64` as a placeholder and takes the beams' type at compile), `:derived`
+once `_resolve_solver_type` rebuilt it in the beams' type. A
 solver type with no `type_source` field (a user-defined solver) has no numeric
 type here (`nothing`) and the rule does not judge it.
 """
@@ -612,13 +638,13 @@ _solver_type_source(solver::AbstractPoissonSolver) =
 """
     _with_type_source(solver, source::Symbol) -> solver
 
-The same solver with its `type_source` set (`:chosen` or `:derived`): the
+The same solver with its `type_source` set (`:chosen`, `:untyped` or `:derived`): the
 untyped constructors' last step and `_solver_at_type`'s. The hybrid's method
 (gaussian_pic.jl) sets its embedded PIC solver's too.
 """
 function _with_type_source(solver::S, source::Symbol) where {S<:AbstractPoissonSolver}
-    source in (:chosen, :derived) || throw(ArgumentError(
-        "internal error: a solver's type_source is :chosen or :derived; got $(repr(source))"))
+    source in (:chosen, :untyped, :derived) || throw(ArgumentError(
+        "internal error: a solver's type_source is :chosen, :untyped or :derived; got $(repr(source))"))
     return S((f === :type_source ? source : getfield(solver, f) for f in fieldnames(S))...)
 end
 
@@ -631,9 +657,10 @@ strong-strong collision runs in ONE numeric type, the beams'
 it, so Float32 beams give a Float32 luminosity.
 
 - A solver whose numeric type is the beams' is returned as it is.
-- An UNTYPED solver (`:derived`, `PICPoissonSolver(; ...)` and siblings) is
-  rebuilt in the beams' type by `_solver_at_type`, every value it was given
-  converted to that type.
+- An UNTYPED solver (`:untyped`, `PICPoissonSolver(; ...)` and siblings; or an
+  already `:derived` one) is rebuilt in the beams' type by `_solver_at_type`,
+  every value it was given converted to that type, marked `:derived`; one whose
+  placeholder type is already the beams' is the same solver marked `:derived`.
 - An explicitly TYPED solver (`:chosen`) of another type is refused by name,
   as an element whose type differs from its beam's is refused
   (`_check_beam_eltype`): the message names `site`, the solver, its type, the
@@ -650,12 +677,18 @@ function _resolve_solver_type(solver::AbstractPoissonSolver, beam1, beam2, site:
     S = _solver_numeric_type(solver)
     S === nothing && return solver
     B = _collide_working_type(beam1, beam2)
-    S === B && return solver
-    _solver_type_source(solver) === :derived && return _solver_at_type(solver, B, site)
+    source = _solver_type_source(solver)
+    S === B && return source === :untyped ? _with_type_source(solver, :derived) : solver
+    source === :chosen || return _solver_at_type(solver, B, site)
     name = nameof(typeof(solver))
+    # Both beams by name when they differ (plan step 7's review, lead R2-1): the collision then runs
+    # in their promotion, and whether such a pair is refused outright is an owner question.
+    b1, b2 = eltype(beam1.rep.x), eltype(beam2.rep.x)
+    beams = b1 === b2 ? "the beams are $(B)" :
+        "beam 1 is $(b1) and beam 2 is $(b2) (the collision runs in their promotion, $(B))"
     throw(ArgumentError(
         "$(site): the $(name) was constructed with the numeric type $(S) ($(name){$(S)}(; ...)) and " *
-        "the beams are $(B): a strong-strong collision runs in one numeric type, its kicks, moments " *
+        "$(beams): a strong-strong collision runs in one numeric type, its kicks, moments " *
         "and luminosity alike, so a solver whose type differs from the beams' is refused, as an " *
         "element whose type differs from its beam's is. Construct the solver untyped, $(name)(; ...), " *
         "which takes the beams' type at compile, or as $(name){$(B)}(; ...); or build the beams in $(S)."))
@@ -776,19 +809,24 @@ end
 
 The `:numeric_type` entry every in-repo solver's `configuration_report` ends
 with: a typed solver's chosen type (`:resolved`), or, for an untyped one,
-`requested = :derived` and `:unresolved` until beams are known (the task's
-report, `_solver_report_with_derived_kicks`, resolves it to the beams' type,
-`:inherited`). Consumer `:strong_strong_collision`, whose receipt and the
+`requested = :derived` and `:unresolved` until beams are known, `:inherited`
+with the beams' type once rebuilt in it (the task's report,
+`_solver_report_with_derived_kicks`, resolves an unresolved entry to the beams'
+type). Consumer `:strong_strong_collision`, whose receipt and the
 `:solver_runtime` receipt's `configuration.numeric_type` carry the type that ran.
 """
 function _solver_numeric_type_entry(solver::AbstractPoissonSolver)
     T = _solver_numeric_type(solver)
     T === nothing && return nothing
-    _solver_type_source(solver) === :chosen &&
+    source = _solver_type_source(solver)
+    source === :chosen &&
         return ConfigurationEntry(:numeric_type, T, T, :resolved,
             "chosen by the typed constructor; beams of another type are refused", :strong_strong_collision)
+    source === :derived &&
+        return ConfigurationEntry(:numeric_type, :derived, T, :inherited,
+            "the untyped solver, rebuilt in the beams' type at compile", :strong_strong_collision)
     return ConfigurationEntry(:numeric_type, :derived, nothing, :unresolved,
-        "the untyped constructor: the solver takes the beams' type at compile (built at $(T) until then)",
+        "the untyped constructor: the solver takes the beams' type at compile (a $(T) placeholder until then)",
         :strong_strong_collision)
 end
 
@@ -1380,7 +1418,8 @@ struct GaussianPoissonSolver{T<:Real,D<:AbstractVirtualDrift,Coupled,Longitudina
     # convention and leave no row in the artifact's channel.
     luminosity_schedule::Union{Nothing,AbstractSchedule}
     # Where `T` came from (the owner's rule of 2026-12-07, `_resolve_solver_type`):
-    # `:chosen` by the typed constructor, `:derived` by the untyped one, which
+    # `:chosen` by the typed constructor, `:untyped` by the untyped one until it
+    # meets beams, `:derived` once rebuilt in the beams' type at compile, which
     # takes the beams' type at compile. Not an option; never in the schema.
     type_source::Symbol
 end
@@ -1439,7 +1478,7 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     )
 end
 
-GaussianPoissonSolver(; kwargs...) = _with_type_source(GaussianPoissonSolver{Float64}(; kwargs...), :derived)
+GaussianPoissonSolver(; kwargs...) = _with_type_source(GaussianPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::GaussianPoissonSolver{T}) where {T} = T
 
 function solver_configuration(solver::GaussianPoissonSolver)
@@ -1821,7 +1860,9 @@ Float32 luminosity. On Float32 beams the overlap is therefore a Float32 overlap:
 measured on the CPU 5.0e-7 (grid 32, 4000 particles) to 2.9e-6 (grid 128,
 100,000 particles) relative from the same coordinates widened to Float64 (plan
 step 6, review lead R2b-2; up to 5.1e-6 at grid 256), and a scale times overlap
-beyond `floatmax(Float32)` (3.4e38) is `Inf`, which `StrongStrongTask` warns
+beyond `floatmax(Float32)` (3.4e38) is non-finite -- `Inf` on the CPU routes,
+`NaN` on the CUDA routes, which scale each overlap cell before summing (a zero
+cell times an `Inf` scale; plan step 7's review, lead R2-5) -- which `StrongStrongTask` warns
 once per task and collision, by name, and records (`_warn_nonfinite_luminosity`);
 build the beams in `Float64` for a luminosity beyond that range. Until the rule
 the PIC luminosity was returned as `Float64` on every route (2026-08-07 neighbour
@@ -1903,7 +1944,8 @@ struct PICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     requested_slicing1::Union{Nothing,LongitudinalSlicing}
     requested_slicing2::Union{Nothing,LongitudinalSlicing}
     backend_configurations::Tuple
-    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # `:chosen` (the typed constructor), `:untyped` (the untyped one, before it
+    # meets beams) or `:derived` (rebuilt in the beams' type at compile; the
     # beams' type at compile), `_resolve_solver_type`. Not an option.
     type_source::Symbol
 end
@@ -2047,7 +2089,7 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     )
 end
 
-PICPoissonSolver(; kwargs...) = _with_type_source(PICPoissonSolver{Float64}(; kwargs...), :derived)
+PICPoissonSolver(; kwargs...) = _with_type_source(PICPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::PICPoissonSolver{T}) where {T} = T
 
 # ONE source for the PIC deposition/interpolation methods: the constructor's
@@ -2683,7 +2725,7 @@ function validate_configuration_metadata()
     end
     solver_fields = Set(fieldnames(PICPoissonSolver))
     schema_fields = Set(keys(solver_option_schema(PICPoissonSolver)))
-    # `type_source` is where the numeric type came from (`:chosen` or `:derived`,
+    # `type_source` is where the numeric type came from (`:chosen`, `:untyped`, `:derived`,
     # the owner's rule of 2026-12-07), not a keyword: reported as `numeric_type`.
     internal_fields = Set((:requested_slicing1, :requested_slicing2, :type_source))
     schema_fields == setdiff(solver_fields, internal_fields) || push!(errors,
@@ -3667,7 +3709,9 @@ end
 
 The window's `/pic_mesh_cells` rows (`_ra_write_pic_mesh_cells!`), one per
 collision label whose solves settled at least one mesh, in label order: the
-counts and the cell sums all-summed, the ratio extremes all-min'ed and
+counts and the cell sums all-summed (each mesh counted by one rank, its owner
+on the slice-aligned route, rank 0 where every rank settles it,
+`_pic_mesh_settled_redundantly`), the ratio extremes all-min'ed and
 all-max'ed across the ranks under MPI (three collectives per label, issued on
 every rank: the record set is the same on every rank and the verdict "no
 solves" is taken on the summed count), written by rank 0. Means are the sums
@@ -4684,7 +4728,9 @@ every rank's after the reduction, so rank 0 speaks for the run). A host check
 after the reduction, in the turn loop (`_execute_strong_strong_task!`): tracking
 continues and the run artifact keeps the row. On `Float32` beams the message
 names the cause the rule expects, the scale times the overlap beyond
-`floatmax(Float32)` (3.4e38), and the remedy, `Float64` beams; on `Float64`
+`floatmax(Float32)` (3.4e38), how a route reads it (`Inf` where the overlap is
+summed before it is scaled, the CPU routes; `NaN` where each cell is scaled
+first, the CUDA PIC routes), and the remedy, `Float64` beams; on `Float64`
 beams it says the estimate failed numerically. An unscheduled turn's `NaN`
 (the family convention) is not evaluated and never reaches here.
 """
@@ -4699,12 +4745,15 @@ function _warn_nonfinite_luminosity(task, label::Symbol, solver, lum, turn)
     T = typeof(lum)
     cause = T === Float32 ?
         "the collision runs in the beams' type, Float32, whose range ends at floatmax(Float32) = " *
-        "$(floatmax(Float32)): the luminosity scale times the overlap passed it. Build the beams in " *
+        "$(floatmax(Float32)): the luminosity scale times the overlap passed it (a route that sums the " *
+        "overlap before scaling it reads Inf, as the CPU routes do; one that scales each overlap cell " *
+        "before summing reads NaN where a zero cell meets an Inf scale, as the CUDA PIC routes do). " *
+        "Build the beams in " *
         "Float64 for a luminosity beyond the Float32 range (a strong-strong collision runs in one " *
         "numeric type, its kicks, moments and luminosity alike)" :
         "the estimate failed numerically in $(T) (an overflow of the scale times the overlap, or a " *
         "non-finite coordinate reaching the overlap)"
-    @warn "StrongStrongTask: collision $(label)'s luminosity is $(lum) at turn $(turn) " *
+    @warn "StrongStrongTask: collision $(label)'s luminosity is non-finite ($(lum)) at turn $(turn) " *
           "($(nameof(typeof(solver))), $(T)): $(cause). Tracking continues and the run artifact keeps " *
           "the row; this prints once per task and collision." collision = label turn = turn luminosity = lum maxlog = 1 _id = Symbol(
           "octopus_nonfinite_luminosity_", label, "_", objectid(task))

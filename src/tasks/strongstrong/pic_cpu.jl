@@ -1063,7 +1063,8 @@ default Float64 solver's stated scale kept a Float64 overlap (within 6.4e-9 of
 the same coordinates widened to Float64, where the Float32 overlap lands 5.0e-7
 to 5.1e-6 away at 4000 to 100,000 particles and grids 32 to 256, growing with
 the grid); on Float32 beams the luminosity is now that Float32 overlap, and a
-scale times overlap beyond `floatmax(Float32)` is `Inf`, warned once by the
+scale times overlap beyond `floatmax(Float32)` is non-finite (`Inf` here; `NaN` on the
+CUDA routes, which scale each overlap cell before summing), warned once by the
 task (`_warn_nonfinite_luminosity`).
 """
 _pic_luminosity_type(::PICPoissonSolver, ::Type{T}) where {T} = T

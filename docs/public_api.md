@@ -648,9 +648,10 @@ A strong-strong artifact whose collision settles PIC meshes (a
 row per `execute!` and collision label, written at the window's end from what
 the solves actually ran on -- the ledger `slot`, `label`, `solves` (meshes
 settled: per slice pair and direction on `:slice_pair` and `:source_slice`,
-per node and direction on `:node`; under MPI summed over the ranks that
-settled them, every rank on the per-pair routes, one rank each on the
-slice-aligned route), `cached_solves` (those the cross-turn Green cache
+per node and direction on `:node`; the undivided run's counts at every rank
+count: under MPI each mesh is counted once, by its owner rank on the
+slice-aligned route and by rank 0 on the per-pair routes, where every rank
+settles it), `cached_solves` (those the cross-turn Green cache
 decided; 0 with `green_cache = false`), the mean requested and effective
 source-mesh cells `requested_cell_x`/`_y` and `effective_cell_x`/`_y`
 (`width/(nx-1)`, `height/(ny-1)`, metres) and the effective-over-requested
@@ -961,7 +962,9 @@ another type is refused by name before anything moves, by `execute!`,
 converted to it (a value the beams' type cannot hold is refused by name).
 Kicks, moments and the luminosity are all in that type, so `Float32` beams give
 a `Float32` luminosity (recorded widened to `Float64` in the run artifact,
-exactly); a luminosity beyond `floatmax(Float32)` is `Inf`, warned once per
+exactly); a luminosity beyond `floatmax(Float32)` is non-finite (`Inf` on the
+CPU routes, `NaN` on the CUDA PIC routes, which scale each overlap cell before
+summing), warned once per
 task and collision by name, the row kept, and `Float64` beams are the remedy.
 `solver_configuration(solver).numeric_type` is `(type = T, source = :chosen |
 :derived)`; the solver's `configuration_report` entry `:numeric_type` and the

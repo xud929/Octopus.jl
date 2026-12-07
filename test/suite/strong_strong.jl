@@ -1460,15 +1460,18 @@ end
         policy = Octopus._resolve_execution_policy(
             CPUThreadsExecutionPolicy(), b1.rep)
         # The beams too since the owner's rule of 2026-12-07: the walk resolves each
-        # solver into their numeric type (`_resolve_solver_type`), the identity
-        # here, Float64 beams under the untyped Float64 solvers.
+        # solver into their numeric type (`_resolve_solver_type`): here Float64 beams
+        # under untyped solvers whose Float64 placeholder is already their type, so the
+        # same solver marked `:derived` (plan step 7's fix unit FXC, lead R2-8).
         solvers = Octopus._preflight_solver_configurations!(
             t_eq, blocks1, blocks2, policy, b1, b2)
         @test length(solvers) == length(blocks1)
         for (k, (bl1, bl2)) in enumerate(zip(blocks1, blocks2))
             expect = bl1.collision === nothing ? nothing :
-                Octopus._collision_solver(t_eq, bl1.collision, bl2.collision)
+                Octopus._resolve_solver_type(Octopus._collision_solver(t_eq, bl1.collision, bl2.collision),
+                                             b1, b2, "test")
             @test solvers[k] === expect
+            expect === nothing || @test Octopus._solver_type_source(solvers[k]) === :derived
         end
         @test any(s -> s !== nothing, solvers)   # anti-vacuity: an IP resolved
     end
@@ -9647,9 +9650,17 @@ end
         @test err isa ArgumentError && occursin("the untyped $(nameof(F)) takes the beams' type Float32", err.msg) &&
               occursin("$(name) = $(value) is $(word)", err.msg) && occursin("Build the beams in Float64", err.msg)
     end
-    # Where the type came from is recorded: the configuration's `numeric_type`, the report's entry.
+    # Where the type came from is recorded: the configuration's `numeric_type`, the report's entry. An untyped
+    # solver has no type until it meets beams (plan step 7's review, lead R2-8: it read Float64 before), and
+    # reads the beams' type once resolved.
     for F in keys(opts)
-        @test solver_configuration(build(F, nothing)).numeric_type == (type=Float64, source=:derived)
+        @test solver_configuration(build(F, nothing)).numeric_type == (type=:unresolved, source=:derived)
+        resolved = O._resolve_solver_type(build(F, nothing), mkbeam(Float32), mkbeam(Float32), "test")
+        @test solver_configuration(resolved).numeric_type == (type=Float32, source=:derived)
+        e = only(filter(e -> e.name === :numeric_type, collect(configuration_report(resolved))))
+        @test e.requested === :derived && e.resolved === Float32 && e.status === :inherited
+        resolved64 = O._resolve_solver_type(build(F, nothing), mkbeam(Float64), mkbeam(Float64), "test")
+        @test solver_configuration(resolved64).numeric_type == (type=Float64, source=:derived)
         @test solver_configuration(build(F, Float32)).numeric_type == (type=Float32, source=:chosen)
         e = only(filter(e -> e.name === :numeric_type, collect(configuration_report(build(F, nothing)))))
         @test e.requested === :derived && e.resolved === nothing && e.status === :unresolved
@@ -9752,7 +9763,7 @@ end
     logs = warned(() -> execute!(task, b1, b2; turns=3))
     @test length(logs) == 1
     msg = string(only(logs).message)
-    @test occursin("collision ip's luminosity is Inf at turn 0 (PICPoissonSolver, Float32)", msg) &&
+    @test occursin("collision ip's luminosity is non-finite (Inf) at turn 0 (PICPoissonSolver, Float32)", msg) &&
           occursin("floatmax(Float32) = 3.4028235e38", msg) && occursin("Build the beams in Float64", msg) &&
           occursin("Tracking continues and the run artifact keeps the row", msg)
     series = read(TaskOutput(path), :luminosity; name="ip")
@@ -9767,6 +9778,48 @@ end
     b1, b2 = beams(Float64)
     @test isempty(warned(() -> execute!(mktask(Float64, path64), b1, b2; turns=2)))
     @test all(isfinite, read(TaskOutput(path64), :luminosity; name="ip").value)
+    # The CUDA task route (plan step 7's review, lead R2-5): the CUDA PIC routes scale each overlap cell before
+    # summing, so a cell of zero overlap times the Inf scale reads NaN where the CPU's sum-then-scale reads Inf;
+    # the warning fires once all the same (it tests `isfinite`) and its text says non-finite and names both readings.
+    if CUDA_TESTS_ACTIVE
+        pathg = tempname() * ".h5"
+        g1, g2 = map(b -> Octopus._strong_strong_contract_beam(b, CUDABackend), beams(Float32))
+        glogs = warned(() -> execute!(mktask(Float32, pathg), g1, g2; turns=3))
+        @test length(glogs) == 1
+        gmsg = string(only(glogs).message)
+        @test occursin("collision ip's luminosity is non-finite (NaN) at turn 0 (PICPoissonSolver, Float32)", gmsg) &&
+              occursin("reads NaN where a zero cell meets an Inf scale", gmsg)
+        gseries = read(TaskOutput(pathg), :luminosity; name="ip")
+        @test gseries.turn == [0, 1, 2] && all(isnan, gseries.value)
+    else
+        @test_skip "CUDA device not available: the CUDA route's non-finite luminosity is not checked"
+    end
+end
+@testset "A typed solver refused on a mixed-type beam pair names both beams' types and their promotion (plan step 7's review, lead R2-1)" begin
+    # The rule judges the beams' promoted type (`_collide_working_type`); whether a mixed pair is refused outright
+    # is an owner question. Until the fix the refusal said "the beams are Float64" with beam 1 Float32.
+    mkbeam(T) = begin
+        s(scale, phase) = T.(Float32[Float32(scale * sin(0.7 * i + phase)) for i in 1:64])
+        rep = Phase6DRep(s(1.0e-4, 0.0), s(1.0e-5, 0.3), s(1.0e-4, 0.9),
+                         s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
+        Beam(rep, CPUThreadsBackend; npart=64)
+    end
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    for F in (PICPoissonSolver, GaussianPICPoissonSolver, SpectralPoissonSolver, GaussianPoissonSolver),
+        (B1, B2) in ((Float32, Float64), (Float64, Float32))
+        err = try; collide!(F{Float32}(; kbb1=1.0f-4, kbb2=1.0f-4, slicing=sl), mkbeam(B1), mkbeam(B2), CPUThreadsBackend); nothing
+              catch e; e; end
+        @testset let solver = nameof(F), beam1 = B1, beam2 = B2
+            @test err isa ArgumentError &&
+                  occursin("the $(nameof(F)) was constructed with the numeric type Float32 ($(nameof(F)){Float32}(; ...)) " *
+                           "and beam 1 is $(B1) and beam 2 is $(B2) (the collision runs in their promotion, Float64)", err.msg) &&
+                  !occursin("the beams are", err.msg)
+        end
+    end
+    # Beams of one type keep the short form.
+    err = try; collide!(PICPoissonSolver{Float32}(slicing=sl), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend); nothing
+          catch e; e; end
+    @test err isa ArgumentError && occursin("and the beams are Float64:", err.msg)
 end
 @testset "The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07)" begin
     # `beam_precision` builds the contract's beams in Float64 (the default) or Float32; under the one-type rule the
@@ -9877,7 +9930,7 @@ end
         @test tbl["numeric_type"] == "derived"
         back = O._toml_decode_object(F, tbl, ctx)
         @test solver_configuration(back) == solver_configuration(untyped)
-        @test solver_configuration(back).numeric_type == (type=Float64, source=:derived)
+        @test solver_configuration(back).numeric_type == (type=:unresolved, source=:derived)
         typed = F{T}(; kbb1=1.0e-4, slicing=sl)
         ttbl = O._toml_encode_object(typed, ctx)
         @test !haskey(ttbl, "numeric_type")

@@ -234,7 +234,9 @@ and whether it was chosen or derived (`numeric_type`). Kicks, moments and the
 luminosity are all in that type on every solver, route and backend, so Float32
 beams give a Float32 luminosity (5.0e-7 to 5.1e-6 relative from the same
 coordinates widened to Float64, plan step 6) and a scale times overlap beyond
-`floatmax(Float32)` is `Inf`, warned once per task and collision by name and
+`floatmax(Float32)` is non-finite (`Inf` on the CPU routes, `NaN` on the CUDA
+PIC routes, which scale each overlap cell before summing), warned once per task
+and collision by name and
 recorded; the one-rank slice-aligned PIC and Gaussian-PIC collides are the CPU
 collide bit for bit on Float32 beams, luminosity included. Until the rule an
 explicit Float64 solver collided Float32 beams (its kick scales converted, plan

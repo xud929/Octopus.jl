@@ -784,8 +784,9 @@ line: per row `label solves cached_solves` and the ten cell and ratio columns at
 full precision, rows joined by ` | `. Read from the artifact FILE on rank 0,
 after the divided task wrote it: the cross-rank reduction
 (`_record_strong_strong_mesh_cells!`) is what the parent holds against the
-undivided run's row -- counts summed over the ranks that settled meshes (on the
-slice-aligned route one owner rank per mesh, so the undivided count), cells and
+undivided run's row -- counts summed over the ranks, each mesh counted once (by
+its owner rank on the slice-aligned route, by rank 0 on the per-pair `:node`
+route where every rank settles it), so the undivided count; cells and
 ratios within the 1e-12 class of this section.
 """
 function _mpi_check_mesh_cells_line(path)

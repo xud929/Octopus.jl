@@ -89,7 +89,8 @@ struct GaussianPICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     margin_sigma::T
     neutralize::Bool
     coupling_tol::T
-    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # `:chosen` (the typed constructor), `:untyped` (the untyped one, before it
+    # meets beams) or `:derived` (rebuilt in the beams' type at compile; the
     # beams' type at compile), `_resolve_solver_type`; the embedded `pic`
     # carries the same. Not an option.
     type_source::Symbol
@@ -123,7 +124,7 @@ function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
     return GaussianPICPoissonSolver{T}(pic, ms, neutralize, ct, :chosen)
 end
 
-GaussianPICPoissonSolver(; kwargs...) = _with_type_source(GaussianPICPoissonSolver{Float64}(; kwargs...), :derived)
+GaussianPICPoissonSolver(; kwargs...) = _with_type_source(GaussianPICPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::GaussianPICPoissonSolver{T}) where {T} = T
 
 # The hybrid's source is its own and its embedded PIC solver's alike.

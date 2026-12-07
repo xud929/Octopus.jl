@@ -1987,6 +1987,16 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                          b1, b2; turns=2)
                 rec = _mpi_check_ss_record(path)
                 cells = _mpi_check_mesh_cells_line(path)
+                # The undivided row of the per-pair `:node` route (R2-7), the child's
+                # `MPI-PICMESHCELLSNODE` reference.
+                cellsnode = let pn = tempname() * ".h5"
+                    n1, n2 = _mpi_check_ss_beams(cpu)
+                    execute!(_mpi_check_ss_task(cpu, pn; solver=_mpi_check_pic_solver(interaction_grid=:node)),
+                             n1, n2; turns=2)
+                    line = _mpi_check_mesh_cells_line(pn)
+                    rm(pn; force=true)
+                    line
+                end
                 s1 = _mpi_check_collide_signature(b1.rep)
                 s2 = _mpi_check_collide_signature(b2.rep)
                 rm(path; force=true)
@@ -2000,7 +2010,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 (lum=join((repr(v) for v in rec.values), " "),
                  beam1=join((repr(v) for v in (s1.maxpx, s1.rmspx, s1.rmspy)), " "),
                  beam2=join((repr(v) for v in (s2.maxpx, s2.rmspx, s2.rmspy)), " "),
-                 rows="$(rec.m1rows) $(rec.m2rows)", cells=cells, variants=variants,
+                 rows="$(rec.m1rows) $(rec.m2rows)", cells=cells, cellsnode=cellsnode, variants=variants,
                  big=_mpi_check_pic_big_line(cpu),
                  nodecache=_mpi_check_pic_node_cache_line(cpu))
             end
@@ -2016,11 +2026,18 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # rank, so the summed count is the undivided one: 9 pairs x 2 directions x 2 turns),
             # the cell means and ratio extremes within this section's 1e-12 class (the means fold
             # per-rank sums; the extremes are of the same meshes).
-            let want = split(picref.cells, " | ")
-                @test length(want) == 1 && split(only(want))[1:3] == ["ip", "36", "36"]
+            # The per-pair `:node` route's row (plan step 7's review, lead R2-7) under the same
+            # rule: every rank settles every node mesh there, and each is counted once (rank 0),
+            # so the counts are the undivided run's at every rank count -- until the fix the
+            # all-sum recorded P times them (96, 144 and 192 node solves at two, three and four ranks
+            # against the undivided 48; measured with the count disabled, plan step 7's fix unit FXC).
+            for (tag, ref) in (("MPI-PICMESHCELLS ", picref.cells), ("MPI-PICMESHCELLSNODE ", picref.cellsnode))
+            let want = split(ref, " | ")
+                @test length(want) == 1 && split(only(want))[1] == "ip"
+                tag == "MPI-PICMESHCELLS " && @test split(only(want))[1:3] == ["ip", "36", "36"]
                 for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
-                    got = tagged(out, "MPI-PICMESHCELLS ")
-                    @testset let ranks = P, mesh_cells = join(got, "; ")
+                    got = tagged(out, tag)
+                    @testset let ranks = P, row = strip(tag), mesh_cells = join(got, "; ")
                         @test length(got) == 1                      # rank 0 alone reports
                         if length(got) == 1
                             rows = split(only(got), " | ")
@@ -2034,6 +2051,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                         end
                     end
                 end
+            end
             end
             @test first(tagged(out2, "MPI-PICMOMROWS ")) == "2 2"   # rank 0 wrote, once per turn
             @test first(tagged(out3b, "MPI-PICMOMROWS ")) == "2 2"

@@ -80,7 +80,8 @@ struct SpectralPoissonSolver{T<:Real} <: AbstractPoissonSolver
     slicing2::LongitudinalSlicing
     requested_slicing1::Union{Nothing,LongitudinalSlicing}
     requested_slicing2::Union{Nothing,LongitudinalSlicing}
-    # `:chosen` (the typed constructor) or `:derived` (the untyped one: the
+    # `:chosen` (the typed constructor), `:untyped` (the untyped one, before it
+    # meets beams) or `:derived` (rebuilt in the beams' type at compile; the
     # beams' type at compile), `_resolve_solver_type`. Not an option.
     type_source::Symbol
 end
@@ -207,7 +208,7 @@ function SpectralPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         slicing, s1, s2, slicing1, slicing2, :chosen)
 end
 
-SpectralPoissonSolver(; kwargs...) = _with_type_source(SpectralPoissonSolver{Float64}(; kwargs...), :derived)
+SpectralPoissonSolver(; kwargs...) = _with_type_source(SpectralPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::SpectralPoissonSolver{T}) where {T} = T
 
 const _SPECTRAL_SOLVER_OPTION_SCHEMA = (

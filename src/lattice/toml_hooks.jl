@@ -472,7 +472,7 @@ function _toml_encode_object(x::AbstractPoissonSolver, ctx::_TomlContext)
     schema = solver_option_schema(x)
     isempty(schema) && _toml_refuse(ctx,
         "a $(nameof(typeof(x))) solver has no option schema to print by and cannot be snapshotted")
-    if _solver_type_source(x) === :derived
+    if _solver_type_source(x) in (:untyped, :derived)
         tbl = _toml_schema_table(x, schema, solver_configuration(x), ctx)
         tbl[_TOML_SOLVER_NUMERIC_TYPE_KEY] = "derived"
         return tbl
