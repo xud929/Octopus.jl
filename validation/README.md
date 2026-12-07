@@ -577,10 +577,16 @@ lines, and every row of the regime table `_cross_backend_regime_instances()`
 `OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts, which are judged at
 or below their class's turns, and where it differs from a class's turns a
 diagnostic arm that is printed and never the verdict; the classes' point beam
-is the first 10000 particles of `_contract_default_initial_rep`, so the
-default `OCTOPUS_CONTRACT_N` = 10000 and the gate's 2000 are judged, and a
-larger N withholds the verdict line and says NOT JUDGED; a regime row built
-beyond a guard's last measured range is reported NOT JUDGED, never passed)
+is the first N particles of `_contract_default_initial_rep` for N one of the
+counts every class is measured at, `_cross_backend_measured_particles()`, so
+the default `OCTOPUS_CONTRACT_N` = 10000 and the gate's 2000 are judged, and
+any other N withholds the verdict line and says NOT JUDGED (plan step 6, the
+review's lead S1-5: ulps of a coordinate's scale over fewer particles are not
+bounded by those over more); every CPU/GPU line arm tracking at its class's
+point requires the class JUDGED, the contract's status being its tolerance
+verdict alone (lead S1-1); a regime row built beyond a guard's last measured
+range, only an outside edge row of the table, is reported NOT JUDGED, never
+passed (lead S1-2))
 against the
 kind's declared cross-backend rounding class
 (`_cross_backend_rounding`, `CrossBackendRounding` in `src/track/Track.jl`;

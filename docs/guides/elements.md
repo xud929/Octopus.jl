@@ -142,9 +142,15 @@ docstrings of public objects.
      beside the method, with table rows at the edge and just beyond it
      (tagged `edge = (name, :inside)` and `(name, :outside)`), and beyond the
      last measured range the method returns the class with `measured=false`,
-     which every reader reports NOT JUDGED (plan step 6, unit FX1). The
-     measurement point's beam is the first 10000 particles of
-     `_contract_default_initial_rep` (`_CROSS_BACKEND_POINT_PARTICLES`). There is no default: a
+     which every reader reports NOT JUDGED (plan step 6, unit FX1); only a
+     row tagged `(name, :outside)` may be unmeasured
+     (`_cross_backend_may_be_unmeasured`). The measurement point's beam is
+     the first n particles of `_contract_default_initial_rep` for every n in
+     `_cross_backend_measured_particles()` (the counts the default readers
+     judge at, up to the point's 10000, `_CROSS_BACKEND_POINT_PARTICLES`;
+     the bound is the worst over every count and turn), and the bound is that
+     measurement times four rounded up to a power of two, which the class
+     testset checks per regime. There is no default: a
      type without a method fails the suite's "Cross-backend rounding classes"
      testset by name; that testset also tracks the registry example and every
      table row on both backends for its class's turns and fails a declaration

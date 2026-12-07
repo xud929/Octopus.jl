@@ -528,7 +528,7 @@ end
                    _suite_text())
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
-        base = Octopus._contract_default_initial_rep(400, Float64)
+        base = Octopus._contract_default_initial_rep(Octopus._CROSS_BACKEND_SUITE_PARTICLES, Float64)   # a measured count
         hostrep() = Phase6DRep((copy(a) for a in coordinate_arrays(base))...)
         devrep() = Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(base))...)
         coords(rep) = Tuple(Array(a) for a in coordinate_arrays(rep))
@@ -560,8 +560,9 @@ end
             elem = compile_runtime(spec)
             # The class of the line the task tracks, judged by the one rule
             # (`_tracked_rounding_class`, `_cross_backend_judgement`; plan step
-            # 6, review leads R1-1, R1-2, R1-8): the beam is the point's (400
-            # particles of `_contract_default_initial_rep`) and 3 turns is at or
+            # 6, review leads R1-1, R1-2, R1-8): the beam is the point's at a
+            # measured count (`_CROSS_BACKEND_SUITE_PARTICLES` = 400 particles of
+            # `_contract_default_initial_rep`; lead S1-5) and 3 turns is at or
             # below every class's point, so each shape must come back JUDGED.
             class = Octopus._tracked_rounding_class((spec,))
             dev1 = devrep()

@@ -1352,6 +1352,7 @@ end
             # `with_overrides` over the placement's value, at its location
             m = msg(() -> with_overrides(Lattice(line), "RP/C" => Dict{Symbol,Any}(q => nothing)))
             @test occursin(drop, m) && occursin("with_overrides(\"RP\"): placement RP/C", m)
+            @test count("RP/C", m) == 1       # named once (plan step 6, review lead R2b-4: "placement RP/C: placement RP/C:")
             # ... and over a value an earlier pair of the same call writes
             fresh = Lattice(BeamLine("RP", absent()))
             m = msg(() -> with_overrides(fresh, "RP/C" => Dict{Symbol,Any}(q => v), "RP/C" => Dict{Symbol,Any}(q => nothing)))
@@ -4942,6 +4943,11 @@ end
             # the derived lattice, at its location
             m = msg(() -> with_overrides(Lattice(fresh()), path => Dict{Symbol,Any}(key => v)))
             @test occursin(needle, m) && occursin("with_overrides(\"GL\"): placement $(path)", m)
+            # the route's prefix names the placement once, whatever opening the guard's own message has
+            # (plan step 6, review lead R2b-4: "placement P: placement P: an override", "placement P: a
+            # placement override on P:")
+            @test !occursin("placement $(path): placement $(path)", m) &&
+                  !occursin("placement $(path): a placement override on $(path)", m)
             # the snapshot reader's member override, at its location
             member = "path = \"$(path)\" }"
             @test occursin(member, text)

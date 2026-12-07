@@ -16,13 +16,15 @@ visible to Julia, or when explicitly requested:
 
     OCTOPUS_RUN_GPU_CONTRACT=1 julia --project=. validation/tracking_backend_consistency.jl
 
-Useful environment variables:
+Useful environment variables (the defaults in brackets; N and the seed are read
+from Octopus, the point's `_CROSS_BACKEND_POINT_PARTICLES` and the element
+contract's default `seed`):
 
-    OCTOPUS_CONTRACT_N=10000
-    OCTOPUS_CONTRACT_TURNS=2
-    OCTOPUS_CONTRACT_ATOL=1e-10
-    OCTOPUS_CONTRACT_RTOL=1e-10
-    OCTOPUS_CONTRACT_SEED=123456789
+    OCTOPUS_CONTRACT_N         [10000]
+    OCTOPUS_CONTRACT_TURNS     [2]
+    OCTOPUS_CONTRACT_ATOL      [1e-10]
+    OCTOPUS_CONTRACT_RTOL      [1e-10]
+    OCTOPUS_CONTRACT_SEED      [123456789]
     OCTOPUS_REQUIRE_GPU_CONTRACT=1
 
 If `OCTOPUS_REQUIRE_GPU_CONTRACT=1`, a skipped CPU/GPU check is treated as an
@@ -79,14 +81,21 @@ R1-2, R1-8, R1-11). The class is read by `_tracked_rounding_class`, the class
 of the line the task tracks (compiled and survey-bound), and judged by
 `_cross_backend_judgement`, the rule the suite and the contract call: at or
 below the class's point -- no more turns than the class states, and a beam
-that is the point's (the first `_CROSS_BACKEND_POINT_PARTICLES` = 10000
-particles of `_contract_default_initial_rep`, which this script's default N
-and the gate's 2000 are) -- the class is judged, so the composed-line
-contracts at `OCTOPUS_CONTRACT_TURNS` = 2 judge their line's class too; above
-it nothing is passed: a larger N withholds the verdict line and prints NOT
-JUDGED. A regime row built beyond a guard's last measured range (its class
-`measured = false`) is reported NOT JUDGED, outside the measured regime, and
-never counted as within its class; a line instance there fails the run.
+that is the point's at a count the classes were measured at (the first N
+particles of `_contract_default_initial_rep` for N in
+`_cross_backend_measured_particles()`, which this script's default N, the
+point's 10000, and the gate's 2000 are) -- the class is judged, so the
+composed-line contracts at `OCTOPUS_CONTRACT_TURNS` = 2 judge their line's
+class too; at any other N nothing is passed: the verdict line is withheld and
+the run prints NOT JUDGED. A contract's `status` is its `atol`/`rtol` verdict,
+which a NOT JUDGED class leaves standing, so every CPU/GPU arm that tracks at
+its class's point requires the class JUDGED (`metrics[:rounding_class_judged]`;
+plan step 6, the review's lead S1-1) and an arm outside it says it checked the
+stated tolerance only. A regime row built beyond a guard's last measured range
+(its class `measured = false`; only the table's outside edge rows may be,
+`_cross_backend_may_be_unmeasured`) is reported NOT JUDGED, outside the
+measured regime, and never counted as within its class; any other instance
+there fails the run.
 =#
 
 function _bool_env(name, default)
@@ -114,15 +123,33 @@ function _print_result(label, result)
     println()
 end
 
-N = parse(Int, get(ENV, "OCTOPUS_CONTRACT_N", "10000"))
+N = parse(Int, get(ENV, "OCTOPUS_CONTRACT_N", string(Octopus._CROSS_BACKEND_POINT_PARTICLES)))
 turns = parse(Int, get(ENV, "OCTOPUS_CONTRACT_TURNS", "2"))
 atol = parse(Float64, get(ENV, "OCTOPUS_CONTRACT_ATOL", "1e-10"))
 rtol = parse(Float64, get(ENV, "OCTOPUS_CONTRACT_RTOL", "1e-10"))
-seed = parse(UInt64, get(ENV, "OCTOPUS_CONTRACT_SEED", "123456789"))
+seed = parse(UInt64, get(ENV, "OCTOPUS_CONTRACT_SEED", string(ElementTrackingBackendConsistencyContract(; line=()).seed)))
 run_gpu = get(ENV, "OCTOPUS_RUN_GPU_CONTRACT", "auto")
 require_gpu = Octopus._require_gpu_contract()   # U25-10: one parser, in Octopus
 
 table_turns = max(turns, 16)
+
+# The CPU/GPU line arms and the rounding class (plan step 6, the review's lead
+# S1-1): a contract's `status` is its `atol`/`rtol` verdict, which a NOT JUDGED
+# class leaves standing, so an arm that tracks at its line's class point (this
+# run's N a measured count, no more turns than the class's) requires the class
+# JUDGED, and an arm outside the point checks the stated tolerance only and
+# says so. `judged` is the contract's `metrics[:rounding_class_judged]`.
+function _line_arm_class(label, judged::Bool, line, nturns)
+    class = Octopus._tracked_rounding_class(line)
+    at_point = nturns <= class.turns &&
+               Octopus._within_cross_backend_point_beam(Octopus._contract_default_initial_rep(N, Float64))
+    at_point && !judged && error("$(label): tracked at its rounding class's point ($(N) particles, $(nturns) " *
+                                 "turn(s), the class measured at $(class.turns)) but the class was NOT JUDGED " *
+                                 "(the regime: $(class.regime)); the status is the tolerance verdict alone")
+    println("  ", label, judged ? ": the rounding class JUDGED (within it at its point)" :
+                                  ": the stated tolerance only; the rounding class NOT JUDGED (this run lies outside its point)")
+    return nothing
+end
 line = (
     Linear6DSpec{Float64}(;
         beta1=(0.8, 0.072, 90.0),
@@ -394,6 +421,8 @@ if should_run_gpu || require_gpu
         error("CPU/GPU tracking backend consistency was required but skipped")
     end
     cpu_gpu_result.status == :failed && error("CPU/GPU tracking backend consistency failed")
+    cpu_gpu_result.status == :skipped ||
+        _line_arm_class("CPU/GPU tracking backend consistency", cpu_gpu_result.metrics[:rounding_class_judged], line, turns)
 else
     println("CPU/GPU tracking backend consistency")
     println("  status = skipped")
@@ -414,6 +443,8 @@ for (backend_b, label) in single_pass_backends
         continue
     end
     result.status == :failed && error("$(label) accelerating-cavity single-pass consistency failed")
+    backend_b === CUDABackend &&
+        _line_arm_class("$(label) accelerating-cavity single-pass consistency", result.metrics[:rounding_class_judged], single_pass_line, 1)
     # Not allowed to go vacuous: the arm exists to compare a map.
     result.metrics[:compared_coordinates] > 0 ||
         error("accelerating-cavity single-pass consistency compared nothing")
@@ -431,6 +462,8 @@ for (backend_b, label) in single_pass_backends
         continue
     end
     result.passed || error("$(label) phase-space reset consistency failed")
+    backend_b === CUDABackend &&
+        _line_arm_class("$(label) phase-space reset consistency", result.metrics[:rounding_class_judged], reset_line, reset_turns)
     base = Octopus._contract_default_initial_rep(N, Float64)
     trial_rep = Octopus._contract_rep_for_backend(base, backend_b)
     reference = Octopus._contract_rep_for_backend(base, backend_b)
@@ -483,6 +516,8 @@ for (backend_b, label) in aperture_backends
         continue
     end
     result.status == :failed && error("$(label) aperture loss consistency failed")
+    backend_b === CUDABackend &&
+        _line_arm_class("$(label) aperture loss consistency", result.metrics[:rounding_class_judged], aperture_line, 1)
     # The check must not be allowed to go quietly vacuous. If a future change to
     # the initial distribution or the limits stops the aperture killing anything,
     # this arm silently reverts to covering :aperture by name -- which is the
@@ -541,8 +576,10 @@ let violations = String[],
     end
     push!(cases, ("phase_space_reset (mutate/restore)", first(reset_line)))
     push!(cases, ("aperture (killing)", aperture_line[1]))
+    may_be_unmeasured = Set{String}()
     for row in Octopus._cross_backend_regime_instances()
         push!(cases, ("regime: " * row.label, row.element))
+        Octopus._cross_backend_may_be_unmeasured(row) && push!(may_be_unmeasured, "regime: " * row.label)
     end
     gpu_arm = should_run_gpu || require_gpu
     gpu_arm && !_cuda_visible() && require_gpu &&
@@ -603,14 +640,15 @@ let violations = String[],
                 println("  ", rpad(label, 52), last(summaries), judged ? "" : "  NOT JUDGED")
                 foreach(x -> println("  ", rpad("", 52), x), summaries[1:end-1])
                 # A class the run cannot judge is said, never passed: an instance beyond its
-                # declaration's last measured range (expected only of the regime table's rows built
-                # beyond a guard's edge), or a beam outside the measurement point.
+                # declaration's last measured range (allowed only of the regime table's rows built
+                # beyond a guard's edge, `_cross_backend_may_be_unmeasured`), or a beam outside the
+                # measurement point.
                 if !judged
                     push!(not_judged, "$(label): " * note)
                     class.measured && point_beam && push!(violations,
                         "$(label): measured at its point but not judged: " * note)
-                    !class.measured && !startswith(label, "regime: ") && push!(violations,
-                        "$(label): a line instance lies outside every measured regime: " * note)
+                    !class.measured && !(label in may_be_unmeasured) && push!(violations,
+                        "$(label): an instance that is no outside edge row lies outside every measured regime: " * note)
                 end
                 if turns > class.turns && !(element isa ElementSpec{:phase_space_reset})
                     diag = try
@@ -652,14 +690,14 @@ let violations = String[],
         # Above the point nothing was judged: the verdict line is withheld (the gate's CUDA arm
         # matches it), and the run says why.
         println("  per-kind cross-backend rounding classes NOT JUDGED: the beam (N = ", N, ") is not within the classes' ",
-                "measurement point (the first ", Octopus._CROSS_BACKEND_POINT_PARTICLES,
-                " particles of `_contract_default_initial_rep`); the measurements above are diagnostics")
+                "measurement point (the first N particles of `_contract_default_initial_rep` for N in ",
+                Octopus._cross_backend_measured_particles(), "); the measurements above are diagnostics")
     else
         println("  per-kind cross-backend rounding classes: ", length(cases) - length(not_judged),
                 " instances within their declared classes",
                 gpu_arm && _cuda_visible() ? " on CPU/CPU and CPU/GPU" : " on CPU/CPU (CPU/GPU not run)",
-                ", each at its class's turns; ", length(not_judged), " regime row(s) beyond a guard's last ",
-                "measured range reported NOT JUDGED")
+                ", each at its class's turns; ", length(not_judged), " outside edge row(s) of the regime table ",
+                "(beyond a guard's last measured range) reported NOT JUDGED")
     end
 end
 

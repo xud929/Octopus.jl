@@ -207,7 +207,12 @@ each message prefixed with `where` and the placement's path (until plan step
 and `misalign_convention` refusals reached only the `LineEntry` constructor,
 without the prefix: plan step 4's review, lead R1-4; until plan step 6 the
 declared-key rule was this route's own, beside the list, and the in-place
-route ran another: the owner's answer 9).
+route ran another: the owner's answer 9). The placement is named once: a guard
+whose message opens with the placement it refuses (`_guard_reference_mask`'s
+"placement P: ", the flag and convention guards' "a placement override on P: ",
+which the routes without a prefix of their own need) has that opening replaced
+by this route's (`_strip_placement_opening`; until plan step 6, review lead
+R2b-4, the message read "placement P: placement P: an override: ...").
 """
 function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::AbstractString;
                               held::AbstractDict=getfield(entry, :overrides))
@@ -229,9 +234,25 @@ function _overrides_check_key(entry::LineEntry, key::Symbol, value, where::Abstr
         _check_placement_override(spec, key, value, path; held=held)
     catch err
         err isa ArgumentError || rethrow()
-        throw(ArgumentError("$(where): placement $(path): " * err.msg))
+        throw(ArgumentError("$(where): placement $(path): " * _strip_placement_opening(err.msg, path)))
     end
     return nothing
+end
+
+"""
+    _strip_placement_opening(msg, path) -> String
+
+`msg` without an opening that names the placement `path` -- the
+`"placement \$(path): "` of `_guard_reference_mask` or the
+`"a placement override on \$(path): "` of the flag and convention guards
+(src/elements/beam_line.jl) -- so a route that prefixes the placement itself
+(`_overrides_check_key`) names it once. Any other message is returned whole.
+"""
+function _strip_placement_opening(msg::AbstractString, path::AbstractString)
+    for opening in ("placement $(path): ", "a placement override on $(path): ")
+        startswith(msg, opening) && return String(msg[nextind(msg, 0, length(opening) + 1):end])
+    end
+    return String(msg)
 end
 
 """

@@ -234,7 +234,10 @@ own type (plan step 6, review lead R2-1): the CPU undivided overlap runs in the
 promote of the beams' type with it (`_pic_luminosity_type`), so Float32 beams
 under a stated Float64 scale keep a Float64 luminosity (within 6.4e-9 of the
 same coordinates widened, where a Float32 overlap lands up to 5.1e-6 away and
-overflows beyond `floatmax(Float32)`); the slice-aligned and CUDA overlaps run
+overflows beyond `floatmax(Float32)`), while the default configuration, which
+states no scale and derives it from the beams in their type, overlaps Float32
+beams in Float32 on every route (5.0e-7 to 2.9e-6 relative from the same
+coordinates widened; plan step 6, review lead R2b-2); the slice-aligned and CUDA overlaps run
 in the beams' type, so that spelling's one-rank luminosity is declared at 1e-6
 (measured at most 2.3e-7). The soft-Gaussian solver
 keeps its own rule (the promote of the beams' type with its `min_sigma`, on both
@@ -281,7 +284,12 @@ monotone in the turns), on one beam every declaration shares, the first 10000 pa
 `_contract_default_initial_rep` in Float64 (`_CROSS_BACKEND_POINT_PARTICLES`;
 a class is a maximum over the beam, and a rare particle 1 of 10000 measured
 2049 ulps of pz's scale through the chromatic strong-beam drift where 400
-particles measured 1.5). The suite's "Cross-backend rounding classes" testset
+particles measured 1.5), at every count of its first particles a reader
+judges by default, `_cross_backend_measured_particles()` (400, the element
+contract's 1024, the gate's 2000 and 10000: ulps of a coordinate's scale over
+fewer particles are not bounded by those over more, 87059 at 400 against
+57701 at 10000 on a quadrupole with 0.5 rad faces; plan step 6, the review's
+lead S1-5). The suite's "Cross-backend rounding classes" testset
 tracks every registry example and every row of the regime table
 `_cross_backend_regime_instances()` on both backends on that beam for exactly
 its class's turns against its declaration, as do
@@ -291,9 +299,11 @@ table it prints is the current measurement) and
 `ElementTrackingBackendConsistencyContract`; all three read the class of the
 line the task TRACKS (`_tracked_rounding_class`: compiled and survey-bound,
 any line form) and judge it by one rule (`_cross_backend_judgement`): at or
-below the point -- no more turns than the class's, the point's beam or a
-prefix of it -- the class is judged, above it the measurement is a loud
-diagnostic and never a pass of the class (plan step 6; owner decision
+below the point -- no more turns than the class's, the point's beam at a
+measured count -- the class is judged, above it the measurement is a loud
+diagnostic and never a pass of the class; the element contract's status stays
+its `atol`/`rtol` verdict either way, so a caller that stands for the class
+reads `metrics[:rounding_class_judged]` (plan step 6, the review's lead S1-1; owner decision
 2026-10-24: the bound is claimed at its turns, no per-turn growth model,
 because the measured difference grows with the turns by the amplification of
 the tracked motion -- a 1 mrad pitched marker's px 95.5, 223.5, 671.5,
@@ -349,7 +359,8 @@ coupling maps, 1024 for the solenoid and for a curved body turning more than
 turn), and large where a kernel cancels
 O(1) intermediates against each other (a rolled misalignment or a pitch up
 to 1 mrad 2048, a pitch up to 10 mrad 32768, the Lorentz boosts 32768, pole
-faces up to 0.1 rad 65536 and up to 0.5 rad 262144, a body turning 1.56 to
+faces up to 0.1 rad 262144 and up to 0.5 rad 1048576, measured worst on a
+field-free magnet, the review's lead S1-3, a body turning 1.56 to
 3.14 rad per step 65536, the chromatic strong-beam drift's `sqrt(1 - q) - 1`
 16384) or where the two backends run two algorithms (a strong beam not round
 at every point the kernel evaluates: the Bassetti-Erskine kick 4096, an

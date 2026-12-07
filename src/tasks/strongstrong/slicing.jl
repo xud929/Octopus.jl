@@ -157,8 +157,10 @@ unconverted, so the luminosity runs in the type it had before answer 3 on every
 route. The CPU undivided PIC and Gaussian-PIC overlap and the CPU spectral
 overlap run in the promote of the working type with the scale's type
 (`_pic_luminosity_type`; Float64 for a stated Float64 `luminosity_scale` on
-Float32 beams); the CPU slice-aligned collides and every CUDA route in the
-working type. The estimate the task records is Float64 on every route (N7).
+Float32 beams, Float32 for the default configuration's scale derived from
+Float32 beams, which is of their type: 5.0e-7 to 2.9e-6 relative from the same
+coordinates widened, review lead R2b-2); the CPU slice-aligned collides and
+every CUDA route in the working type. The estimate the task records is Float64 on every route (N7).
 Converting the luminosity scale too (d50fb93, for one day) put the CPU overlap
 of Float32 beams in Float32: 5.0e-7 to 5.1e-6 from the same coordinates widened
 to Float64 (4000 to 100,000 particles, grids 32 to 256, growing with the grid)

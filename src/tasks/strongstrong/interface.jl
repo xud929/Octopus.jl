@@ -1513,6 +1513,15 @@ undivided collide runs in the promote of the beams' type with the scale's
 Float64 luminosity (within 6.4e-9 of the same coordinates widened to Float64,
 where a Float32 overlap lands up to 5.1e-6 away at grid 256; plan step 6,
 review lead R2-1); the slice-aligned and CUDA overlaps run in the beams' type.
+The DEFAULT configuration states no `luminosity_scale`: the scale is then
+derived from the beams (`beam1.npart * beam2.npart / (n_macro1 * n_macro2)`,
+in the beams' type), so on Float32 beams the overlap runs in Float32 on every
+route, the CPU's undivided collide included, as it did before the owner's
+answer 3: measured on the CPU 5.0e-7 (grid 32, 4000 particles) to 2.9e-6
+(grid 128, 100,000 particles) relative from the same
+coordinates widened to Float64, where a stated scale of `1.0` measured 1.1e-10
+to 4.5e-10 (plan step 6, review lead R2b-2). State `luminosity_scale` in
+Float64 for a Float64 overlap on the CPU's undivided collide.
 The luminosity estimate is returned as `Float64`.
 
 On `Float64` beams the CPU and CUDA collides agree at the backend contract's
@@ -1536,13 +1545,17 @@ coordinates, relative in the luminosity):
 - the default grid 128, 50,000 + 50,000 particles: 2e-3, 4e-5, 1e-5 (measured at
   most 4.8e-4, 9.0e-6, 2.0e-6; CUDA against itself 4.6e-4, 7.1e-6, 1.3e-6).
 
-Elsewhere the class is the spread at that point, measured by running CUDA
-twice (review lead R2-2 of plan step 6: the grid-32 bounds, declared as THE
+Elsewhere the class is a small multiple of the spread at that point (the gap
+measured 0.6 to 1.5 times it for the coordinates and up to 4.8 times in the
+luminosity, plan step 6's sweep above; review lead R2b-3), measured by running
+CUDA at least twice (review lead R2-2 of plan step 6: the grid-32 bounds, declared as THE
 class, were exceeded 2x at grid 128 and up to 13x at grid 256, by CUDA against
 itself as much as by the CPU). The suite's "Float32 beams: CPU and CUDA PIC
 agree at the declared Float32 class at its two measured points, the size of
 CUDA's own run-to-run spread (F-27)" holds both points and, at the default
-grid, the gap within four times the spread measured in the same run.
+grid, the gap within the larger of four times the spread measured in the same
+run and the point's declared class, so a deterministic CUDA deposit (a spread
+of zero, an improvement) is held to the class rather than failed.
 
 `min_transverse_extent` is a physical lower bound on the unpadded interaction
 mesh width in `(x, y)`, in the same length units as the particle coordinates. A

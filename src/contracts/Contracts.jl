@@ -79,20 +79,28 @@ whatever form `line` takes (a spec, a tuple, a `BeamLine` with its line-level
 placement, a `Lattice`; `_tracked_rounding_class`) -- by the one rule every
 reader of a class calls (`_cross_backend_judgement`): the class is judged AT
 OR BELOW its measurement point, that is when `turns <= class.turns`, the beam
-tracked from is the point's beam or a subset of it (the default beam,
-`initial_rep = nothing`, with `n_particles <= 10000`, or an `initial_rep`
-equal to its first particles; `_CROSS_BACKEND_POINT_PARTICLES`) and the
-instance lies inside a measured regime. Then a coordinate declared bitwise
-must agree to the bit and a ulp-class one within the declared bound in ulps of
-its scale (`_cross_backend_violations`), and a violation fails the contract by
-name beside the `atol`/`rtol` verdict (plan step 6; owner decision 2026-10-24,
-option 1a). Above the point -- more turns, more particles, another beam -- or
-outside every measured regime the class is NOT judged and never passed:
-`metrics[:rounding_class_judged]` is `false`, the measurement is recorded as a
-diagnostic (`:rounding_class_diagnostic`) and the message and
-`:rounding_class_note` say which side of the point the run stood on. The
-metrics name the class's `turns`, `regime`, `measured` and the per-coordinate
-summary. The measured instances of every regime are
+tracked from is the point's beam at a count the classes were measured at (the
+default beam, `initial_rep = nothing`, with `n_particles` one of
+`_cross_backend_measured_particles()` -- the default 1024 is one -- or an
+`initial_rep` equal to the first particles of that count;
+`_CROSS_BACKEND_POINT_PARTICLES`) and the instance lies inside a measured
+regime. Then a coordinate declared bitwise must agree to the bit and a
+ulp-class one within the declared bound in ulps of its scale
+(`_cross_backend_violations`), and a violation fails the contract by name
+beside the `atol`/`rtol` verdict (plan step 6; owner decision 2026-10-24,
+option 1a). Above the point -- more turns, another particle count, another
+beam -- or outside every measured regime the class is NOT JUDGED, which is
+never a pass OF THE CLASS: `metrics[:rounding_class_judged]` is `false`, the
+measurement is recorded as a diagnostic (`:rounding_class_diagnostic`) and the
+message says NOT JUDGED and, with `:rounding_class_note`, which side of the
+point the run stood on. A NOT JUDGED class does not change `status` or
+`passed`: they are then the `atol`/`rtol` verdict alone, as they were before
+the classes were judged (a run at 4 turns lies legitimately outside a 3-turn
+class, and its tolerance verdict is not withheld for that). So a caller that
+stands for the rounding class reads `metrics[:rounding_class_judged]` where it
+tracks at the point, and a caller that reads only the status checks the stated
+tolerance only (plan step 6, the review's lead S1-1). The metrics name the
+class's `turns`, `regime`, `measured` and the per-coordinate summary. The measured instances of every regime are
 `_cross_backend_regime_instances()`, which `validation/tracking_backend_consistency.jl`
 runs through this contract one by one at each class's turns.
 """
@@ -1892,10 +1900,13 @@ cross-backend rounding class (`CrossBackendRounding`) of the line `task`
 TRACKED (`_tracked_rounding_class`: the compiled, survey-bound line, whatever
 form `contract.line` took), by the one rule every reader calls
 (`_cross_backend_judgement`): across two different backends, at or below the
-class's point (`contract.turns <= class.turns`, `base` the point's beam or a
-subset of it, the class measured) the violations decide `ok`; above it, or
-across one backend, the class is not judged, the measurement is recorded as a
-diagnostic and `note` says why. Records `:rounding_class_judged`,
+class's point (`contract.turns <= class.turns`, `base` the point's beam at a
+measured count, the class measured) the violations decide `ok`; above it, or
+across one backend, the class is not judged and `ok` is `true` -- NOT JUDGED is
+never a pass of the class (`:rounding_class_judged` is `false`, the note says
+NOT JUDGED) and leaves the contract's status to its `atol`/`rtol` verdict (the
+review's lead S1-1) -- the measurement is recorded as a diagnostic and `note`
+says why. Records `:rounding_class_judged`,
 `:rounding_class_turns`, `:rounding_class_regime`, `:rounding_class_measured`,
 `:rounding_class_summary`, `:rounding_class_note` and
 `:rounding_class_violations` (or `:rounding_class_diagnostic`).
@@ -2019,7 +2030,8 @@ tagged `edge = (name, :inside)` (the range the limit closes, at the limit, or
 just under it for a strict edge) and `edge = (name, :outside)` (just past it:
 the next range, or the UNMEASURED class beyond the last); the suite derives
 the constants through the parser and requires both rows for each, on two
-different regimes. Every other row has `edge = nothing`.
+different regimes. Every other row has `edge = nothing`. Only an outside row
+may carry an UNMEASURED class (`_cross_backend_may_be_unmeasured`).
 """
 function _cross_backend_regime_instances()
     zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
@@ -2044,7 +2056,9 @@ function _cross_backend_regime_instances()
         ("quad pole face, dipole 1e-9 (R1-4)", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
         ("quad pole faces 0.5, every fringe", QuadrupoleSpec(L=0.4, k1=0.8, e1=0.5, e2=0.5, fringe=:all, nst=2)),
         ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
-        ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05)),
+        # beyond the quarter-turn edge WITH pole faces: the unmeasured pair (an outside row of that edge, the
+        # only rows that may be unmeasured: `_cross_backend_may_be_unmeasured`; the review's lead S1-2)
+        ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
         # the regime edges (plan step 6, FX1): built from the guards' constants, both sides of each
         ("curved drift, 0.5 rad per pass", DriftSpec(L=1.0, h=0.5)),
         ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS, b0=_ROUNDING_EDGE_BEND_PASS),
@@ -2066,6 +2080,20 @@ function _cross_backend_regime_instances()
         ("sbend fringes, faces at the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX, e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
         ("sbend fringes, faces beyond the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
+         (:_ROUNDING_EDGE_FACE_MAX, :outside)),
+        # the face classes' worst instance, a FIELD-FREE magnet (no field sets px's scale; the review's
+        # lead S1-3): a drift with pole faces, and a bend of angle 1e-9, at each face edge and beyond
+        ("drift, both pole faces at the 0.1 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE, e2=_ROUNDING_EDGE_FACE),
+         (:_ROUNDING_EDGE_FACE, :inside)),
+        ("bend of angle 1e-9, pole faces at the 0.1 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE, e2=_ROUNDING_EDGE_FACE),
+         (:_ROUNDING_EDGE_FACE, :inside)),
+        ("drift, a pole face beyond the 0.1 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE * (1 + 1.0e-6)),
+         (:_ROUNDING_EDGE_FACE, :outside)),
+        ("drift, an entry pole face at the 0.5 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE_MAX),
+         (:_ROUNDING_EDGE_FACE_MAX, :inside)),
+        ("bend of angle 1e-9, pole faces at the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE_MAX, e2=_ROUNDING_EDGE_FACE_MAX),
+         (:_ROUNDING_EDGE_FACE_MAX, :inside)),
+        ("drift, a pole face beyond the 0.5 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
@@ -2169,6 +2197,20 @@ function _cross_backend_regime_instances()
     ]
     return [(label=String(first(r)), element=r[2], edge=length(r) >= 3 ? r[3] : nothing) for r in rows]
 end
+
+"""
+    _cross_backend_may_be_unmeasured(row) -> Bool
+
+Whether a row of `_cross_backend_regime_instances()` may carry an UNMEASURED
+class (`measured = false`, reported NOT JUDGED): only a row built beyond a
+regime edge, tagged `edge = (name, :outside)`. A registry example (not a row:
+pass `nothing`) or any other row must be measured, so a regime that loses its
+measurement (an edge constant lowered under a row, a guard that misplaces an
+instance) fails by name rather than turning a verdict into a printed NOT
+JUDGED (plan step 6, the review's lead S1-2). The one rule of the suite's class
+testset and `validation/tracking_backend_consistency.jl`.
+"""
+_cross_backend_may_be_unmeasured(row) = row !== nothing && row.edge !== nothing && row.edge[2] === :outside
 
 function validate(contract::StrongStrongGaussianBackendConsistencyContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)

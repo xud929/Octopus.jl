@@ -3318,6 +3318,13 @@ end
     @test eltype(first(pool(PICPoissonSolver(kbb1=1.0e-4, kbb2=1.0e-4, luminosity_scale=1.0))).luminosity_q1) === Float64
     @test eltype(first(pool(PICPoissonSolver())).luminosity_q1) === Float32
     @test eltype(first(pool(PICPoissonSolver{Float32}(luminosity_scale=1.0f0))).luminosity_q1) === Float32
+    # The DEFAULT configuration (no stated scale: it is derived from the beams, in their type) overlaps Float32
+    # beams in Float32, and `PICPoissonSolver`'s Precision paragraph says so beside the stated-scale case (plan
+    # step 6, review lead R2b-2: it spoke of the stated scale only, leaving the default to inference).
+    @test O._pic_luminosity_type(PICPoissonSolver(), Float32) === Float32 && PICPoissonSolver().luminosity_scale === nothing
+    precision_text = read(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "interface.jl"), String)
+    @test occursin("The DEFAULT configuration states no `luminosity_scale`", precision_text) &&
+          occursin("(grid 128, 100,000 particles) relative from the same", precision_text)
 end
 @testset "Strong-strong shifted moments preserve small spreads" begin
     for T in (Float32, Float64), n in (8, 8192)
@@ -8569,6 +8576,23 @@ end # _lane_gate("PIC-family luminosity returns Float64 on every backend and pre
     # runs, with the gap within four times the spread those runs show in this same run, per plane and globally
     # (measured at most 1.1x and 1.4x at this point, 1.5x anywhere; the luminosity's ratio, up to 4.8x at other
     # points, is not pinned). Float64 beams on the grid-32 fixture: 8e-14, 2.6e-15, 1.3e-15 (the contract's class).
+    #
+    # The spread multiple (plan step 6, review lead R2b-3): until then the default-grid point asserted
+    # `spread.plane > 0 && g.plane <= 4 * spread.plane && ...`, which a DETERMINISTIC CUDA deposit (a spread of
+    # zero, an improvement) failed, and which a wrong kernel with a deterministic error fails as surely as the
+    # absolute bound does. The gap is now held, per plane and globally, to the larger of four times the spread
+    # measured in the same run and the class declared at the nearest stated point (here the point itself), so a
+    # deterministic CUDA is held to the class and never failed for its determinism. Checked on the host below.
+    within_spread_or_class(g, spread, class) =
+        g.plane <= max(4 * spread.plane, class.plane) && g.global_rel <= max(4 * spread.global_rel, class.global_rel)
+    default_point_class = (plane=2.0e-3, global_rel=4.0e-5, lum=1.0e-5)
+    @testset "the spread multiple holds a deterministic CUDA to the class (host)" begin
+        zero_spread = (plane=0.0, global_rel=0.0, lum=0.0)
+        @test within_spread_or_class((plane=4.8e-4, global_rel=9.0e-6, lum=2.0e-6), zero_spread, default_point_class)   # deterministic, within the class
+        @test !within_spread_or_class((plane=5.0e-3, global_rel=9.0e-6, lum=2.0e-6), zero_spread, default_point_class)  # a deterministic wrong kernel
+        @test within_spread_or_class((plane=4.8e-4, global_rel=9.0e-6, lum=2.0e-6),
+                                     (plane=4.6e-4, global_rel=7.1e-6, lum=9.7e-7), default_point_class)              # FX2's measured row
+    end
     if CUDA_TESTS_ACTIVE
         sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
         mkb(pol, id, n) = Beam(n, pol, Float32; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
@@ -8613,8 +8637,9 @@ end # _lane_gate("PIC-family luminosity returns Float64 on every backend and pre
                 spread = worst([gap(gpus[i], gpus[j]) for (i, j) in ((1, 2), (1, 3), (2, 3))])
                 @testset let point = (128, 50_000), route = kw, gap = g, spread = spread
                     @test all(x -> all(isfinite, x.lum) && length(x.lum) == 2, gpus)
-                    @test g.plane <= 2.0e-3 && g.global_rel <= 4.0e-5 && g.lum <= 1.0e-5
-                    @test spread.plane > 0 && g.plane <= 4 * spread.plane && g.global_rel <= 4 * spread.global_rel
+                    @test g.plane <= default_point_class.plane && g.global_rel <= default_point_class.global_rel &&
+                          g.lum <= default_point_class.lum
+                    @test within_spread_or_class(g, spread, default_point_class)
                 end
             end
         finally

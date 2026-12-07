@@ -227,6 +227,13 @@ end
 
 println("\nCPU/CUDA consistency (ElementTrackingBackendConsistencyContract)")
 backend_rows = Tuple[]
+# What this arm checks: the stated tolerance only (atol = rtol = 1e-10 on CPU/CUDA, 1e-12 on CPU/CPU), the
+# contract's `status`. The contract also judges the line's cross-backend rounding class, but only at the
+# class's point (3 turns, a measured particle count, `_cross_backend_measured_particles()`): this script's
+# default (4096 particles, 4 turns) and its gate settings (512 particles, 2 turns) both lie outside it, so the
+# class is NOT JUDGED here, which leaves the tolerance verdict standing (plan step 6, the review's lead S1-1);
+# `metrics[:rounding_class_judged]` is printed beside the status for the record. The class is judged on these
+# kinds by the suite's class testset and validation/tracking_backend_consistency.jl.
 for (name, cell) in CELLS
     cpu = validate(ElementTrackingBackendConsistencyContract(;
         line=cell, n_particles=N, turns=TURNS,
@@ -237,9 +244,10 @@ for (name, cell) in CELLS
         backend_a=CPUThreadsBackend, backend_b=CUDABackend,
         atol=1.0e-10, rtol=1.0e-10))
     gd = get(gpu.metrics, :max_abs_error, NaN)
-    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s\n",
+    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s  (the tolerance; rounding class %s)\n",
             name, cpu.status, gpu.status,
-            gpu.status === :skipped ? "n/a" : @sprintf("%.3e", gd))
+            gpu.status === :skipped ? "n/a" : @sprintf("%.3e", gd),
+            gpu.status === :skipped ? "n/a" : get(gpu.metrics, :rounding_class_judged, false) ? "judged" : "NOT JUDGED")
     push!(backend_rows, (name, string(cpu.status), string(gpu.status), gd))
 end
 
@@ -300,4 +308,4 @@ end
 cuda_legs_ran = all(b -> b[3] == "passed", backend_rows)
 println("all cells gated: symplectic, linearly stable, invariant-conserving, ",
         "and backend-consistent ", cuda_legs_ran ? "on CPU/CPU and CPU/CUDA" :
-        "on CPU/CPU (the CPU/CUDA leg was skipped: no device)")
+        "on CPU/CPU (the CPU/CUDA leg was skipped: no device)", " to the stated tolerance")

@@ -282,14 +282,35 @@ EVERY turn count from 1 to `turns` (`_cross_backend_measured_turns`), because
 the difference in ulps of a coordinate's scale is not monotone in the turns
 (the scale moves with the phase advance: a bend turning just under 1.56 rad
 per turn measured px 152.5 ulps at 2 turns where 3 turns sat within 64) --
-times four, rounded up to a power of two, at least 4. A class is JUDGED at or
-below its point (`_cross_backend_judgement`, the one rule every reader calls):
-a reader that tracked `turns <= class.turns` from the point's beam or a
-subset of it (no more particles) holds the class to its bound, because every
-such turn count was measured and a maximum over fewer particles is a maximum
-over a subset of what was measured; above the point -- more turns, more particles, another beam -- the
-measurement is a loud diagnostic (message and metric), never a pass of the
-class (the review's lead R1-8). The measured difference GROWS with the turns,
+times four, rounded up to a power of two, at least 4. The PARTICLE COUNT is the
+beam half of the point as the turn count is its turn half: the ulps are of the
+coordinate's SCALE over the beam, and the scale of the first `n` particles is
+not monotone in `n` (x's scale is 1.7e-6 at n = 1, 8.9e-5 at 64, 1e-4 from
+400 on; plan step 6, the review's lead S1-5), so "a maximum over fewer
+particles is a maximum over a subset" does not hold of this quantity, and the
+class is MEASURED at every count a reader judges by default,
+`_cross_backend_measured_particles()` (the suite's CPU/CUDA readers, the
+element contract's default `n_particles`, the gate's CUDA arm of the
+backend-consistency script, and the point's 10000, which is the script's
+default). A class is JUDGED at or below its point (`_cross_backend_judgement`,
+the one rule every reader calls): a reader that tracked `turns <= class.turns`
+from the first `n` particles of the point's beam, `n` one of the measured
+counts, holds the class to its bound, because that turn count and that count
+of particles were measured; above the point -- more turns, another particle
+count, another beam -- the measurement is a loud diagnostic (message and
+metric), never a pass of the class (the review's lead R1-8). WHAT MAKES THE
+BEAM: `_contract_default_initial_rep(n, Float64)` is a closed form of the
+particle index (sines and cosines of `0.017 i` and `0.013 i` with fixed
+amplitudes and phases), no random draw, evaluated by Julia's own `sin` and
+`cos` (the same on every host), and particle `i` is the same at every `n`.
+What the beam does not fix is a stochastic element's draws, keyed by the
+global RNG's seed and method, the element's `rng_id`, the particle index and
+the turn: the class testset draws at the element contract's default seed and
+method (`ElementTrackingBackendConsistencyContract`'s `seed`, `rng_method`),
+which the backend-consistency script's default `OCTOPUS_CONTRACT_SEED` reads,
+so the default readers judge the draws that were measured; a reader at another
+seed is judged against a class measured on other draws of the same arithmetic.
+The measured difference GROWS with the turns,
 by the amplification of the tracked motion rather than by rounding (a 1 mrad
 pitched marker's px: 95.5, 223.5, 671.5, 1951.5 and 6431.5 ulps of scale at 1,
 3, 10, 30 and 100 turns, 2026-10-18 audit F-100), and no per-turn growth model
@@ -363,13 +384,60 @@ declaration shares rather than a field per declaration: every class is
 measured on the same fixture by the same testset, so a per-declaration count
 would be the same number hand-copied into every method, and a line's point
 would need a composition rule for it with nothing to compose. It is the
-largest particle count any reader judges by default (the backend-consistency
-script's `OCTOPUS_CONTRACT_N`; the gate's CUDA arm runs 2000 and the element
-contract 1024), so the default readers sit inside the point. The fixture is
-prefix-stable (particle `i` is the same at every count), so a smaller default
-beam is a subset of the point's beam.
+largest particle count any reader judges by default and the
+backend-consistency script's default `OCTOPUS_CONTRACT_N` (the script reads it
+here). The fixture is prefix-stable (particle `i` is the same at every count),
+so a smaller beam is the first particles of this one; it is judged only at a
+count the class was measured at (`_cross_backend_measured_particles`), because
+ulps of a coordinate's scale over a prefix are not bounded by those over the
+whole beam (the review's lead S1-5).
 """
 const _CROSS_BACKEND_POINT_PARTICLES = 10_000
+
+"""
+    _CROSS_BACKEND_SUITE_PARTICLES
+
+The particle count of the suite's own CPU/CUDA class readers outside the class
+testset (test/suite/cuda.jl's wrapped strong beams and two-beam line, which
+read this constant): one of the counts every class is measured at
+(`_cross_backend_measured_particles`; plan step 6, the review's lead S1-5).
+"""
+const _CROSS_BACKEND_SUITE_PARTICLES = 400
+
+"""
+    _CROSS_BACKEND_GATE_ARM_PARTICLES
+
+The `OCTOPUS_CONTRACT_N` of the gate's CUDA arm of
+`validation/tracking_backend_consistency.jl` (its `GATE-CUDA-ARM` run line, a
+comment the gate parses, which cannot read a constant): one of the counts every
+class is measured at (`_cross_backend_measured_particles`). The suite's
+tripwire "a class is measured at every particle count a reader judges by
+default" reads the run line through the gate's own parser and fails when the
+two part (plan step 6, the review's lead S1-5).
+"""
+const _CROSS_BACKEND_GATE_ARM_PARTICLES = 2000
+
+"""
+    _cross_backend_measured_particles() -> Vector{Int}
+
+THE particle counts every cross-backend rounding class is measured at, sorted:
+each count a reader judges by default, read from where that reader takes it --
+the suite's CPU/CUDA readers (`_CROSS_BACKEND_SUITE_PARTICLES`), the element
+contract's default `n_particles` (read off `ElementTrackingBackendConsistencyContract`
+itself), the gate's CUDA arm of the backend-consistency script
+(`_CROSS_BACKEND_GATE_ARM_PARTICLES`) and the point's own
+`_CROSS_BACKEND_POINT_PARTICLES` (the script's default). The judgement
+(`_within_cross_backend_point_beam`) and the measuring loop (the suite's class
+testset) read this one set (plan step 6, the review's lead S1-5): the ulps of
+a coordinate's scale over the first `n` particles are not bounded by those
+over more (the scale of a prefix can be smaller), so a class judged at a count
+is measured at that count, and any other count is NOT JUDGED, loudly.
+"""
+_cross_backend_measured_particles() =
+    sort!(unique!(Int[_CROSS_BACKEND_SUITE_PARTICLES,
+                      ElementTrackingBackendConsistencyContract(; line=()).n_particles,
+                      _CROSS_BACKEND_GATE_ARM_PARTICLES,
+                      _CROSS_BACKEND_POINT_PARTICLES]))
 
 """
     _check_rounding_class(classes, ulp_bound, turns, regime, why)
@@ -639,17 +707,19 @@ end
     _within_cross_backend_point_beam(beam) -> Bool
 
 Whether the host or device representation `beam` (the state a reader TRACKED
-FROM, not the tracked result) is the measurement point's beam or a subset of
-it: Float64 coordinates, at most `_CROSS_BACKEND_POINT_PARTICLES` particles,
-each bitwise the corresponding particle of `_contract_default_initial_rep`
-(which is prefix-stable). Any other beam -- more particles, Float32, a
-different distribution -- lies outside every class's point. Host-side.
+FROM, not the tracked result) is the measurement point's beam at a measured
+count: Float64 coordinates, a particle count `n` in
+`_cross_backend_measured_particles()`, each particle bitwise the corresponding
+particle of `_contract_default_initial_rep` (which is prefix-stable). Any other
+beam -- another count (more particles than the point's, or a count the classes
+were not measured at: the review's lead S1-5), Float32, a different
+distribution -- lies outside every class's point. Host-side.
 """
 function _within_cross_backend_point_beam(beam)
     arrays = coordinate_arrays(beam)
     n = length(first(arrays))
     eltype(first(arrays)) === Float64 || return false
-    1 <= n <= _CROSS_BACKEND_POINT_PARTICLES || return false
+    n in _cross_backend_measured_particles() || return false
     point = coordinate_arrays(_contract_default_initial_rep(n, Float64))
     return all(isequal(Array(a), p) for (a, p) in zip(arrays, point))
 end
@@ -661,18 +731,23 @@ end
 THE rule by which every reader of a `CrossBackendRounding` (the suite's class
 testset, `validation/tracking_backend_consistency.jl`,
 `ElementTrackingBackendConsistencyContract`) judges a CPU/CUDA measurement
-(plan step 6, the review's leads R1-8 and R1-11): the class is JUDGED when the
-reader tracked at or below its point -- `turns <= class.turns` and `beam` (the
-state tracked from) the point's beam with no more particles
-(`_within_cross_backend_point_beam`): a turn count the class was measured at
-(it is measured at every count up to its turns,
-`_cross_backend_measured_turns`) and a subset of the particles -- and the
-class was measured (`class.measured`). Then
-`violations` (`_cross_backend_violations`) decide. Otherwise the class is NOT
-judged: the violations are a diagnostic, never a pass of the class, and
-`note` says which side of the point the reader stood on (above the turns,
-outside the beam, or outside every measured regime) so the reader reports it
-loudly. `violations` is computed in both cases.
+(plan step 6, the review's leads R1-8, R1-11 and S1-5): the class is JUDGED
+when the reader tracked at its point -- `turns <= class.turns` and `beam` (the
+state tracked from) the first `n` particles of the point's beam, `n` one of
+the measured counts (`_within_cross_backend_point_beam`): a turn count the
+class was measured at (every count up to its turns,
+`_cross_backend_measured_turns`) and a particle count it was measured at
+(`_cross_backend_measured_particles`) -- and the class was measured
+(`class.measured`). Then `violations` (`_cross_backend_violations`) decide.
+Otherwise the class is NOT judged: the violations are a diagnostic and `note`
+says NOT JUDGED and which side of the point the reader stood on (above the
+turns, outside the beam or its measured counts, or outside every measured
+regime) so the reader reports it loudly. NOT JUDGED is never a pass OF THE
+CLASS, and it withholds nothing else: a reader's own verdict beside it (the
+element contract's `status`, its stated `atol`/`rtol`) stands as it is, so a
+reader that stands for the class reads `judged` (the contract records it as
+`metrics[:rounding_class_judged]`; the review's lead S1-1). `violations` is
+computed in both cases.
 """
 function _cross_backend_judgement(class::CrossBackendRounding, agreement; turns::Integer, beam,
                                   label="element")
@@ -683,12 +758,12 @@ function _cross_backend_judgement(class::CrossBackendRounding, agreement; turns:
     turns <= class.turns || push!(reasons, "above the measurement point: tracked $(turns) turn(s), " *
                                            "the class was measured at $(class.turns)")
     _within_cross_backend_point_beam(beam) || push!(reasons,
-        "outside the measurement point's beam: the class was measured on the first " *
-        "$(_CROSS_BACKEND_POINT_PARTICLES) particles of `_contract_default_initial_rep` in Float64, " *
-        "and the tracked beam is not a subset of them")
+        "outside the measurement point's beam: the class was measured on the first n particles of " *
+        "`_contract_default_initial_rep` in Float64 for n in $(_cross_backend_measured_particles()), " *
+        "and the tracked beam is not one of them")
     isempty(reasons) && return (judged=true, violations=violations,
                                 note=isempty(violations) ? "within the declared class at or below its point " *
-                                     "($(class.turns) turn(s), $(_CROSS_BACKEND_POINT_PARTICLES) particles)" :
+                                     "($(class.turns) turn(s); $(length(first(coordinate_arrays(beam)))) particles, a measured count)" :
                                      "the declared class is violated at or below its point: " * join(violations, "; "))
     return (judged=false, violations=violations,
             note="NOT JUDGED (" * join(reasons, "; ") * "); the measurement is a diagnostic, never a pass of the class" *

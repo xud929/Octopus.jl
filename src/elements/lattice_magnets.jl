@@ -1101,7 +1101,10 @@ end
 #   class ends at 1.56; the quarter-turn class is measured up to 3.14;
 # - the pole-face angle `max(|e1|, |e2|)` (`_rot_xz(e)` then `_wedge(-e, b1)`:
 #   the cancellation grows with sin e whatever b1 is): 8897 ulps of scale at
-#   0.1 rad on a bend with every fringe, 52089 at 0.5.
+#   0.1 rad on a bend with every fringe, 52089 at 0.5; its worst instance is a
+#   FIELD-FREE magnet (plan step 6, the review's lead S1-3: a drift with faces,
+#   or a bend of angle 1e-9, 45108 at 0.1 and 229704 at 0.5 over every measured
+#   count and turn), whose rows the table carries at both edges.
 const _ROUNDING_EDGE_QUARTER_TURN = 1.56
 const _ROUNDING_EDGE_HALF_TURN = 3.14
 const _ROUNDING_EDGE_FACE = 0.1
@@ -1158,14 +1161,14 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
                 measured=false,
                 why="pole faces on a body turning a quarter turn or more per step: no declaration was measured on the pair (16917 ulps of x's scale seen once at h = b0 = 2.5, e1 = 0.05, not claimed); pz is never written")
         face <= _ROUNDING_EDGE_FACE &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
-                turns=3, regime="a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component",
-                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back (`_rot_xz(-e)` itself at b1 = 0), so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result whatever the dipole component -- a dipole of 0.1 only raises px's scale (7 ulps), one of 1e-9 keeps the cancellation (5304; the review's lead R1-4) -- measured on 10000 particles over 3 turns at e = 0.1: 8897 ulps of x's scale on a bend with every fringe, 8579 of px's on a straight quadrupole with every fringe, 2866 on a bend without (2026-10-18 audit U32-3 and F-162: the cancellation class unit K removed from the body, declared here rather than removed); pz is never written")
-        face <= _ROUNDING_EDGE_FACE_MAX &&
             return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=262144,
+                turns=3, regime="a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component",
+                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back (`_rot_xz(-e)` itself at b1 = 0), so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result whatever the dipole component -- a dipole of 0.1 only raises px's scale (7 ulps), one of 1e-9 keeps the cancellation (5304; the review's lead R1-4) -- and most where no field sets px's scale: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, 45108 ulps of a coordinate's scale on a bend of angle 1e-9, 38285.5 (px) on a drift with both faces (the review's lead S1-3: 4.3 times the 8897 this bound was declared from until then), 8897 of x's on a bend with every fringe, 8579 of px's on a straight quadrupole with every fringe, 2866 on a bend without (2026-10-18 audit U32-3 and F-162: the cancellation class unit K removed from the body, declared here rather than removed); pz is never written")
+        face <= _ROUNDING_EDGE_FACE_MAX &&
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
                 turns=3, regime="a magnet with pole-face angles above 0.1 and up to 0.5 rad",
-                why="pole faces as up to 0.1 rad, the cancellation growing with sin e: measured on 10000 particles over 3 turns at e = 0.5, 52089 ulps of x's scale on a bend with every fringe, 41815 of px's on a straight quadrupole with every fringe, 20645 on a bend without (a rectangular bend of 1 rad: 3632); pz is never written")
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=262144,
+                why="pole faces as up to 0.1 rad, the cancellation growing with sin e: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.5, 229704 ulps of a coordinate's scale on a bend of angle 1e-9, 169894 (px) on a drift with an entry face alone (the review's lead S1-3: 3.3 times the 52089 this bound was declared from until then), 87059 on a straight quadrupole with every fringe (its first 400 particles; 57701 over 10000), 58938 on a bend with every fringe, 20645 on a bend without (a rectangular bend of 1 rad: 3632); pz is never written")
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
             turns=3, regime="a magnet with pole-face angles beyond 0.5 rad: outside every measured regime",
             measured=false,
             why="pole faces beyond the last measured face angle (0.5 rad): the cancellation keeps growing with sin e (23460 ulps of px's scale at 0.785 on a bend without fringes, not claimed); pz is never written")
