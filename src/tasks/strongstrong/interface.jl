@@ -439,6 +439,91 @@ const _ACTIVE_PIC_TIMING_CONTEXT = Base.ScopedValues.ScopedValue{Any}(nothing)
 const _ACTIVE_PIC_LUMINOSITY_PAIR_SINK = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 """
+    _PICMeshCellRecord()
+
+The cells one collision's PIC field solves actually ran on over one `execute!`
+window (plan step 7, the owner's answer 14: the cross-turn Green cache solves
+on a grown mesh, cells about 1.35x the request at the default
+`green_cache_growth = 0.25`, and the run artifact records the effective cell).
+Accumulated by `_pic_record_mesh_cell!` where each route settles the mesh pair
+a solve uses (the CPU `_pic_cached_green!` and `_pic_node_mesh`, the CUDA
+`_cuda_pic_cached_green_prep!`, `_cuda_pic_node_mesh!` and the uncached
+branches beside them), from the request and the mesh returned: `solves` (mesh
+settlements, one per slice pair and direction on `:slice_pair` and
+`:source_slice`, one per node and direction on `:node`), `cached` (those whose
+mesh the Green cache decided, a hit or a fresh grown entry), and per axis the
+sums of the requested cell, the effective cell and their ratio, with the
+ratio's minimum and maximum. Written as one `/pic_mesh_cells` row per
+collision label at the window's end (`_record_strong_strong_mesh_cells!`).
+The lock guards concurrent pair workers; the record is task state, kept in
+`task.runtime_cache` under `(:pic_mesh_cells, label)` and replaced at every
+window's start.
+"""
+mutable struct _PICMeshCellRecord
+    lock::ReentrantLock
+    solves::Int
+    cached::Int
+    # requested hx, hy; effective hx, hy; ratio x, ratio y
+    sums::Vector{Float64}
+    ratio_min::Vector{Float64}
+    ratio_max::Vector{Float64}
+end
+_PICMeshCellRecord() = _PICMeshCellRecord(ReentrantLock(), 0, 0, zeros(6), fill(Inf, 2), fill(-Inf, 2))
+
+"""The window's mesh-cell record of collision `label` (`_PICMeshCellRecord`), read by
+`_strong_strong_collide!` into `_ACTIVE_PIC_MESH_CELL_SINK`; `nothing` when the task
+has no artifact or the window opened none."""
+_pic_mesh_cell_sink(task, label::Symbol) =
+    task.artifact === nothing ? nothing : get(task.runtime_cache, (:pic_mesh_cells, label), nothing)
+
+"""Where the PIC routes record the mesh each solve settled on (`_pic_record_mesh_cell!`):
+the collision's `_PICMeshCellRecord` inside a task's collide with an artifact, else
+`nothing` (one scoped read per settlement, nothing recorded)."""
+const _ACTIVE_PIC_MESH_CELL_SINK = Base.ScopedValues.ScopedValue{Any}(nothing)
+
+"""
+    _pic_record_mesh_cell!(solver, requested_grid, used_grid, cached::Bool)
+
+Record one settled mesh into the active `_PICMeshCellRecord`: the requested
+source grid (what the extents asked for) and the grid the solve uses (the
+cache's entry, or the request itself when no cache decided), each cell
+`width / (nx - 1)`, `height / (ny - 1)` of the solver's grid. `cached` is
+whether a Green cache decided the mesh. A no-op without a sink. Host code
+only (the CUDA routes call it on the host, where they settle the mesh).
+"""
+function _pic_record_mesh_cell!(solver, requested, used, cached::Bool)
+    sink = _ACTIVE_PIC_MESH_CELL_SINK[]
+    sink === nothing && return nothing
+    nx, ny = solver.grid
+    rx = Float64(requested.width) / (nx - 1); ry = Float64(requested.height) / (ny - 1)
+    ex = Float64(used.width) / (nx - 1); ey = Float64(used.height) / (ny - 1)
+    qx = ex / rx; qy = ey / ry
+    rec = sink::_PICMeshCellRecord
+    lock(rec.lock)
+    try
+        rec.solves += 1
+        rec.cached += cached
+        s = rec.sums
+        s[1] += rx; s[2] += ry; s[3] += ex; s[4] += ey; s[5] += qx; s[6] += qy
+        rec.ratio_min[1] = min(rec.ratio_min[1], qx); rec.ratio_min[2] = min(rec.ratio_min[2], qy)
+        rec.ratio_max[1] = max(rec.ratio_max[1], qx); rec.ratio_max[2] = max(rec.ratio_max[2], qy)
+    finally
+        unlock(rec.lock)
+    end
+    return nothing
+end
+
+"""Record settled meshes that no cache decided: each `prep`'s source grid is both the
+request and the mesh the solve uses (`_pic_record_mesh_cell!`, `cached = false`)."""
+function _pic_record_uncached_meshes!(solver, preps...)
+    _ACTIVE_PIC_MESH_CELL_SINK[] === nothing && return nothing
+    for p in preps
+        _pic_record_mesh_cell!(solver, p.source_grid, p.source_grid, false)
+    end
+    return nothing
+end
+
+"""
 Worker budget for one `_pic_map_particles` call, or `0` for "the whole pool".
 
 The CPU PIC solver parallelizes at two levels: conflict-free batches of slice
@@ -3329,6 +3414,61 @@ end
 
 # The success path's outcome for both beams: the artifact rows completed, the receipt per beam whose line
 # can move its reference.
+"""
+    _open_strong_strong_mesh_cells!(task, labels)
+
+A fresh `_PICMeshCellRecord` per collision label for the window about to run,
+in `task.runtime_cache` under `(:pic_mesh_cells, label)`, where
+`_strong_strong_collide!` hands it to the PIC routes (`_pic_mesh_cell_sink`).
+Every rank opens the same set (the labels are the task's), so the window's end
+reduces the same records on every rank. Only with an artifact.
+"""
+function _open_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
+    labels === nothing && return nothing
+    for label in labels
+        task.runtime_cache[(:pic_mesh_cells, Symbol(label))] = _PICMeshCellRecord()
+    end
+    return nothing
+end
+
+"""
+    _record_strong_strong_mesh_cells!(task, labels)
+
+The window's `/pic_mesh_cells` rows (`_ra_write_pic_mesh_cells!`), one per
+collision label whose solves settled at least one mesh, in label order: the
+counts and the cell sums all-summed, the ratio extremes all-min'ed and
+all-max'ed across the ranks under MPI (three collectives per label, issued on
+every rank: the record set is the same on every rank and the verdict "no
+solves" is taken on the summed count), written by rank 0. Means are the sums
+over the summed count. A no-op without an artifact.
+"""
+function _record_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
+    art = task.artifact
+    (art === nothing || labels === nothing) && return nothing
+    rows = NamedTuple[]
+    for label in labels
+        rec = get(task.runtime_cache, (:pic_mesh_cells, Symbol(label)), nothing)
+        rec isa _PICMeshCellRecord || continue
+        totals = Float64[rec.solves, rec.cached, rec.sums...]
+        lo = copy(rec.ratio_min)
+        hi = copy(rec.ratio_max)
+        if _mp_nranks() > 1
+            _mp_allsum!(totals)
+            _mp_allmin!(lo)
+            _mp_allmax!(hi)
+        end
+        n = totals[1]
+        n > 0 || continue
+        push!(rows, (label=String(label), solves=Int(n), cached_solves=Int(totals[2]),
+                     requested_cell_x=totals[3] / n, requested_cell_y=totals[4] / n,
+                     effective_cell_x=totals[5] / n, effective_cell_y=totals[6] / n,
+                     ratio_x_min=lo[1], ratio_x_mean=totals[7] / n, ratio_x_max=hi[1],
+                     ratio_y_min=lo[2], ratio_y_mean=totals[8] / n, ratio_y_max=hi[2]))
+    end
+    _ra_write_pic_mesh_cells!(art, rows)
+    return nothing
+end
+
 function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy)
     exits = [(which, _strong_strong_exit_reference(task, beams[which], which)) for which in 1:2]
     art = task.artifact
@@ -3833,6 +3973,8 @@ function _execute_strong_strong_task!(
             [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
                                  _saved_design_reference(task.machine, task.source_lattices[which]))
              for which in 1:2])
+        # A fresh mesh-cell record per collision for this window (`/pic_mesh_cells`, plan step 7).
+        _open_strong_strong_mesh_cells!(task, labels)
     end
     # Absolute window, matching Tasks.jl: `should_run` sees `first_turn + offset`.
     # A refusal here (a duplicate probe name, a continued group's column
@@ -3931,6 +4073,9 @@ function _execute_strong_strong_task!(
         # Each beam's exit reference (ruling 38): the `/beam_references` rows completed and, for a line
         # whose reference can move (an accelerating cavity), the `:beam_references` receipt recorded.
         _record_strong_strong_reference_outcome!(task, (beam1, beam2), policy)
+        # The cells the window's PIC solves ran on (`/pic_mesh_cells`, the owner's answer 14),
+        # INSIDE the scope: under MPI the record is agreed across the ranks by collectives.
+        _record_strong_strong_mesh_cells!(task, labels)
         task.artifact === nothing || finalize_run_artifact!(task.artifact)
     finally
         # Failure path, same order best-effort: flush what the observers
@@ -4314,7 +4459,8 @@ end
 function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
                                  solver::AbstractPoissonSolver,
                                  beam1::Beam, beam2::Beam, policy, ctx::TrackingContext)
-    return Base.ScopedValues.with(_ACTIVE_PIC_TIMING_CONTEXT => (label=label, turn=ctx.turn)) do
+    return Base.ScopedValues.with(_ACTIVE_PIC_TIMING_CONTEXT => (label=label, turn=ctx.turn),
+                                  _ACTIVE_PIC_MESH_CELL_SINK => _pic_mesh_cell_sink(task, label)) do
         # The kick scales beside the solver and the turn (R5): the derived
         # values are on record where a zero or a suspiciously small one can be
         # read after the fact.

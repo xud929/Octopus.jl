@@ -960,6 +960,8 @@ if _HAS_CUDA
                     solver, eltype(old1.x), mesh_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
                 prep21 = _cuda_pic_cached_green_prep!(
                     solver, eltype(old2.x), mesh_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
+            else
+                _pic_record_uncached_meshes!(solver, prep12, prep21)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             _cuda_nvtx_pop(CUDABackend, prepare_range)
@@ -1065,6 +1067,8 @@ if _HAS_CUDA
                     solver, eltype(old1.x), mesh_cache, (pair_ij[1], pair_ij[2], 1), prep12, timing)
                 prep21 = _cuda_pic_cached_green_prep!(
                     solver, eltype(old2.x), mesh_cache, (pair_ij[1], pair_ij[2], 2), prep21, timing)
+            else
+                _pic_record_uncached_meshes!(solver, prep12, prep21)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             _cuda_nvtx_pop(CUDABackend, prepare_range)
@@ -1179,6 +1183,8 @@ if _HAS_CUDA
                         solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing,
                     )
+                else
+                    _pic_record_uncached_meshes!(solver, prep12[n], prep21[n])
                 end
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
@@ -1519,6 +1525,8 @@ if _HAS_CUDA
                         solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing,
                     )
+                else
+                    _pic_record_uncached_meshes!(solver, prep12[n], prep21[n])
                 end
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
@@ -1766,6 +1774,8 @@ if _HAS_CUDA
             if mesh_cache !== nothing && cache_key !== nothing
                 prep = _cuda_pic_cached_green_prep!(
                     solver, eltype(source.x), mesh_cache, cache_key, prep, timing)
+            else
+                _pic_record_uncached_meshes!(solver, prep)
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
             t_green = time_ns()
@@ -2176,10 +2186,12 @@ if _HAS_CUDA
         an explicit Float64 `kbb` made the CPU decide in Float64, plan step 5's
         review, lead R2-2).
         """
-        _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
-                             source_grid, field_grid, source_bounds, field_bounds) where {T} =
-            (source_grid=source_grid, field_grid=field_grid,
-             green_fft=_cuda_pic_green_fft(solver, T, source_grid, field_grid, nothing))
+        function _cuda_pic_node_mesh!(::Nothing, key, b, solver::PICPoissonSolver, ::Type{T},
+                                      source_grid, field_grid, source_bounds, field_bounds) where {T}
+            _pic_record_mesh_cell!(solver, source_grid, source_grid, false)
+            return (source_grid=source_grid, field_grid=field_grid,
+                    green_fft=_cuda_pic_green_fft(solver, T, source_grid, field_grid, nothing))
+        end
 
         function _cuda_pic_node_mesh!(mesh_cache::_CUDAPICGreenCache{T},
                                       key::Tuple{Int,Int}, b::Int, solver::PICPoissonSolver,
@@ -2557,6 +2569,7 @@ if _HAS_CUDA
                 cache.hits += 1
                 entry.uses += 1
                 _cuda_pic_add_time!(timing, :green_lookup, t_lookup)
+                _pic_record_mesh_cell!(solver, prep.source_grid, entry.source_grid, true)
                 return merge(prep, (
                     source_grid=entry.source_grid,
                     field_grid=entry.field_grid,
@@ -2581,6 +2594,7 @@ if _HAS_CUDA
                 entry.rebuilds += 1
             end
             cache.entries[key] = _CUDAPICGreenCacheEntry{T}(source_grid, field_grid, green_fft, 1, entry === nothing ? 0 : entry.rebuilds)
+            _pic_record_mesh_cell!(solver, prep.source_grid, source_grid, true)
             return merge(prep, (
                 source_grid=source_grid,
                 field_grid=field_grid,
@@ -3543,6 +3557,8 @@ if _HAS_CUDA
                     prep21[n] = _cuda_pic_cached_green_prep!(
                         solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing)
+                else
+                    _pic_record_uncached_meshes!(solver, prep12[n], prep21[n])
                 end
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)
@@ -3631,6 +3647,8 @@ if _HAS_CUDA
                     prep21[n] = _cuda_pic_cached_green_prep!(
                         solver, T, workspace.mesh_green_cache,
                         (Int(item.pair.i), Int(item.pair.j), 2), prep21[n], timing)
+                else
+                    _pic_record_uncached_meshes!(solver, prep12[n], prep21[n])
                 end
             end
             _cuda_pic_add_time!(timing, :prepare, t_prepare)

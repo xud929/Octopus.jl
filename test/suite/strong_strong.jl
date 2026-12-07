@@ -2017,12 +2017,21 @@ end
     @test occursin("green_type = :lattice", msg) && occursin("= 26.0", msg) && occursin("aspect 25", msg) &&
           occursin("pic_free_space_kernels.md Section 3.4", msg) && occursin("green_type = :integrated", msg) &&
           occursin("grid = (nx, ny)", msg)
-    # One fixed id for every aspect, once per process and so once per rank under MPI, said where it is read
-    # (plan step 6, review lead R2-5: the docstring called the id content-keyed and named no rank).
-    @test r.id === id && occursin("once per process (once per rank under MPI)", msg)
+    # One fixed id for every aspect, once per process, said where it is read (plan step 6, review lead R2-5:
+    # the docstring called the id content-keyed and named no rank); under MPI once per run from rank 0 (plan
+    # step 7, the owner's answer 4d: until then once per rank; the MPI seam child's `MPI-PICASPECT` arm counts
+    # the lines per rank, test/suite/mpi.jl).
+    @test r.id === id && occursin("once per process, for the first such table (under MPI once per run, " *
+                                  "from rank 0", msg) && !occursin("once per rank", msg)
     doc = string(@doc O._pic_lattice_warn_aspect)
     @test occursin(":octopus_pic_lattice_aspect_beyond_measured", doc) && occursin("not keyed by the aspect", doc) &&
-          occursin("each rank", doc) && !occursin("content-keyed `_id`", doc)
+          occursin("Rank 0 only under MPI", doc) && !occursin("each rank that builds", doc) &&
+          !occursin("content-keyed `_id`", doc)
+    # Outside a multi-process run nothing is pending and the collide's report is a no-op (no collective, no line).
+    @test O._PIC_LATTICE_ASPECT_PENDING[] == 0.0
+    @test warned(() -> O._pic_report_lattice_aspect(PICPoissonSolver(; kbb1=1.0e-6, kbb2=1.0e-6,
+                                                                       luminosity_scale=1.0, grid=(16, 16),
+                                                                       green_type=:lattice))) == 0
     # the table fetch, the one place every route builds from, warns; the build helper itself is not a route
     @test warned(() -> O._pic_lattice_green_cached(16, 16, 26.0)) == 1
     @test warned(() -> O._pic_lattice_green_cached(16, 16, 25.0)) == 0

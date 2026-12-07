@@ -1388,6 +1388,38 @@ A growth-0 run is byte-identical to the cache-off run (per-turn files
 compared, A and G, seed 1). The analysis is in
 `../docs/theory/slice_longitudinal_interpolation.md`, Section 11.1.
 
+**The late slope (plan step 7, the owner's answer 15, 2026-12-07).** The
+first ~50 turns of every run above grow at about 2.0e-4 per turn whatever the
+arm or cache (2.01-2.03e-4 at 1M), the setup's early beam-beam relaxation, not
+the solver, and the whole-run slope carries it. The script therefore records a
+late slope beside the whole-run one, the same least-squares fit of
+`eps_y/eps_y(0)` over turns >= 100 (`late_growth_ele_ey`,
+`late_growth_pro_ey`, `late_first_turn`), and the summary prints it
+(`ele_ey_late`, `t_late`; `vs_off_l`, `t_off_l` in the cache table),
+computing it from the per-turn file for a row written before the column and
+checking a recorded one against that recomputation. Recomputed for the 142
+runs above from their stored per-turn files (the summary script on plan step
+6's run directory; no new runs), the electron's late slope, arm A / arm G,
+cache off -> cached at growth 0.25 (the whole-run numbers above are
+unchanged): grid 64 x 30k 9.885e-5 -> 8.345e-5 / 9.930e-5 -> 7.557e-5;
+x 100k 3.177e-5 -> 2.502e-5 / 3.121e-5 -> 2.285e-5; x 300k 1.114e-5 ->
+8.440e-6 / 1.081e-5 -> 8.100e-6; x 1M 4.053e-6 -> 3.249e-6 / 3.953e-6 ->
+2.976e-6; grid 128 x 30k 1.464e-4 -> 1.245e-4 / 1.490e-4 -> 1.189e-4; x 120k
+3.864e-5 -> 3.275e-5 / 3.759e-5 -> 3.133e-5; x 480k (A only) 1.096e-5 ->
+9.097e-6. The study's conclusions hold for it: the cache lowers the late slope
+by 15-27 % at every point (paired by seed, |t| >= 3.5; larger than the
+whole-run 12-24 % at high N, where the cache-independent relaxation had
+diluted it: 1M, -19.8 % A and -24.7 % G against -11.9 % and -14.4 %); every
+arm fits `a + b/N` (chi2 <= 1.6 on 2 dof at grid 64) with the same `b` (3.01,
+2.43, 2.96, 2.24 for A off, A cached, G off, G cached) and `a` four to five
+times smaller, 1.1, 0.7, 1.0, 0.7e-6 (+-0.2; at grid 128, A: 1.8 and 1.3e-6),
+so the relaxation was about 3e-6 of the whole-run `a`; the cell size is still
+the lever (the held grid-64 mesh against an uncached grid 49 on the same
+cells: -3.7 %, t = -1.0, not resolved, under `:slice_pair`; -11.6 %,
+t = -5.4, under `:node`); and uncached `:node` and `:slice_pair` still agree
+at every point (-3.0 to +1.7 %, |t| <= 1.6 in the summary's unpaired
+statistic). Theory: Section 11.1 of the note named above.
+
 ## PIC Grid Extent Stability
 
 `pic_grid_extent_stability.jl` quantifies why the interaction mesh jitters. Under

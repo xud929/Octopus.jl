@@ -1449,3 +1449,59 @@ end
         @test_skip "CUDA device not available"
     end
 end
+@testset "The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14)" begin
+    # Plan step 7: `/pic_mesh_cells` is written from what each route settled, and the CUDA routes settle
+    # their meshes at their own sites (`_cuda_pic_cached_green_prep!` with a cache, an `else` branch beside
+    # each cache guard without one, the node mesh's two methods). Two windows of one CPU and one CUDA task
+    # per route family, cache on and off: the same settlement counts, the same cells and ratios to the
+    # backends' extent rounding (rtol 1e-9; measured worst 4.0e-15 over the 21 CUDA cases of the plan step 7 probe,
+    # result in the unit's report). The CPU side is asserted against its solver in artifact_observers.jl.
+    if CUDA_TESTS_ACTIVE
+        nx = 16
+        function cells(backend; gpic=false, kw...)
+            set_global_rng!(seed=11, method=:philox)
+            b1 = Beam(2048, backend, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+            b2 = Beam(1536, backend, Float64; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+            common = (kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, grid=(nx, nx),
+                      slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
+            solver = gpic ? GaussianPICPoissonSolver(; common..., kw...) : PICPoissonSolver(; common..., kw...)
+            ip = StrongStrongCollision(:ip; poisson_solver=solver)
+            lin = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02))
+            p = tempname() * ".h5"
+            policy = backend === CUDABackend ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=2)
+            task = StrongStrongTask((ip, lin), (ip, lin); policy=policy, artifact=RunArtifact(p; append=true))
+            execute!(task, b1, b2; turns=1)
+            execute!(task, b1, b2; turns=1)
+            rows = read(TaskOutput(p), :pic_mesh_cells)
+            rm(p; force=true)
+            return rows
+        end
+        old_seed, old_method = global_rng_seed(), global_rng_method()
+        try
+            for (name, kw) in (("wavefront", (;)), ("sequential", (; batch_mode=:sequential)),
+                               ("non-indexed", (; cuda_indexed_wavefront=false)),
+                               ("quadratic", (; slice_interpolation=:quadratic)),
+                               ("node", (; interaction_grid=:node)), ("gpic", (; gpic=true)),
+                               ("gpic sequential", (; gpic=true, batch_mode=:sequential)))
+                for cache in (true, false)
+                    c = cells(CPUThreadsBackend; green_cache=cache, kw...)
+                    g = cells(CUDABackend; green_cache=cache, kw...)
+                    @testset let route = name, green_cache = cache
+                        @test g.slot == c.slot == [1, 2]
+                        @test g.solves == c.solves && all(>(0), g.solves)
+                        @test g.cached_solves == c.cached_solves == (cache ? c.solves : [0, 0])
+                        for k in (:requested_cell_x, :requested_cell_y, :effective_cell_x, :effective_cell_y,
+                                  :ratio_x_min, :ratio_x_mean, :ratio_x_max, :ratio_y_min, :ratio_y_mean, :ratio_y_max)
+                            @test isapprox(getproperty(g, k), getproperty(c, k); rtol=1.0e-9)
+                        end
+                        cache || @test all(==(1.0), g.ratio_x_max) && all(==(1.0), g.ratio_y_min)
+                    end
+                end
+            end
+        finally
+            set_global_rng!(seed=old_seed, method=old_method)
+        end
+    else
+        @test_skip "CUDA device not available: the CUDA routes' /pic_mesh_cells records are not checked"
+    end
+end

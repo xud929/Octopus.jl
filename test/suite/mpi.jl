@@ -1984,6 +1984,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 execute!(_mpi_check_ss_task(cpu, path; solver=_mpi_check_pic_solver()),
                          b1, b2; turns=2)
                 rec = _mpi_check_ss_record(path)
+                cells = _mpi_check_mesh_cells_line(path)
                 s1 = _mpi_check_collide_signature(b1.rep)
                 s2 = _mpi_check_collide_signature(b2.rep)
                 rm(path; force=true)
@@ -1997,7 +1998,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 (lum=join((repr(v) for v in rec.values), " "),
                  beam1=join((repr(v) for v in (s1.maxpx, s1.rmspx, s1.rmspy)), " "),
                  beam2=join((repr(v) for v in (s2.maxpx, s2.rmspx, s2.rmspy)), " "),
-                 rows="$(rec.m1rows) $(rec.m2rows)", variants=variants,
+                 rows="$(rec.m1rows) $(rec.m2rows)", cells=cells, variants=variants,
                  big=_mpi_check_pic_big_line(cpu),
                  nodecache=_mpi_check_pic_node_cache_line(cpu))
             end
@@ -2006,6 +2007,31 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 @test length(tagged(out1, tag)) == 1 && length(tagged(out2, tag)) == 1
                 @test length(tagged(out3b, tag)) == 1
                 @test first(tagged(out1, tag)) == want              # one rank: bit for bit
+            end
+            # `/pic_mesh_cells` of the divided 4c task (plan step 7), read back from the file
+            # rank 0 wrote after the cross-rank reduction, against the undivided run's row: the
+            # label and both counts exact (the slice-aligned route settles each mesh on one owner
+            # rank, so the summed count is the undivided one: 9 pairs x 2 directions x 2 turns),
+            # the cell means and ratio extremes within this section's 1e-12 class (the means fold
+            # per-rank sums; the extremes are of the same meshes).
+            let want = split(picref.cells, " | ")
+                @test length(want) == 1 && split(only(want))[1:3] == ["ip", "36", "36"]
+                for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
+                    got = tagged(out, "MPI-PICMESHCELLS ")
+                    @testset let ranks = P, mesh_cells = join(got, "; ")
+                        @test length(got) == 1                      # rank 0 alone reports
+                        if length(got) == 1
+                            rows = split(only(got), " | ")
+                            @test length(rows) == length(want)
+                            for (g, w) in zip(rows, want)
+                                gf, wf = split(g), split(w)
+                                @test length(gf) == length(wf) == 13 && gf[1:3] == wf[1:3]
+                                @test all(isapprox(parse(Float64, a), parse(Float64, b); rtol=1.0e-12, atol=0.0)
+                                          for (a, b) in zip(gf[4:end], wf[4:end]))
+                            end
+                        end
+                    end
+                end
             end
             @test first(tagged(out2, "MPI-PICMOMROWS ")) == "2 2"   # rank 0 wrote, once per turn
             @test first(tagged(out3b, "MPI-PICMOMROWS ")) == "2 2"
@@ -2242,6 +2268,23 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                             end
                         end
                     end
+                end
+            end
+            # --- plan step 7: the :lattice aspect warning, rank 0 only ----------
+            #
+            # The owner's answer 4d of 2026-12-07: a `:lattice` table built beyond
+            # the measured aspect 25 warns ONCE per run, from rank 0, however many
+            # ranks built such a table (`_pic_report_lattice_aspect`). Each rank
+            # counts what it printed over two collides of a flat pair (cells about
+            # 30:1) through its own receipt file; before plan step 7 every rank
+            # that built a table beyond 25 printed the warning (two at two ranks).
+            for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
+                got = [split(s) for s in tagged(out, "MPI-PICASPECT ")]
+                @testset let ranks = P, aspect_warnings = join(tagged(out, "MPI-PICASPECT "), "; ")
+                    @test length(got) == P                                   # every rank reported
+                    @test [parse(Int, g[1]) for g in got] == collect(0:(P - 1))
+                    @test sum((parse(Int, g[2]) for g in got); init=0) == 1  # one line per run
+                    @test !isempty(got) && parse(Int, got[1][2]) == 1         # and it is rank 0's
                 end
             end
             # --- step 4g: spectral, the last solver -----------------------

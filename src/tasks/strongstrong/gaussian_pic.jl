@@ -1196,6 +1196,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
 
     _pic_report_green_cache(green_cache)
     _pic_report_dropped(workspaces)         # U10-2, summed over the pool
+    _pic_report_lattice_aspect(pic)         # the :lattice aspect warning, rank 0 (plan step 7)
     return luminosity
 end
 

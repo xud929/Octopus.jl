@@ -362,8 +362,11 @@ a real error source.
 > every route, CPU and CUDA, fetches its table), naming the aspect, this bound
 > and the two remedies: `green_type = :integrated`, or a grid whose cells are
 > within 25:1. Once per process means the first such table: one fixed log id
-> for every aspect, so a later table at a larger aspect is silent; under
-> `MultiProcessExecutionPolicy` each rank is a process and prints it once.
+> for every aspect, so a later table at a larger aspect is silent. Under
+> `MultiProcessExecutionPolicy` it prints once per run, from rank 0 (the owner's
+> answer 4d, plan step 7; before, each rank that built such a table printed it):
+> the ranks record the aspect, the collide's end agrees the largest across them
+> (`_pic_report_lattice_aspect`), and rank 0 warns.
 
 ### 3.5 Implemented as `green_type=:lattice` (EXPERIMENTAL) — and what implementing it revealed
 

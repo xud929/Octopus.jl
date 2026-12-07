@@ -434,6 +434,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
     end
     _pic_report_green_cache(green_cache)
     _pic_report_dropped(workspaces)
+    _pic_report_lattice_aspect(solver)
     return luminosity
 end
 
@@ -1741,20 +1742,26 @@ the uncached route would have computed.
 """
 function _pic_node_mesh(green_cache, solver::PICPoissonSolver, ::Type{T}, key,
                         source_grid, field_grid, source_bounds, field_bounds) where {T}
-    green_cache === nothing &&
+    if green_cache === nothing
+        _pic_record_mesh_cell!(solver, source_grid, source_grid, false)
         return (source_grid=source_grid, field_grid=field_grid,
                 green_fft=_pic_green_fft(solver, T, source_grid, field_grid))
+    end
     cache = _pic_green_cache_of(green_cache, T, solver)
     (key[1] >= 1 && key[2] >= 1 && key[3] in (1, 2)) || throw(ArgumentError(
         "PIC node Green cache key must be (source slice >= 1, node >= 1, direction 1 or 2); " *
         "got $(key). _pic_prebuild_node_caches! names the source slice and the direction."))
     entry, usable = _pic_green_cache_probe!(cache, solver, key, source_grid, field_grid,
                                             source_bounds, field_bounds)
-    usable && return (source_grid=entry.source_grid, field_grid=entry.field_grid,
-                      green_fft=entry.green_fft)
+    if usable
+        _pic_record_mesh_cell!(solver, source_grid, entry.source_grid, true)
+        return (source_grid=entry.source_grid, field_grid=entry.field_grid,
+                green_fft=entry.green_fft)
+    end
     cached_source, cached_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
     green_fft = _pic_green_fft(solver, T, cached_source, cached_field)
     _pic_green_cache_store!(cache, key, entry, cached_source, cached_field, green_fft)
+    _pic_record_mesh_cell!(solver, source_grid, cached_source, true)
     return (source_grid=cached_source, field_grid=cached_field, green_fft=green_fft)
 end
 
@@ -2220,6 +2227,7 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         entry, usable = _pic_green_cache_probe!(cache, solver, cache_key, source_grid, field_grid,
                                                 source_bounds, field_bounds)
         if usable
+            _pic_record_mesh_cell!(solver, source_grid, entry.source_grid, true)
             return entry.source_grid, entry.field_grid, entry.green_fft
         end
         # Rebuilt OUTSIDE the lock, into this worker's own workspace: the Green
@@ -2229,8 +2237,12 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         expanded_source, expanded_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
         green_fft = copy(_pic_green_fft!(workspace, solver, T, expanded_source, expanded_field))
         _pic_green_cache_store!(cache, cache_key, entry, expanded_source, expanded_field, green_fft)
+        _pic_record_mesh_cell!(solver, source_grid, expanded_source, true)
         return expanded_source, expanded_field, green_fft
     end
+    # No cache decided: the solve runs on the request (the run artifact's mesh-cell
+    # record, `_pic_record_mesh_cell!`, the owner's answer 14).
+    _pic_record_mesh_cell!(solver, source_grid, source_grid, false)
     return source_grid, field_grid, _pic_green_fft!(workspace, solver, T, source_grid, field_grid)
 end
 
@@ -3058,16 +3070,49 @@ Once per PROCESS: `maxlog = 1` under ONE fixed id,
 aspect (not keyed by the aspect or any other content), so the first table built
 beyond 25 warns and every later one in the process, at any aspect up to the
 construction bound, is silent -- the owner's "once" (plan step 6, review lead
-R2-5: this docstring called the id content-keyed). Under
-`MultiProcessExecutionPolicy` every rank is a process, so each rank that builds
-such a table prints it once: up to P lines on P ranks (on the slice-aligned
-route only the ranks owning a pair whose mesh is beyond 25). Rank 0 only, as
-the dropped-particle warning does, would move the warning out of the table
-fetch; that is an owner question recorded by plan step 6 (unit JF, Q3).
+R2-5: this docstring called the id content-keyed).
+
+Rank 0 only under MPI (the owner's answer 4d of 2026-12-07, plan step 7). With
+more than one rank in force (`_mp_nranks() > 1`, read inside the execution
+scope, where the rank is known) the fetch does not warn: it records the aspect
+in `_PIC_LATTICE_ASPECT_PENDING` (a process-wide atomic maximum, fetches may
+run on worker threads), and the collide's end (`_pic_report_lattice_aspect`)
+agrees the largest recorded aspect across the ranks and rank 0 alone warns,
+with the same id and `maxlog`: one line per run however many ranks built such
+a table, and on the slice-aligned route, where only the ranks owning a pair
+whose mesh is beyond 25 build one, rank 0 warns for them too. Before plan step
+7 every rank that built such a table printed it (two lines at two ranks,
+measured). At one rank, and outside a multi-process run, the fetch warns as it
+always did.
 """
 function _pic_lattice_warn_aspect(rho)
     aspect = _pic_lattice_aspect(rho)
     aspect > _PIC_LATTICE_MEASURED_ASPECT || return nothing
+    if _mp_nranks() > 1
+        # Recorded, not warned: the collide's end agrees it across the ranks
+        # and rank 0 warns (`_pic_report_lattice_aspect`). No collective here:
+        # only the ranks building a table reach this line.
+        Threads.atomic_max!(_PIC_LATTICE_ASPECT_PENDING, Float64(aspect))
+        return nothing
+    end
+    _pic_lattice_aspect_warning(aspect)
+    return nothing
+end
+
+"""The largest `:lattice` cell aspect beyond the measured range this process
+built a table for since the last collide's report, `0.0` when none
+(`_pic_lattice_warn_aspect` under more than one rank; read and cleared by
+`_pic_report_lattice_aspect`)."""
+const _PIC_LATTICE_ASPECT_PENDING = Threads.Atomic{Float64}(0.0)
+
+"""
+    _pic_lattice_aspect_warning(aspect)
+
+The one `@warn` of a `:lattice` table beyond the measured aspect: the message,
+its fixed id and `maxlog = 1`, emitted from the table fetch at one rank and by
+rank 0 at the collide's end under MPI (`_pic_lattice_warn_aspect`).
+"""
+function _pic_lattice_aspect_warning(aspect)
     @warn "PICPoissonSolver: green_type = :lattice is building its Green table for a cell aspect " *
           "ratio max(hx/hy, hy/hx) = $(aspect), beyond the measured range: the capped periodic box " *
           "is measured adequate through aspect $(_PIC_LATTICE_MEASURED_ASPECT) (median field error " *
@@ -3075,7 +3120,33 @@ function _pic_lattice_warn_aspect(rho)
           "beyond it. Use green_type = :integrated (the default, accurate at every aspect ratio), or " *
           "choose grid = (nx, ny) so that the cells are within $(_PIC_LATTICE_MEASURED_ASPECT):1 " *
           "(hx/hy = (width/height) * (ny - 1)/(nx - 1); a beam wider than tall wants nx > ny). " *
-          "This message prints once per process (once per rank under MPI), for the first such table." aspect = aspect measured_aspect = _PIC_LATTICE_MEASURED_ASPECT maxlog = 1 _id = :octopus_pic_lattice_aspect_beyond_measured
+          "This message prints once per process, for the first such table (under MPI once per run, " *
+          "from rank 0, for the largest aspect any rank built in that collide)." aspect = aspect measured_aspect = _PIC_LATTICE_MEASURED_ASPECT maxlog = 1 _id = :octopus_pic_lattice_aspect_beyond_measured
+    return nothing
+end
+
+"""
+    _pic_report_lattice_aspect(solver)
+
+The collide's end of the `:lattice` aspect warning under MPI
+(`_pic_lattice_warn_aspect`): with more than one rank in force and
+`green_type = :lattice`, ONE `_mp_allmax!` of this rank's pending aspect
+(cleared here) and rank 0 warns when any rank recorded one. Both gates are the
+same on every rank (the communicator, and the solver every rank collides with),
+so every rank issues the collective or none does; the warning is the only
+rank-0-only step, and no collective is gated on it. A no-op at one rank (the
+fetch warned) and for any other Green function (no table is built). Called by
+every collide that divides with a `:lattice` table: the CPU PIC collide and the
+Gaussian-PIC collide (the CUDA collides never run under the multi-process
+policy). The pending value is finite: a non-finite ratio fails `aspect > 25`
+and is never recorded, so the maximum is rank-consistent.
+"""
+function _pic_report_lattice_aspect(solver::PICPoissonSolver)
+    _mp_nranks() > 1 || return nothing
+    Symbol(solver.green_type) === :lattice || return nothing
+    seen = Float64[Threads.atomic_xchg!(_PIC_LATTICE_ASPECT_PENDING, 0.0)]
+    _mp_allmax!(seen)
+    _mp_is_root() && seen[1] > 0 && _pic_lattice_aspect_warning(seen[1])
     return nothing
 end
 

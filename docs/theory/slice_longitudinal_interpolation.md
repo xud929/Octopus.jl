@@ -995,6 +995,12 @@ cache-off row.
 | `:linear` | 15 | CIC | **node**, cache on (600 turns) | $7.884\times10^{-5}$ | **−2.20** | $3.396\times10^{-6}$ | −0.16 |
 | `:linear` | 15 | CIC | **node**, cache off (600 turns) | $1.026\times10^{-4}$ | +0.09 | $3.658\times10^{-6}$ | −0.23 |
 
+The late slope of the two node rows (plan step 7: the same fit over turns
+$\ge 100$, past the setup's early beam-beam relaxation, recomputed from the
+stored per-turn files; Section 11.1): cache on $7.557\times10^{-5}$ against its
+baseline's $8.345\times10^{-5}$ ($t=-2.54$), cache off $9.930\times10^{-5}$
+against $9.885\times10^{-5}$ ($t=+0.09$); the verdicts are the whole-run ones.
+
 **Correction (2026-08-06, audit lead U24-1).** Two changes to this table, and one
 warning about regenerating it.
 
@@ -1082,6 +1088,26 @@ Electron $\varepsilon_y'$ per turn, seed means; the percentages are against the
 same arm uncached, every one resolved (paired by seed, $|t| \ge 5.7$). The seed spread is
 3-8 % of the mean at 30k and 1-5 % above.
 
+**The late slope (plan step 7, the owner's answer 15).** The same runs, the
+same least-squares fit restricted to turns $\ge 100$ (`late_growth_ele_ey`,
+recomputed from the stored per-turn files by the summary script; the table
+above is unchanged):
+
+| grid | $N$ | `:slice_pair` off | cached 0.25 | `:node` off | cached 0.25 |
+|---|---|---|---|---|---|
+| 64 | 30k | $9.885\times10^{-5}$ | $8.345\times10^{-5}$ (−15.6 %) | $9.930\times10^{-5}$ | $7.557\times10^{-5}$ (−23.9 %) |
+| 64 | 100k | $3.177\times10^{-5}$ | $2.502\times10^{-5}$ (−21.2 %) | $3.121\times10^{-5}$ | $2.285\times10^{-5}$ (−26.8 %) |
+| 64 | 300k | $1.114\times10^{-5}$ | $8.440\times10^{-6}$ (−24.3 %) | $1.081\times10^{-5}$ | $8.100\times10^{-6}$ (−25.0 %) |
+| 64 | 1M | $4.053\times10^{-6}$ | $3.249\times10^{-6}$ (−19.8 %) | $3.953\times10^{-6}$ | $2.976\times10^{-6}$ (−24.7 %) |
+| 128 | 30k | $1.464\times10^{-4}$ | $1.245\times10^{-4}$ (−15.0 %) | $1.490\times10^{-4}$ | $1.189\times10^{-4}$ (−20.2 %) |
+| 128 | 120k | $3.864\times10^{-5}$ | $3.275\times10^{-5}$ (−15.2 %) | $3.759\times10^{-5}$ | $3.133\times10^{-5}$ (−16.6 %) |
+| 128 | 480k | $1.096\times10^{-5}$ | $9.097\times10^{-6}$ (−17.0 %) | — | — |
+
+Every percentage resolved (paired by seed, $|t| \ge 3.5$). The cache's effect
+is larger than in the whole-run slope at high $N$ (1M: −19.8 % and −24.7 %
+against −11.9 % and −14.4 %), because the relaxation, the same with or without
+the cache, had diluted it there.
+
 1. **Each arm converges in particle number as $a + b/N$** (weighted fit on the
    seed means, $\chi^2$ 0.1-1.6 on 2 dof at grid 64; the fit made before the 1M
    runs predicted them within 1-9 %). At grid 64, $a = 4.2$, $3.9$, $4.1$,
@@ -1096,7 +1122,15 @@ same arm uncached, every one resolved (paired by seed, $|t| \ge 5.7$). The seed 
    at $2.7$-$3.9\times10^{-6}$, $1.1\times10^{-5}$ at 300k, so the solver's
    artefact is the $b/N$ term and tends to zero with $N$. (The script's premise
    "all growth is numerical" holds for the late slope, not for the first tens
-   of turns.)
+   of turns; since plan step 7 its header names the exception and it records
+   the late slope.) **Fitted on the late slope** (turns $\ge 100$, the table
+   above) the same model holds ($\chi^2$ 0.2-1.6 on 2 dof at grid 64) with the
+   same $b$ — $3.01$, $2.43$, $2.96$, $2.24$ — and $a$ four to five times
+   smaller, $1.1$, $0.7$, $1.0$, $0.7\times10^{-6}$ ($\pm 0.2$; grid 128 slice
+   pair $1.8$ and $1.3\times10^{-6}$): about $3\times10^{-6}$ of the whole-run
+   $a$ was the relaxation. What remains, 3.5-5 standard errors above zero, is
+   not resolved by this study into a residual relaxation past turn 100 and an
+   $N$-independent floor.
 2. **In the grid at fixed $N$ nothing converges**: grid 128 grows 46 % faster
    than grid 64 at 30k ($b$ 4.37 against 3.01) — finer cells hold fewer
    macroparticles, so the field is noisier. At a fixed number of particles per
@@ -1108,15 +1142,17 @@ same arm uncached, every one resolved (paired by seed, $|t| \ge 5.7$). The seed 
    node; $-37$ and $-43$ % at 30k). Holding the mesh at a matched cell size adds
    little: an uncached grid 49 (cells 0.166, the cached grid-64 arm's 0.169)
    grows $8.90\times10^{-5}$ against the held mesh's $8.58\times10^{-5}$
-   (−3.6 %, paired $t=-1.2$, not resolved) under `:slice_pair`; under `:node`
-   the hold adds −10.4 % ($t=-6.1$), with a coverage share: the uncached grid-49
+   (−3.6 %, paired $t=-1.2$, not resolved; late slope −3.7 %, $t=-1.0$) under
+   `:slice_pair`; under `:node` the hold adds −10.4 % ($t=-6.1$; late −11.6 %,
+   $t=-5.4$), with a coverage share: the uncached grid-49
    node meshes dropped 2,193 particles over four seeds, the held grown ones 15.
    `grid_quantize = 0.125` is not a "held, not grown" arm: its lattice repeats
    on only 9 % of the turns (the extrema jitter more than the quantum).
 4. **`:node` is level with `:slice_pair` like for like.** Uncached, the two
    agree at every resolution (−2.8 to +0.7 %, $|t| \le 1.4$); cached, `:node`
    is lower by 8.1 % at 30k (the stronger effect of its hold), shrinking to
-   2.8-4.6 % ($|t| \le 1.3$) at 300k-1M. The uncached node meshes drop charge at
+   2.8-4.6 % ($|t| \le 1.3$) at 300k-1M (late slope: uncached −3.0 to +1.7 %,
+   $|t| \le 1.6$; cached −4.0 to −9.4 %). The uncached node meshes drop charge at
    every resolution (2,000-14,000 particles over four seeds); the cached ones
    at most 29. The 2026-11-05 assessment's "node +14 to +22 % worse than
    slice pair" compared an uncached node arm with the cached slice-pair

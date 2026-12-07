@@ -18,7 +18,16 @@ emittance growth is numerical:
 - the strong-strong Poisson solver is the only non-symplectic element.
 
 Any `d(eps_y)/dturn > 0` is therefore an artefact of the solver, and differences
-between arms are attributable to the compared option.
+between arms are attributable to the compared option -- with one named
+exception. The first ~50 turns of every run grow at about 2.0e-4 per turn in
+every arm, cache on or off, at every particle count (2.01-2.03e-4 at 1M, 2.09e-4
+at 300k; plan step 6, unit QC): the lattice-matched Gaussian relaxing to the
+beam-beam lens, the setup's early beam-beam relaxation, not the solver. The
+whole-run slope carries it (it is most of the N-independent part `a` of the
+`a + b/N` fits in docs/theory/slice_longitudinal_interpolation.md, Section
+11.1), so the script also records a LATE slope, the same fit restricted to
+turns >= 100 (`late_growth_ele_ey`, `late_growth_pro_ey`, the window's first
+turn in `late_first_turn`), past the relaxation.
 
 Arms
 ----
@@ -59,7 +68,14 @@ Error metric
 ```text
 eps_y(turn)  = sqrt(<y^2><py^2> - <y py>^2)
 growth_rate  = least-squares slope of eps_y(turn)/eps_y(0) per turn
+late growth  = the same slope over turns >= 100 only (still divided by eps_y(0))
 ```
+
+The whole-run slope (`growth_*`) is what every recorded number before plan
+step 7 quotes and stays as it was; the late slope (`late_growth_*`, plan step
+7, the owner's answer 15) is a separate column beside it, `NaN` when the run
+has fewer than two turns at or past turn 100. The summary script computes it
+from the per-turn file for a meta row written before the column existed.
 
 Run
 ---
@@ -444,6 +460,20 @@ gr_ele_y = slope(ey ./ ey[1])
 gr_ele_x = slope(ex ./ ex[1])
 gr_pro_y = slope(py_ ./ py_[1])
 gr_pro_x = slope(px_ ./ px_[1])
+# The late slope (header, "Reference model"): the same fit and normalization
+# over the rows of turns >= LATE_FIRST_TURN (row 1 is turn 0). `slope` fits
+# against the row index, and a slope does not depend on where the index
+# starts, so this is the per-turn slope over those turns. The window's first
+# turn is recorded in the meta row (`late_first_turn`); the summary script
+# recomputes the late slope from the per-turn file, for a row written before
+# the column existed, and checks it against the recorded one otherwise, so its
+# copy of the rule cannot drift from this one unseen.
+const LATE_FIRST_TURN = 100
+late_slope(y) = length(y) >= LATE_FIRST_TURN + 2 ? slope(y[(LATE_FIRST_TURN + 1):end]) : NaN
+length(turns_col) < LATE_FIRST_TURN + 2 || turns_col[(LATE_FIRST_TURN + 1):end] == LATE_FIRST_TURN:turns_col[end] ||
+    error("the per-turn rows are not consecutive turns from 0; the late slope's row offset would be wrong")
+late_ele_y = late_slope(ey ./ ey[1])
+late_pro_y = late_slope(py_ ./ py_[1])
 cross_frac = isempty(cross_counts) ? 0.0 :
              sum(cross_counts) / (length(cross_counts) * 2 * config.npart)
 
@@ -464,12 +494,12 @@ solver_family = String(string(nameof(typeof(solver))))
 # with the cache off, where the solver does not read it. The cache counters and
 # the cell sizes are receipts (outputs), like `dropped_particles`.
 cache_growth_cond = solver.green_cache ? Float64(solver.green_cache_growth) : "inactive"
-meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid solver.green_cache cache_growth_cond Float64(solver.grid_quantize) gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles cache_hits cache_misses cache_rebuilds cache_entries cell_x_sigma cell_y_sigma lattice_held_fraction]
+meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid solver.green_cache cache_growth_cond Float64(solver.grid_quantize) gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles cache_hits cache_misses cache_rebuilds cache_entries cell_x_sigma cell_y_sigma lattice_held_fraction LATE_FIRST_TURN late_ele_y late_pro_y]
 open(joinpath(result_dir, "emittance_growth_$(tag).meta.tsv"), "w") do io
-    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "green_cache" "green_cache_growth" "grid_quantize" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles" "green_cache_hits" "green_cache_misses" "green_cache_rebuilds" "green_cache_entries" "cell_x_sigma" "cell_y_sigma" "lattice_held_fraction"])
+    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "green_cache" "green_cache_growth" "grid_quantize" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles" "green_cache_hits" "green_cache_misses" "green_cache_rebuilds" "green_cache_entries" "cell_x_sigma" "cell_y_sigma" "lattice_held_fraction" "late_first_turn" "late_growth_ele_ey" "late_growth_pro_ey"])
     writedlm(io, meta)
 end
 
-@printf("%-28s ele_ey'=%+.3e pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  cache(h/m/r/e)=%d/%d/%d/%d  cell=(%.3f,%.3f) sigma  held=%.3f  %.0fs\n",
-        tag, gr_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles,
+@printf("%-28s ele_ey'=%+.3e (late %+.3e) pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  cache(h/m/r/e)=%d/%d/%d/%d  cell=(%.3f,%.3f) sigma  held=%.3f  %.0fs\n",
+        tag, gr_ele_y, late_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles,
         cache_hits, cache_misses, cache_rebuilds, cache_entries, cell_x_sigma, cell_y_sigma, lattice_held_fraction, elapsed)

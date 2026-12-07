@@ -824,6 +824,9 @@ let policy = mp_policy(threads=1)
         rec = _mpi_check_ss_record(path)
         println("MPI-PICLUM ", join((repr(v) for v in rec.values), " "))
         println("MPI-PICMOMROWS ", rec.m1rows, " ", rec.m2rows)
+        # The cells the divided solves ran on, as the artifact recorded them after the
+        # cross-rank reduction (plan step 7, `/pic_mesh_cells`).
+        println("MPI-PICMESHCELLS ", _mpi_check_mesh_cells_line(path))
         # What the run recorded: the schedule ran one pair at a time on the
         # main thread at more than one rank, and the deposits were exchanged
         # -- an all-sum of the padded grid per plane is what divides PIC, so
@@ -889,6 +892,13 @@ let policy = mp_policy(threads=1)
         emit_by_rank("MPI-PICNODECACHE $(child_rank()) $(r.counts)")
         emit_by_rank("MPI-PICNODEKEYS $(child_rank()) $(r.keys)")
         child_rank() == 0 && emit("MPI-PICNODELINE $(r.line)")
+    end
+    # --- plan step 7: the :lattice aspect warning, rank 0 only ---------------
+    # Every rank reports how many times it printed the warning over two
+    # collides of a flat pair (cells about 30:1): the run's count is the sum,
+    # and the owner's answer 4d of 2026-12-07 makes it one, from rank 0.
+    let r = _mpi_check_pic_aspect_line(policy)
+        emit_by_rank("MPI-PICASPECT $(child_rank()) $(r.warned)")
     end
     # --- step 4f: Gaussian-PIC on the same transport ------------------------
     for (name, solver, threads, _) in _mpi_check_gpic_variants()

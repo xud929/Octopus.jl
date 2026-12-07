@@ -2828,7 +2828,7 @@ end
 const _RA_GROUPS = (luminosity=:named, moments=:named, snapshot=:named, bpm=:named,
                     reset_trials=:named, reset_losses=:named,
                     losses=:single, execution=:single, turn_modulation=:slotted,
-                    beam_references=:single)
+                    beam_references=:single, pic_mesh_cells=:single)
 const _RA_NAMED_KINDS = Tuple(k for (k, shape) in pairs(_RA_GROUPS) if shape === :named)
 const _RA_PROBE_KINDS = Tuple(k for k in _RA_NAMED_KINDS if k !== :luminosity)
 const _RA_KINDS = keys(_RA_GROUPS)
@@ -3000,15 +3000,21 @@ function _ra_reference_receipt(r::ReferenceParticle)
     return (charge=charge, mc2=mc2, key=Symbol(key), value=value)
 end
 
-function _ra_beam_references_group!(file)
-    haskey(file, "beam_references") && return file["beam_references"]
-    g = HDF5.create_group(file, "beam_references")
-    for (name, T) in _RA_BEAM_REFERENCE_COLUMNS
+# The column tables (`/beam_references`, `/pic_mesh_cells`): one extendable
+# dataset per column of a `(name, type)` table and the row cursor `rows_valid`,
+# under ONE set of rules -- creation, the append point (a torn tail cut back to
+# the cursor), the reader's blessed prefix and the table of contents -- so the
+# second table could not hand-copy the first's crash protocol (plan step 7).
+function _ra_column_table_group!(file, group::String, columns)
+    haskey(file, group) && return file[group]
+    g = HDF5.create_group(file, group)
+    for (name, T) in columns
         _ra_extendable!(g, name, T)
     end
     _ra_set_attr!(g, "rows_valid", Int64(0))
     return g
 end
+_ra_beam_references_group!(file) = _ra_column_table_group!(file, "beam_references", _RA_BEAM_REFERENCE_COLUMNS)
 
 """
     _ra_write_beam_references!(art, rows) -> nothing
@@ -3046,10 +3052,13 @@ function _ra_write_beam_references!(art::RunArtifact, rows)
 end
 
 """
+    _ra_column_table_cursor!(g, columns) -> Int
     _ra_beam_references_cursor!(g) -> Int
 
-The append point of `/beam_references` under the crash protocol (review lead
-R6-3 of the stage-6 review): the rows the cursor `rows_valid` blesses. Every
+The append point of a column table (`/beam_references`, `/pic_mesh_cells`)
+under the crash protocol (review lead R6-3 of the stage-6 review, written for
+`/beam_references` and shared since plan step 7): the rows the cursor
+`rows_valid` blesses. Every
 column longer than the cursor is a torn tail -- a crash between a row's first
 and last column write -- and is cut back to it, the row-group rule of
 `_ra_truncate_group!` and `_ra_truncate_probe!`, so the next row overwrites the
@@ -3058,7 +3067,7 @@ left NULL made the whole group unreadable before this cut); a group without the
 cursor, or a cursor claiming rows a column does not hold, is refused by name
 with the remedy of `_ra_row_cursor`.
 """
-function _ra_beam_references_cursor!(g)
+function _ra_column_table_cursor!(g, columns)
     where, path = String(HDF5.name(g)), String(HDF5.filename(g))
     haskey(HDF5.attributes(g), "rows_valid") || throw(ArgumentError(
         "RunArtifact(append=true): $(where) at $(path) carries no cursor (rows_valid): the group is torn or " *
@@ -3067,7 +3076,7 @@ function _ra_beam_references_cursor!(g)
     valid >= 0 || throw(ArgumentError(
         "RunArtifact(append=true): $(where) at $(path) has rows_valid = $(valid), below zero: the group is " *
         "torn; use a new path or append=false"))
-    for (name, _) in _RA_BEAM_REFERENCE_COLUMNS
+    for (name, _) in columns
         d = g[name]
         len = length(d)
         len >= valid || throw(ArgumentError(
@@ -3078,6 +3087,7 @@ function _ra_beam_references_cursor!(g)
     end
     return valid
 end
+_ra_beam_references_cursor!(g) = _ra_column_table_cursor!(g, _RA_BEAM_REFERENCE_COLUMNS)
 
 """
     _ra_complete_beam_references!(art, currents) -> nothing
@@ -3113,19 +3123,79 @@ end
 
 # The rows a READER returns: the cursor, clamped to the shortest column with the
 # warning `_ra_rows_valid` gives a cursor beyond the data (a torn group).
-_ra_beam_references_rows(g) =
-    _ra_rows_valid(g, minimum(length(g[name]) for (name, _) in _RA_BEAM_REFERENCE_COLUMNS), String(HDF5.name(g)))
+_ra_column_table_rows(g, columns) =
+    _ra_rows_valid(g, minimum(length(g[name]) for (name, _) in columns), String(HDF5.name(g)))
+_ra_beam_references_rows(g) = _ra_column_table_rows(g, _RA_BEAM_REFERENCE_COLUMNS)
 # The reader: every column of `_RA_BEAM_REFERENCE_COLUMNS` as a vector, the rows the cursor blesses, read
 # as the prefix `d[1:rows]` and never as the whole column: a torn tail beyond the cursor may hold an
 # unwritten variable-length string, which a whole-column read cannot convert (review lead R6-3).
-function _ra_beam_references(g)
-    rows = _ra_beam_references_rows(g)
+function _ra_column_table(g, columns)
+    rows = _ra_column_table_rows(g, columns)
     return (; (Symbol(name) => (rows == 0 ? T[] : T.(g[name][1:rows]))
-               for (name, T) in _RA_BEAM_REFERENCE_COLUMNS)...)
+               for (name, T) in columns)...)
 end
-_ra_beam_references_toc(g) =
-    (columns=[name for (name, _) in _RA_BEAM_REFERENCE_COLUMNS], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
+_ra_beam_references(g) = _ra_column_table(g, _RA_BEAM_REFERENCE_COLUMNS)
+_ra_column_table_toc(g, columns) =
+    (columns=[name for (name, _) in columns], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
      rows_on_disk=haskey(g, "slot") ? length(g["slot"]) : 0)
+_ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
+
+# ---------------------------------------------------------------------------
+# `/pic_mesh_cells` (plan step 7, the owner's answer 14 of 2026-12-07): the
+# cells the PIC field solves of one `execute!` actually ran on, one row per
+# window and collision label whose solver settled at least one mesh (a PIC or
+# Gaussian-PIC collision; no row for a solver without a mesh), written at the
+# window's end on the success path (`_record_strong_strong_mesh_cells!`) from
+# the record the routes kept where each settled the mesh a solve used
+# (`_PICMeshCellRecord`, `_pic_record_mesh_cell!`): what the code DID, the
+# cache's grown entry or the request itself, never the options. Columns: the
+# ledger `slot`; `label`; `solves` (meshes settled: per slice pair and
+# direction on `:slice_pair` and `:source_slice`, per node and direction on
+# `:node`; under MPI summed over the ranks that settled them -- every rank
+# settles every mesh on the per-pair routes, one rank each on the
+# slice-aligned `:slice_pair` route); `cached_solves` (those a Green cache
+# decided; 0 with `green_cache = false`, where every mesh is the request);
+# `requested_cell_x`/`_y` and `effective_cell_x`/`_y` (the mean source-mesh
+# cell `width/(nx-1)`, `height/(ny-1)` in metres, requested and solved on);
+# `ratio_x_min`/`_mean`/`_max` and `ratio_y_*` (effective over requested
+# cell per solve, 1 exactly where no cache grew the mesh). One row per label,
+# not per beam: both directions of a pair size their mesh from the union of
+# the two slices' extents (`_pic_interaction_grids`), so the two beams' cells
+# differ only by the drift between the directions' planes. Never replayed; a
+# crashed window writes no row; a file written before the group gains it.
+# The cursor, reader and contents rules are the column tables' (above).
+# ---------------------------------------------------------------------------
+const _RA_PIC_MESH_CELL_COLUMNS = (
+    ("slot", Int64), ("label", String), ("solves", Int64), ("cached_solves", Int64),
+    ("requested_cell_x", Float64), ("requested_cell_y", Float64),
+    ("effective_cell_x", Float64), ("effective_cell_y", Float64),
+    ("ratio_x_min", Float64), ("ratio_x_mean", Float64), ("ratio_x_max", Float64),
+    ("ratio_y_min", Float64), ("ratio_y_mean", Float64), ("ratio_y_max", Float64))
+
+"""
+    _ra_write_pic_mesh_cells!(art, rows) -> nothing
+
+Append this window's `/pic_mesh_cells` rows (`rows`: NamedTuples carrying every
+column of `_RA_PIC_MESH_CELL_COLUMNS` but `slot`, which is the window's ledger
+row) at the table's cursor, each row blessed after its last column; nothing on
+a rank that holds no file or for no rows.
+"""
+function _ra_write_pic_mesh_cells!(art::RunArtifact, rows)
+    f = art.file
+    (f === nothing || isempty(rows)) && return nothing
+    g = _ra_column_table_group!(f, "pic_mesh_cells", _RA_PIC_MESH_CELL_COLUMNS)
+    n = _ra_column_table_cursor!(g, _RA_PIC_MESH_CELL_COLUMNS)
+    for (i, row) in enumerate(rows)
+        for (name, T) in _RA_PIC_MESH_CELL_COLUMNS
+            d = g[name]
+            HDF5.set_extent_dims(d, (n + i,))
+            d[n + i] = convert(T, name == "slot" ? art.execution_slot : getproperty(row, Symbol(name)))
+        end
+        _ra_set_attr!(g, "rows_valid", Int64(n + i))
+    end
+    HDF5.flush(f)
+    return nothing
+end
 
 """
 Refuse a `/turn_modulation/<slot>` group that already exists when `entries`
@@ -3660,7 +3730,7 @@ function Base.read(out::TaskOutput, kind::Symbol;
         column === nothing || throw(ArgumentError(
             "pass either column or an orders/extra/exclude selection, not both"))
     end
-    if kind in (:all, :losses, :execution, :turn_modulation, :machine, :beam_references)
+    if kind in (:all, :losses, :execution, :turn_modulation, :machine, :beam_references, :pic_mesh_cells)
         (name === nothing && column === nothing && turn === nothing && particle_id === nothing) ||
             throw(ArgumentError("$(kind) is not a named group: name/column/turn/particle_id do not apply"))
     end
@@ -3684,6 +3754,8 @@ function Base.read(out::TaskOutput, kind::Symbol;
         kind === :losses && return _ra_losses(_ra_require_group(f, out, kind))
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
         kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
+        kind === :pic_mesh_cells &&
+            return _ra_column_table(_ra_require_group(f, out, kind), _RA_PIC_MESH_CELL_COLUMNS)
         # The machine snapshot is a column of the ledger (D14), so its group
         # is /execution; the row is the last one unless `slot` picks another.
         kind === :machine && return _ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path)
@@ -3753,6 +3825,8 @@ function Base.read(out::TaskOutput)
                 toc[k] = _ra_losses_toc(obj)
             elseif k == "beam_references"
                 toc[k] = _ra_beam_references_toc(obj)
+            elseif k == "pic_mesh_cells"
+                toc[k] = _ra_column_table_toc(obj, _RA_PIC_MESH_CELL_COLUMNS)
             elseif k == "machine_tables"
                 # The snapshot's bulk tables, content-addressed: digest => length.
                 toc[k] = Dict{String,Int}(String(name) => length(obj[name]) for name in keys(obj))

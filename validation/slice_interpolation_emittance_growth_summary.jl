@@ -51,26 +51,73 @@ beside it: the cell size the arm solved on in rms beam sizes and the share of
 turns its mesh lattice was held. A row written before plan step 6 reads the
 cache's conditions as `unrecorded` and never pools with a newer row.
 
+The late slope (plan step 7, the owner's answer 15): the run script's
+whole-run slope carries the setup's early beam-beam relaxation (the first ~50
+turns grow at about 2.0e-4 per turn in every arm, not the solver), so each run
+also has a LATE slope, the same least-squares fit of `eps_y/eps_y(0)` over the
+turns >= 100 only (`late_growth_ele_ey`, `late_growth_pro_ey`). This script
+computes it from the run's per-turn file (`emittance_growth_<tag>.tsv`, the
+meta file's stem) for EVERY row: a row written before the column existed gets
+it from there, and a row that records it is checked against the recomputation
+(relative 1e-12; the per-turn file holds the very values the run fitted,
+written at full precision), so the two copies of the rule cannot drift apart
+unseen. A row whose per-turn file is missing keeps a recorded value, or reads
+`NaN`, and is named. The late slopes are printed and written beside the
+whole-run ones, which are unchanged.
+
 Run (after the arm processes have finished):
 
 ```bash
-julia --project=. validation/slice_interpolation_emittance_growth_summary.jl
+julia --project=. validation/slice_interpolation_emittance_growth_summary.jl [result_dir] [out_dir]
 ```
 
-Outputs `result/emittance_growth_summary.tsv`.
+`result_dir` (default `result/`) is where the runs are read; `out_dir` (default
+`result_dir`) receives `emittance_growth_summary.tsv`, so a read-only set of
+stored runs can be summarized without writing beside it.
 """
 
 using DelimitedFiles
 using Printf
 using Statistics
 
-result_dir = normpath(joinpath(@__DIR__, "..", "result"))
+result_dir = length(ARGS) >= 1 ? abspath(ARGS[1]) : normpath(joinpath(@__DIR__, "..", "result"))
+out_dir = length(ARGS) >= 2 ? abspath(ARGS[2]) : result_dir
 files = sort(filter(f -> startswith(f, "emittance_growth_") && endswith(f, ".meta.tsv"),
                     readdir(result_dir)))
-isempty(files) && error("no result/emittance_growth_*.meta.tsv files; run the arms first")
+isempty(files) && error("no emittance_growth_*.meta.tsv files in $(result_dir); run the arms first")
+
+# The late slope's window and fit: the run script's `LATE_FIRST_TURN` and
+# `slope`, the least-squares slope against the row index (shift-invariant, so
+# per turn). A copy, held to the script's by the recorded-value check below.
+const LATE_FIRST_TURN = 100
+function slope(y)
+    n = length(y)
+    xs = 0:(n - 1)
+    mx = sum(xs) / n; my = sum(y) / n
+    num = 0.0; den = 0.0
+    for (x, v) in zip(xs, y)
+        num += (x - mx) * (v - my); den += (x - mx)^2
+    end
+    return num / den
+end
+
+"""The late slopes `(ele_ey, pro_ey)` of one per-turn file, or `nothing` when
+the file is absent. Rows must be the consecutive turns from 0."""
+function late_slopes(path)
+    isfile(path) || return nothing
+    data, head = readdlm(path, '\t', Float64; header=true)
+    col(name) = data[:, findfirst(==(name), vec(String.(head)))]
+    turns = col("turn")
+    turns == 0:(length(turns) - 1) || error("$(path): the per-turn rows are not consecutive turns from 0")
+    length(turns) >= LATE_FIRST_TURN + 2 || return (NaN, NaN)
+    ey = col("ele_ey"); py = col("pro_ey")
+    late(y) = slope((y ./ y[1])[(LATE_FIRST_TURN + 1):end])
+    return (late(ey), late(py))
+end
 
 # Meta files written before `interaction_grid` existed lack a `gridmode` column,
 # so each file is read with its own header and normalized into a Dict per run.
+const no_perturn = String[]
 function load_runs(dir, files)
     runs = Vector{Dict{String,Any}}()
     for f in files
@@ -93,6 +140,31 @@ function load_runs(dir, files)
                       "lattice_held_fraction")
                 get!(d, c, NaN)
             end
+            # The late slope: recomputed from the per-turn file for every row,
+            # checked against a recorded value, filled in where none was.
+            perturn = joinpath(dir, replace(f, r"\.meta\.tsv$" => ".tsv"))
+            got = late_slopes(perturn)
+            recorded = haskey(d, "late_growth_ele_ey")
+            if recorded
+                Int(d["late_first_turn"]) == LATE_FIRST_TURN || error(
+                    "$(f): late_first_turn = $(d["late_first_turn"]), this script fits from $(LATE_FIRST_TURN)")
+                if got !== nothing
+                    for (c, v) in zip(("late_growth_ele_ey", "late_growth_pro_ey"), got)
+                        r = Float64(d[c])
+                        (isnan(r) && isnan(v)) || isapprox(r, v; rtol=1.0e-12) || error(
+                            "$(f): recorded $(c) = $(r), recomputed from $(basename(perturn)) $(v): " *
+                            "the two copies of the late-slope rule disagree")
+                    end
+                end
+            elseif got === nothing
+                push!(no_perturn, f)
+                d["late_first_turn"] = LATE_FIRST_TURN
+                d["late_growth_ele_ey"] = NaN
+                d["late_growth_pro_ey"] = NaN
+            else
+                d["late_first_turn"] = LATE_FIRST_TURN
+                d["late_growth_ele_ey"], d["late_growth_pro_ey"] = got
+            end
             push!(runs, d)
         end
     end
@@ -100,6 +172,8 @@ function load_runs(dir, files)
 end
 
 runs = load_runs(result_dir, files)
+isempty(no_perturn) || @warn "no per-turn file beside $(length(no_perturn)) meta row(s) that record no " *
+    "late slope: late_growth_* read NaN for them" files = no_perturn
 
 # The measured quantities. Everything else in a meta row is either the run
 # identity or a condition, so a newly recorded condition joins the key without
@@ -120,7 +194,9 @@ const OUTPUT_COLS = Set(["growth_ele_ey", "growth_ele_ex", "growth_pro_ey", "gro
                          # held. Outputs of the run, not conditions.
                          "green_cache_hits", "green_cache_misses", "green_cache_rebuilds",
                          "green_cache_entries", "cell_x_sigma", "cell_y_sigma",
-                         "lattice_held_fraction"])
+                         "lattice_held_fraction",
+                         # The late slope (plan step 7): turns >= late_first_turn.
+                         "late_first_turn", "late_growth_ele_ey", "late_growth_pro_ey"])
 const IDENTITY_COLS = Set(["tag", "seed"])
 # The four the study varies; the remaining conditions define the comparison block.
 const ARM_COLS = ["scheme", "nslices", "deposit", "gridmode"]
@@ -190,9 +266,9 @@ keys_sorted = sort(collect(keys(groups)), by=k -> (string(k[1]), k[2][4], k[2][3
 
 println("block conditions: ", join(block_cols, ", "))
 println()
-@printf("%-10s %-4s %-5s %-12s %-3s %13s %8s %13s %8s %6s %7s  %s\n",
+@printf("%-10s %-4s %-5s %-12s %-3s %13s %8s %13s %8s %11s %8s %6s %7s  %s\n",
         "scheme", "nsl", "dep", "gridmode", "n",
-        "ele_ey_growth", "t_ele", "pro_ey_growth", "t_pro", "cross", "dropped", "block")
+        "ele_ey_growth", "t_ele", "pro_ey_growth", "t_pro", "ele_ey_late", "t_late", "cross", "dropped", "block")
 
 summary = Vector{Any}()
 uncompared = String[]
@@ -218,15 +294,20 @@ for k in keys_sorted
     me, se_, _ = stats(eey)
     t_pro = is_base || isempty(brs) ? NaN : tlike(ey, vals(brs, "growth_pro_ey"))
     t_ele = is_base || isempty(brs) ? NaN : tlike(eey, vals(brs, "growth_ele_ey"))
+    # The late slopes (turns >= LATE_FIRST_TURN), beside the whole-run ones.
+    lte = vals(rs, "late_growth_ele_ey")
+    ltp = vals(rs, "late_growth_pro_ey")
+    ml, sl, _ = stats(lte)
+    t_late = is_base || isempty(brs) ? NaN : tlike(lte, vals(brs, "late_growth_ele_ey"))
 
     blockstr = join(string.(k[1]), "/")
-    @printf("%-10s %-4d %-5s %-12s %-3d %13.4e %8.2f %13.4e %8.2f %6.3f %7d  %s\n",
-            a[1], a[2], a[3], a[4], n, me, t_ele, m, t_pro, cross, dropped, blockstr)
-    push!(summary, [a[1] a[2] a[3] a[4] blockstr n me se_ t_ele m s t_pro mean(ex) cross el dropped])
+    @printf("%-10s %-4d %-5s %-12s %-3d %13.4e %8.2f %13.4e %8.2f %11.4e %8.2f %6.3f %7d  %s\n",
+            a[1], a[2], a[3], a[4], n, me, t_ele, m, t_pro, ml, t_late, cross, dropped, blockstr)
+    push!(summary, [a[1] a[2] a[3] a[4] blockstr n me se_ t_ele m s t_pro mean(ex) cross el dropped ml sl t_late mean(ltp) (length(ltp) > 1 ? std(ltp) : NaN)])
 end
 
-open(joinpath(result_dir, "emittance_growth_summary.tsv"), "w") do io
-    writedlm(io, ["scheme" "nslices" "deposit" "gridmode" "block" "seeds" "growth_ele_ey_mean" "growth_ele_ey_sd" "t_like_ele" "growth_pro_ey_mean" "growth_pro_ey_sd" "t_like_pro" "growth_pro_ex_mean" "boundary_cross_fraction" "elapsed_s_mean" "dropped_particles_total"])
+open(joinpath(out_dir, "emittance_growth_summary.tsv"), "w") do io
+    writedlm(io, ["scheme" "nslices" "deposit" "gridmode" "block" "seeds" "growth_ele_ey_mean" "growth_ele_ey_sd" "t_like_ele" "growth_pro_ey_mean" "growth_pro_ey_sd" "t_like_pro" "growth_pro_ex_mean" "boundary_cross_fraction" "elapsed_s_mean" "dropped_particles_total" "late_growth_ele_ey_mean" "late_growth_ele_ey_sd" "t_like_ele_late" "late_growth_pro_ey_mean" "late_growth_pro_ey_sd"])
     writedlm(io, vcat(summary...))
 end
 println()
@@ -245,8 +326,9 @@ if "green_cache" in block_cols && "green_cache_growth" in block_cols
     gg = findfirst(==("green_cache_growth"), block_cols)
     others(b) = [string(b[i]) for i in eachindex(b) if i != gi && i != gg]
     println("cache arms against green_cache = false (same arm, same other conditions):")
-    @printf("%-12s %-9s %-3s %13s %11s %8s %8s %7s %7s %6s %7s  %s\n", "gridmode", "growth",
-            "n", "ele_ey_growth", "sd", "vs_off", "t_off", "cell_x", "cell_y", "held", "dropped", "block")
+    @printf("%-12s %-9s %-3s %13s %11s %8s %8s %11s %8s %8s %7s %7s %6s %7s  %s\n", "gridmode", "growth",
+            "n", "ele_ey_growth", "sd", "vs_off", "t_off", "ele_ey_late", "vs_off_l", "t_off_l",
+            "cell_x", "cell_y", "held", "dropped", "block")
     for k in keys_sorted
         rs = groups[k]
         b = k[1]
@@ -258,8 +340,12 @@ if "green_cache" in block_cols && "green_cache_growth" in block_cols
         m, sd, n = stats(e)
         rel = offrs === nothing ? NaN : m / mean(vals(offrs, "growth_ele_ey")) - 1
         t = offrs === nothing ? NaN : tlike(e, vals(offrs, "growth_ele_ey"))
-        @printf("%-12s %-9s %-3d %13.4e %11.3e %+7.1f%% %8.2f %7.3f %7.3f %6.3f %7d  %s\n",
-                k[2][4], string(b[gg]), n, m, sd, 100 * rel, t,
+        el_ = vals(rs, "late_growth_ele_ey")
+        ml_ = mean(el_)
+        rel_l = offrs === nothing ? NaN : ml_ / mean(vals(offrs, "late_growth_ele_ey")) - 1
+        t_l = offrs === nothing ? NaN : tlike(el_, vals(offrs, "late_growth_ele_ey"))
+        @printf("%-12s %-9s %-3d %13.4e %11.3e %+7.1f%% %8.2f %11.4e %+7.1f%% %8.2f %7.3f %7.3f %6.3f %7d  %s\n",
+                k[2][4], string(b[gg]), n, m, sd, 100 * rel, t, ml_, 100 * rel_l, t_l,
                 mean(vals(rs, "cell_x_sigma")), mean(vals(rs, "cell_y_sigma")),
                 mean(vals(rs, "lattice_held_fraction")), Int(sum(vals(rs, "dropped_particles"))),
                 join(string.(b), "/"))
@@ -268,4 +354,5 @@ if "green_cache" in block_cols && "green_cache_growth" in block_cols
 end
 println("baseline per block = (linear, lowest nslices, CIC, slice_pair)")
 println("|t_like| < 2 means the arm is NOT resolved from the baseline at this seed count.")
-println("Wrote result/emittance_growth_summary.tsv")
+println("ele_ey_late / t_late: the late slope, turns >= $(LATE_FIRST_TURN) (the whole-run slope carries the early relaxation).")
+println("Wrote ", joinpath(out_dir, "emittance_growth_summary.tsv"))

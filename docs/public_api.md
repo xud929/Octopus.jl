@@ -630,6 +630,24 @@ current (window-end) reference and its construction reference, each as
 Symbol and each reference a `(charge, mc2, key, value)` tuple or `nothing`)
 is recorded only when the reference can move (a ramp or an accelerating
 line), so fixed-reference runs record what they recorded before.
+A strong-strong artifact whose collision settles PIC meshes (a
+`PICPoissonSolver` or `GaussianPICPoissonSolver`, CPU or CUDA) also holds
+`/pic_mesh_cells` since plan step 7 (the owner's answer 14 of 2026-12-07): one
+row per `execute!` and collision label, written at the window's end from what
+the solves actually ran on -- the ledger `slot`, `label`, `solves` (meshes
+settled: per slice pair and direction on `:slice_pair` and `:source_slice`,
+per node and direction on `:node`; under MPI summed over the ranks that
+settled them, every rank on the per-pair routes, one rank each on the
+slice-aligned route), `cached_solves` (those the cross-turn Green cache
+decided; 0 with `green_cache = false`), the mean requested and effective
+source-mesh cells `requested_cell_x`/`_y` and `effective_cell_x`/`_y`
+(`width/(nx-1)`, `height/(ny-1)`, metres) and the effective-over-requested
+cell ratio per axis as `ratio_x_min`/`_mean`/`_max`, `ratio_y_*` (1 exactly
+where no cache grew the mesh; about 1.25 for a fresh entry at the default
+`green_cache_growth = 0.25`, between 1 and `1/green_cache_min_ratio` for a
+held one). Read with `read(out, :pic_mesh_cells)` (a NamedTuple of columns,
+the cursor-blessed rows) and listed by `read(out)`; a solver without a mesh
+writes no row and a crashed window none.
 `tracking_task_option_schema()` and `strong_strong_task_option_schema()`
 each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
 (`configuration_report(task, beam1, beam2)` for a strong-strong task)

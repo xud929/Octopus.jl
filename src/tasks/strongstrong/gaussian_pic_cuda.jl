@@ -346,6 +346,10 @@ if _HAS_CUDA
                 end
                 green12 = Any[prep12[n].green_fft for n in 1:npairs]
                 green21 = Any[prep21[n].green_fft for n in 1:npairs]
+            else
+                for n in 1:npairs
+                    _pic_record_uncached_meshes!(pic, prep12[n], prep21[n])
+                end
             end
 
             t_prof = time_ns()
@@ -661,6 +665,10 @@ if _HAS_CUDA
                 end
                 green12 = Any[prep12[n].green_fft for n in 1:npairs]
                 green21 = Any[prep21[n].green_fft for n in 1:npairs]
+            else
+                for n in 1:npairs
+                    _pic_record_uncached_meshes!(pic, prep12[n], prep21[n])
+                end
             end
 
             # host-built erf profiles for the 4 planes of each pair, plus amplitudes
@@ -1101,6 +1109,8 @@ if _HAS_CUDA
             end
             if mesh_cache !== nothing && cache_key !== nothing
                 prep = _cuda_pic_cached_green_prep!(pic, T, mesh_cache, cache_key, prep, nothing)
+            else
+                _pic_record_uncached_meshes!(pic, prep)
             end
             sL = prep.sL; sR = prep.sR; bL = prep.bL; bR = prep.bR
             source_grid = prep.source_grid; field_grid = prep.field_grid

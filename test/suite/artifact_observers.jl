@@ -3050,7 +3050,16 @@ end
         reset_rep = Phase6DRep([0.0, 1.0e-3], zeros(2), zeros(2), zeros(2), zeros(2), zeros(2))
         execute!(TrackingTask((PhaseSpaceResetSpec(), ApertureSpec(x_limit=5e-4, name="COLL"));
             artifact=RunArtifact(pReset)), reset_rep; turns=2)
-        producer_paths = (pG, pReset)
+        # The PIC field solves' cells (`/pic_mesh_cells`, plan step 7) have one producer, a
+        # strong-strong collision whose solver settles a mesh: a PIC collide over one turn.
+        pPIC = joinpath(dir, "G_pic.h5")
+        set_global_rng!(seed=0x5eed, method=:philox)
+        pic_beams = [Beam(256, CPUThreadsBackend, Float64; rng_id=r, beta=(1.0, 1.0, 1.0),
+                          emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11) for r in 1:2]
+        pic_ip = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(; kbb1=1.0e-10, kbb2=1.0e-10,
+            luminosity_scale=1.0, grid=(16, 16), slicing=LongitudinalSlicing(nslices=3, method=:equal_area)))
+        execute!(StrongStrongTask((pic_ip,), (pic_ip,); artifact=RunArtifact(pPIC)), pic_beams...; turns=1)
+        producer_paths = (pG, pReset, pPIC)
         written = union((HDF5.h5open(f -> Set(Symbol(String(k)) for k in keys(f)), path)
                          for path in producer_paths)...)
         @test written == Set(Octopus._RA_KINDS)
@@ -4222,4 +4231,94 @@ Base.@propagate_inbounds Base.getindex(v::_FixGCountingVec, i::Int) = (v.reads[]
         sprint(showerror, e)
     end
     @test occursin("must be prepared", err) && !occursin("predictable", err)
+end
+@testset "The run artifact records the cells the PIC solves ran on: the Green cache's grown mesh against the request (the owner's answer 14)" begin
+    # Plan step 7, the owner's answer 14 of 2026-12-07: the cross-turn Green cache solves on a mesh grown by
+    # `green_cache_growth` (cells about 1.35x the request at the default 0.25, plan step 6's study), and the
+    # run artifact records the cell the solves actually used: `/pic_mesh_cells`, one row per window and
+    # collision, written from what each route settled (`_pic_record_mesh_cell!`), never from the options.
+    # Asserted against the meshes the solver built, read back off its cache: a fresh entry is the request
+    # grown 1.25x, so on a first window every ratio is 1.25 and the effective cell is the entries' mean; a
+    # cache-off run solves on its request, which is the growth-0 run's entry bit for bit.
+    nx = 16
+    cell(g) = g.width / (nx - 1)
+    mean_entry_cell(cache) = sum(cell(e.source_grid) for e in values(cache.entries)) / length(cache.entries)
+    function run_cells(dir, name; windows=1, artifact=true, gaussian_pic=false, kw...)
+        set_global_rng!(seed=11, method=:philox)
+        b1 = Beam(2048, CPUThreadsBackend, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
+                  emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+        b2 = Beam(1536, CPUThreadsBackend, Float64; rng_id=2, beta=(1.0, 1.0, 1.0),
+                  emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+        common = (kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, grid=(nx, nx),
+                  slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
+        solver = gaussian_pic ? GaussianPICPoissonSolver(; common..., kw...) : PICPoissonSolver(; common..., kw...)
+        ip = StrongStrongCollision(:ip; poisson_solver=solver)
+        lin = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02))
+        p = joinpath(dir, name * ".h5")
+        task = StrongStrongTask((ip, lin), (ip, lin); policy=CPUThreadsExecutionPolicy(threads=2),
+                                artifact=artifact ? RunArtifact(p; append=true) : nothing)
+        for _ in 1:windows
+            execute!(task, b1, b2; turns=1)
+        end
+        caches = [v for (k, v) in task.runtime_cache if k isa Tuple && first(k) === :cpu_pic_green_cache]
+        return (rows=artifact ? read(TaskOutput(p), :pic_mesh_cells) : nothing,
+                cache=isempty(caches) ? :none : only(caches), task=task, path=p)
+    end
+    ratios(r, i) = (r.ratio_x_min[i], r.ratio_x_mean[i], r.ratio_x_max[i],
+                    r.ratio_y_min[i], r.ratio_y_mean[i], r.ratio_y_max[i])
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        mktempdir() do dir
+            # (a) the default cache on `:slice_pair`, two windows appended to one file: 3 x 3 slice pairs, two
+            # directions, so 18 settled meshes per window, every one decided by the cache.
+            a = run_cells(dir, "a"; windows=2)
+            @test a.rows.slot == [1, 2] && a.rows.label == ["ip", "ip"]
+            @test a.rows.solves == [18, 18] && a.rows.cached_solves == [18, 18]
+            @test (a.cache.misses, a.cache.hits, a.cache.rebuilds) == (18, 18, 0)   # built once, then held
+            # window 1: every mesh a fresh entry, the request grown 1.25x (to rounding: 2 ulp measured)
+            @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(a.rows, 1))
+            @test isapprox(a.rows.effective_cell_x[1], mean_entry_cell(a.cache); rtol=1.0e-12)
+            @test isapprox(a.rows.requested_cell_x[1] * 1.25, a.rows.effective_cell_x[1]; rtol=1.0e-12)
+            # window 2: the held entries served new requests, cells between the request and twice it
+            # (`green_cache_min_ratio` 0.5), and not all at the growth: what the cache DID, not the option
+            @test isapprox(a.rows.effective_cell_x[2], mean_entry_cell(a.cache); rtol=1.0e-12)
+            @test all(q -> 1 <= q <= 2, ratios(a.rows, 2)) && a.rows.ratio_x_min[2] < a.rows.ratio_x_max[2]
+            @test !isapprox(a.rows.ratio_x_mean[2], 1.25; rtol=1.0e-6)
+            # (b) green_cache = false: no cache decided anything, each solve ran on its request; that request is
+            # the growth-0 run's entry (exact reuse, the uncached run bit for bit)
+            b = run_cells(dir, "b"; green_cache=false)
+            z = run_cells(dir, "z"; green_cache_growth=0.0)
+            @test b.cache === nothing && b.rows.solves == [18] && b.rows.cached_solves == [0]
+            @test all(==(1.0), ratios(b.rows, 1))
+            @test b.rows.effective_cell_x == b.rows.requested_cell_x && b.rows.effective_cell_y == b.rows.requested_cell_y
+            @test isapprox(b.rows.requested_cell_x[1], mean_entry_cell(z.cache); rtol=1.0e-12)
+            @test z.rows.cached_solves == [18] && all(==(1.0), ratios(z.rows, 1))
+            # (c) the node mesh's cache: one settlement per node and direction, every one a fresh grown entry
+            c = run_cells(dir, "c"; interaction_grid=:node)
+            @test c.rows.solves == c.rows.cached_solves == [length(c.cache.entries)] && c.cache.misses == length(c.cache.entries)
+            @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(c.rows, 1))
+            @test isapprox(c.rows.effective_cell_x[1], mean_entry_cell(c.cache); rtol=1.0e-12)
+            # (d) Gaussian-PIC settles its meshes through the same cache and records them too
+            g = run_cells(dir, "g"; gaussian_pic=true)
+            @test only(g.rows.solves) > 0 && g.rows.cached_solves == g.rows.solves && only(g.rows.ratio_x_min) >= 1
+            # (e) the record exists only with an artifact: no sink, nothing kept
+            d = run_cells(dir, "d"; artifact=false)
+            @test !any(k -> k isa Tuple && first(k) === :pic_mesh_cells, keys(d.task.runtime_cache))
+            # (f) a solver that settles no mesh writes no row, and the group is absent
+            set_global_rng!(seed=11, method=:philox)
+            pg = joinpath(dir, "gauss.h5")
+            gb = [Beam(256, CPUThreadsBackend, Float64; rng_id=r, beta=(1.0, 1.0, 1.0),
+                       emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11) for r in 1:2]
+            gip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver(kbb1=1.0e-10, kbb2=1.0e-10,
+                luminosity_scale=1.0, slicing=LongitudinalSlicing(nslices=3, method=:equal_area)))
+            execute!(StrongStrongTask((gip,), (gip,); artifact=RunArtifact(pg)), gb...; turns=1)
+            @test !haskey(read(TaskOutput(pg)), "pic_mesh_cells")
+            # (g) the readers: the table of contents counts the rows, `read(out, :all)` carries the group
+            @test read(TaskOutput(a.path))["pic_mesh_cells"].rows == 2
+            @test read(TaskOutput(a.path), :all).pic_mesh_cells.solves == [18, 18]
+            @test [n for (n, _) in Octopus._RA_PIC_MESH_CELL_COLUMNS] == read(TaskOutput(a.path))["pic_mesh_cells"].columns
+        end
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
 end

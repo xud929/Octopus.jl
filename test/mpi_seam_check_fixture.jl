@@ -584,6 +584,61 @@ function _mpi_check_pic_collide_line(policy, solver; beams=_mpi_check_ss_beams)
 end
 
 """
+A logger that counts the `:lattice` Green table's aspect warning
+(`_pic_lattice_warn_aspect`, id `:octopus_pic_lattice_aspect_beyond_measured`)
+the way the console logger shows it: `maxlog` honoured per id, everything else
+swallowed, so the count is the number of lines a user of this rank would read.
+"""
+struct _MPICheckAspectLogger <: Logging.AbstractLogger
+    seen::Dict{Any,Int}
+    warned::Base.RefValue{Int}
+end
+_MPICheckAspectLogger() = _MPICheckAspectLogger(Dict{Any,Int}(), Ref(0))
+Logging.min_enabled_level(::_MPICheckAspectLogger) = Logging.Warn
+Logging.shouldlog(::_MPICheckAspectLogger, level, _module, group, id) = true
+Logging.catch_exceptions(::_MPICheckAspectLogger) = false
+function Logging.handle_message(l::_MPICheckAspectLogger, level, message, _module, group, id,
+                                file, line; maxlog=nothing, kwargs...)
+    id === :octopus_pic_lattice_aspect_beyond_measured || return nothing
+    n = get(l.seen, id, 0)
+    maxlog isa Integer && n >= maxlog && return nothing
+    l.seen[id] = n + 1
+    l.warned[] += 1
+    return nothing
+end
+
+"""
+The `:lattice` aspect warning's rank rule (plan step 7, the owner's answer 4d
+of 2026-12-07): two collides of a flat pair whose mesh cells are about 30:1 on
+the solver's 16 x 16 grid (beyond the measured aspect 25) with
+`green_type = :lattice`, inside the policy scope, under a fresh counting
+logger. Returns this rank's count of the warning: under the multi-process
+policy the ranks that build a table beyond 25 record it, the collide's end
+agrees the largest aspect across the ranks, and rank 0 alone warns -- one line
+per run, not one per rank (before plan step 7 every rank that built such a
+table printed it). At one rank the fetch warns as it always did.
+"""
+function _mpi_check_pic_aspect_line(policy)
+    Octopus.set_global_rng!(seed=4244, method=:philox)
+    ratio = 30.0
+    b1 = Octopus.Beam(256, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9 * ratio^2, 1.0e-9, 1.0e-6), npart=1.0e11)
+    b2 = Octopus.Beam(192, policy, Float64; rng_id=2, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9 * ratio^2, 1.0e-9, 1.0e-6), npart=1.0e11)
+    solver = _mpi_check_pic_solver(green_type=:lattice, green_cache=false)
+    resolved = Octopus._resolve_execution_policy(policy, b1.rep)
+    logger = _MPICheckAspectLogger()
+    Octopus._with_execution_policy(resolved) do
+        Logging.with_logger(logger) do
+            for _ in 1:2
+                Octopus.collide!(solver, b1, b2, Octopus.CPUThreadsBackend)
+            end
+        end
+    end
+    return (warned=logger.warned[],)
+end
+
+"""
 The beams of the `:big` arm: large enough that every rank's share of every
 slice reaches the THREADED deposit (`_pic_deposit_parallel`: at least 4096
 particles and 160 per cell, on the smallest mesh the solver accepts, 5 x 5)
@@ -721,4 +776,23 @@ function _mpi_check_ss_record(path)
     return (turns=Int.(series.turn), values=Float64.(series.value),
             m1rows=size(m1, 1), m2rows=size(m2, 1),
             m1=Float64.(m1[end, :]), m2=Float64.(m2[end, :]))
+end
+
+"""
+The run's `/pic_mesh_cells` rows (plan step 7, the owner's answer 14) as one
+line: per row `label solves cached_solves` and the ten cell and ratio columns at
+full precision, rows joined by ` | `. Read from the artifact FILE on rank 0,
+after the divided task wrote it: the cross-rank reduction
+(`_record_strong_strong_mesh_cells!`) is what the parent holds against the
+undivided run's row -- counts summed over the ranks that settled meshes (on the
+slice-aligned route one owner rank per mesh, so the undivided count), cells and
+ratios within the 1e-12 class of this section.
+"""
+function _mpi_check_mesh_cells_line(path)
+    r = read(Octopus.TaskOutput(path), :pic_mesh_cells)
+    floats = (:requested_cell_x, :requested_cell_y, :effective_cell_x, :effective_cell_y,
+              :ratio_x_min, :ratio_x_mean, :ratio_x_max, :ratio_y_min, :ratio_y_mean, :ratio_y_max)
+    return join((join((r.label[i], r.solves[i], r.cached_solves[i],
+                       (repr(getproperty(r, k)[i]) for k in floats)...), " ")
+                 for i in eachindex(r.slot)), " | ")
 end
