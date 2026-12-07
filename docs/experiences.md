@@ -3618,7 +3618,8 @@ half).
 "TypeError: non-boolean (Symbol) used in boolean context", naming neither the keyword nor the task
 (plan step 4, unit A2). A public option's "invalid values refused by name" needs an explicit check
 (`_validated_loss_report` serves both task kinds now); the other `::Bool` public keywords share the
-gap (a `todo.md` row).
+gap (a `todo.md` row). Closed by plan step 5b: one helper, `_require_bool`, on 59 public slots and the
+element flags; a `Union{Nothing,Bool}` annotation, by contrast, is reported with the keyword's name.
 
 ## An agent worktree starts at the remote's main, not at the commit the brief names
 
@@ -3709,6 +3710,75 @@ hook never ran (120 s). The red was read only from the token-gated job log, whic
 group watch in a session of its own); never an exit hook reached through Julia's SIGTERM path. A red
 CI assertion reaches the public annotations (`.github/ci_core_report.sh`, "Failed assertions"), and a
 wait that times out prints the process's `/proc` state and log, which is how the stall was read.
+
+## A threshold rule is tried at the regimes it borders, not only on the census's rows
+
+Plan step 5b coded the owner's "refuse the zero graph once the floor reaches its own residual". The
+literal rule refused every dispersion-free map (the floor is absolute, the residual zero: 25 valid
+rows of the census); the unit's exemption passed the census's 12735 rows, and the review then built a
+dispersion-suppressed interaction point (dispersion 1e-11 to 1e-10 m) on which every route, the
+primary included, was refused, between an exempt 1e-12 m and a judged 1e-9 m. No fixture of the tree
+sits in that band; the rule was withdrawn. **How to apply:** before a threshold ships, evaluate it at
+zero, at roundoff, and across the decades a physical case occupies on each side of the threshold
+(here a suppressed quantity), and look for a non-monotone verdict; the census of the tree's rows is
+the second check, not the first (the sequel of "A census over the fixture lists missed the one case
+the decision moved").
+
+## A cache that holds the mesh across turns is a physics change, not only a speed-up
+
+Plan step 5's cross-turn Green cache moved one collide by 3e-3 relative at production size, the figure
+its record carried. Re-run at 600 turns over four seeds (plan step 5b, item (v)), the cached `:node`
+arm's electron emittance growth was 8.1 % below the slice-pair arm, the uncached one 19.5 % above, and
+its dropped charge fell from 4,387 particles to 15; an uncached slice-pair run grew 14 % faster than
+its cached twin. **How to apply:** when a cache or a reuse rule changes what the solver sees from turn
+to turn, re-run the multi-turn validation arms, not only the per-collide comparison, and record which
+observable moved.
+
+## A check that runs only when its script runs is not a gate's check
+
+The Twiss census checks its by-title suite selection against the parser before it runs (plan step 5b,
+item (i)). A suite block the same batch added called a route without being listed; the census would
+have stopped at once, and every gate stayed green, because no gate runs the census (review lead R2-5).
+**How to apply:** a tripwire written inside a validation or profiling script also runs in the suite,
+from the script's own definitions (here parsed from the file into a sandbox module, since loading the
+script installs its recorder), so the gate fails where the script would.
+
+## A derivation keyed on the feature a fix removes goes blind to the fix
+
+The Bool-keyword tripwire derived its rows from "the default is a Bool, or the annotation names Bool".
+Unit F removed the `Union{Nothing,Bool}` annotation of `StrongStrongTask`'s `record_turn_times` (its
+default is `nothing`), and the row vanished from the derivation with nothing failing: 80 rows became
+79. **How to apply:** when a fix removes what a tripwire derives from, add the fix's own marker as a
+second source (here: the keywords a body hands to `_require_bool`) and compare the derived count before
+and after the fix.
+
+## A bitwise claim names its precisions
+
+Two headers said a one-rank multi-process slice-aligned collide is the in-process one bit for bit; the
+pin ran Float64 only. On Float32 beams both differ at 2e-7 to 3e-7 (plan step 5b, item (e)): one route
+rounds to the storage type after each pair, the other holds the working type. **How to apply:** a
+bitwise claim states the precisions it was measured in, and its pin runs every precision the API
+accepts.
+
+## A writer must refuse what its own reader refuses
+
+After plan step 5b's flag check landed at construction, a flag set through a placement override
+(`entry.bend_fringe = "yes"`) still skipped it: `machine_toml` wrote it and `parse_machine` refused the
+file (review lead R1-10). The routes into one table had one guard list except for the newest check.
+**How to apply:** every route that writes a table runs the one guard list, and the snapshot writer
+runs the reader's own value rule, so a value either never reaches the file or reads back; a new check
+is added to the list, never beside it.
+
+## Units in depots of their own can compile while others run suites
+
+Plan step 5b ran six implementation units and two reviewers at once on one host, each with its compiled
+images in a depot of its own placed first in `JULIA_DEPOT_PATH` (packages, registries, artifacts and
+the dependencies' images still read from the shared depot). No unit's compile evicted an image another
+unit's or the coordinator's suite run had mapped, the hazard of "A recompile anywhere during a suite
+run can delete the image its workers mapped". The units' own suite runs, on a host loaded by the
+others, were also what caught the first form of the CI run 515 fix stalling. **How to apply:** give
+every agent that compiles Octopus a wrapper that sets its own first depot; keep the gate in the
+default depot, with no agent running.
 
 ## Standing decisions, deliberately not being done
 
