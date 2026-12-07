@@ -63,7 +63,7 @@ Physics verdict, like with like (2026-10-20, fix batch 2 of the 2026-10-18
 comprehensive audit). Every row -- CPU and CUDA -- is judged against the FIRST
 CPU row with the SAME `green_cache` at `OCTOPUS_BENCH_PHYSICS_RTOL` (coordinate
 relative L2 and luminosity), and the summary's `reference` column names it. The
-slice-pair cache is a discretisation choice (cached Green grids expanded by the
+mesh Green cache is a discretisation choice (cached Green grids expanded by the
 growth factor and reused across pairs), so judged against the `green_cache = false` CPU row
 the `solver_default` row read 1.76e-4 "inconsistent" on both backends
 identically (unit X, fix batch 2026-10-19) -- the cache's discretisation, not a
@@ -308,7 +308,7 @@ end
 
 # LIKE WITH LIKE (fix batch 2 of the 2026-10-18 comprehensive audit,
 # 2026-10-20): a row's physics reference is the FIRST CPU row with the same
-# `green_cache`. The slice-pair cache is a discretisation choice -- its cached
+# `green_cache`. The mesh Green cache is a discretisation choice -- its cached
 # Green grids are expanded by `green_cache_growth` and reused across pairs,
 # so they are not the uncached route's per-pair grids -- and the verdict here is
 # about backend and schedule agreement at `PHYSICS_RTOL`, not about the cache's
@@ -427,7 +427,7 @@ mktempdir() do tempdir
         pair = findfirst(r -> r.green_cache === true, cpu_results)
         if none !== nothing && pair !== nothing
             _, rel, lum_rel = errors_against(cpu_results[pair], cpu_results[none])
-            println("\nINFO slice-pair cache discretisation (CPU ", cpu_results[pair].name,
+            println("\nINFO mesh Green cache discretisation (CPU ", cpu_results[pair].name,
                     " vs CPU ", cpu_results[none].name, ", not gated): coord_rel=", rel,
                     " lum_rel=", lum_rel)
         end

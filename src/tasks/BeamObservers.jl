@@ -761,7 +761,7 @@ _moment_column_names(moments) = ["turn"; collect(name.(moments))]
 Retired. See the `MomentObserver(; name, ...)` artifact-view constructor.
 """
 function MomentObserver(path::AbstractString; orders=1:2, extra=(), exclude=(),
-                        capacity::Integer=1024, append::Bool=false)
+                        capacity=1024, append=false)
     throw(ArgumentError(
         "the standalone moment file writer was retired (2026-08-18): construct " *
         "MomentObserver(; name=..., orders=..., capacity=...) as a view into the " *
@@ -826,8 +826,9 @@ mx = read(out, Moment(; x = 1))
 with per-execution timing in `read(TaskOutput("run.h5"), :execution)`.
 """
 function MomentObserver(; name::AbstractString, orders=1:2, extra=(), exclude=(),
-                        moments=nothing, capacity=nothing)
-    capacity === nothing || throw(ArgumentError(
+                        moments=nothing, capacity=_NOT_GIVEN)
+    # Retired: refused by its PRESENCE (`_given`; plan step 5b), a given `nothing` included.
+    _given(capacity) && throw(ArgumentError(
         "the per-observer capacity was retired (2026-08-18): buffering " *
         "belongs to the sink, so pass artifact=RunArtifact(path; " *
         "capacity=...) on the task instead"))
@@ -864,7 +865,7 @@ end
 Retired. See the `CoordinateSnapshotObserver(; name, ...)` artifact-view
 constructor.
 """
-function CoordinateSnapshotObserver(path::AbstractString; npart=nothing, append::Bool=true)
+function CoordinateSnapshotObserver(path::AbstractString; npart=nothing, append=true)
     throw(ArgumentError(
         "the standalone coordinate snapshot file was retired (2026-08-18): " *
         "construct CoordinateSnapshotObserver(; name=..., npart=...) as a view " *

@@ -79,6 +79,10 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         own = _own_convention_key(Val(Kind))
         (own === nothing || !haskey(params, own)) ||
             _check_misalign_convention(params[own], () -> "ElementSpec{$(repr(Kind))}"; key=own)
+        # A `Bool` parameter of the kind's schema given a Symbol, a String, ...
+        # is refused by name here, not by an unnamed `Bool(:yes)` at compile
+        # (plan step 5b, item (f); the integers 0 and 1 keep their meaning).
+        _check_bool_params(Kind, params)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
         spec = new{Kind}(params)
@@ -228,6 +232,7 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     _reject_folded_override(spec, name)
     _is_convention_key(Kind, name) &&
         _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
+    _check_bool_param(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
     p = getfield(spec, :params)
     if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS)
         meta = _element_meta_or_nothing(spec)
@@ -277,6 +282,70 @@ Base.propertynames(spec::ElementSpec, ::Bool=false) =
     (sort!(collect(keys(getfield(spec, :params))); by=string)..., :params)
 
 """
+    _require_bool(owner, name::Symbol, value) -> Bool
+
+The ONE refusal of a non-`Bool` value given to a `Bool` keyword or parameter
+(plan step 5b, item (f)): returns `value` when it is a `Bool`, else throws an
+`ArgumentError` naming the owner (the constructor or function), the keyword,
+the value and its type, and the remedy, "give true or false". Every public
+`Bool` keyword calls it at the top of its constructor or function, before
+anything is built, and carries no `::Bool` annotation: Julia 1.12 checks an
+annotated keyword first and reports a wrong type as "TypeError: non-boolean
+(Symbol) used in boolean context", which names neither the keyword nor the
+remedy (measured on 65 public keyword slots, plan step 5b, unit T's survey).
+The element kinds' `Bool` parameters reach it through
+`_check_bool_param` (which keeps the integers 0 and 1 they accept today).
+The suite's tripwire "Every public Bool keyword refuses a wrong type by name"
+(test/suite/contracts_metadata.jl) derives the keywords and holds each to it.
+"""
+function _require_bool(owner, name::Symbol, value)
+    value isa Bool && return value
+    throw(ArgumentError(
+        "$(owner): $(name) must be true or false; got $(repr(value)) of type $(typeof(value)). " *
+        "Give $(name) = true or $(name) = false."))
+end
+
+"""
+    _is_bool_param_type(T) -> Bool
+    _check_bool_param(kind, key, value, source) -> nothing
+    _check_bool_params(kind, params) -> nothing
+
+The element kinds' flag parameters: a parameter whose declared
+`ParamMeta.type` is `Bool` or `Union{Nothing, Bool}` (`bend_fringe`,
+`kill_ent_fringe`, `kill_exi_fringe`, `is_damping`, `cavity_totalpath`,
+`curved`, `is_excitation`, read from the registered schema, never listed).
+Accepted: a `Bool`; `nothing` where the type admits it; the integers 0 and 1,
+which the compile reads as `Bool(v)` today (whether to refuse them is an open
+owner question, plan step 5b); a knob expression, judged on its resolved value
+when `compile_runtime` rebuilds the spec through the flexible form. Anything
+else (a Symbol, a String, a Float, the integer 2) is refused by name through
+`_require_bool`. `_check_bool_params` runs in the flexible form
+`ElementSpec{kind}(params)`, the door every constructor, the snapshot reader
+and a knob resolve funnel through; `_check_bool_param` in an assignment
+`spec.key = value`. `source` is a `String` or a function returning one.
+"""
+_is_bool_param_type(T) = T === Bool || T == Union{Nothing,Bool}
+function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
+    value isa Bool && return nothing
+    meta = get(ELEMENT_META_BY_KIND, Kind, nothing)
+    meta === nothing && return nothing
+    pm = get(meta.parameters, key, nothing)
+    (pm isa ParamMeta && _is_bool_param_type(pm.type)) || return nothing
+    value === nothing && pm.type !== Bool && return nothing
+    value isa AbstractKnobExpression && return nothing
+    (value isa Integer && (value == 0 || value == 1)) && return nothing
+    _require_bool(source isa AbstractString ? source : source(), key, value)
+    return nothing
+end
+function _check_bool_params(Kind::Symbol, params::AbstractDict)
+    for (key, value) in params
+        value isa Bool && continue
+        _check_bool_param(Kind, key, value, () -> "ElementSpec{$(repr(Kind))}")
+    end
+    return nothing
+end
+
+"""
     ParamMeta(; required=false, unit="", default=nothing, meaning="",
               alternatives=(), type=nothing)
 
@@ -324,9 +393,9 @@ struct ParamMeta
     alternatives::Tuple
     type::Any
 end
-ParamMeta(; required::Bool=false, unit="", default=nothing, meaning="",
+ParamMeta(; required=false, unit="", default=nothing, meaning="",
           alternatives::Tuple=(), type=nothing) =
-    ParamMeta(required, String(unit), default, String(meaning), alternatives, type)
+    ParamMeta(_require_bool("ParamMeta", :required, required), String(unit), default, String(meaning), alternatives, type)
 # The five-field positional form predates the type (kept for callers that
 # spell it; the type is undeclared and the validator says so for a registered
 # kind).
@@ -2512,8 +2581,8 @@ The last five landed with the 2026-10-20 fix batch (2026-10-18 comprehensive
 audit, F-168, F-171, F-172, F-174: each was shown validating a wrong entry
 clean before it landed).
 """
-validate_element_metadata(; throw_on_error::Bool=false) =
-    _validate_element_metadata(; throw_on_error)
+validate_element_metadata(; throw_on_error=false) =
+    _validate_element_metadata(; throw_on_error=_require_bool("validate_element_metadata", :throw_on_error, throw_on_error))
 
 # The body: the checks build every kind through its friendly constructor, the
 # stored kernel `:thin_strong_beam` through its internal builder.

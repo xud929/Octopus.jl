@@ -568,11 +568,14 @@ end
     @test Octopus.next_rng_id!() == would_be
     @test Octopus.params(template)[:rng_id] == _EI_ID0 + 56
     # The neighbours of the same class, refused after the stream on the unfixed tree as well: the typed form's
-    # unequal numeric_type (stage 1's refusal) and a flag that converts to no Bool (`Bool(2)`, an InexactError).
+    # unequal numeric_type (stage 1's refusal) and a flag that converts to no Bool (`Bool(2)`, an InexactError
+    # until plan step 5b; since item (f) the kinds' one flag rule, `_check_bool_param`, refuses it by name).
     would_be = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
     @test occursin("numeric_type = Float64", _ei_refusal(() -> LumpedRadSpec{Float32}(; base..., numeric_type=Float64)))
-    @test occursin("InexactError", _ei_refusal(() -> LumpedRadSpec(; base..., is_damping=2)))
-    @test occursin("InexactError", _ei_refusal(() -> LumpedRadSpec(; base..., emit=_EI_EMIT, is_excitation=2)))
+    @test occursin("LumpedRadSpec: is_damping must be true or false; got 2 of type Int64",
+                   _ei_refusal(() -> LumpedRadSpec(; base..., is_damping=2)))
+    @test occursin("LumpedRadSpec: is_excitation must be true or false; got 2 of type Int64",
+                   _ei_refusal(() -> LumpedRadSpec(; base..., emit=_EI_EMIT, is_excitation=2)))
     @test Octopus.next_rng_id!() == would_be
 end
 

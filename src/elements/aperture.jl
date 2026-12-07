@@ -128,7 +128,8 @@ per-particle memory: a dynamic-aperture scan wants survival counts, not
 per-particle forensics.
 """
 function LossRecord(names::Vector{String}, nparticles::Integer, rep::Phase6DRep;
-                    log::Bool=true)
+                    log=true)
+    _require_bool("LossRecord", :log, log)
     # The slot eltype is `_loss_slot_eltype(rep)`, the Float64-floor widening
     # (why: its docstring), read from the one place `_loss_record_matches_rep`
     # reads it from too.

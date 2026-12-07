@@ -163,12 +163,13 @@ function SpectralPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                                   grid=(128, 128), domain_factor=16.0,
                                   min_domain_halfwidth=0.0,
                                   method::Symbol=:grid,
-                                  longitudinal_kick::Bool=true,
+                                  longitudinal_kick=true,
                                   batch_mode::Symbol=:wavefront,
                                   field_precision::Symbol=:double,
                                   luminosity_schedule::Union{Nothing,AbstractSchedule}=nothing,
                                   slicing::LongitudinalSlicing=LongitudinalSlicing(),
                                   slicing1=nothing, slicing2=nothing) where {T<:Real}
+    _require_bool("SpectralPoissonSolver", :longitudinal_kick, longitudinal_kick)
     s1 = slicing1 === nothing ? slicing : slicing1
     s2 = slicing2 === nothing ? slicing : slicing2
     gx, gy = Int(grid[1]), Int(grid[2])

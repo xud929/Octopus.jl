@@ -423,7 +423,8 @@ means the old meaning still applies somewhere.
 """
 allow_lost_particles() = _ALLOW_LOST_PARTICLES[]
 
-function allow_lost_particles(f::F; enabled::Bool=true) where {F}
+function allow_lost_particles(f::F; enabled=true) where {F}
+	_require_bool("allow_lost_particles", :enabled, enabled)
 	return Base.ScopedValues.with(_ALLOW_LOST_PARTICLES => enabled) do
 		f()
 	end
@@ -1185,7 +1186,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
               lower=nothing, upper=nothing, grid_size=nothing, grid_step=nothing,
               beta=nothing,
               alpha=nothing,
-              sigma=nothing,
+              sigma=_NOT_GIVEN,    # removed in the API cleanup; refused below, `nothing` included
               emit=nothing,
               zeta=nothing,
               eta=nothing,
@@ -1196,16 +1197,18 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
               optics=nothing,
               cutoff=_BEAM_DEFAULT_CUTOFF,
               rng=nothing,
-              seed=nothing,
+              seed=_NOT_GIVEN,     # removed in the API cleanup; refused below, `nothing` included
               rng_id=0,
               initial_offset=zeros(RT, 6),
               execution_policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
               kwargs...) where {BTAG<:AbstractExecutionBackend,RT<:Real}
     # The removed spellings (the API cleanup, owner decision 6, 2026-12-05) are
     # refused by name first, before any keyword is read, anything is drawn or
-    # claimed, or the policy is activated.
-    sigma === nothing || _beam_sigma_removed()
-    seed === nothing || _beam_seed_removed(seed)
+    # claimed, or the policy is activated. By PRESENCE (`_given`, the default
+    # `_NOT_GIVEN`), so a given `nothing` is refused too, as the bounded forms'
+    # `haskey` already did (plan step 5b, the owner's answer 6 of 2026-12-06).
+    _given(sigma) && _beam_sigma_removed()
+    _given(seed) && _beam_seed_removed(seed)
     _refuse_two_component_alpha(alpha)
 	_require_sampling_float(RT)
     # The optics keywords arrive as `nothing` when not given (2026-11-21
@@ -1956,7 +1959,8 @@ same reductions run on them, so the result equals `beam_statistics` of a
 representation holding only the survivors, bit for bit (2026-10-18 audit,
 F-186).
 """
-function beam_statistics(rep::Phase6DRep; diagonal_fourth::Bool=false)
+function beam_statistics(rep::Phase6DRep; diagonal_fourth=false)
+	_require_bool("beam_statistics", :diagonal_fourth, diagonal_fourth)
 	coords = _host_coordinate_arrays(rep)
 	T = promote_type(map(eltype, coords)...)
 	flags = _live_stat_flags(coords)
@@ -2070,6 +2074,7 @@ end
 write_beam_coordinates(io::IO, beam::Beam; npart=length(beam.rep)) =
 	write_beam_coordinates(io, beam.rep; npart=npart)
 function write_beam_coordinates(path::AbstractString, rep_or_beam; npart=length(rep_or_beam isa Beam ? rep_or_beam.rep : rep_or_beam), append=true)
+	_require_bool("write_beam_coordinates", :append, append)
 	open(path, append ? "a" : "w") do io
 		write_beam_coordinates(io, rep_or_beam; npart=npart)
 	end

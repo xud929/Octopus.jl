@@ -417,8 +417,7 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
     # Refused BY NAME (2026-10-16 neighbour audit, S4-6): `append=1` used to
     # die in a TypeError that named no keyword, and `capacity=true` was
     # accepted as 1 because `Integer` admits `Bool`.
-    append isa Bool || throw(ArgumentError(
-        "RunArtifact append must be true or false; got $(repr(append))."))
+    _require_bool("RunArtifact", :append, append)
     (capacity isa Integer && !(capacity isa Bool)) || throw(ArgumentError(
         "RunArtifact capacity must be an integer number of turns; got $(repr(capacity))."))
     cap = Int(capacity)
@@ -426,9 +425,7 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
     # Refused BY NAME, not coerced: `record_turn_modulation=1` is not a request
     # this option understands, and a truthy non-Bool read as `true` would be
     # a configuration the caller never wrote.
-    record_turn_modulation isa Bool || throw(ArgumentError(
-        "RunArtifact record_turn_modulation must be true or false; got " *
-        "$(repr(record_turn_modulation))."))
+    _require_bool("RunArtifact", :record_turn_modulation, record_turn_modulation)
     # Refused BY NAME, as the three above (2026-11-03): `storage = "memory"` is
     # not a request this option understands, and a path-less artifact can only
     # live in memory -- there is no file to write otherwise.
@@ -436,8 +433,7 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
         "RunArtifact storage must be :file or :memory; got $(repr(storage))."))
     # Refused BY NAME, as the others (R9, 2026-11-26): `machine_snapshot = 1`
     # is not a request this option understands.
-    machine_snapshot isa Bool || throw(ArgumentError(
-        "RunArtifact machine_snapshot must be true or false; got $(repr(machine_snapshot))."))
+    _require_bool("RunArtifact", :machine_snapshot, machine_snapshot)
     if path === nothing
         storage === :memory || throw(ArgumentError(
             "RunArtifact storage=:file needs a path: construct RunArtifact(path; ...) for a " *
@@ -3543,8 +3539,10 @@ embedded before API migration stage 4C may carry lattice references (format 1
 or 2): refused by name unless `migrate_references = true`, which moves them to
 the machine's `data[:design_references]` as `parse_machine` does.
 """
-function read_machine(out::TaskOutput; slot::Union{Nothing,Integer}=nothing, receipt::Bool=false,
-                      migrate_references::Bool=false)
+function read_machine(out::TaskOutput; slot::Union{Nothing,Integer}=nothing, receipt=false,
+                      migrate_references=false)
+    _require_bool("read_machine", :receipt, receipt)
+    _require_bool("read_machine", :migrate_references, migrate_references)
     text, tables = _ra_open(out) do f
         (_ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path),
          _ra_machine_tables(f))

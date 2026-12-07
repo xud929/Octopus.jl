@@ -295,7 +295,9 @@ to `machine.data[:design_references][:NAME]` (see "The format" in
 Every lattice read back starts with no attached beam (`beam === nothing`): a
 snapshot carries no run state (API migration stage 5).
 """
-function read_machine(path::AbstractString; receipt::Bool=false, migrate_references::Bool=false)
+function read_machine(path::AbstractString; receipt=false, migrate_references=false)
+    _require_bool("read_machine", :receipt, receipt)
+    _require_bool("read_machine", :migrate_references, migrate_references)
     return _read_machine_file(path; receipt=receipt, migrate_references=migrate_references)
 end
 
@@ -319,7 +321,8 @@ machine = m)` (API migration stage 5, ruling 30). A file whose lattice carries a
 whose data keeps the reference. Includes follow the file reader's normal rules.
 The lattice read back starts with no attached beam (`beam === nothing`).
 """
-function read_lattice(path::AbstractString; receipt::Bool=false)
+function read_lattice(path::AbstractString; receipt=false)
+    _require_bool("read_lattice", :receipt, receipt)
     machine, rcpt = read_machine(path; receipt=true)
     names = keys(machine)
     length(names) == 1 || throw(ArgumentError(
@@ -355,7 +358,9 @@ this way is `==` to the original and its `machine_toml` byte-identical.
 """
 function read_machine(path1::AbstractString, path2::AbstractString, paths::AbstractString...;
                       name::Union{Nothing,AbstractString}=nothing, knob_root=nothing,
-                      receipt::Bool=false, migrate_references::Bool=false)
+                      receipt=false, migrate_references=false)
+    _require_bool("read_machine", :receipt, receipt)
+    _require_bool("read_machine", :migrate_references, migrate_references)
     name === nothing && throw(ArgumentError(
         "read_machine(paths...): the machine assembled from several snapshot files needs a " *
         "`name` (each file names its own machine; give the facility's: read_machine(paths...; " *
@@ -433,7 +438,9 @@ the text references any (`nothing` otherwise; a reference with no table to
 read is refused by name). The run artifact's embedded snapshot reads through
 this (`read_machine(::TaskOutput)`).
 """
-function parse_machine(text::AbstractString; tables=nothing, receipt::Bool=false, migrate_references::Bool=false)
+function parse_machine(text::AbstractString; tables=nothing, receipt=false, migrate_references=false)
+    _require_bool("parse_machine", :receipt, receipt)
+    _require_bool("parse_machine", :migrate_references, migrate_references)
     doc = _toml_parse_document(text)
     haskey(doc, "include") && throw(ArgumentError(
         "machine snapshot: parse_machine reads self-contained text; use read_machine(path) to resolve includes relative to its file"))

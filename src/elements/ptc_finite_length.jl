@@ -304,7 +304,9 @@ function _ptc_cavity_parameters(spec, ::Type{T}) where {T}
              reference_gamma(_reference_context(source; form="no `gamma0` and no `reference`"))
     beta0 = T(_beta_from_gamma(gamma0; source=source))
     totalpath = getparam(spec, :cavity_totalpath, true)
-    totalpath isa Bool || throw(ArgumentError("$(kind(spec)): cavity_totalpath must be Bool"))
+    # Stricter than the construction-time flag rule (`_check_bool_param`, which keeps 0 and 1): the
+    # cavities have refused anything but a Bool here since they landed.
+    _require_bool(kind(spec), :cavity_totalpath, totalpath)
     k = T(2) * T(pi) * frequency / (T(CLIGHT) * beta0)
     return L, frequency, phase, beta0, k, totalpath, nst, order
 end

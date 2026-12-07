@@ -339,12 +339,19 @@ struct StrongStrongDiagnostics <: AbstractOctopusObject
     nvtx::Bool
 end
 
-function StrongStrongDiagnostics(; record_turn_times::Bool=false,
+function StrongStrongDiagnostics(; record_turn_times=false,
                                  memory_log_every::Integer=0,
-                                 pic_timing::Bool=false,
-                                 pic_timing_detail::Bool=false,
-                                 cache_stats::Bool=false,
-                                 nvtx::Bool=false)
+                                 pic_timing=false,
+                                 pic_timing_detail=false,
+                                 cache_stats=false,
+                                 nvtx=false)
+    # The five switches are refused by name unless Bool (`_require_bool`; a `::Bool` annotation
+    # answers Julia 1.12's unnamed "non-boolean used in boolean context").
+    _require_bool("StrongStrongDiagnostics", :record_turn_times, record_turn_times)
+    _require_bool("StrongStrongDiagnostics", :pic_timing, pic_timing)
+    _require_bool("StrongStrongDiagnostics", :pic_timing_detail, pic_timing_detail)
+    _require_bool("StrongStrongDiagnostics", :cache_stats, cache_stats)
+    _require_bool("StrongStrongDiagnostics", :nvtx, nvtx)
     memory_log_every >= 0 || throw(ArgumentError("memory_log_every must be nonnegative"))
     return StrongStrongDiagnostics(record_turn_times, Int(memory_log_every), pic_timing,
                                    pic_timing_detail, cache_stats, nvtx)
@@ -363,8 +370,8 @@ end
 DiagnosticsOptionMeta(option_type, default, meaning;
                       supported_backends=(CPUThreadsBackend, CUDABackend),
                       perturbs_timing=false, consumer=:strong_strong_diagnostics) =
-    DiagnosticsOptionMeta(option_type, default, String(meaning),
-                          Tuple(supported_backends), perturbs_timing, Symbol(consumer))
+    DiagnosticsOptionMeta(option_type, default, String(meaning), Tuple(supported_backends),
+                          _require_bool("DiagnosticsOptionMeta", :perturbs_timing, perturbs_timing), Symbol(consumer))
 
 const _STRONG_STRONG_DIAGNOSTICS_OPTION_SCHEMA = (
     record_turn_times=DiagnosticsOptionMeta(Bool, false,
@@ -1073,13 +1080,18 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                                   slicing2=nothing,
                                   min_sigma=zero(T),
                                   gaussian_when_luminosity::Integer=2,
-                                  ignore_centroid1::Bool=false,
-                                  ignore_centroid2::Bool=false,
-                                  longitudinal_kick::Bool=true,
+                                  ignore_centroid1=false,
+                                  ignore_centroid2=false,
+                                  longitudinal_kick=true,
                                   virtual_drift=:hirata,
-                                  include_sigma_xy::Bool=false,
+                                  include_sigma_xy=false,
                                   batch_mode::Symbol=:wavefront,
                                   luminosity_schedule::Union{Nothing,AbstractSchedule}=nothing) where {T<:Real}
+    # The switches refused by name unless Bool, not typed (`_require_bool`, plan step 5b).
+    _require_bool("GaussianPoissonSolver", :ignore_centroid1, ignore_centroid1)
+    _require_bool("GaussianPoissonSolver", :ignore_centroid2, ignore_centroid2)
+    _require_bool("GaussianPoissonSolver", :longitudinal_kick, longitudinal_kick)
+    _require_bool("GaussianPoissonSolver", :include_sigma_xy, include_sigma_xy)
     s1 = slicing1 === nothing ? slicing : slicing1
     s2 = slicing2 === nothing ? slicing : slicing2
     sigma_floor = T(min_sigma)
@@ -1539,12 +1551,12 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                              grid_quantize=0.0,
                              green_cache_min_ratio=0.50,
                              green_cache_growth=0.25,
-                             longitudinal_kick::Bool=true,
+                             longitudinal_kick=true,
                              batch_mode::Symbol=:wavefront,
-                             cuda_async::Bool=true,
-                             cuda_batch_fft::Bool=true,
-                             cuda_wavefront_fft::Bool=true,
-                             cuda_indexed_wavefront::Bool=true,
+                             cuda_async=true,
+                             cuda_batch_fft=true,
+                             cuda_wavefront_fft=true,
+                             cuda_indexed_wavefront=true,
                              luminosity_grid=nothing,
                              luminosity_deposit_method::Union{Nothing,Symbol}=nothing,
                              luminosity_schedule::Union{Nothing,AbstractSchedule}=nothing,
@@ -1560,9 +1572,13 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     _refuse_unknown_keywords(kwargs; source="PICPoissonSolver", known=keys(_PIC_SOLVER_OPTION_SCHEMA))
     # Checked, not typed: a `::Bool` keyword answers a wrong type with Julia's
     # unnamed "non-boolean used in boolean context" (docs/experiences.md, "A
-    # typed keyword is not a named refusal").
-    green_cache isa Bool || throw(ArgumentError(
-        "green_cache must be true or false; got $(repr(green_cache))."))
+    # typed keyword is not a named refusal"); every switch through `_require_bool`.
+    _require_bool("PICPoissonSolver", :green_cache, green_cache)
+    _require_bool("PICPoissonSolver", :longitudinal_kick, longitudinal_kick)
+    _require_bool("PICPoissonSolver", :cuda_async, cuda_async)
+    _require_bool("PICPoissonSolver", :cuda_batch_fft, cuda_batch_fft)
+    _require_bool("PICPoissonSolver", :cuda_wavefront_fft, cuda_wavefront_fft)
+    _require_bool("PICPoissonSolver", :cuda_indexed_wavefront, cuda_indexed_wavefront)
     s1 = slicing1 === nothing ? slicing : slicing1
     s2 = slicing2 === nothing ? slicing : slicing2
     min_ratio = T(green_cache_min_ratio)
@@ -2920,17 +2936,18 @@ refusal and warning of `StrongStrongTask(line1, line2; kwargs...)` lives here.
 function _strong_strong_task(line1, line2;
                           machine::Union{Nothing,Machine}=nothing,
                           policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
-                          seed=nothing,
+                          seed=_NOT_GIVEN,               # retired 2026-10-16; throws below, `nothing` included
                           default_poisson_solver::AbstractPoissonSolver=GaussianPoissonSolver(),
                           poisson_solver::Union{Nothing,AbstractPoissonSolver}=nothing,
-                          luminosity_path=nothing,
-                          luminosity_append=nothing,
-                          luminosity=nothing,   # retired 2026-08-18; throws above
+                          luminosity_path=_NOT_GIVEN,    # retired 2026-08-17; throws below, `nothing` included
+                          luminosity_append=_NOT_GIVEN,  # retired 2026-08-17; throws below, `nothing` included
+                          luminosity=_NOT_GIVEN,         # retired 2026-08-18; throws below, `nothing` included
                           artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
                           diagnostics::StrongStrongDiagnostics=StrongStrongDiagnostics(),
                           loss_report=true,  # a Bool, refused by name otherwise (below)
-                          record_turn_times::Union{Nothing,Bool}=nothing)
-    loss_report = _validated_loss_report("StrongStrongTask", loss_report)
+                          record_turn_times=nothing)  # `nothing` (not given) or a Bool, refused by name otherwise
+    loss_report = _require_bool("StrongStrongTask", :loss_report, loss_report)
+    record_turn_times === nothing || _require_bool("StrongStrongTask", :record_turn_times, record_turn_times)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
     # The task's line inputs as given: a Machine never reaches this point (`_element_tuple` above refuses it by
@@ -2955,18 +2972,22 @@ function _strong_strong_task(line1, line2;
     reported_sharing = _warn_duplicate_turn_modulation_streams((line_tuple1..., line_tuple2...))
     # Retired with the TrackingTask twin (2026-10-16 neighbour audit, U3-1):
     # the keyword warned and then ignored the value.
-    seed === nothing || throw(ArgumentError(
+    # A retired keyword is refused by its PRESENCE (`_given`; plan step 5b, the owner's answer 6 of
+    # 2026-12-06), so a given `nothing` is refused too.
+    _given(seed) && throw(ArgumentError(
         "the StrongStrongTask seed keyword was retired (it was ignored after a " *
         "deprecation warning): seed the counter RNG with " *
-        "set_global_rng!(seed=$(seed)) before constructing the task"))
+        "set_global_rng!(seed=$(_retired_seed_value(seed))) before constructing the task"))
     solver = poisson_solver === nothing ? default_poisson_solver : poisson_solver
     # The retired keywords are kept in the signature only to throw a precise
     # error naming the replacement (a non-default request is honoured or
     # rejected, never silently dropped; a bare unknown-keyword MethodError
     # would not say what to do instead). Retired 2026-08-17, phase 2 of the
     # unification -- they were sugar for the observer since phase 1.
-    (luminosity_path === nothing && luminosity_append === nothing &&
-     luminosity === nothing) || throw(ArgumentError(
+    (_given(luminosity_path) || _given(luminosity_append) || _given(luminosity)) && throw(ArgumentError(
+        "StrongStrongTask: " *
+        join(("`$(k)`" for (k, v) in ((:luminosity_path, luminosity_path), (:luminosity_append, luminosity_append),
+                                       (:luminosity, luminosity)) if _given(v)), ", ") * ": " *
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
         "artifact=RunArtifact(path; append=..., capacity=...) or " *

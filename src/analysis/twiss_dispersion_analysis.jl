@@ -293,7 +293,7 @@ function TwissDispersionAnalysis(; scaling=:auto, symplectic_rtol=nothing, nonsy
     # every rejected keyword is an ArgumentError naming it (stage 9; fix batch 3, 2026-10-21, F-199): no keyword is
     # typed, so a wrong type never surfaces as a TypeError or MethodError; a Bool is not an integer choice and never a
     # number (`_analysis_number`, the emittances), and a non-Bool is not a strictness flag
-    strict isa Bool || throw(ArgumentError("TwissDispersionAnalysis: strict must be true or false, got $(strict)"))
+    _require_bool("TwissDispersionAnalysis", :strict, strict)
     if scaling isa Symbol
         scaling in (:auto, :none) || throw(ArgumentError("TwissDispersionAnalysis: scaling must be :auto, :none or a tuple of positive factors, got :$(scaling)"))
         sc = scaling

@@ -2,7 +2,7 @@
 Benchmark the fastest accepted CUDA strong-strong 2D PIC path at production
 macroparticle count. The reference uses 2.56M electrons, 1M protons, a 128×128
 grid, 15 slices per beam, wavefront batching, asynchronous field solves, and
-the persistent slice-pair Green cache. Complete-turn timings include one CUDA
+the persistent mesh Green cache. Complete-turn timings include one CUDA
 synchronization at each boundary. The first 20 of 30 turns are warm-up; the
 last 10 are the primary steady-state sample.
 

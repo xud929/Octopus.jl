@@ -335,30 +335,35 @@ an artifact records `:reset_trials` and `:reset_losses`, instead of permanent
 """
 function TrackingTask(elements;
                       policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
-                      seed=nothing,
+                      seed=_NOT_GIVEN,       # retired 2026-10-16; throws below, `nothing` included
                       hooks=(),
-                      actions=nothing,       # removed in the API cleanup; throws below
-                      observers=nothing,     # removed in the API cleanup; throws below
+                      actions=_NOT_GIVEN,    # removed in the API cleanup; throws below, `nothing` included
+                      observers=_NOT_GIVEN,  # removed in the API cleanup; throws below, `nothing` included
                       contracts::Vector{DataType}=_collect_contracts(elements),
                       analyses::Vector{DataType}=_collect_analyses(elements),
-                      loss_log=nothing,      # retired 2026-08-18; throws below
+                      loss_log=_NOT_GIVEN,   # retired 2026-08-18; throws below, `nothing` included
                       loss_report=true,      # a Bool, refused by name otherwise (below)
-                      luminosity=nothing,    # retired 2026-08-18; throws below
+                      luminosity=_NOT_GIVEN, # retired 2026-08-18; throws below, `nothing` included
                       artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
-                      record_turn_times::Bool=false,
+                      record_turn_times=false,   # a Bool, refused by name otherwise (below)
                       luminosity_tracking::Symbol=:isolated,
                       machine::Union{Nothing,Machine}=nothing)
     # The compatibility aliases of `hooks` (owner decision 6, 2026-12-05): refused by name, with the
-    # call's own hooks written into the remedy, before any other check, warning or object.
-    (actions === nothing && observers === nothing) || throw(_removed_hook_keywords_refusal(actions, observers, hooks))
-    loss_report = _validated_loss_report("TrackingTask", loss_report)
-    luminosity === nothing || throw(ArgumentError(
+    # call's own hooks written into the remedy, before any other check, warning or object. A removed
+    # keyword is refused by its PRESENCE (`_given`, the default `_NOT_GIVEN`), so a given `nothing` is
+    # refused too (plan step 5b, the owner's answer 6 of 2026-12-06).
+    (_given(actions) || _given(observers)) && throw(_removed_hook_keywords_refusal(actions, observers, hooks))
+    loss_report = _require_bool("TrackingTask", :loss_report, loss_report)
+    record_turn_times = _require_bool("TrackingTask", :record_turn_times, record_turn_times)
+    _given(luminosity) && throw(ArgumentError(
+        "TrackingTask: `luminosity`: " *
         "the standalone luminosity outputs were retired (text observer " *
         "2026-08-18; the path keywords 2026-08-17): pass " *
         "artifact=RunArtifact(path; append=..., capacity=...) or " *
         "artifact=path, and read it back with " *
         "read(TaskOutput(path), :luminosity)"))
-    loss_log === nothing || throw(ArgumentError(
+    _given(loss_log) && throw(ArgumentError(
+        "TrackingTask: `loss_log`: " *
         "the standalone loss log was retired (2026-08-18): pass " *
         "artifact=RunArtifact(path) or artifact=path -- the loss accounting " *
         "goes into its /losses group -- and read it back with " *
@@ -373,10 +378,10 @@ function TrackingTask(elements;
     # Retired by the 2026-10-16 neighbour audit (lead U3-1): the keyword had
     # warned "deprecated" and then IGNORED the value, a configuration set but
     # not read. The counter RNG is seeded once per process; pass it there.
-    seed === nothing || throw(ArgumentError(
+    _given(seed) && throw(ArgumentError(
         "the TrackingTask seed keyword was retired (it was ignored after a " *
         "deprecation warning): seed the counter RNG with " *
-        "set_global_rng!(seed=$(seed)) before constructing the task"))
+        "set_global_rng!(seed=$(_retired_seed_value(seed))) before constructing the task"))
     _warn_duplicate_radiation_streams(element_tuple)
     _warn_duplicate_particle_tune_streams(element_tuple)
     reported_sharing = _warn_duplicate_turn_modulation_streams(element_tuple)
@@ -402,12 +407,13 @@ compatibility aliases of `hooks` removed in the API cleanup (owner decision 6,
 then the actions, then the observers, the order the aliases were merged in).
 """
 function _removed_hook_keywords_refusal(actions, observers, hooks=())
-    given = [string(k) for (k, v) in ((:actions, actions), (:observers, observers)) if v !== nothing]
+    # Presence, not value: a keyword given as `nothing` is named too (plan step 5b), and adds no hook.
+    given = [string(k) for (k, v) in ((:actions, actions), (:observers, observers)) if _given(v)]
     items = String[]
     # The removed merge's order: the call's own `hooks`, then `actions`, then `observers` (the
     # neighbour review's lead R1-4: the remedy must keep the hooks the call already gave).
     for v in (hooks, actions, observers)
-        v === nothing && continue
+        (_given(v) && v !== nothing) || continue
         append!(items, (string(nameof(typeof(h))) * "(...)" for h in (v isa Union{Tuple,AbstractVector} ? v : (v,))))
     end
     hooks = isempty(items) ? "()" : length(items) == 1 ? "(" * items[1] * ",)" : "(" * join(items, ", ") * ")"
@@ -420,22 +426,13 @@ function _removed_hook_keywords_refusal(actions, observers, hooks=())
 end
 
 """
-    _validated_loss_report(owner, value) -> Bool
+    _retired_seed_value(seed) -> String
 
-The `loss_report` keyword of both task kinds (`TrackingTask`,
-`StrongStrongTask`), refused by name unless it is a `Bool`, before the
-constructor builds or warns anything. A `::Bool` keyword annotation is not a
-refusal by name: Julia 1.12 reports `loss_report = :yes` as "TypeError:
-non-boolean (Symbol) used in boolean context", which names neither the keyword
-nor the remedy (measured 2026-12-06, plan step 4).
+The value a retired per-task `seed` keyword's remedy writes into
+`set_global_rng!(seed = ...)`: the given seed when it is a non-negative
+integer, else a placeholder (a given `nothing` or a String is no seed).
 """
-function _validated_loss_report(owner::AbstractString, value)
-    value isa Bool && return value
-    throw(ArgumentError(
-        "$(owner): loss_report must be true or false; got $(repr(value)) of type " *
-        "$(typeof(value)). loss_report=true (the default) reconciles and reports the loss " *
-        "accounting once per execute!; loss_report=false skips that reduction."))
-end
+_retired_seed_value(seed) = seed isa Integer && !(seed isa Bool) && seed >= 0 ? string(seed) : "<a non-negative integer>"
 
 """
 Public configuration options of `TrackingTask` itself, the twin of

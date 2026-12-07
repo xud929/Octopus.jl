@@ -521,7 +521,8 @@ already pinned against PTC.
 Reflection reverses **order only** — `reverse` does not swap `e1`/`e2` — which
 is what MAD-X and Bmad both mean by it.
 """
-function BeamLine(name::AbstractString, children...; tags=(), expand::Bool=true, kwargs...)
+function BeamLine(name::AbstractString, children...; tags=(), expand=true, kwargs...)
+    _require_bool("BeamLine($(repr(String(name))))", :expand, expand)
     _refuse_positional_line_keywords(String(name), kwargs)
     entries = LineEntry[]
     counts = Dict{String,Int}()
@@ -716,8 +717,9 @@ _copy_line_entry(e::LineEntry) = LineEntry(
 )
 
 """Repetition: `repeat(cell, 8; expand=true)` expands by default; false retains eight cell placements."""
-Base.repeat(spec::ElementSpec{:line}, n::Integer; expand::Bool=true) =
-    (n >= 1 || throw(ArgumentError("repeat count must be positive, got $n"));
+Base.repeat(spec::ElementSpec{:line}, n::Integer; expand=true) =
+    (_require_bool("repeat", :expand, expand);
+     n >= 1 || throw(ArgumentError("repeat count must be positive, got $n"));
      BeamLine(line_name(spec), ntuple(_ -> spec, n)...; expand=expand))
 
 """

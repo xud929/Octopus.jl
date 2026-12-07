@@ -91,7 +91,7 @@ struct GaussianPICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     coupling_tol::T
 end
 
-function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize::Bool=true,
+function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
                                      coupling_tol=T(Inf), kwargs...) where {T<:Real}
     # Under this solver's own name before the PIC keywords are forwarded (the
     # one table, `_REMOVED_OPTION_SPELLINGS`; owner decision 19).
@@ -102,6 +102,7 @@ function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize::Bool=true,
     _refuse_unknown_keywords(Base.structdiff(values(kwargs), NamedTuple{keys(_PIC_SOLVER_OPTION_SCHEMA)});
                              source="GaussianPICPoissonSolver",
                              known=(keys(_PIC_SOLVER_OPTION_SCHEMA)..., keys(_GAUSSIAN_PIC_EXTRA_OPTION_SCHEMA)...))
+    _require_bool("GaussianPICPoissonSolver", :neutralize, neutralize)
     pic = PICPoissonSolver{T}(; kwargs...)
     ms = T(margin_sigma)
     ct = T(coupling_tol)

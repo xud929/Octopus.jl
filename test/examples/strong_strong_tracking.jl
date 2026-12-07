@@ -164,13 +164,13 @@ default) follows the force `deposit_method`; `CIC` and `TSC` override it:
 
     OCTOPUS_PIC_LUMINOSITY_GRID=128,128 OCTOPUS_PIC_LUMINOSITY_DEPOSIT_METHOD=TSC julia --project=. test/examples/strong_strong_tracking.jl
 
-The persistent slice-pair Green cache is the default for CPU and CUDA task
+The persistent mesh Green cache is the default for CPU and CUDA task
 execution. Disable it to run an uncached reference comparison:
 
     OCTOPUS_PIC_GREEN_CACHE=true julia --project=. test/examples/strong_strong_tracking.jl
     OCTOPUS_PIC_GREEN_CACHE=false julia --project=. test/examples/strong_strong_tracking.jl
 
-Tune the slice-pair Green cache. `GROWTH=0.20` builds cached
+Tune the mesh Green cache. `GROWTH=0.20` builds cached
 grids 1.20 times larger than the current request:
 
     OCTOPUS_PIC_GREEN_CACHE=true OCTOPUS_PIC_GREEN_CACHE_MIN_RATIO=0.50 OCTOPUS_PIC_GREEN_CACHE_GROWTH=0.20 julia --project=. test/examples/strong_strong_tracking.jl
@@ -187,7 +187,7 @@ Disable CUDA PIC wavefront-level batched FFTs for comparison:
 
     OCTOPUS_USE_GPU=1 OCTOPUS_PIC_BATCH_MODE=wavefront OCTOPUS_CUDA_PIC_WAVEFRONT_FFT=0 julia --project=. test/examples/strong_strong_tracking.jl
 
-Print statistics for the default slice-pair Green cache:
+Print statistics for the default mesh Green cache:
 
     OCTOPUS_USE_GPU=1 OCTOPUS_PIC_BATCH_MODE=wavefront OCTOPUS_PIC_GREEN_CACHE=true OCTOPUS_PIC_CACHE_STATS=1 julia --project=. test/examples/strong_strong_tracking.jl
 

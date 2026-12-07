@@ -171,7 +171,8 @@ error rather than returning a wrong branch.
 Normalized `sinc` has the stable first derivative `cosc`, including at zero.
 A further derivative of `cosc` currently raises an unsupported-rule error.
 """
-function knob_derivative(x, path_like; through_registry::Bool=true)
+function knob_derivative(x, path_like; through_registry=true)
+    _require_bool("knob_derivative", :through_registry, through_registry)
     path = _knob_path(path_like)
     node = lock(_KNOB_LOCK) do
         # The variable is validated against the registry FIRST (2026-10-18

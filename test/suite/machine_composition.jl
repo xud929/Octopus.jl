@@ -57,7 +57,9 @@ end
          "RING/FODO[2]/QF", "RING/FODO[2]/D", "RING/FODO[2]/QD", "RING/FODO[2]/D[2]"]
     @test length(repeat(f.cell, 3)) == 12
     @test length(repeat(f.cell, 3; expand=false)) == 3
-    @test_throws TypeError BeamLine("BAD", f.cell; expand=1)
+    # refused by name since plan step 5b, item (f) (a `::Bool` keyword's unnamed TypeError before it)
+    @test_throws "BeamLine(\"BAD\"): expand must be true or false; got 1 of type Int64" BeamLine("BAD", f.cell; expand=1)
+    @test_throws "repeat: expand must be true or false; got :no of type Symbol" repeat(f.cell, 2; expand=:no)
     @test_throws ArgumentError BeamLine(; name="BAD", entries=line_entries(f.ring), expand=false)
     @test_throws ArgumentError repeat(f.cell, 0; expand=false)
     assembly = BeamLine("ASSEMBLY", f.cell; x_offset=1e-4)

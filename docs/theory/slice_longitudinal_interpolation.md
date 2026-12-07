@@ -629,7 +629,7 @@ roughly $h^2$, i.e. $20-85\%$. In field-error terms that is a genuine trade: a
 smooth $O(h^2)$ error is exchanged for the removal of a $10^{-3}$ discontinuity.
 
 In every other respect it is a strict win. Sharing the mesh collapses the number
-of distinct grids, and therefore the slice-pair Green cache:
+of distinct grids, and therefore the mesh Green cache:
 
 | mode | cache entries | hits | misses | rebuilds | hit rate |
 |---|---|---|---|---|---|

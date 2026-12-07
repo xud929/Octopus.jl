@@ -1581,6 +1581,288 @@ end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken 
         @test_skip "CUDA device not available (or the fast lane): the :node contract run is not executed"
     end
 end
+@testset "Public keywords: every Bool keyword refuses a wrong type by name, every removed keyword a given nothing (plan step 5b, items (f) and (o))" begin
+    # Item (f): Julia 1.12 checks a `kw::Bool` keyword before the body runs and answers `kw = :yes`
+    # with "TypeError: non-boolean (Symbol) used in boolean context", naming neither the keyword nor
+    # the remedy (unit T's survey: 65 of 80 Bool keyword slots on 40 public callables answered so).
+    # Every public Bool keyword now passes through `_require_bool` (src/knowledge/Knowledge.jl). The
+    # keywords are DERIVED, as the survey derived them: every exported callable's methods with
+    # keywords (`Base.kwarg_decl`), each definition parsed at its file and line (`Meta.parseall`), a
+    # keyword a Bool one when its default is a Bool literal, its annotation names Bool or its body
+    # hands it to `_require_bool`; a `kwargs...` slot expanded from the table its consumer trusts.
+    # Item (o): a removed keyword's default is `_NOT_GIVEN`, so a given `nothing` is refused too.
+    O = Octopus
+    PROBE = :bool_keyword_probe
+    tmp = mktempdir()
+    fname(x) = x isa Symbol ? x : x isa Expr && x.head in (:curly, :<:, :where, :(::)) ? fname(x.args[1]) :
+               x isa Expr && x.head === :. ? fname(x.args[end]) : x isa QuoteNode ? fname(x.value) :
+               x isa Expr && x.head === :call ? fname(x.args[1]) : Symbol(string(x))
+    file_defs = Dict{String,Any}()
+    # every function definition of a file, with its line: (line, name, expression)
+    defs_in(file) = get!(file_defs, file) do
+        found = Any[]
+        lineno = Ref(0)
+        function walk(x)
+            if x isa LineNumberNode
+                lineno[] = x.line
+            elseif x isa Expr
+                cur = lineno[]
+                if x.head in (:function, :(=)) && !isempty(x.args)
+                    sig = x.args[1]
+                    while sig isa Expr && sig.head in (:where, :(::)); sig = sig.args[1]; end
+                    sig isa Expr && sig.head === :call && push!(found, (cur, fname(sig.args[1]), x))
+                end
+                foreach(walk, x.args)
+            end
+        end
+        walk(Meta.parseall(read(file, String); filename=file))
+        found
+    end
+    kwinfo(p) = p isa Symbol ? (p, nothing, nothing) :
+                p isa Expr && p.head === :kw ? (let (n, t, _) = kwinfo(p.args[1]); (n, t, p.args[2]) end) :
+                p isa Expr && p.head === :(::) ? (p.args[1], p.args[2], nothing) : (Symbol(string(p)), nothing, nothing)
+    # the keywords a body hands to `_require_bool(owner, :kw, value)`
+    function required_bools!(acc, x)
+        if x isa Expr
+            x.head === :call && x.args[1] === :_require_bool && length(x.args) == 4 && x.args[3] isa QuoteNode &&
+                push!(acc, x.args[3].value)
+            foreach(a -> required_bools!(acc, a), x.args)
+        end
+        return acc
+    end
+    # a method's keywords, name => (annotation, default), and the keywords its body checks: the
+    # nearest same-name definition at or above the method's line
+    function method_keywords(m, name::Symbol)
+        info = Dict{Symbol,Tuple}()
+        checked = Set{Symbol}()
+        file = string(m.file)
+        isfile(file) || return info, checked
+        cands = [d for d in defs_in(file) if d[2] === name && d[1] <= m.line]
+        isempty(cands) && return info, checked
+        best = maximum(d[1] for d in cands)
+        for (_, _, x) in filter(d -> d[1] == best, cands)
+            sig = x.args[1]
+            while sig isa Expr && sig.head in (:where, :(::)); sig = sig.args[1]; end
+            for a in sig.args
+                a isa Expr && a.head === :parameters || continue
+                for p in a.args
+                    n, t, d = kwinfo(p)
+                    info[n] = (t, d)
+                end
+            end
+            required_bools!(checked, x)
+        end
+        return info, checked
+    end
+    is_bool_default(d) = d === true || d === false
+    names_bool(t) = t !== nothing && occursin(r"\bBool\b", string(t))
+    element_meta(f) = (i = findfirst(meta -> meta.friendly_constructor === f || meta.spec_type === f,
+                                     collect(values(O.ELEMENT_META_BY_KIND)));
+                       i === nothing ? nothing : collect(values(O.ELEMENT_META_BY_KIND))[i])
+    # The sample positionals and required keywords of a callable whose Bool or removed keyword needs
+    # them, by exported name; one with positionals and no sample FAILS below by name.
+    machine_toml = joinpath(pkgdir(O), "examples", "machine_description.toml")
+    sample_beam = Beam(16, CPUThreadsExecutionPolicy())
+    line = BeamLine("bool_probe_line", DriftSpec(L=1.0))
+    samples = Dict{Symbol,Any}(
+        :allow_lost_particles => () -> ((identity,), (;)),
+        :BeamLine => () -> (("bool_probe_line", DriftSpec(L=1.0)), (;)),
+        :beam_statistics => () -> ((sample_beam.rep,), (;)),
+        :BPMObserver => () -> (("bpm",), (;)),
+        :CoordinateSnapshotObserver => () -> ((joinpath(tmp, "snap.h5"),), (;)),
+        :MomentObserver => () -> ((joinpath(tmp, "mom.h5"),), (;)),
+        :knob_dependencies => () -> ((line,), (;)),
+        :knob_dependents => () -> ((line,), (;)),
+        :knob_derivative => () -> ((1.0, "bool_probe.k"), (;)),
+        :placement_table => () -> ((line,), (;)),
+        :parse_machine => () -> ((read(machine_toml, String),), (;)),
+        :read_lattice => () -> ((machine_toml,), (;)),
+        :read_machine => () -> ((machine_toml,), (;)),
+        :RunArtifact => () -> ((joinpath(tmp, "art.h5"),), (;)),
+        :TrackingTask => () -> ((line,), (;)),
+        :write_beam_coordinates => () -> ((joinpath(tmp, "coords.txt"), sample_beam), (;)),
+        :LossRecord => () -> ((String["l"], 1, sample_beam.rep), (;)),
+        :ConfigurationOptionMeta => () -> ((Bool, false, "a probe option"), (;)),
+        :DiagnosticsOptionMeta => () -> ((Bool, false, "a probe option"), (;)),
+        :StrongStrongTask => () -> (((DriftSpec(L=1.0),), (DriftSpec(L=1.0),)), (;)),
+        :Beam => () -> ((16, CPUThreadsExecutionPolicy()), (;)),
+    )
+    # the required keywords of a keyword-only method with a probed keyword
+    kw_samples = Dict{Symbol,Any}(:MomentObserver => (; name="m"))
+    # a `kwargs...` slot read by a body elsewhere: the target whose keywords it forwards to
+    forwarded = Dict{Any,Any}(StrongStrongTask => O._strong_strong_task, Beam => O._initialize_beam)
+    function outcome(f, args, kws)
+        try
+            f(args...; kws...)
+            return nothing
+        catch err
+            return err
+        end
+    end
+    # (A) The derivation: every (exported callable, keyword) that is a Bool keyword or a removed one
+    # (default `_NOT_GIVEN`), with the call that probes it.
+    function public_keywords(callables)
+        rows = Dict{Tuple{Symbol,Symbol},Any}()
+        missing_sample = Symbol[]
+        for (name, f) in callables
+            (f isa Function || f isa Type) || continue
+            # an element kind's friendly constructor: its explicit keywords here (its parameters, in
+            # `kwargs...`, are section (C)'s), called beside its registered example's parameters
+            emeta = element_meta(f)
+            for m in methods(f)
+                kws = Base.kwarg_decl(m)
+                isempty(kws) && continue
+                info, checked = method_keywords(m, name)
+                npos = m.nargs - 1
+                expanded = Symbol[]
+                for kw in kws
+                    endswith(string(kw), "...") || (push!(expanded, kw); continue)
+                    if f isa Type && f <: O.AbstractPoissonSolver
+                        for (k, v) in pairs(O.solver_option_schema(f))
+                            push!(expanded, k)
+                            v.default isa Bool && (info[k] = (Bool, v.default))
+                        end
+                    elseif haskey(forwarded, f)
+                        g = forwarded[f]
+                        for gm in methods(g)
+                            ginfo, gchecked = method_keywords(gm, nameof(g))
+                            for k in Base.kwarg_decl(gm)
+                                endswith(string(k), "...") && continue
+                                push!(expanded, k)
+                                haskey(ginfo, k) && (info[k] = ginfo[k])
+                            end
+                            union!(checked, gchecked)
+                        end
+                    elseif f isa Type && isconcretetype(f) && npos == 0
+                        obj = try f() catch; nothing end
+                        for k in fieldnames(f)
+                            push!(expanded, k)
+                            obj !== nothing && getfield(obj, k) isa Bool && (info[k] = (Bool, getfield(obj, k)))
+                        end
+                    end
+                end
+                for kw in unique(expanded)
+                    t, d = get(info, kw, (nothing, nothing))
+                    class = (is_bool_default(d) || names_bool(t) || kw in checked) ? :bool :
+                            d === :_NOT_GIVEN ? :removed : nothing
+                    (class === nothing || haskey(rows, (name, kw))) && continue
+                    sample = npos == 0 ? ((), emeta isa O.ElementMeta && emeta.example isa O.AbstractElementSpec ?
+                                              NamedTuple(filter(p -> first(p) !== kw, getfield(emeta.example, :params))) :
+                                              get(kw_samples, name, (;))) :
+                             haskey(samples, name) ? samples[name]() : nothing
+                    sample === nothing && (push!(missing_sample, name); continue)
+                    rows[(name, kw)] = (f=f, kw=kw, class=class, args=sample[1], kws=sample[2])
+                end
+            end
+        end
+        return rows, unique(missing_sample)
+    end
+    # (B) The judgement of one row: a Bool keyword given a Symbol, or a removed keyword given
+    # `nothing`, throws an ArgumentError naming the keyword; a retired method (its call with the
+    # defaults is refused already as retired or removed) may refuse the probe with that same message.
+    function judge(r)
+        value = r.class === :bool ? PROBE : nothing
+        err = outcome(r.f, r.args, (; r.kws..., r.kw => value))
+        err isa ArgumentError || return "answered " * (err === nothing ? "nothing (accepted)" : sprint(showerror, err))
+        occursin(string(r.kw), err.msg) && return nothing
+        base = outcome(r.f, r.args, r.kws)
+        (base isa ArgumentError && occursin(r"retired|removed", base.msg) && err.msg == base.msg) && return nothing
+        return "an ArgumentError not naming $(r.kw): " * err.msg
+    end
+    exported = [(n, getfield(O, n)) for n in sort(names(O)) if isdefined(O, n)]
+    rows, missing_sample = public_keywords(exported)
+    @testset "every public Bool keyword and removed keyword has a sample call" begin
+        @test isempty(missing_sample)
+    end
+    bool_rows = sort!([k for (k, r) in rows if r.class === :bool])
+    removed_rows = sort!([k for (k, r) in rows if r.class === :removed])
+    failures = Tuple{Symbol,Symbol,String}[]
+    for k in bool_rows
+        why = judge(rows[k])
+        why === nothing || push!(failures, (k..., why))
+    end
+    @testset "item (f): a Bool keyword given a Symbol is refused by name" begin
+        # Unit T's survey's 80 slots less the element kinds' 21 (section C): 59 at plan step 5b, the
+        # same set (knob_derivative's, which the survey listed unprobed, probed here). A floor, never
+        # lowered: a drop is a derivation that stopped seeing keywords.
+        @test length(bool_rows) >= 59
+        @test isempty(failures)
+    end
+    # Item (o): the removed keywords outside the element files whose refusal tested `=== nothing`
+    # (unit E's census and this batch's), each named, are in the derived set (their default is
+    # `_NOT_GIVEN`), and every row of it refuses a given `nothing` by name.
+    expected_removed = [(:BPMObserver, :capacity), (:BPMObserver, :path), (:Beam, :seed), (:Beam, :sigma),
+                        (:MomentObserver, :capacity),
+                        (:StrongStrongTask, :luminosity), (:StrongStrongTask, :luminosity_append),
+                        (:StrongStrongTask, :luminosity_path), (:StrongStrongTask, :seed),
+                        (:TrackingTask, :actions), (:TrackingTask, :loss_log), (:TrackingTask, :luminosity),
+                        (:TrackingTask, :observers), (:TrackingTask, :seed)]
+    removed_failures = Tuple{Symbol,Symbol,String}[]
+    for k in removed_rows
+        why = judge(rows[k])
+        why === nothing || push!(removed_failures, (k..., why))
+    end
+    @testset "item (o): a removed keyword given nothing is refused by its presence" begin
+        @test isempty(setdiff(expected_removed, removed_rows))
+        @test isempty(removed_failures)
+        # the remedies a given `nothing` writes: no hook, no seed
+        @test_throws "`TrackingTask(elements; hooks = ())`" TrackingTask((line,); actions=nothing)
+        @test_throws "set_global_rng!(seed=<a non-negative integer>)" TrackingTask((line,); seed=nothing)
+        @test_throws "set_global_rng!(seed = <a non-negative integer>)" Beam(16, CPUThreadsExecutionPolicy(); seed=nothing)
+    end
+    # (C) The element kinds' flag parameters, from the registered schemas (a declared type that admits
+    # Bool, or a Bool default): a Symbol is refused by name AT CONSTRUCTION, before anything is built
+    # or claimed. The integers 0 and 1 keep their meaning (an open owner question), 2 is refused, and
+    # `nothing` is accepted where the declared type admits it.
+    admits_bool(T) = T === Bool || (T isa Union && Bool in Base.uniontypes(T))
+    element_rows = Tuple{Symbol,Symbol}[]
+    element_failures = Tuple{Symbol,Symbol,String}[]
+    for (kind, meta) in sort!(collect(O.ELEMENT_META_BY_KIND); by=first)
+        meta.example isa O.AbstractElementSpec || continue
+        base = copy(getfield(meta.example, :params))
+        for (p, pm) in pairs(meta.parameters)
+            (pm isa ParamMeta && (admits_bool(pm.type) || pm.default isa Bool)) || continue
+            push!(element_rows, (kind, p))
+            err = outcome(meta.spec_type, (), (; base..., p => PROBE))
+            (err isa ArgumentError && occursin(string(p), err.msg) && occursin("true or false", err.msg)) ||
+                push!(element_failures, (kind, p, err === nothing ? "accepted" : sprint(showerror, err)))
+        end
+    end
+    @testset "item (f): an element kind's flag parameter given a Symbol is refused by name at construction" begin
+        # 29 at plan step 5b: the survey's 19, the cavities' 2, `curved` on the six lattice-magnet kinds and
+        # the solenoid, and `is_excitation`. A floor, never lowered.
+        @test length(element_rows) >= 29
+        @test isempty(element_failures)
+        d = DriftSpec(L=1.0)
+        @test_throws "bend_fringe must be true or false; got :yes of type Symbol" (d.bend_fringe = :yes)
+        @test_throws "kill_ent_fringe must be true or false; got 2 of type Int64" DriftSpec(L=1.0, kill_ent_fringe=2)
+        @test_throws "is_damping must be true or false; got \"yes\"" LumpedRadSpec(; damping_turns=(1e3, 1e3, 1e3), is_damping="yes")
+        @test compile_runtime(DriftSpec(L=1.0, bend_fringe=1)) !== nothing        # 0 and 1 keep their meaning
+        @test compile_runtime(QuadrupoleSpec(L=1.0, k1=0.1, curved=nothing)) !== nothing
+        @test_throws "rf_cavity: cavity_totalpath must be true or false; got 1 of type Int64" compile_runtime(RFCavitySpec(;
+            L=0.6, frequency=1.97e8, phase=0.2, strength=0.003, nst=2, gamma0=3.2, cavity_totalpath=1))
+    end
+    # (D) The judgement shown failing on synthetic methods (the derivation and the probe above, run on a
+    # module of three): a typed `::Bool` keyword and an untyped one read in a boolean context answer
+    # unnamed and fail; one through `_require_bool` passes.
+    synth = joinpath(tmp, "synthetic_bool_keywords.jl")
+    write(synth, """
+        typed_flag(; flag::Bool=false) = flag
+        untyped_flag(; flag=false) = flag ? 1 : 2
+        checked_flag(; flag=false) = Octopus._require_bool("checked_flag", :flag, flag)
+        """)
+    mod = Module(:SyntheticBoolKeywords)
+    Core.eval(mod, :(const Octopus = $O))
+    Base.include(mod, synth)
+    srows, smissing = public_keywords([(n, getfield(mod, n)) for n in (:typed_flag, :untyped_flag, :checked_flag)])
+    @testset "the judgement fails a synthetic typed or unchecked Bool keyword" begin
+        @test isempty(smissing)
+        @test sort!(collect(keys(srows))) == [(:checked_flag, :flag), (:typed_flag, :flag), (:untyped_flag, :flag)]
+        @test judge(srows[(:checked_flag, :flag)]) === nothing
+        @test occursin("non-boolean", something(judge(srows[(:typed_flag, :flag)]), ""))
+        @test occursin("non-boolean", something(judge(srows[(:untyped_flag, :flag)]), ""))
+    end
+end
 @testset "Configuration rejection" begin
     @test_throws ArgumentError CPUThreadsExecutionPolicy(threads=0)
     @test_throws ArgumentError CUDALaunchConfig(threads=0)

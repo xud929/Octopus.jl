@@ -191,7 +191,7 @@ snap_pro = snapshot(beam_pro)
 # internal here is what AGENTS.md permits a profiling script to do when the goal
 # is to measure an implementation detail -- and the detail IS the caching. The task carries empty
 # lines: nothing here tracks, so no element is needed -- only the runtime_cache.
-# OCTOPUS_BENCH_CACHE_STATS=1 prints the slice-pair Green cache's hits, misses
+# OCTOPUS_BENCH_CACHE_STATS=1 prints the mesh Green cache's hits, misses
 # and rebuilds after every collide (every rank prints its own), the counters
 # that say what a first-collide-after-warm-up slowdown is made of.
 bench_task = StrongStrongTask((), (); poisson_solver = solver,

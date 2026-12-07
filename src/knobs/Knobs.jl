@@ -941,7 +941,8 @@ end
 Knob paths a knob or expression reads, as a sorted vector. `transitive=true`
 follows dependent knobs through their own expressions.
 """
-function knob_dependencies(x; transitive::Bool=false)
+function knob_dependencies(x; transitive=false)
+    _require_bool("knob_dependencies", :transitive, transitive)
     # A bare KnobRef is a path handle (as from @knob_expr(a.b)): report the
     # knob's own dependencies, not the reference node itself.
     node = x isa AbstractKnobExpression && !(x isa KnobRef) ? x : lock(_KNOB_LOCK) do
@@ -963,7 +964,8 @@ Knobs whose value depends on `path`, as a sorted vector. Note this covers the
 knob registry only; element parameters holding `@knob_expr` values are found
 through their specs (`resolve_knobs`, `knob_report`).
 """
-function knob_dependents(path_like; transitive::Bool=false)
+function knob_dependents(path_like; transitive=false)
+    _require_bool("knob_dependents", :transitive, transitive)
     path = _knob_path(path_like)
     lock(_KNOB_LOCK) do
         entry = get(_KNOB_TABLE, path, nothing)

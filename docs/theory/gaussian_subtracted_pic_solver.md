@@ -816,7 +816,7 @@ measured penalty is much smaller (see the optimization history).
 ## 11. Interaction with the Green-function cache
 
 The Gaussian subtraction is **orthogonal to the Green function**, so the existing
-slice-pair Green FFT cache (`green_cache=true`; spelled `green_cache=:slice_pair`
+mesh Green FFT cache (`green_cache=true`; spelled `green_cache=:slice_pair`
 until plan step 5, 2026-12-06) is reused **unchanged**.
 The Green kernel depends only on the grid geometry (source/field box origins,
 spacing, and $N_x\times N_y$) — never on the deposited charge. The hybrid changes
@@ -828,7 +828,7 @@ exactly as they do now.
 There is a mild synergy. The margin of Section 6 sizes the adaptive box to the
 slice RMS $\sigma$ (smooth, slowly varying) rather than to the fluctuating
 particle extrema. A box that tracks $\sigma$ is more stable turn to turn, so the
-cached grid geometry changes less often and the slice-pair cache **hit rate can
+cached grid geometry changes less often and the mesh Green cache **hit rate can
 improve**. The margin and neutralization options therefore add no Green work and
 may reduce cache rebuilds. The cache's `green_cache_min_ratio` /
 `green_cache_growth` controls (`slice_pair_green_min_ratio` /

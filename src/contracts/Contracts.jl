@@ -237,8 +237,7 @@ function _contract_from_keywords(::Type{C}, defaults::NamedTuple, kwargs) where 
     _refuse_unknown_keywords(Base.structdiff(values(kwargs), defaults); source=String(owner), known=fieldnames(C))
     given = merge(defaults, values(kwargs))
     for f in fieldnames(C)
-        (fieldtype(C, f) === Bool && !(given[f] isa Bool)) && throw(ArgumentError(
-            "$(owner): $(f) must be true or false; got $(repr(given[f]))."))
+        fieldtype(C, f) === Bool && _require_bool(owner, f, given[f])
     end
     return C((given[f] for f in fieldnames(C))...)
 end

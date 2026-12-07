@@ -18,7 +18,7 @@ Fixed point. Two cases, each the shipped example's physics as literals:
 
 - `ss`: the crab-crossing e-p strong-strong case of
   examples/strong_strong_tracking.jl (PIC solver, grid 128 x 128, 15 slices,
-  the slice-pair Green cache, longitudinal kick, radiation on the electron
+  the mesh Green cache, longitudinal kick, radiation on the electron
   beam), built as the two bare tuples (route `tuples`) and as
   `Machine("EIC"; lattices = (esr, hsr))` with
   `StrongStrongTask(machine, :ESR, :HSR)` (route `machine`).

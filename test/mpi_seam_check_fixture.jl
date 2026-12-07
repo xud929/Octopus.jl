@@ -370,7 +370,7 @@ end
 # --- step 4c fixtures: the PIC collide ---------------------------------------
 
 """The PIC solver the divided-PIC checks run: a 16 x 16 mesh, three equal-area
-slices, the slice-pair Green cache so its reuse decisions run divided too."""
+slices, the mesh Green cache so its reuse decisions run divided too."""
 _mpi_check_pic_solver(; kw...) = Octopus.PICPoissonSolver(
     kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0, grid=(16, 16),
     green_cache=true,

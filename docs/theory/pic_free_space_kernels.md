@@ -485,7 +485,7 @@ Two caveats decide the priority:
    so **the kernel depends only on the grid size and the aspect ratio $h_x/h_y$**,
    not on the absolute spacing. It can therefore be built once per
    (grid, aspect ratio) and reused across slice pairs and turns, exactly like the
-   slice-pair Green cache. Without that observation a per-pair rebuild would make
+   mesh Green cache. Without that observation a per-pair rebuild would make
    it far too slow to use.
 
 ## References

@@ -235,7 +235,7 @@ script reports the observed distribution and worst case without imposing one
 universal pass/fail tolerance.
 
 The implemented `PICPoissonSolver` optimizations (Green-FFT reuse, workspace
-buffers, slice-pair Green cache, CUDA overlap/compact/indexed paths) are recorded
+buffers, mesh Green cache, CUDA overlap/compact/indexed paths) are recorded
 in `../docs/history/strong_strong_pic_optimization_history.md`; open items are in `../docs/todo.md`.
 
 ## Gaussian-Subtracted PIC Field
@@ -1087,7 +1087,7 @@ julia --threads=4 --project=. validation/strong_strong_observer_plan_consistency
 task diagnostics leaves both beams exactly unchanged through a REAL collision
 -- the CPU PIC solver on the Gaussian contract's beams (2048 macroparticles,
 3 slices, a 32x32 grid, two turns) -- and that the diagnostics observed it:
-complete-turn timings populated, the slice-pair Green cache history non-empty,
+complete-turn timings populated, the mesh Green cache history non-empty,
 the structured summary carrying the configuration. Until 2026-10-22 the solver
 was a no-op (`collide!` returning 0.0), so nothing the diagnostics wrap did
 any work and the equality could not fail on the defect it names (audit

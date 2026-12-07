@@ -59,10 +59,10 @@ ConfigurationOptionMeta(option_type, default, meaning;
                         supported_backends=(),
                         dependencies=(),
                         consumer=:unspecified,
-                        perturbs_timing::Bool=false) =
+                        perturbs_timing=false) =
     ConfigurationOptionMeta(option_type, default, String(meaning), Symbol(category),
                             Tuple(supported_backends), Tuple(Symbol.(dependencies)),
-                            Symbol(consumer), perturbs_timing)
+                            Symbol(consumer), _require_bool("ConfigurationOptionMeta", :perturbs_timing, perturbs_timing))
 
 """
     CONFIGURATION_STATUSES

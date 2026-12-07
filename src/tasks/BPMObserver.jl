@@ -141,19 +141,22 @@ function BPMObserver(name::AbstractString="bpm";
                      x_gain::Real=0, y_gain::Real=0,
                      x_readout::Real=0, y_readout::Real=0,
                      x_noise::Real=0, y_noise::Real=0,
-                     path::Union{Nothing,AbstractString}=nothing,
-                     capacity=nothing,
+                     path=_NOT_GIVEN,       # retired 2026-08-18; throws below, `nothing` included
+                     capacity=_NOT_GIVEN,   # retired 2026-08-18; throws below, `nothing` included
                      rng_id::Integer=0,
-                     artifact::Bool=false)
-    path === nothing || throw(ArgumentError(
+                     artifact=false)
+    # Retired keywords are refused by their PRESENCE (`_given`; plan step 5b, the owner's answer 6 of
+    # 2026-12-06), a given `nothing` included, before the Bool switch is judged.
+    _given(path) && throw(ArgumentError(
         "the BPM TSV path output was retired (2026-08-18): construct " *
         "BPMObserver(name; artifact=true, ...) on a task carrying " *
         "artifact=RunArtifact(path), and read it back with " *
         "read(TaskOutput(path), :bpm; name=name)"))
-    capacity === nothing || throw(ArgumentError(
+    _given(capacity) && throw(ArgumentError(
         "the per-observer capacity was retired (2026-08-18): buffering " *
         "belongs to the sink, so pass artifact=RunArtifact(path; " *
         "capacity=...) on the task instead"))
+    _require_bool("BPMObserver", :artifact, artifact)
     x_noise >= 0 || throw(ArgumentError("x_noise is a standard deviation and must be nonnegative; got $x_noise"))
     y_noise >= 0 || throw(ArgumentError("y_noise is a standard deviation and must be nonnegative; got $y_noise"))
     # An id drawn once at construction, not per reading: it is what makes the

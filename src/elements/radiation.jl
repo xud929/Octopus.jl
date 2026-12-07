@@ -183,6 +183,10 @@ function (::Type{LumpedRadSpec{T}})(;
     eta_t = _fixed_tuple(o.eta, 4, T; who="LumpedRadSpec", keyword=:eta)
     R_t = _fixed_tuple(o.R, 4, T; who="LumpedRadSpec", keyword=:R)
     size = emit !== nothing ? (; emit=_fixed_tuple(emit, 3, T; who="LumpedRadSpec", keyword=:emit)) : (;)
+    # The flags by the kinds' one flag rule (`_check_bool_param`: a Symbol or a String refused by name,
+    # 0 and 1 kept), before `Bool` reads them (plan step 5b, item (f)).
+    _check_bool_param(:lumped_radiation, :is_damping, is_damping, "LumpedRadSpec")
+    _check_bool_param(:lumped_radiation, :is_excitation, is_excitation, "LumpedRadSpec")
     damping = Bool(is_damping)
     flag = is_excitation === nothing ? (;) : (; is_excitation=Bool(is_excitation))
     _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))

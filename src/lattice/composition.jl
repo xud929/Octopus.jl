@@ -89,7 +89,8 @@ Assembly alignment boundaries remain in the source and runtime; the leaf view
 is for inspection, not a replacement tracking line. A multi-lattice `Machine`
 must be indexed first (`placement_table(machine[:HSR])`).
 """
-function placement_table(object; leaves::Bool=true)
+function placement_table(object; leaves=true)
+    _require_bool("placement_table", :leaves, leaves)
     _check_line_graph(_description_line(object), IdDict{Any,Bool}(), IdDict{Any,Bool}())
     rows = NamedTuple[]
     _placement_rows!(rows, _description_line(object), Tuple{String,Int}[], Int[],

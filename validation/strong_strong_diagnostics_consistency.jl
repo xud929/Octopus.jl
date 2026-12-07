@@ -5,7 +5,7 @@ enabled through a REAL collision -- the CPU PIC solver on the Gaussian
 contract's beams (2048 macroparticles per beam, 3 slices, a 32x32 grid, two
 turns, seconds of work) -- requires exact equality of all final coordinates,
 and checks that the diagnostics observed that collision: the complete-turn
-timings and the slice-pair Green cache history are populated, and the
+timings and the mesh Green cache history are populated, and the
 structured summary carries the configuration. It writes no output files.
 
 Until 2026-10-22 the solver was a no-op (`collide!` returning 0.0), so every
@@ -64,7 +64,7 @@ all(a == b for (a, b) in zip(coordinate_arrays(plain2.rep), coordinate_arrays(ob
 length(turn_timings(task)) == 2 || error("complete-turn timings were not recorded")
 isempty(turn_timings(plain_task)) || error("the plain run recorded turn timings nobody asked for")
 diagnostic_summary(task).configuration === task.diagnostics || error("summary lost configuration")
-# The cache statistics observed the real solver: the slice-pair Green cache of
+# The cache statistics observed the real solver: the mesh Green cache of
 # the observed task has a non-empty history (hits, misses, evictions) -- here
 # (0, 18, 18): nine slice pairs per turn built and evicted under the default
 # growth rule, no reuse at this size; the no-op solver gives (0, 0, 0).

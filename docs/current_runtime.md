@@ -642,7 +642,7 @@ reference; the two schedules agree bit for bit. Under
 `MultiProcessExecutionPolicy` the PIC collide divides across the ranks (each
 rank deposits its own particles, the charge grid is all-summed before every
 field solve, the mesh extents and the kick scale are the beam's; every CPU
-option route runs divided, the slice-pair Green cache included, since every
+option route runs divided, the mesh Green cache included, since every
 rank holds the same cache); on the `:slice_pair` mesh the particles are laid
 out by slice for the collide and every pair is point-to-point between the
 ranks holding its two slices, run by an event loop where a slice spans a
@@ -729,7 +729,7 @@ by zero.
 For CPU threaded execution, PIC deposition uses per-thread local charge grids
 followed by a deterministic reduction, avoiding concurrent writes to the same
 grid cell. In `StrongStrongTask`, the CPU path retains its PIC workspace and
-slice-pair Green cache in the task runtime cache across turns. Standalone
+mesh Green cache in the task runtime cache across turns. Standalone
 `collide!` calls use temporary per-call state. The CPU workspace reuses a
 charge-grid, spectral work array, in-place FFTW plans, and left/right field
 arrays across all directed slice interactions. It computes virtual-drifted

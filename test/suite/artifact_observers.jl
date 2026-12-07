@@ -1492,7 +1492,8 @@ end
         for (kw, msg) in ((:(append = 1), "append"), (:(capacity = true), "capacity"),
                           (:(capacity = 2.0), "capacity"), (:(record_turn_modulation = 1), "record_turn_modulation"))
             err = try; eval(:(RunArtifact("x.h5"; $kw))); "did not throw" catch e; sprint(showerror, e) end
-            @test occursin("RunArtifact $(msg)", err)
+            # "RunArtifact: append must be ..." since plan step 5b (`_require_bool`), "RunArtifact capacity must be ..."
+            @test occursin(Regex("RunArtifact:? $(msg) must be"), err)
         end
         # (f) S5-1: the loss record's owner survives a garbage collection
         # between two windows. The owner was a `WeakRef` to the immutable
