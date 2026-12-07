@@ -2130,8 +2130,10 @@ function _beam_initialization_metadata_errors(schema=beam_initialization_option_
             "Beam.$(name) metadata must support CPUThreadsBackend and CUDABackend")
     end
     try
+        # the probe's one non-default request; its receipt form is the expected `rng` field
+        probe_rng = MersenneTwister(0)
         default_audit = with_execution_audit() do
-            Beam(4, CPUThreadsBackend; rng=MersenneTwister(0))
+            Beam(4, CPUThreadsBackend; rng=probe_rng)
         end
         default_receipts = filter(r -> r.consumer === :beam_initialization,
                                   execution_receipts(default_audit))
@@ -2143,15 +2145,24 @@ function _beam_initialization_metadata_errors(schema=beam_initialization_option_
             # Derive their complete set from the consumer receipt, separating
             # only the receipt's provenance fields. A subset check against
             # constructor keywords cannot notice a schema key that disappeared.
-            auxiliary = (:n_macro, :coordinate_type, :requested_grid_size,
-                         :requested_grid_step)
-            observed_options = setdiff(Set(keys(observed)), Set(auxiliary))
+            # A `requested_<option>` field is the request beside a resolved
+            # option (grid_size, grid_step, rng_id), derived by its prefix.
+            requested(name) = Symbol(:requested_, name)
+            auxiliary = Set{Symbol}((:n_macro, :coordinate_type))
+            for k in keys(observed)
+                startswith(String(k), "requested_") && push!(auxiliary, k)
+            end
+            observed_options = setdiff(Set(keys(observed)), auxiliary)
             Set(keys(schema)) == observed_options || push!(errors,
                 "Beam initialization schema keys disagree with the initialization consumer fields")
             for (name, meta) in pairs(schema)
+                # the default is compared with the REQUEST where the receipt keeps one
+                # (rng_id 0 resolves to the stream it assigned); `rng` is the probe's own
+                expected = name === :rng ? _beam_rng_receipt(probe_rng) : meta.default
+                value = haskey(observed, requested(name)) ? observed[requested(name)] : get(observed, name, nothing)
                 if !haskey(observed, name)
                     push!(errors, "Beam.$(name) has no field at its initialization consumer")
-                elseif !isequal(observed[name], meta.default)
+                elseif !isequal(value, expected)
                     push!(errors, "Beam.$(name) metadata default disagrees with the count-taking constructor")
                 end
             end
@@ -2178,7 +2189,7 @@ end
 Cross-check every public configuration schema against its constructor:
 execution policies, `LongitudinalSlicing`, `CUDAPICLaunchConfig`, the Poisson
 solvers, `StrongStrongTask` options, diagnostics, schedules, observers, and
-the bounded Beam initialization options.
+the Beam initialization options (distribution and bounds, Gaussian, RNG).
 Checks that schema keys match public fields, metadata defaults match
 constructor defaults, every option names a runtime consumer, and every
 concrete solver/observer defined in Octopus is covered. Throws an

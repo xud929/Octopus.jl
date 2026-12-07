@@ -243,8 +243,23 @@ function _standardize!(values)
 end
 
 function _standard_gaussian_rep(::Type{BTAG}, ::Type{T}, N::Integer;
-                                cutoff=5, rng=nothing,
+                                cutoff=_BEAM_DEFAULT_CUTOFF, rng=nothing,
                                 rng_id::Integer=0) where {BTAG<:AbstractExecutionBackend,T<:Real}
+	return _standard_gaussian_draw(BTAG, T, N; cutoff=cutoff, rng=rng, rng_id=rng_id).rep
+end
+
+"""
+    _standard_gaussian_draw(BTAG, T, N; cutoff, rng, rng_id) -> (rep, stream)
+
+`_standard_gaussian_rep`'s draw with the counter stream it drew from: the id
+taken or claimed (a `UInt64`), or `nothing` when an explicit `rng` drew and
+no stream was claimed. `Beam` records `stream` as the `rng_id` field of its
+`:beam_initialization` receipt (plan step 5b, the owner's answer 3 of
+2026-12-06).
+"""
+function _standard_gaussian_draw(::Type{BTAG}, ::Type{T}, N::Integer;
+                                 cutoff=_BEAM_DEFAULT_CUTOFF, rng=nothing,
+                                 rng_id::Integer=0) where {BTAG<:AbstractExecutionBackend,T<:Real}
 	_check_beam_sampling(cutoff, rng_id)
 	resolved_rng = _resolve_rng(BTAG, rng, rng_id)
 	if resolved_rng === nothing
@@ -260,13 +275,20 @@ function _standard_gaussian_rep(::Type{BTAG}, ::Type{T}, N::Integer;
 				cutoff=cutoff, seed=counter_seed, rng_method=counter_method,
 				rng_id=counter_rng_id)))
 		end, 6)
-		return Phase6DRep(coords...)
+		return (rep=Phase6DRep(coords...), stream=UInt64(counter_rng_id))
 	end
 	coords = ntuple(i -> begin
 		_standardize!(_alloc_randn(BTAG, T, Int(N); cutoff=cutoff, rng=resolved_rng))
 	end, 6)
-	return Phase6DRep(coords...)
+	return (rep=Phase6DRep(coords...), stream=nothing)
 end
+
+"""
+The `rng` field of the `:beam_initialization` receipt: `nothing` when the
+counter RNG drew (no explicit `rng`), else the explicit RNG's type (the
+receipt names which generator drew, not its state).
+"""
+_beam_rng_receipt(rng) = rng === nothing ? nothing : typeof(rng)
 
 @inline function Base.getindex(rep::Phase6DRep, index)
 	return rep.x[index],rep.px[index],rep.y[index],rep.py[index],rep.z[index],rep.pz[index]
@@ -928,8 +950,10 @@ reference and of `npart`, exactly as before stage 4 (the removed property
 `beam.params` returned them; read `beam.reference` and `beam.npart`). Every form of the
 constructor takes `reference`, the bounded and grid forms included; it is a
 beam-parameter keyword, so it is documented here and not in
-[`beam_initialization_option_schema`](@ref), which enumerates the
-distribution and bounds options only.
+[`beam_initialization_option_schema`](@ref), which enumerates the options that
+decide how the coordinates are drawn: the distribution and bounds, the
+Gaussian class (`beta`, `alpha`, `emit`, `cutoff`) and the RNG class (`rng_id`,
+`rng`), each with its field in the `:beam_initialization` receipt.
 
 # Distribution
 
@@ -1170,7 +1194,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
               C=nothing,
               mode::Union{Nothing,XYCouplingMode}=nothing,
               optics=nothing,
-              cutoff=5,
+              cutoff=_BEAM_DEFAULT_CUTOFF,
               rng=nothing,
               seed=nothing,
               rng_id=0,
@@ -1251,8 +1275,9 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	# convenience (the owner's decision of 2026-12-05), draws where its RNG
 	# lives and makes no such claim.
 	draw_backend = rng === nothing ? CPUThreadsBackend : BTAG
-	rep = _standard_gaussian_rep(draw_backend, RT, Int(N);
+	drawn = _standard_gaussian_draw(draw_backend, RT, Int(N);
 		cutoff=cutoff, rng=rng, rng_id=rng_id)
+	rep = drawn.rep
 	if normalization[1] === :emit
 		_normalize_emit!(rep, β, α, normalization[2])
 	else
@@ -1263,9 +1288,18 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 		coupling=r, eta=η, zeta=ζ, mode=mode, policy=execution_policy)
 	add_offset!(rep, offset)
     beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
+    # The Gaussian and RNG class (plan step 5b, the owner's answer 3 of
+    # 2026-12-06): the values the draw and the normalization READ, in the
+    # coordinate type -- beta and alpha resolved (from `optics` when given),
+    # emit `nothing` for the unit sizes, the cutoff the clip or resample used,
+    # rng_id the stream drawn (`nothing` when an explicit rng drew) beside the
+    # request, rng the explicit generator's type.
     _record_execution!(:beam_initialization, BTAG,
         (distribution=:gaussian, lower=nothing, upper=nothing, grid_size=nothing,
          grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
+         beta=β, alpha=α, emit=normalization[1] === :emit ? normalization[2] : nothing,
+         cutoff=RT(cutoff), rng_id=drawn.stream, requested_rng_id=rng_id,
+         rng=_beam_rng_receipt(rng),
          n_macro=length(rep), coordinate_type=RT))
 	return beam
 end
@@ -1273,17 +1307,37 @@ end
 """
     beam_initialization_option_schema()
 
-Metadata for the distribution selector and bounded initialization options of
-[`Beam`](@ref). The `distribution` default describes the count-taking form
-(`:gaussian`); the no-count form defaults to `:grid`. The Gaussian optics
-keywords and the RNG keywords (`rng_id`, `cutoff`, and the explicit `rng`, a
-supported convenience since the owner's decision of 2026-12-05) are
-documented on `Beam` and are not enumerated here.
-Each option reaches the successful `:beam_initialization` execution receipt.
-`grid_size` and `grid_step` in that receipt describe resolved counts and
-realized spacing; `requested_grid_size` and `requested_grid_step` retain the
-request separately. Bounds refer to final physical coordinates. Invalid or
-inactive requests throw before activation, allocation, or RNG claims.
+Metadata for the options of [`Beam`](@ref) that decide how the coordinates are
+drawn, in three classes: the distribution selector and the bounded options
+(`distribution`, `lower`, `upper`, `grid_size`, `grid_step`); the Gaussian
+class (`beta`, `alpha`, `emit`, `cutoff`); and the RNG class (`rng_id` and the
+explicit `rng`, a supported convenience since the owner's decision of
+2026-12-05). The Gaussian and RNG classes joined the schema in plan step 5b
+(the owner's answer 3 of 2026-12-06); the beam's physics (`reference`, the flat
+`charge`, `mc2`, `E0`, and `npart`) and the coupling, dispersion and offset
+maps (`coupling`/`R`/`C`, `mode`, `eta`, `zeta`, `initial_offset`, `optics`)
+are documented on `Beam` and are not enumerated here. The `distribution`
+default describes the count-taking form (`:gaussian`); the no-count form
+defaults to `:grid`.
+
+Each option reaches the successful `:beam_initialization` execution receipt,
+as the value the consumer read. `grid_size` and `grid_step` describe resolved
+counts and realized spacing; `requested_grid_size` and `requested_grid_step`
+retain the request separately. `beta` and `alpha` are the resolved Twiss
+tuples in the coordinate type (from `optics` when it is given), `emit` the
+emittances in the coordinate type or `nothing` for the unit sizes, `cutoff`
+the truncation in the coordinate type. `rng_id` is the counter stream the draw
+used (a `UInt64`, the id `0` resolved to the stream it assigned; `nothing` when
+an explicit `rng` drew), `requested_rng_id` the request; `rng` is `nothing` for
+the counter RNG and the explicit generator's type otherwise. On a bounded
+distribution the Gaussian class is inactive and its fields are `nothing`; on
+`:grid` the RNG class is too. Bounds refer to final physical coordinates.
+
+Invalid or inactive requests throw by name before activation, allocation, or
+RNG claims: a non-default Gaussian keyword on `:uniform` or `:grid`, a non-default
+`rng` or `rng_id` on `:grid`, and any optics keyword beside `optics`. One
+request is accepted and ignored loudly: a nonzero `rng_id` beside an explicit
+`rng` warns and claims no stream (the receipt's `rng_id` is `nothing`).
 """
 beam_initialization_option_schema() = (
     distribution=ConfigurationOptionMeta(Symbol, :gaussian,
@@ -1313,6 +1367,44 @@ beam_initialization_option_schema() = (
         "The receipt records endpoint-inclusive realized spacing.";
         category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
         dependencies=(:distribution, :lower, :upper, :grid_size), consumer=:beam_initialization),
+    beta=ConfigurationOptionMeta(Union{Nothing,Tuple,AbstractVector}, (1.0, 1.0, 1.0),
+        "Gaussian class: the three-plane Twiss beta (betax, betay, betaz) of the decoupled modes, " *
+        "finite in FloatT; absent: (1, 1, 1), or the point's beta when optics is given (both refused). " *
+        "With emit the position size of mode i is sqrt(beta[i] emit[i]); without, the position sizes " *
+        "are 1 and beta scales the momenta. Refused unless neutral on :uniform and :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :emit, :alpha), consumer=:beam_initialization),
+    alpha=ConfigurationOptionMeta(Union{Nothing,Tuple,AbstractVector}, (0.0, 0.0, 0.0),
+        "Gaussian class: the three-plane Twiss alpha (alphax, alphay, alphaz); px = (sigma/beta)(u' - " *
+        "alpha u) per plane. Absent: (0, 0, 0), or the point's alpha when optics is given (both refused); " *
+        "a two-component alpha is refused by name. Refused unless neutral on :uniform and :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :beta), consumer=:beam_initialization),
+    emit=ConfigurationOptionMeta(Union{Nothing,Tuple,AbstractVector}, nothing,
+        "Gaussian class: (eps1, eps2, eps3), the geometric rms emittances of the decoupled modes " *
+        "(m rad, m rad, m), each finite and nonnegative as given and in FloatT (zero is a zero-size " *
+        "plane); nothing: unit position sizes. Refused on :uniform and :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :beta), consumer=:beam_initialization),
+    cutoff=ConfigurationOptionMeta(Real, _BEAM_DEFAULT_CUTOFF,
+        "Gaussian class: truncation of the standard normals in standard deviations before " *
+        "standardization, positive (Inf disables it). The counter RNG and a device RNG clip at the " *
+        "cutoff, an explicit host RNG on the CPU resamples. Refused unless 5 on :uniform and :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :rng), consumer=:beam_initialization),
+    rng_id=ConfigurationOptionMeta(Integer, 0,
+        "RNG class: the counter-RNG stream of the draw (Gaussian and :uniform), a non-negative " *
+        "integer; 0 assigns a fresh stream, an explicit id is claimed in the process registry. " *
+        "Beside an explicit rng it is ignored with a warning (nonzero) and no stream is claimed. " *
+        "Refused unless 0 on :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :rng), consumer=:beam_initialization),
+    rng=ConfigurationOptionMeta(Union{Nothing,AbstractRNG}, nothing,
+        "RNG class: an explicit AbstractRNG that draws instead of the counter RNG (Gaussian and " *
+        ":uniform), where it lives (a device RNG on the device), with no cross-backend claim; " *
+        "nothing: the counter RNG, the reproducible path. Refused unless nothing on :grid.";
+        category=:physics, supported_backends=(CPUThreadsBackend, CUDABackend),
+        dependencies=(:distribution, :rng_id), consumer=:beam_initialization),
 )
 
 function _beam_six(values, key)
@@ -1366,7 +1458,8 @@ function _check_bounded_beam_optics(; beta, alpha, emit, zeta, eta,
         value === nothing || throw(ArgumentError("Beam $(key) is Gaussian-only"))
     end
     mode === XY_MODEA || throw(ArgumentError("Beam mode is Gaussian-only; bounded distributions require XY_MODEA"))
-    cutoff == 5 || throw(ArgumentError("Beam cutoff is Gaussian-only; bounded distributions require its default 5"))
+    cutoff == _BEAM_DEFAULT_CUTOFF || throw(ArgumentError(
+        "Beam cutoff is Gaussian-only; bounded distributions require its default $(_BEAM_DEFAULT_CUTOFF)"))
     return nothing
 end
 
@@ -1436,7 +1529,7 @@ function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id) where {T}
     counter_seed = global_rng_seed()
     method = global_rng_method_code()
     stream = resolved_rng === nothing ?
-        (rng_id == 0 ? next_rng_id!(consumer=:beam) : claim_rng_id!(rng_id; consumer=:beam)) : 0
+        (rng_id == 0 ? next_rng_id!(consumer=:beam) : claim_rng_id!(rng_id; consumer=:beam)) : nothing
     coords = ntuple(6) do d
         draws = resolved_rng === nothing ?
             [octopus_uniform01(counter_seed, method, 0, stream, i, d, T) for i in 1:n] :
@@ -1448,8 +1541,30 @@ function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id) where {T}
         end
         draws
     end
-    return Phase6DRep(coords...)
+    # the stream drawn, `nothing` when an explicit rng drew (the receipt's rng_id)
+    return (rep=Phase6DRep(coords...), stream=stream === nothing ? nothing : UInt64(stream))
 end
+
+"""
+The two option classes of `beam_initialization_option_schema` beside the
+distribution and bounds (plan step 5b): the Gaussian class, active on the
+Gaussian draw only, and the RNG class, active on the Gaussian and `:uniform`
+draws. A bounded form refuses a non-default Gaussian request by name
+(`_check_bounded_beam_optics`) and `:grid` a non-default RNG request, before
+anything is drawn; their receipts record the inactive class as `nothing`.
+"""
+const _BEAM_GAUSSIAN_OPTIONS = (:beta, :alpha, :emit, :cutoff)
+
+"""
+The Gaussian draw's default truncation in standard deviations, the one
+source of the constructor's keyword default, the schema's default and the
+bounded forms' neutral value (plan step 5b; three hand copies of `5` before).
+"""
+const _BEAM_DEFAULT_CUTOFF = 5
+const _BEAM_RNG_OPTIONS = (:rng_id, :rng)
+
+"""The Gaussian class's receipt fields on a bounded distribution, every one `nothing` (inactive)."""
+const _BEAM_GAUSSIAN_INACTIVE_RECEIPT = NamedTuple{_BEAM_GAUSSIAN_OPTIONS}(ntuple(_ -> nothing, length(_BEAM_GAUSSIAN_OPTIONS)))
 
 function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         grid_size, grid_step, beta, alpha, emit, zeta, eta, coupling,
@@ -1477,12 +1592,14 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         rng_id <= typemax(UInt64) || throw(ArgumentError("Beam rng_id exceeds UInt64"))
         reference, npart, npart_given, spelling = _beam_physics(n; kwargs...)
         shard = _prepare_beam_initialization(execution_policy, n)
-        host_rep = _uniform_box_rep(T, n, lo, hi; rng, rng_id)
-        rep = _rep_on_backend(BTAG, host_rep)
+        drawn = _uniform_box_rep(T, n, lo, hi; rng, rng_id)
+        rep = _rep_on_backend(BTAG, drawn.rep)
         beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
         _record_execution!(:beam_initialization, BTAG,
             (distribution=:uniform, lower=lo, upper=hi, grid_size=nothing,
              grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
+             _BEAM_GAUSSIAN_INACTIVE_RECEIPT...,
+             rng_id=drawn.stream, requested_rng_id=rng_id, rng=_beam_rng_receipt(rng),
              n_macro=length(rep), coordinate_type=T))
         return beam
     end
@@ -1504,6 +1621,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         (distribution=:grid, lower=lo, upper=hi, grid_size=counts, grid_step=spacing,
          requested_grid_size=grid_size === nothing ? nothing : Tuple(grid_size),
          requested_grid_step=grid_step === nothing ? nothing : Tuple(grid_step),
+         _BEAM_GAUSSIAN_INACTIVE_RECEIPT..., rng_id=nothing, requested_rng_id=nothing, rng=nothing,
          n_macro=length(rep), coordinate_type=T))
     return beam
 end

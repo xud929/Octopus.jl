@@ -235,7 +235,7 @@ end
 end
 # [REF-1] Reference particle batch, unit 1: `Beam(; reference = ReferenceParticle)` in place of
 # charge, mc2, E0, documented on the constructor beside the three keywords it replaces (the option
-# schema enumerates the receipt-bearing distribution options only), with the consumer-boundary test.
+# schema enumerates the receipt-bearing draw options, not the beam's physics), with the consumer-boundary test.
 
 @testset "Reference particle: Beam takes the reference in place of charge, mc2 and E0" begin
     # Reference-particle batch, unit 1 (design docs/design/machine_description.md
@@ -758,14 +758,31 @@ end
     missing_key = Base.structdiff(schema, NamedTuple{(:upper,)})
     @test !isempty(Octopus._beam_initialization_metadata_errors(missing_key))
 
+    # the Gaussian and RNG classes (plan step 5b): dropping any member from the schema is reported, since the
+    # consumer's receipt, the independent enumeration, still carries its field (the synthetic omission)
+    for key in (Octopus._BEAM_GAUSSIAN_OPTIONS..., Octopus._BEAM_RNG_OPTIONS...)
+        @testset let dropped = key
+            @test any(s -> occursin("schema keys disagree", s),
+                      Octopus._beam_initialization_metadata_errors(Base.structdiff(schema, NamedTuple{(key,)})))
+        end
+    end
+    # a wrong default of a class member is reported too (the default compared with the request the receipt keeps)
+    mr = schema.rng_id
+    wrong_rng_default = merge(schema, (rng_id=ConfigurationOptionMeta(mr.option_type, 7, mr.meaning;
+        category=mr.category, supported_backends=mr.supported_backends, dependencies=mr.dependencies,
+        consumer=mr.consumer, perturbs_timing=mr.perturbs_timing),))
+    @test any(s -> occursin("rng_id", s) && occursin("default", s),
+              Octopus._beam_initialization_metadata_errors(wrong_rng_default))
+
+    # 7 bounded cases and 8 Gaussian-draw cases (baseline, beta, alpha, emit, cutoff, rng_id, rng twice)
     check = Octopus._beam_initialization_effectiveness(CPUThreadsBackend)
     @test check.passed
-    @test check.metrics[:cases_checked] == 7 && check.metrics[:receipts_checked] == 7
+    @test check.metrics[:cases_checked] == 15 && check.metrics[:receipts_checked] == 15
     @test Set(check.metrics[:options_checked]) == Set(keys(schema))
     missing_receipts = Octopus._beam_initialization_effectiveness(CPUThreadsBackend;
         receipt_transform=receipts -> empty(receipts))
     @test !missing_receipts.passed
-    @test missing_receipts.metrics[:cases_checked] == 7
+    @test missing_receipts.metrics[:cases_checked] == 15
     @test missing_receipts.metrics[:receipts_checked] == 0
     @test occursin("receipt", missing_receipts.message)
 
@@ -779,9 +796,80 @@ end
     wrong_coordinates = Octopus._beam_initialization_effectiveness(CPUThreadsBackend;
         constructor=corrupted_coordinates)
     @test !wrong_coordinates.passed
-    @test wrong_coordinates.metrics[:cases_checked] == 7
-    @test wrong_coordinates.metrics[:receipts_checked] == 7
+    @test wrong_coordinates.metrics[:cases_checked] == 15
+    @test wrong_coordinates.metrics[:receipts_checked] == 15
     @test occursin("coordinate", wrong_coordinates.message)
+    # each Gaussian-class option ignored at the consumer is caught by its own probe: the constructor drops the
+    # option (the receipt then records the default, so both halves of the judgment see it)
+    for key in Octopus._BEAM_GAUSSIAN_OPTIONS
+        dropping(args...; kwargs...) = Beam(args...; Base.structdiff(values(kwargs), NamedTuple{(key,)})...)
+        @testset let ignored = key
+            r = Octopus._beam_initialization_effectiveness(CPUThreadsBackend; constructor=dropping)
+            @test !r.passed && occursin(string(key) * ":", r.message)
+        end
+    end
+    # an rng_id ignored at the consumer (the default stream drawn instead) is caught by the stream oracle
+    ignoring_stream(args...; kwargs...) = haskey(kwargs, :distribution) ? Beam(args...; kwargs...) :
+        Beam(args...; Base.structdiff(values(kwargs), NamedTuple{(:rng_id,)})...)
+    r = Octopus._beam_initialization_effectiveness(CPUThreadsBackend; constructor=ignoring_stream)
+    @test !r.passed && occursin("rng_id:", r.message) && occursin("gaussian:", r.message)
+    # an explicit rng ignored (the counter stream drawn instead) is caught by the rng probe
+    ignoring_rng(args...; kwargs...) = Beam(args...; Base.structdiff(values(kwargs), NamedTuple{(:rng,)})...)
+    r = Octopus._beam_initialization_effectiveness(CPUThreadsBackend; constructor=ignoring_rng)
+    @test !r.passed && occursin("rng:", r.message)
+end
+@testset "Beam's Gaussian and RNG classes: receipt fields on every form, inactive classes recorded as nothing (plan step 5b)" begin
+    # The owner's answer 3 of 2026-12-06: emit, beta, alpha, cutoff, rng_id and rng are a class of
+    # beam_initialization_option_schema, each with its field in the :beam_initialization receipt. The receipt
+    # holds what the consumer read: beta and alpha resolved (from optics when given), rng_id the stream drawn.
+    receipt(f) = (holder = Ref{Any}(); audit = with_execution_audit(() -> (holder[] = f()));
+                  (beam=holder[], values=only(filter(r -> r.consumer === :beam_initialization, execution_receipts(audit))).values))
+    rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000)
+    g = receipt(() -> Beam(16, CPUThreadsBackend, Float32; beta=(2.0, 3.0, 4.0), alpha=(0.5, 0.0, -0.5),
+                           emit=(1.0e-6, 2.0e-6, 3.0e-4), cutoff=4, rng_id=rid))
+    @test g.values.beta === (2.0f0, 3.0f0, 4.0f0) && g.values.alpha === (0.5f0, 0.0f0, -0.5f0)
+    @test g.values.emit === (1.0f-6, 2.0f-6, 3.0f-4) && g.values.cutoff === 4.0f0
+    @test g.values.rng_id === UInt64(rid) && g.values.requested_rng_id == rid && g.values.rng === nothing
+    # rng_id 0 resolves to the stream it assigned
+    a = receipt(() -> Beam(8, CPUThreadsBackend))
+    @test a.values.requested_rng_id == 0 && a.values.rng_id isa UInt64 && a.values.rng_id != 0
+    @test a.values.emit === nothing && a.values.beta === (1.0, 1.0, 1.0) && a.values.cutoff === 5.0
+    # optics: the receipt's beta and alpha are the point's
+    o = LinearOptics(; beta=(4.0, 9.0, 2.0), alpha=(0.25, -0.5, 0.0))
+    op = receipt(() -> Beam(8, CPUThreadsBackend; optics=o, emit=(1.0, 1.0, 1.0), rng_id=rid))
+    @test op.values.beta === (4.0, 9.0, 2.0) && op.values.alpha === (0.25, -0.5, 0.0)
+    # an explicit rng: no stream drawn, the nonzero request ignored loudly, the generator's type recorded
+    e = @test_logs (:warn, r"rng_id is ignored") receipt(() -> Beam(8, CPUThreadsBackend; rng=Random.Xoshiro(3), rng_id=rid))
+    @test e.values.rng_id === nothing && e.values.requested_rng_id == rid && e.values.rng === Random.Xoshiro
+    # uniform: the Gaussian class inactive (nothing), the RNG class active
+    z6, o6 = ntuple(_ -> 0.0, 6), ntuple(_ -> 1.0, 6)
+    u = receipt(() -> Beam(8, CPUThreadsBackend; distribution=:uniform, lower=z6, upper=o6, rng_id=rid))
+    @test all(k -> getproperty(u.values, k) === nothing, Octopus._BEAM_GAUSSIAN_OPTIONS)
+    @test u.values.rng_id === UInt64(rid) && u.values.requested_rng_id == rid && u.values.rng === nothing
+    ue = receipt(() -> Beam(8, CPUThreadsBackend; distribution=:uniform, lower=z6, upper=o6, rng=Random.Xoshiro(3)))
+    @test ue.values.rng_id === nothing && ue.values.rng === Random.Xoshiro
+    # grid: both classes inactive
+    gr = receipt(() -> Beam(CPUThreadsBackend; lower=z6, upper=z6, grid_size=ntuple(_ -> 1, 6)))
+    @test all(k -> getproperty(gr.values, k) === nothing, (Octopus._BEAM_GAUSSIAN_OPTIONS..., Octopus._BEAM_RNG_OPTIONS...))
+    @test gr.values.requested_rng_id === nothing
+    # the inactive requests are refused by name before anything is drawn (the bounded-form testset pins the table)
+    for key in Octopus._BEAM_GAUSSIAN_OPTIONS
+        value = (beta=(2.0, 1.0, 1.0), alpha=(0.1, 0.0, 0.0), emit=(1.0, 1.0, 1.0), cutoff=Inf)[key]
+        @testset let inactive = key
+            for f in (() -> Beam(8, CPUThreadsBackend; distribution=:uniform, lower=z6, upper=o6, rng_id=rid, (; key => value)...),
+                      () -> Beam(CPUThreadsBackend; lower=z6, upper=z6, grid_size=ntuple(_ -> 1, 6), (; key => value)...))
+                err = try; f(); nothing; catch x; x; end
+                @test err isa ArgumentError && occursin(string(key), sprint(showerror, err))
+            end
+        end
+    end
+    for (key, value) in ((:rng_id, rid), (:rng, Random.Xoshiro(1)))
+        err = try; Beam(CPUThreadsBackend; lower=z6, upper=z6, grid_size=ntuple(_ -> 1, 6), (; key => value)...); nothing; catch x; x; end
+        @test err isa ArgumentError && occursin(string(key), sprint(showerror, err)) && occursin("inactive", sprint(showerror, err))
+    end
+    # the schema documents the classes and their receipts
+    doc = string(Base.Docs.doc(Base.Docs.Binding(Octopus, :beam_initialization_option_schema)))
+    @test occursin("Gaussian class", doc) && occursin("RNG class", doc) && occursin("requested_rng_id", doc)
 end
 struct _BoundedBeamProbePolicy <: Octopus.AbstractExecutionPolicy
     activation_count::Base.RefValue{Int}
@@ -814,10 +902,10 @@ end
     # The owner's decision of 2026-12-05 (docs/todo.md, "`Beam`'s explicit
     # `rng`: a supported convenience or a deprecated path?"): supported. Two
     # source comments called it "the documented deprecated path" while the
-    # docstring called it a convenience (API cleanup review, lead R1-7). The
-    # Beam keywords' option schema (`beam_initialization_option_schema`) covers
-    # the distribution selector and the bounded options only; the Gaussian and
-    # RNG keywords stay documented on `Beam` (hygiene batch report of unit B1).
+    # docstring called it a convenience (API cleanup review, lead R1-7). Since
+    # plan step 5b (the owner's answer 3 of 2026-12-06) `rng` and `rng_id` are
+    # the RNG class of `beam_initialization_option_schema`, each with its
+    # receipt field and effectiveness probe; they stay documented on `Beam` too.
     N = 64
     # (1) Accepted on the Gaussian form, silently, and the draw is that RNG's:
     # the same seed gives the same beam, another seed another beam, and the

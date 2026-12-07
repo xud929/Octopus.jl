@@ -76,9 +76,10 @@ lists exactly the declared members.
   * `:zero_projection` -- a relative phase whose position projection vanishes.
   * `:singular_coefficient` -- a linear solve's coefficient matrix is singular
     or too ill conditioned to trust (a route whose amplification lifts the (I1)
-    floor to the cap `_INVARIANCE_RESIDUAL_CAP` = 1, where the floor admits the
-    zero graph, is refused with it: the graph is reported, nothing is
-    certified).
+    floor to the cap `_INVARIANCE_RESIDUAL_CAP` = 1, or below it to the zero
+    graph's own residual `||M_rl||_F` on a map that rejects the zero graph
+    (`_zero_graph_admitted`), where the floor admits the zero graph, is
+    refused with it: the graph is reported, nothing is certified).
   * `:not_invariant` -- a candidate graph or eigenpair failed the normalized
     (I1) invariance residual.
   * `:not_derived_for_cluster` -- a per-mode derived quantity the analysis

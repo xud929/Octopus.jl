@@ -9,7 +9,9 @@ What it measures
 `_route_from_graph` (src/analysis/dispersion_routes.jl) accepts a converged graph `D` when its normalized (I1)
 residual is at or below `inv_floor = _ROUTE_INVARIANCE_MULTIPLIER * eps * _kappa_route(M, D, gamma)` and refuses
 the graph as `:singular_coefficient` when `inv_floor` reaches `_INVARIANCE_RESIDUAL_CAP` (under the cap 3 such a
-floor could not fail; under the cap 1 it admits the zero graph). The normalized residual of the zero graph is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever
+floor could not fail; under the cap 1 it admits the zero graph), and since plan step 5b also when, below the cap, it
+reaches the zero graph's own residual on a map that rejects the zero graph (`_zero_graph_admitted`, the one predicate
+the kernel refuses by and this driver's verdict check calls). The normalized residual of the zero graph is `||M_rl||_F / max(1, ||M_rl||_F)`, exactly 1 whenever
 `||M_rl||_F >= 1`, so a floor in [1, 3) admitted the zero graph under the cap 3. This driver records, for every
 call of `_route_from_graph` the fixtures make, the floor the source computes (recomputed here by the source's own
 `_kappa_route` and constants on the same arguments, and checked against the kernel's verdict: a converged row at
@@ -149,9 +151,10 @@ function _census_record(route::Symbol, M, D, r, kw)
         kappa = _CENSUS_O._kappa_route(M, Df, gamma)
         floor = _CENSUS_O._ROUTE_INVARIANCE_MULTIPLIER * eps(Float64) * kappa
         normalized = _CENSUS_O._graph_invariance_residual(M, Df).normalized
-        # the kernel's verdict and the recomputed floor must agree: a converged row at or above the running cap is the
-        # cap's refusal, no other row is
-        capped = converged && (!isfinite(floor) || floor >= _CENSUS_O._INVARIANCE_RESIDUAL_CAP)
+        # the kernel's verdict and the recomputed floor must agree: a converged row the source's own predicate refuses
+        # (the cap, or below it a floor reaching the zero graph's residual, `_zero_graph_admitted`, plan step 5b) is
+        # the refusal, no other row is
+        capped = converged && _CENSUS_O._zero_graph_admitted(M, floor).refused
         by_cap = r.status === :singular_coefficient &&     # the cap's detail: under the cap 3, then under the cap 1
                  (occursin("the acceptance cannot fail", r.detail) || occursin("admits the zero graph", r.detail))
         capped == by_cap || (_CENSUS_MISMATCH[] += 1)

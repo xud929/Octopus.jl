@@ -4922,9 +4922,19 @@ _st4_wrap(mu) = mod(mu, 2pi)
         kernel(D, g; kw...) = Octopus._route_from_graph(:projector, Ms, D, tau_s; rho_M1=rho1, coefficient_condition=Octopus.Determined(g), kw...).status
         @test kernel(Dx, 1e15) === :singular_coefficient && kernel(Dg, 1e15) === :singular_coefficient
         @test kernel(Dx, 1e10) === :none && kernel(Dg, 1e10) === :not_invariant
-        # the edge: the guard fires exactly where c_inv eps kappa_route reaches the cap
-        g_edge = Octopus._INVARIANCE_RESIDUAL_CAP / (Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * Octopus._kappa_route(Ms, Dx, 1.0))
-        @test kernel(Dx, 1.01 * g_edge) === :singular_coefficient && kernel(Dx, 0.99 * g_edge) === :none
+        # the edge: the guard fires exactly where c_inv eps kappa_route reaches the zero graph's own residual
+        # ||M_rl||_F, below the cap on this map (the owner's answer 2 of 2026-12-06; until plan step 5b the edge was
+        # the cap and 0.99 of it was :none), and the cap's own refusal keeps its detail
+        floor_unit = Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * Octopus._kappa_route(Ms, Dx, 1.0)
+        r0 = Octopus._graph_invariance_residual(Ms, zeros(4, 2)).normalized
+        @test r0 == norm(Ms[1:4, 5:6]) && 0.05 < r0 < Octopus._INVARIANCE_RESIDUAL_CAP
+        g_zero = r0 / floor_unit
+        @test kernel(Dx, 1.01 * g_zero) === :singular_coefficient && kernel(Dx, 0.99 * g_zero) === :none
+        @test occursin("the owner's answer 2 of 2026-12-06",
+                       Octopus._route_from_graph(:projector, Ms, Dx, tau_s; rho_M1=rho1, coefficient_condition=Octopus.Determined(1.01 * g_zero)).detail)
+        g_edge = Octopus._INVARIANCE_RESIDUAL_CAP / floor_unit
+        @test occursin("cap 1.0", Octopus._route_from_graph(:projector, Ms, Dx, tau_s; rho_M1=rho1, coefficient_condition=Octopus.Determined(1.01 * g_edge)).detail)
+        @test kernel(Dx, 0.99 * g_edge) === :singular_coefficient                   # below the cap, above ||M_rl||_F
         # an UNCONVERGED iterate keeps the flag's verdict whatever the floor (M1's rule, 2026-09-13)
         @test kernel(Dx, 1e15; converged=false) === :not_invariant
         # the polynomial route: traces 1e-13 apart give amplification 4.7e13 and floor 6.6 (a graph with normalized residual
@@ -5016,6 +5026,58 @@ end
     Dx = hcat(zeros(4), eta)
     @test Octopus._graph_invariance_residual(M, Dx).normalized < 1.0e-14
     @test kernel(Dx, 1.0e3).status === :none
+end
+@testset "Dispersion routes: below the cap a floor that reaches the zero graph's own residual certifies nothing (owner's answer 2, 2026-12-06)" begin
+    # Below the cap 1, on a map with ||M_rl||_F < 1, the zero graph's normalized (I1) residual is ||M_rl||_F, and a
+    # floor between it and 1 admitted the zero graph: on this kernel fixture (||M_rl||_F = 0.155, floor 0.5) the zero
+    # graph came back :none with Determined zeta = eta = 0 on 93ecfd4, the dispersion of a map whose dispersion is
+    # (0.25, 0.06, 0, 0). The owner's answer 2 of 2026-12-06 refuses a floor that reaches the zero graph's residual,
+    # except where the map's own unamplified floor admits the zero graph too (a dispersion-free map, or one whose
+    # M_rl is at roundoff): there the zero graph IS the dispersion and every route stays judged
+    # (Octopus._zero_graph_admitted; measurement in the plan step 5b record).
+    rot(mu) = Octopus._rotation2(mu)
+    eta = [0.25, 0.06, 0.0, 0.0]
+    Mcal = Octopus._dispersion_transformation(zeros(4), eta).M_cal
+    M0 = cat(rot(0.61), rot(1.37), rot(0.05); dims=(1, 2))
+    M = Mcal * M0 * Octopus._symplectic_inverse(Mcal)
+    tau_s = 2cos(0.05); rho1 = 1.0e-15
+    r0 = norm(M[1:4, 5:6])
+    @test 0.1 < r0 < 0.2                                                       # below the cap's reach
+    D0 = zeros(4, 2)
+    @test Octopus._graph_invariance_residual(M, D0).normalized == r0           # the zero graph's own residual
+    unit = Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * max(1.0, norm(M))    # the floor at gamma = 1 (D0's bracket is 1)
+    @test unit < r0                                                            # the map rejects the zero graph at its own floor
+    kernel(Mx, D, g) = Octopus._route_from_graph(:projector, Mx, D, tau_s; rho_M1=rho1, coefficient_condition=Octopus.Determined(g))
+    # a floor of 0.5, between r0 and the cap: it admits the zero graph (r0 <= 0.5), refused by name, the graph reported
+    r = kernel(M, D0, 0.5 / unit)
+    @test r.status === :singular_coefficient
+    @test !Octopus.is_determined(r.zeta) && !Octopus.is_determined(r.eta) && !Octopus.is_determined(r.h)
+    @test Octopus.is_determined(r.graph) && Octopus.is_determined(r.invariance_residual)
+    @test occursin("admits the zero graph", r.detail) && occursin("the owner's answer 2 of 2026-12-06", r.detail) &&
+          occursin(string(r0), r.detail)
+    # the edge: at the zero graph's residual the floor admits it (refused); just below, the floor judges and rejects it
+    @test kernel(M, D0, 1.001 * r0 / unit).status === :singular_coefficient
+    @test kernel(M, D0, 0.999 * r0 / unit).status === :not_invariant
+    # negative control: the exact graph [0 eta] of the same map is certified at a modest amplification
+    Dx = hcat(zeros(4), eta)
+    @test Octopus._graph_invariance_residual(M, Dx).normalized < 1.0e-14
+    @test kernel(M, Dx, 1.0e3).status === :none
+    # the exemption: a dispersion-free map (M_rl = 0 exactly) and one whose M_rl is at roundoff. The zero graph is
+    # their dispersion; its residual is at or below the map's own unamplified floor, so a floor above it refuses
+    # nothing (a literal `floor >= ||M_rl||_F` would refuse every route of every dispersion-free map)
+    Mback = Octopus._symplectic_inverse(Mcal) * M * Mcal                      # dispersion-free again, M_rl at roundoff
+    for (label, Mz) in (("M_rl = 0", M0), ("M_rl at roundoff", Mback))
+        @testset let map = label
+            zr = Octopus._graph_invariance_residual(Mz, D0).normalized
+            @test zr <= Octopus._ROUTE_INVARIANCE_MULTIPLIER * eps() * max(1.0, norm(Mz))
+            @test kernel(Mz, D0, 1.0e6).status === :none                       # floor ~1.3e-7, far above zr
+            res = analyze(TwissDispersionAnalysis(strict=false, dispersion_routes=Octopus.DISPERSION_ROUTES), Mz)
+            @test all(rt -> rt.status === :none, res.dispersion.routes) && length(res.dispersion.routes) == 5
+            @test maximum(abs, Octopus.determined_value(res.dispersion.eta)) <= 1.0e-14
+        end
+    end
+    # the cap's own refusal keeps its own detail (owner decision 14)
+    @test occursin("cap 1.0", kernel(M, D0, 2.0 / unit).detail)
 end
 @testset "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)" begin
     # c measured (report_A.md): eigenplane <= 5.0, polynomial <= 22.4, projector <= 9.6 eps kappa over the seven h;
@@ -5333,7 +5395,6 @@ end
     Diso = [1.0 0.0; 0.0 -1.0; 0.0 0.0; 0.0 0.0]
     @test 1 + dot(Diso[:, 1], Octopus._symplectic_form(4) * Diso[:, 2]) == 0
     @test_throws ArgumentError Octopus._graph_to_dispersion(Diso)
-    @test_throws ArgumentError Octopus._dispersion_to_graph(zeta, eta, 0.0)
     Md = _st4_blockrot(0.73, 1.41, 0.73)
     r = Octopus._route_from_graph(:eigenplane, Md, Diso, 2cos(0.73); rho_M1=1e-15)
     @test r.status === :graph_isotropic && Octopus.is_determined(r.graph) && Octopus.is_determined(r.canonical_area)

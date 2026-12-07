@@ -372,8 +372,12 @@ Beam initialization is checked on both available backends. The five bounded
 initialization options must reach their declared receipts and change the
 coordinates as specified: uniform draws stay inside their box,
 moving either bound changes the affine image of the same draws, and Cartesian
-grids agree with independently enumerated point products. Coverage is derived
-from `beam_initialization_option_schema()` and a missing probe fails.
+grids agree with independently enumerated point products. The Gaussian class
+(`beta`, `alpha`, `emit`, `cutoff`) and the RNG class (`rng_id`, `rng`) are
+judged on the Gaussian draw against the decoupled normal form and the counter
+stream's own draws, and the explicit `rng` by reproducibility (plan step 5b).
+Coverage is derived from `beam_initialization_option_schema()` and a missing
+probe fails.
 
 If CUDA is unavailable, CPU/schema checks run and the overall result is
 `status=:skipped`; an unavailable CUDA check is never reported as passed. The
@@ -688,7 +692,9 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
     # These are probe owners, not a copy of an implementation enumeration.
     # Their exact set is compared with the public schema in both directions.
     option_probes = (distribution=:uniform, lower=:lower, upper=:upper,
-                     grid_size=:grid_size_changed, grid_step=:grid_step_changed)
+                     grid_size=:grid_size_changed, grid_step=:grid_step_changed,
+                     beta=:beta, alpha=:alpha, emit=:emit, cutoff=:cutoff,
+                     rng_id=:rng_id, rng=:rng)
     schema = beam_initialization_option_schema()
     if Set(keys(option_probes)) != Set(keys(schema))
         return ContractResult(false,
@@ -764,12 +770,17 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
                 receipt = only(receipts)
                 receipt.backend === backend || push!(errors,
                     "$(fixture.name): initialization receipt names the wrong backend")
+                uniform = fixture.distribution === :uniform
+                # the Gaussian class is inactive on both bounded forms, the RNG class on :grid
                 expected = (distribution=fixture.distribution, lower=fixture.lower,
                             upper=fixture.upper, grid_size=fixture.grid_size,
                             grid_step=fixture.grid_step, n_macro=expected_count,
                             coordinate_type=Float64,
                             requested_grid_size=get(fixture.kwargs, :grid_size, nothing),
-                            requested_grid_step=get(fixture.kwargs, :grid_step, nothing))
+                            requested_grid_step=get(fixture.kwargs, :grid_step, nothing),
+                            beta=nothing, alpha=nothing, emit=nothing, cutoff=nothing,
+                            rng_id=uniform ? UInt64(rid) : nothing,
+                            requested_rng_id=uniform ? rid : nothing, rng=nothing)
                 for (name, value) in pairs(expected)
                     (haskey(receipt.values, name) && isequal(receipt.values[name], value)) ||
                         push!(errors, "$(fixture.name): initialization receipt did not resolve $(name)")
@@ -818,12 +829,145 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
             end
         end
     end
+    _beam_gaussian_class_effectiveness!(observations, errors, metrics, constructor, backend,
+                                        receipt_transform, schema, rid)
     metrics[:options_checked] = [name for (name, fixture) in pairs(option_probes)
                                  if haskey(observations, fixture)]
     metrics[:errors] = errors
     return ContractResult(isempty(errors), isempty(errors) ?
         "Beam initialization options reached their consumers and generated the requested coordinates." :
         join(errors, "; "); metrics=metrics)
+end
+
+"""
+The Gaussian class (`beta`, `alpha`, `emit`, `cutoff`) and the RNG class
+(`rng_id`, `rng`) of `beam_initialization_option_schema` at their consumer,
+the Gaussian draw (plan step 5b, the owner's answer 3 of 2026-12-06). Each
+probe changes one option from a baseline on one counter stream and is judged
+on the coordinates by an oracle written from the decoupled normal form, not
+from the implementation: with unit sizes `x = u`, `px = (u' - alpha u) / beta`;
+with `emit` and `beta = 1`, `(x, px) = sqrt(emit) (u, u')`; `(u, u')` the
+standardized draws, which the oracle re-derives from the counter RNG
+(`octopus_normal` on the stream, clipped at the cutoff, standardized with the
+population mean and variance) for the baseline, the cutoff and the stream
+probes. Tolerance: 16 eps relative to the coordinate's scale (the oracle's sums
+may round in another order; the twins are a handful of operations). The
+explicit `rng` is judged by reproducibility (a second generator of one seed
+draws the same beam, the counter baseline another) and by standardization
+(|mean| and |variance - 1| at most 1e-12). Every receipt field of the two
+classes is compared with the request, or with the schema default where the
+case leaves the option out.
+"""
+function _beam_gaussian_class_effectiveness!(observations, errors, metrics, constructor, backend,
+                                             receipt_transform, schema, rid)
+    n = 512
+    rid2 = _unheld_rng_id(rid + 1)
+    seed, method = global_rng_seed(), global_rng_method_code()
+    rng_seed = 20261206
+    beta = (4.0, 0.25, 2.0); alpha = (0.5, -0.25, 0.125); emit = (4.0e-6, 2.5e-7, 1.0e-3)
+    cases = (
+        (name=:gaussian, kwargs=(rng_id=rid,)),
+        (name=:beta, kwargs=(beta=beta, rng_id=rid)),
+        (name=:alpha, kwargs=(alpha=alpha, rng_id=rid)),
+        (name=:emit, kwargs=(emit=emit, rng_id=rid)),
+        (name=:cutoff, kwargs=(cutoff=1.5, rng_id=rid)),
+        (name=:rng_id, kwargs=(rng_id=rid2,)),
+        (name=:rng, kwargs=(rng=MersenneTwister(rng_seed),)),
+        (name=:rng_repeat, kwargs=(rng=MersenneTwister(rng_seed),)),
+    )
+    # the standardized counter draws of one stream, re-derived: clip, then population mean and variance
+    function oracle_draws(stream, cutoff)
+        return ntuple(6) do dim
+            raw = [clamp(octopus_normal(seed, method, 0, stream, i, dim, Float64), -cutoff, cutoff) for i in 1:n]
+            centred = raw .- sum(raw) / n
+            centred ./ sqrt(sum(abs2, centred) / n)
+        end
+    end
+    near(a, b) = length(a) == length(b) &&
+                 all(abs(x - y) <= 16eps(Float64) * max(1.0, maximum(abs, b)) for (x, y) in zip(a, b))
+    for case in cases
+        try
+            observation = _beam_initialization_observation(constructor, backend, (n, backend),
+                case.kwargs, receipt_transform)
+            observations[case.name] = observation
+            receipts = filter(r -> r.consumer === :beam_initialization, observation.receipts)
+            if length(receipts) != 1
+                push!(errors, "$(case.name): expected exactly one beam_initialization receipt")
+            else
+                receipt = only(receipts)
+                kw = case.kwargs
+                explicit = haskey(kw, :rng)
+                expected = (distribution=:gaussian, n_macro=n, coordinate_type=Float64,
+                            beta=haskey(kw, :beta) ? kw.beta : schema.beta.default,
+                            alpha=haskey(kw, :alpha) ? kw.alpha : schema.alpha.default,
+                            emit=haskey(kw, :emit) ? kw.emit : schema.emit.default,
+                            cutoff=Float64(haskey(kw, :cutoff) ? kw.cutoff : schema.cutoff.default),
+                            rng_id=explicit ? nothing : UInt64(kw.rng_id),
+                            requested_rng_id=haskey(kw, :rng_id) ? kw.rng_id : schema.rng_id.default,
+                            rng=_beam_rng_receipt(explicit ? kw.rng : schema.rng.default))
+                for (name, value) in pairs(expected)
+                    (haskey(receipt.values, name) && isequal(receipt.values[name], value)) ||
+                        push!(errors, "$(case.name): initialization receipt did not resolve $(name)")
+                end
+                metrics[:receipts_checked] += 1
+            end
+            all(a -> length(a) == n && all(isfinite, a), observation.coordinates) ||
+                push!(errors, "$(case.name): coordinate count or finiteness disagrees with the constructor request")
+            metrics[:cases_checked] += 1
+        catch err
+            push!(errors, "$(case.name): initialization probe failed: $(sprint(showerror, err))")
+        end
+    end
+    have(names...) = all(name -> haskey(observations, name), names)
+    have(:gaussian) || return nothing
+    base = observations[:gaussian].coordinates
+    expected_base = oracle_draws(rid, 5.0)
+    all(d -> near(base[d], expected_base[d]), 1:6) || push!(errors,
+        "gaussian: the baseline coordinates are not the standardized counter draw of its stream")
+    for p in 1:3
+        u, v = base[2p - 1], base[2p]
+        if have(:beta)
+            b = observations[:beta].coordinates
+            (near(b[2p - 1], u) && near(b[2p], v ./ beta[p])) || push!(errors,
+                "beta: plane $(p) coordinates are not px = u' / beta at unit size")
+            b[2p] != v || push!(errors, "beta: the non-default beta was ineffective on plane $(p)")
+        end
+        if have(:alpha)
+            a = observations[:alpha].coordinates
+            (near(a[2p - 1], u) && near(a[2p], v .- alpha[p] .* u)) || push!(errors,
+                "alpha: plane $(p) coordinates are not px = u' - alpha u at unit size")
+            a[2p] != v || push!(errors, "alpha: the non-default alpha was ineffective on plane $(p)")
+        end
+        if have(:emit)
+            e = observations[:emit].coordinates
+            (near(e[2p - 1], sqrt(emit[p]) .* u) && near(e[2p], sqrt(emit[p]) .* v)) || push!(errors,
+                "emit: plane $(p) coordinates are not sqrt(emit) times the unit draw at beta = 1")
+            e[2p - 1] != u || push!(errors, "emit: the non-default emit was ineffective on plane $(p)")
+        end
+    end
+    if have(:cutoff)
+        c = observations[:cutoff].coordinates
+        expected_cut = oracle_draws(rid, 1.5)
+        all(d -> near(c[d], expected_cut[d]), 1:6) || push!(errors,
+            "cutoff: the coordinates are not the stream's draws clipped at the cutoff and standardized")
+        c[1] != base[1] || push!(errors, "cutoff: the non-default cutoff was ineffective")
+    end
+    if have(:rng_id)
+        s2 = observations[:rng_id].coordinates
+        expected_stream = oracle_draws(rid2, 5.0)
+        all(d -> near(s2[d], expected_stream[d]), 1:6) || push!(errors,
+            "rng_id: the coordinates are not the standardized counter draw of the requested stream")
+        s2[1] != base[1] || push!(errors, "rng_id: another stream drew the same coordinates")
+    end
+    if have(:rng, :rng_repeat)
+        r = observations[:rng].coordinates; r2 = observations[:rng_repeat].coordinates
+        all(d -> near(r[d], r2[d]), 1:6) || push!(errors,
+            "rng: two generators of one seed drew different coordinates")
+        r[1] != base[1] || push!(errors, "rng: the explicit rng did not draw (the coordinates are the counter baseline's)")
+        all(a -> abs(sum(a) / n) <= 1.0e-12 && abs(sum(abs2, a) / n - 1) <= 1.0e-12, r) || push!(errors,
+            "rng: the explicit rng's coordinates are not standardized")
+    end
+    return nothing
 end
 
 """

@@ -112,7 +112,12 @@ expression), and stores the derived `p0c`, `gamma0`, `beta0`, `brho` and
 references typed through different keys are not `==`.
 `reference` is a beam-parameter keyword documented on `?Beam`, not an entry of
 `beam_initialization_option_schema`, which enumerates the receipt-bearing
-distribution options only.
+options that decide how the coordinates are drawn: the distribution and
+bounds, the Gaussian class (`beta`, `alpha`, `emit`, `cutoff`) and the RNG
+class (`rng_id`, `rng`; plan step 5b). The `:beam_initialization` receipt
+records each as the value the draw read: `rng_id` the stream drawn (`nothing`
+when an explicit `rng` drew) beside `requested_rng_id`, `rng` the explicit
+generator's type.
 
 A beam matched to a lattice point takes the point's optics as one object, the
 recommended spelling (design D15; the flat `beta`, `alpha`, `zeta`, `eta`, `R`

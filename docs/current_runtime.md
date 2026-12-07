@@ -21,6 +21,12 @@ coordinates on the host and upload once for CUDA; they do not apply Gaussian
 standardization or optics maps. MPI uses the existing whole-beam construction
 and contiguous-shard strategy. The initialization receipt reports the global
 macroparticle count and resolved grid shape; physical `npart` remains global.
+Since plan step 5b the schema also enumerates the Gaussian class (`beta`,
+`alpha`, `emit`, `cutoff`) and the RNG class (`rng_id`, `rng`), and the receipt
+records each as the draw read it: the resolved Twiss tuples and emittances in
+the coordinate type, the cutoff, the counter stream drawn beside the requested
+id (`nothing` when an explicit `rng` drew) and the explicit generator's type; a
+class inactive on a bounded form is `nothing` there.
 See `?Beam`, `?beam_initialization_option_schema`, and
 [`design/beam_initialization.md`](design/beam_initialization.md).
 
