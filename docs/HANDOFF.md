@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-07 by the session that carried out plan step 5b, the
+**Status: approved** (2026-12-07, at the plan step 6 session's interview, as written; the answers to
+section 6 in section 8). Written 2026-12-07 by the session that carried out plan step 5b, the
 leftovers of plan steps 4 and 5 ([record](history/leftovers_2026_12_06.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -112,5 +113,42 @@ rule. Questions for the owner at approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the
-answers to section 6.)*
+**Approved as written**, 2026-12-07, at the plan step 6 session's interview (one interview, every
+approval of the session asked in it). The state of section 1 verified: `main` level with `origin/main`
+at `f726c0c`, the tree clean, the worktrees the main checkout and `paper-cpc`, no job running; CI run
+516 (id 47753649398) on `f726c0c` was still running at 05:21 UTC (the only difference).
+
+The answers to section 6:
+
+1. Plan step 5b's eleven questions (record section 6):
+   1. The zero graph below the cap: certify it, with the route's floor reported as the stated error of
+      the dispersion; no new acceptance constant.
+   2. The cross-turn Green cache's effect on emittance growth: the convergence study (grid, particles,
+      the cache's growth) runs **in this batch**, beside unit J (the only answer that differs from the
+      session's recommendation, a todo row for later).
+   3. Float32 beams under an explicit Float64 kick scale: the CPU converts the scales to the beams'
+      type, as the CUDA collide does; the spectral planes stay in the beams' type.
+   4. The `:lattice` aspect bound: the construction refusal kept; a warning by name, once, beyond the
+      measured range (aspect 25).
+   5. Element flags given 0 or 1: refused at the door by name; a flag is a Bool, one rule with
+      `_require_bool`.
+   6. A stored `nothing` on a cavity's reference key: the split kept (stored, it reads as absent;
+      written over a stored value, refused; the constructor keyword, refused).
+   7. The PTC finite-length cavities: a declared plain `gamma0` downstream of an accelerating cavity
+      or beside a `ReferenceRamp` refused by name, as the thin ring cavity is.
+   8. The Gaussian's four slice-offset keywords: strict, refused as removed spellings; the four
+      `nothing` keys no longer stored (the snapshot regenerated).
+   9. The placement override's declared-key rule: unified on the refusing side, every route refuses a
+      key outside the kind's schema.
+   10. The PIC contract's `cuda_async = false` under `:node` with `:sequential`: accepted, and stated in
+       the contract's docstring and receipt.
+   11. The census: the contract-driven block "4b-B registry, description, snapshot lines, the real
+       validate" added by title, with its allow-list entry.
+2. The setup of section 4, as written.
+3. The push: once plan step 6's full gate is green on the batch's final tree, push without asking
+   again.
+4. The answers' work goes beside plan step 6, as a unit of its own in this batch sharing its gate
+   (with the convergence study of answer 1.2).
+
+Also asked and answered: if CI run 516 comes back red, it is diagnosed and fixed first, with a
+red-then-green test, in this batch.
