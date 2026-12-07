@@ -69,6 +69,7 @@ end
 
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 _cross_backend_rounding(::Patch) = _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=8,
+    turns=3, regime="a patch with offsets and angles up to 1e-2",
     why="the rotation `_patch_rotation` from `sin`/`cos` of the angles, evaluated per particle on each backend's libm, and the fused frame products `W1 x + W2 y + W3 dz` (33% of 1e5 particles part in py for a rotation about x); z through the face drift and the reference excess; pz is never written")
 
 """

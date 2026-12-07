@@ -1087,26 +1087,43 @@ end
 
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
 # pz is never written by a magnet (the body maps and every fringe return it
-# unchanged); which of the rest are bitwise depends on the instance.
+# unchanged); which of the rest are bitwise depends on the instance, and two
+# regime guards (2026-10-18 audit F-162) answer the instances the base
+# declarations were not measured on: a straight magnet with a pole face and no
+# dipole component, and a body turning a quarter turn or more.
 function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
     curved = !iszero(op.h) || !iszero(op.b0)
+    faces = !iszero(op.e1) || !iszero(op.e2)
     # Every fringe map is the identity without strength (`_multipole_fringe`
     # returns at N <= 1, `_soft_quad_fringe` needs N >= 2, the dipole faces
     # return at b1 = 0), so the fringe bits F alone are no content: a drift
     # compiles with the edge bits set and is still the pure drift.
-    content = N > 0 || NC > 0 || !iszero(op.e1) || !iszero(op.e2)
+    content = N > 0 || NC > 0 || faces
     if !curved && !content
         return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8,
+            turns=3, regime="a straight drift: no field and no pole face",
             why="the straight drift: the device may fuse `x + px/ps0 L` into one FMA where the host rounds the product first -- it did on 7% of 1e5 particles at L = 0.35 and 26% at L = 100 m in the 2026-10-17 kernel, on none of 1e5 at either length in the one-drift kernel of 2026-10-22, the choice being the compiler's in the surrounding kernel, so the bound stays; at a power-of-two L the scaling is exact and the radicand is `_ps_radicand`, one fma on both sides (fix batch 3b), so the drift is bitwise there by construction -- the aperture-identity test's premise; z reads them through the cancellation-free excess (coincident at this beam's amplitudes); px, py, pz are never written")
+    elseif !curved && faces && iszero(_bend_strength(op))
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32768,
+            turns=3, regime="a straight magnet with a pole face and no dipole component",
+            why="the pole faces of a straight magnet with no dipole: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, 0)`, which is `_rot_xz(-e)`, turns it back, so the last bits of two O(sin e) intermediates land on the O(px) result -- the bend faces' cancellation class with no field to share the turn (2676 and 4501 ulps of x's and px's scale over 3 turns at e1 = 0.1 on a quadrupole, 2026-10-18 audit F-162; with a dipole component the wedge carries the field and the class is the straight magnet's); pz is never written")
     elseif !curved
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32,
-            why="a straight magnet: the kick `px - L g ar` and the recurrence `kn tr - ks ti` fuse on the device (34% of 1e5 particles part in px through a quadrupole), the fringe maps use `exp`, `tan` and `atan`, and the drift's x, y, z read the kicked momenta; pz is never written (1 to 2 ulps of scale over 3 turns bare, 8 with soft fringes and an offset)")
+            turns=3, regime="a straight magnet without a pole face, or with one and a dipole component",
+            why="a straight magnet: the kick `px - L g ar` and the recurrence `kn tr - ks ti` fuse on the device (34% of 1e5 particles part in px through a quadrupole), the fringe maps use `exp`, `tan` and `atan`, and the drift's x, y, z read the kicked momenta; pz is never written (1 to 2 ulps of scale over 3 turns bare, 8 with soft fringes and an offset; 6 with a pole face and a dipole component)")
     end
-    if !iszero(op.e1) || !iszero(op.e2)
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=8192,
-            why="a bend with pole-face angles: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back with the field on, so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result (829 to 1697 ulps of scale over 3 turns at e1 = 0.02, e2 = 0.015, with or without the hard-edge fringe); the body itself is within 10 ulps (below); pz is never written")
+    if abs(real(op.h * op.L)) >= pi / 2
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
+            turns=3, regime="a curved body turning a quarter turn or more (|h L| >= pi/2)",
+            why="a body turning a quarter turn or more leaves the small-quantity form of the bend's design excess (`abs(h L) < pi/2`) for the direct `kappa S1 + _asin_excess(pxd)` and turns the frame by O(1) angles through each backend's sin and cos, so O(1) intermediates cancel onto x (10958, 3886 and 97 ulps of x's, px's and z's scale over 3 turns, 1181 at 1 turn, at h = b0 = 2.5, L = 1; 2026-10-18 audit F-162); pz is never written")
+    end
+    if faces
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=16384,
+            turns=3, regime="a bend with pole-face angles up to 0.1 rad",
+            why="a bend with pole-face angles: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back with the field on, so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result (626 to 2477 ulps of scale over 3 turns at e = 0.02 to 0.1, with or without the hard-edge fringe, so 16384, 8192 until plan step 6 measured e = 0.1; 2026-10-18 audit U32-3: the cancellation class unit K removed from the body, declared here rather than removed); the body itself is within 10 ulps (below); pz is never written")
     end
     return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64,
+        turns=3, regime="a curved frame or a bend without pole-face angles, turning less than a quarter turn",
         why="a curved frame or a bend without pole-face angles: sin and cos of hL on each backend's libm and the device's fused rotation and kick products, on a body whose exit momentum and path-length excess are formed from small quantities (fix batch 3 unit K, 2026-10-17: 932 to 1260 ulps of scale over 3 turns before, when `px c + ps0 s` was cancelled against `b0 q C1` and z carried `z + L - (1+pz) Delta`; 2 to 10 after, through a curved drift, a sector bend and a bend with k1; the bound is the widest times four, rounded up); pz is never written")
 end
 

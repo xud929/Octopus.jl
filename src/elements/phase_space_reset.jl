@@ -76,6 +76,7 @@ _requires_tracking_task(::PhaseSpaceReset) = true
     throw(ArgumentError(_PHASE_SPACE_RESET_TASK_REQUIRED))
 
 _cross_backend_rounding(::PhaseSpaceReset) = _rounding_class(bitwise=_COORDINATE_NAMES,
+    turns=3, regime="a phase-space reset leading its line",
     why="capture and restoration copy all six coordinates without arithmetic on either backend; bitwise for every restore, at any turn count with a fixed reference and storage")
 
 # Called by metadata and effectiveness validators only after the module has

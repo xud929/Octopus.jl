@@ -269,10 +269,12 @@ function _cross_backend_rounding(elem::MisalignedElement)
             "the misalignment is a transverse translation, `x - ox` in and `x + ox` out, single operations exact on both backends, so the classes are the enclosed element's")
     elseif translation
         return _rounding_written_over(inner, (:x, :y, :z), 8, inner.why *
-            "; the longitudinal offset drifts onto the displaced face, `x + ds qx/qz` and `z - ds (1+pz)/qz`, which read the momenta (bitwise on 1e5 particles around a marker, declared ulp as a written chain)")
+            "; the longitudinal offset drifts onto the displaced face, `x + ds qx/qz` and `z - ds (1+pz)/qz`, which read the momenta (bitwise on 1e5 particles around a marker, declared ulp as a written chain)";
+            turns=3, regime="a misalignment with a longitudinal offset and no pitch or roll")
     end
     return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 1024, inner.why *
-        "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (223 ulps of px's scale over 3 turns for a 1 mrad pitch, 6 for a 10 mrad roll); pz is never written by a frame change")
+        "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (223.5 ulps of px's scale over 3 turns for a 1 mrad pitch, 6 for a 10 mrad roll); pz is never written by a frame change. The bound holds at the stated turns only: the same pitch measured 95.5, 671.5, 1951.5 and 6431.5 at 1, 10, 30 and 100 turns, the amplification of the tracked motion (2026-10-18 audit F-100; no per-turn growth model, owner decision 2026-10-24)";
+        turns=3, regime="a pitched or rolled misalignment, pitch up to 1 mrad")
 end
 
 """

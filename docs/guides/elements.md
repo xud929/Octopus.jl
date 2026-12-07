@@ -122,18 +122,26 @@ docstrings of public objects.
    - Cross-backend rounding class (fix I, 2026-10-17): declare
      `_cross_backend_rounding(::MyElement)` beside the struct, built with
      `_rounding_class(untouched=..., bitwise=..., ulp=..., ulp_bound=...,
-     why=...)` (`CrossBackendRounding` in `src/track/Track.jl` states the
-     rule). A coordinate the kernel never writes is `:untouched`; one written
+     turns=..., regime=..., why=...)` (`CrossBackendRounding` in
+     `src/track/Track.jl` states the rule). `turns` and `regime` are required:
+     the measurement point, the number of turns and the instance conditions
+     (a string literal, or a ternary of literals) the bound was measured at
+     (plan step 6). A coordinate the kernel never writes is `:untouched`; one written
      by single IEEE operations or by arithmetic exact under any FMA fusion is
      `:bitwise`; anything else -- a fused `a b + c`, a transcendental -- is
      `:ulp`, with a bound in ulps of the coordinate's scale over the beam (the
-     measurement on the registry example times four, rounded up to a power of
+     measurement at the stated point times four, rounded up to a power of
      two, at least 4) and a `why` naming the operations. Read the instance
      when the arithmetic depends on it (a drift against a quadrupole, zero
-     coefficients, a damping-only radiation element). There is no default: a
+     coefficients, a damping-only radiation element), and give every regime
+     the method can answer a measured instance: the registry example or a row
+     of `_cross_backend_regime_instances()` (src/contracts/Contracts.jl); the
+     suite reads every `regime` from the source and fails on one no row
+     reaches. There is no default: a
      type without a method fails the suite's "Cross-backend rounding classes"
-     testset by name; that testset also tracks the registry example on both
-     backends and fails a declaration the measurement contradicts, and
+     testset by name; that testset also tracks the registry example and every
+     table row on both backends for its class's turns and fails a declaration
+     the measurement contradicts, and
      `validation/tracking_backend_consistency.jl` checks its own instance the
      same way. Where the two disagree, the measurement wins and the
      declaration changes.

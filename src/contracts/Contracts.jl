@@ -71,6 +71,21 @@ still the stated `atol`/`rtol` (so a CPU/CUDA caller can reuse the same
 fields), and `metrics[:bitwise]` records whether the two runs agreed to the
 bit, which the suite pins for the CPU/CPU case (measured 0.0 on the
 2026-10-18 audit's re-run; F-50).
+
+Across two DIFFERENT backends the contract also judges the line's declared
+cross-backend rounding class (`_cross_backend_rounding` of the compiled line,
+`CrossBackendRounding`, src/track/Track.jl) at its measurement point: when
+`turns` equals the class's `turns`, a coordinate declared bitwise must agree to
+the bit and a ulp-class one within the declared bound in ulps of its scale
+(`_cross_backend_violations`), and a violation fails the contract by name
+beside the `atol`/`rtol` verdict (plan step 6; owner decision 2026-10-24,
+option 1a). At any other turn count the class is not claimed and is NOT
+judged: `metrics[:rounding_class_judged]` is `false`, the measurement is
+recorded as a diagnostic (`:rounding_class_diagnostic`) and the message says
+so. The metrics name the class's `turns`, `regime` and the per-coordinate
+summary. The measured instances of every regime are
+`_cross_backend_regime_instances()`, which `validation/tracking_backend_consistency.jl`
+runs through this contract one by one at each class's turns.
 """
 Base.@kwdef struct ElementTrackingBackendConsistencyContract <: AbstractBackendConsistencyContract
     line
@@ -1841,7 +1856,140 @@ function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...
     message = ok ?
         "Tracking backends agree within tolerance." :
         "Tracking backends disagree beyond tolerance."
-    return ContractResult(ok, message; residual=metrics[:max_abs_error], metrics=metrics)
+    class_ok, class_note = _contract_rounding_class_verdict!(metrics, contract, rep_a, rep_b)
+    message *= class_note
+    return ContractResult(ok && class_ok, message; residual=metrics[:max_abs_error], metrics=metrics)
+end
+
+"""
+    _contract_rounding_class_verdict!(metrics, contract, rep_a, rep_b) -> (ok, note)
+
+The element backend-consistency contract's judgement of the line's declared
+cross-backend rounding class (`CrossBackendRounding`), at the class's
+measurement point only: across two different backends and at `contract.turns
+== class.turns` the violations (`_cross_backend_violations`) decide `ok`;
+across one backend, or at another turn count, the class is not judged, the
+measurement is recorded as a diagnostic and `note` says why. Records
+`:rounding_class_judged`, `:rounding_class_turns`, `:rounding_class_regime`,
+`:rounding_class_summary` and `:rounding_class_violations` (or
+`:rounding_class_diagnostic`).
+"""
+function _contract_rounding_class_verdict!(metrics, contract, rep_a, rep_b)
+    metrics[:rounding_class_judged] = false
+    contract.backend_a === contract.backend_b && return true, ""
+    class = _cross_backend_rounding(Tuple(_regime_row_runtime(e) for e in contract.line))
+    agreement = _cross_backend_agreement(rep_a, rep_b)
+    violations = _cross_backend_violations(class, agreement; label="the line")
+    metrics[:rounding_class_turns] = class.turns
+    metrics[:rounding_class_regime] = class.regime
+    metrics[:rounding_class_summary] = _cross_backend_summary(class, agreement)
+    if contract.turns != class.turns
+        metrics[:rounding_class_diagnostic] = violations
+        return true, " The declared cross-backend rounding class was measured at $(class.turns) " *
+                     "turn(s) and is not judged at $(contract.turns) (recorded as a diagnostic)."
+    end
+    metrics[:rounding_class_judged] = true
+    metrics[:rounding_class_violations] = violations
+    isempty(violations) && return true, " Within the declared cross-backend rounding class at its $(class.turns) turn(s)."
+    return false, " The declared cross-backend rounding class is violated at its $(class.turns) turn(s): " *
+                  join(violations, "; ")
+end
+
+"""
+    _cross_backend_regime_instances() -> Vector{NamedTuple{(:label, :element)}}
+
+THE table of measured instances beyond the registry examples, one source for
+the suite's class testset, `validation/tracking_backend_consistency.jl` and
+`ElementTrackingBackendConsistencyContract` (plan step 6; owner decision
+2026-10-24, option 1a). Each row is a `label` and an `element`: a spec (or a
+`BeamLine`) tracked through a `TrackingTask`, or a runtime op tracked by
+`track!` where no spec reaches the regime (a surveyed cavity at zero voltage:
+a task binds a lone cavity's survey to its own length). Every row is measured
+CPU against CUDA at its class's `turns` (`CrossBackendRounding`) against its
+declaration. Together with the registry examples the rows reach every
+`regime` a `_cross_backend_rounding` method can return: the suite reads the
+regimes from the source through the parser and fails on one no row reaches.
+The rows that carry a REGIME GUARD's instance (2026-10-18 audit F-162, F-118,
+the radiation element's coupled dispersive class) are the measurement behind
+that guard's bound.
+"""
+function _cross_backend_regime_instances()
+    zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
+    coupled = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
+    coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
+    maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
+              eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
+    rf_off(L) = _attach_survey(compile_runtime(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L)), 100.0)
+    fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
+    rows = Any[
+        # lattice magnets: the straight drift at two lengths, the curved frame, the fringes, the faces
+        ("drift L=0.35", DriftSpec(L=0.35)),
+        ("drift L=100", DriftSpec(L=100.0)),
+        ("drift curved", DriftSpec(L=0.35, h=0.02)),
+        ("quad fringe+offset", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4, x_offset=1.0e-4)),
+        ("sext tilt", SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01)),
+        ("sbend fringe ref_tilt", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all, nst=2, ref_tilt=0.05)),
+        ("sbend pole faces 0.1", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4)),
+        ("sbend quarter turn (F-162)", SBendSpec(L=1.0, h=2.5, b0=2.5)),
+        ("quad pole face, no dipole (F-162)", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1)),
+        ("quad pole face with dipole", QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)),
+        ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
+        # thin kicks and cavities
+        ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
+        ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
+        ("rf zero voltage, thin", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)),
+        ("rf zero voltage, thick", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)),
+        ("rf surveyed, zero voltage, thin", rf_off(0.0)),
+        ("rf surveyed, zero voltage, thick", rf_off(0.5)),
+        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
+                                          phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
+                                          strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
+        ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
+                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=fresh_id()), nothing))),
+        ("accelerating cavity thick", ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
+        ("accelerating cavity zero voltage, thin", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV)),
+        ("accelerating cavity zero voltage, thick", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
+        ("corrector zero length", CorrectorSpec(L=0.0, hkick=0.002, vkick=-0.001)),
+        ("ptc cavity zero length", RFCavitySpec(L=0.0, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2)),
+        ("ptc crab cavity zero length", CrabCavitySpec(L=0.0, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, gamma0=3.2)),
+        # radiation: excitation, the maps (the regime guard), the identity
+        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
+        ("radiation exciting in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2, maps...)),
+        ("radiation damping in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), is_excitation=false, maps...)),
+        ("radiation neither", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false)),
+        # strong beams: the virtual drifts, the elliptic beam, beams round at the IP only (the regime guard)
+        ("strong beam chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))),
+        ("strong beam exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift()))),
+        ("strong beam elliptic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
+        ("strong beam elliptic exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6),
+                                                 virtual_drift=ExactHamiltonianDrift()))),
+        ("strong beam round at IP, alpha (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)))),
+        ("strong beam round at IP, beta (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 0.1), sigma=(1.0e-4, 1.0e-4)))),
+        ("strong beam round at IP, x-py (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled))),
+        ("strong beam round at IP, 3 slices (F-118)",
+         GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)),
+                                ns=3, sigz=7.0e-3, slice_method=:equal_area)),
+        # linear maps
+        ("chromaticity kick with zeta", ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), alpha=(0.01, -0.02),
+                                                             zeta=(0.002, -0.001, 0.0, 0.0), eta=(0.001, 0.0, -0.001, 0.0),
+                                                             R=(0.001, -0.0005, 0.0003, 0.0007))),
+        ("linear6d z-pz row", Linear6DSpec(matrix=zpz_map)),
+        ("linear6d particle tunes", Linear6DSpec(; beta1=(0.82, 0.075, 91.0), beta2=(0.8, 0.072, 90.0), alpha1=(0.01, -0.02, 0.0),
+                                                 alpha2=(0.0, 0.0, 0.0), dmu=(0.08, 0.12, 0.02),
+                                                 particle_tunes=(nux=0.0127, nuz=-0.0031))),
+        ("crab dispersion zero", CrabDispersionSpec(zeta1=0.0)),
+        ("momentum dispersion zero", MomentumDispersionSpec(eta1=0.0)),
+        ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
+        # the frame wrappers and lines
+        ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
+        ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
+        ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
+        ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
+        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)),
+        ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
+        ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
+    ]
+    return [(label=String(l), element=e) for (l, e) in rows]
 end
 
 function validate(contract::StrongStrongGaussianBackendConsistencyContract; kwargs...)

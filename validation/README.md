@@ -570,7 +570,13 @@ tolerance), against 5.3e-16 for the same line before the modulated cases
 joined it: the rules add nothing to the agreement class.
 
 After the composed-line contracts the script checks EVERY instance of its
-lines alone against the kind's declared cross-backend rounding class
+lines, and every row of the regime table `_cross_backend_regime_instances()`
+(src/contracts/Contracts.jl), alone and for exactly the turns its class states
+(the measurement point, plan step 6; the CUDA leg through
+`ElementTrackingBackendConsistencyContract`, which judges the class there;
+`OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts and, where it
+differs, a diagnostic arm that is printed and never the verdict) against the
+kind's declared cross-backend rounding class
 (`_cross_backend_rounding`, `CrossBackendRounding` in `src/track/Track.jl`;
 fix I of the 2026-10-16 neighbour audit, 2026-10-17): the instance is tracked
 on the CPU twice (bitwise in every coordinate, the determinism check) and on

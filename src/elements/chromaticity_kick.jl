@@ -199,6 +199,8 @@ function _cross_backend_rounding(op::ChromaticityKick)
     zeta_set = !all(iszero, (op.zeta.zeta1, op.zeta.zeta2, op.zeta.zeta3, op.zeta.zeta4))
     return _rounding_class(untouched=zeta_set ? () : (:pz,),
                            ulp=zeta_set ? _COORDINATE_NAMES : (:x, :px, :y, :py, :z), ulp_bound=8,
+        turns=3, regime=zeta_set ? "a chromaticity kick inside a crab-dispersion map (a zeta set)" :
+                                    "a chromaticity kick with every zeta zero",
         why="`sin` and `cos` of 2 pi xi pz on each backend's libm, the fused rotation `x0 (c + alpha s) + px0 beta s` (25% of 1e5 particles part in py) and z through the fused actions J, inside the dispersion and coupling maps; " *
             (zeta_set ? "the crab-dispersion map around the kick writes pz through its fused `zeta2 x - zeta1 px` sums" :
                         "pz is never written while every crab-dispersion coefficient is zero"))

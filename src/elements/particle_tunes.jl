@@ -551,6 +551,7 @@ end
 Base.Matrix(::ParticleLinear6D) = throw(ArgumentError(_PARTICLE_TUNES_TASK_REQUIRED))
 
 _cross_backend_rounding(::ParticleLinear6D) = _rounding_class(bitwise=_COORDINATE_NAMES,
+    turns=3, regime="a Linear6D with particle tunes",
     why="shared normalization and frozen rotation coefficients are prepared on the host; every device/host matrix sum and rotation uses explicit IEEE fma with the same order")
 
 function _element_metadata_probe(spec::ElementSpec{:linear6d}, coordinates)

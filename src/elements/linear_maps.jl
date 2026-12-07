@@ -207,10 +207,12 @@ end
 function _cross_backend_rounding(op::CrabDispersion)
     zetas = (op.zeta1, op.zeta2, op.zeta3, op.zeta4)
     all(iszero, zetas) && return _rounding_class(untouched=_COORDINATE_NAMES,
+        turns=3, regime="crab dispersion with every zeta zero: the identity",
         why="every crab-dispersion coefficient is zero: each coordinate gains an exact zero and comes back as it was")
     moved = Tuple(c for (c, v) in zip((:x, :px, :y, :py), zetas) if !iszero(v))
     return _rounding_class(untouched=(Tuple(c for c in (:x, :px, :y, :py) if !(c in moved))..., :z),
                            ulp=(moved..., :pz), ulp_bound=8,
+        turns=3, regime="crab dispersion with a zeta set",
         why="`x += zeta1 z`, `pz += zeta2 x - zeta1 px + ...`: the device fuses the products with the sums, the host rounds twice (23% of 1e5 particles part in x at zeta1 = 0.1; 2 ulps of scale over 3 turns); a coordinate with a zero coefficient comes back as it was; z is never written")
 end
 
@@ -329,10 +331,12 @@ end
 function _cross_backend_rounding(op::MomentumDispersion)
     etas = (op.eta1, op.eta2, op.eta3, op.eta4)
     all(iszero, etas) && return _rounding_class(untouched=_COORDINATE_NAMES,
+        turns=3, regime="momentum dispersion with every eta zero: the identity",
         why="every dispersion coefficient is zero: each coordinate gains an exact zero and comes back as it was")
     moved = Tuple(c for (c, v) in zip((:x, :px, :y, :py), etas) if !iszero(v))
     return _rounding_class(untouched=(Tuple(c for c in (:x, :px, :y, :py) if !(c in moved))..., :pz),
                            ulp=(moved..., :z), ulp_bound=8,
+        turns=3, regime="momentum dispersion with an eta set",
         why="`x += eta1 pz`, `z -= eta2 x - eta1 px + ...`: fused on the device, rounded twice on the host (34% of 1e5 particles part in x at eta1 = 0.2; 2 ulps of scale over 3 turns); a coordinate with a zero coefficient comes back as it was; pz is never written")
 end
 
@@ -519,5 +523,6 @@ end
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 function _cross_backend_rounding(op::XYCoupling)
     return _rounding_class(untouched=(:z, :pz), ulp=(:x, :px, :y, :py), ulp_bound=4,
+        turns=3, regime="an x-y coupling map with coefficients up to 0.01",
         why="the fused sums `g (x0 + r4 y0 - r2 py0)` the device rounds once and the host twice (0.6% of 1e5 particles part in px at r1 = 0.01); z, pz are never written")
 end

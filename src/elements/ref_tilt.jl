@@ -70,7 +70,8 @@ end
 function _cross_backend_rounding(elem::RefTilted)
     inner = _cross_backend_rounding(elem.inner)
     return _rounding_written_over(inner, (:x, :px, :y, :py), 32, inner.why *
-        "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; 6 ulps of scale over 3 turns); z and pz pass through")
+        "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; 6 ulps of scale over 3 turns); the roll does not write z and pz, which keep the inner's class only where it leaves them untouched (the line rule)";
+        turns=3, regime="a design roll (ref_tilt) up to 0.05 rad")
 end
 
 """

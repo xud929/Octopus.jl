@@ -4195,18 +4195,18 @@ end
         isdefined(Main, :_FixIBareOp) || Core.eval(Main, :(struct _FixIBareOp <: Octopus.AbstractTrackOp end))
         bare = attempt(() -> Octopus._cross_backend_rounding(Main._FixIBareOp()))
         @test bare isa ArgumentError && occursin("_FixIBareOp declares no cross-backend rounding class", message(bare))
-        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x,), why="w")                       # five undeclared
-        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, ulp=(:x,), ulp_bound=4, why="w")   # listed twice
-        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z), ulp=(:pz,), ulp_bound=2, why="w")
-        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z), ulp=(:pz,), why="w")  # no bound
-        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, ulp_bound=4, why="w")           # bound without ulp
-        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, why="  ")
-        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z, :q), why="w")
-        c = Octopus._rounding_class(untouched=(:x, :y), bitwise=(:z,), ulp=(:px, :py, :pz), ulp_bound=8, why="w")
+        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x,), turns=3, regime="r", why="w")                       # five undeclared
+        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, ulp=(:x,), ulp_bound=4, turns=3, regime="r", why="w")   # listed twice
+        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z), ulp=(:pz,), ulp_bound=2, turns=3, regime="r", why="w")
+        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z), ulp=(:pz,), turns=3, regime="r", why="w")  # no bound
+        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, ulp_bound=4, turns=3, regime="r", why="w")           # bound without ulp
+        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, turns=3, regime="r", why="  ")
+        @test_throws ArgumentError Octopus._rounding_class(untouched=(:x, :px, :y, :py, :z, :q), turns=3, regime="r", why="w")
+        c = Octopus._rounding_class(untouched=(:x, :y), bitwise=(:z,), ulp=(:px, :py, :pz), ulp_bound=8, turns=3, regime="r", why="w")
         @test mark(c) == "-u-ubu" && c.ulp_bound == 8 && c.why == "w"
         @test Octopus._bitwise_coordinates(c) == (:x, :y, :z) && Octopus._ulp_coordinates(c) == (:px, :py, :pz)
         @test Octopus._untouched_coordinates(c) == (:x, :y) && !Octopus._all_bitwise(c)
-        @test Octopus._all_bitwise(Octopus._rounding_class(untouched=coords, why="w"))
+        @test Octopus._all_bitwise(Octopus._rounding_class(untouched=coords, turns=3, regime="r", why="w"))
     end
 
     # (c) The declared table over the registry examples, printed so the
@@ -4228,7 +4228,7 @@ end
         @test mark(table[:quadrupole]) == "uuuuu-" && table[:quadrupole].ulp_bound == 32
         # The bend's body and the solenoid were 8192 and 4096 for the cancellation
         # class fix batch 3 unit K removed (2026-10-17); the face maps keep theirs
-        # (8192 below, `_rot_xz(e)` and `_wedge(-e, b1)` turning the momentum by an
+        # (16384 below, `_rot_xz(e)` and `_wedge(-e, b1)` turning the momentum by an
         # O(sin e) share of ps and back), as does the Lorentz boost (16384): the
         # same class, declared rather than removed, priced for the ledger by the
         # 2026-10-18 audit (F-212/U32-3).
@@ -4263,7 +4263,7 @@ end
         @test mark(class_of(DriftSpec(L=0.35))) == "u-u-u-" && class_of(DriftSpec(L=0.35)).ulp_bound == 8
         @test mark(class_of(DriftSpec(L=0.35, h=0.02))) == "uuuuu-" && class_of(DriftSpec(L=0.35, h=0.02)).ulp_bound == 64
         @test class_of(SBendSpec(L=1.1, angle=0.05, k1=0.2, nst=2)).ulp_bound == 64                            # content without faces: the body
-        @test mark(class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02))) == "uuuuu-" && class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02)).ulp_bound == 8192   # the pole-face maps
+        @test mark(class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02))) == "uuuuu-" && class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02)).ulp_bound == 16384   # the pole-face maps (8192 until plan step 6 measured e = 0.1)
         @test mark(class_of(ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.5))) == "u-u-uu"
         @test mark(class_of(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV))) == "------"
         # A SURVEYED cavity at zero voltage is its slip alone (F-91, fix batch 2026-10-19): z is written by
@@ -4279,7 +4279,7 @@ end
         # The thin kind, the Gaussian's stored kernel, keeps its class while its runtime exists (built through the internal builder).
         @test mark(class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))) == "uuuuuu"
         @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3))).ulp_bound == 8          # round
-        @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(110.0e-6, 12.0e-6))).ulp_bound == 2048  # elliptic: the Bassetti-Erskine cancellation
+        @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(110.0e-6, 12.0e-6))).ulp_bound == 4096  # elliptic: the Bassetti-Erskine cancellation and the two Faddeeva algorithms (2048 until plan step 6)
         @test mark(class_of(ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), zeta=(0.002, -0.001, 0.0, 0.0)))) == "uuuuuu"   # the crab map writes pz
         # the wrappers and lines compose
         @test mark(class_of(MarkerSpec(x_offset=1.0e-4))) == "------"                           # a translation passes through
@@ -4309,62 +4309,37 @@ end
         @test isempty(unpinned_kinds)
     end
 
-    # (d) THE MEASUREMENT: every registry example (Float64, 400 particles with
-    # spread, 3 turns; the single-pass cavity 1) and the mixed fixtures tracked
-    # on the CPU and on CUDA from the same state, and the agreement checked
-    # against the declaration: a bitwise coordinate `===` on every particle, a
-    # ulp-class coordinate within the declared bound in ulps of its scale
-    # (`_cross_backend_violations`). A ulp-class coordinate that agrees
-    # bitwise is not a violation. The table is printed, so the numbers behind
-    # the bounds are in every log.
-    fixtures = (
-        ("drift L=0.35", DriftSpec(L=0.35)),
-        ("drift L=100", DriftSpec(L=100.0)),
-        ("drift curved", DriftSpec(L=0.35, h=0.02)),
-        ("quad fringe+offset", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4, x_offset=1.0e-4)),
-        ("sext tilt", SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01)),
-        ("sbend fringe ref_tilt", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all, nst=2, ref_tilt=0.05)),
-        ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
-        ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
-        ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
-        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
-                                          phase_noise=TurnTable([0.02 * cos(2pi * k / 5) for k in 1:3]; name="fixI_rf_phase"),
-                                          strength_noise=WhiteNoise(5.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)))),
-        ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
-                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)), nothing))),
-        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
-        ("strong beam chromatic", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()), ns=1)),
-        # The :exact option measured by the gate for the first time (2026-10-18 audit F-120; fix batch 3, unit I): the
-        # forward drift's `1 + pz - ps` read pz 1024 ulps at 1 turn and 2048 at 3 against this round class of 8.
-        # One-slice Gaussians on the kernels (a bare kernel is no line element since the API cleanup; ns = 1 is
-        # bit for bit the kernel).
-        ("strong beam exact", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift()), ns=1)),
-        ("strong beam elliptic", GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)), ns=1)),
-        ("chromaticity kick with zeta", ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), alpha=(0.01, -0.02), zeta=(0.002, -0.001, 0.0, 0.0),
-                                                             eta=(0.001, 0.0, -0.001, 0.0), R=(0.001, -0.0005, 0.0003, 0.0007))),
-        ("linear6d z-pz row", Linear6DSpec(matrix=zpz_map)),
-        ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
-        ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
-        ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
-        ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
-        ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
-        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)),
-        ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
-        ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
-    )
+    # (d) THE MEASUREMENT: every registry example and every row of the regime
+    # table `_cross_backend_regime_instances()` (src/contracts/Contracts.jl;
+    # the backend-consistency script and the element contract read the same
+    # table) tracked on the CPU and on CUDA from the same state (Float64, 400
+    # particles with spread) for EXACTLY its class's `turns`, the measurement
+    # point the declaration states (plan step 6, owner decision 2026-10-24,
+    # option 1a; until then every row ran 3 turns whatever its class said),
+    # and the agreement checked against the declaration: a bitwise coordinate
+    # `===` on every particle, a ulp-class coordinate within the declared
+    # bound in ulps of its scale (`_cross_backend_violations`). A ulp-class
+    # coordinate that agrees bitwise is not a violation. The table is printed
+    # with each class's turns and regime, so the numbers behind the bounds are
+    # in every log.
+    fixtures = Octopus._cross_backend_regime_instances()
     if CUDA_TESTS_ACTIVE
         @testset "the declaration against the measurement" begin
             base = Octopus._contract_default_initial_rep(400, Float64)
-            function tracked(spec, policy, turns)
+            function tracked(element, policy, turns)
                 rep = policy isa CUDAExecutionPolicy ?
                     Phase6DRep((Octopus.CUDA.CuArray(copy(a)) for a in coordinate_arrays(base))...) :
                     Phase6DRep((copy(a) for a in coordinate_arrays(base))...)
                 set_global_rng!(seed=0x5eed, method=:philox)
-                task = TrackingTask((spec,); policy=policy)
-                if Octopus._requires_tracking_task(typeof(spec))
+                if element isa Octopus.AbstractTrackOp
+                    # A runtime row (a surveyed cavity: a task binds a lone
+                    # cavity's survey to its own length), tracked bare.
+                    track!(rep, (element,), turns; policy=policy)
+                elseif Octopus._requires_tracking_task(typeof(element))
                     # A reset alone would make an identity-only measurement
                     # vacuous. Change every coordinate after capture, then
                     # require restoration before classifying its copied bits.
+                    task = TrackingTask((element,); policy=policy)
                     execute!(task, rep; turns=1)
                     for (i, array) in enumerate(coordinate_arrays(rep))
                         array .+= Float64(i)
@@ -4372,31 +4347,24 @@ end
                     execute!(task, rep; turns=max(turns - 1, 1))
                     @test all(isequal(Array(a), b) for (a, b) in zip(coordinate_arrays(rep), coordinate_arrays(base)))
                 else
-                    execute!(task, rep; turns=turns)
+                    execute!(TrackingTask((element,); policy=policy), rep; turns=turns)
                 end
                 Octopus.CUDA.synchronize()
                 return rep
             end
-            println("cross-backend measurement, 400 particles, CPU against CUDA (measured B or ulps of scale / declared):")
+            println("cross-backend measurement, 400 particles, CPU against CUDA at each class's turns (measured B or ulps of scale / declared):")
             measured = Any[]                 # (class, agreement) per row, for the derived anti-vacuity below
-            function measure(label, spec)
-                class = Octopus._cross_backend_rounding(compile_runtime(spec))
-                turns = 3
-                host = try
-                    tracked(spec, cpu, turns)
-                catch e
-                    e isa ArgumentError || rethrow()        # a single-pass kind refuses a multi-turn window
-                    turns = 1
-                    tracked(spec, cpu, 1)
-                end
-                device = tracked(spec, CUDAExecutionPolicy(), turns)
+            function measure(label, element)
+                class = Octopus._cross_backend_rounding(Octopus._regime_row_runtime(element))
+                host = tracked(element, cpu, class.turns)
+                device = tracked(element, CUDAExecutionPolicy(), class.turns)
                 agreement = Octopus._cross_backend_agreement(host, device)
-                println("    ", rpad(label, 26), "turns=", turns, " ", Octopus._cross_backend_summary(class, agreement))
+                println("    ", rpad(label, 44), Octopus._cross_backend_summary(class, agreement))
                 @testset let case = label, violations = Octopus._cross_backend_violations(class, agreement; label=label)
                     @test isempty(violations)
                 end
                 push!(measured, (class, agreement))
-                return agreement
+                return agreement, host, device
             end
             # A stored kernel (`ElementMeta.stored_kernel_of`, the API cleanup) is no line element: it is
             # measured inside its owner as one slice, bit for bit the kernel (derived from the flag; an owner
@@ -4409,8 +4377,10 @@ end
             for kind in kinds
                 measure(string(kind), as_line_element(kind, example_spec(ElementSpec{kind})))
             end
-            for (label, spec) in fixtures
-                measure(label, spec)
+            surveyed = Dict{String,Any}()
+            for row in fixtures
+                agreement, host, device = measure(row.label, row.element)
+                startswith(row.label, "rf surveyed") && (surveyed[row.label] = (agreement, host, device, row.element))
             end
             # Anti-vacuity: somewhere in the table the measurement SAW a
             # difference where a class says it may -- counted over every
@@ -4423,39 +4393,23 @@ end
             @testset let ulp_coordinates_that_parted = parted, rows = length(measured)
                 @test parted > 0
             end
-            killed = measure("aperture killing (anti-vacuity)", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5))
+            killed, _, _ = measure("aperture killing (anti-vacuity)", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5))
             @test killed.x.compared < 400 && killed.x.lost_one_backend == 0
             # The surveyed cavity at ZERO voltage (F-91, fix batch 2026-10-19), whose kick is the slip
-            # shift alone. A task line binds a lone thin cavity to ds_turn = 0 (its own length), so
-            # `measure` cannot show the shift; it is tracked as the precision testset tracks its
-            # hand-bound fixture, through the bare `track!` on `_attach_survey(op, 100 m)`, at 2.5 GeV
-            # where the shift (0.14 C pz) is comparable to z's scale and the class can fail. The
-            # anti-vacuity half: z moved from the input on every particle, on both backends.
-            function tracked_op(op, policy)
-                rep = policy isa CUDAExecutionPolicy ?
-                    Phase6DRep((Octopus.CUDA.CuArray(copy(a)) for a in coordinate_arrays(base))...) :
-                    Phase6DRep((copy(a) for a in coordinate_arrays(base))...)
-                track!(rep, (op,), 3; policy=policy)
-                Octopus.CUDA.synchronize()
-                return rep
-            end
-            for (label, L) in (("rf surveyed, zero voltage, thin", 0.0), ("rf surveyed, zero voltage, thick", 0.5))
-                op_off = Octopus._attach_survey(compile_runtime(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L)), 100.0)
+            # shift alone: the table's two runtime rows, `_attach_survey(op, 100 m)` at 2.5 GeV where the
+            # shift (0.14 C pz) is comparable to z's scale and the class can fail. The anti-vacuity half:
+            # z moved from the input on every particle, on both backends.
+            @test sort!(collect(keys(surveyed))) == ["rf surveyed, zero voltage, thick", "rf surveyed, zero voltage, thin"]
+            for (label, (agreement_off, host_off, device_off, op_off)) in surveyed
                 class_off = Octopus._cross_backend_rounding(op_off)
-                host_off = tracked_op(op_off, cpu)
-                device_off = tracked_op(op_off, CUDAExecutionPolicy())
-                agreement_off = Octopus._cross_backend_agreement(host_off, device_off)
-                println("    ", rpad(label, 34), "turns=3 ", Octopus._cross_backend_summary(class_off, agreement_off))
-                @testset let case = label, violations = Octopus._cross_backend_violations(class_off, agreement_off; label=label),
-                             moved = count(a != b for (a, b) in zip(Array(host_off.z), base.z))
-                    @test isempty(violations)
+                @testset let case = label, moved = count(a != b for (a, b) in zip(Array(host_off.z), base.z))
                     @test class_off.z === :ulp && class_off.pz === :untouched
                     @test moved == 400 && all(Array(device_off.z) .!= base.z)
                 end
             end
         end
     else
-        @test_skip "CUDA inactive: the measurement of the declared classes ($(length(kinds)) registry examples and $(length(fixtures)) mixed fixtures) is not exercised"
+        @test_skip "CUDA inactive: the measurement of the declared classes ($(length(kinds)) registry examples and $(length(fixtures)) regime rows) is not exercised"
     end
 
     # (d') The checker itself, fed known defects on the host (2026-10-18 audit
@@ -4468,10 +4422,10 @@ end
     @testset "the checker fires on a known defect" begin
         base6 = Octopus._contract_default_initial_rep(64, Float64)
         copy6() = Phase6DRep((copy(a) for a in coordinate_arrays(base6))...)
-        all_bitwise = Octopus.CrossBackendRounding(:bitwise, :bitwise, :bitwise, :bitwise, :bitwise, :bitwise,
-                                                   0, "synthetic: every coordinate bitwise")
-        x_ulp4 = Octopus.CrossBackendRounding(:ulp, :bitwise, :bitwise, :bitwise, :bitwise, :bitwise,
-                                              4, "synthetic: x within 4 ulps of its scale")
+        all_bitwise = Octopus._rounding_class(bitwise=coords, turns=1, regime="synthetic",
+                                              why="synthetic: every coordinate bitwise")
+        x_ulp4 = Octopus._rounding_class(bitwise=(:px, :y, :py, :z, :pz), ulp=(:x,), ulp_bound=4, turns=1,
+                                         regime="synthetic", why="synthetic: x within 4 ulps of its scale")
         agree(a, b) = Octopus._cross_backend_agreement(a, b)
         @test isempty(Octopus._cross_backend_violations(all_bitwise, agree(copy6(), copy6()); label="clean"))
         parted = copy6()
@@ -4501,6 +4455,211 @@ end
         @test occursin("## Current Backends", backends)
         @test occursin("_cross_backend_rounding", backends) && occursin("tracking_backend_consistency.jl", backends)
         @test occursin("CrossBackendRounding", backends)
+    end
+end
+@testset "Cross-backend rounding classes state their measurement point, and the regime guards read the instance" begin
+    # Plan step 6, unit JC (owner decision 2026-10-24, the quick path: option
+    # 1a, every declaration states the turns and the regime it was measured
+    # in and is measured there; option 2b, the elliptic kick's two Faddeeva
+    # algorithms carry a declared algorithm class). The host-side half of the
+    # class machinery, so it runs on CI where the GPU measurement of the class
+    # testset above does not: the point is required on every construction,
+    # composed by the line rule, counted in the representation's own type,
+    # and every regime a method can return has a measured row (the table the
+    # class testset, the backend-consistency script and the contract read).
+    # Each part was red on the unfixed tree for its own reason
+    # (/tmp/claude-octopus-plan6/JC/logs/; the record of plan step 6).
+    coords = (:x, :px, :y, :py, :z, :pz)
+    mark(class) = join((c === :ulp ? "u" : c === :bitwise ? "b" : "-") for c in (getfield(class, k) for k in coords))
+    class_of(spec) = Octopus._cross_backend_rounding(compile_runtime(spec))
+    attempt(f) = try
+        f()
+    catch e
+        e
+    end
+    kinds = sort!(collect(keys(Octopus.ELEMENT_META_BY_KIND)))
+
+    # (a) The point: `turns` (at least 1) and `regime` (non-empty) are fields
+    # and required keywords, and the ONE constructor rule runs on every
+    # construction, positional ones included.
+    @testset "the measurement point is required on every construction" begin
+        @test fieldnames(Octopus.CrossBackendRounding) ==
+              (:x, :px, :y, :py, :z, :pz, :ulp_bound, :turns, :regime, :why)
+        @test attempt(() -> Octopus._rounding_class(untouched=coords, why="w")) isa UndefKeywordError
+        @test attempt(() -> Octopus._rounding_class(untouched=coords, turns=3, why="w")) isa UndefKeywordError
+        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, turns=0, regime="r", why="w")
+        @test_throws ArgumentError Octopus._rounding_class(untouched=coords, turns=3, regime="  ", why="w")
+        c = Octopus._rounding_class(untouched=(:x, :y), bitwise=(:z,), ulp=(:px, :py, :pz), ulp_bound=8,
+                                    turns=5, regime="a regime", why="w")
+        @test c.turns == 5 && c.regime == "a regime" && mark(c) == "-u-ubu"
+        # positional constructions run the same rule (no route skips it)
+        @test_throws ArgumentError Octopus.CrossBackendRounding(:ulp, :bitwise, :bitwise, :bitwise, :bitwise, :bitwise, 0, 3, "r", "w")
+        @test_throws ArgumentError Octopus.CrossBackendRounding(:bitwise, :bitwise, :bitwise, :bitwise, :bitwise, :bitwise, 0, 0, "r", "w")
+        @test_throws ArgumentError Octopus.CrossBackendRounding(:sometimes, :bitwise, :bitwise, :bitwise, :bitwise, :bitwise, 0, 3, "r", "w")
+        # every registry example and every regime row states its point
+        rows = vcat(Any[(string(k), example_spec(ElementSpec{k})) for k in kinds],
+                    Any[(r.label, r.element) for r in Octopus._cross_backend_regime_instances()])
+        @testset let unstated = [label for (label, e) in rows
+                                 for cl in (Octopus._cross_backend_rounding(Octopus._regime_row_runtime(e)),)
+                                 if !(cl.turns >= 1 && !isempty(strip(cl.regime)))]
+            @test isempty(unstated)
+        end
+        # No positional construction outside Track.jl's rules (`_rounding_class`, the line rule and the
+        # two wrapper rules), read through the parser over every file of src/.
+        sites = String[]
+        for (dir, _, files) in walkdir(joinpath(pkgdir(Octopus), "src")), f in files
+            endswith(f, ".jl") || continue
+            path = joinpath(dir, f)
+            function walk(ex)
+                ex isa Expr || return
+                ex.head === :call && ex.args[1] === :CrossBackendRounding && push!(sites, relpath(path, pkgdir(Octopus)))
+                foreach(walk, ex.args)
+            end
+            walk(Meta.parseall(read(path, String); filename=path))
+        end
+        @test !isempty(sites) && all(==(joinpath("src", "track", "Track.jl")), sites)
+    end
+
+    # (b) Composition: a line's turns is the smallest of its members', its
+    # regime names theirs; a written frame follows the LINE rule (F-105: a
+    # pitched or rolled frame around a damping-only radiation element kept
+    # `:bitwise` on the coordinates it did not write).
+    @testset "composition carries the point, and a written frame follows the line rule" begin
+        inner = Octopus._rounding_class(bitwise=coords, turns=7, regime="inner regime", why="w")
+        framed = Octopus._rounding_written_over(inner, (:x, :px, :y, :py), 32, "w"; turns=3, regime="frame regime")
+        @test mark(framed) == "uuuuuu" && framed.turns == 3 && framed.ulp_bound == 32
+        @test occursin("inner regime", framed.regime) && occursin("frame regime", framed.regime)
+        @test Octopus._rounding_through(inner, "x").turns == 7 && Octopus._rounding_through(inner, "x").regime == "inner regime"
+        untouched_inner = Octopus._rounding_class(untouched=coords, turns=3, regime="r", why="w")
+        @test mark(Octopus._rounding_written_over(untouched_inner, (:x, :y, :z), 8, "w"; turns=3, regime="f")) == "u-u-u-"
+        @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), ref_tilt=0.01))) == "uuuuuu"   # F-105: z, pz were :bitwise
+        @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), x_pitch=1.0e-3))) == "uuuuuu"  # F-105: pz was :bitwise
+        struct_line =Octopus._cross_backend_rounding((compile_runtime(MarkerSpec(x_pitch=1.0e-3)), compile_runtime(DriftSpec(L=0.35))))
+        @test struct_line.turns == min(class_of(MarkerSpec(x_pitch=1.0e-3)).turns, class_of(DriftSpec(L=0.35)).turns)
+        @test occursin(class_of(DriftSpec(L=0.35)).regime, struct_line.regime)
+    end
+
+    # (c) F-103: ulps of scale in the representation's own type, and NaN
+    # payloads are agreement.
+    @testset "ulps in the representation's own type; NaN payloads do not part" begin
+        a32 = Phase6DRep((Float32[1.0f-3, -2.0f-3, 5.0f-4] for _ in 1:6)...)
+        b32 = Phase6DRep((nextfloat.(Float32[1.0f-3, -2.0f-3, 5.0f-4]) for _ in 1:6)...)
+        g = Octopus._cross_backend_agreement(a32, b32)
+        @test 0.0 < g.x.ulps_of_scale <= 1.0                     # one Float32 ulp: was 5.4e8 Float64 ulps
+        nan_a = Phase6DRep([1.0, NaN], [1.0, NaN], [1.0, NaN], [1.0, NaN], [1.0, NaN], [1.0, NaN])
+        payload = reinterpret(Float64, 0x7ff8000000000001)
+        nan_b = Phase6DRep([1.0, payload], [1.0, payload], [1.0, payload], [1.0, payload], [1.0, payload], [1.0, payload])
+        h = Octopus._cross_backend_agreement(nan_a, nan_b)
+        @test h.x.bitwise && h.x.lost_one_backend == 0
+        @test isempty(Octopus._cross_backend_violations(Octopus._rounding_class(untouched=coords, turns=1, regime="r", why="w"), h))
+    end
+
+    # (d) The regime guards (F-162, F-118, the radiation element's coupled
+    # dispersive class): an instance outside the regime its kind's base
+    # declaration was measured in is answered with the declaration measured
+    # for its own regime.
+    @testset "the regime guards read the instance" begin
+        registry_sbend = class_of(example_spec(ElementSpec{:sbend}))
+        quarter = class_of(SBendSpec(L=1.0, h=2.5, b0=2.5))                    # 2.5 rad in one step
+        @test quarter.ulp_bound > registry_sbend.ulp_bound && quarter.regime != registry_sbend.regime
+        face = class_of(QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1))                 # straight, a pole face, no dipole
+        @test face.ulp_bound > class_of(example_spec(ElementSpec{:quadrupole})).ulp_bound
+        @test class_of(QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)).ulp_bound == class_of(example_spec(ElementSpec{:quadrupole})).ulp_bound
+        rad_maps = LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05),
+                                 zeta=(0.01, -0.02, 0.03, -0.04), eta=(0.05, -0.06, 0.07, -0.08),
+                                 R=(0.01, 0.02, -0.015, 0.005), is_excitation=false)
+        @test mark(class_of(rad_maps)) == "uuuuuu" && class_of(rad_maps).ulp_bound >= 128   # measured py 78 at 3 turns; was 8
+        thin(; kw...) = GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kw...), ns=1)
+        round_class = class_of(thin(kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3)))
+        elliptic_class = class_of(thin(kbb=1.0e-8, beta=(0.82, 0.075), sigma=(110.0e-6, 12.0e-6)))
+        @test round_class.ulp_bound == 8 && elliptic_class.ulp_bound > round_class.ulp_bound
+        cov = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
+        cov[1, 4] = cov[4, 1] = 0.3 * sqrt(cov[1, 1] * cov[4, 4])
+        for (label, spec) in (("alpha asymmetric", thin(kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4))),
+                              ("beta asymmetric", thin(kbb=1.0e-8, beta=(1.0, 0.1), sigma=(1.0e-4, 1.0e-4))),
+                              ("x-py coupled", thin(kbb=1.0e-8, covariance=cov)))
+            @testset let case = label, cl = class_of(spec)                        # F-118: round at the IP, not at the collision point
+                @test cl.ulp_bound == elliptic_class.ulp_bound && cl.regime == elliptic_class.regime
+            end
+        end
+    end
+
+    # (e) F-101, option 2b: the elliptic kick's two Faddeeva algorithms
+    # (`erfcx` on the host, the N = 32 Weideman form on the device) measured
+    # APART from the rounding: both routes evaluated on the host on the same
+    # arguments (the fixture beam's x, y at the elliptic fixture's sigmas), so
+    # the difference is the algorithms' alone. The declared class covers it,
+    # and it is far beyond rounding (measured 599.5 and 209.9 ulps of the
+    # kick's scale; 6 of 400 kicks equal).
+    @testset "the elliptic kick's algorithm class, measured on the host" begin
+        base = Octopus._contract_default_initial_rep(400, Float64)
+        sig1, sig2 = 110.0e-6, 12.0e-6
+        host = [Octopus._elliptic_gaussian_kick_principal(sig1, sig2, x, y) for (x, y) in zip(base.x, base.y)]
+        device_form = [Octopus._cuda_elliptic_gaussian_kick_principal(sig1, sig2, x, y) for (x, y) in zip(base.x, base.y)]
+        ulps(a, b) = maximum(abs.(a .- b)) / eps(maximum(max.(abs.(a), abs.(b))))
+        kx = ulps(first.(host), first.(device_form))
+        ky = ulps(last.(host), last.(device_form))
+        cl = class_of(GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(sig1, sig2)), ns=1))
+        @testset let kx = kx, ky = ky, bound = cl.ulp_bound
+            @test 64 < max(kx, ky) <= bound / 4                                   # an algorithm difference, within a quarter of the class
+        end
+        @test occursin("Weideman", cl.why) && occursin("erfcx", cl.why)
+    end
+
+    # (f) Every regime a method can return has a measured row. The regimes
+    # are read from the source through the parser (every string literal of a
+    # `regime=` keyword of `_rounding_class` and `_rounding_written_over` in
+    # src/elements/), the rows are the registry examples and
+    # `_cross_backend_regime_instances()`, and each literal must occur in the
+    # regime of at least one row's class. Shown red on a synthetic omission.
+    @testset "every regime has a measured row (derived from the source)" begin
+        literals = Dict{String,String}()          # regime literal => file
+        bad = String[]
+        for f in readdir(joinpath(pkgdir(Octopus), "src", "elements"); join=true)
+            endswith(f, ".jl") || continue
+            function strings!(out, ex)
+                if ex isa String
+                    push!(out, ex)
+                elseif ex isa Expr && ex.head === :if
+                    foreach(e -> strings!(out, e), ex.args[2:end])
+                else
+                    push!(bad, "$(basename(f)): regime=$(ex)")
+                end
+                return out
+            end
+            function walk(ex)
+                ex isa Expr || return
+                if ex.head === :call && ex.args[1] in (:_rounding_class, :_rounding_written_over)
+                    kws = Any[]
+                    for a in ex.args[2:end]
+                        a isa Expr && a.head === :parameters && append!(kws, a.args)
+                        a isa Expr && a.head === :kw && push!(kws, a)
+                    end
+                    for kw in kws
+                        kw isa Expr && kw.head === :kw && kw.args[1] === :regime || continue
+                        for s in strings!(String[], kw.args[2])
+                            literals[s] = basename(f)
+                        end
+                    end
+                end
+                foreach(walk, ex.args)
+            end
+            walk(Meta.parseall(read(f, String); filename=f))
+        end
+        @test isempty(bad)                        # a regime is a literal (or a ternary of literals) the parser can read
+        @test length(literals) >= 40
+        regimes_of(rows) = String[Octopus._cross_backend_rounding(Octopus._regime_row_runtime(e)).regime for e in rows]
+        rows = vcat(Any[example_spec(ElementSpec{k}) for k in kinds],
+                    Any[r.element for r in Octopus._cross_backend_regime_instances()])
+        measured = regimes_of(rows)
+        unmeasured(m) = sort!([s for s in keys(literals) if !any(r -> occursin(s, r), m)])
+        @testset let regimes_without_a_row = unmeasured(measured)
+            @test isempty(regimes_without_a_row)
+        end
+        # synthetic omission: drop the rows that reach the bend's quarter-turn regime and the tripwire names it
+        quarter = Octopus._cross_backend_rounding(compile_runtime(SBendSpec(L=1.0, h=2.5, b0=2.5))).regime
+        thinned = [e for e in rows if Octopus._cross_backend_rounding(Octopus._regime_row_runtime(e)).regime != quarter]
+        @test length(thinned) < length(rows) && quarter in unmeasured(regimes_of(thinned))
     end
 end
 # ---------------------------------------------------------------------------

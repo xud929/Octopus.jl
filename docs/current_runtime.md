@@ -258,11 +258,29 @@ CUDA kernels and which agree to a few ulps is declared per element kind on its
 runtime type -- `_cross_backend_rounding(op)` returning a `CrossBackendRounding`
 (the rule and the classes are stated in `src/track/Track.jl`, the declarations
 sit beside the runtime structs in `src/elements/`) -- and checked by
-measurement: the suite's "Cross-backend rounding classes" testset tracks every
-registry example on both backends against its declaration, and
-`validation/tracking_backend_consistency.jl` checks every instance of its line
-the same way (its header is the other statement of the rule; the per-kind
-table it prints is the current measurement). The rule, measured 2026-10-17
+measurement: every declaration states its measurement point, the number of
+`turns` and the `regime` (the instance conditions) its bound was measured at,
+and the suite's "Cross-backend rounding classes" testset tracks every registry
+example and every row of the regime table `_cross_backend_regime_instances()`
+on both backends for exactly its class's turns against its declaration, as do
+`validation/tracking_backend_consistency.jl` for every instance of its line
+and of the table (its header is the other statement of the rule; the per-kind
+table it prints is the current measurement) and
+`ElementTrackingBackendConsistencyContract`, which judges a line's class across
+two backends when it runs at the class's turns and records it as a diagnostic
+otherwise (plan step 6; owner decision 2026-10-24: the bound is claimed at its
+turns, no per-turn growth model, because the measured difference grows with
+the turns by the amplification of the tracked motion -- a 1 mrad pitched
+marker's px 95.5, 223.5, 671.5, 1951.5, 6431.5 ulps of scale at 1, 3, 10, 30,
+100 turns). An instance outside the regime its kind's base declaration was
+measured in gets, from the same method, the declaration measured for its own
+regime: a bend turning a quarter turn or more, a straight magnet with a pole
+face and no dipole, a strong beam round at the IP but not at the collision
+point, damping inside dispersion or coupling maps; the suite derives every
+regime from the source through the parser and fails on one no row reaches.
+Ulps are counted in the representation's own type (Float32 in Float32 ulps),
+and a frame that writes coordinates around an element composes with it by the
+line rule. The rule, measured 2026-10-17
 (fix I of the crab-cavity noise neighbour audit): both backends round the
 IEEE operations alike, but the device fuses `a*b + c` into one FMA where the
 host rounds twice -- which multiply it fuses is the compiler's choice in the
@@ -285,10 +303,15 @@ magnet, solenoid and patch (never written). Everything else is
 of the ulp class with a stated bound in ulps of the coordinate's scale: 4 to 8
 for kicks, cavities, dispersion maps and a round thin strong beam, 32 for a
 straight magnet with content and the design roll, 64 for a round Gaussian
-strong beam, 128 for the accelerating cavity, and large where a kernel cancels
-O(1) intermediates against each other (an elliptic strong beam's
-Bassetti-Erskine kick 2048, a bend with pole-face angles 8192, the Lorentz
-boosts 16384, a pitched or rolled misalignment 1024; the curved frame's body
+strong beam, 128 for the accelerating cavity, 512 for damping inside
+dispersion or coupling maps, and large where a kernel cancels O(1)
+intermediates against each other (a pitched or rolled misalignment 1024, a
+bend with pole-face angles and the Lorentz boosts 16384, a straight magnet
+with a pole face and no dipole 32768, a body turning a quarter turn or more
+65536) or where the two backends run two algorithms (a strong beam not round
+at every point the kernel evaluates: the Bassetti-Erskine kick 4096, an
+algorithm class, the host's `erfcx` against the device's Weideman form, whose
+difference alone the suite measures on the host); the curved frame's body
 and the solenoid were 8192 and 4096 while their path lengths cancelled two
 numbers near L, and are 64 and 128 since fix batch 3 unit K formed the excess
 from small quantities, 2026-10-17). A line is bitwise in a coordinate only when no member writes it or

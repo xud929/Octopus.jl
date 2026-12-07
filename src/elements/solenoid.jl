@@ -434,6 +434,7 @@ end
 
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 _cross_backend_rounding(::Solenoid) = _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=128,
+    turns=3, regime="a solenoid with ks L/2 up to 1.1 per step",
     why="the body's `sincos(kappa L/2)`, kappa = ks/ps per particle, on each backend's libm, the fused edge shift `px + k y` and the rotation products (7 to 25 ulps of scale over 3 turns at ks L/2 up to 1.1; the bound is the widest times four, rounded up); z is the path-length excess formed from the kinetic momenta with an explicit fma on both backends (fix batch 3 unit K, 2026-10-17; it was `z + L (1 - (1+pz)/ps)`, an eps(1) L class) and measures bitwise; pz is never written")
 
 """
