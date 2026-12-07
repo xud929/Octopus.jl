@@ -955,10 +955,10 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the gate, the owner's open questions.
 - [`leftovers_2026_12_06.md`](history/leftovers_2026_12_06.md) —
   plan step 5b: CI run 515's red (a loading worker outlived its parent under
-  SIGTERM) and the fix, the kernel's parent watch SIGKILL during the loads
-  and SIGTERM with an exit hook that stops the worker's process groups for
-  the rest of its life, CI's failed-assertion annotation; then the leftovers
-  of plan steps 4 and 5.
+  SIGTERM) and the fix, the kernel's parent watch SIGKILL for the worker's
+  whole life and a group watch for its children, the SIGTERM exit-hook form
+  measured stalling and replaced, CI's failed-assertion annotation; then the
+  leftovers of plan steps 4 and 5.
 - [`hygiene_batch_2026_12_06.md`](history/hygiene_batch_2026_12_06.md) —
   plan step 4, the hygiene batch and the Twiss tolerances: the audit
   leftovers' fixes and derived lists (the CUDA routes, the launch rule, the

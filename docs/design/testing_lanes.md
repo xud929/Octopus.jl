@@ -217,10 +217,11 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   call, which would make its globals locals: the review's F1, record section 2b), and its
   outcome line; it stops at its first red testset as the sequential suite does. A housekeeping
   task flushes its output every five seconds and stops its group if its parent dies; the kernel
-  watches the parent for the worker's whole life (`prctl(PR_SET_PDEATHSIG)`): SIGKILL during the
-  package loads, which do not yield to that task and need nothing cleaned up, SIGTERM after them,
-  whose exit hook stops the worker's process groups when the parent is gone (CI run 515: Julia's
-  first SIGTERM is a graceful exit that can stall). Each worker has a
+  watches the parent for the worker's whole life (`prctl(PR_SET_PDEATHSIG)`, SIGKILL, asked for
+  before the package loads, which do not yield to that task), and after the loads a shell process in
+  a session of its own (the group watch) sends SIGKILL to the worker's process group, where its
+  children run, once the parent is gone. No Julia code is in that path: Julia's first SIGTERM is a
+  graceful exit that can stall (CI run 515; plan step 5b). Each worker has a
   directory of its own (log, report) and its own `TMPDIR`, so nothing it or its children write
   under `tempdir()` meets another worker's files; the repository's `result/<seed>/` has one
   writer, the examples worker (the in-process strong-strong example testset writes into a

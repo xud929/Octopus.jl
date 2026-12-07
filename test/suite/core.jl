@@ -1255,24 +1255,25 @@ end
             @test waited(() -> gone(lpid), 30.0, lpid, ld_log)
             gone(lpid) || ccall(:kill, Cint, (Cint, Cint), lpid, 9)
             _pw_group_alive(shlpid) && ccall(:kill, Cint, (Cint, Cint), -shlpid, 9)
-            # After the loads the watch lasts the worker's whole life, its signal
-            # SIGTERM (the owner's answer of 2026-12-06), and the housekeeping's
-            # exit hook, registered after every hook a load registered and so run
-            # before them, takes down the worker's children, the one in its group
-            # and the one in a group of its own, though the main task never yields
-            # (the housekeeping's own check cannot run) and an earlier hook would
-            # stall the exit. An ordinary exit, its parent alive, leaves them for
-            # the parent's sweep to stop and report.
+            # The kernel's SIGKILL lasts the worker's whole life (the owner's answer of
+            # 2026-12-06), and after the loads the group watch, a shell process in a
+            # session of its own, takes the worker's children down once the parent is
+            # gone, though the main task never yields (the housekeeping's own check
+            # cannot run) and an exit hook would stall the exit. The SIGTERM form this
+            # replaced stalled here under load: the worker printed Julia's "signal 15"
+            # backtrace and waited in a futex before its exit hooks (plan step 5b). A
+            # worker that ends on its own, its parent alive, leaves its child for the
+            # parent's sweep; either way the group watch does not outlive the worker.
             wq = joinpath(dir, "whole_life.jl")
             write(wq, """
                 include($(repr(joinpath(testdir, "suite_structure.jl"))))
                 include($(repr(joinpath(testdir, "parallel_driver.jl"))))
                 parent = parse(Int, ARGS[1])
                 pw_worker_parent_watch(parent) || exit(3)
-                ARGS[3] == "exit" || atexit(() -> (t0 = time(); while time() - t0 < 300 end))   # a load's hook that stalls
+                ARGS[3] == "exit" || atexit(() -> (t0 = time(); while time() - t0 < 300 end))   # a hook that stalls
                 pw_worker_housekeeping(parent; interval=0.5)
-                same, own = run(`sleep 300`; wait=false), run(detach(`sleep 300`); wait=false)
-                write(ARGS[2], string(getpid(same), " ", getpid(own)))
+                same = run(`sleep 300`; wait=false)          # a child in the worker's group, as the suite's are
+                write(ARGS[2], string(getpid(same), " ", getpid(_PW_GROUP_WATCH[])))
                 println("BUSY ", _pw_parent_death_signal_now()); flush(stdout)
                 ARGS[3] == "exit" && exit(0)
                 let t0 = time()                  # the main task never yields
@@ -1288,19 +1289,20 @@ end
                 shqpid = getpid(shq)
                 @test timedwait(() -> isfile(wq_log) && occursin("BUSY", read(wq_log, String)), 120.0; pollint=0.2) === :ok
                 qpid = parse(Int, strip(read(wq_pid, String)))
-                kids = parse.(Int, split(strip(read(wq_kids, String))))
-                @test occursin("BUSY 15\n", read(wq_log, String))   # the kernel holds SIGTERM after the loads
+                child, watch = parse.(Int, split(strip(read(wq_kids, String))))
+                @test occursin("BUSY 9\n", read(wq_log, String))   # the kernel holds SIGKILL after the loads too
                 if mode == "orphaned"
-                    @test !gone(qpid) && !any(gone, kids)
+                    @test !gone(qpid) && !gone(child) && !gone(watch)
                     kill(shq)                                   # its parent dies while the main task spins
-                    @test waited(() -> gone(qpid) && all(gone, kids), 120.0, qpid, wq_log)
-                    @test occursin("parent $(shqpid) gone; stopping this worker's process groups", read(wq_log, String))
+                    @test waited(() -> gone(qpid), 30.0, qpid, wq_log)                  # the kernel's SIGKILL
+                    @test waited(() -> gone(child) && gone(watch), 30.0, child, wq_log) # the group watch's
                 else
-                    @test waited(() -> gone(qpid), 120.0, qpid, wq_log)   # it exited on its own, its parent alive
-                    @test !any(gone, kids)                      # its children left for the parent's sweep
+                    @test waited(() -> gone(qpid), 60.0, qpid, wq_log)   # it exited on its own, its parent alive
+                    @test waited(() -> gone(watch), 30.0, watch, wq_log) # the watch followed it out
+                    @test !gone(child)                          # its child left for the parent's sweep
                     kill(shq)
                 end
-                for k in kids
+                for k in (child, watch)
                     gone(k) || ccall(:kill, Cint, (Cint, Cint), k, 9)
                 end
                 gone(qpid) || ccall(:kill, Cint, (Cint, Cint), qpid, 9)

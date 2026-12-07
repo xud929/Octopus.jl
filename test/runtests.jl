@@ -168,10 +168,10 @@ end
 # housekeeping task, started after the loads, cannot watch during one, and a
 # worker still loading when its parent died used to run its whole load first
 # (seen when a gate chain was stopped by hand,
-# docs/history/parallel_gate_stage2_2026_12_05.md, section 6). The load's
-# signal is SIGKILL, which needs nothing from Julia (CI run 515: a loading worker
-# outlived its dead parent by more than 30 s under SIGTERM). The driver's self-test in
-# core.jl holds this order and the watch's effect.
+# docs/history/parallel_gate_stage2_2026_12_05.md, section 6). The signal is
+# SIGKILL, for the worker's whole life, which needs nothing from Julia (CI run 515:
+# a loading worker outlived its dead parent by more than 30 s under SIGTERM). The
+# driver's self-test in core.jl holds this order and the watch's effect.
 include(joinpath(@__DIR__, "suite_structure.jl"))
 include(joinpath(@__DIR__, "parallel_driver.jl"))
 _WORKER_PARENT === nothing || pw_worker_parent_watch(_WORKER_PARENT)
@@ -427,7 +427,7 @@ end
 # parent none, its workers include them.
 if _WORKER_FILE !== nothing
     _PW_WORKER = pw_open_report(_WORKER_REPORT, _WORKER_FILE, _octopus_facts())
-    pw_worker_housekeeping(_WORKER_PARENT)      # the kernel's watch now SIGTERM for the worker's life, its exit hook the group's stop
+    pw_worker_housekeeping(_WORKER_PARENT)      # the kernel's SIGKILL stays for life; the group watch takes the children
     _PW_WORKER_COUNTS = pw_include(joinpath(_suite_dir(), _WORKER_FILE), _PW_WORKER; keep_going=_KEEP_GOING,
                                    bracket=_SUITE_BRACKET)
 elseif _PARALLEL !== nothing
