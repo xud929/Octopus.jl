@@ -47,12 +47,15 @@ Families (each case's name carried with its floor):
              file loaded first (`julia -L`); the translation comparator and the large-lattice run read the ESR and
              HSR sources at the paths the reference TOML records (outside the tree): a script that cannot run is
              reported by name with its exit status, never skipped silently
-  suite      every testset of the suite files that reaches a route (`analyze(`, `_dispersion_routes(` or a route
-             kernel in its text, found through test/suite_structure.jl's parser), run by
+  suite      the testsets `_CENSUS_SUITE_TITLES` lists BY TITLE, each resolved through test/suite_structure.jl's
+             parser to exactly one block, and checked against the parser's enumeration of the blocks that CALL
+             `analyze`, `_dispersion_routes` or a route kernel (a renamed, new or removed block stops the census by
+             name before anything runs; until plan step 5b the blocks were chosen by text needles), run by
              test/run_extracted_testsets.jl with this file loaded first; the suite's own verdicts are not this
              driver's (the recorder allocates, so an allocation pin may read differently, and its extra method of
              `_analyze_matrix` is what `first(methods(...)).file` finds in one testset; the extracted runner has no
-             ForwardDiff or Symbolics and no earlier testset's state): its exit status is printed
+             ForwardDiff and no earlier testset's state): the blocks it fails are named, those on
+             `_CENSUS_SUITE_KNOWN_FAILURES` reported with their reason, any other a failure of the family
 The route dump (validation/twiss_dispersion_route_dump.jl) is the identity family's subset with its kappa columns.
 
 How to run (from the repository root; CPU only; the suite family takes the longest)
@@ -63,8 +66,8 @@ How to run (from the repository root; CPU only; the suite family takes the longe
 Writes <out>/<family>.tsv and <out>/census.tsv (columns below) and prints, per family, the rows by floor band and
 status, every row of the band [1, 3) by name with its floor, and the largest floor below 1 with its name (the
 margin of the nearest valid case to the cap 1). Exit status 1 when a recorded floor disagrees with the kernel's
-verdict, a script exits non-zero or a family writes no table; 0 otherwise (the suite runner's own failing blocks
-are printed, not counted: see the suite family above).
+verdict, a script exits non-zero, a family writes no table or the suite runner fails a block not on
+`_CENSUS_SUITE_KNOWN_FAILURES`; 0 otherwise.
 Columns: family, case, call (analyze-call index under the case, 0 = a kernel call outside analyze), input (the
 tunes of the analyzed map, or of the kernel's matrix, and the two innermost call sites outside src/), route,
 converged, status, floor, normalized, admits (normalized <= floor), kappa_route, gamma, cap (the running
@@ -350,28 +353,150 @@ function _census_family_scripts(out)
     return rows, failed
 end
 
-const _CENSUS_SUITE_NEEDLES = ("analyze(", "_dispersion_routes(", "_route_from_graph(", "_eigenplane_route(", "_polynomial_route(",
-                               "_projector_route(", "_newton_route(", "_fixed_point_route(")
+# The suite family's population, BY TITLE (review lead R1-9 of plan step 4, closed in plan step 5b): each title is
+# resolved through test/suite_structure.jl's parser to exactly one column-0 block, as the extracted runner that runs
+# them resolves it. Until plan step 5b the blocks were chosen by text needles (`analyze(` and the route kernels'
+# names with a parenthesis), which a rename, a call through a binding, or a word in a string could move without a
+# word said. The tripwire is the parser's own enumeration: every block whose expression CALLS a route
+# (`_CENSUS_ROUTE_CALLEES`, bare, module-qualified or broadcast) must be listed, and every listed block must still
+# call one, so a renamed, new, removed or duplicated block stops the census by name before anything runs (shown
+# red on a synthetic renamed block, plan step 5b's record). On 93ecfd4 the list equals both the old needle selection
+# and the parser's call enumeration: 44 blocks. Not covered by either (R1-9, measured clean: 97 route rows, largest
+# floor 3.4e-7): a block that reaches `analyze` only through a contract's `validate` ("4b-B registry, description,
+# snapshot lines, the real validate"); a call graph through src/ is not what this list encodes.
+const _CENSUS_ROUTE_CALLEES = (:analyze, :_dispersion_routes, :_route_from_graph, :_eigenplane_route, :_polynomial_route,
+                               :_projector_route, :_newton_route, :_fixed_point_route)
+const _CENSUS_SUITE_TITLES = (
+    # analysis_twiss.jl
+    "Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason",
+    "Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red",
+    "LinearOptics: the shared optics object feeds every consumer by one flattening rule",
+    "Owner items 1, 4, 5 (2026-11-21, design D11-D13): form 2 through the point, the untyped LumpedRadSpec promotes, :auto is form 1",
+    "Mode clusters: a capped-chord tie merges the smallest gap first, so an isolated pair is not absorbed by a repeated one (fix batch 3 N, F-195)",
+    "Dispersion routes: vocabulary pin and the dense elliptic maps (all five routes, agreement, cubic roots, labels)",
+    "Dispersion routes: the (I1) cap is 1, so a floor that admits the zero graph certifies nothing (owner decision 14, 2026-12-05)",
+    "Dispersion routes: the prescribed-h maps (every direct route returns the triple; h negative included)",
+    "Dispersion routes: repeated betatron and the defective spectator (design row 3: the dispersion is unique)",
+    "Dispersion routes: a Krein quartet contributes no trace, the projector route is blocked with the cluster's reason (stage 9, U5-2-3)",
+    "Stage 9 audit: conditions beyond Float64, non-finite graphs and scaling quotients",
+    "Dispersion routes: coasting maps, the weak cavity, and the DBA cell at delta = +-1e-4",
+    "Dispersion routes: singular projection, isotropic graph, degeneracy rejection (theory 13.7, E9)",
+    "Dispersion routes: non-definite longitudinal clusters (E9): indefinite, unit-eigenvalue, hyperbolic",
+    "Dispersion routes: the trial-011 crab map against its analytic eta_+",
+    "Dispersion routes: linear-map line versus matrix, and the DBA cell with RF and a thin crab cavity",
+    "Dispersion routes: route selection, newton_max_iterations READ, rho_M1 READ, scaling (E13)",
+    "Dispersion routes: an unconverged iterate is :not_invariant whatever the (I1) floor says (M1, 2026-09-13)",
+    "Dispersion routes: argument errors, label ties, and the kernels' loud inputs",
+    "Dispersion routes: a coasting map refuses a bad longitudinal index before its early return (F-178)",
+    "Stage 4a chain: _canonical_separation(M, routes) and _transverse_optics_6d on dense, repeated-betatron and coasting maps (E1, E12a)",
+    "Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2)",
+    "Dense 6D map: the default path is :degraded by the uncertified heuristic, certified it :passed (F3, F4, dossier row 1)",
+    "Dense 4x4 map: no longitudinal notions, two normal modes, the 4D matched covariance, the presented form (F3 step 8, F7)",
+    "Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13)",
+    "Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5)",
+    "Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6)",
+    "Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7)",
+    "Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics",
+    "Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13)",
+    "Verdict and strictness: the near-non-symplectic map fails, strict throws the same result, :flag degrades, :error throws (F4, row 11)",
+    "Receipts: one probe per option, the requested value under the option's own name, absent where inactive (F5)",
+    "Configuration report: the statuses per option on the four input forms, never :inactive (F6)",
+    "Explicit partitions promise the grouping only; a forced resolution is a degradation (F3 steps 6-8, row 14)",
+    "Resolved multi-member clusters (fix batch 2026-10-19 W): each mode names its own eigenvalue, longitudinal_mode = k selects it, the projector route keeps per-mode traces, the selection text quotes the selected mode (F-192, F-176, F-177)",
+    "Analysis driver (fix batch 3 N): map_uncertainty folds through the scaling gain, the diagnostics list executed routes with Determined residuals, the coasting canonical area, Newton's cap inactive when blocked, the closed-orbit tolerance recorded, the tune domain mod 2pi, the 4x4 LinearizedMap refused (F-194, F-196 to F-199)",
+    "4b-B probe fixtures: forms, determinism, coasting structure, exact provenance",
+    # beam_core.jl
+    "Particle tunes: fixed-label symplecticity and analytic phase-mixing response",
+    # elements_tracking.jl
+    "The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis",
+    # emittance_interface.jl
+    "Emittance interface: a Gaussian Beam's emit is the geometric rms emittance of the point's decoupled modes, in its mode order, in both forms",
+    # large_lattice_execution.jl
+    "Large public tracking and optics use the same ordered maps",
+    # lattice_machine.jl
+    "Machine description: a collision marker in a single-beam line is inert, counted, never an error",
+    "Machine description: a Lattice wraps a line and is accepted where the line is",
+    "Machine description: a Machine where a line is expected is refused by name, one lattice or several; the analysis conveniences keep the one-lattice machine",
+)
 
-function _census_family_suite(out)
-    files = filter(f -> endswith(f, ".jl"), readdir(joinpath(_CENSUS_ROOT, "test", "suite")))
-    titles = String[]
-    for f in sort(files)
-        text = read(joinpath(_CENSUS_ROOT, "test", "suite", f), String)
-        lines = split(text, '\n'; keepempty=true)
-        for u in suite_units(text; filename=f)
-            u.kind in (:testset, :gated) || continue
-            body = join(lines[u.first:u.last], '\n')
-            any(n -> occursin(n, body), _CENSUS_SUITE_NEEDLES) && push!(titles, u.name)
+_census_callee(f) = f isa Symbol ? f :
+                    f isa Expr && f.head === :. && length(f.args) == 2 && f.args[2] isa QuoteNode ? f.args[2].value : nothing
+# the functions an expression calls: `f(x)`, `M.f(x)`, `f.(x)`
+function _census_calls!(acc::Set{Symbol}, x)
+    x isa Expr || return acc
+    x.head === :call && (c = _census_callee(x.args[1])) !== nothing && push!(acc, c)
+    x.head === :. && length(x.args) == 2 && x.args[2] isa Expr && x.args[2].head === :tuple &&
+        (c = _census_callee(x.args[1])) !== nothing && push!(acc, c)
+    foreach(a -> _census_calls!(acc, a), x.args)
+    return acc
+end
+
+# The listed titles, checked against the suite files under `suite_dir` through the parser; an error naming every
+# disagreement otherwise.
+function _census_suite_selection(suite_dir::AbstractString=joinpath(_CENSUS_ROOT, "test", "suite"))
+    blocks = Tuple{String,Any}[]
+    for f in sort(filter(f -> endswith(f, ".jl"), readdir(suite_dir)))
+        for u in suite_units(read(joinpath(suite_dir, f), String); filename=f)
+            u.kind in (:testset, :gated) && push!(blocks, (f, u))
         end
     end
+    calls_route(u) = !isdisjoint(_census_calls!(Set{Symbol}(), u.expr), _CENSUS_ROUTE_CALLEES)
+    problems = String[]
+    allunique(_CENSUS_SUITE_TITLES) || push!(problems, "_CENSUS_SUITE_TITLES lists a title twice")
+    for t in _CENSUS_SUITE_TITLES
+        hits = [(f, u) for (f, u) in blocks if u.name == t]
+        if length(hits) != 1
+            push!(problems, "listed title $(repr(t)): $(length(hits)) blocks under $(suite_dir) (renamed, removed or duplicated)")
+        elseif !calls_route(hits[1][2])
+            push!(problems, "listed title $(repr(t)) ($(hits[1][1])): the block no longer calls a route")
+        end
+    end
+    for (f, u) in blocks
+        calls_route(u) && !(u.name in _CENSUS_SUITE_TITLES) &&
+            push!(problems, "$(f):$(u.first) $(repr(u.name)) calls a route but is not in _CENSUS_SUITE_TITLES")
+    end
+    isempty(problems) || error("the census's suite selection disagrees with the suite files (list it or rename it in " *
+                               "_CENSUS_SUITE_TITLES):\n  " * join(problems, "\n  "))
+    return collect(String, _CENSUS_SUITE_TITLES)
+end
+
+function _census_family_suite(out)
+    titles = _census_suite_selection()
     println("  suite: ", length(titles), " blocks reach a route")
     r = _census_subprocess("suite", out, vcat(["test/run_extracted_testsets.jl"], titles))
-    # the runner's failing blocks are reported, not counted against the census: under the recorder two blocks fail for
-    # reasons outside its question (see the header); a suite run that wrote no table or no census line is a failure
-    r.ok || println("  suite: the extracted runner exited non-zero; its log names the failing blocks (see the header)")
-    return r.rows, (r.ran && !isempty(r.rows)) ? String[] : ["suite (no census table written)"]
+    # The runner's failing blocks, by name (R1-9): the known ones fail for reasons outside the census's question (see
+    # the header) and are reported; any other is a failure of the family, since its rows after the failure are lost.
+    log = joinpath(out, "suite.log")
+    unexpected = _census_suite_failures(isfile(log) ? read(log, String) : "", r.ok)
+    problems = (r.ran && !isempty(r.rows)) ? String[] : ["suite (no census table written)"]
+    return r.rows, vcat(problems, ["suite block: " * t for t in unexpected])
 end
+
+# The extracted runner's failing blocks in its log (its "  FAILED: <title>" lines), each printed; returns the
+# unexpected ones (not on `_CENSUS_SUITE_KNOWN_FAILURES`, or a non-zero exit that names no block).
+function _census_suite_failures(log_text::AbstractString, runner_ok::Bool)
+    failing = [String(m.captures[1]) for m in eachmatch(r"^  FAILED: (.*)$"m, log_text)]
+    known = first.(_CENSUS_SUITE_KNOWN_FAILURES)
+    for t in failing
+        k = findfirst(==(t), known)
+        println("  suite: block failed under the recorder ", k === nothing ? "(UNEXPECTED)" :
+                "(known: " * last(_CENSUS_SUITE_KNOWN_FAILURES[k]) * ")", ": ", t)
+    end
+    for t in setdiff(known, failing)
+        println("  suite: a known failing block passed this time (drop it from _CENSUS_SUITE_KNOWN_FAILURES): ", t)
+    end
+    unexpected = setdiff(failing, known)
+    !runner_ok && isempty(failing) && push!(unexpected, "the extracted runner exited non-zero with no FAILED line")
+    return unexpected
+end
+
+# The blocks known to fail under the recorder, with the reason (the header); measured on 93ecfd4 (plan step 5b).
+const _CENSUS_SUITE_KNOWN_FAILURES = (
+    "Analysis object: constructor rules, option schema, exports, the status vocabulary (F1, F2)" =>
+        "reads the file of `first(methods(_analyze_matrix))`, which is this driver's recording method",
+    "Particle tunes: fixed-label symplecticity and analytic phase-mixing response" =>
+        "needs `pt_probe_optics`, which an earlier block of its file defines",
+)
 
 # ---------------------------------------------------------------------------------------------------------------
 # The summary
@@ -424,6 +549,7 @@ function _census_main(args)
         _census_summary(rows)
         return 0
     end
+    "suite" in fams && _census_suite_selection()   # the suite family's selection judged before any family runs
     mkpath(out)
     println("census: out ", out, ", families ", join(fams, ","), ", cap ", _CENSUS_O._INVARIANCE_RESIDUAL_CAP, ", host ", Sys.CPU_NAME,
             ", arm ", get(ENV, "OPENBLAS_CORETYPE", "native"))

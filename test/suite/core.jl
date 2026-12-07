@@ -773,7 +773,8 @@ end
     for f in vcat("common.jl", _SUITE_FILES), u in suite_units(read(joinpath(_suite_dir(), f), String); filename=f)
         sites!(found, u.expr, f, false)
     end
-    @test count(s -> s.in_helper, found) == 1 && only(filter(s -> s.in_helper, found)).file == "common.jl"
+    helper_sites = filter(s -> s.in_helper, found)          # the helper's own readings, with and without `setup`
+    @test !isempty(helper_sites) && all(s -> s.file == "common.jl", helper_sites)
     @test [s for s in found if !s.in_helper && !exempt(s)] == []
     for e in _ALLOCATED_EXEMPT
         @testset let exemption = e.expr
@@ -788,6 +789,12 @@ end
     @test least_allocated(first_only) == 0 && k[] == 3
     @test least_allocated(() -> zeros(10^5); readings=2) >= 8 * 10^5
     @test_throws ArgumentError least_allocated(() -> nothing; readings=0)
+    # `setup` (plan step 5b, R2-6): it runs before every reading, outside the window, and each reading's call
+    # gets the state its own setup made; what the call allocates is still read
+    made = Ref(0)
+    @test least_allocated(s -> (s[] == 0 || error("a reading saw another reading's state"); s[] += 1; nothing);
+                          setup=() -> (made[] += 1; zeros(10^5); Ref(0))) == 0 && made[] == 3
+    @test least_allocated(s -> zeros(10^5); setup=() -> nothing) >= 8 * 10^5
 end
 @testset "No docstring is detached by comment lines" begin
     # 2026-08-05_b audit, U12-9. On Julia 1.12 a string literal followed by

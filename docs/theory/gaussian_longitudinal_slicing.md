@@ -651,16 +651,20 @@ electron strong beam sliced, `:sqrt_density`):
 
 | $N_s$ | 1 | 3 | 4 | 5 | 7 | 9 | 11 | 15 | 21 | 31 | 45 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| $Q$ | 3.8e-4 | 6.7e-5 | 4.1e-5 | 2.8e-5 | 1.5e-5 | 9.8e-6 | 6.8e-6 | 3.8e-6 | 2.1e-6 | 9.9e-7 | 4.9e-7 |
+| $Q$ | 3.8e-4 | 6.7e-5 | 4.1e-5 | 2.8e-5 | 1.5e-5 | 9.8e-6 | 6.8e-6 | 3.9e-6 | 2.1e-6 | 9.9e-7 | 4.9e-7 |
 
-(The $N_s = 3, 5, 7, 9, 15, 21, 31, 45$ columns reproduce with
-`validation/gaussian_slicing_convergence.jl`; the $N_s = 1$, 4 and 11 cells come
-from a one-off run with an edited `ns_list` and are unreproduced since, and the
-"falls below at $N_s = 4$" conclusion below rests on that cell. Stated
-2026-10-22, audit F-231.)
+(Every column reproduces with `validation/gaussian_slicing_convergence.jl` at its
+defaults, whose `ns_list` holds all eleven since 2026-10-22 (audit F-231; the
+$N_s = 1$, 4 and 11 cells had come from a one-off run with an edited list).
+Re-checked cell by cell on 2026-12-06 (plan step 5b) against one run on the tree
+of `93ecfd4` (Julia 1.12.4, 128-core Xeon Gold 6430, shared, load 5 to 6, 1:01
+wall): the script prints 3.800e-4, 6.663e-5, 4.092e-5, 2.783e-5, 1.538e-5,
+9.805e-6, 6.815e-6, 3.859e-6, 2.066e-6, 9.943e-7, 4.899e-7. The $N_s = 15$ cell
+read 3.8e-6 before; every other cell held.)
 
-- With the **default paraxial drift**, slicing falls below the drift-model error
-  at $N_s=4$. Use $N_s=5$; more slices refine a term that is no longer leading.
+- With the **default paraxial drift**, slicing reaches the drift-model error
+  at $N_s=4$ (4.1e-5 against 3.9e-5) and falls below it from $N_s=5$. Use
+  $N_s=5$; more slices refine a term that is no longer leading.
 - With **chromatic or exact drift**, slicing becomes the leading error and
   $N_s=11$–$15$ gives $Q\approx4$–$7\times10^{-6}$.
 

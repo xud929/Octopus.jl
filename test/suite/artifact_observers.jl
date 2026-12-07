@@ -3205,22 +3205,36 @@ end
         # hook -- begin, the draws, end -- is allocation-free below the flush
         # (U9-5: 1568 bytes over 62 turns on this fixture before, growth by
         # doubling; 580 bytes per turn averaged on U9's 20-element line).
+        # A recorder cannot be read twice (each call appends a turn row toward the capacity-64 flush the pin
+        # excludes), so every reading takes a FRESH one: `setup` prepares it outside the measured window, an
+        # artifact of its own and turn 0's warm-up, and the pin reads the least over three readings of turns
+        # 1..62 (plan step 5b, review lead R2-6 of plan step 4: this was the suite's one host-side exemption
+        # from `least_allocated`, 62 bare windows that all had to read 0 B on a process-wide counter). The
+        # doubling defect allocates in every reading, so the least still sees it.
         w = compile_runtime(crab())
         entries = Octopus._turn_modulation_entries((w,), 1)
         columns = Octopus._turn_modulation_columns!(Any[], (w,))
-        pR = joinpath(dir, "R.h5")
-        artR = RunArtifact(pR; capacity=64, record_turn_modulation=true)
-        Octopus.prepare_run_artifact!(artR, String[], 0, 200; turn_modulation=entries, turn_modulation_columns=columns)
-        rec = Octopus._turn_modulation_sink(artR, 1)
-        @test length(rec.active[1]) == 2
-        @test length(rec.buffers[1].ref.mem) >= 64 * 2         # the hint landed
         hook!(rec, t) = (Octopus._tm_begin_turn!(rec); Octopus._record_turn_draws!(rec, (1.0t, 2.0t, 3.0t, 4.0t));
                          Octopus._tm_end_turn!(rec, t); nothing)
-        hook!(rec, 0)                                           # warm-up: turn 0 of the first 64
-        @test sum(t -> @allocated(hook!(rec, t)), 1:62) == 0    # turns 1..62, below the flush at 64
-        @test rec.rows == 63 && length(rec.buffers[1]) == 126
-        Octopus.finalize_run_artifact!(artR)
-        @test size(HDF5.h5open(f -> read(f["turn_modulation/1/1/series"]), pR)) == (63, 2)
+        recorders = Any[]
+        function fresh_recorder()
+            path = joinpath(dir, "R$(length(recorders) + 1).h5")
+            art = RunArtifact(path; capacity=64, record_turn_modulation=true)
+            Octopus.prepare_run_artifact!(art, String[], 0, 200; turn_modulation=entries, turn_modulation_columns=columns)
+            rec = Octopus._turn_modulation_sink(art, 1)
+            push!(recorders, (path=path, art=art, rec=rec, hint=length(rec.buffers[1].ref.mem)))
+            hook!(rec, 0)                                       # warm-up: turn 0 of the first 64
+            return rec
+        end
+        @test least_allocated(rec -> (for t in 1:62; hook!(rec, t); end); setup=fresh_recorder) == 0   # below the flush at 64
+        @test length(recorders) == 3
+        for r in recorders
+            @test length(r.rec.active[1]) == 2
+            @test r.hint >= 64 * 2                              # the hint landed
+            @test r.rec.rows == 63 && length(r.rec.buffers[1]) == 126
+            Octopus.finalize_run_artifact!(r.art)
+            @test size(HDF5.h5open(f -> read(f["turn_modulation/1/1/series"]), r.path)) == (63, 2)
+        end
         set_global_rng!(seed=0x5eed, method=:philox)
     end
 end

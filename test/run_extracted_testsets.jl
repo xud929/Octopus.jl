@@ -41,7 +41,38 @@ assigned) is absent here, and `OCTOPUS_EXTRACT_PRELUDE=<file>` includes a
 Julia file first (a place for one run's own definitions). Exit status: 1 when
 any block failed, else 0; the log is the evidence, read it.
 =#
-using Octopus, Test, LinearAlgebra, Random
+# The modules a block may name are the driver's: its top-level `using` and `import` statements
+# (test/runtests.jl), read through the parser and evaluated here in its order, so this list cannot
+# drift from the driver's. It did: a hand-written `using Octopus, Test, LinearAlgebra, Random` lacked
+# the driver's `using Logging`, and every block reading `Logging.Warn` or `with_logger` errored here
+# with `UndefVarError` while it passed under the driver (plan step 4, A2 candidate 6; red/green in
+# plan step 5b's record). The runner runs under `--project=.`, the package's own environment, where
+# a test-only dependency outside the default environments (ForwardDiff, MPICH_jll) does not resolve:
+# such an import is NAMED, not loaded, and a block that needs it errors here and runs under
+# `only=<file>` instead. A statement found but not bound afterwards is an error, as is a driver in
+# which the parser finds no `using Octopus` (the derivation lost its source).
+function _driver_imports()
+    top = Meta.parseall(read(joinpath(@__DIR__, "runtests.jl"), String); filename="runtests.jl")
+    root(a) = a isa Expr && a.head === :(:) ? root(a.args[1]) :
+              a isa Expr && a.head === :. && a.args[1] isa Symbol && a.args[1] !== :. ? a.args[1] : nothing
+    found = [(ex, Symbol[root(a) for a in ex.args]) for ex in top.args if ex isa Expr && ex.head in (:using, :import)]
+    any(r -> :Octopus in r[2], found) ||
+        error("run_extracted_testsets.jl: no top-level `using Octopus` found in test/runtests.jl; the driver's imports moved")
+    return found
+end
+const _DRIVER_IMPORTS = _driver_imports()
+const _IMPORTS_NOT_LOADED = Symbol[]
+for (ex, roots) in _DRIVER_IMPORTS
+    if all(r -> r !== nothing && Base.find_package(String(r)) !== nothing, roots)
+        Core.eval(Main, ex)
+        all(r -> isdefined(Main, r), roots) || error("run_extracted_testsets.jl: `$(ex)` ran but left $(roots) unbound in Main")
+    else
+        append!(_IMPORTS_NOT_LOADED, something.(roots, Symbol("?")))
+    end
+end
+isempty(_IMPORTS_NOT_LOADED) ||
+    println("=== the driver's imports this environment cannot resolve, NOT loaded: ", join(_IMPORTS_NOT_LOADED, ", "),
+            " (a block naming them errors here; run its file with only=<file>) ===")
 const _HAS_CUDA = Octopus._HAS_CUDA
 _lane_full() = true
 _lane_gate(name::AbstractString) = true

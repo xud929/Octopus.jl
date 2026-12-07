@@ -86,23 +86,26 @@ _subprocess_slots() = clamp(Sys.CPU_THREADS ÷ (4 * Threads.nthreads()), 1, 4)
 # reads the least of several measurements"). Every `@allocated` of the suite goes through here or sits on
 # `_ALLOCATED_EXEMPT` with its reason; the tripwire in core.jl ("Every allocation pin reads the least of
 # several measurements ...") holds that through the parser. `f` runs `readings` times: a pin whose call
-# changes state between readings must say why every reading still measures the cost it names.
-function least_allocated(f; readings::Integer=3)
+# changes state between readings must say why every reading still measures the cost it names, or give
+# `setup`, which runs before each reading OUTSIDE the measured window and hands its result to `f` (`f(s)`),
+# so every reading measures the same call on a state of its own (a recorder that cannot be read twice: plan
+# step 5b, review lead R2-6 of plan step 4, which ended the suite's one host-side exemption).
+function least_allocated(f; readings::Integer=3, setup=nothing)
     readings >= 1 || throw(ArgumentError("least_allocated: readings = $(readings); give at least 1"))
     least = typemax(Int)
     for _ in 1:readings
-        least = min(least, @allocated f())
+        if setup === nothing
+            least = min(least, @allocated f())
+        else
+            s = setup()
+            least = min(least, @allocated f(s))
+        end
     end
     return least
 end
 # The `@allocated` sites that do not read through `least_allocated`, each with its reason, keyed by file
 # and the measured expression as the parser prints it (`string` of the macro's argument).
 const _ALLOCATED_EXEMPT = (
-    (file="artifact_observers.jl", expr="hook!(rec, t)",
-     reason="one reading per turn of a recorder that cannot be read twice: each call appends a turn row " *
-            "toward the capacity-64 flush the pin excludes, so a second reading on the same recorder " *
-            "measures another state; the window is 62 calls of microseconds, and a red reading is " *
-            "reproduced before it is believed"),
     (file="strong_strong.jl", expr="collide!(s, b1, b2, Octopus.CUDABackend)",
      reason="`CUDA.@allocated` reads the device pool's allocation counter, which no background task of " *
             "the suite advances (the host-side noise of `@allocated` does not reach it)"),

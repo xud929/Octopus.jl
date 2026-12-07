@@ -1306,6 +1306,23 @@ interaction mesh dropped over the run (summed from the solver's own warnings;
 the `:node` and `:source_slice` arms do not guarantee coverage), and the
 aggregate reports its total per arm beside the rates (F-225).
 
+**Arm G since the `:node` cross-turn Green cache (plan step 5, 2026-12-06).**
+The script builds its solver with `green_cache = true`, the default, which
+since plan step 5 also caches the `:node` meshes across turns with the cache's
+growth margin; before, `:node` rebuilt every mesh per turn. Re-run on
+2026-12-06 (plan step 5b, tree `93ecfd4`, CPU, 8 threads per process, the
+defaults: 30k particles, 600 turns, grid 64, 15 slices; seeds 1-4; the
+electron's vertical growth rate per turn, arm A the cached `:slice_pair`
+baseline): arm A 8.58e-5; arm G with the cache 7.88e-5 (-8.1 %, below A at
+every seed, the summary's t = -2.2); arm G with `green_cache = false`, the old
+node route, 1.026e-4 (+19.5 %, above A at every seed). The cached node arm
+dropped 15 particles over the four seeds, the uncached one 4,387 (the grown
+mesh covers the escapees). The proton's rate is not resolved between any two
+of the three (A 3.46e-6, cached G 3.40e-6, uncached G 3.66e-6). One process of the cached node arm
+ran in 256-272 s, of the uncached one in 647-697 s (a shared machine, load 6
+to 40: relative). The old arm ran from a copy of the script with that one
+keyword changed; plan step 5b's record holds the per-seed numbers.
+
 ## PIC Grid Extent Stability
 
 `pic_grid_extent_stability.jl` quantifies why the interaction mesh jitters. Under
@@ -1567,7 +1584,21 @@ them, so such an arm's `mean_turn_s` is the option's cost *plus* the cost of
 losing batching. Measured at 2000 particles on a 32x32 grid: 0.0940 s/turn for
 `:node` with the auto-downgrade against 0.0641 s/turn with
 `OCTOPUS_OPT_BATCH_MODE=wavefront OCTOPUS_OPT_CUDA_ASYNC=true` -- a third of the
-apparent cost was the batching. The run warns when this fires and records both
+apparent cost was the batching. Re-measured on 2026-12-06 (plan step 5b, tree
+`93ecfd4`, RTX 4500 Ada, 20 turns timed from turn 5, five interleaved pairs, the
+`:node` cross-turn Green cache on, as it is by default since plan step 5): 0.578
+s/turn (median; 0.555-0.805) with the downgrade against 0.193 s/turn (0.172-0.210)
+on the wavefront -- now two thirds of the apparent cost is the batching. Both
+absolute times are about six times the earlier ones, and the `:slice_pair`
+wavefront arm read 0.173 s/turn in the same session, so read them as a ratio
+(a shared host, load 6 to 42 while they ran; the per-turn work is host-bound at
+this size). With `green_cache = false` one pair read 0.641 and 0.232 s/turn.
+The `:node` arms of the CPU and CUDA backends agree to 3.4e-15 in luminosity
+and 8e-14 sigma in coordinates over 6 turns, cache on and off; against the
+cached `:slice_pair` base, `:node` now differs by 8.0e-4 in luminosity (the
+summary's `lum_mean`; 7.4e-4 with `green_cache = false`, the 2026-10-18 audit's
+figure) and 5.6e-3 sigma RMS in x on the electron (1.6e-2 uncached), and drops
+no particle (5 drop warnings uncached). The run warns when this fires and records both
 effective values in `meta.tsv` (2026-08-05_b audit, U25-1).
 
 Outputs, under `result/`: `pic_option_<tag>.tsv` (per-turn luminosity and
@@ -2396,8 +2427,11 @@ scripts that call `analyze` or the route kernels (the DBA-ring example, the
 MAD-X, PTC and Xsuite benchmarks, the MAD-X translation comparator with its
 ESR and HSR cases, the large-lattice run, the BBSCL lattice optics, the
 acceptance-window driver), each in its own process with the census loaded
-first (`julia -L`), and every suite block that reaches a route, run by
-`test/run_extracted_testsets.jl`. Each row carries its case's name (fixture
+first (`julia -L`), and the suite blocks that call a route, listed by title
+in the driver and checked against the parser's enumeration of those calls
+before anything runs (since plan step 5b; text needles before), run by
+`test/run_extracted_testsets.jl`, whose failing blocks are counted by name
+against the two known to fail under the recorder. Each row carries its case's name (fixture
 name, table id, testset title, script), its analyze-call index, the tunes of
 the analyzed map and its call site; the band [1, 3), every row in it and the
 largest floor below 1 per family are printed.
