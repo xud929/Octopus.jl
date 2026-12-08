@@ -635,8 +635,18 @@ function run_arm!(rows, arm::Arm, n::Int)
     if cn !== nothing
         # The harness computed the same estimator from the same file; a
         # mismatch means the driver read a different artifact or column.
+        # eps_x_last and eps_y_last are elementwise, so they must agree bit for bit.
+        # lumi_mean is a `sum`, an @simd loop whose order follows the process's
+        # flags: the driver under the gate's --check-bounds=yes sums in order, the
+        # harness child (no flag) vectorizes, and the two means part by an ulp or
+        # two (docs/experiences.md, "An @simd sum rounds by the process's flags";
+        # plan step 8's gate: 1.0633624229276382e30 against ...379e30, 2.8e-16
+        # relative). It is held to 8 eps relative, which still catches a wrong
+        # artifact or column (those differ at the percent level or more).
         for (k, v) in ("eps_x_last" => ex[end], "eps_y_last" => ey[end], "lumi_mean" => lm)
-            parse(Float64, cn[k]) == v || (say("  REJECTED: driver's $(k) = $(repr(v)) but CRAB-NOISE says $(cn[k])"); return false)
+            h = parse(Float64, cn[k])
+            agree = k == "lumi_mean" ? isapprox(h, v; rtol = 8 * eps(Float64)) : h == v
+            agree || (say("  REJECTED: driver's $(k) = $(repr(v)) but CRAB-NOISE says $(cn[k])"); return false)
         end
     end
     say(@sprintf("  steady  : median %.4f ms/turn  p10 %.4f  p90 %.4f  (turns %d..%d; rank-0 clock%s)",
