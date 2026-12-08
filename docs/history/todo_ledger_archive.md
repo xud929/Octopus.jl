@@ -3704,3 +3704,9 @@ The CI run since the last table (read from the public Actions API on 2026-12-07)
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 517 | 47826525819 | `e3eb90d` | plan step 6 and the plan step 7 handoff | 2026-12-07T13:04:10Z | 2026-12-07T13:47:35Z | 43 min 25 s | success: six shards and the accounting job |
+
+The CI run since the last table (read from the public Actions API on 2026-12-08, at plan step 8's interview):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 518 | 47987848822 | `7def736` | plan step 7 and the plan step 8 handoff | 2026-12-08T04:36:23Z | 2026-12-08T05:16:34Z | 40 min 11 s | success: six shards and the accounting job |

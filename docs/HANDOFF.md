@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-08 by the session that carried out plan step 7, thick magnets,
+**Status: approved, with changes** (2026-12-08; section 8). Written 2026-12-08 by the session that carried out plan step 7, thick magnets,
 the GPU timing survey and the SAD fringe, with the owner's answers to plan step 6's questions
 ([record](history/thick_magnets_sad_fringe_2026_12_07.md)). Rules:
 [`guides/session_handoff.md`](guides/session_handoff.md).
@@ -136,5 +136,61 @@ approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved, with changes**, 2026-12-08, at the plan step 8 session's interview (one interview, every approval
+of the session asked in it). The state of section 1 verified with its commands, no difference: `main` level
+with `origin/main` at `7def736` (fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no
+suite, MPI or GPU job running. CI run 518 (id 47987848822) on `7def736`: green, six shards and the accounting
+job, 04:36:23 to 05:16:34 UTC (40 min 11 s); recorded in the ledger archive's CI table with this batch.
+
+The answers to section 6:
+
+1. Plan step 7's fourteen groups (record [`history/thick_magnets_sad_fringe_2026_12_07.md`](history/thick_magnets_sad_fringe_2026_12_07.md),
+   section 7):
+   1. (1) **The case L residual accepted** as pushed: the straight-magnet speed-up kept, the residual recorded
+      as a measured CUDA kernel-shape effect (the phenomenon plan step 8 measures for splits).
+   2. (2) **A mixed Float32/Float64 beam pair refused by name** at compile, naming both beams' types and the
+      remedy (the one-type rule of plan step 6's answer 1).
+   3. (3) **The one-type rule covers the beam-facing quantities only** (kicks, moments, luminosity); an
+      internal field workspace is the solver's own numerics (the CPU spectral solver's Float64 workspace on
+      Float32 beams, the CUDA spectral `field_precision = :single` on Float64 beams), recorded in its
+      configuration or receipt and documented.
+   4. (4) The three choices kept as taken (an unrepresentable given value refused at compile; the non-finite
+      luminosity warned once per task and collision; two lines' solvers compared after resolution); R2-13's
+      refusal of two untyped soft-Gaussian solvers differing only in a flag **names the differing flag**.
+   5. (5) **`/pic_mesh_cells` split per direction now**, in this batch (the owner's own choice; the session had
+      recommended keeping one row per collision): rows per beam or direction, a run-artifact schema addendum.
+   6. (6) **The late slope measured in this batch** (the owner's own choice; the session had recommended a
+      later row): longer runs, a later window (turns >= 300) beside the existing slopes, whether a = 0.7 to
+      1.1e-6 per turn at grid 64 is residual relaxation or a floor.
+   7. (7) The dispersion's (i) to (iii) accepted as implemented (the D24 eta's error in the a-posteriori fields,
+      `eta_error` staying `:coasting_structure`; the triangle-inequality transfer; no representation rounding
+      added to the old guarantees, their values bit for bit); (iv) the (D32)/(D34) SVD margin measured against
+      a higher-precision SVD: a later `todo.md` row.
+   8. (8) The PTC cavities: the keys `voltageX`/`voltageY` kept; **aligned with the thin ring cavity: any
+      `strength` given beside a ramp is refused, zero included** (the PTC kinds' default becomes "not
+      given"); the prepared ramp route for the PTC kinds a later `todo.md` row (beside plan step 10).
+   9. (9) **A cavity whose declared reference (species or energy) differs from the executing beam's refused by
+      name now**, in this batch, naming both references and the remedy (taken out of plan step 10's row).
+   10. (10) The SAD fringe: **carry SAD's soft edge F_B = 12 FINT HGAP** under `:sad` instead of the refusal;
+       **keep the y^4 term** (it matches SAD and BBSCL), its derivation recorded as open; **a per-key
+       baseline** in the effectiveness contract.
+   11. (11) The line rule as decided by measurement accepted.
+   12. (12) The Float32 field-free pole faces (1.46e6 Float32 ulps) and SF's 507-ulp angled-face composition
+       folded into the row "Rounding-class kernel rewrites", which the owner placed in this batch (answer 6).
+   13. (13) The three smaller rounding-class items kept as implemented.
+   14. (14) **Registry examples made physically sensible at a typical beam, in this batch** (the owner's own
+       choice; the session had recommended a later row).
+2. Plan step 8: **the session writes the design note and implements**, the note's open questions recorded in
+   `todo.md` and the next handoff (no review pause). The bitwise clause: if the measurement shows CUDA splits
+   cannot be bitwise by construction, **a measured class**: `:auto` on a line that fits stays today's one
+   kernel, bitwise; a split's deviation is measured and stated as a rounding class with per-precision bounds
+   (the x4 rule), as the cross-backend classes are; the CPU stays bitwise.
+3. The setup of section 4, as written (worktrees with depots of their own, retired at the end).
+4. The push: once the batch's full gate (parallel, CUDA active) is green on its final tree, and the fast lane on
+   any markdown-only closing commit, push without asking again; a red gate is recorded, never pushed.
+5. The answers' work goes beside plan step 8, as units of its own in this batch sharing its review, neighbour
+   audit and gate.
+6. (A question the session added) Three open rows outside plan step 8's scope placed in this batch by the owner:
+   "`_lattice_bend`'s direct form aborts a CPU run on an unphysical particle", "Rounding-class kernel
+   rewrites: the small-quantity forms" (with answer 1.12's faces), and "The cross-turn Green cache: a
+   field-structure observable before any default change" (a GPU study).
