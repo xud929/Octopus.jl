@@ -1,0 +1,779 @@
+["Float32/BBSCL case L, 8 cells/cut drift|quadrupole before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/cut drift|sbend before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/cut quadrupole|sextupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/cut sbend|drift before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/cut sextupole|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/cut thin_rf_cavity|quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [41]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [28, 55]
+worst_turn = 1
+
+["Float32/BBSCL case L, 8 cells/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [21, 41, 62]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/cut drift|quadrupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/cut drift|sbend before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/cut quadrupole|sextupole before 10"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [10]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/cut sbend|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4, 8]
+worst_turn = 1
+
+["Float32/DBA cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3, 6, 9]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/cut drift|quadrupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/cut drift|sextupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3, 4]
+worst_turn = 1
+
+["Float32/FODO cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 5]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/cut drift|quadrupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/cut drift|sbend before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/cut quadrupole|sextupole before 14"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [14]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/cut sbend|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6, 10]
+worst_turn = 1
+
+["Float32/TBA cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5, 8, 11]
+worst_turn = 1
+
+["Float32/mixed line/cut drift|quadrupole before 9"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float32/mixed line/cut drift|sextupole before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float32/mixed line/cut drift|thin_crab_cavity before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float32/mixed line/cut marker|drift before 13"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [13]
+worst_turn = 1
+
+["Float32/mixed line/cut patch|marker before 12"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [12]
+worst_turn = 1
+
+["Float32/mixed line/cut quadrupole|drift before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/mixed line/cut quadrupole|sbend before 10"]
+by_turn = [0.0, 0.125, 2.0, 5.0, 4.0, 5.5, 11.0, 8.0, 27.0, 27.5625, 34.5, 24.0, 41.5, 25.0, 12.75, 25.0625, 92.0, 19.0, 21.0, 79.0]
+max_ulps_of_scale = 92.0
+starts = [10]
+worst_turn = 17
+
+["Float32/mixed line/cut sbend|patch before 11"]
+by_turn = [0.0, 1.0, 7.0, 7.0, 14.0, 11.5, 24.0, 50.0, 84.0, 143.1875, 63.0, 50.5, 67.0, 30.5, 24.625, 50.0, 209.0, 51.0, 68.0, 264.0]
+max_ulps_of_scale = 264.0
+starts = [11]
+worst_turn = 20
+
+["Float32/mixed line/cut sextupole|drift before 8"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float32/mixed line/cut thin_crab_cavity|drift before 15"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [15]
+worst_turn = 1
+
+["Float32/mixed line/cut thin_crab_cavity|thin_multipole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/mixed line/cut thin_multipole|drift before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float32/mixed line/cut thin_rf_cavity|quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/mixed line/every boundary"]
+by_turn = [0.0, 1.0, 7.0, 7.0, 14.0, 11.5, 24.0, 50.0, 84.0, 143.1875, 63.0, 50.5, 67.0, 30.5, 24.625, 50.0, 209.0, 51.0, 68.0, 264.0]
+max_ulps_of_scale = 264.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+worst_turn = 20
+
+["Float32/mixed line/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float32/mixed line/k=3"]
+by_turn = [0.0, 1.0, 7.0, 7.0, 14.0, 11.5, 24.0, 50.0, 84.0, 143.1875, 63.0, 50.5, 67.0, 30.5, 24.625, 50.0, 209.0, 51.0, 68.0, 264.0]
+max_ulps_of_scale = 264.0
+starts = [6, 11]
+worst_turn = 20
+
+["Float32/mixed line/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5, 9, 12]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut chromaticity_kick|drift before 9"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut crab_dispersion|chromaticity_kick before 8"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut drift|thin_quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut marker|xy_coupling before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut momentum_dispersion|crab_dispersion before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut thin_quadrupole|thin_sextupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut thin_sextupole|marker before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/cut xy_coupling|momentum_dispersion before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [33]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [22, 44]
+worst_turn = 1
+
+["Float32/stage-0 cycle x 8/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [17, 33, 49]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut drift|quadrupole before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut drift|sbend before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut quadrupole|sextupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut sbend|drift before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut sextupole|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/cut thin_rf_cavity|quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [41]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [28, 55]
+worst_turn = 1
+
+["Float64/BBSCL case L, 8 cells/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [21, 41, 62]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/cut drift|quadrupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/cut drift|sbend before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/cut quadrupole|sextupole before 10"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [10]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/cut sbend|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4, 8]
+worst_turn = 1
+
+["Float64/DBA cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3, 6, 9]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/cut drift|quadrupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/cut drift|sextupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3, 4]
+worst_turn = 1
+
+["Float64/FODO cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 5]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/cut drift|quadrupole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/cut drift|sbend before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/cut quadrupole|drift before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/cut quadrupole|sextupole before 14"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [14]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/cut sbend|drift before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6, 10]
+worst_turn = 1
+
+["Float64/TBA cell + sextupole/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5, 8, 11]
+worst_turn = 1
+
+["Float64/mixed line/cut drift|quadrupole before 9"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float64/mixed line/cut drift|sextupole before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float64/mixed line/cut drift|thin_crab_cavity before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float64/mixed line/cut marker|drift before 13"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [13]
+worst_turn = 1
+
+["Float64/mixed line/cut patch|marker before 12"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [12]
+worst_turn = 1
+
+["Float64/mixed line/cut quadrupole|drift before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/mixed line/cut quadrupole|sbend before 10"]
+by_turn = [0.5, 0.125, 1.0, 2.0, 2.0, 6.0, 10.375, 32.5, 38.0, 58.25, 26.0, 14.0, 15.75, 12.0, 10.0, 27.0, 88.5, 20.0, 26.0, 106.5]
+max_ulps_of_scale = 106.5
+starts = [10]
+worst_turn = 20
+
+["Float64/mixed line/cut sbend|patch before 11"]
+by_turn = [2.0, 4.0, 8.0, 9.0, 12.0, 21.25, 19.5, 43.0, 78.0, 126.125, 56.0, 41.0, 50.0, 30.0, 23.25, 48.5, 190.125, 53.0, 56.0, 243.5]
+max_ulps_of_scale = 243.5
+starts = [11]
+worst_turn = 20
+
+["Float64/mixed line/cut sextupole|drift before 8"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float64/mixed line/cut thin_crab_cavity|drift before 15"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [15]
+worst_turn = 1
+
+["Float64/mixed line/cut thin_crab_cavity|thin_multipole before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/mixed line/cut thin_multipole|drift before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float64/mixed line/cut thin_rf_cavity|quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/mixed line/every boundary"]
+by_turn = [2.0, 4.0, 8.0, 9.0, 12.0, 21.25, 19.5, 43.0, 78.0, 126.125, 56.0, 41.0, 50.0, 30.0, 23.25, 48.5, 190.125, 53.0, 56.0, 243.5]
+max_ulps_of_scale = 243.5
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+worst_turn = 20
+
+["Float64/mixed line/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float64/mixed line/k=3"]
+by_turn = [2.0, 4.0, 8.0, 9.0, 12.0, 21.25, 19.5, 43.0, 78.0, 126.125, 56.0, 41.0, 50.0, 30.0, 23.25, 48.5, 190.125, 53.0, 56.0, 243.5]
+max_ulps_of_scale = 243.5
+starts = [6, 11]
+worst_turn = 20
+
+["Float64/mixed line/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5, 9, 12]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut chromaticity_kick|drift before 9"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [9]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut crab_dispersion|chromaticity_kick before 8"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [8]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut drift|thin_quadrupole before 2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut marker|xy_coupling before 5"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [5]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut momentum_dispersion|crab_dispersion before 7"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [7]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut thin_quadrupole|thin_sextupole before 3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [3]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut thin_sextupole|marker before 4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [4]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/cut xy_coupling|momentum_dispersion before 6"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [6]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/every boundary"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/k=2"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [33]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/k=3"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [22, 44]
+worst_turn = 1
+
+["Float64/stage-0 cycle x 8/k=4"]
+by_turn = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+max_ulps_of_scale = 0.0
+starts = [17, 33, 49]
+worst_turn = 1
+
+[class]
+Float32 = 264.0
+Float64 = 243.5
+
+[declared_bound]
+Float32 = 16384
+Float64 = 16384
+
+[derived_bound]
+Float32 = 2048
+Float64 = 1024

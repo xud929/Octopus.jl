@@ -1110,7 +1110,7 @@ rounded up to a power of two. Measured 2026-12-08 on the tree `7def736`
 Float32). Written by that script (`--write`), never by hand: re-run it after
 any change to a kernel the lines track.
 """
-const _CUDA_SPLIT_BOUNDS = (Float64 = 16384, Float32 = 16384)   # written by validation/gpu_line_segments_split.jl
+const _CUDA_SPLIT_BOUNDS = (Float64 = 1024, Float32 = 2048)   # written by validation/gpu_line_segments_split.jl
 
 """The turns of the CUDA split class's measurement point."""
 const _CUDA_SPLIT_TURNS = 20
