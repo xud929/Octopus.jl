@@ -9451,3 +9451,25 @@ end
     # anti-vacuity for the elementwise path: its luminosity fold ran
     @test isfinite(sliced.last_luminosity) && sliced.last_luminosity > 0
 end
+
+@testset "The measured-line table is built outside every frame, whatever frame its first reader is in (plan step 7, the review's lead R1-9)" begin
+    # Red on e4459e8: `_measured_lines()` built its table lazily under its first caller's `_LINE_FRAME`, so a fresh
+    # table first reached from a line read INSIDE a misalignment frame keyed every row with that extra frame, and
+    # every measured line in the process then read unmeasured (the point testset run on its own: 12 failures).
+    saved = Octopus._MEASURED_LINES[]
+    try
+        Octopus._MEASURED_LINES[] = nothing
+        framed = BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)
+        @test Octopus._tracked_rounding_class(framed).measured        # the table's first reader, inside its frame
+        dba = only(r for r in Octopus._cross_backend_regime_instances() if r.label == "lattice cell DBA")
+        @test Octopus._tracked_rounding_class(dba.element).measured
+        # a table built inside an arbitrary outer frame is the table built outside every frame
+        Octopus._MEASURED_LINES[] = nothing
+        inside = Octopus._in_line_frame(() -> Octopus._measured_lines(), (:r1_9_probe_frame,))
+        Octopus._MEASURED_LINES[] = nothing
+        outside = Octopus._measured_lines()
+        @test !isempty(outside) && Set(keys(inside)) == Set(keys(outside))
+    finally
+        Octopus._MEASURED_LINES[] = saved
+    end
+end

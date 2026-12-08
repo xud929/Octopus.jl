@@ -818,7 +818,9 @@ The lines of several rounding members that a row of
 keyed by `_line_key` of the line the row's task tracks: each row with a
 `line_bound` (its measurement times four, `(Float64, Float32)`) is read through
 `_tracked_rounding_class` with `_LINE_RECORDER` set, and every line of several
-rounding members met there takes the row's bounds. Built once, on first use. A
+rounding members met there takes the row's bounds. Built once, on first use,
+outside every frame (`_LINE_FRAME` reset to `()`), so a first reader inside a
+misalignment frame cannot key the table with its own frame. A
 row with a `line_bound` that meets no such line, or two rows on one line, is
 refused by name.
 """
@@ -831,7 +833,10 @@ function _measured_lines()
         for T in _CROSS_BACKEND_POINT_PRECISIONS, row in _cross_backend_regime_instances(T)
             row.line_bound isa Tuple || continue
             keys_met = Any[]
-            Base.ScopedValues.with(_LINE_RECORDER => keys_met) do
+            # Outside every frame, whatever frame the table's first reader is in (`_LINE_FRAME => ()`): a
+            # table built lazily under a caller inside a misalignment frame keyed every row with that
+            # frame, and every measured line then read unmeasured (plan step 7, the review's lead R1-9).
+            Base.ScopedValues.with(_LINE_RECORDER => keys_met, _LINE_FRAME => ()) do
                 _tracked_rounding_class(row.element)
             end
             isempty(keys_met) && throw(ArgumentError(
