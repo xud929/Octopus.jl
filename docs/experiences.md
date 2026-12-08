@@ -752,7 +752,7 @@ set against an in-process recomputation instead -- the beam against its own
 standardized draw put through the reference formula (`_ei_expected_beam` in
 `test/suite/emittance_interface.jl`) -- and leave the identity across trees to a
 comparison that runs both trees in one setting (the stage-0 preservation
-instrument).
+instrument). (2026-12-08, plan step 8: the same mechanism across processes: a profiling driver under the gate's `--check-bounds=yes` recomputed a harness child's `sum(values) / n` and demanded bit-for-bit equality; it had held by accident until the batch moved the values, then the gate went red twice; a reduction compared across processes is held to its rounding, here 8 eps.)
 
 ## An exact kernel breaks the pins that leaned on its rounding
 

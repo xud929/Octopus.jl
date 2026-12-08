@@ -1,6 +1,6 @@
 # Plan step 8: GPU line segments and `measure_execution`, and the owner's answers to plan step 7's questions (2026-12-08)
 
-**Status (2026-12-08): done; the full gate owed on this record's commit (section 6).** Plan step 8 of the owner's decisions of 2026-12-04/05
+**Status (2026-12-08): done; the full gate in section 6 (red twice on a driver's bit-for-bit mean, fixed, then green).** Plan step 8 of the owner's decisions of 2026-12-04/05
 ([record](owner_decisions_2026_12_05.md), decision 3; the `../todo.md` rows "GPU line segments and the execution
 measurement" and "Large CUDA fused tuple exceeds kernel parameter memory"), carried out under the handoff the
 owner approved with changes on 2026-12-08 in one interview (`../HANDOFF.md`, section 8), and beside it, sharing
@@ -179,13 +179,30 @@ data under `result/plan8_2026_12_08/study/`).
 
 ## 6. The gate
 
-Owed: the full gate in its parallel form, CUDA active, on the commit carrying this record (the batch's final
-tree); its result is added here by the closing commit. Checkpoints before it (development checks, not gates): a CPU
-`only=` of eight suite files on `c70b4cb` and of eleven on `bcbb08b` (core, elements_tracking, strong_strong,
-turn_modulation, contracts_metadata, the four MAD-X files, task_selection, reference_preparation), green; on CUDA
-the two cross-backend class testsets (1316 and 200 passes) and the fingerprint's stored check (344 equal) on
-`5108572`; the split class's full point on `35ede04` (every arm within); the reviewers' `only=mpi` on `5108572`
-(4037 passes) and the units' own runs named in sections 2 and 3.
+The full gate in its parallel form, CUDA active (RTX 4500 Ada), no agent or other job on the host:
+
+| run | tree | result | wall |
+|---|---|---|---|
+| 1 | `ff0d0db` (the record before the gate) | red: 27 of 28 workers `ok`, 813 testset units each once; `cuda_validation.jl` failed in "CUDA-requiring validation scripts run in the gate's CUDA arm": `profiling/crab_cavity_noise_backends.jl`'s CUDA arm produced no row ("ARMS WITHOUT A ROW: cuda at N = 2000") | 29.1 min |
+| 2 | `ff0d0db`, rerun with a GPU memory logger | red, the same script, the same symptom; GPU memory peaked at 8580 of 24570 MiB (5 s samples), so not a memory effect | 28.1 min |
+| 3 | `a2c1e07` (the fix below) | **green**: 28 workers `ok`, 813 testset units each once, 176,056 passes, 0 failed or errored, 1 standing broken mark; the CUDA arm's 26 scripts in 1236.5 s | 30.3 min |
+
+The cause, reproduced outside the gate by running the driver under the gate's `--check-bounds=yes`: "REJECTED:
+driver's lumi_mean = 1.0633624229276382e30 but CRAB-NOISE says 1.0633624229276379e30". The driver and the
+harness both form the mean as `sum(values) / n`, and `sum` is an `@simd` loop whose order follows the process's
+flags: the driver under the gate's flag sums in order, the harness child vectorizes (`../experiences.md`, "An
+`@simd` sum rounds by the process's flags"). The two had agreed by accident; this batch's arithmetic moved the
+luminosity values enough for the two orders to part by 2.8e-16 relative. Fixed in `a2c1e07`: the elementwise
+emittances stay bit for bit, `lumi_mean` is held to 8 eps relative (red with the flag before, green after; without
+the flag the script was green throughout). A category-A disagreement in the owner's triage terms, and an example
+of the rule the triage proposes: a reduction compared across processes is held to its rounding, not bit for bit.
+Gate logs: `result/plan8_2026_12_08/gates/full_gate{,2}_ff0d0db.log`, `full_gate3_a2c1e07.log`.
+
+Checkpoints before it (development checks, not gates): a CPU `only=` of eight suite files on `c70b4cb` and of
+eleven on `bcbb08b`, green; on CUDA the two cross-backend class testsets (1316 and 200 passes) and the
+fingerprint's stored check (344 equal) on `5108572`; the split class's full point on `35ede04`; the reviewers'
+`only=mpi` on `5108572` (4037 passes); the units' own runs named in sections 2 and 3. The closing commit carrying
+the next handoff is markdown only; it passed the fast lane on its own tree before the push.
 
 ## 7. Questions for the owner (the next handoff asks them)
 
