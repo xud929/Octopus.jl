@@ -79,6 +79,7 @@ whole arm:
 | `phase_space_reset_consistency.jl` | 17 particles, 4 trials, both precisions, GPU leg required | 103.4 s (2026-10-29 full gate) |
 | `pic_option_consistency.jl` | GPU, 4 turns, 2000 particles, grid 32, 5 slices, tag `cuda_arm_gate` | 90.2 s |
 | `public_configuration_effectiveness.jl` | the contract's own fixtures, GPU leg required (joined 2026-10-22; measured alone, not under the arm's concurrency) | 209 s |
+| `rounding_triage.jl` | the quick mode (`OCTOPUS_TRIAGE_MODE=quick`: five instances, the `suite` (400) particles, 1 and the class's turns, both precisions, 256-bit references), GPU leg required; verdict `ROUNDING TRIAGE COMPLETE` (every instance measured, every expected 256-bit reference verified, the classifier's self-test passed; a category is a finding, never a failure) | 131 and 148 s, 101.8 and 113.3 s after the package load (two runs, 2026-12-08, the rounding triage's unit TS on `c5b581a` with the script: alone on the GPU, `--check-bounds=yes`, `--threads=4`, package preloaded; most of it the first CUDA and 256-bit compiles) |
 | `soft_gaussian_pic_comparison.jl` | 4000 particles, 5 slices, grid 32 | 62.9 s |
 | `strong_strong_diagnostics_benchmark.jl` | 4000 per beam, 12 turns, mode `both` | 91.6 s |
 | `strong_strong_gaussian_backend_consistency.jl` | 1000 particles, 1 turn, GPU leg required | 70.0 s |
@@ -544,6 +545,62 @@ bitwise, the 8 moving ones all on the mixed line (k = 3, the cuts before its ben
 the largest 243.5 (Float64) and 264.0 (Float32) ulps of scale at turn 20; bound 1024 and 2048
 (result/plan8_2026_12_08/gates/split_full_35ede04.log). On 7def736's kernels the phase-1 probe the script makes
 permanent had read 348 of 372 split arms bitwise and 2733.5 / 3173.9 (turn 17), bound 16384 in both.
+
+## Rounding Triage (A to F against a 256-bit reference)
+
+`rounding_triage.jl` sorts every cross-backend disagreement Octopus declares into the owner's categories of
+2026-12-08 (`docs/todo.md`, "Rounding triage: few-ulp divergences against design signals"): A rounding-order
+noise, B a cancellation in a formula on a well-conditioned problem, C sensitive physics, D precision or range, E
+non-determinism, F a logic difference. It judges each backend against an exact evaluation and the problem's own
+conditioning, never against the other backend, and changes no kernel and no class. The instances: every
+registered kind at its class point (`_example_measurement_point`), the new registry examples of the kinds whose
+point is frozen, every row of `_cross_backend_regime_instances(T)`, and the backlog of the todo row (weak bends,
+the drift-kick body, boosts beyond 0.05 rad, faces beyond 0.5 rad, the exact fringe at large FINT*HGAP, tilted
+faced magnets and a patch, the solenoid|patch|drift and mixed-context lines with their CUDA `SegmentCuts` arms,
+and case L at 1 and 20 turns), each in Float64 and Float32, on the first N particles of
+`_contract_default_initial_rep` at `_cross_backend_point_rng()`.
+
+Per instance and precision: the exact reference (the instance and the beam widened to `BigFloat` at 256 bits by
+`_cross_backend_in_precision`, the same tracking protocol; verified by its float leaves, a 2^-180 input nudge and a
+512-bit rerun on 16 particles); each backend's distance from it in ulps of the coordinate's scale; CPU against
+CUDA by `_cross_backend_agreement` beside the class bound; two +-1-ulp input envelopes of 8 members, envT (CPU in
+T, the kernel's own rounding included) and envX (the same inputs tracked exactly: the exact map's conditioning,
+which the classification reads, because a cancellation inflates envT as much as the arms); E (each backend twice,
+bitwise); T1 (the Float32 over the Float64 distance, each in its own ulps); T4 (1, the class's turns, 10 and 100
+turns on 400 particles). The rule and its constants are the header's: B where an arm is more than C_A = 64 times
+max(envX, 1) from exact while envX <= 1024, C where envX > 1024, F where T1 leaves [1/16, 16] or one backend alone
+is far, D at a relative error of 0.1 or a particle the reference keeps, E where a backend is not bitwise with
+itself. An instance with no 256-bit route (the strong beams: `eigvals(::Symmetric{BigFloat})` and the complex
+Faddeeva have no BigFloat method; the turn-table cavity; the four runtime rows) is judged from E, envT and CPU-CUDA
+(its Float32 rows against the instance widened to Float64), and one that draws random numbers likewise, its
+reference's draws being its own type's.
+
+    julia --project=. --threads=8 validation/rounding_triage.jl          # the study (OCTOPUS_TRIAGE_OUT=<dir> writes
+                                                                          # the table, the TSV and the records)
+    OCTOPUS_TRIAGE_MODE=quick OCTOPUS_REQUIRE_GPU_CONTRACT=1 julia --project=. --threads=4 validation/rounding_triage.jl
+    OCTOPUS_TRIAGE_RECLASSIFY=<dir>/rounding_triage_records.jls julia --project=. validation/rounding_triage.jl
+
+`OCTOPUS_TRIAGE_GPU_LOCK=<file>` holds a flock around each instance's CUDA work only, so a shared GPU is not held
+through the 256-bit work; `OCTOPUS_TRIAGE_ONLY=<substring>` selects instances. The quick mode (the drift, the faced
+bend and the SuperKEKB boost rows, the 1e-9 rad bend, the registry strong beam; 400 particles; 1 and 3 turns) is
+the gate's CUDA arm: it exits 1 unless every instance measured, every expected 256-bit reference verified and the
+classifier's self-test (a synthetic record of each category) passed; a category is a finding, never a failure.
+
+Measured 2026-12-08 (unit TS of the rounding triage, base `c5b581a`, RTX 4500 Ada, `--threads=8`, N = 2000
+(`gate`), N_LONG = 400, the full mode: 225 instances, 450 rows, 2036 s after the package load; the table, the TSV of
+every coordinate and the records are the triage's evidence under `docs/history/`): A 390 (29 + 7 without a 256-bit
+reference, 23 against the Float64 proxy, 10 that draw), B 58, F 2, no C, D or E at the class's turns. The B rows are
+the known cancellations, now measured against the exact result: a weak bend's z through `dphi / b0` (282, 45817
+and 2.69e6 ulps of scale at 1e-5, 1e-7, 1e-9 rad in Float64; 149, 14595 and 8.1e5 in Float32), the drift-kick
+body (px 2997 / 3131, the split itself: the same bend under `bend_model = :exact` is 2.3 after one pass), a bend turning a quarter or half turn per
+pass (5600 to 13700), a pitched frame (150 to 8570), a 1 cm translation (170 to 760), the solenoid near
+pi per step and damping inside a map (77 to 140), a faced bend tilted 0.3 rad in Float32 (z 110; 17 in Float64), the R1-1 and R1-7 lens compositions (430 to 810), and case L at
+3 turns (78 / 154, both backends equally far: CPU-CUDA 41 / 101 ulps against envT 40 / 95 at 1 / 20 turns). The
+two F rows are the elliptic strong beam's two Faddeeva algorithms (no reference; CPU-CUDA 228 and 1332 ulps
+against envT 4 and 18, beyond 64 x envT in py). The generic-bound data (the owner's proposal, CPU-CUDA within 4 x envT, read over the A rows at 1, the
+class's, 10 and 100 turns): 883 of 937 points in Float64 and 927 of 940 in Float32; every Float64 point beyond 20 x
+is an elliptic strong beam (the two Faddeeva algorithms, up to 86 x) or a patch beyond its angle edge applied 100
+times (385 x), every other point is within 19 x (a quadrupole at a 1 cm offset, Float32, 10 turns). The quick mode's run is in the gate's table above.
 
 ## Tracking Backend Consistency
 
