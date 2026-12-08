@@ -3857,7 +3857,7 @@ straight path, whose speed-up was the point, is new code with its rounding spell
 kernel (81 elements) moved at 1e-14 relative. **How to apply:** a "bitwise on every existing result" claim for a
 control-flow change is a CUDA measurement with a fingerprint over every route, never an argument from the
 source; where the result must not move, keep the code the base compiled and change only the path the change
-is for, and state any residual a large kernel still shows.
+is for, and state any residual a large kernel still shows. (2026-12-08, plan step 8: the bends no longer run the base's body verbatim; unit KR's face rewrites and the abort fixes moved the faced magnets deliberately, toward the exact result, the fingerprint re-recorded with every move.)
 
 ## A bound in ulps of the output's scale does not compose over a line
 
@@ -3903,6 +3903,73 @@ solves its share and P-fold on `:node` and `:source_slice`, where every rank sol
 solves at P = 2, 3, 4 against the undivided 48; review lead R2-7). **How to apply:** a reduction of a counter
 asks whether the work it counts is divided or repeated across the ranks, and the test compares the divided
 row with the undivided run's at several rank counts, on every route.
+
+## A bound measured where a feature is inactive bounds nothing about the feature
+
+Plan step 8 (2026-12-08, record [`history/gpu_segments_2026_12_08.md`](history/gpu_segments_2026_12_08.md)) cut
+the pole faces' cross-backend bounds from 229704 ulps of scale to the magnet body's 64 after a rewrite, every
+measured row having `fringe = :all` with `va = vs = 0`, where the soft quadrupole fringe does nothing. With the
+fringe running, CPU against CUDA reached 25278 ulps (Float32 41936) and the judged class was violated (reviewer
+lead R1-8); the cancellation had been there all along (16290 to 50770 ulps from the 256-bit result on the base
+tree) and the old, loose bound had hidden it. **How to apply:** before a measurement shrinks a bound, list the
+options that change the kernel's arithmetic and put each at a value where it acts, in a row of its own; a
+feature at its inert default is not a measurement of the feature.
+
+## A record's "taken" is checked against the code before the owner approves it
+
+Plan step 7's record said two lines' solvers were "compared after resolution (R2-10)"; the owner kept it "as
+taken" at plan step 8's interview. The code compared them before resolution: R2-10's fix had changed only a
+message, the comparison after resolution being a reviewer's optional suggestion (unit SS, plan step 8). The owner
+had approved a behaviour that did not exist; it was implemented as approved. **How to apply:** a question that
+tells the owner something is already done quotes the commit and the test that show it; when a record's claim and
+the code disagree, the record is corrected beside it and the owner's approved reading is what gets built.
+
+## Remove the cancellation first: the reorder noise above it shrinks with it
+
+Unit SG measured the CUDA split class at 2733.5 / 3173.9 ulps of scale on the base kernels; after unit KR removed
+the pole faces' cancellation the same lines measured 243.5 / 264.0, the bound 16384 -> 1024 / 2048. The boosts'
+Float32 bound fell from 65536-class numbers to 8 once the precision-scaling check (a Float32 difference that does
+not scale with eps against Float64) showed `h0` was exactly zero in Float32, a dropped term, not a rounding.
+**How to apply:** when a few-ulp difference is large, first ask whether either backend is far from a
+high-precision result (a cancellation, category B) and whether the difference scales with the precision (else a
+dropped term or a bug); fix those, then measure the reorder noise that remains (the owner's rounding direction,
+2026-12-08; `todo.md` row "Rounding triage").
+
+## A check at compile needs the compile cache to key on what it checks
+
+Unit CV placed the beam-versus-cavity reference check where the line is compiled, the beam's reference in scope
+on every route; the compiled line is cached across `execute!` calls and was keyed on the reference only for the
+physical-input form, so a second beam of another energy would have reused the line unchecked. **How to apply:**
+when a compile-time refusal reads scoped state, add that state to the cache key of every line the check
+concerns, and pin the cached second call.
+
+## A moved example moves every measurement that defaulted to it
+
+Moving the registry examples to machine values (plan step 8, the owner's answer 14) moved measurements that never
+name an example: the effectiveness contract falls back to a kind's example where it has no curated probe, and the
+thin crab cavity's `frequency` at machine strength moved the map below roundoff, so the contract's expression arm
+failed; the GPU survey re-ran an accelerating line from turn 0 with the exit reference until the new beam check
+refused it. **How to apply:** before moving an example, grep the fallbacks (`example_spec`, `meta.example`) as well
+as the literals, and route every measurement that must not move through one point function
+(`_example_measurement_point`); a harness that re-runs a single-pass line restores the beam's entry reference.
+
+## A measurement that runs a task restores what the task writes outside it
+
+`measure_execution` ran each variant on copies and told the caller "untouched", but a ReferenceRamp inside the
+window moved the global knob table, so the second variant and the caller's own next `execute!` were refused
+(reviewer lead R2-1); the timed repeats also reused a copy carrying its Green cache (R2-2). **How to apply:** a
+function that runs a task on the caller's behalf walks every global the task writes (knobs, registries, id
+counters, caches, warn-once state), restores what changes a later result, on the error path too, and runs each
+timed call on a fresh copy.
+
+## A refusal after the first launch is a mutation
+
+The thread-limit refusal fired per kernel: earlier kernels of the turn had moved the beam before a later one was
+refused (R3-13), on a strong-strong turn the collision had run (R3b-1), and a tracking task's turn actions ran
+before the check, so a retry applied them twice (R3b-2). A printed remedy was refused by the very route that
+printed it (R3-6, R1b-1). **How to apply:** check every kernel a turn will launch, and every action it will
+run, before the first one runs ("Validate before you mutate"), through the walker the launch itself uses; and
+build every remedy a refusal prints, as printed, and run it through the same check on the same route in the test.
 
 ## Standing decisions, deliberately not being done
 

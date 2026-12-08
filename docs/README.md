@@ -974,6 +974,17 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`gpu_segments_2026_12_08.md`](history/gpu_segments_2026_12_08.md) —
+  plan step 8: GPU line segments (`segments` on `CUDALaunchConfig` in four
+  forms, the split's CUDA rounding a measured class, a thread count a kernel
+  cannot run refused before anything moves) and `measure_execution` with
+  `best`; the owner's answers to plan step 7's questions (a mixed beam pair
+  refused, the field workspace recorded, `/pic_mesh_cells` per direction, a
+  cavity's reference held to the beam's, SAD's soft edge, registry examples at
+  machine values); the rounding-class kernel rewrites judged against 256 bits,
+  the unguarded square roots, the late-slope floor and the Green cache's field
+  structure; the review's two passes and their fix units, the gate, the owner's
+  questions and the rounding triage for the next session.
 - [`rounding_classes_2026_12_07.md`](history/rounding_classes_2026_12_07.md) —
   plan step 6: unit J, every cross-backend rounding class stated and judged
   at its measurement point (turns, regime, particle counts, measured at every

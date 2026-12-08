@@ -419,3 +419,16 @@ solver table's `numeric_type = "derived"`).
   not rebuilt by a reviewer (R1 checked the map term by term and the order slopes on its own scan).
 - `/pic_mesh_cells` at P = 3 (the default shard rule refuses it); MPI with CUDA.
 - The (D32)/(D34) SVD margin (assumed, an owner question); the census's scripts family (the ESR/HSR sources).
+
+## Addendum (2026-12-08, plan step 8)
+
+Two corrections, beside the text they correct ([plan step 8's record](gpu_segments_2026_12_08.md), section 8):
+
+- Section 7, question 4, said two lines' solvers were "compared after resolution, so an untyped and a typed
+  solver of the beams' type with equal options pair (R2-10)", as a choice already taken. It was not: R2-10's fix
+  (`64bc50e`) changed only the refusal's message, and the code compared the solvers before resolution, refusing
+  that pair as two types. The owner kept the rule "as taken" at plan step 8's interview; plan step 8 implemented
+  it as approved (`5108572`, `_resolved_collision_solver`).
+- The introduction names `/tmp/claude-octopus-plan7/` as provenance. That directory was deleted on 2026-12-08 at
+  the owner's word; the unit reports, the reviewers' leads, the patches, the survey's tables and the gate logs
+  survive in `result/plan7_2026_12_07/`.
