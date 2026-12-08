@@ -816,15 +816,15 @@ The rule's refusal for a task, before anything moves: run by
 the storage admission, the policy's activation and every collective (the beams'
 types are the same on every rank, so every rank refuses alike). Walks the
 collision markers of both lines as the compile pairs them
-(`_strong_strong_collisions`) and judges each pair's solver
-(`_collision_solver`) as `_resolve_solver_type` will.
+(`_strong_strong_collisions`) and judges each pair's solvers as the preflight
+will (`_resolved_collision_solver`: each resolved into the beams' type, then
+compared).
 """
 function _refuse_strong_strong_solver_types(task, beam1, beam2)
     c1 = _strong_strong_collisions(task.line1)
     c2 = _strong_strong_collisions(task.line2)
     for (a, b) in zip(c1, c2)
-        solver = _collision_solver(task, a, b)
-        _resolve_solver_type(solver, beam1, beam2, "StrongStrongTask collision $(a.label)")
+        _resolved_collision_solver(task, a, b, beam1, beam2, "StrongStrongTask collision $(a.label)")
     end
     return nothing
 end
@@ -3462,9 +3462,8 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
     end
     _validate_strong_strong_blocks(blocks1, blocks2)
     # Each in the beams' numeric type, refused as execute! refuses (`_resolve_solver_type`).
-    solvers = unique(_resolve_solver_type(_collision_solver(task, block1.collision, block2.collision),
-                                          beam1, beam2,
-                                          "configuration_report(task, ...) collision $(block1.collision.label)")
+    solvers = unique(_resolved_collision_solver(task, block1.collision, block2.collision, beam1, beam2,
+                                                "configuration_report(task, ...) collision $(block1.collision.label)")
                      for (block1, block2) in zip(blocks1, blocks2)
                      if block1.collision !== nothing)
     return (
@@ -4580,8 +4579,8 @@ function _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1
         # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of
         # 2026-12-07): an untyped solver rebuilt in it, once per execute!, and
         # the turn loop collides with the resolved solver.
-        solver = _resolve_solver_type(_collision_solver(task, block1.collision, block2.collision),
-                                      beam1, beam2, "StrongStrongTask collision $(block1.collision.label)")
+        solver = _resolved_collision_solver(task, block1.collision, block2.collision, beam1, beam2,
+                                            "StrongStrongTask collision $(block1.collision.label)")
         solvers[k] = solver
         _reject_undivided_solver(solver)
         if policy isa ResolvedCUDAExecutionPolicy
@@ -5434,45 +5433,99 @@ end
 function _collision_solver(task::StrongStrongTask, c1::StrongStrongCollision, c2::StrongStrongCollision)
     s1 = c1.poisson_solver
     s2 = c2.poisson_solver
-    if s1 !== nothing && s2 !== nothing && s1 !== s2
-        # Solvers are immutable configuration records — workspaces and caches
-        # key on size/precision, never on solver identity — so two objects of
-        # the same type and resolved configuration are the same solver in
-        # every observable way. Comparing by identity refused a caller who
-        # built the two lines independently (2026-08-05 audit, U4
-        # observation); a genuine configuration mismatch still throws.
-        #
-        # A solver type with NO registered `solver_option_schema` falls back to
-        # `NamedTuple()`, so `solver_configuration` is empty for it and
-        # `() == ()` accepted any two such objects however differently
-        # configured -- line 2's solver was then discarded with no warning
-        # (2026-08-05_b audit, U5-6). That only affects user-defined solvers,
-        # since all four in-repo solvers have schemas, but `AbstractPoissonSolver`
-        # is the documented "how to write a solver" extension point, and the
-        # rule this replaced (`s1 !== s2` throws) did not have the hole. With no
-        # schema there is nothing to compare, so identity is the only honest
-        # test and we fall back to it.
-        cfg1 = solver_configuration(s1)
-        same_type = typeof(s1) === typeof(s2)
-        comparable = same_type && !isempty(cfg1)
-        agree = comparable ? cfg1 == solver_configuration(s2) : false
-        # The reason names what differs (plan step 7's review, lead R2-10): two
-        # solver TYPES (an untyped solver's Float64 placeholder beside a typed
-        # Float32 one is two types) are not a missing schema.
-        agree ||
-            throw(ArgumentError(
-                "collision $(c1.label) specifies different Poisson solver " *
-                (same_type ? "configurations in line1 and line2" *
-                    (comparable ? "" :
-                     "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
-                     "its configuration cannot be compared and the two objects must " *
-                     "be identical") :
-                 "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2))" *
-                 _solver_type_differences_clause(s1, s2) * "; give both lines the same solver")))
-    end
+    s1 !== nothing && s2 !== nothing && s1 !== s2 && _refuse_unequal_collision_solvers(c1.label, s1, s2)
     s1 !== nothing && return s1
     s2 !== nothing && return s2
     return task.default_poisson_solver
+end
+
+"""
+    _refuse_unequal_collision_solvers(label, s1, s2; resolved=false) -> nothing
+
+`_collision_solver`'s comparison of the two lines' solvers (one type and one
+configuration, or a refusal naming the types or the configurations). With
+`resolved = true` (both solvers already in the beams' type,
+`_resolved_collision_solver`) the configurations' `numeric_type` entries are
+compared by type alone: where the type came from (`:chosen` or `:derived`) is
+not a difference between two solvers that run alike.
+"""
+function _refuse_unequal_collision_solvers(label, s1, s2; resolved::Bool=false)
+    # Solvers are immutable configuration records — workspaces and caches
+    # key on size/precision, never on solver identity — so two objects of
+    # the same type and resolved configuration are the same solver in
+    # every observable way. Comparing by identity refused a caller who
+    # built the two lines independently (2026-08-05 audit, U4
+    # observation); a genuine configuration mismatch still throws.
+    #
+    # A solver type with NO registered `solver_option_schema` falls back to
+    # `NamedTuple()`, so `solver_configuration` is empty for it and
+    # `() == ()` accepted any two such objects however differently
+    # configured -- line 2's solver was then discarded with no warning
+    # (2026-08-05_b audit, U5-6). That only affects user-defined solvers,
+    # since all four in-repo solvers have schemas, but `AbstractPoissonSolver`
+    # is the documented "how to write a solver" extension point, and the
+    # rule this replaced (`s1 !== s2` throws) did not have the hole. With no
+    # schema there is nothing to compare, so identity is the only honest
+    # test and we fall back to it.
+    cfg1 = _compared_solver_configuration(s1, resolved)
+    same_type = typeof(s1) === typeof(s2)
+    comparable = same_type && !isempty(cfg1)
+    agree = comparable ? cfg1 == _compared_solver_configuration(s2, resolved) : false
+    # The reason names what differs (plan step 7's review, lead R2-10): two
+    # solver TYPES (an untyped solver's Float64 placeholder beside a typed
+    # Float32 one is two types) are not a missing schema.
+    agree ||
+        throw(ArgumentError(
+            "collision $(label) specifies different Poisson solver " *
+            (same_type ? "configurations in line1 and line2" *
+                (comparable ? "" :
+                 "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
+                 "its configuration cannot be compared and the two objects must " *
+                 "be identical") :
+             "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2))" *
+             _solver_type_differences_clause(s1, s2) * "; give both lines the same solver")))
+    return nothing
+end
+
+function _compared_solver_configuration(solver, resolved::Bool)
+    cfg = solver_configuration(solver)
+    (resolved && hasproperty(cfg, :numeric_type) && cfg.numeric_type isa NamedTuple) || return cfg
+    return merge(cfg, (numeric_type=cfg.numeric_type.type,))
+end
+
+"""
+    _resolved_collision_solver(task, c1, c2, beam1, beam2, site) -> the collision's solver in the beams' type
+
+The two lines' solvers compared AFTER each is resolved into the beams' type
+(`_resolve_solver_type`), the rule plan step 7's record described (section 7,
+question 4) and the owner approved (2026-12-08; plan step 8): an untyped solver
+beside a typed solver of the beams' type with equal options pairs and runs, as
+two equal solvers do. In order: a mixed beam pair is refused
+(`_refuse_mixed_beam_pair`); two TYPED solvers of different numeric types are
+refused with the two-types message of `_collision_solver` (lead R2-10),
+whatever the beams; each solver is resolved, so a typed solver of another type
+than the beams' is refused by the one-type rule; the resolved pair is compared
+as `_collision_solver` compares (one type, one configuration up to where the
+type came from), and line 1's resolved solver returned. One solver, or the
+task's default, is resolved alone. Every route that pairs the lines' solvers
+with beams calls it -- the task's refusal walk
+(`_refuse_strong_strong_solver_types`), its preflight and
+`configuration_report(task, beam1, beam2)` -- and the verdict reads only the
+solvers and the beams' types, the same on every rank under MPI.
+"""
+function _resolved_collision_solver(task::StrongStrongTask, c1::StrongStrongCollision,
+                                    c2::StrongStrongCollision, beam1, beam2, site::AbstractString)
+    s1, s2 = c1.poisson_solver, c2.poisson_solver
+    (s1 === nothing || s2 === nothing || s1 === s2) &&
+        return _resolve_solver_type(_collision_solver(task, c1, c2), beam1, beam2, site)
+    _refuse_mixed_beam_pair(s1, beam1, beam2, site)
+    T1, T2 = _solver_numeric_type(s1), _solver_numeric_type(s2)
+    typed = _solver_type_source(s1) === :chosen && _solver_type_source(s2) === :chosen
+    typed && T1 !== T2 && _refuse_unequal_collision_solvers(c1.label, s1, s2)
+    r1 = _resolve_solver_type(s1, beam1, beam2, site)
+    r2 = _resolve_solver_type(s2, beam1, beam2, site)
+    _refuse_unequal_collision_solvers(c1.label, r1, r2; resolved=true)
+    return r1
 end
 
 # The line's two tuples are built ONCE per compilation, at the end of

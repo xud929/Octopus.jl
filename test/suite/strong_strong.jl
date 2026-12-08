@@ -10162,24 +10162,66 @@ end
 end
 @testset "Two lines whose collision solvers are of different types are refused naming the types, not a missing schema (plan step 7's review, lead R2-10)" begin
     # `_collision_solver` compares the two lines' solvers by configuration when they are of one type; two types
-    # (an untyped solver's Float64 placeholder beside a typed Float32 solver) were refused with "registers no
-    # solver_option_schema", false for every in-repo solver. The message now names the two types; the schema
-    # sentence stays for a solver type that has none.
+    # were refused with "registers no solver_option_schema", false for every in-repo solver, and the message now
+    # names the two types. Plan step 8 (the rule plan step 7's record, section 7 question 4, described and the owner
+    # approved): every route compares the two lines' solvers AFTER resolving each into the beams' type
+    # (`_resolved_collision_solver`), so an untyped solver beside a typed one of the beams' type with equal options
+    # pairs and runs. Until then this testset pinned that pair's refusal ("... types in line1 and line2: F (untyped,
+    # a Float64 placeholder until it meets beams) and F{Float32} (typed)") on every route; the pin is moved: the
+    # pair now runs on Float32 beams, is refused by the one-type rule first on Float64 beams, and two typed solvers
+    # of different types keep R2-10's message.
     O = Octopus
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    mkbeams(T) = begin
+        set_global_rng!(seed=13, method=:philox)
+        Tuple(Beam(256, CPUThreadsBackend, T; rng_id=r, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+              for r in 1:2)
+    end
+    opts = (kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, slicing=sl)
+    task_of(s1, s2) = StrongStrongTask((StrongStrongCollision(:ip; poisson_solver=s1),),
+                                       (StrongStrongCollision(:ip; poisson_solver=s2),))
     for F in (PICPoissonSolver, GaussianPoissonSolver, SpectralPoissonSolver, GaussianPICPoissonSolver)
-        c1 = StrongStrongCollision(:ip; poisson_solver=F(; slicing=sl))
-        c2 = StrongStrongCollision(:ip; poisson_solver=F{Float32}(; slicing=sl))
-        task = StrongStrongTask((c1,), (c2,))
-        err = try; O._collision_solver(task, c1, c2); nothing; catch e; e; end
-        @testset let solver = nameof(F)
+        @testset let family = nameof(F)
+            # (i) untyped beside typed-of-the-beams'-type, equal options, either order: pairs on every route and runs
+            for (s1, s2) in ((F(; opts...), F{Float32}(; opts...)), (F{Float32}(; opts...), F(; opts...)))
+                task = task_of(s1, s2)
+                b1, b2 = mkbeams(Float32)
+                report = try; configuration_report(task, b1, b2); catch e; e; end
+                @test report isa NamedTuple && length(report.solvers) == 1
+                err = try; with_logger(NullLogger()) do; execute!(task, b1, b2; turns=1); end; nothing; catch e; e; end
+                @test err === nothing
+                r = O._resolved_collision_solver(task, task.line1[1], task.line2[1], b1, b2, "site")
+                @test O._solver_numeric_type(r) === Float32
+            end
+            # (ii) the same pair on Float64 beams: the typed Float32 solver is refused by the one-type rule first
+            b1, b2 = mkbeams(Float64)
+            err = try; configuration_report(task_of(F(; opts...), F{Float32}(; opts...)), b1, b2); nothing; catch e; e; end
             @test err isa ArgumentError &&
-                  occursin("collision ip specifies different Poisson solver types in line1 and line2: " *
-                           "$(nameof(F)) (untyped, a Float64 placeholder until it meets beams) and " *
-                           "$(nameof(F)){Float32} (typed)", err.msg) &&
-                  !occursin("registers no solver_option_schema", err.msg)
+                  occursin("the $(nameof(F)) was constructed with the numeric type Float32", err.msg) &&
+                  occursin("the beams are Float64", err.msg)
+            # (iii) two typed solvers of different types: R2-10's message, on the route and beam-less alike
+            c1 = StrongStrongCollision(:ip; poisson_solver=F{Float64}(; opts...))
+            c2 = StrongStrongCollision(:ip; poisson_solver=F{Float32}(; opts...))
+            for err in (try; configuration_report(StrongStrongTask((c1,), (c2,)), mkbeams(Float32)...); nothing; catch e; e; end,
+                        try; O._collision_solver(StrongStrongTask((c1,), (c2,)), c1, c2); nothing; catch e; e; end)
+                @test err isa ArgumentError &&
+                      occursin("collision ip specifies different Poisson solver types in line1 and line2: " *
+                               "$(nameof(F)){Float64} (typed) and $(nameof(F)){Float32} (typed)", err.msg) &&
+                      !occursin("registers no solver_option_schema", err.msg)
+            end
+            # (iv) untyped beside typed-of-the-beams'-type with unequal options: refused after resolution
+            err = try; configuration_report(task_of(F(; opts...), F{Float32}(; opts..., kbb1=2.0e-10)), mkbeams(Float32)...); nothing
+                  catch e; e; end
+            @test err isa ArgumentError && occursin("collision ip specifies different Poisson solver", err.msg)
         end
     end
+    # Beam-less, the comparison is of the solvers as given: an untyped solver's placeholder beside a typed Float32
+    # one is two types, named (the R2-10 message), since no beams say which type the untyped one takes.
+    c1 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(; slicing=sl))
+    c2 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver{Float32}(; slicing=sl))
+    err = try; O._collision_solver(StrongStrongTask((c1,), (c2,)), c1, c2); nothing; catch e; e; end
+    @test err isa ArgumentError && occursin("PICPoissonSolver (untyped, a Float64 placeholder until it meets beams) and " *
+                                            "PICPoissonSolver{Float32} (typed)", err.msg)
     # One type, other options: the configuration sentence, unchanged.
     c1 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(grid=(16, 16)))
     c2 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(grid=(24, 24)))
