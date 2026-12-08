@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-08 by the session that carried out plan step 8, GPU line segments
+**Status: approved** (2026-12-08; section 8). Written 2026-12-08 by the session that carried out plan step 8, GPU line segments
 and `measure_execution`, with the owner's answers to plan step 7's questions and three rows the owner placed in
 the batch ([record](history/gpu_segments_2026_12_08.md)). Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -112,5 +112,58 @@ owner at approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved**, 2026-12-08, at the rounding-triage session's interview (one interview, every approval of the session
+asked in it; the owner first asked whether the questions had been answered before, and the session restated them
+with what the code does today beside each recommendation). The state of section 1 verified with its commands, no
+difference: `main` level with `origin/main` at `c5b581a` (fetched), the tree clean, the worktrees the main
+checkout and `paper-cpc`, no suite, MPI or GPU job running. CI run 519 (id 48123186671) on `c5b581a`: green, six
+shards and the accounting job, 17:51:02 to 18:41:00 UTC (49 min 58 s); recorded in the ledger archive's CI table.
+
+The owner approved every recommendation the session put (no answer differs from it):
+
+1. Plan step 8's eighteen questions (record [`history/gpu_segments_2026_12_08.md`](history/gpu_segments_2026_12_08.md),
+   section 7):
+   1. (1) The segments note's six choices **confirmed as taken** (one bound per precision judged at the probe's
+      lines; an operation above the budget refused; cuts by name refused on a StrongStrongTask; `:auto` the plain
+      greedy fill; no radicand spelled then; `best` ranks a NOT JUDGED variant with its note, only within the split
+      bound).
+   2. (2) The 1024-operation fixture's agreement stated in its test (1024 / 256 ulps of scale): **accepted**.
+   3. (3) **`:auto` never splits a line that fits for speed**; choosing a faster split is `measure_execution`'s job.
+   4. (4) A turn plan built later in a window is pre-flighted when it is built: **accepted**.
+   5. (5) A variant whose call fails: **reported as an excluded row** with its error, warned once, instead of
+      stopping the measurement. A later row.
+   6. (6) Across backends a variant is compared **by the rounding policy's generic bound by default**, once the
+      policy note this session writes is approved; until then today's rule stands.
+   7. (7) **A per-turn slope from two turn counts** replaces the per-run setup inside the time per turn. A later
+      row (with (5) and (6)).
+   8. (8) An old `/pic_mesh_cells` table read with `source_beam = 0` and appended to: **kept** (such files exist
+      only since 2026-12-07; the reader labels the old rows).
+   9. (9) The `:lattice` Green table recorded as the PIC's workspace type with the table named in the reason:
+      **enough**.
+   10. (10) A public helper converting a built beam to another numeric type: **a later row, low priority**.
+   11. (11) **A strength-route cavity built with `reference = ...` stores its particle**, so the species check
+       reaches it: **in this session**, beside the triage, under its gate.
+   12. (12) The beam check's energy tolerance (1e-10 + 4 eps): **kept**.
+   13. (13) The fifteen moved registry examples' sources: **the owner's check**, still owed (the session flagged
+       that the LHC MO octupole's gradient is recalled as about 6.3e4 T/m^3 where unit CV's report has about
+       6.9e4; the example's class does not change either way).
+   14. (14) The MAD-X language constants: **one source** (`src/constants`, CODATA 2022), the 1e-9 difference from
+       MAD-X's own values documented.
+   15. (15) SAD's body shortening (`Lpr`): **carried under `:sad` only**, judged against BBSCL. A later row.
+   16. (16) The late slope's floor: **a grid scan first** (grid 64 / 128 / 256 against N). A later study row.
+   17. (17) The Green cache's CUDA arm at production N and a kicked-beam coherent tune: **only if a default
+       change is proposed**; a conditional later row.
+   18. (18) The held mesh's luminosity bias (+0.1 %, a 4 % smaller spread): **a note in the solver's
+       documentation, in this session**, beside the triage.
+2. The triage: (a) **the categories and the rule accepted** (work only on B, D and F; accept A; judge C by its
+   observables); (b) the generic bound for category A (4x the +-1-ulp input envelope per precision and turn count)
+   **measured in this session and proposed in the policy note**; (c) **the simplification** (one generic bound per
+   precision replacing the A-category per-element classes) **a later batch**, after the owner approves the note;
+   (d) **the `AGENTS.md` wording drafted in this session** and applied only once the owner approves it word for
+   word at the next interview; (e) C's observable tolerance: **three times the seed-to-seed spread**.
+3. The setup of section 4, as written (this session coordinating; one or two units at high effort in agent
+   worktrees with depots of their own, retired at the end; the GPU for the script's CUDA arms).
+4. The push: once the session's full gate (parallel, CUDA active) is green on its final tree, and the fast lane on
+   any markdown-only closing commit, **push without asking again**; a red gate is recorded, never pushed.
+5. Where the answers' work goes: (11) and (18) **beside the triage**, as small units sharing its gate; (5), (7),
+   (10), (15), (16) and (17) **later `todo.md` rows**; (6) waits on the policy note; the rest need no work.
