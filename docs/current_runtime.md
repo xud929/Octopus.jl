@@ -1003,7 +1003,18 @@ consistency is covered by `StrongStrongPICBackendConsistencyContract`, on the
 step 5b; `:source_slice` has no CUDA route and is a `:failed` result); the
 cache remains an accuracy/performance tradeoff relative to an uncached solve,
 so compare luminosity, RMS, cache hit/build counts, and wall time against
-`green_cache=false` for new production studies. In CUDA wavefront mode with
+`green_cache=false` for new production studies. The held mesh biases the
+luminosity: at the strong-strong example's production point (1M electrons,
+400k protons, 15 slices, 1124 turns, five seeds, the CPU), the default cache
+(`green_cache_growth=0.25`) against an uncached run on the same effective
+cells (87 x 100, read from `/pic_mesh_cells`) gives a mean luminosity
+0.099 % higher (t = 19.5 over the seeds), a turn-to-turn spread 3.9 % smaller
+and a luminosity drift per 1000 turns 4.2 % smaller, while the proton tune
+footprint agrees to 4e-6 (0.05 % of the beam-beam tune shift) and the electron
+footprint and the coherent dipole spectrum are not resolved apart (plan step
+8, `history/gpu_segments_2026_12_08.md`, unit ST; the table in
+`history/gpu_segments_2026_12_08_evidence/green_cache_field_summary.log`). A
+luminosity compared at the 1e-3 level therefore names its cache setting. In CUDA wavefront mode with
 `green_cache=false`, PIC also
 builds the wavefront Green functions as a two-plane-per-slice-pair stack and
 runs a batched Green FFT. The charge FFT and inverse FFT are already batched

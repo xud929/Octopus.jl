@@ -1926,7 +1926,13 @@ default growth, against `green_cache = false`; under `:node`, 3.2e-3 relative
 in coordinates (worst coordinate array, `norm(d) / norm(ref)`) and 3.0e-4 in
 luminosity after six turns at 150k particles per beam, 15 slices, grid 128,
 CPU, where `:slice_pair` measured 3.3e-3 and 2.8e-4 on the same beams, plan
-step 5). `green_cache_growth = 0` is
+step 5). Over a long run the held mesh biases the luminosity: at the
+strong-strong example's production point (1M electrons, 400k protons, 1124
+turns, five seeds, CPU) the default growth against an uncached run on the
+same effective cells gives a mean luminosity 0.099 % higher (t = 19.5) and a
+turn-to-turn spread 3.9 % smaller, the proton tune footprint equal to 0.05 %
+of the beam-beam tune shift (plan step 8, unit ST); a luminosity compared at
+the 1e-3 level names its cache setting. `green_cache_growth = 0` is
 EXACT reuse: an entry is built on the request itself and reused only when a
 later request is the same mesh, so the result is the uncached one bit for bit
 (on the CPU; on CUDA within the run-to-run floor of its atomic deposits and, on
