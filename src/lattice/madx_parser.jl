@@ -300,17 +300,28 @@ function _madx_implicit_variable!(p::_MADXProgram,name::String,loc)
     end
 end
 
-# MAD-X 5.09.03 src/mad_dict.c. Language constants are separate from
-# Octopus's physical constants; the independent scalar oracle covers this set.
+# MAD-X 5.09.03 src/mad_dict.c, checked against the independent scalar oracle
+# (validation/reference/madx_expression_5.09.03.toml) -- except the four that
+# Octopus's own constants hold (plan step 8, fix unit FX-CV, reviewer lead
+# R1-3: ONE source per particle constant): `emass`, `pmass` and `erad` read
+# src/constants (CODATA 2022; MAD-X 5.09.03 carries CODATA 2018, 1.35e-9 and
+# 2.0e-9 away) and `prad` is derived from them, so a lattice that spells
+# `mass = pmass` is the Octopus proton. `mumass`, `nmass` and `umass` have no
+# Octopus constant and are written here once (the species table reads them);
+# `qelect` and `hbar` are exact by the 2019 SI. The oracle testset holds the
+# four to the constants and their distance from MAD-X's values to a CODATA
+# revision's size.
 const _MADX_CONSTANTS = Dict("version"=>50902.0,
     "pi"=>Float64(pi), "twopi"=>2pi, "degrad"=>180/pi, "raddeg"=>pi/180,
     "e"=>exp(1.0), "amu0"=>4e-7*pi, "clight"=>CLIGHT,
-    "true"=>1.0, "false"=>0.0, "emass"=>0.00051099895,
+    "true"=>1.0, "false"=>0.0, "emass"=>EMASS_EV/1e9,
     "mumass"=>0.1056583755, "nmass"=>0.93956542052,
-    "umass"=>0.93149410242, "pmass"=>0.93827208816,
+    "umass"=>0.93149410242, "pmass"=>PMASS_EV/1e9,
     "qelect"=>1.602176634e-19, "hbar"=>6.582119569e-25,
-    "erad"=>2.8179403262e-15,
-    "prad"=>2.8179403262e-15*0.00051099895/0.93827208816)
+    "erad"=>RE,
+    "prad"=>RE*EMASS_EV/PMASS_EV)
+# The language constants Octopus's constants hold (the oracle testset's divergence list).
+const _MADX_OCTOPUS_CONSTANTS = ("emass", "pmass", "erad", "prad")
 function _madx_value(p::_MADXProgram, x::_MADXExpression, loc::MADXSourceLocation, stack=String[])
     x isa _MADXLiteral && return x.value
     x isa _MADXUnresolved && throw(x.error)

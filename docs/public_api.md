@@ -397,8 +397,15 @@ tolerance, 1e-10 plus four units of roundoff of the cavity's type, relative)
 and every cavity that declares a particle (the voltage route's `mc2` and
 `charge`) the beam's species; otherwise the compile refuses it by name, with
 both references and the remedies (`reference = beam.reference`, or the
-physical-input form). Under a `ReferenceRamp` the ramp's entrance check speaks
-first and the species is checked after it. A bare representation or a
+physical-input form). Under a `ReferenceRamp` the ramp's own checks speak
+first (the beam against the program's first-turn reference, each cavity's
+reference key reading the ramp's knob, the knob against the program); then,
+at the window's first turn, every cavity's species and declared energy are
+held to the beam's by the same rule, so a key that reads the knob at another
+energy (`e0` the knob plus an offset, a momentum spelled as `e0`) is refused
+by name. The rounding allowed is that of the narrower of the precisions the
+two references were given in (a cavity's `Float32` inputs: 4 `eps(Float32)`).
+A bare representation or a
 coordinate-only beam has no reference and no such check.
 
 For the element development pattern, use Julia help:

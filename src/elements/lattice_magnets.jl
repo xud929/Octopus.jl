@@ -2379,7 +2379,10 @@ end
         name=_PLACEMENT_PARAMS.name,
         numeric_type=_PLACEMENT_PARAMS.numeric_type,
     ))
-    example = QuadrupoleSpec(L=0.3, k1=1.2)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; fix unit FX-CV, reviewer
+    # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; a RHIC-class arc
+    # quadrupole, 71 T/m over 1.11 m, k1 = 71.2 / 917.3 (k1 1.2 over 0.3 m until then: 1100 T/m).
+    example = QuadrupoleSpec(L=1.11, k1=0.0776)
     construction_help = "Friendly constructor: QuadrupoleSpec(; L, k1=0, k1s=0, kn=(), ks=(), nst=1, integrator_order=2, fringe=:none, va=0, vs=0, highest_fringe=0, kill_ent_fringe=false, kill_exi_fringe=false, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). The misalignment keywords displace the magnet body rigidly about the element centre; bends are handled through the survey, which uses h and never b0. Normal use is k1, with k1s for the skew partner. kn/ks remain available for field errors: kn[i] is K_{i-1}, so kn[2] is K1, and setting both k1 and a nonzero kn[2] throws. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form QuadrupoleSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line." * _LATTICE_BODY_HELP
 end
 
@@ -2418,7 +2421,10 @@ end
         name=_PLACEMENT_PARAMS.name,
         numeric_type=_PLACEMENT_PARAMS.numeric_type,
     ))
-    example = SextupoleSpec(L=0.2, k2=12.0)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; fix unit FX-CV, reviewer
+    # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; a 0.75 m sextupole
+    # at k2 = 1.5 (1380 T/m^2, a third of an LHC MS's 4400; k2 12 until then: 11000 T/m^2).
+    example = SextupoleSpec(L=0.75, k2=1.5)
     construction_help = "Friendly constructor: SextupoleSpec(; L, k2=0, k2s=0, kn=(), ks=(), nst=1, integrator_order=2, fringe=:none, va=0, vs=0, highest_fringe=0, kill_ent_fringe=false, kill_exi_fringe=false, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). The misalignment keywords displace the magnet body rigidly about the element centre; bends are handled through the survey, which uses h and never b0. Normal use is k2, with k2s for the skew partner. kn/ks remain available for field errors: kn[i] is K_{i-1}, so kn[3] is K2, and setting both k2 and a nonzero kn[3] throws. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form SextupoleSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line." * _LATTICE_BODY_HELP
 end
 
@@ -2457,7 +2463,10 @@ end
         name=_PLACEMENT_PARAMS.name,
         numeric_type=_PLACEMENT_PARAMS.numeric_type,
     ))
-    example = OctupoleSpec(L=0.1, k3=300.0)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; fix unit FX-CV, reviewer
+    # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; an LHC-MO-class
+    # octupole, 0.32 m at k3 = 50 (4.6e4 T/m^3, two thirds of the MO's 6.9e4; k3 300 until then: 2.75e5 T/m^3).
+    example = OctupoleSpec(L=0.32, k3=50.0)
     construction_help = "Friendly constructor: OctupoleSpec(; L, k3=0, k3s=0, kn=(), ks=(), nst=1, integrator_order=2, fringe=:none, va=0, vs=0, highest_fringe=0, kill_ent_fringe=false, kill_exi_fringe=false, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). The misalignment keywords displace the magnet body rigidly about the element centre; bends are handled through the survey, which uses h and never b0. Normal use is k3, with k3s for the skew partner. kn/ks remain available for field errors: kn[i] is K_{i-1}, so kn[4] is K3, and setting both k3 and a nonzero kn[4] throws. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form OctupoleSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line." * _LATTICE_BODY_HELP
 end
 
@@ -2506,7 +2515,10 @@ end
         name=_PLACEMENT_PARAMS.name,
         numeric_type=_PLACEMENT_PARAMS.numeric_type,
     ))
-    example = MultipoleSpec(L=0.2, k1=1.0, k2=5.0)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; fix unit FX-CV, reviewer
+    # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; the quadrupole's
+    # and the sextupole's gradients in one 0.2 m combined magnet (k1 1.0, k2 5.0 until then: 917 T/m, 4590 T/m^2).
+    example = MultipoleSpec(L=0.2, k1=0.0776, k2=1.5)
     construction_help = "Friendly constructor: MultipoleSpec(; L, k0=0, k0s=0, k1=0, k1s=0, k2=0, k2s=0, k3=0, k3s=0, k4=0, k4s=0, k5=0, k5s=0, kn=(), ks=(), nst=1, integrator_order=2, fringe=:none, va=0, vs=0, highest_fringe=0, kill_ent_fringe=false, kill_exi_fringe=false, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). The misalignment keywords displace the magnet body rigidly about the element centre; bends are handled through the survey, which uses h and never b0. Named strengths run K0 (dipole corrector) through K5 (dodecapole), each folded into kn/ks at construction, so a decapole is k4 rather than four leading zeros. Orders beyond K5 and field errors use the positional tuples, where kn[i] is K_{i-1}. Setting a named strength and the matching nonzero kn entry together throws. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form MultipoleSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line." * _LATTICE_BODY_HELP
 end
 
@@ -2546,7 +2558,10 @@ end
         numeric_type=_PLACEMENT_PARAMS.numeric_type,
         tracking_method=_COMMON_PARAMS.tracking_method,
     ))
-    example = SBendSpec(L=1.0, angle=0.05)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; fix unit FX-CV, reviewer
+    # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; a RHIC-class arc
+    # dipole, 9.45 m at 3.78 T, angle = 3.78 T x 9.45 m / 917.3 T m = 0.0389 (L 1, angle 0.05 until then: 45.9 T).
+    example = SBendSpec(L=9.45, angle=0.0389)
     construction_help = "Friendly constructor: SBendSpec(; L, angle=0, h=0, b0=0, k1=0, k1s=0, k2=0, k2s=0, kn=(), ks=(), e1=0, e2=0, fint1=0, fint2=0, hgap1=0, hgap2=0, hface1=0, hface2=0, bend_fringe=true, bend_fringe_model=:exact, bend_model=:exact, curved=nothing, curved_order=8, wedge_coeff=(1,2), nst=1, integrator_order=2, fringe=:none, highest_fringe=0, kill_ent_fringe=false, kill_exi_fringe=false, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, ref_tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). The misalignment keywords displace the magnet body rigidly about the element centre; bends are handled through the survey, which uses h and never b0. Normal use is angle, which sets h = b0 = angle / L; give h and b0 directly when the frame curvature and the field differ, but not alongside angle. Combined-function bends take k1/k2 (k1s/k2s skew), with kn/ks for higher orders and field errors. TILT VERSUS REF_TILT: tilt rolls the magnet body and is an error (Bmad roll, MAD-X EALIGN dpsi); ref_tilt rolls the design orbit plane and is a design choice (Bmad ref_tilt, MAD-X `sbend, tilt=`). A vertical bend is ref_tilt=pi/2. Translating a MAD-X bend tilt into Octopus tilt is the common mistake and gives a machine error where the lattice meant geometry. RBendSpec(; L, angle, ...) builds this same kind with parallel pole faces: it adds angle/2 to each of e1/e2 (the MAD-X RBEND face conversion) and forwards everything else to SBendSpec, so every contract and parameter here applies to it. RBendSpec's L is the ARC length like every Octopus element -- NOT MAD-X's default RBEND semantics, where the written L is the chord (RBARC=true) and the surveyed arc is longer; porting a MAD-X RBEND, give RBendSpec(chord=..., angle=...) and the arc L = chord*(angle/2)/sin(angle/2) is computed at construction (chord and L are mutually exclusive; chord is folded and never stored). Pinned against a true MAD-X RBEND by the MADXSurveyConsistencyContract fixture rbend_chord. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form SBendSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line." * _LATTICE_BODY_HELP
 end
 

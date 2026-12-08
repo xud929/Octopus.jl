@@ -2844,6 +2844,13 @@ const _FROZEN_EXAMPLE_POINTS = Dict{Symbol,Function}(
     :solenoid => () -> SolenoidSpec(L=2.0, ks=0.35),
     :thin_strong_beam => () -> _thin_strong_beam_spec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3)),
     :gaussian_strong_beam => () -> GaussianStrongBeamSpec(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=3, sigz=0.01),
+    # the six magnet examples fix unit FX-CV moved (reviewer lead R1-7)
+    :quadrupole => () -> QuadrupoleSpec(L=0.3, k1=1.2),
+    :sextupole => () -> SextupoleSpec(L=0.2, k2=12.0),
+    :octupole => () -> OctupoleSpec(L=0.1, k3=300.0),
+    :multipole => () -> MultipoleSpec(L=0.2, k1=1.0, k2=5.0),
+    :sbend => () -> SBendSpec(L=1.0, angle=0.05),
+    :line => () -> BeamLine("CELL", QuadrupoleSpec(L=0.4, k1=1.7, nst=2)),
 )
 
 function validate(contract::StrongStrongGaussianBackendConsistencyContract; kwargs...)

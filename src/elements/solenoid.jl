@@ -482,7 +482,7 @@ forces at a hard edge. A solenoid without them would not be a solenoid without
 fringe fields, it would be non-symplectic.
 
 ```julia
-SolenoidSpec(L=2.0, ks=0.35)
+SolenoidSpec(L=2.0, ks=2.18e-3)   # 2 T on 275 GeV protons: ks = B_s / (B rho) = 2 T / 917.3 T m
 ```
 
 Two consequences worth knowing, both from `docs/theory/solenoid.md`:

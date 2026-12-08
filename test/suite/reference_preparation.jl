@@ -1680,3 +1680,69 @@ end
     back = getfield(only(line_entries(parse_machine(machine_toml(Machine(lat)))[:rp8z].line)), :spec)
     @test !O.hasparam(back, :strengthY) && fields(compile_runtime(back)) === fields(absent)
 end
+
+# Plan step 8, fix unit FX-CV (reviewer leads R1-4, R1-5): the beam link's tolerance is the rounding of the narrower of
+# the precisions the two references were GIVEN in (`_declared_reference_eps`: a cavity's Float32 inputs, on an untyped
+# Float64-compiled cavity, are held at 4 eps(Float32), Float64 inputs at 4 eps(Float64)); and under a ReferenceRamp the
+# declared ENERGY is held to the beam's at the window's first turn, after the ramp's own checks, so a key that reads
+# the ramp's knob at another energy is refused by name.
+@testset "Reference chain: the beam link's tolerance follows the precision the references were given in, and a ramped cavity's declared energy is held to the beam's (FX-CV, R1-4, R1-5)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    beam(r=ref; T=Float64) = _rp_beam(T, r; n=8, rng_id=61091)
+    run(line, b=beam()) = msg(() -> execute!(TrackingTask(line; policy=cpu, loss_report=false), b; turns=1))
+    P = PMASS_EV
+    ref32 = ReferenceParticle(; charge=1, mc2=Float64(Float32(P)), E0=Float64(275.0f9))   # a beam from Float32 numbers
+    # given Float32, compiled Float64 (the untyped all-Float32 voltage routes): accepted on both beams
+    for (label, c) in (("thin ring", ThinRFCavitySpec(400.0f6; voltage=1.0f5, e0=275.0f9, mc2=Float32(P), charge=1)),
+                       ("thin accelerating", ThinAcceleratingCavitySpec(1.3f9; voltage=1.0f7, e0=275.0f9, mc2=Float32(P), charge=1)),
+                       ("PTC ring", RFCavitySpec(; L=0.6f0, frequency=197.0f6, voltage=1.0f5, e0=275.0f9, mc2=Float32(P), charge=1, nst=2)))
+        @testset let case = label
+            @test O._declared_reference_eps(c) == Float64(eps(Float32))
+            @test run((c,)) == "ACCEPTED"
+            @test run((c,), beam(ref32)) == "ACCEPTED"
+        end
+    end
+    # given Float64, compiled Float32 (the typed forms), on Float32 beams: accepted, as before
+    @test run((ThinRFCavitySpec{Float32}(400.0e6; voltage=1.0e5, e0=275.0e9, mc2=P, charge=1),), beam(; T=Float32)) == "ACCEPTED"
+    @test run((CrabCavitySpec{Float32}(; L=0.6, frequency=197.0e6, voltageX=1.0e5, e0=275.0e9, mc2=P, charge=1, nst=2),),
+              beam(; T=Float32)) == "ACCEPTED"
+    # the untyped STRENGTH route stores a Float32 gamma0 as the Float64 it promotes to (the Float64 floor), so the
+    # declared value is that Float64 number, 1.5e-8 from the beam's, and it is held at Float64 rounding: refused (the
+    # typed form ThinRFCavitySpec{Float32} keeps the Float32 rule)
+    let c = ThinRFCavitySpec(400.0e6; strength=1.0e-6, gamma0=Float32(275.0e9 / P))
+        @test O._declared_reference_eps(c) == eps(Float64) && occursin("at its entry", run((c,)))
+        @test run((ThinRFCavitySpec{Float32}(400.0e6; strength=1.0e-6, gamma0=275.0e9 / P),), beam(; T=Float32)) == "ACCEPTED"
+    end
+    # given and compiled Float64: the Float64 rule, 1e-9 off refused; given Float32, 1e-5 off refused
+    @test O._declared_reference_eps(ThinRFCavitySpec(400.0e6; voltage=1.0e5, e0=275.0e9, mc2=P, charge=1)) == eps(Float64)
+    @test occursin("at its entry", run((ThinRFCavitySpec(400.0e6; voltage=1.0e5, e0=275.0e9 * (1 + 1.0e-9), mc2=P, charge=1),)))
+    @test occursin("at its entry", run((ThinRFCavitySpec(400.0f6; voltage=1.0f5, e0=Float32(275.0e9 * (1 + 1.0e-5)),
+                                                        mc2=Float32(P), charge=1),)))
+    # R1-5: under a ramp, a key that reads the ramp's knob at another energy is refused at the window's first turn
+    @knob rp8fx.E0 = 3.0e9
+    try
+        rref = ReferenceParticle(:proton; E0=@knob_expr(rp8fx.E0))
+        prog = [3.0e9 + 1.0e6 * i for i in 0:3]
+        ramped(c) = (set_knob!("rp8fx.E0", 3.0e9);
+                     run((DriftSpec(L=10.0), c, ReferenceRamp(prog; reference=rref, name="rp8fx")),
+                         beam(ReferenceParticle(:proton; E0=3.0e9))))
+        @test ramped(ThinRFCavitySpec(197.0e6; voltage=1.0e5, reference=rref)) == "ACCEPTED"
+        @test ramped(ThinRFCavitySpec(197.0e6; voltage=1.0e5, e0=@knob_expr(rp8fx.E0), mc2=P, charge=1)) == "ACCEPTED"
+        @test ramped(CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=1.0e5, reference=rref, nst=2)) == "ACCEPTED"
+        for (label, c) in (("e0 the knob plus 1 GeV", ThinRFCavitySpec(197.0e6; voltage=1.0e5, e0=@knob_expr(rp8fx.E0 + 1.0e9), mc2=P, charge=1)),
+                           ("p0c spelled as e0", ThinRFCavitySpec(197.0e6; voltage=1.0e5, e0=@knob_expr(sqrt(rp8fx.E0^2 - 938.27208943e6^2)),
+                                                                   mc2=P, charge=1)),
+                           ("PTC e0 the knob plus 1 GeV", RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=1.0e5,
+                                                                       e0=@knob_expr(rp8fx.E0 + 1.0e9), mc2=P, charge=1, nst=2)))
+            @testset let case = label
+                m = ramped(c)
+                @test occursin("cavity reference chain broken at its entry, the executing beam", m) && occursin("E0 = 3.0e9", m)
+            end
+        end
+    finally
+        reset_knobs!()
+    end
+end

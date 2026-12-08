@@ -3334,7 +3334,7 @@ end
         end
     end
     if O._HAS_CUDA && O.CUDA.functional()
-        typed(k, T) = ElementSpec{k}(; example_spec(ElementSpec{k}).params..., numeric_type=T)
+        typed(k, T) = ElementSpec{k}(; Octopus._example_measurement_point(k).params..., numeric_type=T)
         for T in (Float64, Float32)
             base = O._contract_default_initial_rep(2000, T)
             for spec in (DriftSpec{T}(L=0.35), DriftSpec{T}(L=100.0), typed(:octupole, T), typed(:sextupole, T))
@@ -5014,14 +5014,14 @@ end
     # declaration was measured in is answered with the declaration measured
     # for its own regime.
     @testset "the regime guards read the instance" begin
-        registry_sbend = class_of(example_spec(ElementSpec{:sbend}))
+        registry_sbend = class_of(Octopus._example_measurement_point(:sbend))
         quarter = class_of(SBendSpec(L=1.0, h=2.5, b0=2.5))                    # 2.5 rad in one step
         @test quarter.ulp_bound > registry_sbend.ulp_bound && quarter.regime != registry_sbend.regime
         face = class_of(QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1))                 # straight, a pole face, no dipole
         # a face is a regime of its own; since plan step 8 (the faces' composed momentum, a few ulps of scale)
         # its bound is the body's, a straight quadrupole's 64 here (262144 until then)
-        @test face.regime != class_of(example_spec(ElementSpec{:quadrupole})).regime
-        @test face.ulp_bound == class_of(example_spec(ElementSpec{:quadrupole})).ulp_bound
+        @test face.regime != class_of(Octopus._example_measurement_point(:quadrupole)).regime
+        @test face.ulp_bound == class_of(Octopus._example_measurement_point(:quadrupole)).ulp_bound
         # R1-4 (plan step 6 FX1): a dipole component does not remove the faces' cancellation (one of
         # 1e-9 measured 5304 ulps), so every magnet with a pole face takes the face class
         @test class_of(QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)).ulp_bound == face.ulp_bound
@@ -5159,7 +5159,7 @@ end
     # small regime's class (measured 3584, 19926, 28039, 39 ulps against 1024,
     # 16384, 16384, 8).
     @testset "every range a regime states is guarded on the kernel's quantity" begin
-        base_bend = class_of(example_spec(ElementSpec{:sbend}))
+        base_bend = class_of(Octopus._example_measurement_point(:sbend))
         @test class_of(SBendSpec(L=1.0, h=1.5705, b0=1.5705)).ulp_bound > base_bend.ulp_bound     # R1-3: the per-particle branch near pi/2
         @test class_of(SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)).regime != class_of(SBendSpec(L=1.0, h=2.5, b0=2.5)).regime   # R1-3: 0.75 rad per body step is no quarter turn
         @test class_of(SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)).ulp_bound < class_of(SBendSpec(L=1.0, h=2.5, b0=2.5)).ulp_bound

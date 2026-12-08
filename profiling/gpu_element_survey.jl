@@ -33,9 +33,12 @@ nst = 1 order 2 and nst = 4 order 4, sector bend 3 m angle 2 pi/16 with its
 hard-edge fringe (the default), without it, at nst = 4 order 4 and with
 bend_model = :drift_kick -- the soft-edge quadrupole fringe (fringe = :all),
 the one-slice strong beam, a flat strong beam crossing at 12.5 mrad in 7
-slices (the elliptic field path at an EIC-like strength; the registry example
-is a round beam at a test strength, kbb = 1e-4 m, whose kicks reach 0.2 rad
-at one sigma), the radiation element with its excitation on (the registry
+slices (the elliptic field path at an EIC-like strength, with a crossing angle
+and seven slices: since plan step 8 the registry example is itself the EIC
+electron bunch, flat and head-on in 3 slices, kbb -9e-10 m, so this row keeps
+the crossing angle and the slice count the example does not exercise; until
+then the example was a round beam at a test strength, kbb = 1e-4 m), the
+radiation element with its excitation on (the registry
 example gives no emittance: it damps only, and its Diffusion6DMap row is the
 identity), and, on a tree whose sbend schema has the key,
 bend_fringe_model = :sad (plan step 7 (c); printed as absent otherwise).
@@ -248,12 +251,15 @@ function _accelerating_chain(k)
     gain = p[:voltage] * cos(p[:phase])
     return ntuple(j -> _with(ex, :e0 => E0 + (j - 1) * gain, :mc2 => PMASS_EV, :charge => 1), k)
 end
-# The line: the registry example is a one-quadrupole cell (L = 0.4 m, k1 = 1.7,
-# nst = 2); sixteen of them are 6.4 m of one-signed quadrupole, defocusing in
-# y by cosh(8.3), and the exact drift's domain loses 27 % of the beam in the
-# pass (measured 2026-12-07: 1119 of 4096 dead at K = 16, none at K = 12; "no
-# aperture responsible"). Even copies flip the sign of every entry's
-# multipole strengths, a FODO-like channel: none lost.
+# The line: the registry example is a one-quadrupole cell (since plan step 8's
+# fix unit FX-CV a RHIC-class 71 T/m quadrupole, L = 1.11 m, k1 = 0.0776; until
+# then L = 0.4 m, k1 = 1.7, whose sixteen copies were 6.4 m of one-signed
+# quadrupole, defocusing in y by cosh(8.3), and the exact drift's domain lost
+# 27 % of the beam in the pass: measured 2026-12-07, 1119 of 4096 dead at
+# K = 16). Sixteen equal copies of the new cell are still one-signed, 17.8 m
+# defocusing in y by cosh(4.95), about 70: even copies flip the sign of every
+# entry's multipole strengths, a FODO-like channel, so the row times the cell
+# on a beam that keeps its size.
 _flip(spec) = _with(spec, :kn => .-spec.params[:kn])
 function _alternating_line(k)
     ex = Octopus.ELEMENT_META_BY_KIND[:line].example
@@ -297,7 +303,8 @@ function option_rows()
     push!(rows, SurveyRow("caseL quad soft fringe", :x, "option row", "", _with(q, :fringe => :all)))
     # A flat strong beam crossing at 12.5 mrad (BBSCL case W's half angle), 7 slices, at the survey
     # beam's size (sigma_x 0.32 mm matched in x, 10:1 flat): the elliptic field path at a beam-beam
-    # strength of the EIC's order, where the registry example is a round beam at a test strength.
+    # strength of the EIC's order with a crossing angle and seven slices, which the registry example (the EIC
+    # electron bunch since plan step 8, flat but head-on in 3 slices) does not exercise.
     push!(rows, SurveyRow("gaussian_strong_beam flat crossing", :x, "option row", "",
                           GaussianStrongBeamSpec(; kbb=2.0e-9, klum=1.0, beta=(10.0, 1.0), alpha=(0.0, 0.0),
                                                  sigma=(3.16e-4, 3.16e-5), center=(0.0, 0.0, 0.0),

@@ -27,15 +27,23 @@ const _MADX_FAMILIES = Dict(
     (family=>(constructor=:DriftSpec,attributes=("l",)) for family in
         ("monitor","hmonitor","vmonitor","instrument","placeholder","rcollimator","ecollimator","collimator"))...)
 
-# A deliberately pinned source-language species table, distinct from the
-# framework's CODATA constants: MAD-X 5.09.03 / PTC a_scratch_size.f90.
-const _MADX_SPECIES = Dict("proton"=>(charge=1.0,mass=0.93827208816e9),
-    "antiproton"=>(charge=-1.0,mass=0.93827208816e9),
-    "electron"=>(charge=-1.0,mass=0.00051099895e9),
-    "positron"=>(charge=1.0,mass=0.00051099895e9),
-    "negmuon"=>(charge=-1.0,mass=0.1056583755e9),
-    "posmuon"=>(charge=1.0,mass=0.1056583755e9),
-    "ion"=>(charge=1.0,mass=0.93956542052e9))
+# The source-language species table, DERIVED (plan step 8, fix unit FX-CV, reviewer lead R1-3): the proton and
+# the electron, and their antiparticles, from the reference presets (`_REFERENCE_SPECIES`, src/beam/reference.jl,
+# which read src/constants: CODATA 2022), so a translated reference and `ReferenceParticle(:proton; E0)` are one
+# particle; the muons and MAD-X's default ion from the language constants (`_MADX_CONSTANTS`, the one place
+# those masses are written). Until then this table copied MAD-X 5.09.03's CODATA-2018 masses (proton
+# 938.27208816 MeV, electron 0.51099895 MeV), 1.35e-9 from the constants, 13 times the beam-versus-cavity
+# check's tolerance, and every translated cavity was refused on an Octopus `:proton` beam of its own energy.
+# A translated lattice's rest energies (and so its derived strengths) moved by that 1.35e-9 relative.
+const _MADX_SPECIES = let p = _REFERENCE_SPECIES.proton, e = _REFERENCE_SPECIES.electron
+    Dict("proton"=>(charge=p.charge,mass=p.mc2),
+         "antiproton"=>(charge=-p.charge,mass=p.mc2),
+         "electron"=>(charge=e.charge,mass=e.mc2),
+         "positron"=>(charge=-e.charge,mass=e.mc2),
+         "negmuon"=>(charge=-1.0,mass=_MADX_CONSTANTS["mumass"]*1e9),
+         "posmuon"=>(charge=1.0,mass=_MADX_CONSTANTS["mumass"]*1e9),
+         "ion"=>(charge=1.0,mass=_MADX_CONSTANTS["nmass"]*1e9))
+end
 
 const _MADX_BEAM_ENERGY_ATTRIBUTES = ("energy","pc","gamma","beta","brho")
 const _MADX_BEAM_ENSEMBLE_ATTRIBUTES = ("bunched","ex","exn","ey","eyn","et","sigt","sige",
@@ -134,7 +142,11 @@ function _madx_update_beam!(p::_MADXProgram,attrs::Dict{String,_MADXBinding},loc
     for (name,value) in (("particle",species),("mass",mass/1e9),("charge",charge),
         ("energy",reference.E0/1e9),("pc",reference.p0c/1e9),("gamma",reference.gamma0),
         ("beta",reference.beta0),("brho",reference.brho),("bv",bv),("radiate",radiate),
-        ("__energy_key",String(reference.energy_key)))
+        ("__energy_key",String(reference.energy_key)),
+        # the rest energy in eV as the reference holds it: `mass` is MAD-X's GeV (what `beam->mass` reads), and
+        # GeV times 1e9 is not the eV value back in every last bit (EMASS_EV / 1e9 * 1e9 is one ulp off), so the
+        # next BEAM reads the exact one and a species preset stays the Octopus constant (FX-CV, R1-3)
+        ("__mc2_ev",reference.mc2))
         p.beam[name]=_MADXBinding(_MADXLiteral(value),false,loc)
     end
     return reference
@@ -144,7 +156,7 @@ function _madx_reference(p::_MADXProgram)
     loc = isempty(p.beam) ? MADXSourceLocation(isempty(p.sources) ? "<input>" : first(p.sources),1,1) : first(values(p.beam)).location
     isempty(p.beam) && _madx_error(loc,"BEAM is required; the reference particle is never inferred from a filename")
     value(key,default) = haskey(p.beam,key) ? _madx_value(p,p.beam[key].expression,p.beam[key].location) : default
-    mass,charge=value("mass",_MADX_SPECIES["positron"].mass/1e9)*1e9,value("charge",1.0)
+    mass,charge=value("__mc2_ev",_MADX_SPECIES["positron"].mass),value("charge",1.0)
     key=Symbol(value("__energy_key","E0"))
     if key===:E0
         return ReferenceParticle(;charge,mc2=mass,E0=value("energy",0.0)*1e9)

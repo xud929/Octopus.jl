@@ -5,8 +5,16 @@
     for (name, expected) in merge(oracle["constants"], oracle["expressions"])
         expression = Octopus._madx_expression(Octopus._madx_lex(name, location.file))
         actual = Octopus._madx_value(program, expression, location)
-        @test isapprox(actual, expected; rtol=4eps(), atol=0)
+        if name in Octopus._MADX_OCTOPUS_CONSTANTS
+            # one source per particle constant (plan step 8, FX-CV, R1-3): these read src/constants (CODATA 2022),
+            # MAD-X 5.09.03 carries CODATA 2018; the two differ by a CODATA revision, under 3e-9 relative
+            @test 0 < abs(actual - expected) <= 3.0e-9 * abs(expected)
+        else
+            @test isapprox(actual, expected; rtol=4eps(), atol=0)
+        end
     end
+    @test Octopus._MADX_CONSTANTS["pmass"] == PMASS_EV / 1e9 && Octopus._MADX_CONSTANTS["emass"] == EMASS_EV / 1e9 &&
+          Octopus._MADX_CONSTANTS["erad"] == Octopus.RE && Octopus._MADX_CONSTANTS["prad"] == Octopus.RE * EMASS_EV / PMASS_EV
     # A new scalar builtin cannot silently fall through to an implicit zero;
     # an invented source-language function cannot gain Julia's meaning.
     @test Set(keys(Octopus._MADX_CONSTANTS)) ==

@@ -3452,13 +3452,14 @@ the ownership the design note chose (declare-and-check, not store-and-repair).
 The two walks are matched one to one: the survey bind just counted both kinds
 on both sides, so a mismatch here is the two-walker divergence it reports.
 """
-function _validate_reference_chain(entries::Tuple, elements)
+function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_link(entries))
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
     # The executing beam is the chain's ENTRY LINK (plan step 8, the owner's answer 9 of 2026-12-08): under
     # `execute!(task, beam)` its current reference is in scope, and every cavity must be of its species and the
-    # first declared energy must be its energy (`_chain_beam_link`).
-    beam = _chain_beam_link(entries)
+    # first declared energy must be its energy (`_chain_beam_link`; under a ReferenceRamp the ramp's run check
+    # passes the link itself, after its entrance check: `_check_reference_ramp_run`).
+    beam = link
     isempty(events) && return nothing
     (length(events) < 2 && beam.reference === nothing) && return nothing
     compiled = Any[]
@@ -3492,13 +3493,14 @@ function _validate_reference_chain(entries::Tuple, elements)
             op = compiled[(ithin += 1)]
             ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
             g0 = Float64(op.gamma0)
-            op_eps = Float64(eps(float(typeof(real(op.gamma0)))))
+            op_eps = max(Float64(eps(float(typeof(real(op.gamma0))))), _declared_reference_eps(spec))
             ptc = nothing
         else
             # A PTC finite-length cavity, a ring cavity of the chain (it does not change the reference).
             op = nothing
             ckind = :ring
             g0, op_eps = _ptc_chain_gamma(spec)
+            op_eps = max(op_eps, _declared_reference_eps(spec))
             ptc = _ptc_cavity_constructor(kind(spec))
         end
         # The species first: a cavity declaring a particle (the voltage route's `mc2` and `charge`) declares the
@@ -3525,6 +3527,33 @@ function _validate_reference_chain(entries::Tuple, elements)
         prev_eps = op_eps
     end
     return nothing
+end
+
+"""
+    _declared_reference_eps(spec) -> Float64
+
+The rounding unit of the precision a cavity's declared reference was GIVEN in
+(plan step 8, fix unit FX-CV, reviewer lead R1-4): the largest `eps` among
+the stored reference inputs that are floating-point numbers (`gamma0` on the
+strength route, `e0` and `mc2` on the voltage route; the constructors keep
+them at the precision they were given in, `_RF_GIVEN_PRECISION_KEYS`,
+`_PTC_VOLTAGE_INPUT_KEYS`), `eps(Float64)` for integers, knob expressions
+(resolved in Float64) and the physical-input form (the beam's own reference).
+The chain's tolerance takes the larger of this and the compiled type's
+rounding (the narrower of the precisions the two compared references were
+given in: the beam's reference is stored in Float64), so the documented
+untyped all-Float32 voltage route ("derives in Float32, compiles in Float64"),
+whose gamma0 is a Float32 quotient 1.5e-8 from the beam's, is held at
+4 eps(Float32) and not at 4 eps(Float64) (until then it was refused on every
+beam, its own Float32 numbers included).
+"""
+function _declared_reference_eps(spec)
+    e = eps(Float64)
+    for key in (:gamma0, :e0, :mc2)
+        v = getparam(spec, key, nothing)
+        v isa AbstractFloat && (e = max(e, Float64(eps(typeof(v)))))
+    end
+    return e
 end
 
 # A PTC finite-length cavity's reference for the chain, in Float64, and its type's rounding: the declared `gamma0`
@@ -3564,8 +3593,10 @@ beam's Lorentz factor by the chain's own rule and tolerance. Under a
 the ramp's run check owns the comparison there and runs after this compile
 (`_check_reference_ramp_run`: the beam against the program's record for the
 window's first turn, species and energy, every declaring cavity's reference
-key against the ramp's knob, the knob against the program, and then every
-declaring cavity's species against the beam's, `_check_cavity_species`), so a
+key against the ramp's knob, the knob against the program, and then this
+chain walked again with the beam as its link, `_validate_reference_chain(...;
+link)`: every declaring cavity's species and energy against the beam's, at the
+window's first turn; fix unit FX-CV, reviewer lead R1-5), so a
 beam the program refuses meets the program's message first. The compile caches key a line
 holding a reference-declaring cavity on this reference (`_has_reference_cavity`),
 so a beam of another reference recompiles and meets the check.

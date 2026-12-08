@@ -576,17 +576,6 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
             "$(first_turn), the first turn of this window. Build the beam on the program's first-turn " *
             "reference, or start the program where the beam is (ReferenceRamp(program; start_turn = ...), or " *
             "execute!(task, beam; start_turn = ...) on a continued run)."))
-        # Every cavity declaring a particle is the beam's species (plan step 8, the owner's answer 9): the beam link
-        # of the reference chain (`_chain_beam_link`, src/tasks/Tasks.jl) is empty under a ramp so the entrance
-        # check above speaks first; the program moves one species' energy, so the species is compared here.
-        species = Tuple{Float64,Float64,Any}[]
-        _collect_spec_s!(species, task.elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
-        for (i, (s, _, ent)) in enumerate(species)
-            spec = _event_spec(ent)
-            T = numeric_type(spec)
-            _check_cavity_species(beam.reference, spec, kind(spec) === :thin_accelerating_cavity ? :accelerating : :ring,
-                                  s, i, length(species), T <: AbstractFloat ? Float64(eps(T)) : eps(Float64))
-        end
     end
     knobs = _ramp_knobs(ramp)
     prep = _preparation(task)
@@ -703,6 +692,21 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
         "names another. Set the knob to the program's value " *
         "(set_knob!($(repr(string(ramp.knob))), $(expected))) and build the beam on it, or " *
         "start the program where the reference is."))
+    # The beam-versus-cavity check under the ramp (plan step 8, the owner's answer 9; fix unit FX-CV, reviewer lead
+    # R1-5): the compile left the beam link empty so the entrance check above speaks first; with every refusal of the
+    # ramp's own passed (the beam is the program's first-turn reference, every declaring cavity's reference key reads
+    # the ramp's knob, the knob holds the program's value), the chain is walked once more with the beam as its entry
+    # link, on the line compiled at that knob value: every cavity of the beam's species, and every declared energy
+    # (a ring cavity's: no accelerating cavity sits beside a ramp) the beam's, by the chain's rule and tolerance. A
+    # key that READS the knob at another energy (`e0 = knob + 1 GeV`, a p0c spelled as e0) is refused here by name.
+    # At the entrance only: a declared energy is a function of the knob alone and the program's record is the
+    # knob's own value, so a cavity that agrees at the window's first turn disagrees at a later step only through
+    # an expression that crosses the identity at one knob value; a per-step walk would price that case on every
+    # step of every ramp (stated in the batch record).
+    if beam !== nothing && beam.reference !== nothing && (cached = task.runtime_entries_cache[]) !== nothing
+        _validate_reference_chain(cached[1], task.elements;
+                                  link=(reference=beam.reference, gamma=Float64(reference_gamma(beam.reference))))
+    end
     # The ramp's own refusals are behind us: every companion knob takes its
     # value for the first turn NOW, before the artifact's machine snapshot is
     # rendered, so the snapshot's knob values are the window's (a knob
