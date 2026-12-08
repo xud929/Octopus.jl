@@ -845,13 +845,16 @@ function _ts_me_fresh(a, b)
     a isa Threads.Atomic && return a[] == b[]
     return false
 end
+# Whether a variant's every timed call ended bitwise where its first call did (its run-to-run spread is zero).
+_ts_me_repeats(v) = all(r -> r.bitwise, v.repeat_spread)
 # A task kind no measurement serves.
 struct _TSMeasureOtherTask <: Octopus.AbstractTask end
 
-# Every occurrence of the name `measure_execution` in parsed source outside a method of `measure_execution`
-# itself and outside an `export`, with the definition it sits in: the callers through which a run could
-# reach the measurement. Definitions are read through the parser (`function f(...)`, `f(...) = ...`, with
-# `where` and return-type wrappers), never a regex.
+# The names a run could reach the measurement through: every function DEFINED in
+# src/tasks/ExecutionMeasurement.jl (`measure_execution`, `best` and every internal, `_measure`,
+# `_measure_call`, `_measure_task_copy`, ...) that no other file of src/ defines and that is not a qualified
+# extension (`Base.show`), read through the parser, so an internal added later is watched with no edit here
+# (reviewer R2's lead R2-5: the first form watched the bare name `measure_execution` alone).
 function _ts_me_def_name(sig)
     while sig isa Expr && sig.head in (:where, :(::))
         sig = sig.args[1]
@@ -861,36 +864,111 @@ function _ts_me_def_name(sig)
     f = sig.args[1]
     return f isa Symbol ? f : f isa Expr && f.head === :. ? Symbol(string(f)) : nothing
 end
-function _ts_me_callers!(out, ex, where_::Symbol)
-    ex isa Symbol && (ex === :measure_execution && push!(out, where_); return out)
-    ex isa Expr || return out
-    ex.head === :export && return out
-    if ex.head === :function || (ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head in (:call, :where, :(::)))
+_ts_me_is_def(ex) = ex isa Expr && (ex.head === :function ||
+    (ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head in (:call, :where, :(::))))
+function _ts_me_defs!(names, ex)
+    ex isa Expr || return names
+    if _ts_me_is_def(ex)
         name = _ts_me_def_name(ex.args[1])
-        name === :measure_execution && return out
-        name === nothing || length(ex.args) < 2 || return _ts_me_callers!(out, ex.args[2], name)
+        name === nothing || push!(names, name)
     end
-    foreach(a -> _ts_me_callers!(out, a, where_), ex.args)
+    foreach(a -> _ts_me_defs!(names, a), ex.args)
+    return names
+end
+_ts_me_parse(path) = Meta.parseall(read(path, String); filename=basename(path))
+_ts_me_src_files() = [joinpath(root, f) for (root, _, files) in walkdir(joinpath(pkgdir(Octopus), "src")) for f in files
+                      if endswith(f, ".jl")]
+function _ts_me_watched()
+    own = joinpath(pkgdir(Octopus), "src", "tasks", "ExecutionMeasurement.jl")
+    defined = _ts_me_defs!(Set{Symbol}(), _ts_me_parse(own))
+    elsewhere = Set{Symbol}()
+    for f in _ts_me_src_files()
+        f == own || _ts_me_defs!(elsewhere, _ts_me_parse(f))
+    end
+    return Set(n for n in defined if !(n in elsewhere) && !occursin('.', string(n)))
+end
+# The names a definition binds itself (its arguments, its assignment and loop targets): a local `best = ...`
+# in an analysis routine is not the measurement's `best`.
+function _ts_me_locals!(out, ex)
+    if ex isa Expr
+        if ex.head === :(=) || ex.head === :kw
+            lhs = ex.args[1]
+            lhs isa Symbol && push!(out, lhs)
+            lhs isa Expr && lhs.head in (:tuple, :(::)) && foreach(a -> a isa Symbol && push!(out, a), lhs.args)
+        elseif ex.head === :local
+            foreach(a -> a isa Symbol && push!(out, a), ex.args)
+        end
+        foreach(a -> _ts_me_locals!(out, a), ex.args)
+    end
     return out
 end
-function _ts_me_src_callers(extra=())
-    out = Symbol[]
-    for (root, _, files) in walkdir(joinpath(pkgdir(Octopus), "src")), f in files
-        endswith(f, ".jl") || continue
-        _ts_me_callers!(out, Meta.parseall(read(joinpath(root, f), String); filename=f), :toplevel)
+function _ts_me_arg_names(sig)
+    while sig isa Expr && sig.head in (:where, :(::))
+        sig = sig.args[1]
     end
-    foreach(ex -> _ts_me_callers!(out, ex, :toplevel), extra)
+    names = Set{Symbol}()
+    sig isa Expr && sig.head === :call || return names
+    for a in sig.args[2:end]
+        a isa Expr && a.head === :parameters && (foreach(p -> union!(names, _ts_me_arg_names(Expr(:call, :f, p))), a.args); continue)
+        a isa Expr && a.head === :kw && (a = a.args[1])
+        a isa Expr && a.head === :(::) && (a = a.args[1])
+        a isa Symbol && push!(names, a)
+    end
+    return names
+end
+# Every occurrence of a watched name -- bare, or qualified (`Octopus.measure_execution` parses to a
+# `QuoteNode`) -- outside the watched definitions themselves, outside an `export`, and not where the
+# enclosing definition binds the name itself, with the definition it sits in.
+# `own` holds the definitions whose bodies belong to the measurement: the watched ones, and in its own file
+# the methods it adds to other functions (`Base.show` of its report types).
+function _ts_me_callers!(out, ex, where_::Symbol, watched, own=watched, locals=Set{Symbol}())
+    ex isa Symbol && (ex in watched && !(ex in locals) && push!(out, where_); return out)
+    ex isa QuoteNode && (ex.value isa Symbol && ex.value in watched && push!(out, where_); return out)
+    ex isa Expr || return out
+    ex.head === :export && return out
+    if _ts_me_is_def(ex)
+        name = _ts_me_def_name(ex.args[1])
+        name !== nothing && name in own && return out
+        if name !== nothing && length(ex.args) >= 2
+            inner = union(locals, _ts_me_arg_names(ex.args[1]), _ts_me_locals!(Set{Symbol}(), ex.args[2]))
+            return _ts_me_callers!(out, ex.args[2], name, watched, own, inner)
+        end
+    end
+    foreach(a -> _ts_me_callers!(out, a, where_, watched, own, locals), ex.args)
+    return out
+end
+function _ts_me_src_callers(extra=(); watched=_ts_me_watched())
+    out = Symbol[]
+    own_file = joinpath(pkgdir(Octopus), "src", "tasks", "ExecutionMeasurement.jl")
+    for f in _ts_me_src_files()
+        ex = _ts_me_parse(f)
+        own = f == own_file ? union(watched, (n for n in _ts_me_defs!(Set{Symbol}(), ex) if occursin('.', string(n)))) :
+                              watched
+        _ts_me_callers!(out, ex, :toplevel, watched, own)
+    end
+    foreach(ex -> _ts_me_callers!(out, ex, :toplevel, watched), extra)
     return out
 end
 
 @testset "Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition" begin
     # The tripwire of owner decision 3 ("never from execute!"), read through the parser over every file of
-    # src/: the name occurs only inside the methods of measure_execution and in its export.
-    @test isempty(_ts_me_src_callers())
-    # The synthetic omission: one execute! method that calls it, and one function that passes it on, are named.
+    # src/: the measurement's names occur only inside its own definitions and its export.
+    watched = _ts_me_watched()
+    @test issubset((:measure_execution, :best, :_measure, :_measure_call, :_measure_task_copy), watched)
+    @test !(:execute! in watched) && !any(n -> occursin('.', string(n)), watched)
+    @test isempty(_ts_me_src_callers(; watched=watched))
+    # The synthetic omissions: an execute! method calling it bare, one calling it qualified, one calling an
+    # internal, and a function passing an internal on as a value; each is named (R2-5: the qualified and the
+    # internal forms were invisible to the first walker).
     injected = (Meta.parse("execute!(task::Int; turns=1) = measure_execution(task; variants=[])"),
-                Meta.parse("function _ts_me_probe(task)\n    f = measure_execution\n    f(task)\nend"))
-    @test _ts_me_src_callers(injected) == [:execute!, :_ts_me_probe]
+                Meta.parse("function execute!(task::Int8; turns=1)\n    Octopus.measure_execution(task; variants=[])\nend"),
+                Meta.parse("function execute!(task::Int16; turns=1)\n    _measure(task, (), [], 1, 1, nothing)\nend"),
+                Meta.parse("function _ts_me_probe(task)\n    f = Octopus._measure_call\n    f(task)\nend"))
+    @test _ts_me_src_callers(injected; watched=watched) == [:execute!, :execute!, :execute!, :_ts_me_probe]
+    # A local of the same name (an analysis routine's `best = ...`) is not the measurement's; a call of it is.
+    shadow = (Meta.parse("function execute!(task::Int32)\n    best = 1\n    best + task\nend"),
+              Meta.parse("execute!(task::Int64) = best(task; planned_turns=1)"))
+    @test _ts_me_src_callers(shadow; watched=watched) == [:execute!]
 end
 
 @testset "Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's" begin
@@ -974,7 +1052,7 @@ end
     # The report's shape.
     @test report isa ExecutionMeasurement && report.task === :TrackingTask && report.turns == 3 &&
           report.repeats == 2 && report.start_turn == 2 && report.particles == [256] && report.eltype === Float64 &&
-          report.match_rule == "bitwise"
+          startswith(report.match_rule, "bitwise, or within 4x the reference")
     @test [v.label for v in report.variants] == ["t1", "t2", "t4"]
     for (v, t) in zip(report.variants, (1, 2, 4))
         @testset let variant = v.label
@@ -984,7 +1062,7 @@ end
             ts = v.turn_seconds
             @test 0 < ts.min <= ts.q25 <= ts.median <= ts.q75 <= ts.max
             @test v.compile_seconds ≈ v.first_call_seconds - ts.median * 3 && v.allocated_bytes >= 0
-            @test v.repeat_stable && [r.coordinate for r in v.comparison] == [:x, :px, :y, :py, :z, :pz]
+            @test _ts_me_repeats(v) && v.judged_by === (t == 1 ? :reference : :bitwise) && [r.coordinate for r in v.comparison] == [:x, :px, :y, :py, :z, :pz]
             # The first call's receipts: the throwaway artifact in memory, the variant's worker count.
             @test any(r -> r.consumer === :run_artifact_output && r.values.storage === :memory, v.receipts)
             @test any(r -> r.consumer === :cpu_logical_workers && r.values.workers == t, v.receipts)
@@ -1031,7 +1109,8 @@ end
     ok = _ts_me_cpu(1)
     cuda_case = CUDA_TESTS_ACTIVE ?
         ("a CUDA launch the device refuses", (variants=[CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=4096))],),
-         "variant 1 (cuda threads=4096 blocks=auto): CUDA threads 4096 exceed device") :
+         "variant 1 ($(Octopus._measure_label(CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=4096))))): " *
+         "CUDA threads 4096 exceed device") :
         ("a CUDA variant without a functional device", (variants=[CUDAExecutionPolicy()],),
          "variant 1 is a CUDAExecutionPolicy but CUDA is not functional")
     cases = (
@@ -1051,6 +1130,10 @@ end
         ("a match rule that is no function of a row", (variants=ok, match_rule=3), "match_rule must be nothing (bitwise) or a function"),
         cuda_case,
     )
+    # The default label reads every field of the launch configuration (unit SG's `segments` among them).
+    @test Octopus._measure_label(CUDAExecutionPolicy()) ==
+          "cuda " * join(("$(f)=$(getfield(CUDALaunchConfig(), f))" for f in fieldnames(CUDALaunchConfig)), " ") &&
+          :segments in fieldnames(CUDALaunchConfig)
     for (label, kwargs, words) in cases
         m, quiet = _ts_refused(() -> measure_execution(task, beam; kwargs...))
         @testset let refusal = label
@@ -1111,7 +1194,7 @@ end
 _ts_me_row(label, compile, per_turn; matches=true, reason="") = ExecutionVariantMeasurement(
     label, CPUThreadsExecutionPolicy(threads=1), CPUThreadsBackend, false, (), Octopus.ExecutionAuditReceipt[],
     compile + per_turn, compile, 0.0, [per_turn], (median=per_turn, min=per_turn, q25=per_turn, q75=per_turn, max=per_turn),
-    0, true, Any[], matches, reason)
+    0, Any[], Any[], matches, reason, :bitwise)
 _ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64, "bitwise", collect(rows),
     (julia_threads=1, load_average_before=[0.0, 0.0, 0.0], load_average_after=[0.0, 0.0, 0.0], cuda_device=nothing))
 
@@ -1185,7 +1268,7 @@ end
     @test _ts_same_state(state, unepoch(_ts_state(task, b1, b2))) && _ts_empty_admission()
     @test report.task === :StrongStrongTask && report.particles == [64, 80] && report.start_turn == 1
     for v in report.variants
-        @test [r.beam for r in v.comparison] == repeat([1, 2]; inner=6) && v.repeat_stable
+        @test [r.beam for r in v.comparison] == repeat([1, 2]; inner=6) && _ts_me_repeats(v)
     end
     finals = map((1, 2)) do t
         c1, c2 = _ts_ss_beams()
@@ -1197,6 +1280,141 @@ end
     @test [r.bitwise for r in report.variants[2].comparison] == expected
     @test report.variants[2].matches == all(expected) && report.variants[1].matches
     @test finals[1][1] != _ts_bytes(b1)
+end
+
+@testset "Execution measurement: a ReferenceRamp stepping inside the window moves the global knob table only within a call, every call starts from the caller's knobs, and the caller's next execute! runs as an unmeasured twin's (R2-1)" begin
+    # Reviewer R2's lead R2-1 (probe me_ramp.jl): the ramp's `set_knob!` (src/tasks/ReferenceRamp.jl) writes the
+    # process-wide knob table; with the step inside the window (10 MeV every 10 turns, 10 turns measured from
+    # turn 0) the second variant's first call and the caller's own next run were refused by the ramp's run check.
+    @knob tsme1.E0 = 2.5e9
+    ref = ReferenceParticle(:proton; E0=@knob_expr(tsme1.E0))
+    C, alpha_c = 100.0, 0.2
+    rot(beta, mu) = (cos(mu), beta * sin(mu), -sin(mu) / beta, cos(mu))
+    ax, bx, cx, dx = rot(10.0, 2pi * 0.31)
+    ay, by, cy, dy = rot(5.0, 2pi * 0.27)
+    ring = Linear6DSpec(matrix=[ax bx 0 0 0 0; cx dx 0 0 0 0; 0 0 ay by 0 0; 0 0 cy dy 0 0;
+                                0 0 0 0 1.0 -alpha_c * C; 0 0 0 0 0 1.0])
+    program = [2.5e9 + 1.0e7 * floor(n / 10) for n in 0:99]
+    mach = Machine(Lattice(BeamLine("tsme1", ring, ReferenceRamp(program; reference=ref, name="tsme1")); knob_root=:tsme1);
+                   data=Dict(:design_references => Dict{Symbol,Any}(:tsme1 => ref)))
+    fresh_rep() = (rng = Random.MersenneTwister(7); g(sig) = sig .* randn(rng, 256);
+                   Phase6DRep(g(1.0e-4), g(1.0e-5), g(5.0e-5), g(1.0e-5), g(1.0e-2), g(1.0e-4)))
+    task = TrackingTask(mach[:tsme1]; machine=mach)
+    rep = fresh_rep()
+    keep, epoch0 = _ts_bytes(rep), knob_epoch()
+    report = measure_execution(task, rep; variants=_ts_me_cpu(1, 2), turns=10, repeats=2)
+    # The table is the caller's again; its epoch moved forward (never back), so a compiled task recompiles.
+    @test knob_value("tsme1.E0") == 2.5e9 && knob_epoch() > epoch0
+    # Every call started from the caller's knobs: both variants ran, each repeat ended where its first call did.
+    @test all(_ts_me_repeats, report.variants) && report.variants[2].matches
+    @test _ts_bytes(rep) == keep && task.next_turn[] == 0
+    # The caller's own next run from its turn 0 runs, and equals an unmeasured twin's from the same knobs.
+    mine = fresh_rep()
+    execute!(task, mine; turns=10)
+    @test knob_value("tsme1.E0") == 2.51e9                        # the caller's own run steps the ramp, as it does
+    set_knob!("tsme1.E0", 2.5e9)
+    twin = fresh_rep()
+    execute!(TrackingTask(mach[:tsme1]; machine=mach), twin; turns=10)
+    @test _ts_bytes(mine) == _ts_bytes(twin)
+    set_knob!("tsme1.E0", 2.5e9)
+    # The snapshot and restore themselves: a move inside is undone, an untouched table is left as it is (no bump).
+    state = Octopus._measure_knob_state()
+    set_knob!("tsme1.E0", 3.0e9)
+    @test Octopus._measure_restore_knobs!(state) && knob_value("tsme1.E0") == 2.5e9
+    e = knob_epoch()
+    @test !Octopus._measure_restore_knobs!(Octopus._measure_knob_state()) && knob_epoch() == e
+end
+
+@testset "Execution measurement: every timed call runs on a fresh copy, so a PIC StrongStrongTask with the default Green cache repeats its first call bitwise, while one task run twice over the window does not (R2-2)" begin
+    # Reviewer R2's lead R2-2 (probe me_ss_pic_cache.jl): the timed calls reused the first call's task copy, whose
+    # runtime cache holds the PIC Green cache the previous call grew, so they solved another problem than the call
+    # whose result was compared and `compile_seconds` carried the cold-to-warm cache difference.
+    sl = LongitudinalSlicing(nslices=5, method=:equal_count)
+    solver = PICPoissonSolver(; grid=(32, 32), slicing=sl)          # green_cache on: the default
+    l1 = (StrongStrongCollision(:ip; poisson_solver=solver), _ts_l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069)))
+    l2 = (StrongStrongCollision(:ip; poisson_solver=solver), _ts_l6((0.8, 0.072, 90.9), (0.228, 0.210, -0.01)))
+    # Gaussian beams of R2's probe (a smooth deterministic fixture leaves the cache's growth unexercised), drawn
+    # once on a fresh stream and copied, so every run starts from the same coordinates.
+    set_global_rng!(seed=5, method=:philox)
+    draw(charge, mc2, E0) = Beam(2000, CPUThreadsExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7),
+        alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+        charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+    drawn = (draw(-1.0, EMASS_EV, 10.0e9), draw(1.0, PMASS_EV, 275.0e9))
+    pair() = map(b -> Octopus._beam_with_rep(b, Phase6DRep(map(copy, coordinate_arrays(b.rep))...), CPUThreadsBackend), drawn)
+    report = measure_execution(StrongStrongTask(l1, l2), pair()...; variants=_ts_me_cpu(1, 2), turns=3, repeats=2)
+    @test all(_ts_me_repeats, report.variants)
+    @test report.variants[2].judged_by === :bitwise && report.variants[2].matches
+    # The anti-vacuity control: the state a copy would carry moves the result (one task, the same window twice).
+    t = StrongStrongTask(l1, l2; policy=CPUThreadsExecutionPolicy(threads=1))
+    a, c = pair(), pair()
+    execute!(t, a...; turns=3, start_turn=0)
+    execute!(t, c...; turns=3, start_turn=0)
+    @test _ts_bytes(a[1]) != _ts_bytes(c[1])
+end
+
+@testset "Execution measurement: against a reference that does not repeat bitwise, a variant is judged within four times the reference's own run-to-run spread, and the report names the rule that judged it (R2-9)" begin
+    # Synthetic rows (the CUDA PIC reference's nondeterminism is not reproducible on demand): the reference's spread
+    # is 2 ulps on px and 0 elsewhere.
+    row(c, ulps; nonfinite=0) = (beam=1, coordinate=c, bitwise=ulps == 0 && nonfinite == 0, max_ulps=Float64(ulps),
+                                 fraction_differing=ulps == 0 ? 0.0 : 0.5, nonfinite_mismatch=nonfinite)
+    coords = (:x, :px, :y, :py, :z, :pz)
+    spread = [row(c, c === :px ? 2 : 0) for c in coords]
+    within = [row(c, c === :px ? 8 : 0) for c in coords]
+    beyond = [row(c, c === :px ? 9 : 0) for c in coords]
+    elsewhere = [row(c, c === :x ? 1 : 0) for c in coords]
+    lost = [row(c, 0; nonfinite=c === :px ? 1 : 0) for c in coords]
+    J = Octopus._measure_judgement
+    ok, why, by = J(within, nothing, spread)
+    @test ok && by === :reference_spread && occursin("within 4x the reference's own run-to-run spread", why)
+    ok, why, by = J(beyond, nothing, spread)
+    @test !ok && by === :reference_spread && occursin("px", why) && occursin("9.0 ulps", why) && occursin("4 x 2.0", why)
+    @test !J(elsewhere, nothing, spread)[1]          # a coordinate the reference repeats bitwise stays bitwise
+    @test !J(lost, nothing, spread)[1]               # finite on one side only is never noise
+    # A reproducible reference keeps the bitwise judgement; a rule given by the caller decides either way.
+    @test J(within, nothing, [row(c, 0) for c in coords])[3] === :bitwise
+    @test !J(within, nothing, [row(c, 0) for c in coords])[1]
+    @test J(beyond, r -> r.max_ulps <= 10, spread) == (true, "accepted by match_rule on every coordinate", :match_rule)
+    @test Octopus._MEASURE_SPREAD_FACTOR == 4
+    # The spread of a variant's own timed calls against its first, by the comparison's own metric.
+    first_host = (ntuple(_ -> [1.0, 0.5], 6),)
+    calls = [(ntuple(k -> k == 2 ? [1.0, 0.5 + eps(1.0)] : [1.0, 0.5], 6),), (ntuple(k -> k == 2 ? [1.0, 0.5 + 3eps(1.0)] : [1.0, 0.5], 6),)]
+    sp = Octopus._measure_spread(first_host, calls)
+    @test [r.max_ulps for r in sp] == [0.0, 3.0, 0.0, 0.0, 0.0, 0.0] && !sp[2].bitwise && sp[1].bitwise
+    @test all(r -> r.bitwise, Octopus._measure_spread(first_host, Any[]))
+end
+
+@testset "Execution measurement: best says what its compile term is, the code this process generated on a variant's first call, charged to the first variant that needed it (R2-7)" begin
+    report = _ts_me_report((_ts_me_row("A", 10.0, 1.0), _ts_me_row("B", 0.0, 1.0)))
+    shown = sprint(show, MIME"text/plain"(), best(report; planned_turns=5))
+    @test occursin("compile is what this process generated on the variant's first call", shown)
+    @test occursin("compare cold compile costs in a fresh process per variant", shown)
+    @test occursin("process generated", string(@doc best))
+end
+
+@testset "Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9)" begin
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        cu(b) = Octopus._beam_with_rep(b, Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(b.rep))...), CUDABackend)
+        sl = LongitudinalSlicing(nslices=5, method=:equal_count)
+        solver = PICPoissonSolver(; grid=(32, 32), slicing=sl)
+        l1 = (StrongStrongCollision(:ip; poisson_solver=solver), _ts_l6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069)))
+        l2 = (StrongStrongCollision(:ip; poisson_solver=solver), _ts_l6((0.8, 0.072, 90.9), (0.228, 0.210, -0.01)))
+        b1, b2 = map(cu, _ts_ss_beams(4000))
+        report = measure_execution(StrongStrongTask(l1, l2), b1, b2;
+                                   variants=["t128" => CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)),
+                                             "t256" => CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=256))],
+                                   turns=2, repeats=3)
+        ref, v = report.variants
+        @test length(ref.repeat_spread) == 12 && all(r -> r.nonfinite_mismatch == 0, ref.repeat_spread)
+        # The rule follows the reference: bitwise when it repeats, its own spread times four when it does not.
+        @test v.judged_by === (_ts_me_repeats(ref) ? :bitwise : :reference_spread)
+        @test v.matches == Octopus._measure_judgement(v.comparison, nothing, ref.repeat_spread)[1]
+        @info "measure_execution, CUDA PIC: reference spread (max ulps) $(maximum(r.max_ulps for r in ref.repeat_spread)), " *
+              "t256 against it $(maximum(r.max_ulps for r in v.comparison)), judged by $(v.judged_by): $(v.match_reason)"
+        @test _ts_empty_admission()
+    else
+        @test_skip "CUDA not active: the CUDA PIC measurement testset did not run"
+    end
 end
 
 @testset "Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage" begin
@@ -1217,7 +1435,7 @@ end
         @test [v.storage_moved for v in report.variants] == [false, false, true]
         @test only(e for e in report.variants[2].configuration if e.name === :threads).resolved == 256
         @test only(e for e in report.variants[2].configuration if e.name === :blocks).resolved == 4
-        @test report.environment.cuda_device isa String && all(v -> v.repeat_stable, report.variants)
+        @test report.environment.cuda_device isa String && all(_ts_me_repeats, report.variants)
         finals = map(geometries) do g
             b = cu_beam(0.7)
             execute!(mk_task(CUDAExecutionPolicy(launch=g)), b; turns=2)

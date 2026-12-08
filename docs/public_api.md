@@ -741,20 +741,29 @@ best(report; planned_turns = 100_000).policy
 
 The beams are the ones `execute!` would track for the same arguments (the
 task's default beams, resolved and refused as `execute!(task)` does, or those
-given). Each variant reports its first call (the task's compile and any code
-the process had not compiled yet), its compile time (first call minus the
-median steady call), its time per turn (median, min, quartiles, max over
-`repeats` calls, the variants interleaved round by round), its least host
-allocation, whether its repeats ended bitwise alike, and, per beam and
-coordinate, how its final coordinates compare with the first variant's
-(`bitwise`, `max_ulps` of the coordinate's scale, the fraction of particles
-differing, finiteness mismatches). `matches` is bitwise unless a `match_rule`
-(a function of one comparison row) is given; `best` excludes a variant that
-does not match, naming its reason, and ranks the rest by compile time plus
+given). Every call runs on a fresh copy of the task and fresh beam copies, from
+the caller's turn, so no state a run grows (a Green cache) passes from one call
+to the next, and the process-wide knob table (which a `ReferenceRamp` writes) is
+put back after every call. Each variant reports its first call; its compile
+time (the first call minus the median timed call: the code this process
+generated for the variant -- the first variant to need code pays for every
+later one, so compare cold costs in a fresh process per variant); its time per
+turn (median, min, quartiles, max over `repeats` calls, the variants
+interleaved round by round; a call is a whole run of `turns` turns, its per-run
+setup included); its least host allocation; its own run-to-run spread
+(`repeat_spread`, per beam and coordinate); and, per beam and coordinate, how
+its final coordinates compare with the first variant's (`bitwise`, `max_ulps`
+of the coordinate's scale, the fraction of particles differing, finiteness
+mismatches). `matches` and the rule that decided it (`judged_by`): a given
+`match_rule` (a function of one comparison row); else bitwise when the
+reference repeats bitwise, and within four times the reference's own spread
+per coordinate when it does not (a CUDA strong-strong PIC or spectral task);
+a CUDA segment variant by the split class. `best` excludes a variant that does
+not match, naming its reason, and ranks the rest by compile time plus
 `planned_turns` times the median time per turn. A variant on another backend
 than the caller's storage tracks copies moved to its storage
-(`storage_moved`); the caller's task, beams and files are left as they were.
-A `MultiProcessExecutionPolicy` variant is refused by name (one launch per
+(`storage_moved`); the caller's task, beams, files and knobs are left as they
+were. A `MultiProcessExecutionPolicy` variant is refused by name (one launch per
 rank count). `execute!` never calls the measurement.
 
 ## Knob Control
