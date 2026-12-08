@@ -1989,9 +1989,10 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 cells = _mpi_check_mesh_cells_line(path)
                 # The undivided row of the per-pair `:node` route (R2-7), the child's
                 # `MPI-PICMESHCELLSNODE` reference.
-                cellsnode = let pn = tempname() * ".h5"
+                cellsnode, cellssrc = map((:node, :source_slice)) do grid
+                    pn = tempname() * ".h5"
                     n1, n2 = _mpi_check_ss_beams(cpu)
-                    execute!(_mpi_check_ss_task(cpu, pn; solver=_mpi_check_pic_solver(interaction_grid=:node)),
+                    execute!(_mpi_check_ss_task(cpu, pn; solver=_mpi_check_pic_solver(interaction_grid=grid)),
                              n1, n2; turns=2)
                     line = _mpi_check_mesh_cells_line(pn)
                     rm(pn; force=true)
@@ -2010,7 +2011,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 (lum=join((repr(v) for v in rec.values), " "),
                  beam1=join((repr(v) for v in (s1.maxpx, s1.rmspx, s1.rmspy)), " "),
                  beam2=join((repr(v) for v in (s2.maxpx, s2.rmspx, s2.rmspy)), " "),
-                 rows="$(rec.m1rows) $(rec.m2rows)", cells=cells, cellsnode=cellsnode, variants=variants,
+                 rows="$(rec.m1rows) $(rec.m2rows)", cells=cells, cellsnode=cellsnode, cellssrc=cellssrc, variants=variants,
                  big=_mpi_check_pic_big_line(cpu),
                  nodecache=_mpi_check_pic_node_cache_line(cpu))
             end
@@ -2031,7 +2032,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # so the counts are the undivided run's at every rank count -- until the fix the
             # all-sum recorded P times them (96, 144 and 192 node solves at two, three and four ranks
             # against the undivided 48; measured with the count disabled, plan step 7's fix unit FXC).
-            for (tag, ref) in (("MPI-PICMESHCELLS ", picref.cells), ("MPI-PICMESHCELLSNODE ", picref.cellsnode))
+            # The `:source_slice` route beside `:node` (lead R2-9b): the rule's second branch.
+            for (tag, ref) in (("MPI-PICMESHCELLS ", picref.cells), ("MPI-PICMESHCELLSNODE ", picref.cellsnode),
+                               ("MPI-PICMESHCELLSSRC ", picref.cellssrc))
             let want = split(ref, " | ")
                 @test length(want) == 1 && split(only(want))[1] == "ip"
                 tag == "MPI-PICMESHCELLS " && @test split(only(want))[1:3] == ["ip", "36", "36"]

@@ -461,7 +461,10 @@ differs from the lattice's is refused at write rather than retyped silently.
 An UNTYPED solver (`S(; ...)`, which takes the beams' type at compile; the
 owner's rule of 2026-12-07) is written with `numeric_type = "derived"` beside
 its options, whatever the lattice's type, and read back untyped, `S(; options...)`;
-a table without the key is a typed solver, as every snapshot before the rule.
+a table without the key is a typed solver, as every snapshot before the rule. A
+solver already rebuilt in the beams' type (`:derived`, held only by a caller of
+the internal resolution) is written as the typed solver of that type, under the
+typed rule.
 A solver type with an empty schema is refused by name; the four solvers are
 registered below and the suite's tripwire, walking the solver type tree at
 run time, refuses a concrete solver that is neither registered nor on the
@@ -472,7 +475,11 @@ function _toml_encode_object(x::AbstractPoissonSolver, ctx::_TomlContext)
     schema = solver_option_schema(x)
     isempty(schema) && _toml_refuse(ctx,
         "a $(nameof(typeof(x))) solver has no option schema to print by and cannot be snapshotted")
-    if _solver_type_source(x) in (:untyped, :derived)
+    # An untyped solver is written untyped; one already rebuilt in the beams' type (`:derived`) is
+    # written as the typed solver of its type, so a read-back is the solver the task built, its values
+    # exact in that type (plan step 7's review, lead R2-11: written untyped, its narrowed values read
+    # back as a Float64 placeholder's).
+    if _solver_type_source(x) === :untyped
         tbl = _toml_schema_table(x, schema, solver_configuration(x), ctx)
         tbl[_TOML_SOLVER_NUMERIC_TYPE_KEY] = "derived"
         return tbl

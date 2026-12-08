@@ -9939,8 +9939,52 @@ end
         err = try; O._toml_encode_object(F{other}(; slicing=sl), ctx); nothing; catch e; e; end
         @test err !== nothing && occursin("build the solver untyped, $(nameof(F))(; ...)", sprint(showerror, err))
     end
+    # A solver already rebuilt in the beams' type (`:derived`, which only a caller of the internal resolution
+    # holds) is written as the typed solver of its type, so its read-back is the solver the task built, values
+    # exact (plan step 7's review, lead R2-11: written untyped, its Float32-rounded kbb1 9.999999974752427e-7
+    # read back as an untyped Float64 placeholder's).
+    let ctx32 = O._TomlContext(numeric_type=Float32),
+        mkb() = Beam(Phase6DRep((Float32[1.0f-4, -1.0f-4, 2.0f-4] for _ in 1:6)...), CPUThreadsBackend; npart=3)
+        for F in (PICPoissonSolver, GaussianPoissonSolver, SpectralPoissonSolver, GaussianPICPoissonSolver)
+            resolved = O._resolve_solver_type(F(; kbb1=1.0e-6, slicing=sl), mkb(), mkb(), "test")
+            @test O._solver_type_source(resolved) === :derived
+            tbl = O._toml_encode_object(resolved, ctx32)
+            @test !haskey(tbl, "numeric_type")
+            back = O._toml_decode_object(F, tbl, ctx32)
+            @test back isa typeof(resolved) && solver_configuration(back).kbb1 === solver_configuration(resolved).kbb1 === 1.0f-6
+            @test Base.structdiff(solver_configuration(back), NamedTuple{(:numeric_type,)}) ==
+                  Base.structdiff(solver_configuration(resolved), NamedTuple{(:numeric_type,)})
+            @test solver_configuration(back).numeric_type == (type=Float32, source=:chosen)
+        end
+    end
     bad = O._toml_encode_object(PICPoissonSolver(), O._TomlContext(numeric_type=Float64))
     bad["numeric_type"] = "Float32"
     err = try; O._toml_decode_object(PICPoissonSolver, bad, O._TomlContext(numeric_type=Float64)); nothing; catch e; e; end
     @test err !== nothing && occursin("the only value is \"derived\"", sprint(showerror, err))
+end
+@testset "Two lines whose collision solvers are of different types are refused naming the types, not a missing schema (plan step 7's review, lead R2-10)" begin
+    # `_collision_solver` compares the two lines' solvers by configuration when they are of one type; two types
+    # (an untyped solver's Float64 placeholder beside a typed Float32 solver) were refused with "registers no
+    # solver_option_schema", false for every in-repo solver. The message now names the two types; the schema
+    # sentence stays for a solver type that has none.
+    O = Octopus
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    for F in (PICPoissonSolver, GaussianPoissonSolver, SpectralPoissonSolver, GaussianPICPoissonSolver)
+        c1 = StrongStrongCollision(:ip; poisson_solver=F(; slicing=sl))
+        c2 = StrongStrongCollision(:ip; poisson_solver=F{Float32}(; slicing=sl))
+        task = StrongStrongTask((c1,), (c2,))
+        err = try; O._collision_solver(task, c1, c2); nothing; catch e; e; end
+        @testset let solver = nameof(F)
+            @test err isa ArgumentError &&
+                  occursin("collision ip specifies different Poisson solver types in line1 and line2: " *
+                           "$(nameof(F)) (untyped, a Float64 placeholder until it meets beams) and " *
+                           "$(nameof(F)){Float32} (typed)", err.msg) &&
+                  !occursin("registers no solver_option_schema", err.msg)
+        end
+    end
+    # One type, other options: the configuration sentence, unchanged.
+    c1 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(grid=(16, 16)))
+    c2 = StrongStrongCollision(:ip; poisson_solver=PICPoissonSolver(grid=(24, 24)))
+    err = try; O._collision_solver(StrongStrongTask((c1,), (c2,)), c1, c2); nothing; catch e; e; end
+    @test err isa ArgumentError && err.msg == "collision ip specifies different Poisson solver configurations in line1 and line2"
 end

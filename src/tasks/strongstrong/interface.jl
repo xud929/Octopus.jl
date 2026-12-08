@@ -790,6 +790,24 @@ untyped solver rebuilt in the beams' type or a refusal by name.
 end
 
 """
+    _solver_type_label(solver) -> String
+
+A solver's type as a reader names it: `PICPoissonSolver{Float32} (typed)`,
+`PICPoissonSolver (untyped, a Float64 placeholder until it meets beams)`,
+`PICPoissonSolver{Float32} (untyped, rebuilt in the beams' type)`; the bare
+type for a solver with no numeric type.
+"""
+function _solver_type_label(solver)
+    T = _solver_numeric_type(solver)
+    name = nameof(typeof(solver))
+    T === nothing && return string(typeof(solver))
+    source = _solver_type_source(solver)
+    source === :chosen && return "$(name){$(T)} (typed)"
+    source === :untyped && return "$(name) (untyped, a $(T) placeholder until it meets beams)"
+    return "$(name){$(T)} (untyped, rebuilt in the beams' type)"
+end
+
+"""
     _require_solver_in_beams_type(solver, beam1, beam2) -> nothing
 
 The task's per-collision check that the solver it was handed is in the beams'
@@ -5254,16 +5272,22 @@ function _collision_solver(task::StrongStrongTask, c1::StrongStrongCollision, c2
         # schema there is nothing to compare, so identity is the only honest
         # test and we fall back to it.
         cfg1 = solver_configuration(s1)
-        comparable = typeof(s1) === typeof(s2) && !isempty(cfg1)
+        same_type = typeof(s1) === typeof(s2)
+        comparable = same_type && !isempty(cfg1)
         agree = comparable ? cfg1 == solver_configuration(s2) : false
+        # The reason names what differs (plan step 7's review, lead R2-10): two
+        # solver TYPES (an untyped solver's Float64 placeholder beside a typed
+        # Float32 one is two types) are not a missing schema.
         agree ||
             throw(ArgumentError(
                 "collision $(c1.label) specifies different Poisson solver " *
-                "configurations in line1 and line2" *
-                (comparable ? "" :
-                 "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
-                 "its configuration cannot be compared and the two objects must " *
-                 "be identical")))
+                (same_type ? "configurations in line1 and line2" *
+                    (comparable ? "" :
+                     "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
+                     "its configuration cannot be compared and the two objects must " *
+                     "be identical") :
+                 "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2)); " *
+                 "give both lines the same solver")))
     end
     s1 !== nothing && return s1
     s2 !== nothing && return s2
