@@ -1191,10 +1191,10 @@ end
 end
 
 # A synthetic variant row for the ranking tests: `compile` seconds, `per_turn` seconds per turn.
-_ts_me_row(label, compile, per_turn; matches=true, reason="") = ExecutionVariantMeasurement(
+_ts_me_row(label, compile, per_turn; matches=true, reason="", judged_by=:bitwise) = ExecutionVariantMeasurement(
     label, CPUThreadsExecutionPolicy(threads=1), CPUThreadsBackend, false, (), Octopus.ExecutionAuditReceipt[],
     compile + per_turn, compile, 0.0, [per_turn], (median=per_turn, min=per_turn, q25=per_turn, q75=per_turn, max=per_turn),
-    0, Any[], Any[], matches, reason, :bitwise)
+    0, Any[], Any[], matches, reason, judged_by)
 _ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64, "bitwise", collect(rows),
     (julia_threads=1, load_average_before=[0.0, 0.0, 0.0], load_average_after=[0.0, 0.0, 0.0], cuda_device=nothing))
 
@@ -1243,17 +1243,27 @@ end
     # every field but `segments` is compared, so a field added to either type is compared with no edit
     @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), :segments)
     @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), :segments)
-    # best keeps a NOT JUDGED segment variant, its note on the ranked entry and in the display (Q6)
-    # NOT JUDGED is not a match (reviewer R3's lead R3-10), and `best` still ranks it with its note
-    note = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from the " *
-           "one kernel by 3.0 ulps of a coordinate's scale, a diagnostic; ranked by `best` with this note (D15, Q6)"
-    @test Octopus._cuda_split_not_judged(note) && !Octopus._cuda_split_not_judged("the CUDA split class (D15): violated")
-    report = _ts_me_report((_ts_me_row("A", 0.0, 1.0), _ts_me_row("B", 0.0, 0.5; matches=false, reason=note),
-                            _ts_me_row("C", 0.0, 0.1; matches=false, reason="the CUDA split class (D15): violated")))
+    # NOT JUDGED is not a match (reviewer R3's lead R3-10). `best` ranks an off-point segment variant with its note
+    # only within the split class's bound for its precision, the bound taken as a guide (the coordinator's default
+    # of 2026-12-08 for the owner's question Q6, reviewer R3's lead R3b-3); beyond it the variant is excluded with
+    # its size and the bound. The decision is read from `judged_by`, never from the reason's text: a beyond-guide
+    # variant whose reason still begins "NOT JUDGED" is excluded.
+    @test Octopus._cuda_split_guide(3.0, Float64) == (within=true, bound=Octopus._cuda_split_bound(Float64))
+    @test !Octopus._cuda_split_guide(Octopus._cuda_split_bound(Float32) + 0.5, Float32).within
+    @test !Octopus._cuda_split_guide(3.0, Float16).within          # no bound in that precision: no guide
+    within = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from " *
+             "the one kernel by 3.0 ulps of a coordinate's scale, a diagnostic; within the class's bound, ranked"
+    beyond = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from " *
+             "the one kernel by 1.0e6 ulps of a coordinate's scale, beyond the class's bound: excluded"
+    report = _ts_me_report((_ts_me_row("A", 0.0, 1.0),
+                            _ts_me_row("B", 0.0, 0.5; matches=false, reason=within, judged_by=:split_class_not_judged),
+                            _ts_me_row("C", 0.0, 0.1; matches=false, reason="the CUDA split class (D15): violated",
+                                       judged_by=:split_class),
+                            _ts_me_row("D", 0.0, 0.05; matches=false, reason=beyond, judged_by=:split_class)))
     ranking = best(report; planned_turns=10)
-    @test [(r.label, r.note) for r in ranking.ranked] == [("B", note), ("A", "")]
-    @test ranking.excluded == [(label="C", reason="the CUDA split class (D15): violated")]
-    @test occursin("[" * note * "]", sprint(show, MIME"text/plain"(), ranking))
+    @test [(r.label, r.note) for r in ranking.ranked] == [("B", within), ("A", "")]
+    @test ranking.excluded == [(label="C", reason="the CUDA split class (D15): violated"), (label="D", reason=beyond)]
+    @test occursin("[" * within * "]", sprint(show, MIME"text/plain"(), ranking))
 end
 
 @testset "Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were" begin

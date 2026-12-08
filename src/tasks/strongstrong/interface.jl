@@ -4824,6 +4824,9 @@ function _execute_strong_strong_turns!(
         ctx = with_turn(ctx, turn)
         ctx1 = with_index_offset(ctx, shard_offset1)
         ctx2 = with_index_offset(ctx, shard_offset2)
+        # every kernel of both lines' block plans checked before the turn's first launch (R3b-1)
+        _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
+                                       policy, ctx1, ctx2)
         # The ledger's live-progress column, set BEFORE any channel push: a
         # capacity-boundary flush fires DURING this turn's collision, and it
         # must persist THIS turn -- assigned at the loop tail it lagged one
@@ -5230,13 +5233,40 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
     # luminosity route, and the plan key gained a third element (2026-09-08).
     # The key reads the block's hoisted hooks and the cache is probed without a
     # closure (the do-block would copy the entries tuple every turn): U1-3.
+    plan = _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
+    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream, sink=sink)
+    return nothing
+end
+
+# The plan of one block of a strong-strong line at `ctx`: cached, or built, pre-flighted on CUDA
+# (`_cuda_preflight_plan!`) and cached -- the one lookup the block's execution and the turn's pre-flight
+# below both call.
+function _strong_strong_block_plan!(rep, block::StrongStrongBlock, plan_cache, policy, ctx, block_index::Integer)
     plan_key = (Int(block_index), _active_plan_key(block.hooks, ctx, false, :isolated))
     plan = get(plan_cache, plan_key, nothing)
     if plan === nothing
-        plan = _build_tracking_plan(entries, plan_key[2])
+        plan = _build_tracking_plan(block.entries, plan_key[2])
+        _cuda_preflight_plan!(plan, rep, policy, ctx)
         plan_cache[plan_key] = plan
     end
-    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream, sink=sink)
+    return plan
+end
+
+# The pre-flight of a strong-strong turn on CUDA (reviewer R3's lead R3b-1, "validate before you mutate"): every
+# block plan of both lines resolved and its kernels checked against the policy's thread count before the turn's
+# first launch, so a block whose kernel cannot launch is refused before line block 1 or a collision moves either
+# beam. The collisions' kernels need no check: every one launches through the thread cap at its kernel's own
+# maximum (`_cuda_launch_capped!`, the 2026-10-18 audit's F-2) or at a count the suite pins launchable, never
+# refusing a count. Inert on the host.
+_strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, cache2, policy, ctx1, ctx2) = nothing
+function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, cache2,
+                                        policy::ResolvedCUDAExecutionPolicy, ctx1, ctx2)
+    for j in eachindex(blocks1)
+        block1 = blocks1[j]
+        isempty(block1.entries) || _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+        block2 = blocks2[j]
+        isempty(block2.entries) || _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+    end
     return nothing
 end
 

@@ -546,9 +546,12 @@ the tree of 2026-12-08 before unit KR's rewrites, case L's 81 operations
 compiled to 172 registers, 256 threads at most; a Gaussian strong beam's kernel
 uses 166, a wrapped one's 234). Before a call's first launch every kernel it
 will launch (each segment of a cut, each lifted strong beam, each wrapped one),
-and before a task's turn every kernel of the turn's plan, is held to its own
-maximum, and a count above it is refused by name with that maximum and a count
-that launches, before anything moves; it is never reduced behind the request.
+and before a task's turn every kernel of the turn's plan (a TrackingTask's
+before its task-level actions run; a StrongStrongTask's every block of both
+lines, before the turn's first launch), is held to its own maximum, and a count
+above it is refused by name with that maximum and a count that launches, before
+anything moves; it is never reduced behind the request. The strong-strong
+collisions' kernels are capped at their own maximum instead (F-2).
 
 For example, keep fused tracking at 256 threads with automatic blocks while
 testing only PIC deposition at 128 threads:

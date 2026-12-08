@@ -433,8 +433,9 @@ _requires_cuda_elementwise(c::CompositeLine) = _requires_cuda_elementwise(c.ops)
 _requires_cuda_elementwise(c::CompositeLine, ctx::TrackingContext) =
 	_requires_cuda_elementwise(c.ops, ctx)
 
-# The ONE elementwise walker over a CUDA line is `_track_cuda_policy_elementwise!`
-# in the CUDA block below. A second, uncalled walker (`_track_line_elementwise!`
+# The ONE elementwise walker over a CUDA line is `_cuda_walk_elementwise` in the
+# CUDA block below, which the launch (`_track_cuda_policy_elementwise!`) and the
+# pre-flight (`_cuda_preflight_walk!`) both call (fix unit FX-SG2). A second, uncalled walker (`_track_line_elementwise!`
 # and `_flush_cuda_fused_segment!`, eleven methods over the deprecated backend-tag
 # `track!`, 0 call sites) lived here until 2026-10-22; it dropped the context for
 # a lifted element and flattened a nested tuple without a flush, so a routing fix
@@ -823,31 +824,16 @@ if _HAS_CUDA
 			return nothing
 		end
 		# The elementwise walk (`_track_cuda_policy_elementwise!`): fused runs, nested tuples, lifted elements.
-		function _cuda_preflight_walk!(rep, elems, policy, ctx)
-			fused = Any[]
-			for elem in (elems isa Tuple ? elems : (elems,))
-				if elem isa Tuple
-					_cuda_preflight_flush!(rep, fused, policy, ctx)
-					_cuda_preflight_walk!(rep, elem, policy, ctx)
-				elseif _requires_cuda_elementwise(elem, ctx)
-					_cuda_preflight_flush!(rep, fused, policy, ctx)
-					_cuda_preflight_elementwise!(rep, elem, policy, ctx)
-				else
-					push!(fused, elem)
-				end
-			end
-			_cuda_preflight_flush!(rep, fused, policy, ctx)
-			return nothing
-		end
-		function _cuda_preflight_flush!(rep, fused, policy, ctx)
-			isempty(fused) && return nothing
-			_cuda_preflight_fused!(rep, Tuple(fused), 1, policy, ctx)
-			empty!(fused)
-			return nothing
-		end
-		# The lifted elements (`_track_cuda_elementwise!`): a composite line walked, a wrapped strong beam's
-		# kernel, a bare strong beam's kernel; any other is refused by name at its launch already.
-		_cuda_preflight_elementwise!(rep, elem, policy, ctx) = nothing
+		# The elementwise walk, through THE one walker the launch uses (`_cuda_walk_elementwise`, reviewer R3's
+		# lead R3b-4: the pre-flight's walk was a hand copy of the launch's): fused runs to the fused check,
+		# lifted elements to `_cuda_preflight_elementwise!`.
+		_cuda_preflight_walk!(rep, elems, policy, ctx) =
+			_cuda_walk_elementwise(fused -> _cuda_preflight_fused!(rep, fused, 1, policy, ctx),
+				elem -> _cuda_preflight_elementwise!(rep, elem, policy, ctx), elems isa Tuple ? elems : (elems,), ctx)
+		# A lifted kind with no pre-flight method is refused by name, as its launch would be (never a silent
+		# pass); the suite holds the two method sets equal ("The pre-flight checks every kind the CUDA
+		# elementwise walker lifts").
+		_cuda_preflight_elementwise!(rep, elem, policy, ctx) = _refuse_unlifted_cuda_element(elem, "_cuda_preflight_elementwise!")
 		_cuda_preflight_elementwise!(rep, c::CompositeLine, policy, ctx) = _cuda_preflight_walk!(rep, c.ops, policy, ctx)
 		_cuda_preflight_elementwise!(rep, w::Union{MisalignedElement,RefTilted,TurnModulated}, policy, ctx) =
 			_cuda_check_kernel_threads(first(_cuda_wrapped_strong_beam_kernel(rep, w, ctx)), policy.threads, rep,
@@ -1032,29 +1018,35 @@ if _HAS_CUDA
 			return nothing
 		end
 
-		function _flush_cuda_policy_segment!(rep, fused, policy, ctx, stream)
-			isempty(fused) && return nothing
-			track!(rep, Tuple(fused), 1, policy, ctx; stream=stream)
-			empty!(fused)
+		# THE elementwise walk of a line on CUDA, one walker for the launch and the pre-flight (reviewer R3's lead
+		# R3b-4): the maximal runs of elements the fused kernel takes go to `fused(tuple)`, nested tuples are
+		# walked, and an element `_requires_cuda_elementwise` lifts goes to `lifted(elem)`, in line order.
+		function _cuda_walk_elementwise(fused::F, lifted::L, elems::Tuple, ctx) where {F,L}
+			run = Any[]
+			for elem in elems
+				if elem isa Tuple
+					_cuda_walk_flush!(fused, run)
+					_cuda_walk_elementwise(fused, lifted, elem, ctx)
+				elseif _requires_cuda_elementwise(elem, ctx)
+					_cuda_walk_flush!(fused, run)
+					lifted(elem)
+				else
+					push!(run, elem)
+				end
+			end
+			_cuda_walk_flush!(fused, run)
+			return nothing
+		end
+		function _cuda_walk_flush!(fused::F, run) where {F}
+			isempty(run) && return nothing
+			fused(Tuple(run))
+			empty!(run)
 			return nothing
 		end
 
-		function _track_cuda_policy_elementwise!(rep, elems::Tuple, policy, ctx, stream)
-			fused = Any[]
-			for elem in elems
-				if elem isa Tuple
-					_flush_cuda_policy_segment!(rep, fused, policy, ctx, stream)
-					_track_cuda_policy_elementwise!(rep, elem, policy, ctx, stream)
-				elseif _requires_cuda_elementwise(elem, ctx)
-					_flush_cuda_policy_segment!(rep, fused, policy, ctx, stream)
-					_track_cuda_elementwise!(rep, elem, policy, ctx, stream)
-				else
-					push!(fused, elem)
-				end
-			end
-			_flush_cuda_policy_segment!(rep, fused, policy, ctx, stream)
-			return nothing
-		end
+		_track_cuda_policy_elementwise!(rep, elems::Tuple, policy, ctx, stream) =
+			_cuda_walk_elementwise(piece -> track!(rep, piece, 1, policy, ctx; stream=stream),
+				elem -> _track_cuda_elementwise!(rep, elem, policy, ctx, stream), elems, ctx)
 
 		# A single element handed to the policy `track!` methods above (not a
 		# tuple) that requires the elementwise route: a one-element line. A
@@ -1081,11 +1073,12 @@ if _HAS_CUDA
 		which for an element without a per-element method would recurse into
 		this walker without end.
 		"""
-		_track_cuda_elementwise!(rep, elem, policy, ctx, stream) = throw(ArgumentError(
+		_track_cuda_elementwise!(rep, elem, policy, ctx, stream) = _refuse_unlifted_cuda_element(elem, "_track_cuda_elementwise!")
+		_refuse_unlifted_cuda_element(elem, method) = throw(ArgumentError(
 			"$(nameof(typeof(elem))) requires the elementwise CUDA route " *
-			"(`_requires_cuda_elementwise`) but owns no `_track_cuda_elementwise!` " *
+			"(`_requires_cuda_elementwise`) but owns no `$(method)` " *
 			"method: every element lifted out of the fused CUDA launch must say how " *
-			"it is tracked alone (src/track/phase6d_track.jl)"))
+			"it is tracked alone and how its kernel is pre-flighted (src/track/phase6d_track.jl)"))
 		_track_cuda_elementwise!(rep, c::CompositeLine, policy, ctx, stream) =
 			_track_cuda_policy_elementwise!(rep, c.ops, policy, ctx, stream)
 		_track_cuda_elementwise!(rep, w::Union{MisalignedElement,RefTilted,TurnModulated},

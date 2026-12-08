@@ -1244,16 +1244,18 @@ function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::N
 end
 
 """
-    _cuda_split_not_judged(reason) -> Bool
+    _cuda_split_guide(worst, P) -> NamedTuple{(:within, :bound)}
 
-Whether a `measure_execution` variant's `match_reason` is the split class's
-NOT JUDGED verdict (D15; written by `_measure_judge_split` as
-`"the CUDA split class (D15): NOT JUDGED (...)"`): such a variant does not
-match (`matches == false`), yet `best` ranks it with that reason as its note
-(the coordinator's default for the owner's question Q6), where any other
-non-matching variant is excluded.
+The CUDA split class's bound in precision `P` read as a GUIDE off the class's
+point (the coordinator's default of 2026-12-08 for the owner's question Q6,
+reviewer R3's lead R3b-3): `measure_execution` keeps a NOT JUDGED segment
+variant in `best`'s ranking only while its size, `worst` ulps of a coordinate's
+scale, is within that bound (`judged_by = :split_class_not_judged`); beyond it,
+or in a precision with no bound, the variant is excluded with its size and the
+bound. Never a judgement: off the point nothing was measured.
 """
-_cuda_split_not_judged(reason::AbstractString) = startswith(reason, "the CUDA split class (D15): NOT JUDGED")
+_cuda_split_guide(worst::Real, ::Type{P}) where {P} =
+    (b = _cuda_split_bound(P); (within=b !== nothing && worst <= b, bound=b))
 
 """
     _cross_backend_summary(class, agreement) -> String

@@ -1725,36 +1725,50 @@ end
     end
 end
 
-@testset "Every CUDA launch outside the strong-strong files takes a checked or a fixed thread count (a parser pin)" begin
-    # Reviewer R3's lead R3-7 (fix unit FX-SG): the strong-strong files' launch sites are pinned above; the
-    # tracking and observer launches are pinned here. Every `CUDA.@cuda` line of src/track/, src/tasks/
-    # (strongstrong/ excluded) and ext/ is either a compile (`launch = false`: the kernel a thread check reads,
-    # `_cuda_check_fused_threads`, `_cuda_check_kernel_threads`, the pre-flight `_cuda_preflight!`; the
-    # weak-strong kernels then launch the compiled kernel) or a launch inside a function this table names with
-    # its reason. A new launch site fails here by name until it is classified. Host-only: runs on every lane.
+@testset "Every CUDA launch and kernel compile in src/ and ext/ takes a checked, capped or fixed thread count (a parser pin)" begin
+    # Reviewer R3's leads R3-7 and R3b-4 (fix units FX-SG, FX-SG2): every `CUDA.@cuda` line under src/ (every
+    # directory, src/tasks/strongstrong/ included) and ext/ is classified. A LAUNCH is in a function this table
+    # names, or in a strong-strong CUDA file whose launch sites the pins above enumerate one by one ("Every raw
+    # CUDA PIC launch site is pinned ...", the thread-cap pins). A COMPILE (`launch = false`) is in a function
+    # this table names: a compiled kernel launched later with the policy's count must have its count checked,
+    # so a compile-then-launch elsewhere fails here by name. Host-only: runs on every lane.
     root = pkgdir(Octopus)
-    jl_files(dir) = isdir(dir) ? [joinpath(dir, f) for f in readdir(dir) if endswith(f, ".jl")] : String[]
-    files = vcat(jl_files(joinpath(root, "src", "track")), jl_files(joinpath(root, "src", "tasks")), jl_files(joinpath(root, "ext")))
+    function jl_files(dir)
+        out = String[]
+        isdir(dir) || return out
+        for (d, _, fs) in walkdir(dir), f in fs
+            endswith(f, ".jl") && push!(out, joinpath(d, f))
+        end
+        return out
+    end
+    files = vcat(jl_files(joinpath(root, "src")), jl_files(joinpath(root, "ext")))
     launchers = Dict(
         "_cuda_launch_track_kernel!" => "the fused tracker's launch, reached only after `_cuda_check_fused_threads` " *
                                         "(and the pre-flight) checked its kernel against the policy's count",
         "_moment_observer_row" => "the fused moment kernel: a fixed `_CUDA_MOMENT_THREADS`, not the policy's count")
+    compilers = Dict(
+        "_cuda_check_fused_threads" => "the fused tracker's thread check itself (reads `maxthreads`)",
+        "_cuda_fused_occupancy_blocks" => "the occupancy query; the kernel launches through `_cuda_launch_track_kernel!`",
+        "_cuda_strong_beam_kernel" => "a weak-strong kernel's builder; its launch and the pre-flight call " *
+                                      "`_cuda_check_kernel_threads` on it",
+        "_cuda_wrapped_strong_beam_kernel" => "the wrapped weak-strong kernel's builder; checked the same way",
+        "_cuda_launch_capped!" => "the strong-strong launch that caps the count at the kernel's `maxthreads` (F-2)")
+    strong_strong_pinned = ("pic_cuda.jl", "gaussian_pic_cuda.jl", "spectral_cuda.jl")
     function classify(text, file)
-        lines = split(text, '\n')
+        text_lines = split(text, '\n')
         n_compile, by_launcher, unnamed = 0, Dict{String,Int}(), String[]   # names apart from the totals below
-        for (i, line) in enumerate(lines)
+        for (i, line) in enumerate(text_lines)
             code = strip(line)
             (occursin("CUDA.@cuda", code) && !startswith(code, "#")) || continue
+            k = findlast(j -> match(r"^\s*(?:(?:Base\.)?@\w+\s+)*function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", text_lines[j]) !== nothing, 1:i)
+            name = k === nothing ? "(top level)" : match(r"function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", text_lines[k]).captures[1]
             if occursin(r"launch\s*=\s*false", code)
                 n_compile += 1
-                continue
-            end
-            k = findlast(j -> match(r"^\s*(?:Base\.@\w+\s+)?function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", lines[j]) !== nothing, 1:i)
-            name = k === nothing ? "(top level)" : match(r"function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", lines[k]).captures[1]
-            if haskey(launchers, name)
+                haskey(compilers, name) || push!(unnamed, "$(basename(file)):$(i) compiles in $(name)")
+            elseif haskey(launchers, name)
                 by_launcher[name] = get(by_launcher, name, 0) + 1
-            else
-                push!(unnamed, "$(basename(file)):$(i) in $(name)")
+            elseif !(basename(file) in strong_strong_pinned)
+                push!(unnamed, "$(basename(file)):$(i) launches in $(name)")
             end
         end
         return (compiles=n_compile, launches=by_launcher, unclassified=unnamed)
@@ -1766,19 +1780,61 @@ end
         mergewith!(+, launches, r.launches)
         append!(unclassified, r.unclassified)
     end
-    @testset let unclassified_launch_sites = unclassified
+    @testset let unclassified_cuda_sites = unclassified
         @test isempty(unclassified)
     end
     @test launches == Dict("_cuda_launch_track_kernel!" => 4, "_moment_observer_row" => 2)
-    @test compiles >= 5
+    @test compiles >= 8          # the fused check and occupancy (4), the weak-strong builders (3), the capped launch (1)
+    # every directory under src/ was read, the ones the first pin missed among them (R3b-4)
+    @test all(d -> any(f -> occursin(joinpath("src", d) * "/", f), files),
+              ("beam", "analysis", "elements", "track", "tasks", joinpath("tasks", "strongstrong"), "knobs", "lattice"))
     @test occursin("threads = _CUDA_MOMENT_THREADS", read(joinpath(root, "src", "tasks", "BeamObservers.jl"), String))
     # the weak-strong launches run the kernel their builder compiled, after the check
     weak = read(joinpath(root, "src", "track", "strong_beam_track.jl"), String)
     @test count("_cuda_check_kernel_threads(kernel", weak) == 3
-    # synthetic omission: a new launch with the policy's count in an unclassified function is named
-    @test classify("function new_launch!(rep, policy)\n    CUDA.@cuda threads=policy.threads blocks=1 k!(rep)\nend", "synthetic.jl").unclassified ==
-          ["synthetic.jl:2 in new_launch!"]
+    # synthetic omissions: a new launch with the policy's count, and a compile-then-launch, in unclassified
+    # functions and in a directory the first pin did not read, are named
+    @test classify("function new_launch!(rep, policy)\n    CUDA.@cuda threads=policy.threads blocks=1 k!(rep)\nend",
+                   "src/beam/synthetic.jl").unclassified == ["synthetic.jl:2 launches in new_launch!"]
+    @test classify("function compile_then_launch!(rep, policy)\n    k = CUDA.@cuda launch=false k!(rep)\n" *
+                   "    k(rep; threads=policy.threads)\nend", "src/analysis/synthetic.jl").unclassified ==
+          ["synthetic.jl:2 compiles in compile_then_launch!"]
 end
+
+@testset "The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker" begin
+    # Reviewer R3's lead R3b-4 (fix unit FX-SG2): the pre-flight (`_cuda_preflight!`) and the launch walk a
+    # line through ONE walker, `_cuda_walk_elementwise`, so they cut it into the same fused runs and lifted
+    # elements by construction; the per-kind handlers are two method sets, `_track_cuda_elementwise!` (the
+    # launch) and `_cuda_preflight_elementwise!` (the check), held equal here, and a kind with no pre-flight
+    # method is refused by name at the pre-flight (never a silent pass). Host-only.
+    kinds(f) = Set(m.sig.parameters[3] for m in methods(f) if m.sig.parameters[3] !== Any)
+    launch_kinds = kinds(Octopus._track_cuda_elementwise!)
+    check_kinds = kinds(Octopus._cuda_preflight_elementwise!)
+    @test !isempty(launch_kinds)
+    @testset let lifted_without_preflight = setdiff(launch_kinds, check_kinds), preflight_without_launch = setdiff(check_kinds, launch_kinds)
+        @test isempty(lifted_without_preflight) && isempty(preflight_without_launch)
+    end
+    # synthetic omission: a kind the launch learns and the check does not is named
+    struct _SyntheticLifted end
+    @test setdiff(union(launch_kinds, Set([_SyntheticLifted])), check_kinds) == Set([_SyntheticLifted])
+    # the fallback refuses by name
+    err = try
+        Octopus._cuda_preflight_elementwise!(nothing, _SyntheticLifted(), nothing, nothing); nothing
+    catch e
+        e
+    end
+    @test err isa ArgumentError && occursin("owns no `_cuda_preflight_elementwise!` method", sprint(showerror, err))
+    # both walks are the one walker's users (read off the source, so a hand copy fails here)
+    src = read(joinpath(pkgdir(Octopus), "src", "track", "phase6d_track.jl"), String)
+    @test occursin(r"_cuda_preflight_walk!\(rep, elems, policy, ctx\) =\s*\n\s*_cuda_walk_elementwise\(", src)
+    @test occursin(r"_track_cuda_policy_elementwise!\(rep, elems::Tuple, policy, ctx, stream\) =\s*\n\s*_cuda_walk_elementwise\(", src)
+    @test count("function _cuda_walk_elementwise(", src) == 1 && count("elseif _requires_cuda_elementwise(elem, ctx)", src) == 1
+end
+
+# A task-level action for the thread testset below (reviewer R3's lead R3b-2): it moves px, so a refusal that
+# leaves the beam untouched shows the pre-flight ran before the turn's actions.
+struct _SegmentsTestKick <: Octopus.AbstractBeamAction end
+Octopus.apply_action!(::_SegmentsTestKick, ctx::TrackingContext, rep) = (coordinate_arrays(rep)[2] .+= 1.0e-6; nothing)
 
 @testset "GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked" begin
     # Found by unit ME (plan step 8) on case L, the class of the 2026-10-18 audit's F-2: the policy checks the
@@ -1907,6 +1963,53 @@ end
                 end
             end
         end
+        # Before the turn's task-level actions (reviewer R3's lead R3b-2; red on bcbb08b: "untouched? false; px
+        # moved by the action only? true"): an action that moves px, then a turn whose plan is refused.
+        refused_text(f) = try
+            f(); "ACCEPTED"
+        catch err
+            err isa ArgumentError ? sprint(showerror, err) : "NOT AN ArgumentError: " * sprint(showerror, err)
+        end
+        let line = Octopus._cross_backend_strong_beam_line(:round_between_drifts), b = gbeam(), before = host(b)
+            task = TrackingTask(line; policy=launch(512), loss_report=false,
+                                hooks=(ScheduledAction(_SegmentsTestKick(), AlwaysSchedule()),))
+            msg = refused_text(() -> execute!(task, b; turns=1))
+            @testset let route = :task_with_action
+                @test occursin("cannot launch the Gaussian strong beam's kernel", msg)
+                @test host(b) == before && task.next_turn[] == 0
+            end
+        end
+        # A StrongStrongTask's turn (reviewer R3's lead R3b-1; red on bcbb08b: line block 1 and the collision ran
+        # before block 2's kernel was refused, both beams moved): lines (thin quadrupole, IP, drift) for both beams,
+        # a thread count the first block's kernel takes and the drift's does not, both read from CUDA.
+        let probe_rep = gbeam().rep, ctx = TrackingContext()
+            limit(specs) = (e = Tuple(compile_runtime(sp) for sp in specs);
+                            CU.maxthreads(Octopus.CUDA.@cuda(launch=false, Octopus.cuda_track_kernel!(probe_rep, e, 1, ctx))))
+            first_block, second_block = (ThinQuadrupoleSpec(k1l=1.0e-4),), (DriftSpec(L=0.5),)
+            u1, u2 = limit(first_block), limit(second_block)
+            if u2 + 32 > u1 - u1 % 32
+                @test_skip "the drift's kernel launches wherever the thin quadrupole's does here ($(u2) / $(u1)): no strong-strong thread count to refuse"
+            else
+                ss_threads = u2 + 32
+                ss_policy = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=ss_threads))
+                sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
+                mkb() = Beam(4000, ss_policy, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                             rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+                set_global_rng!(seed=123, method=:philox)
+                b1, b2 = mkb(), mkb()
+                before1, before2 = host(b1), host(b2)
+                ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver(; slicing=sl))
+                ss_task = StrongStrongTask((first_block..., ip, second_block...), (first_block..., ip, second_block...);
+                                           policy=ss_policy)
+                msg = refused_text(() -> execute!(ss_task, b1, b2; turns=1))
+                CU.synchronize()
+                @testset let route = (:strong_strong, ss_threads)
+                    @test occursin("CUDALaunchConfig(threads = $(ss_threads)) cannot launch", msg)
+                    @test host(b1) == before1 && host(b2) == before2
+                end
+            end
+        end
     else
         @test_skip "CUDA device not available: the fused launch's thread check is not exercised"
     end
@@ -1917,7 +2020,8 @@ end
     # match_rule, a CUDA variant differing from the reference only in `segments` is judged by
     # `_cuda_split_judgement`. On the mixed line (a line of the class's point) cut before its patch, one turn,
     # the point's beam and RNG: not bitwise, a match within the class. Above the point's 20 turns: NOT JUDGED,
-    # not a match, its size in the reason, and `best` ranks it with the note (the coordinator's default for Q6).
+    # not a match, its size in the reason, and `best` ranks it with the note while its size is within the class's
+    # bound, taken as a guide (the coordinator's default for Q6, reviewer R3's lead R3b-3).
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
         rng = Octopus._cross_backend_point_rng()
@@ -1941,6 +2045,9 @@ end
         @test !w.matches && startswith(w.match_reason, "the CUDA split class (D15): NOT JUDGED")
         @test occursin("above the measurement point", w.match_reason) &&
               occursin(r"differs from the one kernel by [0-9.]+ ulps of a coordinate's scale", w.match_reason)
+        # ranked only within the class's bound as a guide, read from `judged_by` (reviewer R3's lead R3b-3; the
+        # cut reads a few hundred ulps of scale at 21 turns, under the Float64 bound)
+        @test w.judged_by === :split_class_not_judged && occursin("taken as a guide", w.match_reason)
         ranked = best(off; planned_turns=10).ranked
         @test only(r for r in ranked if r.label == "cut before the patch").note == w.match_reason
         @test only(r for r in ranked if r.label == "one kernel").note == ""

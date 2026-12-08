@@ -39,7 +39,8 @@ in units of `eps` at the reference coordinate's largest finite magnitude, in
 the coordinate's own type -- `fraction_differing` and `nonfinite_mismatch`, the
 particles finite in one and not the other); `matches`, `match_reason` and
 `judged_by`, the judgement and the rule that made it (`:reference`,
-`:bitwise`, `:reference_spread`, `:match_rule`, `:split_class`; see
+`:bitwise`, `:reference_spread`, `:match_rule`, `:split_class`,
+`:split_class_not_judged`; see
 [`measure_execution`](@ref)).
 """
 struct ExecutionVariantMeasurement
@@ -453,12 +454,14 @@ _measure_same_fields(a, b, skip::Symbol) = all(f -> f === skip || getfield(a, f)
 # state. At the class's point (a point line, at most `_CUDA_SPLIT_TURNS` turns from turn 0 against the one
 # kernel, the point's beam and RNG): within the bound a match, beyond it excluded. Off the point the numbers are
 # a diagnostic, NOT JUDGED with its size, and NOT a match (reviewer R3's lead R3-10); `best` ranks it with the
-# note (`_cuda_split_not_judged`; the coordinator's default for the owner's question Q6); a particle finite on
-# one side only is no rounding difference and is excluded wherever it happens.
+# note only while its size is within the class's bound for its precision, the bound taken as a guide
+# (`_cuda_split_guide`, `judged_by = :split_class_not_judged`; the coordinator's default for the owner's
+# question Q6, reviewer R3's lead R3b-3), and excludes it beyond; a particle finite on one side only is no
+# rounding difference and is excluded wherever it happens. Returns `(matches, reason, judged_by)`.
 function _measure_judge_split(copy_task, reference_policy, beams, reference, host, comparison, turns, start)
     lost = sum(r -> r.nonfinite_mismatch, comparison)
     lost == 0 || return (false, "a segment variant (D15) with $(lost) value(s) finite on one side only: not a " *
-                                "rounding difference of a cut launch")
+                                "rounding difference of a cut launch", :split_class)
     rep0 = _measure_rep(first(beams))
     initial = Phase6DRep((Array(a) for a in coordinate_arrays(rep0))...)
     agreement = _cross_backend_agreement(Phase6DRep(host[1]...), Phase6DRep(reference[1]...))
@@ -469,12 +472,19 @@ function _measure_judge_split(copy_task, reference_policy, beams, reference, hos
     reference_policy.launch.segments === :auto || push!(off,
         "a reference that is itself cut ($(reference_policy.launch.segments)); the class compares a cut launch " *
         "with the one kernel")
-    judgement.judged && isempty(off) && return (isempty(judgement.violations), "the CUDA split class (D15): " * judgement.note)
+    judgement.judged && isempty(off) &&
+        return (isempty(judgement.violations), "the CUDA split class (D15): " * judgement.note, :split_class)
     note = judgement.judged ?
         "NOT JUDGED (" * join(off, "; ") * "); the split differs from the one kernel by " *
         "$(round(judgement.worst; digits=2)) ulps of a coordinate's scale, a diagnostic" :
         (isempty(off) ? judgement.note : replace(judgement.note, "NOT JUDGED (" => "NOT JUDGED (" * join(off, "; ") * "; "; count=1))
-    return (false, "the CUDA split class (D15): " * note * "; ranked by `best` with this note (D15, Q6)")
+    P = _agreement_precision(agreement)
+    guide = _cuda_split_guide(judgement.worst, P)
+    guide.within && return (false, "the CUDA split class (D15): " * note * "; within the class's bound of " *
+        "$(guide.bound) ulps in $(P) taken as a guide, so ranked by `best` with this note (D15, Q6)", :split_class_not_judged)
+    return (false, "the CUDA split class (D15): " * note * "; " * (guide.bound === nothing ?
+        "no class bound in $(P) to guide it" : "beyond the class's bound of $(guide.bound) ulps in $(P), taken as a guide") *
+        ": excluded by `best` (D15, Q6)", :split_class)
 end
 
 # ---------------------------------------------------------------------------
@@ -660,7 +670,9 @@ of that coordinate, with no particle finite on one side only beyond the
 reference's own (`:reference_spread`): a disagreement the size of the
 computation's own noise is not a mismatch. A CUDA segment variant of a
 `TrackingTask` is judged by the split class (`:split_class`, D15 of
-docs/design/gpu_line_segments.md).
+docs/design/gpu_line_segments.md); off the class's point it is NOT JUDGED, not a
+match, and kept in `best`'s ranking only within the class's bound taken as a
+guide (`:split_class_not_judged`).
 
 ```julia
 report = measure_execution(task, beam;
@@ -807,8 +819,8 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
         comparison = _measure_compare(reference, firsts[v].host)
         matches, reason, judged_by = v == 1 ? (true, "the reference (variant 1)", :reference) :
             _measure_split_variant(task, parsed[1][2], policy, match_rule, comparison) ?
-                (_measure_judge_split(firsts[v].task, parsed[1][2], beams, reference, firsts[v].host, comparison,
-                                      turns, start)..., :split_class) :
+                _measure_judge_split(firsts[v].task, parsed[1][2], beams, reference, firsts[v].host, comparison,
+                                     turns, start) :
                 _measure_judgement(comparison, match_rule, reference_spread)
         configuration = _measure_on_device(policy) do
             probe = _measure_rep_copy(Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]), B)
@@ -843,9 +855,10 @@ carries its own spread in its `note`; equal scores
 share a rank and keep the report's order. A variant whose result does not match
 the reference (`matches == false`) is excluded with its reason shown; the
 reference itself always matches, so a ranking is never empty. The one exception
-is a segment variant the CUDA split class leaves NOT JUDGED (D15 of
-docs/design/gpu_line_segments.md, `_cuda_split_not_judged`): not a match, yet
-ranked, its reason as the entry's `note`. The result's `policy` and `label` are
+is a segment variant the CUDA split class leaves NOT JUDGED within the class's
+bound for its precision, taken as a guide (`judged_by = :split_class_not_judged`;
+D15 of docs/design/gpu_line_segments.md, `_cuda_split_guide`): not a match, yet
+ranked, its reason as the entry's `note`; beyond that bound it is excluded. The result's `policy` and `label` are
 the winner's.
 """
 function best(report::ExecutionMeasurement; planned_turns)
@@ -854,12 +867,12 @@ function best(report::ExecutionMeasurement; planned_turns)
     candidates = Any[]
     excluded = Any[]
     for v in report.variants
-        if v.matches || _cuda_split_not_judged(v.match_reason)
+        if v.matches || v.judged_by === :split_class_not_judged
             score = max(v.compile_seconds, 0.0) + planned_turns * v.turn_seconds.median
             # a NOT JUDGED segment variant (D15; not a match) is ranked with its note (Q6), a variant that does not
             # repeat bitwise with its own spread (R2-9); every other entry's note is ""
             notes = String[]
-            _cuda_split_not_judged(v.match_reason) && push!(notes, v.match_reason)
+            v.judged_by === :split_class_not_judged && push!(notes, v.match_reason)
             all(r -> r.bitwise, v.repeat_spread) || push!(notes,
                 "does not repeat bitwise: its own run-to-run spread reaches " *
                 "$(round(maximum(r.max_ulps for r in v.repeat_spread); sigdigits=3)) ulps")
@@ -899,7 +912,7 @@ function Base.show(io::IO, ::MIME"text/plain", report::ExecutionMeasurement)
                 _measure_ms(t.q25), ", ", _measure_ms(t.q75), ", ", _measure_ms(t.max), "] | ",
                 v.allocated_bytes, " | ", round(maximum((r.max_ulps for r in v.repeat_spread); init=0.0); sigdigits=3),
                 all(r -> r.bitwise, v.repeat_spread) ? " (bitwise)" : "", " | ", v.matches, " (", v.judged_by, ")",
-                (!v.matches || v.judged_by in (:split_class, :reference_spread)) ? " ($(v.match_reason))" : "")
+                (!v.matches || v.judged_by in (:split_class, :split_class_not_judged, :reference_spread)) ? " ($(v.match_reason))" : "")
     end
     e = report.environment
     print(io, "  environment: $(e.julia_threads) Julia threads, load average $(e.load_average_before) before, " *

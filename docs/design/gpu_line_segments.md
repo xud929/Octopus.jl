@@ -463,9 +463,13 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
   from `best` with the reason; off the point (another line, more than 20 turns, another beam or RNG, a window
   that does not start at turn 0, or a reference that is itself cut) NOT JUDGED with its size, and NOT a
   match (`matches == false`, since the fix unit FX-SG: reviewer R3's lead R3-10 found the earlier "kept a
-  match" made the check unable to fail off the point), while `best` still ranks it, with the reason as the
-  note on its entry and in its display (`_cuda_split_not_judged`; the coordinator's default for Q6). A value finite on one side only is no rounding difference and is excluded wherever it
-  happens. A caller's `match_rule` is applied as given, and a CPU variant against a CUDA one keeps ME's rule
+  match" made the check unable to fail off the point). `best` ranks it, with the reason as the note on its
+  entry and in its display, only while its size is within the class's bound for its precision, the bound
+  taken as a guide and not a judgement (`_cuda_split_guide`; `judged_by = :split_class_not_judged`, which
+  `best` reads, never the reason's text); beyond that bound it is excluded with its size and the bound in the
+  reason (the fix unit FX-SG2: reviewer R3's lead R3b-3 found an off-point variant of any size ranked first;
+  the coordinator's engineering default of 2026-12-08, recorded beside Q6 for the owner). A value finite on
+  one side only is no rounding difference and is excluded wherever it happens. A caller's `match_rule` is applied as given, and a CPU variant against a CUDA one keeps ME's rule
   (bitwise unless a rule is given; the cross-backend classes are a rule a caller may pass).
 
 ## 5. Implementation and verification (phase 2, as landed)
@@ -518,8 +522,15 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
   fix unit FX-SG (reviewer R3's lead R3-13) a PRE-FLIGHT (`_cuda_preflight!`) checks every kernel a call
   will launch -- every segment of a cut, every lifted strong beam, every wrapped one -- before the call's
   first launch, and a task checks every kernel of a turn plan when it builds the plan, before the turn's
-  first segment runs (`_cuda_preflight_plan!`; after that turn's scheduled actions, which run first), so a
-  refusal leaves the beam and the turn as they were. A passed check is remembered by the kernels' types and
+  first segment runs (`_cuda_preflight_plan!`). Since the fix unit FX-SG2 (reviewer R3's second pass): a
+  TrackingTask with task-level actions resolves and pre-flights the turn's plan BEFORE the actions run
+  (`_tracking_turn_plan!`, R3b-2); a StrongStrongTask pre-flights every block plan of both lines before the
+  turn's first launch (`_strong_strong_preflight_turn!`, R3b-1; the collisions' kernels are capped at their
+  own maximum by F-2 and never refuse a count); the pre-flight walks a line through the launch's own walker
+  (`_cuda_walk_elementwise`), and a lifted kind with no pre-flight method is refused by name (R3b-4). So a
+  refusal leaves the beam and the turn as they were, except where a plan first appears later in a window
+  (an action that changes which hooks are active, a recompile), which is pre-flighted at its build, before
+  that turn's first segment. A passed check is remembered by the kernels' types and
   the policy. F-2 caps the strong-strong kernels (grid-strided partitions of one result) with a warning and
   a receipt; the tracking launch honours an explicit request or refuses it, never changes it. The suite's
   pin: test/suite/cuda.jl, "GPU fused launch: a thread count the line's kernel cannot launch with is refused
@@ -589,7 +600,9 @@ triage of few-ulp divergences; Q6 `best` keeps a NOT JUDGED split variant in its
   particles by one ulp on the host). A rounding-class rewrite in unit KR's family; not done here.
 - **Q6 `best` and a NOT JUDGED split.** Keep a segment variant whose results differ from the first only by
   the split's measured effect, off the class's point, in `best`'s ranking with a note (proposed), or exclude
-  it as any non-matching variant is excluded?
+  it as any non-matching variant is excluded? The coordinator's engineering default of 2026-12-08 (after
+  reviewer R3's lead R3b-3), the owner to confirm: ranked with the note only while its size is within the
+  split class's bound for its precision, taken as a guide; beyond it, excluded with its size and the bound.
 
 ## 8. Measuring execution policies: `measure_execution` and `best` (unit ME; owner decision 3 of 2026-12-05)
 
@@ -675,7 +688,8 @@ each variant's results match the first, on copies (with a throwaway in-memory ar
   score = `max(compile_seconds, 0) + planned_turns * turn_seconds.median`, lowest first; equal scores share a rank
   (competition ranking 1, 1, 3) in report order; a non-matching variant is excluded with its reason; a report where
   nothing matches (only constructible synthetically) is refused by name. Every ranked entry carries a `note`: empty, or the
-  reason of a NOT JUDGED segment variant (D15, Q6), shown in the display. Returns `ExecutionRanking` with `ranked`,
+  reason of a NOT JUDGED segment variant within the split class's bound taken as a guide
+  (`judged_by = :split_class_not_judged`; D15, Q6), shown in the display. Returns `ExecutionRanking` with `ranked`,
   `excluded`, and the winner's `label` and `policy`.
 - **M13 (never from execute!).** No `execute!` method, nor any other definition in `src/`, names
   `measure_execution`: the suite walks every `src/` file through the parser and finds the name only inside the

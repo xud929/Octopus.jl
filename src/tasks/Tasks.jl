@@ -2419,6 +2419,13 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             turn = first_turn + offset
             _turn_t0 = _record_turns ? time_ns() : UInt64(0)
             ctx = with_turn(base_ctx, turn)
+            # The turn's plan resolved and its kernels pre-flighted BEFORE the turn's task-level actions run
+            # (reviewer R3's lead R3b-2: a refusal after an action had moved the beam left it moved, and a retry
+            # applied the action twice). Only a task with actions needs it; the lookup below then finds the plan
+            # cached unless an action changed which hooks are active or a recompile emptied the cache, when the
+            # new plan is pre-flighted at its build, before the turn's first segment.
+            isempty(task.actions) || _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
+                                                         reset_state, tune_state, segment_cuts, rep, policy)
             run_actions!(task.actions, ctx, rep)
             if ramp !== nothing && (prepared ? (foreign_move || _prepared_entries_stale(task, settled_epoch)) :
                                                _runtime_entries_stale(task))
@@ -2438,21 +2445,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 foreign_move = false
                 settled_epoch = knob_epoch()
             end
-            task_diagnostics = requires_elementwise_tracking(task.observers, ctx) ||
-                               artifact_diagnostics
-            plan_key = _active_plan_key(live_hooks, ctx, task_diagnostics,
-                                        task.luminosity_tracking)
-            # `get`/`setindex!` rather than `get!(cache, key) do`: the do-block
-            # closure captures the isbits entries tuple BY VALUE, a copy of the
-            # whole line every turn (U1-3).
-            plan = get(task.plan_cache, plan_key, nothing)
-            if plan === nothing
-                plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state; cuts=segment_cuts)
-                # every kernel of the new plan checked before the turn's first segment runs (reviewer R3's lead
-                # R3-13): a refusal leaves the beam as the turn found it
-                _cuda_preflight_plan!(plan, rep, policy, ctx)
-                task.plan_cache[plan_key] = plan
-            end
+            plan = _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
+                                        reset_state, tune_state, segment_cuts, rep, policy)
             # The ledger's live-progress column, set BEFORE any channel push
             # (the strong-strong loop's ordering, owner-observed 2026-08-19):
             # a capacity-boundary flush of the series or of a probe's rows
@@ -4171,6 +4165,26 @@ function _resolve_sub_lines(seg::SubLines, placements, ops, sizes, aligns, room)
         "in the `:tracking_turn_timing` receipt (`segment_cuts`, `segment_fallback`)")
     sort!(unique!(starts))
     return filter(!=(1), starts), fallback
+end
+
+# The plan of a TrackingTask's turn: its key (the hooks active at `ctx`, the diagnostics, the luminosity
+# route), the cached plan or a new one built and, on CUDA, pre-flighted before it is cached (reviewer R3's lead
+# R3-13) -- the one lookup the turn loop calls, before the turn's task-level actions (R3b-2) and after them.
+# `get`/`setindex!` rather than `get!(cache, key) do`: the do-block closure captures the isbits entries tuple BY
+# VALUE, a copy of the whole line every turn (U1-3).
+function _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics, reset_state, tune_state,
+                              segment_cuts, rep, policy)
+    task_diagnostics = requires_elementwise_tracking(task.observers, ctx) || artifact_diagnostics
+    plan_key = _active_plan_key(live_hooks, ctx, task_diagnostics, task.luminosity_tracking)
+    plan = get(task.plan_cache, plan_key, nothing)
+    if plan === nothing
+        plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state; cuts=segment_cuts)
+        # every kernel of the new plan checked before the turn's first segment runs: a refusal leaves the beam
+        # as the turn found it
+        _cuda_preflight_plan!(plan, rep, policy, ctx)
+        task.plan_cache[plan_key] = plan
+    end
+    return plan
 end
 
 # The pre-flight of a turn plan on CUDA (reviewer R3's lead R3-13, "validate before you mutate"): each fused
