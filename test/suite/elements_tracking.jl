@@ -4918,9 +4918,42 @@ end
             @test occursin("no table row measures", r1_1_line)
         end
         @test !Octopus._tracked_rounding_class((DriftSpec(L=0.35), QuadrupoleSpec(L=0.4, k1=0.8, nst=2))).measured
-        # one rounding member among bitwise ones: that member's bound, measured
-        one_rounding = Octopus._tracked_rounding_class((ThinQuadrupoleSpec(k1l=0.05), DriftSpec(L=0.35)))
-        @test one_rounding.measured && one_rounding.ulp_bound == class_of(DriftSpec(L=0.35)).ulp_bound
+        # Fix unit FXE (the review's lead R1-7), red on e8f386a: ONE rounding member among bitwise ones derives no
+        # bound either -- an exact lens can bring the rounding lens's large px back to its small scale (px 512 to
+        # 768 ulps against the rounding member's 16, both precisions) -- so every line of more than one member that
+        # is not all bitwise is measured only through a row; a line of bitwise members keeps its class
+        r1_7 = (ThinQuadrupoleSpec(k1l=-100.0, k1sl=0.1), ThinQuadrupoleSpec(k1l=100.0))
+        @testset let r1_7_line = Octopus._tracked_rounding_class(r1_7).regime
+            @test !Octopus._tracked_rounding_class(r1_7).measured
+            @test !Octopus._tracked_rounding_class((ThinQuadrupoleSpec(k1l=0.05), DriftSpec(L=0.35))).measured
+        end
+        @test Octopus._tracked_rounding_class((ThinQuadrupoleSpec(k1l=0.05), HKickerSpec(hkick=1.0e-4))).measured   # all bitwise
+        # Fix unit FXE (the review's lead R1-8), red on e8f386a: a translation is a regime with an edge on the
+        # offset (`_ROUNDING_EDGE_TRANSLATION`), and a wrapped row's line is keyed WITH its frame, so the bare
+        # inner line, or the same line at another offset, is not the row's line
+        edge_t = Octopus._ROUNDING_EDGE_TRANSLATION
+        @test class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_t)).measured
+        # ... in two measured ranges (the coordinator's follow-up): up to 1e-4 m the inner class, up to 1e-2 m the
+        # second range's own bound (`_TRANSLATION_FAR_BOUND`, measured on R1-8's two counterexamples and the other
+        # translated kinds), beyond 1e-2 m unmeasured
+        far = class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=1.0e-2))
+        @testset let r1_8_sextupole = far.regime
+            @test far.measured && far.ulp_bound >= 4 * 128 && occursin("above 0.0001 and up to 0.01 m", far.regime)
+            @test class_of(OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=1.0e-2, y_offset=1.0e-2)).ulp_bound >= 4 * 256
+            @test !class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=1.1e-2)).measured
+            @test class_of(SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=1.0e-2)).measured           # 10 mrad on 1 m: 5 mm
+        end
+        # ... on EVERY frame that carries an offset (the coordinator's follow-up; red on e8f386a, where a pitched
+        # frame's offset was not read): a pitched sextupole at x_offset 1 cm is unmeasured, one whose frame
+        # displaces the beam by 6.25e-5 m (0.5 mrad on 0.25 m) is measured
+        @testset let pitched_offset = class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2)).regime
+            @test !class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2)).measured
+            @test class_of(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=5.0e-4)).measured
+        end
+        inner_line = (DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2))
+        @test Octopus._tracked_rounding_class(BeamLine("G", inner_line...; x_offset=1.0e-4)).measured          # the row
+        @test !Octopus._tracked_rounding_class(inner_line).measured                                            # bare
+        @test !Octopus._tracked_rounding_class(BeamLine("G", inner_line...; x_offset=5.0e-5)).measured         # another offset
         # a line a row measures takes that row's bounds, in each precision, whatever form holds it
         row = only(r for r in Octopus._cross_backend_regime_instances() if r.label == "lattice cell DBA")
         for form in (row.element, map(compile_runtime, row.element), BeamLine("DBA", row.element...))
@@ -4946,8 +4979,8 @@ end
         @test all(r -> r.line_bound === nothing || r.line_bound === :not_measured ||
                        (r.line_bound isa Tuple && length(r.line_bound) == 2 && all(>=(4), r.line_bound)),
                   Octopus._cross_backend_regime_instances())
-        @test Octopus._cross_backend_may_be_unmeasured(only(r for r in Octopus._cross_backend_regime_instances()
-                                                            if r.line_bound === :not_measured))
+        regression_lines = [r for r in Octopus._cross_backend_regime_instances() if r.line_bound === :not_measured]
+        @test length(regression_lines) == 2 && all(Octopus._cross_backend_may_be_unmeasured, regression_lines)   # R1-1, R1-7
     end
 
     # (c) F-103: ulps of scale in the representation's own type, and NaN

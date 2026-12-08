@@ -338,7 +338,11 @@ nearly round where the kernel evaluates (its roundness `eta = hypot(a - d,
 the point's beam, `_strong_beam_min_eta`; a beam round at the IP but not at the
 collision point is one), a strong beam through the chromatic virtual
 drift, damping inside dispersion or coupling maps, a pitch up to 1 mrad and
-up to 10 mrad. Every regime that states a range is guarded on the quantity
+up to 10 mrad, a transverse offset of any misalignment frame (a pitched one's
+pivot shift included) up to 0.1 mm, the enclosed element's class, and up to 1 cm,
+that class raised to 1024 in both precisions (an octupole at 1 cm measured y 256
+ulps of its scale against its own 64, the displaced element rounding at the
+displaced scale), beyond 1 cm unmeasured (fix unit FXE, the review's lead R1-8). Every regime that states a range is guarded on the quantity
 the kernel itself uses, against a `_ROUNDING_EDGE_*` constant with table rows
 at the edge and just beyond it, and beyond the last measured range the class
 is UNMEASURED: every reader reports it NOT JUDGED, outside the measured
@@ -396,8 +400,10 @@ and the solenoid were 8192 and 4096 while their path lengths cancelled two
 numbers near L, and are 64 and 128 since fix batch 3 unit K formed the excess
 from small quantities, 2026-10-17 (1024 for the solenoid since plan step 6
 measured it up to 3.14 rad per step). A line is bitwise in a coordinate only when no member writes it or
-every member is bitwise. A line with at most one member of the ulp class takes that member's bound; a line
-of SEVERAL is judged only where a row of the regime table measures it as a line (`line_bound`, its own
+every member is bitwise. A line of more than one member that is not all bitwise is judged only where a row
+of the regime table measures it as a line (keyed with the frames it is tracked in, so a misaligned row's line
+does not stand for the bare line or another offset; fix unit FXE, the review's leads R1-7 and R1-8: an exact
+lens bringing a rounding lens's px back to its scale measured 512 to 768 ulps against the rounding member's 16) (`line_bound`, its own
 measurement times four in each precision; `_measured_lines`), and every other such line is UNMEASURED and
 NOT JUDGED (fix unit FXB, the review's lead R1-1): no bound composes over members, since a line can map a
 large intermediate scale onto a small output one -- a thin lens of k1l = 100 then a 1 cm drift measured x

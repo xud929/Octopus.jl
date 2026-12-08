@@ -338,13 +338,14 @@ class with `measured = false`, which every reader reports as NOT JUDGED,
 outside the measured regime -- never a silent pass and never a false
 violation.
 
-Composition: a line (`_cross_backend_rounding(ops::Tuple)`) of at most one
-member of the ulp class takes that member's bound; a line of several is
-measured only where a row of the regime table measures it (`line_bound`,
-`_measured_lines`) and is otherwise UNMEASURED, NOT JUDGED: no bound composes
+Composition: a line (`_cross_backend_rounding(ops::Tuple)`) of more than one
+member that is not all bitwise or untouched is measured only where a row of the
+regime table measures it (`line_bound`, `_measured_lines`, keyed with the frames
+it is tracked in) and is otherwise UNMEASURED, NOT JUDGED: no bound composes
 over members, since a line can map a large intermediate scale onto a small
-output one (fix unit FXB, the review's lead R1-1, which refuted both the
-largest member's bound and plan step 7's sum of them); its `turns` is
+output one, through a rounding member or an exact one (fix units FXB and FXE,
+the review's leads R1-1 and R1-7, which refuted the largest member's bound,
+plan step 7's sum of them, and a lone rounding member's bound); its `turns` is
 the smallest of its members' (a bound that holds at fewer turns does not hold at
 more) and its regime names the members' regimes; a wrapper
 (`_rounding_written_over`, `_rounding_through`) carries its inner's point,
@@ -653,16 +654,30 @@ function _rounding_written_over(inner::CrossBackendRounding, written, ulp_bound:
 end
 
 """
-    _rounding_through(inner, why) -> CrossBackendRounding
+    _rounding_through(inner, why; regime=nothing, measured=true, bound_floor=nothing) -> CrossBackendRounding
 
 The inner's classes and measurement point unchanged, with `why` appended: a
 wrapper whose own arithmetic is exact on both backends (a transverse
-translation, the host-side realisation of a turn-modulation rule).
+translation, the host-side realisation of a turn-modulation rule). A wrapper
+whose exact arithmetic still moves the beam the inner element sees (a
+translation: the element rounds at the displaced beam's scale and the exit
+brings the coordinate back; fix unit FXE, the review's lead R1-8) states its
+own `regime` (appended to the inner's) and is `measured = false` beyond its
+last measured range.
 """
-_rounding_through(inner::CrossBackendRounding, why::AbstractString) =
-    CrossBackendRounding((getfield(inner, k) for k in _COORDINATE_NAMES)..., inner.ulp_bound,
-                         inner.ulp_bound_float32, inner.turns, inner.regime, inner.measured,
-                         inner.why * "; " * String(why))
+function _rounding_through(inner::CrossBackendRounding, why::AbstractString;
+                           regime::Union{Nothing,AbstractString}=nothing, measured::Bool=true,
+                           bound_floor::Union{Nothing,Tuple{Integer,Integer}}=nothing)
+    # `bound_floor` (Float64, Float32): the wrapper's own measured bound, which the inner's must reach where the
+    # inner has a ulp coordinate (a translation's second range; fix unit FXE)
+    raise(b, f) = (b === nothing || f === nothing || _all_bitwise(inner)) ? b : max(b, Int(f))
+    return CrossBackendRounding((getfield(inner, k) for k in _COORDINATE_NAMES)...,
+                                raise(inner.ulp_bound, bound_floor === nothing ? nothing : bound_floor[1]),
+                                raise(inner.ulp_bound_float32, bound_floor === nothing ? nothing : bound_floor[2]),
+                                inner.turns,
+                                regime === nothing ? inner.regime : _composed_regime((inner.regime, regime)),
+                                inner.measured && measured, inner.why * "; " * String(why))
+end
 
 """
     _cross_backend_rounding(ops::Tuple) -> CrossBackendRounding
@@ -676,15 +691,17 @@ coordinate that member reads (a drift reads the momenta into x, y and z);
 `turns` is the members' smallest and the regime names the members' regimes.
 A line of one member is that member's class.
 
-THE BOUND (fix unit FXB, 2026-12-07; the review's lead R1-1): a line with at
-most one member of the ulp class takes that member's bound (in each precision;
-its bitwise members add no rounding) and is measured when every member is. A
-line with MORE than one member of the ulp class has no derived bound: the ulps
-of a coordinate's OUTPUT scale do not compose over members, because a line can
-map a large intermediate scale onto a small output one (a thin lens of
-k1l = 100 imaging x onto px, then a 1 cm drift, measured x 512 ulps of its
-scale against a summed 24; plan step 7's sum of the members' bounds and the
-largest member's before it are both refuted). Such a line is MEASURED only
+THE BOUND (fix units FXB and FXE, 2026-12-07; the review's leads R1-1 and
+R1-7): a line of more than one member that is not all bitwise or untouched
+has no derived bound: the ulps of a coordinate's OUTPUT scale do not compose
+over members, because a line can map a large intermediate scale onto a small
+output one -- through a second rounding member (a thin lens of k1l = 100
+imaging x onto px, then a 1 cm drift: x 512 ulps of its scale against a summed
+24) or through a BITWISE one (a thin lens of k1l = -100 with a skew part, then
+an exact one of +100 bringing px back to its scale: px 512 to 768 against the
+rounding member's 16); plan step 7's sum of the members' bounds, the largest
+member's before it, and FXB's "one rounding member takes its bound" are all
+refuted. Such a line is MEASURED only
 when a row of `_cross_backend_regime_instances(T)` measures it (`line_bound`,
 the row's own measurement times four in each precision, read here through
 `_measured_lines`, keyed by the line's compiled values, `_line_key`); any other
@@ -708,24 +725,28 @@ function _cross_backend_rounding(ops::Tuple)
     bound = all_bitwise ? 0 : maximum(m.ulp_bound for m in members)
     bound32 = any(m -> m.ulp_bound_float32 === nothing, members) ? nothing :
               all_bitwise ? 0 : maximum(m.ulp_bound_float32 for m in members)
-    rounding = count(m -> !_all_bitwise(m), members)
+    rounding = count(m -> !_all_bitwise(m), members)   # for the regime's words
     regime = _composed_regime(m.regime for m in members)
     why = "a line of $(length(members)) member(s): a coordinate no member writes stays bitwise; " *
           "the written ones mix through the members and are of the ulp class unless every member " *
           "is bitwise. Members: " * join(unique!(String[m.why for m in members]), " | ")
     measured = all(m -> m.measured, members)
-    if rounding > 1
+    if !all_bitwise
+        # the key of the line WITH the frames it is tracked in (`_LINE_FRAME`: a translation or a roll moves the
+        # beam the line sees; the review's lead R1-8), so a wrapped row's line never stands for the bare line
+        # nor for another offset
+        key = (_LINE_FRAME[], _line_key(ops))
         recorder = _LINE_RECORDER[]
         if recorder !== nothing
             # building the measured-line table (`_measured_lines`): this is a line a row measures
-            push!(recorder, _line_key(ops))
+            push!(recorder, key)
         else
-            row = get(_measured_lines(), _line_key(ops), nothing)
+            row = get(_measured_lines(), key, nothing)
             if row === nothing
                 measured = false
-                regime *= " | a line of $(rounding) members of the ulp class that no table row measures: " *
-                          "outside every measured regime"
-                why *= ". No bound is derived for a line of several rounding members (the review's lead R1-1)"
+                regime *= " | a line of $(length(members)) members, $(rounding) of the ulp class, that no table " *
+                          "row measures: outside every measured regime"
+                why *= ". No bound is derived for a line that is not all bitwise (the review's leads R1-1, R1-7)"
             else
                 bound, bound32 = row.ulp_bound, row.ulp_bound_float32
                 regime *= " | the measured line \"$(row.label)\""
@@ -745,6 +766,24 @@ the line rule then records the key of each line of several rounding members it
 meets instead of looking it up.
 """
 const _LINE_RECORDER = Base.ScopedValues.ScopedValue{Union{Nothing,Vector{Any}}}(nothing)
+
+"""
+    _LINE_FRAME
+
+The frames (outermost first) a line's class is being read inside: a frame
+wrapper (`MisalignedElement`, `RefTilted`) sets it (`_in_line_frame`) while it
+reads its inner class, and the line rule keys a line with it (fix unit FXE, the
+review's lead R1-8: the same inner line in another frame, or bare, is another
+line).
+"""
+const _LINE_FRAME = Base.ScopedValues.ScopedValue{Tuple}(())
+
+"""
+    _in_line_frame(f, frame_key)
+
+Run `f()` with `frame_key` (a wrapper's frame, by value) appended to `_LINE_FRAME`.
+"""
+_in_line_frame(f, frame_key) = Base.ScopedValues.with(f, _LINE_FRAME => (_LINE_FRAME[]..., frame_key))
 
 """
     _line_key(x)

@@ -2300,6 +2300,47 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # ulps of its scale against a summed 24 -- a line nobody measures, which must read NOT JUDGED
         ("thin lens k1l 100 then a 1 cm drift (R1-1)", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01)),
          nothing, :not_measured),
+        # the review's R1-7: a ulp-class lens (k1l = -100 with a skew part) and an EXACT one (+100) bringing px back
+        # to its scale; px measured 512 to 768 ulps against the rounding member's 16 -- a line no row measures
+        ("thin lens -100 with skew, then an exact +100 lens (R1-7)", (ThinQuadrupoleSpec(k1l=-100.0, k1sl=0.1),
+                                                                      ThinQuadrupoleSpec(k1l=100.0)), nothing, :not_measured),
+        # the transverse translation's first edge (fix unit FXE, the review's lead R1-8): the magnets whose field
+        # leaves the displaced coordinate nearly unchanged (sextupole, octupole), at the edge and just beyond it
+        ("sextupole translated at the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION),
+                                                                    y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION)),
+         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
+        ("octupole translated at the 0.0001 m edge", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION),
+                                                                  y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION)),
+         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
+        ("sextupole translated beyond the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=_ROUNDING_EDGE_TRANSLATION * (1 + 1.0e-6)),
+         (:_ROUNDING_EDGE_TRANSLATION, :outside)),
+        # the second range, up to 1 cm (the coordinator's follow-up of fix unit FXE): R1-8's two counterexamples
+        # (x 128 and y 256 against 64) at its edge, judged within its own bound, and every kind the translated
+        # rows cover there, and a 10 mrad pitch on a 1 m sextupole (a 5 mm pivot shift); beyond 1 cm unmeasured
+        ("sextupole at x_offset 1 cm (R1-8)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
+        ("octupole at x and y offsets 1 cm (R1-8)", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
+                                                                 y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
+        ("quadrupole with fringes at x and y offsets 1 cm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4,
+                                                                           x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
+                                                                           y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
+        ("multipole at y_offset 1 cm", MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
+        ("marker at x_offset 1 cm", MarkerSpec(x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)), (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
+        ("elliptic strong beam at x_offset 1 cm", GaussianStrongBeamSpec(; ns=1, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
+            thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
+        ("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=edge_in(_ROUNDING_EDGE_PITCH_MAX))),
+        ("sextupole translated beyond the 0.01 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=_ROUNDING_EDGE_TRANSLATION_MAX * (1 + 1.0e-6)),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :outside)),
+        # a PITCHED frame carrying an offset takes the same edge (the coordinator's follow-up of fix unit FXE): the
+        # frame's entry and exit displacements (the pivot's L/2 sin(pitch) included) read against it -- inside, a
+        # 0.5 mrad pitch on a 0.25 m sextupole (6.25e-5 m); beyond, the same magnet pitched by 1 mrad at 1 cm
+        ("pitched sextupole inside the 0.0001 m offset edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=5.0e-4),
+         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
+        ("pitched sextupole at x_offset 1 cm", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2),
+         (:_ROUNDING_EDGE_TRANSLATION_MAX, :outside)),     # 1 cm plus the pivot's 0.125 mm: beyond
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
     convert_element(e) = e isa ElementSpec ? P(e) : e isa Tuple ? map(P, e) : e

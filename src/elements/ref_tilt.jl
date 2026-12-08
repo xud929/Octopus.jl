@@ -68,7 +68,8 @@ end
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
 # the roll writes the four transverse coordinates around the enclosed element.
 function _cross_backend_rounding(elem::RefTilted)
-    inner = _cross_backend_rounding(elem.inner)
+    # the inner class read inside this frame (a line inside it is keyed with it, `_LINE_FRAME`; fix unit FXE)
+    inner = _in_line_frame(() -> _cross_backend_rounding(elem.inner), (RefTilted, elem.c, elem.s))
     # No range: the kernel holds the roll as `c = cos psi`, `s = sin psi`, and
     # every angle is one point of that circle; measured at 0.01, 0.05, 0.5,
     # 1.2, pi/2, 3.0 and -2.0 rad (the review's lead R1-5 found the old "up to
