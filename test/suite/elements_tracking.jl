@@ -757,10 +757,15 @@ end
         # the exact drift forms H_ex without cancellation (F-120; z and pz moved
         # by one ulp). Both maps' arithmetic is IEEE operations and `sqrt`, so
         # the pins are as portable as they were; measured on the same CPU
-        # (probes/I/baseline_fixed.log of the batch).
+        # (probes/I/baseline_fixed.log of the batch). The :chromatic row's pz was
+        # re-pinned in plan step 8 (unit KR, the drift's `sqrt(1 -+ q) - 1` formed
+        # as `-+q / (1 + sqrt(1 -+ q))`): it moved 1889 ulps, from 0.000200027470509841,
+        # to the value the same kernel gives with phi and psi rounded once from a
+        # 256-bit evaluation, bit for bit (KR's probes/chrom_pin.jl); the other
+        # five coordinates and every other row did not move.
         (0.0003999835039413922, 0.00013666524273485447,
          -0.00019998712362249106, -0.0001786198991751646,
-         0.0012000000040669253, 0.000200027470509841),
+         0.0012000000040669253, 0.0002000274705098922),
         (0.0003999835039409804, 0.00013666524273488455,
          -0.0001999871236220233, -0.00017861989917524238,
          0.0012000000040669255, 0.00020002747050993912),
@@ -3212,8 +3217,9 @@ end
     # inlining tree, `debuginfo=:source`, and Octopus's own `:invoke`s, walked)
     # and asks that a body with b0 == 0 carries a drift and not `_lattice_bend`,
     # and that one with b0 != 0 carries `_lattice_bend` beside e3eb90d's drift
-    # arm: a bend keeps the runtime test verbatim so its device kernel is the
-    # recorded one (plan step 7 fix unit FXA; `_body_step`), and it is the
+    # arm: a bend keeps the runtime test so its device kernel was the recorded
+    # one (plan step 7 fix unit FXA; `_body_step`; plan step 8 then moved the
+    # maps it calls on purpose, recorded with the fingerprint), and it is the
     # control that the walk sees an inlined map at all. Red when the runtime
     # test is put back into a straight magnet (plan step 7 unit MA's report).
     O = Octopus
@@ -4288,7 +4294,8 @@ end
             # cross-backend bound IN FLOAT32 (`_cross_backend_bound`; a bound per precision since plan
             # step 7, the owner's answer to plan step 6's question 9), counted in Float32 ulps of each
             # coordinate's scale, at least 64 (this 3-particle beam is no point beam). The bend's pole
-            # faces are the face class's cancellation, 8388608 in Float32.
+            # faces took the face class's cancellation, 8388608 in Float32, until plan step 8's composed
+            # face momentum made it the body's.
             bound = max(64, Octopus._cross_backend_bound(Octopus._cross_backend_rounding(op), Float32))
             worst = ran === nothing ? maximum(getfield(Octopus._cross_backend_agreement(h, g), k).ulps_of_scale
                                              for k in Octopus._COORDINATE_NAMES) : Inf
@@ -4466,12 +4473,13 @@ end
         @test mark(table[:drift]) == "u-u-u-" && table[:drift].ulp_bound == 8          # the straight drift writes x, y, z only
         @test mark(table[:quadrupole]) == "uuuuu-" && table[:quadrupole].ulp_bound == 64      # 32 until the 10000-particle point (plan step 6 FX1)
         # The bend's body and the solenoid were 8192 and 4096 for the cancellation
-        # class fix batch 3 unit K removed (2026-10-17); the face maps keep theirs
+        # class fix batch 3 unit K removed (2026-10-17); the face maps kept theirs
         # (262144 up to 0.1 rad since plan step 6 measured a field-free magnet with faces, the review's lead S1-3;
         # 65536 at the 10000-particle point before; `_rot_xz(e)` and `_wedge(-e, b1)` turning the momentum by an
-        # O(sin e) share of ps and back), as does the Lorentz boost (32768): the
+        # O(sin e) share of ps and back), as did the Lorentz boost (32768): the
         # same class, declared rather than removed, priced for the ledger by the
-        # 2026-10-18 audit (F-212/U32-3).
+        # 2026-10-18 audit (F-212/U32-3), until plan step 8 removed both (the faces'
+        # composed momentum: the body's bound; the boost's `_boost_h`: 4).
         @test mark(table[:sbend]) == "uuuuu-" && table[:sbend].ulp_bound == 128      # 64 until every turn count up to 3 was measured (plan step 6 FX1)
         @test mark(table[:solenoid]) == "uuuuu-" && table[:solenoid].ulp_bound == 1024       # 128 until the 10000-particle point and its per-step range (plan step 6 FX1)
         @test mark(table[:thin_quadrupole]) == "-b-b--" && mark(table[:thin_dipole]) == "-b-b--"
@@ -4488,7 +4496,7 @@ end
         @test mark(table[:linear6d]) == "------"                     # the identity example: unit rows return as they came
         @test mark(table[:lumped_radiation]) == "bbbbbb"             # damping only: one multiply per coordinate
         @test mark(table[:thin_strong_beam]) == "uuuu-u" && mark(table[:gaussian_strong_beam]) == "uuuu-u"   # Hirata leaves z
-        @test mark(table[:lorentz_boost]) == "uuubuu" && table[:lorentz_boost].ulp_bound == 32768
+        @test mark(table[:lorentz_boost]) == "uuubuu" && table[:lorentz_boost].ulp_bound == 4         # 32768 until plan step 8's `_boost_h`
         @test mark(table[:rev_lorentz_boost]) == "uuubuu"
         @test mark(table[:crab_dispersion]) == "u----u" && mark(table[:momentum_dispersion]) == "u---u-"
         @test mark(table[:xy_coupling]) == "uuuu--" && mark(table[:chromaticity_kick]) == "uuuuu-"
@@ -4503,7 +4511,7 @@ end
         @test mark(class_of(DriftSpec(L=0.35))) == "u-u-u-" && class_of(DriftSpec(L=0.35)).ulp_bound == 8
         @test mark(class_of(DriftSpec(L=0.35, h=0.02))) == "uuuuu-" && class_of(DriftSpec(L=0.35, h=0.02)).ulp_bound == 128
         @test class_of(SBendSpec(L=1.1, angle=0.05, k1=0.2, nst=2)).ulp_bound == 128                           # content without faces: the body
-        @test mark(class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02))) == "uuuuu-" && class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02)).ulp_bound == 262144   # the pole-face maps (8192 until plan step 6 measured e = 0.1; 65536 at the 10000-particle point; 262144 from the field-free magnet's faces, the review's lead S1-3)
+        @test mark(class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02))) == "uuuuu-" && class_of(SBendSpec(L=1.1, angle=0.05, e1=0.02)).ulp_bound == 128   # the pole-face maps (8192 until plan step 6 measured e = 0.1; 65536 at the 10000-particle point; 262144 from the field-free magnet's faces, the review's lead S1-3; the body's 128 since plan step 8's composed face momentum)
         @test mark(class_of(ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.5))) == "u-u-uu"
         @test mark(class_of(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV))) == "------"
         # A SURVEYED cavity at zero voltage is its slip alone (F-91, fix batch 2026-10-19): z is written by
@@ -5010,7 +5018,10 @@ end
         quarter = class_of(SBendSpec(L=1.0, h=2.5, b0=2.5))                    # 2.5 rad in one step
         @test quarter.ulp_bound > registry_sbend.ulp_bound && quarter.regime != registry_sbend.regime
         face = class_of(QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1))                 # straight, a pole face, no dipole
-        @test face.ulp_bound > class_of(example_spec(ElementSpec{:quadrupole})).ulp_bound
+        # a face is a regime of its own; since plan step 8 (the faces' composed momentum, a few ulps of scale)
+        # its bound is the body's, a straight quadrupole's 64 here (262144 until then)
+        @test face.regime != class_of(example_spec(ElementSpec{:quadrupole})).regime
+        @test face.ulp_bound == class_of(example_spec(ElementSpec{:quadrupole})).ulp_bound
         # R1-4 (plan step 6 FX1): a dipole component does not remove the faces' cancellation (one of
         # 1e-9 measured 5304 ulps), so every magnet with a pole face takes the face class
         @test class_of(QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)).ulp_bound == face.ulp_bound
@@ -5157,11 +5168,12 @@ end
         @test class_of(RevLorentzBoostSpec(0.1)).regime != class_of(RevLorentzBoostSpec(0.03)).regime
         # Plan step 7 (the owner's answer of 2026-12-07 to plan step 6's question 7), red on e3eb90d: the half
         # crossing angle is measured to 0.05 rad (SuperKEKB's 41.5 mrad), a second range above 0.03 rad
-        # (65536: 9863.25 ulps of px's scale at 0.05 rad times four, rounded up), unmeasured beyond 0.05
+        # (65536: 9863.25 ulps of px's scale at 0.05 rad times four, rounded up; 8 since plan step 8's
+        # `_boost_h`, 2 ulps measured, the forward boost's first range 4 from 1), unmeasured beyond 0.05
         @testset let boost_at_0_04_measured = [class_of(B(a)).measured for B in (LorentzBoostSpec, RevLorentzBoostSpec) for a in (0.04, 0.0415, 0.05)]
             @test all(boost_at_0_04_measured)
         end
-        @test class_of(LorentzBoostSpec(0.04)).ulp_bound == 65536 && class_of(LorentzBoostSpec(0.03)).ulp_bound == 32768
+        @test class_of(LorentzBoostSpec(0.04)).ulp_bound == 8 && class_of(LorentzBoostSpec(0.03)).ulp_bound == 4
         @test class_of(LorentzBoostSpec(0.04)).regime != class_of(LorentzBoostSpec(0.03)).regime
         @test !class_of(LorentzBoostSpec(0.06)).measured && !class_of(RevLorentzBoostSpec(0.06)).measured
         @test class_of(SBendSpec(L=1.1, angle=0.198, e1=0.7, e2=0.7)).regime != class_of(SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1)).regime
@@ -5995,6 +6007,204 @@ end
     # a finite wrong exit (x = -19.8 m at h = 0.5, L = 1, px = 0.9).
     @test dead(O._lattice_drift(Val(true), 0.5, 1.0, 0.0, 0.9, 0.0, 0.0, 0.0, 0.0))
     @test live(O._lattice_drift(Val(true), 0.5, 1.0, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0))
+end
+@testset "An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends" begin
+    # Plan step 8 (the row "`_lattice_bend`'s direct form aborts a CPU run on an unphysical particle",
+    # found by plan step 7's unit MA): F-167 guarded every longitudinal-momentum radicand, but the
+    # direct (beyond-a-quarter-turn) branches of `_lattice_bend` and `_wedge` took a plain
+    # `sqrt((1 + pz)^2 - py^2)`. A particle with |py| > 1 + pz makes `ps0` NaN, which sends every later
+    # comparison false and so into that branch: a DomainError on the CPU and a KernelException on the
+    # device (7def736: both, through a task), where the loss design wants a dead particle. Both now take
+    # `_ps_or_dead`. Through a task the run completes on each backend, in each precision, the particle
+    # is counted dead and reported, and the live particle beside it tracks as it does alone.
+    O = Octopus
+    outcome(f) = try
+        f()
+    catch e
+        e
+    end
+    dead(r) = r isa Tuple && any(isnan, r) && !all(isfinite, r)
+    for T in (Float64, Float32)
+        b = outcome(() -> O._lattice_bend(T(0.3), T(0.3), T(0.5), zero(T), zero(T), zero(T), T(1.2), zero(T), zero(T)))
+        w = outcome(() -> O._wedge(T(0.1), T(0.3), zero(T), zero(T), zero(T), T(1.2), zero(T), zero(T)))
+        @testset let precision = T, bend = b isa Exception ? sprint(showerror, b) : b, wedge = w isa Exception ? sprint(showerror, w) : w
+            @test dead(b)
+            @test dead(w)
+        end
+    end
+    backends = CUDA_TESTS_ACTIVE ? (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy()) : (CPUThreadsExecutionPolicy(),)
+    CUDA_TESTS_ACTIVE || @test_skip "CUDA inactive: the device half (a KernelException on 7def736) is not exercised"
+    for T in (Float64, Float32), policy in backends,
+        (label, spec) in (("the bend body's direct form", SBendSpec{T}(L=0.5, angle=0.15, bend_fringe=false)),
+                          ("the entrance wedge's direct form", SBendSpec{T}(L=0.5, angle=0.15, e1=0.05, bend_fringe=false)))
+        host(py) = Phase6DRep(T[0.0, 1.0e-3], T[0.0, 2.0e-4], T[0.0, -5.0e-4], T[py, 1.0e-4], T[0.0, 2.0e-3], T[0.0, 1.0e-3])
+        on(h) = policy isa CUDAExecutionPolicy ? Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(h))...) : h
+        rep = on(host(T(1.2)))
+        alone = on(Phase6DRep((a[2:2] for a in coordinate_arrays(host(T(1.2))))...))
+        run = outcome(() -> @test_logs((:warn, r"non-finite"), match_mode=:any, execute!(TrackingTask((spec,); policy=policy), rep; turns=1)))
+        execute!(TrackingTask((spec,); policy=policy), alone; turns=1)
+        policy isa CUDAExecutionPolicy && Octopus.CUDA.synchronize()
+        got = [Array(a) for a in coordinate_arrays(rep)]
+        @testset let case = label, precision = T, backend = nameof(typeof(policy)), run = run isa Exception ? first(split(sprint(showerror, run), '\n')) : "completed"
+            @test !(run isa Exception)
+            @test count_dead(rep) == 1 && any(isnan, (g[1] for g in got))
+            @test all(isequal(g[2], only(Array(a))) for (g, a) in zip(got, coordinate_arrays(alone)))
+        end
+    end
+    # The walk of the kernels' other square roots found the same gap three more times on 7def736: the
+    # exact dipole fringe's implicit `y` root (`1 - 2 B y < 0`, a particle metres off axis with large
+    # slopes) and the strong beam's exact and chromatic virtual drifts (`ps` at |px| > 1 + pz, and
+    # `sqrt(1 - q)` at q > 1), each a DomainError on the CPU; the strong beams through a task too.
+    for T in (Float64, Float32)
+        f = outcome(() -> O._fringe_dipole_exact(one(T), zero(T), zero(T), one(T), zero(T), T(0.4), T(-5), T(0.4), zero(T), zero(T)))
+        @testset let precision = T, fringe = f isa Exception ? sprint(showerror, f) : f
+            @test dead(f)
+        end
+    end
+    for T in (Float64, Float32), policy in backends, drift in (ExactHamiltonianDrift(), ChromaticDrift())
+        spec = Octopus._cross_backend_in_precision(GaussianStrongBeamSpec(; ns=1, thin=Octopus._thin_strong_beam_spec(;
+                   kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=drift)), T)
+        host() = Phase6DRep(T[0.0, 1.0e-3], T[1.6, 2.0e-4], T[0.0, -5.0e-4], T[0.0, 1.0e-4], T[1.0e-2, 2.0e-3], T[0.0, 1.0e-3])
+        on(h) = policy isa CUDAExecutionPolicy ? Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(h))...) : h
+        rep = on(host())
+        alone = on(Phase6DRep((a[2:2] for a in coordinate_arrays(host()))...))
+        run = outcome(() -> @test_logs((:warn, r"non-finite"), match_mode=:any, execute!(TrackingTask((spec,); policy=policy), rep; turns=1)))
+        execute!(TrackingTask((spec,); policy=policy), alone; turns=1)
+        policy isa CUDAExecutionPolicy && Octopus.CUDA.synchronize()
+        got = [Array(a) for a in coordinate_arrays(rep)]
+        @testset let case = nameof(typeof(drift)), precision = T, backend = nameof(typeof(policy)),
+                     run = run isa Exception ? first(split(sprint(showerror, run), '\n')) : "completed"
+            @test !(run isa Exception)
+            @test count_dead(rep) == 1 && any(isnan, (g[1] for g in got))
+            @test all(isequal(g[2], only(Array(a))) for (g, a) in zip(got, coordinate_arrays(alone)))
+        end
+    end
+end
+@testset "Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites)" begin
+    # Plan step 8, the row "Rounding-class kernel rewrites: the small-quantity forms" (plan step 6's unit JC,
+    # plan step 7's units SF and RC). Each kernel's Float64 and Float32 result on the point's beam (its first
+    # 400 particles, inputs rounded to the precision first) against its OWN 256-bit evaluation, one pass, in
+    # ulps of each coordinate's scale. On 7def736 (probes of unit KR, logs/bigerr_base_np400.log):
+    # (a) a pole face's two maps turned px by the face angle and back, cancelling O(sin e) terms onto the O(px)
+    #     result: 3585 ulps on the bend with faces of 0.1 rad, 8277 with every fringe and a quadrupole, 5711 on
+    #     a quadrupole's face without a dipole (Float32 3005, 5919, 3549); now `_composed_px`.
+    # (b) a field-free magnet's face pair, the identity in exact arithmetic, ran as two rotations: 8349 ulps of
+    #     px at 0.1 rad, 48310 at 0.5; now left out at compile (`_face_pair_is_identity`).
+    # (c) the boosts' `h0 = 1 + pz - ps` lost the small h: 1714 ulps of px's scale at 0.03 rad, 2859 at 0.05.
+    # (d) the chromatic drift's `sqrt(1 - q) - 1`: 762 ulps of pz's scale (forward), 2049 forward and back.
+    # Measured after: at most 33.1 (the bend with every fringe and a quadrupole at 0.1 rad) over (a) and (b),
+    # 2.2 over (c) and 0.5 over (d), in both precisions; bounds four times that, rounded up to a power of two.
+    O = Octopus
+    setprecision(BigFloat, 256) do
+        npart = 400
+        base = O._contract_default_initial_rep(npart, Float64)
+        names = (:x, :px, :y, :py, :z, :pz)
+        function worst(make)
+            out = Float64[]
+            for T in (Float64, Float32)
+                opT = make(T); opB = make(BigFloat)
+                vT = [opT((T(getfield(base, k)[i]) for k in names)...) for i in 1:npart]
+                vB = [opB((BigFloat(T(getfield(base, k)[i])) for k in names)...) for i in 1:npart]
+                for k in 1:6
+                    scale = maximum(i -> abs(Float64(vB[i][k])), 1:npart)
+                    d = maximum(i -> abs(BigFloat(vT[i][k]) - vB[i][k]), 1:npart)
+                    push!(out, scale == 0 ? Float64(d) : Float64(d / BigFloat(eps(T(scale)))))
+                end
+            end
+            return maximum(out)
+        end
+        mag(spec) = T -> T === BigFloat ? O._lattice_magnet(spec, Symplectic6DMap(), BigFloat) :
+                                          compile_runtime(O._cross_backend_in_precision(spec, T))
+        faces = (("sbend, pole faces 0.1", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4)),
+                 ("sbend, pole faces 0.1, no fringe", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, bend_fringe=false)),
+                 ("sbend, pole faces 0.1, every fringe, quadrupole", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2)),
+                 ("sbend, pole faces and face curvature", SBendSpec(L=1.0, angle=0.1, nst=2, fringe=:all, e1=0.04, e2=0.03, fint1=0.5,
+                                                                   fint2=0.4, hgap1=0.02, hgap2=0.025, hface1=0.1, hface2=-0.1, wedge_coeff=(1, 1))),
+                 ("quadrupole, pole face 0.1, no dipole", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1)),
+                 ("quadrupole, pole face 0.1, dipole 1e-9", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
+                 ("rbend of 1 rad", RBendSpec(L=1.0, angle=1.0)),
+                 ("drift, pole faces 0.1", DriftSpec(L=0.5, e1=0.1, e2=0.1)),
+                 ("drift, an entry pole face 0.5", DriftSpec(L=0.5, e1=0.5)))
+        for (label, spec) in faces
+            @testset let case = label, ulps = worst(mag(spec))
+                @test ulps <= 128
+            end
+        end
+        boost(B, angle) = T -> O._lorentz_boost(B, T, angle, NonSymplectic6DMap())
+        for (label, make) in (("boost 0.03", boost(O.LorentzBoost, 0.03)), ("boost 0.05", boost(O.LorentzBoost, 0.05)),
+                              ("inverse boost 0.03", boost(O.RevLorentzBoost, 0.03)), ("inverse boost 0.05", boost(O.RevLorentzBoost, 0.05)))
+            @testset let case = label, ulps = worst(make)
+                @test ulps <= 16
+            end
+        end
+        chrom(T) = (x, px, y, py, z, pz) -> begin
+            zo = zero(T)
+            x, px, y, py, z, pz, _ = O._forward_virtual_drift(ChromaticDrift(), x, px, y, py, z, pz, zo)
+            O._reverse_virtual_drift(ChromaticDrift(), x, px, y, py, z, pz, zo)
+        end
+        chrom_fwd(T) = (x, px, y, py, z, pz) -> O._forward_virtual_drift(ChromaticDrift(), x, px, y, py, z, pz, zero(T))[1:6]
+        for (label, make) in (("chromatic drift, forward", chrom_fwd), ("chromatic drift, forward and back", chrom))
+            @testset let case = label, ulps = worst(make)
+                @test ulps <= 4
+            end
+        end
+    end
+end
+@testset "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)" begin
+    # `_face_pair_is_identity(b0, kn)` decides at compile that a magnet's pole-face maps (`FRINGE_DIPOLE_EDGE`:
+    # `_rot_xz(e)`, `_face`, `_wedge_quad`, `_wedge(-e, b1)` at each face) are left out: no dipole the faces
+    # see and at most one multipole order. The rule is a reading of `_entrance` and `_exit` (every map between
+    # the two rotations returns unchanged there), so it is checked here against an independent oracle, the
+    # maps themselves in 256-bit arithmetic: over a grid of b1 = 0 magnets (every kind, every fringe option,
+    # the dipole fringe on and off, both kill flags, a face curvature, a skew dipole, wedge coefficients),
+    # every magnet whose pair the rule leaves out tracks as the same magnet with the pair forced back in to
+    # 1e-60 of the coordinate's scale (the pair is the identity), and the oracle is shown to see a pair that
+    # acts (a quadrupole's face, whose wedge quadrupole acts between the rotations: forced out, it moves px by
+    # far more). A rule that left out a pair with a map acting between them fails the first half by name.
+    O = Octopus
+    edge = O.FRINGE_DIPOLE_EDGE
+    forced(op, F) = begin
+        P = typeof(op).parameters
+        O.LatticeMagnet{P[1],P[2],P[3],P[4],F,P[6],P[7],P[8],P[9]}((getfield(op, f) for f in fieldnames(typeof(op)))...)
+    end
+    bits(op) = typeof(op).parameters[5]
+    base = O._contract_default_initial_rep(64, Float64)
+    diff(a, b) = maximum(1:64) do i
+        v = BigFloat.(Tuple(getfield(base, k)[i] for k in (:x, :px, :y, :py, :z, :pz)))
+        ra = a(v...); rb = b(v...)
+        maximum(Float64(abs(ra[k] - rb[k]) / max(abs(rb[k]), big(1.0e-12))) for k in 1:6)
+    end
+    setprecision(BigFloat, 256) do
+        left_out = String[]; wrong = String[]
+        for kind in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend),
+            fringe in (:none, :multipole, :soft_quad, :all), bend_fringe in (false, true), kill in (false, true),
+            content in ((), (kn=(0.0, 0.8),), (kn=(0.0, 0.0, 6.0),), (ks=(1.0e-3,),), (hface1=0.2, hface2=-0.1), (wedge_coeff=(0.0, 0.0),))
+            spec = ElementSpec{kind}(; L=0.4, e1=0.05, e2=-0.03, fringe=fringe, bend_fringe=bend_fringe, va=0.01, vs=0.005,
+                                     kill_ent_fringe=kill, nst=2, content...)
+            op = O._lattice_magnet(spec, Symplectic6DMap(), BigFloat)
+            label = "$(kind) fringe=$(fringe) bend_fringe=$(bend_fringe) kill=$(kill) $(content)"
+            if bits(op) & edge == 0
+                push!(left_out, label)
+                d = diff(op, forced(op, bits(op) | edge))
+                d <= 1.0e-60 || push!(wrong, "$(label): $(d)")
+            end
+        end
+        @testset let left_out = length(left_out), wrong = wrong
+            @test left_out >= 100        # the grid reaches the rule (the field-free and skew-dipole magnets)
+            @test isempty(wrong)
+        end
+        # the oracle sees a pair that acts
+        quad = O._lattice_magnet(QuadrupoleSpec(L=0.4, k1=0.8, e1=0.05), Symplectic6DMap(), BigFloat)
+        @test bits(quad) & edge != 0
+        @test diff(forced(quad, bits(quad) & ~edge), quad) > 1.0e-8
+    end
+    # In each precision the rule's magnets compile without the pair and are classed as the body they are.
+    for T in (Float64, Float32)
+        d = compile_runtime(DriftSpec{T}(L=0.5, e1=0.1, e2=0.1))
+        @test bits(d) & edge == 0 && Octopus._cross_backend_rounding(d).ulp_bound == 8
+        @test bits(compile_runtime(QuadrupoleSpec{T}(L=0.3, k1=1.2, e1=0.1))) & edge != 0
+        @test bits(compile_runtime(SBendSpec{T}(L=0.5, angle=1.0e-9, e1=0.1))) & edge != 0
+    end
 end
 @testset "The bend's design excess is cancellation-free at b0 = 2h as well (F-161)" begin
     # The design orbit's share of the bend's path-length excess,

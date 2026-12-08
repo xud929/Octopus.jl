@@ -251,16 +251,19 @@ Coordinate classes:
   |b_i|)))` in the representation's own element type `T`, not per particle,
   because a coordinate passing through zero makes a per-particle ulp count
   meaningless (`docs/experiences.md`). A kernel that cancels one O(1)
-  intermediate against another carries a large bound: the bend's pole-face
-  maps and the Lorentz boost, whose `regime` and `why` name the mechanism
-  (2026-10-18 audit U32-3). The sector bend's body (`px c + ps0 s` against
+  intermediate against another carries a large bound, its `regime` and `why`
+  naming the mechanism: the bend's pole-face maps and the Lorentz boost were
+  of that class (2026-10-18 audit U32-3; 262144 and 32768) until plan step 8
+  formed the faces' momentum from the two face maps together and the boost's
+  `h` from small quantities (the body's bound and 4 since). The sector bend's body (`px c + ps0 s` against
   `b0 q C1`, 1260) and the solenoid (`L (1 - (1+pz)/ps)`, 768) were of that
   class until fix batch 3 unit K (2026-10-17) formed their momenta and
   path-length excess from small quantities: 10 and 25 since, declared 64 and
   128 (the solenoid 1024 since plan step 6 measured it up to 3.14 rad per
   body step on the 10000-particle point). The chromatic strong-beam drift's
-  `sqrt(1 - q) - 1` is of the cancellation class too (2049 ulps of pz's scale
-  on one particle of 10000, 16384). The elliptic strong beam's bound is an ALGORITHM class as well as a
+  `sqrt(1 - q) - 1` was of the cancellation class too (2049 ulps of pz's scale
+  on one particle of 10000, 16384) until plan step 8 formed it as
+  `-q / (1 + sqrt(1 - q))`; it is classed by the beam's shape since. The elliptic strong beam's bound is an ALGORITHM class as well as a
   rounding one: the two backends evaluate the Faddeeva function by two
   algorithms (`erfcx` on the host, the N = 32 Weideman form on the device),
   and the bound covers their difference, which the suite measures apart from

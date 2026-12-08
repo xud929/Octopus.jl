@@ -298,7 +298,7 @@ monotone in the turns), on one beam every declaration shares, the first 10000 pa
 `_contract_default_initial_rep` (`_CROSS_BACKEND_POINT_PARTICLES`;
 a class is a maximum over the beam, and a rare particle 1 of 10000 measured
 2049 ulps of pz's scale through the chromatic strong-beam drift where 400
-particles measured 1.5), at every count of its first particles a reader
+particles measured 1.5, before plan step 8's rewrite of that drift), at every count of its first particles a reader
 judges by default, `_cross_backend_measured_particles()` (400, the element
 contract's 1024, the gate's 2000 and 10000, `_cross_backend_reader_particles()`
 by reader name, which the scripts resolve so no run line copies a count: ulps
@@ -316,9 +316,10 @@ bounds; measured 2026-12-07 on the RTX 4500 Ada, no coordinate declared bitwise
 parts in Float32, and the Float32 bounds are mostly the Float64 ones or smaller
 -- the boosts 4 and 8, an elliptic strong beam 64, a near-round one 64 (its own 32, raised to the elliptic class it refines), since
 the cancellations that cost Float64 thousands of ulps sit below a Float32 ulp --
-with one exception: a field-free magnet's pole faces part by 1.46e6 Float32 ulps
-of the coordinate's scale, about 17 % of it, at 0.1 and at 0.5 rad, so the face
-classes are 8388608 in Float32, a class that claims no digit). The suite's "Cross-backend rounding classes" testset
+with one exception until plan step 8: a bend of angle 1e-9 with pole faces parted by 1.46e6 Float32 ulps
+of z's scale, about 17 % of it, at 0.1 and at 0.5 rad, the faces' px disagreement amplified by the body's
+1/b0, so the face classes were 8388608 in Float32, a class that claimed no digit; plan step 8's composed face
+momentum brought it to 6 and 7). The suite's "Cross-backend rounding classes" testset
 tracks every registry example and every row of the regime table
 `_cross_backend_regime_instances()` (and `_cross_backend_regime_instances(Float32)`,
 the same rows built in Float32) on both backends on that beam for exactly
@@ -397,12 +398,14 @@ coupling maps, 1024 for the solenoid and for a curved body turning more than
 1.2 rad per pass (the beam's px rotates through a small scale at its second
 turn), and large where a kernel cancels
 O(1) intermediates against each other (a rolled misalignment or a pitch up
-to 1 mrad 2048, a pitch up to 10 mrad 32768, the Lorentz boosts 32768 up to
-0.03 rad and 65536 up to 0.05 rad, pole
-faces up to 0.1 rad 262144 and up to 0.5 rad 1048576, measured worst on a
-field-free magnet, the review's lead S1-3, a body turning 1.56 to
-3.14 rad per step 65536, the chromatic strong-beam drift's `sqrt(1 - q) - 1`
-16384) or where the two backends run two algorithms (a strong beam not round
+to 1 mrad 2048, a pitch up to 10 mrad 32768, a body turning 1.56 to
+3.14 rad per step 65536; the Lorentz boosts were 32768 up to 0.03 rad and 65536
+up to 0.05 rad, pole faces up to 0.1 rad 262144 and up to 0.5 rad 1048576
+(measured worst on a field-free magnet, the review's lead S1-3), and the
+chromatic strong-beam drift's `sqrt(1 - q) - 1` 16384, until plan step 8 formed
+the boosts' `h`, the faces' momentum and the drift's `phi` from small quantities:
+the boosts 4 and 8, the faces their body's bound, the chromatic drift its beam
+shape's) or where the two backends run two algorithms (a strong beam not round
 at every point the kernel evaluates: the Bassetti-Erskine kick 4096, an
 algorithm class, the host's `erfcx` against the device's Weideman form, whose
 difference alone the suite measures on the host, and 8192 for a nearly round

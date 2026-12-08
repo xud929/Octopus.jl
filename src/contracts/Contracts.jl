@@ -2159,19 +2159,17 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
         ("sbend fringes, faces beyond the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
-        # the face classes' worst instance, a FIELD-FREE magnet (no field sets px's scale; the review's
-        # lead S1-3): a drift with pole faces, and a bend of angle 1e-9, at each face edge and beyond
-        ("drift, both pole faces at the 0.1 rad edge", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE)),
-         (:_ROUNDING_EDGE_FACE, :inside)),
+        # the face classes' worst instance until plan step 8, a FIELD-FREE magnet (no field sets px's
+        # scale; the review's lead S1-3): a bend of angle 1e-9 at each face edge. A drift with pole faces
+        # was one too; since plan step 8 its pole-face pair, the identity in exact arithmetic, is left out
+        # at compile (`_face_pair_is_identity`), so its rows are the straight drift's and no edge's.
+        ("drift, both pole faces at 0.1 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE))),
         ("bend of angle 1e-9, pole faces at the 0.1 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE)),
          (:_ROUNDING_EDGE_FACE, :inside)),
-        ("drift, a pole face beyond the 0.1 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_FACE, :outside)),
-        ("drift, an entry pole face at the 0.5 rad edge", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE_MAX)),
-         (:_ROUNDING_EDGE_FACE_MAX, :inside)),
+        ("drift, an entry pole face at 0.5 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE_MAX))),
         ("bend of angle 1e-9, pole faces at the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX)),
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("drift, a pole face beyond the 0.5 rad edge", DriftSpec(L=0.5, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
+        ("bend of angle 1e-9, a pole face beyond the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),

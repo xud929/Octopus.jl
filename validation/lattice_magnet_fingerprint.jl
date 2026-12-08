@@ -29,10 +29,16 @@ scale (max |a| over the beam) and the particles that differ. Last line:
 anything differs.
 
 `stored <dir>` compares `<dir>/digests.tsv` with the committed table
-`validation/lattice_magnet_fingerprint_digests.tsv`: the digests of e3eb90d (the
-tree before plan step 7 (a)) on the machine its header names. Digests are a
-property of the device and of the CPU's libm path as much as of the source, so a
-mismatch on another machine means "run the base tree there", not a defect.
+`validation/lattice_magnet_fingerprint_digests.tsv`: the digests of the tree
+named in its header on the machine it names. Digests are a property of the
+device and of the CPU's libm path as much as of the source, so a mismatch on
+another machine means "run the base tree there", not a defect. The table held
+e3eb90d's digests (the tree before plan step 7 (a), which plan step 7 kept
+bitwise) until plan step 8 moved the pole-faced magnets on purpose (unit KR: the
+faces' composed momentum, the identity face pair left out, the dead-particle
+guards of the bends' and wedges' direct branches); its header states every
+moved array with its size in ulps of scale against 7def736, and a change meant
+to be bitwise is held against the table as it stands.
 
 The case list is the one plan step 7 (a)'s unit MA and fix unit FXA measured
 (report: result/plan7_2026_12_07/units/, the record of plan step 7): every
@@ -234,7 +240,7 @@ function compare_stored(dir)
         if startswith(key[3], "new_") || hs in ("missing", "unsupported") || ht == "unsupported"
             nskip += 1; continue
         end
-        hs == ht ? (nbit += 1) : (ndiff += 1; println("DIFFERS from the stored e3eb90d digest: ", join(key, " ")))
+        hs == ht ? (nbit += 1) : (ndiff += 1; println("DIFFERS from the stored digest: ", join(key, " ")))
     end
     println("FINGERPRINT (stored): $(nbit) equal, $(ndiff) differ, $(nskip) new-only or unsupported")
     return ndiff == 0

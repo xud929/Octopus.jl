@@ -1960,12 +1960,21 @@ CUDA, Float64 and Float32. Run it on each tree in its own process and depot
 (`--project=<tree>`, `run <dir> cuda`), then `compare <dirA> <dirB>` (raw
 arrays: bitwise, or the worst ulps of each coordinate's scale; exit 1 on any
 difference) or `stored <dir>` against the committed digest table
-`lattice_magnet_fingerprint_digests.tsv` (e3eb90d, the tree before plan step 7
-(a), on the machine its header names; digests are a property of the device as
-much as of the source). Built by plan step 7 (a) and its fix unit FXA, where the
-measured state is recorded: CPU bitwise everywhere; on CUDA a straight magnet's
-drift spells the base's rounding (`_straight_body_drift`, `_mul_rn`) and a
-magnet with a dipole in its exact map keeps e3eb90d's body step verbatim.
+`lattice_magnet_fingerprint_digests.tsv` (the tree and machine its header
+names; digests are a property of the device as much as of the source). Built by
+plan step 7 (a) and its fix unit FXA, where the measured state is recorded: CPU
+bitwise everywhere; on CUDA a straight magnet's drift spells the base's rounding
+(`_straight_body_drift`, `_mul_rn`) and a magnet with a dipole in its exact map
+keeps e3eb90d's runtime-tested body step. The table held e3eb90d's digests until
+plan step 8 (unit KR) moved the pole-faced magnets on purpose -- the faces'
+composed momentum (`_composed_px`), the identity face pair left out
+(`_face_pair_is_identity`), the dead-particle guards of the bends' and wedges'
+direct branches -- and was re-recorded on that tree: against 7def736, 320 of 344
+arrays bitwise on both backends, the 24 that moved all pole-faced (up to 1185
+ulps of px's scale over 3 turns, toward the 256-bit result: the faced bends with
+an exact body were 1372 to 2705 ulps of their scale from it at one pass, 3.6 to
+4.1 after; the drift-kick case keeps its body's own 1778, from 3529); the header
+lists each.
 
 ## SAD Dipole Fringe (Hard and Soft Edge) Against BBSCL
 

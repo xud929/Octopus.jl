@@ -729,8 +729,9 @@ const _NEAR_ROUND_STRONG_BEAM_BOUND = 8192
 # Float32 (plan step 7, the owner's answer to plan step 6's question 9: a bound per precision, each
 # its own measurement times four): the Faddeeva algorithms' difference is far below a Float32 ulp, so
 # the Float32 class is the rounding of the kick alone -- 6 ulps of scale on a beam round at the IP but
-# not at the collision point (x-py coupled), 13 on the 110 by 12 um elliptic beam, 2049 through the
-# chromatic drift (its `sqrt(1 - q) - 1` in Float32), on 10000 particles over 3 turns.
+# not at the collision point (x-py coupled), 13 on the 110 by 12 um elliptic beam (2049 through the
+# chromatic drift's `sqrt(1 - q) - 1` until plan step 8's `_chromatic_phi`; 8 since, the 3-slice round
+# beam), on 10000 particles over 3 turns.
 # The near-round regime REFINES the elliptic one and never judges tighter than it (fix unit FXB, the
 # review's lead R1-4): its guard reads the SMALLEST roundness over the collision points, so a beam of
 # that regime may be round at one S and strongly elliptic at another, where the elliptic class's
@@ -738,7 +739,6 @@ const _NEAR_ROUND_STRONG_BEAM_BOUND = 8192
 # four (Float64 8192 from 1204, Float32 32 from 6) and the elliptic regime's (4096, 64).
 const _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32 = 64
 const _NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32 = max(32, _ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32)
-const _CHROMATIC_STRONG_BEAM_BOUND_FLOAT32 = 16384
 
 """
     _strong_beam_min_eta(moments, zo, slice_centers) -> Float64
@@ -798,11 +798,9 @@ end
 function _cross_backend_rounding(op::ThinStrongBeam)
     moves_z = _virtual_drift_writes_z(op.virtual_drift)
     round_beam = _strong_beam_round(op.moments)
-    op.virtual_drift isa ChromaticDrift &&
-        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND,
-            ulp_bound_float32=_CHROMATIC_STRONG_BEAM_BOUND_FLOAT32, turns=3,
-            regime="a strong beam of any shape and slice count through the chromatic virtual drift",
-            why=_CHROMATIC_STRONG_BEAM_WHY)
+    # (The chromatic virtual drift had a class of its own until plan step 8, 16384 in both precisions for
+    # its `sqrt(1 - q) - 1`; `_chromatic_phi` and `_chromatic_psi` form it from small quantities, and it
+    # rounds as the other drifts do: see `_CHROMATIC_DRIFT_NOTE`.)
     # the regime guard: nearly round where the kernel evaluates on the point's beam
     near = !round_beam && _strong_beam_min_eta(op.moments, op.zo, ()) <= _ROUNDING_EDGE_NEAR_ROUND_ETA
     return _rounding_class(untouched=moves_z ? () : (:z,),
@@ -816,7 +814,8 @@ function _cross_backend_rounding(op::ThinStrongBeam)
         why="the Gaussian kick through `exp` on each backend's libm, the fused virtual-drift updates `x + S px` and the synchro-beam energy term `pz -= (px^2 + py^2)/4`; " *
             (round_beam ? "a round beam takes the `(1 - exp(-r^2/2v))/r^2` branch (4 ulps of scale over 3 turns on 10000 particles, 5 through the exact drift; 2 on 400, declared 8 until plan step 6 moved the point's beam)" :
              near ? _NEAR_ROUND_STRONG_BEAM_WHY : _ELLIPTIC_STRONG_BEAM_WHY) *
-            "; the $(nameof(typeof(op.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone"))
+            "; the $(nameof(typeof(op.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone") *
+            (op.virtual_drift isa ChromaticDrift ? " (" * _CHROMATIC_DRIFT_NOTE * ")" : ""))
 end
 
 # The elliptic strong beam's class, one source for the thin kernel and the
@@ -847,24 +846,19 @@ const _NEAR_ROUND_STRONG_BEAM_WHY =
     "particles, 1204 ulps of the momenta's scale at eta = 5e-4, 1009.5 on a beam round at the IP but " *
     "not at the collision point, 366 in the series blend and 2 where the series alone runs"
 
-# The chromatic virtual drift's class, one source for the thin kernel and the
-# sliced element (plan step 6 FX1, the review's lead R1-11): `ChromaticDrift`
-# forms `phi = sqrt(1 - (px^2 + py^2)/2(1+pz)^2) - 1` and
-# `psi = sqrt(1 + ...) - 1` from the O(1) square root and writes
-# `pz += (1 + pz) phi`, so one ulp of 1.0 in the square root -- the device
-# fusing `1 - 0.5 q` into one FMA, the host rounding twice, on a rare particle --
-# is an absolute 2.2e-16 on pz, whose scale is 1e-3: 2049 ulps of pz's scale on
-# 1 particle of 10000 over 3 turns (1.5 on 400 particles, 2.0 on 2000). Not
-# rewritten (the quick path); the small-quantity form `phi = -q/(1 + sqrt(1 -
-# q))` would remove it. Any beam shape, any slice count: the drift's bound
-# covers the shapes' (at most `_NEAR_ROUND_STRONG_BEAM_BOUND`).
-const _CHROMATIC_STRONG_BEAM_BOUND = 16384
-const _CHROMATIC_STRONG_BEAM_WHY =
-    "the chromatic virtual drift forms `phi = sqrt(1 - (px^2 + py^2)/2(1+pz)^2) - 1` (and `psi` with a " *
-    "plus) from an O(1) square root and writes `pz += (1 + pz) phi`, so one ulp of 1.0 in the square " *
-    "root (the device fusing `1 - 0.5 q`, the host rounding twice) is an absolute eps(1.0) on pz, of " *
-    "scale 1e-3: 2049 ulps of pz's scale on one particle of 10000 over 3 turns on a round beam (1.5 on " *
-    "400); x, y, z read `S px/(1 + pz)` and `2 S phi`; the beam's own kick as for the other drifts"
+# The chromatic virtual drift's rounding, one note for the thin kernel and the
+# sliced element. Until plan step 8 it had a class of its own (plan step 6 FX1,
+# the review's lead R1-11, 16384 in both precisions): `ChromaticDrift` formed
+# `phi = sqrt(1 - (px^2 + py^2)/2(1+pz)^2) - 1` and `psi = sqrt(1 + ...) - 1`
+# from the O(1) square root and wrote `pz += (1 + pz) phi`, so one ulp of 1.0
+# in the square root was an absolute 2.2e-16 on pz, whose scale is 1e-3: 2049
+# ulps of pz's scale on 1 particle of 10000 over 3 turns. Since plan step 8
+# `_chromatic_phi` and `_chromatic_psi` form them from small quantities, and the
+# chromatic drift is classed by the beam's shape as the other drifts are (z
+# written): over 3 turns on 10000 particles, 6 ulps of scale on a round beam
+# (8 with 3 slices) in Float64, 4 (8) in Float32, and the elliptic and
+# near-round beams' kicks at their own classes' size (610 and 1053 in Float64).
+const _CHROMATIC_DRIFT_NOTE = "the chromatic drift's `sqrt(1 -+ q) - 1` formed as `-+q / (1 + sqrt(1 -+ q))` since plan step 8 (2049 ulps of pz's scale before it)"
 
 """
     _require_complete_kernel(kernel::ElementSpec{:thin_strong_beam}, who)
@@ -1331,11 +1325,6 @@ end
 function _cross_backend_rounding(op::GaussianStrongBeam)
     moves_z = _virtual_drift_writes_z(op.thin.virtual_drift)
     round_beam = _strong_beam_round(op.thin.moments)
-    op.thin.virtual_drift isa ChromaticDrift &&
-        return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=_CHROMATIC_STRONG_BEAM_BOUND,
-            ulp_bound_float32=_CHROMATIC_STRONG_BEAM_BOUND_FLOAT32, turns=3,
-            regime="a strong beam of any shape and slice count through the chromatic virtual drift",
-            why="$(op.ns) slices, each the thin kick at its own centre; " * _CHROMATIC_STRONG_BEAM_WHY)
     # the regime guard over every slice's collision points, each slice centred at `zo + slice_center[i]`
     near = !round_beam && _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) <= _ROUNDING_EDGE_NEAR_ROUND_ETA
     return _rounding_class(untouched=moves_z ? () : (:z,),
@@ -1354,7 +1343,8 @@ function _cross_backend_rounding(op::GaussianStrongBeam)
                                         "a round beam (11 ulps of scale over 3 turns with 3 slices on 400 particles, 7 on 10000)") :
              near ? _NEAR_ROUND_STRONG_BEAM_WHY * " (228 and 160 with 3 slices on a beam round at the IP)" :
                     _ELLIPTIC_STRONG_BEAM_WHY) *
-            "; the $(nameof(typeof(op.thin.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone"))
+            "; the $(nameof(typeof(op.thin.virtual_drift))) virtual drift " * (moves_z ? "advances z" : "leaves z alone") *
+            (op.thin.virtual_drift isa ChromaticDrift ? " (" * _CHROMATIC_DRIFT_NOTE * ")" : ""))
 end
 
 function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
@@ -1525,10 +1515,30 @@ end
 @inline _thin_strong_reverse_virtual_drift(elem::_ThinStrongKickSource, x, px, y, py, z, pz) =
     _reverse_virtual_drift(elem.virtual_drift, x, px, y, py, z, pz, elem.zo)
 
+"""
+    _chromatic_phi(q)
+    _chromatic_psi(q)
+
+The chromatic virtual drift's `phi = sqrt(1 - q) - 1` and `psi = sqrt(1 + q) - 1`,
+`q = (px^2 + py^2) / (2 (1 + pz)^2)`, as the small quantities they are:
+`-q / (1 + sqrt(1 - q))` and `q / (1 + sqrt(1 + q))` (plan step 8, the fourth of
+the rounding-class rewrites; the identity `sqrt(1 -+ q) - 1 = -+q / (1 +
+sqrt(1 -+ q))`). Subtracting 1 from the O(1) square root kept an absolute
+eps(1.0) on a quantity of order 1e-8, which `pz += (1 + pz) phi` wrote onto pz:
+2049 ulps of pz's scale between the backends on one particle of 10000 (plan step
+6, FX1) and 762 from the drift's own 256-bit result in Float64 on the point's
+beam (one forward drift); in Float32 `q` is below eps(1f0) and the difference
+was zero. `q > 1` (a transverse momentum beyond sqrt(2) (1 + pz), where the
+paraxial drift has no real flow) is a dead particle (`_ps_or_dead`), as in the
+lattice family, not a DomainError (plan step 8's walk).
+"""
+@inline _chromatic_phi(q) = -q / (1 + _ps_or_dead(1 - q))
+@inline _chromatic_psi(q) = q / (1 + sqrt(1 + q))
+
 @inline function _forward_virtual_drift(
         ::_ChromaticFrozenEnergyDrift, x, px, y, py, z, pz, zo, ::Type{W}) where {W}
     S = W(z - zo) / 2
-    phi = sqrt(1 - oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz))) - 1
+    phi = _chromatic_phi(oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz)))
     x += S * px / (1 + pz)
     y += S * py / (1 + pz)
     z += 2 * S * phi
@@ -1538,7 +1548,7 @@ end
 @inline function _reverse_virtual_drift(
         ::_ChromaticFrozenEnergyDrift, x, px, y, py, z, pz, zo, ::Type{W}) where {W}
     S = W(z - zo) / 2
-    psi = sqrt(1 + oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz))) - 1
+    psi = _chromatic_psi(oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz)))
     x -= S * px / (1 + pz)
     y -= S * py / (1 + pz)
     z += 2 * S * psi
@@ -1609,7 +1619,7 @@ end
 @inline function _forward_virtual_drift(
         ::ChromaticDrift, x, px, y, py, z, pz, zo, ::Type{W}) where {W}
     S = W(z - zo) / 2
-    phi = sqrt(1 - oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz))) - 1
+    phi = _chromatic_phi(oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz)))
     x += S * px / (1 + pz)
     y += S * py / (1 + pz)
     z += 2 * S * phi
@@ -1629,7 +1639,7 @@ end
 @inline function _reverse_virtual_drift(
         ::ChromaticDrift, x, px, y, py, z, pz, zo, ::Type{W}) where {W}
     S = W(z - zo) / 2
-    psi = sqrt(1 + oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz))) - 1
+    psi = _chromatic_psi(oftype(S, 0.5) * (px * px + py * py) / ((1 + pz) * (1 + pz)))
     x -= S * px / (1 + pz)
     y -= S * py / (1 + pz)
     z += 2 * S * psi
@@ -1640,7 +1650,10 @@ end
 @inline function _forward_virtual_drift(
         ::ExactHamiltonianDrift, x, px, y, py, z, pz, zo, ::Type{W}) where {W}
     half = W(0.5)
-    ps = sqrt((1 + pz) * (1 + pz) - px * px - py * py)
+    # Guarded as the lattice family's radicands are (`_ps_or_dead`): a
+    # particle with px^2 + py^2 > (1 + pz)^2 is dead, not a DomainError on the
+    # CPU and a KernelException on the device (plan step 8's walk).
+    ps = _ps_or_dead((1 + pz) * (1 + pz) - px * px - py * py)
     # `H_ex = (1 + pz) - ps` written through the identity
     # `px^2 + py^2 = ((1 + pz) - ps)((1 + pz) + ps)` (theory note 7.2): the
     # difference of two O(1) quantities lost 4e-5 of its relative precision at

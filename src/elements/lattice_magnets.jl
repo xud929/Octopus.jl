@@ -231,10 +231,14 @@ there: a complex-step argument must not reach a complex comparison. A NaN that
 enters a later `sqrt`, `asin` or `atan` stays NaN without a throw, so the dead
 particle passes through the rest of the element and the line (every map
 returns NaN for NaN: the suite's "a dead particle stays dead" pins). Used by
-the two drifts, the bend (the particle's and the design orbit's radicands),
-the pole-face rotation and wedge, the hard-edge dipole fringe, both solenoid
-maps and the patch, so the lattice family answers alike; the strong beam's
-virtual drifts keep their own `sqrt` until their repair.
+the two drifts, the bend (the particle's and the design orbit's radicands, and
+the in-plane momentum `w` of its direct branch), the pole-face rotation and
+wedge (its direct branch's `w` too), the hard-edge dipole fringe (its `ps` and
+the root of its implicit `y` update), both solenoid maps and the patch, so the
+lattice family answers alike, and since plan step 8 by the strong beam's exact
+and chromatic virtual drifts (their `ps` and `sqrt(1 - q)`), which threw as
+the bend's and the wedge's direct branches did (`_lattice_bend(0.3, 0.3, 0.5,
+0, 0, 0, 1.2, 0, 0)` raised a DomainError on 7def736).
 """
 @inline _ps_or_dead(r) = real(r) < 0 ? oftype(r, NaN) : sqrt(r)
 # The same for the momentum rotation angles of the bend's and the wedge's
@@ -517,9 +521,14 @@ sector bend on its design orbit.
         # runs backwards through the rotated frame, so there is no small-b0
         # limit to protect and nothing cancels; the direct forms of Section 5.2
         # are well conditioned there. `b0 != 0` holds by construction --
-        # `_body_step` sends b0 = 0 to the drift.
+        # `_body_step` sends b0 = 0 to the drift. A particle with |py| > 1 + pz
+        # has a NaN `ps0`, which makes every comparison above false and lands it
+        # here, so `w` is guarded as every other radicand is (`_ps_or_dead`): a
+        # plain `sqrt(w2)` threw a DomainError on the CPU and a KernelException
+        # on the device for one unphysical particle (plan step 8; the F-167
+        # guard had missed this branch).
         dpx0 = -b0 * q + h * ps0
-        w = sqrt(w2)
+        w = _ps_or_dead(w2)
         xn = x + ((psn - ps0) + px * s + dpx0 * C2) / b0
         Δ = (h * L - (_asin_or_dead(pxn / w) - _asin_or_dead(px / w))) / b0
     end
@@ -748,10 +757,21 @@ Two guards reproduce `MULTIPOLE_FRINGER` in PTC's `Sh_def_kind.f90`:
 A magnet with one order or fewer has no multipole fringe at all, matching PTC's
 `IF(EL%NMUL<=1) RETURN`.
 """
+@inline _multipole_fringe(kn::NTuple{N,T}, ks::NTuple{N,T}, σ, hf::Int, drop1::Bool,
+                           x, px, y, py, z, pz) where {N,T} =
+    Base.front(_multipole_fringe(kn, ks, σ, hf, drop1, Val(false), x, px, y, py, z, pz))
+
+# `Val(true)`: the fringe between a pole face's two maps (`_entrance`, `_exit`
+# with `FRINGE_DIPOLE_EDGE`), where px carries an O(sin e) share of ps. Its
+# update `(D px - B py)/det` is then formed as `px + dpx` with the small
+# increment `dpx = ((D Fxx d + B C) px - B py)/det` (`D - det = D (1 - A) + B C`,
+# `1 - A = Fxx d`), whose addition's rounding error goes to the face's
+# `_composed_px` as the explicit maps' does (plan step 8). `Val(false)`, every
+# other call, is the map as it was, bit for bit, with a zero residual.
 @inline function _multipole_fringe(kn::NTuple{N,T}, ks::NTuple{N,T}, σ,
-                                   hf::Int, drop1::Bool,
-                                   x, px, y, py, z, pz) where {N,T}
-    N <= 1 && return x, px, y, py, z, pz
+                                   hf::Int, drop1::Bool, ::Val{RES},
+                                   x, px, y, py, z, pz) where {N,T,RES}
+    N <= 1 && return x, px, y, py, z, pz, zero(px)
     Fx = zero(x); Fy = zero(x)
     Fxx = zero(x); Fxy = zero(x); Fyx = zero(x); Fyy = zero(x)
     pr = one(x); pi_ = zero(x)               # (x+iy)^(j-1)
@@ -785,9 +805,16 @@ A magnet with one order or fewer has no multipole fringe at all, matching PTC's
     A = 1 - Fxx * d; C = -Fxy * d
     B = -Fyx * d;    D = 1 - Fyy * d
     det = A * D - B * C
-    pxn = (D * px - B * py) / det
+    if RES
+        dpx = ((D * Fxx * d + B * C) * px - B * py) / det
+        pxn = px + dpx
+        res = dpx - (pxn - px)
+    else
+        pxn = (D * px - B * py) / det
+        res = zero(px)
+    end
     pyn = (A * py - C * px) / det
-    return x - Fx * d, pxn, y - Fy * d, pyn, z + (pxn * Fx + pyn * Fy) * d * d, pz
+    return x - Fx * d, pxn, y - Fy * d, pyn, z + (pxn * Fx + pyn * Fy) * d * d, pz, res
 end
 
 """
@@ -829,11 +856,76 @@ drifted onto it: `s* = x tan(A) / PT` with `PT = 1 - px tan(A) / ps`.
 @inline function _rot_xz(A::T, x, px, y, py, z, pz) where {T}
     A == 0 && return x, px, y, py, z, pz
     ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
+    return _rot_xz_with(A, ps, px * cos(A) + ps * sin(A), x, px, y, py, z, pz)
+end
+
+# `_rot_xz`'s drift onto the rotated plane, given the input's `ps` and the
+# rotated momentum `pxn` (computed by the caller: plainly in `_rot_xz`, in its
+# small-quantity form in `_rot_xz_after`).
+@inline function _rot_xz_with(A::T, ps, pxn, x, px, y, py, z, pz) where {T}
     t = tan(A)
     PT = 1 - px * t / ps
     sstar = x * t / PT
-    return x / (cos(A) * PT), px * cos(A) + ps * sin(A),
-           y + py * sstar / ps, py, z - (1 + pz) * sstar / ps, pz
+    return x / (cos(A) * PT), pxn, y + py * sstar / ps, py, z - (1 + pz) * sstar / ps, pz
+end
+
+"""
+    _composed_px(ref, c, s, px, py, ps, pxa, pya, psa, cx)
+
+The rotated momentum `px c + ps s` of a pole face's second rotation, formed
+from small quantities (plan step 8, the first of the rounding-class rewrites).
+The two maps of a pole face turn the momentum by the face angle and back
+(`_rot_xz(e)` ... `_wedge(-e, b1)` at the entrance, `_wedge(-e, b1)` ...
+`_rot_xz(e)` at the exit), so the momentum between them carries an O(sin e)
+share of `ps` and the second rotation's `px c + ps s` cancelled two O(sin e)
+terms onto the O(px) result: thousands of ulps of px's scale from the exact
+map (Octopus's own 256-bit evaluation of a faced bend: 507 ulps, plan step 7's
+unit SF; 5711 on a quadrupole face of 0.1 rad, 73400 at 0.5 rad, plan step 8).
+`ref` is the second rotation's result had nothing acted between the two maps,
+formed without that cancellation by the caller: the face's input `px` at the
+entrance, `px + b1 x sin e`'s exit counterpart at the exit. `(pxa, pya, psa)`
+is the state the first map left, `(px, py, ps)` the one the maps between (the
+fringes, the face curvature, the wedge quadrupole) hand on, all at one `pz`
+(no face map writes it), so
+
+    px c + ps s = ref + (px - pxa) c + (ps - psa) s,
+    ps - psa = -[(px - pxa)(px + pxa) + (py - pya)(py + pya)] / (ps + psa),
+
+the identity `ps^2 - psa^2 = pxa^2 - px^2 + pya^2 - py^2` making the
+difference of the two square roots a product of the maps' own increments.
+Where no map between writes px or py (a bend whose only face content is the
+hard-edge fringe writes y, py; no face content: neither) the increments are
+exactly those maps' and the result is `ref` plus them. A map between that adds
+an increment to the O(sin e) momentum rounds it at eps of that momentum, not of
+px's scale; `cx` carries the rounding errors of the additive updates
+(`_face_c`, `_wedge_quad_c`, and the multipole fringe between the two maps,
+written there as `px + dpx`: `_multipole_fringe(..., Val(true), ...)`; each
+`dpx - ((px + dpx) - px)`, exact by Fast2Sum since |px| >= |dpx| there) into
+the result. Before that the wedge quadrupole alone left 2050 ulps of px's scale
+at a face of 0.1 rad and the multipole fringe 7580 (a combined-function bend,
+one pass, from the 256-bit result); after, 21 and 40. The soft-edge quadrupole
+fringe's update is multiplicative and keeps its rounding.
+"""
+@inline function _composed_px(ref, c, s, px, py, ps, pxa, pya, psa, cx)
+    dpx = px - pxa
+    dps = -(dpx * (px + pxa) + (py - pya) * (py + pya)) / (ps + psa)
+    return ref + (dpx + cx) * c + s * dps
+end
+
+# The entrance face's first map: `_rot_xz` returning its input's `ps` too, for
+# the wedge's `_composed_px` (`one` where the angle is zero and nothing is read).
+@inline function _rot_xz_ps(A::T, x, px, y, py, z, pz) where {T}
+    A == 0 && return (x, px, y, py, z, pz, one(px))
+    ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
+    return (_rot_xz_with(A, ps, px * cos(A) + ps * sin(A), x, px, y, py, z, pz)..., ps)
+end
+
+# The exit face's second map: `_rot_xz` with its momentum by `_composed_px`
+# from the wedge's state (`K`, `pxa`, `pya`, `psa`; `_wedge_before_rot`).
+@inline function _rot_xz_after(A::T, K, pxa, pya, psa, cx, x, px, y, py, z, pz) where {T}
+    A == 0 && return x, px, y, py, z, pz
+    ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
+    return _rot_xz_with(A, ps, _composed_px(K, cos(A), sin(A), px, py, ps, pxa, pya, psa, cx), x, px, y, py, z, pz)
 end
 
 """
@@ -845,6 +937,50 @@ limit `L -> 0`, `h -> inf`, `A = hL` fixed. Degenerates to `_rot_xz` at `b1 = 0`
     A == 0 && return x, px, y, py, z, pz
     ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
     pxn = px * cos(A) + (ps - b1 * x) * sin(A)
+    return Base.front(_wedge_with(A, b1, ps, pxn, px * cos(A) + ps * sin(A), x, px, y, py, z, pz))
+end
+
+# The entrance face's second map: `_wedge` with its rotated momentum
+# `pxr = px cos A + ps sin A` by `_composed_px` from the rotation's state
+# (`px0`, `py0`, `ps0`, its input; the rotation by -A left `px1 = px0 cos A -
+# ps0 sin A`, `ps1 = ps0 cos A + px0 sin A`, whose rotation back is `px0`
+# exactly), and `pxn = pxr - b1 x sin A`, the wedge's momentum in exact
+# arithmetic: on a bend with nothing between the two maps `px + b1 x sin e`
+# with every O(sin e) term cancelled analytically (plan step 8; unit JC's
+# reading of plan step 6).
+@inline function _wedge_after_rot(A::T, b1::T, px0, px1, py0, ps0, cx, x, px, y, py, z, pz) where {T}
+    A == 0 && return x, px, y, py, z, pz
+    ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
+    ca, sa = cos(A), sin(A)
+    pxr = _composed_px(px0, ca, sa, px, py, ps, px1, py0, ps0 * ca + px0 * sa, cx)
+    b1 == 0 && return _rot_xz_with(A, ps, pxr, x, px, y, py, z, pz)
+    return Base.front(_wedge_with(A, b1, ps, pxr - b1 * x * sa, pxr, x, px, y, py, z, pz))
+end
+
+# The exit face's first map: `_wedge` as it is, returning beside its
+# coordinates the state the exit rotation's `_composed_px` reads: `K`, the
+# rotation by -A of the wedge's `(pxn, psn)` formed small,
+#     K = pxn cos A - psn sin A = px + w [cos A + sin A (pxn + pxr)/(psn + psr)],
+# with `w = pxn - pxr = -b1 x sin A` and `psn - psr = -w (pxn + pxr)/(psn +
+# psr)` (`pxr`, `psr` the field-free rotation of the input, whose rotation back
+# is `px` exactly), and `psn`. At b1 = 0 the wedge is the rotation: `K = px`.
+@inline function _wedge_before_rot(A::T, b1::T, x, px, y, py, z, pz) where {T}
+    A == 0 && return (x, px, y, py, z, pz, px, one(px))
+    ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
+    ca, sa = cos(A), sin(A)
+    pxr = px * ca + ps * sa
+    psr = ps * ca - px * sa
+    b1 == 0 && return (_rot_xz_with(A, ps, pxr, x, px, y, py, z, pz)..., px, psr)
+    pxn = px * ca + (ps - b1 * x) * sa
+    out = _wedge_with(A, b1, ps, pxn, pxr, x, px, y, py, z, pz)
+    psn = out[7]
+    w = -b1 * x * sa
+    return (Base.front(out)..., px + w * (ca + sa * (pxn + pxr) / (psn + psr)), psn)
+end
+
+# `_wedge`'s map given its input's `ps`, its momentum `pxn` and the field-free
+# rotated momentum `pxr`; returns the coordinates and `psn`.
+@inline function _wedge_with(A::T, b1::T, ps, pxn, pxr, x, px, y, py, z, pz) where {T}
     psn = _ps_or_dead((1 + pz)^2 - pxn * pxn - py * py)
     xn = x * cos(A) + (x * px * sin(2A) + sin(A)^2 * (2 * x * ps - b1 * x * x)) /
                       (psn + ps * cos(A) - px * sin(A))
@@ -862,7 +998,6 @@ limit `L -> 0`, `h -> inf`, `A = hL` fixed. Degenerates to `_rot_xz` at `b1 = 0`
     # the b1 -> 0 limit G -> x*sin(A)/psr is exactly `_rot_xz`'s
     # sstar/ps = x*tan(A)/(ps - px*tan(A)) (2026-08-05 audit, U10-7).
     psr = ps * cos(A) - px * sin(A)
-    pxr = px * cos(A) + ps * sin(A)
     den = psn + psr
     Dc = psr * psn + pxr * pxn
     # `real` for the same complex-step reason as `_lattice_bend`. Outside this
@@ -873,10 +1008,12 @@ limit `L -> 0`, `h -> inf`, `A = hL` fixed. Degenerates to `_rot_xz` at `b1 = 0`
         G = x * sin(A) * (pxn * (pxr + pxn) / den + psn) / Dc
         Δ = G * _atan_over(b1 * G)
     else
-        w = sqrt((1 + pz)^2 - py * py)
+        # Guarded as `_lattice_bend`'s direct branch is: a particle with
+        # |py| > 1 + pz arrives here through its NaN `ps` (plan step 8).
+        w = _ps_or_dead((1 + pz)^2 - py * py)
         Δ = (A + _asin_or_dead(px / w) - _asin_or_dead(pxn / w)) / b1
     end
-    return xn, pxn, y + py * Δ, py, z - Δ * (1 + pz), pz
+    return xn, pxn, y + py * Δ, py, z - Δ * (1 + pz), pz, psn
 end
 
 """
@@ -913,7 +1050,12 @@ of `y_new = y + B y_new^2 / 2`, written cancellation-free.
     f3 = -co2 * 2 * b * fg * (1 + xp * xp * (2 + yp * yp))
     tanΦ = b * tan(Φ)
     B = f1 * d12 + f2 * d22 + f3 * d32
-    y = 2y / (1 + sqrt(1 - 2 * B * y))
+    # The root of `y_new = y + B y_new^2 / 2` exists only while 1 - 2 B y >= 0;
+    # beyond it (a particle metres off axis with large slopes) there is no
+    # fringe map, so the particle is dead as every other radicand of the
+    # family makes it, not a DomainError (plan step 8's walk of the kernels'
+    # square roots: y = -5 m with px = py = 0.4 at b1 = 1 threw on 7def736).
+    y = 2y / (1 + _ps_or_dead(1 - 2 * B * y))
     py -= tanΦ * y
     B = f1 * d11 + f2 * d21 + f3 * d31
     x += B * y * y / 2
@@ -1035,22 +1177,33 @@ variable `wedge_coeff`, which is declared with **no initializer** in
 `Sh_def_kind.f90` -- so that path uses whatever static storage holds, in
 practice zero. Set `wedge_coeff = (0, 0)` to reproduce it.
 """
-@inline function _wedge_quad(e::T, b2::T, wc1::T, wc2::T,
-                             x, px, y, py, z, pz) where {T}
-    (e == 0 || b2 == 0) && return x, px, y, py, z, pz
-    return x, px + e * b2 * (wc1 * x * x - wc2 * y * y / 2), y,
-           py - e * b2 * (wc2 * x * y), z, pz
+@inline _wedge_quad(e::T, b2::T, wc1::T, wc2::T, x, px, y, py, z, pz) where {T} =
+    Base.front(_wedge_quad_c(e, b2, wc1, wc2, x, px, y, py, z, pz))
+
+# `_wedge_quad` returning the rounding error of its px addition as well (Fast2Sum:
+# between a pole face's two maps px carries an O(sin e) share of ps and |px| >=
+# |dpx|), for the face's `_composed_px`.
+@inline function _wedge_quad_c(e::T, b2::T, wc1::T, wc2::T, x, px, y, py, z, pz) where {T}
+    (e == 0 || b2 == 0) && return x, px, y, py, z, pz, zero(px)
+    dpx = e * b2 * (wc1 * x * x - wc2 * y * y / 2)
+    pxn = px + dpx
+    return x, pxn, y, py - e * b2 * (wc2 * x * y), z, pz, dpx - (pxn - px)
 end
 
 """
 Pole-face curvature term `FACE`, Section 6.3.
 """
-@inline function _face(b1::T, hface::T, e::T, σ, x, px, y, py, z, pz) where {T}
-    (b1 == 0 || hface == 0) && return x, px, y, py, z, pz
+@inline _face(b1::T, hface::T, e::T, σ, x, px, y, py, z, pz) where {T} =
+    Base.front(_face_c(b1, hface, e, σ, x, px, y, py, z, pz))
+
+# `_face` returning the rounding error of its px addition as well (as `_wedge_quad_c`).
+@inline function _face_c(b1::T, hface::T, e::T, σ, x, px, y, py, z, pz) where {T}
+    (b1 == 0 || hface == 0) && return x, px, y, py, z, pz, zero(px)
     C = inv(cos(e)^3)
-    px += σ * b1 * hface / 2 * (x * x - C * y * y)
+    dpx = σ * b1 * hface / 2 * (x * x - C * y * y)
+    pxn = px + dpx
     py -= σ * b1 * hface * C * x * y
-    return x, px, y, py, z, pz
+    return x, pxn, y, py, z, pz, dpx - (pxn - px)
 end
 
 # ---------------------------------------------------------------------------
@@ -1073,7 +1226,7 @@ parameters because they are bounded and cluster across a lattice. `nst` is
 runtime data, so a convergence study over step count does not recompile.
 `CURVED` (the frame is curved) and `BEND` (the integrable body carries a dipole,
 `b0 != 0`) are decided by the compile, so a straight magnet's kernel contains
-no bend map (plan step 7 (a); a bend keeps e3eb90d's body step, see `_body_step`).
+no bend map (plan step 7 (a); a bend keeps e3eb90d's runtime-tested body step, see `_body_step`).
 
 Derivations: `docs/theory/lattice_hamiltonian_and_conventions.md`.
 """
@@ -1103,15 +1256,40 @@ Dipole strength as the face maps see it. `bend_model` decides whether the dipole
 sits in the integrable map (`b0`) or in the kick (`kn[1]`); the faces must see
 the same field either way.
 """
-@inline _bend_strength(elem::LatticeMagnet{M,T,N}) where {M,T,N} =
-    elem.b0 != 0 ? elem.b0 : (N >= 1 ? elem.kn[1] : zero(T))
+@inline _bend_strength(elem::LatticeMagnet{M,T,N}) where {M,T,N} = _bend_strength(elem.b0, elem.kn)
+@inline _bend_strength(b0::T, kn::NTuple{N,T}) where {N,T} = b0 != 0 ? b0 : (N >= 1 ? kn[1] : zero(T))
+
+"""
+    _face_pair_is_identity(b0, kn) -> Bool
+
+Whether each face's pole-face pair, `_rot_xz(e)` ... `_wedge(-e, b1)` at the
+entrance and `_wedge(-e, b1)` ... `_rot_xz(e)` at the exit, is the identity in
+exact arithmetic for this magnet's compiled strengths, so the compile leaves the
+pole-face maps out (`FRINGE_DIPOLE_EDGE` unset; plan step 8, the second of the
+rounding-class rewrites). At `b1 = 0` (`_bend_strength`: no dipole the faces
+see) the wedge is `_rot_xz(-e)`, which undoes `_rot_xz(e)` exactly, `_face` and
+both hard-edge dipole fringes return at `b1 == 0`, and with at most one
+multipole order (`N <= 1`, so at most a skew dipole) the multipole fringe returns
+at `N <= 1` and the soft-edge quadrupole fringe and `_wedge_quad` are not called
+(`N >= 2` at their call sites): every map between the pair is the identity, so
+the pair is too. Run as rounded, the two rotations left their rounding on the
+coordinates (a field-free magnet with faces: 38285.5 ulps of px's scale between
+the backends at 0.1 rad, 169894 at 0.5, 1.46e6 Float32 ulps; plan step 6's
+review lead S1-3, plan step 7's unit RC). A magnet with a quadrupole or higher
+order keeps its faces, whose wedge-quadrupole and fringes act between the pair.
+"""
+@inline _face_pair_is_identity(b0, kn::NTuple{N}) where {N} = iszero(_bend_strength(b0, kn)) && N <= 1
 
 @inline function _entrance(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C},
                            x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C}
     b1 = _bend_strength(elem)
+    # The face's two maps share their momentum's rotation (`_composed_px`):
+    # the rotation's input and its `ps` go to the wedge.
+    px0, py0, ps0, px1, cx = px, py, one(px), px, zero(px)
     if F & FRINGE_DIPOLE_EDGE != 0
-        x, px, y, py, z, pz = _rot_xz(elem.e1, x, px, y, py, z, pz)
-        x, px, y, py, z, pz = _face(b1, elem.hface1, elem.e1, one(T), x, px, y, py, z, pz)
+        x, px, y, py, z, pz, ps0 = _rot_xz_ps(elem.e1, x, px, y, py, z, pz)
+        px1 = px
+        x, px, y, py, z, pz, cx = _face_c(b1, elem.hface1, elem.e1, one(T), x, px, y, py, z, pz)
     end
     # The hard-edge dipole fringe runs regardless of the pole-face angle: it is
     # Maxwell-required, not an edge-angle effect (see _fringe_dipole_exact).
@@ -1132,8 +1310,9 @@ the same field either way.
             _fringe_dipole_exact(b1, elem.fint1, elem.hgap1, one(T), x, px, y, py, z, pz)
     end
     if F & FRINGE_MULTIPOLE != 0 && !elem.kill1
-        x, px, y, py, z, pz = _multipole_fringe(elem.kn, elem.ks, one(T), elem.hf,
-                                                F & FRINGE_BEND != 0, x, px, y, py, z, pz)
+        x, px, y, py, z, pz, c3 = _multipole_fringe(elem.kn, elem.ks, one(T), elem.hf, F & FRINGE_BEND != 0,
+                                                    Val(F & FRINGE_DIPOLE_EDGE != 0), x, px, y, py, z, pz)
+        cx += c3
     end
     if F & FRINGE_SOFT_QUAD != 0 && N >= 2 && !elem.kill1
         x, px, y, py, z, pz = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs,
@@ -1142,9 +1321,11 @@ the same field either way.
     if F & FRINGE_DIPOLE_EDGE != 0
         # PTC applies this between the fringes and the wedge, with the edge
         # angle entering unsigned at both faces.
-        N >= 2 && ((x, px, y, py, z, pz) =
-            _wedge_quad(elem.e1, elem.kn[2], elem.wc1, elem.wc2, x, px, y, py, z, pz))
-        x, px, y, py, z, pz = _wedge(-elem.e1, b1, x, px, y, py, z, pz)
+        if N >= 2
+            x, px, y, py, z, pz, c2 = _wedge_quad_c(elem.e1, elem.kn[2], elem.wc1, elem.wc2, x, px, y, py, z, pz)
+            cx += c2
+        end
+        x, px, y, py, z, pz = _wedge_after_rot(-elem.e1, b1, px0, px1, py0, ps0, cx, x, px, y, py, z, pz)
     end
     return x, px, y, py, z, pz
 end
@@ -1152,18 +1333,22 @@ end
 @inline function _exit(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C},
                        x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C}
     b1 = _bend_strength(elem)
+    # The wedge's state goes to the rotation (`_composed_px`).
+    K, pxa, pya, psa, cx = px, px, py, one(px), zero(px)
     if F & FRINGE_DIPOLE_EDGE != 0
-        x, px, y, py, z, pz = _wedge(-elem.e2, b1, x, px, y, py, z, pz)
-        N >= 2 && ((x, px, y, py, z, pz) =
-            _wedge_quad(elem.e2, elem.kn[2], elem.wc1, elem.wc2, x, px, y, py, z, pz))
+        x, px, y, py, z, pz, K, psa = _wedge_before_rot(-elem.e2, b1, x, px, y, py, z, pz)
+        pxa, pya = px, py
+        N >= 2 && ((x, px, y, py, z, pz, cx) =
+            _wedge_quad_c(elem.e2, elem.kn[2], elem.wc1, elem.wc2, x, px, y, py, z, pz))
     end
     if F & FRINGE_SOFT_QUAD != 0 && N >= 2 && !elem.kill2
         x, px, y, py, z, pz = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs,
                                                 -one(T), x, px, y, py, z, pz)
     end
     if F & FRINGE_MULTIPOLE != 0 && !elem.kill2
-        x, px, y, py, z, pz = _multipole_fringe(elem.kn, elem.ks, -one(T), elem.hf,
-                                                F & FRINGE_BEND != 0, x, px, y, py, z, pz)
+        x, px, y, py, z, pz, c3 = _multipole_fringe(elem.kn, elem.ks, -one(T), elem.hf, F & FRINGE_BEND != 0,
+                                                    Val(F & FRINGE_DIPOLE_EDGE != 0), x, px, y, py, z, pz)
+        cx += c3
     end
     if F & FRINGE_BEND != 0 && !elem.kill2
         x, px, y, py, z, pz = F & FRINGE_BEND_SAD != 0 ?
@@ -1175,8 +1360,8 @@ end
                                     -one(T), x, px, y, py, z, pz))
     end
     if F & FRINGE_DIPOLE_EDGE != 0
-        x, px, y, py, z, pz = _face(b1, elem.hface2, elem.e2, -one(T), x, px, y, py, z, pz)
-        x, px, y, py, z, pz = _rot_xz(elem.e2, x, px, y, py, z, pz)
+        x, px, y, py, z, pz, c2 = _face_c(b1, elem.hface2, elem.e2, -one(T), x, px, y, py, z, pz)
+        x, px, y, py, z, pz = _rot_xz_after(elem.e2, K, pxa, pya, psa, cx + c2, x, px, y, py, z, pz)
     end
     return x, px, y, py, z, pz
 end
@@ -1209,9 +1394,15 @@ straight closed form of Section 4.5, which is exact and cheaper.
 # by type, with no bend map compiled: `_straight_body_drift` in a straight frame
 # (whose two position updates spell the device rounding the runtime test had
 # kept by accident, see there), the shared `_lattice_drift(Val(true))` in a
-# curved one. A magnet WITH one (`BEND = true`) keeps e3eb90d's body step
-# verbatim, the runtime test included, although its taken arm is always the
-# bend: its device kernel then IS the recorded one, bit for bit by construction.
+# curved one. A magnet WITH one (`BEND = true`) keeps e3eb90d's body step,
+# the runtime test included, although its taken arm is always the bend: its
+# device kernel then WAS the recorded one, bit for bit by construction, until
+# plan step 8 changed the maps it calls on purpose (the dead-particle guard of
+# `_lattice_bend`'s and `_wedge`'s direct branches, measured bitwise on CPU and
+# moving faced bends on CUDA by up to 73 ulps of scale; the pole faces'
+# `_composed_px`), each move recorded in the provenance of
+# `validation/lattice_magnet_fingerprint_digests.tsv`; the step's shape is still
+# e3eb90d's.
 # Removing the test there bought nothing (the 2 ns were the straight magnets',
 # whose loop paid for an arm they never took; a bend takes that arm) and moved
 # the device's whole-kernel fma contraction in cases no list of spelled products
@@ -1228,7 +1419,7 @@ straight closed form of Section 4.5, which is exact and cheaper.
     _straight_body_drift(d, x, px, y, py, z, pz)
 @inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,true,false}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
     _lattice_drift(Val(true), elem.h, d, x, px, y, py, z, pz)
-# e3eb90d's body step, verbatim (see above): a bend's kernel is the recorded one.
+# e3eb90d's body step, its runtime test kept (see above).
 @inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,true}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
     elem.b0 == 0 ? _lattice_drift(Val(C), elem.h, d, x, px, y, py, z, pz) :
                    _lattice_bend(elem.h, elem.b0, d, x, px, y, py, z, pz)
@@ -1282,11 +1473,15 @@ end
 #   at most 8 ulps of scale up to 1.569 rad, 3806 at 1.5705, so the base
 #   class ends at 1.56; the quarter-turn class is measured up to 3.14;
 # - the pole-face angle `max(|e1|, |e2|)` (`_rot_xz(e)` then `_wedge(-e, b1)`:
-#   the cancellation grows with sin e whatever b1 is): 8897 ulps of scale at
-#   0.1 rad on a bend with every fringe, 52089 at 0.5; its worst instance is a
+#   the cancellation grew with sin e whatever b1 was): 8897 ulps of scale at
+#   0.1 rad on a bend with every fringe, 52089 at 0.5; its worst instance a
 #   FIELD-FREE magnet (plan step 6, the review's lead S1-3: a drift with faces,
 #   or a bend of angle 1e-9, 45108 at 0.1 and 229704 at 0.5 over every measured
-#   count and turn), whose rows the table carries at both edges.
+#   count and turn), whose rows the table carries at both edges. Since plan
+#   step 8 the faces' momentum is composed (`_composed_px`) and a drift's face
+#   pair is left out (`_face_pair_is_identity`): at most 6 ulps of scale up to
+#   0.5 rad, so the face classes take the body's bound; the ranges stay as
+#   measured.
 const _ROUNDING_EDGE_QUARTER_TURN = 1.56
 const _ROUNDING_EDGE_HALF_TURN = 3.14
 const _ROUNDING_EDGE_FACE = 0.1
@@ -1355,7 +1550,10 @@ end
 # every reader reports it not judged).
 function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
     curved = !iszero(op.h) || !iszero(op.b0)
-    faces = !iszero(op.e1) || !iszero(op.e2)
+    # Pole faces count where their maps run: the compile leaves the pair out
+    # where it is the identity in exact arithmetic (`_face_pair_is_identity`,
+    # plan step 8), and such a magnet is classed as the body it is.
+    faces = F & FRINGE_DIPOLE_EDGE != 0 && (!iszero(op.e1) || !iszero(op.e2))
     # Every fringe map is the identity without strength (`_multipole_fringe`
     # returns at N <= 1, `_soft_quad_fringe` needs N >= 2, the dipole faces
     # return at b1 = 0), so the fringe bits F alone are no content: a drift
@@ -1378,20 +1576,34 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
             return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
                 turns=3, regime="a curved body turning a quarter turn or more per body step, with pole faces: outside every measured regime",
                 measured=false,
-                why="pole faces on a body turning a quarter turn or more per step: no declaration was measured on the pair (16917 ulps of x's scale seen once at h = b0 = 2.5, e1 = 0.05, not claimed); pz is never written")
+                why="pole faces on a body turning a quarter turn or more per step: no declaration was measured on the pair (16917 ulps of x's scale seen once at h = b0 = 2.5, e1 = 0.05, not claimed; 16974 on plan step 8's kernels); pz is never written")
+        # Since plan step 8 the faces' momentum is formed from the two face maps together
+        # (`_composed_px`) and the faces round by a few ulps of scale on any body: their class
+        # is the body's (every body class is at least 64, above four times the faces' own
+        # measurement), in the face angle's measured range.
+        body = _lattice_body_rounding(op, curved, turn)
         face <= _ROUNDING_EDGE_FACE &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=262144, ulp_bound_float32=8388608,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=body.ulp_bound,
+                ulp_bound_float32=body.ulp_bound_float32,
                 turns=3, regime="a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component",
-                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle, an O(sin e) share of ps, and `_wedge(-e, b1)` turns it back (`_rot_xz(-e)` itself at b1 = 0), so the last bits of two O(sin e) intermediates (each backend's sin and cos of e, the device's fused `px c + ps s`) land on the O(px) result whatever the dipole component -- a dipole of 0.1 only raises px's scale (7 ulps), one of 1e-9 keeps the cancellation (5304; the review's lead R1-4) -- and most where no field sets px's scale: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, 45108 ulps of a coordinate's scale on a bend of angle 1e-9, 38285.5 (px) on a drift with both faces (the review's lead S1-3: 4.3 times the 8897 this bound was declared from until then), 8897 of x's on a bend with every fringe, 8579 of px's on a straight quadrupole with every fringe, 2866 on a bend without (2026-10-18 audit U32-3 and F-162: the cancellation class unit K removed from the body, declared here rather than removed); pz is never written")
+                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle and `_wedge(-e, b1)` turns it back; since plan step 8 the second rotation's momentum is formed from the two together (`_composed_px`: `px + b1 x sin e` where nothing acts between them, the maps' own increments where something does), so the O(sin e) intermediates no longer cancel onto px (until then 45108 ulps of a coordinate's scale on a bend of angle 1e-9 at e = 0.1, 38285.5 on a drift with both faces, 8897 on a bend with every fringe; a face pair that is the identity in exact arithmetic is left out, `_face_pair_is_identity`); measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, at most 5 ulps of scale in Float64 (a bend with every fringe and the SAD face map) and 6 in Float32 (a bend of angle 1e-9), so the class is the body's: " * body.why)
         face <= _ROUNDING_EDGE_FACE_MAX &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576, ulp_bound_float32=8388608,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=body.ulp_bound,
+                ulp_bound_float32=body.ulp_bound_float32,
                 turns=3, regime="a magnet with pole-face angles above 0.1 and up to 0.5 rad",
-                why="pole faces as up to 0.1 rad, the cancellation growing with sin e: measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.5, 229704 ulps of a coordinate's scale on a bend of angle 1e-9, 169894 (px) on a drift with an entry face alone (the review's lead S1-3: 3.3 times the 52089 this bound was declared from until then), 87059 on a straight quadrupole with every fringe (its first 400 particles; 57701 over 10000), 58938 on a bend with every fringe, 20645 on a bend without (a rectangular bend of 1 rad: 3632); pz is never written")
+                why="pole faces as up to 0.1 rad: since plan step 8 (`_composed_px`) at most 6 ulps of scale in Float64 and 7 in Float32 at e = 0.5 (a bend of angle 1e-9; 5 on a straight quadrupole with every fringe), over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 (until then 229704 on a bend of angle 1e-9, 169894 on a drift with an entry face), so the class is the body's: " * body.why)
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
             turns=3, regime="a magnet with pole-face angles beyond 0.5 rad: outside every measured regime",
             measured=false,
-            why="pole faces beyond the last measured face angle (0.5 rad): the cancellation keeps growing with sin e (23460 ulps of px's scale at 0.785 on a bend without fringes, not claimed); pz is never written")
+            why="pole faces beyond the last measured face angle (0.5 rad): not claimed (23460 ulps of px's scale at 0.785 on a bend without fringes before plan step 8's composed face momentum); pz is never written")
     end
+    return _lattice_body_rounding(op, curved, turn)
+end
+
+# The body's class of a magnet with content (a field, or pole faces) in the
+# measured body regimes, read by `_cross_backend_rounding` for the body alone
+# and as the floor of the pole-face classes (plan step 8).
+function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}, curved::Bool, turn) where {M,T,N,ORDER,F,MC,NC,C}
     if !curved
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64, ulp_bound_float32=64,
             turns=3, regime="a straight magnet without a pole face",
@@ -1645,7 +1857,12 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     fint1 = T(getparam(spec, :fint1, zero(T))); fint2 = T(getparam(spec, :fint2, zero(T)))
     hgap1 = T(getparam(spec, :hgap1, zero(T))); hgap2 = T(getparam(spec, :hgap2, zero(T)))
     hface1 = T(getparam(spec, :hface1, zero(T))); hface2 = T(getparam(spec, :hface2, zero(T)))
-    geometry = bend_fringe || !iszero(e1) || !iszero(e2) || !iszero(hface1) || !iszero(hface2)
+    # The pole-face pair is left out where it is the identity in exact
+    # arithmetic (`_face_pair_is_identity`: no dipole the faces see, at most one
+    # multipole order), so a field-free magnet with faces tracks as the drift it
+    # is rather than as two rotations' rounding (plan step 8).
+    geometry = (bend_fringe || !iszero(e1) || !iszero(e2) || !iszero(hface1) || !iszero(hface2)) &&
+               !_face_pair_is_identity(b0, kn)
     _warn_fringe_integrals_without_bend_fringe(spec, bend_fringe, fint1, fint2, hgap1, hgap2)
     # `bend_fringe_model` (Section 6.3.3): the hard-edge dipole fringe's face
     # map, read from the schema's declaration like `bend_fringe`, refused by

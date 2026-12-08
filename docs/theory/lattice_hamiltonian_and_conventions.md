@@ -538,9 +538,11 @@ contracting the straight drift's $x + (p_x/p_s)\,L$ and $y + (p_y/p_s)\,L$ into
 one fma, so the device rounded them as the CPU does. The straight body's drift
 (`_straight_body_drift`) forms those two products with `_mul_rn`, a product no
 backend fuses (`mul.rn` on CUDA). A magnet WITH a dipole in its exact map keeps
-the runtime test verbatim (its taken arm is always the bend, so it never paid
-for the untaken one): its device kernel is the recorded one by construction,
-because without the test the device's whole-kernel fma contraction moved a few
+the runtime test (its taken arm is always the bend, so it never paid
+for the untaken one): its device kernel was the recorded one by construction
+(until plan step 8 changed the maps it calls on purpose: the dead-particle
+guard of the bend's and the wedge's direct branches and the composed face
+momentum above, each move recorded with the fingerprint), because without the test the device's whole-kernel fma contraction moved a few
 bend cases by tens of ulps in places no list of spelled products could be shown
 to close. What is bitwise and what is not, against the tree before the change,
 is the fingerprint `validation/lattice_magnet_fingerprint.jl` records: every
@@ -662,6 +664,47 @@ $$
 
 which is finite term by term. This is the same discipline Section 5.2 requires
 of the bend itself, and it is worth copying rather than re-deriving.
+
+**The momentum across a face is formed from the face's two maps together**
+(plan step 8). `ROT_XZ(e)` turns $p_x$ by the face angle, so between it and
+`WEDGE(-e)` the momentum carries an $O(\sin e)$ share of $p_s$, and the
+wedge's $p_x\cos A+p_s\sin A$ cancelled two $O(\sin e)$ terms onto the
+$O(p_x)$ result: thousands of ulps of $p_x$'s scale from the map's own 256-bit
+evaluation at $e = 0.1$ (3585 on a bend, 5711 on a quadrupole's face without a
+dipole, 8277 with every fringe and a quadrupole). Composed, with nothing acting
+between the two maps, the rotation and the wedge give exactly
+
+$$
+    p_x' = p_x + b_1\,x_1\sin e,
+$$
+
+every $O(\sin e)$ term cancelling analytically. With maps between them
+(the face curvature, the fringes, the wedge quadrupole: increments
+$\delta p_x$, $\delta p_y$ at one $\delta$), the second rotation's momentum
+is the composed value plus their effect,
+
+$$
+    p_x\cos A+p_s\sin A = p_{x,\mathrm{ref}} + \delta p_x\cos A
+      + \sin A\,\frac{-\delta p_x\,(p_x+p_{x,a})-\delta p_y\,(p_y+p_{y,a})}{p_s+p_{s,a}},
+$$
+
+with $(p_{x,a},p_{y,a},p_{s,a})$ the state the first map left and
+$p_{x,\mathrm{ref}}$ its exact rotation back (the face's input $p_x$ at the
+entrance; at the exit $p_x + w\,[\cos A + \sin A\,(p_x'+p_{x,r})/(p_s'+p_{s,r})]$,
+$w=-b_1x\sin A$, $(p_{x,r},p_{s,r})$ the field-free rotation of the wedge's
+input), so the difference of the two square roots is a product of the maps'
+own increments (`_composed_px`). The additive increments (the face curvature,
+the wedge quadrupole, and the multipole fringe written as $p_x + \delta p_x$
+between the two maps) carry their addition's rounding error, exact by
+Fast2Sum, into the same sum. Measured after (one pass, the point's 400
+particles, Float64): 3.0, 11.2 and 33.1 ulps of the same scale; the soft-edge
+quadrupole fringe's multiplicative update is not so written and keeps its
+rounding. In exact arithmetic the map is unchanged, so it stays symplectic.
+Where the pair is the identity in exact arithmetic -- no dipole the faces see
+($b_1 = 0$) and at most one multipole order, so every map between the two
+rotations returns unchanged -- the compile leaves the pole-face maps out
+(`_face_pair_is_identity`): a drift with faces tracks as the drift it is, where
+the two rotations' rounding had left 8349 ulps of $p_x$'s scale at 0.1 rad.
 
 Both maps are exactly symplectic — $1.4\times10^{-17}$ and $1.1\times10^{-16}$
 under PTC's orientation, against $0.22$ under the other one.
@@ -1439,13 +1482,14 @@ Two practical points for the contract:
   bend, $4\times10^{-6}$ at 5 cm on the comparison's bends), which Octopus does
   not; whether `:sad` should is an owner question.
 - The angled-face composition of Section 5.3 (`ROT_XZ(e)` then `WEDGE(-e)`)
-  rounds an $O(\sin e)$ share of $p_s$ onto $p_x$: measured 2026-12-07 at
-  beam amplitudes (1.1 m bend, $e_1=0.0495$, $e_2=0.0792$), the Float64 bend is
+  rounded an $O(\sin e)$ share of $p_s$ onto $p_x$: measured 2026-12-07 at
+  beam amplitudes (1.1 m bend, $e_1=0.0495$, $e_2=0.0792$), the Float64 bend was
   507 ulps of $p_x$'s scale from its own 256-bit evaluation, where BBSCL's SAD
-  body, which folds the faces into one closed form, holds 1.5. Physically
-  negligible ($1.4\times10^{-17}$ absolute); recorded beside the
-  cross-backend face classes, which describe the same cancellation as a
-  backend disagreement.
+  body, which folds the faces into one closed form, holds 1.5. Closed by plan
+  step 8's composed face momentum (Section 5.3); what remains of the faces'
+  rounding is the soft-edge quadrupole fringe's between the two maps and, at
+  0.5 rad, the multipole fringe's (3638 ulps on a combined-function bend with
+  every fringe at 0.5 rad, from 47420).
 - Reference-energy change (ramping) makes conventions #3/#4 explicitly
   $s$-dependent through $\beta_0$; out of scope here, but it is where the
   conversion in Section 2.2 stops being a constant-coefficient map.
