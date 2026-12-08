@@ -2109,6 +2109,19 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("quad pole face with dipole", QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)),
         ("quad pole face, dipole 1e-9 (R1-4)", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
         ("quad pole faces 0.5, every fringe", QuadrupoleSpec(L=0.4, k1=0.8, e1=0.5, e2=0.5, fringe=:all, nst=2)),
+        # the face classes with the soft-edge quadrupole fringe RUNNING between the two face maps (va, vs != 0;
+        # plan step 8's review lead R1-8, fix unit FX-KR: every face row above has va = vs = 0, where that fringe
+        # is the identity; with it running the face classes were violated 70-650x until its momentum update
+        # between the face maps was written as an increment)
+        ("quad pole faces at the 0.1 rad edge, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE),
+                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE, :inside)),
+        ("quad pole faces 0.49/0.45, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.49, e2=0.45, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+        ("skew quad pole faces 0.3, every fringe, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+        ("quad pole faces at the 0.5 rad edge, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=0.45,
+                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE_MAX, :inside)),
+        ("sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX),
+                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE_MAX, :inside)),
+        ("sbend k1 pole faces 0.1, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
         ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
         # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`): its face
         # map is no regime of its own (the guards read the body and the face angles, not the

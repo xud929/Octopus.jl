@@ -2119,12 +2119,17 @@ script compares Octopus against them, CPU only:
 |---|---|---|
 | each face against BBSCL's lines | 1.0 | 4 |
 | whole `:sad` bend against `mbcore_KO`, no pole faces | 5.0 | 32 |
-| whole `:sad` bend against `mbcore_KO`, pole faces | 507.0 | 2048 |
+| whole `:sad` bend against `mbcore_KO`, pole faces | 38.8 (507.0 until plan step 8) | 256 (2048 until then) |
 | BBSCL against Octopus's `:sad` bend at 256 bits | 38.7 | 256 |
 
-The pole-face rows are Octopus's own rounding of its angled-face composition
-(507.5 ulps of px's scale from its 256-bit value, BBSCL 1.5), which the exact
-model shares. The script also checks the SAD face's and the whole `:sad`
+The pole-face rows were Octopus's own rounding of its angled-face composition
+(507.5 ulps of px's scale from its 256-bit value, BBSCL 1.5, which the exact
+model shared) until plan step 8's composed face momentum (`_composed_px`, unit
+KR); since then they measure at most 4.0 against BBSCL and against Octopus's
+own 256-bit value, except the rectangular bend's z at beam amplitudes, 38.8,
+BBSCL's own rounding (38.7 between BBSCL and the 256-bit map), which sets the
+faced tolerance (four times, rounded up: 256; fix unit FX-KR, the review's lead
+R1-2). The script also checks the SAD face's and the whole `:sad`
 bend's symplecticity by the complex-step Jacobian at every row (at most
 1.7e-18 and 1.9e-14 against 1e-13) and the exact map minus the SAD map on an
 amplitude scan against the theory note's leading orders (slopes 4 and 5;
@@ -2146,7 +2151,7 @@ gap-free), stored in `reference/sad_fringe_bbscl_soft_24b5eaf.tsv`:
 |---|---|---|
 | each soft face, and each face's soft and hard edge chained, against BBSCL's lines | 2.0 | 8 |
 | whole soft-edged `:sad` bend against `mbcore_KO` (Ls = L), no pole faces | 9.0 | 64 |
-| the same, pole faces | 173.0 | 1024 |
+| the same, pole faces | 48.6, BBSCL's rounding of the rectangular bend (173.0, Octopus's angled-face rounding, until plan step 8) | 256 (1024 until then) |
 | BBSCL against Octopus's soft-edged bend at 256 bits | 48.2 | 256 |
 
 The soft face is symplectic to 2.2e-19 and the soft-edged bend to 1.6e-14

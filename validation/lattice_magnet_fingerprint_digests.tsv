@@ -1,6 +1,7 @@
 # validation/lattice_magnet_fingerprint.jl digests of plan step 8's lattice-magnet kernels (unit KR, on 7def736: the dead-particle guard of `_lattice_bend`'s and `_wedge`'s direct branches and of the exact fringe's y root; the pole faces' composed momentum `_composed_px`; the identity face pair left out, `_face_pair_is_identity`), recorded 2026-12-08 by plan step 8 unit KR
 # machine: NVIDIA RTX 4500 Ada Generation (driver 580.119.02, CUDA runtime 13.0 via LocalPreferences.toml), Intel Xeon Gold 6430, Julia 1.12.4, --threads=4
 # provenance: the table this one replaces held e3eb90d's digests (plan step 7 fix unit FXA); 7def736 reproduced all 344 on this machine. Against 7def736 (`compare`), 320 arrays bitwise and 24 moved, every one a magnet with pole-face angles or the fused line that holds some, on purpose: 3 turns, worst ulps of the coordinate's scale, CPU / CUDA, Float64: drift_faces_e1e2 px 3768 / 3866 (its face pair, the identity, left out), rbend px 991 / 988, sbend_dk_fringe_faces px 1036 / 1185, sbend_fringe_all_faces px 964 / 851, sbend_fringe_model_exact_faces px 948 / 1118, whole_line (1 pass) z 232 / 194; Float32 of the same size (px 740 to 3816, whole_line z 258 / 201). Toward the 256-bit result: the faced bends with an exact body were 1372 to 2705 ulps of their scale from it at one pass, 3.6 to 4.1 after; the drift-kick case keeps its body's own 1778, from 3529 (the batch record). The dead-particle guards alone (CPU bitwise everywhere) moved 10 CUDA arrays of faced magnets by at most 73 ulps (whole_line z) before the face rewrite moved them further.
+# re-recorded 2026-12-08 by plan step 8 fix unit FX-KR on the merged tree (35ede04 plus the fix): against the table it replaces 336 of 344 arrays bitwise; moved, on purpose, sbend_fringe_all_faces (the restored increment in `_composed_px`'s second term: at most 3 ulps of scale, CPU and CUDA, both precisions) and whole_line, which holds it (z 70 / 84 ulps of scale CPU / CUDA in Float64, 36 / 20 in Float32, on at most 6 particles); the misaligned cases bitwise on both backends under the `_frame_change` dead-particle guard (review lead R1-6); against 7def736 still 320 bitwise, the same 24 faced arrays moved.
 # columns: backend, T, case, first 16 hex of sha1 over the six raw coordinate arrays, live particles, runtime type of the first op
 CPUThreadsBackend	Float64	drift	25ebe292a0731ee5	4096	LatticeMagnet
 CPUThreadsBackend	Float64	drift_L035	fe3640f8011bd586	4096	LatticeMagnet
@@ -52,7 +53,7 @@ CPUThreadsBackend	Float64	quad_fringe_all	2d3de05013725c91	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_fringe_multipole_hf	35371db61de394e9	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_fringe_soft	6cf7eb5425815a3a	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_bend_fringe_on	f06aef60d0ded877	4096	LatticeMagnet
-CPUThreadsBackend	Float64	sbend_fringe_all_faces	f7417530185d660f	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_fringe_all_faces	e17f611754a0e9cc	4096	LatticeMagnet
 CPUThreadsBackend	Float64	sbend_nofringe	1eb5d0c8a705b3f9	4096	LatticeMagnet
 CPUThreadsBackend	Float64	sbend_kill_ent	98682e045a609d7f	4096	LatticeMagnet
 CPUThreadsBackend	Float64	sbend_dk_fringe_faces	cb0e2208da239110	4096	LatticeMagnet
@@ -88,7 +89,7 @@ CPUThreadsBackend	Float64	knob_b0_4	3a293bef30caf64c	4096	LatticeMagnet
 CPUThreadsBackend	Float64	knob_b0_quad_4	cb992c041bf77fe8	4096	LatticeMagnet
 CPUThreadsBackend	Float64	knob_b0_5	56e5309e3fdc4e6d	4096	LatticeMagnet
 CPUThreadsBackend	Float64	knob_b0_quad_5	35371db61de394e9	4096	LatticeMagnet
-CPUThreadsBackend	Float64	whole_line	4d3d8d683a924760	4096	LatticeMagnet
+CPUThreadsBackend	Float64	whole_line	096cab72fc9ec1c1	4096	LatticeMagnet
 CUDABackend	Float64	drift	25ebe292a0731ee5	4096	LatticeMagnet
 CUDABackend	Float64	drift_L035	fe3640f8011bd586	4096	LatticeMagnet
 CUDABackend	Float64	drift_L100	bcc490043288f4a8	4096	LatticeMagnet
@@ -139,7 +140,7 @@ CUDABackend	Float64	quad_fringe_all	eb75a65492043194	4096	LatticeMagnet
 CUDABackend	Float64	quad_fringe_multipole_hf	ba2bbae56b236e0e	4096	LatticeMagnet
 CUDABackend	Float64	quad_fringe_soft	df2d32a11c46ddd5	4096	LatticeMagnet
 CUDABackend	Float64	quad_bend_fringe_on	9844a949f08c279d	4096	LatticeMagnet
-CUDABackend	Float64	sbend_fringe_all_faces	b275b4bcd376d3a9	4096	LatticeMagnet
+CUDABackend	Float64	sbend_fringe_all_faces	91b363e6d0b9d0bd	4096	LatticeMagnet
 CUDABackend	Float64	sbend_nofringe	c5d465294997aed2	4096	LatticeMagnet
 CUDABackend	Float64	sbend_kill_ent	6968215d7d9475a9	4096	LatticeMagnet
 CUDABackend	Float64	sbend_dk_fringe_faces	1eba4a88ea5d9ab3	4096	LatticeMagnet
@@ -175,7 +176,7 @@ CUDABackend	Float64	knob_b0_4	1242a54c9197f239	4096	LatticeMagnet
 CUDABackend	Float64	knob_b0_quad_4	d711d48d3963de0e	4096	LatticeMagnet
 CUDABackend	Float64	knob_b0_5	adafadb0f31a3f86	4096	LatticeMagnet
 CUDABackend	Float64	knob_b0_quad_5	ba2bbae56b236e0e	4096	LatticeMagnet
-CUDABackend	Float64	whole_line	476233853d52298e	4096	LatticeMagnet
+CUDABackend	Float64	whole_line	3effeb9d56321497	4096	LatticeMagnet
 CPUThreadsBackend	Float32	drift	e423316b3e8dcf6a	4096	LatticeMagnet
 CPUThreadsBackend	Float32	drift_L035	75247d74e24671ae	4096	LatticeMagnet
 CPUThreadsBackend	Float32	drift_L100	164d17c7ced2ca13	4096	LatticeMagnet
@@ -226,7 +227,7 @@ CPUThreadsBackend	Float32	quad_fringe_all	bff1efc47a062eb9	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_fringe_multipole_hf	28e4461a107e3c5e	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_fringe_soft	f3a5f8c25c6c5a37	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_bend_fringe_on	6086e07eaa07df51	4096	LatticeMagnet
-CPUThreadsBackend	Float32	sbend_fringe_all_faces	5fb6d5dcf56e8b27	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_fringe_all_faces	8adf9c03ecd90f95	4096	LatticeMagnet
 CPUThreadsBackend	Float32	sbend_nofringe	f5258fbb3fd52501	4096	LatticeMagnet
 CPUThreadsBackend	Float32	sbend_kill_ent	4a90a3fc3c799467	4096	LatticeMagnet
 CPUThreadsBackend	Float32	sbend_dk_fringe_faces	52524b77b9a1c27c	4096	LatticeMagnet
@@ -262,7 +263,7 @@ CPUThreadsBackend	Float32	knob_b0_4	0922745f086ce6d4	4096	LatticeMagnet
 CPUThreadsBackend	Float32	knob_b0_quad_4	3c2d35763b7a609a	4096	LatticeMagnet
 CPUThreadsBackend	Float32	knob_b0_5	060fb2a7b89eeee3	4096	LatticeMagnet
 CPUThreadsBackend	Float32	knob_b0_quad_5	28e4461a107e3c5e	4096	LatticeMagnet
-CPUThreadsBackend	Float32	whole_line	c8f5d41e2eeed6a4	4096	LatticeMagnet
+CPUThreadsBackend	Float32	whole_line	f3056017a859e38b	4096	LatticeMagnet
 CUDABackend	Float32	drift	e423316b3e8dcf6a	4096	LatticeMagnet
 CUDABackend	Float32	drift_L035	75247d74e24671ae	4096	LatticeMagnet
 CUDABackend	Float32	drift_L100	164d17c7ced2ca13	4096	LatticeMagnet
@@ -313,7 +314,7 @@ CUDABackend	Float32	quad_fringe_all	381d85463842dcdc	4096	LatticeMagnet
 CUDABackend	Float32	quad_fringe_multipole_hf	0f3943d3477d3259	4096	LatticeMagnet
 CUDABackend	Float32	quad_fringe_soft	0f07e2c31f69a31f	4096	LatticeMagnet
 CUDABackend	Float32	quad_bend_fringe_on	890c93fcaaa2a777	4096	LatticeMagnet
-CUDABackend	Float32	sbend_fringe_all_faces	8efd73e5de14b2bc	4096	LatticeMagnet
+CUDABackend	Float32	sbend_fringe_all_faces	93b4408f43044b91	4096	LatticeMagnet
 CUDABackend	Float32	sbend_nofringe	67b42189f53c8bd7	4096	LatticeMagnet
 CUDABackend	Float32	sbend_kill_ent	9c521b7205fa7cc5	4096	LatticeMagnet
 CUDABackend	Float32	sbend_dk_fringe_faces	9135008d6a009663	4096	LatticeMagnet
@@ -349,4 +350,4 @@ CUDABackend	Float32	knob_b0_4	7b4ce774b0772b76	4096	LatticeMagnet
 CUDABackend	Float32	knob_b0_quad_4	8e82ba4b76ed9eb4	4096	LatticeMagnet
 CUDABackend	Float32	knob_b0_5	1f0729bf47b37518	4096	LatticeMagnet
 CUDABackend	Float32	knob_b0_quad_5	0f3943d3477d3259	4096	LatticeMagnet
-CUDABackend	Float32	whole_line	fb8667005f996b04	4096	LatticeMagnet
+CUDABackend	Float32	whole_line	2874c4bf512b0a2c	4096	LatticeMagnet

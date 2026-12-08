@@ -6111,6 +6111,45 @@ end
         end
     end
 end
+@testset "A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends" begin
+    # Plan step 8, the review's lead R1-6 (fix unit FX-KR): `_frame_change`, the entrance and exit map of every
+    # misaligned or pitched element, took a plain `sqrt((1 + pz)^2 - px^2 - py^2)`, so one particle with
+    # |px| > 1 + pz raised a DomainError on the CPU and a KernelException on the device (35ede04: both), where
+    # the loss design wants a dead particle (`_ps_or_dead`, as every lattice radicand since F-167).
+    O = Octopus
+    outcome(f) = try
+        f()
+    catch e
+        e
+    end
+    dead(r) = r isa Tuple && any(isnan, r) && !all(isfinite, r)
+    for T in (Float64, Float32)
+        q = outcome(() -> compile_runtime(QuadrupoleSpec{T}(L=0.4, k1=0.5, x_offset=1.0e-3))(zero(T), T(1.2), zero(T), zero(T), zero(T), zero(T)))
+        b = outcome(() -> compile_runtime(SBendSpec{T}(L=0.5, angle=0.15, x_pitch=1.0e-4, bend_fringe=false))(zero(T), zero(T), zero(T), T(1.2), zero(T), zero(T)))
+        @testset let precision = T, quadrupole = q isa Exception ? sprint(showerror, q) : q, sbend = b isa Exception ? sprint(showerror, b) : b
+            @test dead(q)
+            @test dead(b)
+        end
+    end
+    backends = CUDA_TESTS_ACTIVE ? (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy()) : (CPUThreadsExecutionPolicy(),)
+    CUDA_TESTS_ACTIVE || @test_skip "CUDA inactive: the device half (a KernelException on 35ede04) is not exercised"
+    for T in (Float64, Float32), policy in backends
+        spec = QuadrupoleSpec{T}(L=0.4, k1=0.5, x_offset=1.0e-3, y_pitch=1.0e-4)
+        host() = Phase6DRep(T[0.0, 1.0e-3], T[1.2, 2.0e-4], T[0.0, -5.0e-4], T[0.0, 1.0e-4], T[0.0, 2.0e-3], T[0.0, 1.0e-3])
+        on(h) = policy isa CUDAExecutionPolicy ? Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(h))...) : h
+        rep = on(host())
+        alone = on(Phase6DRep((a[2:2] for a in coordinate_arrays(host()))...))
+        run = outcome(() -> @test_logs((:warn, r"non-finite"), match_mode=:any, execute!(TrackingTask((spec,); policy=policy), rep; turns=1)))
+        execute!(TrackingTask((spec,); policy=policy), alone; turns=1)
+        policy isa CUDAExecutionPolicy && Octopus.CUDA.synchronize()
+        got = [Array(a) for a in coordinate_arrays(rep)]
+        @testset let precision = T, backend = nameof(typeof(policy)), run = run isa Exception ? first(split(sprint(showerror, run), '\n')) : "completed"
+            @test !(run isa Exception)
+            @test count_dead(rep) == 1 && any(isnan, (g[1] for g in got))
+            @test all(isequal(g[2], only(Array(a))) for (g, a) in zip(got, coordinate_arrays(alone)))
+        end
+    end
+end
 @testset "Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites)" begin
     # Plan step 8, the row "Rounding-class kernel rewrites: the small-quantity forms" (plan step 6's unit JC,
     # plan step 7's units SF and RC). Each kernel's Float64 and Float32 result on the point's beam (its first
@@ -6125,6 +6164,9 @@ end
     # (d) the chromatic drift's `sqrt(1 - q) - 1`: 762 ulps of pz's scale (forward), 2049 forward and back.
     # Measured after: at most 33.1 (the bend with every fringe and a quadrupole at 0.1 rad) over (a) and (b),
     # 2.2 over (c) and 0.5 over (d), in both precisions; bounds four times that, rounded up to a power of two.
+    # Fix unit FX-KR (the review's lead R1-8) added the faces with a RUNNING soft-edge quadrupole fringe and
+    # restored the maps' increment in both terms of `_composed_px`: every face case at most 7.1 ulps of scale
+    # since (the skew quadrupole with faces of 0.3 rad), the bound 128 -> 32.
     O = Octopus
     setprecision(BigFloat, 256) do
         npart = 400
@@ -6154,11 +6196,20 @@ end
                  ("quadrupole, pole face 0.1, no dipole", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1)),
                  ("quadrupole, pole face 0.1, dipole 1e-9", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
                  ("rbend of 1 rad", RBendSpec(L=1.0, angle=1.0)),
+                 # a running soft-edge quadrupole fringe between the face maps (the review's lead R1-8, fix unit
+                 # FX-KR): 7772 / 18950 / 23450 / 17110 ulps from the 256-bit result before its momentum update was
+                 # written as an increment and `_composed_px` took the restored increment in both its terms; 5.5 / 6.9
+                 # / 7.1 / 5.4 after (Float32 5.2 / 6.5 / 6.9 / 4.6)
+                 ("quadrupole, pole faces 0.1, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+                 ("quadrupole, pole faces 0.49, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.49, e2=0.45, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+                 ("skew quadrupole, pole faces 0.3, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+                 ("combined-function sbend, pole faces 0.49, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.49, e2=0.49, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+                 ("combined-function sbend, pole faces 0.49, every fringe", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.49, e2=0.49, fringe=:all, nst=2)),
                  ("drift, pole faces 0.1", DriftSpec(L=0.5, e1=0.1, e2=0.1)),
                  ("drift, an entry pole face 0.5", DriftSpec(L=0.5, e1=0.5)))
         for (label, spec) in faces
             @testset let case = label, ulps = worst(mag(spec))
-                @test ulps <= 128
+                @test ulps <= 32
             end
         end
         boost(B, angle) = T -> O._lorentz_boost(B, T, angle, NonSymplectic6DMap())

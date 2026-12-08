@@ -33,18 +33,23 @@ measurement of 2026-12-07 rounded up to a power of two:
 
 - the faces, Octopus against BBSCL's extracted lines: 4 ulps (measured 1.0);
 - the whole bend, Octopus against BBSCL: 32 ulps without pole faces (measured
-  5.0), 2048 with them (measured 507.0, px of the 1.1 m bend with faces at
-  beam amplitudes);
+  5.0), 256 with them (measured 38.8, z of the rectangular bend with a field
+  error at beam amplitudes, BBSCL's own rounding: 38.7 between BBSCL and the
+  256-bit map on the same row; 2048 from 507.0 until plan step 8's fix unit
+  FX-KR re-measured it, see below);
 - the whole bend, BBSCL against Octopus's `:sad` map evaluated at 256 bits
   (the same map in near-exact arithmetic): 256 ulps (measured 38.7, z of the
   rectangular bend at beam amplitudes, BBSCL's own rounding).
 
-The 256-bit arm attributes the pole-face rows: Octopus's Float64 bend is 507.5
-ulps of px's scale from its own 256-bit evaluation there, BBSCL 1.5, so the
-difference is Octopus's angled-face composition (`_rot_xz(e)` then
-`_wedge(-e, b1)`, the cancellation the cross-backend face classes describe),
-which is the fringe model's neighbour and not the fringe: the `:exact` model
-carries it alike. The exact map's own distance from BBSCL is printed beside
+The 256-bit arm attributes the pole-face rows. On 2026-12-07 Octopus's Float64
+bend was 507.5 ulps of px's scale from its own 256-bit evaluation there, BBSCL
+1.5: Octopus's angled-face composition (`_rot_xz(e)` then `_wedge(-e, b1)`),
+the fringe model's neighbour and not the fringe. Plan step 8 (unit KR, the
+faces' composed momentum `_composed_px`) removed that cancellation: on the
+batch tree the faced rows measure at most 4.0 ulps of Octopus's own 256-bit
+value and 4.0 against BBSCL (z, extreme amplitudes), except the rectangular
+bend's z at beam amplitudes, 38.8, which is BBSCL's rounding (38.7 between
+BBSCL and the 256-bit map), so the faced tolerance follows that row. The exact map's own distance from BBSCL is printed beside
 the judged arms, the size of the model difference the option removes, and so
 is the step-5 reading with the physical px fed unchanged (wrong by the
 fringe's size), which is how the body-frame reading was measured.
@@ -72,9 +77,11 @@ checks Octopus's does too). Tolerances, each four times the measurement of
 - each soft face, and each face's soft and hard edge chained, against BBSCL's
   lines: 8 ulps of the coordinate's scale (measured 2.0);
 - the whole soft-edged bend against the core: 64 ulps without pole faces
-  (measured 9.0), 1024 with them (measured 173.0, Octopus's own angled-face
-  rounding, 173.0 from its 256-bit value too); BBSCL against Octopus's map at
-  256 bits: 256 (measured 48.2).
+  (measured 9.0), 256 with them (measured 48.6, z of the rectangular bend with
+  a field error at beam amplitudes, BBSCL's own rounding: 48.2 between BBSCL and
+  the 256-bit map; 1024 from 173.0, Octopus's angled-face rounding, until plan
+  step 8's composed face momentum, the other faced rows at most 6.5 since);
+  BBSCL against Octopus's map at 256 bits: 256 (measured 48.2).
 
 Section 5 pins the soft edge's departures from PTC's exact map at FINT*HGAP
 != 0 on the vertical axis (x = px = py = 0, where both maps are closed forms):
@@ -132,16 +139,18 @@ const SOFT_HARNESS = get(ENV, "SAD_SOFT_EDGE_HARNESS", "")
 const COEFF_RTOL = 1.0e-9
 # The soft-edge arms' tolerances, four times the measurement of 2026-12-08 rounded up to a power of
 # two: each soft face and each chained face 8 (measured 2.0), the soft-edged bend 64 without pole
-# faces (measured 9.0, z of the case L bend at extreme amplitudes) and 1024 with them (173.0, px of
-# the negative bend at beam amplitudes, Octopus's own angled-face rounding: 173.0 from its 256-bit
-# value too), BBSCL against the 256-bit map 256 (48.2).
+# faces (measured 9.0, z of the case L bend at extreme amplitudes) and 256 with them (48.6, z of the
+# rectangular bend with a field error at beam amplitudes, BBSCL's own rounding, 48.2 from the 256-bit
+# map; 1024 from Octopus's angled-face 173.0 until plan step 8's composed face momentum), BBSCL
+# against the 256-bit map 256 (48.2). The hard-edge faced bend 256 likewise (38.8 on the same row,
+# 38.7 BBSCL's; 2048 from 507.0 until plan step 8; fix unit FX-KR, the review's lead R1-2).
 const SOFT_FACE_ULP_TOL = 8
 const SOFT_BEND_ULP_TOL = 64
-const SOFT_BEND_FACES_ULP_TOL = 1024
+const SOFT_BEND_FACES_ULP_TOL = 256
 const SOFT_BIG_ULP_TOL = 256
 const FACE_ULP_TOL = 4
 const BEND_ULP_TOL = 32
-const BEND_FACES_ULP_TOL = 2048
+const BEND_FACES_ULP_TOL = 256
 const BIG_ULP_TOL = 256
 const SYMPLECTIC_TOL = 1.0e-13
 

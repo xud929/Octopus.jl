@@ -234,8 +234,9 @@ returns NaN for NaN: the suite's "a dead particle stays dead" pins). Used by
 the two drifts, the bend (the particle's and the design orbit's radicands, and
 the in-plane momentum `w` of its direct branch), the pole-face rotation and
 wedge (its direct branch's `w` too), the hard-edge dipole fringe (its `ps` and
-the root of its implicit `y` update), both solenoid maps and the patch, so the
-lattice family answers alike, and since plan step 8 by the strong beam's exact
+the root of its implicit `y` update), both solenoid maps, the patch and the
+misalignment frame change (`_frame_change`, plan step 8's review lead R1-6),
+so the lattice family answers alike, and since plan step 8 by the strong beam's exact
 and chromatic virtual drifts (their `ps` and `sqrt(1 - q)`), which threw as
 the bend's and the wedge's direct branches did (`_lattice_bend(0.3, 0.3, 0.5,
 0, 0, 0, 1.2, 0, 0)` raised a DomainError on 7def736).
@@ -551,6 +552,12 @@ sector bend on its design orbit.
     # though not through `_body_step`, off the 1/b0 terms.
     # Measured before: 48 ulp of z on the probe particle and 3629 at worst
     # over the sweep (h = b0 = 0.3, L = 0.5), 41519 at L = 2.
+    # Open (plan step 8 fix unit FX-KR, the review's lead R1-1): `dphi / b0`
+    # divides the rounding of the departure angle, O(eps px) absolute, by b0, so
+    # a weak bend's z loses digits as 1/b0: one pass of SBendSpec(L=0.5,
+    # angle=a) against 256 bits, z in ulps of its scale, a = 1e-5: 1130 in
+    # Float64 (3.9e-15 m), 327 in Float32 (6.1e-7 m); a = 1e-7: 78500 and 38600
+    # (7.2e-5 m); a = 1e-9: 6.2e6 and 8.8e5 (1.6e-3 m). Theory note, Section 8.
     if abs(real(b0)) > abs(real(h)) / 2
         S1 = _curv_sin_excess(h, L)
         psd = _ps_or_dead(one(T) - pxd * pxd)
@@ -824,27 +831,47 @@ Soft-edge quadrupole fringe, Section 6.4.
 the first moment `J1 = -k L^2 / 24`); `vs` carries the second moment, which
 vanishes for a symmetric ramp and is therefore independent.
 """
-@inline function _soft_quad_fringe(k1::T, ks1::T, va::T, vs::T, σ,
-                                   x, px, y, py, z, pz) where {T}
+@inline _soft_quad_fringe(k1::T, ks1::T, va::T, vs::T, σ, x, px, y, py, z, pz) where {T} =
+    Base.front(_soft_quad_fringe(k1, ks1, va, vs, σ, Val(false), x, px, y, py, z, pz))
+
+# `Val(true)`: the fringe between a pole face's two maps (`_entrance`, `_exit`
+# with `FRINGE_DIPOLE_EDGE`), where px carries an O(sin e) share of ps. Its
+# momentum update, a rotation by alpha, the scalings exp(-+f1) and the rotation
+# back, is then formed as `px + dpx`, `py + dpy` with the increments
+# `dpx = c pxr expm1(-f1) - s pyr expm1(f1)`, `dpy = s pxr expm1(-f1) + c pyr expm1(f1)`
+# (the rotation back of the unscaled rotated momenta is the input exactly),
+# and px's addition error goes to the face's `_composed_px` (plan step 8 fix
+# unit FX-KR, the review's lead R1-8: the scaled O(sin e) momentum left 7772
+# ulps of px's scale from the 256-bit result on a quadrupole with faces of 0.1
+# rad and va = 0.03, 23450 with a skew quadrupole at 0.3 rad; 16290 and 39570 on
+# 7def736). `Val(false)`, every other call, is the map as it was, bit for bit.
+@inline function _soft_quad_fringe(k1::T, ks1::T, va::T, vs::T, σ, ::Val{RES},
+                                   x, px, y, py, z, pz) where {T,RES}
     b = sqrt(k1 * k1 + ks1 * ks1)
-    b == 0 && return x, px, y, py, z, pz
+    b == 0 && return x, px, y, py, z, pz, zero(px)
     p = 1 + pz
     f1 = -σ * va * abs(va) * b / p / 24
     f2 = vs * b / p
     α = -atan(ks1, k1) / 2
     c, s = cos(α), sin(α)
-    x, y = c * x + s * y, -s * x + c * y
-    px, py = c * px + s * py, -s * px + c * py
-    dz = (f1 * x + f2 * (1 + f1 / 2) * px / p * exp(-f1)) * px / p -
-         (f1 * y + f2 * (1 - f1 / 2) * py / p * exp(f1)) * py / p
+    xr, yr = c * x + s * y, -s * x + c * y
+    pxr, pyr = c * px + s * py, -s * px + c * py
+    dz = (f1 * xr + f2 * (1 + f1 / 2) * pxr / p * exp(-f1)) * pxr / p -
+         (f1 * yr + f2 * (1 - f1 / 2) * pyr / p * exp(f1)) * pyr / p
     z -= dz
-    x = x * exp(f1) + px * f2 / p
-    y = y * exp(-f1) - py * f2 / p
-    px *= exp(-f1)
-    py *= exp(f1)
-    x, y = c * x - s * y, s * x + c * y
-    px, py = c * px - s * py, s * px + c * py
-    return x, px, y, py, z, pz
+    xr = xr * exp(f1) + pxr * f2 / p
+    yr = yr * exp(-f1) - pyr * f2 / p
+    xn, yn = c * xr - s * yr, s * xr + c * yr
+    if RES
+        em, ep = expm1(-f1), expm1(f1)
+        dpx = c * pxr * em - s * pyr * ep
+        dpy = s * pxr * em + c * pyr * ep
+        pxn = px + dpx
+        return xn, pxn, yn, py + dpy, z, pz, dpx - (pxn - px)
+    end
+    pxr *= exp(-f1)
+    pyr *= exp(f1)
+    return xn, c * pxr - s * pyr, yn, s * pxr + c * pyr, z, pz, zero(px)
 end
 
 """
@@ -907,9 +934,12 @@ one pass, from the 256-bit result); after, 21 and 40. The soft-edge quadrupole
 fringe's update is multiplicative and keeps its rounding.
 """
 @inline function _composed_px(ref, c, s, px, py, ps, pxa, pya, psa, cx)
-    dpx = px - pxa
+    # the maps' px increment with its additions' rounding restored, in both terms: in `dps` it is
+    # multiplied by `px + pxa`, O(sin e), so its rounding at eps(sin e) reaches px as eps sin^2 e
+    # (6e-18 at 0.49 rad, 2050 ulps of px's scale; plan step 8 fix unit FX-KR)
+    dpx = (px - pxa) + cx
     dps = -(dpx * (px + pxa) + (py - pya) * (py + pya)) / (ps + psa)
-    return ref + (dpx + cx) * c + s * dps
+    return ref + dpx * c + s * dps
 end
 
 # The entrance face's first map: `_rot_xz` returning its input's `ps` too, for
@@ -1315,8 +1345,9 @@ order keeps its faces, whose wedge-quadrupole and fringes act between the pair.
         cx += c3
     end
     if F & FRINGE_SOFT_QUAD != 0 && N >= 2 && !elem.kill1
-        x, px, y, py, z, pz = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs,
-                                                one(T), x, px, y, py, z, pz)
+        x, px, y, py, z, pz, c4 = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs, one(T),
+                                                    Val(F & FRINGE_DIPOLE_EDGE != 0), x, px, y, py, z, pz)
+        cx += c4
     end
     if F & FRINGE_DIPOLE_EDGE != 0
         # PTC applies this between the fringes and the wedge, with the edge
@@ -1342,8 +1373,9 @@ end
             _wedge_quad_c(elem.e2, elem.kn[2], elem.wc1, elem.wc2, x, px, y, py, z, pz))
     end
     if F & FRINGE_SOFT_QUAD != 0 && N >= 2 && !elem.kill2
-        x, px, y, py, z, pz = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs,
-                                                -one(T), x, px, y, py, z, pz)
+        x, px, y, py, z, pz, c4 = _soft_quad_fringe(elem.kn[2], elem.ks[2], elem.va, elem.vs, -one(T),
+                                                    Val(F & FRINGE_DIPOLE_EDGE != 0), x, px, y, py, z, pz)
+        cx += c4
     end
     if F & FRINGE_MULTIPOLE != 0 && !elem.kill2
         x, px, y, py, z, pz, c3 = _multipole_fringe(elem.kn, elem.ks, -one(T), elem.hf, F & FRINGE_BEND != 0,
@@ -1482,6 +1514,12 @@ end
 #   pair is left out (`_face_pair_is_identity`): at most 6 ulps of scale up to
 #   0.5 rad, so the face classes take the body's bound; the ranges stay as
 #   measured.
+# The pole faces' own floor under their body's bound (plan step 8 fix unit FX-KR): four times the
+# worst face measurement CPU against CUDA on the point, 11 ulps of scale in Float64 (a skew
+# quadrupole with faces of 0.3 rad and a running soft-edge fringe) and 17 in Float32 (a quadrupole
+# with faces of 0.49 / 0.45 rad and the same fringe, the review's probe), rounded up to a power of two.
+const _FACE_BOUND = 64
+const _FACE_BOUND_FLOAT32 = 128
 const _ROUNDING_EDGE_QUARTER_TURN = 1.56
 const _ROUNDING_EDGE_HALF_TURN = 3.14
 const _ROUNDING_EDGE_FACE = 0.1
@@ -1497,7 +1535,11 @@ const _ROUNDING_EDGE_BEND_PASS = 1.2
 #   (FINT*HGAP = 1e-10) to 1.2 m (0.1), inside the classes of the magnet that carries
 #   it (worst ulps of scale over every count and turn: a bend 6.0, a bend with faces of
 #   0.1 rad and every fringe 11132.5, a quadrupole with a dipole 4.0 in Float64; 6.0,
-#   7725.0, 4.0 in Float32; each equal within a factor 1.3 to its :exact twin's);
+#   7725.0, 4.0 in Float32; each equal within a factor 1.3 to its :exact twin's; on the
+#   batch tree, after the faces' composed momentum, the soft-edged rows read 2.0 (a bend
+#   without faces), 5.0 (with faces of 0.1 rad and every fringe), 4.0 (a quadrupole with
+#   a dipole) in Float64 and 2.0, 4.0, 5.0 in Float32: plan step 8 fix unit FX-KR, the
+#   review's lead R1-2);
 #   below, the point's beam takes vertical kicks of 0.07 at 1.2e-10 m and leaves the
 #   physical region at 1.2e-11 m (PTC's exact map, whose cubic is the same, alike);
 #   outside the range the class is UNMEASURED.
@@ -1579,19 +1621,19 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
                 why="pole faces on a body turning a quarter turn or more per step: no declaration was measured on the pair (16917 ulps of x's scale seen once at h = b0 = 2.5, e1 = 0.05, not claimed; 16974 on plan step 8's kernels); pz is never written")
         # Since plan step 8 the faces' momentum is formed from the two face maps together
         # (`_composed_px`) and the faces round by a few ulps of scale on any body: their class
-        # is the body's (every body class is at least 64, above four times the faces' own
-        # measurement), in the face angle's measured range.
+        # is the body's, floored at `_FACE_BOUND` in each precision, four times the faces' own
+        # worst measurement, in the face angle's measured range.
         body = _lattice_body_rounding(op, curved, turn)
         face <= _ROUNDING_EDGE_FACE &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=body.ulp_bound,
-                ulp_bound_float32=body.ulp_bound_float32,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=max(body.ulp_bound, _FACE_BOUND),
+                ulp_bound_float32=max(body.ulp_bound_float32, _FACE_BOUND_FLOAT32),
                 turns=3, regime="a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component",
-                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle and `_wedge(-e, b1)` turns it back; since plan step 8 the second rotation's momentum is formed from the two together (`_composed_px`: `px + b1 x sin e` where nothing acts between them, the maps' own increments where something does), so the O(sin e) intermediates no longer cancel onto px (until then 45108 ulps of a coordinate's scale on a bend of angle 1e-9 at e = 0.1, 38285.5 on a drift with both faces, 8897 on a bend with every fringe; a face pair that is the identity in exact arithmetic is left out, `_face_pair_is_identity`); measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, at most 5 ulps of scale in Float64 (a bend with every fringe and the SAD face map) and 6 in Float32 (a bend of angle 1e-9), so the class is the body's: " * body.why)
+                why="pole faces: `_rot_xz(e)` turns the momentum by the face angle and `_wedge(-e, b1)` turns it back; since plan step 8 the second rotation's momentum is formed from the two together (`_composed_px`: `px + b1 x sin e` where nothing acts between them, the maps' own increments where something does), so the O(sin e) intermediates no longer cancel onto px (until then 45108 ulps of a coordinate's scale on a bend of angle 1e-9 at e = 0.1, 38285.5 on a drift with both faces, 8897 on a bend with every fringe; a face pair that is the identity in exact arithmetic is left out, `_face_pair_is_identity`); measured over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 at e = 0.1, at most 5 ulps of scale in Float64 (a bend with every fringe and the SAD face map) and 6 in Float32 (a bend of angle 1e-9); with the soft-edge quadrupole fringe running between the face maps (va, vs != 0; plan step 8's review lead R1-8, fix unit FX-KR: 4712 ulps of scale on CPU against CUDA until its momentum update there was written as an increment) 5 and 9; so the class is the body's, at least the faces' floor: " * body.why)
         face <= _ROUNDING_EDGE_FACE_MAX &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=body.ulp_bound,
-                ulp_bound_float32=body.ulp_bound_float32,
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=max(body.ulp_bound, _FACE_BOUND),
+                ulp_bound_float32=max(body.ulp_bound_float32, _FACE_BOUND_FLOAT32),
                 turns=3, regime="a magnet with pole-face angles above 0.1 and up to 0.5 rad",
-                why="pole faces as up to 0.1 rad: since plan step 8 (`_composed_px`) at most 6 ulps of scale in Float64 and 7 in Float32 at e = 0.5 (a bend of angle 1e-9; 5 on a straight quadrupole with every fringe), over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 (until then 229704 on a bend of angle 1e-9, 169894 on a drift with an entry face), so the class is the body's: " * body.why)
+                why="pole faces as up to 0.1 rad: since plan step 8 (`_composed_px`) at most 6 ulps of scale in Float64 and 7 in Float32 at e = 0.5 (a bend of angle 1e-9; 5 on a straight quadrupole with every fringe), with the soft-edge quadrupole fringe running 11 and 16 (a quadrupole at the 0.5 rad edge, a skew quadrupole at 0.3 rad; R1 measured 17 in Float32 at 0.49/0.45, 25278.5 in Float64 before fix unit FX-KR), over the first 400, 1024, 2000 and 10000 particles at every turn count up to 3 (until then 229704 on a bend of angle 1e-9, 169894 on a drift with an entry face), so the class is the body's: " * body.why)
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1048576,
             turns=3, regime="a magnet with pole-face angles beyond 0.5 rad: outside every measured regime",
             measured=false,

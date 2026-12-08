@@ -75,7 +75,11 @@ pair, which `_misalign_frames` computes once at compile time.
 """
 @inline function _frame_change(Q::NTuple{9,T}, o::NTuple{3,T},
                                x, px, y, py, z, pz) where {T}
-    ps = sqrt((1 + pz)^2 - px * px - py * py)
+    # A particle with px^2 + py^2 > (1 + pz)^2 has no real ps and is dead
+    # (`_ps_or_dead`, the lattice family's guard), not a DomainError on the CPU
+    # and a KernelException on the device (plan step 8 fix unit FX-KR, the
+    # review's lead R1-6).
+    ps = _ps_or_dead((1 + pz)^2 - px * px - py * py)
     ax = x - o[1]; ay = y - o[2]; az = -o[3]
     rx = Q[1] * ax + Q[4] * ay + Q[7] * az          # Q' a
     ry = Q[2] * ax + Q[5] * ay + Q[8] * az

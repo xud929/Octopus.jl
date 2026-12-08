@@ -1490,6 +1490,20 @@ Two practical points for the contract:
   rounding is the soft-edge quadrupole fringe's between the two maps and, at
   0.5 rad, the multipole fringe's (3638 ulps on a combined-function bend with
   every fringe at 0.5 rad, from 47420).
+- A weak sector bend's path-length excess loses digits as $1/b_0$ (measured
+  for plan step 8 by fix unit FX-KR after the review's lead R1-1; not fixed):
+  the body's $E = \ldots - \delta\phi/b_0$ divides the rounding of the
+  particle's departure angle, an $O(\epsilon\,p_x)$ absolute error, by $b_0$.
+  `SBendSpec(L=0.5, angle=a, bend_fringe=false)`, one pass on the point's 400
+  particles against the same magnet at 256 bits, $z$'s distance in ulps of its
+  scale (absolute): $a = 10^{-3}$ 8.9 (3.1e-17 m) in Float64, 6.0 (1.1e-8 m) in
+  Float32; $a = 10^{-5}$ 1130 (3.9e-15 m) and 327 (6.1e-7 m); $a = 10^{-7}$
+  78500 (2.7e-13 m) and 38600 (7.2e-5 m); $a = 10^{-9}$ 6.2e6 (2.1e-11 m) and
+  8.8e5 (1.6e-3 m); the transverse coordinates within 2.5 ulps everywhere. In
+  Float32 a trim bend of $10^{-5}$ to $10^{-6}$ rad carries micrometres of $z$
+  error per pass. A small-$b_0$ form of the departure angle's share of the
+  excess (a series in $b_0 L$, or the curved-drift limit spliced below a
+  measured $|b_0 L|$) would remove it; a row for the rounding triage.
 - Reference-energy change (ramping) makes conventions #3/#4 explicitly
   $s$-dependent through $\beta_0$; out of scope here, but it is where the
   conversion in Section 2.2 stops being a constant-coefficient map.
