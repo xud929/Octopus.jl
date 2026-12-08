@@ -225,6 +225,14 @@ function _refuse_masking_reference_key(spec, key::Symbol, value, where_text; hel
     end
     stored = get(getfield(spec, :params), key, nothing)
     stored === nothing && return nothing
+    # The strength route's particle (`mc2`, `charge` beside `gamma0`; the owner's answer 11 of 2026-12-08): dropping
+    # it keeps the declared energy and loses the species the beam check holds, so the refusal says that.
+    sp = getfield(spec, :params)
+    (key === :mc2 || key === :charge) && haskey(sp, :gamma0) && !haskey(sp, :e0) && throw(ArgumentError(
+        "$(where_text()): `$(key) = nothing` would drop the `$(key) = $(repr(stored))` this $(kind(spec)) stores " *
+        "beside its gamma0, the particle its strength route names, and the beam check would then hold the cavity " *
+        "to the executing beam's Lorentz factor only; give a value, or build the element without mc2 and charge " *
+        "(a bare gamma0, which names an energy and no particle)."))
     throw(ArgumentError("$(where_text()): `$(key) = nothing` would drop the `$(key) = $(repr(stored))` this " *
                         "$(kind(spec)) stores and take the executing beam's reference instead; give a value, or " *
                         "build the element without `$(key)` (its physical-input form) to take the beam's reference."))

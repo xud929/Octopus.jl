@@ -47,7 +47,12 @@ The reference is ONE input, `gamma0` (finite and above 1), or
 stored: `beta0 = sqrt((gamma0 - 1)(gamma0 + 1))/gamma0` is derived from it at
 compile and sets the frequency conversion `k`, not a hidden energy conversion
 (the thin cavities' rule, owner decision 4, applied to these kinds by the
-owner's decision of 2026-12-05). Neither given is the PHYSICAL-INPUT form, as
+owner's decision of 2026-12-05). `reference` also stores its particle, `mc2`
+and `charge`, beside `gamma0` (the owner's answer 11 of 2026-12-08), so the
+beam check holds the cavity to the executing beam's species as well as its
+energy; a flat `gamma0` names an energy and no particle, and is held to the
+beam's Lorentz factor only, unless the flat `mc2` (and `charge`, default 1) is
+given beside it, the same particle spelled flat. Neither enters the map. Neither given is the PHYSICAL-INPUT form, as
 the thin cavities' `voltage` alone is (the owner's answer 4 of 2026-12-06,
 plan step 5b): no `gamma0` is stored, and the compile takes it from the
 reference in scope, the executing beam's current reference under
@@ -80,7 +85,8 @@ The spec stores these physical inputs and the compile derives `strength =
 charge * voltage / (beta0 * e0)` and the pair by the thin cavity's functions,
 so at a fixed reference the cavity is the strength route's built from those
 numbers bit for bit. A strength key or `gamma0` beside `voltage`, a half
-energy, or `e0`/`mc2`/`charge` on the strength route is refused by name.
+energy, `e0` on the strength route, or the strength route's `mc2`/`charge`
+without `gamma0` (or `charge` without `mc2`) is refused by name.
 Beside a `ReferenceRamp`, the voltage route on the ramp's reference follows
 the energy (its `e0` reads the knob, the line recompiles per step); a plain
 `strength` given there, zero included, is refused by name with that remedy,
@@ -252,8 +258,11 @@ ReferenceParticle(...)` folded to its `gamma0` (`gamma0` beside it refused by
 name); neither is the physical-input form (plan step 5b), the keywords
 returned without `gamma0`; a numeric `gamma0` judged now by the compile's
 derivation (`_beta_from_gamma`: below 1, at rest, non-finite refused by name),
-a knob expression stored and judged where it resolves; `e0`, `mc2`, `charge`
-refused by name (read on the voltage route only). The VOLTAGE route (plan step
+a knob expression stored and judged where it resolves; `e0` refused by name
+(read on the voltage route only); the particle, `mc2` and `charge` (default 1),
+stored beside `gamma0` when given flat with it or taken from `reference` (the
+owner's answer 11 of 2026-12-08; without `gamma0`, or `charge` without `mc2`,
+refused by name, `_check_voltage_route_keywords`). The VOLTAGE route (plan step
 7, a voltage key given: `voltage` for `RFCavitySpec`, `voltageX`/`voltageY` for
 `CrabCavitySpec`, the other kind's key refused by name): a strength key or
 `gamma0` beside it refused by name (two spellings of one kick, or of one
@@ -278,27 +287,36 @@ function _ptc_cavity_reference(source::AbstractString, k::Symbol; beta0=_NOT_GIV
     end
     any(key -> haskey(kwargs, key), vkeys) &&
         return _ptc_voltage_reference(source, vkeys, skeys; gamma0, reference, e0, mc2, charge, kwargs...)
-    _check_voltage_route_keywords(source; e0, mc2, charge)
-    g = if reference !== nothing
+    # `e0` is refused on the strength route whatever else is given (its energy is gamma0), before the reference
+    # is read, as before the particle was stored
+    _given(e0) && _check_voltage_route_keywords(source; e0, mc2, charge, gamma0)
+    g, particle = if reference !== nothing
         reference isa ReferenceParticle || throw(ArgumentError(
             "$(source): `reference` must be a ReferenceParticle (ReferenceParticle(; charge, mc2, E0 | p0c)); " *
             "got $(repr(reference))"))
-        _given(gamma0) && throw(ArgumentError(
-            "$(source): `gamma0` was given beside `reference`; the reference particle fixes gamma0, so drop " *
-            "`gamma0` and let `reference` supply it, or drop `reference` and give `gamma0`"))
-        reference_gamma(reference)
+        for (name, value) in ((:gamma0, gamma0), (:mc2, mc2), (:charge, charge))
+            _given(value) && throw(ArgumentError(
+                "$(source): `$(name)` was given beside `reference`; the reference particle fixes gamma0, mc2 and " *
+                "charge, so drop `$(name)` and let `reference` supply it, or drop `reference` and give the flat " *
+                "keywords"))
+        end
+        # the reference's gamma0 and, since the owner's answer 11 of 2026-12-08, its particle, stored beside
+        # gamma0 so the beam check's species half reaches the cavity
+        reference_gamma(reference), (; mc2=reference.mc2, charge=reference.charge)
     else
+        # the flat particle beside gamma0 (`mc2`, `charge`; refused without gamma0, `charge` without `mc2`)
+        _check_voltage_route_keywords(source; e0, mc2, charge, gamma0)
         # Neither: the physical-input form (the owner's answer 4 of 2026-12-06),
         # no `gamma0` stored, the reference in scope read at compile
         # (`_ptc_cavity_parameters`, `_takes_reference_context`).
         _given(gamma0) || return (; kwargs...)
-        gamma0
+        gamma0, _strength_route_particle(_given(mc2) ? mc2 : nothing, _given(charge) ? charge : 1)
     end
     (g isa Number || g isa AbstractKnobExpression) || throw(ArgumentError(
         "$(source): `gamma0` must be a number (or a knob expression); got $(repr(g))"))
     g isa AbstractKnobExpression || _beta_from_gamma(g; source=source)
     # stored by the one rule the thin cavities read (`_stored_reference_input`, plan step 8, FX-CV2, R1b-4)
-    return (; kwargs..., gamma0=_stored_reference_input(Float64, g))
+    return (; kwargs..., gamma0=_stored_reference_input(Float64, g), particle...)
 end
 
 "The voltage route of [`_ptc_cavity_reference`](@ref) (plan step 7): the keywords to store, refusals by name."
@@ -461,7 +479,7 @@ the stored `gamma0`, or the physical-input form's reference in scope (`_referenc
 without one), `beta0 = _beta_from_gamma(gamma0)` (bit for bit the compile before plan step 7). The voltage route
 (plan step 7): the stored `e0`, `mc2`, `charge`, or the reference in scope's for the physical-input voltage form,
 through `_reference_pair_fold`, the thin ring cavity's derivation; a stored strength key or `gamma0` beside a
-voltage key, or a stored `e0`/`mc2`/`charge` on the strength route, refused by name
+voltage key, or a stored `e0` on the strength route (or its particle without `gamma0`), refused by name
 (`_ptc_stray_reference_message`, the rule of every override route). `e0` and `charge` are `nothing` on the
 strength route.
 """
@@ -512,8 +530,9 @@ The PTC cavities' rule for a key the stored route never reads (plan step 7; the 
 `_rf_stray_reference_message` with the PTC keys), ONE function for the compile (`_ptc_reference_pair`) and the
 door of every override route (`_stray_override_message`): a voltage key beside a strength key (two spellings of
 one kick); `gamma0` beside a voltage key (the voltage route derives it); `mc2` or `charge` beside a voltage key
-without `e0` (the physical-input form takes them from the reference in scope); `e0`, `mc2` or `charge` on the
-strength route (read on the voltage route only). `nothing` when none applies.
+without `e0` (the physical-input form takes them from the reference in scope); `e0` on the strength route (read
+on the voltage route only), and the strength route's particle without `gamma0` or `charge` without `mc2`
+(`_strength_route_particle_message`, the owner's answer 11 of 2026-12-08). `nothing` when none applies.
 """
 function _ptc_stray_reference_message(source::AbstractString, k::Symbol, has)
     vkeys = _ptc_voltage_keys(k); skeys = _ptc_strength_keys(k)
@@ -536,12 +555,13 @@ function _ptc_stray_reference_message(source::AbstractString, k::Symbol, has)
                "reference in scope, so the stored value would be read by nothing. Store e0 and mc2 beside them " *
                "(the voltage route), or drop them"
     end
-    stray = [key for key in (:e0, :mc2, :charge) if has(key)]
-    isempty(stray) && return nothing
-    return "$(source): the element stores " * join(("`$key`" for key in stray), ", ") * " without a voltage " *
-           "($(vtext)); e0, mc2 and charge are read on the voltage route only, so on the strength route they " *
-           "would be read by nothing. Store the strength route ($(stext), gamma0) or the voltage route ($(vtext), " *
-           "e0, mc2, charge), not a mix"
+    has(:e0) && return "$(source): the element stores " *
+           join(("`$key`" for key in (:e0, :mc2, :charge) if has(key)), ", ") * " without a voltage " *
+           "($(vtext)); e0 is read on the voltage route only, the strength route's energy being gamma0, so on the " *
+           "strength route it would be read by nothing. Store the strength route ($(stext), gamma0, and the " *
+           "particle's mc2 and charge) or the voltage route ($(vtext), e0, mc2, charge), not a mix"
+    # the strength route's particle beside gamma0 (the owner's answer 11 of 2026-12-08), the thin cavities' rule
+    return _strength_route_particle_message(source, has, stext)
 end
 _stray_override_message(spec::Union{ElementSpec{:rf_cavity},ElementSpec{:crab_cavity}}, has) =
     _ptc_stray_reference_message("ElementSpec{:$(kind(spec))}", kind(spec), has)
@@ -674,11 +694,11 @@ const _PTC_SPLIT_SCHEMA = (
 const _PTC_CAVITY_SCHEMA = (
     frequency=ParamMeta(type=Real, required=true, unit="Hz", meaning="nonnegative RF frequency; k=2π frequency/(beta0 c), beta0 derived from gamma0, PTC TIME=false with piotr_freq=true"),
     phase=ParamMeta(type=Real, default=0, unit="rad", meaning="additive RF phase at the reference cavity centre; kick argument k*(z+L/2-s)+phase with cavity_totalpath=true, k*z+phase otherwise"),
-    gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0. Absent (neither gamma0 nor reference given): the physical-input form, which takes gamma0 at compile from the reference in scope, the executing beam's current reference under execute!(task, beam) or compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec (plan step 5b). A declared gamma0 is a link of the line's reference chain (it must match the local reference: downstream of an accelerating cavity, beside another cavity's) and, beside a ReferenceRamp, a knob expression reading the ramp's knob (plan step 6). beta0 is no input (removed in the hygiene batch, refused by name on every route). " * _REFERENCE_KEY_NOTHING_RULE),
+    gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor, finite and above 1, the ONE reference input: beta0 = sqrt((gamma0-1)(gamma0+1))/gamma0 is derived from it at compile and converts the laboratory RF frequency to the PTC TIME=false wave number k = 2π frequency/(beta0 c); the friendly constructor also takes reference = ReferenceParticle(...) and stores its gamma0 with its particle, mc2 and charge, beside it (the owner's answer 11 of 2026-12-08: the beam check then holds the cavity to the executing beam's species; a bare gamma0 names an energy and no particle, held to the beam's Lorentz factor only). Absent (neither gamma0 nor reference given): the physical-input form, which takes gamma0 at compile from the reference in scope, the executing beam's current reference under execute!(task, beam) or compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec (plan step 5b). A declared gamma0 is a link of the line's reference chain (it must match the local reference: downstream of an accelerating cavity, beside another cavity's) and, beside a ReferenceRamp, a knob expression reading the ramp's knob (plan step 6). beta0 is no input (removed in the hygiene batch, refused by name on every route). " * _REFERENCE_KEY_NOTHING_RULE),
     cavity_totalpath=ParamMeta(type=Bool, default=true, meaning="advance the RF phase with the actual local reference path through the finite cavity, centred at L/2; false models PTC no_cavity_totalpath=1; inactive at L=0 or when method 2 with nst=1 samples only the centre"),
     e0=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="eV", meaning="the VOLTAGE route's reference TOTAL energy in eV (plan step 7; reference = ReferenceParticle(...) stores its E0 here, a knob-built reference its expression, so beside a ReferenceRamp it reads the ramp's knob and the line recompiles per step), stored as given; with mc2 it gives the pair (gamma0, beta0) and the strength charge*V/(beta0*e0) at compile, by the thin ring cavity's functions; absent on the strength route and on the physical-input form. " * _REFERENCE_KEY_NOTHING_RULE),
-    mc2=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="eV", meaning="the voltage route's rest energy in eV (PMASS_EV, EMASS_EV, or the reference's mc2), stored as given; absent on the strength route and on the physical-input form. " * _REFERENCE_KEY_NOTHING_RULE),
-    charge=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="the voltage route's charge in units of the elementary charge, signed, stored as given (1 when the flat keywords leave it out; the reference's charge with reference = ...); absent on the strength route, and on the physical-input form, which takes it from the reference in scope. " * _REFERENCE_KEY_NOTHING_RULE),
+    mc2=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="eV", meaning="the reference particle's rest energy in eV (PMASS_EV, EMASS_EV, or the reference's mc2), stored as given: on the voltage route an input of the derived strengths and pair; on the strength route, beside gamma0, the particle gamma0 names (reference = ReferenceParticle(...) stores it, or give it flat beside gamma0; the owner's answer 11 of 2026-12-08), read by no number of the map and by the beam check, which holds the cavity to the executing beam's species; absent on a strength route given a bare gamma0 (no species check: an energy names no particle) and on the physical-input forms. " * _REFERENCE_KEY_NOTHING_RULE),
+    charge=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="the reference particle's charge in units of the elementary charge, signed, stored as given (1 when the flat keywords leave it out; the reference's charge with reference = ...): on the voltage route an input of the derived strengths; on the strength route, with mc2 beside gamma0, the particle's charge, read by the beam check's species half only (the owner's answer 11 of 2026-12-08; refused without mc2); absent on a strength route given a bare gamma0, and on the physical-input forms, which take it from the reference in scope. " * _REFERENCE_KEY_NOTHING_RULE),
 )
 
 const _PTC_ELEMENT_PLACEMENT_HELP = " Placement: x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx), and name. numeric_type=T selects Spec{T}; untyped specs promote over Float64, typed specs compile in T. Invalid length, nonfinite fields, nst and integrator_order are refused at compile_runtime. Tracking theory: docs/theory/ptc_finite_length_elements.md."
@@ -728,7 +748,7 @@ end
     # (3.2 until then) and 12 MV (the thin ring cavity's example) normalized to it, strength = 12 MV / 275 GV (0.003,
     # 825 MV at this energy, until then).
     example = RFCavitySpec(L=0.6, frequency=197.0e6, strength=12.0e6 / 275.0e9, phase=0.2, gamma0=275.0e9 / PMASS_EV, nst=2)
-    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or RFCavitySpec(; frequency, voltage, e0, mc2, charge=1, ...) or RFCavitySpec(; frequency, voltage, reference=ReferenceParticle(...), ...) (the voltage route, plan step 7: strength = charge*voltage/(beta0*e0) and the pair derived at compile, so beside a ReferenceRamp on the ramp's reference the strength follows the energy; voltage alone is its physical-input form; a plain strength given beside a ramp, zero included, is refused by name with this remedy), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or RFCavitySpec(; frequency, voltage, e0, mc2, charge=1, ...) or RFCavitySpec(; frequency, voltage, reference=ReferenceParticle(...), ...) (the voltage route, plan step 7: strength = charge*voltage/(beta0*e0) and the pair derived at compile, so beside a ReferenceRamp on the ramp's reference the strength follows the energy; voltage alone is its physical-input form; a plain strength given beside a ramp, zero included, is refused by name with this remedy), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0 (its gamma0 stored with its particle, mc2 and charge, which the beam check holds to the executing beam's species; flat: mc2 and charge=1 beside gamma0; the owner's answer 11 of 2026-12-08), or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end
 
 @element_spec begin
@@ -757,5 +777,5 @@ end
     # 275 GeV proton beta* and crab beta, the 12.5 mrad half crossing angle), horizontal only (strengthY not given);
     # strengthX 2e-3, strengthY -1e-3, phase 0.2 and gamma0 3.2 until then.
     example = CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=9.39e-5, phase=0.0, gamma0=275.0e9 / PMASS_EV, nst=2)
-    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=nothing, strengthY=nothing, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or CrabCavitySpec(; frequency, voltageX, voltageY, e0, mc2, charge=1, ...) or with reference=ReferenceParticle(...) beside voltageX/voltageY (the voltage route, plan step 7: strengthX = charge*voltageX/(beta0*e0), strengthY likewise, and the pair derived at compile; the voltages alone are its physical-input form; a plain strengthX/strengthY given beside a ReferenceRamp, zero included, is refused by name with this remedy; not given, nothing, is the zero kick), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=nothing, strengthY=nothing, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or CrabCavitySpec(; frequency, voltageX, voltageY, e0, mc2, charge=1, ...) or with reference=ReferenceParticle(...) beside voltageX/voltageY (the voltage route, plan step 7: strengthX = charge*voltageX/(beta0*e0), strengthY likewise, and the pair derived at compile; the voltages alone are its physical-input form; a plain strengthX/strengthY given beside a ReferenceRamp, zero included, is refused by name with this remedy; not given, nothing, is the zero kick), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0 (its gamma0 stored with its particle, mc2 and charge, which the beam check holds to the executing beam's species; flat: mc2 and charge=1 beside gamma0; the owner's answer 11 of 2026-12-08), or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end

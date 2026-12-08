@@ -7872,26 +7872,28 @@ end
     b, g = reference_beta_gamma(ref)
     @test 0.99 < b < 1 && g > 290                # a 275 GeV proton, not a trivial pair
     stored(spec) = getfield(spec, :params)
+    # (the strength route's flat twin names the particle too: `reference` stores its `mc2` and `charge` beside
+    # `gamma0` since the owner's answer 11 of 2026-12-08, rounding-triage unit CP)
     twins = (
         (ThinRFCavitySpec(400e6; strength = 0.01, reference = ref),
-         ThinRFCavitySpec(400e6; strength = 0.01, gamma0 = g)),
+         ThinRFCavitySpec(400e6; strength = 0.01, gamma0 = g, mc2 = PMASS_EV, charge = 1)),
         (ThinRFCavitySpec(400e6; voltage = 2e6, reference = ref),
          ThinRFCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 1)),
         (ThinAcceleratingCavitySpec(400e6; strength = 0.01, reference = ref),
-         ThinAcceleratingCavitySpec(400e6; strength = 0.01, gamma0 = g)),
+         ThinAcceleratingCavitySpec(400e6; strength = 0.01, gamma0 = g, mc2 = PMASS_EV, charge = 1)),
         (ThinAcceleratingCavitySpec(400e6; voltage = 2e6, reference = ref),
          ThinAcceleratingCavitySpec(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV, charge = 1)),
         (ThinRFCavitySpec{Float32}(400e6; strength = 0.01, reference = ref),
-         ThinRFCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g)),
+         ThinRFCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g, mc2 = PMASS_EV, charge = 1)),
         (ThinRFCavitySpec{Float32}(400e6; voltage = 2e6, reference = ref),
          ThinRFCavitySpec{Float32}(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)),
         (ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, reference = ref),
-         ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g)),
+         ThinAcceleratingCavitySpec{Float32}(400e6; strength = 0.01, gamma0 = g, mc2 = PMASS_EV, charge = 1)),
         (ThinAcceleratingCavitySpec{Float32}(400e6; voltage = 2e6, reference = ref),
          ThinAcceleratingCavitySpec{Float32}(400e6; voltage = 2e6, e0 = 275e9, mc2 = PMASS_EV)),
         # the harmon keyword form builds through the same derivation
         (ThinRFCavitySpec(; harmon = 7560, strength = 0.01, reference = ref),
-         ThinRFCavitySpec(; harmon = 7560, strength = 0.01, gamma0 = g)),
+         ThinRFCavitySpec(; harmon = 7560, strength = 0.01, gamma0 = g, mc2 = PMASS_EV, charge = 1)),
     )
     for (with_ref, flat) in twins
         @test stored(with_ref) == stored(flat)
@@ -7958,17 +7960,22 @@ end
         @test !any(k -> haskey(stored(spec), k), (:strength, :beta0, :gamma0))
     end
 
-    # The voltage route's keywords without `voltage` are refused by name rather
+    # The voltage route's energy without `voltage` is refused by name rather
     # than ignored (until 2026-11-25 a strength-route call carrying `e0` built
-    # with the `e0` unread): each of the three on both kinds, the message naming
-    # the keyword, `voltage` and the `reference` spelling, and all three given at
-    # once all named. The flat strength route without them is the `twins` above.
+    # with the `e0` unread), on both kinds, the message naming the keyword,
+    # `voltage` and the `reference` spelling, and every voltage-route keyword
+    # given with it named. `mc2` and `charge` beside `strength` and `gamma0` are
+    # the strength route's particle since the owner's answer 11 of 2026-12-08
+    # (rounding-triage unit CP): stored, `charge` 1 by default, `charge` alone
+    # refused by name (it names no particle). The flat strength route without
+    # them is in `twins` above.
     for K in (ThinRFCavitySpec, ThinAcceleratingCavitySpec)
-        for (kw, val) in ((:e0, 275e9), (:mc2, PMASS_EV), (:charge, 1))
-            err_v, msg_v = refusal(() -> K(400e6; strength = 0.01, gamma0 = g, kw => val))
-            @test err_v isa ArgumentError && occursin("`$kw` given without `voltage`", msg_v) &&
-                  occursin("reference = ReferenceParticle", msg_v)
-        end
+        err_v, msg_v = refusal(() -> K(400e6; strength = 0.01, gamma0 = g, e0 = 275e9))
+        @test err_v isa ArgumentError && occursin("`e0` given without `voltage`", msg_v) &&
+              occursin("reference = ReferenceParticle", msg_v)
+        @test stored(K(400e6; strength = 0.01, gamma0 = g, mc2 = PMASS_EV))[:charge] === 1
+        err_q, msg_q = refusal(() -> K(400e6; strength = 0.01, gamma0 = g, charge = 1))
+        @test err_q isa ArgumentError && occursin("`charge` given beside `strength` without `mc2`", msg_q)
         err_3, msg_3 = refusal(() -> K(400e6; strength = 0.01, gamma0 = g,
                                         e0 = 275e9, mc2 = PMASS_EV, charge = 1))
         @test err_3 isa ArgumentError && occursin("`e0`, `mc2`, `charge` given without `voltage`", msg_3)

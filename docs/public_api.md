@@ -292,7 +292,7 @@ remain accepted on their own and store the same numbers bit for bit:
 ```julia
 ref = ReferenceParticle(; charge = 1, mc2 = PMASS_EV, E0 = 275e9)
 ThinRFCavitySpec(400.8e6; voltage = 12e6, reference = ref)              # in place of e0, mc2, charge
-ThinRFCavitySpec(400.8e6; strength = 12e6 / 275e9, reference = ref)     # in place of gamma0
+ThinRFCavitySpec(400.8e6; strength = 12e6 / 275e9, reference = ref)     # in place of gamma0 (and its particle)
 ThinAcceleratingCavitySpec(1.3e9; voltage = 25e6, reference = ref)      # the ENTRY reference
 ```
 
@@ -304,7 +304,11 @@ derives `strength`, `beta0` and `gamma0` from them by the construction fold's
 arithmetic (`reference_beta_gamma`, `rf_strength`, in the inputs' own
 precision, rounded to the element's type), so the compiled cavity is bit for
 bit the strength-built element's; the strength route stores `strength` and
-`gamma0`, and `reference` itself is never stored. Since the API cleanup (owner
+`gamma0`, with `reference = ref` also the reference's particle, `mc2` and
+`charge`, beside `gamma0` (the owner's answer 11 of 2026-12-08: read by no
+number of the map, only by the beam check's species half below; the flat
+spelling is `mc2`, and `charge` default 1, beside `strength` and `gamma0`),
+and `reference` itself is never stored. Since the API cleanup (owner
 decisions 4 and 6, 2026-12-05) a thin cavity takes ONE reference input,
 `gamma0` beside `strength` or the energy beside `voltage` (or `reference`),
 and derives `beta0` from it at compile (the compiled cavity keeps both); the
@@ -323,9 +327,10 @@ by name, and a knob-given context is refused (the executing beam resolves
 knobs, the keyword takes a numeric reference). Any of `gamma0`,
 `e0`, `mc2`, `charge` given beside `reference`, whatever its value, is refused
 by name, as is a `reference` that is not a `ReferenceParticle`; the flat
-voltage route keeps `charge = 1` as its default (stored), and `e0`, `mc2` or `charge`
-given on the strength route (no `voltage`) is refused by name rather than
-ignored, and the flat keywords are read by presence, so an explicit
+voltage route keeps `charge = 1` as its default (stored), `e0` given on the
+strength route (no `voltage`) is refused by name rather than ignored, as are
+the strength route's `mc2` or `charge` without `gamma0` and `charge` without
+`mc2`, and the flat keywords are read by presence, so an explicit
 `nothing` is refused by name too. A `nothing` on one of these keys (or on a
 PTC cavity's `gamma0`) reads three ways, the split the owner kept (answer 6 of
 2026-12-07), stated in each key's `parameter_schema` meaning and each cavity
@@ -342,7 +347,8 @@ it would move a declared cavity to the executing beam's reference without a
 word (lead R1-14); given as the constructor keyword it is
 refused by name. The same rule holds at every override door
 (plan step 4): a reference key the cavity's stored route never reads --
-`charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or
+`e0` or `voltage` on a strength-built cavity (or its `mc2`/`charge` without
+`gamma0`, `charge` without `mc2`), `gamma0` or
 `strength` on a voltage-built one, `mc2` or `charge` on the physical-input form
 without `e0` -- given by `spec.k = v`, `entry.k = v`, `with_overrides` or a
 snapshot's member override is refused there, naming the placement, rather than
@@ -394,10 +400,16 @@ beam is the chain's entry link: under `execute!(task, beam)` (either task
 kind, each strong-strong beam against its own line) the first cavity that
 declares a reference must declare the beam's Lorentz factor (the chain's
 tolerance, 1e-10 plus four units of roundoff of the cavity's type, relative)
-and every cavity that declares a particle (the voltage route's `mc2` and
-`charge`) the beam's species; otherwise the compile refuses it by name, with
-both references and the remedies (`reference = beam.reference`, or the
-physical-input form). Under a `ReferenceRamp` the ramp's own checks speak
+and every cavity that declares a particle (a stored `mc2` and `charge`: the
+voltage route's, or the strength route's beside `gamma0`, which `reference =
+ref` stores since the owner's answer 11 of 2026-12-08) the beam's species;
+otherwise the compile refuses it by name, with both references and the
+remedies (`reference = beam.reference`, or the physical-input form). A
+strength-route cavity given a bare `gamma0` names an energy and no particle,
+so it is held to the beam's Lorentz factor only: a cavity declaring `gamma0 =
+293.1` (275 GeV protons) accepts an electron beam of that gamma, the
+documented gap of that spelling; give `reference = ref` (or the flat `mc2` and
+`charge`) to have the species checked. Under a `ReferenceRamp` the ramp's own checks speak
 first (the beam against the program's first-turn reference, each cavity's
 reference key reading the ramp's knob, the knob against the program); then,
 at the window's first turn, every cavity's species and declared energy are

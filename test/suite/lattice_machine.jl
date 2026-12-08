@@ -2042,7 +2042,9 @@ end
     QD = QuadrupoleSpec(; name = "QD", numeric_type = Float64, L = 0.25, kn = (0.0, -1.1), nst = 4, integrator_order = 4)
     D = DriftSpec(; name = "D", numeric_type = Float64, L = 0.6)
     BEND = SBendSpec(; name = "BEND", numeric_type = Float64, L = 1.0, h = 0.2, b0 = 0.2, nst = 4, integrator_order = 4)
-    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0)
+    # (the shipped RF is built with `reference`, which stores its particle beside gamma0 since rounding-triage unit CP)
+    RF = ThinRFCavitySpec(400.0e6; name = "RF", numeric_type = Float64, strength = 0.02, gamma0,
+                          mc2 = ref1.mc2, charge = ref1.charge)
     by_hand(qf) = Lattice(BeamLine("DBA_RING", QD, D, BEND, D, qf, D, BEND, D, QD, RF); knob_root = :ring)
     @test by_hand(QuadrupoleSpec(; name = "QF", numeric_type = Float64, L = 0.35, k1 = @knob_expr(ring.qf_k1),
                                  nst = 4, integrator_order = 4)) == l1

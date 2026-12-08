@@ -1326,7 +1326,8 @@ end
 
 # Plan step 4, unit B2 (docs/todo.md, "A thin cavity's stored reference key on the other route is refused only at
 # compile, without the placement's path"; lead R2-8 of the API cleanup's review). A reference key the cavity's
-# stored route never reads (`charge`, `e0`, `mc2` or `voltage` on a strength-built cavity, `gamma0` or `strength`
+# stored route never reads (`e0` or `voltage` on a strength-built cavity, or its `charge` without `mc2` since unit CP,
+# `gamma0` or `strength`
 # on a voltage-built one, `mc2` or `charge` on the physical-input form without `e0`) was accepted by every
 # override route and refused only at `compile_runtime`, naming the element type but not the placement. The
 # compile's rule (`_rf_normalized`) now also runs at the door of every override route on the merged state the
@@ -1341,7 +1342,9 @@ end
         line = BeamLine("RPS", DriftSpec(L=1.0), mk()...)
         lat = Lattice(line)
         text = machine_toml(Machine("RPSM"; lattices=(lat,)))
-        cases = (("RPS/C", :charge, -1, "`strength` with `charge`"),
+        # (a strength-built cavity's `charge` without `mc2` names no particle: the strength route's particle rule since
+        # rounding-triage unit CP, the owner's answer 11 of 2026-12-08; `mc2` and `charge` beside `gamma0` are legal)
+        cases = (("RPS/C", :charge, -1, "`charge` on the strength route without `mc2`"),
                  ("RPS/C", :e0, 275.0e9, "`strength` with `e0`"),
                  ("RPS/C", :voltage, 1.0e6, "both `voltage` and `strength`"),
                  ("RPS/V", :gamma0, 300.0, "both `voltage` and `gamma0`"),
@@ -1534,7 +1537,8 @@ end
 # Plan step 8, the owner's answer 9 of 2026-12-08: a cavity whose declared reference (species or energy) differs
 # from the executing beam's is refused by name. The beam is the reference chain's entry link
 # (`_chain_beam_link`, src/tasks/Tasks.jl): the first declaring cavity holds the beam's Lorentz factor by the
-# chain's own tolerance, every cavity declaring a particle (the voltage route's mc2 and charge) holds the beam's.
+# chain's own tolerance, every cavity declaring a particle (a stored mc2 and charge: the voltage route's, or the
+# strength route's beside gamma0 since rounding-triage unit CP) holds the beam's.
 # The kinds are derived from the registry (`_REFERENCE_CHAIN_KINDS`); each is built on a reference by its class
 # form from its registry example, so the example's route is the one probed.
 @testset "Reference chain: the executing beam is the chain's entry link, a cavity of another species or energy refused by name with both references, every declaring kind and every tracking route (plan step 8, the owner's answer 9)" begin
@@ -1560,14 +1564,15 @@ end
                   occursin("gamma0 = $(Float64(O.reference_gamma(ref)))", m) && occursin("reference = beam.reference", m)
             b = beam()
             @test run((DriftSpec(L=1.0), on(b.reference)), b) == "ACCEPTED"
-            # (2) the species, where the kind's route declares one (the voltage route stores mc2 and charge):
-            #     electrons at the beam's energy refused by name; the strength route's gamma0 names no particle
+            # (2) the species, every kind: built with `reference` either route stores the particle (the voltage route
+            #     its mc2 and charge; the strength route beside gamma0 since rounding-triage unit CP, the owner's
+            #     answer 11 of 2026-12-08: until then this was skipped for the strength-built examples); electrons at
+            #     the beam's energy refused by name
             spec = on(ReferenceParticle(:electron; E0=275.0e9))
-            if O.hasparam(spec, :mc2)
-                ms = run((spec,))
-                @test occursin("cavity reference chain broken: the", ms) && occursin("declares the particle charge -1.0", ms) &&
-                      occursin("mc2 = $(O.EMASS_EV) eV", ms) && occursin("mc2 9.3827208943e8 eV", ms) && occursin(name, ms)
-            end
+            @test O.hasparam(spec, :mc2)
+            ms = run((spec,))
+            @test occursin("cavity reference chain broken: the", ms) && occursin("declares the particle charge -1.0", ms) &&
+                  occursin("mc2 = $(O.EMASS_EV) eV", ms) && occursin("mc2 9.3827208943e8 eV", ms) && occursin(name, ms)
             # (3) the cached line: a second beam of another energy recompiles and is refused (the cache keys a line
             #     holding a declaring cavity on the reference, `_has_reference_cavity`); a bare representation has no
             #     reference and no check (each window from turn 0: an accelerating line is single-pass)
@@ -1846,4 +1851,169 @@ end
     finally
         reset_knobs!()
     end
+end
+
+# Rounding-triage unit CP, the owner's answer 11 of 2026-12-08: a strength-route cavity built with `reference = ...`
+# stores the reference's particle, `mc2` and `charge`, beside `gamma0` (the flat spelling the same numbers), so the
+# beam check's species half reaches it; until then `gamma0` alone named an energy and no particle, and a cavity built
+# on 275 GeV protons (gamma0 293.1) was accepted on an electron beam of gamma 293, on every declaring kind. A bare
+# `gamma0` still names no particle (the documented gap, pinned). The kinds are the registry's (`_REFERENCE_CHAIN_KINDS`);
+# the hand map of strength-route builders is held to it, and the stored particle moves no tracked number.
+@testset "Reference chain: a strength-route cavity built with `reference` stores its particle and is held to the beam's species on every route, a bare gamma0 still energy-only (rounding triage CP, the owner's answer 11)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    P = PMASS_EV
+    p = ReferenceParticle(:proton; E0=275.0e9)
+    g = Float64(O.reference_gamma(p))
+    e = ReferenceParticle(:electron; gamma0=g)                 # the cavity's Lorentz factor, another species
+    beam(r; T=Float64) = _rp_beam(T, r; n=8, rng_id=61201)
+    run(line, b; turns=1) = msg(() -> execute!(TrackingTask(line; policy=cpu, loss_report=false), b; turns=turns))
+    builders = Dict{Symbol,Any}(
+        :thin_rf_cavity => (; kw...) -> ThinRFCavitySpec(400.8e6; strength=1.0e-6, kw...),
+        :thin_accelerating_cavity => (; kw...) -> ThinAcceleratingCavitySpec(400.8e6; strength=1.0e-6, kw...),
+        :rf_cavity => (; kw...) -> RFCavitySpec(; L=0.6, frequency=197.0e6, strength=1.0e-6, nst=2, kw...),
+        :crab_cavity => (; kw...) -> CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=1.0e-6, nst=2, kw...))
+    # the tripwire: the hand map is every reference-declaring kind of the registry, and an omission is seen
+    @test Set(keys(builders)) == Set(O._REFERENCE_CHAIN_KINDS)
+    @test Set(keys(delete!(copy(builders), :crab_cavity))) != Set(O._REFERENCE_CHAIN_KINDS)
+    # one testset per kind, each run to its end whatever another kind's does
+    @testset "kind $(k)" for k in sort!(collect(keys(builders)); by=string)
+        make = builders[k]
+        name = O._cavity_constructor_name(k)
+        let
+            byref = make(; reference=p)
+            bare = make(; gamma0=g)
+            # (1) the species, the defect first: an electron beam at the cavity's gamma refused by name, the particle,
+            #     the route and the beam named (accepted until unit CP); the proton beam accepted
+            m = run((DriftSpec(L=1.0), byref), beam(e))
+            @test occursin("cavity reference chain broken: the", m) && occursin("s = 1.0 m", m) && occursin(name, m) &&
+                  occursin("declares the particle charge 1.0, mc2 = $(P) eV", m) &&
+                  occursin("the particle its strength route's gamma0 = $(g) names", m) && occursin("charge -1.0", m)
+            @test run((DriftSpec(L=1.0), byref), beam(p)) == "ACCEPTED"
+            # (2) stored: the reference's gamma0 and its particle, what a flat call with its numbers stores (the flat
+            #     particle refused by the species rule alike); a bare gamma0 stores no particle
+            flat = make(; gamma0=g, mc2=P, charge=1.0)
+            @test O.param(byref, :gamma0) === p.gamma0 && O.param(byref, :mc2) === p.mc2 && O.param(byref, :charge) === p.charge
+            @test O.params(byref) == O.params(flat) && !O.hasparam(byref, :e0) && !O.hasparam(byref, :reference)
+            @test O.param(make(; gamma0=g, mc2=P), :charge) === 1                  # the flat default, as on the voltage route
+            @test O._cavity_declared_species(byref) == (charge=1.0, mc2=P, eps=eps(Float64))
+            @test O._cavity_declared_species(bare) === nothing && !O.hasparam(bare, :mc2) && !O.hasparam(bare, :charge)
+            @test occursin("declares the particle charge 1.0", run((flat,), beam(e)))
+            #     the strength route's mc2 sets the species check's rounding, never the energy's: a Float32 mc2 beside a
+            #     Float64 gamma0 1e-9 off keeps the Float64 energy rule (refused), its species accepted
+            @test O._declared_reference_eps(make(; gamma0=g, mc2=Float32(P))) == eps(Float64)
+            @test occursin("at its entry", run((make(; gamma0=g * (1 + 1.0e-9), mc2=Float32(P)),), beam(p)))
+            @test run((make(; gamma0=g, mc2=Float32(P)),), beam(p)) == "ACCEPTED"
+            # (3) every remedy the refusal prints runs as written: the cavity on the beam's reference, the
+            #     physical-input form, the beam on the cavity's reference (pasted from the message)
+            b = beam(e)
+            @test occursin("reference = beam.reference", m) && run((make(; reference=b.reference),), b) == "ACCEPTED"
+            pinput = occursin("give it its voltage alone, $(name)(...; voltage = <volts>)", m) ?
+                     (k === :thin_rf_cavity ? ThinRFCavitySpec(400.8e6; voltage=1.0e5) : ThinAcceleratingCavitySpec(400.8e6; voltage=1.0e5)) :
+                     occursin("give it no reference input", m) ? make() : nothing
+            @test pinput !== nothing && run((pinput,), beam(e)) == "ACCEPTED"
+            mm = match(r"ReferenceParticle\(; charge = ([-0-9.e+]+), mc2 = ([-0-9.e+]+), gamma0 = ([-0-9.e+]+)\)", m)
+            @test mm !== nothing && run((byref,), beam(ReferenceParticle(; charge=parse(Float64, mm[1]), mc2=parse(Float64, mm[2]),
+                                                                          gamma0=parse(Float64, mm[3])))) == "ACCEPTED"
+            # (4) the documented gap: a bare gamma0 names an energy and no particle, held to the beam's Lorentz factor only
+            @test run((bare,), beam(e)) == "ACCEPTED"
+            # (5) no tracked number moves: in both precisions the compiled cavity is the bare-gamma0 one field by
+            #     field and one turn of a proton beam is bit for bit (the particle is read by the beam check alone)
+            for T in (Float64, Float32)
+                c1 = make(; numeric_type=T, reference=p)
+                c0 = make(; numeric_type=T, gamma0=g)
+                @test O.param(c1, :mc2) === P && _rp_fieldequal(compile_runtime(c1), compile_runtime(c0))
+                b1 = beam(p; T=T); b0 = beam(p; T=T)
+                @test run((c1,), b1) == "ACCEPTED" && run((c0,), b0) == "ACCEPTED"
+                @test _rp_arrays(b1) == _rp_arrays(b0) && _rp_arrays(b1) != _rp_arrays(beam(p; T=T))
+            end
+            # (6) the cached line: a proton beam, then an electron beam on the same task, recompiles and is refused
+            task = TrackingTask((byref,); policy=cpu, loss_report=false)
+            @test msg(() -> execute!(task, beam(p); turns=1, start_turn=0)) == "ACCEPTED"
+            @test occursin("declares the particle charge 1.0", msg(() -> execute!(task, beam(e); turns=1, start_turn=0)))
+            # (7) the lattice spelling and its TOML snapshot: the particle written and read back, the check kept; a
+            #     bare gamma0 reads back without one
+            lat = Lattice(BeamLine("CP11", DriftSpec(L=1.0), byref))
+            @test occursin("declares the particle charge 1.0", msg(() -> execute!(TrackingTask(lat; policy=cpu, loss_report=false), beam(e); turns=1)))
+            back = parse_machine(machine_toml(Machine(lat)))[:CP11]
+            spec_back = getfield(line_entries(back.line)[2], :spec)
+            @test O.params(spec_back) == O.params(byref) && O.param(spec_back, :mc2) === P
+            @test occursin("declares the particle charge 1.0", msg(() -> execute!(TrackingTask(back; policy=cpu, loss_report=false), beam(e); turns=1)))
+            @test msg(() -> execute!(TrackingTask(back; policy=cpu, loss_report=false), beam(p); turns=1)) == "ACCEPTED"
+            bare_back = getfield(line_entries(parse_machine(machine_toml(Machine(Lattice(BeamLine("CP11B", bare)))))[:CP11B].line)[1], :spec)
+            @test O.params(bare_back) == O.params(bare) && !O.hasparam(bare_back, :mc2)
+            # (8) the override routes: a placement override names the particle on a bare-gamma0 cavity (with_overrides,
+            #     an assignment, mc2 first), and the check reaches it
+            lat0 = Lattice(BeamLine("CP11W", DriftSpec(L=1.0), bare))
+            lat1 = with_overrides(lat0, entry_path(line_entries(lat0.line)[2]) => (mc2=EMASS_EV, charge=-1.0))
+            @test occursin("declares the particle charge -1.0", msg(() -> execute!(TrackingTask(lat1; policy=cpu, loss_report=false), beam(p); turns=1)))
+            @test msg(() -> execute!(TrackingTask(lat1; policy=cpu, loss_report=false), beam(e); turns=1)) == "ACCEPTED"
+            line = BeamLine("CP11A", bare)
+            @test occursin("without `mc2`", msg(() -> (line_entries(line)[1].charge = -1.0)))
+            @test msg(() -> (line_entries(line)[1].mc2 = EMASS_EV; line_entries(line)[1].charge = -1.0)) == "ACCEPTED"
+            @test occursin("declares the particle charge -1.0", run((line,), beam(p)))
+            # a `nothing` written over the stored particle is refused by name (it would drop the species check)
+            sp = make(; reference=p)
+            @test occursin("would drop the `mc2 = $(P)`", msg(() -> (sp.mc2 = nothing))) &&
+                  occursin("Lorentz factor only", msg(() -> (sp.mc2 = nothing))) && O.param(sp, :mc2) === P
+            # (9) refusals by name, before anything is built: a charge without mc2, a particle without gamma0, an
+            #     energy beside the strength, a flat particle key beside `reference`, ReferenceParticle's value rules;
+            #     at the compile and the override doors for a stored dictionary alike
+            @test occursin("`charge` given beside `strength` without `mc2`", msg(() -> make(; gamma0=g, charge=-1.0)))
+            @test occursin("without `gamma0`", msg(() -> make(; mc2=P)))
+            @test occursin("`e0` given without `voltage`", msg(() -> make(; gamma0=g, e0=275.0e9)))
+            @test occursin("`mc2` was given beside `reference`", msg(() -> make(; reference=p, mc2=P)))
+            @test occursin("`charge` was given beside `reference`", msg(() -> make(; reference=p, charge=1)))
+            @test occursin("`mc2` must be a finite, positive", msg(() -> make(; gamma0=g, mc2=-1.0)))
+            @test occursin("`charge` must be a finite, nonzero", msg(() -> make(; gamma0=g, mc2=P, charge=0)))
+            raw = ElementSpec{k}(merge(Dict{Symbol,Any}(O.params(bare)), Dict{Symbol,Any}(:charge => -1.0)))
+            @test occursin("without `mc2`", msg(() -> compile_runtime(raw)))
+            nog = ElementSpec{k}(delete!(merge(Dict{Symbol,Any}(O.params(bare)), Dict{Symbol,Any}(:mc2 => P)), :gamma0))
+            # (a PTC cavity storing no gamma0 is the physical-input form, compiled against a context; a thin one is not)
+            @test occursin("without `gamma0`", msg(() -> O._takes_reference_context(nog) ? compile_runtime(nog; reference=p) :
+                                                         compile_runtime(nog)))
+            @test occursin("without `mc2`", msg(() -> with_overrides(lat0, entry_path(line_entries(lat0.line)[2]) => (charge=-1.0,))))
+        end
+    end
+    # (10) beside a ReferenceRamp (the ring kinds that may sit there): a strength-route cavity on an electron reference
+    #      reading the ramp's knob, or the flat electron particle at the ramp's own gamma0, is refused at the window's
+    #      first turn by the species rule with the ramp's remedy, which runs; the ramp's own reference accepted
+    @knob cp11.E0 = 3.0e9
+    try
+        rref = ReferenceParticle(:proton; E0=@knob_expr(cp11.E0))
+        eref = ReferenceParticle(:electron; E0=@knob_expr(cp11.E0))
+        prog = [3.0e9 + 1.0e6 * i for i in 0:3]
+        ramped(c) = (set_knob!("cp11.E0", 3.0e9);
+                     run((DriftSpec(L=10.0), c, ReferenceRamp(prog; reference=rref, name="cp11")), beam(ReferenceParticle(:proton; E0=3.0e9)); turns=2))
+        s = @knob_expr(1.0e-6 * cp11.E0 / 3.0e9)
+        gk = @knob_expr(cp11.E0 / 9.3827208943e8)
+        for (label, make, remedy, fixed) in (
+                ("thin ring", (; kw...) -> ThinRFCavitySpec(197.0e6; strength=s, kw...), "ThinRFCavitySpec(...; voltage = <volts>, reference = ref)",
+                 ThinRFCavitySpec(197.0e6; voltage=1.0e5, reference=rref)),
+                ("PTC ring", (; kw...) -> RFCavitySpec(; L=0.6, frequency=197.0e6, strength=s, nst=2, kw...), "RFCavitySpec(...; voltage = <volts>, reference = ref)",
+                 RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=1.0e5, reference=rref, nst=2)),
+                ("PTC crab", (; kw...) -> CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=s, nst=2, kw...),
+                 "CrabCavitySpec(...; voltageX = <volts>, voltageY = <volts>, reference = ref)",
+                 CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=1.0e5, voltageY=1.0e5, reference=rref, nst=2)))
+            @testset let case = label
+                @test ramped(make(; reference=rref)) == "ACCEPTED"
+                for bad in (make(; reference=eref), make(; gamma0=gk, mc2=EMASS_EV, charge=-1.0))
+                    m = ramped(bad)
+                    @test occursin("declares the particle charge -1.0", m) && occursin(remedy, m) && !occursin("beam.reference", m)
+                end
+                @test ramped(fixed) == "ACCEPTED"
+            end
+        end
+    finally
+        reset_knobs!()
+    end
+    # (11) the strong-strong task: each line's cavities against its own beam
+    solver = GaussianPoissonSolver{Float64}(; slicing=LongitudinalSlicing(nslices=1))
+    ip = StrongStrongCollision(:cp11; poisson_solver=solver)
+    pair() = (beam(p), _rp_beam(Float64, e; n=8, rng_id=61202))
+    ring_on(r) = ThinRFCavitySpec(400.8e6; strength=1.0e-6, reference=r)
+    @test msg(() -> execute!(StrongStrongTask((ring_on(p), ip), (ring_on(e), ip); policy=cpu), pair()...; turns=1)) == "ACCEPTED"
+    @test occursin("declares the particle charge 1.0",
+                   msg(() -> execute!(StrongStrongTask((ring_on(p), ip), (ring_on(p), ip); policy=cpu), pair()...; turns=1)))
 end

@@ -3503,10 +3503,11 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             op_eps = max(op_eps, _declared_reference_eps(spec))
             ptc = _ptc_cavity_constructor(kind(spec))
         end
-        # The species first: a cavity declaring a particle (the voltage route's `mc2` and `charge`) declares the
-        # beam's, whatever its energy (`_cavity_declared_species`).
+        # The species first: a cavity declaring a particle (a stored `mc2` and `charge`: the voltage route's, or the
+        # strength route's beside `gamma0`) declares the beam's, whatever its energy (`_cavity_declared_species`).
         beam.reference === nothing ||
-            _check_cavity_species(beam.reference, spec, ckind, s, i, length(events), op_eps; ramp=get(beam, :ramp, nothing))
+            _check_cavity_species(beam.reference, spec, ckind, s, i, length(events), op_eps, g0;
+                                  ramp=get(beam, :ramp, nothing))
         if running !== nothing
             rel = abs(g0 - running) / running
             rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(from_beam ?
@@ -3552,6 +3553,9 @@ beam, its own Float32 numbers included).
 function _declared_reference_eps(spec)
     e = eps(Float64)
     for key in (:gamma0, :e0, :mc2)
+        # The strength route's `mc2` (its particle beside gamma0, the owner's answer 11 of 2026-12-08) enters no
+        # energy: its precision is the species check's own (`_cavity_declared_species`), never the energy's.
+        key === :mc2 && !hasparam(spec, :e0) && continue
         v = getparam(spec, key, nothing)
         v isa AbstractFloat && (e = max(e, Float64(eps(typeof(v)))))
     end
@@ -3621,12 +3625,17 @@ end
 """
     _cavity_declared_species(spec) -> nothing or (; charge, mc2, eps)
 
-The particle a reference-declaring cavity names: the voltage route's stored
-`mc2` and `charge` (`charge` 1 when absent, the constructors' default; a knob
-expression resolved as the compile resolves it), with the rounding of the
-precision `mc2` was given in; `nothing` for the strength route (`gamma0`
-alone names an energy, not a particle) and the physical-input form (it takes
-the executing beam's reference).
+The particle a reference-declaring cavity names: its stored `mc2` and `charge`
+(`charge` 1 when absent, the constructors' default; a knob expression resolved
+as the compile resolves it), with the rounding of the precision `mc2` was given
+in. The voltage route stores them as its physical inputs; the strength route
+stores them beside `gamma0` when built with `reference = ReferenceParticle(...)`
+(or given the flat `mc2`, and `charge`, beside `gamma0`): the owner's answer 11
+of 2026-12-08, rounding-triage unit CP; until then a strength-built cavity on
+275 GeV protons (gamma0 293.1) was accepted on an electron beam of gamma 293.
+`nothing` for a strength route given a bare `gamma0` (it names an energy, not a
+particle: held to the beam's Lorentz factor only, the documented gap) and for
+the physical-input form (it takes the executing beam's reference).
 """
 function _cavity_declared_species(spec)
     (_takes_reference_context(spec) || !hasparam(spec, :mc2)) && return nothing
@@ -3639,24 +3648,31 @@ end
 # The species half of the beam link: the declared charge exactly, the declared rest energy within the chain's
 # relative tolerance (1e-10 plus four units of roundoff of the less precise of the cavity's type and the precision
 # `mc2` was given in; a different species differs by orders of magnitude, a rounded one by roundoff).
-function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i, n, op_eps; ramp=nothing)
+# `g0` is the cavity's declared (entry) Lorentz factor as the chain read it, in Float64: the strength route's remedy
+# energy (the voltage route's is its stored e0 over mc2, as before the strength route stored a particle).
+function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i, n, op_eps, g0; ramp=nothing)
     declared = _cavity_declared_species(spec)
     declared === nothing && return nothing
     (declared.charge == Float64(ref.charge) &&
      abs(declared.mc2 - ref.mc2) <= (1.0e-10 + 4 * max(op_eps, declared.eps)) * ref.mc2) && return nothing
     ctor = _cavity_constructor_name(kind(spec))
-    e0 = Float64(_resolve_knob_param(getparam(spec, :e0)))
+    voltage_route = hasparam(spec, :e0)
     remedies = ramp === nothing ?
-        "Build the cavity on the beam's reference, $(ctor)(...; $(_cavity_voltage_text(spec)), reference = " *
+        "Build the cavity on the beam's reference, $(ctor)(...; " *
+        (voltage_route ? _cavity_voltage_text(spec) : _cavity_strength_text(spec)) * ", reference = " *
         "beam.reference), or " * _physical_input_text(spec) * ", or track a beam on the cavity's reference, " *
-        "$(_cavity_reference_text(declared.charge, declared.mc2, e0 / declared.mc2))." :
+        "$(_cavity_reference_text(declared.charge, declared.mc2,
+                                   voltage_route ? Float64(_resolve_knob_param(getparam(spec, :e0))) / declared.mc2 : g0))." :
         _ramp_cavity_remedy(spec, ctor)
     throw(ArgumentError(
         "cavity reference chain broken: the $(ckind) cavity at s = $(s) m (cavity $(i) of $(n), $(ctor)) declares " *
         "the particle charge " *
-        "$(declared.charge), mc2 = $(declared.mc2) eV (its voltage route's reference), but the executing beam's " *
+        "$(declared.charge), mc2 = $(declared.mc2) eV (" *
+        (voltage_route ? "its voltage route's reference" : "the particle its strength route's gamma0 = $(g0) names") *
+        "), but the executing beam's " *
         "current reference is $(_ramp_describe(ref)): a cavity's declared reference must be the beam it tracks " *
-        "(its strength charge V / (beta0 e0) and its reference pair are that particle's). " * remedies))
+        (voltage_route ? "(its strength charge V / (beta0 e0) and its reference pair are that particle's). " :
+         "(its dimensionless strength is normalised to that particle's reference). ") * remedies))
 end
 
 # The beam link's energy refusal: the first declaring cavity's gamma0 against the executing beam's, both
@@ -3686,6 +3702,11 @@ function _beam_cavity_reference_message(ref::ReferenceParticle, spec, ckind::Sym
            "wave number k = 2 pi frequency / (beta0 c) reads beta0 from it), and the first cavity of a line " *
            "declares the beam's entry reference. " * remedies
 end
+
+# The strength keyword(s) of a reference-declaring kind, as a remedy spells them (`strength`, or the PTC crab's
+# `strengthX`/`strengthY`): the strength route's remedy, the cavity rebuilt on the beam's reference.
+_cavity_strength_text(spec) = join(("$(k) = <strength>" for k in (kind(spec) in _PTC_REFERENCE_KINDS ?
+                                                                 _ptc_strength_keys(kind(spec)) : (:strength,))), ", ")
 
 # The voltage keyword(s) of a reference-declaring kind, as a remedy spells them (`voltage`, or the PTC crab's
 # `voltageX`/`voltageY`).
