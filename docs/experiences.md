@@ -3842,6 +3842,68 @@ each green alone can leave a seam between them". **How to apply:** a refusal's b
 the validation scripts of every other unit in flight; after an integration, run the gate's CUDA-arm
 scripts on the merged tree before the review, not only the suite files the units share.
 
+## Removing an untaken branch is not arithmetic-neutral on the device
+
+Plan step 7 (a) (2026-12-07, record [`history/thick_magnets_sad_fringe_2026_12_07.md`](history/thick_magnets_sad_fringe_2026_12_07.md))
+moved `LatticeMagnet`'s `b0 == 0` test from run time to the type, so a straight magnet's kernel no longer
+compiled the bend arm it never took. The CPU stayed bitwise on every case; 47 of 132 CUDA fingerprint arrays
+moved by up to 46.5 ulps of scale, deterministically, including magnets that take the same arm on both trees.
+The untaken branch had been a block boundary that kept the drift's `x + px/ps0 L` as two roundings on the
+device; without it the device fused them. Spelling that one rounding (`_mul_rn`, `llvm.nvvm.mul.rn` on the
+device) restored the arrays named, the review found more (an order-4 straight-frame bend body, 61 ulps), and
+the set stayed open because the device contracts across the whole kernel. What closed it was construction,
+not search: a bend now runs the base's body step verbatim, so its kernel is the recorded one, and only the
+straight path, whose speed-up was the point, is new code with its rounding spelled; even so one large fused
+kernel (81 elements) moved at 1e-14 relative. **How to apply:** a "bitwise on every existing result" claim for a
+control-flow change is a CUDA measurement with a fingerprint over every route, never an argument from the
+source; where the result must not move, keep the code the base compiled and change only the path the change
+is for, and state any residual a large kernel still shows.
+
+## A bound in ulps of the output's scale does not compose over a line
+
+The rounding-class line rule took the largest member's bound, then the sum of the members' bounds (plan step
+7, unit RC, after the first judged lattice cell broke the max), then exempted a line with one rounding member
+(fix unit FXB). The review broke each with a two-element line: a thin lens of k1l = 100 imaging x onto a large
+px, then a short drift or an opposite lens bringing it back to a small scale, measured 512 to 768 ulps against
+a derived 16 or 24 (leads R1-1, R1-7). Ulps are counted in units of the output's scale, and a line can carry a
+large intermediate scale onto a small output, so no rule over the members' bounds is a bound. **How to apply:**
+a line of several members that is not all bitwise is judged only where a measured row covers it (matched by its
+compiled values and its frames), everything else NOT JUDGED; before declaring a composition rule for a
+normalized error, try the member order that collapses the scale.
+
+## A table built lazily inherits the scope of its first caller
+
+Fix unit FXE keyed every measured line with the misalignment frames around it (a `ScopedValue`), and the table
+of measured lines was built on first use. The first reader in the table's own order was a row INSIDE a
+misalignment frame, so the build ran under that frame and keyed every row with it; from then on no line
+matched and every measured line in the process read NOT JUDGED (review lead R1-9: a testset run on its own
+failed 12 of 195; green in the order the fix unit ran it). **How to apply:** a cache built lazily under scoped
+state resets every scoped value its build reads (`with(_LINE_FRAME => ()) do ... end`), and its regression test
+empties the cache and reaches it first from inside the scope.
+
+## An edge converted to another precision can leave its range
+
+`Float32(0.1) = 0.10000000149 > 0.1`: the Float32 copies of three inside-edge rows (a patch angle 0.1, a half
+turn 3.14, a solenoid step 3.14) were classed beyond their edges and unmeasured once the rounding classes were
+judged in Float32 (unit RC). **How to apply:** build an inside-edge row in each precision as the largest value
+of that type at or below the edge, and run the unmeasured-row rule per precision.
+
+## A default that widens hides the range of the fixtures built under it
+
+The F-29 strong-strong fixture (kicks of order 30 rad on 1e-6 rms beams) stayed finite on Float32 beams only
+because the untyped soft-Gaussian solver widened their moments to Float64; when the solver followed the beams'
+type (the owner's rule, unit SS) it overflowed. **How to apply:** when a rule narrows a working type, re-run
+every fixture of that type at the extremes it was built for, and say which were finite only through the old
+widening.
+
+## A recorded count must not depend on how many ranks ran
+
+`/pic_mesh_cells` summed its solve counts over the ranks, right on the slice-aligned routes where each rank
+solves its share and P-fold on `:node` and `:source_slice`, where every rank solves every mesh (96, 144, 192
+solves at P = 2, 3, 4 against the undivided 48; review lead R2-7). **How to apply:** a reduction of a counter
+asks whether the work it counts is divided or repeated across the ranks, and the test compares the divided
+row with the undivided run's at several rank counts, on every route.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

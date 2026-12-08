@@ -953,6 +953,17 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   wavefront Green switch measured and removed, the Green code from one
   source, the independent review and its fixes, the contaminated diagnostic,
   the gate, the owner's open questions.
+- [`thick_magnets_sad_fringe_2026_12_07.md`](history/thick_magnets_sad_fringe_2026_12_07.md) —
+  plan step 7: a lattice magnet bend or straight by type at compile (a
+  straight magnet's kernel without the bend map, the base's device rounding
+  spelled, bends on the base's code; the fingerprint harness; the one CUDA
+  residual in a large fused kernel), the GPU timing survey of every
+  registered kind on two trees, the opt-in SAD-style hard-edge dipole fringe
+  validated against BBSCL's own code; the owner's answers to plan step 6's
+  questions (one numeric type through a strong-strong collision, the run
+  artifact's mesh cells, Float32 judged in the rounding classes, the
+  dispersion's a-posteriori error, the PTC cavities' voltage route); the
+  review's three passes and five fix units, the gate, the owner's questions.
 - [`rounding_classes_2026_12_07.md`](history/rounding_classes_2026_12_07.md) —
   plan step 6: unit J, every cross-backend rounding class stated and judged
   at its measurement point (turns, regime, particle counts, measured at every
