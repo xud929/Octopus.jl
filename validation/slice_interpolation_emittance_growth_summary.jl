@@ -65,14 +65,36 @@ unseen. A row whose per-turn file is missing keeps a recorded value, or reads
 `NaN`, and is named. The late slopes are printed and written beside the
 whole-run ones, which are unchanged.
 
+The second late window (plan step 8, the owner's answer 6 of 2026-12-08): the
+run script also records the same fit over turns >= 300 (`late300_growth_ele_ey`,
+`late300_growth_pro_ey`, `late300_first_turn`), and this script treats it as it
+treats the first (recomputed for every row, checked against a recorded value,
+filled in where none was; `LATE_WINDOWS` below is the one list of both). Both
+are printed beside the whole-run slope.
+
+**The `a + b/N` fit per window** (plan step 8). Vertical growth converges in
+the particle count `N` as `a + b/N` (docs/theory/slice_longitudinal_interpolation.md,
+Section 11.1); a last table fits it, for every arm and block other than `npart`
+with at least two particle counts of at least two seeds each, to the electron's
+seed-mean growth over each window: the whole run, `late` (turns >= 100),
+`late300` (turns >= 300), and any further first turns given as a third
+argument (`windows=600,1000`: computed from the per-turn files only, never
+recorded, and `NaN` for a run shorter than the window plus two turns). The fit
+is weighted least squares on the seed means with weights `n / sd^2` (plan step
+6's form, which lived in an untracked `fit.py` beside its runs); `a` and `b`
+carry their statistical errors from the normal equations, and `chi2` is on
+`points - 2` degrees of freedom. A point with fewer than two seeds has no
+spread and is left out of the fit, counted in the table's `skipped` column.
+
 Run (after the arm processes have finished):
 
 ```bash
-julia --project=. validation/slice_interpolation_emittance_growth_summary.jl [result_dir] [out_dir]
+julia --project=. validation/slice_interpolation_emittance_growth_summary.jl [result_dir] [out_dir] [windows=600,1000]
 ```
 
 `result_dir` (default `result/`) is where the runs are read; `out_dir` (default
-`result_dir`) receives `emittance_growth_summary.tsv`, so a read-only set of
+`result_dir`) receives `emittance_growth_summary.tsv` and
+`emittance_growth_fit.tsv` (the `a + b/N` table), so a read-only set of
 stored runs can be summarized without writing beside it.
 """
 
@@ -82,14 +104,24 @@ using Statistics
 
 result_dir = length(ARGS) >= 1 ? abspath(ARGS[1]) : normpath(joinpath(@__DIR__, "..", "result"))
 out_dir = length(ARGS) >= 2 ? abspath(ARGS[2]) : result_dir
+# The further fit windows (first turns), from a third argument `windows=a,b,...`.
+length(ARGS) <= 3 || error("at most three arguments, [result_dir] [out_dir] [windows=...]; got $(length(ARGS))")
+extra_windows = if length(ARGS) >= 3
+    startswith(ARGS[3], "windows=") || error("third argument $(repr(ARGS[3])): expected windows=<first turn>,...")
+    parse.(Int, split(ARGS[3][(length("windows=") + 1):end], ','))
+else
+    Int[]
+end
 files = sort(filter(f -> startswith(f, "emittance_growth_") && endswith(f, ".meta.tsv"),
                     readdir(result_dir)))
 isempty(files) && error("no emittance_growth_*.meta.tsv files in $(result_dir); run the arms first")
 
-# The late slope's window and fit: the run script's `LATE_FIRST_TURN` and
-# `slope`, the least-squares slope against the row index (shift-invariant, so
-# per turn). A copy, held to the script's by the recorded-value check below.
+# The late slopes' windows and fit: the run script's `LATE_FIRST_TURN` and
+# `LATE300_FIRST_TURN` (each with its column prefix) and `slope`, the
+# least-squares slope against the row index (shift-invariant, so per turn).
+# A copy, held to the script's by the recorded-value check below.
 const LATE_FIRST_TURN = 100
+const LATE_WINDOWS = (("late", LATE_FIRST_TURN), ("late300", 300))
 function slope(y)
     n = length(y)
     xs = 0:(n - 1)
@@ -101,17 +133,18 @@ function slope(y)
     return num / den
 end
 
-"""The late slopes `(ele_ey, pro_ey)` of one per-turn file, or `nothing` when
-the file is absent. Rows must be the consecutive turns from 0."""
-function late_slopes(path)
+"""The slopes `(ele_ey, pro_ey)` over the turns >= `first` of one per-turn
+file, `(NaN, NaN)` below two such turns, or `nothing` when the file is absent.
+Rows must be the consecutive turns from 0."""
+function late_slopes(path, first=LATE_FIRST_TURN)
     isfile(path) || return nothing
     data, head = readdlm(path, '\t', Float64; header=true)
     col(name) = data[:, findfirst(==(name), vec(String.(head)))]
     turns = col("turn")
     turns == 0:(length(turns) - 1) || error("$(path): the per-turn rows are not consecutive turns from 0")
-    length(turns) >= LATE_FIRST_TURN + 2 || return (NaN, NaN)
+    length(turns) >= first + 2 || return (NaN, NaN)
     ey = col("ele_ey"); py = col("pro_ey")
-    late(y) = slope((y ./ y[1])[(LATE_FIRST_TURN + 1):end])
+    late(y) = slope((y ./ y[1])[(first + 1):end])
     return (late(ey), late(py))
 end
 
@@ -140,30 +173,34 @@ function load_runs(dir, files)
                       "lattice_held_fraction")
                 get!(d, c, NaN)
             end
-            # The late slope: recomputed from the per-turn file for every row,
-            # checked against a recorded value, filled in where none was.
+            # The late slopes, one window at a time: recomputed from the
+            # per-turn file for every row, checked against a recorded value,
+            # filled in where none was.
             perturn = joinpath(dir, replace(f, r"\.meta\.tsv$" => ".tsv"))
-            got = late_slopes(perturn)
-            recorded = haskey(d, "late_growth_ele_ey")
-            if recorded
-                Int(d["late_first_turn"]) == LATE_FIRST_TURN || error(
-                    "$(f): late_first_turn = $(d["late_first_turn"]), this script fits from $(LATE_FIRST_TURN)")
-                if got !== nothing
-                    for (c, v) in zip(("late_growth_ele_ey", "late_growth_pro_ey"), got)
-                        r = Float64(d[c])
-                        (isnan(r) && isnan(v)) || isapprox(r, v; rtol=1.0e-12) || error(
-                            "$(f): recorded $(c) = $(r), recomputed from $(basename(perturn)) $(v): " *
-                            "the two copies of the late-slope rule disagree")
+            for (prefix, first) in LATE_WINDOWS
+                cols = ("$(prefix)_growth_ele_ey", "$(prefix)_growth_pro_ey")
+                got = late_slopes(perturn, first)
+                if haskey(d, cols[1])
+                    Int(d["$(prefix)_first_turn"]) == first || error(
+                        "$(f): $(prefix)_first_turn = $(d["$(prefix)_first_turn"]), this script fits from $(first)")
+                    if got !== nothing
+                        for (c, v) in zip(cols, got)
+                            r = Float64(d[c])
+                            (isnan(r) && isnan(v)) || isapprox(r, v; rtol=1.0e-12) || error(
+                                "$(f): recorded $(c) = $(r), recomputed from $(basename(perturn)) $(v): " *
+                                "the two copies of the late-slope rule disagree")
+                        end
                     end
+                else
+                    got === nothing && !(f in no_perturn) && push!(no_perturn, f)
+                    d["$(prefix)_first_turn"] = first
+                    d[cols[1]], d[cols[2]] = got === nothing ? (NaN, NaN) : got
                 end
-            elseif got === nothing
-                push!(no_perturn, f)
-                d["late_first_turn"] = LATE_FIRST_TURN
-                d["late_growth_ele_ey"] = NaN
-                d["late_growth_pro_ey"] = NaN
-            else
-                d["late_first_turn"] = LATE_FIRST_TURN
-                d["late_growth_ele_ey"], d["late_growth_pro_ey"] = got
+            end
+            # The further fit windows (never recorded): the electron's slope.
+            for first in extra_windows
+                got = late_slopes(perturn, first)
+                d["from$(first)_growth_ele_ey"] = got === nothing ? NaN : got[1]
             end
             push!(runs, d)
         end
@@ -196,14 +233,18 @@ const OUTPUT_COLS = Set(["growth_ele_ey", "growth_ele_ex", "growth_pro_ey", "gro
                          "green_cache_entries", "cell_x_sigma", "cell_y_sigma",
                          "lattice_held_fraction",
                          # The late slope (plan step 7): turns >= late_first_turn.
-                         "late_first_turn", "late_growth_ele_ey", "late_growth_pro_ey"])
+                         "late_first_turn", "late_growth_ele_ey", "late_growth_pro_ey",
+                         # The second late window (plan step 8): turns >= 300.
+                         "late300_first_turn", "late300_growth_ele_ey", "late300_growth_pro_ey"])
+# The further fit windows are outputs this script computes, never conditions.
+const EXTRA_COLS = Set("from$(w)_growth_ele_ey" for w in extra_windows)
 const IDENTITY_COLS = Set(["tag", "seed"])
 # The four the study varies; the remaining conditions define the comparison block.
 const ARM_COLS = ["scheme", "nslices", "deposit", "gridmode"]
 
 all_cols = sort(unique(reduce(vcat, [collect(keys(d)) for d in runs])))
-block_cols = filter(c -> !(c in OUTPUT_COLS) && !(c in IDENTITY_COLS) && !(c in ARM_COLS),
-                    all_cols)
+block_cols = filter(c -> !(c in OUTPUT_COLS) && !(c in EXTRA_COLS) && !(c in IDENTITY_COLS) &&
+                         !(c in ARM_COLS), all_cols)
 
 cell(d, c) = haskey(d, c) ? (d[c] isa AbstractString ? String(d[c]) : d[c]) : missing
 arm_of(d) = Tuple(cell(d, c) for c in ARM_COLS)
@@ -266,9 +307,10 @@ keys_sorted = sort(collect(keys(groups)), by=k -> (string(k[1]), k[2][4], k[2][3
 
 println("block conditions: ", join(block_cols, ", "))
 println()
-@printf("%-10s %-4s %-5s %-12s %-3s %13s %8s %13s %8s %11s %8s %6s %7s  %s\n",
+@printf("%-10s %-4s %-5s %-12s %-3s %13s %8s %13s %8s %11s %8s %11s %8s %6s %7s  %s\n",
         "scheme", "nsl", "dep", "gridmode", "n",
-        "ele_ey_growth", "t_ele", "pro_ey_growth", "t_pro", "ele_ey_late", "t_late", "cross", "dropped", "block")
+        "ele_ey_growth", "t_ele", "pro_ey_growth", "t_pro", "ele_ey_late", "t_late",
+        "ele_ey_l300", "t_l300", "cross", "dropped", "block")
 
 summary = Vector{Any}()
 uncompared = String[]
@@ -299,15 +341,20 @@ for k in keys_sorted
     ltp = vals(rs, "late_growth_pro_ey")
     ml, sl, _ = stats(lte)
     t_late = is_base || isempty(brs) ? NaN : tlike(lte, vals(brs, "late_growth_ele_ey"))
+    # The second late window (plan step 8): turns >= 300.
+    l3e = vals(rs, "late300_growth_ele_ey")
+    l3p = vals(rs, "late300_growth_pro_ey")
+    m3, s3, _ = stats(l3e)
+    t_l3 = is_base || isempty(brs) ? NaN : tlike(l3e, vals(brs, "late300_growth_ele_ey"))
 
     blockstr = join(string.(k[1]), "/")
-    @printf("%-10s %-4d %-5s %-12s %-3d %13.4e %8.2f %13.4e %8.2f %11.4e %8.2f %6.3f %7d  %s\n",
-            a[1], a[2], a[3], a[4], n, me, t_ele, m, t_pro, ml, t_late, cross, dropped, blockstr)
-    push!(summary, [a[1] a[2] a[3] a[4] blockstr n me se_ t_ele m s t_pro mean(ex) cross el dropped ml sl t_late mean(ltp) (length(ltp) > 1 ? std(ltp) : NaN)])
+    @printf("%-10s %-4d %-5s %-12s %-3d %13.4e %8.2f %13.4e %8.2f %11.4e %8.2f %11.4e %8.2f %6.3f %7d  %s\n",
+            a[1], a[2], a[3], a[4], n, me, t_ele, m, t_pro, ml, t_late, m3, t_l3, cross, dropped, blockstr)
+    push!(summary, [a[1] a[2] a[3] a[4] blockstr n me se_ t_ele m s t_pro mean(ex) cross el dropped ml sl t_late mean(ltp) (length(ltp) > 1 ? std(ltp) : NaN) m3 s3 t_l3 mean(l3p) (length(l3p) > 1 ? std(l3p) : NaN)])
 end
 
 open(joinpath(out_dir, "emittance_growth_summary.tsv"), "w") do io
-    writedlm(io, ["scheme" "nslices" "deposit" "gridmode" "block" "seeds" "growth_ele_ey_mean" "growth_ele_ey_sd" "t_like_ele" "growth_pro_ey_mean" "growth_pro_ey_sd" "t_like_pro" "growth_pro_ex_mean" "boundary_cross_fraction" "elapsed_s_mean" "dropped_particles_total" "late_growth_ele_ey_mean" "late_growth_ele_ey_sd" "t_like_ele_late" "late_growth_pro_ey_mean" "late_growth_pro_ey_sd"])
+    writedlm(io, ["scheme" "nslices" "deposit" "gridmode" "block" "seeds" "growth_ele_ey_mean" "growth_ele_ey_sd" "t_like_ele" "growth_pro_ey_mean" "growth_pro_ey_sd" "t_like_pro" "growth_pro_ex_mean" "boundary_cross_fraction" "elapsed_s_mean" "dropped_particles_total" "late_growth_ele_ey_mean" "late_growth_ele_ey_sd" "t_like_ele_late" "late_growth_pro_ey_mean" "late_growth_pro_ey_sd" "late300_growth_ele_ey_mean" "late300_growth_ele_ey_sd" "t_like_ele_late300" "late300_growth_pro_ey_mean" "late300_growth_pro_ey_sd"])
     writedlm(io, vcat(summary...))
 end
 println()
@@ -326,9 +373,9 @@ if "green_cache" in block_cols && "green_cache_growth" in block_cols
     gg = findfirst(==("green_cache_growth"), block_cols)
     others(b) = [string(b[i]) for i in eachindex(b) if i != gi && i != gg]
     println("cache arms against green_cache = false (same arm, same other conditions):")
-    @printf("%-12s %-9s %-3s %13s %11s %8s %8s %11s %8s %8s %7s %7s %6s %7s  %s\n", "gridmode", "growth",
+    @printf("%-12s %-9s %-3s %13s %11s %8s %8s %11s %8s %8s %11s %8s %8s %7s %7s %6s %7s  %s\n", "gridmode", "growth",
             "n", "ele_ey_growth", "sd", "vs_off", "t_off", "ele_ey_late", "vs_off_l", "t_off_l",
-            "cell_x", "cell_y", "held", "dropped", "block")
+            "ele_ey_l300", "vs_off_3", "t_off_3", "cell_x", "cell_y", "held", "dropped", "block")
     for k in keys_sorted
         rs = groups[k]
         b = k[1]
@@ -344,15 +391,87 @@ if "green_cache" in block_cols && "green_cache_growth" in block_cols
         ml_ = mean(el_)
         rel_l = offrs === nothing ? NaN : ml_ / mean(vals(offrs, "late_growth_ele_ey")) - 1
         t_l = offrs === nothing ? NaN : tlike(el_, vals(offrs, "late_growth_ele_ey"))
-        @printf("%-12s %-9s %-3d %13.4e %11.3e %+7.1f%% %8.2f %11.4e %+7.1f%% %8.2f %7.3f %7.3f %6.3f %7d  %s\n",
-                k[2][4], string(b[gg]), n, m, sd, 100 * rel, t, ml_, 100 * rel_l, t_l,
+        e3 = vals(rs, "late300_growth_ele_ey")
+        m3_ = mean(e3)
+        rel_3 = offrs === nothing ? NaN : m3_ / mean(vals(offrs, "late300_growth_ele_ey")) - 1
+        t_3 = offrs === nothing ? NaN : tlike(e3, vals(offrs, "late300_growth_ele_ey"))
+        @printf("%-12s %-9s %-3d %13.4e %11.3e %+7.1f%% %8.2f %11.4e %+7.1f%% %8.2f %11.4e %+7.1f%% %8.2f %7.3f %7.3f %6.3f %7d  %s\n",
+                k[2][4], string(b[gg]), n, m, sd, 100 * rel, t, ml_, 100 * rel_l, t_l, m3_, 100 * rel_3, t_3,
                 mean(vals(rs, "cell_x_sigma")), mean(vals(rs, "cell_y_sigma")),
                 mean(vals(rs, "lattice_held_fraction")), Int(sum(vals(rs, "dropped_particles"))),
                 join(string.(b), "/"))
     end
     println()
 end
+# The `a + b/N` fit per window (plan step 8; header). Every arm and block
+# other than `npart`, over the particle counts with at least two seeds; the
+# electron's seed-mean slope per window, weights n / sd^2.
+"""Weighted least squares of `y = a + b x`: `(a, ea, b, eb, chi2)`, or `nothing`
+below two points."""
+function fit_ab(x, y, w)
+    length(x) >= 2 || return nothing
+    S = sum(w); Sx = sum(w .* x); Sxx = sum(w .* x .^ 2)
+    Sy = sum(w .* y); Sxy = sum(w .* x .* y)
+    D = S * Sxx - Sx^2
+    a = (Sxx * Sy - Sx * Sxy) / D
+    b = (S * Sxy - Sx * Sy) / D
+    chi2 = sum(w .* (y .- a .- b .* x) .^ 2)
+    return (a, sqrt(Sxx / D), b, sqrt(S / D), chi2)
+end
+fit_windows = vcat([("whole", "growth_ele_ey")],
+                   [(prefix, "$(prefix)_growth_ele_ey") for (prefix, _) in LATE_WINDOWS],
+                   [("from$(w)", "from$(w)_growth_ele_ey") for w in extra_windows])
+fit_rows = Vector{Any}()
+if "npart" in block_cols
+    ni = findfirst(==("npart"), block_cols)
+    fitkey(k) = ([string(k[1][i]) for i in eachindex(k[1]) if i != ni], k[2])
+    families = Dict{Any,Vector{Any}}()
+    for k in keys(groups)
+        push!(get!(families, fitkey(k), Any[]), k)
+    end
+    println("a + b/N per window (electron eps_y slope per turn; weighted LS on seed means, weights n/sd^2):")
+    @printf("%-12s %-8s %-10s %11s %10s %9s %8s %9s %3s %4s  %s
+", "gridmode", "window", "npart",
+            "a", "err_a", "b", "err_b", "chi2", "dof", "skip", "block (npart dropped)")
+    for fk in sort(collect(keys(families)), by=fk -> (join(fk[1], "/"), fk[2][4], string(fk[2])))
+        ks = sort(families[fk], by=k -> Float64(k[1][ni]))
+        length(ks) >= 2 || continue
+        for (wname, col) in fit_windows
+            x = Float64[]; y = Float64[]; w = Float64[]; skipped = 0
+            for k in ks
+                v = filter(!isnan, vals(groups[k], col))
+                if length(v) < 2
+                    skipped += 1
+                    continue
+                end
+                m, sd, n = stats(v)
+                push!(x, 1 / Float64(k[1][ni])); push!(y, m); push!(w, n / sd^2)
+            end
+            r = fit_ab(x, y, w)
+            nps = join([string(Int(round(1 / xi))) for xi in x], ",")
+            if r === nothing
+                @printf("%-12s %-8s %-10s %11s %10s %9s %8s %9s %3d %4d  %s
+", fk[2][4], wname, nps,
+                        "-", "-", "-", "-", "-", 0, skipped, join(fk[1], "/"))
+                push!(fit_rows, [fk[2][1] fk[2][2] fk[2][3] fk[2][4] join(fk[1], "/") wname nps NaN NaN NaN NaN NaN 0 skipped])
+            else
+                a, ea, b, eb, chi2 = r
+                @printf("%-12s %-8s %-10s %+11.3e %10.2e %9.3f %8.3f %9.2f %3d %4d  %s
+", fk[2][4], wname,
+                        length(nps) > 10 ? string(length(x), " pts") : nps, a, ea, b, eb, chi2,
+                        length(x) - 2, skipped, join(fk[1], "/"))
+                push!(fit_rows, [fk[2][1] fk[2][2] fk[2][3] fk[2][4] join(fk[1], "/") wname nps a ea b eb chi2 (length(x) - 2) skipped])
+            end
+        end
+    end
+    println()
+end
+open(joinpath(out_dir, "emittance_growth_fit.tsv"), "w") do io
+    writedlm(io, ["scheme" "nslices" "deposit" "gridmode" "block_without_npart" "window" "npart_points" "a" "err_a" "b" "err_b" "chi2" "dof" "skipped_points"])
+    isempty(fit_rows) || writedlm(io, vcat(fit_rows...))
+end
 println("baseline per block = (linear, lowest nslices, CIC, slice_pair)")
 println("|t_like| < 2 means the arm is NOT resolved from the baseline at this seed count.")
-println("ele_ey_late / t_late: the late slope, turns >= $(LATE_FIRST_TURN) (the whole-run slope carries the early relaxation).")
-println("Wrote ", joinpath(out_dir, "emittance_growth_summary.tsv"))
+println("ele_ey_late / t_late: the late slope, turns >= $(LATE_FIRST_TURN) (the whole-run slope carries the early relaxation);",
+        " ele_ey_l300 / t_l300: turns >= $(LATE_WINDOWS[2][2]).")
+println("Wrote ", joinpath(out_dir, "emittance_growth_summary.tsv"), " and ", joinpath(out_dir, "emittance_growth_fit.tsv"))

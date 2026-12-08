@@ -1130,7 +1130,8 @@ the cache, had diluted it there.
    pair $1.8$ and $1.3\times10^{-6}$): about $3\times10^{-6}$ of the whole-run
    $a$ was the relaxation. What remains, 3.5-5 standard errors above zero, is
    not resolved by this study into a residual relaxation past turn 100 and an
-   $N$-independent floor.
+   $N$-independent floor. (Resolved by plan step 8's 1500-turn runs,
+   Section 11.2: a floor.)
 2. **In the grid at fixed $N$ nothing converges**: grid 128 grows 46 % faster
    than grid 64 at 30k ($b$ 4.37 against 3.01) — finer cells hold fewer
    macroparticles, so the field is noisier. At a fixed number of particles per
@@ -1169,6 +1170,162 @@ smoother, less resolved field, which this harness (no physical growth to
 resolve) rewards; whether a study that needs the field's fine structure pays
 for it is not measured here. Records: plan step 6, unit QC (the run conditions,
 per-seed values and fits).
+
+### 11.2 The late slope on longer runs: a floor, not relaxation (plan step 8, 2026-12-08)
+
+Section 11.1's late-slope fits (turns $\ge 100$ of 600) left $a = 0.7$-$1.1\times10^{-6}$
+per turn at grid 64, 3.5-5 standard errors above zero, unresolved into a
+relaxation still running past turn 100 and an $N$-independent floor. A
+relaxation decays, so its share of the slope falls as the window starts later;
+a floor does not. Measured with the same harness, now recording a second late
+window from turn 300 (`late300_growth_*`), on runs 2.5 times longer: 1500
+turns, grid 64, 15 slices, CIC, `:linear`, arms A (`:slice_pair`) and G
+(`:node`), cache off and cached (growth 0.25), $N$ = 30k, 100k, 300k, 1M,
+seeds 1-4 (64 runs; tree `7def736` plus the harness change; CPU, 8 threads
+per process, six at a time, load 25-45). The summary script fits
+$a + b/N$ per window (weighted least squares on the seed means, weights
+$n/s^2$; errors from the normal equations):
+
+| first turn of the window | A off | A cached | G off | G cached |
+|---|---|---|---|---|
+| 0 (whole run) | $1.71 \pm 0.07$ | $1.68 \pm 0.15$ | $1.44 \pm 0.04$ | $1.47 \pm 0.08$ |
+| 100 (`late`) | $1.20 \pm 0.07$ | $1.20 \pm 0.16$ | $0.92 \pm 0.04$ | $0.98 \pm 0.08$ |
+| 300 (`late300`) | $1.24 \pm 0.10$ | $1.31 \pm 0.19$ | $0.91 \pm 0.06$ | $1.02 \pm 0.12$ |
+| 600 | $1.13 \pm 0.12$ | $1.25 \pm 0.21$ | $0.86 \pm 0.08$ | $0.91 \pm 0.14$ |
+| 900 | $1.08 \pm 0.13$ | $1.31 \pm 0.22$ | $0.89 \pm 0.11$ | $0.83 \pm 0.16$ |
+| 1200 | $1.12 \pm 0.21$ | $1.48 \pm 0.28$ | $0.86 \pm 0.15$ | $0.95 \pm 0.28$ |
+| $b$ (window from 100) | $2.95$ | $2.29$ | $3.01$ | $2.17$ |
+
+$a$ in $10^{-6}$ per turn. $\chi^2$ on 2 dof: 0.1-1.1 (A off), 1.4-3.9 (A
+cached), 6-10 (G off, whose quoted errors are therefore about twice too small),
+0.1-2.1 (G cached). The 600-turn values (Section 11.1, $1.10$, $0.73$, $0.97$,
+$0.70$ from turn 100) agree within two standard errors.
+
+1. **$a$ does not fall with the window.** From the window starting at turn
+   100 to the one starting at turn 1200 it moves by $-0.08$, $+0.28$, $-0.06$,
+   $-0.03\times10^{-6}$ (A off, A cached, G off, G cached), each inside its
+   error; averaged over the four arms it is $1.07$ from turn 100 and $1.10$
+   from turn 1200. A relaxation still running past turn 100 would have pulled
+   the early windows up; nothing does past turn 100 (the relaxation the whole-run
+   slope carries, $0.5\times10^{-6}$ of it at 1500 turns, is over by then). The
+   late slope's $N$-independent part is a **floor of about $1\times10^{-6}$ per
+   turn** at grid 64, the same cached or not ($1.20$ against $1.20$ under
+   `:slice_pair`, $0.98$ against $0.92$ under `:node`), lower under `:node`
+   uncached ($0.92$ against $1.20$, about 3 errors) and not resolved cached
+   ($0.98$ against $1.20$, 1.2 errors).
+2. **What the floor is, this study does not say.** It is independent of $N$
+   and of the cache, and Section 11.1's grid-128 fits put it higher there
+   ($1.8$ and $1.3\times10^{-6}$ from turn 100, three particle counts, 600
+   turns), so it is a property of the setup at a given mesh: a physical
+   diffusion of the beam-beam dynamics (the head-on, hourglass-weighted kick
+   sampled through synchrotron motion is symplectic but not linear, so the rms
+   emittance need not be invariant) or an $N$-independent discretization
+   systematic. Telling the two apart needs a grid scan of $a$ at several $N$,
+   or the same setup under a mesh-free (Gaussian) solver.
+3. **$b$ holds, and so does the cache's effect.** $b$ is the window-100
+   value within 1.3 % up to the window from 600 and falls by 6-11 % in the
+   window from 1200 (2-5 of its errors), where the 30k runs have grown by
+   13-18 %, consistent with the noise term slowing as the beam it heats grows, a change of
+   $b$, not of $a$. The cache lowers the late300 slope by 18-31 % at every
+   point (paired by seed, $\lvert t\rvert \ge 3.4$; at 1M $-18.0$ % A and
+   $-20.6$ % G), the 600-turn finding.
+
+The summary script recomputes both late slopes of every run from its per-turn
+file and checks them against the recorded ones (relative $10^{-12}$): all 64
+agree.
+
+### 11.3 The cache at a production point: what the mesh resolves (plan step 8, 2026-12-08)
+
+Section 11.1 measured the cache where nothing physical is resolved; the owner
+asked, before any default changes, for observables the mesh does resolve, at a
+production point, cached against uncached at matched cells
+(`validation/green_cache_field_structure.jl` and its `_summary.jl`). The point
+is `examples/strong_strong_tracking.jl` itself, taken from that file rather
+than copied: the EIC crab-crossing pair (25 mrad, the Lorentz boost, electron
+and two-harmonic proton crab cavities), linear one-turn maps with
+chromaticity, the electron ring's radiation damping and excitation, 15 slices,
+PIC on 128 x 128, CIC, the integrated Green function, growth 0.25 and
+`green_cache_min_ratio = 0.5`; on CPU (tree `7def736` plus the study's
+scripts, 8 threads per process, a shared host at load 30-40) at 1M electron
+and 400k proton macroparticles (the example's production 2.56M / 1.02M is a
+GPU's; the 2.5 : 1 ratio is kept), 1124 turns, every observable over turns
+101-1124, seeds 1-5. Three arms: the cached default; uncached at 128 x 128;
+uncached at 87 x 100, the matched grid ($n - 1 = 127/r$ with $r$ the cached
+seed-1 run's mean effective-over-requested cell ratio from its artifact's
+`/pic_mesh_cells`, 1.485 and 1.288). The cells solved on (metres, the
+artifact's means over the window and five seeds): cached $1.058\times10^{-5}$ /
+$1.074\times10^{-6}$ (ratio 1.441 / 1.308; per seed 1.39-1.49 in $x$),
+uncached 128 $7.38\times10^{-6}$ / $8.22\times10^{-7}$, matched
+$1.101\times10^{-5}$ / $1.062\times10^{-6}$ ($+4.0$ % and $-1.1$ % of the
+cached cells). The same seed draws the same beams and the same radiation
+noise in every arm, so every comparison is paired by seed (mean of the
+per-seed difference, its standard error over the five seeds, $t$ on 4 dof:
+the two-sided 95 % point is 2.78).
+
+| observable (seed mean) | cached − matched | cached − uncached 128 | uncached 128 − matched |
+|---|---|---|---|
+| luminosity, mean | $+0.099$ % ($t=19.5$) | $+0.032$ % ($t=6.0$) | $+0.067$ % ($t=9.4$) |
+| luminosity, per-turn spread (0.42 %) | $-3.9$ % ($t=-4.2$) | $-4.3$ % ($t=-3.2$) | $+0.4$ % ($t=0.4$) |
+| luminosity, drift ($-1.38$ % per 1000 turns) | $+0.058$ points ($t=4.2$) | $+0.064$ ($t=3.2$) | $-0.005$ ($t=-0.3$) |
+| proton $\bar\nu_x$ (0.23652; bare 0.228) | $+4.4\times10^{-6}$ ($t=3.0$) | $-3.6\times10^{-5}$ ($t=-10.7$) | $+4.0\times10^{-5}$ ($t=17.9$) |
+| proton $\bar\nu_y$ (0.21742; bare 0.210) | $-0.8\times10^{-6}$ ($t=-1.1$) | $-1.9\times10^{-5}$ ($t=-38.9$) | $+1.8\times10^{-5}$ ($t=16.1$) |
+| proton rms tune spread $x$ / $y$ | $+3.6$ / $-0.2\times10^{-6}$ | $-2.4$ / $-1.4\times10^{-5}$ | $+2.8$ / $+1.4\times10^{-5}$ |
+| proton tune, per particle, rms of the difference $x$ / $y$ | $1.6$ / $1.9\times10^{-5}$ | $4.9$ / $3.7\times10^{-5}$ | $5.5$ / $3.8\times10^{-5}$ |
+| electron $\bar\nu_x$, $\bar\nu_y$ (0.1252, 0.1975) | $-2.5$, $-11.2\times10^{-5}$ ($t=-0.8$, $-2.1$) | $-12.5$, $-15.3\times10^{-5}$ ($t=-2.5$, $-1.6$) | $+10.0$, $+4.2\times10^{-5}$ ($t=1.6$, $0.3$) |
+| coherent band, tune / width / log power (12 per pair) | proton $y$ width $-2.8$ % ($t=-4.9$); the rest $\lvert t\rvert \le 1.9$ | none ($\lvert t\rvert \le 2.3$) | proton $x$ band tune $+4.3\times10^{-5}$ ($t=2.8$); the rest $\lvert t\rvert \le 2.2$ |
+
+The tune footprint is 2000 sampled particles per beam, each tune the
+Hann-windowed FFT peak of $x/\sqrt\beta - i\sqrt\beta\,p_x$ over the window,
+refined to $10^{-9}$; the coherent band is $\pm 0.02$ in tune about the largest
+peak of the reference arm's seed-averaged, smoothed (2-bin Gaussian) centroid
+power spectrum, and its statistics are the power-weighted tune, rms width and
+log power. No beam is kicked: the coherent modes are those the macroparticle
+noise drives.
+
+1. **The proton's footprint follows the cell size, and the cache is the cell
+   size.** The finer uncached mesh gives a proton tune shift $4.0\times10^{-5}$
+   ($x$) and $1.8\times10^{-5}$ ($y$) larger than the matched one, 0.47 % and
+   0.24 % of the beam-beam shifts (0.0085, 0.0074), resolved at $t \ge 16$; the
+   cached run sits on the matched run within $4\times10^{-6}$ (0.05 % of the
+   shift) in $x$ and $1\times10^{-6}$ in $y$, and particle by particle its tunes
+   differ from the matched run's by $1.6$-$1.9\times10^{-5}$ rms against
+   $4$-$5\times10^{-5}$ from the uncached 128 run's. The held mesh adds nothing
+   to the footprint beyond its coarser cells: what the default changes is what
+   an uncached 87 x 100 mesh changes.
+2. **The electron's footprint is not resolved** at this statistics (no mean or
+   spread difference beyond $1.5\times10^{-4}$, $\lvert t\rvert \le 2.5$): the
+   electron's beam-beam parameter ($\sim 0.1$) and its radiation make
+   neighbouring trajectories diverge, so its per-particle tunes differ by
+   4-9$\times10^{-3}$ rms between ANY two arms, a chaos floor, not a cell
+   signature.
+3. **The luminosity moves by 0.1 %, and that is the held mesh.** Finer cells
+   raise it by 0.067 % (uncached 128 against matched); the cached run is
+   above BOTH uncached arms (+0.099 % against its own cells), so 0.1 % is the
+   hold's, together with a 4 % smaller per-turn spread and a 4 % slower decay
+   (the drift is the beams' growth: the hold lowers the noise growth, the
+   emittance study's finding). Small against any luminosity accuracy a study
+   quotes (the per-turn spread alone is 0.42 %), but resolved, and in the
+   direction of a smoother field.
+4. **The coherent spectrum does not move beyond its noise.** Of 36 band
+   statistics (four centroids, three statistics, three pairs) two are beyond
+   $\lvert t\rvert = 2.78$, about what chance gives among 36: the proton
+   horizontal band's tune, $+4.3\times10^{-5}$ on the uncached 128 mesh against the matched one
+   ($t=2.8$), the footprint's own cell-size shift seen coherently; and the
+   proton vertical band, 2.8 % narrower cached than at matched cells
+   ($t=-4.9$), not seen against the uncached 128 arm ($t=-1.5$). The electron
+   horizontal band centroid read $+3\times10^{-3}$ ($t=3.2$) against matched
+   cells at four seeds and $+2.2\times10^{-3}$ ($t=2.1$) at five: not resolved.
+
+**Reading.** At a production point the cache's cost in resolved structure is
+the coarsening: the proton's tune footprint is the matched-cell footprint to
+0.05 % of the beam-beam tune shift; the electron's footprint and the coherent
+spectra show no difference beyond the statistics; the luminosity is 0.1 %
+higher with the held mesh. A default change would move these by the amounts in
+the table and no more. Not measured: the CUDA route (its cache's growth rule
+is the CPU's but its rounding is not), the production particle counts, a
+kicked-beam (sigma/pi) measurement of the coherent tunes, and the
+`:node` grid. Records: plan step 8, unit ST (the run conditions, per-seed
+files, the summary log).
 
 ## 12. Practical reading
 

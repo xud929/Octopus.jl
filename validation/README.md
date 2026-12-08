@@ -1301,14 +1301,20 @@ Overrides: `OCTOPUS_EMIT_SCHEME`, `OCTOPUS_EMIT_NSLICES`, `OCTOPUS_EMIT_DEPOSIT`
 `OCTOPUS_EMIT_NPART`, `OCTOPUS_EMIT_GRID`, `OCTOPUS_EMIT_TAG`,
 `OCTOPUS_EMIT_GREEN_CACHE` (`true`/`false`), `OCTOPUS_EMIT_GREEN_GROWTH`
 (`green_cache_growth`; refused with the cache off, which does not read it),
-`OCTOPUS_EMIT_GRID_QUANTIZE` (`grid_quantize`). The script checks its header's
-list against the variables it reads ("header drift").
+`OCTOPUS_EMIT_GRID_QUANTIZE` (`grid_quantize`), `OCTOPUS_EMIT_RESULT_DIR`
+(the output directory, default `result/`; plan step 8). The script checks its
+header's list against the variables it reads ("header drift").
 
 Aggregate all completed arms (seed means, spreads, and separation from baseline):
 
 ```bash
-julia --project=. validation/slice_interpolation_emittance_growth_summary.jl
+julia --project=. validation/slice_interpolation_emittance_growth_summary.jl [result_dir] [out_dir] [windows=600,1000]
 ```
+
+Besides the per-arm table (`emittance_growth_summary.tsv`) it fits
+`a + b/N` per arm and block other than the particle count, for the whole run,
+both late windows and any further first turns named in the third argument
+(`emittance_growth_fit.tsv`; plan step 8).
 
 An arm is the *full* set of recorded run conditions. `scheme`, `nslices`,
 `deposit` and `gridmode` name the arm; every other recorded condition
@@ -1428,6 +1434,102 @@ cells: -3.7 %, t = -1.0, not resolved, under `:slice_pair`; -11.6 %,
 t = -5.4, under `:node`); and uncached `:node` and `:slice_pair` still agree
 at every point (-3.0 to +1.7 %, |t| <= 1.6 in the summary's unpaired
 statistic). Theory: Section 11.1 of the note named above.
+
+**The late slope on longer runs (plan step 8, the owner's answer 6,
+2026-12-08).** Plan step 7's late fits left `a` = 0.7-1.1e-6 per turn at grid
+64, 3.5-5 errors above zero: a relaxation still running past turn 100, or an
+N-independent floor? The script records a second late window, turns >= 300
+(`late300_growth_ele_ey`, `late300_growth_pro_ey`, `late300_first_turn`;
+recomputed and checked by the summary like the first), and the summary fits
+`a + b/N` per window (`emittance_growth_fit.tsv`; further first turns from
+the `windows=` argument). Run on tree `7def736` plus that change (CPU, 8
+threads per process, six at a time, load 25-45): 1500 turns, grid 64, arms A
+and G, cache off and cached, N = 30k/100k/300k/1M, seeds 1-4 (64 runs, about
+6 h wall), e.g.
+
+```bash
+OCTOPUS_EMIT_TURNS=1500 OCTOPUS_EMIT_GRIDMODE=node OCTOPUS_EMIT_NPART=1000000 OCTOPUS_EMIT_SEED=3 \
+  OCTOPUS_EMIT_RESULT_DIR=result/late julia --threads=8 --project=. validation/slice_interpolation_emittance_growth.jl
+julia --project=. validation/slice_interpolation_emittance_growth_summary.jl result/late result/late windows=600,900,1200
+```
+
+`a` (1e-6 per turn; A off, A cached, G off, G cached) from turn 100: 1.20,
+1.20, 0.92, 0.98 (+-0.04-0.16); from 300: 1.24, 1.31, 0.91, 1.02; from 600:
+1.13, 1.25, 0.86, 0.91; from 900: 1.08, 1.31, 0.89, 0.83; from 1200: 1.12,
+1.48, 0.86, 0.95 (+-0.15-0.28); the whole run 1.71, 1.68, 1.44, 1.47. The
+four-arm mean is 1.07 from turn 100 and 1.10 from turn 1200: `a` does not
+fall with the window, so the late slope's N-independent part is a FLOOR of
+about 1e-6 per turn at grid 64, not residual relaxation (the relaxation is
+the 0.5e-6 the whole-run slope adds). What the floor is (a physical
+beam-beam diffusion of the nonlinear head-on dynamics, or an N-independent
+mesh systematic; plan step 7's grid-128 fits put it higher, 1.8 and 1.3e-6)
+is not resolved. `b` (2.95, 2.29, 3.01, 2.17) holds to 1.3 % through the
+window from 600 and falls 6-11 % in the last 300 turns; the cache lowers the
+late300 slope by 18-31 % at every point (paired |t| >= 3.4). All 64 recorded
+late slopes agree with the summary's recomputation (relative 1e-12). Runs
+(git-ignored, on the host that ran them): `result/plan8_2026_12_08/study/late/`
+with `summary.log`. Theory: Section 11.2 of the note named above.
+
+## Green Cache Field Structure at a Production Point
+
+`green_cache_field_structure.jl` measures what the cross-turn Green cache
+(`green_cache = true`, growth 0.25, the default) does to observables the mesh
+RESOLVES, at a production point, cached against uncached at matched cells
+(the owner's request before any default change; plan step 8, 2026-12-08).
+The production point is `examples/strong_strong_tracking.jl` itself: the
+script `include`s the example into a module (its 2-turn default runs once,
+CPU, under a lock beside `result/`), builds its beams from the example's
+`input`, optics and references and its rings from the example's lines
+placement by placement, and replaces only the collision marker's solver; a
+check holds the study's solver at the example's settings equal to the
+example's field by field. One run is one arm and seed; it records the
+luminosity per turn, the four beam centroids per turn (the coherent dipole
+spectrum's input) and the tunes of the first `OCTOPUS_FS_TUNE_SAMPLE`
+particles of each beam (the footprint, from their turn-by-turn coordinates:
+the repository's `ParticleLinear6D` particle tunes assign tunes and measure
+none), plus the run artifact (`/pic_mesh_cells` is where the matched grid is
+read).
+
+```bash
+CUDA_VISIBLE_DEVICES= OCTOPUS_FS_GREEN_CACHE=false OCTOPUS_FS_GRID=87,100 OCTOPUS_FS_SEED=2 \
+  OCTOPUS_FS_NPART_ELE=1000000 OCTOPUS_FS_NPART_PRO=400000 \
+  julia --threads=8 --project=. validation/green_cache_field_structure.jl
+julia --project=. validation/green_cache_field_structure_summary.jl <result_dir> [out_dir]
+```
+
+Overrides (the header-drift check holds the list): `OCTOPUS_FS_GREEN_CACHE`,
+`OCTOPUS_FS_GRID`, `OCTOPUS_FS_SEED`, `OCTOPUS_FS_TURNS` (1124),
+`OCTOPUS_FS_FIRST_TURN` (100: observables over the later turns),
+`OCTOPUS_FS_NPART_ELE`, `OCTOPUS_FS_NPART_PRO` (500k, 200k),
+`OCTOPUS_FS_TUNE_SAMPLE` (2000), `OCTOPUS_FS_RESULT_DIR`. `CUDA_VISIBLE_DEVICES`
+must be set and empty (the example's `:auto` device line would otherwise take
+a GPU). The summary groups runs by arm (`green_cache`, the grid, the growth)
+within a block of the other conditions and compares every pair of arms PAIRED
+by seed (the same seed draws the same beams and radiation noise in every arm).
+Characterization, not a gate: it exits zero whatever it measures.
+
+**The measurement (plan step 8, 2026-12-08, tree `7def736` plus the study's
+scripts, CPU, 8 threads per process, load 30-40; 1M / 400k macroparticles,
+1124 turns, window 101-1124, seeds 1-5).** Arms: cached 128 x 128 (cells
+1.058e-5 / 1.074e-6 m, 1.44 / 1.31 times the request),
+uncached 128 x 128, uncached 87 x 100 (matched from the cached seed-1 run's
+`/pic_mesh_cells` ratio 1.485 / 1.288; cells +4.0 % / -1.1 % of the cached
+mean). Cached minus matched, paired (t on 4 dof): luminosity +0.099 %
+(t = 19.5, the hold's: the cells are matched; the cell size alone, uncached
+128 minus matched, moves it +0.067 %, t = 9.4), its per-turn spread -3.9 %
+(t = -4.2) and its decay 4 % slower (t = 4.2); the proton's mean tunes
++4.4e-6 / -0.8e-6 (t = 3.0 / -1.1) against a cell-size
+shift of +4.0e-5 / +1.8e-5 (uncached 128 minus
+matched, t = 17.9 / 16.1; 0.47 % / 0.24 % of the beam-beam tune shift), per
+particle 1.6-1.9e-5 rms against 4-5e-5; the
+electron's footprint not resolved (|t| <= 2.5; its per-particle
+tunes differ by 4-9e-3 rms between any two arms, a chaos floor); of 36
+coherent-band statistics two beyond the 95 % point (about chance). So the
+cache's footprint IS the matched-cell footprint; the luminosity carries a
+0.1 % hold effect. Runs (git-ignored, on the host that ran them):
+`result/plan8_2026_12_08/study/field/` (per-run
+`.meta.tsv`, `.turns.tsv`, `.tunes.tsv`, `.h5`, `summary.log`); analysis in
+`../docs/theory/slice_longitudinal_interpolation.md`, Section 11.3.
 
 ## PIC Grid Extent Stability
 

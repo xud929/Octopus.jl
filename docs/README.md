@@ -832,7 +832,10 @@ reference material, not API docs; the implementing code links back to them.
   but the longitudinal kick is a discontinuous sawtooth, the implementation-level
   continuity breakers, the separation of interpolation error from slicing error,
   the three-node quadratic extension, and the measured finding that field
-  accuracy does **not** predict emittance growth here.
+  accuracy does **not** predict emittance growth here; Section 11.1-11.3 the
+  cross-turn Green cache (a coarser mesh), the late slope's N-independent floor
+  on 1500-turn runs, and the cache at a production point (the tune footprint
+  is the matched-cell footprint; the luminosity 0.1 % higher with the hold).
 - [`spectral_sine_poisson_solver.md`](theory/spectral_sine_poisson_solver.md) —
   `SpectralPoissonSolver`: Dirichlet-box double sine-series Poisson solve, DST/DCT
   discrete form, CUDA notes, open-boundary discussion, and measured accuracy.

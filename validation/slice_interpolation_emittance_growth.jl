@@ -27,7 +27,11 @@ whole-run slope carries it (it is most of the N-independent part `a` of the
 `a + b/N` fits in docs/theory/slice_longitudinal_interpolation.md, Section
 11.1), so the script also records a LATE slope, the same fit restricted to
 turns >= 100 (`late_growth_ele_ey`, `late_growth_pro_ey`, the window's first
-turn in `late_first_turn`), past the relaxation.
+turn in `late_first_turn`), past the relaxation, and a second late slope over
+turns >= 300 (`late300_growth_ele_ey`, `late300_growth_pro_ey`, its first turn
+in `late300_first_turn`; plan step 8, the owner's answer 6 of 2026-12-08), so
+a run long enough shows whether the late slope still falls past turn 100
+(residual relaxation) or levels off (a floor).
 
 Arms
 ----
@@ -69,13 +73,16 @@ Error metric
 eps_y(turn)  = sqrt(<y^2><py^2> - <y py>^2)
 growth_rate  = least-squares slope of eps_y(turn)/eps_y(0) per turn
 late growth  = the same slope over turns >= 100 only (still divided by eps_y(0))
+late300      = the same slope over turns >= 300 only (still divided by eps_y(0))
 ```
 
 The whole-run slope (`growth_*`) is what every recorded number before plan
 step 7 quotes and stays as it was; the late slope (`late_growth_*`, plan step
 7, the owner's answer 15) is a separate column beside it, `NaN` when the run
-has fewer than two turns at or past turn 100. The summary script computes it
-from the per-turn file for a meta row written before the column existed.
+has fewer than two turns at or past turn 100; `late300_growth_*` (plan step 8)
+is the third column pair, `NaN` below two turns at or past turn 300. The
+summary script computes both from the per-turn file for a meta row written
+before the columns existed.
 
 Run
 ---
@@ -99,8 +106,11 @@ Overrides: `OCTOPUS_EMIT_SCHEME` (`linear`/`quadratic`), `OCTOPUS_EMIT_NSLICES`,
 `OCTOPUS_EMIT_GREEN_CACHE` (`true`/`false`, default `true`),
 `OCTOPUS_EMIT_GREEN_GROWTH` (the solver's `green_cache_growth`, default
 `0.25`), `OCTOPUS_EMIT_GRID_QUANTIZE` (the solver's `grid_quantize`, default
-`0`). A header-drift check below holds this list equal to the variables the
-body reads.
+`0`), `OCTOPUS_EMIT_RESULT_DIR` (the directory the two output files are
+written to, default the repository's `result/`; plan step 8: a study's runs
+go to a directory of their own, which the summary script then reads as its
+`result_dir` argument). A header-drift check below holds this list equal to
+the variables the body reads.
 
 The Green-cache arms (plan step 6, the cache's convergence study)
 ------------------------------------------------------------------
@@ -125,8 +135,8 @@ is the one that entry solved on the turn before (a quantized mesh can hold its
 lattice while its window moves by whole cells, which the cache's `==` reuse
 test does not count as a hit).
 
-Outputs (under `result/`)
--------------------------
+Outputs (under `result/`, or `OCTOPUS_EMIT_RESULT_DIR`)
+-------------------------------------------------------
 - `emittance_growth_<tag>.tsv`      -- per-turn eps_x, eps_y, eps_z for both beams
 - `emittance_growth_<tag>.meta.tsv` -- one summary row (conditions, growth rates,
   validity, and `dropped_particles`: the charge the interaction mesh dropped over
@@ -225,7 +235,7 @@ tag = get(ENV, "OCTOPUS_EMIT_TAG",
           (config.grid_quantize == 0 ? "" : "_q$(_tagnum(config.grid_quantize))") *
           "_s$(config.seed)")
 
-result_dir = normpath(joinpath(@__DIR__, "..", "result"))
+result_dir = abspath(get(ENV, "OCTOPUS_EMIT_RESULT_DIR", normpath(joinpath(@__DIR__, "..", "result"))))
 mkpath(result_dir)
 
 # --------------------------------------------------------------- physics -----
@@ -468,12 +478,18 @@ gr_pro_x = slope(px_ ./ px_[1])
 # recomputes the late slope from the per-turn file, for a row written before
 # the column existed, and checks it against the recorded one otherwise, so its
 # copy of the rule cannot drift from this one unseen.
+# The second window (plan step 8, the owner's answer 6): the same fit from
+# LATE300_FIRST_TURN, recorded as `late300_*` beside the first and checked by
+# the summary script the same way.
 const LATE_FIRST_TURN = 100
-late_slope(y) = length(y) >= LATE_FIRST_TURN + 2 ? slope(y[(LATE_FIRST_TURN + 1):end]) : NaN
-length(turns_col) < LATE_FIRST_TURN + 2 || turns_col[(LATE_FIRST_TURN + 1):end] == LATE_FIRST_TURN:turns_col[end] ||
-    error("the per-turn rows are not consecutive turns from 0; the late slope's row offset would be wrong")
+const LATE300_FIRST_TURN = 300
+late_slope(y, first=LATE_FIRST_TURN) = length(y) >= first + 2 ? slope(y[(first + 1):end]) : NaN
+turns_col == 0:(length(turns_col) - 1) ||
+    error("the per-turn rows are not consecutive turns from 0; the late slopes' row offsets would be wrong")
 late_ele_y = late_slope(ey ./ ey[1])
 late_pro_y = late_slope(py_ ./ py_[1])
+late300_ele_y = late_slope(ey ./ ey[1], LATE300_FIRST_TURN)
+late300_pro_y = late_slope(py_ ./ py_[1], LATE300_FIRST_TURN)
 cross_frac = isempty(cross_counts) ? 0.0 :
              sum(cross_counts) / (length(cross_counts) * 2 * config.npart)
 
@@ -494,12 +510,12 @@ solver_family = String(string(nameof(typeof(solver))))
 # with the cache off, where the solver does not read it. The cache counters and
 # the cell sizes are receipts (outputs), like `dropped_particles`.
 cache_growth_cond = solver.green_cache ? Float64(solver.green_cache_growth) : "inactive"
-meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid solver.green_cache cache_growth_cond Float64(solver.grid_quantize) gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles cache_hits cache_misses cache_rebuilds cache_entries cell_x_sigma cell_y_sigma lattice_held_fraction LATE_FIRST_TURN late_ele_y late_pro_y]
+meta = [tag String(config.scheme) config.nslices String(config.deposit) String(config.gridmode) solver_family config.seed config.turns config.npart config.grid solver.green_cache cache_growth_cond Float64(solver.grid_quantize) gr_ele_y gr_ele_x gr_pro_y gr_pro_x ey[end]/ey[1] py_[end]/py_[1] cross_frac elapsed dropped_particles cache_hits cache_misses cache_rebuilds cache_entries cell_x_sigma cell_y_sigma lattice_held_fraction LATE_FIRST_TURN late_ele_y late_pro_y LATE300_FIRST_TURN late300_ele_y late300_pro_y]
 open(joinpath(result_dir, "emittance_growth_$(tag).meta.tsv"), "w") do io
-    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "green_cache" "green_cache_growth" "grid_quantize" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles" "green_cache_hits" "green_cache_misses" "green_cache_rebuilds" "green_cache_entries" "cell_x_sigma" "cell_y_sigma" "lattice_held_fraction" "late_first_turn" "late_growth_ele_ey" "late_growth_pro_ey"])
+    writedlm(io, ["tag" "scheme" "nslices" "deposit" "gridmode" "solver" "seed" "turns" "npart" "grid" "green_cache" "green_cache_growth" "grid_quantize" "growth_ele_ey" "growth_ele_ex" "growth_pro_ey" "growth_pro_ex" "final_ratio_ele_ey" "final_ratio_pro_ey" "boundary_cross_fraction" "elapsed_s" "dropped_particles" "green_cache_hits" "green_cache_misses" "green_cache_rebuilds" "green_cache_entries" "cell_x_sigma" "cell_y_sigma" "lattice_held_fraction" "late_first_turn" "late_growth_ele_ey" "late_growth_pro_ey" "late300_first_turn" "late300_growth_ele_ey" "late300_growth_pro_ey"])
     writedlm(io, meta)
 end
 
-@printf("%-28s ele_ey'=%+.3e (late %+.3e) pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  cache(h/m/r/e)=%d/%d/%d/%d  cell=(%.3f,%.3f) sigma  held=%.3f  %.0fs\n",
-        tag, gr_ele_y, late_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles,
+@printf("%-28s ele_ey'=%+.3e (late %+.3e, late300 %+.3e) pro_ey'=%+.3e  eps_y(end)/eps_y(0)=%.5f  cross=%.3f  dropped=%d  cache(h/m/r/e)=%d/%d/%d/%d  cell=(%.3f,%.3f) sigma  held=%.3f  %.0fs\n",
+        tag, gr_ele_y, late_ele_y, late300_ele_y, gr_pro_y, ey[end] / ey[1], cross_frac, dropped_particles,
         cache_hits, cache_misses, cache_rebuilds, cache_entries, cell_x_sigma, cell_y_sigma, lattice_held_fraction, elapsed)
