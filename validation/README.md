@@ -70,6 +70,7 @@ whole arm:
 | `api_migration_ramp_preservation.jl` | `backend=cuda precision=both turns=3 n=17` (the header's `args`) | 202.9 s (the same 2026-12-01 run; 202.0 s before the batch) |
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
+| `gpu_line_segments_split.jl` | the FODO cell only, 2 turns (`OCTOPUS_SPLIT_LINES=fodo OCTOPUS_SPLIT_TURNS=2`); verdict `SPLIT-CLASS VERDICT within` (every arm within the declared split class; a reduced run leaves the bound alone) | 146 s (plan step 8, 2026-12-08, unit SG: package preloaded, `--check-bounds=yes`, both precisions; the FODO cell splits bitwise) |
 | `high_energy_weakstrong_limit.jl` | 4000 particles, 3 slices, grid 48, spectral (63,255), CUDA spectral leg | 73.7 s |
 | `lattice_cells.jl` | `contract` (1024) particles, 2 turns, 200 drift turns, GPU leg required, each cell's class judged (plan step 7) | 125 s (plan step 7, 2026-12-07, alone on the GPU; 184.6 s at 512 particles in the arm before) |
 | `moment_observer_backend_consistency.jl` | 20000 particles | 13.4 s |
@@ -521,6 +522,26 @@ line does not exercise; the `hvoffset` configuration passed a tuple where
 the option takes a Dict and threw on both trees until fix batch 3's unit I
 (2026-10-21, F-122; audit F-243/U54-2), so it is a real line since then: ten
 `BR` lines and no `ERROR` (2026-10-22 on this tree, the tenth line `BR gsb hirata hvoffset ... type GaussianStrongBeam`).
+
+## GPU Line Segments: the CUDA Split Class
+
+`gpu_line_segments_split.jl` measures the CUDA split class of `CUDALaunchConfig(segments = ...)`
+(`docs/design/gpu_line_segments.md`, D13): a line cut into fused segments against the same line in one
+kernel, on CUDA. At the class's point (`Octopus._cuda_split_point_lines(T)`: the FODO, DBA and TBA cells
+with a sextupole, the stage-0 cycle x 8, the BBSCL case L ring at 8 cells and the mixed line; Float64 and
+Float32; the first 10000 particles of `_contract_default_initial_rep`; the point's RNG; every turn count from
+1 to 20) it runs each line through `execute!` one turn per call, the reference under `segments = :auto`
+twice (the floor, which must be bitwise) and one arm per cut set under `SegmentCuts(...)` (k = 2, 3, 4
+equal splits, a cut at each adjacent kind pair, a cut at every boundary), compares every arm with the
+reference after every turn (`_cross_backend_agreement`, ulps of each coordinate's scale), and derives the
+bound, 4 x the largest arm over every turn, rounded up to a power of two. The full run compares it with
+`_CUDA_SPLIT_BOUNDS` (src/track/Track.jl) and exits 1 when they differ; `--write` writes the derived bound
+into the source, so the bound moves by a re-run, never by hand (re-run after any change to a kernel the lines
+track). A reduced run (`OCTOPUS_SPLIT_LINES`, `OCTOPUS_SPLIT_TURNS`) judges each arm against the declared
+bound and leaves it alone; the gate's CUDA arm runs the FODO cell at 2 turns. Measured 2026-12-08 on
+7def736 by the phase-1 probe the script makes permanent: 348 of 372 split arms bitwise, the moving ones beside
+a patch or a pole face, the largest 2733.5 (Float64) and 3173.9 (Float32) ulps of px's scale (the mixed line
+cut at every boundary, turn 17); bound 16384 in both.
 
 ## Tracking Backend Consistency
 

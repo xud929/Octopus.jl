@@ -326,6 +326,12 @@ Procedures, one per task class, routed from the Task Routing table in
 - [`large_lattice_execution.md`](design/large_lattice_execution.md) —
   bounded compiler work for large lattice execution and linearization,
   preserving element order, policy/context semantics and small-line fusion.
+- [`gpu_line_segments.md`](design/gpu_line_segments.md) — `segments` on
+  `CUDALaunchConfig` (plan step 8, implemented): a fused CUDA line above the
+  kernel-parameter limit launched in pieces, the fit rule derived from CUDA.jl's
+  own count, the four forms (`:auto`, `MaxSegment`, `SegmentCuts`, `SubLines`),
+  and the split's measured rounding class (one bound per precision, re-measured
+  by `validation/gpu_line_segments_split.jl`).
 - [`machine_description_followups.md`](design/machine_description_followups.md)
   — the owner's rulings of 2026-11-26 on the items the machine-description
   records carried and on the data form's questions, with reasoning,

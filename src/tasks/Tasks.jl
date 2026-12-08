@@ -1697,7 +1697,15 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     # under; while the global seed differs, every execute! says so by name
     # (`TurnTable.resolved_seed`; 2026-10-16 neighbour audit, U3-2).
     _warn_resolved_seed_drift(((runtime_elems, nothing),))
-    policy = _resolve_execution_policy(task.policy, rep)
+    resolved_policy = _resolve_execution_policy(task.policy, rep)
+    # The explicit CUDA cuts (`SegmentCuts`, `SubLines`; docs/design/gpu_line_segments.md, D5, D6, D7),
+    # resolved against the task's placements before anything runs, refused by name here when they cannot be
+    # honoured; the plan builder applies them and the launch sees the size rule `:auto` on each piece.
+    # One assignment each: later closures capture both (a reassigned capture grows a Core.Box).
+    explicit_cuts = resolved_policy isa ResolvedCUDAExecutionPolicy && _explicit_segments(resolved_policy.segments)
+    segment_plan = explicit_cuts ? _resolve_task_segment_cuts(task, resolved_policy, runtime_elems, rep) :
+                                   _NO_TASK_SEGMENT_CUTS
+    policy = explicit_cuts ? _with_segments(resolved_policy, :auto) : resolved_policy
     # Activated ONCE per call. Activation is what opens the communicator and
     # records the receipt naming it, so a second activation would record a
     # second receipt for one run; the scope is then entered twice, around the
@@ -1747,7 +1755,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 try
                     _execute_tracking_task!(
                         task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
-                        turn_modulation=prov)
+                        turn_modulation=prov, segment_plan=segment_plan)
                 finally
                     reset_state === nothing || (reset_state.running = false)
                     tune_state === nothing || (tune_state.running = false)
@@ -2081,7 +2089,13 @@ neighbour audit (lead U3-5) the four-clause conjunction was written out twice.
 _fast_tracking_path(task, runtime_entries) =
     isempty(task.actions) && isempty(task.observers) &&
     !_has_line_hooks(runtime_entries) && task.artifact === nothing &&
-    !_has_phase_space_reset(runtime_entries) && !_has_particle_tunes(runtime_entries)
+    !_has_phase_space_reset(runtime_entries) && !_has_particle_tunes(runtime_entries) &&
+    !_has_explicit_segments(task.policy)
+
+# A CUDA policy whose `segments` is resolved against the task's placements (`SegmentCuts`, `SubLines`):
+# its cuts are applied by the plan builder, as an in-line hook's are, so the fast loop is not taken
+# (docs/design/gpu_line_segments.md, D5).
+_has_explicit_segments(policy) = policy isa CUDAExecutionPolicy && _explicit_segments(policy.launch.segments)
 
 """
     _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, prov)
@@ -2107,11 +2121,14 @@ turn 2 of 5 still leaves a receipt saying turns = 5, as the ledger row written
 at prepare does, the ledger's current_turn carrying the progress (U1-3).
 """
 function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, first_turn::Int64,
-                                    prov::AbstractVector)
+                                    prov::AbstractVector, segment_plan::NamedTuple=_NO_TASK_SEGMENT_CUTS)
     _record_execution!(:tracking_turn_timing, backend_type(policy), (
         record_turn_times=task.record_turn_times,
         turns=turns,
         fast_path=_fast_tracking_path(task, runtime_entries),
+        # the explicit CUDA cuts the plan applied (D9): start positions, each segment's first placement,
+        # and the `SubLines` pieces cut deeper or by size; empty without an explicit form
+        segment_cuts=segment_plan.cuts, segment_paths=segment_plan.paths, segment_fallback=segment_plan.fallback,
     ))
     isempty(prov) || _record_execution!(:turn_modulation, backend_type(policy),
                                         (elements = prov, first_turn = first_turn, turns = turns))
@@ -2140,7 +2157,9 @@ end
 
 function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                                  turns::Int, first_turn::Int64, policy;
-                                 turn_modulation::AbstractVector=Any[])
+                                 turn_modulation::AbstractVector=Any[],
+                                 segment_plan::NamedTuple=_NO_TASK_SEGMENT_CUTS)
+    segment_cuts = segment_plan.cuts
     # Large captures enter as Ref{Any}; reading here bounds this function's
     # specialization while small tuples retain their original concrete route.
     runtime_entries = _read_tracking_runtime(runtime_entries)
@@ -2319,7 +2338,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # none.
     _record_execution!(:tracking_output, backend_type(policy),
                        _ra_task_output_receipt(art, labels; loss_report=task.loss_report))
-    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation)
+    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation, segment_plan)
     ramp === nothing || _start_reference_ramp!(ramp, task, policy, first_turn, turns)
     if artifact_diagnostics
         # The route that ACTUALLY ran, not the one requested: a receipt naming
@@ -2425,7 +2444,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # whole line every turn (U1-3).
             plan = get(task.plan_cache, plan_key, nothing)
             if plan === nothing
-                plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state)
+                plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state; cuts=segment_cuts)
                 task.plan_cache[plan_key] = plan
             end
             # The ledger's live-progress column, set BEFORE any channel push
@@ -3842,7 +3861,208 @@ _active_plan_key(entries::Tuple, ctx, task_diagnostics::Bool,
                  luminosity_tracking::Symbol=:isolated) =
     _active_plan_key(_line_hook_entries(entries), ctx, task_diagnostics, luminosity_tracking)
 
-function _build_tracking_plan(entries::Tuple, plan_key, reset_state=nothing, tune_state=nothing)
+# ---------------------------------------------------------------------------
+# The explicit CUDA cuts of a TrackingTask (docs/design/gpu_line_segments.md, D5 to D7): `SegmentCuts` and
+# `SubLines` are resolved once per `execute!` against the task's placements into start positions on its
+# compiled physics line, refused by name when they cannot be honoured, and applied by the plan builder.
+# ---------------------------------------------------------------------------
+
+const _NO_TASK_SEGMENT_CUTS = (cuts=(), paths=(), fallback=())
+
+"""
+    _physics_placements(elements) -> Vector{Any}
+
+The placement (`LineEntry`) behind each operation of a task's compiled physics
+line, in line order, `nothing` for an operation that has none (a spec or a
+runtime op given in a tuple): the walk `_append_runtime_line!` takes, without
+compiling. The caller checks the count against the compiled line's, so a walk
+that drifted from the compile's is refused by name, never trusted.
+"""
+function _physics_placements(elements)
+    out = Any[]
+    _physics_placements!(out, elements)
+    return out
+end
+_physics_placements!(out, xs::Union{Tuple,AbstractVector}) = (foreach(x -> _physics_placements!(out, x), xs); out)
+function _physics_placements!(out, entry::LineEntry)
+    spec = getfield(entry, :spec)
+    spec isa AbstractElementSpec || return _physics_placements!(out, spec)
+    push!(out, entry)
+    return out
+end
+function _physics_placements!(out, element)
+    _inert_in_single_beam(element) && return out
+    _line_entry_or_nothing(element, Ref(0)) === nothing || return out
+    if element isa AbstractElementSpec
+        push!(out, nothing)
+    else
+        runtime = _runtime_or_existing(element)
+        runtime isa Tuple ? _physics_placements!(out, runtime) : push!(out, nothing)
+    end
+    return out
+end
+
+_placement_label(placements, ops, i) = placements[i] === nothing ?
+    "operation $(i) ($(nameof(typeof(ops[i]))))" : "operation $(i), $(entry_path(placements[i]))"
+# The label of the operation `offset + k` (a planner names the k-th member of a run starting after `offset`).
+struct _PlacementLabeler{P,O}
+    placements::P
+    ops::O
+    offset::Int
+end
+(l::_PlacementLabeler)(k) = _placement_label(l.placements, l.ops, l.offset + k)
+
+Base.@nospecializeinfer function _resolve_task_segment_cuts(task, policy, @nospecialize(runtime_elems), rep)
+    elems = runtime_elems isa Base.RefValue ? runtime_elems[] : runtime_elems
+    ops = elems isa Tuple ? elems : (elems,)
+    n = length(ops)
+    placements = _physics_placements(task.elements)
+    length(placements) == n || error(
+        "internal: the task's placement walk found $(length(placements)) operations where the compiled line " *
+        "has $(n) (`_physics_placements` against `_append_runtime_line!`)")
+    sizes, aligns = _cuda_op_layout(ops)
+    room = _cuda_segment_budget(policy, rep, TrackingContext())
+    label = _PlacementLabeler(placements, ops, 0)
+    seg = policy.segments
+    starts, fallback = seg isa SegmentCuts ?
+        (_resolve_segment_cuts(seg, placements, ops, sizes, aligns, room), String[]) :
+        _resolve_sub_lines(seg, placements, ops, sizes, aligns, room)
+    paths = Tuple(label(i) for i in vcat(1, starts))
+    return (cuts=Tuple(starts), paths=paths, fallback=Tuple(fallback))
+end
+
+function _resolve_segment_cuts(seg::SegmentCuts, placements, ops, sizes, aligns, room)
+    n = length(ops)
+    positions = Int[]
+    for c in seg.cuts
+        if c isa Int
+            2 <= c <= n || throw(ArgumentError(
+                "`SegmentCuts($(c))`: the task's compiled line has $(n) operations; a cut is the position of " *
+                "the operation that starts a segment, from 2 to $(n)"))
+            push!(positions, c)
+            continue
+        end
+        sel = _parse_selector(c)
+        matched = Bool[p !== nothing && _entry_matches(p, sel) for p in placements]
+        if !any(matched)
+            inside = _selector_inside_kept_whole(sel, placements)
+            inside === nothing || throw(ArgumentError(
+                "`SegmentCuts($(repr(c)))`: the cut lies inside the kept-whole line `$(inside)`, ONE operation " *
+                "(a line with state of its own, e.g. a misaligned assembly, tracked inside its frame): cut " *
+                "before or after it, `SegmentCuts($(repr(inside)))`"))
+            throw(ArgumentError(
+                "`SegmentCuts($(repr(c)))` matches no placement of the task's line: `line_tree(line)` prints " *
+                "its placement paths (a selector names a path such as \"RING/CELL[5]\" or \"RING//QF\")"))
+        end
+        for i in 2:n
+            matched[i] && !matched[i - 1] && push!(positions, i)
+        end
+    end
+    allunique(positions) || throw(ArgumentError(
+        "`$(seg)` reaches position $(first(p for p in positions if count(==(p), positions) > 1)) twice " *
+        "(two spellings of one cut); give each cut once"))
+    sort!(positions)
+    bounds = vcat(1, positions, n + 1)
+    for j in 1:(length(bounds) - 1)
+        a, b = bounds[j], bounds[j + 1] - 1
+        bytes = _segment_layout_bytes(sizes, aligns, a, b)
+        bytes <= room.budget && continue
+        extra = _greedy_segment_starts(sizes[a:b], aligns[a:b], room.budget, typemax(Int);
+                                       what=_PlacementLabeler(placements, ops, a - 1))[2:end] .+ (a - 1)
+        remedy = sort!(vcat(positions, extra))
+        throw(ArgumentError(
+            "`$(seg)`: the segment from $(_placement_label(placements, ops, a)) to " *
+            "$(_placement_label(placements, ops, b)) needs $(bytes) B of kernel arguments, over the " *
+            "$(room.budget) B a fused CUDA segment may hold ($(room.limit) B, the device's limit, less " *
+            "$(room.fixed) B for the beam, the turn count and the context): add the cut(s) $(join(extra, ", ")), " *
+            "`SegmentCuts($(join(remedy, ", ")))`, or use `segments = :auto`"))
+    end
+    return positions
+end
+
+# The kept-whole line (a placement whose spec is a line: ONE compiled operation) that a selector
+# matching no operation names a member of, or `nothing`.
+function _selector_inside_kept_whole(sel, placements)
+    for p in placements
+        p === nothing && continue
+        spec = getfield(p, :spec)
+        spec isa ElementSpec{:line} || continue
+        for m in line_entries(spec)
+            _path_matches(sel.segments, _join_placement_path(getfield(p, :path), getfield(m, :path))) &&
+                return entry_path(p)
+        end
+    end
+    return nothing
+end
+
+# The runs of operations of `range` sharing their path's first `level + 1` segments (one sub-line
+# occurrence at depth `level`), an operation placed shallower in a run of its own kind (`:loose`).
+function _sub_line_groups(paths, range, level::Int)
+    groups = UnitRange{Int}[]
+    key_of(i) = (p = paths[i]; p !== nothing && length(p) >= level + 2 ? p[1:(level + 1)] : :loose)
+    start = first(range)
+    for i in (first(range) + 1):last(range)
+        key_of(i) == key_of(i - 1) || (push!(groups, start:(i - 1)); start = i)
+    end
+    push!(groups, start:last(range))
+    return groups
+end
+
+# A run that does not fit: its own sub-lines one level deeper, recursively, then its leaves by size.
+function _place_sub_line!(starts, r, level, paths, placements, ops, sizes, aligns, budget)
+    if _segment_layout_bytes(sizes, aligns, first(r), last(r)) <= budget
+        push!(starts, first(r))
+        return starts
+    end
+    inner = _sub_line_groups(paths, r, level + 1)
+    if length(inner) > 1
+        for g in inner
+            _place_sub_line!(starts, g, level + 1, paths, placements, ops, sizes, aligns, budget)
+        end
+    else
+        append!(starts, _greedy_segment_starts(sizes[r], aligns[r], budget, typemax(Int);
+            what=_PlacementLabeler(placements, ops, first(r) - 1)) .+ (first(r) - 1))
+    end
+    return starts
+end
+
+function _resolve_sub_lines(seg::SubLines, placements, ops, sizes, aligns, room)
+    n = length(ops)
+    paths = Any[p === nothing ? nothing : getfield(p, :path) for p in placements]
+    deepest = maximum((p === nothing ? 0 : length(p) - 2 for p in paths); init=0)
+    first_path = findfirst(!isnothing, paths)
+    line = first_path === nothing ? nothing : paths[first_path][1][1]
+    deepest == 0 && throw(ArgumentError(
+        "`$(seg)`: the task's line " * (line === nothing ? "(a tuple of elements, no placement paths)" : "`$(line)`") *
+        " has no sub-line at any level: use `segments = :auto` or `MaxSegment(...)`"))
+    seg.level <= deepest || throw(ArgumentError(
+        "`$(seg)`: the line `$(line)` has no sub-line at level $(seg.level) (its deepest is $(deepest)): " *
+        "`SubLines(level = $(deepest))`, or `segments = :auto`"))
+    fits(r) = _segment_layout_bytes(sizes, aligns, first(r), last(r)) <= room.budget
+    starts = Int[]
+    fallback = String[]
+    groups = _sub_line_groups(paths, 1:n, seg.level)
+    for chunk in Iterators.partition(groups, seg.per_segment)
+        r = first(first(chunk)):last(last(chunk))
+        if fits(r)
+            push!(starts, first(r))
+            continue
+        end
+        for g in chunk
+            fits(g) && (push!(starts, first(g)); continue)
+            push!(fallback, _placement_label(placements, ops, first(g)) * " to " * _placement_label(placements, ops, last(g)))
+            _place_sub_line!(starts, g, seg.level, paths, placements, ops, sizes, aligns, room.budget)
+        end
+    end
+    isempty(fallback) || @warn("`$(seg)`: $(length(fallback)) sub-line(s) did not fit the device's kernel-parameter " *
+        "limit ($(room.budget) B for the line's elements) and were cut at deeper sub-lines or by size; the first: " *
+        "$(first(fallback)). Every cut is in the `:tracking_turn_timing` receipt (`segment_cuts`, `segment_fallback`)")
+    sort!(unique!(starts))
+    return filter(!=(1), starts), fallback
+end
+
+function _build_tracking_plan(entries::Tuple, plan_key, reset_state=nothing, tune_state=nothing;
+                              cuts::Tuple=())
     active_hooks, task_diagnostics, luminosity_tracking = plan_key
     active_set = Set(active_hooks)
     segments = Any[]
@@ -3851,7 +4071,7 @@ function _build_tracking_plan(entries::Tuple, plan_key, reset_state=nothing, tun
     pending_line_diagnostics = Ref(_count_active_line_diagnostics(entries, active_set))
     _append_tracking_segments!(segments, fused, tracked, entries, active_set,
                                task_diagnostics, pending_line_diagnostics,
-                               luminosity_tracking, reset_state, tune_state)
+                               luminosity_tracking, reset_state, tune_state, cuts)
     _flush_fused_segment!(segments, fused, task_diagnostics, luminosity_tracking)
     return Tuple(segments)
 end
@@ -3872,10 +4092,15 @@ function _append_tracking_segments!(segments, fused, tracked, entries::Tuple,
                                     active_hooks::Set, task_diagnostics::Bool,
                                     pending_line_diagnostics::Base.RefValue,
                                     luminosity_tracking::Symbol=:isolated,
-                                    reset_state=nothing, tune_state=nothing)
+                                    reset_state=nothing, tune_state=nothing, cuts::Tuple=())
+    physics_index = 0
     for (entry_index, entry) in enumerate(entries)
         if entry isa PhysicsEntry
             elem = entry.element
+            physics_index += 1
+            # A task's explicit CUDA cut (`SegmentCuts`, `SubLines`; docs/design/gpu_line_segments.md, D5):
+            # the operation at a cut position starts a new fused segment, as one after an in-line hook does.
+            physics_index in cuts && _flush_fused_segment!(segments, fused, task_diagnostics, luminosity_tracking)
             push!(tracked, elem)
             if elem isa PhaseSpaceReset
                 reset_state === nothing && throw(ArgumentError(

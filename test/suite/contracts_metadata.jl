@@ -2095,6 +2095,125 @@ end
     @test_throws ArgumentError CUDALaunchConfig(threads=0)
     @test_throws ArgumentError CUDAExecutionPolicy(device=-1)
 end
+@testset "GPU line segments: the four forms are checked by name, the planner is the converted layout, the placement walk is the compile's" begin
+    # docs/design/gpu_line_segments.md (plan step 8): `segments` on `CUDALaunchConfig`. The CPU half: every
+    # form's construction refusals name the input and give a working spelling (built here as written); the
+    # schema and the report carry the option; the layout rule and the greedy planner on synthetic members; the
+    # task-side resolution's placement walk (`_physics_placements`) counted against the compiled line on every
+    # line shape a task takes (it mirrors `_append_runtime_line!` without compiling, and `execute!` refuses a
+    # disagreement by name); the sub-line grouping and the kept-whole test the refusals read.
+    refusal(f) = try
+        f(); "ACCEPTED"
+    catch err
+        err isa ArgumentError ? sprint(showerror, err) : rethrow()
+    end
+    for (bad, words, remedy) in (
+            (() -> MaxSegment(), "exactly one of `elements = n` or `bytes = b`; got neither", () -> MaxSegment(elements=200)),
+            (() -> MaxSegment(elements=4, bytes=8), "got both", () -> MaxSegment(bytes=16384)),
+            (() -> MaxSegment(elements=0), "must be a positive integer", () -> MaxSegment(elements=200)),
+            (() -> MaxSegment(bytes=true), "must be a positive integer", () -> MaxSegment(bytes=16384)),
+            (() -> MaxSegment(elements=2.5), "each keyword is a positive integer", () -> MaxSegment(elements=200)),
+            (() -> SegmentCuts(), "names no cut", () -> SegmentCuts(41)),
+            (() -> SegmentCuts(1), "position 1 starts the line and cuts nothing", () -> SegmentCuts(41)),
+            (() -> SegmentCuts(""), "an empty selector", () -> SegmentCuts("RING/CELL[5]")),
+            (() -> SegmentCuts(3, 3), "repeats a cut", () -> SegmentCuts(3)),
+            (() -> SegmentCuts(2.5), "a cut is a position", () -> SegmentCuts(41, "RING/CELL[5]")),
+            (() -> SubLines(level=0), "level must be a positive integer", () -> SubLines(level=1, per_segment=1)),
+            (() -> SubLines(per_segment=1.5), "both are positive integers", () -> SubLines(level=1, per_segment=1)),
+            (() -> CUDALaunchConfig(segments=:fewest), "`segments` is `:auto`, `MaxSegment(...)`", () -> CUDALaunchConfig(segments=:auto)),
+            (() -> CUDALaunchConfig(segments=3), "`segments` is `:auto`", () -> CUDALaunchConfig()))
+        @testset let words = words
+            @test occursin(words, refusal(bad))
+            @test refusal(remedy) == "ACCEPTED"
+        end
+    end
+    # printed in their own spelling (refusals, receipts and reports name the form as written)
+    @test sprint(show, MaxSegment(elements=3)) == "MaxSegment(elements = 3)"
+    @test sprint(show, MaxSegment(bytes=4096)) == "MaxSegment(bytes = 4096)"
+    @test sprint(show, SegmentCuts(41, "RING/CELL[5]")) == "SegmentCuts(41, \"RING/CELL[5]\")"
+    @test sprint(show, SubLines(level=2, per_segment=4)) == "SubLines(level = 2, per_segment = 4)"
+    # the option: its default, its schema entry and consumer, the report row, the resolved policy's field
+    @test CUDALaunchConfig().segments === :auto
+    schema = policy_option_schema(CUDAExecutionPolicy).segments
+    @test schema.default === :auto && schema.consumer === :cuda_fused_launch && CUDABackend in schema.supported_backends
+    @test validate_configuration_metadata()
+    seg_row(p) = only(e for e in configuration_report(p) if e.name === :segments)
+    @test seg_row(CUDAExecutionPolicy()).status === :unresolved
+    @test seg_row(CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=MaxSegment(bytes=4096)))).status === :resolved
+    @test !hasfield(CPUThreadsExecutionPolicy, :segments) && !hasfield(MultiProcessExecutionPolicy, :segments)
+    @test Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto).segments === :auto     # the three-argument form
+    # an explicit form on a route without placements is refused by name (the bare `track!`, a StrongStrongTask)
+    explicit = Octopus.ResolvedCUDAExecutionPolicy(0, 256, :auto, SegmentCuts(3))
+    m = refusal(() -> Octopus._reject_explicit_segments(explicit, "a `StrongStrongTask`"))
+    @test occursin("SegmentCuts(3)` on a `StrongStrongTask`", m) && occursin("TrackingTask(line; policy = CUDAExecutionPolicy(", m)
+    @test refusal(() -> Octopus._reject_explicit_segments(Octopus.ResolvedCUDAExecutionPolicy(0, 256, :auto, MaxSegment(elements=2)), "x")) == "ACCEPTED"
+    @test refusal(() -> Octopus._reject_explicit_segments(Octopus.ResolvedCPUExecutionPolicy(2), "x")) == "ACCEPTED"
+    # the layout rule: Julia's tuple layout of the members (checked against a real tuple type)
+    types = (Float64, Int32, Tuple{}, NTuple{3,Float32}, Int8, Float64)
+    sizes = [sizeof(t) for t in types]
+    aligns = [Base.datatype_alignment(t) for t in types]
+    for (a, b) in ((1, 6), (2, 6), (2, 5), (3, 4), (5, 6))
+        @testset let run = (a, b)
+            @test Octopus._segment_layout_bytes(sizes, aligns, a, b) == Base.aligned_sizeof(Tuple{types[a:b]...})
+        end
+    end
+    # the greedy planner: the fewest segments within the budget and the count, a member too large alone refused
+    s8, a8 = [88, 24, 32, 0, 20, 16, 16, 84], [8, 4, 4, 1, 4, 4, 4, 4]          # the stage-0 cycle in Float32
+    @test Octopus._greedy_segment_starts(repeat(s8, 4), repeat(a8, 4), 280, typemax(Int)) == [1, 9, 17, 25]
+    @test Octopus._greedy_segment_starts(repeat(s8, 4), repeat(a8, 4), 10_000, 5) == collect(1:5:32)
+    @test Octopus._greedy_segment_starts(repeat(s8, 4), repeat(a8, 4), 10_000, typemax(Int)) == [1]
+    @test occursin("needs 504 bytes of kernel arguments alone",
+                   refusal(() -> Octopus._greedy_segment_starts([10, 500, 10], [8, 8, 8], 100, typemax(Int))))
+    # the placement walk against the compiled line, on every shape a task takes: a dissolved line with
+    # sub-lines, a kept-whole (misaligned) sub-line, an in-line observer, a tuple of specs, nested tuples,
+    # a compiled op, and every line of the split class's point
+    cell = BeamLine("CELL", QuadrupoleSpec(L=0.3, k1=1.6), DriftSpec(L=1.0), QuadrupoleSpec(L=0.3, k1=-1.6), DriftSpec(L=1.0))
+    girder = BeamLine("GIRDER", QuadrupoleSpec(L=0.2, k1=0.1), DriftSpec(L=0.2); x_offset=1.0e-4)
+    ring = BeamLine("RING", ThinRFCavitySpec(1.0e8; voltage=1.0e5, e0=275.0e9, mc2=PMASS_EV), cell, cell,
+                    ScheduledObserver(MomentObserver(; name="m"), EveryNSteps(start=0, step=1)), girder, cell)
+    shapes = Any[("ring", ring), ("tuple of specs", (DriftSpec(L=1.0), MarkerSpec(), DriftSpec(L=2.0))),
+                 ("nested tuples", (DriftSpec(L=1.0), (MarkerSpec(), DriftSpec(L=2.0)), compile_runtime(DriftSpec(L=0.5))))]
+    append!(shapes, Octopus._cuda_split_point_lines(Float64))
+    for (label, line) in shapes
+        task = TrackingTask(line; loss_report=false)
+        compiled = Octopus._physics_line(Octopus._runtime_entries(task, Octopus._contract_default_initial_rep(4, Float64)))
+        @testset let shape = label
+            @test length(Octopus._physics_placements(task.elements)) == length(compiled)
+        end
+    end
+    placements = Octopus._physics_placements(TrackingTask(ring; loss_report=false).elements)
+    paths = Any[p === nothing ? nothing : getfield(p, :path) for p in placements]
+    @test [p === nothing ? "-" : entry_path(p) for p in placements][[1, 2, 10, 11]] ==
+          ["RING/THIN_RF_CAVITY", "RING/CELL/QUADRUPOLE", "RING/GIRDER", "RING/CELL[3]/QUADRUPOLE"]
+    @test Octopus._sub_line_groups(paths, 1:length(paths), 1) == [1:1, 2:5, 6:9, 10:10, 11:14]
+    sel = Octopus._parse_selector("RING/CELL[2]")
+    @test findall(p -> Octopus._entry_matches(p, sel), placements) == collect(6:9)
+    @test Octopus._selector_inside_kept_whole(Octopus._parse_selector("RING/GIRDER/QUADRUPOLE"), placements) == "RING/GIRDER"
+    @test Octopus._selector_inside_kept_whole(Octopus._parse_selector("RING/NOPE"), placements) === nothing
+    # the split class's bound, one per precision, and nothing in another; its judgement (D13): bitwise is a
+    # pass anywhere, a difference is judged only at the class's point (a point line, the point's beam of 10000
+    # particles, at most 20 turns, the point's RNG) and is a NOT JUDGED diagnostic elsewhere
+    @test Octopus._cuda_split_bound(Float64) isa Int && Octopus._cuda_split_bound(Float32) isa Int
+    @test Octopus._cuda_split_bound(Float16) === nothing
+    rng = Octopus._cross_backend_point_rng()
+    mixed = only(l for (k, l) in Octopus._cuda_split_point_lines(Float64) if k == "mixed line")
+    beam = Octopus._cuda_split_point_beam(Float64)
+    nudged(f) = Phase6DRep((f(a) for a in coordinate_arrays(beam))...)
+    small = Octopus._cross_backend_agreement(nudged(a -> a .+ 8 .* eps.(a)), beam)      # a few ulps
+    large = Octopus._cross_backend_agreement(nudged(a -> a .* (1 + 1.0e-9)), beam)     # ~ 4.5e6 ulps
+    same = Octopus._cross_backend_agreement(beam, beam)
+    judge(a; elements=mixed, turns=1, b=beam) = Octopus._cuda_split_judgement(a; elements=elements, turns=turns, beam=b, rng=rng)
+    @test judge(same).judged && isempty(judge(same).violations)
+    @test judge(small).judged && isempty(judge(small).violations)
+    @test judge(large).judged && !isempty(judge(large).violations)
+    off_line = judge(small; elements=mixed[1:end-1])
+    @test !off_line.judged && occursin("a line the class was not measured on", off_line.note)
+    off_turns = judge(small; turns=Octopus._CUDA_SPLIT_TURNS + 1)
+    @test !off_turns.judged && occursin("above the measurement point", off_turns.note)
+    off_beam = judge(small; b=Octopus._contract_default_initial_rep(1000, Float64))
+    @test !off_beam.judged && occursin("outside the measurement point's beam", off_beam.note)
+    @test Octopus._cuda_split_at_point(mixed; turns=1, beam=beam, rng=rng).at_point
+end
 if _lane_gate("Physics contracts")
 @testset "Physics contracts" begin
     sym = validate(SymplecticityContract())

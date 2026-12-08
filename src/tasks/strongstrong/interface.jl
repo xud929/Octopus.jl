@@ -2858,7 +2858,9 @@ function validate_configuration_metadata()
         push!(errors, "CUDA thread metadata default disagrees with constructor")
     default_cuda.launch.blocks == cuda_schema.blocks.default ||
         push!(errors, "CUDA block metadata default disagrees with constructor")
-    Set(fieldnames(CUDALaunchConfig)) == Set((:threads, :blocks)) ||
+    default_cuda.launch.segments === cuda_schema.segments.default ||
+        push!(errors, "CUDA segments metadata default disagrees with constructor")
+    Set(fieldnames(CUDALaunchConfig)) == Set((:threads, :blocks, :segments)) ||
         push!(errors, "CUDALaunchConfig public fields changed without metadata review")
 
     Set(keys(slicing_option_schema())) == Set(fieldnames(LongitudinalSlicing)) ||
@@ -4767,6 +4769,9 @@ function _resolve_strong_strong_policy(task::StrongStrongTask,
     ))
     policy1 = _resolve_execution_policy(task.policy, beam1.rep)
     policy2 = _resolve_execution_policy(task.policy, beam2.rep)
+    # `SegmentCuts`/`SubLines` name one line's placements; a strong-strong task has two (refused by name
+    # in this batch, docs/design/gpu_line_segments.md D5 and Q3); the size rules apply at the launch.
+    _reject_explicit_segments(policy1, "a `StrongStrongTask`")
     typeof(policy1) === typeof(policy2) || throw(ArgumentError(
         "strong-strong beams resolved to different execution policies"))
     if policy1 isa ResolvedCUDAExecutionPolicy

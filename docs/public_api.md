@@ -421,6 +421,10 @@ Use Julia help:
 ?MultiProcessExecutionPolicy      # threads, ranks, and shard = :chunk_aligned | :balanced (the rank-count rule)
 ?CUDAExecutionPolicy
 ?CUDALaunchConfig
+?AbstractLineSegments             # segments = :auto | MaxSegment(...) | SegmentCuts(...) | SubLines(...)
+?MaxSegment
+?SegmentCuts
+?SubLines
 ?CUDAPICLaunchConfig
 ?policy_option_schema
 ?cuda_pic_launch_option_schema

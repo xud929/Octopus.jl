@@ -5600,6 +5600,37 @@ end
         @test callers(synthetic, joinpath(root, "synthetic.jl")) == ["synthetic.jl:2"]
     end
 end
+@testset "A measured line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time" begin
+    # Plan step 8, unit SG: `_line_key` keyed a line as one concrete tuple of its members' keys, and comparing
+    # two such keys of the same length and different element types (a line's Float64 and Float32 keys meeting
+    # in one probe slot of `_measured_lines`) compiled Base's tuple `isequal` tail by tail: 279 s for a line of
+    # 1024 members, every reader of the measured-line table paying it once per process
+    # (/tmp/claude-octopus-plan8/SG/p2/d14_fn.log). A tuple of more than 32 members, and an array's values,
+    # are now keyed as a vector of keys, which compares in a loop. The small instance: the 64-operation
+    # stage-0 cycle of the CUDA split class's point, keyed in each precision. Red without the change: its key
+    # was a 64-member tuple.
+    long_tuple(k) = k isa Tuple ? (length(k) > 32 || any(long_tuple, k)) :
+                    k isa AbstractVector ? any(long_tuple, k) : false
+    cycle(T) = only(l for (label, l) in Octopus._cuda_split_point_lines(T) if label == "stage-0 cycle x 8")
+    line_keys = Dict{DataType,Any}()
+    for T in (Float64, Float32)
+        ops = Octopus._cuda_split_ops(cycle(T))
+        @test length(ops) == 64
+        line_keys[T] = Octopus._line_key(ops)
+        @testset let precision = T
+            @test !long_tuple(line_keys[T])
+        end
+    end
+    # the two precisions' keys differ, one line's key is stable, and both live in one table apart
+    @test !isequal(line_keys[Float64], line_keys[Float32])
+    @test isequal(line_keys[Float64], Octopus._line_key(Octopus._cuda_split_ops(cycle(Float64))))
+    table = Dict{Any,Int}(line_keys[Float64] => 64, line_keys[Float32] => 32)
+    @test length(table) == 2 && table[line_keys[Float32]] == 32 && table[line_keys[Float64]] == 64
+    # an array's values the same way; a tuple of at most 32 members stays the tuple it was
+    @test !long_tuple(Octopus._line_key(collect(1.0:100.0)))
+    @test Octopus._line_key(ntuple(identity, 32)) isa Tuple && Octopus._line_key(ntuple(identity, 33)) isa Vector
+end
+
 # ---------------------------------------------------------------------------
 # Fix batch 3, unit H (2026-10-21): element kinds' silent reads and conventions
 # (comprehensive audit 2026-10-18, F-92..F-99, F-160..F-167). Each testset of

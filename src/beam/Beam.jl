@@ -488,7 +488,8 @@ function _resolve_execution_policy(policy::Union{Nothing,AbstractExecutionPolicy
 	max_threads = CUDA.attribute(dev, CUDA.DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK)
 	cuda_policy.launch.threads <= max_threads || throw(ArgumentError(
 		"CUDA threads $(cuda_policy.launch.threads) exceed device $(device) maximum $(max_threads)"))
-	return ResolvedCUDAExecutionPolicy(device, cuda_policy.launch.threads, cuda_policy.launch.blocks)
+	return ResolvedCUDAExecutionPolicy(device, cuda_policy.launch.threads, cuda_policy.launch.blocks,
+	                                   cuda_policy.launch.segments)
 end
 
 function _activate_resolved_policy!(policy::ResolvedCPUExecutionPolicy)
@@ -622,6 +623,7 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
 			resolved.blocks === :auto ? "resolved per compiled kernel and particle count" :
 			                            "explicit CUDA block count",
 			:cuda_fused_launch),
+		_segments_configuration_entry(policy.launch.segments, resolved.segments),
 	)
 end
 

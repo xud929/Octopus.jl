@@ -1518,3 +1518,336 @@ end
         @test_skip "CUDA device not available: the CUDA routes' /pic_mesh_cells records are not checked"
     end
 end
+_segments_probe_kernel(x) = nothing
+@testset "GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer" begin
+    # docs/design/gpu_line_segments.md (plan step 8), D3, D5 to D11. (1) The limit is a copy of CUDA.jl's rule
+    # (`_cuda_param_limit`); held to the original here: a kernel whose arguments total exactly the limit
+    # compiles, one byte more is refused with CUDA.jl's own message. (2) On the FODO cell (+ sextupole), each
+    # form changes what the launch does, read off the `:cuda_fused_launch` and `:tracking_turn_timing`
+    # receipts, and the tracked coordinates are bitwise those of `:auto`'s one kernel (these kinds split
+    # bitwise in the probe of the note's section 3.2). (3) `SegmentCuts` by name and `SubLines` on a ring of
+    # cells; their refusals by name before any turn. (4) A bare `track!` refuses an explicit form before it
+    # tracks anything; `MaxSegment` there is the one kernel's arithmetic, with a context and without.
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        lim = Octopus._cuda_param_limit(0)
+        ks = Base.aligned_sizeof(Octopus._cuda_core().KernelState)
+        compiles(N) = try
+            Octopus.CUDA.@cuda launch=false _segments_probe_kernel(ntuple(_ -> 0x01, N))
+            true
+        catch err
+            occursin("too much parameter memory", sprint(showerror, err)) || rethrow()
+            false
+        end
+        @test compiles(lim - ks)
+        @test !compiles(lim - ks + 1)
+        gbeam() = (h = Octopus._cuda_split_point_beam(Float64);   # CUDA against CUDA: no cross-backend reader
+            Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(h))...), CUDAExecutionPolicy();
+                 reference=ReferenceParticle(:proton; E0=275.0e9)))
+        host(b) = Tuple(Array(a) for a in coordinate_arrays(b))
+        function run(line, seg; turns=3)
+            b = gbeam()
+            audit = ExecutionAudit()
+            task = TrackingTask(line; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=seg)), loss_report=false)
+            with_execution_audit(audit) do
+                execute!(task, b; turns=turns)
+                CU.synchronize()
+            end
+            r = execution_receipts(audit)
+            return host(b), [x.values for x in r if x.consumer === :cuda_fused_launch],
+                   only(x.values for x in r if x.consumer === :tracking_turn_timing)
+        end
+        fodo = Octopus._lattice_cell_specs(:fodo; sextupole=true)
+        ref, fa, ta = run(fodo, :auto)
+        @test length(fa) == 3 && all(v -> v.segments == 1 && v.segment_starts == (1,) && v.segment_rule === :auto, fa)
+        @test all(v -> v.fixed_bytes + only(v.segment_bytes) <= v.limit_bytes == lim, fa) && ta.fast_path && ta.segment_cuts == ()
+        one_op = maximum(fa[1].segment_bytes)   # the whole line's bytes; each operation's is smaller
+        for (seg, segments, starts, cuts) in ((MaxSegment(elements=1), 5, (1, 2, 3, 4, 5), ()),
+                                             (MaxSegment(elements=2), 3, (1, 3, 5), ()),
+                                             (MaxSegment(bytes=one_op - 1), nothing, nothing, ()),
+                                             (SegmentCuts(3), 1, (1,), (3,)),
+                                             (SegmentCuts(2, 4), 1, (1,), (2, 4)))
+            x, f, t = run(fodo, seg)
+            @testset let form = seg
+                @test x == ref                                   # bitwise: a split of these kinds
+                @test t.segment_cuts == cuts && t.fast_path == isempty(cuts)
+                if segments === nothing
+                    @test all(v -> v.segments > 1 && all(<=(one_op - 1), v.segment_bytes), f)
+                else
+                    @test all(v -> v.segments == segments && v.segment_starts == starts, f)
+                    @test length(f) == 3 * (length(cuts) + 1)    # one launch per piece per turn
+                end
+            end
+        end
+        cell = BeamLine("CELL", QuadrupoleSpec(L=0.3, k1=1.6, nst=2), DriftSpec(L=1.2),
+                        QuadrupoleSpec(L=0.3, k1=-1.6, nst=2), DriftSpec(L=1.2))
+        girder = BeamLine("GIRDER", QuadrupoleSpec(L=0.2, k1=0.1), DriftSpec(L=0.2); x_offset=1.0e-5)
+        ring = BeamLine("RING", cell, cell, cell, girder, cell)
+        rref, _, _ = run(ring, :auto)
+        for (seg, cuts, first_paths) in ((SubLines(), (5, 9, 13, 14), "operation 5, RING/CELL[2]/QUADRUPOLE"),
+                                         (SubLines(per_segment=2), (9, 14), "operation 9, RING/CELL[3]/QUADRUPOLE"),
+                                         (SegmentCuts("RING/CELL[2]"), (5,), "operation 5, RING/CELL[2]/QUADRUPOLE"),
+                                         (SegmentCuts("RING/GIRDER"), (13,), "operation 13, RING/GIRDER"))
+            x, f, t = run(ring, seg)
+            @testset let form = seg
+                @test x == rref && t.segment_cuts == cuts && t.segment_paths[2] == first_paths && t.segment_fallback == ()
+                @test length(f) == 3 * (length(cuts) + 1)
+            end
+        end
+        refusal(f) = try
+            f(); "ACCEPTED"
+        catch err
+            err isa ArgumentError ? sprint(showerror, err) : rethrow()
+        end
+        for (seg, line, words, remedy) in (
+                (SegmentCuts("RING/GIRDER/QUADRUPOLE"), ring, "lies inside the kept-whole line `RING/GIRDER`", SegmentCuts("RING/GIRDER")),
+                (SegmentCuts("RING/NOPE"), ring, "matches no placement", SegmentCuts("RING/CELL[2]")),
+                (SegmentCuts(99), ring, "has 17 operations; a cut is the position", SegmentCuts(17)),
+                (SegmentCuts(5, "RING/CELL[2]"), ring, "reaches position 5 twice", SegmentCuts(5)),
+                (SubLines(level=2), ring, "has no sub-line at level 2 (its deepest is 1)", SubLines(level=1)),
+                (SubLines(), fodo, "has no sub-line at any level", MaxSegment(elements=2)))
+            b = gbeam()
+            before = host(b)
+            m = refusal(() -> execute!(TrackingTask(line; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=seg)),
+                                                    loss_report=false), b; turns=1))
+            @testset let form = seg
+                @test occursin(words, m) && host(b) == before          # refused before any turn
+                @test refusal(() -> run(line, remedy; turns=1)) == "ACCEPTED"
+            end
+        end
+        elems = Tuple(compile_runtime(s) for s in fodo)
+        b = gbeam()
+        before = host(b)
+        m = refusal(() -> track!(b.rep, elems, 1; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(3)))))
+        @test occursin("on a bare `track!`: `SegmentCuts` and `SubLines` are resolved against", m) && host(b) == before
+        for with_context in (true, false)
+            b1, b2 = gbeam(), gbeam()
+            if with_context
+                track!(b1.rep, elems, 4; policy=CUDAExecutionPolicy(), context=TrackingContext())
+                track!(b2.rep, elems, 4; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=MaxSegment(elements=2))),
+                       context=TrackingContext())
+            else
+                pa = Octopus.ResolvedCUDAExecutionPolicy(0, 256, :auto)
+                pb = Octopus.ResolvedCUDAExecutionPolicy(0, 256, :auto, MaxSegment(elements=2))
+                Octopus._with_execution_policy(() -> track!(b1.rep, elems, 4, pa), pa)
+                Octopus._with_execution_policy(() -> track!(b2.rep, elems, 4, pb), pb)
+            end
+            CU.synchronize()
+            @testset let with_context = with_context
+                @test host(b1) == host(b2)
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the segmented launch, its receipts and its refusals are not checked"
+    end
+end
+@testset "GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class" begin
+    # The large-tuple row's closure (docs/design/gpu_line_segments.md, D14): the stage-0 fixture of 1024
+    # operations, refused until plan step 8 ("35.242 KiB exceeds the 31.996 KiB limit" in Float32, 66.242 in
+    # Float64), launches under `segments = :auto` in 2 segments (Float32) and 3 (Float64), every segment
+    # within the limit, the turn advanced, and its coordinates held against the CPU's (the large-line host
+    # plan) to a bound stated here, not a row of the regime table (the coordinator's decision of 2026-12-08:
+    # a row cost every reader of the table, the gate's CUDA arm and the class testset minutes for one
+    # fixture; the owner's direction: a fixture's few-ulp agreement is a stated tolerance). The bound is the
+    # x4 rule on the measurement of 2026-12-08 (tree 7def736 + unit SG's phase 2, NVIDIA RTX 4500 Ada; the
+    # fixture as below, CPU threads against CUDA `:auto`, every turn count 1 to 3, the counts of
+    # `_cross_backend_measured_particles()`, the point's beam and RNG; script and log unit SG's
+    # /tmp/claude-octopus-plan8/SG/p2/d14_measure.jl and .log): the worst coordinate 175 ulps of its scale in
+    # Float64 (px, 3 turns, 10000 particles) and 48.5 in Float32 (x, 2 turns, 10000), so 1024 and 256. This
+    # check runs inside that point: one turn, the suite's count, the point's RNG.
+    # And the split class (D13) on the line its maximum lies on: the mixed line cut before its patch moves in
+    # both precisions after one turn (25 and 26 ulps of px's scale when measured) and is JUDGED within
+    # `_cuda_split_bound` at the class's point.
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        rng = Octopus._cross_backend_point_rng()
+        for T in (Float32, Float64)
+            fixture = map(sp -> Octopus._cross_backend_in_precision(sp, T), Octopus._cuda_split_stage0_fixture(Float64))
+            bound = T === Float64 ? 1024 : 256          # ulps of a coordinate's scale, the x4 rule above
+            # a CPU/CUDA reader of the suite: the suite's count (`_cross_backend_reader_particles().suite`)
+            base = Octopus._contract_default_initial_rep(Octopus._CROSS_BACKEND_SUITE_PARTICLES, T)
+            run(policy) = begin
+                set_global_rng!(seed=rng.seed, method=rng.method)
+                rep = policy isa CUDAExecutionPolicy ? Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(base))...) :
+                                                        Phase6DRep((copy(a) for a in coordinate_arrays(base))...)
+                audit = ExecutionAudit()
+                task = TrackingTask(fixture; policy=policy, loss_report=false)
+                with_execution_audit(audit) do
+                    execute!(task, rep; turns=1)
+                    CU.synchronize()
+                end
+                (Phase6DRep((Array(a) for a in coordinate_arrays(rep))...), task.next_turn[],
+                 [x.values for x in execution_receipts(audit) if x.consumer === :cuda_fused_launch])
+            end
+            device, turn_d, receipts = run(CUDAExecutionPolicy())
+            host, turn_h, _ = run(CPUThreadsExecutionPolicy())
+            v = only(receipts)
+            agreement = Octopus._cross_backend_agreement(host, device)
+            coords = (:x, :px, :y, :py, :z, :pz)
+            worst = maximum(getfield(agreement, k).bitwise ? 0.0 : getfield(agreement, k).ulps_of_scale for k in coords)
+            lost = sum(getfield(agreement, k).lost_one_backend for k in coords)
+            @testset let precision = T
+                @test v.segments == (T === Float32 ? 2 : 3) && v.segment_starts == (T === Float32 ? (1, 929) : (1, 494, 985))
+                @test all(b -> b + v.fixed_bytes <= v.limit_bytes, v.segment_bytes) && length(v.blocks) == v.segments
+                @test turn_d == turn_h == 1
+                @test lost == 0 && worst <= bound
+            end
+        end
+        for T in (Float32, Float64)
+            mixed = only(l for (k, l) in Octopus._cuda_split_point_lines(T) if k == "mixed line")
+            base = Octopus._cuda_split_point_beam(T)
+            run(seg) = begin
+                set_global_rng!(seed=rng.seed, method=rng.method)
+                b = Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(base))...), CUDAExecutionPolicy();
+                         reference=ReferenceParticle(:proton; E0=275.0e9))
+                execute!(TrackingTask(mixed; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=seg)),
+                                      loss_report=false), b; turns=1)
+                CU.synchronize()
+                Phase6DRep((Array(a) for a in coordinate_arrays(b))...)
+            end
+            agreement = Octopus._cross_backend_agreement(run(SegmentCuts(11)), run(:auto))
+            judgement = Octopus._cuda_split_judgement(agreement; elements=mixed, turns=1, beam=base, rng=rng)
+            @testset let precision = T
+                @test !all(k -> getfield(agreement, k).bitwise, (:x, :px, :y, :py, :z, :pz))   # the cut moves (anti-vacuity)
+                @test judgement.judged && isempty(judgement.violations)
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the 1024-operation fixture and the split class are not checked"
+    end
+end
+
+@testset "GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked" begin
+    # Found by unit ME (plan step 8) on case L, the class of the 2026-10-18 audit's F-2: the policy checks the
+    # device's ceiling (1024), not the kernel's, and case L's 81 operations compile to 172 registers, 256
+    # threads per block at most (RTX 4500 Ada, plain process; fewer under `--check-bounds=yes`). Red on
+    # 7def736 at threads 512 and 1024, task and bare `track!` alike: CUDA's "Grid dimensions CuDim3(0, 1, 1)
+    # are not positive" (the occupancy rule's 0 blocks), an ErrorException after the run had started (unit SG's
+    # /tmp/claude-octopus-plan8/SG/p2/threads_red.log). Now refused by name before the launch with the
+    # kernel's own maximum and a thread count that launches, which is then shown to run; the beam and the turn
+    # are untouched by the refusal; a cut launch checks every segment's kernel before any segment runs; an
+    # explicit block count is refused the same way. The kernel's maximum is read here from CUDA, not copied.
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        caseL = only(l for (k, l) in Octopus._cuda_split_point_lines(Float64) if k == "BBSCL case L, 8 cells")
+        gbeam() = (h = Octopus._cuda_split_point_beam(Float64);   # CUDA against CUDA: no cross-backend reader
+            Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(h))...), CUDAExecutionPolicy();
+                 reference=ReferenceParticle(:proton; E0=275.0e9)))
+        host(b) = Tuple(Array(a) for a in coordinate_arrays(b))
+        launch(threads; kw...) = CUDAExecutionPolicy(launch=CUDALaunchConfig(; threads=threads, kw...))
+        probe = gbeam()
+        elems = Octopus._physics_line(Octopus._runtime_entries(TrackingTask(caseL), probe.rep))
+        kernel = Octopus.CUDA.@cuda launch=false Octopus.cuda_track_kernel!(probe.rep, elems, 1, TrackingContext())
+        usable = CU.maxthreads(kernel)
+        device_max = CU.attribute(CU.device(), CU.DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK)
+        remedy = usable - usable % 32
+        over = usable + 32
+        if over > device_max
+            @test_skip "case L's kernel launches at the device's ceiling ($(device_max)) on this device: no thread count to refuse"
+        else
+            refusal(f) = try
+                f(); "ACCEPTED"
+            catch err
+                err isa ArgumentError ? sprint(showerror, err) : "NOT AN ArgumentError: " * sprint(showerror, err)
+            end
+            # a TrackingTask, the occupancy rule (`blocks = :auto`) and an explicit block count
+            for kw in ((), (blocks=64,))
+                b = gbeam()
+                before = host(b)
+                task = TrackingTask(caseL; policy=launch(over; kw...), loss_report=false)
+                msg = Ref("")
+                audit = with_execution_audit() do      # returns the audit, so the message is kept in a Ref
+                    msg[] = refusal(() -> execute!(task, b; turns=1))
+                end
+                @testset let route = (:task, kw)
+                    @test occursin("CUDALaunchConfig(threads = $(over)) cannot launch the fused tracking kernel of this line (81 operation(s))", msg[])
+                    @test occursin("at most $(usable) threads per block", msg[]) && occursin("registers per thread", msg[])
+                    @test occursin("`CUDALaunchConfig(threads = $(remedy))` or fewer", msg[])
+                    @test host(b) == before && task.next_turn[] == 0
+                    @test !any(r -> r.consumer === :cuda_fused_launch, execution_receipts(audit))
+                end
+            end
+            # the bare track!, contextless and with a context
+            let b = gbeam(), before = host(gbeam())
+                @test occursin("at most $(usable) threads per block",
+                               refusal(() -> track!(b.rep, elems, 1; policy=launch(over))))
+                @test occursin("at most $(usable) threads per block",
+                               refusal(() -> track!(b.rep, elems, 1; policy=launch(over), context=TrackingContext())))
+                @test host(b) == before
+            end
+            # a cut launch: every segment's kernel is checked before any segment runs
+            let b = gbeam(), before = host(gbeam())
+                msg = refusal(() -> execute!(TrackingTask(caseL; policy=launch(over; segments=MaxSegment(elements=41)),
+                                                          loss_report=false), b; turns=1))
+                @test occursin(r"cannot launch segment \d of 2 of this line's cut launch \(operations \d+ to \d+\)", msg)
+                @test host(b) == before
+            end
+            # the remedy launches, and is the default's arithmetic (each particle is tracked alone)
+            ran = gbeam()
+            execute!(TrackingTask(caseL; policy=launch(remedy), loss_report=false), ran; turns=2)
+            default = gbeam()
+            execute!(TrackingTask(caseL; policy=CUDAExecutionPolicy(), loss_report=false), default; turns=2)
+            CU.synchronize()
+            @test host(ran) == host(default)
+        end
+        # The neighbours: the weak-strong kernels take the policy's threads too (src/track/strong_beam_track.jl).
+        # Measured on 7def736 at 512 threads, both died with CUDA's "Block register count exceeds device limit"
+        # (the bare Gaussian beam's kernel 166 registers, the wrapped beam's 234; unit SG's
+        # /tmp/claude-octopus-plan8/SG/p2/threads_neighbours.log); 166 x 512 exceeds the 65536 registers a
+        # block holds on every CUDA device. Now refused by name, and the count the refusal names launches.
+        for (shape, which) in ((:round_between_drifts, "the Gaussian strong beam's kernel"),
+                               (:elliptic_between_drifts, "the wrapped strong beam's kernel"))
+            line = Octopus._cross_backend_strong_beam_line(shape)
+            msg = try
+                execute!(TrackingTask(line; policy=launch(512), loss_report=false), gbeam(); turns=1); "ACCEPTED"
+            catch err
+                err isa ArgumentError ? sprint(showerror, err) : "NOT AN ArgumentError: " * sprint(showerror, err)
+            end
+            m = match(r"`CUDALaunchConfig\(threads = (\d+)\)` or fewer", msg)
+            @testset let weak_strong = shape
+                @test occursin("CUDALaunchConfig(threads = 512) cannot launch $(which)", msg) && m !== nothing
+                if m !== nothing
+                    b = gbeam()
+                    execute!(TrackingTask(line; policy=launch(parse(Int, m.captures[1])), loss_report=false), b; turns=1)
+                    CU.synchronize()
+                    @test all(a -> all(isfinite, Array(a)), coordinate_arrays(b))
+                end
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the fused launch's thread check is not exercised"
+    end
+end
+
+@testset "GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note" begin
+    # docs/design/gpu_line_segments.md, D15 (unit SG, plan step 8; ME's `measure_execution`): with no
+    # match_rule, a CUDA variant differing from the reference only in `segments` is judged by
+    # `_cuda_split_judgement`. On the mixed line (a line of the class's point) cut before its patch, one turn,
+    # the point's beam and RNG: not bitwise, a match within the class. Above the point's 20 turns: NOT JUDGED,
+    # still a match, and `best` ranks it with the note (the coordinator's default for Q6).
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        rng = Octopus._cross_backend_point_rng()
+        mixed = only(l for (k, l) in Octopus._cuda_split_point_lines(Float64) if k == "mixed line")
+        beam() = Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(Octopus._cuda_split_point_beam(Float64)))...),
+                      CUDAExecutionPolicy(); reference=ReferenceParticle(:proton; E0=275.0e9))
+        variants = ["one kernel" => CUDAExecutionPolicy(),
+                    "cut before the patch" => CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(11)))]
+        set_global_rng!(seed=rng.seed, method=rng.method)
+        at = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=1, repeats=1)
+        v = at.variants[2]
+        @test !all(r -> r.bitwise, v.comparison)                                  # the cut moves (anti-vacuity)
+        @test v.matches && occursin("within the CUDA split class", v.match_reason)
+        turns_off = Octopus._CUDA_SPLIT_TURNS + 1
+        set_global_rng!(seed=rng.seed, method=rng.method)
+        off = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=turns_off, repeats=1)
+        w = off.variants[2]
+        @test !all(r -> r.bitwise, w.comparison)
+        @test w.matches && occursin("NOT JUDGED", w.match_reason) && occursin("above the measurement point", w.match_reason)
+        ranked = best(off; planned_turns=10).ranked
+        @test only(r for r in ranked if r.label == "cut before the patch").note == w.match_reason
+        @test only(r for r in ranked if r.label == "one kernel").note == ""
+    else
+        @test_skip "CUDA device not available: measure_execution's segment variants (D15) are not judged"
+    end
+end

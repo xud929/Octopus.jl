@@ -1689,6 +1689,13 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     end
     metrics[:cuda_threads_tested] = cuda_threads_sweep
     metrics[:cuda_fused_receipts] = cuda_launch_receipts
+    # `segments` (docs/design/gpu_line_segments.md, D11): each form changes what the launch does, read off
+    # its receipts, and a split of these kinds is the one kernel's arithmetic (bitwise in the split probe)
+    segments_check = _segments_effectiveness((line..., MomentumDispersionSpec{Float64}(eta1=0.2),
+                                              DriftSpec{Float64}(L=0.5)), base)
+    metrics[:cuda_segments] = segments_check.metrics
+    segments_check.passed || return ContractResult(false,
+        "CUDA segments effectiveness failed: $(segments_check.message)"; metrics=metrics)
     metrics[:cuda_explicit_launch_effective] = true
     metrics[:cuda_auto_launch_effective] = true
     metrics[:cuda_coordinate_max_abs_error] = cuda_coordinate_error
@@ -2614,6 +2621,141 @@ function _lattice_cell_specs(cell::Symbol, point=_LATTICE_CELL_WORKING_POINTS[ce
     end
     sextupole || return body
     return (body..., SextupoleSpec(L=0.2, kn=(0.0, 0.0, 8.0), nst=4, integrator_order=4))
+end
+
+"""
+    _segments_effectiveness(line, base) -> NamedTuple{(:passed, :message, :metrics)}
+
+The consumer-boundary check of `CUDALaunchConfig(segments = ...)` (D11 of
+docs/design/gpu_line_segments.md), run by `PublicConfigurationEffectivenessContract`
+on CUDA: a line of three operations through a `TrackingTask` under `:auto` (one
+fused launch a turn, `segments = 1` on its receipt), `MaxSegment(elements = 1)`
+(three segments on the receipt, starts 1, 2, 3) and `SegmentCuts(2)` (the plan
+cut before the second operation, on the `:tracking_turn_timing` receipt), each
+tracked result bitwise equal to `:auto`'s; and a bare `track!` refusing
+`SegmentCuts` by name before it tracks anything.
+"""
+function _segments_effectiveness(line, base)
+    metrics = Dict{Symbol,Any}()
+    run(seg) = begin
+        rep = _contract_rep_for_backend(base, CUDABackend)
+        audit = ExecutionAudit()
+        with_execution_audit(audit) do
+            execute!(TrackingTask(line; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=seg)),
+                                  loss_report=false), rep; turns=2)
+            CUDA.synchronize()
+        end
+        (map(Array, coordinate_arrays(rep)), execution_receipts(audit))
+    end
+    fused(r) = [x.values for x in r if x.consumer === :cuda_fused_launch]
+    timing(r) = only(x.values for x in r if x.consumer === :tracking_turn_timing)
+    auto, ra = run(:auto)
+    one_kernel = all(v -> v.segments == 1 && v.segment_starts == (1,), fused(ra))
+    metrics[:auto_one_kernel] = one_kernel
+    one_kernel || return (passed=false, message="`:auto` on a line that fits did not take one kernel", metrics=metrics)
+    split, rs = run(MaxSegment(elements=1))
+    n = length(line)
+    cut = all(v -> v.segments == n && v.segment_starts == Tuple(1:n), fused(rs)) && !isempty(fused(rs))
+    metrics[:max_segment_cut] = cut
+    metrics[:max_segment_bitwise] = split == auto
+    (cut && split == auto) || return (passed=false, metrics=metrics,
+        message="`MaxSegment(elements = 1)` did not cut the launch into $(n) segments with the one kernel's result")
+    named, rc = run(SegmentCuts(2))
+    planned = timing(rc).segment_cuts == (2,) && timing(rc).fast_path === false && length(fused(rc)) == 2 * 2
+    metrics[:segment_cuts_planned] = planned
+    metrics[:segment_cuts_bitwise] = named == auto
+    (planned && named == auto) || return (passed=false, metrics=metrics,
+        message="`SegmentCuts(2)` did not cut the task's plan before the second operation with the one kernel's result")
+    bare = _contract_rep_for_backend(base, CUDABackend)
+    before = map(Array, coordinate_arrays(bare))
+    refused = try
+        track!(bare, Tuple(compile_runtime(s) for s in line), 1;
+               policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(2))))
+        false
+    catch err
+        err isa ArgumentError && occursin("resolved against a `TrackingTask`", sprint(showerror, err))
+    end
+    metrics[:bare_track_refused] = refused && before == map(Array, coordinate_arrays(bare))
+    metrics[:bare_track_refused] || return (passed=false, metrics=metrics,
+        message="a bare `track!` did not refuse `SegmentCuts` by name before tracking")
+    return (passed=true, message="", metrics=metrics)
+end
+
+"""
+    _cuda_split_point_lines(T) -> Vector{Tuple{String,Tuple}}
+
+The lines of the CUDA split class's measurement point (`_CUDA_SPLIT_BOUNDS`,
+src/track/Track.jl; docs/design/gpu_line_segments.md, D13), built in `T`, the
+one source `validation/gpu_line_segments_split.jl` measures and
+`_cuda_split_at_point` keys: the three lattice cells with a sextupole, the
+stage-0 cycle of eight thin kinds eight times (64 operations), the BBSCL case L
+ring at eight cells (81 operations, nst 1, order 2) and the mixed line where the
+class's maximum lies (a FODO working point with two misaligned quadrupoles, a
+ring cavity with a turn-table phase, two crab cavities with white phase and
+turn-table amplitude noise, a tilted sextupole, a sector bend with `ref_tilt`,
+pole faces and fringes, a thin multipole, a patch and a marker). Every cavity
+declares a 275 GeV proton, the reference the script's beam carries.
+"""
+function _cuda_split_point_lines(::Type{T}) where {T<:AbstractFloat}
+    P(s) = _cross_backend_in_precision(s, T)
+    cell(c) = Tuple(P(s) for s in _lattice_cell_specs(c; sextupole=true))
+    cycle = (DriftSpec(L=0.01), ThinQuadrupoleSpec(k1l=1e-5), ThinSextupoleSpec(k2l=1e-5), MarkerSpec(),
+             XYCouplingSpec(r1=1e-5), MomentumDispersionSpec(eta1=1e-4), CrabDispersionSpec(zeta1=1e-4),
+             ChromaticityKickSpec(xi=(1e-4, 2e-4), beta=(2, 4, 8)))
+    stage0 = Tuple(P(cycle[mod1(i, length(cycle))]) for i in 1:64)
+    # case L (validation/bbscl_comparison/octopus_lattice_bbscl.jl) at eight cells
+    beta0, _ = reference_beta_gamma(275.0e9, PMASS_EV)
+    ncell, angle = 8, 2pi / 16
+    qf = P(QuadrupoleSpec(; L=0.5, k1=0.36, nst=1, integrator_order=2, fringe=:none))
+    qd = P(QuadrupoleSpec(; L=0.5, k1=-0.36, nst=1, integrator_order=2, fringe=:none))
+    sf = P(SextupoleSpec(; L=0.2, k2=1.0, nst=1, integrator_order=2, fringe=:none))
+    sd = P(SextupoleSpec(; L=0.2, k2=-2.0, nst=1, integrator_order=2, fringe=:none))
+    d18, d20 = P(DriftSpec(; L=1.8)), P(DriftSpec(; L=2.0))
+    bend = P(SBendSpec(; L=3.0, angle=angle, nst=1, integrator_order=2, bend_fringe=true, fringe=:none))
+    rf = P(ThinRFCavitySpec(320 * beta0 * 299792458.0 / (ncell * 15.0); voltage=2.0e6, e0=275.0e9, mc2=PMASS_EV,
+                            charge=1, phase=0.0))
+    case_l = (rf, ntuple(i -> (qf, sf, d18, bend, d20, qd, sd, d18, bend, d20)[mod1(i, 10)], 10 * ncell)...)
+    # the mixed line
+    nt = 64
+    crab(sx, sy, ph, rng, table) = P(ThinCrabCavitySpec{2}(197.0e6; strengthX=sx, strengthY=sy, phase=ph,
+        phase_noise=(WhiteNoise(2.0e-3; rng_id=rng), nothing),
+        strength_noise=(nothing, TurnTable(T[table(k) for k in 1:nt]; name="split_point_crab_$(rng)"))))
+    mixed = (P(ThinRFCavitySpec(beta0 * 299792458.0 * 320 / 120.0; voltage=2.0e6, e0=275.0e9, mc2=PMASS_EV, charge=1,
+                                phase=0.0, phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:nt]; name="split_point_rf"))),
+             P(QuadrupoleSpec(L=0.3, k1=1.6, nst=2, x_offset=1.0e-4, y_offset=-5.0e-5)),
+             P(DriftSpec(L=0.35)),
+             crab((1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2), 7101, k -> 0.05 * sin(2pi * k / 7)),
+             P(ThinMultipoleSpec(knl=(0.0, 0.01, 1.2))),
+             P(DriftSpec(L=0.35)),
+             P(SextupoleSpec(L=0.2, k2=6.0, nst=2, tilt=0.01)),
+             P(DriftSpec(L=0.35)),
+             P(QuadrupoleSpec(L=0.3, k1=-1.6, nst=2, x_offset=-5.0e-5, y_offset=1.0e-4)),
+             P(SBendSpec(L=0.3, angle=0.01, k1=0.05, e1=0.004, e2=0.003, fringe=:all, nst=2, ref_tilt=0.05)),
+             P(PatchSpec(dx=1.0e-6, dz=2.0e-6, angle_x=1.0e-5, angle_s=0.01)),
+             P(MarkerSpec()),
+             P(DriftSpec(L=0.35)),
+             crab((8.0e-6, 1.0e-6), (2.0e-6, 0.0), (0.1, 0.3), 7102, k -> 0.04 * cos(2pi * k / 9)),
+             P(DriftSpec(L=0.35)))
+    return Tuple{String,Tuple}[("FODO cell + sextupole", cell(:fodo)), ("DBA cell + sextupole", cell(:dba)),
+                               ("TBA cell + sextupole", cell(:tba)), ("stage-0 cycle x 8", stage0),
+                               ("BBSCL case L, 8 cells", case_l), ("mixed line", mixed)]
+end
+
+"""
+    _cuda_split_stage0_fixture(T) -> Tuple
+
+The stage-0 fixture of 1024 operations (the eight-kind cycle of
+`validation/api_migration_preservation.jl`'s performance arm), built in `T`:
+the large-tuple row's closure test (docs/design/gpu_line_segments.md, D14),
+launched above the old one-kernel cap in two segments (Float32) and three
+(Float64) under `segments = :auto`, its CPU-against-CUDA agreement held to a
+bound stated in the test (test/suite/cuda.jl), not a row of the regime table.
+"""
+function _cuda_split_stage0_fixture(::Type{T}) where {T<:AbstractFloat}
+    cycle = (DriftSpec{T}(L=0.01), ThinQuadrupoleSpec{T}(k1l=1e-5), ThinSextupoleSpec{T}(k2l=1e-5),
+             MarkerSpec(numeric_type=T), XYCouplingSpec{T}(r1=1e-5), MomentumDispersionSpec{T}(eta1=1e-4),
+             CrabDispersionSpec{T}(zeta1=1e-4), ChromaticityKickSpec{T}(xi=(1e-4, 2e-4), beta=(2, 4, 8)))
+    return Tuple(cycle[mod1(i, length(cycle))] for i in 1:1024)
 end
 
 """

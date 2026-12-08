@@ -545,20 +545,17 @@ function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256,
 	N = length(rep)
 	T = eltype(rep.x)
 	lum = _weak_strong_cuda_workspace(elem, T, N).lum
+	args = (rep, lum, Int(turns),
+		elem.moments, elem.kbb, elem.klum,
+		elem.xo, elem.yo, elem.zo, elem.pxo, elem.pyo, elem.pzo,
+		elem.ppxo, elem.ppyo, elem.ppzo, elem.virtual_drift)
+	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
+	kernel = CUDA.@cuda launch=false cuda_track_thin_strong_beam_kernel!(args...)
+	_cuda_check_kernel_threads(kernel, threads, rep, "the thin strong beam's kernel")
 	if stream === nothing
-		CUDA.@cuda threads=threads blocks=blocks cuda_track_thin_strong_beam_kernel!(
-			rep, lum, Int(turns),
-			elem.moments, elem.kbb, elem.klum,
-			elem.xo, elem.yo, elem.zo, elem.pxo, elem.pyo, elem.pzo,
-			elem.ppxo, elem.ppyo, elem.ppzo, elem.virtual_drift,
-		)
+		kernel(args...; threads=threads, blocks=blocks)
 	else
-		CUDA.@cuda threads=threads blocks=blocks stream=stream cuda_track_thin_strong_beam_kernel!(
-			rep, lum, Int(turns),
-			elem.moments, elem.kbb, elem.klum,
-			elem.xo, elem.yo, elem.zo, elem.pxo, elem.pyo, elem.pzo,
-			elem.ppxo, elem.ppyo, elem.ppzo, elem.virtual_drift,
-		)
+		kernel(args...; threads=threads, blocks=blocks, stream=stream)
 		CUDA.synchronize(stream)
 	end
 	# Only when a turn actually ran (2026-08-05_b audit, U8-2). The CPU
@@ -599,22 +596,18 @@ function _track_strong_beam_cuda!(rep, elem::GaussianStrongBeam, turns; threads=
 	slice_pxoffset = ws.slice_pxoffset
 	slice_pyoffset = ws.slice_pyoffset
 	t = elem.thin
+	args = (rep, lum, Int(turns), elem.ns, slice_center, slice_weight, slice_hoffset, slice_voffset,
+		slice_pxoffset, slice_pyoffset, has_slice_angles,
+		t.moments, t.kbb, t.klum,
+		t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
+		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
+	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
+	kernel = CUDA.@cuda launch=false cuda_track_gaussian_strong_beam_kernel!(args...)
+	_cuda_check_kernel_threads(kernel, threads, rep, "the Gaussian strong beam's kernel")
 	if stream === nothing
-		CUDA.@cuda threads=threads blocks=blocks cuda_track_gaussian_strong_beam_kernel!(
-			rep, lum, Int(turns), elem.ns, slice_center, slice_weight, slice_hoffset, slice_voffset,
-			slice_pxoffset, slice_pyoffset, has_slice_angles,
-			t.moments, t.kbb, t.klum,
-			t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
-			t.ppxo, t.ppyo, t.ppzo, t.virtual_drift,
-		)
+		kernel(args...; threads=threads, blocks=blocks)
 	else
-		CUDA.@cuda threads=threads blocks=blocks stream=stream cuda_track_gaussian_strong_beam_kernel!(
-			rep, lum, Int(turns), elem.ns, slice_center, slice_weight, slice_hoffset, slice_voffset,
-			slice_pxoffset, slice_pyoffset, has_slice_angles,
-			t.moments, t.kbb, t.klum,
-			t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
-			t.ppxo, t.ppyo, t.ppzo, t.virtual_drift,
-		)
+		kernel(args...; threads=threads, blocks=blocks, stream=stream)
 		CUDA.synchronize(stream)
 	end
 	# Only when a turn actually ran (2026-08-05_b audit, U8-2). The CPU
@@ -688,12 +681,13 @@ function _track_cuda_wrapped_strong_beam!(rep, w, policy::ResolvedCUDAExecutionP
 		 resolved_by=_cuda_blocks_resolved_by(policy),
 		 element=:wrapped, wrapper=Symbol(nameof(typeof(w))), strong_beams=length(beams),
 		 stream=stream === nothing ? :default : :explicit))
+	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
+	kernel = CUDA.@cuda launch=false cuda_track_wrapped_strong_beam_kernel!(rep, lums, view, mask, ctx)
+	_cuda_check_kernel_threads(kernel, policy.threads, rep, "the wrapped strong beam's kernel")
 	if stream === nothing
-		CUDA.@cuda threads=policy.threads blocks=blocks cuda_track_wrapped_strong_beam_kernel!(
-			rep, lums, view, mask, ctx)
+		kernel(rep, lums, view, mask, ctx; threads=policy.threads, blocks=blocks)
 	else
-		CUDA.@cuda threads=policy.threads blocks=blocks stream=stream cuda_track_wrapped_strong_beam_kernel!(
-			rep, lums, view, mask, ctx)
+		kernel(rep, lums, view, mask, ctx; threads=policy.threads, blocks=blocks, stream=stream)
 		CUDA.synchronize(stream)
 	end
 	for (beam, lum) in zip(beams, lums)

@@ -25,6 +25,7 @@ function track!(rep, elems, turns; policy::Union{Nothing,AbstractExecutionPolicy
                 context::TrackingContext=TrackingContext())
 	_reject_task_only_tracking(elems)
 	resolved = _resolve_execution_policy(policy, rep)
+	_reject_explicit_segments(resolved, "a bare `track!`")
 	_with_execution_policy(resolved) do
 		# Inside the policy scope, because the shard is a property of the
 		# communicator this run has, and deriving it issues a collective.
@@ -468,6 +469,113 @@ end
 _cuda_blocks_resolved_by(policy::ResolvedCUDAExecutionPolicy) =
 	policy.blocks isa Int ? :explicit : :particle_coverage
 
+# ---------------------------------------------------------------------------
+# GPU line segments (docs/design/gpu_line_segments.md). A fused CUDA line is ONE
+# kernel whose argument is the whole compiled tuple, and CUDA.jl refuses a launch
+# whose arguments exceed the device's parameter limit. The planning below is pure
+# host arithmetic on the converted members' sizes and alignments, defined outside
+# the CUDA block so a CPU-only machine and the suite's tests see it; the launch
+# that uses it is in the CUDA block.
+# ---------------------------------------------------------------------------
+
+"""
+    _reject_explicit_segments(policy, route)
+
+`SegmentCuts` and `SubLines` are resolved against a `TrackingTask`'s placements
+(D5 of docs/design/gpu_line_segments.md); a route without placements (a bare
+`track!`, a `StrongStrongTask`) refuses them by name, before anything is
+tracked. A CPU policy has no segments.
+"""
+_reject_explicit_segments(policy, route) = nothing
+function _reject_explicit_segments(policy::ResolvedCUDAExecutionPolicy, route)
+	_explicit_segments(policy.segments) || return nothing
+	throw(ArgumentError(
+		"`segments = $(policy.segments)` on $(route): `SegmentCuts` and `SubLines` are resolved against a " *
+		"`TrackingTask`'s placements, which $(route) does not have; it takes `segments = :auto` or " *
+		"`MaxSegment(...)`. For cuts by name or at sub-lines, give the line to a task: " *
+		"`TrackingTask(line; policy = CUDAExecutionPolicy(launch = CUDALaunchConfig(segments = $(policy.segments))))`"))
+end
+
+# The refusal of a thread count a fused kernel cannot launch with (`_cuda_check_fused_threads`): the
+# request, the kernel's own maximum and its register count, the device's ceiling, which segment, and a
+# thread count that launches.
+function _refuse_fused_threads(threads, usable, registers, device, device_max, n, segment)
+	which = segment === nothing ? "the fused tracking kernel of this line ($(n) operation(s))" :
+		"segment $(segment[1]) of $(segment[2]) of this line's cut launch (operations $(segment[3]) to $(segment[4]))"
+	_refuse_kernel_threads(threads, usable, registers, device, device_max, which)
+end
+function _refuse_kernel_threads(threads, usable, registers, device, device_max, which::AbstractString)
+	remedy = max(32, usable - usable % 32)
+	throw(ArgumentError(
+		"CUDALaunchConfig(threads = $(threads)) cannot launch $(which): the kernel uses $(registers) registers " *
+		"per thread, which leaves at most $(usable) threads per block on CUDA device $(device) (the device's " *
+		"own ceiling, $(device_max), which the policy checks, is not the kernel's). The launch is refused " *
+		"before it runs; a requested thread count is never changed behind the request. Use " *
+		"`CUDALaunchConfig(threads = $(remedy))` or fewer."))
+end
+
+"""
+    _segment_layout_bytes(sizes, aligns, a, b) -> Int
+
+The bytes of a tuple of the members `a:b` laid out as Julia lays out a tuple
+(each member at its offset rounded up to its alignment, the total rounded up to
+the largest alignment), i.e. `Base.aligned_sizeof` of that tuple type: the
+segment's share of a fused kernel's arguments. The planner checks every segment
+it plans against the converted tuple's own `aligned_sizeof`.
+"""
+function _segment_layout_bytes(sizes, aligns, a::Int, b::Int)
+	off = 0
+	widest = 1
+	for i in a:b
+		al = aligns[i]
+		off = cld(off, al) * al + sizes[i]
+		widest = max(widest, al)
+	end
+	return cld(off, widest) * widest
+end
+
+"""
+    _greedy_segment_starts(sizes, aligns, budget, max_elements; what) -> Vector{Int}
+
+The start positions of the segments of a line whose members have the given
+converted `sizes` and `aligns`, filled greedily in line order: each segment
+takes members while its laid-out bytes stay within `budget` and its count
+within `max_elements`. The fewest segments, because a run inside a fitting run
+never lays out larger (D4). A member that does not fit alone is refused by name
+(`what(i)` names it), never launched for CUDA.jl to refuse.
+"""
+function _greedy_segment_starts(sizes, aligns, budget::Int, max_elements::Int; what=i -> "operation $(i)")
+	n = length(sizes)
+	starts = Int[1]
+	off = 0
+	widest = 1
+	count = 0
+	for i in 1:n
+		al = aligns[i]
+		noff = cld(off, al) * al + sizes[i]
+		nwidest = max(widest, al)
+		if count + 1 > max_elements || cld(noff, nwidest) * nwidest > budget
+			count == 0 && throw(ArgumentError(
+				"$(what(i)) needs $(_segment_layout_bytes(sizes, aligns, i, i)) bytes of kernel arguments alone, " *
+				"over the $(budget) bytes a fused CUDA segment may hold here: it cannot be launched by itself " *
+				"(docs/design/gpu_line_segments.md, D2). A kept-whole line of that size must be split by its " *
+				"author, its members placed in the parent line"))
+			push!(starts, i)
+			off = sizes[i]
+			widest = al
+			count = 1
+			cld(off, widest) * widest > budget && throw(ArgumentError(
+				"$(what(i)) needs $(cld(off, widest) * widest) bytes of kernel arguments alone, over the " *
+				"$(budget) bytes a fused CUDA segment may hold here (docs/design/gpu_line_segments.md, D2)"))
+		else
+			off = noff
+			widest = nwidest
+			count += 1
+		end
+	end
+	return starts
+end
+
 if _HAS_ADAPT
 	@eval begin
 		# The device conversion of a turn-modulated element (design D8,
@@ -611,20 +719,212 @@ if _HAS_CUDA
 			return _cuda_fused_occupancy_blocks(rep, elems, turns, ctx, policy.threads)
 		end
 
+		# A thread count the line's fused kernel cannot launch with is refused by name BEFORE the launch
+		# (plan step 8; found by unit ME on case L; the class of the 2026-10-18 audit's F-2). The policy
+		# checks the device's ceiling (1024), which cannot see register pressure: case L's 81 operations
+		# compile to 172 registers, 256 threads per block at most on the RTX 4500 Ada, and at 512 the
+		# occupancy rule returned 0 blocks, which CUDA refused ("Grid dimensions CuDim3(0, 1, 1) are not
+		# positive"; an explicit block count meets CUDA's resource error instead). F-2 caps the strong-strong
+		# kernels, grid-strided partitions of one result, with a warning and a receipt; the tracking launch
+		# honours an explicit request or refuses it, never changes it. Each segment of a cut launch is its own
+		# kernel with its own register count, and every one is checked before any runs. A launch that passed
+		# is remembered by its kernel's types and the thread count, so a run pays one lookup per launch.
+		const _CUDA_FUSED_THREADS_CHECKED = Set{Any}()
+		# The same refusal for a kernel launched with the policy's thread count outside the fused tracker: the
+		# weak-strong kernels of src/track/strong_beam_track.jl (the fused fix's neighbour audit: the Gaussian
+		# beam's kernel at 166 registers and the wrapped beams' at 234 to 238 died at 512 threads with CUDA's
+		# "Block register count exceeds device limit"). `kernel` is the compiled, unlaunched kernel.
+		function _cuda_check_kernel_threads(kernel, threads::Integer, rep, which::AbstractString)
+			usable = CUDA.maxthreads(kernel)
+			threads <= usable && return nothing
+			dev = CUDA.device(rep.x)
+			_refuse_kernel_threads(threads, usable, CUDA.registers(kernel), CUDA.deviceid(dev),
+				CUDA.attribute(dev, CUDA.DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK), which)
+		end
+		function _cuda_check_fused_threads(rep, elems, turns, ctx, threads::Int, segment)
+			device = CUDA.deviceid(CUDA.device(rep.x))
+			key = (device, typeof(rep), typeof(elems), typeof(turns), ctx === nothing, threads)
+			checked = lock(_CUDA_FUSED_OCCUPANCY_LOCK) do
+				key in _CUDA_FUSED_THREADS_CHECKED
+			end
+			checked && return nothing
+			kernel = ctx === nothing ?
+				CUDA.@cuda(launch=false, cuda_track_kernel!(rep, elems, turns)) :
+				CUDA.@cuda(launch=false, cuda_track_kernel!(rep, elems, turns, ctx))
+			usable = CUDA.maxthreads(kernel)
+			threads <= usable || _refuse_fused_threads(threads, usable, CUDA.registers(kernel), device,
+				CUDA.attribute(CUDA.device(rep.x), CUDA.DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK),
+				elems isa Tuple ? length(elems) : 1, segment)
+			lock(_CUDA_FUSED_OCCUPANCY_LOCK) do
+				push!(_CUDA_FUSED_THREADS_CHECKED, key)
+			end
+			return nothing
+		end
+
+		# GPU line segments (docs/design/gpu_line_segments.md, D3). The kernel-parameter limit is
+		# CUDA.jl's own rule, read from the compiler configuration CUDA.jl builds for the device
+		# (CUDA.jl 6.3: `CUDACore/src/compiler/compilation.jl`, the check before `ptxas`: 4096 B, or
+		# 32764 B at a base capability of 7.0 or more with PTX 8.1 or more). A copy, since CUDA.jl
+		# exports no function for it: the suite's CUDA lane holds it to the original by compiling a
+		# kernel at exactly the limit and one byte over ("GPU line segments: the parameter limit...").
+		const _CUDA_PARAM_LIMIT_CACHE = Dict{Int,Int}()
+		const _CUDA_SEGMENT_PLAN_CACHE = Dict{Any,Any}()
+		const _CUDA_SEGMENT_LOCK = ReentrantLock()
+		_cuda_core() = isdefined(CUDA, :CUDACore) ? CUDA.CUDACore : CUDA
+		function _cuda_param_limit(device::Integer)
+			lock(_CUDA_SEGMENT_LOCK) do
+				get!(_CUDA_PARAM_LIMIT_CACHE, Int(device)) do
+					C = _cuda_core()
+					cfg = C.compiler_config(CUDA.CuDevice(Int(device)))
+					(C.base_version(cfg.params.sm) >= v"7.0" && cfg.params.ptx >= v"8.1") ? 32764 : 4096
+				end
+			end
+		end
+		# Every argument of the fused kernel but the line: the kernel state CUDA.jl passes first, the
+		# converted representation, `turns` and the context (the contextless kernel takes none).
+		_cuda_launch_fixed_bytes(rep, ctx) =
+			Base.aligned_sizeof(_cuda_core().KernelState) + Base.aligned_sizeof(typeof(CUDA.cudaconvert(rep))) +
+			Base.aligned_sizeof(Int) + (ctx === nothing ? 0 : Base.aligned_sizeof(typeof(ctx)))
+
+		"""
+		    _cuda_segment_plan(policy, rep, elems, ctx) -> NamedTuple
+
+		The segments a fused launch of `elems` takes under `policy.segments`
+		(D3, D4 of docs/design/gpu_line_segments.md): `starts` (1-based start of
+		each segment), `bytes` (each segment's converted tuple, `aligned_sizeof`),
+		`fixed` and `limit`. Cached by the line's, the representation's and the
+		context's types, the device and the form, so a launch after the first
+		pays one lookup; built outside the lock without a closure over the line
+		(a closure captures an isbits tuple by value).
+		"""
+		function _cuda_segment_plan(policy::ResolvedCUDAExecutionPolicy, rep, elems, ctx)
+			key = (policy.device, typeof(rep), typeof(elems), ctx === nothing, policy.segments)
+			plan = lock(_CUDA_SEGMENT_LOCK) do
+				get(_CUDA_SEGMENT_PLAN_CACHE, key, nothing)
+			end
+			plan === nothing || return plan
+			built = _cuda_build_segment_plan(policy, rep, elems, ctx)
+			lock(_CUDA_SEGMENT_LOCK) do
+				_CUDA_SEGMENT_PLAN_CACHE[key] = built
+			end
+			return built
+		end
+
+		# The converted members' sizes and alignments of a line, and the bytes a segment may hold under a
+		# policy for a representation launched with a context (the task routes), for the planners.
+		Base.@nospecializeinfer function _cuda_op_layout(@nospecialize(ops::Tuple))
+			n = length(ops)
+			sizes = Vector{Int}(undef, n)
+			aligns = Vector{Int}(undef, n)
+			for i in 1:n
+				T = typeof(CUDA.cudaconvert(ops[i]))
+				sizes[i] = sizeof(T)
+				aligns[i] = Base.datatype_alignment(T)
+			end
+			return sizes, aligns
+		end
+		function _cuda_segment_budget(policy::ResolvedCUDAExecutionPolicy, rep, ctx)
+			limit = _cuda_param_limit(policy.device)
+			fixed = _cuda_launch_fixed_bytes(rep, ctx)
+			return (budget=limit - fixed, fixed=fixed, limit=limit)
+		end
+
+		Base.@nospecializeinfer function _cuda_build_segment_plan(policy, rep, @nospecialize(elems), ctx)
+			_reject_explicit_segments(policy, "a fused CUDA launch outside a TrackingTask's plan")
+			limit = _cuda_param_limit(policy.device)
+			fixed = _cuda_launch_fixed_bytes(rep, ctx)
+			budget = limit - fixed
+			seg = policy.segments
+			ops = elems isa Tuple ? elems : (elems,)
+			n = length(ops)
+			whole = Base.aligned_sizeof(typeof(CUDA.cudaconvert(ops)))
+			# `:auto` on a line that fits: today's one kernel (D4)
+			if seg === :auto && whole <= budget
+				return (starts=Int[1], bytes=Int[whole], fixed=fixed, limit=limit)
+			end
+			max_elements = seg isa MaxSegment && seg.elements !== nothing ? seg.elements : typemax(Int)
+			cap = seg isa MaxSegment && seg.bytes !== nothing ? Base.min(seg.bytes, budget) : budget
+			sizes, aligns = _cuda_op_layout(ops)
+			what = i -> "operation $(i) of the line ($(nameof(typeof(ops[i]))))" *
+				(cap < budget ? " under `segments = $(seg)`" : "")
+			starts = _greedy_segment_starts(sizes, aligns, cap, max_elements; what=what)
+			bounds = vcat(starts, n + 1)
+			bytes = Int[]
+			for j in eachindex(starts)
+				a, b = bounds[j], bounds[j + 1] - 1
+				real = Base.aligned_sizeof(typeof(CUDA.cudaconvert(ops[a:b])))
+				real == _segment_layout_bytes(sizes, aligns, a, b) || error(
+					"internal: the segment layout rule ($(_segment_layout_bytes(sizes, aligns, a, b)) B) disagrees " *
+					"with the converted tuple of operations $(a) to $(b) ($(real) B); see _segment_layout_bytes")
+				real + fixed <= limit || error(
+					"internal: segment $(j) needs $(real + fixed) B of kernel arguments, over the $(limit) B limit")
+				push!(bytes, real)
+			end
+			return (starts=starts, bytes=bytes, fixed=fixed, limit=limit)
+		end
+
+		# The `:cuda_fused_launch` receipt (D9): the launch geometry as before, and the segments the
+		# launch took -- `segments` (1 on a line that fits), `segment_rule` (the requested form),
+		# `segment_starts` and `segment_bytes` (each segment's converted tuple), `fixed_bytes` and
+		# `limit_bytes`; on a cut line `blocks` holds one count per segment. Built only under an active
+		# audit (the form is an abstract-typed field, and a run with no audit builds nothing per turn).
+		function _cuda_fused_receipt!(policy, rep, blocks, stream, plan)
+			_ACTIVE_EXECUTION_AUDIT[] === nothing && return nothing
+			_record_execution!(:cuda_fused_launch, CUDABackend,
+				(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
+				 particles=length(rep), stream=stream === nothing ? :default : :explicit,
+				 segments=length(plan.starts), segment_rule=policy.segments, segment_starts=Tuple(plan.starts),
+				 segment_bytes=Tuple(plan.bytes), fixed_bytes=plan.fixed, limit_bytes=plan.limit))
+			return nothing
+		end
+
 		function _cuda_launch_track_policy!(rep, elems, turns,
 									 policy::ResolvedCUDAExecutionPolicy,
 									 ctx; stream=nothing)
 			length(rep) == 0 && return nothing
+			plan = _cuda_segment_plan(policy, rep, elems, ctx)
+			length(plan.starts) == 1 || return _cuda_launch_segmented!(rep, elems, turns, policy, ctx, plan, stream)
+			_cuda_check_fused_threads(rep, elems, turns, ctx, policy.threads, nothing)
 			blocks = _cuda_resolve_fused_blocks(policy, rep, elems, turns, ctx)
-			_record_execution!(:cuda_fused_launch, CUDABackend,
-				(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
-				 particles=length(rep), stream=stream === nothing ? :default : :explicit))
+			_cuda_fused_receipt!(policy, rep, blocks, stream, plan)
 			if ctx === nothing
 				_cuda_launch_track_kernel!(rep, elems, turns;
 					threads=policy.threads, blocks=blocks, stream=stream)
 			else
 				_cuda_launch_track_kernel!(rep, elems, turns, ctx;
 					threads=policy.threads, blocks=blocks, stream=stream)
+			end
+			return nothing
+		end
+
+		# The segmented launch (D8): per turn, the segments in line order on the caller's stream, each
+		# the existing kernel on its sub-tuple with `turns = 1` and the turn's context (the one the
+		# in-kernel loop computes), its blocks resolved by the existing rule for its own tuple type.
+		Base.@nospecializeinfer function _cuda_launch_segmented!(rep, @nospecialize(elems), turns, policy, ctx, plan, stream)
+			ops = elems isa Tuple ? elems : (elems,)
+			bounds = vcat(plan.starts, length(ops) + 1)
+			pieces = Any[ops[bounds[j]:(bounds[j + 1] - 1)] for j in eachindex(plan.starts)]
+			# every segment's kernel against the thread count before any segment runs
+			for j in eachindex(pieces)
+				_cuda_check_fused_threads(rep, pieces[j], 1, ctx, policy.threads,
+					(j, length(pieces), bounds[j], bounds[j + 1] - 1))
+			end
+			blocks = Tuple(_cuda_resolve_fused_blocks(policy, rep, piece, 1, ctx) for piece in pieces)
+			_cuda_fused_receipt!(policy, rep, blocks, stream, plan)
+			for t in 1:turns
+				tctx = ctx === nothing ? nothing : with_turn(ctx, ctx.turn + Int64(t - 1))
+				for j in eachindex(pieces)
+					_cuda_launch_one_segment!(rep, pieces[j], policy, tctx, blocks[j], stream)
+				end
+			end
+			return nothing
+		end
+
+		function _cuda_launch_one_segment!(rep, piece, policy, tctx, blocks, stream)
+			if tctx === nothing
+				_cuda_launch_track_kernel!(rep, piece, 1; threads=policy.threads, blocks=blocks, stream=stream)
+			else
+				_cuda_launch_track_kernel!(rep, piece, 1, tctx; threads=policy.threads, blocks=blocks, stream=stream)
 			end
 			return nothing
 		end

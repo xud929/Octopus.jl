@@ -801,8 +801,13 @@ record a task binds), by their own methods beside their types. Two lines compile
 object holds them.
 """
 _line_key(x::Union{Number,Symbol,AbstractString,Nothing,Missing,Type}) = x
-_line_key(x::Union{Tuple,NamedTuple}) = map(_line_key, x)
-_line_key(x::AbstractArray) = (typeof(x), size(x), Tuple(isassigned(x, i) ? _line_key(x[i]) : :undef for i in eachindex(x)))
+# A tuple of more than 32 members, and an array's values, are keyed as a vector of their keys: hashing or
+# comparing a concrete tuple type of hundreds of members compiles Base's tail recursion once per member, a
+# vector loops (plan step 8, unit SG: the 1024-operation row's Float32 key meeting its Float64 key in one probe
+# slot of `_measured_lines` compiled `isequal` for 279 s on the host; /tmp/claude-octopus-plan8/SG/p2/d14_fn.log).
+_line_key(x::Tuple) = length(x) > 32 ? Any[_line_key(y) for y in x] : map(_line_key, x)
+_line_key(x::NamedTuple) = map(_line_key, x)
+_line_key(x::AbstractArray) = (typeof(x), size(x), Any[isassigned(x, i) ? _line_key(x[i]) : :undef for i in eachindex(x)])
 function _line_key(x)
     T = typeof(x)
     isstructtype(T) || return x
@@ -1081,6 +1086,148 @@ function _cross_backend_judgement(class::CrossBackendRounding, agreement; turns:
     return (judged=false, violations=violations,
             note="NOT JUDGED (" * join(reasons, "; ") * "); the measurement is a diagnostic, never a pass of the class" *
                  (isempty(violations) ? "" : ": " * join(violations, "; ")))
+end
+
+# ---------------------------------------------------------------------------
+# The CUDA split class (docs/design/gpu_line_segments.md, D13): a line cut into fused segments
+# against the same line in one kernel, on CUDA. Not bitwise by construction: the device decides some
+# product-into-subtraction fusions over the code around an operation (measured: the plain radicand
+# `(1 + pz)^2 - px px - py py` of `_patch_map` and of the pole face `_rot_xz`), and a cut changes that
+# code. ONE bound per precision, in ulps of each coordinate's scale, judged only at the class's point.
+# ---------------------------------------------------------------------------
+
+"""
+    _CUDA_SPLIT_BOUNDS
+
+The CUDA split class's bound per precision, in ulps of a coordinate's scale over
+the beam (the quantity of `_cross_backend_agreement`): the largest difference
+between a split and the one kernel that `validation/gpu_line_segments_split.jl`
+measured over its arms (k = 2, 3, 4 equal splits, a cut at each adjacent kind
+pair, a cut at every boundary), its lines (`_cuda_split_point_lines`), both
+precisions and every turn count from 1 to `_CUDA_SPLIT_TURNS`, times four,
+rounded up to a power of two. Measured 2026-12-08 on the tree `7def736`
+(the mixed line, every boundary, turn 17, px: 2733.5 in Float64 and 3173.9 in
+Float32). Written by that script (`--write`), never by hand: re-run it after
+any change to a kernel the lines track.
+"""
+const _CUDA_SPLIT_BOUNDS = (Float64 = 16384, Float32 = 16384)   # written by validation/gpu_line_segments_split.jl
+
+"""The turns of the CUDA split class's measurement point."""
+const _CUDA_SPLIT_TURNS = 20
+
+"""The particle count of the CUDA split class's measurement point: the first
+`_CUDA_SPLIT_PARTICLES` particles of `_contract_default_initial_rep`."""
+const _CUDA_SPLIT_PARTICLES = 10_000
+
+"""
+    _cuda_split_point_beam(T) -> Phase6DRep
+
+The CUDA split class's measurement beam in precision `T`, host-side: the first
+`_CUDA_SPLIT_PARTICLES` particles of `_contract_default_initial_rep`. The one
+source of the beam `validation/gpu_line_segments_split.jl` measures on and the
+CUDA-lane pins compare a split with its one kernel on (CUDA against CUDA, no
+cross-backend reader: those take `_cross_backend_reader_particles()`).
+"""
+_cuda_split_point_beam(::Type{T}) where {T<:AbstractFloat} = _contract_default_initial_rep(_CUDA_SPLIT_PARTICLES, T)
+
+"""
+    _cuda_split_bound(T) -> Union{Int,Nothing}
+
+The CUDA split class's bound in precision `T` (`_CUDA_SPLIT_BOUNDS`), `nothing`
+in a precision it was not measured in. The number a comparison of a segmented
+CUDA run against its one-kernel run reads (`measure_execution`'s variant
+comparison, docs/design/gpu_line_segments.md D15), with `_cuda_split_at_point`.
+"""
+_cuda_split_bound(::Type{Float64}) = _CUDA_SPLIT_BOUNDS.Float64
+_cuda_split_bound(::Type{Float32}) = _CUDA_SPLIT_BOUNDS.Float32
+_cuda_split_bound(::Type) = nothing
+
+# A line's key for the class's point: its elements compiled without a task's binding (`_line_key`).
+# A line by the ops a task compiles from it (`_line_key`): compiled ops as given; a `TrackingTask` by its
+# cached runtime entries (a task that has run is read, never recompiled: `measure_execution` keys a copy);
+# any other line form through the task it builds, as `_tracked_rounding_class` reads a line. The point's
+# lines and a measured task are keyed the same way, so a task built from a point line is at the point.
+_cuda_split_line_key(elements) = _line_key(_cuda_split_ops(elements))
+function _cuda_split_ops(line)
+    line isa Tuple && all(x -> x isa AbstractTrackOp, line) && return line
+    task = line isa TrackingTask ? line : TrackingTask(line)
+    cached = task.runtime_entries_cache[]
+    return _physics_line(cached === nothing ? _runtime_entries(task) : cached[1])
+end
+
+const _CUDA_SPLIT_POINT_KEYS = Ref{Union{Nothing,Dict{Any,String}}}(nothing)
+const _CUDA_SPLIT_POINT_LOCK = ReentrantLock()
+
+function _cuda_split_point_keys()
+    keys = _CUDA_SPLIT_POINT_KEYS[]
+    keys === nothing || return keys
+    lock(_CUDA_SPLIT_POINT_LOCK) do
+        _CUDA_SPLIT_POINT_KEYS[] === nothing || return _CUDA_SPLIT_POINT_KEYS[]
+        built = Dict{Any,String}()
+        for T in _CROSS_BACKEND_POINT_PRECISIONS, (label, specs) in _cuda_split_point_lines(T)
+            built[_cuda_split_line_key(specs)] = "$(label) ($(T))"
+        end
+        _CUDA_SPLIT_POINT_KEYS[] = built
+        return built
+    end
+end
+
+"""
+    _cuda_split_at_point(elements; turns, beam, rng) -> NamedTuple{(:at_point, :reasons)}
+
+Whether a comparison of a segmented CUDA run of `elements` (any line form a
+`TrackingTask` takes, a `TrackingTask`, or compiled ops; `_cuda_split_ops`)
+against its one-kernel run lies at the
+CUDA split class's measurement point: the line is one of
+`_cuda_split_point_lines` (by its compiled values), at most `_CUDA_SPLIT_TURNS`
+turns, the beam the first `_CUDA_SPLIT_PARTICLES` particles of
+`_contract_default_initial_rep` in a measured precision, the RNG the point's
+(`_cross_backend_point_rng()`). `reasons` names each condition that fails.
+"""
+function _cuda_split_at_point(elements; turns::Integer, beam, rng::NamedTuple{(:seed, :method)})
+    reasons = String[]
+    haskey(_cuda_split_point_keys(), _cuda_split_line_key(elements)) || push!(reasons,
+        "a line the class was not measured on (the class is measured on `_cuda_split_point_lines`)")
+    turns <= _CUDA_SPLIT_TURNS || push!(reasons,
+        "above the measurement point: $(turns) turn(s), the class was measured up to $(_CUDA_SPLIT_TURNS)")
+    (length(first(coordinate_arrays(beam))) == _CUDA_SPLIT_PARTICLES && _within_cross_backend_point_beam(beam)) ||
+        push!(reasons, "outside the measurement point's beam (the first $(_CUDA_SPLIT_PARTICLES) particles of " *
+                       "`_contract_default_initial_rep` in Float64 or Float32)")
+    point_rng = _cross_backend_point_rng()
+    (rng.seed == point_rng.seed && rng.method === point_rng.method) || push!(reasons,
+        "another RNG state (seed $(rng.seed), $(rng.method)); the class was measured at the point's")
+    return (at_point=isempty(reasons), reasons=reasons)
+end
+
+"""
+    _cuda_split_judgement(agreement; elements, turns, beam, rng) -> NamedTuple{(:judged, :violations, :note)}
+
+The CUDA split class's one reading rule (D13): `agreement` is
+`_cross_backend_agreement(split, one_kernel)` of a segmented and a one-kernel
+CUDA run. Bitwise is always a pass; otherwise, at the class's point
+(`_cuda_split_at_point`), the worst coordinate is held to
+`_cuda_split_bound` of the agreement's precision, and off it the numbers are a
+diagnostic, NOT JUDGED, never a pass of the class.
+"""
+function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::NamedTuple{(:seed, :method)})
+    worst = maximum(getfield(agreement, k).bitwise ? 0.0 : getfield(agreement, k).ulps_of_scale for k in _COORDINATE_NAMES)
+    lost = sum(getfield(agreement, k).lost_one_backend for k in _COORDINATE_NAMES)
+    all(k -> getfield(agreement, k).bitwise, _COORDINATE_NAMES) &&
+        return (judged=true, violations=String[], note="bitwise: the split is the one kernel's arithmetic here")
+    P = _agreement_precision(agreement)
+    bound = _cuda_split_bound(P)
+    point = _cuda_split_at_point(elements; turns=turns, beam=beam, rng=rng)
+    bound === nothing && push!(point.reasons, "a precision the class was not measured in ($(P))")
+    violations = String[]
+    lost == 0 || push!(violations, "$(lost) particle(s) lost on one side only")
+    bound === nothing || worst <= bound || push!(violations,
+        "$(round(worst; digits=2)) ulps of a coordinate's scale, over the split class's $(bound) in $(P)")
+    isempty(point.reasons) && return (judged=true, violations=violations,
+        note=isempty(violations) ? "within the CUDA split class ($(round(worst; digits=2)) <= $(bound) ulps of scale, $(P))" :
+                                   "the CUDA split class is violated at its point: " * join(violations, "; "))
+    return (judged=false, violations=violations,
+            note="NOT JUDGED (" * join(point.reasons, "; ") * "); the split differs from the one kernel by " *
+                 "$(round(worst; digits=2)) ulps of a coordinate's scale, a diagnostic, never a pass of the class")
 end
 
 """

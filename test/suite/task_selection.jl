@@ -1135,6 +1135,41 @@ _ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64,
                    _ts_msg(() -> best(none; planned_turns=5)))
 end
 
+@testset "Execution measurement: a CUDA variant differing from the reference only in its segments is the split class's question (D15), and best ranks a NOT JUDGED one with its note" begin
+    # docs/design/gpu_line_segments.md, D15 (unit SG, plan step 8): with no match_rule, a not-bitwise CUDA
+    # variant of a TrackingTask whose policy differs from the reference's ONLY in `CUDALaunchConfig.segments`
+    # goes to `_cuda_split_judgement` instead of the bitwise rule; any other difference, a caller's rule, a
+    # bitwise result, a strong-strong task or a CPU policy keeps ME's rule. The fields compared are read from
+    # the types. On CUDA the end-to-end case is in test/suite/cuda.jl.
+    row(bitwise) = (beam=1, coordinate=:x, bitwise=bitwise, max_ulps=bitwise ? 0.0 : 3.0,
+                    fraction_differing=bitwise ? 0.0 : 0.1, nonfinite_mismatch=0)
+    differ, same = [row(false)], [row(true)]
+    task = TrackingTask((DriftSpec(L=1.0), MarkerSpec()); loss_report=false)
+    auto = CUDAExecutionPolicy()
+    cut = CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(2)))
+    is_split(t, a, b, rule, rows) = Octopus._measure_split_variant(t, a, b, rule, rows)
+    @test is_split(task, auto, cut, nothing, differ)
+    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=MaxSegment(elements=1))), nothing, differ)
+    @test !is_split(task, auto, cut, nothing, same)                                              # bitwise: ME's rule
+    @test !is_split(task, auto, cut, r -> true, differ)                                          # the caller's rule
+    @test !is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2))), nothing, differ)
+    @test !is_split(task, auto, CUDAExecutionPolicy(device=0, launch=CUDALaunchConfig(segments=SegmentCuts(2))), nothing, differ)
+    @test !is_split(task, auto, auto, nothing, differ)                                           # no segments differ
+    @test !is_split(task, CPUThreadsExecutionPolicy(threads=1), cut, nothing, differ)
+    @test !is_split(nothing, auto, cut, nothing, differ)                                         # not a TrackingTask
+    # every field but `segments` is compared, so a field added to either type is compared with no edit
+    @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), :segments)
+    @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), :segments)
+    # best keeps a NOT JUDGED segment variant, its note on the ranked entry and in the display (Q6)
+    note = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); ranked by `best` with this note (D15, Q6)"
+    report = _ts_me_report((_ts_me_row("A", 0.0, 1.0), _ts_me_row("B", 0.0, 0.5; reason=note),
+                            _ts_me_row("C", 0.0, 0.1; matches=false, reason="the CUDA split class (D15): violated")))
+    ranking = best(report; planned_turns=10)
+    @test [(r.label, r.note) for r in ranking.ranked] == [("B", note), ("A", "")]
+    @test ranking.excluded == [(label="C", reason="the CUDA split class (D15): violated")]
+    @test occursin("[" * note * "]", sprint(show, MIME"text/plain"(), ranking))
+end
+
 @testset "Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were" begin
     la, lb = _ts_ss_lattices("TS_ME_S1", "TS_ME_S2")
     task = StrongStrongTask(la, lb)

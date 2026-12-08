@@ -1,6 +1,7 @@
 export PlaceholderPolicy, CPUThreadsExecutionPolicy,
        MultiProcessExecutionPolicy,
        AbstractGPUExecutionPolicy, CUDALaunchConfig, CUDAExecutionPolicy,
+       AbstractLineSegments, MaxSegment, SegmentCuts, SubLines,
        GPUExecutionPolicy, backend_type, activate_policy!,
        ConfigurationOptionMeta, ConfigurationEntry, policy_option_schema,
        configuration_report, validate_configuration_metadata,
@@ -352,29 +353,193 @@ objects without one since part 1 of the prior audit.)
 abstract type AbstractGPUExecutionPolicy <: AbstractExecutionPolicy end
 
 """
-    CUDALaunchConfig(; threads=256, blocks=:auto)
+    AbstractLineSegments
+
+The root of the explicit forms of `CUDALaunchConfig(; segments = ...)`:
+[`MaxSegment`](@ref), [`SegmentCuts`](@ref) and [`SubLines`](@ref). The fourth
+form, the default, is the symbol `:auto`: one kernel when the line's compiled
+tuple fits the device's kernel-parameter limit (today's route, bit for bit),
+otherwise the fewest fitting segments. A fused CUDA line is ONE kernel whose
+argument is the whole compiled line, and CUDA.jl refuses a launch whose
+arguments exceed the device's parameter limit (32764 B on sm_70+ with PTX 8.1+);
+a segment is a contiguous run of the line's compiled operations launched as the
+same kernel on that run, every turn, in line order, on one stream, under the
+turn's context. The design, its measurements and the split's rounding class are
+`docs/design/gpu_line_segments.md`; a CPU policy has no segments.
+"""
+abstract type AbstractLineSegments end
+
+"""
+    MaxSegment(; elements = n)
+    MaxSegment(; bytes = b)
+
+A `segments` form of `CUDALaunchConfig`: segments of at most `n` compiled
+operations, or of at most `b` bytes of element payload (the `aligned_sizeof`
+of the segment's converted tuple, the share of the kernel's arguments the line
+contributes), filled greedily in line order. The device's own limit applies as
+well; both are upper bounds, and the `:cuda_fused_launch` receipt records the
+cuts and each segment's bytes. Exactly one keyword, a positive integer, is
+accepted, refused by name otherwise. A size rule: it applies at the launch, so
+the bare `track!` and every task route take it.
+"""
+struct MaxSegment <: AbstractLineSegments
+    elements::Union{Nothing,Int}
+    bytes::Union{Nothing,Int}
+    function MaxSegment(elements::Union{Nothing,Integer}, bytes::Union{Nothing,Integer})
+        (elements === nothing) == (bytes === nothing) && throw(ArgumentError(
+            "`MaxSegment` takes exactly one of `elements = n` or `bytes = b`; got " *
+            (elements === nothing ? "neither" : "both") *
+            ": give one, e.g. `MaxSegment(elements = 200)` or `MaxSegment(bytes = 16384)`"))
+        for (name, v) in ((:elements, elements), (:bytes, bytes))
+            v === nothing && continue
+            (v isa Bool || v < 1) && throw(ArgumentError(
+                "`MaxSegment($(name) = $(repr(v)))`: $(name) must be a positive integer, e.g. " *
+                "`MaxSegment($(name) = $(name === :elements ? 200 : 16384))`"))
+        end
+        return new(elements === nothing ? nothing : Int(elements), bytes === nothing ? nothing : Int(bytes))
+    end
+end
+MaxSegment(; elements=nothing, bytes=nothing) = _max_segment(elements, bytes)
+_max_segment(elements::Union{Nothing,Integer}, bytes::Union{Nothing,Integer}) = MaxSegment(elements, bytes)
+_max_segment(elements, bytes) = throw(ArgumentError(
+    "`MaxSegment(elements = $(repr(elements)), bytes = $(repr(bytes)))`: each keyword is a positive " *
+    "integer or absent; give one, e.g. `MaxSegment(elements = 200)`"))
+
+"""
+    SegmentCuts(cuts...)
+
+A `segments` form of `CUDALaunchConfig`: exact cuts of a `TrackingTask`'s
+compiled line. A cut is an `Integer`, the 1-based position on the compiled
+line of the operation that STARTS a new segment (2 or more: position 1 starts
+the line), or a `String` in the placement selector grammar
+(`find_placements`, `line_tree`), cutting before each maximal run of
+consecutive operations the selector matches (a sub-line occurrence is such a
+run). Resolved once per compile against the task's placements: a position
+outside the line, a selector matching nothing, a cut inside a kept-whole line
+(one operation) and a piece that does not fit the device's limit are each
+refused by name before any turn, the last with the cuts that would make it fit.
+A bare `track!` and a `StrongStrongTask` refuse it by name (no placements to
+resolve against); they take `:auto` or `MaxSegment`.
+"""
+struct SegmentCuts <: AbstractLineSegments
+    cuts::Tuple{Vararg{Union{Int,String}}}
+    function SegmentCuts(cuts::Tuple)
+        isempty(cuts) && throw(ArgumentError(
+            "`SegmentCuts()` names no cut: give positions or placement selectors, e.g. " *
+            "`SegmentCuts(41)` or `SegmentCuts(\"RING/CELL[5]\")`"))
+        out = Union{Int,String}[]
+        for c in cuts
+            if c isa Integer && !(c isa Bool)
+                c >= 2 || throw(ArgumentError(
+                    "`SegmentCuts($(c))`: position $(c) " * (c == 1 ? "starts the line and cuts nothing" :
+                    "is not a position on a line") * "; give the position of an operation that starts " *
+                    "a later segment, e.g. `SegmentCuts(41)`"))
+                push!(out, Int(c))
+            elseif c isa AbstractString
+                isempty(strip(c)) && throw(ArgumentError(
+                    "`SegmentCuts(\"\")`: an empty selector names no placement; give a path, e.g. " *
+                    "`SegmentCuts(\"RING/CELL[5]\")`"))
+                _parse_selector(c)   # a malformed selector is refused here, by its parser's message
+                push!(out, String(c))
+            else
+                throw(ArgumentError(
+                    "`SegmentCuts($(repr(c)))`: a cut is a position (an integer of at least 2) or a " *
+                    "placement selector (a string), e.g. `SegmentCuts(41, \"RING/CELL[5]\")`"))
+            end
+        end
+        allunique(out) || throw(ArgumentError(
+            "`SegmentCuts$(Tuple(out))` repeats a cut; give each once"))
+        return new(Tuple(out))
+    end
+end
+SegmentCuts(cuts...) = SegmentCuts(cuts)
+
+"""
+    SubLines(; level = 1, per_segment = 1)
+
+A `segments` form of `CUDALaunchConfig`: cut a `TrackingTask`'s compiled line at
+its sub-lines of depth `level` (read from the placement paths, which survive a
+line's dissolution: `RING/CELL[3]/QF[1]` lies in the level-1 sub-line
+`RING/CELL[3]`), `per_segment` consecutive sub-lines per segment; operations
+placed between sub-lines form one group per maximal run. Equal sub-lines compile
+to equal segment types, so a ring of identical cells compiles ONE kernel for
+all of them. A segment that does not fit the device's limit is cut back to
+single groups, a group that still does not fit is cut at its own sub-lines
+(`level + 1`), recursively, and at its leaves by size; ONE warning per run names
+the first piece cut that way, and the receipt carries every cut. A level the
+line does not have is refused by name with the deepest level it has. A bare
+`track!` and a `StrongStrongTask` refuse it by name.
+"""
+struct SubLines <: AbstractLineSegments
+    level::Int
+    per_segment::Int
+    function SubLines(level::Integer, per_segment::Integer)
+        for (name, v) in ((:level, level), (:per_segment, per_segment))
+            (v isa Bool || v < 1) && throw(ArgumentError(
+                "`SubLines($(name) = $(repr(v)))`: $(name) must be a positive integer, e.g. " *
+                "`SubLines(level = 1, per_segment = 1)`"))
+        end
+        return new(Int(level), Int(per_segment))
+    end
+end
+SubLines(; level=1, per_segment=1) = _sub_lines(level, per_segment)
+_sub_lines(level::Integer, per_segment::Integer) = SubLines(level, per_segment)
+_sub_lines(level, per_segment) = throw(ArgumentError(
+    "`SubLines(level = $(repr(level)), per_segment = $(repr(per_segment)))`: both are positive integers, " *
+    "e.g. `SubLines(level = 1, per_segment = 1)`"))
+
+# Printed as written, so a refusal, a receipt and a report name the form in its own spelling.
+Base.show(io::IO, s::MaxSegment) = print(io, "MaxSegment(",
+    s.elements === nothing ? "bytes = $(s.bytes)" : "elements = $(s.elements)", ")")
+Base.show(io::IO, s::SegmentCuts) = print(io, "SegmentCuts(", join(map(repr, s.cuts), ", "), ")")
+Base.show(io::IO, s::SubLines) = print(io, "SubLines(level = ", s.level, ", per_segment = ", s.per_segment, ")")
+
+_segments_form(x::AbstractLineSegments) = x
+function _segments_form(x)
+    x === :auto && return :auto
+    throw(ArgumentError(
+        "`segments = $(repr(x))`: `segments` is `:auto`, `MaxSegment(...)`, `SegmentCuts(...)` or " *
+        "`SubLines(...)` (docs/design/gpu_line_segments.md); the default is `:auto`"))
+end
+# The two forms resolved against a task's placements (`SegmentCuts`, `SubLines`) and the two the
+# launch applies to any tuple (`:auto`, `MaxSegment`).
+_explicit_segments(x) = x isa Union{SegmentCuts,SubLines}
+
+"""
+    CUDALaunchConfig(; threads=256, blocks=:auto, segments=:auto)
 
 Launch geometry for fused CUDA tracking. `blocks=:auto` uses occupancy and
 particle coverage; a positive integer preserves an explicit tuning choice.
+`threads` is checked against the device's ceiling when the policy resolves and,
+before each fused launch, against the compiled kernel's own maximum (a line's
+register use can leave fewer threads per block than the device allows): a
+count above it is refused by name with that maximum, never reduced.
+`segments` says how a line is cut into fused kernels: `:auto` (one kernel when
+the line fits the device's kernel-parameter limit, today's route bit for bit,
+otherwise the fewest fitting segments), `MaxSegment(...)`, `SegmentCuts(...)`
+or `SubLines(...)` ([`AbstractLineSegments`](@ref);
+`docs/design/gpu_line_segments.md`).
 """
 struct CUDALaunchConfig
     threads::Int
     blocks::Union{Int,Symbol}
-    function CUDALaunchConfig(threads::Integer, blocks::Union{Integer,Symbol})
+    segments::Union{Symbol,AbstractLineSegments}
+    function CUDALaunchConfig(threads::Integer, blocks::Union{Integer,Symbol}, segments=:auto)
         nt = Int(threads)
         nt > 0 || throw(ArgumentError("CUDA threads must be positive; got $(nt)."))
+        seg = _segments_form(segments)
         if blocks isa Symbol
             blocks === :auto || throw(ArgumentError(
                 "CUDA blocks must be :auto or a positive integer; got $(repr(blocks))."))
-            return new(nt, :auto)
+            return new(nt, :auto, seg)
         end
         nb = Int(blocks)
         nb > 0 || throw(ArgumentError("CUDA blocks must be positive; got $(nb)."))
-        return new(nt, nb)
+        return new(nt, nb, seg)
     end
 end
-CUDALaunchConfig(; threads::Integer=256, blocks=:auto) =
-    CUDALaunchConfig(threads, blocks)
+CUDALaunchConfig(; threads::Integer=256, blocks=:auto, segments=:auto) =
+    CUDALaunchConfig(threads, blocks, segments)
 
 """
     CUDAExecutionPolicy(; device=nothing, launch=CUDALaunchConfig())
@@ -449,7 +614,17 @@ struct ResolvedCUDAExecutionPolicy <: AbstractResolvedExecutionPolicy
     device::Int
     threads::Int
     blocks::Union{Int,Symbol}
+    # `CUDALaunchConfig.segments` (docs/design/gpu_line_segments.md): `:auto` or a size rule reaches
+    # the launch; a task replaces an explicit form (`SegmentCuts`, `SubLines`) by `:auto` once its plan
+    # has applied the cuts, and a bare `track!` refuses one at the launch, by name.
+    segments::Union{Symbol,AbstractLineSegments}
 end
+ResolvedCUDAExecutionPolicy(device::Integer, threads::Integer, blocks) =
+    ResolvedCUDAExecutionPolicy(device, threads, blocks, :auto)
+# The same resolved policy with another `segments` form (the task's launch policy, D5).
+_with_segments(p::ResolvedCUDAExecutionPolicy, segments) =
+    ResolvedCUDAExecutionPolicy(p.device, p.threads, p.blocks, segments)
+_with_segments(p, segments) = p
 
 """
     backend_type(policy) -> Type{<:AbstractExecutionBackend}
@@ -1595,6 +1770,17 @@ const _CUDA_POLICY_OPTION_SCHEMA = (
          :cuda_strong_strong_launch receipt.";
         supported_backends=(CUDABackend,), dependencies=(:threads,),
         consumer=:cuda_fused_launch),
+    segments=ConfigurationOptionMeta(Union{Symbol,AbstractLineSegments}, :auto,
+        "How a line is cut into fused CUDA kernels (docs/design/gpu_line_segments.md): \
+         :auto (one kernel when the compiled line fits the device's kernel-parameter \
+         limit, today's route bit for bit, else the fewest fitting segments), \
+         MaxSegment(elements = n) or MaxSegment(bytes = b) (size rules applied at the \
+         launch), SegmentCuts(...) and SubLines(...) (resolved against a TrackingTask's \
+         placements; refused by name on a bare track! and a StrongStrongTask). The \
+         :cuda_fused_launch receipt records the rule, the segment starts and bytes, the \
+         fixed bytes and the limit; a split's rounding against one kernel is one measured \
+         class per precision (_cuda_split_bound).";
+        supported_backends=(CUDABackend,), consumer=:cuda_fused_launch),
 )
 
 """
@@ -1682,9 +1868,20 @@ function configuration_report(policy::CUDAExecutionPolicy)
             policy.launch.blocks === :auto ? "resolved from kernel occupancy and particle coverage" :
                                              "explicit fused CUDA block count",
             :cuda_fused_launch),
+        _segments_configuration_entry(policy.launch.segments, policy.launch.segments),
     )
 end
 configuration_report(::PlaceholderPolicy) = ()
+
+# The `segments` row of a CUDA policy's report (both `configuration_report` methods): `:auto` is
+# resolved at each launch from the line it receives; an explicit form is what the launch or the
+# task's plan applies.
+_segments_configuration_entry(requested, resolved) =
+    ConfigurationEntry(:segments, requested, resolved, requested === :auto ? :unresolved : :resolved,
+        requested === :auto ? "one kernel when the line fits the kernel-parameter limit, else the fewest fitting segments, resolved at each launch" :
+        _explicit_segments(requested) ? "cuts resolved against a TrackingTask's placements at its compile (refused on a bare track! and a StrongStrongTask)" :
+                                        "a size rule applied at each fused launch",
+        :cuda_fused_launch)
 
 description(::Type{PlaceholderPolicy}) = "Placeholder policy with no executable backend."
 description(::Type{CPUThreadsExecutionPolicy}) = "Runs with a bounded number of CPU logical workers."

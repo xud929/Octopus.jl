@@ -514,6 +514,40 @@ inside a container without such a method reaches the launch unconverted. A
 `CUDA.cudaconvert` method on the wrapper alone is not reached inside the
 tuple.
 
+The kernel's arguments are capped: CUDA.jl refuses a launch whose argument
+bytes (its kernel state, the converted representation, the converted line,
+`turns` and the context) exceed the device's parameter limit, 32764 B on a
+device of capability 7.0 or more with PTX 8.1 or more (4096 B otherwise).
+`CUDALaunchConfig(segments = ...)` decides how a line is cut into fused
+kernels (`docs/design/gpu_line_segments.md`): `:auto`, the default, launches
+one kernel when the line fits, exactly today's route, and otherwise the fewest
+segments that fit, filled in line order; `MaxSegment(elements = n)` and
+`MaxSegment(bytes = b)` cap each segment; `SegmentCuts(...)` (positions or
+placement selectors) and `SubLines(; level, per_segment)` cut a
+`TrackingTask`'s line where named, resolved against its placements at its
+compile and refused by name when they cannot be honoured (on a bare `track!`
+and a `StrongStrongTask` they are refused outright). A segmented line runs, per
+turn, each segment as the same fused kernel on its piece, in line order, on one
+stream, under the turn's context, with its own occupancy-resolved block count.
+The `:cuda_fused_launch` receipt records the rule, the segment starts and
+bytes, the fixed bytes and the limit; a task's explicit cuts are on its
+`:tracking_turn_timing` receipt. A segmented run is the one-kernel run's
+arithmetic except where the device fuses an operation differently in a piece
+(measured: a patch's or a pole face's radicand), a class of its own,
+`_cuda_split_bound` ulps of a coordinate's scale per precision, judged at its
+measured point (`validation/gpu_line_segments_split.jl`). Cutting costs
+nothing measurable in Float64 and is faster in Float32 on the measured ring
+(case L, 81 operations: 15.9, 10.1 and 7.2 ms a turn in one, two and four
+kernels at a million particles).
+
+A fused kernel's register use can leave fewer threads per block than the
+device's ceiling (1024), which is all the policy checks when it resolves: case
+L's 81 operations compile to 172 registers, 256 threads at most. Before each
+fused launch (each segment's kernel, before any segment of a cut launch runs)
+the requested `threads` is held to the compiled kernel's own maximum and a
+count above it is refused by name with that maximum and a count that launches;
+it is never reduced behind the request.
+
 For example, keep fused tracking at 256 threads with automatic blocks while
 testing only PIC deposition at 128 threads:
 
