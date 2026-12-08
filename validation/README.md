@@ -2099,7 +2099,11 @@ arrays bitwise on both backends, the 24 that moved all pole-faced (up to 1185
 ulps of px's scale over 3 turns, toward the 256-bit result: the faced bends with
 an exact body were 1372 to 2705 ulps of their scale from it at one pass, 3.6 to
 4.1 after; the drift-kick case keeps its body's own 1778, from 3529); the header
-lists each.
+lists each. The fingerprint's bends without face angles carry no multipole or
+soft-edge fringe: a bend with the dipole fringe on (which sets the pole-face
+bit), no face angle and a running multipole or soft-edge fringe takes the
+faces' increment forms too and moved at the last bits, at the same distance from
+the exact result (review lead R1b-2).
 
 ## SAD Dipole Fringe (Hard and Soft Edge) Against BBSCL
 

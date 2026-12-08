@@ -773,8 +773,14 @@ A magnet with one order or fewer has no multipole fringe at all, matching PTC's
 # update `(D px - B py)/det` is then formed as `px + dpx` with the small
 # increment `dpx = ((D Fxx d + B C) px - B py)/det` (`D - det = D (1 - A) + B C`,
 # `1 - A = Fxx d`), whose addition's rounding error goes to the face's
-# `_composed_px` as the explicit maps' does (plan step 8). `Val(false)`, every
-# other call, is the map as it was, bit for bit, with a zero residual.
+# `_composed_px` as the explicit maps' does (plan step 8). The route is chosen by
+# the pole-face bit (`FRINGE_DIPOLE_EDGE`), which `bend_fringe` sets on its own:
+# a bend with the default `bend_fringe = true` and no face angle takes this
+# increment form too (the review's lead R1b-2: 195 of 400 particles bitwise to
+# the old form, the same distance from the 256-bit result, 3.91 ulps of scale).
+# `Val(false)`, every magnet without the bit (a straight magnet without faces, a
+# bend with `bend_fringe = false` and no faces), is the map as it was, bit for
+# bit, with a zero residual.
 @inline function _multipole_fringe(kn::NTuple{N,T}, ks::NTuple{N,T}, σ,
                                    hf::Int, drop1::Bool, ::Val{RES},
                                    x, px, y, py, z, pz) where {N,T,RES}
@@ -844,7 +850,11 @@ vanishes for a symmetric ramp and is therefore independent.
 # unit FX-KR, the review's lead R1-8: the scaled O(sin e) momentum left 7772
 # ulps of px's scale from the 256-bit result on a quadrupole with faces of 0.1
 # rad and va = 0.03, 23450 with a skew quadrupole at 0.3 rad; 16290 and 39570 on
-# 7def736). `Val(false)`, every other call, is the map as it was, bit for bit.
+# 7def736). Chosen by the pole-face bit, which `bend_fringe` sets on its own, so
+# a bend with `bend_fringe = true` and no face angle takes this form as well
+# (the review's lead R1b-2: 92 of 400 particles bitwise to the old form, the same
+# distance from the 256-bit result, 3.22 ulps of scale). `Val(false)`, every
+# magnet without the bit, is the map as it was, bit for bit.
 @inline function _soft_quad_fringe(k1::T, ks1::T, va::T, vs::T, σ, ::Val{RES},
                                    x, px, y, py, z, pz) where {T,RES}
     b = sqrt(k1 * k1 + ks1 * ks1)
@@ -931,7 +941,10 @@ written there as `px + dpx`: `_multipole_fringe(..., Val(true), ...)`; each
 the result. Before that the wedge quadrupole alone left 2050 ulps of px's scale
 at a face of 0.1 rad and the multipole fringe 7580 (a combined-function bend,
 one pass, from the 256-bit result); after, 21 and 40. The soft-edge quadrupole
-fringe's update is multiplicative and keeps its rounding.
+fringe's multiplicative update is written as an increment there too
+(`_soft_quad_fringe(..., Val(true), ...)`, plan step 8 fix unit FX-KR), and the
+restored increment `(px - pxa) + cx` enters both terms below: every faced case
+measured is within 7.1 ulps of px's scale of its 256-bit result since.
 """
 @inline function _composed_px(ref, c, s, px, py, ps, pxa, pya, psa, cx)
     # the maps' px increment with its additions' rounding restored, in both terms: in `dps` it is

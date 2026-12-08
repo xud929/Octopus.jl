@@ -697,9 +697,17 @@ own increments (`_composed_px`). The additive increments (the face curvature,
 the wedge quadrupole, and the multipole fringe written as $p_x + \delta p_x$
 between the two maps) carry their addition's rounding error, exact by
 Fast2Sum, into the same sum. Measured after (one pass, the point's 400
-particles, Float64): 3.0, 11.2 and 33.1 ulps of the same scale; the soft-edge
-quadrupole fringe's multiplicative update is not so written and keeps its
-rounding. In exact arithmetic the map is unchanged, so it stays symplectic.
+particles, Float64): 3.0, 11.2 and 33.1 ulps of the same scale. Fix unit
+FX-KR then wrote the soft-edge quadrupole fringe's multiplicative update as an
+increment between the two maps as well (`dpx = c\,p_{x,r}\,\mathrm{expm1}(-f_1)
+- s\,p_{y,r}\,\mathrm{expm1}(f_1)`, its rounding error carried likewise) and
+used the restored increment in both terms of the sum above: every faced case
+measured, the soft fringe running included, is within 7.1 ulps of its 256-bit
+result since (a quadrupole with faces of 0.1 rad and va = 0.03 was 7772, a skew
+quadrupole at 0.3 rad 23450). These increment forms are selected by the
+pole-face bit, which `bend_fringe` sets without a face angle, so a bend with the
+dipole fringe on and no face angle runs them too, at the same distance from
+the exact result. In exact arithmetic the map is unchanged, so it stays symplectic.
 Where the pair is the identity in exact arithmetic -- no dipole the faces see
 ($b_1 = 0$) and at most one multipole order, so every map between the two
 rotations returns unchanged -- the compile leaves the pole-face maps out
@@ -1486,10 +1494,11 @@ Two practical points for the contract:
   beam amplitudes (1.1 m bend, $e_1=0.0495$, $e_2=0.0792$), the Float64 bend was
   507 ulps of $p_x$'s scale from its own 256-bit evaluation, where BBSCL's SAD
   body, which folds the faces into one closed form, holds 1.5. Closed by plan
-  step 8's composed face momentum (Section 5.3); what remains of the faces'
-  rounding is the soft-edge quadrupole fringe's between the two maps and, at
-  0.5 rad, the multipole fringe's (3638 ulps on a combined-function bend with
-  every fringe at 0.5 rad, from 47420).
+  step 8's composed face momentum (Section 5.3) and its fix unit FX-KR (the
+  soft-edge quadrupole fringe's increment form, the restored increment in both
+  terms): every faced case measured is within 7.1 ulps of its 256-bit result,
+  at 0.5 rad and with every fringe running included (47420 ulps on a
+  combined-function bend with every fringe at 0.5 rad before plan step 8).
 - A weak sector bend's path-length excess loses digits as $1/b_0$ (measured
   for plan step 8 by fix unit FX-KR after the review's lead R1-1; not fixed):
   the body's $E = \ldots - \delta\phi/b_0$ divides the rounding of the
