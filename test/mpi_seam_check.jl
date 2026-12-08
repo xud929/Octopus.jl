@@ -1101,3 +1101,32 @@ let policy = mp_policy(threads=1)
 end
 flush(stdout)
 _RECEIPT_IO === nothing || flush(_RECEIPT_IO)
+
+# --- plan step 8: a mixed Float32/Float64 beam pair, refused on EVERY rank -------
+#
+# The owner's answer 2 of 2026-12-08: a strong-strong collision runs in one numeric
+# type, so a Float32 beam colliding a Float64 one is refused by name before
+# anything moves (`_refuse_mixed_beam_pair`, through `_refuse_strong_strong_solver_types`
+# ahead of the guard, the admission, the policy and every collective). The verdict
+# reads only the beams' element types, which every rank holds alike, so every rank
+# refuses and none waits in a collective: each rank prints its own line (the parent
+# counts one per rank) for an untyped and a typed solver, PIC and the soft Gaussian.
+let policy = mp_policy(threads=1)
+    Octopus.set_global_rng!(seed=4242, method=:philox)
+    b1 = Octopus.Beam(256, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+    b2 = Octopus.Beam(192, policy, Float64; rng_id=2, beta=(1.0, 1.0, 1.0),
+                      emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+    verdicts = Bool[]
+    for solver in (_mpi_check_pic_solver(), _mpi_check_gaussian_solver())
+        path = tempname() * ".h5"
+        task = _mpi_check_ss_task(policy, path; solver=solver)
+        push!(verdicts, refusal_direction(() -> execute!(task, b1, b2; turns=1),
+                                          "beam 1 is Float32 and beam 2 is Float64"))
+        isfile(path) && fail("the refused mixed-pair task left an artifact at $(path) on rank $(child_rank())")
+    end
+    all(verdicts) || fail("a mixed Float32/Float64 beam pair ran on rank $(child_rank()): $(verdicts)")
+    println("MPI-SSMIXED rank=", child_rank(), " refused=", join(verdicts, ","))
+end
+flush(stdout)
+_RECEIPT_IO === nothing || flush(_RECEIPT_IO)

@@ -1959,6 +1959,15 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # fails if no rank's shard lies within it).
             @test tagged(out3b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
             @test tagged(out2b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
+            # A mixed Float32/Float64 beam pair (the owner's answer 2 of 2026-12-08, plan step 8) is refused
+            # by name on EVERY rank before any collective, for an untyped PIC and a soft-Gaussian solver:
+            # each rank prints its own line, so a rank that proceeded (and would wait in a collective)
+            # shows as a missing line, and the launch itself would not have come back.
+            for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
+                @testset let ranks = P
+                    @test sort(tagged(out, "MPI-SSMIXED ")) == ["rank=$(r) refused=true,true" for r in 0:(P - 1)]
+                end
+            end
 
             # --- step 4c: the PIC collide divides -------------------------
             #
@@ -2022,9 +2031,10 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 @test first(tagged(out1, tag)) == want              # one rank: bit for bit
             end
             # `/pic_mesh_cells` of the divided 4c task (plan step 7), read back from the file
-            # rank 0 wrote after the cross-rank reduction, against the undivided run's row: the
-            # label and both counts exact (the slice-aligned route settles each mesh on one owner
-            # rank, so the summed count is the undivided one: 9 pairs x 2 directions x 2 turns),
+            # rank 0 wrote after the cross-rank reduction, against the undivided run's rows (one per
+            # direction since plan step 8): the label, the direction and both counts exact (the
+            # slice-aligned route settles each mesh on one owner rank, so the summed count is the
+            # undivided one: 9 pairs x 2 turns per direction),
             # the cell means and ratio extremes within this section's 1e-12 class (the means fold
             # per-rank sums; the extremes are of the same meshes).
             # The per-pair `:node` route's row (plan step 7's review, lead R2-7) under the same
@@ -2036,8 +2046,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             for (tag, ref) in (("MPI-PICMESHCELLS ", picref.cells), ("MPI-PICMESHCELLSNODE ", picref.cellsnode),
                                ("MPI-PICMESHCELLSSRC ", picref.cellssrc))
             let want = split(ref, " | ")
-                @test length(want) == 1 && split(only(want))[1] == "ip"
-                tag == "MPI-PICMESHCELLS " && @test split(only(want))[1:3] == ["ip", "36", "36"]
+                # one row per direction (plan step 8, the owner's answer 5 of 2026-12-08): label, source_beam, counts
+                @test length(want) == 2 && [split(w)[1:2] for w in want] == [["ip", "1"], ["ip", "2"]]
+                tag == "MPI-PICMESHCELLS " && @test [split(w)[1:4] for w in want] == [["ip", "1", "18", "18"], ["ip", "2", "18", "18"]]
                 for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
                     got = tagged(out, tag)
                     @testset let ranks = P, row = strip(tag), mesh_cells = join(got, "; ")
@@ -2047,9 +2058,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                             @test length(rows) == length(want)
                             for (g, w) in zip(rows, want)
                                 gf, wf = split(g), split(w)
-                                @test length(gf) == length(wf) == 13 && gf[1:3] == wf[1:3]
+                                @test length(gf) == length(wf) == 14 && gf[1:4] == wf[1:4]
                                 @test all(isapprox(parse(Float64, a), parse(Float64, b); rtol=1.0e-12, atol=0.0)
-                                          for (a, b) in zip(gf[4:end], wf[4:end]))
+                                          for (a, b) in zip(gf[5:end], wf[5:end]))
                             end
                         end
                     end

@@ -1122,7 +1122,7 @@ if _HAS_CUDA
             if mesh_cache !== nothing && cache_key !== nothing
                 prep = _cuda_pic_cached_green_prep!(pic, T, mesh_cache, cache_key, prep, nothing)
             else
-                _pic_record_uncached_meshes!(pic, prep)
+                _pic_record_uncached_meshes!(pic, _pic_cache_key_direction(cache_key), prep)
             end
             sL = prep.sL; sR = prep.sR; bL = prep.bL; bR = prep.bR
             source_grid = prep.source_grid; field_grid = prep.field_grid

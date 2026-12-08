@@ -126,6 +126,11 @@ end
 
 GaussianPICPoissonSolver(; kwargs...) = _with_type_source(GaussianPICPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::GaussianPICPoissonSolver{T}) where {T} = T
+_solver_field_workspace_type(solver::GaussianPICPoissonSolver, backend, ::Type{T}) where {T} =
+    _solver_field_workspace_type(solver.pic, backend, T)
+_solver_field_workspace_reason(::Type{<:GaussianPICPoissonSolver}) =
+    "the embedded PIC field mesh (the residual's deposit, Green function FFT, field) is in the beams' type " *
+    "on both backends; the subtracted Gaussian is analytic in the slice moments"
 
 # The hybrid's source is its own and its embedded PIC solver's alike.
 _with_type_source(solver::GaussianPICPoissonSolver{T}, source::Symbol) where {T} =
@@ -257,6 +262,10 @@ function configuration_report(solver::GaussianPICPoissonSolver;
     # throw, or be documented as inert, never vanish", applied to the report
     # rather than to the run: the throw is loud and the report contradicted it.
     pic_entries = map(pic_entries) do e
+        # The hybrid's own field-workspace reason (the owner's answer 3 of 2026-12-08), the type the PIC's.
+        e.name === :field_workspace_type && return ConfigurationEntry(e.name, e.requested, e.resolved,
+            e.status, replace(e.reason, _solver_field_workspace_reason(solver.pic) =>
+                                        _solver_field_workspace_reason(solver)), e.consumer)
         e.name in _GPIC_INERT_PIC_OPTIONS || return e
         ConfigurationEntry(e.name, e.requested, e.resolved, :inactive_dependency,
             "not read by GaussianPICPoissonSolver: " * e.reason, e.consumer)

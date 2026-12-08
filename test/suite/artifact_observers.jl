@@ -4235,14 +4235,17 @@ end
 @testset "The run artifact records the cells the PIC solves ran on: the Green cache's grown mesh against the request (the owner's answer 14)" begin
     # Plan step 7, the owner's answer 14 of 2026-12-07: the cross-turn Green cache solves on a mesh grown by
     # `green_cache_growth` (cells about 1.35x the request at the default 0.25, plan step 6's study), and the
-    # run artifact records the cell the solves actually used: `/pic_mesh_cells`, one row per window and
-    # collision, written from what each route settled (`_pic_record_mesh_cell!`), never from the options.
-    # Asserted against the meshes the solver built, read back off its cache: a fresh entry is the request
-    # grown 1.25x, so on a first window every ratio is 1.25 and the effective cell is the entries' mean; a
-    # cache-off run solves on its request, which is the growth-0 run's entry bit for bit.
+    # run artifact records the cell the solves actually used: `/pic_mesh_cells`, one row per window, collision
+    # and direction (plan step 8, the owner's answer 5 of 2026-12-08: `source_beam` 1 for the meshes solved from
+    # beam 1's charge, 2 for the reverse), written from what each route settled (`_pic_record_mesh_cell!`), never
+    # from the options. Asserted against the meshes the solver built, read back off its cache, per direction (the
+    # entries' keys end in the direction): a fresh entry is the request grown 1.25x, so on a first window every
+    # ratio is 1.25 and the effective cell is that direction's entries' mean; a cache-off run solves on its
+    # request, which is the growth-0 run's entry bit for bit.
     nx = 16
     cell(g) = g.width / (nx - 1)
-    mean_entry_cell(cache) = sum(cell(e.source_grid) for e in values(cache.entries)) / length(cache.entries)
+    entries_of(cache, d) = [e for (k, e) in cache.entries if last(k) == d]
+    mean_entry_cell(cache, d) = sum(cell(e.source_grid) for e in entries_of(cache, d)) / length(entries_of(cache, d))
     function run_cells(dir, name; windows=1, artifact=true, gaussian_pic=false, kw...)
         set_global_rng!(seed=11, method=:philox)
         b1 = Beam(2048, CPUThreadsBackend, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
@@ -4269,38 +4272,50 @@ end
     old_seed, old_method = global_rng_seed(), global_rng_method()
     try
         mktempdir() do dir
-            # (a) the default cache on `:slice_pair`, two windows appended to one file: 3 x 3 slice pairs, two
-            # directions, so 18 settled meshes per window, every one decided by the cache.
+            # (a) the default cache on `:slice_pair`, two windows appended to one file: 3 x 3 slice pairs, so 9
+            # settled meshes per window and direction, every one decided by the cache.
             a = run_cells(dir, "a"; windows=2)
-            @test a.rows.slot == [1, 2] && a.rows.label == ["ip", "ip"]
-            @test a.rows.solves == [18, 18] && a.rows.cached_solves == [18, 18]
+            @test a.rows.slot == [1, 1, 2, 2] && a.rows.label == ["ip", "ip", "ip", "ip"]
+            @test a.rows.source_beam == [1, 2, 1, 2]
+            @test a.rows.solves == [9, 9, 9, 9] && a.rows.cached_solves == [9, 9, 9, 9]
             @test (a.cache.misses, a.cache.hits, a.cache.rebuilds) == (18, 18, 0)   # built once, then held
             # window 1: every mesh a fresh entry, the request grown 1.25x (to rounding: 2 ulp measured)
-            @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(a.rows, 1))
-            @test isapprox(a.rows.effective_cell_x[1], mean_entry_cell(a.cache); rtol=1.0e-12)
-            @test isapprox(a.rows.requested_cell_x[1] * 1.25, a.rows.effective_cell_x[1]; rtol=1.0e-12)
+            for (i, d) in ((1, 1), (2, 2))
+                @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(a.rows, i))
+                @test isapprox(a.rows.effective_cell_x[i], mean_entry_cell(a.cache, d); rtol=1.0e-12)
+                @test isapprox(a.rows.requested_cell_x[i] * 1.25, a.rows.effective_cell_x[i]; rtol=1.0e-12)
+            end
             # window 2: the held entries served new requests, cells between the request and twice it
             # (`green_cache_min_ratio` 0.5), and not all at the growth: what the cache DID, not the option
-            @test isapprox(a.rows.effective_cell_x[2], mean_entry_cell(a.cache); rtol=1.0e-12)
-            @test all(q -> 1 <= q <= 2, ratios(a.rows, 2)) && a.rows.ratio_x_min[2] < a.rows.ratio_x_max[2]
-            @test !isapprox(a.rows.ratio_x_mean[2], 1.25; rtol=1.0e-6)
+            for (i, d) in ((3, 1), (4, 2))
+                @test isapprox(a.rows.effective_cell_x[i], mean_entry_cell(a.cache, d); rtol=1.0e-12)
+                @test all(q -> 1 <= q <= 2, ratios(a.rows, i)) && a.rows.ratio_x_min[i] < a.rows.ratio_x_max[i]
+                @test !isapprox(a.rows.ratio_x_mean[i], 1.25; rtol=1.0e-6)
+            end
             # (b) green_cache = false: no cache decided anything, each solve ran on its request; that request is
             # the growth-0 run's entry (exact reuse, the uncached run bit for bit)
             b = run_cells(dir, "b"; green_cache=false)
             z = run_cells(dir, "z"; green_cache_growth=0.0)
-            @test b.cache === nothing && b.rows.solves == [18] && b.rows.cached_solves == [0]
-            @test all(==(1.0), ratios(b.rows, 1))
+            @test b.cache === nothing && b.rows.source_beam == [1, 2] && b.rows.solves == [9, 9] && b.rows.cached_solves == [0, 0]
+            @test all(==(1.0), ratios(b.rows, 1)) && all(==(1.0), ratios(b.rows, 2))
             @test b.rows.effective_cell_x == b.rows.requested_cell_x && b.rows.effective_cell_y == b.rows.requested_cell_y
-            @test isapprox(b.rows.requested_cell_x[1], mean_entry_cell(z.cache); rtol=1.0e-12)
-            @test z.rows.cached_solves == [18] && all(==(1.0), ratios(z.rows, 1))
+            for d in 1:2
+                @test isapprox(b.rows.requested_cell_x[d], mean_entry_cell(z.cache, d); rtol=1.0e-12)
+            end
+            @test z.rows.cached_solves == [9, 9] && all(==(1.0), ratios(z.rows, 1)) && all(==(1.0), ratios(z.rows, 2))
             # (c) the node mesh's cache: one settlement per node and direction, every one a fresh grown entry
             c = run_cells(dir, "c"; interaction_grid=:node)
-            @test c.rows.solves == c.rows.cached_solves == [length(c.cache.entries)] && c.cache.misses == length(c.cache.entries)
-            @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(c.rows, 1))
-            @test isapprox(c.rows.effective_cell_x[1], mean_entry_cell(c.cache); rtol=1.0e-12)
-            # (d) Gaussian-PIC settles its meshes through the same cache and records them too
+            @test c.rows.source_beam == [1, 2]
+            @test c.rows.solves == c.rows.cached_solves == [length(entries_of(c.cache, d)) for d in 1:2] &&
+                  c.cache.misses == length(c.cache.entries)
+            for d in 1:2
+                @test all(q -> isapprox(q, 1.25; rtol=1.0e-12), ratios(c.rows, d))
+                @test isapprox(c.rows.effective_cell_x[d], mean_entry_cell(c.cache, d); rtol=1.0e-12)
+            end
+            # (d) Gaussian-PIC settles its meshes through the same cache and records them too, per direction
             g = run_cells(dir, "g"; gaussian_pic=true)
-            @test only(g.rows.solves) > 0 && g.rows.cached_solves == g.rows.solves && only(g.rows.ratio_x_min) >= 1
+            @test g.rows.source_beam == [1, 2] && all(>(0), g.rows.solves) && g.rows.cached_solves == g.rows.solves &&
+                  all(>=(1), g.rows.ratio_x_min)
             # (e) the record exists only with an artifact: no sink, nothing kept
             d = run_cells(dir, "d"; artifact=false)
             @test !any(k -> k isa Tuple && first(k) === :pic_mesh_cells, keys(d.task.runtime_cache))
@@ -4314,11 +4329,105 @@ end
             execute!(StrongStrongTask((gip,), (gip,); artifact=RunArtifact(pg)), gb...; turns=1)
             @test !haskey(read(TaskOutput(pg)), "pic_mesh_cells")
             # (g) the readers: the table of contents counts the rows, `read(out, :all)` carries the group
-            @test read(TaskOutput(a.path))["pic_mesh_cells"].rows == 2
-            @test read(TaskOutput(a.path), :all).pic_mesh_cells.solves == [18, 18]
+            @test read(TaskOutput(a.path))["pic_mesh_cells"].rows == 4
+            @test read(TaskOutput(a.path), :all).pic_mesh_cells.solves == [9, 9, 9, 9]
             @test [n for (n, _) in Octopus._RA_PIC_MESH_CELL_COLUMNS] == read(TaskOutput(a.path))["pic_mesh_cells"].columns
         end
     finally
         set_global_rng!(seed=old_seed, method=old_method)
+    end
+end
+@testset "The run artifact's PIC mesh cells are split per direction, and an asymmetric pair's two directions differ as the beams' lengths say (the owner's answer 5 of 2026-12-08)" begin
+    # Plan step 8: `/pic_mesh_cells` holds one row per window, collision and direction (`source_beam` 1: the meshes
+    # solved from beam 1's charge, kicking beam 2; 2: the reverse); until then one row per window and collision merged
+    # both. A direction's mesh covers its source slice drifted across the partner slice's longitudinal extent (the
+    # whole partner beam's on `:source_slice`) and the partner's particles at their collision points, so a SHORT beam
+    # meeting a LONG one under a strong hourglass solves on larger cells than the long beam does: here beam 1 is
+    # 0.1 m long, beam 2 1 mm, both at beta* = 1 cm, and the short beam's (direction 2) mean requested cell is
+    # 2.27x the long beam's on `:slice_pair`, 4.37x on `:source_slice`, 2.77x on `:node` (measured, x; y alike),
+    # held at > 1.5; swapping the beams swaps the rows; a symmetric pair's rows agree. The node route settles
+    # ns_d * (ns_other + 1) meshes per direction (every node of every source slice), 20 and 18 at 5 and 3 slices.
+    O = Octopus
+    mkbeam(n, rng_id, emit_z) = Beam(n, CPUThreadsBackend, Float64; rng_id=rng_id, beta=(0.01, 0.01, 1.0),
+                                     emit=(1.0e-8, 1.0e-8, emit_z), npart=1.0e11)
+    function rows(dir, name; swap=false, symmetric=false, kw...)
+        set_global_rng!(seed=7, method=:philox)
+        long, short = mkbeam(4000, 1, 1.0e-2), mkbeam(3000, 2, 1.0e-6)
+        b1, b2 = swap ? (short, long) : (long, short)
+        if symmetric
+            b2 = Beam(Phase6DRep(copy.(coordinate_arrays(b1.rep))...), CPUThreadsBackend; npart=1.0e11)
+        end
+        ns1, ns2 = swap ? (3, 5) : (5, 3)
+        symmetric && (ns2 = ns1)
+        s = PICPoissonSolver(; kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, grid=(16, 16),
+                             slicing1=LongitudinalSlicing(nslices=ns1, method=:equal_area),
+                             slicing2=LongitudinalSlicing(nslices=ns2, method=:equal_area), kw...)
+        ip = StrongStrongCollision(:ip; poisson_solver=s)
+        p = joinpath(dir, name * ".h5")
+        execute!(StrongStrongTask((ip,), (ip,); artifact=RunArtifact(p)), b1, b2; turns=1)
+        return read(TaskOutput(p), :pic_mesh_cells), p
+    end
+    old_seed, old_method = global_rng_seed(), global_rng_method()
+    try
+        mktempdir() do dir
+            for (grid, solves) in ((:slice_pair, [15, 15]), (:source_slice, [15, 15]), (:node, [5 * (3 + 1), 3 * (5 + 1)]))
+                r, _ = rows(dir, "a_$(grid)"; interaction_grid=grid)
+                w, _ = rows(dir, "w_$(grid)"; interaction_grid=grid, swap=true)
+                @testset let interaction_grid = grid, rx = r.requested_cell_x[2] / r.requested_cell_x[1]
+                    @test r.slot == [1, 1] && r.label == ["ip", "ip"] && r.source_beam == [1, 2]
+                    @test r.solves == solves && r.cached_solves == solves
+                    # the short beam's meshes (direction 2) span the long beam's hourglass
+                    @test r.requested_cell_x[2] > 1.5 * r.requested_cell_x[1] && r.requested_cell_y[2] > 1.5 * r.requested_cell_y[1]
+                    @test r.effective_cell_x[2] > 1.5 * r.effective_cell_x[1]
+                    # swapped beams: the long beam is now beam 2, and the rows swap with it
+                    @test w.source_beam == [1, 2] && w.solves == reverse(solves)
+                    @test w.requested_cell_x[1] > 1.5 * w.requested_cell_x[2] && w.requested_cell_y[1] > 1.5 * w.requested_cell_y[2]
+                end
+            end
+            # A symmetric pair (beam 2 the copy of beam 1, one slicing): the two directions' rows agree, the meshes
+            # differing only by the drift between the directions' planes (measured: the same digits).
+            m, _ = rows(dir, "m"; symmetric=true)
+            @test m.source_beam == [1, 2] && m.solves[1] == m.solves[2]
+            @test isapprox(m.requested_cell_x[1], m.requested_cell_x[2]; rtol=1.0e-6) &&
+                  isapprox(m.requested_cell_y[1], m.requested_cell_y[2]; rtol=1.0e-6)
+            # A file written before the column (plan step 7's layout: the merged row, no `source_beam`), rebuilt through
+            # the one column-table writer with that layout, reads with `source_beam = 0` and lists the columns it holds;
+            # an append adds the column, 0 on the old row, and its new rows carry the directions.
+            r, p = rows(dir, "old")
+            old_columns = Tuple(c for c in O._RA_PIC_MESH_CELL_COLUMNS if c[1] != "source_beam")
+            @test length(old_columns) == length(O._RA_PIC_MESH_CELL_COLUMNS) - 1
+            O.HDF5.h5open(p, "r+") do f
+                O.HDF5.delete_object(f, "pic_mesh_cells")
+                g = O._ra_column_table_group!(f, "pic_mesh_cells", old_columns)
+                for (name, _) in old_columns
+                    d = g[name]
+                    O.HDF5.set_extent_dims(d, (1,))
+                    d[1] = name == "slot" ? 1 : name == "label" ? "ip" :
+                           name in ("solves", "cached_solves") ? sum(getproperty(r, Symbol(name))) : getproperty(r, Symbol(name))[1]
+                end
+                O._ra_set_attr!(g, "rows_valid", Int64(1))
+            end
+            o = read(TaskOutput(p), :pic_mesh_cells)
+            @test keys(o) == Tuple(Symbol(n) for (n, _) in O._RA_PIC_MESH_CELL_COLUMNS)
+            @test o.slot == [1] && o.source_beam == [0] && o.solves == [30] && o.requested_cell_x == r.requested_cell_x[1:1]
+            @test read(TaskOutput(p))["pic_mesh_cells"].columns == [n for (n, _) in old_columns]
+            set_global_rng!(seed=7, method=:philox)
+            b1, b2 = mkbeam(4000, 1, 1.0e-2), mkbeam(3000, 2, 1.0e-6)
+            s = PICPoissonSolver(; kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, grid=(16, 16),
+                                 slicing1=LongitudinalSlicing(nslices=5, method=:equal_area),
+                                 slicing2=LongitudinalSlicing(nslices=3, method=:equal_area))
+            ip = StrongStrongCollision(:ip; poisson_solver=s)
+            execute!(StrongStrongTask((ip,), (ip,); artifact=RunArtifact(p; append=true)), b1, b2; turns=1)
+            a = read(TaskOutput(p), :pic_mesh_cells)
+            @test a.slot == [1, 2, 2] && a.source_beam == [0, 1, 2] && a.solves == [30, 15, 15]
+            @test read(TaskOutput(p))["pic_mesh_cells"].columns == [n for (n, _) in O._RA_PIC_MESH_CELL_COLUMNS]
+        end
+    finally
+        set_global_rng!(seed=old_seed, method=old_method)
+    end
+    # The design note and the reader's documentation name the column.
+    root = pkgdir(Octopus)
+    for doc in ("docs/design/run_artifact.md", "docs/public_api.md")
+        @test occursin("`source_beam`", read(joinpath(root, doc), String))
     end
 end

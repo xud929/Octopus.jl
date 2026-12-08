@@ -9630,6 +9630,17 @@ end
                   occursin("or as $(nameof(F)){$(B)}(; ...)", err.msg)
             @test (coords(b1), coords(b2)) == before
         end
+        # (iv) A mixed Float32/Float64 beam pair, whatever the solver (untyped, typed in either type), both orders:
+        # refused by name before a coordinate moves (the owner's answer 2 of 2026-12-08, plan step 8; until then
+        # the pair ran in the promotion under an untyped or a Float64 solver). Every site, from the methods table.
+        for S in (nothing, Float32, Float64), (B1, B2) in ((Float32, Float64), (Float64, Float32))
+            b1, b2 = mkbeam(B1), mkbeam(B2)
+            before = (coords(b1), coords(b2))
+            err = try; call(site, build(F, S), b1, b2); nothing; catch e; e; end
+            @test err isa ArgumentError &&
+                  occursin("collide!: beam 1 is $(B1) and beam 2 is $(B2), and the $(O._solver_type_label(build(F, S))) would collide them", err.msg)
+            @test (coords(b1), coords(b2)) == before
+        end
         # (ii) + (iii) The untyped solver (the refusal's first remedy, run as written) on Float32 beams is the
         # typed Float32 solver's run (the second remedy) bit for bit, its luminosity a Float32.
         u1, u2 = mkbeam(Float32), mkbeam(Float32)
@@ -9795,31 +9806,209 @@ end
         @test_skip "CUDA device not available: the CUDA route's non-finite luminosity is not checked"
     end
 end
-@testset "A typed solver refused on a mixed-type beam pair names both beams' types and their promotion (plan step 7's review, lead R2-1)" begin
-    # The rule judges the beams' promoted type (`_collide_working_type`); whether a mixed pair is refused outright
-    # is an owner question. Until the fix the refusal said "the beams are Float64" with beam 1 Float32.
+@testset "A mixed Float32/Float64 beam pair is refused by name whatever the solver, naming both beams' types and the remedy (the owner's answer 2 of 2026-12-08; plan step 7's lead R2-1)" begin
+    # Until plan step 8 a mixed pair ran in the beams' promotion under an untyped or a typed Float64 solver (measured
+    # on 7def736: all four solvers, untyped and {Float64}, both orders, ACCEPTED through `collide!`, the luminosity a
+    # Float64), and only a typed Float32 solver was refused, by the R2-1 message naming both beams and "their
+    # promotion". Now the pair itself is refused (`_refuse_mixed_beam_pair`) before the solver is judged.
+    O = Octopus
     mkbeam(T) = begin
         s(scale, phase) = T.(Float32[Float32(scale * sin(0.7 * i + phase)) for i in 1:64])
         rep = Phase6DRep(s(1.0e-4, 0.0), s(1.0e-5, 0.3), s(1.0e-4, 0.9),
                          s(1.0e-5, 1.2), s(1.0e-2, 2.0), s(1.0e-4, 2.5))
         Beam(rep, CPUThreadsBackend; npart=64)
     end
+    coords(b) = copy.(coordinate_arrays(b.rep))
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
     for F in (PICPoissonSolver, GaussianPICPoissonSolver, SpectralPoissonSolver, GaussianPoissonSolver),
-        (B1, B2) in ((Float32, Float64), (Float64, Float32))
-        err = try; collide!(F{Float32}(; kbb1=1.0f-4, kbb2=1.0f-4, slicing=sl), mkbeam(B1), mkbeam(B2), CPUThreadsBackend); nothing
-              catch e; e; end
-        @testset let solver = nameof(F), beam1 = B1, beam2 = B2
+        S in (nothing, Float32, Float64), (B1, B2) in ((Float32, Float64), (Float64, Float32))
+        solver = S === nothing ? F(; kbb1=1.0e-4, kbb2=1.0e-4, slicing=sl) : F{S}(; kbb1=1.0e-4, kbb2=1.0e-4, slicing=sl)
+        b1, b2 = mkbeam(B1), mkbeam(B2)
+        before = (coords(b1), coords(b2))
+        err = try; collide!(solver, b1, b2, CPUThreadsBackend); nothing; catch e; e; end
+        @testset let family = nameof(F), type = S, beam1 = B1, beam2 = B2
             @test err isa ArgumentError &&
-                  occursin("the $(nameof(F)) was constructed with the numeric type Float32 ($(nameof(F)){Float32}(; ...)) " *
-                           "and beam 1 is $(B1) and beam 2 is $(B2) (the collision runs in their promotion, Float64)", err.msg) &&
-                  !occursin("the beams are", err.msg)
+                  occursin("collide!: beam 1 is $(B1) and beam 2 is $(B2), and the $(O._solver_type_label(solver)) would collide them", err.msg) &&
+                  occursin("a pair of beams of two numeric types is refused rather than run in their promotion", err.msg) &&
+                  occursin("Build both beams in one type: Beam(N, backend, $(B1); ...) for both, or Beam(N, backend, $(B2); ...) for both", err.msg) &&
+                  !occursin("was constructed with the numeric type", err.msg)
+            @test (coords(b1), coords(b2)) == before
         end
     end
-    # Beams of one type keep the short form.
+    # The remedy as written: both beams built by `Beam(N, backend, T; ...)` in one type collide, in that type.
+    for T in (Float32, Float64)
+        set_global_rng!(seed=3, method=:philox)
+        r1 = Beam(256, CPUThreadsBackend, T; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+        r2 = Beam(256, CPUThreadsBackend, T; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+        lum = collide!(PICPoissonSolver(; kbb1=1.0e-10, kbb2=1.0e-10, grid=(16, 16), slicing=sl), r1, r2, CPUThreadsBackend)
+        @test lum isa T && isfinite(lum) && lum > 0
+    end
+    # One-type pairs keep the typed-solver refusal's short form ("the beams are T"), which no longer names a promotion.
     err = try; collide!(PICPoissonSolver{Float32}(slicing=sl), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend); nothing
           catch e; e; end
-    @test err isa ArgumentError && occursin("and the beams are Float64:", err.msg)
+    @test err isa ArgumentError && occursin("and the beams are Float64:", err.msg) && !occursin("promotion", err.msg)
+    # The resolution itself refuses before it reads the solver's type (`_resolve_solver_type` calls
+    # `_refuse_mixed_beam_pair` first; a user-defined solver, whose numeric type is `nothing`, is refused alike -- not
+    # built here, since a concrete solver type defined by a test would join the solver registry the suite enumerates).
+    err = try; O._resolve_solver_type(PICPoissonSolver(slicing=sl), mkbeam(Float32), mkbeam(Float64), "site"); nothing; catch e; e; end
+    @test err isa ArgumentError && occursin("site: beam 1 is Float32 and beam 2 is Float64", err.msg)
+end
+@testset "A StrongStrongTask refuses a mixed Float32/Float64 beam pair before anything moves, on execute! and configuration_report (the owner's answer 2 of 2026-12-08)" begin
+    # The task's route: `_refuse_strong_strong_solver_types` (through `_resolve_solver_type`) before the per-task
+    # guard, the storage admission, the policy and every collective -- no artifact file, no receipt, beams as given --
+    # and `configuration_report(task, beam1, beam2)`; whatever the collision's solver, the default included.
+    O = Octopus
+    mkb(T, rng_id, charge, mc2, E0) = begin
+        set_global_rng!(seed=5, method=:philox)
+        Beam(300, CPUThreadsExecutionPolicy(), T;
+            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+            rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+    end
+    coords(b) = copy.(coordinate_arrays(b.rep))
+    sl = LongitudinalSlicing(nslices=3, method=:equal_count)
+    for solver in (PICPoissonSolver(grid=(32, 32), slicing=sl), PICPoissonSolver{Float64}(grid=(32, 32), slicing=sl),
+                   GaussianPoissonSolver(slicing=sl), SpectralPoissonSolver{Float32}(slicing=sl), nothing),
+        (B1, B2) in ((Float32, Float64), (Float64, Float32))
+        ip = solver === nothing ? StrongStrongCollision(:ip) : StrongStrongCollision(:ip; poisson_solver=solver)
+        path = tempname() * ".h5"
+        task = StrongStrongTask((ip,), (ip,); artifact=path)
+        b1, b2 = mkb(B1, 1, -1.0, EMASS_EV, 10.0e9), mkb(B2, 2, 1.0, PMASS_EV, 275.0e9)
+        before = (coords(b1), coords(b2))
+        audit = O.ExecutionAudit()
+        err = try; O.with_execution_audit(audit) do; execute!(task, b1, b2; turns=1); end; nothing; catch e; e; end
+        label = O._solver_type_label(O._collision_solver(task, ip, ip))
+        @testset let solver = label, beam1 = B1, beam2 = B2
+            @test err isa ArgumentError &&
+                  occursin("StrongStrongTask collision ip: beam 1 is $(B1) and beam 2 is $(B2), and the $(label) would collide them", err.msg)
+            @test (coords(b1), coords(b2)) == before && !isfile(path) && isempty(O.execution_receipts(audit))
+            rerr = try; configuration_report(task, b1, b2); nothing; catch e; e; end
+            @test rerr isa ArgumentError &&
+                  occursin("configuration_report(task, ...) collision ip: beam 1 is $(B1) and beam 2 is $(B2)", rerr.msg)
+        end
+    end
+end
+@testset "Two lines' untyped soft-Gaussian solvers differing only in a flag are refused naming the flag and both values (plan step 7's review, lead R2-13; the owner's answer 4 of 2026-12-08)" begin
+    # `GaussianPoissonSolver{T,D,Coupled,Longitudinal}` carries `include_sigma_xy`, `longitudinal_kick` and the
+    # virtual drift in its type, so two untyped solvers differing only there are two types whose labels read alike;
+    # until the fix the refusal named "GaussianPoissonSolver (untyped, a Float64 placeholder until it meets beams)"
+    # twice (measured on 7def736). Now it names every differing option with both values.
+    O = Octopus
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    refusal(s1, s2) = begin
+        c1 = StrongStrongCollision(:ip; poisson_solver=s1)
+        c2 = StrongStrongCollision(:ip; poisson_solver=s2)
+        try; O._collision_solver(StrongStrongTask((c1,), (c2,)), c1, c2); nothing; catch e; e; end
+    end
+    for (kw, clause) in (((include_sigma_xy=true,), "include_sigma_xy (false in line1, true in line2)"),
+                         ((longitudinal_kick=false,), "longitudinal_kick (true in line1, false in line2)"))
+        err = refusal(GaussianPoissonSolver(; slicing=sl), GaussianPoissonSolver(; slicing=sl, kw...))
+        @testset let option = only(keys(kw))
+            @test err isa ArgumentError &&
+                  occursin("different Poisson solver types in line1 and line2: GaussianPoissonSolver (untyped, a Float64 " *
+                           "placeholder until it meets beams) and GaussianPoissonSolver (untyped, a Float64 placeholder " *
+                           "until it meets beams), which differ in $(clause); give both lines the same solver", err.msg)
+        end
+    end
+    # Both flags: both named, in the schema's order; a typed pair of one type alike.
+    err = refusal(GaussianPoissonSolver(; slicing=sl), GaussianPoissonSolver(; slicing=sl, include_sigma_xy=true, longitudinal_kick=false))
+    @test err isa ArgumentError &&
+          occursin("which differ in longitudinal_kick (true in line1, false in line2), include_sigma_xy (false in line1, true in line2);", err.msg)
+    err = refusal(GaussianPoissonSolver{Float32}(; slicing=sl), GaussianPoissonSolver{Float32}(; slicing=sl, include_sigma_xy=true))
+    @test err isa ArgumentError && occursin("GaussianPoissonSolver{Float32} (typed) and GaussianPoissonSolver{Float32} (typed), " *
+                                            "which differ in include_sigma_xy (false in line1, true in line2)", err.msg)
+    # Labels that already differ (two numeric types, two families) carry no option clause: their values are not
+    # compared as given. The remedy as written: the same solver in both lines pairs.
+    err = refusal(GaussianPoissonSolver(; slicing=sl), GaussianPoissonSolver{Float32}(; slicing=sl, include_sigma_xy=true))
+    @test err isa ArgumentError && !occursin("which differ in", err.msg) && occursin("GaussianPoissonSolver{Float32} (typed)", err.msg)
+    s = GaussianPoissonSolver(; slicing=sl, include_sigma_xy=true)
+    @test refusal(s, GaussianPoissonSolver(; slicing=sl, include_sigma_xy=true)) === nothing
+end
+@testset "Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08)" begin
+    # The one-type rule covers the beam-facing quantities (kicks, moments, luminosity); an internal field workspace
+    # is the solver's own numerics, recorded rather than refused: `:field_workspace_type` in the solver's
+    # `configuration_report`, `field_workspace_type` in the `:strong_strong_collision` receipt. On 7def736 neither
+    # existed, and the CPU spectral collide of Float32 beams solved in Float64 workspaces without a word. Here each
+    # route's receipt is compared with the workspaces the run itself left behind: the CPU spectral lease cache
+    # (`_SPECTRAL_WS_CACHE`, emptied first), the PIC pools in the task's runtime cache, the CUDA spectral cache keyed
+    # by the workspace type (`_SPECTRAL_CUDA_WS_CACHE`) and the CUDA PIC workspaces; the soft Gaussian has none.
+    O = Octopus
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    opts = Dict{Any,NamedTuple}(
+        PICPoissonSolver => (kbb1=1.0e-10, kbb2=1.0e-10, grid=(16, 16), slicing=sl),
+        GaussianPICPoissonSolver => (kbb1=1.0e-10, kbb2=1.0e-10, grid=(16, 16), slicing=sl),
+        SpectralPoissonSolver => (kbb1=1.0e-10, kbb2=1.0e-10, grid=(15, 15), slicing=sl),
+        GaussianPoissonSolver => (kbb1=1.0e-10, kbb2=1.0e-10, slicing=sl))
+    @test Set(keys(opts)) == Set(O.build_registry().solvers)     # every registered solver, from the registry
+    mkbeams(T, backend) = begin
+        set_global_rng!(seed=21, method=:philox)
+        Tuple(Beam(512, backend, T; rng_id=r, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+              for r in 1:2)
+    end
+    wtype(::Octopus._PICCPUWorkspace{W}) where {W} = W   # `Octopus.`: the suite worker failed to resolve the local `O` in a signature
+    pic_types(task) = Set(wtype(w) for (k, v) in task.runtime_cache
+                          if k isa Tuple && first(k) === :cpu_pic_workspace_pool for w in v)
+    spectral_cpu_types() = Set(eltype(ws.rho) for leases in values(O._SPECTRAL_WS_CACHE)
+                               for lease in leases for ws in lease.workspaces)
+    function run(F, T, backend, policy; kw...)
+        ip = StrongStrongCollision(:ip; poisson_solver=F(; opts[F]..., kw...))
+        task = StrongStrongTask((ip,), (ip,); policy=policy)
+        b1, b2 = mkbeams(T, backend)
+        report = only(filter(e -> e.name === :field_workspace_type, collect(only(configuration_report(task, b1, b2).solvers))))
+        audit = O.ExecutionAudit()
+        with_logger(NullLogger()) do
+            O.with_execution_audit(audit) do
+                execute!(task, b1, b2; turns=1)
+            end
+        end
+        r = only(x.values for x in O.execution_receipts(audit) if x.consumer === :strong_strong_collision)
+        return (receipt=r.field_workspace_type, report=report, task=task)
+    end
+    for F in keys(opts), T in (Float32, Float64)
+        F === SpectralPoissonSolver && lock(() -> empty!(O._SPECTRAL_WS_CACHE), O._SPECTRAL_WS_LOCK)
+        x = run(F, T, CPUThreadsBackend, CPUThreadsExecutionPolicy(threads=2))
+        ran = F === SpectralPoissonSolver ? spectral_cpu_types() :
+              F in (PICPoissonSolver, GaussianPICPoissonSolver) ? pic_types(x.task) : Set()
+        @testset let solver = nameof(F), beams = T, ran = ran
+            want = F === SpectralPoissonSolver ? Float64 : F === GaussianPoissonSolver ? nothing : T
+            @test x.receipt === want && x.report.resolved === want && x.report.status === :resolved
+            @test want === nothing ? isempty(ran) : ran == Set([want])     # what the run's workspaces were built in
+        end
+    end
+    # The bare report: an untyped solver's entry is unresolved until it meets beams where the type follows them; a
+    # spectral report without a backend is unresolved (the backend decides it); the CPU one is Float64 either way.
+    e(s; kw...) = only(filter(e -> e.name === :field_workspace_type, collect(configuration_report(s; kw...))))
+    @test e(PICPoissonSolver()).status === :unresolved && e(PICPoissonSolver{Float32}()).resolved === Float32
+    @test e(SpectralPoissonSolver()).status === :unresolved
+    @test e(SpectralPoissonSolver(); backend=CPUThreadsBackend).resolved === Float64
+    @test e(SpectralPoissonSolver{Float64}(field_precision=:single); backend=CUDABackend).resolved === Float32
+    @test e(GaussianPoissonSolver()).resolved === nothing && e(GaussianPoissonSolver()).status === :resolved
+    @test e(GaussianPICPoissonSolver{Float32}()).resolved === Float32 &&
+          occursin("embedded PIC", e(GaussianPICPoissonSolver{Float32}()).reason)
+    # The solver help prints the rule.
+    @test occursin("Field workspace: the solver's own numerics", sprint(io -> solver_help(SpectralPoissonSolver; io=io)))
+    if CUDA_TESTS_ACTIVE
+        cuda_policy = CUDAExecutionPolicy()
+        spectral_cuda_types() = Set(k[2] for k in keys(O._SPECTRAL_CUDA_WS_CACHE))
+        cwtype(::Octopus._CUDAPICWorkspace{W}) where {W} = W
+        cuda_pic_types(task) = Set(cwtype(v) for v in values(task.runtime_cache) if v isa O._CUDAPICWorkspace)
+        for (F, kw, T, want) in ((SpectralPoissonSolver, (;), Float64, Float64), (SpectralPoissonSolver, (;), Float32, Float32),
+                                 (SpectralPoissonSolver, (field_precision=:single,), Float64, Float32),
+                                 (SpectralPoissonSolver, (field_precision=:single,), Float32, Float32),
+                                 (PICPoissonSolver, (;), Float32, Float32), (PICPoissonSolver, (;), Float64, Float64),
+                                 (GaussianPICPoissonSolver, (;), Float32, Float32), (GaussianPoissonSolver, (;), Float32, nothing))
+            F === SpectralPoissonSolver && lock(() -> empty!(O._SPECTRAL_CUDA_WS_CACHE), O._SPECTRAL_CUDA_WS_LOCK)
+            x = run(F, T, CUDABackend, cuda_policy; kw...)
+            ran = F === SpectralPoissonSolver ? spectral_cuda_types() :
+                  F === GaussianPoissonSolver ? Set() : cuda_pic_types(x.task)
+            @testset let solver = nameof(F), options = kw, beams = T, ran = ran
+                @test x.receipt === want && x.report.resolved === want
+                F === GaussianPoissonSolver || @test ran == Set([want])
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the CUDA routes' field_workspace_type is not read back"
+    end
 end
 @testset "The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07)" begin
     # `beam_precision` builds the contract's beams in Float64 (the default) or Float32; under the one-type rule the
@@ -9899,6 +10088,15 @@ end
                 @test err isa ArgumentError &&
                       occursin("the $(nameof(F)) was constructed with the numeric type $(S)", err.msg) &&
                       occursin("the beams are $(B)", err.msg)
+                @test (coords(b1), coords(b2)) == before
+            end
+            # A mixed beam pair, whatever the solver: refused by name on every CUDA site (the owner's answer 2 of
+            # 2026-12-08), nothing moved.
+            for S in (nothing, Float32, Float64), (B1, B2) in ((Float32, Float64), (Float64, Float32))
+                b1, b2 = mkbeam(B1), mkbeam(B2)
+                before = (coords(b1), coords(b2))
+                err = try; quiet(() -> call(site, build(F, S), b1, b2)); nothing; catch e; e; end
+                @test err isa ArgumentError && occursin("collide!: beam 1 is $(B1) and beam 2 is $(B2), and the ", err.msg)
                 @test (coords(b1), coords(b2)) == before
             end
             u1, u2 = mkbeam(Float32), mkbeam(Float32)

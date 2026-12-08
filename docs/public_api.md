@@ -656,10 +656,18 @@ line), so fixed-reference runs record what they recorded before.
 A strong-strong artifact whose collision settles PIC meshes (a
 `PICPoissonSolver` or `GaussianPICPoissonSolver`, CPU or CUDA) also holds
 `/pic_mesh_cells` since plan step 7 (the owner's answer 14 of 2026-12-07): one
-row per `execute!` and collision label, written at the window's end from what
-the solves actually ran on -- the ledger `slot`, `label`, `solves` (meshes
-settled: per slice pair and direction on `:slice_pair` and `:source_slice`,
-per node and direction on `:node`; the undivided run's counts at every rank
+row per `execute!`, collision label and direction (since plan step 8, the
+owner's answer 5 of 2026-12-08), written at the window's end from what
+the solves actually ran on -- the ledger `slot`, `label`, `source_beam` (the
+direction: 1 for the meshes solved from beam 1's charge, which kick beam 2; 2
+for the reverse; a direction's mesh covers its source slice drifted across the
+partner slice's extent, or the whole partner beam's on `:source_slice`, so the
+two rows differ for beams of different length or divergence -- a short beam
+meeting a long one with a strong hourglass solves on cells 2 to 4 times the
+long beam's -- and only by the drift between the directions' planes for a
+symmetric pair), `solves` (meshes
+settled in that direction: per slice pair on `:slice_pair` and `:source_slice`,
+per node on `:node`; the undivided run's counts at every rank
 count: under MPI each mesh is counted once, by its owner rank on the
 slice-aligned route and by rank 0 on the per-pair routes, where every rank
 settles it), `cached_solves` (those the cross-turn Green cache
@@ -671,7 +679,11 @@ where no cache grew the mesh; about 1.25 for a fresh entry at the default
 `green_cache_growth = 0.25`, between 1 and `1/green_cache_min_ratio` for a
 held one). Read with `read(out, :pic_mesh_cells)` (a NamedTuple of columns,
 the cursor-blessed rows) and listed by `read(out)`; a solver without a mesh
-writes no row and a crashed window none.
+writes no row and a crashed window none. A file written before the
+`source_beam` column (plan step 7) reads with `source_beam = 0` on its rows
+(both directions merged, as they were recorded), and `RunArtifact(path;
+append = true)` on such a file adds the column, 0 on its old rows, before its
+new rows (1 and 2).
 `tracking_task_option_schema()` and `strong_strong_task_option_schema()`
 each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
 (`configuration_report(task, beam1, beam2)` for a strong-strong task)
@@ -970,7 +982,11 @@ is constructed. `PICPoissonSolver{Float32}(; ...)` (and
 another type is refused by name before anything moves, by `execute!`,
 `configuration_report(task, beam1, beam2)` and every `collide!`; the untyped
 `PICPoissonSolver(; ...)` takes the beams' type at compile, every value given
-converted to it (a value the beams' type cannot hold is refused by name).
+converted to it (a value the beams' type cannot hold is refused by name). The
+two beams are of one type: a `Float32` beam colliding a `Float64` one is
+refused by name on the same routes, whatever the solver, naming both beams'
+types and the remedy (both beams built in one type, `Beam(N, backend, T; ...)`;
+the owner's answer 2 of 2026-12-08, plan step 8).
 Kicks, moments and the luminosity are all in that type, so `Float32` beams give
 a `Float32` luminosity (recorded widened to `Float64` in the run artifact,
 exactly); a luminosity beyond `floatmax(Float32)` is non-finite (`Inf` on the
@@ -980,6 +996,17 @@ task and collision by name, the row kept, and `Float64` beams are the remedy.
 `solver_configuration(solver).numeric_type` is `(type = T, source = :chosen |
 :derived)`; the solver's `configuration_report` entry `:numeric_type` and the
 `:strong_strong_collision` receipt say which type ran and where it came from.
+An internal field workspace is the solver's own numerics, not judged by the
+rule (the owner's answer 3 of 2026-12-08) and recorded beside it: the report
+entry `:field_workspace_type` and the receipt's `field_workspace_type` name
+the type the field mesh was solved in (`Float64` for `SpectralPoissonSolver` on
+the CPU whatever the beams; on CUDA the beams' type, `Float32` under
+`field_precision = :single`; the beams' type for the PIC and Gaussian-PIC
+meshes; `nothing` for `GaussianPoissonSolver`, which has no mesh), and
+`solver_help(SolverType)` prints the rule as "Field workspace: ...". Two lines
+whose collision solvers are of one family and type but differ through an
+option carried in the type (`GaussianPoissonSolver`'s `include_sigma_xy`,
+`longitudinal_kick`) are refused naming the differing options and both values.
 A snapshot writes an untyped solver with `numeric_type = "derived"` and reads
 it back untyped.
 

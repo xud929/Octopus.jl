@@ -793,7 +793,7 @@ function _mpi_check_mesh_cells_line(path)
     r = read(Octopus.TaskOutput(path), :pic_mesh_cells)
     floats = (:requested_cell_x, :requested_cell_y, :effective_cell_x, :effective_cell_y,
               :ratio_x_min, :ratio_x_mean, :ratio_x_max, :ratio_y_min, :ratio_y_mean, :ratio_y_max)
-    return join((join((r.label[i], r.solves[i], r.cached_solves[i],
+    return join((join((r.label[i], r.source_beam[i], r.solves[i], r.cached_solves[i],
                        (repr(getproperty(r, k)[i]) for k in floats)...), " ")
                  for i in eachindex(r.slot)), " | ")
 end

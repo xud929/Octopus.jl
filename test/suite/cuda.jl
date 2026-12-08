@@ -1461,7 +1461,8 @@ end
     end
 end
 @testset "The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14)" begin
-    # Plan step 7: `/pic_mesh_cells` is written from what each route settled, and the CUDA routes settle
+    # Plan step 7: `/pic_mesh_cells` is written from what each route settled (per direction since plan step 8,
+    # each route naming the direction it settled: its cache key's last entry, `prep12`/`prep21`), and the CUDA routes settle
     # their meshes at their own sites (`_cuda_pic_cached_green_prep!` with a cache, an `else` branch beside
     # each cache guard without one, the node mesh's two methods). Two windows of one CPU and one CUDA task
     # per route family, cache on and off: the same settlement counts, the same cells and ratios to the
@@ -1498,9 +1499,10 @@ end
                     c = cells(CPUThreadsBackend; green_cache=cache, kw...)
                     g = cells(CUDABackend; green_cache=cache, kw...)
                     @testset let route = name, green_cache = cache
-                        @test g.slot == c.slot == [1, 2]
+                        # one row per window and direction (plan step 8, the owner's answer 5 of 2026-12-08)
+                        @test g.slot == c.slot == [1, 1, 2, 2] && g.source_beam == c.source_beam == [1, 2, 1, 2]
                         @test g.solves == c.solves && all(>(0), g.solves)
-                        @test g.cached_solves == c.cached_solves == (cache ? c.solves : [0, 0])
+                        @test g.cached_solves == c.cached_solves == (cache ? c.solves : [0, 0, 0, 0])
                         for k in (:requested_cell_x, :requested_cell_y, :effective_cell_x, :effective_cell_y,
                                   :ratio_x_min, :ratio_x_mean, :ratio_x_max, :ratio_y_min, :ratio_y_mean, :ratio_y_max)
                             @test isapprox(getproperty(g, k), getproperty(c, k); rtol=1.0e-9)

@@ -726,7 +726,7 @@ if _HAS_CUDA
             T = eltype(beam1.rep.x)
             r1 = beam1.rep; r2 = beam2.rep
             Nx, Ny = solver.grid
-            W = solver.field_precision === :single ? Float32 : T
+            W = _solver_field_workspace_type(solver, CUDABackend, T)   # the receipt's field_workspace_type
             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
             ws = lease.workspace::_SpectralCudaWS
             try
@@ -914,7 +914,7 @@ if _HAS_CUDA
             T = eltype(beam1.rep.x)
             r1 = beam1.rep; r2 = beam2.rep
             Nx, Ny = solver.grid
-            W = solver.field_precision === :single ? Float32 : T
+            W = _solver_field_workspace_type(solver, CUDABackend, T)   # the receipt's field_workspace_type
             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
             ws = lease.workspace::_SpectralCudaWS
             try

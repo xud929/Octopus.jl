@@ -180,6 +180,33 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > dataset, and a non-finite value is kept as its row (warned once per task and
 > collision by name). Records: `../history/` of plan step 7.
 
+> Addendum (plan step 8, 2026-12-08; the owner's answer 5 of that date to plan
+> step 7's questions, `../HANDOFF.md` section 8). `/pic_mesh_cells` is split per
+> direction: a column `source_beam` after `label` (1: the meshes solved from
+> beam 1's charge, which kick beam 2; 2: the reverse), one row per `execute!`,
+> collision label and direction whose solves settled a mesh, the counts, cells
+> and ratios of that direction alone (the two rows' `solves` sum to the merged
+> row's). Every route records the direction where it settles the mesh (the last
+> entry of the CPU and CUDA cache keys `(i, j, d)` and node keys, `prep12` and
+> `prep21` on the CUDA batched routes), CPU and CUDA, `:slice_pair`, `:node`,
+> `:source_slice`, the slice-aligned MPI route, under the counting rule of plan
+> step 7's addendum (a mesh every rank settles counted on rank 0; the
+> reduction is the same three collectives per label, both directions in each).
+> A direction's mesh covers its source slice drifted across the partner
+> slice's longitudinal extent (the whole partner beam's on `:source_slice`, the
+> adjacent nodes' on `:node`) and the partner's particles at their collision
+> points, so beams of different length or divergence give the two directions
+> different cells: measured on a 0.1 m bunch against a 1 mm one at beta* = 1 cm
+> (grid 16, 5 and 3 slices), the short beam's meshes (`source_beam` 2) 2.3x the
+> long beam's cell on `:slice_pair`, 4.4x on `:source_slice`, 2.8x on `:node`,
+> where the node counts are `ns_d (ns_other + 1)` per direction (20 and 18); a
+> symmetric pair's two rows differ only by the drift between the directions'
+> planes. A group
+> written before the column is read with `source_beam = 0` on each of its rows
+> (both directions merged, what they hold) and listed with the columns it
+> holds; an append to such a file first adds the column, 0 on its rows, so the
+> one table keeps both meanings by value. Records: `../history/` of plan step 8.
+
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
 so per-IP luminosity schedules may disagree freely — and the mixed-IP

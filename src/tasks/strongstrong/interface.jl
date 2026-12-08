@@ -453,22 +453,26 @@ settlements, one per slice pair and direction on `:slice_pair` and
 `:source_slice`, one per node and direction on `:node`), `cached` (those whose
 mesh the Green cache decided, a hit or a fresh grown entry), and per axis the
 sums of the requested cell, the effective cell and their ratio, with the
-ratio's minimum and maximum. Written as one `/pic_mesh_cells` row per
-collision label at the window's end (`_record_strong_strong_mesh_cells!`).
-The lock guards concurrent pair workers; the record is task state, kept in
-`task.runtime_cache` under `(:pic_mesh_cells, label)` and replaced at every
-window's start.
+ratio's minimum and maximum -- each kept per DIRECTION, by the beam whose
+charge the mesh is solved from (`source_beam` 1: beam 1's charge acting on
+beam 2; 2: the reverse; the owner's answer 5 of 2026-12-08, plan step 8: for
+strongly asymmetric beams the two directions' meshes differ). Written as one
+`/pic_mesh_cells` row per collision label and direction at the window's end
+(`_record_strong_strong_mesh_cells!`). The lock guards concurrent pair
+workers; the record is task state, kept in `task.runtime_cache` under
+`(:pic_mesh_cells, label)` and replaced at every window's start.
 """
 mutable struct _PICMeshCellRecord
     lock::ReentrantLock
-    solves::Int
-    cached::Int
-    # requested hx, hy; effective hx, hy; ratio x, ratio y
-    sums::Vector{Float64}
-    ratio_min::Vector{Float64}
-    ratio_max::Vector{Float64}
+    solves::Vector{Int}           # per source beam (1, 2)
+    cached::Vector{Int}
+    # rows: requested hx, hy; effective hx, hy; ratio x, ratio y -- columns: source beam 1, 2
+    sums::Matrix{Float64}
+    ratio_min::Matrix{Float64}    # rows: axis x, y -- columns: source beam 1, 2
+    ratio_max::Matrix{Float64}
 end
-_PICMeshCellRecord() = _PICMeshCellRecord(ReentrantLock(), 0, 0, zeros(6), fill(Inf, 2), fill(-Inf, 2))
+_PICMeshCellRecord() = _PICMeshCellRecord(ReentrantLock(), zeros(Int, 2), zeros(Int, 2), zeros(6, 2),
+                                          fill(Inf, 2, 2), fill(-Inf, 2, 2))
 
 """The window's mesh-cell record of collision `label` (`_PICMeshCellRecord`), read by
 `_strong_strong_collide!` into `_ACTIVE_PIC_MESH_CELL_SINK`; `nothing` when the task
@@ -482,42 +486,64 @@ the collision's `_PICMeshCellRecord` inside a task's collide with an artifact, e
 const _ACTIVE_PIC_MESH_CELL_SINK = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 """
-    _pic_record_mesh_cell!(solver, requested_grid, used_grid, cached::Bool)
+    _pic_record_mesh_cell!(solver, source_beam, requested_grid, used_grid, cached::Bool)
 
-Record one settled mesh into the active `_PICMeshCellRecord`: the requested
-source grid (what the extents asked for) and the grid the solve uses (the
-cache's entry, or the request itself when no cache decided), each cell
+Record one settled mesh into the active `_PICMeshCellRecord`, under its
+direction `source_beam` (1: the mesh is solved from beam 1's charge and kicks
+beam 2; 2: the reverse -- every route knows it: the last entry of the CPU
+routes' and the CUDA slice-pair routes' cache key `(i, j, d)`, the node
+meshes' direction, `prep12`/`prep21` on the CUDA batched routes): the
+requested source grid (what the extents asked for) and the grid the solve uses
+(the cache's entry, or the request itself when no cache decided), each cell
 `width / (nx - 1)`, `height / (ny - 1)` of the solver's grid. `cached` is
-whether a Green cache decided the mesh. A no-op without a sink. Host code
-only (the CUDA routes call it on the host, where they settle the mesh).
+whether a Green cache decided the mesh. A no-op without a sink; a direction
+other than 1 or 2 under a sink is an internal error (a route that cannot name
+its direction). Host code only (the CUDA routes call it on the host, where
+they settle the mesh).
 
 A mesh every rank settles alike is counted once, on rank 0
 (`_pic_mesh_settled_redundantly`): the recorded counts are then the undivided
 run's at every rank count (plan step 7's review, lead R2-7; until then the
 per-pair MPI routes recorded `P` times the solves of the same physics).
 """
-function _pic_record_mesh_cell!(solver, requested, used, cached::Bool)
+function _pic_record_mesh_cell!(solver, source_beam::Integer, requested, used, cached::Bool)
     sink = _ACTIVE_PIC_MESH_CELL_SINK[]
     sink === nothing && return nothing
+    (source_beam == 1 || source_beam == 2) || error(
+        "internal error: a PIC mesh settlement recorded for /pic_mesh_cells names source beam ",
+        source_beam, "; every route records the direction it solved (1: beam 1's charge acting on beam 2, ",
+        "2: the reverse)")
     _pic_mesh_settled_redundantly(solver) && !_mp_is_root() && return nothing
     nx, ny = solver.grid
     rx = Float64(requested.width) / (nx - 1); ry = Float64(requested.height) / (ny - 1)
     ex = Float64(used.width) / (nx - 1); ey = Float64(used.height) / (ny - 1)
     qx = ex / rx; qy = ey / ry
     rec = sink::_PICMeshCellRecord
+    d = Int(source_beam)
     lock(rec.lock)
     try
-        rec.solves += 1
-        rec.cached += cached
+        rec.solves[d] += 1
+        rec.cached[d] += cached
         s = rec.sums
-        s[1] += rx; s[2] += ry; s[3] += ex; s[4] += ey; s[5] += qx; s[6] += qy
-        rec.ratio_min[1] = min(rec.ratio_min[1], qx); rec.ratio_min[2] = min(rec.ratio_min[2], qy)
-        rec.ratio_max[1] = max(rec.ratio_max[1], qx); rec.ratio_max[2] = max(rec.ratio_max[2], qy)
+        s[1, d] += rx; s[2, d] += ry; s[3, d] += ex; s[4, d] += ey; s[5, d] += qx; s[6, d] += qy
+        rec.ratio_min[1, d] = min(rec.ratio_min[1, d], qx); rec.ratio_min[2, d] = min(rec.ratio_min[2, d], qy)
+        rec.ratio_max[1, d] = max(rec.ratio_max[1, d], qx); rec.ratio_max[2, d] = max(rec.ratio_max[2, d], qy)
     finally
         unlock(rec.lock)
     end
     return nothing
 end
+
+"""
+    _pic_cache_key_direction(key) -> 0, 1 or 2
+
+The direction (source beam) a PIC route's cache key names, the key's last
+entry (`(i, j, d)` on the slice-pair and source-slice routes, `(i, node, d)`
+on the node route); `0` for no key (a bare interaction call outside a task,
+where no mesh record is active).
+"""
+_pic_cache_key_direction(::Nothing) = 0
+_pic_cache_key_direction(key::Tuple) = Int(last(key))
 
 """
     _pic_mesh_settled_redundantly(solver) -> Bool
@@ -535,13 +561,25 @@ all-sum is again the undivided count. One rank: never redundant.
 _pic_mesh_settled_redundantly(solver) =
     _mp_nranks() > 1 && (_pic_node_grid_mode(solver) || _pic_source_slice_grid(solver))
 
-"""Record settled meshes that no cache decided: each `prep`'s source grid is both the
-request and the mesh the solve uses (`_pic_record_mesh_cell!`, `cached = false`)."""
-function _pic_record_uncached_meshes!(solver, preps...)
+"""
+    _pic_record_uncached_meshes!(solver, prep12, prep21)
+    _pic_record_uncached_meshes!(solver, source_beam, prep)
+
+Record settled meshes that no cache decided: each `prep`'s source grid is both
+the request and the mesh the solve uses (`_pic_record_mesh_cell!`, `cached =
+false`). The pair form takes a slice pair's two directions, `prep12` solved
+from beam 1's charge (source beam 1) and `prep21` from beam 2's; the single
+form names its direction.
+"""
+function _pic_record_uncached_meshes!(solver, prep12, prep21)
     _ACTIVE_PIC_MESH_CELL_SINK[] === nothing && return nothing
-    for p in preps
-        _pic_record_mesh_cell!(solver, p.source_grid, p.source_grid, false)
-    end
+    _pic_record_mesh_cell!(solver, 1, prep12.source_grid, prep12.source_grid, false)
+    _pic_record_mesh_cell!(solver, 2, prep21.source_grid, prep21.source_grid, false)
+    return nothing
+end
+function _pic_record_uncached_meshes!(solver, source_beam::Integer, prep)
+    _ACTIVE_PIC_MESH_CELL_SINK[] === nothing && return nothing
+    _pic_record_mesh_cell!(solver, source_beam, prep.source_grid, prep.source_grid, false)
     return nothing
 end
 
@@ -665,6 +703,12 @@ it, so Float32 beams give a Float32 luminosity.
   as an element whose type differs from its beam's is refused
   (`_check_beam_eltype`): the message names `site`, the solver, its type, the
   beams' type and the two working remedies.
+- A pair of beams of two numeric types (a Float32 beam colliding a Float64
+  one) is refused by name before the solver is judged, whatever the solver
+  (untyped, typed in either type, or one with no numeric type):
+  `_refuse_mixed_beam_pair`, the owner's answer 2 of 2026-12-08 (plan step 8).
+  Until then such a pair ran in the two types' promotion under an untyped or a
+  matching typed solver.
 
 Every route that pairs a solver with beams goes through here: the task's
 preflight (`_refuse_strong_strong_solver_types` before anything moves, then
@@ -674,6 +718,7 @@ solvers), `configuration_report(task, beam1, beam2)`, and every public
 A solver with no numeric type (`_solver_numeric_type` is `nothing`) passes.
 """
 function _resolve_solver_type(solver::AbstractPoissonSolver, beam1, beam2, site::AbstractString)
+    _refuse_mixed_beam_pair(solver, beam1, beam2, site)
     S = _solver_numeric_type(solver)
     S === nothing && return solver
     B = _collide_working_type(beam1, beam2)
@@ -681,17 +726,44 @@ function _resolve_solver_type(solver::AbstractPoissonSolver, beam1, beam2, site:
     S === B && return source === :untyped ? _with_type_source(solver, :derived) : solver
     source === :chosen || return _solver_at_type(solver, B, site)
     name = nameof(typeof(solver))
-    # Both beams by name when they differ (plan step 7's review, lead R2-1): the collision then runs
-    # in their promotion, and whether such a pair is refused outright is an owner question.
-    b1, b2 = eltype(beam1.rep.x), eltype(beam2.rep.x)
-    beams = b1 === b2 ? "the beams are $(B)" :
-        "beam 1 is $(b1) and beam 2 is $(b2) (the collision runs in their promotion, $(B))"
+    # The beams are of one type here (`_refuse_mixed_beam_pair` above): until plan step 8 a mixed pair
+    # reached this message with both beams named and their promotion (plan step 7's review, lead R2-1).
     throw(ArgumentError(
         "$(site): the $(name) was constructed with the numeric type $(S) ($(name){$(S)}(; ...)) and " *
-        "$(beams): a strong-strong collision runs in one numeric type, its kicks, moments " *
+        "the beams are $(B): a strong-strong collision runs in one numeric type, its kicks, moments " *
         "and luminosity alike, so a solver whose type differs from the beams' is refused, as an " *
         "element whose type differs from its beam's is. Construct the solver untyped, $(name)(; ...), " *
         "which takes the beams' type at compile, or as $(name){$(B)}(; ...); or build the beams in $(S)."))
+end
+
+"""
+    _beam_pair_of_one_type(beam1, beam2) -> Bool
+    _refuse_mixed_beam_pair(solver, beam1, beam2, site) -> nothing
+
+The owner's answer 2 of 2026-12-08 (plan step 8; `docs/HANDOFF.md` section 8):
+a strong-strong collision runs in ONE numeric type, the beams', so a pair of
+beams whose coordinate types differ (a Float32 beam colliding a Float64 one)
+is refused by name, whatever the solver -- untyped, typed in either type, or a
+solver with no numeric type -- rather than run in the two types' promotion, as
+it did until then. The message names `site`, the solver, both beams' types and
+the remedy (both beams built in one type). Called first by
+`_resolve_solver_type`, so every route that pairs a solver with beams refuses:
+the task before its guard, admission, policy and every collective
+(`_refuse_strong_strong_solver_types`; the beams' types are the same on every
+rank, so every rank refuses alike), its preflight,
+`configuration_report(task, beam1, beam2)`, and every public `collide!` method
+(their fast test `_solver_in_beams_type` is `false` on a mixed pair).
+"""
+@inline _beam_pair_of_one_type(beam1, beam2) = eltype(beam1.rep.x) === eltype(beam2.rep.x)
+function _refuse_mixed_beam_pair(solver, beam1, beam2, site::AbstractString)
+    _beam_pair_of_one_type(beam1, beam2) && return nothing
+    b1, b2 = eltype(beam1.rep.x), eltype(beam2.rep.x)
+    throw(ArgumentError(
+        "$(site): beam 1 is $(b1) and beam 2 is $(b2), and the $(_solver_type_label(solver)) would collide " *
+        "them: a strong-strong collision runs in one numeric type, its kicks, moments and luminosity alike, " *
+        "so a pair of beams of two numeric types is refused rather than run in their promotion. Build both " *
+        "beams in one type: Beam(N, backend, $(b1); ...) for both, or Beam(N, backend, $(b2); ...) for both " *
+        "(a beam from coordinates: Beam(Phase6DRep(T.(x), T.(px), T.(y), T.(py), T.(z), T.(pz)), backend; ...))."))
 end
 
 """
@@ -779,12 +851,14 @@ _collect_strong_strong_collisions!(out, item) =
 """
     _solver_in_beams_type(solver, beam1, beam2) -> Bool
 
-Whether the solver already runs in the beams' numeric type (or has none): the
-type-stable fast test every public `collide!` method makes first; on `false`
-the method re-dispatches on `_resolve_solver_type`'s answer, which is the
-untyped solver rebuilt in the beams' type or a refusal by name.
+Whether the beams are of one numeric type and the solver already runs in it
+(or has none): the type-stable fast test every public `collide!` method makes
+first; on `false` the method re-dispatches on `_resolve_solver_type`'s answer,
+which is the untyped solver rebuilt in the beams' type or a refusal by name (a
+mixed beam pair, `_refuse_mixed_beam_pair`, or a typed solver of another type).
 """
 @inline function _solver_in_beams_type(solver, beam1, beam2)
+    _beam_pair_of_one_type(beam1, beam2) || return false   # a mixed pair: refused (`_refuse_mixed_beam_pair`)
     S = _solver_numeric_type(solver)
     return S === nothing || S === _collide_working_type(beam1, beam2)
 end
@@ -815,11 +889,11 @@ numeric type, which the preflight's `_resolve_solver_type` guarantees: an
 internal error otherwise (a caller that bypassed the resolution).
 """
 function _require_solver_in_beams_type(solver, beam1, beam2)
+    _solver_in_beams_type(solver, beam1, beam2) && return nothing
     S = _solver_numeric_type(solver)
-    (S === nothing || S === _collide_working_type(beam1, beam2)) && return nothing
-    error("internal error: a $(nameof(typeof(solver))) in $(S) reached a collision of ",
-          "$(_collide_working_type(beam1, beam2)) beams; the task resolves every solver into the beams' ",
-          "type before the first turn (`_resolve_solver_type`)")
+    error("internal error: a $(nameof(typeof(solver))) in $(S) reached a collision of a ",
+          "$(eltype(beam1.rep.x)) and a $(eltype(beam2.rep.x)) beam; the task refuses a mixed beam pair and ",
+          "resolves every solver into the beams' type before the first turn (`_resolve_solver_type`)")
 end
 
 """
@@ -848,6 +922,65 @@ function _solver_numeric_type_entry(solver::AbstractPoissonSolver)
         :strong_strong_collision)
 end
 
+"""
+    _solver_field_workspace_type(solver, backend, T) -> Type or nothing
+
+The numeric type of the solver's internal field workspace -- the mesh its field
+solve deposits, transforms and differentiates on -- when it collides beams of
+type `T` on `backend`; `nothing` for a solver with no field workspace (the soft
+Gaussian, whose field is analytic in the slice moments, and a user-defined
+solver). The owner's answer 3 of 2026-12-08 (plan step 8): the one-type rule
+(`_resolve_solver_type`) covers the beam-facing quantities only -- kicks,
+moments, luminosity -- and an internal field workspace is the solver's own
+numerics, recorded rather than refused: here, in each solver's
+`configuration_report` (`:field_workspace_type`, `_solver_field_workspace_entry`)
+and in the `:strong_strong_collision` receipt (`field_workspace_type`). Two
+routes differ from the beams' type today (the plan step 8 survey):
+`SpectralPoissonSolver` on the CPU solves in `Float64` whatever the beams
+(`_SpectralGridWS`, and the `:grid_free` mode's arrays), and on CUDA under
+`field_precision = :single` in `Float32` whatever the beams; the CUDA spectral
+collide sizes its workspace through this function. The PIC and Gaussian-PIC
+field meshes are in the beams' type on both backends.
+"""
+_solver_field_workspace_type(::AbstractPoissonSolver, backend, ::Type) = nothing
+
+"""
+    _solver_field_workspace_reason(solver) -> String
+
+The `:field_workspace_type` report entry's reason: where the solver's field
+workspace takes its type from (`_solver_field_workspace_type`).
+"""
+_solver_field_workspace_reason(::Type{<:AbstractPoissonSolver}) = "no field workspace"
+_solver_field_workspace_reason(solver::AbstractPoissonSolver) = _solver_field_workspace_reason(typeof(solver))
+
+"""
+    _solver_field_workspace_entry(solver, backend) -> ConfigurationEntry or nothing
+
+The `:field_workspace_type` entry every in-repo solver's `configuration_report`
+ends with, after `:numeric_type` (`_solver_field_workspace_type`): `requested =
+:internal` (the solver's own numerics, not an option), `resolved` the workspace
+type when the solver's type and the backend decide it (`nothing`, status
+`:resolved`, for a solver with no field workspace), status `:unresolved` while
+the beams' type (an untyped solver before beams) or the backend (a
+backend-dependent workspace reported without one) is unknown. Consumer
+`:strong_strong_collision`, whose receipt carries the type the collide sized
+its workspace in.
+"""
+function _solver_field_workspace_entry(solver::AbstractPoissonSolver, backend)
+    T = _solver_numeric_type(solver)
+    T === nothing && return nothing
+    beams = _solver_type_source(solver) === :untyped ? (Float32, Float64) : (T,)
+    backends = backend === nothing ? (CPUThreadsBackend, CUDABackend) : (backend,)
+    candidates = unique(_solver_field_workspace_type(solver, b, B) for b in backends for B in beams)
+    reason = _solver_field_workspace_reason(solver)
+    length(candidates) == 1 &&
+        return ConfigurationEntry(:field_workspace_type, :internal, only(candidates), :resolved,
+            reason, :strong_strong_collision)
+    return ConfigurationEntry(:field_workspace_type, :internal, nothing, :unresolved,
+        reason * (length(beams) > 1 ? "; the beams' type is known at compile" : "") *
+        (length(backends) > 1 ? "; the backend decides it" : ""), :strong_strong_collision)
+end
+
 """Print structured solver configuration help."""
 function solver_help(; io::IO=stdout)
     println(io, "Available strong-strong solvers:")
@@ -864,7 +997,10 @@ function solver_help(solver_type::Type{<:AbstractPoissonSolver}; io::IO=stdout)
     isempty(keys(schema)) && return println(io, "No structured solver-option metadata is registered.")
     println(io, "Numeric type: chosen by the typed constructor, ", nameof(solver_type), "{T}(; ...), ",
             "and refused against beams of another type; the untyped ", nameof(solver_type), "(; ...) ",
-            "takes the beams' type at compile. Kicks, moments and the luminosity run in it.")
+            "takes the beams' type at compile. Kicks, moments and the luminosity run in it; a pair of ",
+            "beams of two numeric types is refused.")
+    # The internal field workspace, the solver's own numerics (the owner's answer 3 of 2026-12-08).
+    println(io, "Field workspace: ", _solver_field_workspace_reason(solver_type), ".")
     println(io, "Options:")
     for (name, meta) in pairs(schema)
         backends = join((string(B) for B in meta.supported_backends), ", ")
@@ -1498,6 +1634,8 @@ end
 
 GaussianPoissonSolver(; kwargs...) = _with_type_source(GaussianPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::GaussianPoissonSolver{T}) where {T} = T
+_solver_field_workspace_reason(::Type{<:GaussianPoissonSolver}) =
+    "no field workspace: the soft-Gaussian field is analytic in the slice moments, which run in the beams' type"
 
 function solver_configuration(solver::GaussianPoissonSolver)
     configured = _solver_configured_values(solver)
@@ -2109,6 +2247,10 @@ end
 
 PICPoissonSolver(; kwargs...) = _with_type_source(PICPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::PICPoissonSolver{T}) where {T} = T
+_solver_field_workspace_type(::PICPoissonSolver, backend, ::Type{T}) where {T} = T
+_solver_field_workspace_reason(::Type{<:PICPoissonSolver}) =
+    "the PIC field mesh (deposit, Green function FFT, field) is in the beams' type on both backends " *
+    "(the :lattice Green function is tabulated once in Float64 and rounded into it)"
 
 # ONE source for the PIC deposition/interpolation methods: the constructor's
 # `deposit_method` and `luminosity_deposit_method` checks, `_validate_pic_solver`
@@ -2427,6 +2569,7 @@ function configuration_report(solver::PICPoissonSolver;
         end
     end
     push!(entries, _solver_numeric_type_entry(solver))
+    push!(entries, _solver_field_workspace_entry(solver, selected_backend))
     return Tuple(entries)
 end
 
@@ -2460,6 +2603,7 @@ function configuration_report(solver::GaussianPoissonSolver;
             meta.consumer))
     end
     push!(entries, _solver_numeric_type_entry(solver))
+    push!(entries, _solver_field_workspace_entry(solver, selected_backend))
     return Tuple(entries)
 end
 
@@ -3726,14 +3870,15 @@ end
     _record_strong_strong_mesh_cells!(task, labels)
 
 The window's `/pic_mesh_cells` rows (`_ra_write_pic_mesh_cells!`), one per
-collision label whose solves settled at least one mesh, in label order: the
+collision label and direction (`source_beam` 1, then 2; the owner's answer 5
+of 2026-12-08) whose solves settled at least one mesh, in label order: the
 counts and the cell sums all-summed (each mesh counted by one rank, its owner
 on the slice-aligned route, rank 0 where every rank settles it,
 `_pic_mesh_settled_redundantly`), the ratio extremes all-min'ed and
-all-max'ed across the ranks under MPI (three collectives per label, issued on
-every rank: the record set is the same on every rank and the verdict "no
-solves" is taken on the summed count), written by rank 0. Means are the sums
-over the summed count. A no-op without an artifact.
+all-max'ed across the ranks under MPI (three collectives per label, both
+directions in each, issued on every rank: the record set is the same on every
+rank and the verdict "no solves" is taken on the summed count), written by
+rank 0. Means are the sums over the summed count. A no-op without an artifact.
 """
 function _record_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
     art = task.artifact
@@ -3742,21 +3887,25 @@ function _record_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
     for label in labels
         rec = get(task.runtime_cache, (:pic_mesh_cells, Symbol(label)), nothing)
         rec isa _PICMeshCellRecord || continue
-        totals = Float64[rec.solves, rec.cached, rec.sums...]
-        lo = copy(rec.ratio_min)
-        hi = copy(rec.ratio_max)
+        # Per direction d (a column): solves, cached, the six sums; flattened for the collectives.
+        totals = vec(vcat(Float64.(rec.solves'), Float64.(rec.cached'), rec.sums))
+        lo = vec(copy(rec.ratio_min))
+        hi = vec(copy(rec.ratio_max))
         if _mp_nranks() > 1
             _mp_allsum!(totals)
             _mp_allmin!(lo)
             _mp_allmax!(hi)
         end
-        n = totals[1]
-        n > 0 || continue
-        push!(rows, (label=String(label), solves=Int(n), cached_solves=Int(totals[2]),
-                     requested_cell_x=totals[3] / n, requested_cell_y=totals[4] / n,
-                     effective_cell_x=totals[5] / n, effective_cell_y=totals[6] / n,
-                     ratio_x_min=lo[1], ratio_x_mean=totals[7] / n, ratio_x_max=hi[1],
-                     ratio_y_min=lo[2], ratio_y_mean=totals[8] / n, ratio_y_max=hi[2]))
+        t = reshape(totals, 8, 2); l = reshape(lo, 2, 2); h = reshape(hi, 2, 2)
+        for d in 1:2
+            n = t[1, d]
+            n > 0 || continue
+            push!(rows, (label=String(label), source_beam=d, solves=Int(n), cached_solves=Int(t[2, d]),
+                         requested_cell_x=t[3, d] / n, requested_cell_y=t[4, d] / n,
+                         effective_cell_x=t[5, d] / n, effective_cell_y=t[6, d] / n,
+                         ratio_x_min=l[1, d], ratio_x_mean=t[7, d] / n, ratio_x_max=h[1, d],
+                         ratio_y_min=l[2, d], ratio_y_mean=t[8, d] / n, ratio_y_max=h[2, d]))
+        end
     end
     _ra_write_pic_mesh_cells!(art, rows)
     return nothing
@@ -4829,7 +4978,9 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
         _record_execution!(:strong_strong_collision, backend_type(policy),
                            (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
                             numeric_type=_solver_numeric_type(solver),
-                            type_source=_solver_type_source(solver)))
+                            type_source=_solver_type_source(solver),
+                            field_workspace_type=_solver_field_workspace_type(
+                                solver, backend_type(policy), _collide_working_type(beam1, beam2))))
         _record_solver_configuration!(solver, backend_type(policy))
         _with_solver_execution_configuration(solver, policy) do
             _strong_strong_collide_backend!(
@@ -5251,6 +5402,35 @@ function _validate_strong_strong_blocks(blocks1::AbstractVector, blocks2::Abstra
     return nothing
 end
 
+"""
+    _solver_type_differences_clause(s1, s2) -> String
+
+What the two-types refusal of `_collision_solver` adds when the two solvers'
+labels (`_solver_type_label`) alone cannot show the difference (plan step 7's
+review, lead R2-13; the owner's answer 4 of 2026-12-08): two solvers of one
+family and one numeric type whose types differ through an option carried as a
+type parameter (`GaussianPoissonSolver`'s `include_sigma_xy`,
+`longitudinal_kick` and `virtual_drift`) read alike, so the clause names every
+public option (`solver_option_schema`) whose value differs, with both values,
+`", which differ in include_sigma_xy (false in line1, true in line2)"`. Empty
+when the labels already differ (two families, or two numeric types, whose
+values are not comparable as given), and, should no option differ, the two
+full types instead.
+"""
+function _solver_type_differences_clause(s1, s2)
+    _solver_type_label(s1) == _solver_type_label(s2) || return ""
+    schema = solver_option_schema(s1)
+    c1, c2 = solver_configuration(s1), solver_configuration(s2)
+    diffs = String[]
+    for name in keys(schema)
+        (hasproperty(c1, name) && hasproperty(c2, name)) || continue
+        v1, v2 = getproperty(c1, name), getproperty(c2, name)
+        isequal(v1, v2) || push!(diffs, "$(name) ($(repr(v1)) in line1, $(repr(v2)) in line2)")
+    end
+    isempty(diffs) && return ", of the types $(typeof(s1)) and $(typeof(s2))"
+    return ", which differ in " * join(diffs, ", ")
+end
+
 function _collision_solver(task::StrongStrongTask, c1::StrongStrongCollision, c2::StrongStrongCollision)
     s1 = c1.poisson_solver
     s2 = c2.poisson_solver
@@ -5287,8 +5467,8 @@ function _collision_solver(task::StrongStrongTask, c1::StrongStrongCollision, c2
                      "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
                      "its configuration cannot be compared and the two objects must " *
                      "be identical") :
-                 "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2)); " *
-                 "give both lines the same solver")))
+                 "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2))" *
+                 _solver_type_differences_clause(s1, s2) * "; give both lines the same solver")))
     end
     s1 !== nothing && return s1
     s2 !== nothing && return s2

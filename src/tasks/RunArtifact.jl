@@ -3149,9 +3149,11 @@ _ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
 # the record the routes kept where each settled the mesh a solve used
 # (`_PICMeshCellRecord`, `_pic_record_mesh_cell!`): what the code DID, the
 # cache's grown entry or the request itself, never the options. Columns: the
-# ledger `slot`; `label`; `solves` (meshes settled: per slice pair and
-# direction on `:slice_pair` and `:source_slice`, per node and direction on
-# `:node`; the undivided run's counts at every rank count -- under MPI each
+# ledger `slot`; `label`; `source_beam` (the direction, plan step 8: 1 for the
+# meshes solved from beam 1's charge, acting on beam 2; 2 for the reverse);
+# `solves` (meshes settled in that direction: per slice pair on `:slice_pair`
+# and `:source_slice`, per node on `:node`; the undivided run's counts at every
+# rank count -- under MPI each
 # mesh is counted by one rank, its owner on the slice-aligned `:slice_pair`
 # route, rank 0 on the per-pair `:node` and `:source_slice` routes where every
 # rank settles it, `_pic_mesh_settled_redundantly`); `cached_solves` (those a Green cache
@@ -3159,19 +3161,75 @@ _ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
 # `requested_cell_x`/`_y` and `effective_cell_x`/`_y` (the mean source-mesh
 # cell `width/(nx-1)`, `height/(ny-1)` in metres, requested and solved on);
 # `ratio_x_min`/`_mean`/`_max` and `ratio_y_*` (effective over requested
-# cell per solve, 1 exactly where no cache grew the mesh). One row per label,
-# not per beam: both directions of a pair size their mesh from the union of
-# the two slices' extents (`_pic_interaction_grids`), so the two beams' cells
-# differ only by the drift between the directions' planes. Never replayed; a
-# crashed window writes no row; a file written before the group gains it.
-# The cursor, reader and contents rules are the column tables' (above).
+# cell per solve, 1 exactly where no cache grew the mesh). One row per window,
+# label and direction (the owner's answer 5 of 2026-12-08, plan step 8; until
+# then one row per window and label merged both directions): a direction's
+# mesh covers its source slice drifted across the partner slice's longitudinal
+# extent (the whole partner beam's on `:source_slice`, the adjacent nodes' on
+# `:node`) and the partner's particles at their collision points
+# (`_pic_interaction_grids`), so beams that differ in length or divergence give
+# the two directions different cells (measured, plan step 8: a 0.1 m bunch
+# against a 1 mm one at beta* = 1 cm, the short beam's meshes 2.3x the long
+# beam's cell on `:slice_pair`, 4.4x on `:source_slice`, 2.8x on `:node`), and
+# a symmetric pair gives two rows that differ only by the drift between the
+# directions' planes. Never replayed;
+# a crashed window writes no row; a file written before the group gains it. A
+# group written before the `source_beam` column (plan step 7's files) is read
+# with `source_beam = 0` on each of its rows ("both directions merged", what
+# those rows hold), and an `append` to it first adds the column, 0 on the rows
+# it holds (`_ra_pic_mesh_cells_group!`), so its new rows carry 1 and 2 and its
+# old rows keep their meaning. The cursor, reader and contents rules are the
+# column tables' (above).
 # ---------------------------------------------------------------------------
 const _RA_PIC_MESH_CELL_COLUMNS = (
-    ("slot", Int64), ("label", String), ("solves", Int64), ("cached_solves", Int64),
+    ("slot", Int64), ("label", String), ("source_beam", Int64), ("solves", Int64), ("cached_solves", Int64),
     ("requested_cell_x", Float64), ("requested_cell_y", Float64),
     ("effective_cell_x", Float64), ("effective_cell_y", Float64),
     ("ratio_x_min", Float64), ("ratio_x_mean", Float64), ("ratio_x_max", Float64),
     ("ratio_y_min", Float64), ("ratio_y_mean", Float64), ("ratio_y_max", Float64))
+
+"""
+    _ra_pic_mesh_cells_group!(file) -> HDF5.Group
+
+The `/pic_mesh_cells` group a writer appends to: created with every column of
+`_RA_PIC_MESH_CELL_COLUMNS` when absent; a group written before the
+`source_beam` column (plan step 7, one row per window and label) gains it
+first, `0` on every row it holds ("both directions merged", the reader's value
+for such a row, `_ra_pic_mesh_cells`), so the cursor's rules then see one table.
+"""
+function _ra_pic_mesh_cells_group!(file)
+    haskey(file, "pic_mesh_cells") || return _ra_column_table_group!(file, "pic_mesh_cells", _RA_PIC_MESH_CELL_COLUMNS)
+    g = file["pic_mesh_cells"]
+    if !haskey(g, "source_beam") && haskey(g, "slot")
+        len = length(g["slot"])
+        d = _ra_extendable!(g, "source_beam", Int64)
+        if len > 0
+            HDF5.set_extent_dims(d, (len,))
+            d[1:len] = zeros(Int64, len)
+        end
+    end
+    return g
+end
+
+"""
+    _ra_pic_mesh_cells(g) -> NamedTuple of columns
+    _ra_pic_mesh_cells_toc(g) -> NamedTuple
+
+The `/pic_mesh_cells` reader and its table-of-contents entry: the column
+tables' (`_ra_column_table`), and for a group written before the
+`source_beam` column (plan step 7) every row read with `source_beam = 0`, both
+directions merged, the column order unchanged; the contents list the columns
+the file holds.
+"""
+function _ra_pic_mesh_cells(g)
+    haskey(g, "source_beam") && return _ra_column_table(g, _RA_PIC_MESH_CELL_COLUMNS)
+    present = Tuple(c for c in _RA_PIC_MESH_CELL_COLUMNS if c[1] != "source_beam")
+    old = _ra_column_table(g, present)
+    rows = length(old.slot)
+    return (; (Symbol(name) => (name == "source_beam" ? zeros(Int64, rows) : getproperty(old, Symbol(name)))
+               for (name, _) in _RA_PIC_MESH_CELL_COLUMNS)...)
+end
+_ra_pic_mesh_cells_toc(g) = _ra_column_table_toc(g, Tuple(c for c in _RA_PIC_MESH_CELL_COLUMNS if haskey(g, c[1])))
 
 """
     _ra_write_pic_mesh_cells!(art, rows) -> nothing
@@ -3184,7 +3242,7 @@ a rank that holds no file or for no rows.
 function _ra_write_pic_mesh_cells!(art::RunArtifact, rows)
     f = art.file
     (f === nothing || isempty(rows)) && return nothing
-    g = _ra_column_table_group!(f, "pic_mesh_cells", _RA_PIC_MESH_CELL_COLUMNS)
+    g = _ra_pic_mesh_cells_group!(f)
     n = _ra_column_table_cursor!(g, _RA_PIC_MESH_CELL_COLUMNS)
     for (i, row) in enumerate(rows)
         for (name, T) in _RA_PIC_MESH_CELL_COLUMNS
@@ -3755,8 +3813,7 @@ function Base.read(out::TaskOutput, kind::Symbol;
         kind === :losses && return _ra_losses(_ra_require_group(f, out, kind))
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
         kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
-        kind === :pic_mesh_cells &&
-            return _ra_column_table(_ra_require_group(f, out, kind), _RA_PIC_MESH_CELL_COLUMNS)
+        kind === :pic_mesh_cells && return _ra_pic_mesh_cells(_ra_require_group(f, out, kind))
         # The machine snapshot is a column of the ledger (D14), so its group
         # is /execution; the row is the last one unless `slot` picks another.
         kind === :machine && return _ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path)
@@ -3827,7 +3884,7 @@ function Base.read(out::TaskOutput)
             elseif k == "beam_references"
                 toc[k] = _ra_beam_references_toc(obj)
             elseif k == "pic_mesh_cells"
-                toc[k] = _ra_column_table_toc(obj, _RA_PIC_MESH_CELL_COLUMNS)
+                toc[k] = _ra_pic_mesh_cells_toc(obj)
             elseif k == "machine_tables"
                 # The snapshot's bulk tables, content-addressed: digest => length.
                 toc[k] = Dict{String,Int}(String(name) => length(obj[name]) for name in keys(obj))

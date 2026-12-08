@@ -149,7 +149,12 @@ reconstruction in `Float32` while keeping particle coordinates in `Float64`. The
 field is smooth, so `:single` keeps the kick accurate to ~1e-6 (far under the ~1%
 physics floor) and greatly speeds the FFTs on GPUs with weak `Float64` throughput;
 it is not bit-parity with the CPU path and is not intended for production. The CPU
-path always uses `Float64`. Under `:single` the 6D map's luminosity accumulators
+path always uses `Float64`, on `Float32` beams too. Both are the solver's own
+numerics, outside the one-type rule, which covers the kicks, moments and
+luminosity (the owner's answer 3 of 2026-12-08): the type the field workspace ran
+in is recorded as `:field_workspace_type` in `configuration_report` and as
+`field_workspace_type` in the `:strong_strong_collision` receipt
+(`_solver_field_workspace_type`). Under `:single` the 6D map's luminosity accumulators
 and its snapshot of the second beam's slice are `Float32` too: the 6D luminosity
 is declared at 6.6e-9 relative to `:double` (measured 2026-12-07, RTX 4500 Ada,
 20,000 + 20,000 particles, grid 64 x 128, 5 slices; `:single` against itself
@@ -210,6 +215,18 @@ end
 
 SpectralPoissonSolver(; kwargs...) = _with_type_source(SpectralPoissonSolver{Float64}(; kwargs...), :untyped)
 _solver_numeric_type(::SpectralPoissonSolver{T}) where {T} = T
+# The internal field workspace (`_solver_field_workspace_type`, the owner's answer 3 of 2026-12-08): the
+# CPU collide's `_SpectralGridWS` (and the `:grid_free` mode's arrays) is Float64 whatever the beams; the
+# CUDA collide sizes its `_SpectralCudaWS` through this method, Float32 under `field_precision = :single`.
+const _SPECTRAL_CPU_FIELD_TYPE = Float64
+_solver_field_workspace_type(::SpectralPoissonSolver, ::Type{CPUThreadsBackend}, ::Type) = _SPECTRAL_CPU_FIELD_TYPE
+_solver_field_workspace_type(solver::SpectralPoissonSolver, ::Type{CUDABackend}, ::Type{T}) where {T} =
+    solver.field_precision === :single ? Float32 : T
+_solver_field_workspace_reason(::Type{<:SpectralPoissonSolver}) =
+    "the solver's own numerics, not the beams' (kicks and luminosity are): the CPU field solve " *
+    "(deposit, sine/cosine transforms, field) runs in Float64 whatever the beams (on the slice-aligned " *
+    "MPI route its deposited planes and solved payloads travel in the beams' type); on CUDA in the " *
+    "beams' type, Float32 under field_precision = :single"
 
 const _SPECTRAL_SOLVER_OPTION_SCHEMA = (
     kbb1 = SolverOptionMeta(Union{Nothing,Real}, nothing,
@@ -309,6 +326,7 @@ function configuration_report(solver::SpectralPoissonSolver;
         end
     end
     push!(entries, _solver_numeric_type_entry(solver))
+    push!(entries, _solver_field_workspace_entry(solver, selected_backend))
     return Tuple(entries)
 end
 

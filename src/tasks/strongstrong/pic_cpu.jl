@@ -1749,7 +1749,7 @@ the uncached route would have computed.
 function _pic_node_mesh(green_cache, solver::PICPoissonSolver, ::Type{T}, key,
                         source_grid, field_grid, source_bounds, field_bounds) where {T}
     if green_cache === nothing
-        _pic_record_mesh_cell!(solver, source_grid, source_grid, false)
+        _pic_record_mesh_cell!(solver, _pic_cache_key_direction(key), source_grid, source_grid, false)
         return (source_grid=source_grid, field_grid=field_grid,
                 green_fft=_pic_green_fft(solver, T, source_grid, field_grid))
     end
@@ -1760,14 +1760,14 @@ function _pic_node_mesh(green_cache, solver::PICPoissonSolver, ::Type{T}, key,
     entry, usable = _pic_green_cache_probe!(cache, solver, key, source_grid, field_grid,
                                             source_bounds, field_bounds)
     if usable
-        _pic_record_mesh_cell!(solver, source_grid, entry.source_grid, true)
+        _pic_record_mesh_cell!(solver, _pic_cache_key_direction(key), source_grid, entry.source_grid, true)
         return (source_grid=entry.source_grid, field_grid=entry.field_grid,
                 green_fft=entry.green_fft)
     end
     cached_source, cached_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
     green_fft = _pic_green_fft(solver, T, cached_source, cached_field)
     _pic_green_cache_store!(cache, key, entry, cached_source, cached_field, green_fft)
-    _pic_record_mesh_cell!(solver, source_grid, cached_source, true)
+    _pic_record_mesh_cell!(solver, _pic_cache_key_direction(key), source_grid, cached_source, true)
     return (source_grid=cached_source, field_grid=cached_field, green_fft=green_fft)
 end
 
@@ -2233,7 +2233,7 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         entry, usable = _pic_green_cache_probe!(cache, solver, cache_key, source_grid, field_grid,
                                                 source_bounds, field_bounds)
         if usable
-            _pic_record_mesh_cell!(solver, source_grid, entry.source_grid, true)
+            _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, entry.source_grid, true)
             return entry.source_grid, entry.field_grid, entry.green_fft
         end
         # Rebuilt OUTSIDE the lock, into this worker's own workspace: the Green
@@ -2243,12 +2243,12 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         expanded_source, expanded_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
         green_fft = copy(_pic_green_fft!(workspace, solver, T, expanded_source, expanded_field))
         _pic_green_cache_store!(cache, cache_key, entry, expanded_source, expanded_field, green_fft)
-        _pic_record_mesh_cell!(solver, source_grid, expanded_source, true)
+        _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, expanded_source, true)
         return expanded_source, expanded_field, green_fft
     end
     # No cache decided: the solve runs on the request (the run artifact's mesh-cell
     # record, `_pic_record_mesh_cell!`, the owner's answer 14).
-    _pic_record_mesh_cell!(solver, source_grid, source_grid, false)
+    _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, source_grid, false)
     return source_grid, field_grid, _pic_green_fft!(workspace, solver, T, source_grid, field_grid)
 end
 
