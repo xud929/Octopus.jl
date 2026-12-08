@@ -983,6 +983,15 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`rounding_triage_2026_12_08.md`](history/rounding_triage_2026_12_08.md) —
+  plan step 8b, the rounding triage: the inventory of the cross-backend classes
+  and their gate cost, `validation/rounding_triage.jl` against a 256-bit
+  reference and the exact map's envelope (A 390, B 58, F 2), the design signals
+  (a weak bend's z, the drift-kick body, two classes violated at their points,
+  the counter RNG's BigFloat recursion), plan step 8's backlog answered; a
+  strength-route cavity's particle stored (the owner's answer 11) and the held
+  mesh's luminosity bias documented (answer 18); the gate and the owner's
+  questions.
 - [`gpu_segments_2026_12_08.md`](history/gpu_segments_2026_12_08.md) —
   plan step 8: GPU line segments (`segments` on `CUDALaunchConfig` in four
   forms, the split's CUDA rounding a measured class, a thread count a kernel

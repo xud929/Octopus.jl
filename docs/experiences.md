@@ -3913,7 +3913,7 @@ fringe running, CPU against CUDA reached 25278 ulps (Float32 41936) and the judg
 lead R1-8); the cancellation had been there all along (16290 to 50770 ulps from the 256-bit result on the base
 tree) and the old, loose bound had hidden it. **How to apply:** before a measurement shrinks a bound, list the
 options that change the kernel's arithmetic and put each at a value where it acts, in a row of its own; a
-feature at its inert default is not a measurement of the feature.
+feature at its inert default is not a measurement of the feature. (2026-12-08, the rounding triage: no regime row had ever run `bend_model = :drift_kick`, and the faces' and curved body's class of 128 was violated at its own point by the drift-kick body, CPU-CUDA px 607; the triage's exact reference put the body itself 3000 ulps from exact.)
 
 ## A record's "taken" is checked against the code before the owner approves it
 
@@ -3970,6 +3970,54 @@ before the check, so a retry applied them twice (R3b-2). A printed remedy was re
 printed it (R3-6, R1b-1). **How to apply:** check every kernel a turn will launch, and every action it will
 run, before the first one runs ("Validate before you mutate"), through the walker the launch itself uses; and
 build every remedy a refusal prints, as printed, and run it through the same check on the same route in the test.
+
+## A comparison between backends is blind to an error they share
+
+The rounding triage (2026-12-08, record [`history/rounding_triage_2026_12_08.md`](history/rounding_triage_2026_12_08.md))
+measured every declared class against a 256-bit evaluation of the same instance. A sector bend of 1e-9 rad carries z
+through the body's `dphi / b0` 2.69e6 ulps of scale from exact in Float64, CPU and CUDA alike, while CPU against
+CUDA reads 1 to 3 ulps; the drift-kick body is 3000 ulps from exact on both. Seven weeks of cross-backend classes (since fix I, 2026-10-17:
+declared, measured, guarded, judged at a point) could not see either, because a class bounds the DIFFERENCE of two
+computations that share the formula. **How to apply:** a rounding claim about a kernel is checked against an exact
+reference (a 256-bit run of the same instance from the same inputs) before it is checked against another backend; a
+class bound speaks of a difference, never of an error (`docs/design/rounding_policy.md`).
+
+## An envelope taken in the kernel's own precision measures the kernel too
+
+The triage's first rule read the problem's sensitivity from eight +-1-ulp perturbed runs in the kernel's own
+precision (envT). Wherever a formula cancels, the kernel rounds each perturbed input as badly as the unperturbed one,
+so envT is as large as the error and a cancellation reads as sensitive physics (C instead of B). The conditioning of
+the problem is the envelope of the EXACT map: the same perturbed inputs tracked in 256 bits (envX), which no kernel
+rounding enters. **How to apply:** to tell a cancellation from a sensitive problem, perturb the inputs and track them
+exactly; keep the in-precision envelope for what it is, the size of the noise a reader should expect between two
+correct implementations.
+
+## A key that gains a second meaning on another route inherits every reader of the first
+
+Unit CP of the rounding triage stored a strength-route cavity's particle as the voltage route's `mc2` and `charge`.
+`_declared_reference_eps` read a stored `mc2` as "the precision the energy was given in", right on the voltage route
+where `e0 / mc2` makes the energy, wrong on the strength route where `mc2` enters no energy: a Float32 `mc2` beside a
+Float64 `gamma0` widened the energy tolerance to 4 eps(Float32) (red: a 1e-9 energy error accepted). The unit's own
+neighbour walk caught it before it landed. **How to apply:** when a stored key starts being written on a new route,
+grep its readers (`getparam(spec, :k`, `hasparam(spec, :k)`) and ask of each whether it assumed the old route.
+
+## A friendly constructor is a reader of its own stored form
+
+"Store the particle only through `reference`" was not an option for unit CP: the class form and the keyword rebuild
+(`ctor(; params(spec)...)`, `ctor(template; ...)`) hand a constructor the keys a spec stores, so a stored form the
+constructor refuses breaks the rebuild of every element built through the new route. The flat spelling became legal
+with the same meaning. **How to apply:** before adding a stored key that only one keyword route writes, rebuild an
+element of that route through the class form and the keyword form; the sibling of "A writer must refuse what its own
+reader refuses".
+
+## An evidence directory is a document: its index marker lands in the same commit
+
+The rounding triage committed its evidence directory before its gate (so the gate would cover the `.jl` probes in it)
+and started the gate; `core.jl`'s index tripwire walks every file under `docs/` and requires a link or an
+`indexed-wholesale` marker in `docs/README.md`, and the commit had neither. The coordinator caught it three minutes
+in and restarted on a tree with the marker, which cost the minutes, not a red gate. **How to apply:** a commit that
+adds any file under `docs/` adds its index entry or the directory's marker in the same commit, and "Architecture
+integrity" runs extracted on that tree before the gate.
 
 ## Standing decisions, deliberately not being done
 
