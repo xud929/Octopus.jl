@@ -1111,8 +1111,17 @@ _RECEIPT_IO === nothing || flush(_RECEIPT_IO)
 # reads only the beams' element types, which every rank holds alike, so every rank
 # refuses and none waits in a collective: each rank prints its own line (the parent
 # counts one per rank) for the untyped PIC and soft-Gaussian solvers and a PIC
-# solver typed in beam 2's type (plan step 8's review, lead R2-8: the typed arm, so
-# the after-resolution comparison's typed path runs at P > 1 too).
+# solver typed in beam 2's type (plan step 8's review, lead R2-8: the mixed-pair
+# refusal reached with a typed solver too). What this block does NOT run (reviewer
+# R2's second pass, lead R2-10): the comparison of two lines' DIFFERENT solvers after
+# each is resolved into the beams' type. `_mpi_check_ss_task` puts one solver object
+# in both lines, so that comparison returns at once (`s1 === s2`), and the mixed pair
+# is refused before it anyway. It was run under MPICH's mpiexec at P = 2, 3 and 4
+# (P = 3, 4 with `shard = :balanced`) by the reviewer's own probe
+# (`mpi_after_resolution.jl`, plan step 8's record): a one-type Float64 pair, line 1
+# untyped and line 2 typed, ran on every rank in both orders with equal PIC options,
+# and a grid difference and a soft-Gaussian flag difference were refused on every
+# rank with the same message, no rank hanging.
 let policy = mp_policy(threads=1)
     Octopus.set_global_rng!(seed=4242, method=:philox)
     b1 = Octopus.Beam(256, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0),

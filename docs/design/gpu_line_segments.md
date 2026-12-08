@@ -732,3 +732,10 @@ source of truth for the details: `src/tasks/ExecutionMeasurement.jl`).
   (caches keyed by type or shape, `maxlog` warnings) found none that changes a result; a caller's hook that writes
   its own global state is not restored, and a `maxlog = 1` warning fired by a copy does not fire again for the
   caller (both documented, not measured further).
+- **FX-ME2 (2026-12-08, reviewer R2's second pass).** The spread rule is symmetric: a variant matches when every
+  coordinate is within 4 times the larger of the two runs' own spreads (`judged_by = :run_spread`, renamed from
+  `:reference_spread`), so the verdict no longer depends on which variant is listed first (R2-11). A threads or
+  blocks change beside a segments change goes to the split class, the geometry named in the reason (R2-12). A
+  StrongStrongTask's `SegmentCuts` variant is refused before any variant runs, naming it (R2-13). The per-run
+  setup inside the time per turn is stated in `best`'s docstring with its measured effect (case L on the CPU,
+  53.8 ms per turn at turns = 1 against 42.8 at 25; R2-14, an owner question).

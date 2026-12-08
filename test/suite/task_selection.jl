@@ -847,6 +847,16 @@ function _ts_me_fresh(a, b)
 end
 # Whether a variant's every timed call ended bitwise where its first call did (its run-to-run spread is zero).
 _ts_me_repeats(v) = all(r -> r.bitwise, v.repeat_spread)
+# A task-level action that moves x by up to three ulps from Julia's own RNG (outside the counter RNG, so no two
+# calls repeat it) under a two-worker CPU policy only: a variant whose runs do not repeat bitwise beside one whose do.
+struct _TSNoisyAtTwoWorkers <: Octopus.AbstractBeamAction end
+function Octopus.apply_action!(::_TSNoisyAtTwoWorkers, ctx, rep)
+    Octopus._cpu_worker_count() == 2 || return nothing
+    for i in eachindex(rep.x)
+        rep.x[i] += rand(-3:3) * eps(rep.x[i])
+    end
+    return nothing
+end
 # A task kind no measurement serves.
 struct _TSMeasureOtherTask <: Octopus.AbstractTask end
 
@@ -1221,9 +1231,11 @@ end
 @testset "Execution measurement: a CUDA variant differing from the reference only in its segments is the split class's question (D15), and best ranks a NOT JUDGED one with its note" begin
     # docs/design/gpu_line_segments.md, D15 (unit SG, plan step 8): with no match_rule, a not-bitwise CUDA
     # variant of a TrackingTask whose policy differs from the reference's ONLY in `CUDALaunchConfig.segments`
-    # goes to `_cuda_split_judgement` instead of the bitwise rule; any other difference, a caller's rule, a
-    # bitwise result, a strong-strong task or a CPU policy keeps ME's rule. The fields compared are read from
-    # the types. On CUDA the end-to-end case is in test/suite/cuda.jl.
+    # goes to `_cuda_split_judgement` instead of the bitwise rule, and so does one that changes the launch
+    # geometry (threads, blocks) beside the segments (reviewer R2's lead R2-12: the geometry taken as
+    # bitwise-neutral and named in the reason); any other difference, a caller's rule, a bitwise result, a
+    # strong-strong task or a CPU policy keeps ME's rule. The fields compared are read from the types. On CUDA
+    # the end-to-end cases are in test/suite/cuda.jl and the R2-12/R2-13 CUDA testset of this file.
     row(bitwise) = (beam=1, coordinate=:x, bitwise=bitwise, max_ulps=bitwise ? 0.0 : 3.0,
                     fraction_differing=bitwise ? 0.0 : 0.1, nonfinite_mismatch=0)
     differ, same = [row(false)], [row(true)]
@@ -1235,14 +1247,21 @@ end
     @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=MaxSegment(elements=1))), nothing, differ)
     @test !is_split(task, auto, cut, nothing, same)                                              # bitwise: ME's rule
     @test !is_split(task, auto, cut, r -> true, differ)                                          # the caller's rule
-    @test !is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2))), nothing, differ)
+    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2))), nothing, differ)
+    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(blocks=4, segments=SegmentCuts(2))), nothing, differ)
+    @test !is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)), nothing, differ)   # no segments
+    @test Octopus._MEASURE_GEOMETRY_FIELDS == (:threads, :blocks) &&
+          all(f -> f in fieldnames(CUDALaunchConfig), Octopus._MEASURE_GEOMETRY_FIELDS)
+    @test occursin("launch geometry (threads: threads 128 against 256)", Octopus._measure_geometry_note(auto,
+                   CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2)))))
+    @test Octopus._measure_geometry_note(auto, cut) == ""
     @test !is_split(task, auto, CUDAExecutionPolicy(device=0, launch=CUDALaunchConfig(segments=SegmentCuts(2))), nothing, differ)
     @test !is_split(task, auto, auto, nothing, differ)                                           # no segments differ
     @test !is_split(task, CPUThreadsExecutionPolicy(threads=1), cut, nothing, differ)
     @test !is_split(nothing, auto, cut, nothing, differ)                                         # not a TrackingTask
     # every field but `segments` is compared, so a field added to either type is compared with no edit
-    @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), :segments)
-    @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), :segments)
+    @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), (:segments,))
+    @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), (:segments,))
     # NOT JUDGED is not a match (reviewer R3's lead R3-10). `best` ranks an off-point segment variant with its note
     # only within the split class's bound for its precision, the bound taken as a guide (the coordinator's default
     # of 2026-12-08 for the owner's question Q6, reviewer R3's lead R3b-3); beyond it the variant is excluded with
@@ -1365,35 +1384,60 @@ end
     @test _ts_bytes(a[1]) != _ts_bytes(c[1])
 end
 
-@testset "Execution measurement: against a reference that does not repeat bitwise, a variant is judged within four times the reference's own run-to-run spread, and the report names the rule that judged it (R2-9)" begin
-    # Synthetic rows (the CUDA PIC reference's nondeterminism is not reproducible on demand): the reference's spread
-    # is 2 ulps on px and 0 elsewhere.
+@testset "Execution measurement: when either run does not repeat bitwise, a variant is judged within four times the larger of the two runs' own spreads, the verdict is the same in either order, and the report names the rule that judged it (R2-9, R2-11)" begin
+    # Synthetic rows (a CUDA PIC run's nondeterminism is not reproducible on demand): one run's spread is 2 ulps on
+    # px and 0 elsewhere, the other's 0 everywhere.
     row(c, ulps; nonfinite=0) = (beam=1, coordinate=c, bitwise=ulps == 0 && nonfinite == 0, max_ulps=Float64(ulps),
                                  fraction_differing=ulps == 0 ? 0.0 : 0.5, nonfinite_mismatch=nonfinite)
     coords = (:x, :px, :y, :py, :z, :pz)
-    spread = [row(c, c === :px ? 2 : 0) for c in coords]
+    noisy = [row(c, c === :px ? 2 : 0) for c in coords]
+    quiet = [row(c, 0) for c in coords]
     within = [row(c, c === :px ? 8 : 0) for c in coords]
     beyond = [row(c, c === :px ? 9 : 0) for c in coords]
     elsewhere = [row(c, c === :x ? 1 : 0) for c in coords]
     lost = [row(c, 0; nonfinite=c === :px ? 1 : 0) for c in coords]
     J = Octopus._measure_judgement
-    ok, why, by = J(within, nothing, spread)
-    @test ok && by === :reference_spread && occursin("within 4x the reference's own run-to-run spread", why)
-    ok, why, by = J(beyond, nothing, spread)
-    @test !ok && by === :reference_spread && occursin("px", why) && occursin("9.0 ulps", why) && occursin("4 x 2.0", why)
-    @test !J(elsewhere, nothing, spread)[1]          # a coordinate the reference repeats bitwise stays bitwise
-    @test !J(lost, nothing, spread)[1]               # finite on one side only is never noise
-    # A reproducible reference keeps the bitwise judgement; a rule given by the caller decides either way.
-    @test J(within, nothing, [row(c, 0) for c in coords])[3] === :bitwise
-    @test !J(within, nothing, [row(c, 0) for c in coords])[1]
-    @test J(beyond, r -> r.max_ulps <= 10, spread) == (true, "accepted by match_rule on every coordinate", :match_rule)
+    ok, why, by = J(within, nothing, noisy, quiet)
+    @test ok && by === :run_spread && occursin("within 4x the larger of the two runs' own run-to-run spreads", why)
+    ok, why, by = J(beyond, nothing, noisy, quiet)
+    @test !ok && by === :run_spread && occursin("px", why) && occursin("9.0 ulps", why) && occursin("4 x 2.0", why)
+    # Symmetric: the same verdict and reason whichever run is the reference (R2-11).
+    for rows in (within, beyond, elsewhere, lost)
+        @test J(rows, nothing, noisy, quiet) == J(rows, nothing, quiet, noisy)
+    end
+    @test !J(elsewhere, nothing, noisy, quiet)[1]    # a coordinate both runs repeat bitwise stays bitwise
+    @test !J(lost, nothing, noisy, quiet)[1]         # finite on one side only is never noise
+    # Two runs that both repeat bitwise keep the bitwise judgement; a rule given by the caller decides either way.
+    @test J(within, nothing, quiet, quiet)[3] === :bitwise && !J(within, nothing, quiet, quiet)[1]
+    @test J(beyond, r -> r.max_ulps <= 10, noisy, quiet) == (true, "accepted by match_rule on every coordinate", :match_rule)
     @test Octopus._MEASURE_SPREAD_FACTOR == 4
-    # The spread of a variant's own timed calls against its first, by the comparison's own metric.
-    first_host = (ntuple(_ -> [1.0, 0.5], 6),)
-    calls = [(ntuple(k -> k == 2 ? [1.0, 0.5 + eps(1.0)] : [1.0, 0.5], 6),), (ntuple(k -> k == 2 ? [1.0, 0.5 + 3eps(1.0)] : [1.0, 0.5], 6),)]
-    sp = Octopus._measure_spread(first_host, calls)
-    @test [r.max_ulps for r in sp] == [0.0, 3.0, 0.0, 0.0, 0.0, 0.0] && !sp[2].bitwise && sp[1].bitwise
-    @test all(r -> r.bitwise, Octopus._measure_spread(first_host, Any[]))
+end
+
+@testset "Execution measurement: a run's own spread is recorded by the path the measurement takes, and the same two policies get the same verdict in either order (R2-11, R2-15)" begin
+    # A variant whose runs do not repeat bitwise beside one whose do, on the CPU: a task-level action that moves
+    # x by a few ulps from Julia's own RNG under a two-worker policy only (`_TSNoisyAtTwoWorkers`).
+    task = TrackingTask((QuadrupoleSpec(; L=0.5, k1=0.3), DriftSpec(L=1.0));
+                        hooks=(ScheduledAction(_TSNoisyAtTwoWorkers(), AlwaysSchedule()),))
+    beam = _ts_beam(256, 0.7)
+    first_quiet = measure_execution(task, beam; variants=_ts_me_cpu(1, 2), turns=3, repeats=3)
+    first_noisy = measure_execution(task, beam; variants=_ts_me_cpu(2, 1), turns=3, repeats=3)
+    q, n = first_quiet.variants
+    # The spread as the run records it (`repeat_spread`, merged by `_measure_spread_merge` over the timed calls):
+    # zero for the quiet policy, nonzero on the coordinates the noise reaches for the noisy one.
+    @test _ts_me_repeats(q) && !_ts_me_repeats(n)
+    @test [r.coordinate for r in n.repeat_spread if !r.bitwise] == [:x, :px]
+    @test _ts_me_repeats(first_noisy.variants[2]) && !_ts_me_repeats(first_noisy.variants[1])
+    # The same verdict in both orders (it was bitwise-and-excluded with the quiet run first, accepted within the
+    # noisy run's spread with the noisy one first).
+    @test n.judged_by === :run_spread && first_noisy.variants[2].judged_by === :run_spread
+    @test n.matches && first_noisy.variants[2].matches
+    # `_measure_spread_merge`, the merge the run applies, row by row to the largest.
+    a = [(beam=1, coordinate=:x, bitwise=false, max_ulps=1.0, fraction_differing=0.5, nonfinite_mismatch=0)]
+    b = [(beam=1, coordinate=:x, bitwise=true, max_ulps=0.0, fraction_differing=0.0, nonfinite_mismatch=2)]
+    @test Octopus._measure_spread_merge(Any[], b) == b
+    @test only(Octopus._measure_spread_merge(a, b)) ==
+          (beam=1, coordinate=:x, bitwise=false, max_ulps=1.0, fraction_differing=0.5, nonfinite_mismatch=2)
+    @test !isdefined(Octopus, :_measure_spread)      # the unused helper R2-15 found is gone
 end
 
 @testset "Execution measurement: best says what its compile term is, the code this process generated on a variant's first call, charged to the first variant that needed it (R2-7)" begin
@@ -1420,13 +1464,49 @@ end
         ref, v = report.variants
         @test length(ref.repeat_spread) == 12 && all(r -> r.nonfinite_mismatch == 0, ref.repeat_spread)
         # The rule follows the reference: bitwise when it repeats, its own spread times four when it does not.
-        @test v.judged_by === (_ts_me_repeats(ref) ? :bitwise : :reference_spread)
-        @test v.matches == Octopus._measure_judgement(v.comparison, nothing, ref.repeat_spread)[1]
+        @test v.judged_by === (_ts_me_repeats(ref) && _ts_me_repeats(v) ? :bitwise : :run_spread)
+        @test v.matches == Octopus._measure_judgement(v.comparison, nothing, ref.repeat_spread, v.repeat_spread)[1]
         @info "measure_execution, CUDA PIC: reference spread (max ulps) $(maximum(r.max_ulps for r in ref.repeat_spread)), " *
               "t256 against it $(maximum(r.max_ulps for r in v.comparison)), judged by $(v.judged_by): $(v.match_reason)"
         @test _ts_empty_admission()
     else
         @test_skip "CUDA not active: the CUDA PIC measurement testset did not run"
+    end
+end
+
+@testset "Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13)" begin
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        rng = Octopus._cross_backend_point_rng()
+        mixed = only(l for (k, l) in Octopus._cuda_split_point_lines(Float64) if k == "mixed line")
+        beam() = Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(Octopus._cuda_split_point_beam(Float64)))...),
+                      CUDAExecutionPolicy(); reference=ReferenceParticle(:proton; E0=275.0e9))
+        variants = ["one kernel" => CUDAExecutionPolicy(),
+                    "t128" => CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)),
+                    "t128 cut 11" => CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(11)))]
+        set_global_rng!(seed=rng.seed, method=rng.method)
+        report = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=1, repeats=1)
+        geometry, both = report.variants[2], report.variants[3]
+        @test all(r -> r.bitwise, geometry.comparison) && geometry.judged_by === :bitwise   # the geometry alone: bitwise
+        @test !all(r -> r.bitwise, both.comparison)                                          # the cut moves (anti-vacuity)
+        # R2-12: the split class judges the segments, the geometry named beside them (it was excluded as not bitwise).
+        @test both.judged_by === :split_class && both.matches
+        @test occursin("also differs from the reference in its launch geometry (threads: threads 128 against 256)", both.match_reason)
+        # R2-13: a `SegmentCuts` variant of a StrongStrongTask is refused by the task's own policy check before any
+        # variant runs (it was refused at its own first call, after the reference had run): no variant fails, so
+        # no error is logged, and the refusal names the variant.
+        cu(b) = Octopus._beam_with_rep(b, Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(b.rep))...), CUDABackend)
+        la, lb = _ts_ss_lattices("TS_ME_SEG1", "TS_ME_SEG2")
+        b1, b2 = map(cu, _ts_ss_beams())
+        m = ""
+        @test_logs min_level=Logging.Error begin
+            m = _ts_msg(() -> measure_execution(StrongStrongTask(la, lb), b1, b2; variants=[CUDAExecutionPolicy(),
+                              "cut" => CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(2)))]))
+        end
+        @test startswith(m, "ArgumentError: measure_execution: variant 2 (cut): `segments = ") && occursin("StrongStrongTask", m)
+        @test _ts_empty_admission()
+    else
+        @test_skip "CUDA not active: the combined-variant and strong-strong segments measurement testset did not run"
     end
 end
 

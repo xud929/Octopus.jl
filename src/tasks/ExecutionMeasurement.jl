@@ -39,7 +39,7 @@ in units of `eps` at the reference coordinate's largest finite magnitude, in
 the coordinate's own type -- `fraction_differing` and `nonfinite_mismatch`, the
 particles finite in one and not the other); `matches`, `match_reason` and
 `judged_by`, the judgement and the rule that made it (`:reference`,
-`:bitwise`, `:reference_spread`, `:match_rule`, `:split_class`,
+`:bitwise`, `:run_spread`, `:match_rule`, `:split_class`,
 `:split_class_not_judged`; see
 [`measure_execution`](@ref)).
 """
@@ -338,59 +338,51 @@ repeats bitwise stays bitwise.
 """
 const _MEASURE_SPREAD_FACTOR = 4
 
-# The largest of two comparison-row sets, row by row (same beams and coordinates).
+# The largest of two comparison-row sets, row by row (same beams and coordinates): how `_measure_runs` builds
+# a variant's `repeat_spread`, each timed call's rows against the variant's first call merged in.
 _measure_spread_merge(acc, rows) = isempty(acc) ? rows :
     Any[(beam=a.beam, coordinate=a.coordinate, bitwise=a.bitwise && r.bitwise, max_ulps=max(a.max_ulps, r.max_ulps),
          fraction_differing=max(a.fraction_differing, r.fraction_differing),
          nonfinite_mismatch=max(a.nonfinite_mismatch, r.nonfinite_mismatch)) for (a, r) in zip(acc, rows)]
 
 """
-    _measure_spread(first_host, call_hosts) -> rows
-
-A variant's own run-to-run spread: each timed call's result against the
-variant's first call by `_measure_compare`, merged row by row to the largest
-(all `bitwise` with no call or when every call repeats the first bitwise).
-"""
-function _measure_spread(first_host, call_hosts)
-    acc = Any[]
-    for host in call_hosts
-        acc = _measure_spread_merge(acc, _measure_compare(first_host, host))
-    end
-    return isempty(acc) ? _measure_compare(first_host, first_host) : acc
-end
-
-"""
-    _measure_judgement(rows, match_rule, reference_spread) -> (matches, reason, judged_by)
+    _measure_judgement(rows, match_rule, reference_spread, variant_spread) -> (matches, reason, judged_by)
 
 The judgement of a variant's comparison rows (not the reference's own, not a
 segment variant, which D15 judges). A given `match_rule` decides
-(`:match_rule`). Without one: when the reference repeats bitwise (every row of
-`reference_spread` bitwise), bitwise (`:bitwise`); when it does not, every
-coordinate within `_MEASURE_SPREAD_FACTOR` times the reference's own spread of
-that coordinate, with no particle finite on one side only beyond the
-reference's own count (`:reference_spread`): a disagreement the size of the
-computation's own noise is not a mismatch (the owner's direction of
-2026-12-08), and a coordinate the reference repeats bitwise is held bitwise.
+(`:match_rule`). Without one: when both runs repeat bitwise (every row of both
+spreads bitwise), bitwise (`:bitwise`); when either does not, every coordinate
+within `_MEASURE_SPREAD_FACTOR` times the LARGER of the two runs' own spreads
+of that coordinate, with no more particles finite on one side only than the
+larger of the two runs' own counts (`:run_spread`): a disagreement the size of
+the computation's own noise is not a mismatch (the owner's direction of
+2026-12-08), and a coordinate both runs repeat bitwise is held bitwise. The
+larger of the two, not the reference's alone (reviewer R2's lead R2-11):
+whichever run is noisier sets the noise two runs can differ by, so the verdict
+on the same two runs does not depend on which is listed first (up to the
+comparison's unit, the reference coordinate's largest magnitude, which two
+runs within noise share to a few ulps).
 """
-function _measure_judgement(rows, match_rule, reference_spread)
-    if match_rule !== nothing || all(r -> r.bitwise, reference_spread)
+function _measure_judgement(rows, match_rule, reference_spread, variant_spread)
+    if match_rule !== nothing || (all(r -> r.bitwise, reference_spread) && all(r -> r.bitwise, variant_spread))
         matches, reason = _measure_judge(rows, match_rule)
         return (matches, reason, match_rule === nothing ? :bitwise : :match_rule)
     end
     k = _MEASURE_SPREAD_FACTOR
-    bad = [(r, s) for (r, s) in zip(rows, reference_spread)
+    noise = _measure_spread_merge(reference_spread, variant_spread)
+    bad = [(r, s) for (r, s) in zip(rows, noise)
            if r.max_ulps > k * s.max_ulps || r.nonfinite_mismatch > s.nonfinite_mismatch ||
               (s.bitwise && !r.bitwise)]
-    worst = reference_spread[argmax([s.max_ulps for s in reference_spread])]
-    noise = "the reference does not repeat bitwise (its own spread over the timed calls reaches " *
-            "$(round(worst.max_ulps; sigdigits=3)) ulps at beam $(worst.beam) $(worst.coordinate))"
-    isempty(bad) && return (true, "within $(k)x the reference's own run-to-run spread on every coordinate: " * noise,
-                            :reference_spread)
-    return (false, "beyond $(k)x the reference's own run-to-run spread at " *
+    worst = noise[argmax([s.max_ulps for s in noise])]
+    said = "the larger of the two runs' own spreads over their timed calls reaches " *
+           "$(round(worst.max_ulps; sigdigits=3)) ulps at beam $(worst.beam) $(worst.coordinate)"
+    isempty(bad) && return (true, "within $(k)x the larger of the two runs' own run-to-run spreads on every " *
+                                  "coordinate: " * said, :run_spread)
+    return (false, "beyond $(k)x the larger of the two runs' own run-to-run spreads at " *
                    join(("beam $(r.beam) $(r.coordinate) ($(round(r.max_ulps; sigdigits=3)) ulps against " *
                          "$(k) x $(round(s.max_ulps; sigdigits=3))" *
                          (r.nonfinite_mismatch > s.nonfinite_mismatch ? ", $(r.nonfinite_mismatch) finite on one side only" : "") *
-                         ")" for (r, s) in bad), ", ") * "; " * noise, :reference_spread)
+                         ")" for (r, s) in bad), ", ") * "; " * said, :run_spread)
 end
 
 """
@@ -442,11 +434,23 @@ function _measure_split_variant(task, reference, policy, match_rule, comparison)
     (match_rule === nothing && task isa TrackingTask) || return false
     (reference isa CUDAExecutionPolicy && policy isa CUDAExecutionPolicy) || return false
     all(r -> r.bitwise, comparison) && return false
-    return _measure_same_fields(reference, policy, :launch) &&
-           _measure_same_fields(reference.launch, policy.launch, :segments) &&
+    return _measure_same_fields(reference, policy, (:launch,)) &&
+           _measure_same_fields(reference.launch, policy.launch, (:segments, _MEASURE_GEOMETRY_FIELDS...)) &&
            reference.launch.segments != policy.launch.segments
 end
-_measure_same_fields(a, b, skip::Symbol) = all(f -> f === skip || getfield(a, f) == getfield(b, f), fieldnames(typeof(a)))
+_measure_same_fields(a, b, skip) = all(f -> f in skip || getfield(a, f) == getfield(b, f), fieldnames(typeof(a)))
+# The launch-geometry fields a segment variant may change beside the segments and still be the split class's
+# question (reviewer R2's lead R2-12): the fused kernel maps each particle alike whatever the geometry (D15's
+# premise), so the class judges the segments and the reason names the geometry. Every other launch field must
+# equal the reference's.
+const _MEASURE_GEOMETRY_FIELDS = (:threads, :blocks)
+function _measure_geometry_note(reference, policy)
+    changed = [f for f in _MEASURE_GEOMETRY_FIELDS if getfield(reference.launch, f) != getfield(policy.launch, f)]
+    isempty(changed) && return ""
+    return "; it also differs from the reference in its launch geometry (" * join(changed, ", ") * ": " *
+           join(("$(f) $(getfield(policy.launch, f)) against $(getfield(reference.launch, f))" for f in changed), ", ") *
+           "), taken as bitwise-neutral, so the split class judges the segments alone"
+end
 
 # The split class's verdict on a segment variant (D15): `_cuda_split_judgement` (src/track/Track.jl) on the
 # variant's first call against the reference's, the line keyed from the variant's copy (which has run, so its
@@ -458,7 +462,12 @@ _measure_same_fields(a, b, skip::Symbol) = all(f -> f === skip || getfield(a, f)
 # (`_cuda_split_guide`, `judged_by = :split_class_not_judged`; the coordinator's default for the owner's
 # question Q6, reviewer R3's lead R3b-3), and excludes it beyond; a particle finite on one side only is no
 # rounding difference and is excluded wherever it happens. Returns `(matches, reason, judged_by)`.
-function _measure_judge_split(copy_task, reference_policy, beams, reference, host, comparison, turns, start)
+function _measure_judge_split(copy_task, reference_policy, policy, beams, reference, host, comparison, turns, start)
+    matches, reason, judged_by = _measure_judge_split_class(copy_task, reference_policy, beams, reference, host,
+                                                            comparison, turns, start)
+    return (matches, reason * _measure_geometry_note(reference_policy, policy), judged_by)
+end
+function _measure_judge_split_class(copy_task, reference_policy, beams, reference, host, comparison, turns, start)
     lost = sum(r -> r.nonfinite_mismatch, comparison)
     lost == 0 || return (false, "a segment variant (D15) with $(lost) value(s) finite on one side only: not a " *
                                 "rounding difference of a cut launch", :split_class)
@@ -538,6 +547,30 @@ function _measure_check_resolution(i::Integer, label::String, policy::AbstractEx
     return nothing
 end
 
+# The task kind's own policy check, run for every variant once the beams are known and before any variant
+# runs (reviewer R2's lead R2-13): a `StrongStrongTask` resolves a policy through
+# `_resolve_strong_strong_policy`, which refuses a `SegmentCuts` or `SubLines` variant by name; run here on a copy
+# of the task holding the variant's policy and one-particle copies of the beams on the variant's storage, so the
+# refusal comes in its own words, prefixed with the variant, before the first variant's first call. A
+# `TrackingTask`'s remaining refusals need its compiled line and come at the variant's first call.
+_measure_check_task_policy(::TrackingTask, beams, i, label, policy) = nothing
+function _measure_check_task_policy(task::StrongStrongTask, beams, i, label, policy)
+    B = backend_type(policy)
+    one = _measure_on_device(policy) do
+        map(b -> _beam_with_rep(b, _measure_rep_copy(Phase6DRep(map(a -> Array(a)[1:min(1, end)], coordinate_arrays(b.rep))...), B), B),
+            beams)
+    end
+    try
+        _resolve_strong_strong_policy(_measure_task_copy(task, policy), one...)
+    catch err
+        err isa ArgumentError || rethrow()
+        throw(ArgumentError("measure_execution: variant $(i) ($(label)): $(err.msg)"))
+    finally
+        _measure_release!(one)
+    end
+    return nothing
+end
+
 function _measure_arguments(variants, turns, repeats, match_rule)
     variants === nothing && throw(ArgumentError(
         "measure_execution: give the variants to measure, variants = [policy, ...] or [\"name\" => policy, ...] " *
@@ -604,9 +637,12 @@ launch configuration). The first variant is the reference. Admitted:
 configuration). Refused by name before anything runs: an empty set, a
 non-policy, a `MultiProcessExecutionPolicy` (its ranks are a launch, not a
 copy), a `PlaceholderPolicy`, a CUDA variant without a functional device, a
-policy `execute!` would refuse on the variant's storage, two variants of one
-label, `turns < 1`, `repeats < 1`, and a `match_rule` that is not a function
-of one comparison row. A variant whose backend differs from the caller's
+policy `execute!` would refuse on the variant's storage or the task kind's own
+policy check would refuse (a `SegmentCuts` or `SubLines` variant of a
+`StrongStrongTask`), two variants of one label, `turns < 1`, `repeats < 1`, and a `match_rule` that is not a function
+of one comparison row. A refusal that needs the variant's compiled line (a cut
+the line cannot take) comes at that variant's first call, after the earlier
+variants' first calls. A variant whose backend differs from the caller's
 storage tracks copies MOVED to its storage (`storage_moved = true`); the
 caller's storage never moves.
 
@@ -662,17 +698,23 @@ run-to-run spread by the same metric. `matches`, and the rule that decided it
 (`judged_by`): a given `match_rule` (a function of one row answering `true` or
 `false`, applied to every row, for example
 `r -> r.max_ulps <= 4 && r.nonfinite_mismatch == 0`; a rounding class is
-supplied this way) decides (`:match_rule`); else, when the reference repeats
-bitwise, only a bitwise result matches (`:bitwise`); when it does not (a CUDA
-strong-strong PIC or spectral task accumulates with float atomics), a variant
-matches when every coordinate is within four times the reference's own spread
-of that coordinate, with no particle finite on one side only beyond the
-reference's own (`:reference_spread`): a disagreement the size of the
-computation's own noise is not a mismatch. A CUDA segment variant of a
-`TrackingTask` is judged by the split class (`:split_class`, D15 of
-docs/design/gpu_line_segments.md); off the class's point it is NOT JUDGED, not a
-match, and kept in `best`'s ranking only within the class's bound taken as a
-guide (`:split_class_not_judged`).
+supplied this way) decides (`:match_rule`); else, when the reference and the
+variant both repeat bitwise, only a bitwise result matches (`:bitwise`); when
+either does not (a CUDA strong-strong PIC or spectral task accumulates with
+float atomics), a variant matches when every coordinate is within four times
+the larger of the two runs' own spreads of that coordinate, with no more
+particles finite on one side only than the larger of their own counts
+(`:run_spread`): a disagreement the size of the computation's own noise is not
+a mismatch, and the larger of the two makes the verdict on the same two runs
+the same whichever is listed first. A CUDA segment variant of a `TrackingTask`
+is judged by the split class (`:split_class`, D15 of
+docs/design/gpu_line_segments.md), also when it changes the launch geometry
+(`threads`, `blocks`) beside the segments: the class judges the segments, the
+geometry taken as bitwise-neutral (the fused kernel maps each particle alike
+whatever the geometry, D15's premise; measured bitwise across 64/128/256
+threads on the case-L line) and named in the reason. Off the class's point it
+is NOT JUDGED, not a match, and kept in `best`'s ranking only within the
+class's bound taken as a guide (`:split_class_not_judged`).
 
 ```julia
 report = measure_execution(task, beam;
@@ -776,6 +818,9 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
     storage = _measure_storage(first(beams))
     load_before = Sys.loadavg()
     n = length(parsed)
+    for (i, (label, policy)) in enumerate(parsed)
+        _measure_check_task_policy(task, beams, i, label, policy)
+    end
     # The first calls, in variant order, timed exactly as the later calls (no audit; R2-6).
     firsts = Any[]
     Base.ScopedValues.with(_ACTIVE_EXECUTION_AUDIT => nothing) do
@@ -819,9 +864,9 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
         comparison = _measure_compare(reference, firsts[v].host)
         matches, reason, judged_by = v == 1 ? (true, "the reference (variant 1)", :reference) :
             _measure_split_variant(task, parsed[1][2], policy, match_rule, comparison) ?
-                _measure_judge_split(firsts[v].task, parsed[1][2], beams, reference, firsts[v].host, comparison,
+                _measure_judge_split(firsts[v].task, parsed[1][2], policy, beams, reference, firsts[v].host, comparison,
                                      turns, start) :
-                _measure_judgement(comparison, match_rule, reference_spread)
+                _measure_judgement(comparison, match_rule, reference_spread, spread[v])
         configuration = _measure_on_device(policy) do
             probe = _measure_rep_copy(Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]), B)
             configuration_report(policy, probe)
@@ -850,7 +895,16 @@ is what this process generated on the variant's first call (see
 [`measure_execution`](@ref)): the first variant to need code pays for every later
 one, so in one report the first variant's compile is the process's, not the
 variant's; compare cold compile costs in a fresh process per variant, and read
-`ranked`'s `jit_seconds` beside it. A variant that does not repeat bitwise
+`ranked`'s `jit_seconds` beside it. The time per turn is a fresh task's whole
+run over the MEASURED turns, so a task's per-run setup is spread over them and
+then multiplied by the PLANNED turns: measured by reviewer R2 on the case-L
+line at 8 cells (CPU, 20,000 particles, 4 threads), 53.8 ms per turn at
+`turns = 1`, 47.0 at 5 and 42.8 at 25, so a score for 100,000 planned turns
+from a one-turn measurement is about 25% high. Between variants whose setup is
+alike (thread counts) the order holds; variants whose setup differs (another
+backend, segments) can be reordered. Measure with enough turns that the setup
+is small against them (separating the setup from the per-turn slope is an open
+question for the owner). A variant that does not repeat bitwise
 carries its own spread in its `note`; equal scores
 share a rank and keep the report's order. A variant whose result does not match
 the reference (`matches == false`) is excluded with its reason shown; the
@@ -912,7 +966,7 @@ function Base.show(io::IO, ::MIME"text/plain", report::ExecutionMeasurement)
                 _measure_ms(t.q25), ", ", _measure_ms(t.q75), ", ", _measure_ms(t.max), "] | ",
                 v.allocated_bytes, " | ", round(maximum((r.max_ulps for r in v.repeat_spread); init=0.0); sigdigits=3),
                 all(r -> r.bitwise, v.repeat_spread) ? " (bitwise)" : "", " | ", v.matches, " (", v.judged_by, ")",
-                (!v.matches || v.judged_by in (:split_class, :split_class_not_judged, :reference_spread)) ? " ($(v.match_reason))" : "")
+                (!v.matches || v.judged_by in (:split_class, :split_class_not_judged, :run_spread)) ? " ($(v.match_reason))" : "")
     end
     e = report.environment
     print(io, "  environment: $(e.julia_threads) Julia threads, load average $(e.load_average_before) before, " *
