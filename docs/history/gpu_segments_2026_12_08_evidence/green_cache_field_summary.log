@@ -1,0 +1,167 @@
+block: deposit=CIC, first_turn=100, green_cache_min_ratio=0.5, green_type=integrated, interaction_grid=slice_pair, npart_ele=1000000, npart_pro=400000, nslices=15, solver=PICPoissonSolver, tune_sample=2000, turns=1124
+  cached(0.25) 128x128 seeds 1,2,3,4,5  cells (1.0583e-05, 1.0735e-06) m  ratio (1.4410, 1.3079)  solves/turn 450 (cached 450)  1971 s/run
+  uncached 128x128   seeds 1,2,3,4,5  cells (7.3812e-06, 8.2237e-07) m  ratio (1.0000, 1.0000)  solves/turn 450 (cached 0)  2818 s/run
+  uncached 87x100    seeds 1,2,3,4,5  cells (1.1010e-05, 1.0619e-06) m  ratio (1.0000, 1.0000)  solves/turn 450 (cached 0)  2359 s/run
+
+  observable                     cached(0.25) 128x128         uncached 128x128          uncached 87x100
+  lum_drift_rel_per_1000        -0.0131643 +-  0.00017    -0.0138009 +-  0.00012    -0.0137481 +-  0.00018
+  lum_mean                     1.09155e+30 +-  1.7e+26   1.09121e+30 +-  1.5e+26   1.09048e+30 +-  1.3e+26
+  lum_sd_rel                    0.00399996 +-  5.2e-05    0.00418142 +-  3.7e-05     0.0041628 +-  5.6e-05
+  nu_ele_x_mean                   0.125226 +-  0.00015      0.125351 +-  0.00015      0.125251 +-  0.00013
+  nu_ele_x_q5                     0.102899 +-  0.00061      0.103488 +-  0.00057      0.103065 +-  0.00036
+  nu_ele_x_q50                    0.128084 +-  0.00022      0.128279 +-  0.00012      0.128124 +-  0.00021
+  nu_ele_x_q95                    0.137627 +-    5e-05      0.137733 +-  4.2e-05      0.137618 +-  5.6e-05
+  nu_ele_x_rms                   0.0107418 +-  0.00013     0.0107321 +-  0.00014     0.0107614 +-  0.00012
+  nu_ele_y_mean                   0.197459 +-  0.00013      0.197612 +-  0.00015      0.197571 +-  0.00013
+  nu_ele_y_q5                     0.168203 +-  0.00034      0.168316 +-  0.00043      0.168193 +-  0.00034
+  nu_ele_y_q50                     0.19897 +-  0.00025      0.199259 +-  0.00025      0.199189 +-  0.00018
+  nu_ele_y_q95                    0.221855 +-   0.0001      0.221747 +-  8.3e-05      0.221835 +-  6.5e-05
+  nu_ele_y_rms                   0.0164738 +-  0.00011     0.0164544 +-  0.00013      0.016485 +-  0.00014
+  nu_pro_x_mean                   0.236523 +-  2.1e-05      0.236559 +-    2e-05      0.236519 +-  2.1e-05
+  nu_pro_x_q5                       0.2317 +-    3e-05      0.231702 +-    3e-05      0.231699 +-  2.9e-05
+  nu_pro_x_q50                    0.236795 +-  4.5e-05      0.236834 +-  4.3e-05      0.236793 +-  4.6e-05
+  nu_pro_x_q95                    0.240534 +-    2e-05      0.240617 +-  1.4e-05      0.240519 +-  1.8e-05
+  nu_pro_x_rms                  0.00277713 +-  7.8e-06    0.00280155 +-  8.6e-06    0.00277353 +-    7e-06
+  nu_pro_y_mean                    0.21742 +-  1.7e-05      0.217438 +-  1.7e-05       0.21742 +-  1.7e-05
+  nu_pro_y_q5                     0.213569 +-  3.2e-05      0.213568 +-  3.1e-05      0.213567 +-  3.1e-05
+  nu_pro_y_q50                    0.217338 +-  1.5e-05      0.217353 +-  1.6e-05      0.217336 +-  1.4e-05
+  nu_pro_y_q95                     0.22148 +-  4.7e-05      0.221524 +-  4.5e-05      0.221474 +-    5e-05
+  nu_pro_y_rms                  0.00242228 +-  9.9e-06    0.00243601 +-    1e-05    0.00242251 +-    1e-05
+
+  paired by seed, arm minus reference: mean +- se (t, n)
+  cached(0.25) 128x128  minus  uncached 128x128  (seeds 1,2,3,4,5)
+    lum_drift_rel_per_1000       +0.0006366 +-  0.000202  (t  +3.16, n 5)  rel -4.613e-02
+    lum_mean                     +3.443e+26 +-  5.74e+25  (t  +6.00, n 5)  rel +3.156e-04
+    lum_sd_rel                   -0.0001815 +-  5.73e-05  (t  -3.17, n 5)  rel -4.340e-02
+    nu_ele_x_mean                -0.0001249 +-  5.02e-05  (t  -2.49, n 5)  rel -9.966e-04
+    nu_ele_x_q5                  -0.0005888 +-  0.000173  (t  -3.41, n 5)  rel -5.690e-03
+    nu_ele_x_q50                 -0.0001947 +-  0.000115  (t  -1.69, n 5)  rel -1.518e-03
+    nu_ele_x_q95                 -0.0001053 +-  4.26e-05  (t  -2.47, n 5)  rel -7.645e-04
+    nu_ele_x_rms                 +9.674e-06 +-  2.85e-05  (t  +0.34, n 5)  rel +9.014e-04
+    nu_ele_y_mean                -0.0001533 +-  9.67e-05  (t  -1.59, n 5)  rel -7.759e-04
+    nu_ele_y_q5                  -0.0001128 +-  0.000112  (t  -1.01, n 5)  rel -6.702e-04
+    nu_ele_y_q50                 -0.0002892 +-  0.000243  (t  -1.19, n 5)  rel -1.451e-03
+    nu_ele_y_q95                 +0.0001084 +-  6.22e-05  (t  +1.74, n 5)  rel +4.886e-04
+    nu_ele_y_rms                 +1.936e-05 +-  2.75e-05  (t  +0.70, n 5)  rel +1.176e-03
+    nu_pro_x_mean                -3.579e-05 +-  3.35e-06  (t -10.69, n 5)  rel -1.513e-04
+    nu_pro_x_q5                  -1.174e-06 +-  2.15e-06  (t  -0.55, n 5)  rel -5.067e-06
+    nu_pro_x_q50                 -3.911e-05 +-  5.65e-06  (t  -6.92, n 5)  rel -1.651e-04
+    nu_pro_x_q95                 -8.351e-05 +-  1.07e-05  (t  -7.83, n 5)  rel -3.471e-04
+    nu_pro_x_rms                 -2.442e-05 +-  2.75e-06  (t  -8.89, n 5)  rel -8.715e-03
+    nu_pro_y_mean                 -1.88e-05 +-  4.84e-07  (t -38.87, n 5)  rel -8.647e-05
+    nu_pro_y_q5                  +4.856e-07 +-  2.33e-06  (t  +0.21, n 5)  rel +2.274e-06
+    nu_pro_y_q50                 -1.419e-05 +-   2.5e-06  (t  -5.67, n 5)  rel -6.527e-05
+    nu_pro_y_q95                 -4.373e-05 +-  6.14e-06  (t  -7.12, n 5)  rel -1.974e-04
+    nu_pro_y_rms                 -1.373e-05 +-  6.57e-07  (t -20.91, n 5)  rel -5.635e-03
+    particle dnu_ele_x: mean -1.249e-04 +- 5.02e-05 (t  -2.49)   rms over particles 5.046e-03 (seed range 4.85e-03-5.26e-03)
+    particle dnu_ele_y: mean -1.533e-04 +- 9.67e-05 (t  -1.59)   rms over particles 8.889e-03 (seed range 8.64e-03-9.33e-03)
+    particle dnu_pro_x: mean -3.579e-05 +- 3.35e-06 (t -10.69)   rms over particles 4.896e-05 (seed range 3.74e-05-5.88e-05)
+    particle dnu_pro_y: mean -1.880e-05 +- 4.84e-07 (t -38.87)   rms over particles 3.656e-05 (seed range 3.11e-05-5.10e-05)
+  cached(0.25) 128x128  minus  uncached 87x100  (seeds 1,2,3,4,5)
+    lum_drift_rel_per_1000       +0.0005838 +-  0.000139  (t  +4.20, n 5)  rel -4.246e-02
+    lum_mean                     +1.078e+27 +-  5.53e+25  (t +19.50, n 5)  rel +9.887e-04
+    lum_sd_rel                   -0.0001628 +-  3.92e-05  (t  -4.15, n 5)  rel -3.912e-02
+    nu_ele_x_mean                -2.463e-05 +-  2.93e-05  (t  -0.84, n 5)  rel -1.966e-04
+    nu_ele_x_q5                  -0.0001665 +-  0.000298  (t  -0.56, n 5)  rel -1.616e-03
+    nu_ele_x_q50                 -3.944e-05 +-  5.37e-05  (t  -0.73, n 5)  rel -3.078e-04
+    nu_ele_x_q95                 +9.152e-06 +-  5.05e-05  (t  +0.18, n 5)  rel +6.651e-05
+    nu_ele_x_rms                 -1.958e-05 +-  2.44e-05  (t  -0.80, n 5)  rel -1.819e-03
+    nu_ele_y_mean                -0.0001118 +-  5.36e-05  (t  -2.09, n 5)  rel -5.659e-04
+    nu_ele_y_q5                  +1.052e-05 +-   8.7e-05  (t  +0.12, n 5)  rel +6.255e-05
+    nu_ele_y_q50                 -0.0002193 +-  0.000195  (t  -1.13, n 5)  rel -1.101e-03
+    nu_ele_y_q95                 +1.972e-05 +-  8.59e-05  (t  +0.23, n 5)  rel +8.889e-05
+    nu_ele_y_rms                 -1.128e-05 +-  6.22e-05  (t  -0.18, n 5)  rel -6.842e-04
+    nu_pro_x_mean                +4.384e-06 +-  1.46e-06  (t  +3.00, n 5)  rel +1.853e-05
+    nu_pro_x_q5                  +1.117e-06 +-  2.54e-06  (t  +0.44, n 5)  rel +4.821e-06
+    nu_pro_x_q50                 +1.816e-06 +-  4.16e-06  (t  +0.44, n 5)  rel +7.671e-06
+    nu_pro_x_q95                 +1.479e-05 +-  2.25e-06  (t  +6.58, n 5)  rel +6.149e-05
+    nu_pro_x_rms                 +3.597e-06 +-  1.29e-06  (t  +2.79, n 5)  rel +1.297e-03
+    nu_pro_y_mean                -8.029e-07 +-  7.01e-07  (t  -1.14, n 5)  rel -3.693e-06
+    nu_pro_y_q5                  +1.733e-06 +-  3.16e-06  (t  +0.55, n 5)  rel +8.113e-06
+    nu_pro_y_q50                  +2.09e-06 +-  2.35e-06  (t  +0.89, n 5)  rel +9.614e-06
+    nu_pro_y_q95                 +5.882e-06 +-  4.43e-06  (t  +1.33, n 5)  rel +2.656e-05
+    nu_pro_y_rms                 -2.288e-07 +-     6e-07  (t  -0.38, n 5)  rel -9.445e-05
+    particle dnu_ele_x: mean -2.463e-05 +- 2.93e-05 (t  -0.84)   rms over particles 4.218e-03 (seed range 4.07e-03-4.43e-03)
+    particle dnu_ele_y: mean -1.118e-04 +- 5.36e-05 (t  -2.09)   rms over particles 7.597e-03 (seed range 7.42e-03-7.79e-03)
+    particle dnu_pro_x: mean +4.384e-06 +- 1.46e-06 (t  +3.00)   rms over particles 1.584e-05 (seed range 1.41e-05-1.97e-05)
+    particle dnu_pro_y: mean -8.029e-07 +- 7.01e-07 (t  -1.14)   rms over particles 1.878e-05 (seed range 1.38e-05-3.71e-05)
+  uncached 128x128  minus  uncached 87x100  (seeds 1,2,3,4,5)
+    lum_drift_rel_per_1000       -5.284e-05 +-  0.000167  (t  -0.32, n 5)  rel +3.844e-03
+    lum_mean                     +7.338e+26 +-  7.83e+25  (t  +9.37, n 5)  rel +6.729e-04
+    lum_sd_rel                   +1.862e-05 +-  4.85e-05  (t  +0.38, n 5)  rel +4.473e-03
+    nu_ele_x_mean                +0.0001003 +-  6.25e-05  (t  +1.60, n 5)  rel +8.008e-04
+    nu_ele_x_q5                  +0.0004223 +-  0.000337  (t  +1.25, n 5)  rel +4.098e-03
+    nu_ele_x_q50                 +0.0001552 +-  0.000117  (t  +1.32, n 5)  rel +1.212e-03
+    nu_ele_x_q95                 +0.0001144 +-  1.63e-05  (t  +7.04, n 5)  rel +8.316e-04
+    nu_ele_x_rms                 -2.925e-05 +-  3.92e-05  (t  -0.75, n 5)  rel -2.718e-03
+    nu_ele_y_mean                +4.152e-05 +-  0.000128  (t  +0.32, n 5)  rel +2.102e-04
+    nu_ele_y_q5                  +0.0001233 +-  0.000176  (t  +0.70, n 5)  rel +7.332e-04
+    nu_ele_y_q50                 +6.982e-05 +-  0.000333  (t  +0.21, n 5)  rel +3.505e-04
+    nu_ele_y_q95                 -8.864e-05 +-  6.74e-05  (t  -1.32, n 5)  rel -3.996e-04
+    nu_ele_y_rms                 -3.064e-05 +-  7.13e-05  (t  -0.43, n 5)  rel -1.858e-03
+    nu_pro_x_mean                +4.017e-05 +-  2.25e-06  (t +17.87, n 5)  rel +1.698e-04
+    nu_pro_x_q5                  +2.291e-06 +-  2.69e-06  (t  +0.85, n 5)  rel +9.888e-06
+    nu_pro_x_q50                 +4.092e-05 +-   3.4e-06  (t +12.04, n 5)  rel +1.728e-04
+    nu_pro_x_q95                  +9.83e-05 +-  8.92e-06  (t +11.02, n 5)  rel +4.087e-04
+    nu_pro_x_rms                 +2.801e-05 +-  2.22e-06  (t +12.64, n 5)  rel +1.010e-02
+    nu_pro_y_mean                  +1.8e-05 +-  1.12e-06  (t +16.08, n 5)  rel +8.278e-05
+    nu_pro_y_q5                  +1.247e-06 +-  2.66e-06  (t  +0.47, n 5)  rel +5.839e-06
+    nu_pro_y_q50                 +1.628e-05 +-  2.48e-06  (t  +6.56, n 5)  rel +7.489e-05
+    nu_pro_y_q95                 +4.961e-05 +-  8.74e-06  (t  +5.68, n 5)  rel +2.240e-04
+    nu_pro_y_rms                  +1.35e-05 +-  9.39e-07  (t +14.38, n 5)  rel +5.572e-03
+    particle dnu_ele_x: mean +1.003e-04 +- 6.25e-05 (t  +1.60)   rms over particles 5.392e-03 (seed range 5.28e-03-5.55e-03)
+    particle dnu_ele_y: mean +4.152e-05 +- 1.28e-04 (t  +0.32)   rms over particles 9.411e-03 (seed range 8.92e-03-9.71e-03)
+    particle dnu_pro_x: mean +4.017e-05 +- 2.25e-06 (t +17.87)   rms over particles 5.469e-05 (seed range 4.79e-05-6.27e-05)
+    particle dnu_pro_y: mean +1.800e-05 +- 1.12e-06 (t +16.08)   rms over particles 3.803e-05 (seed range 3.09e-05-5.07e-05)
+
+  coherent dipole spectrum (centroid, Hann, window turns 101-1124):
+    ele x  cached(0.25) 128x128 smoothed peaks: 0.10449 (log P -23.52), 0.11583 (log P -23.63), 0.23606 (log P -24.41)
+    ele x  uncached 128x128   smoothed peaks: 0.10248 (log P -23.54), 0.11194 (log P -23.72), 0.12578 (log P -24.00)
+    ele x  uncached 87x100    smoothed peaks: 0.09927 (log P -23.52), 0.12097 (log P -23.57), 0.10877 (log P -23.70)
+    ele x band 0.1025+-0.02 band_tune  cached(0.25) 128x128 minus uncached 128x128: +1.645e-03 +- 8.64e-04 (t +1.90, n 5)  ref 0.10738
+    ele x band 0.1025+-0.02 band_width cached(0.25) 128x128 minus uncached 128x128: -1.947e-04 +- 4.19e-04 (t -0.46, n 5)  ref 0.0082826
+    ele x band 0.1025+-0.02 band_logP  cached(0.25) 128x128 minus uncached 128x128: +5.460e-02 +- 1.37e-01 (t +0.40, n 5)  ref -20.488
+    ele x band 0.0993+-0.02 band_tune  cached(0.25) 128x128 minus uncached 87x100: +2.223e-03 +- 1.05e-03 (t +2.12, n 5)  ref 0.1055
+    ele x band 0.0993+-0.02 band_width cached(0.25) 128x128 minus uncached 87x100: -2.498e-04 +- 3.85e-04 (t -0.65, n 5)  ref 0.0076161
+    ele x band 0.0993+-0.02 band_logP  cached(0.25) 128x128 minus uncached 87x100: -8.103e-02 +- 7.50e-02 (t -1.08, n 5)  ref -20.454
+    ele x band 0.0993+-0.02 band_tune  uncached 128x128 minus uncached 87x100: +8.592e-04 +- 8.61e-04 (t +1.00, n 5)  ref 0.1055
+    ele x band 0.0993+-0.02 band_width uncached 128x128 minus uncached 87x100: +7.938e-05 +- 6.66e-04 (t +0.12, n 5)  ref 0.0076161
+    ele x band 0.0993+-0.02 band_logP  uncached 128x128 minus uncached 87x100: -1.060e-01 +- 9.54e-02 (t -1.11, n 5)  ref -20.454
+    ele y  cached(0.25) 128x128 smoothed peaks: 0.23487 (log P -25.89), 0.22552 (log P -27.43), 0.20994 (log P -27.83)
+    ele y  uncached 128x128   smoothed peaks: 0.23495 (log P -25.87), 0.22574 (log P -27.39), 0.21016 (log P -27.90)
+    ele y  uncached 87x100    smoothed peaks: 0.23486 (log P -25.90), 0.22532 (log P -27.36), 0.20979 (log P -27.86)
+    ele y band 0.2349+-0.02 band_tune  cached(0.25) 128x128 minus uncached 128x128: -1.120e-04 +- 1.88e-04 (t -0.59, n 5)  ref 0.23203
+    ele y band 0.2349+-0.02 band_width cached(0.25) 128x128 minus uncached 128x128: +2.378e-05 +- 1.11e-04 (t +0.21, n 5)  ref 0.0072345
+    ele y band 0.2349+-0.02 band_logP  cached(0.25) 128x128 minus uncached 128x128: -2.782e-02 +- 1.73e-02 (t -1.61, n 5)  ref -23.69
+    ele y band 0.2349+-0.02 band_tune  cached(0.25) 128x128 minus uncached 87x100: +1.063e-05 +- 1.14e-04 (t +0.09, n 5)  ref 0.23182
+    ele y band 0.2349+-0.02 band_width cached(0.25) 128x128 minus uncached 87x100: +1.578e-05 +- 6.36e-05 (t +0.25, n 5)  ref 0.0071258
+    ele y band 0.2349+-0.02 band_logP  cached(0.25) 128x128 minus uncached 87x100: +1.317e-02 +- 2.28e-02 (t +0.58, n 5)  ref -23.735
+    ele y band 0.2349+-0.02 band_tune  uncached 128x128 minus uncached 87x100: +1.133e-04 +- 1.23e-04 (t +0.92, n 5)  ref 0.23182
+    ele y band 0.2349+-0.02 band_width uncached 128x128 minus uncached 87x100: -2.328e-05 +- 1.08e-04 (t -0.22, n 5)  ref 0.0071258
+    ele y band 0.2349+-0.02 band_logP  uncached 128x128 minus uncached 87x100: +4.052e-02 +- 3.09e-02 (t +1.31, n 5)  ref -23.735
+    pro x  cached(0.25) 128x128 smoothed peaks: 0.23480 (log P -21.35), 0.22279 (log P -26.00), 0.12222 (log P -29.17)
+    pro x  uncached 128x128   smoothed peaks: 0.23476 (log P -21.35), 0.22291 (log P -26.00), 0.12713 (log P -28.96)
+    pro x  uncached 87x100    smoothed peaks: 0.23479 (log P -21.35), 0.22281 (log P -26.01), 0.12165 (log P -28.88)
+    pro x band 0.2348+-0.02 band_tune  cached(0.25) 128x128 minus uncached 128x128: -3.949e-05 +- 1.69e-05 (t -2.33, n 5)  ref 0.23499
+    pro x band 0.2348+-0.02 band_width cached(0.25) 128x128 minus uncached 128x128: -5.390e-05 +- 2.36e-05 (t -2.28, n 5)  ref 0.0028699
+    pro x band 0.2348+-0.02 band_logP  cached(0.25) 128x128 minus uncached 128x128: -1.775e-02 +- 1.08e-02 (t -1.65, n 5)  ref -19.279
+    pro x band 0.2348+-0.02 band_tune  cached(0.25) 128x128 minus uncached 87x100: +3.442e-06 +- 2.03e-05 (t +0.17, n 5)  ref 0.23495
+    pro x band 0.2348+-0.02 band_width cached(0.25) 128x128 minus uncached 87x100: -5.540e-06 +- 1.13e-05 (t -0.49, n 5)  ref 0.0028216
+    pro x band 0.2348+-0.02 band_logP  cached(0.25) 128x128 minus uncached 87x100: +4.431e-03 +- 1.03e-02 (t +0.43, n 5)  ref -19.301
+    pro x band 0.2348+-0.02 band_tune  uncached 128x128 minus uncached 87x100: +4.293e-05 +- 1.53e-05 (t +2.81, n 5)  ref 0.23495
+    pro x band 0.2348+-0.02 band_width uncached 128x128 minus uncached 87x100: +4.836e-05 +- 3.26e-05 (t +1.48, n 5)  ref 0.0028216
+    pro x band 0.2348+-0.02 band_logP  uncached 128x128 minus uncached 87x100: +2.218e-02 +- 1.11e-02 (t +2.01, n 5)  ref -19.301
+    pro y  cached(0.25) 128x128 smoothed peaks: 0.21403 (log P -27.13), 0.23483 (log P -29.42), 0.19147 (log P -31.85)
+    pro y  uncached 128x128   smoothed peaks: 0.21459 (log P -27.24), 0.23489 (log P -29.40), 0.18801 (log P -31.84)
+    pro y  uncached 87x100    smoothed peaks: 0.21475 (log P -27.26), 0.23481 (log P -29.43), 0.18845 (log P -31.76)
+    pro y band 0.2146+-0.02 band_tune  cached(0.25) 128x128 minus uncached 128x128: -2.792e-04 +- 2.18e-04 (t -1.28, n 5)  ref 0.21682
+    pro y band 0.2146+-0.02 band_width cached(0.25) 128x128 minus uncached 128x128: -6.818e-05 +- 4.53e-05 (t -1.51, n 5)  ref 0.0057825
+    pro y band 0.2146+-0.02 band_logP  cached(0.25) 128x128 minus uncached 128x128: +6.520e-02 +- 5.95e-02 (t +1.09, n 5)  ref -24.558
+    pro y band 0.2148+-0.02 band_tune  cached(0.25) 128x128 minus uncached 87x100: -3.343e-04 +- 2.33e-04 (t -1.44, n 5)  ref 0.21687
+    pro y band 0.2148+-0.02 band_width cached(0.25) 128x128 minus uncached 87x100: -1.670e-04 +- 3.41e-05 (t -4.89, n 5)  ref 0.0058813
+    pro y band 0.2148+-0.02 band_logP  cached(0.25) 128x128 minus uncached 87x100: +7.264e-02 +- 3.74e-02 (t +1.94, n 5)  ref -24.565
+    pro y band 0.2148+-0.02 band_tune  uncached 128x128 minus uncached 87x100: -5.511e-05 +- 1.02e-04 (t -0.54, n 5)  ref 0.21687
+    pro y band 0.2148+-0.02 band_width uncached 128x128 minus uncached 87x100: -9.877e-05 +- 4.49e-05 (t -2.20, n 5)  ref 0.0058813
+    pro y band 0.2148+-0.02 band_logP  uncached 128x128 minus uncached 87x100: +7.437e-03 +- 2.98e-02 (t +0.25, n 5)  ref -24.565
+
+Wrote /cfs/ad/dxu/Library/Julia/Octopus/result/plan8_2026_12_08/study/field/green_cache_field_summary.tsv
