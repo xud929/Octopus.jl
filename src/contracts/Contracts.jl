@@ -2112,6 +2112,28 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
          SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, bend_fringe_model=:sad)),
         ("quad with a dipole, SAD fringe",
          QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, bend_fringe_model=:sad)),
+        # SAD's soft edge beside its hard edge (plan step 8: `:sad` with fint*hgap, F_B = 12 FINT HGAP): no
+        # regime of its own inside its measured extents, so its rows sit in the classes they reach, and two
+        # edges bound the extents measured (`_ROUNDING_EDGE_SAD_SOFT_MIN`, `_MAX`; `_sad_soft_edge_unmeasured`)
+        ("sbend, SAD fringe with a soft edge",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03, bend_fringe_model=:sad)),
+        ("sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe",
+         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03,
+                   bend_fringe_model=:sad)),
+        ("quad with a dipole, SAD fringe with a soft edge",
+         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, fint1=0.5, hgap1=0.03, bend_fringe_model=:sad)),
+        ("sbend, SAD soft edge at its smallest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 + 1.0e-6), fint2=0.5,
+                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 + 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MIN, :inside)),
+        ("sbend, SAD soft edge below its smallest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 - 1.0e-6), fint2=0.5,
+                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 - 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MIN, :outside)),
+        ("sbend, SAD soft edge at its largest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 - 1.0e-6), fint2=0.5,
+                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 - 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MAX, :inside)),
+        ("sbend, SAD soft edge beyond its largest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 + 1.0e-6), fint2=0.5,
+                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 + 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MAX, :outside)),
         # beyond the quarter-turn edge WITH pole faces: the unmeasured pair (an outside row of that edge, the
         # only rows that may be unmeasured: `_cross_backend_may_be_unmeasured`; the review's lead S1-2)
         ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),

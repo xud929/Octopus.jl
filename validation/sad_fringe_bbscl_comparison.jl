@@ -49,6 +49,38 @@ the judged arms, the size of the model difference the option removes, and so
 is the step-5 reading with the physical px fed unchanged (wrong by the
 fringe's size), which is how the body-frame reading was measured.
 
+SAD's soft edge (plan step 8, the owner's answer 10 of 2026-12-08)
+-----------------------------------------------------------------
+Under `:sad` a running face whose `fint * hgap` is nonzero carries SAD's linear
+soft-edge dipole fringe of extent F_B = 12 FINT HGAP beside the hard edge
+(`_fringe_dipole_sad_soft`; BBSCL's `mbcore_KO` steps 2 and 6 with FRINGE = 3,
+F1 = 0, FB1/FB2 = F_B, DISFRIN = 0). The second host harness
+(`sad_fringe_bbscl/sad_soft_edge_harness.cu`, the step-2 and step-6 lines and
+their coefficient blocks extracted verbatim beside steps 3 and 5) runs six arms
+per row, stored in `validation/reference/sad_fringe_bbscl_soft_24b5eaf.tsv`:
+the whole core with Ls = L, the whole core with BBSCL's soft-edge body length
+Ls = Lpr (bend.cu's `BendParamSet`, which `bend_map` hands the core; Octopus
+keeps the element's body, so that arm is printed, not judged), each soft face
+alone, and each face's soft and hard edge chained as `mbcore_KO` chains them.
+Conventions measured (not read): step 6's px is the body frame's, as step 5's
+(fed the physical px the soft exit is off by up to 1.9e-5 on these rows); the constant
+`- dxfr sin(psi)` cancels the face frame's reference momentum, so the reference
+particle leaves BBSCL's whole soft-edged bend at exactly zero (section 4 below
+checks Octopus's does too). Tolerances, each four times the measurement of
+2026-12-08 rounded up to a power of two:
+
+- each soft face, and each face's soft and hard edge chained, against BBSCL's
+  lines: 8 ulps of the coordinate's scale (measured 2.0);
+- the whole soft-edged bend against the core: 64 ulps without pole faces
+  (measured 9.0), 1024 with them (measured 173.0, Octopus's own angled-face
+  rounding, 173.0 from its 256-bit value too); BBSCL against Octopus's map at
+  256 bits: 256 (measured 48.2).
+
+Section 5 pins the soft edge's departures from PTC's exact map at FINT*HGAP
+!= 0 on the vertical axis (x = px = py = 0, where both maps are closed forms):
+the exact map minus SAD's, per face, against the theory note's expressions
+(Section 6.3.3), to 1e-9 relative.
+
 Also checked here (CPU, no external input):
 - symplecticity of the SAD face and of a whole `:sad` bend, by the complex-step
   Jacobian (`one_turn_matrix`) at every input row: `max |J' S J - S|` against
@@ -64,9 +96,10 @@ Run
 ---
     julia --project=. validation/sad_fringe_bbscl_comparison.jl
 
-Regenerate the table (needs the BBSCL checkout and a CUDA toolkit's nvcc):
+Regenerate the tables (needs the BBSCL checkout and a CUDA toolkit's nvcc):
     sh validation/sad_fringe_bbscl/build.sh <bbscl dir> <build dir>
     SAD_FRINGE_HARNESS=<build dir>/sad_fringe_harness \
+    SAD_SOFT_EDGE_HARNESS=<build dir>/sad_soft_edge_harness \
         julia --project=. validation/sad_fringe_bbscl_comparison.jl
 
 Environment
@@ -74,6 +107,7 @@ Environment
     SAD_FRINGE_HARNESS   the built harness; when set, the input rows are
                          regenerated, run through it, and the table rewritten
                          before the comparison (default: compare the table)
+    SAD_SOFT_EDGE_HARNESS  the same for the soft-edge harness and its table
 
 CPU only: no CUDA leg, so the gate's CUDA arm does not run it.
 =#
@@ -89,6 +123,22 @@ const HARNESS = get(ENV, "SAD_FRINGE_HARNESS", "")
 # The extracts' digests, as `extract_faces.sh` prints them for commit 24b5eaffb9e0.
 const FACE_SHA256 = ("492f6c5cb74c80bcfb0376e7c540e1055d31f8b3cb3cf05a8b58ece2867bf719",   # step 3, lines 1040-1049
                      "5d171aaaf75eaeb1378a98e74200222e531c85bcc2d4cfbd931e60a52105938e")   # step 5, lines 1080-1088
+const SOFT_SHA256 = ("6eca86f262d2e94c9779bfa0107ca40881167c38a5fb478dd0e0866e25e7f270",   # coefficients, lines 1000-1017
+                     "6d27d302aa9b1814c483130f7bd6c157935fb54328b49eb571ba8a732873eb5e",   # step 2, lines 1034-1038
+                     "9dcbae88a2954da8de0faa3ae400f9341ea77b7175016cdb99970babc3d48d25",   # step 6, lines 1090-1094
+                     "fa82e9b1c06ac16377e3746b8f33c3e62928cf2a4f142ac32a417fd8e56652ff")   # bend.cu Lpr, lines 108-113
+const SOFT_TABLE = joinpath(@__DIR__, "reference", "sad_fringe_bbscl_soft_24b5eaf.tsv")
+const SOFT_HARNESS = get(ENV, "SAD_SOFT_EDGE_HARNESS", "")
+const COEFF_RTOL = 1.0e-9
+# The soft-edge arms' tolerances, four times the measurement of 2026-12-08 rounded up to a power of
+# two: each soft face and each chained face 8 (measured 2.0), the soft-edged bend 64 without pole
+# faces (measured 9.0, z of the case L bend at extreme amplitudes) and 1024 with them (173.0, px of
+# the negative bend at beam amplitudes, Octopus's own angled-face rounding: 173.0 from its 256-bit
+# value too), BBSCL against the 256-bit map 256 (48.2).
+const SOFT_FACE_ULP_TOL = 8
+const SOFT_BEND_ULP_TOL = 64
+const SOFT_BEND_FACES_ULP_TOL = 1024
+const SOFT_BIG_ULP_TOL = 256
 const FACE_ULP_TOL = 4
 const BEND_ULP_TOL = 32
 const BEND_FACES_ULP_TOL = 2048
@@ -334,18 +384,231 @@ for b in BENDS[1:2], σ in (1.0, -1.0), delta in (0.0, 0.05, -0.05), dir in DIRE
 end
 
 # ---------------------------------------------------------------------------
+# 4. SAD's soft edge (F_B = 12 FINT HGAP) against BBSCL, particle by particle
+# ---------------------------------------------------------------------------
+# Each bend of section 1 with integrals on its faces: (fint1, hgap1, fint2, hgap2). The third
+# carries none at its exit (SAD's FB2 = 0 skips the face, as Octopus's extent of zero does).
+const SOFT_GAPS = ((0.5, 0.03, 0.5, 0.03), (0.5, 0.03, 0.4, 0.02), (0.6, 0.025, 0.0, 0.03), (0.7, 0.04, 0.45, 0.025))
+octopus_soft_bend(b, g, model=:sad) = SBendSpec(L=b.L, h=b.ANGLE / b.L, b0=(b.ANGLE + b.K0) / b.L,
+                                                e1=b.E1 * b.ANGLE, e2=b.E2 * b.ANGLE, fint1=g[1], hgap1=g[2],
+                                                fint2=g[3], hgap2=g[4], bend_fringe_model=model)
+soft_extents(g) = (O._sad_soft_edge_extent(g[1], g[2]), O._sad_soft_edge_extent(g[3], g[4]))
+
+function soft_input_rows()
+    rng = Xoshiro(20261208)
+    rows = NTuple{13,Float64}[]
+    for (b, g) in zip(BENDS, SOFT_GAPS), c in CLASSES, _ in 1:PER_CLASS
+        u = ntuple(k -> c.w[k] * (2 * rand(rng) - 1), 6)
+        push!(rows, (b.L, b.ANGLE, b.K0, b.E1, b.E2, soft_extents(g)..., u...))
+    end
+    return rows
+end
+
+function regenerate_soft_table(harness)
+    rows = soft_input_rows()
+    input = tempname()
+    open(input, "w") do io
+        for r in rows
+            println(io, join((@sprintf("%.17e", v) for v in r), " "))
+        end
+    end
+    lines = readlines(`$harness $input`)
+    length(lines) == length(rows) || error("the soft-edge harness returned $(length(lines)) rows for $(length(rows))")
+    open(SOFT_TABLE, "w") do io
+        println(io, "# SAD soft-edge dipole fringe beside the hard edge, BBSCL commit 24b5eaffb9e0, host harness validation/sad_fringe_bbscl/sad_soft_edge_harness.cu")
+        println(io, "# extracts sha256: hard step 3 $(FACE_SHA256[1]); hard step 5 $(FACE_SHA256[2]); soft coefficients $(SOFT_SHA256[1]); soft step 2 $(SOFT_SHA256[2]); soft step 6 $(SOFT_SHA256[3]); bend.cu Lpr $(SOFT_SHA256[4])")
+        println(io, "# rows: $(length(rows)) = $(length(BENDS)) bends x $(length(CLASSES)) amplitude classes x $(PER_CLASS); seed Xoshiro(20261208); FRINGE = 3, F1 = 0, DISFRIN = 0, DISRAD = 1; FB = 12 FINT HGAP")
+        println(io, "# columns: L ANGLE K0 E1 E2 FB1 FB2 | input x px y py z g | core Ls = L (6) | core Ls = Lpr, bend_map's (6) | soft entrance step 2 (6) | soft exit step 6 (6) | entrance steps 2+3 (6) | exit steps 5+6 (6); every number %.17e")
+        for line in lines
+            println(io, join(split(line), '\t'))
+        end
+    end
+    println("soft-edge table rewritten: $(SOFT_TABLE) ($(length(lines)) rows from $(harness))")
+end
+
+isempty(SOFT_HARNESS) || regenerate_soft_table(SOFT_HARNESS)
+const SOFT_ROWS = let rows = Vector{Vector{Float64}}()
+    for line in eachline(SOFT_TABLE)
+        startswith(line, "#") && continue
+        v = parse.(Float64, split(line, '\t'))
+        length(v) == 49 || error("a soft-edge table row has $(length(v)) columns, 49 expected")
+        push!(rows, v)
+    end
+    rows
+end
+length(SOFT_ROWS) == length(BENDS) * length(CLASSES) * PER_CLASS ||
+    error("the soft-edge table holds $(length(SOFT_ROWS)) rows")
+# The table's extents are Octopus's own rule's, bit for bit (the harness was fed them).
+for (ib, g) in enumerate(SOFT_GAPS), r in SOFT_ROWS[(ib - 1) * length(CLASSES) * PER_CLASS + 1:ib * length(CLASSES) * PER_CLASS]
+    (r[6], r[7]) === soft_extents(g) || error("a soft-edge table row's extents are not 12 fint hgap of its bend")
+end
+println("\nsoft-edge table: $(SOFT_TABLE), $(length(SOFT_ROWS)) rows")
+
+flip_px(q) = (q[1], -q[2], q[3], q[4], q[5], q[6])
+soft_in(row) = Tuple(row[8:13])
+sb1(b) = (b.ANGLE + b.K0) / b.L
+soft_face_entrance(b, fb, q) = O._fringe_dipole_sad_soft(sb1(b), fb, b.E1 * b.ANGLE, 1.0, q...)
+soft_face_exit(b, fb, q) = flip_px(O._fringe_dipole_sad_soft(sb1(b), fb, b.E2 * b.ANGLE, -1.0, flip_px(q)...))
+chained_entrance(b, fb, q) = O._fringe_dipole_sad(sb1(b), 1.0, soft_face_entrance(b, fb, q)...)
+chained_exit(b, fb, q) = flip_px(O._fringe_dipole_sad_soft(sb1(b), fb, b.E2 * b.ANGLE, -1.0,
+                                                           O._fringe_dipole_sad(sb1(b), -1.0, flip_px(q)...)...))
+soft_f64(b, g) = (e = compile_runtime(octopus_soft_bend(b, g)); q -> NTuple{6,Float64}(e(q...)))
+soft_big(b, g) = (e = O._lattice_magnet(octopus_soft_bend(b, g), Symplectic6DMap(), BigFloat);
+                  q -> NTuple{6,Float64}(Float64.(e(BigFloat.(q)...))))
+const SOFT_ARMS = (
+    (name="soft entrance, Octopus vs BBSCL step 2", tol=b -> SOFT_FACE_ULP_TOL,
+     test=(b, g) -> row -> soft_face_entrance(b, row[6], soft_in(row)), ref=26:31),
+    (name="soft exit, Octopus vs BBSCL step 6 (body-frame px)", tol=b -> SOFT_FACE_ULP_TOL,
+     test=(b, g) -> row -> soft_face_exit(b, row[7], soft_in(row)), ref=32:37),
+    (name="entrance face, soft + hard vs BBSCL steps 2 + 3", tol=b -> SOFT_FACE_ULP_TOL,
+     test=(b, g) -> row -> chained_entrance(b, row[6], soft_in(row)), ref=38:43),
+    (name="exit face, hard + soft vs BBSCL steps 5 + 6", tol=b -> SOFT_FACE_ULP_TOL,
+     test=(b, g) -> row -> chained_exit(b, row[7], soft_in(row)), ref=44:49),
+    (name="soft-edged bend, Octopus :sad vs BBSCL mbcore_KO (Ls = L)", tol=b -> has_faces(b) ? SOFT_BEND_FACES_ULP_TOL : SOFT_BEND_ULP_TOL,
+     test=(b, g) -> (f = soft_f64(b, g); row -> f(soft_in(row))), ref=14:19),
+    (name="soft-edged bend, BBSCL vs Octopus :sad at 256 bits", tol=b -> SOFT_BIG_ULP_TOL,
+     test=(b, g) -> row -> Tuple(row[14:19]), ref=(b, g) -> (f = soft_big(b, g); row -> f(soft_in(row)))),
+    (name="soft-edged bend, Octopus :sad (Float64) vs itself at 256 bits (not judged)", tol=b -> Inf,
+     test=(b, g) -> (f = soft_f64(b, g); row -> f(soft_in(row))), ref=(b, g) -> (f = soft_big(b, g); row -> f(soft_in(row)))),
+)
+for arm in SOFT_ARMS
+    println("\n", arm.name, ": max difference in ulps of the coordinate's scale")
+    @printf("  %-36s %-8s %9s %9s %9s %9s %9s %9s %10s\n", "bend", "class", COORDS..., "tolerance")
+    for (ib, (b, g)) in enumerate(zip(BENDS, SOFT_GAPS))
+        test = arm.test(b, g)
+        ref = arm.ref isa UnitRange ? (row -> Tuple(row[arm.ref])) : arm.ref(b, g)
+        for (ic, c) in enumerate(CLASSES)
+            first_row = ((ib - 1) * length(CLASSES) + (ic - 1)) * PER_CLASS + 1
+            group = SOFT_ROWS[first_row:first_row + PER_CLASS - 1]
+            u, _ = group_metric([NTuple{6,Float64}(test(r)) for r in group], [NTuple{6,Float64}(ref(r)) for r in group])
+            @printf("  %-36s %-8s %9.1f %9.1f %9.1f %9.1f %9.1f %9.1f %10.0f\n", b.name, c.name, u..., arm.tol(b))
+            worst[arm.name] = max(get(worst, arm.name, 0.0), maximum(u))
+            maximum(u) <= arm.tol(b) || push!(failures, "$(arm.name), $(b.name), $(c.name): $(maximum(u)) ulps")
+        end
+    end
+end
+
+# Not judged: the soft step 6 read with the physical px (how the body-frame reading was measured),
+# BBSCL's bend_map route (Ls = Lpr, the body SAD shortens and Octopus does not) against its core
+# with Ls = L, and PTC's exact map with the same integrals against the soft-edged core: the model
+# difference the soft edge leaves.
+println("\nfor comparison (not judged): absolute max differences per group")
+@printf("  %-36s %-8s %12s %12s %12s %12s %12s\n", "bend", "class", "step6 as-is", "Lpr - core", "exact x", "exact py", "exact z")
+for (ib, (b, g)) in enumerate(zip(BENDS, SOFT_GAPS))
+    exact = compile_runtime(octopus_soft_bend(b, g, :exact))
+    for (ic, c) in enumerate(CLASSES)
+        first_row = ((ib - 1) * length(CLASSES) + (ic - 1)) * PER_CLASS + 1
+        group = SOFT_ROWS[first_row:first_row + PER_CLASS - 1]
+        _, a_as = group_metric([NTuple{6,Float64}(O._fringe_dipole_sad_soft(sb1(b), r[7], b.E2 * b.ANGLE, -1.0, soft_in(r)...)) for r in group],
+                               [Tuple(r[32:37]) for r in group])
+        _, a_lpr = group_metric([Tuple(r[20:25]) for r in group], [Tuple(r[14:19]) for r in group])
+        _, a_ex = group_metric([NTuple{6,Float64}(exact(soft_in(r)...)) for r in group], [Tuple(r[14:19]) for r in group])
+        @printf("  %-36s %-8s %12.3e %12.3e %12.3e %12.3e %12.3e\n", b.name, c.name, maximum(a_as), maximum(a_lpr),
+                a_ex[1], a_ex[4], a_ex[5])
+    end
+end
+
+# The reference particle leaves every soft-edged bend unmoved (the constant - dxfr sin(e)
+# cancels the face frame's reference momentum; BBSCL's core leaves it at exactly zero too) --
+# on the bends whose field is the frame's (K0 = 0): with a field error the reference particle
+# leaves any bend off axis, soft edge or none.
+const REFERENCE_TOL = 1.0e-18
+println("\nthe reference particle through each soft-edged :sad bend with K0 = 0 (tolerance $(REFERENCE_TOL) absolute):")
+reference_worst = 0.0
+for (b, g) in zip(BENDS, SOFT_GAPS)
+    iszero(b.K0) || continue
+    out = compile_runtime(octopus_soft_bend(b, g))(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    @printf("  %-36s max |coordinate| %.3e\n", b.name, maximum(abs, out))
+    global reference_worst = max(reference_worst, maximum(abs, out))
+    maximum(abs, out) <= REFERENCE_TOL || push!(failures, "reference particle through $(b.name): $(out)")
+end
+
+println("\nsymplecticity of the soft edge, max |J' S J - S| over the $(length(SOFT_ROWS)) soft-edge input rows (tolerance $(SYMPLECTIC_TOL)):")
+for (ib, (b, g)) in enumerate(zip(BENDS, SOFT_GAPS))
+    fb1, fb2 = soft_extents(g)
+    bend = compile_runtime(octopus_soft_bend(b, g))
+    rows = SOFT_ROWS[(ib - 1) * length(CLASSES) * PER_CLASS + 1:ib * length(CLASSES) * PER_CLASS]
+    for (label, f) in (("soft entrance", (q...) -> O._fringe_dipole_sad_soft(sb1(b), fb1, b.E1 * b.ANGLE, 1.0, q...)),
+                       ("soft exit", (q...) -> O._fringe_dipole_sad_soft(sb1(b), fb2, b.E2 * b.ANGLE, -1.0, q...)),
+                       ("soft-edged bend", bend))
+        r = maximum(row -> symplectic_residual(f, soft_in(row)), rows)
+        @printf("  %-36s %-16s %.3e\n", b.name, label, r)
+        symp[label] = max(get(symp, label, 0.0), r)
+        r <= SYMPLECTIC_TOL || push!(failures, "symplecticity, $(b.name), $(label): $(r)")
+    end
+end
+
+# ---------------------------------------------------------------------------
+# 5. The exact map minus SAD's at FINT*HGAP != 0, on the vertical axis
+# ---------------------------------------------------------------------------
+# At x = px = py = 0 both faces are closed forms (theory note, Section 6.3.3): with b = sigma b1,
+# p = 1 + delta, FG = fint hgap, PHI = 2 b FG p (PTC's entrance angle there is -PHI) and
+# dxfr = (12 FG)^2 b1 / 24, the exact face (with its FINT/HGAP) minus SAD's soft and hard edge is
+#   dx  = b y^2 tan(PHI)^2 / (2p) + b b1^2 y^4 / (24 p) - sigma dxfr delta / p
+#   dpy = y (b tan(PHI) - 2 b1^2 FG / p)                 (the cubics are equal and cancel)
+#   dz  = -b^2 FG y^2 (1 / cos(PHI)^2 + 1 / p^2)          (the quartics are equal and cancel)
+# (dpx = ddelta = dy = 0): the linear vertical terms agree at delta = 0 to O(FG^3) and part at first
+# order in delta (PTC's grows with p, SAD's falls as 1/p), the z partner of each has the sign of its
+# chromatic scaling, and SAD's horizontal term is its alone. The prediction is evaluated at 256
+# bits (its py at delta = 0 is the cancellation tan(PHI) - PHI); judged to COEFF_RTOL of it plus 8
+# ulps of the largest term either map forms in that coordinate (the rounding the difference keeps).
+function predicted_soft_difference(b1, σ, fint, hgap, y, delta)
+    b1, σ, fint, hgap, y, delta = big.((b1, σ, fint, hgap, y, delta))
+    b = σ * b1; p = 1 + delta; fg = fint * hgap; Φ = 2 * b * fg * p
+    dxfr = (12 * fg)^2 * b1 / 24
+    return Float64.((b * y^2 * tan(Φ)^2 / (2p) + b * b1^2 * y^4 / (24p) - σ * dxfr * delta / p, 0, 0,
+                     y * (b * tan(Φ) - 2 * b1^2 * fg / p), -b^2 * fg * y^2 * (1 / cos(Φ)^2 + 1 / p^2), 0))
+end
+# the largest term each map forms per coordinate there: x the hard edge's b y^2 / (2p) and the soft
+# edge's dxfr delta / p; py the linear and the cubic kick; z the y^2 and y^4 terms
+function soft_term_scale(b1, fint, hgap, y, delta)
+    p = 1 + delta; fg = fint * hgap; dxfr = O._sad_soft_edge_extent(fint, hgap)^2 * abs(b1) / 24
+    return (max(abs(b1) * y^2 / (2p), dxfr * abs(delta) / p), 0.0, abs(y),
+            max(2 * b1^2 * fg * abs(y), b1^2 * abs(y)^3 / (18 * fg * p)), max(b1^2 * fg * y^2, b1^2 * y^4 / (72 * fg * p^2)), abs(delta))
+end
+function measured_soft_difference(b1, σ, fint, hgap, y, delta)
+    q = (0.0, 0.0, y, 0.0, 0.0, delta)
+    fb = O._sad_soft_edge_extent(fint, hgap)
+    exact = O._fringe_dipole_exact(b1, fint, hgap, σ, q...)
+    sad = σ > 0 ? O._fringe_dipole_sad(b1, σ, O._fringe_dipole_sad_soft(b1, fb, 0.0, σ, q...)...) :
+                  O._fringe_dipole_sad_soft(b1, fb, 0.0, σ, O._fringe_dipole_sad(b1, σ, q...)...)
+    return exact, sad, exact .- sad
+end
+println("\nexact minus SAD (soft + hard edge) per face at x = px = py = 0 against Section 6.3.3's closed forms (tolerance $(COEFF_RTOL) relative):")
+@printf("  %-8s %-12s %-6s %-6s %-8s %12s %12s %12s %10s\n", "b1", "fint, hgap", "face", "delta", "y", "dx", "dpy", "dz", "of tol")
+coeff_worst = 0.0
+for b1 in (0.1309, -0.18), (fint, hgap) in ((0.5, 0.03), (0.4, 0.006)), σ in (1.0, -1.0), delta in (0.0, 0.05, -0.05), y in (1.0e-3, 2.0e-2)
+    exact, sad, m = measured_soft_difference(b1, σ, fint, hgap, y, delta)
+    pr = predicted_soft_difference(b1, σ, fint, hgap, y, delta)
+    terms = soft_term_scale(b1, fint, hgap, y, delta)
+    rel = 0.0
+    for k in 1:6
+        slack = 8 * eps(max(abs(exact[k]), abs(sad[k]), terms[k]))
+        err = abs(m[k] - pr[k])
+        err <= COEFF_RTOL * abs(pr[k]) + slack ||
+            push!(failures, "soft-edge closed forms b1 $(b1) fg $(fint * hgap) sigma $(σ) delta $(delta) y $(y) coordinate $(k): measured $(m[k]) predicted $(pr[k])")
+        rel = max(rel, err / (COEFF_RTOL * abs(pr[k]) + slack))
+    end
+    @printf("  %-8.4f %-12s %-6s %-6.2f %-8.1e %12.4e %12.4e %12.4e %10.2e\n", b1, "$(fint), $(hgap)", σ > 0 ? "entry" : "exit",
+            delta, y, m[1], m[4], m[5], rel)
+    global coeff_worst = max(coeff_worst, rel)
+end
+
+# ---------------------------------------------------------------------------
 # Verdict
 # ---------------------------------------------------------------------------
 println()
-for arm in ARMS
-    @printf("worst %-72s %8.1f ulps of scale\n", arm.name, worst[arm.name])
+for arm in (ARMS..., SOFT_ARMS...)
+    @printf("worst %-74s %8.1f ulps of scale\n", arm.name, worst[arm.name])
 end
 for (label, r) in sort(collect(symp))
     @printf("worst symplecticity residual, %-16s %.3e (tolerance %.0e)\n", label, r, SYMPLECTIC_TOL)
 end
 @printf("worst |measured / predicted - 1| on the order scan: %.2e (tolerance 2e-2)\n", order_worst)
+@printf("worst reference-particle excursion through a soft-edged bend: %.3e (tolerance %.0e)\n", reference_worst, REFERENCE_TOL)
+@printf("worst departure from the closed forms at FINT*HGAP != 0: %.2f of its tolerance (%.0e relative plus 8 ulps of the largest term)\n", coeff_worst, COEFF_RTOL)
 if isempty(failures)
-    println("SAD FRINGE AGREES WITH BBSCL, SYMPLECTIC, LEADING ORDERS AS DERIVED")
+    println("SAD FRINGE AGREES WITH BBSCL (HARD AND SOFT EDGE), SYMPLECTIC, LEADING ORDERS AS DERIVED")
 else
     println("FAILURES:"); foreach(f -> println("  ", f), failures)
     exit(1)

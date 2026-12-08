@@ -1967,7 +1967,7 @@ measured state is recorded: CPU bitwise everywhere; on CUDA a straight magnet's
 drift spells the base's rounding (`_straight_body_drift`, `_mul_rn`) and a
 magnet with a dipole in its exact map keeps e3eb90d's body step verbatim.
 
-## SAD Hard-Edge Dipole Fringe Against BBSCL
+## SAD Dipole Fringe (Hard and Soft Edge) Against BBSCL
 
 `sad_fringe_bbscl_comparison.jl` validates `bend_fringe_model = :sad` (plan
 step 7 (c); theory: `../docs/theory/lattice_hamiltonian_and_conventions.md`,
@@ -1998,11 +1998,40 @@ measured over predicted within 5.1e-4 of 1). Conventions were measured: SAD's
 E1/E2 are fractions of the angle, its K0 an integrated field error, and its
 step-5 px the body frame's (opposite in sign to the exit's physical px).
 
+**SAD's soft edge** (plan step 8, the owner's answer 10 of 2026-12-08): under
+`:sad` a running face whose `fint * hgap` is nonzero carries SAD's linear
+soft-edge fringe of extent F_B = 12 FINT HGAP beside the hard edge (theory
+note, Section 6.3.3, "FINT/HGAP"). A second host harness,
+`sad_fringe_bbscl/sad_soft_edge_harness.cu`, runs BBSCL's step-2 and step-6
+lines and their coefficient blocks (extracted verbatim beside steps 3 and 5,
+markers checked, sha256 recorded) with FRINGE = 3, F1 = 0, DISFRIN = 0 over 288
+more particles (the same four bends with integrals on their faces, one face
+gap-free), stored in `reference/sad_fringe_bbscl_soft_24b5eaf.tsv`:
+
+| arm | measured 2026-12-08 (ulps of scale) | tolerance |
+|---|---|---|
+| each soft face, and each face's soft and hard edge chained, against BBSCL's lines | 2.0 | 8 |
+| whole soft-edged `:sad` bend against `mbcore_KO` (Ls = L), no pole faces | 9.0 | 64 |
+| the same, pole faces | 173.0 | 1024 |
+| BBSCL against Octopus's soft-edged bend at 256 bits | 48.2 | 256 |
+
+The soft face is symplectic to 2.2e-19 and the soft-edged bend to 1.6e-14
+(tolerance 1e-13); the reference particle leaves the soft-edged bends without
+a field error at exactly zero (the soft edge's constant z term cancels the face
+frame's reference momentum, as in BBSCL); and on the vertical axis the exact
+map minus SAD's at FINT*HGAP != 0 equals the theory note's closed forms to 1e-9
+(section 5). Measured, not carried, and printed: BBSCL's `bend_map` shortens
+the body when F_B != 0 (`Lpr`, bend.cu), which moves its whole bend from its
+core with the element's length by up to 3.7e-8 at beam amplitudes and 4.0e-6
+at 5 cm; Octopus keeps the element's body (an owner question). Step 6's px is
+the body frame's, as step 5's.
+
 ```bash
 julia --project=. validation/sad_fringe_bbscl_comparison.jl
-# regenerate the table (BBSCL checkout and nvcc needed)
+# regenerate the tables (BBSCL checkout and nvcc needed)
 sh validation/sad_fringe_bbscl/build.sh <bbscl dir> <build dir>
-SAD_FRINGE_HARNESS=<build dir>/sad_fringe_harness julia --project=. validation/sad_fringe_bbscl_comparison.jl
+SAD_FRINGE_HARNESS=<build dir>/sad_fringe_harness \
+SAD_SOFT_EDGE_HARNESS=<build dir>/sad_soft_edge_harness julia --project=. validation/sad_fringe_bbscl_comparison.jl
 ```
 
 ## Twiss Benchmark Against MAD-X Twiss

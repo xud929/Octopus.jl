@@ -43,6 +43,11 @@ const FRINGE_BEND = 8           # exact hard-edge dipole fringe (Maxwell-require
 # FRINGE_BEND keeps its other meaning, the dipole's exclusion from the multipole
 # fringe, whichever model runs the dipole's face.
 const FRINGE_BEND_SAD = 16
+# Set beside FRINGE_BEND_SAD, never alone, and only where a running face carries
+# a nonzero FINT*HGAP (`_sad_soft_edge_runs`): SAD's soft-edge dipole fringe of
+# extent F_B = 12 FINT HGAP (`_fringe_dipole_sad_soft`, `_sad_soft_edge_extent`)
+# beside its hard edge, so a gap-free :sad magnet's kernel is the one it was.
+const FRINGE_SAD_SOFT_EDGE = 32
 
 # The hard-edge dipole fringe models `bend_fringe_model` selects, each with the
 # FRINGE bit that selects its face map in `_entrance`/`_exit` (0: the exact map,
@@ -937,11 +942,11 @@ whose y, px and pz are constants of the flow, so it is symplectic exactly. It
 is the exact map with py set to zero in the entrance angle (PTC's
 `x'/(1 + y'^2)` is `px ps / r^2`, this map's `px / r`) plus SAD's
 `b b1^2 y^4` term; the two agree to third order in the transverse
-coordinates at every pz. No FINT/HGAP term: SAD carries a fringe's extent in
-a separate soft-edge map, so the compile refuses a face whose `fint * hgap` is
-nonzero under this model. One square root and three divisions per face, no
-transcendental. The y-polynomial's literals are integers, so a Float32 magnet
-computes in Float32.
+coordinates at every pz. No FINT/HGAP term here: SAD carries a fringe's
+extent in its separate soft-edge map, `_fringe_dipole_sad_soft`, which the
+faces apply beside this one where `fint * hgap` is nonzero. One square root and
+three divisions per face, no transcendental. The y-polynomial's literals are
+integers, so a Float32 magnet computes in Float32.
 """
 @inline function _fringe_dipole_sad(b1::T, σ, x, px, y, py, z, pz) where {T}
     b1 == 0 && return x, px, y, py, z, pz
@@ -954,6 +959,52 @@ computes in Float32.
     f = (1 - by * by / 6) * fa
     ff = (f + fa) * y * (p * p) / (4 * rad)
     return x + ff, px, y, py - px * f, z - px * ff / p, pz
+end
+
+"""
+    _sad_soft_edge_extent(fint, hgap)
+
+The extent `F_B` of SAD's linear soft-edge dipole fringe that carries a face's
+`fint * hgap` under `bend_fringe_model = :sad`: `F_B = 12 FINT HGAP`, the
+ramp whose field integral `FINT = int b (1 - b) ds / (2 HGAP)` is the face's
+(a linear ramp of length `F_B` has `int b (1 - b) ds = F_B / 6`; lattice
+theory note, Section 6.3.3). The one rule the face kernel and the compile's
+selection (`_sad_soft_edge_runs`) both read.
+"""
+@inline _sad_soft_edge_extent(fint, hgap) = 12 * fint * hgap
+
+"""
+SAD's soft-edge dipole fringe, Section 6.3.3 (`bend_fringe_model = :sad` with
+`fint * hgap != 0`).
+
+The linear soft edge of extent `fb = F_B` (`_sad_soft_edge_extent`) SAD applies
+beside its hard edge (BBSCL `MAP_bend.cu`, `mbcore_KO` steps 2 and 6, with
+`F1 = 0`, `FB = 12 FINT HGAP`, `DISFRIN = 0`), in canonical momenta, at the
+face angle `e` of its face. With `p = 1 + pz`, `dx = fb^2 b1 / 24`,
+`dy = fb b1^2 / 6`, `dya = 4 dy / fb^2` and `σ` the face's sign,
+
+    x  -> x + σ dx pz / p,
+    py -> py + (dy - dya y^2) y / p,
+    z  -> z + (σ dx px / p + (dy / 2 - dya y^2 / 4) y^2 / p) / p - dx sin(e) .
+
+It is the exact flow of `F = σ dx px pz / p - (dy y^2 / 2 - dya y^4 / 4) / p
+- dx pz sin(e)`, whose y, px and pz are constants of the flow, so it is
+symplectic exactly; its vertical cubic is PTC's (`_fringe_dipole_exact`'s
+`c3`), its linear vertical term PTC's at `pz = 0`, and its horizontal terms
+are SAD's alone. The constant `- dx sin(e)` cancels the face frame's reference
+momentum (`px = σ sin e` there), so the reference particle leaves a bend
+unmoved. Identity without a dipole or without an extent, as SAD's `FB != 0`
+test. Literals are integers, so a Float32 magnet computes in Float32.
+"""
+@inline function _fringe_dipole_sad_soft(b1::T, fb::T, e::T, σ, x, px, y, py, z, pz) where {T}
+    (b1 == 0 || fb == 0) && return x, px, y, py, z, pz
+    p = 1 + pz
+    dx = fb * fb * b1 / 24
+    dy = fb * (b1 * b1) / 6
+    dya = 4 * dy / (fb * fb)
+    yy = y * y
+    return x + σ * dx * pz / p, px, y, py + (dy - dya * yy) * y / p,
+           z + (σ * dx * (px / p) + (dy / 2 - dya * yy / 4) * yy / p) / p - dx * sin(e), pz
 end
 
 # The linear pole-face focusing map of Section 6.3.2 used to live here and has
@@ -1071,6 +1122,11 @@ the same field either way.
     # so the test folds at compile time and an :exact magnet's kernel is the
     # one it was before the option existed.
     if F & FRINGE_BEND != 0 && !elem.kill1
+        # SAD's soft edge precedes its hard edge at the entrance (BBSCL step 2
+        # then step 3); folded away unless a face carries FINT*HGAP under :sad.
+        F & FRINGE_SAD_SOFT_EDGE != 0 && ((x, px, y, py, z, pz) =
+            _fringe_dipole_sad_soft(b1, _sad_soft_edge_extent(elem.fint1, elem.hgap1), elem.e1,
+                                    one(T), x, px, y, py, z, pz))
         x, px, y, py, z, pz = F & FRINGE_BEND_SAD != 0 ?
             _fringe_dipole_sad(b1, one(T), x, px, y, py, z, pz) :
             _fringe_dipole_exact(b1, elem.fint1, elem.hgap1, one(T), x, px, y, py, z, pz)
@@ -1113,6 +1169,10 @@ end
         x, px, y, py, z, pz = F & FRINGE_BEND_SAD != 0 ?
             _fringe_dipole_sad(b1, -one(T), x, px, y, py, z, pz) :
             _fringe_dipole_exact(b1, elem.fint2, elem.hgap2, -one(T), x, px, y, py, z, pz)
+        # and follows it at the exit (BBSCL step 5 then step 6)
+        F & FRINGE_SAD_SOFT_EDGE != 0 && ((x, px, y, py, z, pz) =
+            _fringe_dipole_sad_soft(b1, _sad_soft_edge_extent(elem.fint2, elem.hgap2), elem.e2,
+                                    -one(T), x, px, y, py, z, pz))
     end
     if F & FRINGE_DIPOLE_EDGE != 0
         x, px, y, py, z, pz = _face(b1, elem.hface2, elem.e2, -one(T), x, px, y, py, z, pz)
@@ -1236,6 +1296,38 @@ const _ROUNDING_EDGE_FACE_MAX = 0.5
 #   turning near a quarter turn per pass (measured at every turn count up to
 #   3: at most 31 ulps up to 1.2 rad per pass, 152 at 1.5, 227 at 1.55).
 const _ROUNDING_EDGE_BEND_PASS = 1.2
+# - the extent `F_B = 12 FINT HGAP` of a running SAD soft edge (`bend_fringe_model
+#   = :sad`, `_fringe_dipole_sad_soft`, plan step 8), whose vertical cubic scales as
+#   b1^2 y^3 / F_B: measured CPU against CUDA in both precisions from 1.2e-9 m
+#   (FINT*HGAP = 1e-10) to 1.2 m (0.1), inside the classes of the magnet that carries
+#   it (worst ulps of scale over every count and turn: a bend 6.0, a bend with faces of
+#   0.1 rad and every fringe 11132.5, a quadrupole with a dipole 4.0 in Float64; 6.0,
+#   7725.0, 4.0 in Float32; each equal within a factor 1.3 to its :exact twin's);
+#   below, the point's beam takes vertical kicks of 0.07 at 1.2e-10 m and leaves the
+#   physical region at 1.2e-11 m (PTC's exact map, whose cubic is the same, alike);
+#   outside the range the class is UNMEASURED.
+const _ROUNDING_EDGE_SAD_SOFT_MIN = 1.2e-9
+const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
+
+"""
+    _sad_soft_edge_unmeasured(op::LatticeMagnet) -> Bool
+
+Whether a running face's SAD soft edge (`FRINGE_SAD_SOFT_EDGE`) has an extent
+(`_sad_soft_edge_extent`) outside the range its cross-backend rounding was
+measured on (`_ROUNDING_EDGE_SAD_SOFT_MIN` to `_ROUNDING_EDGE_SAD_SOFT_MAX`); a
+face without a dipole, killed or of zero extent runs the identity and is in no
+range.
+"""
+function _sad_soft_edge_unmeasured(op::LatticeMagnet{M,T,N,ORDER,F}) where {M,T,N,ORDER,F}
+    F & FRINGE_SAD_SOFT_EDGE != 0 || return false
+    iszero(_bend_strength(op)) && return false
+    for (fint, hgap, killed) in ((op.fint1, op.hgap1, op.kill1), (op.fint2, op.hgap2, op.kill2))
+        fb = abs(Float64(real(_sad_soft_edge_extent(fint, hgap))))
+        (killed || iszero(fb)) && continue
+        (fb < _ROUNDING_EDGE_SAD_SOFT_MIN || fb > _ROUNDING_EDGE_SAD_SOFT_MAX) && return true
+    end
+    return false
+end
 
 """
     _max_body_step(op::LatticeMagnet) -> Real
@@ -1269,6 +1361,11 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
     # return at b1 = 0), so the fringe bits F alone are no content: a drift
     # compiles with the edge bits set and is still the pure drift.
     content = N > 0 || NC > 0 || faces
+    _sad_soft_edge_unmeasured(op) &&
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
+            turns=3, regime="a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime",
+            measured=false,
+            why="SAD's soft edge (bend_fringe_model = :sad with fint*hgap) on a face whose extent 12 fint hgap lies outside the measured range (_ROUNDING_EDGE_SAD_SOFT_MIN to _ROUNDING_EDGE_SAD_SOFT_MAX): its cubic kick grows as 1/F_B, and below the range the point's beam leaves the physical region; not claimed; pz is never written")
     if !curved && !content
         return _rounding_class(untouched=(:px, :py, :pz), ulp=(:x, :y, :z), ulp_bound=8, ulp_bound_float32=4,
             turns=3, regime="a straight drift: no field and no pole face",
@@ -1329,7 +1426,8 @@ end
 const _FRINGE_MODES = (:none, :multipole, :soft_quad, :all)
 
 function _fringe_bits(mode::Symbol, bend_fringe::Bool, geometry::Bool,
-                      bend_fringe_model::Symbol=first(_BEND_FRINGE_MODELS))
+                      bend_fringe_model::Symbol=first(_BEND_FRINGE_MODELS);
+                      sad_soft_edge::Bool=false)
     mode in _FRINGE_MODES || throw(ArgumentError(
         "fringe must be one of $(_FRINGE_MODES); got $(repr(mode))"))
     bend_fringe_model in _BEND_FRINGE_MODELS || throw(ArgumentError(
@@ -1353,37 +1451,31 @@ function _fringe_bits(mode::Symbol, bend_fringe::Bool, geometry::Bool,
     # (stated in its metadata; `_warn_fringe_model_without_bend_fringe` speaks
     # where the switch is off by a kind's default rather than by request).
     bend_fringe && (bits |= _BEND_FRINGE_MODEL_BITS[bend_fringe_model])
+    # SAD's soft edge rides beside SAD's hard edge only, and only where the
+    # compile found a running face with FINT*HGAP (`_sad_soft_edge_runs`).
+    bend_fringe && bend_fringe_model === :sad && sad_soft_edge && (bits |= FRINGE_SAD_SOFT_EDGE)
     geometry && (bits |= FRINGE_DIPOLE_EDGE)
     return bits
 end
 
 """
-    _check_sad_fringe_integrals(spec, bend_fringe, bend_fringe_model, fint1, fint2,
-                                hgap1, hgap2, kill1, kill2)
+    _sad_soft_edge_runs(bend_fringe, bend_fringe_model, fint1, fint2, hgap1, hgap2, kill1, kill2) -> Bool
 
-SAD's hard-edge dipole fringe (`bend_fringe_model = :sad`, Section 6.3.3 of
-the lattice theory note) has no FINT/HGAP term: SAD carries a fringe's extent
-in a separate soft-edge map Octopus does not implement. A face whose fringe
-runs (`bend_fringe` on, not killed) with `fint * hgap` nonzero would have its
-integrals read and dropped, a silently ignored non-default request, so the
-compile refuses it by name before anything is built. The remedies are the two
-working routes: the exact map, which carries FINT/HGAP, or the integrals'
-product at zero on that face.
+Whether a magnet runs SAD's soft-edge dipole fringe (`bend_fringe_model =
+:sad`, Section 6.3.3 of the lattice theory note): SAD's hard-edge map has no
+FINT/HGAP term and carries a fringe's extent in its separate soft-edge map,
+which Octopus applies with `F_B = 12 FINT HGAP` (`_sad_soft_edge_extent`, the
+owner's answer 10 of 2026-12-08; until then the compile refused such a face).
+True where the fringe runs (`bend_fringe` on, the model `:sad`) on a face that
+is not killed and whose extent is nonzero; the compile then sets
+`FRINGE_SAD_SOFT_EDGE`, so a gap-free `:sad` magnet keeps its kernel, and the
+kernel skips a face whose own extent is zero.
 """
-function _check_sad_fringe_integrals(spec::ElementSpec, bend_fringe::Bool, bend_fringe_model::Symbol,
-                                     fint1, fint2, hgap1, hgap2, kill1::Bool, kill2::Bool)
-    (bend_fringe && bend_fringe_model === :sad) || return nothing
-    for (face, fint, hgap, killed, fkey, hkey) in (("entrance", fint1, hgap1, kill1, :fint1, :hgap1),
-                                                   ("exit", fint2, hgap2, kill2, :fint2, :hgap2))
-        (killed || iszero(fint * hgap)) && continue
-        throw(ArgumentError(
-            "ElementSpec{:$(kind(spec))}: bend_fringe_model = :sad is SAD's hard-edge dipole fringe, " *
-            "which has no FINT/HGAP term, and the $(face) face carries $(fkey) = $(fint) with " *
-            "$(hkey) = $(hgap) (their product feeds only the exact map); give " *
-            "bend_fringe_model = :exact to keep the integrals, or $(fkey) = 0 or $(hkey) = 0 " *
-            "for SAD's map"))
-    end
-    return nothing
+function _sad_soft_edge_runs(bend_fringe::Bool, bend_fringe_model::Symbol,
+                             fint1, fint2, hgap1, hgap2, kill1::Bool, kill2::Bool)
+    (bend_fringe && bend_fringe_model === :sad) || return false
+    return (!kill1 && !iszero(_sad_soft_edge_extent(fint1, hgap1))) ||
+           (!kill2 && !iszero(_sad_soft_edge_extent(fint2, hgap2)))
 end
 
 """
@@ -1557,13 +1649,14 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     _warn_fringe_integrals_without_bend_fringe(spec, bend_fringe, fint1, fint2, hgap1, hgap2)
     # `bend_fringe_model` (Section 6.3.3): the hard-edge dipole fringe's face
     # map, read from the schema's declaration like `bend_fringe`, refused by
-    # name outside `_BEND_FRINGE_MODELS` (`_fringe_bits`) and, under :sad, on a
-    # running face whose FINT/HGAP product the SAD map would drop.
+    # name outside `_BEND_FRINGE_MODELS` (`_fringe_bits`); under :sad a running
+    # face's FINT/HGAP is carried by SAD's soft edge (`_sad_soft_edge_runs`).
     bend_fringe_model = Symbol(_declared_param(spec, :bend_fringe_model))
     kill1 = Bool(getparam(spec, :kill_ent_fringe, false))
     kill2 = Bool(getparam(spec, :kill_exi_fringe, false))
-    bits = _fringe_bits(Symbol(getparam(spec, :fringe, :none)), bend_fringe, geometry, bend_fringe_model)
-    _check_sad_fringe_integrals(spec, bend_fringe, bend_fringe_model, fint1, fint2, hgap1, hgap2, kill1, kill2)
+    bits = _fringe_bits(Symbol(getparam(spec, :fringe, :none)), bend_fringe, geometry, bend_fringe_model;
+                        sad_soft_edge=_sad_soft_edge_runs(bend_fringe, bend_fringe_model, fint1, fint2,
+                                                          hgap1, hgap2, kill1, kill2))
     _warn_fringe_model_without_bend_fringe(spec, bend_fringe, bend_fringe_model)
     hf = Int(getparam(spec, :highest_fringe, 0))
     hf >= 0 || throw(ArgumentError("highest_fringe must be non-negative, got $hf"))
@@ -1631,7 +1724,7 @@ const _LATTICE_BODY_PARAMS = (
     curved=ParamMeta(type=Union{Nothing,Bool}, default=nothing, meaning="force the curved or straight body path. `nothing` lets the frame decide, i.e. curved when h != 0. Resolved at compile_runtime and carried in the type, so no curvature test happens inside the tracking kernel. `true` at h = 0 exercises the curved closed form where the straight one also applies; `false` at h != 0 ignores the curvature and warns"),
     curved_order=ParamMeta(type=Integer, default=8, meaning="truncation order of the curved-frame field expansion used by curved multipole bodies (Section 4.4); a convergence parameter, unused when h == 0 or the magnet is a pure dipole"),
     bend_fringe=ParamMeta(type=Bool, default=true, meaning="PTC's BEND_FRINGE: the Maxwell-required hard-edge dipole fringe with FINT/HGAP at both faces, and the dipole term's exclusion from the multipole fringe. A bend's by default and a straight magnet's never: the bend kind declares it true, the five straight kinds false, read from the schema at compile (a quadrupole with a dipole component measured 4.0e-6 to 1.1e-5 from MAD-X PTC with it on and 1.3e-12 with it off; 2026-10-18 audit, F-160). With perpendicular faces and no gap it is purely nonlinear (linear map identical to 0 ulp) but still what PTC does and Maxwell requires. The pole-face geometry (exact rotation, face curvature, wedge) is not this switch's: it follows e1, e2, hface1, hface2 on every kind. Which map the fringe applies at a face is bend_fringe_model's: PTC's exact map (:exact, the default) or SAD's hard-edge map (:sad)"),
-    bend_fringe_model=ParamMeta(type=Symbol, default=first(_BEND_FRINGE_MODELS), alternatives=_BEND_FRINGE_MODELS, meaning="the map the hard-edge dipole fringe of bend_fringe applies at each face: :exact (the default) is PTC's exact map with FINT/HGAP (lattice theory note, section 6.3.1); :sad is SAD's hard-edge map as BBSCL applies it (section 6.3.3), exactly symplectic, one square root and no transcendental per face, the exact map with py dropped from the entrance angle plus SAD's b b1^2 y^4 generator term, so the two agree to third order in the transverse coordinates; it has no FINT/HGAP term, and a face whose fint*hgap is nonzero (and whose fringe is not killed) is refused under it by name. Inert when bend_fringe is false (the straight kinds' default): it selects that fringe's face map and nothing else; kill_ent_fringe and kill_exi_fringe suppress either map at their face"),
+    bend_fringe_model=ParamMeta(type=Symbol, default=first(_BEND_FRINGE_MODELS), alternatives=_BEND_FRINGE_MODELS, meaning="the map the hard-edge dipole fringe of bend_fringe applies at each face: :exact (the default) is PTC's exact map with FINT/HGAP (lattice theory note, section 6.3.1); :sad is SAD's hard-edge map as BBSCL applies it (section 6.3.3), exactly symplectic, one square root and no transcendental per face, the exact map with py dropped from the entrance angle plus SAD's b b1^2 y^4 generator term, so the two agree to third order in the transverse coordinates; SAD's hard edge has no FINT/HGAP term, so a running face whose fint*hgap is nonzero also takes SAD's linear soft-edge fringe of extent F_B = 12 fint hgap beside it (BBSCL's steps 2 and 6, exactly symplectic: its vertical cubic is PTC's, its linear vertical term PTC's at delta = 0 but scaling as 1/(1+delta), and it adds horizontal terms of order F_B^2 b0 PTC has none of; the body keeps its length, where SAD's bend_map shortens it); a gap-free face's map is unchanged. Inert when bend_fringe is false (the straight kinds' default): it selects that fringe's face map and nothing else; kill_ent_fringe and kill_exi_fringe suppress either map at their face"),
     fringe=_COMMON_PARAMS.fringe,
     highest_fringe=_COMMON_PARAMS.highest_fringe,
     wedge_coeff=ParamMeta(type=Tuple{Vararg{Real}}, default=(1, 2), meaning="coefficients of the quadrupole-in-wedge kick applied at an angled pole face, PTC's wedge_coeff. The default (1,2) is what PTC's MAD8_WEDGE branch hardcodes and is its behaviour with fringes off; PTC's other branch reads a module variable left with no initializer, so (0,0) reproduces that. Inactive unless a pole-face angle is nonzero and the magnet carries a quadrupole component"),
@@ -1662,7 +1755,7 @@ const _STRAIGHT_BEND_FRINGE = ParamMeta(type=Bool, default=false, unit=_LATTICE_
 # One shared construction_help sentence naming every body key, concatenated
 # into each kind's help so the metadata validator's mention check holds for
 # all six without six hand-copied enumerations.
-const _LATTICE_BODY_HELP = " Body keys read by the ONE shared lattice-magnet runtime for every kind (drift, quadrupole, sextupole, octupole, multipole, sbend), so any of these is legal and tracked on any of the six -- the kind names the intent, the keys carry the field and geometry: h (frame curvature; a curved drift is real), b0 (dipole strength; a drift given b0 bends), kn and ks (multipole strengths; index i holds K_{i-1}), bend_model (:exact or :drift_kick), curved and curved_order (body-path override and curved-frame truncation order), bend_fringe (PTC's BEND_FRINGE, the hard-edge dipole fringe with fint1, fint2, hgap1, hgap2: on by default for sbend, off on the straight kinds) and bend_fringe_model (its face map: :exact, PTC's, the default, or :sad, SAD's hard-edge map without FINT/HGAP; inert with bend_fringe off), the pole-face geometry e1, e2, hface1, hface2 and wedge_coeff (applied whenever set, on every kind), fringe with highest_fringe, va, vs (soft-edge quadrupole fringe), kill_ent_fringe, kill_exi_fringe."
+const _LATTICE_BODY_HELP = " Body keys read by the ONE shared lattice-magnet runtime for every kind (drift, quadrupole, sextupole, octupole, multipole, sbend), so any of these is legal and tracked on any of the six -- the kind names the intent, the keys carry the field and geometry: h (frame curvature; a curved drift is real), b0 (dipole strength; a drift given b0 bends), kn and ks (multipole strengths; index i holds K_{i-1}), bend_model (:exact or :drift_kick), curved and curved_order (body-path override and curved-frame truncation order), bend_fringe (PTC's BEND_FRINGE, the hard-edge dipole fringe with fint1, fint2, hgap1, hgap2: on by default for sbend, off on the straight kinds) and bend_fringe_model (its face map: :exact, PTC's, the default, or :sad, SAD's hard-edge map, with SAD's soft edge of extent 12 fint hgap where a face carries fint*hgap; inert with bend_fringe off), the pole-face geometry e1, e2, hface1, hface2 and wedge_coeff (applied whenever set, on every kind), fringe with highest_fringe, va, vs (soft-edge quadrupole fringe), kill_ent_fringe, kill_exi_fringe."
 
 # ---------------------------------------------------------------------------
 # Named strength keywords.

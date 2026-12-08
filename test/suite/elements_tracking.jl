@@ -6158,19 +6158,23 @@ end
     for remedy in (:exact, :sad)
         @test compile_runtime(SBendSpec(L=1.1, angle=0.198, bend_fringe_model=remedy)) isa O.LatticeMagnet
     end
-    # (d) FINT/HGAP under :sad: SAD's hard-edge map has no such term, so a running face with
-    # fint * hgap != 0 is refused by name; each remedy the message names compiles; a killed face,
-    # or a product that is zero, is not refused (the exact map reads only the product).
+    # (d) FINT/HGAP under :sad: SAD's hard-edge map has no such term, and SAD carries it in its
+    # soft edge, which a running face with fint * hgap != 0 now takes (F_B = 12 FINT HGAP; plan
+    # step 8, the owner's answer 10 of 2026-12-08; until then the compile refused the face by name).
+    # Accepted on either face, the soft bit set; a killed face, a product that is zero or the
+    # switch off leaves the gap-free :sad kernel, the same type. The soft edge's own pins are the
+    # testset "bend_fringe_model = :sad carries SAD's soft edge ...".
     gap(; kw...) = SBendSpec(; L=1.1, angle=0.198, bend_fringe_model=:sad, kw...)
-    @test_throws "the entrance face carries fint1 = 0.5 with hgap1 = 0.03" compile_runtime(gap(fint1=0.5, hgap1=0.03))
-    @test_throws "the exit face carries fint2 = 0.4 with hgap2 = 0.02" compile_runtime(gap(fint2=0.4, hgap2=0.02))
-    @test_throws "give bend_fringe_model = :exact to keep the integrals, or fint1 = 0 or hgap1 = 0" compile_runtime(gap(fint1=0.5, hgap1=0.03))
-    @test compile_runtime(SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, bend_fringe_model=:exact)) isa O.LatticeMagnet
-    @test compile_runtime(gap(fint1=0.0, hgap1=0.03)) isa O.LatticeMagnet
-    @test compile_runtime(gap(fint1=0.5, hgap1=0.0)) isa O.LatticeMagnet
-    @test compile_runtime(gap(fint1=0.5, hgap1=0.03, kill_ent_fringe=true)) isa O.LatticeMagnet
-    # With the switch off the integrals feed nothing, so nothing is refused either.
-    @test compile_runtime(gap(fint1=0.5, hgap1=0.03, bend_fringe=false)) isa O.LatticeMagnet
+    for soft in (gap(fint1=0.5, hgap1=0.03), gap(fint2=0.4, hgap2=0.02))
+        @test O._has(compile_runtime(soft), O.FRINGE_SAD_SOFT_EDGE)
+    end
+    @test !O._has(compile_runtime(SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, bend_fringe_model=:exact)),
+                  O.FRINGE_SAD_SOFT_EDGE)
+    for hard in (gap(fint1=0.0, hgap1=0.03), gap(fint1=0.5, hgap1=0.0), gap(fint1=0.5, hgap1=0.03, kill_ent_fringe=true))
+        @test typeof(compile_runtime(hard)) === typeof(sad)
+    end
+    # With the switch off the integrals feed nothing, and nothing runs either.
+    @test !O._has(compile_runtime(gap(fint1=0.5, hgap1=0.03, bend_fringe=false)), O.FRINGE_BEND)
     # (e) Inert with bend_fringe off: the same type and the same map as without the option.
     off_sad = compile_runtime(SBendSpec(L=1.1, angle=0.198, e1=0.05, bend_fringe=false, bend_fringe_model=:sad))
     off = compile_runtime(SBendSpec(L=1.1, angle=0.198, e1=0.05, bend_fringe=false))
@@ -6285,6 +6289,193 @@ end
             @test maximum(abs.(collect(moved) .- collect(base))) > 1.0e-15
         end
     end
+end
+@testset "bend_fringe_model = :sad carries SAD's soft edge with F_B = 12 FINT HGAP: one extent rule, selected at compile, its map against its generator and BBSCL, symplectic, the reference unmoved (plan step 8)" begin
+    # The owner's answer 10 of 2026-12-08 to plan step 7's questions: under :sad a running face
+    # whose fint * hgap is nonzero carries SAD's linear soft-edge fringe (BBSCL mbcore_KO steps 2
+    # and 6, F1 = 0, FB = 12 FINT HGAP, DISFRIN = 0) beside the hard edge, where plan step 7 (c)
+    # refused it (theory note, Section 6.3.3, "FINT/HGAP"; `_fringe_dipole_sad_soft`).
+    # Validation against BBSCL's own code: validation/sad_fringe_bbscl_comparison.jl, sections 4-5.
+    O = Octopus
+    u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)
+    # (a) One extent rule, read by every consumer. Tripwire through the parser: the functions of
+    # lattice_magnets.jl that call `_sad_soft_edge_extent` are exactly the two face kernels, the
+    # compile's selection and the rounding class's range guard, and the rule's `12 * fint * hgap` is
+    # written nowhere else in src/elements;
+    # the control drops the selection's call from a parsed copy and the comparison sees it.
+    src_file = joinpath(pkgdir(Octopus), "src", "elements", "lattice_magnets.jl")
+    parsed = Meta.parseall(read(src_file, String))
+    fname(ex) = ex isa Expr && ex.head in (:function, :(=)) && ex.args[1] isa Expr ?
+        let sig = ex.args[1].head === :where ? ex.args[1].args[1] : ex.args[1]
+            sig isa Expr && sig.head === :call ? sig.args[1] : nothing
+        end : nothing
+    function callers(tree, callee)
+        found = Set{Any}()
+        walk(ex, owner) = if ex isa Expr
+            # a definition's body is its own; its signature is no call
+            fname(ex) === nothing || return foreach(a -> walk(a, fname(ex)), ex.args[2:end])
+            ex.head === :call && ex.args[1] === callee && owner !== nothing && push!(found, owner)
+            foreach(a -> walk(a, owner), ex.args)
+        end
+        walk(tree, nothing)
+        found
+    end
+    consumers = Set([:_entrance, :_exit, :_sad_soft_edge_runs, :_sad_soft_edge_unmeasured])
+    @test callers(parsed, :_sad_soft_edge_extent) == consumers
+    # the control: a parsed copy of the file whose `_sad_soft_edge_runs` no longer calls the rule
+    omitted = let tree = deepcopy(parsed)
+        strip!(ex) = if ex isa Expr
+            if fname(ex) === :_sad_soft_edge_runs
+                ex.args[2] = :(return false)
+            else
+                foreach(strip!, ex.args)
+            end
+        end
+        strip!(tree)
+        tree
+    end
+    @test callers(omitted, :_sad_soft_edge_extent) == setdiff(consumers, [:_sad_soft_edge_runs])
+    mentions(ex, names) = ex in names || (ex isa QuoteNode && mentions(ex.value, names)) ||
+        (ex isa Expr && any(a -> mentions(a, names), ex.args))
+    integrals = (:fint, :hgap, :fint1, :fint2, :hgap1, :hgap2)
+    twelves = Ref(0)
+    count12(ex) = if ex isa Expr
+        ex.head === :call && ex.args[1] === :* && any(==(12), ex.args[2:end]) && mentions(ex, integrals) && (twelves[] += 1)
+        foreach(count12, ex.args)
+    end
+    for f in readdir(joinpath(pkgdir(Octopus), "src", "elements"); join=true)
+        endswith(f, ".jl") && count12(Meta.parseall(read(f, String)))
+    end
+    @test twelves[] == 1                                   # the rule's own definition, and no copy
+    @test O._sad_soft_edge_extent(0.5, 0.03) === 12 * 0.5 * 0.03
+    # (b) Selected at compile: the bit rides beside FRINGE_BEND_SAD only, set iff a running face
+    # carries a nonzero extent (every combination of the switch, the model and the request).
+    for mode in O._FRINGE_MODES, bf in (false, true), geometry in (false, true), model in O._BEND_FRINGE_MODELS,
+        soft in (false, true)
+        bits = O._fringe_bits(mode, bf, geometry, model; sad_soft_edge=soft)
+        @test (bits & O.FRINGE_SAD_SOFT_EDGE != 0) == (bf && model === :sad && soft)
+        bits & O.FRINGE_SAD_SOFT_EDGE != 0 && @test bits & O.FRINGE_BEND_SAD != 0
+    end
+    runs(; f1=0.0, g1=0.0, f2=0.0, g2=0.0, k1=false, k2=false, bf=true, model=:sad) =
+        O._sad_soft_edge_runs(bf, model, f1, f2, g1, g2, k1, k2)
+    @test runs(f1=0.5, g1=0.03) && runs(f2=0.4, g2=0.02) && runs(f1=0.5, g1=0.03, k2=true)
+    @test !runs() && !runs(f1=0.5) && !runs(g2=0.02) && !runs(f1=0.5, g1=0.03, k1=true)
+    @test !runs(f1=0.5, g1=0.03, model=:exact) && !runs(f1=0.5, g1=0.03, bf=false)
+    # (c) The face against a reference computed independently: the time-one flow of its generator
+    # F = sigma dx px delta / p - (dy y^2 / 2 - dya y^4 / 4) / p - dx delta sin(e), with
+    # dx = F_B^2 b1 / 24, dy = F_B b1^2 / 6, dya = 4 dy / F_B^2, whose y, px, delta are constants of
+    # the flow, so x += dF/dpx, py -= dF/dy, z += dF/ddelta by ForwardDiff; 4 ulps of each value.
+    generator(b1, fb, e, σ) = v -> begin                 # v = (y, px, delta)
+        p = 1 + v[3]; dx = fb^2 * b1 / 24; dy = fb * b1^2 / 6; dya = 4 * dy / fb^2
+        σ * dx * v[2] * v[3] / p - (dy * v[1]^2 / 2 - dya * v[1]^4 / 4) / p - dx * v[3] * sin(e)
+    end
+    for b1 in (0.1309, -0.15), fb in (0.18, 0.012), e in (0.0, 0.05, -0.08), σ in (1.0, -1.0), delta in (0.0, 0.05, -0.08),
+        (x, px, y, py, z) in ((1.0e-3, 2.0e-4, -2.0e-3, 1.0e-4, 3.0e-3), (-2.0e-2, 5.0e-3, 1.5e-2, -4.0e-3, -1.0e-2))
+        g = ForwardDiff.gradient(generator(b1, fb, e, σ), [y, px, delta])
+        ref = (x + g[2], px, y, py - g[1], z + g[3], delta)
+        got = O._fringe_dipole_sad_soft(b1, fb, e, σ, x, px, y, py, z, delta)
+        @test all(abs(got[k] - ref[k]) <= 4 * eps(abs(ref[k])) for k in 1:6)
+    end
+    # the identity without a dipole or without an extent, as SAD's FB != 0 test
+    @test O._fringe_dipole_sad_soft(0.0, 0.18, 0.05, 1.0, u...) === u
+    @test O._fringe_dipole_sad_soft(0.18, 0.0, 0.05, 1.0, u...) === u
+    # (d) The element applies it in SAD's order, per face, in the face frame: without pole faces a
+    # soft-edged :sad bend IS soft(+1) . hard(+1) . body . hard(-1) . soft(-1) bit for bit, each
+    # face with its own extent (zero skips it), honouring the kill flags.
+    sad_kw = (L=1.1, angle=0.198)
+    b1 = 0.198 / 1.1
+    body = compile_runtime(SBendSpec(; sad_kw..., bend_fringe=false))
+    hard_in(q) = O._fringe_dipole_sad(b1, 1.0, q...)
+    hard_out(q) = O._fringe_dipole_sad(b1, -1.0, q...)
+    soft_in(fb, q) = O._fringe_dipole_sad_soft(b1, fb, 0.0, 1.0, q...)
+    soft_out(fb, q) = O._fringe_dipole_sad_soft(b1, fb, 0.0, -1.0, q...)
+    fb1 = O._sad_soft_edge_extent(0.5, 0.03); fb2 = O._sad_soft_edge_extent(0.4, 0.02)
+    both = compile_runtime(SBendSpec(; sad_kw..., fint1=0.5, hgap1=0.03, fint2=0.4, hgap2=0.02, bend_fringe_model=:sad))
+    @test both(u...) === soft_out(fb2, hard_out(body(hard_in(soft_in(fb1, u))...)))
+    exit_only = compile_runtime(SBendSpec(; sad_kw..., fint2=0.4, hgap2=0.02, bend_fringe_model=:sad))
+    @test exit_only(u...) === soft_out(fb2, hard_out(body(hard_in(u)...)))
+    killed_in = compile_runtime(SBendSpec(; sad_kw..., fint1=0.5, hgap1=0.03, fint2=0.4, hgap2=0.02,
+                                         kill_ent_fringe=true, bend_fringe_model=:sad))
+    @test killed_in(u...) === soft_out(fb2, hard_out(body(u...)))
+    # and it moves the map: the soft edge is not inert
+    @test both(u...) !== compile_runtime(SBendSpec(; sad_kw..., bend_fringe_model=:sad))(u...)
+    # (e) Against BBSCL's own lines (the step-2 and step-6 extracts beside steps 3 and 5, run by
+    # validation/sad_fringe_bbscl/sad_soft_edge_harness.cu and stored with their inputs): every row,
+    # each soft face alone and each face's soft and hard edge chained, within the comparison
+    # script's 8 ulps of each coordinate's scale over a group of 24 rows (measured 2.0). Step 6's
+    # px is the body frame's, as step 5's.
+    table = joinpath(pkgdir(Octopus), "validation", "reference", "sad_fringe_bbscl_soft_24b5eaf.tsv")
+    rows = [parse.(Float64, split(l, '\t')) for l in eachline(table) if !startswith(l, "#")]
+    @test length(rows) == 288 && all(length(r) == 49 for r in rows)
+    flip(q) = (q[1], -q[2], q[3], q[4], q[5], q[6])
+    worst_soft = 0.0
+    for first_row in 1:24:length(rows)
+        group = rows[first_row:first_row + 23]
+        arms = (
+            (26:31, r -> O._fringe_dipole_sad_soft((r[2] + r[3]) / r[1], r[6], r[4] * r[2], 1.0, r[8:13]...)),
+            (32:37, r -> flip(O._fringe_dipole_sad_soft((r[2] + r[3]) / r[1], r[7], r[5] * r[2], -1.0, flip(r[8:13])...))),
+            (38:43, r -> O._fringe_dipole_sad((r[2] + r[3]) / r[1], 1.0,
+                             O._fringe_dipole_sad_soft((r[2] + r[3]) / r[1], r[6], r[4] * r[2], 1.0, r[8:13]...)...)),
+            (44:49, r -> flip(O._fringe_dipole_sad_soft((r[2] + r[3]) / r[1], r[7], r[5] * r[2], -1.0,
+                             O._fringe_dipole_sad((r[2] + r[3]) / r[1], -1.0, flip(r[8:13])...)...))),
+        )
+        for (cols, f) in arms
+            got = map(f, group)
+            for k in 1:6
+                scale = maximum(r -> abs(r[cols[k]]), group)
+                d = maximum(i -> abs(got[i][k] - group[i][cols[k]]), eachindex(group))
+                worst_soft = max(worst_soft, iszero(d) ? 0.0 : d / eps(scale))
+            end
+        end
+    end
+    @test worst_soft <= 8
+    # (f) Symplectic exactly: the dual Jacobian of each soft face, and of a whole soft-edged
+    # combined-function bend with pole faces and every other fringe, max |J' S J - S| (measured
+    # 2026-12-08 at most 2.2e-19 for a soft face; tolerance 1e-13, the hard edge's).
+    S6 = zeros(6, 6)
+    for (q, p) in ((1, 2), (3, 4), (5, 6))
+        S6[q, p] = 1.0; S6[p, q] = -1.0
+    end
+    residual(f, q) = (J = ForwardDiff.jacobian(v -> collect(f(v...)), collect(q)); maximum(abs, J' * S6 * J - S6))
+    cfsoft = compile_runtime(SBendSpec(L=1.1, angle=0.198, k1=0.6, k2=5.0, nst=2, e1=0.1, e2=0.05, hface1=0.02,
+                                       fint1=0.5, hgap1=0.03, fint2=0.4, hgap2=0.02, fringe=:all, highest_fringe=2,
+                                       bend_fringe_model=:sad))
+    for q in (u, (2.0e-2, -1.0e-2, 3.0e-2, 2.0e-2, -1.0e-2, 0.05), (-5.0e-2, 4.0e-2, 5.0e-2, -3.0e-2, 1.0e-2, -0.08))
+        @test residual((v...) -> O._fringe_dipole_sad_soft(0.18, 0.18, 0.05, 1.0, v...), q) < 1.0e-13
+        @test residual((v...) -> O._fringe_dipole_sad_soft(0.18, 0.096, -0.03, -1.0, v...), q) < 1.0e-13
+        @test residual(cfsoft, q) < 1.0e-13
+    end
+    # (g) The constant -dx sin(e) cancels the face frame's reference momentum, so the reference
+    # particle leaves a soft-edged bend with pole faces unmoved (BBSCL's core does too; measured).
+    for (L, angle, f1, f2) in ((1.1, 0.198, 0.25, 0.4), (0.8, -0.12, -0.3, 0.2), (2.0, 0.05, 0.5, 0.5))
+        bend = compile_runtime(SBendSpec(L=L, angle=angle, e1=f1 * angle, e2=f2 * angle, fint1=0.5, hgap1=0.03,
+                                         fint2=0.45, hgap2=0.025, bend_fringe_model=:sad))
+        @test all(c -> abs(c) <= 1.0e-18, bend(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    end
+    # (h) Its departure from PTC's exact map is the theory note's: on the vertical axis the linear
+    # vertical focusing parts at first order in delta (PTC's b tan(2 b FG p), SAD's 2 b1^2 FG / p),
+    # the cubics cancel (the identification F_B = 12 FG), and SAD alone shifts x by sigma dx delta / p.
+    for σ in (1.0, -1.0), delta in (0.05, -0.05)
+        q = (0.0, 0.0, 2.0e-3, 0.0, 0.0, delta)
+        p = 1 + delta; fg = 0.5 * 0.03; b = σ * 0.18
+        sadf = σ > 0 ? O._fringe_dipole_sad(0.18, σ, O._fringe_dipole_sad_soft(0.18, O._sad_soft_edge_extent(0.5, 0.03), 0.0, σ, q...)...) :
+                       O._fringe_dipole_sad_soft(0.18, O._sad_soft_edge_extent(0.5, 0.03), 0.0, σ, O._fringe_dipole_sad(0.18, σ, q...)...)
+        d = O._fringe_dipole_exact(0.18, 0.5, 0.03, σ, q...) .- sadf
+        @test isapprox(d[4], 2.0e-3 * (b * tan(2 * b * fg * p) - 2 * 0.18^2 * fg / p); rtol=1.0e-9)
+        @test isapprox(d[1], b * 4.0e-6 * tan(2 * b * fg * p)^2 / (2p) + b * 0.18^2 * 1.6e-11 / (24p) -
+                             σ * O._sad_soft_edge_extent(0.5, 0.03)^2 * 0.18 / 24 * delta / p; rtol=1.0e-9)
+    end
+    # (i) Float32 computes in Float32 (integer literals; sin of a Float32 angle): the soft face
+    # infers an all-Float32 tuple and a Float32 soft-edged bend tracks within Float32 rounding of
+    # the Float64 one.
+    u32 = Float32.(u)
+    @test @inferred(O._fringe_dipole_sad_soft(0.18f0, 0.18f0, 0.05f0, 1.0f0, u32...)) isa NTuple{6,Float32}
+    b32 = compile_runtime(SBendSpec{Float32}(L=1.1f0, angle=0.198f0, e1=0.05f0, fint1=0.5f0, hgap1=0.03f0,
+                                              bend_fringe_model=:sad))
+    b64 = compile_runtime(SBendSpec(L=1.1, angle=0.198, e1=Float64(0.05f0), fint1=Float64(0.5f0), hgap1=Float64(0.03f0),
+                                    bend_fringe_model=:sad))
+    @test O._has(b32, O.FRINGE_SAD_SOFT_EDGE) && b32(u32...) isa NTuple{6,Float32}
+    @test all(isapprox.(collect(b32(u32...)), collect(b64(Float64.(u32)...)); rtol=1.0e-5, atol=1.0e-9))
 end
 @testset "The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164)" begin
     # docs/theory/lattice_hamiltonian_and_conventions.md 6.3.1 wrote the SAD
