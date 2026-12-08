@@ -938,6 +938,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/api_migration_stages3_4_2026_12_02_evidence -->
 <!-- indexed-wholesale: history/api_migration_stages5_6_2026_12_03_evidence -->
 <!-- indexed-wholesale: history/api_migration_stage7_2026_12_03_evidence -->
+<!-- indexed-wholesale: history/gpu_segments_2026_12_08_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
