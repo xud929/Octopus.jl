@@ -705,7 +705,8 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
     # step of every ramp (stated in the batch record).
     if beam !== nothing && beam.reference !== nothing && (cached = task.runtime_entries_cache[]) !== nothing
         _validate_reference_chain(cached[1], task.elements;
-                                  link=(reference=beam.reference, gamma=Float64(reference_gamma(beam.reference))))
+                                  link=(reference=beam.reference, gamma=Float64(reference_gamma(beam.reference)),
+                                        ramp=ramp))
     end
     # The ramp's own refusals are behind us: every companion knob takes its
     # value for the first turn NOW, before the artifact's machine snapshot is

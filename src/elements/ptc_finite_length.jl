@@ -297,7 +297,8 @@ function _ptc_cavity_reference(source::AbstractString, k::Symbol; beta0=_NOT_GIV
     (g isa Number || g isa AbstractKnobExpression) || throw(ArgumentError(
         "$(source): `gamma0` must be a number (or a knob expression); got $(repr(g))"))
     g isa AbstractKnobExpression || _beta_from_gamma(g; source=source)
-    return (; kwargs..., gamma0=g)
+    # stored by the one rule the thin cavities read (`_stored_reference_input`, plan step 8, FX-CV2, R1b-4)
+    return (; kwargs..., gamma0=_stored_reference_input(Float64, g))
 end
 
 "The voltage route of [`_ptc_cavity_reference`](@ref) (plan step 7): the keywords to store, refusals by name."

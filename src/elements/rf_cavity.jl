@@ -649,6 +649,29 @@ function _typed_cavity_params(::Type{T}, p::NamedTuple) where {T}
     return d
 end
 
+"""
+    _stored_reference_input(T, x) -> x or T(x)
+
+The ONE rule by which an untyped cavity constructor stores the strength
+route's reference input `gamma0` (plan step 8, fix unit FX-CV2, reviewer lead
+R1b-4), read by the thin cavities (`_rf_cavity_params`,
+`_accelerating_cavity_params`) and the PTC finite-length cavities
+(`_ptc_cavity_reference`): a floating-point number at the precision it was
+GIVEN in, as the voltage route's inputs and the typed forms keep theirs
+(`_RF_GIVEN_PRECISION_KEYS`), a knob expression as given, any other real
+converted to `T` (the thin cavity's storage type, `Float64` for the PTC
+kinds' floor). Until then the thin cavities converted a `Float32` `gamma0` to
+their `Float64` storage type and the PTC twin kept it, so the same spelling
+compiled two ways and the beam-versus-cavity check, which allows the rounding
+of the precision a reference was given in (`_declared_reference_eps`), refused
+the thin cavity and accepted the PTC one. Kept as given, the compile derives
+`beta0` in that precision and rounds once to the cavity's type (the thin
+Float32-`gamma0` spelling's `beta0` moved by about 2e-8 relative, to the PTC
+twin's value).
+"""
+_stored_reference_input(::Type{T}, x) where {T} =
+    (x isa AbstractFloat || x isa AbstractKnobExpression) ? x : _as_number_or_expression(T, x)
+
 # The physical-input form takes the compile's reference context (`compile_runtime(spec; reference)`,
 # src/knowledge/Knowledge.jl); every other spelling of the two kinds declares its own reference.
 _takes_reference_context(spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:thin_accelerating_cavity}}) =
@@ -959,7 +982,7 @@ function _rf_cavity_params(frequency;
     # its inputs as given (stage 6).
     T = _cavity_eltype(strength, frequency, phase, L, beta0, gamma0)
     normalized = inputs === nothing ?
-        (; strength=_as_number_or_expression(T, strength), gamma0=_as_number_or_expression(T, gamma0)) :
+        (; strength=_as_number_or_expression(T, strength), gamma0=_stored_reference_input(T, gamma0)) :
         inputs
     # The two rule parameters are stored coerced, as the crab cavity stores
     # its tuples: `nothing` when inactive, so `params(spec)` lists them and a
@@ -1583,7 +1606,7 @@ function _accelerating_cavity_params(frequency;
     end
     T = _cavity_eltype(strength, frequency, phase, L, beta0, gamma0)
     normalized = inputs === nothing ?
-        (; strength=_as_number_or_expression(T, strength), gamma0=_as_number_or_expression(T, gamma0)) :
+        (; strength=_as_number_or_expression(T, strength), gamma0=_stored_reference_input(T, gamma0)) :
         inputs
     return (; frequency=_as_number_or_expression(T, frequency), normalized...,
               phase=_as_number_or_expression(T, phase), L=_as_number_or_expression(T, L),

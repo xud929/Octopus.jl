@@ -1709,13 +1709,27 @@ end
     @test run((ThinRFCavitySpec{Float32}(400.0e6; voltage=1.0e5, e0=275.0e9, mc2=P, charge=1),), beam(; T=Float32)) == "ACCEPTED"
     @test run((CrabCavitySpec{Float32}(; L=0.6, frequency=197.0e6, voltageX=1.0e5, e0=275.0e9, mc2=P, charge=1, nst=2),),
               beam(; T=Float32)) == "ACCEPTED"
-    # the untyped STRENGTH route stores a Float32 gamma0 as the Float64 it promotes to (the Float64 floor), so the
-    # declared value is that Float64 number, 1.5e-8 from the beam's, and it is held at Float64 rounding: refused (the
-    # typed form ThinRFCavitySpec{Float32} keeps the Float32 rule)
-    let c = ThinRFCavitySpec(400.0e6; strength=1.0e-6, gamma0=Float32(275.0e9 / P))
-        @test O._declared_reference_eps(c) == eps(Float64) && occursin("at its entry", run((c,)))
-        @test run((ThinRFCavitySpec{Float32}(400.0e6; strength=1.0e-6, gamma0=275.0e9 / P),), beam(; T=Float32)) == "ACCEPTED"
+    # the untyped STRENGTH route stores its gamma0 at the precision given, on every reference-declaring kind by one
+    # rule (`_stored_reference_input`; plan step 8, FX-CV2, R1b-4: until then the thin cavities promoted a Float32
+    # gamma0 to Float64 and were refused where the PTC twin was accepted): the kinds from the registry, each built on
+    # the strength route by its constructor with a Float32 gamma0, store a Float32, compile one beta0, and are
+    # accepted on the beam whose gamma it rounds
+    g32 = Float32(275.0e9 / P)
+    twins = Dict(:thin_rf_cavity => ThinRFCavitySpec(400.0e6; strength=1.0e-6, gamma0=g32),
+                 :thin_accelerating_cavity => ThinAcceleratingCavitySpec(1.3e9; strength=1.0e-6, gamma0=g32),
+                 :rf_cavity => RFCavitySpec(; L=0.6, frequency=197.0e6, strength=1.0e-6, gamma0=g32),
+                 :crab_cavity => CrabCavitySpec(; L=0.6, frequency=197.0e6, strengthX=1.0e-6, gamma0=g32))
+    @test Set(keys(twins)) == Set(O._REFERENCE_CHAIN_KINDS)
+    beta0s = Float64[]
+    for (k, c) in twins
+        @testset let kind = k
+            @test O.param(c, :gamma0) === g32 && O._declared_reference_eps(c) == Float64(eps(Float32))
+            @test run((c,)) == "ACCEPTED"
+            push!(beta0s, Float64(compile_runtime(c).beta0))
+        end
     end
+    @test allequal(beta0s)
+    @test O._stored_reference_input(Float64, g32) === g32 && O._stored_reference_input(Float64, 3) === 3.0
     # given and compiled Float64: the Float64 rule, 1e-9 off refused; given Float32, 1e-5 off refused
     @test O._declared_reference_eps(ThinRFCavitySpec(400.0e6; voltage=1.0e5, e0=275.0e9, mc2=P, charge=1)) == eps(Float64)
     @test occursin("at its entry", run((ThinRFCavitySpec(400.0e6; voltage=1.0e5, e0=275.0e9 * (1 + 1.0e-9), mc2=P, charge=1),)))
@@ -1740,6 +1754,93 @@ end
             @testset let case = label
                 m = ramped(c)
                 @test occursin("cavity reference chain broken at its entry, the executing beam", m) && occursin("E0 = 3.0e9", m)
+            end
+        end
+    finally
+        reset_knobs!()
+    end
+end
+
+# Plan step 8, fix unit FX-CV2 (reviewer lead R1b-1): every remedy the beam-versus-cavity refusals print is accepted on
+# the route that printed it. Off a ramp: the beam's reference (`reference = beam.reference`), the beam's gamma0 beside
+# a strength, the physical-input form, and the beam rebuilt on the cavity's reference (printed as a ReferenceParticle
+# to paste); beside a ReferenceRamp: the ramp's own remedy only, the voltage route on the ramp's reference (the
+# off-ramp remedies are refused by the ramp's checks, and none of them is printed there). Each remedy is built as the
+# message writes it and run through the same check.
+@testset "Reference chain: every remedy the beam-versus-cavity refusal prints runs on the route that printed it, off and beside a ReferenceRamp (FX-CV2, R1b-1)" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    beam(r) = _rp_beam(Float64, r; n=8, rng_id=61095)
+    run(line, b) = msg(() -> execute!(TrackingTask(line; policy=cpu, loss_report=false), b; turns=1))
+    ref = ReferenceParticle(:proton; E0=275.0e9)
+    P = PMASS_EV
+    # the pasteable reference the message prints
+    printed_ref(m) = (mm = match(r"ReferenceParticle\(; charge = ([-0-9.e+]+), mc2 = ([-0-9.e+]+), gamma0 = ([-0-9.e+]+)\)", m);
+                      mm === nothing ? nothing :
+                      ReferenceParticle(; charge=parse(Float64, mm[1]), mc2=parse(Float64, mm[2]), gamma0=parse(Float64, mm[3])))
+    printed_gamma(m) = (mm = match(r"or gamma0 = ([-0-9.e+]+) beside its strength", m); mm === nothing ? nothing : parse(Float64, mm[1]))
+    # (1) off a ramp, the energy refusal, both routes of every kind (strength-route kinds at gamma0 100, voltage-route
+    #     kinds at 100 GeV): every printed remedy runs
+    cases = (("thin ring, strength", (; kw...) -> ThinRFCavitySpec(400.0e6; strength=1.0e-6, kw...), (; gamma0=100.0), true),
+             ("thin ring, voltage", (; kw...) -> ThinRFCavitySpec(400.0e6; voltage=1.0e5, kw...), (; e0=100.0e9, mc2=P), false),
+             ("thin accelerating, voltage", (; kw...) -> ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e7, kw...), (; e0=100.0e9, mc2=P), false),
+             ("PTC ring, strength", (; kw...) -> RFCavitySpec(; L=0.6, frequency=197.0e6, strength=1.0e-6, kw...), (; gamma0=100.0), true),
+             ("PTC crab, voltage", (; kw...) -> CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=1.0e5, kw...), (; e0=100.0e9, mc2=P), false))
+    for (label, make, wrong, strength_route) in cases
+        @testset let case = label
+            bad = make(; wrong...)
+            m = run((bad,), beam(ref))
+            @test occursin("at its entry, the executing beam", m)
+            @test occursin("reference = beam.reference", m)
+            b = beam(ref)
+            @test run((make(; reference=b.reference),), b) == "ACCEPTED"
+            # the physical-input form as printed: a thin cavity's voltage alone, a PTC cavity with no reference input
+            pinput = occursin("give it its voltage alone, ThinRFCavitySpec(...; voltage = <volts>)", m) ?
+                     ThinRFCavitySpec(400.0e6; voltage=1.0e5) :
+                     occursin("give it its voltage alone, ThinAcceleratingCavitySpec(...; voltage = <volts>)", m) ?
+                     ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e7) :
+                     occursin("give it no reference input", m) ? make() : nothing
+            @test pinput !== nothing && run((pinput,), beam(ref)) == "ACCEPTED"
+            g = printed_gamma(m)
+            @test (g !== nothing) == strength_route
+            g === nothing || @test run((make(; gamma0=g),), beam(ref)) == "ACCEPTED"
+            r = printed_ref(m)
+            @test r !== nothing && run((bad,), beam(r)) == "ACCEPTED"                      # the beam on the cavity's reference
+        end
+    end
+    # (2) off a ramp, the species refusal: the beam's reference, the voltage alone, a beam of the cavity's species
+    let make = (; kw...) -> ThinRFCavitySpec(400.0e6; voltage=1.0e5, kw...)
+        bad = make(; e0=275.0e9, mc2=EMASS_EV, charge=-1)
+        m = run((bad,), beam(ref))
+        @test occursin("declares the particle charge -1.0", m) && occursin("voltage = <volts>, reference = beam.reference", m)
+        b = beam(ref)
+        @test run((make(; reference=b.reference),), b) == "ACCEPTED" && run((make(),), beam(ref)) == "ACCEPTED"
+        r = printed_ref(m)
+        @test r !== nothing && r.charge == -1 && run((bad,), beam(r)) == "ACCEPTED"
+    end
+    # (3) beside a ReferenceRamp: the energy and the species refusals print the ramp's remedy only, and it runs
+    @knob rp8fx2.E0 = 3.0e9
+    try
+        rref = ReferenceParticle(:proton; E0=@knob_expr(rp8fx2.E0))
+        prog = [3.0e9 + 1.0e6 * i for i in 0:3]
+        ramped(c) = (set_knob!("rp8fx2.E0", 3.0e9);
+                     msg(() -> execute!(TrackingTask((DriftSpec(L=10.0), c, ReferenceRamp(prog; reference=rref, name="rp8fx2"));
+                                                     policy=cpu, loss_report=false), beam(ReferenceParticle(:proton; E0=3.0e9)); turns=2)))
+        for (label, bad, remedy, fixed) in (
+                ("thin energy", ThinRFCavitySpec(197.0e6; voltage=1.0e5, e0=@knob_expr(rp8fx2.E0 + 1.0e9), mc2=P, charge=1),
+                 "ThinRFCavitySpec(...; voltage = <volts>, reference = ref)", ThinRFCavitySpec(197.0e6; voltage=1.0e5, reference=rref)),
+                ("PTC crab energy", CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=1.0e5, e0=@knob_expr(rp8fx2.E0 + 1.0e9), mc2=P, charge=1, nst=2),
+                 "CrabCavitySpec(...; voltageX = <volts>, voltageY = <volts>, reference = ref)",
+                 CrabCavitySpec(; L=0.6, frequency=197.0e6, voltageX=1.0e5, voltageY=1.0e5, reference=rref, nst=2)),
+                ("thin species", ThinRFCavitySpec(197.0e6; voltage=1.0e5, e0=@knob_expr(rp8fx2.E0), mc2=EMASS_EV, charge=-1),
+                 "ThinRFCavitySpec(...; voltage = <volts>, reference = ref)", ThinRFCavitySpec(197.0e6; voltage=1.0e5, reference=rref)))
+            @testset let case = label
+                m = ramped(bad)
+                @test occursin("cavity reference chain broken", m) && occursin(remedy, m)
+                @test !occursin("beam.reference", m) && !occursin("beside its strength", m) && !occursin("ReferenceParticle(;", m) &&
+                      !occursin("physical-input", m)
+                @test ramped(fixed) == "ACCEPTED"
             end
         end
     finally
