@@ -514,6 +514,21 @@ function _refuse_kernel_threads(threads, usable, registers, device, device_max, 
 		"`CUDALaunchConfig(threads = $(remedy))` or fewer."))
 end
 
+# The remedy of a `MaxSegment(bytes = b)` below one operation's payload: the largest operation's payload as
+# the cap, printed only if the planner accepts it, else `segments = :auto`.
+function _max_segment_bytes_remedy(sizes, aligns, budget::Int, max_elements::Int)
+	need = maximum(_segment_layout_bytes(sizes, aligns, i, i) for i in eachindex(sizes))
+	accepted = need <= budget && try
+		_greedy_segment_starts(sizes, aligns, need, max_elements)
+		true
+	catch err
+		err isa ArgumentError || rethrow()
+		false
+	end
+	return accepted ? "Raise the cap to the largest operation's payload, `MaxSegment(bytes = $(need))`, or use " *
+	                  "`segments = :auto`" : "Use `segments = :auto`"
+end
+
 """
     _segment_layout_bytes(sizes, aligns, a, b) -> Int
 
@@ -544,7 +559,8 @@ within `max_elements`. The fewest segments, because a run inside a fitting run
 never lays out larger (D4). A member that does not fit alone is refused by name
 (`what(i)` names it), never launched for CUDA.jl to refuse.
 """
-function _greedy_segment_starts(sizes, aligns, budget::Int, max_elements::Int; what=i -> "operation $(i)")
+function _greedy_segment_starts(sizes, aligns, budget::Int, max_elements::Int; what=i -> "operation $(i)",
+								alone_remedy=nothing)
 	n = length(sizes)
 	starts = Int[1]
 	off = 0
@@ -558,8 +574,9 @@ function _greedy_segment_starts(sizes, aligns, budget::Int, max_elements::Int; w
 			count == 0 && throw(ArgumentError(
 				"$(what(i)) needs $(_segment_layout_bytes(sizes, aligns, i, i)) bytes of kernel arguments alone, " *
 				"over the $(budget) bytes a fused CUDA segment may hold here: it cannot be launched by itself " *
-				"(docs/design/gpu_line_segments.md, D2). A kept-whole line of that size must be split by its " *
-				"author, its members placed in the parent line"))
+				"(docs/design/gpu_line_segments.md, D2). " * (alone_remedy === nothing ?
+				"A kept-whole line of that size must be split by its author, its members placed in the parent line" :
+				alone_remedy())))
 			push!(starts, i)
 			off = sizes[i]
 			widest = al
@@ -721,10 +738,12 @@ if _HAS_CUDA
 
 		# A thread count the line's fused kernel cannot launch with is refused by name BEFORE the launch
 		# (plan step 8; found by unit ME on case L; the class of the 2026-10-18 audit's F-2). The policy
-		# checks the device's ceiling (1024), which cannot see register pressure: case L's 81 operations
-		# compile to 172 registers, 256 threads per block at most on the RTX 4500 Ada, and at 512 the
-		# occupancy rule returned 0 blocks, which CUDA refused ("Grid dimensions CuDim3(0, 1, 1) are not
-		# positive"; an explicit block count meets CUDA's resource error instead). F-2 caps the strong-strong
+		# checks the device's ceiling (1024), which cannot see register pressure: on 7def736's kernels, in a
+		# plain process on the RTX 4500 Ada, case L's 81 operations compiled to 172 registers, 256 threads per
+		# block at most, and at 512 the occupancy rule returned 0 blocks, which CUDA refused ("Grid dimensions
+		# CuDim3(0, 1, 1) are not positive"; an explicit block count meets CUDA's resource error instead). On
+		# the merged tree case L launches at 512 (reviewer R3's lead R3-15); the limit is the kernel's, read
+		# from CUDA at every first launch, never a number written here. F-2 caps the strong-strong
 		# kernels, grid-strided partitions of one result, with a warning and a receipt; the tracking launch
 		# honours an explicit request or refuses it, never changes it. Each segment of a cut launch is its own
 		# kernel with its own register count, and every one is checked before any runs. A launch that passed
@@ -760,6 +779,86 @@ if _HAS_CUDA
 			end
 			return nothing
 		end
+
+		# The pre-flight (reviewer R3's lead R3-13, "validate before you mutate"): every kernel a policy
+		# `track!` call of `elems` will launch -- each fused piece (each segment of a cut launch), each lifted
+		# strong beam's kernel, each wrapped strong beam's -- resolved and its thread count checked BEFORE the
+		# first launch, so a refusal leaves the beam and the turn as they were. The per-launch checks stay as
+		# the backstop. A call that passed is remembered by its kernels' types and the policy, so a run pays
+		# one lookup per call. The walk mirrors the launch routes: `_track_admitted!` and the contextless
+		# `track!` below, `_track_cuda_policy_elementwise!` and `_cuda_launch_track_policy!`.
+		const _CUDA_PREFLIGHT_CHECKED = Set{Any}()
+		function _cuda_preflight!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy, ctx)
+			length(rep) == 0 && return nothing
+			key = (policy.device, policy.threads, policy.segments, typeof(rep), typeof(elems), typeof(turns), typeof(ctx))
+			checked = lock(_CUDA_FUSED_OCCUPANCY_LOCK) do
+				key in _CUDA_PREFLIGHT_CHECKED
+			end
+			checked && return nothing
+			if ctx === nothing
+				# the contextless `track!`: the elementwise walk runs under a context it builds, the fused launch without
+				_requires_cuda_elementwise(elems) ?
+					_cuda_preflight_walk!(rep, elems, policy, TrackingContext()) :
+					_cuda_preflight_fused!(rep, elems, turns, policy, nothing)
+			else
+				_requires_cuda_elementwise(elems, ctx) ?
+					_cuda_preflight_walk!(rep, elems, policy, ctx) :
+					_cuda_preflight_fused!(rep, elems, turns, policy, ctx)
+			end
+			lock(_CUDA_FUSED_OCCUPANCY_LOCK) do
+				push!(_CUDA_PREFLIGHT_CHECKED, key)
+			end
+			return nothing
+		end
+		# A fused launch: one kernel, or each segment of its cut (`_cuda_launch_track_policy!`).
+		function _cuda_preflight_fused!(rep, elems, turns, policy, ctx)
+			plan = _cuda_segment_plan(policy, rep, elems, ctx)
+			length(plan.starts) == 1 && return _cuda_check_fused_threads(rep, elems, turns, ctx, policy.threads, nothing)
+			ops = elems isa Tuple ? elems : (elems,)
+			bounds = vcat(plan.starts, length(ops) + 1)
+			for j in eachindex(plan.starts)
+				_cuda_check_fused_threads(rep, ops[bounds[j]:(bounds[j + 1] - 1)], 1, ctx, policy.threads,
+					(j, length(plan.starts), bounds[j], bounds[j + 1] - 1))
+			end
+			return nothing
+		end
+		# The elementwise walk (`_track_cuda_policy_elementwise!`): fused runs, nested tuples, lifted elements.
+		function _cuda_preflight_walk!(rep, elems, policy, ctx)
+			fused = Any[]
+			for elem in (elems isa Tuple ? elems : (elems,))
+				if elem isa Tuple
+					_cuda_preflight_flush!(rep, fused, policy, ctx)
+					_cuda_preflight_walk!(rep, elem, policy, ctx)
+				elseif _requires_cuda_elementwise(elem, ctx)
+					_cuda_preflight_flush!(rep, fused, policy, ctx)
+					_cuda_preflight_elementwise!(rep, elem, policy, ctx)
+				else
+					push!(fused, elem)
+				end
+			end
+			_cuda_preflight_flush!(rep, fused, policy, ctx)
+			return nothing
+		end
+		function _cuda_preflight_flush!(rep, fused, policy, ctx)
+			isempty(fused) && return nothing
+			_cuda_preflight_fused!(rep, Tuple(fused), 1, policy, ctx)
+			empty!(fused)
+			return nothing
+		end
+		# The lifted elements (`_track_cuda_elementwise!`): a composite line walked, a wrapped strong beam's
+		# kernel, a bare strong beam's kernel; any other is refused by name at its launch already.
+		_cuda_preflight_elementwise!(rep, elem, policy, ctx) = nothing
+		_cuda_preflight_elementwise!(rep, c::CompositeLine, policy, ctx) = _cuda_preflight_walk!(rep, c.ops, policy, ctx)
+		_cuda_preflight_elementwise!(rep, w::Union{MisalignedElement,RefTilted,TurnModulated}, policy, ctx) =
+			_cuda_check_kernel_threads(first(_cuda_wrapped_strong_beam_kernel(rep, w, ctx)), policy.threads, rep,
+				"the wrapped strong beam's kernel")
+		_cuda_preflight_elementwise!(rep, elem::Union{ThinStrongBeam,GaussianStrongBeam}, policy, ctx) =
+			_cuda_check_kernel_threads(first(_cuda_strong_beam_kernel(rep, elem, 1)), policy.threads, rep,
+				_cuda_strong_beam_kernel_name(elem))
+		# An isolated plan element, tracked by the contextless `track!` (a bare strong beam by its own method).
+		_cuda_preflight_isolated!(rep, elem, policy) = _cuda_preflight!(rep, elem, 1, policy, nothing)
+		_cuda_preflight_isolated!(rep, elem::Union{ThinStrongBeam,GaussianStrongBeam}, policy) =
+			_cuda_preflight_elementwise!(rep, elem, policy, nothing)
 
 		# GPU line segments (docs/design/gpu_line_segments.md, D3). The kernel-parameter limit is
 		# CUDA.jl's own rule, read from the compiler configuration CUDA.jl builds for the device
@@ -847,7 +946,11 @@ if _HAS_CUDA
 			sizes, aligns = _cuda_op_layout(ops)
 			what = i -> "operation $(i) of the line ($(nameof(typeof(ops[i]))))" *
 				(cap < budget ? " under `segments = $(seg)`" : "")
-			starts = _greedy_segment_starts(sizes, aligns, cap, max_elements; what=what)
+			# Under `MaxSegment(bytes = b)` smaller than an operation, the remedy is a larger `bytes`, the largest
+			# operation's own payload, checked through the same planner before it is printed (reviewer R3's
+			# lead R3-5: the kept-whole sentence does not apply to a cap the caller chose).
+			alone_remedy = cap < budget ? (() -> _max_segment_bytes_remedy(sizes, aligns, budget, max_elements)) : nothing
+			starts = _greedy_segment_starts(sizes, aligns, cap, max_elements; what=what, alone_remedy=alone_remedy)
 			bounds = vcat(starts, n + 1)
 			bytes = Int[]
 			for j in eachindex(starts)
@@ -993,6 +1096,7 @@ if _HAS_CUDA
 						stream=nothing)
 			_reject_task_only_tracking(elems)
 			_reject_contextless_tracking(elems)
+			_cuda_preflight!(rep, elems, turns, policy, nothing)
 			if _requires_cuda_elementwise(elems)
 				# Build the context ONCE and advance its turn, exactly as the
 				# ctx-taking sibling below does. Constructing `TrackingContext()`
@@ -1031,6 +1135,7 @@ if _HAS_CUDA
 
 		function _track_admitted!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy,
 								 ctx::TrackingContext; stream=nothing)
+			_cuda_preflight!(rep, elems, turns, policy, ctx)
 			if _requires_cuda_elementwise(elems, ctx)
 				for turn in 1:turns
 					turn_ctx = with_turn(ctx, ctx.turn + Int64(turn - 1))

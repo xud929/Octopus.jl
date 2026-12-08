@@ -1244,8 +1244,11 @@ end
     @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), :segments)
     @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), :segments)
     # best keeps a NOT JUDGED segment variant, its note on the ranked entry and in the display (Q6)
-    note = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); ranked by `best` with this note (D15, Q6)"
-    report = _ts_me_report((_ts_me_row("A", 0.0, 1.0), _ts_me_row("B", 0.0, 0.5; reason=note),
+    # NOT JUDGED is not a match (reviewer R3's lead R3-10), and `best` still ranks it with its note
+    note = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from the " *
+           "one kernel by 3.0 ulps of a coordinate's scale, a diagnostic; ranked by `best` with this note (D15, Q6)"
+    @test Octopus._cuda_split_not_judged(note) && !Octopus._cuda_split_not_judged("the CUDA split class (D15): violated")
+    report = _ts_me_report((_ts_me_row("A", 0.0, 1.0), _ts_me_row("B", 0.0, 0.5; matches=false, reason=note),
                             _ts_me_row("C", 0.0, 0.1; matches=false, reason="the CUDA split class (D15): violated")))
     ranking = best(report; planned_turns=10)
     @test [(r.label, r.note) for r in ranking.ranked] == [("B", note), ("A", "")]

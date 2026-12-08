@@ -452,9 +452,9 @@ _measure_same_fields(a, b, skip::Symbol) = all(f -> f === skip || getfield(a, f)
 # compiled line is read, never recompiled), the caller's beam as it was before the measurement, the global RNG
 # state. At the class's point (a point line, at most `_CUDA_SPLIT_TURNS` turns from turn 0 against the one
 # kernel, the point's beam and RNG): within the bound a match, beyond it excluded. Off the point the numbers are
-# a diagnostic, NOT JUDGED, and the variant stays a match whose reason carries the note, so `best` ranks it with
-# the note (the coordinator's default for the owner's question Q6); a particle finite on one side only is no
-# rounding difference and is excluded wherever it happens.
+# a diagnostic, NOT JUDGED with its size, and NOT a match (reviewer R3's lead R3-10); `best` ranks it with the
+# note (`_cuda_split_not_judged`; the coordinator's default for the owner's question Q6); a particle finite on
+# one side only is no rounding difference and is excluded wherever it happens.
 function _measure_judge_split(copy_task, reference_policy, beams, reference, host, comparison, turns, start)
     lost = sum(r -> r.nonfinite_mismatch, comparison)
     lost == 0 || return (false, "a segment variant (D15) with $(lost) value(s) finite on one side only: not a " *
@@ -471,9 +471,10 @@ function _measure_judge_split(copy_task, reference_policy, beams, reference, hos
         "with the one kernel")
     judgement.judged && isempty(off) && return (isempty(judgement.violations), "the CUDA split class (D15): " * judgement.note)
     note = judgement.judged ?
-        "NOT JUDGED (" * join(off, "; ") * "); the split differs from the reference, a diagnostic" :
+        "NOT JUDGED (" * join(off, "; ") * "); the split differs from the one kernel by " *
+        "$(round(judgement.worst; digits=2)) ulps of a coordinate's scale, a diagnostic" :
         (isempty(off) ? judgement.note : replace(judgement.note, "NOT JUDGED (" => "NOT JUDGED (" * join(off, "; ") * "; "; count=1))
-    return (true, "the CUDA split class (D15): " * note * "; ranked by `best` with this note (D15, Q6)")
+    return (false, "the CUDA split class (D15): " * note * "; ranked by `best` with this note (D15, Q6)")
 end
 
 # ---------------------------------------------------------------------------
@@ -841,8 +842,11 @@ variant's; compare cold compile costs in a fresh process per variant, and read
 carries its own spread in its `note`; equal scores
 share a rank and keep the report's order. A variant whose result does not match
 the reference (`matches == false`) is excluded with its reason shown; the
-reference itself always matches, so a ranking is never empty. The result's
-`policy` and `label` are the winner's.
+reference itself always matches, so a ranking is never empty. The one exception
+is a segment variant the CUDA split class leaves NOT JUDGED (D15 of
+docs/design/gpu_line_segments.md, `_cuda_split_not_judged`): not a match, yet
+ranked, its reason as the entry's `note`. The result's `policy` and `label` are
+the winner's.
 """
 function best(report::ExecutionMeasurement; planned_turns)
     (planned_turns isa Integer && !(planned_turns isa Bool) && planned_turns >= 1) || throw(ArgumentError(
@@ -850,12 +854,12 @@ function best(report::ExecutionMeasurement; planned_turns)
     candidates = Any[]
     excluded = Any[]
     for v in report.variants
-        if v.matches
+        if v.matches || _cuda_split_not_judged(v.match_reason)
             score = max(v.compile_seconds, 0.0) + planned_turns * v.turn_seconds.median
-            # a NOT JUDGED segment variant (D15) is ranked with its note (Q6), a variant that does not repeat
-            # bitwise with its own spread (R2-9); every other entry's note is ""
+            # a NOT JUDGED segment variant (D15; not a match) is ranked with its note (Q6), a variant that does not
+            # repeat bitwise with its own spread (R2-9); every other entry's note is ""
             notes = String[]
-            occursin("NOT JUDGED", v.match_reason) && push!(notes, v.match_reason)
+            _cuda_split_not_judged(v.match_reason) && push!(notes, v.match_reason)
             all(r -> r.bitwise, v.repeat_spread) || push!(notes,
                 "does not repeat bitwise: its own run-to-run spread reaches " *
                 "$(round(maximum(r.max_ulps for r in v.repeat_spread); sigdigits=3)) ulps")

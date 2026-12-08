@@ -2190,6 +2190,74 @@ end
     @test findall(p -> Octopus._entry_matches(p, sel), placements) == collect(6:9)
     @test Octopus._selector_inside_kept_whole(Octopus._parse_selector("RING/GIRDER/QUADRUPOLE"), placements) == "RING/GIRDER"
     @test Octopus._selector_inside_kept_whole(Octopus._parse_selector("RING/NOPE"), placements) === nothing
+    # The task-side resolution's refusals (fix unit FX-SG, reviewer R3's leads), on the host: the ring's
+    # converted layout and a budget. Every remedy a refusal prints is built and resolved through the same rule.
+    rtask = TrackingTask(ring; loss_report=false)
+    rops = Octopus._physics_line(Octopus._runtime_entries(rtask, Octopus._contract_default_initial_rep(4, Float64)))
+    rsizes, raligns = Octopus._cuda_op_layout(rops)
+    room(b) = (budget=b, fixed=248, limit=b + 248)
+    device_room = room(32516)
+    cut_of(seg; r=device_room) = Octopus._resolve_segment_cuts(seg, placements, rops, rsizes, raligns, r)
+    # the remedy is the LAST `SegmentCuts(...)` of a refusal (the first is the request it refuses)
+    remedy_of(msg) = (ms = collect(eachmatch(r"`(SegmentCuts\(.*?\))`", msg));
+                      isempty(ms) ? nothing : Core.eval(Main, Meta.parse(last(ms).captures[1])))
+    # R3-1: a selector whose only match starts the line cuts nothing: refused like `SegmentCuts(1)`, the
+    # remedy (a cut after its run) accepted
+    msg = refusal(() -> cut_of(SegmentCuts("RING/THIN_RF_CAVITY")))
+    @test occursin("its only match starts the line", msg) && remedy_of(msg) == SegmentCuts(2) && cut_of(SegmentCuts(2)) == [2]
+    # R3-2: a selector reaching a member of a kept-whole line is refused even when it also matches loose
+    # placements; the remedy (its loose positions and a cut before the kept-whole line) accepted
+    msg = refusal(() -> cut_of(SegmentCuts("RING//QUADRUPOLE")))
+    @test occursin("reaches a member of the kept-whole line `RING/GIRDER`", msg) &&
+          occursin("it also matches operation(s) 2, 4, 6, 8, 11, 13 outside it", msg)
+    @test cut_of(remedy_of(msg)) == [2, 4, 6, 8, 10, 11, 13]
+    # a selector naming the kept-whole line itself reaches its members by prefix and is a cut before it
+    @test cut_of(SegmentCuts("RING/GIRDER")) == [10]
+    # R3-6: every piece over the budget counts; the remedy is the union of their greedy cuts and is accepted
+    one_cell = room(Octopus._segment_layout_bytes(rsizes, raligns, 2, 5) + 8)
+    msg = refusal(() -> cut_of(SegmentCuts(6); r=one_cell))
+    @test occursin("2 segment(s) do not fit", msg) && remedy_of(msg) !== nothing
+    @test cut_of(remedy_of(msg); r=one_cell) isa Vector{Int}
+    # R3-3: `SubLines(per_segment = 2)` whose pairs do not fit falls back to single sub-lines with one warning
+    # and the fallback recorded
+    starts, fallback = @test_logs (:warn, r"piece\(s\) did not fit") match_mode=:any Octopus._resolve_sub_lines(
+        SubLines(per_segment=2), placements, rops, rsizes, raligns, one_cell)
+    @test any(f -> occursin("cut back to single sub-lines", f), fallback) && starts == [2, 6, 10, 11]
+    # R3-4: a kept-whole line is a level-1 sub-line: two adjacent girders are two groups, and a line made only
+    # of girders has sub-lines
+    g2 = BeamLine("G2", QuadrupoleSpec(L=0.2, k1=-0.1), DriftSpec(L=0.2); y_offset=1.0e-4)
+    for (label, line, groups, sub_starts) in (("cell, girder, G2, cell", BeamLine("RING2", cell, girder, g2, cell),
+                                               [1:4, 5:5, 6:6, 7:10], [5, 6, 7]),
+                                              ("girders only", BeamLine("GIRDERS", girder, g2, girder, g2),
+                                               [1:1, 2:2, 3:3, 4:4], [2, 3, 4]))
+        t = TrackingTask(line; loss_report=false)
+        o = Octopus._physics_line(Octopus._runtime_entries(t, Octopus._contract_default_initial_rep(4, Float64)))
+        pl = Octopus._physics_placements(t.elements)
+        kept = Bool[p !== nothing && getfield(p, :spec) isa ElementSpec{:line} for p in pl]
+        sz, al = Octopus._cuda_op_layout(o)
+        @testset let kept_whole = label
+            @test Octopus._sub_line_groups(Any[getfield(p, :path) for p in pl], 1:length(o), 1, kept) == groups
+            @test first(Octopus._resolve_sub_lines(SubLines(), pl, o, sz, al, device_room)) == sub_starts
+        end
+    end
+    # R3-14: a line compiled to one operation (a kept-whole line given whole) is refused as such, remedy `:auto`
+    ipm = TrackingTask(BeamLine("IPM", QuadrupoleSpec(L=0.2, k1=0.1), DriftSpec(L=0.2); x_offset=1.0e-4); loss_report=false)
+    rep4 = Octopus._contract_default_initial_rep(4, Float64)
+    ipm_ops = Octopus._physics_line(Octopus._runtime_entries(ipm, rep4))
+    for form in (SegmentCuts(2), SubLines())
+        msg = refusal(() -> Octopus._resolve_task_segment_cuts(ipm, Octopus.ResolvedCUDAExecutionPolicy(0, 256, :auto, form),
+                                                                 ipm_ops, rep4))
+        @testset let one_operation = form
+            @test length(ipm_ops) == 1 && occursin("is one operation", msg) && occursin("IPM", msg) &&
+                  occursin("use `segments = :auto`", msg)
+        end
+    end
+    # R3-5: `MaxSegment(bytes = b)` below one operation's payload names a larger cap, which the planner accepts
+    need = maximum(Octopus._segment_layout_bytes(rsizes, raligns, i, i) for i in eachindex(rsizes))
+    msg = refusal(() -> Octopus._greedy_segment_starts(rsizes, raligns, 8, typemax(Int);
+                                                       alone_remedy=() -> Octopus._max_segment_bytes_remedy(rsizes, raligns, 32516, typemax(Int))))
+    @test occursin("`MaxSegment(bytes = $(need))`", msg) && !occursin("kept-whole line of that size", msg)
+    @test Octopus._greedy_segment_starts(rsizes, raligns, need, typemax(Int)) isa Vector{Int}
     # the split class's bound, one per precision, and nothing in another; its judgement (D13): bitwise is a
     # pass anywhere, a difference is judged only at the class's point (a point line, the point's beam of 10000
     # particles, at most 20 turns, the point's RNG) and is a NOT JUDGED diagnostic elsewhere
@@ -2203,11 +2271,13 @@ end
     large = Octopus._cross_backend_agreement(nudged(a -> a .* (1 + 1.0e-9)), beam)     # ~ 4.5e6 ulps
     same = Octopus._cross_backend_agreement(beam, beam)
     judge(a; elements=mixed, turns=1, b=beam) = Octopus._cuda_split_judgement(a; elements=elements, turns=turns, beam=b, rng=rng)
-    @test judge(same).judged && isempty(judge(same).violations)
-    @test judge(small).judged && isempty(judge(small).violations)
-    @test judge(large).judged && !isempty(judge(large).violations)
+    @test judge(same).judged && isempty(judge(same).violations) && judge(same).verdict === :match
+    @test judge(small).judged && isempty(judge(small).violations) && judge(small).verdict === :match
+    @test judge(large).judged && !isempty(judge(large).violations) && judge(large).verdict === :violation
     off_line = judge(small; elements=mixed[1:end-1])
     @test !off_line.judged && occursin("a line the class was not measured on", off_line.note)
+    # off the point the verdict is NOT JUDGED whatever the size, never a match (reviewer R3's lead R3-10)
+    @test off_line.verdict === :not_judged && judge(large; elements=mixed[1:end-1]).verdict === :not_judged
     off_turns = judge(small; turns=Octopus._CUDA_SPLIT_TURNS + 1)
     @test !off_turns.judged && occursin("above the measurement point", off_turns.note)
     off_beam = judge(small; b=Octopus._contract_default_initial_rep(1000, Float64))

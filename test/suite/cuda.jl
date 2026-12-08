@@ -1592,6 +1592,8 @@ _segments_probe_kernel(x) = nothing
             @testset let form = seg
                 @test x == rref && t.segment_cuts == cuts && t.segment_paths[2] == first_paths && t.segment_fallback == ()
                 @test length(f) == 3 * (length(cuts) + 1)
+                # the requested form in its own spelling on the timing receipt (the launch sees `:auto`; R3-8)
+                @test t.segment_rule == seg && all(v -> v.segment_rule === :auto, f)
             end
         end
         refusal(f) = try
@@ -1600,7 +1602,7 @@ _segments_probe_kernel(x) = nothing
             err isa ArgumentError ? sprint(showerror, err) : rethrow()
         end
         for (seg, line, words, remedy) in (
-                (SegmentCuts("RING/GIRDER/QUADRUPOLE"), ring, "lies inside the kept-whole line `RING/GIRDER`", SegmentCuts("RING/GIRDER")),
+                (SegmentCuts("RING/GIRDER/QUADRUPOLE"), ring, "reaches a member of the kept-whole line `RING/GIRDER`", SegmentCuts("RING/GIRDER")),
                 (SegmentCuts("RING/NOPE"), ring, "matches no placement", SegmentCuts("RING/CELL[2]")),
                 (SegmentCuts(99), ring, "has 17 operations; a cut is the position", SegmentCuts(17)),
                 (SegmentCuts(5, "RING/CELL[2]"), ring, "reaches position 5 twice", SegmentCuts(5)),
@@ -1656,8 +1658,9 @@ end
     # Float64 (px, 3 turns, 10000 particles) and 48.5 in Float32 (x, 2 turns, 10000), so 1024 and 256. This
     # check runs inside that point: one turn, the suite's count, the point's RNG.
     # And the split class (D13) on the line its maximum lies on: the mixed line cut before its patch moves in
-    # both precisions after one turn (25 and 26 ulps of px's scale when measured) and is JUDGED within
-    # `_cuda_split_bound` at the class's point.
+    # both precisions within two turns (on 7def736's kernels 25 and 26 ulps of px's scale after one; on the
+    # merged tree 35ede04 4.0 in Float64 and 1.0 in Float32 at turn 2, Float32 bitwise at turn 1) and is
+    # JUDGED within `_cuda_split_bound` at the class's point.
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
         rng = Octopus._cross_backend_point_rng()
@@ -1693,6 +1696,11 @@ end
                 @test lost == 0 && worst <= bound
             end
         end
+        # Two turns: on 35ede04 (KR's face rewrites) the Float32 cut before the patch is bitwise at turn 1 and
+        # moves at turn 2 (by_turn 0.0, 1.0, 7.0, ...; Float64 2.0, 4.0, ...: the coordinator's full split point,
+        # result/gpu_line_segments_split/split_class.toml, and reviewer R3's lead R3-11), so one turn left the
+        # Float32 anti-vacuity red. Re-read the first moving turn from the class table at every `--write`.
+        pin_turns = 2
         for T in (Float32, Float64)
             mixed = only(l for (k, l) in Octopus._cuda_split_point_lines(T) if k == "mixed line")
             base = Octopus._cuda_split_point_beam(T)
@@ -1701,12 +1709,12 @@ end
                 b = Beam(Phase6DRep((CU.CuArray(copy(a)) for a in coordinate_arrays(base))...), CUDAExecutionPolicy();
                          reference=ReferenceParticle(:proton; E0=275.0e9))
                 execute!(TrackingTask(mixed; policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=seg)),
-                                      loss_report=false), b; turns=1)
+                                      loss_report=false), b; turns=pin_turns)
                 CU.synchronize()
                 Phase6DRep((Array(a) for a in coordinate_arrays(b))...)
             end
             agreement = Octopus._cross_backend_agreement(run(SegmentCuts(11)), run(:auto))
-            judgement = Octopus._cuda_split_judgement(agreement; elements=mixed, turns=1, beam=base, rng=rng)
+            judgement = Octopus._cuda_split_judgement(agreement; elements=mixed, turns=pin_turns, beam=base, rng=rng)
             @testset let precision = T
                 @test !all(k -> getfield(agreement, k).bitwise, (:x, :px, :y, :py, :z, :pz))   # the cut moves (anti-vacuity)
                 @test judgement.judged && isempty(judgement.violations)
@@ -1717,10 +1725,67 @@ end
     end
 end
 
+@testset "Every CUDA launch outside the strong-strong files takes a checked or a fixed thread count (a parser pin)" begin
+    # Reviewer R3's lead R3-7 (fix unit FX-SG): the strong-strong files' launch sites are pinned above; the
+    # tracking and observer launches are pinned here. Every `CUDA.@cuda` line of src/track/, src/tasks/
+    # (strongstrong/ excluded) and ext/ is either a compile (`launch = false`: the kernel a thread check reads,
+    # `_cuda_check_fused_threads`, `_cuda_check_kernel_threads`, the pre-flight `_cuda_preflight!`; the
+    # weak-strong kernels then launch the compiled kernel) or a launch inside a function this table names with
+    # its reason. A new launch site fails here by name until it is classified. Host-only: runs on every lane.
+    root = pkgdir(Octopus)
+    jl_files(dir) = isdir(dir) ? [joinpath(dir, f) for f in readdir(dir) if endswith(f, ".jl")] : String[]
+    files = vcat(jl_files(joinpath(root, "src", "track")), jl_files(joinpath(root, "src", "tasks")), jl_files(joinpath(root, "ext")))
+    launchers = Dict(
+        "_cuda_launch_track_kernel!" => "the fused tracker's launch, reached only after `_cuda_check_fused_threads` " *
+                                        "(and the pre-flight) checked its kernel against the policy's count",
+        "_moment_observer_row" => "the fused moment kernel: a fixed `_CUDA_MOMENT_THREADS`, not the policy's count")
+    function classify(text, file)
+        lines = split(text, '\n')
+        n_compile, by_launcher, unnamed = 0, Dict{String,Int}(), String[]   # names apart from the totals below
+        for (i, line) in enumerate(lines)
+            code = strip(line)
+            (occursin("CUDA.@cuda", code) && !startswith(code, "#")) || continue
+            if occursin(r"launch\s*=\s*false", code)
+                n_compile += 1
+                continue
+            end
+            k = findlast(j -> match(r"^\s*(?:Base\.@\w+\s+)?function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", lines[j]) !== nothing, 1:i)
+            name = k === nothing ? "(top level)" : match(r"function\s+([A-Za-z_][A-Za-z_0-9!]*)\(", lines[k]).captures[1]
+            if haskey(launchers, name)
+                by_launcher[name] = get(by_launcher, name, 0) + 1
+            else
+                push!(unnamed, "$(basename(file)):$(i) in $(name)")
+            end
+        end
+        return (compiles=n_compile, launches=by_launcher, unclassified=unnamed)
+    end
+    compiles, launches, unclassified = 0, Dict{String,Int}(), String[]
+    for file in files
+        r = classify(read(file, String), file)
+        compiles += r.compiles
+        mergewith!(+, launches, r.launches)
+        append!(unclassified, r.unclassified)
+    end
+    @testset let unclassified_launch_sites = unclassified
+        @test isempty(unclassified)
+    end
+    @test launches == Dict("_cuda_launch_track_kernel!" => 4, "_moment_observer_row" => 2)
+    @test compiles >= 5
+    @test occursin("threads = _CUDA_MOMENT_THREADS", read(joinpath(root, "src", "tasks", "BeamObservers.jl"), String))
+    # the weak-strong launches run the kernel their builder compiled, after the check
+    weak = read(joinpath(root, "src", "track", "strong_beam_track.jl"), String)
+    @test count("_cuda_check_kernel_threads(kernel", weak) == 3
+    # synthetic omission: a new launch with the policy's count in an unclassified function is named
+    @test classify("function new_launch!(rep, policy)\n    CUDA.@cuda threads=policy.threads blocks=1 k!(rep)\nend", "synthetic.jl").unclassified ==
+          ["synthetic.jl:2 in new_launch!"]
+end
+
 @testset "GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked" begin
     # Found by unit ME (plan step 8) on case L, the class of the 2026-10-18 audit's F-2: the policy checks the
-    # device's ceiling (1024), not the kernel's, and case L's 81 operations compile to 172 registers, 256
-    # threads per block at most (RTX 4500 Ada, plain process; fewer under `--check-bounds=yes`). Red on
+    # device's ceiling (1024), not the kernel's, and on 7def736's kernels case L's 81 operations compiled to
+    # 172 registers, 256 threads per block at most (RTX 4500 Ada, plain process; fewer under
+    # `--check-bounds=yes`; on the merged tree it launches at 512 in a plain process, so the count refused
+    # here is read from CUDA, `maxthreads + 32`). Red on
     # 7def736 at threads 512 and 1024, task and bare `track!` alike: CUDA's "Grid dimensions CuDim3(0, 1, 1)
     # are not positive" (the occupancy rule's 0 blocks), an ErrorException after the run had started (unit SG's
     # /tmp/claude-octopus-plan8/SG/p2/threads_red.log). Now refused by name before the launch with the
@@ -1795,9 +1860,37 @@ end
         # (the bare Gaussian beam's kernel 166 registers, the wrapped beam's 234; unit SG's
         # /tmp/claude-octopus-plan8/SG/p2/threads_neighbours.log); 166 x 512 exceeds the 65536 registers a
         # block holds on every CUDA device. Now refused by name, and the count the refusal names launches.
+        # And refused BEFORE ANYTHING MOVES (reviewer R3's lead R3-13; red on 35ede04: the fused drift before
+        # the beam had run when the beam's kernel was refused, "beam untouched? false; next_turn 0"): every
+        # kernel of the call, and of a task's turn plan, is checked before the first launch
+        # (`_cuda_preflight!`), on the fast loop, on a task's plan (here cut by `SegmentCuts(2)`, so the drift
+        # and the beam are two plan segments) and on the bare `track!`.
         for (shape, which) in ((:round_between_drifts, "the Gaussian strong beam's kernel"),
                                (:elliptic_between_drifts, "the wrapped strong beam's kernel"))
             line = Octopus._cross_backend_strong_beam_line(shape)
+            moved = Dict{Symbol,Any}()
+            # (the misaligned elliptic line compiles to one kept-whole operation: no plan cut applies to it)
+            for route in (shape === :round_between_drifts ? (:fast, :plan, :bare) : (:fast, :bare))
+                b = gbeam()
+                before = host(b)
+                task = TrackingTask(line; policy=launch(512; (route === :plan ? (segments=SegmentCuts(2),) : ())...),
+                                    loss_report=false)
+                route_msg = try
+                    if route === :bare
+                        elems = Octopus._physics_line(Octopus._runtime_entries(TrackingTask(line), b.rep))
+                        track!(b.rep, elems, 1; policy=launch(512), context=TrackingContext())
+                    else
+                        execute!(task, b; turns=1)
+                    end
+                    "ACCEPTED"
+                catch err
+                    err isa ArgumentError ? sprint(showerror, err) : "NOT AN ArgumentError: " * sprint(showerror, err)
+                end
+                moved[route] = (occursin("cannot launch $(which)", route_msg), host(b) == before, task.next_turn[] == 0)
+            end
+            @testset let weak_strong_untouched = (shape, moved)
+                @test all(v -> v == (true, true, true), values(moved))
+            end
             msg = try
                 execute!(TrackingTask(line; policy=launch(512), loss_report=false), gbeam(); turns=1); "ACCEPTED"
             catch err
@@ -1824,7 +1917,7 @@ end
     # match_rule, a CUDA variant differing from the reference only in `segments` is judged by
     # `_cuda_split_judgement`. On the mixed line (a line of the class's point) cut before its patch, one turn,
     # the point's beam and RNG: not bitwise, a match within the class. Above the point's 20 turns: NOT JUDGED,
-    # still a match, and `best` ranks it with the note (the coordinator's default for Q6).
+    # not a match, its size in the reason, and `best` ranks it with the note (the coordinator's default for Q6).
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
         rng = Octopus._cross_backend_point_rng()
@@ -1843,7 +1936,11 @@ end
         off = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=turns_off, repeats=1)
         w = off.variants[2]
         @test !all(r -> r.bitwise, w.comparison)
-        @test w.matches && occursin("NOT JUDGED", w.match_reason) && occursin("above the measurement point", w.match_reason)
+        # NOT JUDGED is not a match (reviewer R3's lead R3-10): the variant's size is reported and `best` ranks
+        # it with the note (Q6), but `matches` stays false, so a check reading `matches` can fail off the point
+        @test !w.matches && startswith(w.match_reason, "the CUDA split class (D15): NOT JUDGED")
+        @test occursin("above the measurement point", w.match_reason) &&
+              occursin(r"differs from the one kernel by [0-9.]+ ulps of a coordinate's scale", w.match_reason)
         ranked = best(off; planned_turns=10).ranked
         @test only(r for r in ranked if r.label == "cut before the patch").note == w.match_reason
         @test only(r for r in ranked if r.label == "one kernel").note == ""

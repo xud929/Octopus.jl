@@ -31,8 +31,10 @@ OCTOPUS_SPLIT_TURNS (default 20; fewer is a reduced run), OCTOPUS_SPLIT_OUT (def
 result/gpu_line_segments_split/: one TOML table per run). Verdict lines: `SPLIT-CLASS VERDICT within`
 (every arm within the declared bound of its precision) or `SPLIT-CLASS VERDICT beyond` (exit 1); on the
 full point also `SPLIT-CLASS BOUND derived ... declared ...`, exit 1 when they differ and `--write` was not
-given. Measured 2026-12-08 on 7def736 (the design note, section 3.5): 2733.5 (Float64) and 3173.9
-(Float32), the mixed line cut at every boundary, turn 17, px; bound 16384 in both.
+given. Measured 2026-12-08 on the merged tree 35ede04 (KR's face rewrites in): 128 arms, 120 bitwise, the 8
+moving ones on the mixed line; 243.5 (Float64) and 264.0 (Float32) ulps of scale at turn 20, bound 1024 and
+2048 (result/plan8_2026_12_08/gates/split_full_35ede04.log). On 7def736's kernels the phase-1 probe read 2733.5
+and 3173.9 (turn 17; the design note, section 3.5), bound 16384 in both.
 
 GATE-CUDA-ARM: env OCTOPUS_SPLIT_LINES=fodo OCTOPUS_SPLIT_TURNS=2 OCTOPUS_SPLIT_OUT=@TMP@/split ; verdict "SPLIT-CLASS VERDICT within"
 =#
@@ -86,8 +88,20 @@ line_key(label) = label == "FODO cell + sextupole" ? "fodo" : label == "DBA cell
                   label == "BBSCL case L, 8 cells" ? "caseL" : label == "mixed line" ? "mixed" :
                   error("a point line this script does not name: $(label)")
 
-println("SPLIT-CLASS device=", CUDA.name(CUDA.device()), " source=", pathof(Octopus), " lines=", join(SELECTED, ","),
-        " turns=", TURNS, " particles=", NPART, " full_point=", FULL)
+# The tree measured, by its source and its commit (reviewer R3's lead R3-9: an included source has no
+# `pathof`, so the log of the class's measurement named no tree): the source file Octopus was loaded from, and
+# `git rev-parse HEAD` of its checkout with `+dirty` when the checkout has changes.
+const SOURCE = something(pathof(Octopus), abspath(joinpath(@__DIR__, "..", "src", "Octopus.jl")))
+const TREE = let root = dirname(dirname(SOURCE))
+    try
+        head = readchomp(`git -C $(root) rev-parse HEAD`)
+        isempty(readchomp(`git -C $(root) status --porcelain --untracked-files=no`)) ? head : head * "+dirty"
+    catch
+        "unknown (no git checkout at $(root))"
+    end
+end
+println("SPLIT-CLASS device=", CUDA.name(CUDA.device()), " source=", SOURCE, " tree=", TREE, " lines=",
+        join(SELECTED, ","), " turns=", TURNS, " particles=", NPART, " full_point=", FULL)
 table = Dict{String,Any}()
 class = Dict{DataType,Float64}()
 beyond = String[]

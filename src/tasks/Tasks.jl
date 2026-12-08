@@ -2127,8 +2127,11 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
         turns=turns,
         fast_path=_fast_tracking_path(task, runtime_entries),
         # the explicit CUDA cuts the plan applied (D9): start positions, each segment's first placement,
-        # and the `SubLines` pieces cut deeper or by size; empty without an explicit form
+        # and the `SubLines` pieces cut back, deeper or by size; empty without an explicit form; and the
+        # explicit form itself in its own spelling (`:auto` without one), since the launch then sees `:auto`
+        # (reviewer R3's lead R3-8)
         segment_cuts=segment_plan.cuts, segment_paths=segment_plan.paths, segment_fallback=segment_plan.fallback,
+        segment_rule=segment_plan.rule,
     ))
     isempty(prov) || _record_execution!(:turn_modulation, backend_type(policy),
                                         (elements = prov, first_turn = first_turn, turns = turns))
@@ -2445,6 +2448,9 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             plan = get(task.plan_cache, plan_key, nothing)
             if plan === nothing
                 plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state; cuts=segment_cuts)
+                # every kernel of the new plan checked before the turn's first segment runs (reviewer R3's lead
+                # R3-13): a refusal leaves the beam as the turn found it
+                _cuda_preflight_plan!(plan, rep, policy, ctx)
                 task.plan_cache[plan_key] = plan
             end
             # The ledger's live-progress column, set BEFORE any channel push
@@ -3898,7 +3904,7 @@ _active_plan_key(entries::Tuple, ctx, task_diagnostics::Bool,
 # compiled physics line, refused by name when they cannot be honoured, and applied by the plan builder.
 # ---------------------------------------------------------------------------
 
-const _NO_TASK_SEGMENT_CUTS = (cuts=(), paths=(), fallback=())
+const _NO_TASK_SEGMENT_CUTS = (cuts=(), paths=(), fallback=(), rule=:auto)
 
 """
     _physics_placements(elements) -> Vector{Any}
@@ -3951,73 +3957,134 @@ Base.@nospecializeinfer function _resolve_task_segment_cuts(task, policy, @nospe
     length(placements) == n || error(
         "internal: the task's placement walk found $(length(placements)) operations where the compiled line " *
         "has $(n) (`_physics_placements` against `_append_runtime_line!`)")
+    seg = policy.segments
+    # A line compiled to ONE operation (a kept-whole line given whole: reviewer R3's lead R3-14) has nothing
+    # to cut, whatever the form; said so by name rather than by an empty range or "no placement paths".
+    n == 1 && throw(ArgumentError(
+        "`$(seg)`: the task's compiled line is one operation" * _single_operation_name(task.elements, placements) *
+        " (a line kept whole, e.g. by its misalignment, is tracked as one operation in its own frame), so there " *
+        "is nothing to cut: use `segments = :auto`"))
     sizes, aligns = _cuda_op_layout(ops)
     room = _cuda_segment_budget(policy, rep, TrackingContext())
     label = _PlacementLabeler(placements, ops, 0)
-    seg = policy.segments
     starts, fallback = seg isa SegmentCuts ?
         (_resolve_segment_cuts(seg, placements, ops, sizes, aligns, room), String[]) :
         _resolve_sub_lines(seg, placements, ops, sizes, aligns, room)
     paths = Tuple(label(i) for i in vcat(1, starts))
-    return (cuts=Tuple(starts), paths=paths, fallback=Tuple(fallback))
+    return (cuts=Tuple(starts), paths=paths, fallback=Tuple(fallback), rule=seg)
 end
 
-function _resolve_segment_cuts(seg::SegmentCuts, placements, ops, sizes, aligns, room)
+# The name of a task's single operation for the refusal above: its placement path, else the line it
+# was given as.
+function _single_operation_name(elements, placements)
+    p = placements[1]
+    p === nothing || return ", `$(entry_path(p))`"
+    only_elem = length(elements) == 1 ? first(elements) : nothing
+    only_elem isa ElementSpec{:line} && return ", the line `$(line_name(only_elem))`"
+    return ""
+end
+
+# A remedy a refusal prints is first resolved through the same rule and printed only if accepted;
+# otherwise the refusal offers `segments = :auto` (reviewer R3's lead R3-6: D6's "checked before it is
+# printed"). `cuts` are the remedy's cuts, as `SegmentCuts` takes them.
+function _segment_cuts_remedy(cuts::AbstractVector, placements, ops, sizes, aligns, room)
+    isempty(cuts) && return "`segments = :auto`"
+    remedy = try
+        SegmentCuts(Tuple(cuts))
+    catch err
+        err isa ArgumentError || rethrow()
+        return "`segments = :auto`"
+    end
+    accepted = try
+        _resolve_segment_cuts(remedy, placements, ops, sizes, aligns, room; remedy_check=true)
+        true
+    catch err
+        err isa ArgumentError || rethrow()
+        false
+    end
+    return accepted ? "`$(remedy)`" : "`segments = :auto`"
+end
+
+function _resolve_segment_cuts(seg::SegmentCuts, placements, ops, sizes, aligns, room; remedy_check::Bool=false)
     n = length(ops)
     positions = Int[]
     for c in seg.cuts
         if c isa Int
-            2 <= c <= n || throw(ArgumentError(
+            2 <= c <= n || _refuse_cut(remedy_check, () ->
                 "`SegmentCuts($(c))`: the task's compiled line has $(n) operations; a cut is the position of " *
-                "the operation that starts a segment, from 2 to $(n)"))
+                "the operation that starts a segment, from 2 to $(n)")
             push!(positions, c)
             continue
         end
         sel = _parse_selector(c)
         matched = Bool[p !== nothing && _entry_matches(p, sel) for p in placements]
-        if !any(matched)
-            inside = _selector_inside_kept_whole(sel, placements)
-            inside === nothing || throw(ArgumentError(
-                "`SegmentCuts($(repr(c)))`: the cut lies inside the kept-whole line `$(inside)`, ONE operation " *
-                "(a line with state of its own, e.g. a misaligned assembly, tracked inside its frame): cut " *
-                "before or after it, `SegmentCuts($(repr(inside)))`"))
-            throw(ArgumentError(
-                "`SegmentCuts($(repr(c)))` matches no placement of the task's line: `line_tree(line)` prints " *
-                "its placement paths (a selector names a path such as \"RING/CELL[5]\" or \"RING//QF\")"))
+        runs = Int[i for i in 2:n if matched[i] && !matched[i - 1]]
+        others = Any[x for x in seg.cuts if x !== c]
+        # A selector reaching a member of a kept-whole line is refused whatever else it matches (D2; reviewer
+        # R3's lead R3-2: one that also matched loose placements cut those and skipped the members silently).
+        inside = _selector_inside_kept_whole(sel, placements)
+        inside === nothing || _refuse_cut(remedy_check, () ->
+            "`SegmentCuts($(repr(c)))`: the selector reaches a member of the kept-whole line `$(inside)`, ONE " *
+            "operation (a line with state of its own, e.g. a misaligned assembly, tracked inside its frame), " *
+            "which no cut can enter" * (isempty(runs) ? "" : " (it also matches operation(s) $(join(runs, ", ")) " *
+            "outside it)") * ": cut before the kept-whole line, " *
+            _segment_cuts_remedy(vcat(others, runs, Any[inside]), placements, ops, sizes, aligns, room))
+        any(matched) || _refuse_cut(remedy_check, () ->
+            "`SegmentCuts($(repr(c)))` matches no placement of the task's line: `line_tree(line)` prints " *
+            "its placement paths (a selector names a path such as \"RING/CELL[5]\" or \"RING//QF\")")
+        # A selector whose every match starts the line cuts nothing, as `SegmentCuts(1)` is refused (reviewer
+        # R3's lead R3-1: it resolved to no cut, silently); the remedy cuts after its first run.
+        if isempty(runs)
+            after = findfirst(!, matched)
+            _refuse_cut(remedy_check, () ->
+                "`SegmentCuts($(repr(c)))`: its only match starts the line ($(_placement_label(placements, ops, 1))), " *
+                "and a cut before operation 1 cuts nothing (as `SegmentCuts(1)` does): cut after it, " *
+                _segment_cuts_remedy(after === nothing ? others : vcat(others, Any[after]),
+                                     placements, ops, sizes, aligns, room))
         end
-        for i in 2:n
-            matched[i] && !matched[i - 1] && push!(positions, i)
-        end
+        append!(positions, runs)
     end
-    allunique(positions) || throw(ArgumentError(
+    allunique(positions) || _refuse_cut(remedy_check, () ->
         "`$(seg)` reaches position $(first(p for p in positions if count(==(p), positions) > 1)) twice " *
-        "(two spellings of one cut); give each cut once"))
+        "(two spellings of one cut); give each cut once")
     sort!(positions)
+    # Every piece over the budget, not only the first (reviewer R3's lead R3-6): the remedy is the union of
+    # each piece's greedy cuts, checked before it is printed.
     bounds = vcat(1, positions, n + 1)
+    over = Tuple{Int,Int,Int}[]
+    extra = Int[]
     for j in 1:(length(bounds) - 1)
         a, b = bounds[j], bounds[j + 1] - 1
         bytes = _segment_layout_bytes(sizes, aligns, a, b)
         bytes <= room.budget && continue
-        extra = _greedy_segment_starts(sizes[a:b], aligns[a:b], room.budget, typemax(Int);
-                                       what=_PlacementLabeler(placements, ops, a - 1))[2:end] .+ (a - 1)
-        remedy = sort!(vcat(positions, extra))
-        throw(ArgumentError(
-            "`$(seg)`: the segment from $(_placement_label(placements, ops, a)) to " *
-            "$(_placement_label(placements, ops, b)) needs $(bytes) B of kernel arguments, over the " *
-            "$(room.budget) B a fused CUDA segment may hold ($(room.limit) B, the device's limit, less " *
-            "$(room.fixed) B for the beam, the turn count and the context): add the cut(s) $(join(extra, ", ")), " *
-            "`SegmentCuts($(join(remedy, ", ")))`, or use `segments = :auto`"))
+        push!(over, (a, b, bytes))
+        append!(extra, _greedy_segment_starts(sizes[a:b], aligns[a:b], room.budget, typemax(Int);
+                                              what=_PlacementLabeler(placements, ops, a - 1))[2:end] .+ (a - 1))
     end
-    return positions
+    isempty(over) && return positions
+    a1, b1, bytes1 = first(over)
+    _refuse_cut(remedy_check, () ->
+        "`$(seg)`: $(length(over)) segment(s) do not fit; the first, from $(_placement_label(placements, ops, a1)) " *
+        "to $(_placement_label(placements, ops, b1)), needs $(bytes1) B of kernel arguments, over the " *
+        "$(room.budget) B a fused CUDA segment may hold ($(room.limit) B, the device's limit, less " *
+        "$(room.fixed) B for the beam, the turn count and the context): add the cut(s) $(join(extra, ", ")), " *
+        _segment_cuts_remedy(sort!(vcat(positions, extra)), placements, ops, sizes, aligns, room) *
+        ", or use `segments = :auto`")
 end
 
-# The kept-whole line (a placement whose spec is a line: ONE compiled operation) that a selector
-# matching no operation names a member of, or `nothing`.
+# A refusal of the cut resolution; while a remedy is being checked (`_segment_cuts_remedy`), a refusal needs
+# no text of its own.
+_refuse_cut(remedy_check::Bool, message) = throw(ArgumentError(remedy_check ? "remedy refused" : message()))
+
+# The kept-whole line (a placement whose spec is a line: ONE compiled operation) whose members a selector
+# reaches without naming the line itself, or `nothing`. A selector matches by path prefix, so one naming the
+# kept-whole line (or a line above it) also reaches its members; that is a cut before the line, not inside it.
 function _selector_inside_kept_whole(sel, placements)
     for p in placements
         p === nothing && continue
         spec = getfield(p, :spec)
         spec isa ElementSpec{:line} || continue
+        _entry_matches(p, sel) && continue
         for m in line_entries(spec)
             _path_matches(sel.segments, _join_placement_path(getfield(p, :path), getfield(m, :path))) &&
                 return entry_path(p)
@@ -4027,10 +4094,12 @@ function _selector_inside_kept_whole(sel, placements)
 end
 
 # The runs of operations of `range` sharing their path's first `level + 1` segments (one sub-line
-# occurrence at depth `level`), an operation placed shallower in a run of its own kind (`:loose`).
-function _sub_line_groups(paths, range, level::Int)
+# occurrence at depth `level`), an operation placed shallower in a run of its own kind (`:loose`). A
+# kept-whole line (`kept[i]`: its placement's spec is a line, compiled to ONE operation) is the sub-line
+# its own path names (reviewer R3's lead R3-4: as a leaf, two adjacent girders merged into one group).
+function _sub_line_groups(paths, range, level::Int, kept=nothing)
     groups = UnitRange{Int}[]
-    key_of(i) = (p = paths[i]; p !== nothing && length(p) >= level + 2 ? p[1:(level + 1)] : :loose)
+    key_of(i) = _sub_line_key(paths[i], level, kept !== nothing && kept[i])
     start = first(range)
     for i in (first(range) + 1):last(range)
         key_of(i) == key_of(i - 1) || (push!(groups, start:(i - 1)); start = i)
@@ -4040,15 +4109,18 @@ function _sub_line_groups(paths, range, level::Int)
 end
 
 # A run that does not fit: its own sub-lines one level deeper, recursively, then its leaves by size.
-function _place_sub_line!(starts, r, level, paths, placements, ops, sizes, aligns, budget)
+_sub_line_key(p, level, kept::Bool) =
+    p === nothing ? :loose : length(p) >= level + (kept ? 1 : 2) ? p[1:(level + 1)] : :loose
+
+function _place_sub_line!(starts, r, level, paths, placements, ops, sizes, aligns, budget, kept=nothing)
     if _segment_layout_bytes(sizes, aligns, first(r), last(r)) <= budget
         push!(starts, first(r))
         return starts
     end
-    inner = _sub_line_groups(paths, r, level + 1)
+    inner = _sub_line_groups(paths, r, level + 1, kept)
     if length(inner) > 1
         for g in inner
-            _place_sub_line!(starts, g, level + 1, paths, placements, ops, sizes, aligns, budget)
+            _place_sub_line!(starts, g, level + 1, paths, placements, ops, sizes, aligns, budget, kept)
         end
     else
         append!(starts, _greedy_segment_starts(sizes[r], aligns[r], budget, typemax(Int);
@@ -4060,7 +4132,9 @@ end
 function _resolve_sub_lines(seg::SubLines, placements, ops, sizes, aligns, room)
     n = length(ops)
     paths = Any[p === nothing ? nothing : getfield(p, :path) for p in placements]
-    deepest = maximum((p === nothing ? 0 : length(p) - 2 for p in paths); init=0)
+    kept = Bool[p !== nothing && getfield(p, :spec) isa ElementSpec{:line} for p in placements]
+    deepest = maximum((paths[i] === nothing ? 0 : length(paths[i]) - (kept[i] ? 1 : 2) for i in eachindex(paths));
+                      init=0)
     first_path = findfirst(!isnothing, paths)
     line = first_path === nothing ? nothing : paths[first_path][1][1]
     deepest == 0 && throw(ArgumentError(
@@ -4072,25 +4146,47 @@ function _resolve_sub_lines(seg::SubLines, placements, ops, sizes, aligns, room)
     fits(r) = _segment_layout_bytes(sizes, aligns, first(r), last(r)) <= room.budget
     starts = Int[]
     fallback = String[]
-    groups = _sub_line_groups(paths, 1:n, seg.level)
+    groups = _sub_line_groups(paths, 1:n, seg.level, kept)
     for chunk in Iterators.partition(groups, seg.per_segment)
         r = first(first(chunk)):last(last(chunk))
         if fits(r)
             push!(starts, first(r))
             continue
         end
+        # a chunk of several sub-lines that does not fit is cut back to single sub-lines, recorded and warned
+        # like any other fallback (the owner's "one warning naming it and the cuts in the receipt"; reviewer
+        # R3's lead R3-3: it was silent)
+        length(chunk) > 1 && push!(fallback, "the $(length(chunk)) sub-lines from " *
+            _placement_label(placements, ops, first(r)) * " to " * _placement_label(placements, ops, last(r)) *
+            " (`per_segment = $(seg.per_segment)`), cut back to single sub-lines")
         for g in chunk
             fits(g) && (push!(starts, first(g)); continue)
-            push!(fallback, _placement_label(placements, ops, first(g)) * " to " * _placement_label(placements, ops, last(g)))
-            _place_sub_line!(starts, g, seg.level, paths, placements, ops, sizes, aligns, room.budget)
+            push!(fallback, _placement_label(placements, ops, first(g)) * " to " * _placement_label(placements, ops, last(g)) *
+                            ", cut at deeper sub-lines or by size")
+            _place_sub_line!(starts, g, seg.level, paths, placements, ops, sizes, aligns, room.budget, kept)
         end
     end
-    isempty(fallback) || @warn("`$(seg)`: $(length(fallback)) sub-line(s) did not fit the device's kernel-parameter " *
-        "limit ($(room.budget) B for the line's elements) and were cut at deeper sub-lines or by size; the first: " *
-        "$(first(fallback)). Every cut is in the `:tracking_turn_timing` receipt (`segment_cuts`, `segment_fallback`)")
+    isempty(fallback) || @warn("`$(seg)`: $(length(fallback)) piece(s) did not fit the device's kernel-parameter " *
+        "limit ($(room.budget) B for the line's elements) as requested; the first: $(first(fallback)). Every cut is " *
+        "in the `:tracking_turn_timing` receipt (`segment_cuts`, `segment_fallback`)")
     sort!(unique!(starts))
     return filter(!=(1), starts), fallback
 end
+
+# The pre-flight of a turn plan on CUDA (reviewer R3's lead R3-13, "validate before you mutate"): each fused
+# segment's kernels (`_cuda_preflight!`: every piece of a cut, every lifted strong beam) and each isolated
+# element's, checked against the policy's thread count once, when the plan is built, before any segment of the
+# turn runs; the hooks, resets and tune bindings launch no policy-sized kernel. Inert on the host.
+_cuda_preflight_plan!(plan, rep, policy, ctx) = nothing
+function _cuda_preflight_plan!(plan::Tuple, rep, policy::ResolvedCUDAExecutionPolicy, ctx)
+    for segment in plan    # once per plan build, not per turn
+        _cuda_preflight_segment!(segment, rep, policy, ctx)
+    end
+    return nothing
+end
+_cuda_preflight_segment!(segment, rep, policy, ctx) = nothing
+_cuda_preflight_segment!(segment::FusedSegment, rep, policy, ctx) = _cuda_preflight!(rep, segment.elements[], 1, policy, ctx)
+_cuda_preflight_segment!(segment::IsolatedSegment, rep, policy, ctx) = _cuda_preflight_isolated!(rep, segment.element[], policy)
 
 function _build_tracking_plan(entries::Tuple, plan_key, reset_state=nothing, tune_state=nothing;
                               cuts::Tuple=())

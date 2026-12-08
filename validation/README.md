@@ -539,9 +539,11 @@ bound, 4 x the largest arm over every turn, rounded up to a power of two. The fu
 into the source, so the bound moves by a re-run, never by hand (re-run after any change to a kernel the lines
 track). A reduced run (`OCTOPUS_SPLIT_LINES`, `OCTOPUS_SPLIT_TURNS`) judges each arm against the declared
 bound and leaves it alone; the gate's CUDA arm runs the FODO cell at 2 turns. Measured 2026-12-08 on
-7def736 by the phase-1 probe the script makes permanent: 348 of 372 split arms bitwise, the moving ones beside
-a patch or a pole face, the largest 2733.5 (Float64) and 3173.9 (Float32) ulps of px's scale (the mixed line
-cut at every boundary, turn 17); bound 16384 in both.
+the merged tree 35ede04 (KR's face and `_rot_xz` rewrites in) by this script at its full point: 128 arms, 120
+bitwise, the 8 moving ones all on the mixed line (k = 3, the cuts before its bend and its patch, every boundary),
+the largest 243.5 (Float64) and 264.0 (Float32) ulps of scale at turn 20; bound 1024 and 2048
+(result/plan8_2026_12_08/gates/split_full_35ede04.log). On 7def736's kernels the phase-1 probe the script makes
+permanent had read 348 of 372 split arms bitwise and 2733.5 / 3173.9 (turn 17), bound 16384 in both.
 
 ## Tracking Backend Consistency
 

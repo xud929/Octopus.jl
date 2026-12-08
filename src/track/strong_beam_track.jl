@@ -535,13 +535,10 @@ function _refresh_gaussian_slice_buffers!(ws, elem::GaussianStrongBeam)
 	return nothing
 end
 
-# The per-element CUDA launch of a bare strong beam, reached only through the
-# resolved-policy `track!` below. Until the API cleanup (owner decision 6,
-# 2026-12-05) it was the public backend-tag method `track!(rep, elem, turns,
-# CUDABackend; threads, blocks, stream)`, the one backend-tag form that never
-# warned; that spelling is refused by name now (src/track/phase6d_track.jl).
-function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256, blocks=256, stream=nothing)
-	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
+# The compiled, unlaunched kernel of a bare strong beam with its arguments and luminosity buffer: one
+# source for the launch below and the pre-flight (`_cuda_preflight!`, src/track/phase6d_track.jl), which
+# checks every kernel of a call before the first launch (reviewer R3's lead R3-13).
+function _cuda_strong_beam_kernel(rep, elem::ThinStrongBeam, turns)
 	N = length(rep)
 	T = eltype(rep.x)
 	lum = _weak_strong_cuda_workspace(elem, T, N).lum
@@ -549,9 +546,33 @@ function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256,
 		elem.moments, elem.kbb, elem.klum,
 		elem.xo, elem.yo, elem.zo, elem.pxo, elem.pyo, elem.pzo,
 		elem.ppxo, elem.ppyo, elem.ppzo, elem.virtual_drift)
+	return CUDA.@cuda(launch=false, cuda_track_thin_strong_beam_kernel!(args...)), args, lum
+end
+function _cuda_strong_beam_kernel(rep, elem::GaussianStrongBeam, turns)
+	N = length(rep)
+	T = eltype(rep.x)
+	ws = _weak_strong_cuda_workspace(elem, T, N)
+	t = elem.thin
+	args = (rep, ws.lum, Int(turns), elem.ns, ws.slice_center, ws.slice_weight, ws.slice_hoffset, ws.slice_voffset,
+		ws.slice_pxoffset, ws.slice_pyoffset, Val(_has_slice_angles(elem)),
+		t.moments, t.kbb, t.klum,
+		t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
+		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
+	return CUDA.@cuda(launch=false, cuda_track_gaussian_strong_beam_kernel!(args...)), args, ws
+end
+_cuda_strong_beam_kernel_name(::ThinStrongBeam) = "the thin strong beam's kernel"
+_cuda_strong_beam_kernel_name(::GaussianStrongBeam) = "the Gaussian strong beam's kernel"
+
+# The per-element CUDA launch of a bare strong beam, reached only through the
+# resolved-policy `track!` below. Until the API cleanup (owner decision 6,
+# 2026-12-05) it was the public backend-tag method `track!(rep, elem, turns,
+# CUDABackend; threads, blocks, stream)`, the one backend-tag form that never
+# warned; that spelling is refused by name now (src/track/phase6d_track.jl).
+function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256, blocks=256, stream=nothing)
+	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
+	kernel, args, lum = _cuda_strong_beam_kernel(rep, elem, turns)
 	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
-	kernel = CUDA.@cuda launch=false cuda_track_thin_strong_beam_kernel!(args...)
-	_cuda_check_kernel_threads(kernel, threads, rep, "the thin strong beam's kernel")
+	_cuda_check_kernel_threads(kernel, threads, rep, _cuda_strong_beam_kernel_name(elem))
 	if stream === nothing
 		kernel(args...; threads=threads, blocks=blocks)
 	else
@@ -583,27 +604,11 @@ end
 
 function _track_strong_beam_cuda!(rep, elem::GaussianStrongBeam, turns; threads=256, blocks=256, stream=nothing)
 	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
-	N = length(rep)
-	T = eltype(rep.x)
-	ws = _weak_strong_cuda_workspace(elem, T, N)
+	kernel, args, ws = _cuda_strong_beam_kernel(rep, elem, turns)
+	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
+	_cuda_check_kernel_threads(kernel, threads, rep, _cuda_strong_beam_kernel_name(elem))
 	_refresh_gaussian_slice_buffers!(ws, elem)
 	lum = ws.lum
-	slice_center = ws.slice_center
-	slice_weight = ws.slice_weight
-	slice_hoffset = ws.slice_hoffset
-	slice_voffset = ws.slice_voffset
-	has_slice_angles = Val(_has_slice_angles(elem))
-	slice_pxoffset = ws.slice_pxoffset
-	slice_pyoffset = ws.slice_pyoffset
-	t = elem.thin
-	args = (rep, lum, Int(turns), elem.ns, slice_center, slice_weight, slice_hoffset, slice_voffset,
-		slice_pxoffset, slice_pyoffset, has_slice_angles,
-		t.moments, t.kbb, t.klum,
-		t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
-		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
-	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
-	kernel = CUDA.@cuda launch=false cuda_track_gaussian_strong_beam_kernel!(args...)
-	_cuda_check_kernel_threads(kernel, threads, rep, "the Gaussian strong beam's kernel")
 	if stream === nothing
 		kernel(args...; threads=threads, blocks=blocks)
 	else
@@ -631,6 +636,24 @@ function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecut
 		 element=:gaussian, stream=stream === nothing ? :default : :explicit))
 	return _track_strong_beam_cuda!(rep, elem, turns;
 		threads=policy.threads, blocks=blocks, stream=stream)
+end
+
+# The compiled, unlaunched wrapped-strong-beam kernel of `w` with its arguments: one source for the launch
+# below and the pre-flight (`_cuda_preflight!`; reviewer R3's lead R3-13).
+function _cuda_wrapped_strong_beam_kernel(rep, w, ctx::TrackingContext)
+	N = length(rep)
+	T = eltype(rep.x)
+	beams = _collect_strong_beams!(Any[], w)
+	isempty(beams) && throw(ArgumentError(
+		"$(nameof(typeof(w))) was lifted out of the fused CUDA launch as a wrapped " *
+		"strong beam, but no strong beam is reachable inside it: " *
+		"`_requires_cuda_elementwise` and `_collect_strong_beams!` disagree about " *
+		"what the wrapper holds"))
+	lums = Tuple(_weak_strong_cuda_workspace(beam, T, N).lum for beam in beams)
+	view = Adapt.adapt(_StrongBeamDeviceViews{T}(N), w)
+	mask = active_live_mask()
+	kernel = CUDA.@cuda launch=false cuda_track_wrapped_strong_beam_kernel!(rep, lums, view, mask, ctx)
+	return kernel, beams, lums, view, mask
 end
 
 """
@@ -667,22 +690,13 @@ function _track_cuda_wrapped_strong_beam!(rep, w, policy::ResolvedCUDAExecutionP
 	T = eltype(rep.x)
 	blocks = _cuda_resolve_coverage_blocks(policy, N)
 	blocks == 0 && return nothing
-	beams = _collect_strong_beams!(Any[], w)
-	isempty(beams) && throw(ArgumentError(
-		"$(nameof(typeof(w))) was lifted out of the fused CUDA launch as a wrapped " *
-		"strong beam, but no strong beam is reachable inside it: " *
-		"`_requires_cuda_elementwise` and `_collect_strong_beams!` disagree about " *
-		"what the wrapper holds"))
-	lums = Tuple(_weak_strong_cuda_workspace(beam, T, N).lum for beam in beams)
-	view = Adapt.adapt(_StrongBeamDeviceViews{T}(N), w)
-	mask = active_live_mask()
+	kernel, beams, lums, view, mask = _cuda_wrapped_strong_beam_kernel(rep, w, ctx)
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
 		 resolved_by=_cuda_blocks_resolved_by(policy),
 		 element=:wrapped, wrapper=Symbol(nameof(typeof(w))), strong_beams=length(beams),
 		 stream=stream === nothing ? :default : :explicit))
 	# the thread count held to this kernel's own maximum before the launch (`_cuda_check_kernel_threads`)
-	kernel = CUDA.@cuda launch=false cuda_track_wrapped_strong_beam_kernel!(rep, lums, view, mask, ctx)
 	_cuda_check_kernel_threads(kernel, policy.threads, rep, "the wrapped strong beam's kernel")
 	if stream === nothing
 		kernel(rep, lums, view, mask, ctx; threads=policy.threads, blocks=blocks)

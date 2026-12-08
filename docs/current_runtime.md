@@ -541,12 +541,14 @@ nothing measurable in Float64 and is faster in Float32 on the measured ring
 kernels at a million particles).
 
 A fused kernel's register use can leave fewer threads per block than the
-device's ceiling (1024), which is all the policy checks when it resolves: case
-L's 81 operations compile to 172 registers, 256 threads at most. Before each
-fused launch (each segment's kernel, before any segment of a cut launch runs)
-the requested `threads` is held to the compiled kernel's own maximum and a
-count above it is refused by name with that maximum and a count that launches;
-it is never reduced behind the request.
+device's ceiling (1024), which is all the policy checks when it resolves (on
+the tree of 2026-12-08 before unit KR's rewrites, case L's 81 operations
+compiled to 172 registers, 256 threads at most; a Gaussian strong beam's kernel
+uses 166, a wrapped one's 234). Before a call's first launch every kernel it
+will launch (each segment of a cut, each lifted strong beam, each wrapped one),
+and before a task's turn every kernel of the turn's plan, is held to its own
+maximum, and a count above it is refused by name with that maximum and a count
+that launches, before anything moves; it is never reduced behind the request.
 
 For example, keep fused tracking at 256 threads with automatic blocks while
 testing only PIC deposition at 128 threads:

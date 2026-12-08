@@ -9,7 +9,9 @@
 > rounding that ran on the tree at `7def736` (section 3); every number in them was measured that day on the
 > RTX 4500 Ada (sm_89, PTX 9.0, CUDA runtime 13.0, driver 13.3, CUDA.jl 6.3.1), the probe scripts and their
 > logs named in section 6. Section 5 says what landed where. It closes the `todo.md` row "Large CUDA fused
-> tuple exceeds kernel parameter memory" (D14).
+> tuple exceeds kernel parameter memory" (D14). The split class was re-measured on the merged tree `35ede04`
+> (unit KR's face and `_rot_xz` rewrites in) by `validation/gpu_line_segments_split.jl` at its full point:
+> section 3.7; the numbers of sections 3.2 to 3.5 are 7def736's kernels, kept as the record of the probe.
 
 ## 1. The problem
 
@@ -169,6 +171,9 @@ kernel's compile grows faster than its length here, so pieces compile in less ti
 
 ### 3.5 The split class's measurement (`class_probe.jl`)
 
+(On 7def736's kernels, the record of the probe; the class on the merged tree, after unit KR's rewrites, is
+section 3.7: 243.5 / 264.0, bound 1024 / 2048.)
+
 The x4 rule wants the largest difference over EVERY turn count up to the point's, not the last one, because
 ulps of a coordinate's scale move with the scale (`docs/experiences.md`, "A count relative to a moving scale
 is monotone in nothing"). On the mixed line, through the task route, one `execute!` per turn, every split
@@ -203,6 +208,22 @@ segment, and CUDA.jl refused it: "32.047 KiB exceeds the 31.996 KiB limit", 3281
 for 929 operations to the byte (248 + 32480 + one 88-byte Float32 drift). The count is exact on both sides
 of the limit.
 
+### 3.7 The split class on the merged tree (`35ede04`)
+
+The coordinator's full run of `validation/gpu_line_segments_split.jl` on `35ede04` (unit KR's composed face
+momentum and `_rot_xz` rewrite in; `result/plan8_2026_12_08/gates/split_full_35ede04.log`, its table
+`result/gpu_line_segments_split/split_class.toml`): 128 arms over the six point lines and both precisions,
+120 bitwise at every turn to 20; the 8 that move are all on the mixed line (k = 3, the cut before its bend,
+the cut before its patch, every boundary). The largest, 243.5 ulps of scale in Float64 and 264.0 in Float32,
+fall at turn 20; by the x4 rule 1024 and 2048 (4 x 264.0 = 1056 rounds up to 2048, which is why the Float32
+bound is twice the Float64 one). The cut before the patch now moves from turn 1 in Float64 (2.0) but only from
+turn 2 in Float32 (bitwise at turn 1, then 1.0, 7.0, ...), so the CUDA-lane pin compares two turns (reviewer
+R3's lead R3-11). Reviewer R3 measured the mixed line's own conditioning at the same point on the host (one
+ulp added to every px after every turn reads 497.5 / 473.25 ulps of scale at its worst turn): the merged
+class is a reorder amplified by the line, below what a one-ulp-per-turn perturbation does to it. On 7def736's
+kernels the probe had read 2733.5 / 3173.9 (section 3.5), about 5.5 times that response: KR's rewrite removed
+most of it, as the A/B of section 3.2 named the faces' radicand.
+
 ## 4. Decisions
 
 - **D1 One option, four forms.** `CUDALaunchConfig(; threads = 256, blocks = :auto, segments = :auto)`, a
@@ -233,9 +254,10 @@ of the limit.
   is the tuple the fused launch receives, one runtime op per placement, so a cut always falls between two
   placements. A kept-whole sub-line (`CompositeLine` inside its `MisalignedElement` or `RefTilted` frame) is
   ONE op whose entrance and exit frames enclose its members; a cut inside it would track those members
-  outside the frame. A selector matching a member of a kept-whole op is refused by name ("cut
-  `ARC/GIRDER[2]/QF[1]` lies inside the kept-whole line `ARC/GIRDER[2]`, one operation: cut before or after
-  it, `SegmentCuts("ARC/GIRDER[2]")`"). An op whose own payload exceeds the budget cannot launch at all:
+  outside the frame. A selector reaching a member of a kept-whole op is refused by name, whatever else it
+  matches ("`SegmentCuts("ARC/GIRDER[2]/QF[1]")`: the selector reaches a member of the kept-whole line
+  `ARC/GIRDER[2]`, ONE operation ...: cut before the kept-whole line, `SegmentCuts("ARC/GIRDER[2]")`", the
+  remedy resolved before it is printed). An op whose own payload exceeds the budget cannot launch at all:
   refused by name at the launch, naming its placement and its bytes (the largest registry kind is 288 B,
   a hundredth of the budget, so this needs a kept-whole line of some hundred members; Q2).
 
@@ -289,16 +311,27 @@ of the limit.
   reached twice (`41` and `"RING/CELL[5]"`, say) refused as a repeat. Then each piece is measured (D3), and
   one that does not fit is refused by name with its first and last placement, its bytes, the budget and a
   remedy computed by the greedy rule and checked before it is printed ("... add the cuts 41 and 77:
-  `SegmentCuts("RING/CELL[5]", 41, 77)`, or use `segments = :auto`").
+  `SegmentCuts("RING/CELL[5]", 41, 77)`, or use `segments = :auto`"). As landed after the fix unit FX-SG
+  (reviewer R3's leads R3-1, R3-2, R3-6): every piece over the budget is counted and the remedy is the union
+  of their greedy cuts; a selector whose only match starts the line (it cuts nothing, as `SegmentCuts(1)`)
+  is refused with a cut after its run; a selector reaching a member of a kept-whole line is refused even
+  when it also matches loose placements (one naming the kept-whole line itself, which reaches its members by
+  path prefix, is a cut before it); and every remedy a refusal prints is first resolved through the same
+  rule (`_segment_cuts_remedy`), `segments = :auto` printed instead when it would be refused.
 
 - **D7 `SubLines` cuts at the hierarchy, and falls back loudly.** A sub-line is read from the placement
   paths, which survive dissolution (`ARC1/CQS[2]/QUADRUPOLE[1]`): at `level = 1` the groups are the runs of
   operations whose paths share their first two segments (the line's own name, then its direct sub-line
-  occurrence); operations placed at a shallower depth (a cavity between cells) form one group per maximal
+  occurrence); a kept-whole sub-line (a misaligned girder, ONE operation) is the sub-line its own path names,
+  so two adjacent girders are two groups and a line of girders has sub-lines (the fix unit FX-SG, reviewer
+  R3's lead R3-4); operations placed at a shallower depth (a cavity between cells) form one group per maximal
   run. `per_segment` consecutive groups make a segment. A segment that does not fit is cut back to single
   groups; a group that still does not fit is cut at its own sub-lines (`level + 1`), recursively, and at the
-  leaves by size (greedy, D4). ONE warning per run names the first piece cut that way and how many there
-  were; the receipt carries every cut. A level with no sub-line is refused by name with the deepest level
+  leaves by size (greedy, D4). ONE warning per run names the first piece cut back that way (a chunk cut back
+  to single groups included, since FX-SG: R3-3) and how many there were; the receipt carries every cut and
+  every piece (`segment_fallback`) and the form itself (`segment_rule`, R3-8). A line compiled to one
+  operation (a kept-whole line given whole) is refused by name with `segments = :auto` for either form
+  (R3-14). A level with no sub-line is refused by name with the deepest level
   the line has ("the line `RING` has no sub-line at level 2 (its deepest is 1): `SubLines(level = 1)`, or
   `segments = :auto`"). The form's purpose is the compile: equal sub-lines compile to equal segment types,
   so a ring of 64 identical cells compiles one kernel for all of them, where greedy cuts at arbitrary
@@ -368,9 +401,11 @@ of the limit.
   registry's other kinds) was bitwise. By the owner's clause, therefore:
   1. `:auto` on a line that fits is the recorded kernel (D4): bitwise by construction, on every line.
   2. A split against its one-kernel run is of ONE class, `_CUDA_SPLIT_BOUNDS` (src/track/Track.jl), with one
-     bound per precision by the x4 rule: 16384 ulps of a coordinate's scale in Float64 and 16384 in Float32
-     (4 times the largest measurement over every turn count from 1 to 20, 2733.5 and 3173.9, rounded up to
-     a power of two; section 3.5). No per-cut, per-kind-pair or per-line class.
+     bound per precision by the x4 rule, written by the validation script's `--write`: on the merged tree
+     `35ede04` 1024 ulps of a coordinate's scale in Float64 and 2048 in Float32 (4 times the largest
+     measurement over every turn count from 1 to 20, 243.5 and 264.0, rounded up to a power of two; section
+     3.7). On 7def736's kernels the probe gave 2733.5 and 3173.9, so 16384 in both (section 3.5). No
+     per-cut, per-kind-pair or per-line class.
   3. Its measurement point: the lines of `_cuda_split_point_lines(T)` (src/contracts/Contracts.jl; the FODO,
      DBA and TBA cells with a sextupole, the stage-0 cycle x 8, case L at 8 cells, the mixed line; keyed by
      their compiled values as `_measured_lines` keys a measured line), both precisions, at most
@@ -390,8 +425,9 @@ of the limit.
      rng)` (the conditions of `_cross_backend_judgement`, turns, beam, RNG and precision, plus the line's
      membership in the point) and `_cuda_split_judgement(agreement; ...)` (bitwise passes anywhere; at the
      point judged against the bound; off it NOT JUDGED with the reasons); the validation instrument of section 5 is its measurement and its
-     regression check, and a CUDA-lane suite pin runs its cheapest line (the mixed line's moving cut, one
-     turn, both precisions) against the bound and the FODO cell against bitwise.
+     regression check, and a CUDA-lane suite pin runs its cheapest line (the mixed line's moving cut, two
+     turns since the merged tree, where the Float32 cut is bitwise at turn 1; both precisions) against the
+     bound and the FODO cell against bitwise.
   5. Nothing is spelled to make the moving cuts bitwise: spelling the radicand of `_patch_map` and
      `_rot_xz` as `_ps_radicand` is local but not free, since it moves today's CPU and CUDA results of every
      patch and pole face (Q5), and `_rot_xz` is being rewritten in this batch by unit KR, after which the
@@ -425,9 +461,10 @@ of the limit.
   question (`_measure_split_variant`), judged by `_cuda_split_judgement` (`_measure_judge_split`, in
   `src/tasks/ExecutionMeasurement.jl`): at the class's point within its bound a match, beyond it excluded
   from `best` with the reason; off the point (another line, more than 20 turns, another beam or RNG, a window
-  that does not start at turn 0, or a reference that is itself cut) NOT JUDGED, kept a match whose reason
-  carries the note, and `best` ranks it with that note on its entry and in its display (the coordinator's
-  default for Q6). A value finite on one side only is no rounding difference and is excluded wherever it
+  that does not start at turn 0, or a reference that is itself cut) NOT JUDGED with its size, and NOT a
+  match (`matches == false`, since the fix unit FX-SG: reviewer R3's lead R3-10 found the earlier "kept a
+  match" made the check unable to fail off the point), while `best` still ranks it, with the reason as the
+  note on its entry and in its display (`_cuda_split_not_judged`; the coordinator's default for Q6). A value finite on one side only is no rounding difference and is excluded wherever it
   happens. A caller's `match_rule` is applied as given, and a CPU variant against a CUDA one keeps ME's rule
   (bitwise unless a rule is given; the cross-backend classes are a rule a caller may pass).
 
@@ -469,14 +506,21 @@ of the limit.
   its class" (D14 judged against the CPU by its stated bound; the mixed line's moving cut judged within the
   class).
 - **The thread limit of a fused kernel (found by unit ME; the class of the 2026-10-18 audit's F-2).** The
-  policy checks the device's ceiling (1024 threads), which cannot see register pressure: case L's 81
-  operations compile to 172 registers, 256 threads per block at most, and `threads = 512` (or 1024) died in
-  CUDA's launch ("Grid dimensions CuDim3(0, 1, 1) are not positive", the occupancy rule's 0 blocks) on the
-  task and bare routes alike. `_cuda_check_fused_threads` (src/track/phase6d_track.jl) now reads the
-  compiled kernel's `maxthreads` before the launch, every segment's kernel before any segment of a cut launch
-  runs, and refuses by name with the kernel's maximum, its register count, the device's ceiling and a thread
-  count that launches (`_refuse_fused_threads`); a passed check is remembered by the kernel's types and the
-  thread count. F-2 caps the strong-strong kernels (grid-strided partitions of one result) with a warning and
+  policy checks the device's ceiling (1024 threads), which cannot see register pressure: on 7def736's
+  kernels, in a plain process, case L's 81 operations compiled to 172 registers, 256 threads per block at
+  most, and `threads = 512` (or 1024) died in CUDA's launch ("Grid dimensions CuDim3(0, 1, 1) are not
+  positive", the occupancy rule's 0 blocks) on the task and bare routes alike (on the merged tree, after KR's
+  rewrites, case L launches at 512 in a plain process, reviewer R3's lead R3-15; the weak-strong kernels and
+  any fused kernel under `--check-bounds=yes` still meet the limit). `_cuda_check_fused_threads`
+  (src/track/phase6d_track.jl) reads the compiled kernel's `maxthreads` before the launch and refuses by name
+  with the kernel's maximum, its register count, the device's ceiling and a thread count that launches
+  (`_refuse_fused_threads`); the weak-strong kernels the same way (`_cuda_check_kernel_threads`). Since the
+  fix unit FX-SG (reviewer R3's lead R3-13) a PRE-FLIGHT (`_cuda_preflight!`) checks every kernel a call
+  will launch -- every segment of a cut, every lifted strong beam, every wrapped one -- before the call's
+  first launch, and a task checks every kernel of a turn plan when it builds the plan, before the turn's
+  first segment runs (`_cuda_preflight_plan!`; after that turn's scheduled actions, which run first), so a
+  refusal leaves the beam and the turn as they were. A passed check is remembered by the kernels' types and
+  the policy. F-2 caps the strong-strong kernels (grid-strided partitions of one result) with a warning and
   a receipt; the tracking launch honours an explicit request or refuses it, never changes it. The suite's
   pin: test/suite/cuda.jl, "GPU fused launch: a thread count the line's kernel cannot launch with is refused
   by name before the launch, every segment checked".
@@ -620,7 +664,7 @@ each variant's results match the first, on copies (with a throwaway in-memory ar
   coordinate's largest finite magnitude, `T` the coordinate type), `fraction_differing`, `nonfinite_mismatch`
   (finite in one, not the other). `matches` is `true` only when every coordinate is bitwise, unless `match_rule` is
   given: a function of one row answering a Bool (refused by name otherwise), applied to every row; this is the hook
-  through which a caller supplies a rounding class. With no rule, a not-bitwise CUDA variant of a `TrackingTask` that differs from the reference only in `segments` is judged by the CUDA split class (D15): a match within its bound at its point, excluded beyond it, NOT JUDGED and kept a match with its note off the point. The reference always matches. `repeat_stable`
+  through which a caller supplies a rounding class. With no rule, a not-bitwise CUDA variant of a `TrackingTask` that differs from the reference only in `segments` is judged by the CUDA split class (D15): a match within its bound at its point, excluded beyond it, NOT JUDGED off the point: not a match, its size in the reason, ranked by `best` with the note. The reference always matches. `repeat_stable`
   (every steady call ended bitwise where the variant's first call did) is reported, not folded into `matches`.
 - **M11 (the report).** `ExecutionMeasurement` (task kind, turns, repeats, start turn, particles per beam, eltype,
   match rule, rows, environment: Julia threads, load average before and after, CUDA device name) with a
@@ -648,3 +692,29 @@ each variant's results match the first, on copies (with a throwaway in-memory ar
   through a `match_rule`; the segment variants' test is test/suite/cuda.jl's "GPU line segments: measure_execution
   judges a segment variant by the split class (D15) ..." and the selection rule's is task_selection.jl's "Execution
   measurement: a CUDA variant differing from the reference only in its segments ...".
+
+### 8.1 Amendments of fix unit FX-ME (2026-12-08, reviewer R2's leads)
+
+These supersede the text of M8, M10, M11 and M13 above where they differ, and add M16 (the code is the
+source of truth for the details: `src/tasks/ExecutionMeasurement.jl`).
+
+- **M8, as landed.** Every call runs on a fresh copy of the task (no Green cache or other runtime state is
+  carried from one call to the next, R2-2). The first call runs with no execution audit; the receipts come from
+  one extra untimed call. The knob table is saved before the measurement and restored after every call and at
+  the end, the error path included (M16). `compile_seconds` is the first call minus the median of like calls,
+  the code the process generated for that variant; time per turn includes the per-run setup a run of that length
+  pays.
+- **M10, M11, as landed.** `repeat_stable` is replaced by `repeat_spread` (per beam and coordinate, the same
+  metric as the comparison) and `judged_by` names the rule that judged a variant. When the reference does not
+  repeat bitwise (float atomics on CUDA PIC and spectral routes), the default judgement is `:reference_spread`:
+  a variant matches when every coordinate is within 4 times the reference's own run-to-run spread (the x4 rule
+  of the rounding classes). Measured: on CUDA PIC the reference's own spread reaches 1960 ulps of scale, and a
+  threads = 256 variant differing by 1956 matches instead of being excluded (R2-9).
+- **M13, as landed.** The never-from-execute! check watches every function the file defines, bare or qualified
+  (`Octopus.measure_execution`, the internal `_measure*`), shown red on four injections (R2-5).
+- **M16 (global state, new).** The knob table is the one global state `execute!` writes that changes a later
+  result; it is restored (R2-1: a ReferenceRamp stepping inside the measured window had left it moved, so a
+  second call and the caller's own next `execute!` were refused). The walk of the other globals `execute!` writes
+  (caches keyed by type or shape, `maxlog` warnings) found none that changes a result; a caller's hook that writes
+  its own global state is not restored, and a `maxlog = 1` warning fired by a copy does not fire again for the
+  caller (both documented, not measured further).

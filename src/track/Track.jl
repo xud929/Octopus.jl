@@ -1105,10 +1105,13 @@ between a split and the one kernel that `validation/gpu_line_segments_split.jl`
 measured over its arms (k = 2, 3, 4 equal splits, a cut at each adjacent kind
 pair, a cut at every boundary), its lines (`_cuda_split_point_lines`), both
 precisions and every turn count from 1 to `_CUDA_SPLIT_TURNS`, times four,
-rounded up to a power of two. Measured 2026-12-08 on the tree `7def736`
-(the mixed line, every boundary, turn 17, px: 2733.5 in Float64 and 3173.9 in
-Float32). Written by that script (`--write`), never by hand: re-run it after
-any change to a kernel the lines track.
+rounded up to a power of two. Measured 2026-12-08 on the merged tree `35ede04`
+(KR's face and `_rot_xz` rewrites in; 128 arms, 120 bitwise, the 8 moving ones
+all on the mixed line): 243.5 ulps of scale in Float64 and 264.0 in Float32, at
+turn 20, so 1024 and 2048 (the coordinator's run, result/plan8_2026_12_08/gates/
+split_full_35ede04.log). On 7def736's kernels the phase-1 probe had read 2733.5
+and 3173.9 (turn 17), so 16384 in both. Written by that script (`--write`),
+never by hand: re-run it after any change to a kernel the lines track.
 """
 const _CUDA_SPLIT_BOUNDS = (Float64 = 1024, Float32 = 2048)   # written by validation/gpu_line_segments_split.jl
 
@@ -1200,20 +1203,27 @@ function _cuda_split_at_point(elements; turns::Integer, beam, rng::NamedTuple{(:
 end
 
 """
-    _cuda_split_judgement(agreement; elements, turns, beam, rng) -> NamedTuple{(:judged, :violations, :note)}
+    _cuda_split_judgement(agreement; elements, turns, beam, rng)
+        -> NamedTuple{(:judged, :verdict, :worst, :violations, :note)}
 
 The CUDA split class's one reading rule (D13): `agreement` is
 `_cross_backend_agreement(split, one_kernel)` of a segmented and a one-kernel
 CUDA run. Bitwise is always a pass; otherwise, at the class's point
-(`_cuda_split_at_point`), the worst coordinate is held to
-`_cuda_split_bound` of the agreement's precision, and off it the numbers are a
-diagnostic, NOT JUDGED, never a pass of the class.
+(`_cuda_split_at_point`), the worst coordinate (`worst`, ulps of its scale) is
+held to `_cuda_split_bound` of the agreement's precision, and off it the numbers
+are a diagnostic, NOT JUDGED, never a pass of the class. `verdict` is the one
+answer a reader acts on: `:match` (bitwise, or within the bound at the point),
+`:violation` (beyond the bound at the point, or a particle lost on one side
+only, anywhere: that is no rounding difference) or `:not_judged` (off the point,
+whatever the size; reviewer R3's lead R3-10: a reader must not count it as a
+match). `measure_execution` reads it (D15, `_measure_judge_split`).
 """
 function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::NamedTuple{(:seed, :method)})
     worst = maximum(getfield(agreement, k).bitwise ? 0.0 : getfield(agreement, k).ulps_of_scale for k in _COORDINATE_NAMES)
     lost = sum(getfield(agreement, k).lost_one_backend for k in _COORDINATE_NAMES)
     all(k -> getfield(agreement, k).bitwise, _COORDINATE_NAMES) &&
-        return (judged=true, violations=String[], note="bitwise: the split is the one kernel's arithmetic here")
+        return (judged=true, verdict=:match, worst=0.0, violations=String[],
+                note="bitwise: the split is the one kernel's arithmetic here")
     P = _agreement_precision(agreement)
     bound = _cuda_split_bound(P)
     point = _cuda_split_at_point(elements; turns=turns, beam=beam, rng=rng)
@@ -1222,13 +1232,28 @@ function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::N
     lost == 0 || push!(violations, "$(lost) particle(s) lost on one side only")
     bound === nothing || worst <= bound || push!(violations,
         "$(round(worst; digits=2)) ulps of a coordinate's scale, over the split class's $(bound) in $(P)")
-    isempty(point.reasons) && return (judged=true, violations=violations,
+    isempty(point.reasons) && return (judged=true, verdict=isempty(violations) ? :match : :violation, worst=worst,
+        violations=violations,
         note=isempty(violations) ? "within the CUDA split class ($(round(worst; digits=2)) <= $(bound) ulps of scale, $(P))" :
                                    "the CUDA split class is violated at its point: " * join(violations, "; "))
-    return (judged=false, violations=violations,
+    lost == 0 || return (judged=false, verdict=:violation, worst=worst, violations=violations,
+        note="$(lost) particle(s) lost on one side only: no rounding difference of a cut launch, wherever it happens")
+    return (judged=false, verdict=:not_judged, worst=worst, violations=violations,
             note="NOT JUDGED (" * join(point.reasons, "; ") * "); the split differs from the one kernel by " *
                  "$(round(worst; digits=2)) ulps of a coordinate's scale, a diagnostic, never a pass of the class")
 end
+
+"""
+    _cuda_split_not_judged(reason) -> Bool
+
+Whether a `measure_execution` variant's `match_reason` is the split class's
+NOT JUDGED verdict (D15; written by `_measure_judge_split` as
+`"the CUDA split class (D15): NOT JUDGED (...)"`): such a variant does not
+match (`matches == false`), yet `best` ranks it with that reason as its note
+(the coordinator's default for the owner's question Q6), where any other
+non-matching variant is excluded.
+"""
+_cuda_split_not_judged(reason::AbstractString) = startswith(reason, "the CUDA split class (D15): NOT JUDGED")
 
 """
     _cross_backend_summary(class, agreement) -> String
