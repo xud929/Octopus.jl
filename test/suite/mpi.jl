@@ -1960,12 +1960,13 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             @test tagged(out3b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
             @test tagged(out2b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
             # A mixed Float32/Float64 beam pair (the owner's answer 2 of 2026-12-08, plan step 8) is refused
-            # by name on EVERY rank before any collective, for an untyped PIC and a soft-Gaussian solver:
+            # by name on EVERY rank before any collective, for an untyped PIC, a soft-Gaussian and a typed
+            # PIC solver (the typed arm since plan step 8's review, lead R2-8):
             # each rank prints its own line, so a rank that proceeded (and would wait in a collective)
             # shows as a missing line, and the launch itself would not have come back.
             for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
                 @testset let ranks = P
-                    @test sort(tagged(out, "MPI-SSMIXED ")) == ["rank=$(r) refused=true,true" for r in 0:(P - 1)]
+                    @test sort(tagged(out, "MPI-SSMIXED ")) == ["rank=$(r) refused=true,true,true" for r in 0:(P - 1)]
                 end
             end
 

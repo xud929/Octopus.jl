@@ -5407,22 +5407,27 @@ function _validate_strong_strong_blocks(blocks1::AbstractVector, blocks2::Abstra
 end
 
 """
+    _solver_option_differences(s1, s2) -> Vector{String}
     _solver_type_differences_clause(s1, s2) -> String
 
-What the two-types refusal of `_collision_solver` adds when the two solvers'
-labels (`_solver_type_label`) alone cannot show the difference (plan step 7's
-review, lead R2-13; the owner's answer 4 of 2026-12-08): two solvers of one
-family and one numeric type whose types differ through an option carried as a
-type parameter (`GaussianPoissonSolver`'s `include_sigma_xy`,
-`longitudinal_kick` and `virtual_drift`) read alike, so the clause names every
+What a refusal of two lines' solvers adds to name the difference (plan step
+7's review, lead R2-13; the owner's answer 4 of 2026-12-08; plan step 8's
+review, lead R2-3). For two solvers of one family and one numeric type, every
 public option (`solver_option_schema`) whose value differs, with both values,
-`", which differ in include_sigma_xy (false in line1, true in line2)"`. Empty
-when the labels already differ (two families, or two numeric types, whose
-values are not comparable as given), and, should no option differ, the two
-full types instead.
+`"include_sigma_xy (false in line1, true in line2)"`: the options carried as
+type parameters (`GaussianPoissonSolver`'s `include_sigma_xy`,
+`longitudinal_kick`, `virtual_drift`) make two such solvers two types, and the
+type labels alone cannot show it. The clause is `", which differ in ..."`;
+empty for two families or two numeric types (whose labels already differ and
+whose values are not comparable as given), and the two full types should no
+option differ. Until FX-SS the clause required the two full labels to match,
+which two resolved solvers whose type sources differ (one untyped, one typed)
+never do, so an untyped solver beside a typed one differing in a flag was
+refused without the flag named.
 """
-function _solver_type_differences_clause(s1, s2)
-    _solver_type_label(s1) == _solver_type_label(s2) || return ""
+function _solver_option_differences(s1, s2)
+    (Base.typename(typeof(s1)) === Base.typename(typeof(s2)) &&
+     _solver_numeric_type(s1) === _solver_numeric_type(s2)) || return nothing
     schema = solver_option_schema(s1)
     c1, c2 = solver_configuration(s1), solver_configuration(s2)
     diffs = String[]
@@ -5431,8 +5436,28 @@ function _solver_type_differences_clause(s1, s2)
         v1, v2 = getproperty(c1, name), getproperty(c2, name)
         isequal(v1, v2) || push!(diffs, "$(name) ($(repr(v1)) in line1, $(repr(v2)) in line2)")
     end
+    return diffs
+end
+function _solver_type_differences_clause(s1, s2)
+    diffs = _solver_option_differences(s1, s2)
+    diffs === nothing && return ""
     isempty(diffs) && return ", of the types $(typeof(s1)) and $(typeof(s2))"
     return ", which differ in " * join(diffs, ", ")
+end
+
+"""
+    _compared_solver_label(solver, resolved) -> String
+
+A solver's name in a refusal of two lines' solvers: its `_solver_type_label`
+beam-less, and after resolution (`resolved = true`) the family and the numeric
+type alone, `GaussianPoissonSolver{Float64}`: where the type came from
+(untyped or typed) is no difference after resolution, so the refusal does not
+name it (plan step 8's review, lead R2-3).
+"""
+function _compared_solver_label(solver, resolved::Bool)
+    T = _solver_numeric_type(solver)
+    (resolved && T !== nothing) || return _solver_type_label(solver)
+    return "$(nameof(typeof(solver))){$(T)}"
 end
 
 function _collision_solver(task::StrongStrongTask, c1::StrongStrongCollision, c2::StrongStrongCollision)
@@ -5479,15 +5504,18 @@ function _refuse_unequal_collision_solvers(label, s1, s2; resolved::Bool=false)
     # The reason names what differs (plan step 7's review, lead R2-10): two
     # solver TYPES (an untyped solver's Float64 placeholder beside a typed
     # Float32 one is two types) are not a missing schema.
+    # After resolution (FX-SS, lead R2-3) the configuration sentence names the differing options too, and the
+    # two-types sentence names the solvers by family and type, never by where the type came from.
     agree ||
         throw(ArgumentError(
             "collision $(label) specifies different Poisson solver " *
             (same_type ? "configurations in line1 and line2" *
-                (comparable ? "" :
+                (comparable ? (resolved ? _solver_type_differences_clause(s1, s2) : "") :
                  "; $(nameof(typeof(s1))) registers no solver_option_schema, so " *
                  "its configuration cannot be compared and the two objects must " *
                  "be identical") :
-             "types in line1 and line2: $(_solver_type_label(s1)) and $(_solver_type_label(s2))" *
+             "types in line1 and line2: $(_compared_solver_label(s1, resolved)) and " *
+             "$(_compared_solver_label(s2, resolved))" *
              _solver_type_differences_clause(s1, s2) * "; give both lines the same solver")))
     return nothing
 end
@@ -5511,7 +5539,12 @@ refused with the two-types message of `_collision_solver` (lead R2-10),
 whatever the beams; each solver is resolved, so a typed solver of another type
 than the beams' is refused by the one-type rule; the resolved pair is compared
 as `_collision_solver` compares (one type, one configuration up to where the
-type came from), and line 1's resolved solver returned. One solver, or the
+type came from), and the resolved solver returned is the TYPED member's when
+one line's solver is typed and the other's untyped, whichever line carries it
+(its `type_source` `:chosen`, the type the user wrote; plan step 8's review,
+lead R2-4: line 1's before, so the receipt's `type_source` changed with the
+line order), else line 1's. A refusal after resolution names the options that
+differ, never a type source (`_compared_solver_label`). One solver, or the
 task's default, is resolved alone. Every route that pairs the lines' solvers
 with beams calls it -- the task's refusal walk
 (`_refuse_strong_strong_solver_types`), its preflight and
@@ -5530,7 +5563,7 @@ function _resolved_collision_solver(task::StrongStrongTask, c1::StrongStrongColl
     r1 = _resolve_solver_type(s1, beam1, beam2, site)
     r2 = _resolve_solver_type(s2, beam1, beam2, site)
     _refuse_unequal_collision_solvers(c1.label, r1, r2; resolved=true)
-    return r1
+    return _solver_type_source(r2) === :chosen && _solver_type_source(r1) !== :chosen ? r2 : r1
 end
 
 # The line's two tuples are built ONCE per compilation, at the end of

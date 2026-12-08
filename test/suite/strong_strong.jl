@@ -9924,6 +9924,64 @@ end
     s = GaussianPoissonSolver(; slicing=sl, include_sigma_xy=true)
     @test refusal(s, GaussianPoissonSolver(; slicing=sl, include_sigma_xy=true)) === nothing
 end
+@testset "After resolution, two lines' solvers that differ are refused naming the differing options and both values, never a type source, and the receipt's type_source does not depend on the line order (plan step 8's review, leads R2-3 and R2-4)" begin
+    # Since plan step 8 the two lines' solvers are compared after each is resolved into the beams' type
+    # (`_resolved_collision_solver`), where an untyped solver and a typed one of the beams' type are no difference.
+    # Until FX-SS (measured on 35ede04, review lead R2-3) an untyped `GaussianPoissonSolver` beside a typed one that
+    # differs only in `include_sigma_xy` was refused as "...{Float64} (untyped, rebuilt in the beams' type) and
+    # ...{Float64} (typed); give both lines the same solver": the flag unnamed (the owner's answer 4 asked it named)
+    # and the blame on the one difference resolution removed. And the `:strong_strong_collision` receipt's
+    # `type_source` was line 1's, so swapping the lines changed it (lead R2-4).
+    O = Octopus
+    sl = LongitudinalSlicing(nslices=2, method=:equal_count)
+    mkbeams(T) = begin
+        set_global_rng!(seed=13, method=:philox)
+        Tuple(Beam(256, CPUThreadsBackend, T; rng_id=r, beta=(1.0, 1.0, 1.0), emit=(1.0e-8, 1.0e-9, 1.0e-6), npart=1.0e11)
+              for r in 1:2)
+    end
+    opts = (kbb1=1.0e-10, kbb2=1.0e-10, luminosity_scale=1.0, slicing=sl)
+    task_of(s1, s2) = StrongStrongTask((StrongStrongCollision(:ip; poisson_solver=s1),),
+                                       (StrongStrongCollision(:ip; poisson_solver=s2),))
+    refusals(task, T) = begin
+        b1, b2 = mkbeams(T)
+        (try; configuration_report(task, b1, b2); nothing; catch e; e; end,
+         try; execute!(task, mkbeams(T)...; turns=1); nothing; catch e; e; end)
+    end
+    # (R2-3) a type-parameter flag, untyped beside typed of the beams' type, both orders, both precisions
+    for T in (Float64, Float32), (kw, clause) in (((include_sigma_xy=true,), "include_sigma_xy (false in line1, true in line2)"),
+                                                  ((longitudinal_kick=false,), "longitudinal_kick (true in line1, false in line2)"))
+        for (s1, s2, c) in ((GaussianPoissonSolver(; opts...), GaussianPoissonSolver{T}(; opts..., kw...), clause),
+                            (GaussianPoissonSolver{T}(; opts...), GaussianPoissonSolver(; opts..., kw...), clause))
+            for err in refusals(task_of(s1, s2), T)
+                @testset let beams = T, option = only(keys(kw)), line1 = O._solver_type_source(s1)
+                    @test err isa ArgumentError &&
+                          occursin("different Poisson solver types in line1 and line2: GaussianPoissonSolver{$(T)} and " *
+                                   "GaussianPoissonSolver{$(T)}, which differ in $(c); give both lines the same solver", err.msg)
+                    @test err isa ArgumentError && !occursin("untyped", err.msg) && !occursin("(typed)", err.msg)
+                end
+            end
+        end
+    end
+    # (R2-3, the configuration branch) one type after resolution, a value option differing: named with both values
+    for err in refusals(task_of(PICPoissonSolver(; opts...), PICPoissonSolver{Float32}(; opts..., kbb1=2.0e-10)), Float32)
+        @test err isa ArgumentError &&
+              occursin("different Poisson solver configurations in line1 and line2, which differ in kbb1 (1.0f-10 in line1, " *
+                       "2.0f-10 in line2)", err.msg) && !occursin("untyped", err.msg)
+    end
+    # Unchanged: two typed solvers of different numeric types are two types (R2-10), named by their labels.
+    err = first(refusals(task_of(PICPoissonSolver{Float64}(; opts...), PICPoissonSolver{Float32}(; opts...)), Float32))
+    @test err isa ArgumentError && occursin("PICPoissonSolver{Float64} (typed) and PICPoissonSolver{Float32} (typed)", err.msg)
+    # (R2-4) the receipt names the typed member's source whichever line carries it: the type the user wrote
+    sources = map(((PICPoissonSolver(; opts...), PICPoissonSolver{Float32}(; opts...)),
+                   (PICPoissonSolver{Float32}(; opts...), PICPoissonSolver(; opts...)))) do (s1, s2)
+        audit = O.ExecutionAudit()
+        O.with_execution_audit(audit) do
+            execute!(task_of(s1, s2), mkbeams(Float32)...; turns=1)
+        end
+        only(unique(r.values.type_source for r in O.execution_receipts(audit) if r.consumer === :strong_strong_collision))
+    end
+    @test sources == (:chosen, :chosen)
+end
 @testset "Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08)" begin
     # The one-type rule covers the beam-facing quantities (kicks, moments, luminosity); an internal field workspace
     # is the solver's own numerics, recorded rather than refused: `:field_workspace_type` in the solver's

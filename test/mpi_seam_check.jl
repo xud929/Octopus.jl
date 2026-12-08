@@ -1110,7 +1110,9 @@ _RECEIPT_IO === nothing || flush(_RECEIPT_IO)
 # ahead of the guard, the admission, the policy and every collective). The verdict
 # reads only the beams' element types, which every rank holds alike, so every rank
 # refuses and none waits in a collective: each rank prints its own line (the parent
-# counts one per rank) for an untyped and a typed solver, PIC and the soft Gaussian.
+# counts one per rank) for the untyped PIC and soft-Gaussian solvers and a PIC
+# solver typed in beam 2's type (plan step 8's review, lead R2-8: the typed arm, so
+# the after-resolution comparison's typed path runs at P > 1 too).
 let policy = mp_policy(threads=1)
     Octopus.set_global_rng!(seed=4242, method=:philox)
     b1 = Octopus.Beam(256, policy, Float32; rng_id=1, beta=(1.0, 1.0, 1.0),
@@ -1118,7 +1120,9 @@ let policy = mp_policy(threads=1)
     b2 = Octopus.Beam(192, policy, Float64; rng_id=2, beta=(1.0, 1.0, 1.0),
                       emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
     verdicts = Bool[]
-    for solver in (_mpi_check_pic_solver(), _mpi_check_gaussian_solver())
+    typed_pic = Octopus.PICPoissonSolver{Float64}(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
+        grid=(16, 16), green_cache=true, slicing=Octopus.LongitudinalSlicing(nslices=3, method=:equal_area))
+    for solver in (_mpi_check_pic_solver(), _mpi_check_gaussian_solver(), typed_pic)
         path = tempname() * ".h5"
         task = _mpi_check_ss_task(policy, path; solver=solver)
         push!(verdicts, refusal_direction(() -> execute!(task, b1, b2; turns=1),
