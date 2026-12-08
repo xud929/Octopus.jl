@@ -159,6 +159,8 @@ include("tasks/ParticleTunes.jl")
 include("tasks/ReferenceRamp.jl")
 include("tasks/BPMObserver.jl")
 include("tasks/StrongStrong.jl")
+# The execution measurement (plan step 8): copies of both task kinds, so after them.
+include("tasks/ExecutionMeasurement.jl")
 # The snapshot codec's methods for the objects a line holds beside its elements
 # (hooks, markers, solvers, schedules, rules): after the tasks, whose types they
 # name; the format and the element rules are in lattice/toml.jl.

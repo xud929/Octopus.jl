@@ -706,6 +706,46 @@ formulas and virtual-drift conventions, the weak-strong source model, and the
 spectral and Gaussian-subtracted PIC solvers), see the theory notes indexed in
 `docs/README.md`, starting from `docs/theory/beam_beam_longitudinal_kick.md`.
 
+## Measure Execution Policies
+
+Which policy runs a task fastest is a measurement, not an option of the run
+(plan step 8, owner decision 3 of 2026-12-05). `measure_execution` runs a
+`TrackingTask` or a `StrongStrongTask` under each policy of `variants` on
+copies (of the task, its hooks and its beams, with a throwaway in-memory
+artifact), and `best` ranks the report for a planned run length:
+
+```julia
+?measure_execution
+?best
+?ExecutionMeasurement
+?ExecutionVariantMeasurement
+?ExecutionRanking
+
+report = measure_execution(task, beam;
+    variants = ["t128" => CUDAExecutionPolicy(launch = CUDALaunchConfig(threads = 128)),
+                "t256" => CUDAExecutionPolicy(launch = CUDALaunchConfig(threads = 256))],
+    turns = 20, repeats = 5)
+best(report; planned_turns = 100_000).policy
+```
+
+The beams are the ones `execute!` would track for the same arguments (the
+task's default beams, resolved and refused as `execute!(task)` does, or those
+given). Each variant reports its first call (the task's compile and any code
+the process had not compiled yet), its compile time (first call minus the
+median steady call), its time per turn (median, min, quartiles, max over
+`repeats` calls, the variants interleaved round by round), its least host
+allocation, whether its repeats ended bitwise alike, and, per beam and
+coordinate, how its final coordinates compare with the first variant's
+(`bitwise`, `max_ulps` of the coordinate's scale, the fraction of particles
+differing, finiteness mismatches). `matches` is bitwise unless a `match_rule`
+(a function of one comparison row) is given; `best` excludes a variant that
+does not match, naming its reason, and ranks the rest by compile time plus
+`planned_turns` times the median time per turn. A variant on another backend
+than the caller's storage tracks copies moved to its storage
+(`storage_moved`); the caller's task, beams and files are left as they were.
+A `MultiProcessExecutionPolicy` variant is refused by name (one launch per
+rank count). `execute!` never calls the measurement.
+
 ## Knob Control
 
 Deferred parameter expressions over named knobs; design note in

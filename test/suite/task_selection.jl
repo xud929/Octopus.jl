@@ -818,6 +818,387 @@ end
     @test _ts_empty_admission()
 end
 
+# ---------------------------------------------------------------------------------------------------------
+# The execution measurement (plan step 8, owner decision 3): `measure_execution` runs a task under several
+# execution policies on copies, `best` ranks the report. Fixtures: the small CPU line above with an observer
+# in the line and one in the hooks, so a copy that shared either would show in the caller's task.
+# ---------------------------------------------------------------------------------------------------------
+_ts_me_line(obs) = (QuadrupoleSpec(; L=0.5, k1=0.3), DriftSpec(L=1.0), SextupoleSpec(; L=0.2, k2=1.0),
+                    ScheduledObserver(obs, AlwaysSchedule()))
+_ts_me_cpu(threads...) = ["t$(t)" => CPUThreadsExecutionPolicy(threads=t) for t in threads]
+# An observer's whole state, its buffer copied, for an untouched-ness comparison.
+_ts_me_obs(o::MomentObserver) = (record_count=o.record_count, buffer_length=o.buffer_length, buffer=copy(o.buffer),
+                                 initialized=o.initialized, artifact_ref=o.artifact_ref, artifact_key=o.artifact_key)
+_ts_me_same_obs(x, y) = x.record_count == y.record_count && x.buffer_length == y.buffer_length &&
+    isequal(x.buffer, y.buffer) && x.initialized == y.initialized && x.artifact_ref === y.artifact_ref &&
+    x.artifact_key == y.artifact_key
+# Bitwise equality of two host coordinate arrays (`===` per element: -0.0 is not 0.0).
+_ts_me_bitwise(a, b) = length(a) == length(b) && all(p -> p[1] === p[2], zip(a, b))
+_ts_me_host(b) = [Array(a) for a in coordinate_arrays(b)]
+# A copy's fresh field against the constructor's: the same empty state in a new object.
+function _ts_me_fresh(a, b)
+    typeof(a) === typeof(b) || return false
+    a isa Tuple && return length(a) == length(b) && all(p -> _ts_me_fresh(p...), zip(a, b))
+    a === b && return false
+    a isa Base.RefValue && return isequal(a[], b[])
+    a isa Union{AbstractDict,AbstractVector} && return isempty(a) && isempty(b)
+    a isa Threads.Atomic && return a[] == b[]
+    return false
+end
+# A task kind no measurement serves.
+struct _TSMeasureOtherTask <: Octopus.AbstractTask end
+
+# Every occurrence of the name `measure_execution` in parsed source outside a method of `measure_execution`
+# itself and outside an `export`, with the definition it sits in: the callers through which a run could
+# reach the measurement. Definitions are read through the parser (`function f(...)`, `f(...) = ...`, with
+# `where` and return-type wrappers), never a regex.
+function _ts_me_def_name(sig)
+    while sig isa Expr && sig.head in (:where, :(::))
+        sig = sig.args[1]
+    end
+    sig isa Symbol && return sig
+    sig isa Expr && sig.head === :call || return nothing
+    f = sig.args[1]
+    return f isa Symbol ? f : f isa Expr && f.head === :. ? Symbol(string(f)) : nothing
+end
+function _ts_me_callers!(out, ex, where_::Symbol)
+    ex isa Symbol && (ex === :measure_execution && push!(out, where_); return out)
+    ex isa Expr || return out
+    ex.head === :export && return out
+    if ex.head === :function || (ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head in (:call, :where, :(::)))
+        name = _ts_me_def_name(ex.args[1])
+        name === :measure_execution && return out
+        name === nothing || length(ex.args) < 2 || return _ts_me_callers!(out, ex.args[2], name)
+    end
+    foreach(a -> _ts_me_callers!(out, a, where_), ex.args)
+    return out
+end
+function _ts_me_src_callers(extra=())
+    out = Symbol[]
+    for (root, _, files) in walkdir(joinpath(pkgdir(Octopus), "src")), f in files
+        endswith(f, ".jl") || continue
+        _ts_me_callers!(out, Meta.parseall(read(joinpath(root, f), String); filename=f), :toplevel)
+    end
+    foreach(ex -> _ts_me_callers!(out, ex, :toplevel), extra)
+    return out
+end
+
+@testset "Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition" begin
+    # The tripwire of owner decision 3 ("never from execute!"), read through the parser over every file of
+    # src/: the name occurs only inside the methods of measure_execution and in its export.
+    @test isempty(_ts_me_src_callers())
+    # The synthetic omission: one execute! method that calls it, and one function that passes it on, are named.
+    injected = (Meta.parse("execute!(task::Int; turns=1) = measure_execution(task; variants=[])"),
+                Meta.parse("function _ts_me_probe(task)\n    f = measure_execution\n    f(task)\nend"))
+    @test _ts_me_src_callers(injected) == [:execute!, :_ts_me_probe]
+end
+
+@testset "Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's" begin
+    for T in (TrackingTask, StrongStrongTask)
+        gaps = Octopus._measure_copy_rule_gaps(T)
+        @testset let task_kind = T
+            @test isempty(gaps.missing) && isempty(gaps.extra) && isempty(gaps.unknown)
+            @test Set(keys(Octopus._measure_copy_rules(T))) == Set(fieldnames(T))
+        end
+    end
+    # The synthetic omissions: a table without the plan cache's rule, one naming a field the task lacks, one
+    # whose rule is of no kind; each is named.
+    rules = Octopus._measure_copy_rules(TrackingTask)
+    @test Octopus._measure_copy_rule_gaps(TrackingTask, Base.structdiff(rules, NamedTuple{(:plan_cache,)})).missing ==
+          [:plan_cache]
+    @test Octopus._measure_copy_rule_gaps(TrackingTask, merge(rules, (bogus=:share,))).extra == [:bogus]
+    @test Octopus._measure_copy_rule_gaps(TrackingTask, merge(rules, (plan_cache=:keep,))).unknown == [:plan_cache]
+    # A task with state (two turns run, its caches, loss record and artifact image filled) and its copy.
+    lobs, hook = MomentObserver(; name="me_line"), MomentObserver(; name="me_hook")
+    art = RunArtifact(; storage=:memory, capacity=16)
+    task = TrackingTask(_ts_me_line(lobs); artifact=art, hooks=(ScheduledObserver(hook, AlwaysSchedule()),))
+    execute!(task, _ts_beam(32); turns=2)
+    fresh = TrackingTask(_ts_me_line(MomentObserver(; name="me_line")); artifact=RunArtifact(; storage=:memory))
+    policy = CPUThreadsExecutionPolicy(threads=2)
+    c = Octopus._measure_task_copy(task, policy)
+    for (f, rule) in pairs(rules)
+        a, t = getfield(c, f), getfield(task, f)
+        @testset let field = f, rule = rule
+            rule === :variant && @test a === policy
+            rule === :share && @test a === t
+            rule === :position && @test a !== t && a[] == t[] == 2
+            rule in (:fresh, :fresh_owner) && @test _ts_me_fresh(a, getfield(fresh, f))
+            rule === :artifact && @test a !== t && a.storage === :memory && !Octopus._ra_has_path(a) &&
+                                        !a.append && a.capacity == 16 && a.file === nothing && a.image === nothing
+            rule === :deepcopy && @test typeof(a) === typeof(t) && (!ismutable(t) || a !== t)
+        end
+    end
+    # The hooks are the copy's own objects, the line's observer too.
+    @test c.elements[4].observer !== lobs && c.observers[1].observer !== hook
+    @test c.elements[4].observer.name == "me_line" && c.observers[1].observer.name == "me_hook"
+    # The strong-strong rules, on a task with state, against a fresh one.
+    la, lb = _ts_ss_lattices("TS_ME_C1", "TS_ME_C2")
+    ss = StrongStrongTask(la, lb)
+    execute!(ss, _ts_ss_beams()...; turns=1)
+    ssc = Octopus._measure_task_copy(ss, policy)
+    ssfresh = StrongStrongTask(la, lb)
+    for (f, rule) in pairs(Octopus._measure_copy_rules(StrongStrongTask))
+        a, t = getfield(ssc, f), getfield(ss, f)
+        @testset let field = f, rule = rule
+            rule === :share && @test a === t
+            rule === :position && @test a !== t && a[] == t[] == 1
+            rule in (:fresh, :fresh_owner) && @test _ts_me_fresh(a, getfield(ssfresh, f))
+            rule === :artifact && @test a === nothing
+        end
+    end
+    @test ssc.source_lattices === (la, lb) && ssc.policy === policy
+    @test _ts_empty_admission()
+end
+
+@testset "Execution measurement: CPU thread variants of a TrackingTask run on copies, report every variant, agree bitwise as independent runs do, and leave the caller's task, hooks, beam and artifact path as they were" begin
+    dir = mktempdir()
+    path = joinpath(dir, "me.h5")
+    lobs, hook = MomentObserver(; name="me_line"), MomentObserver(; name="me_hook")
+    task = TrackingTask(_ts_me_line(lobs); artifact=path, hooks=(ScheduledObserver(hook, AlwaysSchedule()),))
+    execute!(task, _ts_beam(256); turns=2)          # a task with state: turn 2, caches, a loss record, a file
+    beam = _ts_beam(256, 0.7)
+    files, bytes, state = readdir(dir), read(path), _ts_state(task, beam)
+    plans, observers = copy(task.plan_cache), map(_ts_me_obs, (lobs, hook))
+    audit = ExecutionAudit()
+    report = nothing
+    with_execution_audit(audit) do
+        report = measure_execution(task, beam; variants=_ts_me_cpu(1, 2, 4), turns=3, repeats=2)
+    end
+    # Nothing the caller passed moved: the task's turn, caches, plans, loss record, timings and guard, its
+    # observers, the beam (coordinates and reference), the artifact's file and directory, the caller's audit.
+    @test _ts_same_state(state, _ts_state(task, beam))
+    @test length(task.plan_cache) == length(plans) && all(k -> task.plan_cache[k] === plans[k], keys(plans))
+    @test all(p -> _ts_me_same_obs(p...), zip(observers, map(_ts_me_obs, (lobs, hook))))
+    @test readdir(dir) == files && read(path) == bytes && task.artifact.path == path && task.policy === nothing
+    @test isempty(execution_receipts(audit)) && _ts_empty_admission()
+    # The report's shape.
+    @test report isa ExecutionMeasurement && report.task === :TrackingTask && report.turns == 3 &&
+          report.repeats == 2 && report.start_turn == 2 && report.particles == [256] && report.eltype === Float64 &&
+          report.match_rule == "bitwise"
+    @test [v.label for v in report.variants] == ["t1", "t2", "t4"]
+    for (v, t) in zip(report.variants, (1, 2, 4))
+        @testset let variant = v.label
+            @test v.policy == CPUThreadsExecutionPolicy(threads=t) && v.backend === CPUThreadsBackend && !v.storage_moved
+            @test only(e for e in v.configuration if e.name === :threads).resolved == t
+            @test length(v.call_seconds) == 2 && all(>(0), v.call_seconds) && v.first_call_seconds > 0
+            ts = v.turn_seconds
+            @test 0 < ts.min <= ts.q25 <= ts.median <= ts.q75 <= ts.max
+            @test v.compile_seconds ≈ v.first_call_seconds - ts.median * 3 && v.allocated_bytes >= 0
+            @test v.repeat_stable && [r.coordinate for r in v.comparison] == [:x, :px, :y, :py, :z, :pz]
+            # The first call's receipts: the throwaway artifact in memory, the variant's worker count.
+            @test any(r -> r.consumer === :run_artifact_output && r.values.storage === :memory, v.receipts)
+            @test any(r -> r.consumer === :cpu_logical_workers && r.values.workers == t, v.receipts)
+        end
+    end
+    # Bitwise across thread counts, verified by independent runs of fresh tasks (not assumed), and the
+    # report's verdict agrees with them coordinate by coordinate.
+    finals = map((1, 2, 4)) do t
+        b = _ts_beam(256, 0.7)
+        execute!(TrackingTask(_ts_me_line(MomentObserver(; name="me_line")); policy=CPUThreadsExecutionPolicy(threads=t),
+                              artifact=RunArtifact(; storage=:memory)), b; turns=3, start_turn=2)
+        _ts_me_host(b)
+    end
+    for (v, final) in zip(report.variants, finals)
+        @test [r.bitwise for r in v.comparison] == [_ts_me_bitwise(final[k], finals[1][k]) for k in 1:6]
+        @test v.matches && all(r -> r.max_ulps == 0 && r.fraction_differing == 0 && r.nonfinite_mismatch == 0, v.comparison)
+    end
+    @test finals[1] != _ts_bytes(beam)                  # the run moved the copies' coordinates
+    shown = sprint(show, MIME"text/plain"(), report)
+    @test occursin("ExecutionMeasurement of a TrackingTask: 3 turn(s) from turn 2", shown) && occursin("t4 | CPUThreadsBackend", shown)
+end
+
+@testset "Execution measurement: the default beam is resolved and refused as execute!(task) resolves it, read as found and released" begin
+    lat = _ts_ws_lattice("TS_ME_W")
+    task = TrackingTask(lat)
+    variants = _ts_me_cpu(1, 2)
+    m_exec = _ts_msg(() -> execute!(task; turns=1))
+    @test _ts_msg(() -> measure_execution(task; variants=variants)) == m_exec && occursin("has no attached beam", m_exec)
+    tuple_task = TrackingTask((DriftSpec(L=1.0),))
+    @test _ts_msg(() -> measure_execution(tuple_task; variants=variants)) == _ts_msg(() -> execute!(tuple_task; turns=1))
+    b = _ts_beam(64)
+    lat.beam = b
+    keep, ref = _ts_bytes(b), b.reference
+    report = measure_execution(task; variants=variants, turns=2, repeats=1)
+    @test report.particles == [64] && all(v -> v.matches, report.variants)
+    @test lat.beam === b && _ts_bytes(b) == keep && b.reference === ref && task.next_turn[] == 0
+    @test _ts_empty_admission()
+end
+
+@testset "Execution measurement: every invalid argument is refused by name before anything is copied or run" begin
+    task = TrackingTask((DriftSpec(L=1.0),))
+    beam = _ts_beam(32)
+    state = _ts_state(task, beam)
+    ok = _ts_me_cpu(1)
+    cuda_case = CUDA_TESTS_ACTIVE ?
+        ("a CUDA launch the device refuses", (variants=[CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=4096))],),
+         "variant 1 (cuda threads=4096 blocks=auto): CUDA threads 4096 exceed device") :
+        ("a CUDA variant without a functional device", (variants=[CUDAExecutionPolicy()],),
+         "variant 1 is a CUDAExecutionPolicy but CUDA is not functional")
+    cases = (
+        ("no variants", (;), "give the variants to measure"),
+        ("an empty set", (variants=[],), "variants is empty"),
+        ("a policy where a set is expected", (variants=CPUThreadsExecutionPolicy(),), "must be a vector or tuple"),
+        ("a non-policy", (variants=[CPUThreadsExecutionPolicy(), 3],), "variant 2 is a Int64, not an execution policy"),
+        ("a multi-process policy", (variants=[MultiProcessExecutionPolicy(threads=1)],),
+         "variant 1 is a MultiProcessExecutionPolicy, which this measurement does not run"),
+        ("the placeholder policy", (variants=[PlaceholderPolicy()],), "variant 1 is a PlaceholderPolicy, which no task executes"),
+        ("a label of another type", (variants=[1 => CPUThreadsExecutionPolicy()],), "variant 1's label is a Int64"),
+        ("two variants of one label", (variants=[CPUThreadsExecutionPolicy(threads=1), CPUThreadsExecutionPolicy(threads=1)],),
+         "variants 1 and 2 have the same label \"cpu threads=1\""),
+        ("zero turns", (variants=ok, turns=0), "turns must be an integer of at least 1; got 0"),
+        ("a Bool for turns", (variants=ok, turns=true), "turns must be an integer of at least 1; got true"),
+        ("zero repeats", (variants=ok, repeats=0), "repeats must be an integer of at least 1; got 0"),
+        ("a match rule that is no function of a row", (variants=ok, match_rule=3), "match_rule must be nothing (bitwise) or a function"),
+        cuda_case,
+    )
+    for (label, kwargs, words) in cases
+        m, quiet = _ts_refused(() -> measure_execution(task, beam; kwargs...))
+        @testset let refusal = label
+            @test startswith(m, "ArgumentError: measure_execution") && occursin(words, m) && quiet
+        end
+    end
+    m, quiet = _ts_refused(() -> measure_execution(task, beam, beam; variants=ok))
+    @test occursin("takes one Beam or Phase6DRep after the task", m) && quiet
+    @test occursin("measures a TrackingTask or a StrongStrongTask; got a _TSMeasureOtherTask",
+                   _ts_msg(() -> measure_execution(_TSMeasureOtherTask(); variants=ok)))
+    @test occursin("takes a task (a TrackingTask or a StrongStrongTask) first; got a Int64",
+                   _ts_msg(() -> measure_execution(42; variants=ok)))
+    @test _ts_same_state(state, _ts_state(task, beam)) && _ts_empty_admission()
+end
+
+@testset "Execution measurement: a call that fails on a copy stops the measurement with its own error, logs the variant, and leaves the caller's task and representation as they were" begin
+    # A 5-turn table asked for 6 turns: execute!'s window refusal, raised on the first variant's copy.
+    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
+                                 phase_noise=(TurnTable(fill(0.02, 5); name="five"),))
+    task = TrackingTask((crab,))
+    rep = _ts_rep(32)
+    keep = _ts_bytes(rep)
+    err = nothing
+    @test_logs (:error, r"measure_execution: variant \"t1\" \(cpu threads=1\) failed") match_mode=:any begin
+        err = try
+            measure_execution(task, rep; variants=_ts_me_cpu(1, 2), turns=6)
+            nothing
+        catch e
+            e
+        end
+    end
+    @test err isa ArgumentError && occursin("never wraps", sprint(showerror, err))
+    @test _ts_bytes(rep) == keep && task.next_turn[] == 0 && task.runtime_entries_cache[] === nothing
+    @test _ts_empty_admission()
+end
+
+@testset "Execution measurement: the comparison counts ulps of the coordinate's scale, the differing fraction and finiteness mismatches, and matches is bitwise unless a rule is given" begin
+    ref = (ntuple(_ -> [1.0, 0.5, -0.25, 0.0], 6),)
+    got = (ntuple(k -> k == 2 ? [1.0, 0.5 + 3 * eps(1.0), -0.25, NaN] : k == 5 ? [1.0, 0.5, -0.25, -0.0] : copy(ref[1][k]), 6),)
+    rows = Octopus._measure_compare(ref, got)
+    @test [r.coordinate for r in rows] == [:x, :px, :y, :py, :z, :pz] && all(r -> r.beam == 1, rows)
+    @test !rows[2].bitwise && rows[2].max_ulps == 3.0 && rows[2].fraction_differing == 0.5 && rows[2].nonfinite_mismatch == 1
+    @test !rows[5].bitwise && rows[5].max_ulps == 0.0 && rows[5].fraction_differing == 0.25   # -0.0 is not 0.0 bitwise
+    @test all(r -> r.bitwise && r.max_ulps == 0.0, rows[[1, 3, 4, 6]])
+    # In the coordinate's own type: Float32 ulps of a Float32 scale.
+    r32 = Octopus._measure_compare(((Float32[2, 1],),), ((Float32[2, 1 + 2 * eps(2.0f0)],),))
+    @test r32[1].max_ulps == 2.0 && !r32[1].bitwise
+    ok, why = Octopus._measure_judge(rows, nothing)
+    @test !ok && occursin("no match_rule was given", why) && occursin("largest: beam 1 px, 3.0 ulps", why)
+    ok, why = Octopus._measure_judge(rows, r -> r.max_ulps <= 4 && r.nonfinite_mismatch == 0)
+    @test !ok && occursin("refused by match_rule at beam 1 px", why) && !occursin(" z ", why)
+    @test Octopus._measure_judge(rows, r -> r.max_ulps <= 4) == (true, "accepted by match_rule on every coordinate")
+    @test Octopus._measure_judge(rows[[1, 3]], nothing) == (true, "bitwise equal to the reference")
+    @test occursin("must answer true or false", _ts_msg(() -> Octopus._measure_judge(rows, r -> r.max_ulps)))
+end
+
+# A synthetic variant row for the ranking tests: `compile` seconds, `per_turn` seconds per turn.
+_ts_me_row(label, compile, per_turn; matches=true, reason="") = ExecutionVariantMeasurement(
+    label, CPUThreadsExecutionPolicy(threads=1), CPUThreadsBackend, false, (), Octopus.ExecutionAuditReceipt[],
+    compile + per_turn, compile, 0.0, [per_turn], (median=per_turn, min=per_turn, q25=per_turn, q75=per_turn, max=per_turn),
+    0, true, Any[], matches, reason)
+_ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64, "bitwise", collect(rows),
+    (julia_threads=1, load_average_before=[0.0, 0.0, 0.0], load_average_after=[0.0, 0.0, 0.0], cuda_device=nothing))
+
+@testset "Execution measurement: best ranks by compile time plus planned turns times the median turn, ties share a rank in report order, and a non-matching variant is excluded with its reason" begin
+    report = _ts_me_report((_ts_me_row("A", 10.0, 1.0), _ts_me_row("B", 1.0, 1.5), _ts_me_row("C", -0.25, 2.0),
+                            _ts_me_row("D", 0.0, 0.1; matches=false, reason="not bitwise equal")))
+    r18 = best(report; planned_turns=18)       # A = 10 + 18, B = 1 + 27: a tie; C = 0 + 36 (compile clamped at 0)
+    @test [(r.rank, r.label, r.score_seconds) for r in r18.ranked] == [(1, "A", 28.0), (1, "B", 28.0), (3, "C", 36.0)]
+    @test r18.label == "A" && r18.policy === report.variants[1].policy && r18.planned_turns == 18
+    @test r18.excluded == [(label="D", reason="not bitwise equal")]
+    @test [r.label for r in best(report; planned_turns=1).ranked] == ["C", "B", "A"]
+    @test [r.label for r in best(report; planned_turns=100).ranked] == ["A", "B", "C"]
+    shown = sprint(show, MIME"text/plain"(), r18)
+    @test occursin("best \"A\"", shown) && occursin("excluded: D: not bitwise equal", shown)
+    for bad in (0, -3, 1.5, true, nothing)
+        @test occursin("best: planned_turns must be an integer of at least 1", _ts_msg(() -> best(report; planned_turns=bad)))
+    end
+    @test occursin("planned_turns", _ts_msg(() -> best(report)))
+    none = _ts_me_report((_ts_me_row("X", 0.0, 1.0; matches=false, reason="r1"),))
+    @test occursin("best: no variant of the report matches its reference; every variant was excluded: X: r1",
+                   _ts_msg(() -> best(none; planned_turns=5)))
+end
+
+@testset "Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were" begin
+    la, lb = _ts_ss_lattices("TS_ME_S1", "TS_ME_S2")
+    task = StrongStrongTask(la, lb)
+    variants = _ts_me_cpu(1, 2)
+    @test _ts_msg(() -> measure_execution(task; variants=variants)) == _ts_msg(() -> execute!(task; turns=1))
+    execute!(task, _ts_ss_beams()...; turns=1)      # a task with state: turn 1, caches, loss records
+    b1, b2 = _ts_ss_beams()
+    # The luminosity-schedule epoch is a process-wide memo key every strong-strong execute! advances, the
+    # copies' included; it is not the task's state and is left out of the comparison.
+    unepoch(s) = merge(s, (epoch=0,))
+    state = unepoch(_ts_state(task, b1, b2))
+    report = measure_execution(task, b1, b2; variants=variants, turns=2, repeats=2)
+    @test _ts_same_state(state, unepoch(_ts_state(task, b1, b2))) && _ts_empty_admission()
+    @test report.task === :StrongStrongTask && report.particles == [64, 80] && report.start_turn == 1
+    for v in report.variants
+        @test [r.beam for r in v.comparison] == repeat([1, 2]; inner=6) && v.repeat_stable
+    end
+    finals = map((1, 2)) do t
+        c1, c2 = _ts_ss_beams()
+        execute!(StrongStrongTask(la.line, lb.line; policy=CPUThreadsExecutionPolicy(threads=t)), c1, c2;
+                 turns=2, start_turn=1)
+        (_ts_me_host(c1), _ts_me_host(c2))
+    end
+    expected = [_ts_me_bitwise(finals[2][b][k], finals[1][b][k]) for b in 1:2 for k in 1:6]
+    @test [r.bitwise for r in report.variants[2].comparison] == expected
+    @test report.variants[2].matches == all(expected) && report.variants[1].matches
+    @test finals[1][1] != _ts_bytes(b1)
+end
+
+@testset "Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage" begin
+    if CUDA_TESTS_ACTIVE
+        cu_beam(s) = Beam(Phase6DRep(map(Octopus.CUDA.CuArray, _ts_coords(2048, s, Float64))...), CUDABackend;
+                          reference=_TS_PROTON, npart=1.0e10)
+        mk_task(policy=nothing) = TrackingTask(_ts_me_line(MomentObserver(; name="me_line")); policy=policy,
+                                               artifact=RunArtifact(; storage=:memory))
+        task = mk_task()
+        beam = cu_beam(0.7)
+        keep = _ts_me_host(beam)
+        geometries = (CUDALaunchConfig(threads=128), CUDALaunchConfig(threads=256, blocks=4))
+        variants = ["t128" => CUDAExecutionPolicy(launch=geometries[1]), "t256b4" => CUDAExecutionPolicy(launch=geometries[2]),
+                    "cpu" => CPUThreadsExecutionPolicy(threads=2)]
+        report = measure_execution(task, beam; variants=variants, turns=2, repeats=2)
+        @test _ts_me_host(beam) == keep && task.next_turn[] == 0 && task.runtime_entries_cache[] === nothing
+        @test [v.backend for v in report.variants] == [CUDABackend, CUDABackend, CPUThreadsBackend]
+        @test [v.storage_moved for v in report.variants] == [false, false, true]
+        @test only(e for e in report.variants[2].configuration if e.name === :threads).resolved == 256
+        @test only(e for e in report.variants[2].configuration if e.name === :blocks).resolved == 4
+        @test report.environment.cuda_device isa String && all(v -> v.repeat_stable, report.variants)
+        finals = map(geometries) do g
+            b = cu_beam(0.7)
+            execute!(mk_task(CUDAExecutionPolicy(launch=g)), b; turns=2)
+            _ts_me_host(b)
+        end
+        @test [r.bitwise for r in report.variants[2].comparison] == [_ts_me_bitwise(finals[2][k], finals[1][k]) for k in 1:6]
+        @test report.variants[2].matches == all(r -> r.bitwise, report.variants[2].comparison)
+        # The moved CPU copy is compared like any variant; it matches only when bitwise, as no rule was given.
+        @test report.variants[3].matches == all(r -> r.bitwise, report.variants[3].comparison)
+        @test all(r -> r.nonfinite_mismatch == 0, report.variants[3].comparison)
+        @test _ts_empty_admission()
+    else
+        @test_skip "CUDA not active: the CUDA measurement testset did not run"
+    end
+end
+
 @testset "Task selection: the admission table is empty late in the suite" begin
     # Ruling 32: pinned once late in the suite as well (this file runs last): every execute! the suite ran
     # released its storage identities and its resolved attachments.
