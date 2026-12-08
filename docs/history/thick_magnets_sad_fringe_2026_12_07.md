@@ -1,6 +1,6 @@
 # Plan step 7: thick magnets bend or straight at compile, the GPU timing survey, the SAD-style dipole fringe, and the owner's answers to plan step 6's questions (2026-12-07/08)
 
-**Status (2026-12-08): done; the survey is recorded in section 5 and the full gate in section 6.** Plan step 7
+**Status (2026-12-08): done; the survey is recorded in section 5 and the full gate in section 6 (green).** Plan step 7
 of the owner's decisions of 2026-12-04/05 ([record](owner_decisions_2026_12_05.md), decision 16; the
 `../todo.md` row "Thick multipole magnets pay about 2 ns per particle-element for the untaken bend arm inside
 the `nst` loop"), carried out under the handoff the owner approved on 2026-12-07 in one interview
@@ -303,7 +303,20 @@ and 2092 of loads, both trees); an identity `linear6d` costs 0.82 ns and its var
 
 ## 6. The gate
 
-(Filled after the gate.)
+The full gate in its parallel form, CUDA active (`julia --project=. --threads=4 -e 'using Pkg;
+Pkg.test(julia_args=["--threads=4"])'`), on `245e0f0` (tree `85b2d6b`, clean: the code of `4eb95a9` with this
+record before its gate section), this host (an NVIDIA RTX 4500 Ada, no other GPU job, no agent running, load
+1.9 at the start), 2026-12-08 03:41:21 to 04:10:00 UTC: 28 suite files as workers, at most 8 at a time, every
+worker `ok`; 770 testset units each once, no exactly-once violation; 174,354 passes, 0 failed, 0 errored, 1
+broken (`lattice_machine.jl`'s standing mark, the ForwardDiff branch this environment does not carry); the CUDA
+validation arm's scripts 259/259 (21.5 min, the survey driver's smoke among them) and the MPI seam (`mpi.jl`,
+4003 passes) ran; "The run left every package image this process mapped in place" green; wall 27.1 min; exit
+0, "Testing Octopus tests passed". Log: `result/plan7_2026_12_07/gates/full_gate_245e0f0.log`. The checkpoints
+before it: the units' and fix units' own runs (their reports), the CPU checkpoint of ten shared files on
+`2b71dc4` (section 2), the CPU fast lane on `e8f386a` (768 units, green, 17.2 min), the reviewers' third pass
+(R1-7, R1-8, R2-9b, R2-10, R2-11 closed on their probes; R1-9 found and fixed in `4eb95a9`, red 0 of 3 and green
+3 of 3, the point testset 195/195; R2-13 a todo item). The markdown-only commit carrying this section, the
+ledger's closure line and the next handoff passes the fast lane on its own tree before the push.
 
 ## 7. Questions for the owner (the next handoff asks them)
 
