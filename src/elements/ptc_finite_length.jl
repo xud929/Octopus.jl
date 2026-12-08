@@ -83,8 +83,11 @@ numbers bit for bit. A strength key or `gamma0` beside `voltage`, a half
 energy, or `e0`/`mc2`/`charge` on the strength route is refused by name.
 Beside a `ReferenceRamp`, the voltage route on the ramp's reference follows
 the energy (its `e0` reads the knob, the line recompiles per step); a plain
-nonzero `strength` is refused there by name with that remedy (a knob
-expression reading the ramp's knob is accepted; an exact zero is not stale).
+`strength` given there, zero included, is refused by name with that remedy,
+as the thin ring cavity refuses it (plan step 8, the owner's answer 8 of
+2026-12-08; a knob expression reading the ramp's knob is accepted). A
+strength not given (the declared default, `nothing`) is the zero kick and is
+not read beside a ramp.
 
 ```julia
 RFCavitySpec(; L = 0.6, frequency = 197.0e6, voltage = 2.0e5,
@@ -105,7 +108,7 @@ end
     ElementSpec{:rf_cavity}(_ptc_typed_params(T, _ptc_cavity_reference("RFCavitySpec{$(T)}", :rf_cavity; beta0=beta0, kwargs...)))
 
 """
-    CrabCavitySpec(; frequency, gamma0, strengthX=0, strengthY=0, L=0, phase=0,
+    CrabCavitySpec(; frequency, gamma0, strengthX=nothing, strengthY=nothing, L=0, phase=0,
                     cavity_totalpath=true, nst=1, integrator_order=2,
                     kwargs...)
     CrabCavitySpec(; frequency, reference=ReferenceParticle(...), ...)
@@ -116,7 +119,8 @@ A uniformly distributed, single-frequency transverse RF dipole with its
 canonical longitudinal kick, in PTC's `TIME=false` model. `strengthX` and
 `strengthY` are integrated dimensionless transverse kick amplitudes:
 `Δpx = strengthX*sin(θ)`, `Δpy = strengthY*sin(θ)`, and
-`Δδ = k*(strengthX*x + strengthY*y)*cos(θ)` for its zero-length limit.
+`Δδ = k*(strengthX*x + strengthY*y)*cos(θ)` for its zero-length limit; a
+strength not given (`nothing`, the default) is the zero kick.
 These are not `ThinCrabCavitySpec`'s gradient tuples. The voltage route (plan
 step 7) gives `voltageX`/`voltageY` (integrated deflecting voltages in volts,
 an absent one zero) with the energy as `RFCavitySpec`'s does: `strengthX =
@@ -482,7 +486,7 @@ end
     _ptc_strength(spec, key, pair, T) -> T
 
 A PTC cavity's dimensionless strength `key` (`:strength`, `:strengthX`, `:strengthY`) as the compile reads it: the
-stored value on the strength route (0 when absent, the crab's default), and on the voltage route (plan step 7)
+stored value on the strength route (0 when not given: absent or `nothing`, the declared default), and on the voltage route (plan step 7)
 `charge * V / (beta0 * e0)` of the matching voltage key (`_rf_strength_fold`, the thin ring cavity's arithmetic, on
 the unrounded `beta0` of `pair`; 0 when that voltage is absent), rounded to `T` and refused by name when not finite.
 """
@@ -491,7 +495,9 @@ function _ptc_strength(spec, key::Symbol, pair, ::Type{T}) where {T}
         vkey = _ptc_voltage_keys(kind(spec))[findfirst(==(key), _ptc_strength_keys(kind(spec)))]
         value = hasparam(spec, vkey) ? T(_rf_strength_fold(param(spec, vkey), pair.e0, pair.charge, pair.beta0)) : zero(T)
     else
-        value = T(getparam(spec, key, 0))
+        # not given (absent, or the schema's `nothing` default since plan step 8) is the zero kick
+        given = getparam(spec, key, nothing)
+        value = given === nothing ? zero(T) : T(given)
     end
     isfinite(value) || throw(ArgumentError("$(kind(spec)): $(key) must be finite" *
                                            (pair.voltage_route ? " (derived from its voltage)" : "")))
@@ -692,7 +698,10 @@ const _PTC_ELEMENT_PLACEMENT_HELP = " Placement: x_offset, y_offset, z_offset [m
         _PTC_SPLIT_SCHEMA...,
         _PLACEMENT_PARAMS...,
     )
-    example = CorrectorSpec(L=0.3, hkick=0.002, vkick=-0.001, nst=2)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; 275 GeV protons, the GPU
+    # survey's fixed point; values and sources in that batch's record): an orbit corrector's tens of
+    # microradians (2 and 1 mrad until then: 20 mm at beta 10 m, beyond any aperture), 0.5 mm at beta 10 m.
+    example = CorrectorSpec(L=0.3, hkick=5.0e-5, vkick=-2.5e-5, nst=2)
     construction_help = "CorrectorSpec(; L=0, hkick=0, vkick=0, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...), or CorrectorSpec{T}(; ...)." * _PTC_ELEMENT_PLACEMENT_HELP
 end
 
@@ -707,14 +716,18 @@ end
     contracts = [ElementTrackingBackendConsistencyContract, SymplecticityContract]
     analyses = [TwissDispersionAnalysis]
     parameters = (
-        strength=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="integrated dimensionless canonical momentum kick per unit sin, the STRENGTH route (with gamma0); source voltage, charge and phase conventions must be converted explicitly. The VOLTAGE route stores voltage (with e0, mc2, charge) instead and derives strength = charge*voltage/(beta0*e0) at compile (plan step 7). Beside a ReferenceRamp a nonzero strength must be a knob expression reading the ramp's knob, a plain number refused by name with the voltage remedy (plan step 7, the owner's answer 12 of 2026-12-07)."),
+        strength=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="integrated dimensionless canonical momentum kick per unit sin, the STRENGTH route (with gamma0); source voltage, charge and phase conventions must be converted explicitly. The VOLTAGE route stores voltage (with e0, mc2, charge) instead and derives strength = charge*voltage/(beta0*e0) at compile (plan step 7). Beside a ReferenceRamp a given strength, zero included, must be a knob expression reading the ramp's knob, a plain number refused by name with the voltage remedy (plan step 7, the owner's answer 12 of 2026-12-07; zero included since plan step 8, the owner's answer 8 of 2026-12-08, the thin ring cavity's rule)."),
         voltage=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="V", meaning="peak integrated voltage in volts, the VOLTAGE route's physical input (plan step 7), stored as given with e0, mc2 and charge (or reference = ReferenceParticle(...)), from which the compile derives strength = charge*voltage/(beta0*e0) and the pair, bit for bit the strength route's element built from those numbers; alone, the physical-input form (the reference in scope). Beside a ReferenceRamp on the ramp's reference the strength follows the energy (the line recompiles per step)."),
         _PTC_CAVITY_SCHEMA...,
         _PTC_SPLIT_SCHEMA...,
         _PLACEMENT_PARAMS...,
     )
-    example = RFCavitySpec(L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2, nst=2)
-    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or RFCavitySpec(; frequency, voltage, e0, mc2, charge=1, ...) or RFCavitySpec(; frequency, voltage, reference=ReferenceParticle(...), ...) (the voltage route, plan step 7: strength = charge*voltage/(beta0*e0) and the pair derived at compile, so beside a ReferenceRamp on the ramp's reference the strength follows the energy; voltage alone is its physical-input form; a plain nonzero strength beside a ramp is refused by name with this remedy), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; 275 GeV protons, the GPU
+    # survey's fixed point; values and sources in that batch's record): the typical beam's gamma0
+    # (3.2 until then) and 12 MV (the thin ring cavity's example) normalized to it, strength = 12 MV / 275 GV (0.003,
+    # 825 MV at this energy, until then).
+    example = RFCavitySpec(L=0.6, frequency=197.0e6, strength=12.0e6 / 275.0e9, phase=0.2, gamma0=275.0e9 / PMASS_EV, nst=2)
+    construction_help = "RFCavitySpec(; L=0, frequency, strength, gamma0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or RFCavitySpec(; frequency, voltage, e0, mc2, charge=1, ...) or RFCavitySpec(; frequency, voltage, reference=ReferenceParticle(...), ...) (the voltage route, plan step 7: strength = charge*voltage/(beta0*e0) and the pair derived at compile, so beside a ReferenceRamp on the ramp's reference the strength follows the energy; voltage alone is its physical-input form; a plain strength given beside a ramp, zero included, is refused by name with this remedy), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or RFCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. No fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end
 
 @element_spec begin
@@ -728,15 +741,20 @@ end
     contracts = [ElementTrackingBackendConsistencyContract, SymplecticityContract]
     analyses = [TwissDispersionAnalysis]
     parameters = (
-        strengthX=ParamMeta(type=Real, default=0, meaning="integrated dimensionless horizontal sinusoidal kick amplitude Δpx=strengthX sinθ, the STRENGTH route (with gamma0); differs from ThinCrabCavitySpec's gradient tuple. The voltage route derives it from voltageX at compile (plan step 7); beside a ReferenceRamp a nonzero strengthX must be a knob expression reading the ramp's knob, a plain number refused by name with the voltage remedy."),
-        strengthY=ParamMeta(type=Real, default=0, meaning="integrated dimensionless vertical sinusoidal kick amplitude Δpy=strengthY sinθ; longitudinal kick is k*(strengthX*x+strengthY*y) cosθ. The voltage route derives it from voltageY at compile (plan step 7); beside a ReferenceRamp as strengthX."),
+        strengthX=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="integrated dimensionless horizontal sinusoidal kick amplitude Δpx=strengthX sinθ, the STRENGTH route (with gamma0); differs from ThinCrabCavitySpec's gradient tuple. Not given (the default, nothing) is the zero kick. The voltage route derives it from voltageX at compile (plan step 7); beside a ReferenceRamp a given strengthX, zero included, must be a knob expression reading the ramp's knob, a plain number refused by name with the voltage remedy (plan step 8, the owner's answer 8 of 2026-12-08: the thin ring cavity's rule)."),
+        strengthY=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="integrated dimensionless vertical sinusoidal kick amplitude Δpy=strengthY sinθ; longitudinal kick is k*(strengthX*x+strengthY*y) cosθ. Not given (the default, nothing) is the zero kick. The voltage route derives it from voltageY at compile (plan step 7); beside a ReferenceRamp as strengthX."),
         voltageX=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="V", meaning="integrated horizontal deflecting voltage in volts, the VOLTAGE route's physical input (plan step 7), stored as given with e0, mc2 and charge (or reference = ReferenceParticle(...)): strengthX = charge*voltageX/(beta0*e0) at compile (0 when only voltageY is given); alone with voltageY, the physical-input form."),
         voltageY=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="V", meaning="integrated vertical deflecting voltage in volts, the voltage route's physical input (plan step 7): strengthY = charge*voltageY/(beta0*e0) at compile (0 when only voltageX is given)."),
         _PTC_CAVITY_SCHEMA...,
         _PTC_SPLIT_SCHEMA...,
         _PLACEMENT_PARAMS...,
     )
-    example = CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=0.002, strengthY=-0.001,
-                            phase=0.2, gamma0=3.2, nst=2)
-    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=0, strengthY=0, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or CrabCavitySpec(; frequency, voltageX, voltageY, e0, mc2, charge=1, ...) or with reference=ReferenceParticle(...) beside voltageX/voltageY (the voltage route, plan step 7: strengthX = charge*voltageX/(beta0*e0), strengthY likewise, and the pair derived at compile; the voltages alone are its physical-input form; a plain nonzero strengthX/strengthY beside a ReferenceRamp is refused by name with this remedy), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; 275 GeV protons, the GPU
+    # survey's fixed point; values and sources in that batch's record): an EIC hadron crab
+    # cavity on the typical beam's gamma0: 197 MHz at the crabbing (zero-crossing) phase, strengthX = tan(theta_c) /
+    # (k sqrt(beta* beta_cc)) = 0.0125 / (4.129 m^-1 sqrt(0.8 m x 1300 m)) = 9.39e-5 (validation/eic_emittance_benchmark.jl's
+    # 275 GeV proton beta* and crab beta, the 12.5 mrad half crossing angle), horizontal only (strengthY not given);
+    # strengthX 2e-3, strengthY -1e-3, phase 0.2 and gamma0 3.2 until then.
+    example = CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=9.39e-5, phase=0.0, gamma0=275.0e9 / PMASS_EV, nst=2)
+    construction_help = "CrabCavitySpec(; L=0, frequency, gamma0, strengthX=nothing, strengthY=nothing, phase=0, cavity_totalpath=true, nst=1, integrator_order=2, tracking_method=Symplectic6DMap(), kwargs...) (the strength route), or CrabCavitySpec(; frequency, voltageX, voltageY, e0, mc2, charge=1, ...) or with reference=ReferenceParticle(...) beside voltageX/voltageY (the voltage route, plan step 7: strengthX = charge*voltageX/(beta0*e0), strengthY likewise, and the pair derived at compile; the voltages alone are its physical-input form; a plain strengthX/strengthY given beside a ReferenceRamp, zero included, is refused by name with this remedy; not given, nothing, is the zero kick), or with reference=ReferenceParticle(; charge, mc2, E0 | p0c) in place of gamma0, or with neither (the physical-input form: gamma0 taken at compile from the executing beam's current reference, or from compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without one, beside a ReferenceRamp and downstream of a ThinAcceleratingCavitySpec), or CrabCavitySpec{T}(; ...). gamma0 is the ONE reference input; beta0 is derived from it at compile and refused by name as an input. Single frequency, no fringe fields, radial Bessel terms, radiation or reference-energy change." * _PTC_ELEMENT_PLACEMENT_HELP
 end

@@ -238,9 +238,10 @@ _with(spec::Octopus.ElementSpec{K}, kv...) where {K} = Octopus.ElementSpec{K}(me
 # The accelerating cavity changes the reference: K equal copies break the
 # line's reference chain (`_validate_reference_chain` refuses copy 2), so copy
 # j declares the entry energy the j - 1 before it left, E0 + (j - 1) q V cos(phase),
-# on the survey beam's own reference (275 GeV protons; the registry example
-# declares a 1 GeV electron, which the task tracks on a proton beam without a
-# word -- see the unit's report), with the example's voltage, frequency and phase.
+# on the survey beam's own reference (275 GeV protons, the registry example's
+# since plan step 8; until then it declared a 1 GeV electron, which the task
+# tracked on the proton beam without a word: a cavity of another species or
+# energy is refused by name since), with the example's voltage, frequency and phase.
 function _accelerating_chain(k)
     ex = Octopus.ELEMENT_META_BY_KIND[:thin_accelerating_cavity].example
     p = ex.params
@@ -452,6 +453,7 @@ end
 # coordinates, the lost count and the x rms.
 function prepare_arm(make, k)
     beam = survey_beam(SURVEY.n)
+    entry = beam.reference
     task = arm_task(arm_line(make, k))
     io = IOBuffer()
     t0 = time()
@@ -469,9 +471,19 @@ function prepare_arm(make, k)
     # A second window, so the restore path compiles here too and no compile lands in a timed turn
     # (measured: without it the process's first timed turn after the capture held a compile,
     # 13.5 ms against 0.09 ms, in the 2026-12-07 smoke).
-    single_pass ? execute!(task, beam; turns=1, start_turn=0) : execute!(task, beam; turns=2)
+    single_pass ? execute_from_entry!(task, beam, entry) : execute!(task, beam; turns=2)
     _sync()
     return result
+end
+
+# A single-pass window from turn 0 on a beam the reset restores: the reset restores the coordinates, not the
+# reference, and the executor moved the beam's reference to the chain's exit after the previous pass, so the entry
+# reference is put back first (the coordinates the reset restores are normalized to it). Since plan step 8 a
+# cavity's declared reference is checked against the executing beam's (the owner's answer 9), and a beam left at the
+# exit is refused by name at the first cavity; before, it tracked at the exit reference unnoticed.
+function execute_from_entry!(task, beam, entry)
+    beam.reference === entry || Octopus._transition_reference!(beam, entry)
+    return execute!(task, beam; turns=1, start_turn=0)
 end
 
 # One timed measurement of an arm: a fresh task and beam, WARMUP turns dropped
@@ -481,12 +493,13 @@ end
 # restoring the same beam each time; its pair arms are measured the same way.
 function time_arm(make, k, single_pass::Bool)
     beam = survey_beam(SURVEY.n)
+    entry = beam.reference
     task = arm_task(arm_line(make, k))
     nt = SURVEY.warmup + SURVEY.turns
     if single_pass
         tt = Float64[]
         for _ in 1:nt
-            execute!(task, beam; turns=1, start_turn=0)
+            execute_from_entry!(task, beam, entry)
             _sync()
             push!(tt, only(turn_timings(task)))
         end

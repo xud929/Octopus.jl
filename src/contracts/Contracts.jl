@@ -2660,6 +2660,52 @@ testset and `validation/tracking_backend_consistency.jl`.
 _cross_backend_may_be_unmeasured(row) = row !== nothing &&
     ((row.edge !== nothing && row.edge[2] === :outside) || get(row, :line_bound, nothing) === :not_measured)
 
+"""
+    _example_measurement_point(kind::Symbol) -> spec
+
+The instance the registry's example-derived MEASUREMENTS of a kind are taken
+at: its cross-backend rounding class, measured and pinned by the suite's class
+testsets ("Cross-backend rounding classes ..."), and the element-parameter
+effectiveness contract's probe of a kind without a curated one
+(`_effectiveness_probe`). It is the kind's registry example, except for a kind
+whose example moved to machine values in plan step 8 (the owner's answer 14
+of 2026-12-08: registry examples physically sensible at a typical beam), where
+it is the example as it stood at `7def736`, rebuilt here by the same
+constructor call (`_FROZEN_EXAMPLE_POINTS`). The classes, their bounds and the
+regime coverage were measured there (plan steps 6 and 7, CUDA active), and the
+effectiveness contract's deviations were taken there, so the move leaves
+every measurement valid rather than moving it silently (at the machine values
+some keys would move the map below roundoff: the thin crab cavity's
+`frequency` enters its 5e-4 m^-1 kick only through the cubic of sin(k z),
+under the probe's 1.5 mm, and the expression arm's first move left the
+element bit for bit unchanged, measured). A re-measurement at the new examples
+is a later choice, not owed by the move. The suite's tripwire ("Example
+measurement points: ...", test/suite/elements_tracking.jl) requires each frozen
+point to be of its kind and to DIFFER from the current example (an entry
+whose example came back is removed, not kept as a copy).
+"""
+function _example_measurement_point(kind::Symbol)
+    f = get(_FROZEN_EXAMPLE_POINTS, kind, nothing)
+    f === nothing || return f()
+    return ELEMENT_META_BY_KIND[kind].example
+end
+
+# The registry examples of `7def736` for the kinds plan step 8 moved (the batch record's table), each a thunk:
+# the element constructors are defined after the contracts.
+const _FROZEN_EXAMPLE_POINTS = Dict{Symbol,Function}(
+    :thin_accelerating_cavity => () -> ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV),
+    :corrector => () -> CorrectorSpec(L=0.3, hkick=0.002, vkick=-0.001, nst=2),
+    :rf_cavity => () -> RFCavitySpec(L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2, nst=2),
+    :crab_cavity => () -> CrabCavitySpec(L=0.6, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, phase=0.2,
+                                         gamma0=3.2, nst=2),
+    :thin_crab_cavity => () -> ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(1.0, 0.5), strengthY=(0.25, 0.125),
+                                                  phase=(0.0, 0.1)),
+    :crab_dispersion => () -> CrabDispersionSpec(zeta1=0.1),
+    :solenoid => () -> SolenoidSpec(L=2.0, ks=0.35),
+    :thin_strong_beam => () -> _thin_strong_beam_spec(; kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3)),
+    :gaussian_strong_beam => () -> GaussianStrongBeamSpec(kbb=1e-4, beta=(1.0, 1.0), sigma=(1e-3, 1e-3), ns=3, sigz=0.01),
+)
+
 function validate(contract::StrongStrongGaussianBackendConsistencyContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
     available, reason = _contract_backends_available(CPUThreadsBackend, CUDABackend)
@@ -5314,7 +5360,8 @@ where `DEFAULT_ELEMENT_PARAM_PROBES` is evaluated.
 the sweep widened enough to reach it, when it is in fact perfectly effective at
 the configuration where it applies (2026-08-05_b audit, U4-2/U4-3).
 
-The strong beams' examples are ROUND (`sigma = (1e-3, 1e-3)`, `beta = (1, 1)`),
+The strong beams' probes (their examples' measurement points, `_example_measurement_point`:
+the 7def736 examples, kept when plan step 8 moved the examples to the EIC electron bunch) are ROUND (`sigma = (1e-3, 1e-3)`, `beta = (1, 1)`),
 and a round Gaussian kick commutes with a roll about s, so `tilt` on both kinds
 was credited on the conjugation's roundoff (1.4e-17; 2026-10-18 audit, F-112).
 An elliptical beam (sigma_x = 2 sigma_y) makes the roll physical: the thin
@@ -5344,6 +5391,11 @@ reported as declared-but-ignored unless its `(kind, parameter)` pair is
 listed in `inactive` with a reason. The probe keywords and default inactive
 list, and why probing goes through the friendly constructor, are documented
 on [`DEFAULT_ELEMENT_PARAM_PROBES`](@ref).
+
+A key with a PER-KEY BASELINE (`_effectiveness_key_baseline`, plan step 8:
+today `bend_fringe_model`, at a gap-free point on every kind that declares it)
+is proved from a working point of its own, the baseline map and every
+candidate taken there; those pairs are listed in `metrics[:key_baselines]`.
 
 Every candidate perturbation runs and the LARGEST movement is the evidence
 (until the 2026-10-22 fix batch the loop stopped at the first bit that moved,
@@ -5500,24 +5552,54 @@ end
 # spelling, the voltage inputs withdrawn. Returns `nothing` for the ordinary
 # case.
 """
-    _perturb_coupled_baseline(kind, key, probe) -> Union{Nothing,Dict{Symbol,Any}}
+    _effectiveness_key_baseline(kind, key, probe) -> Union{Nothing,Dict{Symbol,Any}}
 
-The override of the BASELINE a coupled move of `_perturb_coupled_overrides` is
-measured against, when the move changes more than the key under test and the
-other changes would move the map on their own; `nothing` (the probe's own
-baseline) otherwise. The lattice magnets' `bend_fringe_model`: the move to
-`:sad` withdraws the face gaps (`hgap1 = hgap2 = 0`, refused beside `fint *
-hgap` otherwise), so its baseline withdraws them too and keeps the probe's
-model, and the deviation measures the model alone (fix unit FXB, the review's
-lead R1-5: against the probe's baseline a map that ignored the model still
-moved, by the gaps).
+A PER-KEY BASELINE of the element-parameter effectiveness contract (plan step
+8, the owner's answer 10 (iii) of 2026-12-08): the overrides that move a
+kind's probe to a working point of the KEY's own, from which the key is
+proved by the generic move alone, both the baseline and the moved map taken
+there, so the deviation is the key's and nothing else's; `nothing` (the
+kind's probe) for every other key. The rules are keyed by the PARAMETER
+(`_EFFECTIVENESS_KEY_BASELINES`) and apply to every kind whose schema
+declares it, read from the registry (`parameter_schema`), never a kind list;
+each rule builds its overrides from that schema. Today one rule:
+`bend_fringe_model`, at a gap-free point with the dipole fringe on (`hgap1 =
+hgap2 = 0` and `bend_fringe = true` where the kind declares them), so the
+generic `:exact -> :sad` move measures the hard-edge model alone. The shared
+probes carry `fint * hgap` on both faces to keep the integrals reachable:
+plan step 7 (c) refused them under `:sad`, and a COUPLED move withdrew the
+gaps beside the model with a coupled baseline withdrawing them from the
+comparison (fix unit FXB, the review's lead R1-5); plan step 8 replaced both
+with this one point. Since plan step 8 (unit SF, the owner's answer 10)
+`:sad` carries the integrals as SAD's soft edge, so the move would also be
+accepted at the shared probe, where it would credit the soft edge too; the
+gap-free point keeps the proof to the model's hard edge (the soft edge is
+proved by its own testsets). The suite's tripwire ("Effectiveness contract: a
+per-key baseline ...", test/suite/contracts_metadata.jl) compares the pairs the
+contract reports in `metrics[:key_baselines]` with the pairs derived from the
+registry, and is shown red on a synthetic omission.
 """
-function _perturb_coupled_baseline(kind::Symbol, key::Symbol, probe)
-    key === :bend_fringe_model &&
-        any(!iszero(get(probe, f, 0) * get(probe, h, 0)) for (f, h) in ((:fint1, :hgap1), (:fint2, :hgap2))) &&
-        return Dict{Symbol,Any}(:hgap1 => 0.0, :hgap2 => 0.0)
-    return nothing
+function _effectiveness_key_baseline(kind::Symbol, key::Symbol, probe)
+    rule = get(_EFFECTIVENESS_KEY_BASELINES, key, nothing)
+    rule === nothing && return nothing
+    meta = get(ELEMENT_META_BY_KIND, kind, nothing)
+    meta === nothing && return nothing
+    schema = parameter_schema(meta.spec_type)
+    haskey(schema, key) || return nothing
+    return rule(schema, probe)
 end
+
+# The per-key baseline rules, by parameter: `(schema, probe) -> overrides` (see `_effectiveness_key_baseline`).
+const _EFFECTIVENESS_KEY_BASELINES = Dict{Symbol,Function}(
+    :bend_fringe_model => (schema, probe) -> begin
+        o = Dict{Symbol,Any}()
+        for h in (:hgap1, :hgap2)
+            haskey(schema, h) && (o[h] = 0.0)
+        end
+        haskey(schema, :bend_fringe) && (o[:bend_fringe] = true)
+        o
+    end,
+)
 
 function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # The PTC finite-length cavities stored `beta0` alone until the hygiene
@@ -5533,27 +5615,9 @@ function _perturb_coupled_overrides(kind::Symbol, key::Symbol, probe)
     # legal move perturbs the two transverse components and keeps the third at
     # zero: what is proved is that the transverse angle (curvature) reaches
     # the map, which is the whole of what the parameter carries.
-    # The lattice magnets' `bend_fringe_model = :sad` is refused on a running
-    # face whose `fint * hgap` is nonzero (SAD's hard-edge map has no FINT/HGAP
-    # term; `_check_sad_fringe_integrals`, plan step 7 (c)), and the lattice
-    # probes carry both integrals on both faces to keep them reachable, so the
-    # generic move would be counted REJECTED. The legal move withdraws the gaps
-    # beside the model, and it is measured against a baseline with the same gaps
-    # withdrawn and the probe's own model (`_perturb_coupled_baseline`; fix unit
-    # FXB, the review's lead R1-5: against the probe's baseline the gaps' own
-    # movement credited a model the map might ignore), so the deviation is the
-    # model's alone.
-    if key === :bend_fringe_model &&
-       any(!iszero(get(probe, f, 0) * get(probe, h, 0)) for (f, h) in ((:fint1, :hgap1), (:fint2, :hgap2)))
-        # (its own name: `current` is assigned again below, and a closure over
-        # a twice-assigned local is a Core.Box)
-        probe_model = get(probe, key, first(_BEND_FRINGE_MODELS))
-        moves = Dict{Symbol,Any}[]
-        for model in _BEND_FRINGE_MODELS
-            model === probe_model || push!(moves, Dict{Symbol,Any}(key => model, :hgap1 => 0.0, :hgap2 => 0.0))
-        end
-        return moves
-    end
+    # The lattice magnets' `bend_fringe_model` is proved from a per-key baseline since plan step 8
+    # (`_effectiveness_key_baseline`: a gap-free point, the generic move alone); the coupled move that withdrew the
+    # gaps beside the model, and its coupled baseline (fix unit FXB), were removed with it.
     if kind === :thin_strong_beam && (key === :angle || key === :curvature)
         current = get(probe, key, (0.0, 0.0, 0.0))
         return [Dict{Symbol,Any}(key => (Float64(current[1]) + 0.17, Float64(current[2]) + 0.34, 0.0))]
@@ -5742,7 +5806,8 @@ function _effectiveness_probe(contract::ElementParameterEffectivenessContract, T
     probe = if haskey(contract.probes, meta.kind)
         Dict{Symbol,Any}(pairs(contract.probes[meta.kind]))
     else
-        ex = example_spec(T)
+        # the example's measurement point: the example, or the 7def736 example of a kind plan step 8 moved
+        ex = _example_measurement_point(meta.kind)
         ex isa ElementSpec ? Dict{Symbol,Any}(params(ex)) : nothing
     end
     probe === nothing && return nothing
@@ -6036,6 +6101,7 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
     deviations = Dict{String,Float64}()             # pair => the largest movement an accepted candidate made (F-112)
     carried = String[]         # carried by every kind, consumed by none (see CARRIED_ELEMENT_PARAMS)
     exemptions_seen = Set{Tuple{Symbol,Symbol}}()   # U4-17: which `inactive` entries applied
+    key_baselines = String[]   # the kind.key pairs proved from a per-key baseline (`_effectiveness_key_baseline`)
     tune_effectiveness = nothing
     for T in registered_element_specs()
         meta = _element_meta_or_nothing(T)
@@ -6100,8 +6166,14 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
             # has, sending `curved` down the Real branch to `InexactError:
             # Bool(0.13)` (U4-3). `_perturb_candidates` handles `nothing` by
             # offering the shapes an element parameter takes.
-            current = get(probe, key, pmeta.default)
-            coupled = _perturb_coupled_overrides(meta.kind, key, probe)
+            # A per-key baseline (plan step 8, the owner's answer 10 (iii); `_effectiveness_key_baseline`): the key
+            # is proved from a working point of its own, the probe with the key's overrides merged, the baseline
+            # map and every candidate taken there; `nothing` keeps the kind's probe and baseline.
+            key_over = _effectiveness_key_baseline(meta.kind, key, probe)
+            key_probe = key_over === nothing ? probe : _probe_merge(probe, key_over)
+            key_over === nothing || push!(key_baselines, "$(meta.kind).$(key)")
+            current = get(key_probe, key, pmeta.default)
+            coupled = _perturb_coupled_overrides(meta.kind, key, key_probe)
             candidates = coupled === nothing ?
                 _perturb_candidates_or_reason(key, current, pmeta) : coupled
             if candidates isa Symbol
@@ -6123,14 +6195,12 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
             # bit, which credited a 4e8 Hz frequency on +0.13 Hz before x1.37
             # was tried (F-112). Construction and compile-or-track are judged
             # apart, so a refusal is named by its stage (F-111).
-            # A coupled move that changes more than the key is measured against a baseline with the
-            # same other changes (`_perturb_coupled_baseline`), so the deviation is the key's alone.
-            key_baseline = let o = _perturb_coupled_baseline(meta.kind, key, probe)
-                o === nothing ? baseline : try
-                    _element_metadata_probe(ctor(; _probe_merge(probe, o)...), u)
-                catch err
-                    "baseline: " * first(split(sprint(showerror, err), '\n'))
-                end
+            # The per-key baseline's map, so the deviation is the key's alone (a baseline that throws is the key's
+            # rejection, named by its stage).
+            key_baseline = key_over === nothing ? baseline : try
+                _element_metadata_probe(ctor(; key_probe...), u)
+            catch err
+                "baseline: " * first(split(sprint(showerror, err), '\n'))
             end
             if key_baseline isa String
                 rejected_reasons["$(meta.kind).$(key)"] = key_baseline
@@ -6143,7 +6213,7 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
                 override = candidate isa Dict{Symbol,Any} ?
                     candidate : Dict{Symbol,Any}(key => candidate)
                 spec = try
-                    ctor(; _probe_merge(probe, override)...)
+                    ctor(; _probe_merge(key_probe, override)...)
                 catch err
                     push!(refusals, "constructor: " * first(split(sprint(showerror, err), '\n')))
                     nothing
@@ -6210,6 +6280,7 @@ function _validate_element_parameter_effectiveness(contract::ElementParameterEff
                                :rejected_names => rejected_names,
                                :rejected_reasons => rejected_reasons,
                                :deviations => deviations,
+                               :key_baselines => sort!(key_baselines),
                                :weak_evidence_floor => contract.weak_evidence_floor,
                                :weak_evidence => weak,
                                :weak_evidence_count => length(weak),

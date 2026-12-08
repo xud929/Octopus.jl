@@ -380,15 +380,26 @@ physical inputs, and the compile derives the strengths
 fixed reference bit for bit the strength route built from the same numbers);
 beside a `ReferenceRamp` the voltage route on the ramp's reference follows the
 energy (its `e0` reads the knob, so the line recompiles per step), and a plain
-nonzero `strength` (`strengthX`, `strengthY`) is refused by name with that
-remedy; a knob expression reading the ramp's knob is accepted, and an exact
-zero is not stale. The reference chain of a
+`strength` (`strengthX`, `strengthY`) given there, zero included, is refused
+by name with that remedy, as the thin ring cavity refuses it (plan step 8; a
+strength not given, the PTC kinds' `nothing` default, is the zero kick); a
+knob expression reading the ramp's knob is accepted. The reference chain of a
 task's line (successive cavities' declared pairs must compose) is validated
 on the COMPILED cavities since stage 6, so knob-built cavities compose (until
 then two knob-built ring cavities were refused with the eager-conversion
 error), and the snapshot writes the voltage route's inputs, re-read at the
 file's precision (a typed `Float32` cavity's `Float64` inputs come back as
-`Float64` and compile the same element).
+`Float64` and compile the same element). Since plan step 8 the executing
+beam is the chain's entry link: under `execute!(task, beam)` (either task
+kind, each strong-strong beam against its own line) the first cavity that
+declares a reference must declare the beam's Lorentz factor (the chain's
+tolerance, 1e-10 plus four units of roundoff of the cavity's type, relative)
+and every cavity that declares a particle (the voltage route's `mc2` and
+`charge`) the beam's species; otherwise the compile refuses it by name, with
+both references and the remedies (`reference = beam.reference`, or the
+physical-input form). Under a `ReferenceRamp` the ramp's entrance check speaks
+first and the species is checked after it. A bare representation or a
+coordinate-only beam has no reference and no such check.
 
 For the element development pattern, use Julia help:
 

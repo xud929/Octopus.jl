@@ -5111,10 +5111,11 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
     blocks = _split_strong_strong_line(line, record)
-    # The entry's sixth and seventh fields key a line holding a physical-input cavity on the reference it
-    # compiled against (API migration stage 6), as `_runtime_entries` keys the single-beam line.
+    # The entry's sixth and seventh fields key a line holding a reference-declaring cavity on the reference it
+    # compiled against (API migration stage 6; every such cavity since plan step 8, checked against the beam's
+    # reference at compile, `_chain_beam_link`), as `_runtime_entries` keys the single-beam line.
     cache[] = (blocks, _has_knob_parameters(line), kepoch, sepoch, record,
-               _has_reference_context_cavity(line), _REFERENCE_CONTEXT[])
+               _has_reference_cavity(line), _REFERENCE_CONTEXT[])
     empty!(which == 1 ? task.plan_cache1 : task.plan_cache2)
     # The equal-digest check over the RESOLVED lines (`_warn_resolved_duplicate_tables`,
     # src/tasks/Tasks.jl) runs once per compilation of the PAIR, spanning both

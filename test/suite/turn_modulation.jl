@@ -784,7 +784,9 @@ end
         example_line = help_lines[only(findall(==("Example:"), help_lines)) + 1]
         @test startswith(example_line, "  ElementSpec{:thin_crab_cavity}(;")
         @test !occursin("phase_noise", example_line) && !occursin("strength_noise", example_line)
-        @test occursin("strengthX=(1.0, 0.5)", example_line) && occursin("phase=(0.0, 0.1)", example_line)
+        # the example's values read through the registry, not copied (plan step 8 moved them to machine values)
+        ex = Octopus.params(Octopus.ELEMENT_META_BY_KIND[:thin_crab_cavity].example)
+        @test occursin("strengthX=$(repr(ex[:strengthX]))", example_line) && occursin("phase=$(repr(ex[:phase]))", example_line)
     end
     # `?ThinCrabCavitySpec` -- the abstract type's docstring, the one `@doc`
     # resolves -- explains both parameters: the paragraph once sat on the

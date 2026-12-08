@@ -87,17 +87,36 @@ if _lane_gate("Element parameter effectiveness")
     # 608 measured on 2026-11-29: the distributed corrector/RF/crab kinds,
     # including legal beta0 perturbations and runtime integration controls.
     @test r.metrics[:checked] >= 608
-    # Plan step 7 (c): `bend_fringe_model` on the six lattice kinds, checked through the coupled
-    # move of `_perturb_coupled_overrides` (the probes carry fint * hgap, which :sad refuses) and,
-    # since fix unit FXB (the review's lead R1-5), against a baseline with the same gaps withdrawn
-    # (`_perturb_coupled_baseline`), so the deviation is the MODEL's alone: measured 1.7e-12 (multipole)
+    # Plan step 7 (c): `bend_fringe_model` on the six lattice kinds, checked then through a coupled
+    # move (the probes carry fint * hgap, which :sad refused until plan step 8's unit SF) and, since
+    # fix unit FXB (the review's lead R1-5), against a baseline with the same gaps withdrawn, so the
+    # deviation is the MODEL's alone (both replaced by the per-key baseline below): measured 1.7e-12 (multipole)
     # to 3.1e-11 (drift); with the model ignored (`_fringe_bits` redefined to drop its bit) every one
     # reads 0.0 and the contract fails, where against the probe's baseline (ab1ae6f) the gaps' own
     # movement (1.4e-6 to 3.3e-6) kept this pin green (/tmp/claude-octopus-plan7/RC/logs/r15_*.log).
     # The suite's sweep at a gap-free point ("bend_fringe_model selects SAD's hard-edge dipole fringe
     # ...", elements_tracking.jl) remains the second proof.
+    # Plan step 8 (the owner's answer 10 (iii)): the coupled move and its coupled baseline were replaced by a
+    # PER-KEY BASELINE (`_effectiveness_key_baseline`): the model is proved by the generic :exact -> :sad move
+    # alone from a gap-free point of its own, so the deviation is the model's (the same point the coupled
+    # baseline measured from, the same numbers: /tmp/claude-octopus-plan8/CV/eff_*.txt).
     @test all(get(r.metrics[:deviations], "$(k).bend_fringe_model", 0.0) > 0
               for k in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend))
+    # The per-key baseline's tripwire: the pairs the contract proved from a baseline of their own
+    # (`metrics[:key_baselines]`, recorded where the sweep used one) are exactly the pairs derived from the
+    # registry, every registered kind whose schema declares a key with a rule (`_EFFECTIVENESS_KEY_BASELINES`),
+    # enumerated here through `parameter_schema`; each is checked above `atol`, none rejected. Shown red on a
+    # synthetic omission (the rule withdrawn: the six bend_fringe_model pairs REJECTED, the contract failed;
+    # plan step 8's record).
+    let O = Octopus
+        derived = sort!([string(O._element_meta_or_nothing(T).kind, ".", key)
+                         for T in registered_element_specs() if O._element_meta_or_nothing(T) !== nothing
+                         for key in keys(O._EFFECTIVENESS_KEY_BASELINES) if haskey(parameter_schema(T), key)])
+        @test !isempty(derived) && r.metrics[:key_baselines] == derived
+        @test all(name -> get(r.metrics[:deviations], name, 0.0) > ElementParameterEffectivenessContract().atol, derived)
+        @test isempty(intersect(derived, r.metrics[:rejected_names]))
+        @test Set(derived) ⊇ Set("$(k).bend_fringe_model" for k in (:drift, :quadrupole, :sextupole, :octupole, :multipole, :sbend))
+    end
 
     # What the contract does NOT decide has to be visible, and bounded
     # (2026-08-05_b audit, U4-2). 112 of 501 declared parameters used to be

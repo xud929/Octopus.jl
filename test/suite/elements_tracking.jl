@@ -4454,7 +4454,9 @@ end
     @testset "the declared classes" begin
         println("cross-backend rounding classes of the registry examples (u ulp, b bitwise, - untouched):")
         for kind in kinds
-            class = Octopus._cross_backend_rounding(compile_runtime(example_spec(ElementSpec{kind})))
+            # the class point (`_example_measurement_point`): the registry example, or the 7def736 example of a kind
+            # plan step 8 moved to machine values, where the classes were measured
+            class = Octopus._cross_backend_rounding(compile_runtime(Octopus._example_measurement_point(kind)))
             table[kind] = class
             println("    ", rpad(string(kind), 26), mark(class), "  bound=", class.ulp_bound)
             @test class isa Octopus.CrossBackendRounding && !isempty(class.why)
@@ -4547,7 +4549,8 @@ end
         @test isempty(unpinned_kinds)
     end
 
-    # (d) THE MEASUREMENT: every registry example and every row of the regime
+    # (d) THE MEASUREMENT: every kind's class point (its registry example, or the
+    # 7def736 example of a kind plan step 8 moved, `_example_measurement_point`) and every row of the regime
     # table `_cross_backend_regime_instances()` (src/contracts/Contracts.jl;
     # the backend-consistency script and the element contract read the same
     # table) tracked on the CPU and on CUDA from the same state -- the
@@ -4667,7 +4670,7 @@ end
                     return last.agreement, last.host, last.device
                 end
                 for kind in kinds
-                    measure(string(kind), Octopus._cross_backend_in_precision(as_line_element(kind, example_spec(ElementSpec{kind})), T), nothing)
+                    measure(string(kind), Octopus._cross_backend_in_precision(as_line_element(kind, Octopus._example_measurement_point(kind)), T), nothing)
                 end
                 surveyed = Dict{String,Any}()
                 for row in Octopus._cross_backend_regime_instances(T)
@@ -4844,7 +4847,7 @@ end
     kinds = sort!(collect(keys(Octopus.ELEMENT_META_BY_KIND)))
     # A registry example as the line element the task tracks (a stored kernel inside its owner, one
     # slice; the class testset's `as_line_element`): the readers read the class of the TASK's line.
-    as_line(k) = let spec = example_spec(ElementSpec{k}), owner = Octopus.ELEMENT_META_BY_KIND[k].stored_kernel_of
+    as_line(k) = let spec = Octopus._example_measurement_point(k), owner = Octopus.ELEMENT_META_BY_KIND[k].stored_kernel_of
         owner === nothing ? spec : owner === :gaussian_strong_beam ? GaussianStrongBeamSpec(; thin=spec, ns=1) :
         error("a stored kernel of :$(owner): teach this testset its owner")
     end
@@ -6273,16 +6276,17 @@ end
     @test b32(u32...) isa NTuple{6,Float32}
     @test all(isapprox.(collect(b32(u32...)), collect(sad(Float64.(u32)...)); rtol=1.0e-5, atol=1.0e-9))
     # (k) The effectiveness probe reaches the option: at a gap-free working point the generic
-    # move (:exact -> :sad) alone moves every lattice kind's map; at the shared probe, whose
-    # integrals keep fint/hgap reachable, the contract's coupled move withdraws the gaps beside
-    # the model (`_perturb_coupled_overrides`), and only there.
+    # move (:exact -> :sad) alone moves every lattice kind's map. Since plan step 8 (the owner's
+    # answer 10 (iii)) that point is the contract's per-key baseline (`_effectiveness_key_baseline`,
+    # the gaps withdrawn from the shared probe, whose integrals keep fint/hgap reachable), and no
+    # coupled move remains for the model.
     for k in lattice_kinds
         probe = Dict{Symbol,Any}(pairs(O.DEFAULT_ELEMENT_PARAM_PROBES[k]))
         ctor = O.element_meta(O.ElementSpec{k}).friendly_constructor
-        moves = O._perturb_coupled_overrides(k, :bend_fringe_model, probe)
-        @test moves == [Dict{Symbol,Any}(:bend_fringe_model => :sad, :hgap1 => 0.0, :hgap2 => 0.0)]
-        gapfree = merge(probe, Dict{Symbol,Any}(:hgap1 => 0.0, :hgap2 => 0.0))
-        @test O._perturb_coupled_overrides(k, :bend_fringe_model, gapfree) === nothing
+        @test O._perturb_coupled_overrides(k, :bend_fringe_model, probe) === nothing
+        over = O._effectiveness_key_baseline(k, :bend_fringe_model, probe)
+        @test over isa Dict{Symbol,Any} && over[:hgap1] == 0.0 && over[:hgap2] == 0.0
+        gapfree = merge(probe, over)
         base = compile_runtime(ctor(; gapfree...))(u...)
         moved = compile_runtime(ctor(; merge(gapfree, Dict{Symbol,Any}(:bend_fringe_model => :sad))...))(u...)
         @testset let kind = k
@@ -9662,5 +9666,29 @@ end
         @test !isempty(outside) && Set(keys(inside)) == Set(keys(outside))
     finally
         Octopus._MEASURED_LINES[] = saved
+    end
+end
+
+# Plan step 8, the owner's answer 14 of 2026-12-08: the registry examples moved to machine values at a typical beam,
+# and the cross-backend classes and the effectiveness contract's example-derived probes keep the point they were
+# measured at (`_example_measurement_point`,
+# src/contracts/Contracts.jl): a frozen point is of its kind, compiles to the runtime its example compiles to, and
+# differs from the current example (an entry whose example came back is removed); every other kind's point IS its
+# registry example, the same object.
+@testset "Example measurement points: a moved registry example keeps its measured point, of its kind and differing from the example (plan step 8, the owner's answer 14)" begin
+    O = Octopus
+    frozen = O._FROZEN_EXAMPLE_POINTS
+    @test !isempty(frozen)
+    for (k, meta) in O.ELEMENT_META_BY_KIND
+        point = O._example_measurement_point(k)
+        @testset let kind = k
+            if haskey(frozen, k)
+                @test point isa ElementSpec && O.kind(point) === k
+                @test O.params(point) != O.params(meta.example)
+                @test nameof(typeof(compile_runtime(point))) === nameof(typeof(compile_runtime(meta.example)))
+            else
+                @test point === meta.example
+            end
+        end
     end
 end

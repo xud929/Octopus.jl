@@ -2744,10 +2744,13 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     scale_dependent = _has_derived_strong_beam(task.elements)
     # The reference context (API migration stage 6, ruling 42): a line holding
     # a physical-input cavity compiles its strength and reference pair from the
-    # executing beam's reference, so that reference is part of THAT line's
-    # compile key, as the strong-beam factors are, and of no other line's.
+    # executing beam's reference, and since plan step 8 (the owner's answer 9)
+    # every reference-declaring cavity is checked against it at compile (the
+    # beam is the chain's entry link, `_chain_beam_link`), so that reference is
+    # part of THAT line's compile key, as the strong-beam factors are, and of no
+    # other line's.
     reference = _REFERENCE_CONTEXT[]
-    reference_dependent = _has_reference_context_cavity(task.elements)
+    reference_dependent = _has_reference_cavity(task.elements)
     cached = task.runtime_entries_cache[]
     if cached !== nothing
         entries, knob_dependent, kepoch, sepoch, crecord, _, cfactors, _, creference = cached
@@ -2818,18 +2821,23 @@ _has_derived_strong_beam(elements::Tuple) = any(_derives_strong_beam_scale, elem
 _derives_strong_beam_scale(x) = false
 
 """
-    _has_reference_context_cavity(elements) -> Bool
+    _has_reference_cavity(elements) -> Bool
 
-Whether the line holds a physical-input cavity (`_takes_reference_context`:
-`voltage` alone, API migration stage 6), so that the compiled line depends on
-the reference in scope and the compile caches key on it. Mirrors
-`_has_derived_strong_beam`: entries, nested lines kept whole, bare specs.
+Whether the line holds a cavity of a reference-declaring kind
+(`_REFERENCE_CHAIN_KINDS`), so that its compile depends on the reference in
+scope and the compile caches key on it: a physical-input cavity compiles its
+strength and reference pair from that reference (API migration stage 6), and
+every other one is checked against it (`_chain_beam_link`, plan step 8; until
+then only the physical-input form keyed the cache, and a cached line tracked a
+beam of another reference with no check). Mirrors `_has_derived_strong_beam`:
+entries, nested lines kept whole, bare specs; a placement's overrides cannot
+change its kind, so the entry's own spec is read.
 """
-_has_reference_context_cavity(elements::Union{Tuple,AbstractVector}) = any(_takes_reference_context_entry, elements)
-_takes_reference_context_entry(x) = false
-_takes_reference_context_entry(spec::ElementSpec) = _takes_reference_context(spec)
-_takes_reference_context_entry(line::ElementSpec{:line}) = any(_takes_reference_context_entry, line_entries(line))
-_takes_reference_context_entry(entry::LineEntry) = _takes_reference_context_entry(_effective_spec(entry))
+_has_reference_cavity(elements::Union{Tuple,AbstractVector}) = any(_is_reference_cavity_entry, elements)
+_is_reference_cavity_entry(x) = false
+_is_reference_cavity_entry(::ElementSpec{K}) where {K} = K in _REFERENCE_CHAIN_KINDS
+_is_reference_cavity_entry(line::ElementSpec{:line}) = any(_is_reference_cavity_entry, line_entries(line))
+_is_reference_cavity_entry(entry::LineEntry) = _is_reference_cavity_entry(getfield(entry, :spec))
 _derives_strong_beam_scale(entry::LineEntry) =
     _derives_strong_beam_scale(getfield(entry, :spec)) ||
     any(k -> k === :charge || k === :npart, keys(getfield(entry, :overrides)))
@@ -3428,7 +3436,12 @@ on both sides, so a mismatch here is the two-walker divergence it reports.
 function _validate_reference_chain(entries::Tuple, elements)
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
-    length(events) < 2 && return nothing
+    # The executing beam is the chain's ENTRY LINK (plan step 8, the owner's answer 9 of 2026-12-08): under
+    # `execute!(task, beam)` its current reference is in scope, and every cavity must be of its species and the
+    # first declared energy must be its energy (`_chain_beam_link`).
+    beam = _chain_beam_link(entries)
+    isempty(events) && return nothing
+    (length(events) < 2 && beam.reference === nothing) && return nothing
     compiled = Any[]
     _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
     # The compiled walk lists the thin cavities (`_collect_compiled_cavities!`); a PTC cavity's numbers are read
@@ -3446,9 +3459,13 @@ function _validate_reference_chain(entries::Tuple, elements)
     # the older quiet hole of two ring cavities declaring different
     # references in one lattice -- the two-E0 mistake Sec. 6a of the theory
     # note exists to make unrepresentable.
-    running = nothing
+    # Seeded with the beam's Lorentz factor, so the first cavity is compared with the beam by the chain's own
+    # rule (its tolerance below, the beam's reference a Float64 link); `nothing` without a beam, or under a
+    # ReferenceRamp, whose entrance check owns the energy (`_chain_beam_link`).
+    running = beam.gamma
+    from_beam = running !== nothing
     prev_s = 0.0
-    prev_eps = 0.0
+    prev_eps = running === nothing ? 0.0 : eps(Float64)
     ithin = 0
     for (i, (s, L, ent)) in enumerate(events)
         spec = _event_spec(ent)
@@ -3465,11 +3482,17 @@ function _validate_reference_chain(entries::Tuple, elements)
             g0, op_eps = _ptc_chain_gamma(spec)
             ptc = _ptc_cavity_constructor(kind(spec))
         end
+        # The species first: a cavity declaring a particle (the voltage route's `mc2` and `charge`) declares the
+        # beam's, whatever its energy (`_cavity_declared_species`).
+        beam.reference === nothing || _check_cavity_species(beam.reference, spec, ckind, s, i, length(events), op_eps)
         if running !== nothing
             rel = abs(g0 - running) / running
-            rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(_reference_chain_break_message(
-                ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(spec); ptc=ptc)))
+            rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(from_beam ?
+                _beam_cavity_reference_message(beam.reference, spec, ckind, s, i, length(events), g0) :
+                _reference_chain_break_message(
+                    ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(spec); ptc=ptc)))
         end
+        from_beam = false
         if ckind === :accelerating
             # The exit in Float64 from the compiled entry values, the arithmetic
             # the spec walk applied to the stored ones (the compiled `gamma1`
@@ -3503,6 +3526,101 @@ function _ptc_chain_gamma(spec)
                                                                     _resolve_knob_param(getparam(spec, :mc2));
                                                                     source=_ptc_cavity_constructor(kind(spec)))[2]), op_eps
     return Float64(_resolve_knob_param(getparam(spec, :gamma0))), op_eps
+end
+
+"""
+    _chain_beam_link(entries) -> (; reference, gamma)
+
+The executing beam as the reference chain's ENTRY LINK (plan step 8, the
+owner's answer 9 of 2026-12-08: a cavity whose declared reference, species
+or energy, differs from the executing beam's is refused by name). Under
+`execute!(task, beam)` and a `StrongStrongTask`'s per-beam compile the beam's
+current reference is in scope (`_REFERENCE_CONTEXT`); `reference` is it, a
+numeric `ReferenceParticle{Float64}`, or `nothing` (a bare representation, a
+coordinate-only beam, a compile with no beam: nothing to compare, as the
+ramp's entrance check has none there). `gamma` seeds the chain's walk
+(`_validate_reference_chain`), so the first declaring cavity is held to the
+beam's Lorentz factor by the chain's own rule and tolerance. Under a
+`ReferenceRamp` the link is empty (`reference` and `gamma` both `nothing`):
+the ramp's run check owns the comparison there and runs after this compile
+(`_check_reference_ramp_run`: the beam against the program's record for the
+window's first turn, species and energy, every declaring cavity's reference
+key against the ramp's knob, the knob against the program, and then every
+declaring cavity's species against the beam's, `_check_cavity_species`), so a
+beam the program refuses meets the program's message first. The compile caches key a line
+holding a reference-declaring cavity on this reference (`_has_reference_cavity`),
+so a beam of another reference recompiles and meets the check.
+"""
+function _chain_beam_link(entries::Tuple)
+    context = _REFERENCE_CONTEXT[]
+    (context isa ReferenceParticle{Float64} && _reference_ramp_of(entries) === nothing) ||
+        return (reference=nothing, gamma=nothing)
+    return (reference=context, gamma=Float64(reference_gamma(context)))
+end
+
+# The constructor a reference-declaring kind is built with, read from the registry (`friendly_constructor`), for
+# the messages below.
+function _cavity_constructor_name(k::Symbol)
+    meta = get(ELEMENT_META_BY_KIND, k, nothing)
+    ctor = meta === nothing ? nothing : meta.friendly_constructor
+    return ctor === nothing ? "ElementSpec{:$(k)}" : string(nameof(ctor))
+end
+
+"""
+    _cavity_declared_species(spec) -> nothing or (; charge, mc2, eps)
+
+The particle a reference-declaring cavity names: the voltage route's stored
+`mc2` and `charge` (`charge` 1 when absent, the constructors' default; a knob
+expression resolved as the compile resolves it), with the rounding of the
+precision `mc2` was given in; `nothing` for the strength route (`gamma0`
+alone names an energy, not a particle) and the physical-input form (it takes
+the executing beam's reference).
+"""
+function _cavity_declared_species(spec)
+    (_takes_reference_context(spec) || !hasparam(spec, :mc2)) && return nothing
+    mc2 = _resolve_knob_param(getparam(spec, :mc2))
+    charge = _resolve_knob_param(getparam(spec, :charge, 1))
+    m_eps = mc2 isa AbstractFloat ? Float64(eps(typeof(mc2))) : eps(Float64)
+    return (charge=Float64(charge), mc2=Float64(mc2), eps=m_eps)
+end
+
+# The species half of the beam link: the declared charge exactly, the declared rest energy within the chain's
+# relative tolerance (1e-10 plus four units of roundoff of the less precise of the cavity's type and the precision
+# `mc2` was given in; a different species differs by orders of magnitude, a rounded one by roundoff).
+function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i, n, op_eps)
+    declared = _cavity_declared_species(spec)
+    declared === nothing && return nothing
+    (declared.charge == Float64(ref.charge) &&
+     abs(declared.mc2 - ref.mc2) <= (1.0e-10 + 4 * max(op_eps, declared.eps)) * ref.mc2) && return nothing
+    ctor = _cavity_constructor_name(kind(spec))
+    throw(ArgumentError(
+        "cavity reference chain broken: the $(ckind) cavity at s = $(s) m (cavity $(i) of $(n), $(ctor)) declares " *
+        "the particle charge " *
+        "$(declared.charge), mc2 = $(declared.mc2) eV (its voltage route's reference), but the executing beam's " *
+        "current reference is $(_ramp_describe(ref)): a cavity's declared reference must be the beam it tracks " *
+        "(its strength charge V / (beta0 e0) and its reference pair are that particle's). Build the cavity on the " *
+        "beam's reference, $(ctor)(...; voltage, reference = beam.reference), or give it its voltage alone (the " *
+        "physical-input form, which takes the executing beam's reference at compile), or track a beam of the " *
+        "cavity's species."))
+end
+
+# The beam link's energy refusal: the first declaring cavity's gamma0 against the executing beam's, both
+# references named, and the remedies that pass the same check.
+function _beam_cavity_reference_message(ref::ReferenceParticle, spec, ckind::Symbol, s, i, n, g0)
+    ctor = _cavity_constructor_name(kind(spec))
+    declared = _cavity_declared_species(spec)
+    particle = declared === nothing ? "" : " (charge $(declared.charge), mc2 = $(declared.mc2) eV, so E0 = " *
+                                           "$(g0 * declared.mc2) eV)"
+    return "cavity reference chain broken at its entry, the executing beam: the $(ckind) cavity at s = $(s) m " *
+           "(cavity $(i) of $(n), $(ctor)) declares gamma0 = $(g0)$(particle), " *
+           "but the executing beam's current reference is $(_ramp_describe(ref)), gamma0 = " *
+           "$(Float64(reference_gamma(ref))): a cavity's declared reference must be the beam it tracks (its " *
+           "strength is normalised to that reference and its wave number k = 2 pi frequency / (beta0 c) reads " *
+           "beta0 from it), and the first cavity of a line declares the beam's entry reference. Build the cavity " *
+           "on the beam's reference, $(ctor)(...; reference = beam.reference) (beside its strength or its " *
+           "voltage; or gamma0 = $(Float64(reference_gamma(ref))) beside its strength), or give it neither " *
+           "(the physical-input form, which takes the executing beam's reference at compile), or build the beam " *
+           "on the cavity's reference."
 end
 
 # The chain validator's refusal: the declared pair against the local

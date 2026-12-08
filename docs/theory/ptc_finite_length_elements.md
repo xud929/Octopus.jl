@@ -164,9 +164,11 @@ sign and charge convention is the thin cavity's (\(q\) signed); the MAD-X
 translator keeps the strength route with its own PTC `NOCHARGE` normalization.
 Beside a `ReferenceRamp` the voltage route on the ramp's reference stores the
 ramp's energy expression as `e0`, so the line recompiles per step and \(a\)
-and \(k\) follow the energy; a plain nonzero `strength` there is refused by
-name with that remedy (a knob expression reading the ramp's knob is the strength
-route's accepted spelling, an exact zero is zero at every energy).
+and \(k\) follow the energy; a plain `strength` given there, zero included, is
+refused by name with that remedy, as the thin ring cavity refuses it (plan
+step 8; a knob expression reading the ramp's knob is the strength route's
+accepted spelling, and a strength not given, the `nothing` default, is the zero
+kick and is not read).
 
 ## 4. `CrabCavitySpec`: distributed RF dipole and longitudinal coupling
 

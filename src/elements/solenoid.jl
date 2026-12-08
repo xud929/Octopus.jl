@@ -437,7 +437,8 @@ end
 # `|ks| d / 2`, `d` the body map's own length (the whole length straight
 # without multipoles, `L / nst` curved, `L / (2 nst)` in the Strang loop with
 # multipoles). Measured on 10000 particles over 3 turns: 14 ulps of scale at
-# the registry example (0.35), 120 at 1.1 per step with multipoles, 88 at
+# the registry example of 7def736 (0.35, the kind's measurement point since plan step 8 moved the example to
+# 2.18e-3, `_example_measurement_point`), 120 at 1.1 per step with multipoles, 88 at
 # pi/2, at most 96 up to 3.0, 131 at the edge (3.14).
 const _ROUNDING_EDGE_SOLENOID_STEP = 3.14
 
@@ -661,6 +662,9 @@ end
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=Symplectic6DMap(), meaning="per-element tracking method"),
         _PLACEMENT_PARAMS...,
     )
-    example = SolenoidSpec(L=2.0, ks=0.35)
+    # Registry example at a typical beam (plan step 8, the owner's answer 14 of 2026-12-08; 275 GeV protons, the GPU
+    # survey's fixed point; values and sources in that batch's record): a 2 T detector-class
+    # solenoid on 275 GeV protons, ks = B_s / (B rho) = 2 T / 917.3 T m; 0.35 (321 T at this energy) until then.
+    example = SolenoidSpec(L=2.0, ks=2.18e-3)
     construction_help = "Friendly constructor: SolenoidSpec(; L, ks, h=0, curved=nothing, kn=(), kskew=(), nst=1, tracking_method=Symplectic6DMap()), plus named k0/k1/k2... and skew k0s/k1s/k2s... exactly as QuadrupoleSpec takes them. ks = B_s/(B*rho) is MAD-X's KS and is the SOLENOID strength; because that name is taken, skew multipoles fold into `kskew` rather than the `ks` other magnets use. Multipole strengths are THICK K_n, not the thin family's integrated K_n L. h is the reference-frame curvature and `curved` selects the tracking path, defaulting to curved when h != 0; curved=true at h=0 runs the integrator where the exact map also exists, which validates it directly, and curved=false at h!=0 ignores the curvature and warns. A straight pure solenoid is the exact flow and ignores nst; ks=0 reproduces the exact drift and ks=0 with k1 reproduces QuadrupoleSpec, both to roundoff. With multipoles the map is a second-order Strang splitting over nst steps and is no longer exact, because the solenoid rotates the frame the multipole kicks in. Entrance and exit fringes are included and cannot be disabled: they are the canonical-to-kinetic momentum conversion a transverse vector potential forces, not an optional model. Do not split a solenoid -- a split point lies where the vector potential is non-zero. Derivation: docs/theory/solenoid.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form SolenoidSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end

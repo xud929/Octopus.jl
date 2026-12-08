@@ -178,7 +178,9 @@ end
     # receipt's `design` is the reference the option's machine saved for the tracked lattice, `nothing` without the
     # option, and the coordinates are untouched (the receipt is non-physics, ruling 43). Both task kinds.
     ref = ReferenceParticle(; charge=-1.0, mc2=EMASS_EV, E0=1.0e9)
-    acc = ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV)
+    # the cavity on the beam's own reference (plan step 8, the owner's answer 9: a cavity declaring another species,
+    # here a positron's default charge 1 on an electron beam, is refused by name)
+    acc = ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, reference=ref)
     designs(task, beams...) = (ad = ExecutionAudit(); with_execution_audit(() -> execute!(task, beams...; turns=1), ad);
                                [r.values.design for r in execution_receipts(ad) if r.consumer === :beam_references])
     wa = Lattice(BeamLine("TS_PACC", DriftSpec(L=1.0), acc, DriftSpec(L=1.0)))

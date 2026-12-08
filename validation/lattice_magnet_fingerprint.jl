@@ -119,10 +119,15 @@ function cases(::Type{T}) where {T}
     add("sbend_fringe_model_exact", () -> SBendSpec{T}(L=1.1, angle=0.198, bend_fringe_model=:exact))
     add("sbend_fringe_model_exact_faces", () -> SBendSpec{T}(L=1.0, angle=0.1, nst=2, e1=0.04, e2=0.03, fint1=0.5, hgap1=0.02, bend_fringe_model=:exact))
     add("new_sbend_fringe_model_sad", () -> SBendSpec{T}(L=1.1, angle=0.198, bend_fringe_model=:sad))
-    # the control set: the shared straight drift's other callers and the solenoid
-    add("ctl_rf_cavity_ptc", () -> ElementSpec{:rf_cavity}(; ex(:rf_cavity)..., numeric_type=T))
-    add("ctl_rf_cavity_ptc_o4", () -> ElementSpec{:rf_cavity}(; ex(:rf_cavity)..., integrator_order=4, nst=3, numeric_type=T))
-    add("ctl_crab_cavity_ptc", () -> ElementSpec{:crab_cavity}(; ex(:crab_cavity)..., numeric_type=T))
+    # the control set: the shared straight drift's other callers and the solenoid. The PTC cavities' rows are the
+    # registry examples as they stood until plan step 8 (the owner's answer 14 moved the examples to machine values
+    # at 275 GeV protons), written out so the committed digests keep measuring the instance they were taken at.
+    ptc_rf = Dict{Symbol,Any}(:L => 0.6, :frequency => 197.0e6, :strength => 0.003, :phase => 0.2, :gamma0 => 3.2, :nst => 2)
+    ptc_crab = Dict{Symbol,Any}(:L => 0.6, :frequency => 197.0e6, :strengthX => 0.002, :strengthY => -0.001, :phase => 0.2,
+                                :gamma0 => 3.2, :nst => 2)
+    add("ctl_rf_cavity_ptc", () -> ElementSpec{:rf_cavity}(; ptc_rf..., numeric_type=T))
+    add("ctl_rf_cavity_ptc_o4", () -> ElementSpec{:rf_cavity}(; ptc_rf..., integrator_order=4, nst=3, numeric_type=T))
+    add("ctl_crab_cavity_ptc", () -> ElementSpec{:crab_cavity}(; ptc_crab..., numeric_type=T))
     add("ctl_corrector_ptc", () -> CorrectorSpec{T}(L=0.5, hkick=1.0e-4, vkick=-1.0e-4, nst=2))
     add("ctl_thin_rf_cavity_L", () -> ElementSpec{:thin_rf_cavity}(; ex(:thin_rf_cavity)..., L=0.35, numeric_type=T))
     add("ctl_solenoid", () -> SolenoidSpec{T}(L=2.0, ks=0.35))

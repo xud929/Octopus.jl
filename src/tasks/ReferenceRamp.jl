@@ -576,6 +576,17 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
             "$(first_turn), the first turn of this window. Build the beam on the program's first-turn " *
             "reference, or start the program where the beam is (ReferenceRamp(program; start_turn = ...), or " *
             "execute!(task, beam; start_turn = ...) on a continued run)."))
+        # Every cavity declaring a particle is the beam's species (plan step 8, the owner's answer 9): the beam link
+        # of the reference chain (`_chain_beam_link`, src/tasks/Tasks.jl) is empty under a ramp so the entrance
+        # check above speaks first; the program moves one species' energy, so the species is compared here.
+        species = Tuple{Float64,Float64,Any}[]
+        _collect_spec_s!(species, task.elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
+        for (i, (s, _, ent)) in enumerate(species)
+            spec = _event_spec(ent)
+            T = numeric_type(spec)
+            _check_cavity_species(beam.reference, spec, kind(spec) === :thin_accelerating_cavity ? :accelerating : :ring,
+                                  s, i, length(species), T <: AbstractFloat ? Float64(eps(T)) : eps(Float64))
+        end
     end
     knobs = _ramp_knobs(ramp)
     prep = _preparation(task)
@@ -612,8 +623,9 @@ function _check_reference_ramp_run(ramp::ReferenceRamp, task::TrackingTask, firs
             "normalisation. " * remedy))
         for key in _ramp_required_keys(spec)
             v = getparam(ent, key, nothing)
-            # A zero strength is zero at every energy: nothing to keep stale (the thin cavity refuses it; plan step 7)
-            key in _ptc_strength_keys(kind(spec)) && v isa Real && iszero(v) && continue
+            # A given strength is refused zero included, as the thin ring cavity refuses it (plan step 8, the owner's
+            # answer 8 of 2026-12-08; plan step 7 exempted an exact zero): a strength not given is not listed
+            # (`_ramp_required_keys`), and the voltage route's voltages are the spelling that follows the energy.
             what = key === :gamma0 ? "the normalisation of one energy (its wave number k = 2 pi frequency / " *
                                      "(beta0 c), beta0 from gamma0)" :
                    key === :e0 ? "the normalisation of one energy (its strength charge V / (beta0 e0) and its pair)" :
@@ -978,7 +990,9 @@ function _ramp_required_keys(spec)
         _takes_reference_context(spec) && return ()
         # the voltage route's energy (plan step 7); the strength route's gamma0 and its stored strengths
         _ptc_voltage_route(spec) && return (:e0,)
-        return (:gamma0, (key for key in _ptc_strength_keys(k) if hasparam(spec, key))...)
+        # a strength key is required when GIVEN (stored and not `nothing`, the PTC kinds' "not given" default since
+        # plan step 8), zero included, as the thin ring cavity's `strength` is
+        return (:gamma0, (key for key in _ptc_strength_keys(k) if getparam(spec, key, nothing) !== nothing)...)
     end
     k === :thin_rf_cavity || return ()
     getparam(spec, :voltage, nothing) === nothing && return (:gamma0, :strength)
