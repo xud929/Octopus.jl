@@ -1,11 +1,17 @@
 # Rounding policy: a few-ulp disagreement is triaged, not hunted
 
-> **Status: proposed (2026-12-08, the rounding-triage session, plan step 8b).** The principle, the categories
-> and the rule of sections 1 to 3 are the owner's direction of 2026-12-08, approved at that session's
-> interview (`../HANDOFF.md`, section 8, answer 2); the triage of section 5 measured them on the tree of that
-> day; the generic bound of section 6 and the `AGENTS.md` wording of section 8 are PROPOSALS for the owner,
-> adopted only on the owner's word at the next interview. Nothing in this note changes a class, a bound or a
-> kernel: the per-element classes stay as they are until the simplification batch (section 7) is approved.
+> **Status: adopted (2026-12-08, the owner's answers at plan step 9's interview, `../HANDOFF.md` section 8,
+> item 1).** The principle, the categories and the rule of sections 1 to 3 are the owner's direction of
+> 2026-12-08, approved at the rounding-triage session's interview; the triage of section 5 measured them on the
+> tree of that day; the generic bound of section 6 is adopted as proposed (CPU against CUDA within
+> 32 x max(envT, 1); each backend within C_A = 64 x max(envX, 1) of the 256-bit result, X_C = 1024); the
+> `AGENTS.md` wording of section 8 was declined. Nothing in this note changes a class, a bound or a kernel yet:
+> the per-element classes stay as they are until the simplification batch (section 7), which follows the batch
+> that rewrites the design signals (the weak bend, the drift-kick body).
+>
+> *As first written (kept beside the adoption):* Status: proposed (2026-12-08, the rounding-triage session, plan
+> step 8b); the generic bound of section 6 and the `AGENTS.md` wording of section 8 were PROPOSALS for the owner,
+> adopted only on the owner's word at the next interview.
 
 ## 1. The principle
 
@@ -174,7 +180,13 @@ eight CPU runs per instance and the exact check a 256-bit run). The blast radius
 `_tracked_rounding_class` and `_cross_backend_judgement` (the class testsets, the element contract, the
 backend-consistency script, `measure_execution`'s split class): a batch with a design note first.
 
-## 8. The proposed `AGENTS.md` wording
+## 8. The proposed `AGENTS.md` wording (declined)
+
+**Declined by the owner, 2026-12-08** (plan step 9's interview, `../HANDOFF.md` section 8): `AGENTS.md` "should
+serve as an entry point", so neither the invariant nor the routing row below is added there (the standing decision
+that `AGENTS.md` carries stable invariants and routing only, `../experiences.md`). The policy is reached from
+`../guides/development_workflow.md`, beside the backend-consistency command, and from `../README.md`'s index. The
+proposal is kept as written:
 
 For the owner's word-for-word approval at the next interview (an invariant, stated without dates, per the
 standing decision that `AGENTS.md` carries stable invariants and routing only):

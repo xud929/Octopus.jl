@@ -78,6 +78,15 @@ julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["shard=1/6", "s
 julia --project=. validation/tracking_backend_consistency.jl
 ```
 
+A cross-backend, cross-precision or kernel-shape difference is judged by the
+rounding policy ([`../design/rounding_policy.md`](../design/rounding_policy.md)):
+against the exact result (a 256-bit evaluation) and the exact map's one-ulp
+envelope, never against the other backend, since two backends that agree can
+share an error. `validation/rounding_triage.jl` sorts an instance into the
+policy's categories; rounding noise (A) is accepted under the generic bound,
+and only a design signal (a cancellation, a lost digit, a difference that does
+not shrink with precision: B, D, F) is worked, each with a `todo.md` row.
+
 Four threads are deliberate: `CPUThreadsExecutionPolicy` takes a serial fast
 path with one worker, so a single-threaded run never exercises the concurrent
 code. For anything CUDA-reachable or concurrency-related the full gate must

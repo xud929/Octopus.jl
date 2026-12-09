@@ -4045,6 +4045,10 @@ Closed with reasons; reopen only if the stated condition changes.
   the Measured Lessons, and `docs/history/`; procedures live in
   `docs/guides/`, one guide per routing row. A fact that will age does not
   go in the entry point; a tripwire test replaces any hand-maintained count.
+  Reaffirmed 2026-12-08: the owner declined the rounding policy's proposed
+  invariant and routing row, `AGENTS.md` serving as the entry point; a
+  policy is reached from the guide its work already routes to and from
+  `docs/README.md`.
 - **Automatic beam definitions and machine-level reference particles on the
   `Machine`** (owner decision 2026-11-26, R1 of
   `design/machine_description_followups.md`). The machine holds lattices

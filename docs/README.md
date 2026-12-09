@@ -333,13 +333,16 @@ Procedures, one per task class, routed from the Task Routing table in
   and the split's measured rounding class (one bound per precision, re-measured
   by `validation/gpu_line_segments_split.jl`).
 - [`rounding_policy.md`](design/rounding_policy.md) — the rounding policy
-  (proposed 2026-12-08, the rounding-triage session): a few-ulp disagreement
+  (proposed 2026-12-08 by the rounding-triage session, adopted by the owner
+  the same day without its `AGENTS.md` wording): a few-ulp disagreement
   judged against a 256-bit result and the exact map's one-ulp envelope, never
   against another backend; the owner's categories A to F and the rule (work
   only on cancellations, lost digits and differences that do not shrink with
   precision); the inventory of the rounding classes and their gate cost; the
-  triage's results (`validation/rounding_triage.jl`); the proposed generic
-  bound, the later simplification and the proposed `AGENTS.md` wording.
+  triage's results (`validation/rounding_triage.jl`); the adopted generic
+  bound (CPU against CUDA within 32 x the in-precision envelope, each backend
+  within 64 x the exact envelope of the 256-bit result), the later
+  simplification and the declined `AGENTS.md` wording.
 - [`machine_description_followups.md`](design/machine_description_followups.md)
   — the owner's rulings of 2026-11-26 on the items the machine-description
   records carried and on the data form's questions, with reasoning,

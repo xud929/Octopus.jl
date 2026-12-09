@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-08 by the session that carried out plan step 8b, the rounding triage,
+**Status: approved, with one change (2026-12-08; section 8).** Written 2026-12-08 by the session that carried out plan step 8b, the rounding triage,
 with the owner's answers to plan step 8's questions 11 and 18 beside it ([record](history/rounding_triage_2026_12_08.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -118,5 +118,52 @@ one-interview rule. Questions for the owner at approval, asked together in one i
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved with one change**, 2026-12-08, at plan step 9's interview (one interview, every approval of the session
+asked in it, each with the session's recommendation; the owner was asked to approve all or name the items to
+change, and named one). The state of section 1 verified with its commands, no difference: `main` level with
+`origin/main` at `4fbd578` (fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no suite, MPI
+or GPU job running. CI run 520 (id 48180623958) on `4fbd578`: green, six shards and the accounting job, 22:50:28 to
+23:41:15 UTC (50 min 47 s); recorded in the ledger archive's CI table.
+
+**The change: item 2 declined.** The owner does not add the rounding policy's invariant or its routing row to
+`AGENTS.md`, "which should serve as an entry point" (the standing decision that `AGENTS.md` carries stable invariants
+and routing only, `experiences.md`). The policy is reached instead from `guides/development_workflow.md` (beside the
+backend-consistency command) and `README.md`'s index; the note's section 8 records the decline.
+
+The answers (every other item as recommended):
+
+1. The triage's questions (the [record](history/rounding_triage_2026_12_08.md), section 7):
+   1. (1) **The policy note adopted as written**, with the generic bound **CPU against CUDA within 32 x max(envT, 1)**
+      per precision and turn count (the strong beam's algorithm class keeps its declared class; a patch beyond its
+      measured angle is outside its regime), and **each backend within C_A = 64 x max(envX, 1)** of the 256-bit
+      result, X_C = 1024.
+   2. (2) **Declined** (above): no `AGENTS.md` invariant, no routing row.
+   3. (3) **The simplification batch after the design-signal batch** (item 2 below), with the 32 x bound, a design note
+      first.
+   4. (4) **The triage's quick mode stays** in the gate's CUDA arm (about 2.2 min).
+   5. (5) **Case L: no scaling rule now.** It stays A (its CUDA residual is a reorder); the simplification's note
+      derives a rule per element pass from two measured line lengths.
+   6. (6) **The drift-kick body rewritten from small quantities** (composing the drift's rotation with the kick's
+      design term, as `_composed_px` did for the faces), then pinned by a measured drift-kick regime row.
+   7. (7) **The weak bend rewritten** in the weak-field regime, judged against 256 bits, its class re-measured with
+      rows at weak angles.
+   8. (8) **The elliptic strong beam keeps its two-Faddeeva algorithm class for now**; one algorithm or two is decided
+      once a 256-bit route exists (the simplification batch), together with the BBSCL tabulated-Faddeeva row, with
+      each algorithm's distance from exact in hand.
+   9. (9) **The cavities' flat strength-route spelling** (`mc2`, `charge` beside `strength` and `gamma0`) **stays legal
+      and is documented as the stored form only**; `reference = ...` is the public spelling.
+   10. (10) **A bare-`gamma0` strength cavity stays silent**, as documented (the invariant's "documented as inert").
+2. **The design-signal rows** (the weak bend, the drift-kick body, the moderate cancellations at low priority): **a batch
+   of their own after plan step 9 and before plan step 10**, the simplification after them. **The counter RNG's
+   BigFloat recursion (category F) is fixed in this session** as a small unit (a refusal by name, red then green),
+   sharing its gate.
+3. **Plan step 9's scope for this session: the addendum to `design/run_artifact.md`, (a) the lock and (b) the artifact
+   choices**; (c), the machine description's items, handed to the next session.
+4. **The setup of section 4**: this session coordinating and writing the addendum at xhigh; units (a), (b) and the RNG
+   fix at high effort in agent worktrees with depots of their own, retired at the end; one reviewer at xhigh for the
+   closing neighbour review; this host (the GPU, `mpiexec`).
+5. **The push: once the session's full gate (parallel, CUDA active, the MPI blocks with their launcher) is green on its
+   final tree, and the fast lane on any markdown-only closing commit, push without asking again**; a red gate is
+   recorded, never pushed.
+
+Still owed by the owner: the check of the moved registry examples' sources (the `todo.md` row).
