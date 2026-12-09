@@ -1,0 +1,9 @@
+# 2026-12-09T03:28:53Z tree e451b6f (e451b6f: the batch's final src); numactl --physcpubind=8-11 --membind=0, --threads=4
+Precompiling packages...
+  41689.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+threads=4 particles=4096 turns=3000 pairs=8 host=acnlinj4.pbn.bnl.gov
+with the watcher (period 1 s), us/turn: [715.7, 701.2, 686.7, 636.7, 659.6, 624.6, 627.5, 728.7]  median 673.1500000000001
+without (period 0),            us/turn: [674.8, 692.0, 637.3, 620.1, 610.7, 612.2, 620.8, 609.7]  median 620.45
+ratio of medians: 1.0849; paired ratios: [1.061, 1.013, 1.078, 1.027, 1.08, 1.02, 1.011, 1.195]
+bitwise identical across all arms: true

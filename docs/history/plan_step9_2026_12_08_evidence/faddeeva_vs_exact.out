@@ -1,0 +1,15 @@
+2026-12-09T00:42:41Z
+tree: 6fe2959 (src/math/SpecialMath.jl unchanged since 4fbd578)
+== w(z) on a grid of the upper half plane, x in [0, 14], y in [0, 14] (relative error |w - w_exact| / |w_exact|) ==
+Float64: 2508 points; host erfcx  max 1.39e-14 (63 eps) at z = (7.75, 0.010), median 0.6 eps, 99% 36.7 eps
+Float64: 2508 points; device Weideman max 3.09e-13 (1393 eps) at z = (5.00, 0.000), median 0.6 eps, 99% 1291.7 eps
+Float32: 2508 points; host erfcx  max 3.13e-07 (3 eps) at z = (0.75, 6.515), median 0.2 eps, 99% 1.9 eps
+Float32: 2508 points; device Weideman max 3.99e-07 (3 eps) at z = (0.50, 0.100), median 0.5 eps, 99% 1.6 eps
+
+== the Bassetti-Erskine kick, 110 x 12 um (sigma_x, sigma_y), points to 10 sigma; error in ulps of the kick's scale ==
+Float64 host erfcx       Kx max 10.5 ulps of its scale, Ky max 3.5 ulps of its scale (1680 points)
+Float64 device Weideman  Kx max 560.3 ulps of its scale, Ky max 243.5 ulps of its scale (1680 points)
+Float64 host against device: Kx 557.5, Ky 243.5 ulps of scale
+Float32 host erfcx       Kx max 2.3 ulps of its scale, Ky max 1.7 ulps of its scale (1680 points)
+Float32 device Weideman  Kx max 6.4 ulps of its scale, Ky max 4.3 ulps of its scale (1680 points)
+Float32 host against device: Kx 6.0, Ky 3.0 ulps of scale

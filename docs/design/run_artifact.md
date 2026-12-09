@@ -262,6 +262,30 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > labels as applied. A continuation of a file whose channels carry the
 > positional labels of the same line keeps them (the file's identities win;
 > one `@info` names the mapping), so files written before this change continue.
+>
+> *As landed (plan step 9 session, 2026-12-08; units AC and FX1, the review's
+> leads R1-1 to R1-7; `../history/` of plan step 9):* (i) the TrackingTask loop
+> pushes a turn's luminosity before the task-level observers, so a save at turn
+> k holds turn k; the save's turn-modulation flush keeps a partial turn; the
+> save also stamps the ledger's `current_turn`; a `storage=:file` save stays
+> refused (the evidence is a memory artifact's checkpoint, its finished image
+> equal to a run without the save, memory and file); the per-window products
+> (`/losses`, the window's `/pic_mesh_cells` rows, a reset-trial row ending at
+> turn k) are written at the window's end, so a mid-run save holds the previous
+> window's or none, and `/beam_references` holds the window's row with
+> `completed = 0`. (ii) The strong-strong `s` comes from the compile's marker
+> walk (`_strong_strong_collision_arcs`); a stamp deletes the other task kind's
+> position attributes; an arc walk that meets a compiled runtime object (whose
+> length no accessor gives) leaves every later position unknown, so a channel or
+> a probe after it stamps no `s` (and loses a stale one) rather than a wrong
+> number (the aperture, cavity-survey and reference-chain walks are unchanged,
+> a ledger row). (iii) A probe at the top of a task's tuple stamps `path` as its
+> name. (iv) A name that cannot be an HDF5 group name includes `.`; a name of
+> the form `strong_beam_<j>` is used only on channel j (it would otherwise cross
+> the channels on a continuation); names that would make the labels not unique
+> make every channel positional, with one warning on rank 0 per task; under MPI
+> the non-root ranks' `:tracking_output` receipt carries `channels = nothing`,
+> the convention for a rank-0 decision.
 
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
@@ -966,6 +990,41 @@ continuation (a refused writer is not registered as live). Record:
 > results bitwise identical and the turn time unchanged with the watcher
 > running. MPI: only rank 0 holds the lock, so every layer runs on rank 0, and
 > a refusal there reaches every rank by the prepare's existing collective.
+> *(Corrected 2026-12-08 by the session's review, lead R2-2: there is no such
+> collective. `prepare_run_artifact!` returns at once on the other ranks, so a
+> lock refusal, like every prepare refusal before it, is raised on rank 0 alone;
+> uncaught, it ends the job through the launcher; caught by the caller, it leaves
+> the other ranks waiting in their first collective. A pre-existing hazard,
+> ledgered: broadcast the prepare's outcome as the reset epoch is broadcast.)*
+>
+> *As landed (plan step 9 session, 2026-12-08; units LK and FX2, the review's
+> leads R2-1 to R2-9, and the coordinator's timing on the integrated tree):*
+> the takeover runs under an exclusive `<path>.lock.break` guard file (a rename
+> alone let a writer that judged the lock dead rename a new lock another writer
+> had just created); the guard is in the held-lock table, so the exit hook
+> removes it, and a guard whose own line is judged dead is removed with a
+> warning. "Dead here" requires the same host, boot id AND pid namespace (the
+> line's `pidns=`, `readlink /proc/self/ns/pid`), with the pid absent
+> (`kill(pid, 0)` ESRCH, or a zombie) or running with another start time; EPERM
+> is alive; a different boot id is a reboot only when the line's `since` is
+> before this boot's `btime`; every other doubt (another namespace, a line
+> without `pidns`, a `/proc` hidden by `hidepid`) is unjudged and refused with
+> its evidence -- the review measured a live holder in a user-and-pid namespace
+> on the same host judged dead, taken over, and its file left unreadable. A
+> cancelled release is deleted only after a successful prepare recorded it (a
+> duplicate record in a narrow window is preferred to a loss). The receipt's
+> `lock_event` is `nothing`, one `(event, line, found)`, or both events as a
+> tuple. `read(out, :lock_events)` on a file without the group returns the empty
+> table. Readers pass the open's own error through, unretried, for a missing or
+> non-HDF5 file whatever the verdict. No watcher is started for a
+> `save_run_artifact` lock (it lives milliseconds) or under
+> `MultiProcessExecutionPolicy` (a fork from an MPI rank is unmeasured on the
+> production fabric, a ledger row): their lines say `heartbeat=0`, and a lock
+> from another host without a heartbeat is unjudged, refused as before. The
+> watcher's libuv process handle is unreferenced: a referenced child kept the
+> event loop alive and slowed every threaded turn by 3.8 % at a 30 s period and
+> 8.5 % at 1 s on four pinned cores; unreferenced, 1.008 and 0.984, inside the
+> noise.
 
 ### Execution diagnostics
 

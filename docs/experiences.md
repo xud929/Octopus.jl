@@ -3842,6 +3842,11 @@ each green alone can leave a seam between them". **How to apply:** a refusal's b
 the validation scripts of every other unit in flight; after an integration, run the gate's CUDA-arm
 scripts on the merged tree before the review, not only the suite files the units share.
 
+Second instance, a timing (plan step 9, 2026-12-08): unit LK measured its lock's heartbeat watcher at 1.005 of
+the turn time on its own tree; on the integrated tree, the same harness, the watcher cost 8.5 % at a 1 s period and
+3.8 % at 30 s (the libuv lesson below). A performance claim a unit makes is re-measured on the batch's tree before
+the record repeats it.
+
 ## Removing an untaken branch is not arithmetic-neutral on the device
 
 Plan step 7 (a) (2026-12-07, record [`history/thick_magnets_sad_fringe_2026_12_07.md`](history/thick_magnets_sad_fringe_2026_12_07.md))
@@ -3923,6 +3928,11 @@ message, the comparison after resolution being a reviewer's optional suggestion 
 had approved a behaviour that did not exist; it was implemented as approved. **How to apply:** a question that
 tells the owner something is already done quotes the commit and the test that show it; when a record's claim and
 the code disagree, the record is corrected beside it and the owner's approved reading is what gets built.
+
+Second instance (plan step 9, 2026-12-08): the coordinator's own design addendum said a lock refusal "reaches every
+rank by the prepare's existing collective"; the review found no such collective (`prepare_run_artifact!` returns at
+once on the other ranks). A design note's sentence about code that already exists is a claim like a record's, and is
+read against the code before it is committed; corrected beside it, the hazard ledgered.
 
 ## Remove the cancellation first: the reorder noise above it shrinks with it
 
@@ -4018,6 +4028,36 @@ and started the gate; `core.jl`'s index tripwire walks every file under `docs/` 
 in and restarted on a tree with the marker, which cost the minutes, not a red gate. **How to apply:** a commit that
 adds any file under `docs/` adds its index entry or the directory's marker in the same commit, and "Architecture
 integrity" runs extracted on that tree before the gate.
+
+## A live child process keeps the event loop alive, and every threaded turn pays for it
+
+Plan step 9 (2026-12-08) gave the run artifact's lock a heartbeat: a `sh` watcher started with `run(...;
+wait=false)`, which touches the lock once a period. It cannot be a Julia `Timer`, which does not fire while the main
+task runs a turn that never yields (0 ticks in 10 s at 1, 2 and 4 threads). Measured on four pinned cores with ABBA
+pairs, the watcher cost 8.5 % of the turn at a 1 s period and 3.8 % at 30 s, where no refresh fell inside an arm: a
+cost of the child existing, not of its work. An external loop doing the same work on the same cores cost nothing; a
+bare `sleep` child of the Julia process cost 1.9 to 4.0 %, the same child with its libuv handle unreferenced -2.6 to
+0.3 %. A referenced process handle keeps libuv's loop alive, and while it is alive an idle Julia thread waits in the
+event loop instead of on its futex, so each threaded region wakes it more slowly. With `uv_unref` on the watcher's
+handle the cost fell inside the noise (1.008 at 30 s, 0.984 at 1 s); the exit is still reported whenever the loop
+runs. **How to apply:** a helper process a run keeps for its whole length (a watcher, a monitor, a logger) is
+unreferenced after it starts (`ccall(:uv_unref, Cvoid, (Ptr{Cvoid},), proc.handle)`) and pinned so
+(`uv_has_ref == 0`); its cost is measured against the turn on pinned cores, where the effect shows, at a period long
+enough that no tick lands in the arm, so a continuous cost is told from a per-tick one.
+
+## A pid names a process only inside its pid namespace
+
+Plan step 9's lock first judged a holder dead when the lock's host and boot id were this machine's and its pid was
+not running here (or ran with another start time). The review ran a holder under `unshare --user --pid`: same
+hostname, same boot id, its line saying `pid=1`; the second writer found pid 1 running with another start time,
+called the pid reused, took the lock over while the holder ran, and the holder's file was left unreadable (`Cannot
+determine whether moments exists`). Containers (Apptainer with `--pid` or `--containall`, podman) are this case on
+every cluster. The fix: the line records the holder's pid namespace (`readlink /proc/self/ns/pid`), "dead here"
+needs the same namespace and a death confirmed by `kill(pid, 0)` giving ESRCH (EPERM is alive: another user's
+process, or a `/proc` hidden by `hidepid`), and every other doubt refuses with its evidence. **How to apply:** an
+automatic action on another process's resource (a takeover, a cleanup, a kill) judges that process by the triple
+host, boot and pid namespace, and treats "cannot tell" as alive; the test that shows it runs a holder in another
+namespace, not only a SIGKILLed one.
 
 ## Standing decisions, deliberately not being done
 
