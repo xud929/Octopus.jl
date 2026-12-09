@@ -114,6 +114,7 @@ owner's, each with a default the implementer takes if no answer arrives.
 - **Lands in:** the design note's D5 status line (done with this note).
   Nothing in code.
 - **Status 2026-11-26 (batch A):** nothing to land in code, as decided; `Machine` holds lattices and shared roots only, and D5's status line carries the ruling.
+- **Status 2026-12-09 (plan step 9 part (c), owner decision 13 of 2026-12-05):** the beam receipt of the Consequence is taken up as the beam's recipe, carried by every `Beam` and recorded per window in the run artifact: [`run_artifact.md`](run_artifact.md), addendum (v).
 
 ### R2 A collision marker outside a strong-strong task is inert, counted, never an error
 
@@ -589,6 +590,8 @@ owner's, each with a default the implementer takes if no answer arrives.
   text red first. In batch A beside the class form.
 - **Status 2026-11-26 (batch A, U8; record [`../history/machine_description_compile_path1_2026_11_26.md`](../history/machine_description_compile_path1_2026_11_26.md)):** landed. The class form is installed by the registration itself (`_install_class_form!` in `src/knowledge/Knowledge.jl`, since a loop over the registry in a later file missed the aperture, which registers after `Elements.jl`), its body `_derive_spec` in `src/elements/templates.jl`; the registry-derived tripwire derives every kind's example with no change and finds it equal up to the name (31 kinds); the named strength replaces its slot through `_FOLDED_NAMED_STRENGTHS` (the thin kinds and the solenoid included); the sector bend's `angle` resets `h` and `b0`; there is no `:rbend` kind, so the ruling's `chord` lands on the alias, `RBendSpec(template; ...)`, which reads its template as the RBEND it derives (faces unfolded by the stored half angle `h L / 2` and refolded at the new angle, `chord` replacing the arc, a template with `h != b0` refused by name) while `SBendSpec(template; ...)` keeps the faces as stored -- a convention beyond the ruling's text, recorded for the owner in the record; the flexible form folds a named strength as the constructors do (the owner's choice, section 5 item 3; `_fold_flexible_params!`, installed as the form's hook), so a hand-written `k1 = 1.0` reads as meant and is written back as `kn`; `element_help` prints the class form; the blast-radius grep found one suite test probing the old flexible-form behaviour (the thin quadrupole's both-spellings refusal, now at construction rather than compile, still an `ArgumentError`).
 
+- **Status 2026-12-09 (plan step 9 part (c), owner decision 13 of 2026-12-05):** the optional key is taken up as a `template` label stored by the class form and written in the snapshot, provenance only, the file still flat: [`machine_description.md`](machine_description.md), the addendum after D18, (a).
+
 ### R12 A library module, and a machine built on another
 
 - **Owner:** "Sometimes, it is important to build a new machine by reusing
@@ -721,7 +724,12 @@ The beam receipt in the run artifact (R1); `write_machine(path; split =
 :lattice)` and any reader-side include (R10); a removal verb for markers
 (R2); a derivation-provenance key in the snapshot (R11); the translators
 (D17) and the deliberately-not-now items (D18) as the parent note states
-them. Carried, each with the trigger that would reopen it, as the compact row
+them. *(2026-12-09, owner decision 13 of 2026-12-05: the beam receipt, the
+derivation-provenance key and the overlay files are taken up; the marker removal
+verb, the collision-owned IP geometry and the JSON projection are closed with
+their reasons; translators other than MAD-X and filling patterns stay deferred:
+[`machine_description.md`](machine_description.md), the addendum after D18, and
+[`run_artifact.md`](run_artifact.md), addendum (v).)* Carried, each with the trigger that would reopen it, as the compact row
 "The machine description: the items the follow-ups note deferred by decision"
 of `../todo.md` (the 2026-11-27 ledger touch, which closed the campaign row
 into `../history/todo_ledger_archive.md`).

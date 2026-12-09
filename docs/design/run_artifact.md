@@ -287,6 +287,74 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > the non-root ranks' `:tracking_output` receipt carries `channels = nothing`,
 > the convention for a rank-0 decision.
 
+> Addendum (plan step 9 part (c), 2026-12-09; owner decision 13 of 2026-12-05,
+> `../history/owner_decisions_2026_12_05.md`, "an automatic record of how the
+> beam was built in the run artifact", the beam receipt R1 of
+> `machine_description_followups.md` deferred; and the owner's answer 3 of
+> 2026-12-09, `../HANDOFF.md` section 8). Two writer changes:
+>
+> (v) **Every beam carries its recipe, and the artifact records it.** A
+> `Beam` gains a constant field `recipe::BeamRecipe` (a record, not a Core
+> Object, like `ReferenceParticle`), made once in the constructors' one funnel
+> (`_beam_record`) from the values the draw and the normalization READ: the
+> same values the `:beam_initialization` receipt records, so the receipt's
+> fields are derived from the recipe (one source, never two spellings). Its
+> contents: `form` (`:gaussian`, `:uniform`, `:grid`, or `:adopted` for
+> `Beam(rep, backend; ...)`); the whole beam's macroparticle count, the
+> coordinate type and the backend it was built for; the resolved options of
+> its form, in the coordinate type (Gaussian: `beta`, `alpha`, `emit` or the
+> unit sizes, `cutoff`, the coupling coefficients with their `mode`, `eta`,
+> `zeta`, `initial_offset`; bounded: `lower`, `upper`, the grid's counts and
+> spacing beside the request); the random stream (the counter RNG's global
+> seed and method at the draw, the stream id drawn and the id requested, or
+> the type of an explicit `rng`); the construction reference, `npart` and
+> `npart_given`; and `reproducible`, true for a counter-RNG draw and a grid,
+> false for an explicit `rng` (its state is not recorded) and an adopted
+> representation (its coordinates were given). The backend copy and the shard
+> copy carry the recipe unchanged; under MPI every rank holds the same recipe,
+> since a divided beam is drawn whole on every rank and sliced.
+> `Beam(recipe, policy_or_backend)` rebuilds the beam from a reproducible
+> recipe, bit for bit the original coordinates, reference and population (the
+> counter path draws on the host for either backend, so a CUDA beam is the CPU
+> beam of its seed and stream, F-189), reading the recipe's seed and method
+> without changing the process's global RNG settings; a recipe that is not
+> reproducible is refused by name with the reason. The rebuild is the test
+> that the recipe is complete: a recipe is accepted when the beam it rebuilds
+> equals the beam it was taken from, every form and both precisions.
+>
+> The product `/beam_recipes` (kind `:beam_recipes`) is a column table, one
+> row per beam a window tracks from its start (`slot`, the `/execution`
+> ledger row; `beam`, 1, or 1 and 2 for a `StrongStrongTask`; `turn`, the
+> window's first turn; `source = "window"`; `recipe_sha256`), plus one row per
+> coordinate replacement a `BeamSwapAction` makes during the window (`turn`,
+> the swap's turn; `source = "swap"`; the provider's beam's recipe, or an
+> `:adopted` recipe for a bare `Phase6DRep`). The recipe's text, the
+> saved-data codec of `Machine.data` (type-exact: a Float32 beam's options
+> read back as Float32, and a recipe can be saved as machine data too), is
+> stored once per distinct digest under `/beam_recipe_texts/<sha256>` (not a
+> product kind), as the machine snapshot is (R9: a text per row costs
+> gigabytes over many single-turn windows). Rank 0 writes, through the column
+> table functions `/beam_references` uses and under its cursor rules (a row is
+> blessed when every column is written; a torn tail is cut; the readers return
+> the blessed prefix). A file written before this change is continued: the
+> group appears at its next window and the earlier windows read as having no
+> row. `read(out, :beam_recipes)` returns the rows with the decoded recipe; the
+> table of contents lists the kind. What it does not record: the beam's state
+> at the window's start. A beam tracked by an earlier window, or changed in
+> place by hand, is recorded by how it was built (`/beam_references` records
+> its reference); the docstrings say so.
+>
+> (vi) **Arc positions after a compiled runtime object** (the owner's answer
+> 3). One accessor gives a compiled runtime object's design arc length, or
+> `nothing` where the object has none, derived from the object's own compiled
+> fields with a coverage tripwire over every runtime type; every arc walk
+> advances by it: the stamped walks of (ii) and (iii) (so a probe or a channel
+> after a runtime object of known length now stamps its `s` rather than none),
+> the aperture walk (`/losses` `aperture_s`) and the RF cavity survey. A
+> runtime object with no length ahead of a position-dependent spec (an RF
+> cavity whose kick reads the survey, a recording aperture) is refused by name
+> at compile; the stamped walks keep "unknown" after such an object.
+
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
 so per-IP luminosity schedules may disagree freely — and the mixed-IP
@@ -1025,6 +1093,30 @@ continuation (a refused writer is not registered as live). Record:
 > event loop alive and slowed every threaded turn by 3.8 % at a 30 s period and
 > 8.5 % at 1 s on four pinned cores; unreferenced, 1.008 and 0.984, inside the
 > noise.
+
+> Addendum (plan step 9 part (c), 2026-12-09; the owner's answers 1 and 2 of
+> 2026-12-09, `../HANDOFF.md` section 8; the review lead R2-2 of plan step 9).
+> **The prepare is one decision on every rank.** Until this change
+> `prepare_run_artifact!` returned at once on a rank other than 0 (it opens no
+> file), so every refusal the prepare takes (each lock refusal; a label, ledger
+> or loss-layout refusal of a continued file) was raised on rank 0 alone, and a
+> caller that caught it left the other ranks waiting in their first collective
+> (`../experiences.md`, "A verdict taken on one rank's data is a deadlock in
+> waiting"). Now rank 0 decides and broadcasts the outcome inside the
+> execution scope: refused or not, the exception's type and message; every rank
+> raises the same refusal, or none does. A refusal decided after the first
+> write (the torn `/lock_events` cursor after the ledger append, its
+> `/beam_references` sibling, the removal of a consumed `.lock.cancelled`) is
+> moved ahead of the first write where it can be, and is otherwise broadcast
+> the same way. Shown under a launcher at two and three ranks, each rank's
+> verdict in its own file, with a caller that catches the refusal and then
+> enters a collective. **The heartbeat under MPI stays off** (`heartbeat=0`)
+> until the owner has measured it on the production fabric: an internal switch
+> (not an option) starts rank 0's watcher as a single-process run does, for the
+> opt-in harness under `profiling/` that the owner runs on Perlmutter (the
+> watcher's refresh seen, the results' digest and the turn time with and
+> without it, any fabric warning, per rank); enabling it is decided from that
+> measurement at a later interview.
 
 ### Execution diagnostics
 

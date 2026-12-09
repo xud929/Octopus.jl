@@ -595,6 +595,110 @@ left out is in section 2's last decision.
   plus a patch keyed by selector; a derived lattice plus a full snapshot gives
   the same effect with the provenance intact). The per-turn knob ramp.
 
+> Addendum (plan step 9 part (c), 2026-12-09; owner decision 13 of 2026-12-05,
+> `../history/owner_decisions_2026_12_05.md`: "do: an automatic record of how
+> the beam was built in the run artifact; a `template` label on specs derived
+> by the class form; overlay files (small scenario files applied on a base
+> machine through `with_overrides` and the knobs, the same refusal guards as
+> every override route, the overlays applied recorded). Close: a removal verb
+> for collision markers; collision-owned IP geometry; a JSON export. Keep
+> deferred: converters for codes other than MAD-X; filling patterns"). The
+> beam's record is the run artifact's (its addendum (v), the beam's recipe);
+> the rest is this note's.
+>
+> **(a) A `template` label on specs derived by the class form** (R11 of
+> `machine_description_followups.md` left "a separate optional key if ever
+> wanted"). A spec derived by the class form, `QuadrupoleSpec(Q; name = "QF",
+> k1 = 1.0)` (and `RBendSpec`/`SBendSpec(template; ...)`, every kind's form),
+> stores `template = "Q"`, the template's `name` (no key when the template has
+> none); a chain records its immediate template. `template` is a
+> kind-independent stored key beside `name` and `numeric_type`, read from one
+> tuple by every consumer of those keys (the snapshot's declared keys, the
+> unknown-key warning, the effectiveness contract's carried keys, the override
+> guards). It is provenance, never consumed: a spec with and without the label
+> compiles to the same runtime bit for bit. Every route that copies a spec's
+> stored parameters keeps it (the keyword rebuild, the numeric retyping, a
+> derived lattice, the snapshot's writer and reader), so the friendly
+> constructors and the flexible form accept it as the stored form (a non-empty
+> `String`; anything else refused by name); a placement override of
+> `template` is refused by name (a label of the spec, not a placement
+> parameter), in the one guard list. The snapshot writes it as a key of the
+> element's table, `template = "Q"`, and stays flat: every parameter is
+> written, the reader never looks the template up (a label naming an element
+> the file does not hold is read as written), and the format number stays 3
+> (an older reader refuses the key by name). The standing decision that a
+> template language stays in Julia (R10) is unchanged.
+>
+> **(b) Overlay files** (D18's "a base plus a patch keyed by selector",
+> reversed by the owner). A small TOML file names a scenario and what it
+> changes:
+>
+> ```toml
+> overlay = 1                       # the overlay format
+> name = "low_beta_ip6"             # required; recorded
+> machine = "EIC"                   # optional; another machine is refused by name
+> description = "IP6 squeeze, step 3"   # optional; recorded
+>
+> [knobs]                           # values for knobs the machine already declares
+> "HSR.ip6.k1" = 0.123
+>
+> [[overrides]]                     # in order; a later entry wins on the same placement and key
+> lattice = "HSR"                   # required when the machine holds more than one lattice
+> path = "HSR/IP6/QF[2]"            # exactly one of path (a selector), tag, kind
+> set = { kn = [0.0, 1.52] }        # parameter = value, by the snapshot's value rules
+> ```
+>
+> `read_overlay(path)` and `parse_overlay(text)` return a `MachineOverlay`
+> record (its name, machine, description, knob values, override entries, the
+> text and its SHA-256); `apply_overlay(machine, overlay_or_path)` returns the
+> derived machine. The overrides go through `with_overrides` (the derived
+> lattices, the source untouched, every placement guard of
+> `_PLACEMENT_OVERRIDE_GUARDS` by construction), each value decoded by the
+> snapshot reader's value rules with the placement's kind hint, so a value
+> reads as it would in a snapshot. The knob values go through `set_knob!`:
+> knobs are process-global, so the source machine and every other lattice
+> reading them move too, exactly as a hand `set_knob!` moves them (the
+> snapshot of any later run shows the values in force). A knob the machine's
+> roots do not declare, a derived knob (an expression: an overlay moves values,
+> it does not define knobs) and a value that is not a number are refused by
+> name. Every check runs before anything changes (the overrides built, the
+> knob paths and values judged), then the knobs are set and the record
+> attached; a refused overlay leaves the machine and the knob table as they
+> were, and an overlay that changes nothing is refused by name. The overlays
+> applied are recorded in the derived machine's saved data, `data[:overlays]`,
+> a vector in application order of `(name, machine, description, source,
+> sha256, text)` (the record is small and makes the artifact self-contained),
+> a key reserved to this record and refused by name in any other shape; the
+> source machine's record is carried and the new entry appended. Since the
+> machine snapshot writes `[data]`, every run artifact that embeds the machine
+> records its overlays; a task given only a lattice records the knob values
+> and the overrides as placement data but not the overlay's name, which the
+> docstring says (`TrackingTask(machine[:HSR]; machine = m)` keeps it). A
+> `Lattice` has no saved data, so `apply_overlay(lattice, ...)` is refused by
+> name with `Machine(lattice)` as the remedy. No overlay writer: the derived
+> machine's snapshot is the full record, and `machine_diff(base, derived)`
+> shows what the overlay changed.
+>
+> **(c) Closed, with their reasons.** *A removal verb for collision markers:*
+> R2 made a marker outside a strong-strong task inert and counted, the keyword
+> line form removes one with every provenance path kept, and neither
+> `with_overrides` nor an overlay drops a placement by design (a variant keeps
+> its source's paths); a marker the strong-strong cut cannot see (inside a
+> sub-line kept whole) is refused by name since this batch. Reopen when a
+> second use for a `without_entries` appears (R2's own trigger).
+> *Collision-owned IP geometry and boosts:* the owner finds the boost-element
+> design good enough (a `LorentzBoostSpec` pair placed in each beam's line);
+> D18's tilted-ring analysis stands as the condition to reopen (two beams that
+> need a roll into the common crossing plane before the half-angle boost, a
+> theory note first). *A JSON projection:* the TOML snapshot is the one
+> machine-readable format, with one writer and one reader that refuse the same
+> things; a JSON projection would be a second writer with no reader of its
+> own, and a consumer that wants JSON converts the TOML document (`TOML.parse`
+> then any JSON writer). Reopen when a consumer needs JSON and cannot convert.
+> **(d) Kept deferred:** translators for codes other than MAD-X (D17's order
+> stands: Xsuite next, Bmad when it is in the validation path); filling
+> patterns and bunch trains (no multi-bunch task yet).
+
 ## 3. Staging, tests, verification
 
 Each implementation stage is a full-gate class (new public objects, examples
