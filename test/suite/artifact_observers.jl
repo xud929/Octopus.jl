@@ -5748,46 +5748,62 @@ end
         @test map(keys, Octopus._weak_strong_channels((sb,), (compile_runtime(sb),)).attrs) == [Octopus._RA_CHANNEL_ATTR_FORMS[1]]
         @test map(keys, Octopus._strong_strong_channel_attrs(StrongStrongTask((ip, DriftSpec(L=1.0)), line2), ["ip"])) ==
               [Octopus._RA_CHANNEL_ATTR_FORMS[2]]
-        # (d'') Behind a runtime object, whose length no accessor gives, a
-        # position is unknown: a channel or probe there stamps no `s` (plan
-        # step 9, review lead R1-4; reviewer probe p1 section G). On d03cafa a
-        # strong beam after a compiled 2 m drift was stamped s = 0.0 and a probe
-        # after both s = 1.0; positions ahead of the runtime object are known.
+        # (d'') Behind a compiled runtime object the walk advances by its length (`_runtime_arc_length`; plan step 9
+        # part (c), the owner's answer 3 of 2026-12-09): a channel, a probe and a collision marker after one stamp the
+        # spec line's `s`. Between plan step 9 (review lead R1-4) and part (c) these positions were unknown and
+        # stamped nothing (red on 362b5f2: `nothing` for each); before plan step 9 they were wrong (a strong beam
+        # after a compiled 2 m drift stamped s = 0.0).
         mo(n) = ScheduledObserver(MomentObserver(; name=n, orders=1))
         prt = joinpath(dir, "runtime.h5")
         execute!(TrackingTask((DriftSpec(L=1.5), mo("ahead"), sb, compile_runtime(DriftSpec(L=2.0)), sb, DriftSpec(L=1.0),
                                mo("behind"), compile_runtime(GaussianStrongBeamSpec(sb; name="RT")));
                               artifact=RunArtifact(prt; append=true)), axis(); turns=1)
         @test s_of(prt, "strong_beam_1") == 1.5
-        @test s_of(prt, "strong_beam_2") === nothing && !haskey(lumattrs(prt, "strong_beam_2"), "s")   # was 1.5
-        @test s_of(prt, "strong_beam_3") === nothing                                 # was 2.5
+        @test s_of(prt, "strong_beam_2") == 3.5 && get(lumattrs(prt, "strong_beam_2"), "s", nothing) == 3.5   # was nothing
+        @test s_of(prt, "strong_beam_3") == 4.5                                      # was nothing
         @test read(TaskOutput(prt), :moments; name="ahead").s == 1.5
-        @test read(TaskOutput(prt), :moments; name="behind").s === nothing           # was 2.5
-        # A bare compiled strong beam first in the tuple: its centre is unknown too.
+        @test read(TaskOutput(prt), :moments; name="behind").s == 4.5                # was nothing
+        # A bare compiled strong beam first in the tuple sits at 0.
         prt0 = joinpath(dir, "runtime0.h5")
         execute!(TrackingTask((compile_runtime(sb), DriftSpec(L=1.0)); artifact=RunArtifact(prt0)), axis(); turns=1)
-        @test s_of(prt0, "strong_beam_1") === nothing                                # was 0.0
-        # A continuation whose line meets a runtime object deletes the stale `s`
-        # of the channel and of the probe rather than keeping the first window's.
-        execute!(TrackingTask((compile_runtime(DriftSpec(L=1.5)), mo("ahead"), sb, compile_runtime(DriftSpec(L=2.0)), sb,
-                               DriftSpec(L=1.0), mo("behind"), compile_runtime(GaussianStrongBeamSpec(sb; name="RT")));
-                              artifact=RunArtifact(prt; append=true)), axis(); turns=1, start_turn=1)
-        @test s_of(prt, "strong_beam_1") === nothing && !haskey(lumattrs(prt, "strong_beam_1"), "s")   # was 0.0
-        @test H.h5open(f -> haskey(H.attributes(f["moments/ahead"]), "s"), prt, "r") == false           # was 0.0
+        @test s_of(prt0, "strong_beam_1") == 0.0                                     # was nothing
+        # A strong beam inside a kept-whole compiled line sits at its own position there, not at the line's centre.
+        prtw = joinpath(dir, "runtime_whole.h5")
+        execute!(TrackingTask((DriftSpec(L=1.0), compile_runtime(BeamLine("W", DriftSpec(L=0.5), sb, DriftSpec(L=3.0); x_offset=1.0e-9)));
+                              artifact=RunArtifact(prtw), luminosity_tracking=:fused), axis(); turns=1)
+        @test s_of(prtw, "strong_beam_1") == 1.5                                     # was nothing
+        # A runtime object that defines no length (a type outside Octopus) leaves every later position unknown: the
+        # stamped walks stamp no `s` there and do not refuse, and a continuation whose line meets one deletes the
+        # stale `s` of the channel and of the probe rather than keeping the first window's.
+        isdefined(Main, :_APNoLengthOp) || Core.eval(Main, quote
+            struct _APNoLengthOp <: Octopus.AbstractTrackOp end
+            (::_APNoLengthOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
+        end)
+        nolen = Base.invokelatest(Main._APNoLengthOp)   # constructed in the world that defined it
+        Base.invokelatest(execute!, TrackingTask((nolen, mo("ahead"), sb, compile_runtime(DriftSpec(L=2.0)), sb,
+                                                  DriftSpec(L=1.0), mo("behind"), compile_runtime(GaussianStrongBeamSpec(sb; name="RT")));
+                                                 artifact=RunArtifact(prt; append=true)), axis(); turns=1, start_turn=1)
+        @test s_of(prt, "strong_beam_1") === nothing && !haskey(lumattrs(prt, "strong_beam_1"), "s")
+        @test H.h5open(f -> haskey(H.attributes(f["moments/ahead"]), "s"), prt, "r") == false
+        @test H.h5open(f -> read(H.attributes(f["moments/ahead"])["path"]), prt, "r") == "ahead"   # the path stays known
         @test read(TaskOutput(prt), :luminosity; name="strong_beam_1").turn == [0, 1]
-        # The strong-strong twin: a marker behind a runtime object in either
-        # line stamps neither `s_beam1` nor `s_beam2` (the pair whole or not at
-        # all), and a probe after it in that line no `s`.
+        # The strong-strong twin: a marker behind a compiled drift stamps its spec-line arc in both lines, and a probe
+        # after it its `s`; behind a runtime object with no length in either line, neither `s_beam1` nor `s_beam2`
+        # (the pair whole or not at all) and no `s` for the probe after it.
         pssr = joinpath(dir, "ss_runtime.h5")
         execute!(StrongStrongTask((compile_runtime(DriftSpec(L=1.0)), ip, DriftSpec(L=1.0), mo("ss_behind")), line2;
                                   artifact=RunArtifact(pssr)), mkb(), mkb(); turns=1)
         a = lumattrs(pssr, "ip")
-        @test !haskey(a, "s_beam1") && !haskey(a, "s_beam2") && s_of(pssr, "ip") === nothing   # was (beam_1 = 0.0, beam_2 = 3.0)
-        @test read(TaskOutput(pssr), :moments; name="ss_behind").s === nothing      # was 1.0
-        # Only the walks whose positions the artifact stamps carry the unknown:
-        # the aperture positions keep the walker's long-standing contract, a
-        # runtime object advancing nothing (a limit the coordinator records).
-        @test Octopus._aperture_s_positions((compile_runtime(DriftSpec(L=2.0)), ApertureSpec(x_limit=1.0e-3, name="A"))) == [0.0]
+        @test get(a, "s_beam1", nothing) == 1.0 && get(a, "s_beam2", nothing) == 3.0 && s_of(pssr, "ip") == (beam_1=1.0, beam_2=3.0)   # was neither
+        @test read(TaskOutput(pssr), :moments; name="ss_behind").s == 2.0           # was nothing
+        pssu = joinpath(dir, "ss_unknown.h5")
+        Base.invokelatest(execute!, StrongStrongTask((nolen, ip, DriftSpec(L=1.0), mo("ss_behind")), line2;
+                                                     artifact=RunArtifact(pssu)), mkb(), mkb(); turns=1)
+        a = lumattrs(pssu, "ip")
+        @test !haskey(a, "s_beam1") && !haskey(a, "s_beam2") && s_of(pssu, "ip") === nothing
+        @test read(TaskOutput(pssu), :moments; name="ss_behind").s === nothing
+        # The aperture positions advance by it too (red on 362b5f2: [0.0], the walker's old contract).
+        @test Octopus._aperture_s_positions((compile_runtime(DriftSpec(L=2.0)), ApertureSpec(x_limit=1.0e-3, name="A"))) == [2.0]
         # (e) A file written before the channels carried it reads `nothing`,
         # its rows as before.
         # (Each attribute is (re)written first, so the delete runs on the
@@ -6124,4 +6140,160 @@ end
     @test rows.recipe[1] == b1.recipe && rows.recipe[2] == b2.recipe && rows.recipe[1] != rows.recipe[2]
     @test (bits(Beam(rows.recipe[1], cpu)), bits(Beam(rows.recipe[2], cpu))) == before
     @test length(read(TaskOutput(p))["beam_recipe_texts"]) == 2
+end
+
+@testset "A recording aperture after a compiled runtime object writes its spec-line aperture_s; one behind a runtime object with no length is refused by name before the artifact opens; a probe continued as a task hook drops its earlier s and path (plan step 9 part (c), the owner's answer 3)" begin
+    # The todo row "Arc positions after a compiled runtime object: the aperture and the RF cavity survey". On 362b5f2
+    # the aperture walk advanced nothing for a runtime object (`/losses` `aperture_s` [0.0] after a compiled 2 m
+    # drift, silently), and a probe placed in the line in one window and continued as a task hook in the next kept the
+    # first window's `s` and `path` (a task hook stamped nothing, and deleted nothing).
+    isdefined(Main, :_APNoLengthOp) || Core.eval(Main, quote
+        struct _APNoLengthOp <: Octopus.AbstractTrackOp end
+        (::_APNoLengthOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
+    end)
+    nolen = Base.invokelatest(Main._APNoLengthOp)   # constructed in the world that defined it
+    mktempdir() do dir
+        H = Octopus.HDF5
+        lossy() = Phase6DRep([1.0e-4, 5.0e-3], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0])
+        ap() = ApertureSpec(x_limit=1.0e-3, name="A")
+        # (a) A compiled drift ahead of a recording aperture: its arc in /losses, both task kinds.
+        p = joinpath(dir, "a.h5")
+        execute!(TrackingTask((compile_runtime(DriftSpec(L=2.0)), ap(), DriftSpec(L=1.0)); artifact=RunArtifact(p)), lossy(); turns=1)
+        @test H.h5open(f -> read(f["losses/aperture_s"]), p, "r") == [2.0]           # was [0.0]
+        mkb() = Beam(64, CPUThreadsExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                     emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                     charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e10)
+        ip = StrongStrongCollision(:ip)
+        pss = joinpath(dir, "ss.h5")
+        execute!(StrongStrongTask((compile_runtime(DriftSpec(L=2.0)), ApertureSpec(x_limit=1.0, name="A"), ip, DriftSpec(L=1.0)),
+                                  (ip, DriftSpec(L=1.0)); artifact=RunArtifact(pss)), mkb(), mkb(); turns=1)
+        @test H.h5open(f -> read(f["losses/beam_1/aperture_s"]), pss, "r") == [2.0]   # was [0.0]
+        # (b) Behind a runtime object with no length: refused by name at the compile, before the artifact is created,
+        # the beam untouched; the message names the object, the aperture and the remedy, and the remedy as printed
+        # (the element as its spec) runs.
+        pr = joinpath(dir, "refused.h5")
+        r = lossy()
+        err = try
+            Base.invokelatest(execute!, TrackingTask((DriftSpec(L=1.0), nolen, ap()); artifact=RunArtifact(pr)), r; turns=1)
+            nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError
+        msg = err === nothing ? "" : sprint(showerror, err)
+        @test occursin("the runtime object _APNoLengthOp at s = 1.0 m defines no arc length", msg)
+        @test occursin("the recording aperture \"A\"", msg) && occursin("aperture_s", msg) && occursin("as its spec", msg)
+        @test !isfile(pr) && Array(r.x) == [1.0e-4, 5.0e-3]
+        execute!(TrackingTask((DriftSpec(L=1.0), MarkerSpec(), ap()); artifact=RunArtifact(pr)), lossy(); turns=1)
+        @test H.h5open(f -> read(f["losses/aperture_s"]), pr, "r") == [1.0]
+        # The strong-strong twin refuses it too.
+        @test_throws "defines no arc length" Base.invokelatest(execute!,
+            StrongStrongTask((nolen, ApertureSpec(x_limit=1.0, name="A"), ip, DriftSpec(L=1.0)), (ip, DriftSpec(L=1.0));
+                             artifact=RunArtifact(joinpath(dir, "ss_refused.h5"))), mkb(), mkb(); turns=1)
+        @test !isfile(joinpath(dir, "ss_refused.h5"))
+        # A kill-only aperture (no artifact: no aperture_s written) is not position-dependent and is not refused.
+        r = lossy()
+        Base.invokelatest(execute!, TrackingTask((DriftSpec(L=1.0), nolen, ap())), r; turns=1)
+        @test isnan(Array(r.x)[2])
+        # (c) A probe placed in the line in one window and continued as a task hook in the next: the hook window
+        # deletes the placement's `s` and `path` (red on 362b5f2: s = 1.0 and path "P" kept).
+        pp = joinpath(dir, "probe.h5")
+        rep() = Phase6DRep([1.0e-4], [0.0], [1.0e-4], [0.0], [0.0], [0.0])
+        obs = MomentObserver(; name="P", orders=1)
+        execute!(TrackingTask((DriftSpec(L=1.0), ScheduledObserver(obs), DriftSpec(L=1.0)); artifact=RunArtifact(pp; append=true)),
+                 rep(); turns=1)
+        attrs_of(path) = H.h5open(f -> Dict(String(n) => read(H.attributes(f["moments/P"])[n]) for n in keys(H.attributes(f["moments/P"]))), path, "r")
+        @test get(attrs_of(pp), "s", nothing) == 1.0 && get(attrs_of(pp), "path", nothing) == "P"
+        execute!(TrackingTask((DriftSpec(L=1.0), DriftSpec(L=1.0)); hooks=(ScheduledObserver(MomentObserver(; name="P", orders=1)),),
+                              artifact=RunArtifact(pp; append=true)), rep(); turns=1, start_turn=1)
+        @test !haskey(attrs_of(pp), "s") && !haskey(attrs_of(pp), "path")              # was s = 1.0, path "P"
+        @test read(TaskOutput(pp), :moments; name="P").s === nothing
+        @test read(TaskOutput(pp), :moments; name="P").turn == [0, 1]
+        # Placed again in a third window: stamped again.
+        execute!(TrackingTask((DriftSpec(L=0.5), ScheduledObserver(MomentObserver(; name="P", orders=1)), DriftSpec(L=1.0));
+                              artifact=RunArtifact(pp; append=true)), rep(); turns=1, start_turn=2)
+        @test get(attrs_of(pp), "s", nothing) == 0.5 && get(attrs_of(pp), "path", nothing) == "P"
+    end
+end
+
+@testset "A run artifact's release stops its lock's heartbeat watcher and waits for it: neither the watcher nor its sleep is left in the process group (plan step 9 part (c), todo small observations item 7)" begin
+    # The full gate on f7cf62f and the fast lane on 362b5f2 printed "artifact_observers.jl left processes in its
+    # process group: stopped them" (the parallel driver's sweep, test/parallel_driver.jl `_pw_sweep_group`, which
+    # counts zombies too). The release sent the watcher SIGTERM and returned at once: the watcher `sh` was left to
+    # run its trap and to be reaped whenever libuv's loop next ran -- with its handle unreferenced since 547371f,
+    # possibly never before the process exited -- and a stop landing between the watcher's fork of its `sleep` and
+    # `sp=$!` orphaned that `sleep` for a whole period (the leftover the gate saw, below). Now the release waits,
+    # bounded, until the watcher has exited and been reaped (`_ra_stop_watcher`), and the script kills and reaps
+    # the `sleep` it started whenever the stop came. Read immediately after the release, no wait in the test.
+    children(pid) = let f = "/proc/$(pid)/task/$(pid)/children"
+        isfile(f) ? parse.(Int, split(read(f, String))) : Int[]
+    end
+    mktempdir() do dir
+        for round in 1:3
+            p = joinpath(dir, "release_$(round).h5")
+            art = RunArtifact(p)
+            Octopus.prepare_run_artifact!(art, String[], 0, 1)
+            entry = Octopus._ra_held_entry(p, art.lock_line)
+            w = entry.watcher
+            @test w !== nothing && process_running(w)
+            wpid = getpid(w)
+            t0 = time()                       # the watcher forks its `sleep` after its first refresh
+            while isempty(children(wpid)) && time() - t0 < 10
+                sleep(0.01)
+            end
+            sleeper = children(wpid)
+            @test length(sleeper) == 1
+            Octopus.finalize_run_artifact!(art)
+            @testset let round = round
+                @test !process_running(w)                                   # exited and reaped by the release
+                @test !isdir("/proc/$(wpid)")                               # not even a zombie
+                @test all(s -> !isdir("/proc/$(s)") || Octopus._ra_proc_fields(s)[2] != string(wpid), sleeper)
+                @test !isfile(p * ".lock")
+            end
+        end
+        # The cause (identified 2026-12-09 by listing the worker's group at its exit: an orphan `sleep 60`, parent 1):
+        # a stop arriving between the watcher's fork of its `sleep` and `sp=$!` ran the old trap with `sp` empty, which
+        # exited and left the `sleep` for a whole period -- and a short run releases its lock within milliseconds of
+        # starting the watcher. Stopped at random points of its first iteration, the script now leaves none (on
+        # 362b5f2: 14 orphans in 300 trials of the same loop, /tmp/claude-octopus-s9c/AP/probes/watcher_race.jl).
+        lockS = joinpath(dir, "race.h5.lock")
+        lineS = "host=$(gethostname()) pid=$(getpid()) race"
+        write(lockS, lineS * "\n")
+        startS = something(Octopus._ra_proc_start(getpid()), "none")
+        period = 37                                   # a period no other watcher of this run uses
+        group = ccall(:getpgrp, Cint, ())
+        orphans() = filter(split(readchomp(ignorestatus(`ps -eo pid=,pgid=,args=`)), '\n')) do l
+            f = split(l)
+            length(f) >= 4 && f[2] == string(group) && f[3] == "sleep" && f[4] == string(period)
+        end
+        slowest = 0.0
+        for _ in 1:200
+            w = run(pipeline(`sh -c $(Octopus._RA_HEARTBEAT_SCRIPT) octopus-lock-heartbeat $(lockS) $(getpid()) $(period) $(lineS) $(startS)`;
+                             stdin=devnull, stdout=devnull, stderr=devnull); wait=false)
+            Libc.systemsleep(rand() * 0.02)
+            t0 = time()
+            kill(w)
+            wait(w)
+            slowest = max(slowest, time() - t0)
+        end
+        left = orphans()
+        @test isempty(left)
+        # ... and every stop is prompt: a TERM lost in the forked child before it execs `sleep` would leave the watcher
+        # waiting out its period (37 s here); 10 s is the bound, far above a loaded host's scheduling delays.
+        @test slowest < 10
+        foreach(l -> run(ignorestatus(`kill $(first(split(l)))`)), left)
+        # The exit hook's twin (a lock still held when the process ends): when the hook returns, the watcher has run
+        # its trap and exited -- a zombie this process's exit reaps, or gone -- without the hook yielding to libuv.
+        pH = joinpath(dir, "held.h5")
+        artH = RunArtifact(pH)
+        Octopus.prepare_run_artifact!(artH, String[], 0, 1)
+        wH = Octopus._ra_held_entry(pH, artH.lock_line).watcher
+        wpid = getpid(wH)
+        Octopus._ra_exit_release(Int32(0))
+        f = Octopus._ra_proc_fields(wpid)
+        @test f === nothing || f[1] in ("Z", "X", "x")                  # not running its trap any more
+        @test isfile(pH * ".lock.cancelled")
+        @test_logs (:warn, r"lock file was removed while this writer held it") Octopus.finalize_run_artifact!(artH)
+        @test !process_running(wH)
+    end
 end

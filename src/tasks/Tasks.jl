@@ -958,7 +958,10 @@ the two line up entry for entry with `aperture_names` and `aperture_counts`.
 a collimator sits at, which is how MAD-X and elegant report one and what makes a
 loss file readable without the script that produced it. Zero-length entries --
 markers, thin multipoles, in-line observers, the apertures themselves -- advance
-nothing.
+nothing; a compiled runtime object advances by its own length
+(`_runtime_arc_length`; plan step 9 part (c)), and a position after one with no
+length is NaN, which a recording aperture refuses by name
+(`_check_recording_aperture_arcs`).
 
 Two honest limits. A `PatchSpec` carries its path length in `dz` rather than
 `L`, so a line containing one reports arc length that omits it; folding `dz` in
@@ -1062,37 +1065,102 @@ end
 # segments (`entry.path`): the bare object to every arm but the probe's, which
 # keeps the segments for the probe's `path` (src/tasks/BeamObservers.jl).
 _collect_placed_hook_s!(out, hook, path, s, K::Val) = _collect_spec_s!(out, hook, s, K)
+# The runtime-object arm: the arc walk's one step over a compiled runtime
+# object (plan step 9 part (c), the owner's answer 3 of 2026-12-09). It
+# advances by the object's own length (`_runtime_arc_length`,
+# src/elements/runtime_arc_length.jl), descending a kept-whole `CompositeLine`
+# op by op as the spec arm above descends the line it compiled from, so the
+# positions after it are the spec line's to the bit; NaN where the object
+# defines no length, so every later position reads unknown (`_runtime_arc_step`).
+# The same step under every walk: the aperture positions, the cavity survey and
+# the reference chain, whose consumers do arithmetic (an unknown position there
+# is refused by name before anything runs, `_refuse_unknown_arc` in
+# `_bind_line_entries`), and the stamped walks of the probes, the weak-strong
+# channels and the strong-strong collision markers (`:__stamped_arc__`), whose
+# consumers stamp no `s` where the position is unknown. Until this batch no
+# accessor existed: the stamped walks took every runtime object for unknown
+# (plan step 9, review lead R1-4) and the other walks advanced nothing, so a
+# compiled 2 m drift ahead of a ThinRFCavitySpec gave it `ds_turn` 3.0 for 5.0
+# m and an aperture after one `aperture_s` 0.0 for 2.0 m, silently.
+#
 # The strong-beam arm (plan step 9, owner decision 17 (ii) and (iv)): a
 # compiled strong beam handed to a task as a runtime object -- a bare
 # `GaussianStrongBeam`, or a runtime wrapper holding one -- is collected under
 # the strong beam's kind, in the order `_collect_strong_beams!` reads it (the
-# same walk `_strong_beams_of` takes), at the arc it sits. The specs are
-# collected by the kind arms above.
-#
-# A runtime object's length (plan step 9, review lead R1-4). No accessor
-# exposes one: a compiled element keeps no placement length (the `L` field some
-# kernels carry is a kernel parameter of those types alone, no contract over
-# `AbstractTrackOp`, and a wrapper or a `CompositeLine` has none), so the arc
-# after a runtime object is not known. Under a walk whose positions the run
-# artifact stamps as an `s` -- the probes', the weak-strong channels' and the
-# strong-strong collision markers', each tagged `:__stamped_arc__` -- the
-# object's length is unknown (NaN): a strong beam it holds has an unknown
-# centre and every later position is unknown, so the consumer stamps no `s`
-# rather than a wrong number (a compiled 2 m drift ahead of a strong beam
-# stamped `s = 0.0`, the beam sitting at 2 m; a probe after one had the same
-# wrong `s` before this batch). Under every other walk -- the aperture
-# positions, the cavity survey, the reference chain, whose consumers do
-# arithmetic with the result -- the walker's long-standing contract stands: a
-# runtime object advances nothing.
-function _collect_spec_s!(out, element::AbstractTrackOp, s, ::Val{K}) where {K}
-    len = _kind_matches(:__stamped_arc__, K) ? NaN : 0.0
-    if _kind_matches(:gaussian_strong_beam, K)
-        for beam in _collect_strong_beams!(Any[], element)
-            push!(out, (s[], len, beam))
+# same walk `_strong_beams_of` takes), at the arc it sits: inside a
+# `CompositeLine` at its own position there. The specs are collected by the
+# kind arms above. Under `:__unknown_arc__` (`_unknown_arc_objects`) the first
+# runtime object with no length is collected, the innermost one, at its entry.
+_collect_spec_s!(out, element::AbstractTrackOp, s, K::Val) = (_runtime_arc_walk!(out, element, s, K); out)
+function _runtime_arc_walk!(out, op, s, ::Val{K}) where {K}
+    if op isa Union{ThinStrongBeam,GaussianStrongBeam}
+        _kind_matches(:gaussian_strong_beam, K) && push!(out, (s[], _runtime_arc_step(op), op))
+        s[] += _runtime_arc_step(op)
+        return out
+    elseif op isa Union{MisalignedElement,RefTilted,TurnModulated}
+        # A wrapper sits where its element does and is as long; a strong beam
+        # inside is collected through `inner` (`_descend_strong_beams!`'s field).
+        if _kind_matches(:gaussian_strong_beam, K) || _kind_matches(:__unknown_arc__, K)
+            _runtime_arc_walk!(out, op.inner, Ref(s[]), Val(K))
         end
+        s[] += _runtime_arc_step(op)
+        return out
+    elseif op isa CompositeLine
+        for o in op.ops
+            _runtime_arc_walk!(out, o, s, Val(K))
+        end
+        return out
     end
-    s[] += len
+    _kind_matches(:__unknown_arc__, K) && _runtime_arc_length(op) === nothing && push!(out, (s[], NaN, op))
+    s[] += _runtime_arc_step(op)
     return out
+end
+
+"""
+    _unknown_arc_objects(elements) -> Vector{Tuple{Float64,Float64,Any}}
+
+The runtime objects in `elements` that define no arc length
+(`_runtime_arc_length` is `nothing`), in line order, each the innermost such
+object at its entry arc (NaN after an earlier one): found by the one arc walk
+under the `:__unknown_arc__` tag. Empty for a line of specs and of Octopus's
+own runtime types, every one of which answers.
+"""
+function _unknown_arc_objects(elements)
+    out = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(out, elements, Ref(0.0), Val(:__unknown_arc__))
+    return out
+end
+
+# How a refusal names a runtime object with no length: its type, and where the
+# walk met it.
+_unknown_arc_object_label(found) =
+    "the runtime object $(nameof(typeof(found[3]))) " *
+    (isnan(found[1]) ? "(after another runtime object of unknown length)" : "at s = $(found[1]) m")
+
+"""
+    _refuse_unknown_arc(elements, what::AbstractString, dependent::AbstractString)
+
+Refuse, by name and before anything runs, a line whose position-dependent spec
+(`dependent`, already named by the caller: a `ThinRFCavitySpec` whose
+slip-corrected kick reads the survey, a recording aperture whose `aperture_s`
+the artifact writes) would read an arc position the walk cannot know because
+a runtime object with no length (`_runtime_arc_length` is `nothing`) sits ahead
+of it (plan step 9 part (c), the owner's answer 3 of 2026-12-09). `what` says
+which number would be wrong. The remedy is a working route: the element as its
+spec, or its length declared for its type. The stamped walks (probes,
+luminosity channels, collision markers) do not refuse: they stamp no `s`.
+"""
+function _refuse_unknown_arc(elements, what::AbstractString, dependent::AbstractString)
+    found = _unknown_arc_objects(elements)
+    isempty(found) && error("_refuse_unknown_arc: no runtime object of unknown length in the line; " *
+                            "the caller's NaN position has another cause")
+    first_found = first(found)
+    T = nameof(typeof(first_found[3]))
+    throw(ArgumentError(
+        "$(_unknown_arc_object_label(first_found)) defines no arc length (no `Octopus._runtime_arc_length` " *
+        "method for $(T)), and $(dependent) reads an arc position it makes unknown: $(what) would be wrong. Hand " *
+        "the task the element as its spec (compile_runtime compiles it the same), or declare the type's " *
+        "length in metres, `Octopus._runtime_arc_length(op::$(T)) = <metres>`."))
 end
 
 """
@@ -1124,10 +1192,12 @@ another element's name or position. Returns
 - `positional`: the positional labels `strong_beam_<i>`, which a continued file
   holding exactly those keeps (`prepare_run_artifact!`'s `positional_labels`);
 - `attrs`: `(s = <centre>,)` per channel, the element's entry arc length plus
-  half its placement length, stamped on the channel as `s`; `(s = nothing,)`
-  where the walk met a runtime object at or before the element, whose length
-  no accessor gives (the `AbstractTrackOp` arm above), so the channel carries
-  no `s` rather than a wrong one.
+  half its placement length, stamped on the channel as `s` (a compiled strong
+  beam at its own position, a runtime object ahead advancing by its
+  `_runtime_arc_length`; plan step 9 part (c)); `(s = nothing,)` where the walk
+  met a runtime object with no length at or before the element (the
+  `AbstractTrackOp` arm above), so the channel carries no `s` rather than a
+  wrong one.
 """
 function _weak_strong_channels(elements, strong_beams, reported::Base.RefValue{Any}=Ref{Any}(nothing))
     found = Tuple{Float64,Float64,Any}[]
@@ -3088,7 +3158,14 @@ end
 # type is a new mismatch), and never on the bare `_runtime_entries(task)`.
 _checked_beam_eltype(entries::Tuple, ::Nothing) = entries
 function _checked_beam_eltype(entries::Tuple, rep)
-    _check_beam_eltype(_physics_line(entries), eltype(first(coordinate_arrays(rep))))
+    B = eltype(first(coordinate_arrays(rep)))
+    line = _physics_line(entries)
+    _check_beam_eltype(line, B)
+    # The draw preflight (plan step 9 part (c), the owner's answer 4): a drawing
+    # element on a beam type the counter RNG cannot draw, refused here, at every
+    # execute! and every recompile, before the artifact is prepared, an action
+    # runs or an element tracks (`_refuse_undrawable_counter_draws`).
+    _refuse_undrawable_counter_draws(line, B, "the TrackingTask")
     return entries
 end
 
@@ -3240,6 +3317,10 @@ them around -- the total arc length of `elements`, which for a strong-strong
 line is that line's own (its collision markers have no length).
 """
 function _bind_line_entries(entries::Tuple, elements, record)
+    # A recording aperture behind a runtime object of unknown length: refused
+    # by name before anything binds or runs (plan step 9 part (c), the owner's
+    # answer 3; `_refuse_unknown_arc`). The cavity twin is in `_bind_survey`.
+    _check_recording_aperture_arcs(entries, elements, record)
     entries = _bind_apertures(entries, record)
     entries, survey = _bind_survey(entries, elements)
     entries = _bind_accelerating_chain(entries, elements, survey.circumference)
@@ -3297,6 +3378,28 @@ _collect_collision_marker_sites!(out, line::ElementSpec{:line}, at) =
     (foreach(e -> _collect_collision_marker_sites!(out, e, at), line_entries(line)); out)
 _collect_collision_marker_sites!(out, x, at) =
     (_inert_in_single_beam(x) && push!(out, (x, _render_entry_path(at))); out)
+
+"""
+    _check_recording_aperture_arcs(entries, elements, record)
+
+A recording aperture -- one whose loss rows the run artifact writes, with its
+arc position as `/losses` `aperture_s` (a `record` keeping per-particle slots,
+the line holding no `PhaseSpaceReset`, whose runs write no `/losses`) -- at an
+arc position the walk cannot know, behind a runtime object with no length, is
+refused by name (`_refuse_unknown_arc`; plan step 9 part (c), the owner's
+answer 3 of 2026-12-09). A kill-only aperture (no record, or counters only,
+`aperture_s` unwritten) is not position-dependent and is not refused.
+"""
+function _check_recording_aperture_arcs(entries::Tuple, elements, record)
+    (record === nothing || record.slots === nothing) && return nothing
+    _has_phase_space_reset(entries) && return nothing
+    positions = _aperture_s_positions(elements)
+    i = findfirst(isnan, positions)
+    i === nothing && return nothing
+    _refuse_unknown_arc(elements,
+        "its `aperture_s` in the artifact's /losses group (the arc position of the aperture its loss rows name)",
+        "the recording aperture $(repr(aperture_names(record)[i]))")
+end
 
 _bind_apertures(entries::Tuple, ::Nothing) = entries
 
@@ -3370,6 +3473,11 @@ previous kick, wrapping the turn — is what the slip-corrected kick consumes,
 so no `turn·C`-sized number is ever formed. The runtime side is always visited
 to detect runtime-only cavities, including when the source-side count is zero.
 
+A runtime object in `elements` advances the walk by its own length
+(`_runtime_arc_length`, plan step 9 part (c)); one with no length makes a
+cavity's `ds_turn` unknown, and the cavity is refused by name
+(`_refuse_unknown_arc`) before anything binds.
+
 The count check mirrors `_bind_apertures`. Both sides descend a line that
 compiles whole (the spec walk since 2026-10-18, U2-5; until then it stopped
 at a kept-whole line and a cavity inside one was refused here), so what the
@@ -3395,6 +3503,18 @@ function _bind_survey(entries::Tuple, elements)
     end
     n > 0 && (ds[1] = total - kicks[n] + kicks[1])
     ents = [p[3] for p in pairs]
+    # A cavity whose `ds_turn` the walk cannot know -- a runtime object with no
+    # length ahead of it, or anywhere in the line for the first cavity, whose
+    # share wraps the turn through the circumference -- is refused by name
+    # before anything binds or runs (plan step 9 part (c), the owner's answer
+    # 3 of 2026-12-09; `_refuse_unknown_arc`). Until then a compiled drift
+    # advanced nothing here and the cavity took a short `ds_turn`, silently.
+    let i = findfirst(isnan, ds)
+        i === nothing || _refuse_unknown_arc(elements,
+            "its `ds_turn` (the arc from the previous cavity's kick, wrapping the turn, which its " *
+            "slip-corrected kick reads) and the circumference a harmon cavity resolves against",
+            "the ThinRFCavitySpec " * _survey_cavity_label(ents[i], i))
+    end
     accs = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(accs, elements, Ref(0.0), Val(:thin_accelerating_cavity))
     id = Ref(0)
@@ -3422,6 +3542,13 @@ function _bind_survey(entries::Tuple, elements)
         "the reference-chain validation and the single-pass refusal cannot see " *
         "it. Hand the task specs, or teach both walks the container.")
     return bound, (rf_cavities=n, accelerating_cavities=length(accs), circumference=total)
+end
+
+# A surveyed cavity as a refusal names it: its spec's `name`, else its ordinal
+# among the line's thin ring cavities.
+function _survey_cavity_label(ent, i::Integer)
+    nm = getparam(_event_spec(ent), :name, "")
+    return nm isa AbstractString && !isempty(nm) ? repr(String(nm)) : "number $(i) of the line"
 end
 
 _bind_survey_entry(entry::PhysicsEntry, kicks, ds, ents, total, id, acc_id) =

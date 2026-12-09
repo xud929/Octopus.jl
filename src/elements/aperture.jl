@@ -237,6 +237,10 @@ struct Aperture{F,M<:AbstractTrackingMethod,R,T<:Number} <: AbstractTrackOp
     element_id::Int32
 end
 
+# A thin aperture's arc length (`_runtime_arc_length`, src/elements/runtime_arc_length.jl,
+# which answers for every other runtime type): zero, as its spec's.
+_runtime_arc_length(::Aperture) = 0.0
+
 if _HAS_ADAPT
     # Without this the `record` field reaches the kernel as a host `CuArray` and
     # the launch fails the isbits check.

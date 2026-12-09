@@ -132,10 +132,13 @@ Octopus.observe!(::_NoopLineObserver, ctx::Octopus.TrackingContext, rep) = nothi
         end
     end
 
-    # (c) A BigFloat beam through a drawing element on the CPU meets the same named refusal,
-    # by every route that reaches a draw. The refusal fires inside the draw (a precision check
-    # before the first turn would need a hand-kept list of the drawing elements; the draw is
-    # the one funnel every consumer passes), so the state it leaves is pinned per route:
+    # (c) A BigFloat beam through a drawing element on the CPU meets a named refusal by every
+    # route that reaches a draw, and since plan step 9 part (c) (the owner's answer 4 of
+    # 2026-12-09) every route refuses BEFORE any element is tracked, from the derived property
+    # `_counter_draw_type` (`_refuse_undrawable_counter_draws`): the beam is bit for bit the beam
+    # given on every route, and a task's turn-level actions have not run. Until then the refusal
+    # fired inside the draw, and on a line tracked in more than one pass the elements before the
+    # drawing one had moved the beam (pinned so here from plan step 9 to part (c)).
     beam_of(::Type{T}) where {T} = Phase6DRep(ntuple(d -> T[T(1.0e-4) * d * i for i in 1:8], 6)...)
     snapshot(rep) = Tuple(copy(a) for a in coordinate_arrays(rep))
     unchanged(rep, saved) = all(map(isequal, coordinate_arrays(rep), saved))
@@ -147,65 +150,156 @@ Octopus.observe!(::_NoopLineObserver, ctx::Octopus.TrackingContext, rep) = nothi
         return err isa ArgumentError && occursin("counter RNG", text) && occursin("BigFloat", text) &&
                occursin("Float64 or Float32", text)
     end
+    refused_before(err) = refused_by_name(err) && occursin("before any element is tracked", message(err))
     # - a task over a short line, and the fused bare `track!` (a line up to
-    #   `_HOST_FUSION_LIMIT` ops): a particle is stored only after the whole line, and every
-    #   particle throws at the draw, so the beam is bit for bit the beam given;
+    #   `_HOST_FUSION_LIMIT` ops): the beam given;
     rep = beam_of(BigFloat)
     saved = snapshot(rep)
-    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), radiation(BigFloat));
-                                                                 policy=policy), rep; turns=2)))
+    @test refused_before(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), radiation(BigFloat));
+                                                                policy=policy), rep; turns=2)))
     @test unchanged(rep, saved)
     element = compile_runtime(radiation(BigFloat))
     rep = beam_of(BigFloat)
-    @test refused_by_name(refusal_of(() -> track!(rep, (element,), 2; policy=policy, context=TrackingContext())))
+    @test refused_before(refusal_of(() -> track!(rep, (element,), 2; policy=policy, context=TrackingContext())))
     @test unchanged(rep, saved)
-    # - a noise rule, realised on the host before the turn tracks: the beam given;
+    # - a noise rule: the beam given, the message naming the rule and its slot;
     noisy = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
                                        strength_noise=WhiteNoise(5.0e-3))
     rep = beam_of(BigFloat)
-    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), noisy); policy=policy),
-                                                    rep; turns=2)))
+    err = refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), noisy); policy=policy), rep; turns=2))
+    @test refused_before(err) && occursin("strength_noise (WhiteNoise)", message(err))
     @test unchanged(rep, saved)
-    # - a line longer than `_HOST_FUSION_LIMIT` tracks element by element, so the refusal leaves
-    #   the beam where the elements before the drawing one put it in the refused turn: the
-    #   beam the upstream elements alone give, bit for bit (a partial turn, stated here and in
-    #   the refusal's docstring; a host-side precision check would be the remedy if the owner
-    #   wants this route unchanged too).
+    # - a line longer than `_HOST_FUSION_LIMIT` tracks element by element: refused before the
+    #   upstream elements move the beam (on 362b5f2 the beam the upstream elements alone give);
     drift = compile_runtime(DriftSpec{BigFloat}(; L=0.5))
     upstream = ntuple(_ -> drift, Octopus._HOST_FUSION_LIMIT + 2)
     rep = beam_of(BigFloat)
-    @test refused_by_name(refusal_of(() -> track!(rep, (upstream..., element), 1; policy=policy,
-                                                  context=TrackingContext())))
-    expected = beam_of(BigFloat)
-    track!(expected, upstream, 1; policy=policy, context=TrackingContext())
-    @test !unchanged(rep, saved)
-    @test unchanged(rep, snapshot(expected))
-    # - and so does a TASK over such a line (plan step 9, review lead R1-5; reviewer probe p2:
-    #   the refusal's docstring said a task leaves the beam given, whatever its line): the beam
-    #   the upstream elements give, and the turn's task-level actions run before the refusal.
-    #   Pinned as documented, so a preflight refusal before the first launch flips it.
+    @test refused_before(refusal_of(() -> track!(rep, (upstream..., element), 1; policy=policy,
+                                                 context=TrackingContext())))
+    @test unchanged(rep, saved)                                                       # was moved
+    # ... and through a wrapper the walk descends (the drawing element inside a kept-whole line).
+    rep = beam_of(BigFloat)
+    @test refused_before(refusal_of(() -> track!(rep, (drift, Octopus.CompositeLine((drift, element))), 1;
+                                                 policy=policy, context=TrackingContext())))
+    @test unchanged(rep, saved)
+    # - and so does a TASK over such a line (plan step 9, review lead R1-5; reviewer probe p2):
+    #   the beam given, and the turn's task-level actions not run (on 362b5f2: moved, and one
+    #   action run).
     calls = Ref(0)
     rep = beam_of(BigFloat)
     long_task = TrackingTask((ntuple(_ -> DriftSpec{BigFloat}(; L=0.5), Octopus._HOST_FUSION_LIMIT + 2)...,
                               radiation(BigFloat)); policy=policy, hooks=(_CountingTurnAction(calls),))
-    @test refused_by_name(refusal_of(() -> execute!(long_task, rep; turns=2)))
-    @test !unchanged(rep, saved)
-    @test unchanged(rep, snapshot(expected))
-    @test calls[] == 1
-    #   A short line an in-line hook cuts into two segments is two passes too: the first
-    #   segment's drift has moved the beam when the second segment's draw refuses.
+    @test refused_before(refusal_of(() -> execute!(long_task, rep; turns=2)))
+    @test unchanged(rep, saved)                                                       # was moved
+    @test calls[] == 0                                                                # was 1
+    #   A short line an in-line hook cuts into two segments: the beam given (on 362b5f2 the
+    #   first segment's drift had moved it).
     rep = beam_of(BigFloat)
-    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5),
-                                                                  ScheduledObserver(_NoopLineObserver()),
-                                                                  radiation(BigFloat)); policy=policy), rep; turns=2)))
-    expected_cut = beam_of(BigFloat)
-    track!(expected_cut, (drift,), 1; policy=policy, context=TrackingContext())
-    @test unchanged(rep, snapshot(expected_cut)) && !unchanged(rep, saved)
+    @test refused_before(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5),
+                                                                 ScheduledObserver(_NoopLineObserver()),
+                                                                 radiation(BigFloat)); policy=policy), rep; turns=2)))
+    @test unchanged(rep, saved)                                                       # was moved
+    #   The strong-strong twin: refused before either beam moves, naming the beam's line.
+    mkss(T) = Beam(8, policy, T; rng=Random.Xoshiro(20261209), beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                   emit=(1.0e-8, 1.0e-9, 1.0e-6), charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e10)
+    b1, b2 = mkss(BigFloat), mkss(BigFloat)
+    s1, s2 = snapshot(b1.rep), snapshot(b2.rep)
+    ip = StrongStrongCollision(:ip)
+    err = refusal_of(() -> execute!(StrongStrongTask((DriftSpec{BigFloat}(; L=0.5), ip), (DriftSpec{BigFloat}(; L=0.5),
+                                                     radiation(BigFloat), ip)), b1, b2; turns=1))
+    @test refused_before(err) && occursin("in beam 2's line", message(err))
+    @test unchanged(b1.rep, s1) && unchanged(b2.rep, s2)
+    # - a damping-only radiation element draws nothing (the derived property, not the
+    #   `rng_consumer` metadata the kind declares): it tracks a BigFloat beam on every route.
+    damping = LumpedRadSpec{BigFloat}(; damping_turns=(4000.0, 4000.0, 2000.0), beta=(0.8, 0.072, 90.0),
+                                      alpha=(0.0, 0.0, 0.0))
+    @test !Octopus._lumped_rad_draws(compile_runtime(damping)) &&
+          Octopus.ELEMENT_META_BY_KIND[:lumped_radiation].rng_consumer !== nothing
+    rep = beam_of(BigFloat)
+    execute!(TrackingTask((ntuple(_ -> DriftSpec{BigFloat}(; L=0.5), Octopus._HOST_FUSION_LIMIT + 2)..., damping);
+                          policy=policy), rep; turns=2)
+    @test !unchanged(rep, saved) && all(a -> all(isfinite, a), coordinate_arrays(rep))
     # The remedy the refusal prints, run as printed: the beam and its line in Float64 track.
     rep = beam_of(Float64)
     execute!(TrackingTask((DriftSpec{Float64}(; L=0.5), radiation(Float64)); policy=policy), rep; turns=2)
     @test all(a -> all(isfinite, a), coordinate_arrays(rep))
     @test !unchanged(rep, snapshot(beam_of(Float64)))
+end
+@testset "A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4)" begin
+    # The coverage tripwire of `_counter_draw_type` (src/track/phase6d_track.jl): the derived
+    # property is compared with BEHAVIOUR, independently of it -- every registered kind's runtime
+    # example (`_runtime_example_rows`, the registry's rows) tracked one particle in BigFloat
+    # through its context call, and every concrete turn-rule type (`_concrete_octopus_subtypes`)
+    # realised in BigFloat: an object "draws" when that throws the counter RNG's refusal by name.
+    # A drawing kind or rule that the property does not answer fails here.
+    O = Octopus
+    ctx = TrackingContext(; seed=20261209)
+    counter_refusal(f) = try
+        Logging.with_logger(Logging.NullLogger()) do
+            f()
+        end
+        false
+    catch err
+        err isa ArgumentError && occursin("the counter RNG draws", sprint(showerror, err))
+    end
+    coords = big.((1.0e-4, 0.0, 1.0e-4, 0.0, 1.0e-3, 1.0e-4))
+    rows = 0
+    for (k, meta) in sort!(collect(O.ELEMENT_META_BY_KIND); by=first), row in O._runtime_example_rows(meta)
+        row.spec === nothing && continue
+        rt = Logging.with_logger(Logging.NullLogger()) do
+            compile_runtime(row.spec, row.method)
+        end
+        rows += 1
+        derived = O._first_undrawable((rt,), BigFloat) !== nothing
+        observed = counter_refusal(() -> O.fusedTrack(ctx, rt, 1, coords...))
+        @testset let kind = k, method = nameof(typeof(row.method)), runtime = nameof(typeof(rt))
+            @test derived == observed
+            # The beam types the counter RNG draws are never refused: the property's answer is
+            # the beam's type, judged against `_COUNTER_RNG_FLOAT_TYPES` itself.
+            @test all(T -> O._first_undrawable((rt,), T) === nothing, O._COUNTER_RNG_FLOAT_TYPES)
+        end
+    end
+    @test rows >= length(O.ELEMENT_META_BY_KIND)
+    # The registry's radiation examples draw nothing (none gives an emittance); an exciting one
+    # under each method, the same comparison (anti-vacuity: the drawing branch is reached).
+    for method in (Radiation6DMap(), Diffusion6DMap(), Damping6DMap())
+        rt = Logging.with_logger(Logging.NullLogger()) do
+            compile_runtime(LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), beta=(0.8, 0.072, 90.0),
+                                          alpha=(0.0, 0.0, 0.0), emit=(1.0e-8, 1.0e-9, 1.0e-5)), method)
+        end
+        derived = O._first_undrawable((rt,), BigFloat) !== nothing
+        @testset let tracking_method = nameof(typeof(method))
+            @test derived == counter_refusal(() -> O.fusedTrack(ctx, rt, 1, coords...))
+            @test derived == !(method isa Damping6DMap)
+        end
+    end
+    # Every concrete turn-rule type, one instance each (the table is checked against the
+    # enumeration, so a new rule type without an instance fails here).
+    rules = (WhiteNoise(1.0e-3; rng_id=9_120_101), PinkNoise(1.0e-3; rng_id=9_120_102), TurnTable([0.1, 0.2]),
+             SpectralNoise(1.0e-4, (1 / 64, 0.5), :flat; rng_id=9_120_103, turns=64))
+    @test Set{Any}(Base.unwrap_unionall(typeof(r)).name.wrapper for r in rules) ==
+          Set{Any}(Base.unwrap_unionall(T).name.wrapper for T in O._concrete_octopus_subtypes(O.AbstractTurnRule))
+    for r in rules
+        @testset let rule = nameof(typeof(r))
+            @test O._turn_rule_draws(r) == counter_refusal(() -> O._turn_offset(r, ctx, 1, BigFloat))
+        end
+    end
+    @test O._turn_rule_draws(rules[1]) && O._turn_rule_draws(rules[2])      # anti-vacuity
+    # A modulated element: draws, in its element's type, exactly when a slot holds a drawing
+    # rule; through the wrappers the walk descends.
+    cav(; kw...) = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6), kw...)
+    for (spec, draws) in ((cav(strength_noise=WhiteNoise(5.0e-3)), true), (cav(phase_noise=PinkNoise(5.0e-3)), true),
+                          (cav(), false),
+                          (cav(strength_noise=WhiteNoise(5.0e-3), x_offset=1.0e-6), true))
+        rt = compile_runtime(spec)
+        @testset let runtime = nameof(typeof(rt)), draws = draws
+            @test (O._first_undrawable((rt,), BigFloat) !== nothing) == draws
+            @test counter_refusal(() -> O.update_line((rt,), ctx)) == draws
+        end
+    end
+    # A Float64 rule on a Float64 element draws in Float64 whatever the beam: not refused.
+    @test O._first_undrawable((compile_runtime(ThinRFCavitySpec(197.0e6; strength=1.0e-4,
+                                  gamma0=reference_gamma(51.1e6, 0.511e6), strength_noise=WhiteNoise(5.0e-3))),), BigFloat) === nothing
 end
 @testset "a torn coordinate record is reported, not mis-framed" begin
     # The compact format is `UInt32(n)` then `6n` Float64s, with no framing and

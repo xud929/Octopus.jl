@@ -24,6 +24,7 @@ refused by name with this keyword form written out.
 function track!(rep, elems, turns; policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                 context::TrackingContext=TrackingContext())
 	_reject_task_only_tracking(elems)
+	_refuse_undrawable_counter_draws(elems, _coordinate_eltype(rep), "track!")
 	resolved = _resolve_execution_policy(policy, rep)
 	_reject_explicit_segments(resolved, "a bare `track!`")
 	_with_execution_policy(resolved) do
@@ -97,6 +98,7 @@ end
 function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
 				ctx::TrackingContext)
 	_reject_task_only_tracking(elems)
+	_refuse_undrawable_counter_draws(elems, _coordinate_eltype(rep), "track!")
 	return _track_admitted!(rep, elems, turns, policy, ctx)
 end
 
@@ -374,6 +376,89 @@ Base.@nospecializeinfer function _bounded_host_map(@nospecialize(map))
 	_host_line_weight(map, _HOST_FUSION_LIMIT) > _HOST_FUSION_LIMIT || return map
 	return _HostLineMap(_host_line_plan(map))
 end
+
+"""
+    _counter_draw_type(op, B::Type) -> Union{Nothing,Type}
+
+The type in which tracking the runtime object `op` on a beam of coordinate
+type `B` draws from the counter RNG, or `nothing` when it draws nothing (plan
+step 9 part (c), the owner's answer 4 of 2026-12-09). A DERIVED property of the
+compiled object, not the kind's `rng_consumer` metadata (which also marks a
+damping-only radiation element, which draws nothing and tracks in any type):
+
+- a `LumpedRad` draws in the coordinates' type when its excitation is on and its
+  method draws (`_lumped_rad_draws`, the rule its kernel branches on);
+- a `TurnModulated` draws in its element's type when a slot of its rule container
+  holds a rule that draws (`_turn_rule_draws`, src/elements/turn_modulated.jl:
+  `WhiteNoise`, `PinkNoise`; a `TurnTable` replays a table and draws nothing);
+- `MisalignedElement`, `RefTilted` and `CompositeLine` answer through what they
+  hold (`_first_undrawable` descends them);
+- every other object draws nothing (this method). The BPM's noise draws in
+  `Float64` whatever the beam, and a particle-tune binding draws integers, so
+  neither can meet a type the counter RNG cannot draw.
+
+The suite's tripwire ("A drawing element on a beam type the counter RNG cannot
+draw is refused before the first element runs ...", test/suite/beam_core.jl)
+compares this answer with what tracking each registered kind's runtime example,
+and realising each turn-rule type, actually does in BigFloat.
+"""
+_counter_draw_type(op, ::Type) = nothing
+
+# The first object in `elems` (a tuple, a runtime object, a container) whose draw
+# type (`_counter_draw_type`) the counter RNG cannot draw, as `(object, type)`;
+# `nothing` when there is none.
+function _first_undrawable(elems::Tuple, ::Type{B}) where {B}
+	for op in elems
+		found = _first_undrawable(op, B)
+		found === nothing || return found
+	end
+	return nothing
+end
+_first_undrawable(op::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} = _first_undrawable(op.inner, B)
+_first_undrawable(op::CompositeLine, ::Type{B}) where {B} = _first_undrawable(op.ops, B)
+function _first_undrawable(op, ::Type{B}) where {B}
+	T = _counter_draw_type(op, B)
+	(T === nothing || T in _COUNTER_RNG_FLOAT_TYPES) && return nothing
+	return (op, T)
+end
+
+"""
+    _refuse_undrawable_counter_draws(elems, B::Type, route::AbstractString)
+
+The draw preflight (plan step 9 part (c), the owner's answer 4 of 2026-12-09):
+refuse, by name and before the first element of the first turn is tracked, a
+line holding an element that draws from the counter RNG in a type it cannot
+draw (`_counter_draw_type` outside `_COUNTER_RNG_FLOAT_TYPES`: a BigFloat or
+Float16 beam through the radiation element's excitation or a white- or
+pink-noise turn rule). Called by the bare `track!` routes and by both task
+kinds' compile-time beam check (`_checked_beam_eltype`,
+`_check_strong_strong_beam_eltype`), which runs at every `execute!` and every
+recompile before the artifact is prepared, an action runs or a turn tracks.
+Until it, the refusal came from inside the draw (`_refuse_counter_draw_type`,
+which stays as the backstop of a direct draw): on a line tracked element by
+element (longer than `_HOST_FUSION_LIMIT` operations, or cut by an in-line hook)
+after the elements before the drawing one had moved the beam and, on a task,
+after the turn's task-level actions had run; on CUDA as a `KernelException`
+without the message. A beam in a type the counter RNG draws returns at once
+(no walk). `route` names the caller in the message.
+"""
+function _refuse_undrawable_counter_draws(elems, ::Type{B}, route::AbstractString) where {B}
+	B in _COUNTER_RNG_FLOAT_TYPES && return nothing
+	found = _first_undrawable(elems isa Tuple ? elems : (elems,), B)
+	found === nothing && return nothing
+	op, T = found
+	throw(ArgumentError(
+		"the counter RNG draws $(_COUNTER_RNG_FLOAT_NAMES) only, not $(T): $(_counter_draw_what(op)) " *
+		"draws from it every turn, and the beam's coordinates are $(B). Refused by $(route) before any " *
+		"element is tracked; the beam is unchanged. Track the beam and its line in Float64 or Float32 " *
+		"(Beam(n, policy, Float64) and each element's Spec{Float64}(; ...) form)."))
+end
+
+# How the refusal names the drawing object.
+_counter_draw_what(op) = "the $(nameof(typeof(op))) in this line"
+
+# The coordinate type of a beam representation, as the draw preflight judges it.
+_coordinate_eltype(rep) = eltype(first(coordinate_arrays(rep)))
 
 # The host preflight applies even to context-aware tracking: a TrackingContext
 # carries stochastic keys, not the beam-level capture and loss lifecycle.
@@ -1123,6 +1208,7 @@ if _HAS_CUDA
 		function track!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy,
 						ctx::TrackingContext; stream=nothing)
 			_reject_task_only_tracking(elems)
+			_refuse_undrawable_counter_draws(elems, _coordinate_eltype(rep), "track!")
 			return _track_admitted!(rep, elems, turns, policy, ctx; stream=stream)
 		end
 

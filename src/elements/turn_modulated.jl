@@ -1446,6 +1446,33 @@ function TurnModulated(base, rule)
     return TurnModulated(base, base, rule, nothing)
 end
 
+# Whether realising a scalar turn rule draws from the counter RNG (plan step 9
+# part (c), the owner's answer 4): the rules whose `_turn_offset` calls
+# `octopus_normal` (WhiteNoise, PinkNoise). A table replays numbers, `nothing`
+# is an inactive slot, and a `SpectralNoise` is resolved to a `TurnTable` at
+# compile (its `_turn_offset` refuses to realise). No generic fallback: a new
+# rule type is a `MethodError` at the preflight until it answers, and the
+# suite's tripwire enumerates `_concrete_octopus_subtypes(AbstractTurnRule)`
+# against what each rule's `_turn_offset` does in BigFloat.
+_turn_rule_draws(::Nothing) = false
+_turn_rule_draws(::Union{WhiteNoise,PinkNoise}) = true
+_turn_rule_draws(::Union{TurnTable,SpectralNoise}) = false
+# A wrapper draws, in its element's type, when a slot of its rule container
+# draws (`_slot_rules`, the one walk of a container's slots); else as its element.
+function _counter_draw_type(w::TurnModulated, ::Type{B}) where {B}
+    w.rule === nothing && return _counter_draw_type(w.inner, B)
+    any(slot -> _turn_rule_draws(slot[2]), _slot_rules(w.rule)) &&
+        return something(_required_beam_eltype(w.base), B)
+    return _counter_draw_type(w.inner, B)
+end
+function _counter_draw_what(w::TurnModulated)
+    w.rule === nothing && return _counter_draw_what(w.inner)
+    slots = [string(label, " (", nameof(typeof(rule)), ")") for (label, rule) in _slot_rules(w.rule)
+             if _turn_rule_draws(rule)]
+    isempty(slots) && return _counter_draw_what(w.inner)
+    return "the turn rule $(join(slots, ", ")) of the $(nameof(typeof(w.base))) in this line"
+end
+
 # The wrapper's NOMINAL element decides the beam element type it requires
 # (`_required_beam_eltype`, src/track/Track.jl): `inner` is rebuilt from `base`
 # every turn by `realize` with exactly `base`'s type, so the two agree.

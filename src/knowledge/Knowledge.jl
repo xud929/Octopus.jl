@@ -1170,6 +1170,13 @@ function _cross_backend_rounding(op::MyElement)
         measured=false, why="beyond the measured strength: not claimed")
 end
 
+# The design arc length the task's arc walks advance by (`_runtime_arc_length`,
+# src/elements/runtime_arc_length.jl, where every runtime type's answer lives):
+# the spec's own, `getparam(spec, :L, 0.0)`; a thin kick is zero. No default
+# for an Octopus type: the suite's tripwire refuses one that falls to the
+# generic `nothing`, and compares the answer with the spec's for every kind.
+_runtime_arc_length(::MyElement) = 0.0
+
 @element_spec begin
     kind = :my_element
     spec_type = ElementSpec{:my_element}

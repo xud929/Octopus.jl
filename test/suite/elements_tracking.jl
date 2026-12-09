@@ -9991,3 +9991,155 @@ end
         end
     end
 end
+
+# Plan step 9 part (c), unit AP, the owner's answer 3 of 2026-12-09 (todo row "Arc positions after a compiled
+# runtime object: the aperture and the RF cavity survey"). On 362b5f2 no accessor gave a compiled runtime object's
+# length: the survey and the aperture walk advanced nothing for one (a compiled 2 m drift ahead of a ThinRFCavitySpec
+# gave it ds_turn 3.0 for 5.0, and after one turn dz -1.758e-5, dpz -1.796e-7 against the spec line).
+@testset "Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3)" begin
+    O = Octopus
+    # (a) The coverage tripwire: every concrete Octopus `AbstractTrackOp` owns a method narrower than the generic
+    # `nothing` (the answer of a type outside Octopus); the enumeration is `_concrete_octopus_subtypes`, checked against
+    # the registry's runtime types plus the four containers, so a runtime type of a new kind cannot fall to `nothing`.
+    concrete_ops = O._concrete_octopus_subtypes(O.AbstractTrackOp)
+    generic = which(O._runtime_arc_length, Tuple{Any})
+    @testset let unanswered = sort!(string.(nameof.([S for S in concrete_ops if which(O._runtime_arc_length, Tuple{S}) == generic])))
+        @test isempty(unanswered)
+    end
+    registry_runtimes = Set{Any}(Base.unwrap_unionall(rt).name.wrapper
+                                 for meta in values(O.ELEMENT_META_BY_KIND)
+                                 for rt in O._declared_runtime_types(meta) if rt isa Type)
+    containers = Set{Any}([O.MisalignedElement, O.RefTilted, O.TurnModulated, O.CompositeLine])
+    @test Set{Any}(Base.unwrap_unionall(S).name.wrapper for S in concrete_ops) == union(registry_runtimes, containers)
+    # A runtime type defined outside Octopus, trackable (the identity), declaring no length; defined through `eval`,
+    # so every call that tracks it runs in the latest world (`invokelatest`).
+    isdefined(Main, :_APNoLengthOp) || Core.eval(Main, quote
+        struct _APNoLengthOp <: Octopus.AbstractTrackOp end
+        (::_APNoLengthOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
+    end)
+    nolen = Base.invokelatest(Main._APNoLengthOp)   # constructed in the world that defined it
+    @test O._runtime_arc_length(nolen) === nothing && isnan(O._runtime_arc_step(nolen))
+    # (b) The answer is the spec walk's number for the spec that compiles to it, bit for bit, for every runtime example
+    # of every registered kind (the registry's rows, `_runtime_example_rows`), in Float64 and in Float32 where the kind
+    # has a typed form.
+    rows = 0
+    for (k, meta) in sort!(collect(O.ELEMENT_META_BY_KIND); by=first), row in O._runtime_example_rows(meta)
+        row.spec === nothing && continue
+        rt = Logging.with_logger(Logging.NullLogger()) do
+            compile_runtime(row.spec, row.method)
+        end
+        rows += 1
+        @testset let kind = k, runtime = nameof(row.runtime), compiled = nameof(typeof(rt))
+            @test O._runtime_arc_length(rt) === O._placement_length(row.spec)
+        end
+    end
+    @test rows >= length(O.ELEMENT_META_BY_KIND)
+    for spec in (DriftSpec{Float32}(L=0.1), QuadrupoleSpec{Float32}(L=0.3, k1=0.5), SolenoidSpec{Float32}(L=0.7, ks=0.1))
+        @test O._runtime_arc_length(compile_runtime(spec)) === O._placement_length(spec)
+    end
+    # (c) The containers answer through their contents, and a walk over the compiled container reads the spec walk's
+    # positions after it, to the bit: a misaligned and a tilted element, a turn-modulated cavity with drift space, a
+    # kept-whole (misaligned) line holding every one of them.
+    cav = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.4, name="C")
+    noisy = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.4, phase_noise=WhiteNoise(1.0e-3; rng_id=7))
+    parts = (QuadrupoleSpec(L=0.3, k1=0.5, x_offset=1.0e-4), SBendSpec(L=1.1, angle=0.01, ref_tilt=0.1), noisy, cav,
+             DriftSpec(L=0.1 + 0.2))
+    @test compile_runtime(parts[1]) isa O.MisalignedElement && compile_runtime(parts[2]) isa O.RefTilted &&
+          compile_runtime(parts[3]) isa O.TurnModulated
+    for p in parts
+        @test O._runtime_arc_length(compile_runtime(p)) === O._placement_length(p)
+    end
+    whole = BeamLine("W", parts...; x_offset=1.0e-9)
+    rw = compile_runtime(whole)
+    @test rw isa O.MisalignedElement && rw.inner isa O.CompositeLine
+    @test O._runtime_arc_length(rw) === O._placement_length(whole) == O.total_length(whole)
+    mark(n) = ScheduledObserver(MomentObserver(; name=n, orders=1))
+    walk(line) = [p[1] for p in O._collect_spec_s!(Tuple{Float64,Float64,Any}[], line, Ref(0.0), Val((:__probe__, :__stamped_arc__)))]
+    let specs = walk((DriftSpec(L=0.7), whole, mark("A"), parts..., mark("B"))),
+        rts = walk((DriftSpec(L=0.7), rw, mark("A"), map(compile_runtime, parts)..., mark("B")))
+        @test length(specs) == 2 && specs == rts && all(isfinite, rts)
+    end
+    # Placed through a line, `s_positions` and `total_length` read the same step as the walk (red on 362b5f2:
+    # [0.0, 0.0] and 1.0, while the walk under the stamped tag read the drift's end as unknown).
+    let bl = BeamLine("X", compile_runtime(DriftSpec(L=2.0)), DriftSpec(L=1.0), mark("P"))
+        @test s_positions(bl) == [0.0, 2.0, 3.0] && O.total_length(bl) == 3.0 && walk(bl) == [3.0]
+    end
+    # A container holding a runtime object of unknown length has none, and every later position is unknown.
+    @test O._runtime_arc_length(O.CompositeLine((compile_runtime(DriftSpec(L=1.0)), nolen))) === nothing
+    @test O._runtime_arc_length(O.RefTilted(nolen, 1.0, 0.0)) === nothing
+    let s = walk((DriftSpec(L=1.0), mark("A"), nolen, DriftSpec(L=1.0), mark("B")))
+        @test s[1] == 1.0 && isnan(s[2])
+    end
+    found = O._unknown_arc_objects((DriftSpec(L=1.5), O.RefTilted(nolen, 1.0, 0.0), nolen))
+    @test length(found) == 2 && found[1][1] == 1.5 && found[1][3] isa Main._APNoLengthOp && isnan(found[2][1])
+end
+
+@testset "The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3)" begin
+    O = Octopus
+    cav() = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=10.0e9, mc2=PMASS_EV, name="CAV")
+    rep() = Phase6DRep([1.0e-4], [0.0], [1.0e-4], [0.0], [1.0e-3], [1.0e-3])
+    bound_cavity(t) = only(filter(o -> o isa O.ThinRFCavity, collect(O._physics_line(t.runtime_entries_cache[][1]))))
+    function tracked(elements)
+        t = TrackingTask(elements)
+        r = rep()
+        execute!(t, r; turns=2)
+        return bound_cavity(t).ds_turn, map(a -> Array(a)[1], coordinate_arrays(r))
+    end
+    ds_spec, x_spec = tracked((DriftSpec(L=2.0), cav(), DriftSpec(L=3.0)))
+    @test ds_spec == 5.0
+    # (a) A compiled drift ahead of the cavity: the survey's ds_turn and the run are the spec line's, bit for bit
+    # (red on 362b5f2: ds_turn 3.0, z off by 1.758e-5 after one turn).
+    ds_rt, x_rt = tracked((compile_runtime(DriftSpec(L=2.0)), cav(), DriftSpec(L=3.0)))
+    @test ds_rt == 5.0                                                              # was 3.0
+    @test x_rt === x_spec
+    # Placed through a line (a `LineEntry` holding the runtime object; red on 362b5f2: ds_turn 1.0 for 3.0).
+    @test first(tracked(BeamLine("R", compile_runtime(DriftSpec(L=2.0)), DriftSpec(L=1.0), cav()))) == 3.0
+    # Behind it and kept whole in a misaligned sub-line: the same.
+    @test first(tracked((DriftSpec(L=2.0), cav(), compile_runtime(BeamLine("T", DriftSpec(L=1.0), DriftSpec(L=2.0); x_offset=1.0e-9))))) == 5.0
+    # (b) The strong-strong twin compiles through the same bind (`_bind_line_entries`).
+    ip = StrongStrongCollision(:ip)
+    sst = StrongStrongTask((compile_runtime(DriftSpec(L=2.0)), cav(), ip, DriftSpec(L=3.0)), (ip, DriftSpec(L=1.0)))
+    blocks = O._strong_strong_runtime_blocks(sst, 1)
+    @test only(filter(o -> o isa O.ThinRFCavity, collect(O._strong_strong_physics_line(blocks)))).ds_turn == 5.0   # was 3.0
+    # (c) A runtime object with no length, ahead of the cavity or behind it (the first cavity's share wraps the turn
+    # through the circumference): refused by name at the compile, the beam untouched; the message names the object,
+    # the cavity and the remedy.
+    # A runtime type defined outside Octopus, trackable (the identity), declaring no length; defined through `eval`,
+    # so every call that tracks it runs in the latest world (`invokelatest`).
+    isdefined(Main, :_APNoLengthOp) || Core.eval(Main, quote
+        struct _APNoLengthOp <: Octopus.AbstractTrackOp end
+        (::_APNoLengthOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
+    end)
+    nolen = Base.invokelatest(Main._APNoLengthOp)   # constructed in the world that defined it
+    for line in ((DriftSpec(L=2.0), nolen, cav(), DriftSpec(L=3.0)),
+                 (DriftSpec(L=2.0), cav(), DriftSpec(L=3.0), nolen))
+        r = rep()
+        before = map(a -> copy(Array(a)), coordinate_arrays(r))
+        err = try
+            Base.invokelatest(execute!, TrackingTask(line), r; turns=1); nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError
+        msg = err === nothing ? "" : sprint(showerror, err)
+        @test occursin("_APNoLengthOp", msg) && occursin("defines no arc length", msg) && occursin("\"CAV\"", msg)
+        @test occursin("ds_turn", msg) && occursin("as its spec", msg) && occursin("Octopus._runtime_arc_length(op::_APNoLengthOp)", msg)
+        @test map(a -> Array(a), coordinate_arrays(r)) == before
+    end
+    @test_throws "defines no arc length" Base.invokelatest(O._strong_strong_runtime_blocks,
+        StrongStrongTask((nolen, cav(), ip, DriftSpec(L=3.0)), (ip, DriftSpec(L=1.0))), 1)
+    # The remedy as printed: the type's length declared, the line runs and the cavity's ds_turn counts it.
+    isdefined(Main, :_APDeclaredOp) || Core.eval(Main, quote
+        struct _APDeclaredOp <: Octopus.AbstractTrackOp end
+        (::_APDeclaredOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
+        Octopus._runtime_arc_length(op::_APDeclaredOp) = 2.0
+    end)
+    declared = Base.invokelatest(Main._APDeclaredOp)
+    t = TrackingTask((DriftSpec(L=2.0), declared, cav(), DriftSpec(L=3.0)))
+    Base.invokelatest(execute!, t, rep(); turns=1)
+    @test bound_cavity(t).ds_turn == 7.0
+    # A line with no cavity and no recording aperture is not refused: nothing reads the unknown position.
+    r = rep()
+    Base.invokelatest(execute!, TrackingTask((DriftSpec(L=1.0), nolen, DriftSpec(L=1.0))), r; turns=1)
+    @test Array(r.x) == [1.0e-4]            # two zero-angle drifts and the identity
+end

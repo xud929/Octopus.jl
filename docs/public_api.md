@@ -557,6 +557,13 @@ keywords `actions` and `observers` (give every task-level hook through
 ..., launch = CUDALaunchConfig(threads = ..., blocks = ...))`), and the
 backend-tag and positional-policy `track!` (use `track!(rep, elems, turns;
 policy = ..., context = ...)`).
+The counter RNG draws `Float32` and `Float64` only: a line holding an element
+that draws from it every turn (the lumped radiation element with its excitation
+on, a cavity with a white- or pink-noise rule) on a beam in another type
+(`BigFloat`, `Float16`) is refused by name by `track!` and by both task kinds
+before any element is tracked, the beam unchanged and no action run; a
+damping-only radiation element or a table rule draws nothing and tracks in any
+type (plan step 9 part (c)).
 
 Runnable examples live in `examples/` and are self-documenting at the top of
 each source file. They are clean precedents with a small top-of-file `config`
@@ -652,12 +659,17 @@ lists the labels applied (`nothing` on a rank other than 0 under the
 multi-process policy: only rank 0 opens the file that decides them). Each
 luminosity channel carries its arc position (`s`: the weak-strong strong-beam
 element's centre; `s = (beam_1, beam_2)`: the strong-strong collision marker
-in each line; `nothing` on an older file, and for an element that is, or sits
-behind, a runtime object -- a `compile_runtime` result in the task's line --
-whose length no accessor gives), and a line-placed probe its provenance `path` beside `s` (the
+in each line; a runtime object in the task's line -- a `compile_runtime` result --
+advances the arc by its own design length, as its spec would; `nothing` on an
+older file, and for an element behind a runtime object of a type that defines
+no length, one defined outside Octopus), and a line-placed probe its provenance `path` beside `s` (the
 enclosing lines from the root down ending in its own `name`, `RING/ARC1[2]/IP6`
-for a probe in the second `ARC1`; `nothing` for a task hook; a probe behind a
-runtime object carries no `s`). `path` is the probe protocol's attribute, so a
+for a probe in the second `ARC1`; `nothing` for a task hook, which also deletes
+the `s` and `path` an earlier window's placement of the probe stamped; a probe
+behind a runtime object with no length carries no `s`). A thin RF cavity spec
+or a recording aperture (an aperture whose `/losses` rows the artifact writes,
+with its `aperture_s`) behind such an object is refused by name when the task
+compiles, before anything runs. `path` is the probe protocol's attribute, so a
 probe's own `attrs` may not use the name. A channel continued by the other
 task kind carries that kind's position only.
 

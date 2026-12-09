@@ -18,5 +18,7 @@ include("beam_line.jl")
 include("turn_modulated.jl")
 include("floor_plan.jl")
 include("phase_space_reset.jl")
+# Every runtime type's arc length (`_runtime_arc_length`), after the types it answers for.
+include("runtime_arc_length.jl")
 # The class form over the registry and the flexible form's folds: LAST, after every kind.
 include("templates.jl")

@@ -4458,7 +4458,11 @@ which line to fix. The strong-strong twin of the `_runtime_entries` check
 """
 function _check_strong_strong_beam_eltype(elems::Tuple, beam::Int, rep)
     try
-        _check_beam_eltype(elems, eltype(first(coordinate_arrays(rep))))
+        B = eltype(first(coordinate_arrays(rep)))
+        _check_beam_eltype(elems, B)
+        # The draw preflight (plan step 9 part (c), the owner's answer 4;
+        # `_refuse_undrawable_counter_draws`): before any turn of either beam.
+        _refuse_undrawable_counter_draws(elems, B, "the StrongStrongTask")
     catch err
         err isa ArgumentError || rethrow()
         throw(ArgumentError("in beam $(beam)'s line: " * err.msg))

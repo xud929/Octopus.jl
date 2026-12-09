@@ -1799,7 +1799,7 @@ function _ra_exit_release(code::Integer=0)
 end
 
 function _ra_cancel_held(e::_RAHeldLock, code::Int)
-    e.watcher_pid > 0 && _ra_signal_own_child(e.watcher_pid)
+    e.watcher_pid > 0 && _ra_signal_own_child(e.watcher_pid) && _ra_await_child_exit(e.watcher_pid)
     e.temp === nothing || rm(e.temp; force=true)
     # A takeover's guard, only while it still carries this process's line.
     if e.guard !== nothing
@@ -1827,9 +1827,24 @@ end
 # watcher then exits on its own within one period of this process.
 function _ra_signal_own_child(pid::Integer)
     f = _ra_proc_fields(pid)
-    (f !== nothing && length(f) >= 2 && f[2] == string(getpid())) || return nothing
+    (f !== nothing && length(f) >= 2 && f[2] == string(getpid())) || return false
     ccall(:kill, Cint, (Cint, Cint), pid, 15)
-    return nothing
+    return true
+end
+
+# The exit hook's bounded wait (plan step 9 part (c), small observations item 7):
+# until the signalled watcher has run its trap and exited (a zombie, or gone),
+# at most `limit` seconds, without yielding (the hook asks nothing of libuv:
+# `/proc` polled with a blocking sleep), so the process does not end while its
+# watcher is still running. The zombie is reaped by this process's exit.
+function _ra_await_child_exit(pid::Integer; limit::Real=2.0)
+    t0 = time()
+    while time() - t0 < limit
+        f = _ra_proc_fields(pid)
+        (f === nothing || isempty(f) || f[1] in ("Z", "X", "x") || f[2] != string(getpid())) && return true
+        Libc.systemsleep(0.002)
+    end
+    return false
 end
 
 # The watcher (layer 4): a POSIX shell loop, not a Julia timer -- a `Timer`, or
@@ -1843,11 +1858,24 @@ end
 # which never creates a file, and sleeps one period; it exits when either
 # stops, so it outlives its holder by at most one period and never recreates or
 # refreshes a lock it does not own. TERM, INT or HUP stop it at once, its
-# `sleep` with it (the release and the exit hook send TERM).
+# `sleep` with it, reaped before the shell exits (the release and the exit hook
+# send TERM; the release then waits for the watcher, `_ra_stop_watcher`). The
+# trap only marks the stop and kills a `sleep` it knows of; the loop kills the
+# `sleep` it has just started when the stop came between the fork and `sp=$!`
+# -- a shell runs a pending trap between those two commands, and until plan
+# step 9 part (c) the trap then exited with `sp` empty, orphaning `sleep 60` in
+# the run's process group for up to a period: the parallel gate's "left
+# processes in its process group" for artifact_observers.jl, whose short runs
+# release their locks within milliseconds of starting the watcher (identified
+# 2026-12-09: an orphan `sleep 60`, parent 1, in the worker's group at its exit).
+# SIGKILL for the `sleep`: a TERM landing in the forked child before it execs
+# `sleep` meets the shell's inherited trap and is lost (measured: a stopped
+# watcher then waited out its whole period), which a KILL cannot be.
 const _RA_HEARTBEAT_SCRIPT = raw"""
 lock=$1; pid=$2; period=$3; line=$4; start=$5
 sp=
-trap 'test -n "$sp" && kill "$sp" 2>/dev/null; exit 0' TERM INT HUP
+stop=
+trap 'stop=1; test -n "$sp" && kill -KILL "$sp" 2>/dev/null' TERM INT HUP
 alive() {
   if test -r "/proc/$pid/stat"; then
     st=$(cat "/proc/$pid/stat" 2>/dev/null) || return 1
@@ -1869,13 +1897,16 @@ ours() {
   IFS= read -r first 2>/dev/null <"$lock" || test -n "$first" || return 1
   test "$first" = "$line"
 }
-while alive && ours; do
+while test -z "$stop" && alive && ours; do
   touch -c "$lock" 2>/dev/null
   sleep "$period" &
   sp=$!
+  test -n "$stop" && kill -KILL "$sp" 2>/dev/null
   wait "$sp"
+  test -n "$stop" && wait "$sp" 2>/dev/null
   sp=
 done
+exit 0
 """
 
 """
@@ -2188,6 +2219,41 @@ function _ra_release_lock!(art::RunArtifact)
     return nothing
 end
 
+"""
+    _ra_stop_watcher(proc; limit=10.0) -> Bool
+
+Stop a lock's heartbeat watcher at its release and WAIT, bounded, until it has
+exited and been reaped (plan step 9 part (c), the todo row "Small observations
+of plan step 9", item 7): SIGTERM, whose trap stops and reaps the watcher's
+`sleep` and exits; then `sleep` in small steps, which yields to libuv's loop,
+the one that reaps the child and reports its exit (the handle is unreferenced,
+`_ra_start_heartbeat`, which leaves the reporting to whenever the loop runs).
+Until then the release sent the signal and returned, and the run's last release
+before the process ended could leave the watcher (exiting, or a zombie not yet
+reaped) in the process group: the parallel gate's sweep reported "left
+processes in its process group" for artifact_observers.jl on f7cf62f. A watcher
+still running after `limit` seconds gets SIGKILL and one more second, then a
+warning naming it. Returns whether it is gone.
+"""
+function _ra_stop_watcher(proc::Base.Process; limit::Real=10.0)
+    process_running(proc) || return true
+    kill(proc)
+    t0 = time()
+    while process_running(proc) && time() - t0 < limit
+        sleep(0.002)
+    end
+    process_running(proc) || return true
+    kill(proc, Base.SIGKILL)
+    t1 = time()
+    while process_running(proc) && time() - t1 < 1.0
+        sleep(0.002)
+    end
+    process_running(proc) || return true
+    @warn "the run artifact's lock watcher did not exit within $(limit) s of SIGTERM nor 1 s of SIGKILL; it is " *
+          "left running and exits within one heartbeat period of this process" pid = getpid(proc)
+    return false
+end
+
 # The release on a PATH (the artifact's and `save_run_artifact`'s): the entry
 # leaves the table of held locks FIRST, so the exit hook of a cancellation that
 # lands from here on leaves this lock to the dead-holder layer rather than
@@ -2195,7 +2261,7 @@ end
 # lock file goes, when it still carries this writer's line.
 function _ra_remove_lock(path::AbstractString, line::AbstractString)
     entry = _ra_unhold!(String(path), line)
-    entry === nothing || entry.watcher === nothing || kill(entry.watcher)
+    entry === nothing || entry.watcher === nothing || _ra_stop_watcher(entry.watcher)
     lockfile = _ra_lock_path(path)
     held = _ra_lock_info(path)
     if held === nothing
@@ -3929,7 +3995,8 @@ probe records WHERE in the line it sat (arc length at its placement), so the
 file answers it without the script that made it; stamped on continue too --
 idempotent for the same lattice, corrective if the probe moved. Its provenance
 `path` (`RING/ARC1/IP6`, plan step 9, owner decision 17) is stamped beside `s`
-under the same rule; a task-hook probe stamps neither.
+under the same rule; a task-hook probe stamps neither and deletes a previous
+window's (a probe placed in the line before; plan step 9 part (c)).
 """
 function _ra_commit_probe!(f, pending::PendingProbeBind)
     parent = haskey(f, pending.kind) ? f[pending.kind] : HDF5.create_group(f, pending.kind)
@@ -3948,12 +4015,18 @@ function _ra_commit_probe!(f, pending::PendingProbeBind)
         _ra_set_attr!(g, "rows_valid_through_turn", Int64(typemin(Int32)))
     end
     # A NaN `s` is a placement whose arc the walk could not know (behind a
-    # runtime object, review lead R1-4): no `s`, a previous window's deleted,
-    # the channels' rule (`_ra_stamp_channel_attrs!`).
-    if pending.s !== nothing
+    # runtime object with no length, `_runtime_arc_length`; review lead R1-4):
+    # no `s`, a previous window's deleted, the channels' rule
+    # (`_ra_stamp_channel_attrs!`). A probe with no placement in this window
+    # (a task hook; `s` and `path` both `nothing`) deletes both: a probe placed
+    # in the line in an earlier window and continued as a task hook kept that
+    # window's `s` and `path` until plan step 9 part (c).
+    if pending.s === nothing
+        _ra_delete_attr!(g, "s")
+    else
         isnan(pending.s) ? _ra_delete_attr!(g, "s") : _ra_set_attr!(g, "s", pending.s)
     end
-    pending.path === nothing || _ra_set_attr!(g, "path", pending.path)
+    pending.path === nothing ? _ra_delete_attr!(g, "path") : _ra_set_attr!(g, "path", pending.path)
     # The probe's own attributes (the BPM's device model), rewritten on
     # continue like `s`: idempotent for the same model, corrective if it moved.
     if pending.attrs !== nothing

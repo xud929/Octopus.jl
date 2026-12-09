@@ -893,8 +893,14 @@ assembly's length (2026-08-05 audit, U11-1). The length of such a placement
 is its contents'.
 """
 _placement_length(e) = _placement_length_value(getparam(e, :L, 0.0))
+# A compiled runtime object, bare or placed through a line, is as long as it
+# says (`_runtime_arc_length`, NaN where it defines none; plan step 9 part
+# (c)), so `s_positions` and `total_length` agree with the arc walk the tasks
+# use (`_collect_spec_s!`), which advances by the same step.
+_placement_length(op::AbstractTrackOp) = _runtime_arc_step(op)
 function _placement_length(entry::LineEntry)
     spec = getfield(entry, :spec)
+    spec isa AbstractTrackOp && return _runtime_arc_step(spec)
     if spec isa ElementSpec{:line}
         # A placement-level `:L` on a LINE was stored, reported by `getparam`,
         # and never read here -- the return above fired first (2026-08-05_b

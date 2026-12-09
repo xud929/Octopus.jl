@@ -484,6 +484,25 @@ function _lumped_rad_effective_components(
     ))
 end
 
+"""
+    _lumped_rad_draws(elem::LumpedRad) -> Bool
+
+Whether tracking `elem` draws from the counter RNG (plan step 9 part (c), the
+owner's answer 4 of 2026-12-09): its excitation is on and its method draws one
+(`Radiation6DMap`, `Diffusion6DMap`; `Damping6DMap` never does). The ONE rule:
+every kernel branch that draws or refuses a contextless draw reads it, and so
+does the turn preflight (`_counter_draw_type`), so a damping-only element, which
+tracks in any coordinate type, is never refused for a type the counter RNG
+cannot draw, and an exciting one always is, before the first element runs.
+"""
+@inline _lumped_rad_draws(elem::LumpedRad) = _lumped_rad_method_draws(elem.method) && elem.is_excitation
+@inline _lumped_rad_method_draws(::Union{Radiation6DMap,Diffusion6DMap}) = true
+@inline _lumped_rad_method_draws(::AbstractTrackingMethod) = false
+# The preflight's answer (`_counter_draw_type`, src/track/phase6d_track.jl): the
+# draw is made in the coordinates' type (`T = typeof(x + px + ...)` in the kernel).
+_counter_draw_type(elem::LumpedRad, ::Type{B}) where {B} = _lumped_rad_draws(elem) ? B : nothing
+_counter_draw_what(::LumpedRad) = "the excitation of the LumpedRad (lumped_radiation) in this line"
+
 # The contextless kernels: damping alone is deterministic and runs; excitation
 # needs the counter RNG's keys (seed, turn, particle index), which only the
 # `(ctx, particle_id, ...)` call below carries, so it is refused by name with a
@@ -502,7 +521,7 @@ end
 const _LUMPED_RAD_CONTEXTLESS_MSG = "lumped_radiation: stochastic excitation draws from the counter RNG, which needs the TrackingContext (seed, turn, particle index) that only context-aware tracking carries; the contextless call drew from the task-local stateful RNG, unkeyed and unreproducible, until the 2026-10-18 audit (F-95). Track through a TrackingTask, the keyword track!(rep, elems, turns; context=...), or call elem(ctx, particle_id, x, px, y, py, z, pz)"
 
 @inline function track_particle(::Radiation6DMap, elem::LumpedRad, x, px, y, py, z, pz)
-    elem.is_excitation || return _track_lumped_rad_particle(elem, x, px, y, py, z, pz,
+    _lumped_rad_draws(elem) || return _track_lumped_rad_particle(elem, x, px, y, py, z, pz,
                                                             false, false, false,
                                                             false, false, false)
     throw(ArgumentError(_LUMPED_RAD_CONTEXTLESS_MSG))
@@ -515,7 +534,7 @@ end
 end
 
 @inline function track_particle(::Diffusion6DMap, elem::LumpedRad, x, px, y, py, z, pz)
-    elem.is_excitation || return x, px, y, py, z, pz
+    _lumped_rad_draws(elem) || return x, px, y, py, z, pz
     throw(ArgumentError(_LUMPED_RAD_CONTEXTLESS_MSG))
 end
 
@@ -567,7 +586,7 @@ end
 @inline function _track_lumped_rad_context(::Radiation6DMap, elem::LumpedRad,
                                            ctx::TrackingContext, particle_id,
                                            x, px, y, py, z, pz)
-    elem.is_excitation || return _track_lumped_rad_particle(elem, x, px, y, py, z, pz,
+    _lumped_rad_draws(elem) || return _track_lumped_rad_particle(elem, x, px, y, py, z, pz,
                                                             false, false, false,
                                                             false, false, false)
     T = typeof(x + px + y + py + z + pz)
@@ -591,7 +610,7 @@ end
 @inline function _track_lumped_rad_context(::Diffusion6DMap, elem::LumpedRad,
                                            ctx::TrackingContext, particle_id,
                                            x, px, y, py, z, pz)
-    elem.is_excitation || return x, px, y, py, z, pz
+    _lumped_rad_draws(elem) || return x, px, y, py, z, pz
     T = typeof(x + px + y + py + z + pz)
     nx = octopus_normal(ctx.seed, ctx.rng_method, ctx.turn, elem.rng_id, particle_id, 1, T)
     npx = octopus_normal(ctx.seed, ctx.rng_method, ctx.turn, elem.rng_id, particle_id, 2, T)
