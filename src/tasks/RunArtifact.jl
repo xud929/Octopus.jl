@@ -1851,13 +1851,28 @@ done
 Start the watcher of the lock `lockfile` this process holds with `line`
 (`_RA_HEARTBEAT_SCRIPT`, `sh` with its standard streams closed, so it holds no
 pipe of the run's), or `nothing` when there is no `sh`.
+
+The watcher's libuv process handle is UNREFERENCED (`uv_unref`): a referenced
+child keeps libuv's event loop alive, and while it is alive an idle Julia
+thread waits in the event loop instead of on its futex, so every threaded
+region of a turn wakes it more slowly. Measured on this tree's predecessor
+(plan step 9 session, four pinned cores, 4096 particles, ABBA pairs): a
+referenced watcher cost 3.8 % per turn at a 30 s period, where no refresh
+fell inside an arm, and 8.5 % at 1 s; a bare referenced `sleep` child 1.9 to
+4.0 %, the same child unreferenced -2.6 to 0.3 %
+(`docs/history/plan_step9_2026_12_08_evidence/`). An unreferenced handle
+still reports the child's exit whenever the loop runs (`process_running`,
+`kill` and the reaping are unchanged); it only stops counting as a reason for
+the loop to stay alive.
 """
 function _ra_start_heartbeat(lockfile::AbstractString, line::AbstractString, period::Integer)
     sh = Sys.which("sh")
     sh === nothing && return nothing
     start = something(_ra_proc_start(getpid()), "none")
     cmd = `$(sh) -c $(_RA_HEARTBEAT_SCRIPT) octopus-lock-heartbeat $(String(lockfile)) $(string(getpid())) $(string(period)) $(String(line)) $(start)`
-    return run(pipeline(cmd; stdin=devnull, stdout=devnull, stderr=devnull); wait=false)
+    proc = run(pipeline(cmd; stdin=devnull, stdout=devnull, stderr=devnull); wait=false)
+    proc.handle == C_NULL || ccall(:uv_unref, Cvoid, (Ptr{Cvoid},), proc.handle)
+    return proc
 end
 
 # Create `lockfile` exclusively (`O_CREAT | O_EXCL`, so two processes racing

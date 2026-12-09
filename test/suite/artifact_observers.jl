@@ -3044,6 +3044,9 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
             lineH = artH.lock_line
             entryH = Octopus._ra_held_entry(pH, lineH)
             @test entryH.watcher !== nothing && process_running(entryH.watcher)
+            # The watcher's handle does not keep libuv's loop alive (a referenced
+            # child slowed every threaded turn by about 4 %, plan step 9's timing).
+            @test ccall(:uv_has_ref, Cint, (Ptr{Cvoid},), entryH.watcher.handle) == 0
             tmp = joinpath(dir, "save.h5.saving-test")
             lT = Octopus._ra_create_lock(joinpath(dir, "save.h5"), "save_run_artifact"; temp=tmp)
             write(tmp, "partial")
