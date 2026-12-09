@@ -193,7 +193,11 @@ _ec_rng_registry() = (Octopus._GLOBAL_RNG_ID_COUNTER[],
                 @test _ec_misses(_ec_refusal(() -> typed(; p..., numeric_type=Float64)), "numeric_type = Float64", "Float32") == ""
                 # The class form of the typed spec keeps its type.
                 derived = F(by_keyword; name="ec_typed_derived")
-                @test _ec_same_params(_ec_unnamed(derived), _ec_unnamed(by_keyword)) && numeric_type(derived) === Float32
+                # (it also stores its label, the template's name where the template has one: plan step 9 part (c))
+                tname = get(Octopus.params(by_keyword), :name, "")
+                @test get(Octopus.params(derived), :template, nothing) == (isempty(tname) ? nothing : tname)
+                @test _ec_same_params(delete!(_ec_unnamed(derived), :template), _ec_unnamed(by_keyword)) &&
+                      numeric_type(derived) === Float32
                 for (G, a) in _ec_positional_forms(meta)
                     push!(positional, (k, G, a))
                     rest = Dict{Symbol,Any}(kk => v for (kk, v) in p if kk !== a)
