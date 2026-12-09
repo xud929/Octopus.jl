@@ -207,6 +207,58 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > holds; an append to such a file first adds the column, 0 on its rows, so the
 > one table keeps both meanings by value. Records: `../history/` of plan step 8.
 
+> Addendum (plan step 9, 2026-12-08; owner decision 17 of 2026-12-05,
+> `../history/owner_decisions_2026_12_05.md`, which reverses fix batch 4a's
+> "documented as it is" for F-64). Four writer changes, each with its reader:
+>
+> (i) **A mid-run `save_run_artifact` is complete up to its turn.** Before the
+> image dump (or the file copy) the save flushes every producer that batches
+> rows under `capacity`: the luminosity channels' pending rows, the
+> turn-modulation recorders, and every probe bound to the artifact (the
+> moment observers' buffers, the BPM's artifact rows), each through its own
+> flush function so its cursor moves with it. The artifact reaches the probes
+> through a list of the producers bound to it in this `execute!` (filled where
+> a probe binds, emptied at the window's end), not through the task, so a save
+> called from an observer, a hook or another task's code sees them all. The
+> flush is the producer's ordinary partial flush (the one `finalize` runs on
+> the tail): the rows, their values and the file after the run are the same
+> as without the save; only the chunk boundaries of the batched datasets may
+> differ. Outside a live window (between `execute!` calls, after a crash)
+> there is nothing pending and the save is as before. Shown: a save from an
+> observer at turn k with `capacity` larger than the run holds every product's
+> rows through turn k (luminosity, moments, BPM, the turn-modulation series),
+> and the finished artifact's datasets equal a run without the save.
+>
+> (ii) **Luminosity channels carry their `s`.** A weak-strong channel stamps
+> `s`, the arc length of its strong-beam element's centre in the tracked line
+> (the one arc walk the probes use, `_collect_spec_s!`, given an arm for the
+> strong beams in the line order `_strong_beams_of` reads, and that order
+> checked equal); a strong-strong channel stamps `s_beam1` and `s_beam2`, the
+> collision marker's arc length in each beam's line. Stamped at creation and
+> re-stamped on a continuation, the probes' rule. The reader's table of
+> contents and `read(out, :luminosity)` surface `s` (weak-strong, a number) or
+> `s = (beam_1 = ..., beam_2 = ...)` (strong-strong); `nothing` on a file
+> written before.
+>
+> (iii) **Line-placed probes carry a provenance path**: the attribute `path`,
+> the names of the enclosing lines from the root down to the probe, ending in
+> the probe's own `name` (`RING/ARC1/IP6`; a repeated line carries its index,
+> `ARC1[2]`, the `LineEntry.path` rendering). Task-hook probes have no
+> placement and stamp none. `path` joins the reserved attribute names
+> (`name`, `s`, `rows_valid`, `rows_valid_through_turn`), so a probe's own
+> `attrs` may not use it. The readers surface it beside `s` (`nothing` when
+> absent). The path is provenance, not identity: `name` stays the identity.
+>
+> (iv) **Weak-strong channels are labelled by element name** where the
+> strong-beam element has one: the spec's own `name` (not the kind's default
+> label), the k-th repetition of a name that occurs more than once in the line
+> written `<name>[k]`; an element without a name, or whose name cannot be an
+> HDF5 group name (empty, or containing `/`), keeps the positional
+> `strong_beam_<i>`. The `:tracking_output` receipt's `channels` lists the
+> labels as applied. A continuation of a file whose channels carry the
+> positional labels of the same line keeps them (the file's identities win;
+> one `@info` names the mapping), so files written before this change continue.
+
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
 so per-IP luminosity schedules may disagree freely — and the mixed-IP
@@ -824,6 +876,92 @@ new object (a new task continuing a file, a refused task's path reused) is
 silent, where it used to warn "a second live observer ..." on every such
 continuation (a refused writer is not registered as live). Record:
 `../history/audit_crab_cavity_noise_neighbours_2026_10_16.md`.
+
+> Addendum (plan step 9, 2026-12-08; owner decision 21 of 2026-12-05 and
+> comprehensive audit F-60, `../history/owner_decisions_2026_12_05.md` section
+> 5.4). "There is NO automatic stale-lock takeover" above is superseded by four
+> layers, each covering what the one before cannot. The probes behind them
+> (`../history/` of plan step 9; Julia 1.12.4): SIGTERM runs the `atexit` hooks
+> 0.14 to 0.3 s after the signal (3.4 s inside a four-thread `@threads` region;
+> 0.22 s while the main task waits on a CUDA kernel, whose teardown then holds
+> the exit until the kernel ends) and never a `finally` block; the hook
+> receives the exit code 128 for SIGTERM, SIGINT and SIGQUIT alike; SIGHUP runs
+> no hook; SIGKILL runs nothing; a Julia `Timer`, or a task sleeping on another
+> thread, does not fire while the main task runs a turn that never yields (0
+> ticks in 10 s at 1, 2 and 4 threads).
+>
+> 1. **The lock's line** gains what the later layers read, its old fields
+>    first: `host=<hostname> pid=<pid> since=<ISO 8601> task=<task kind>
+>    start=<the process's start time, /proc/<pid>/stat field 22> boot=<the
+>    kernel's boot id> job=<the scheduler's job id, or none> heartbeat=<s>`.
+>    The job id is read from the first of `SLURM_JOB_ID`, `PBS_JOBID`,
+>    `LSB_JOBID`, `FLUX_JOB_ID`, `JOB_ID` that is set. A line without `start`
+>    and `boot` (an older writer's, or a system without `/proc`) is judged by
+>    none of the automatic layers: it is refused as before.
+> 2. **Cancelled: an `atexit` release.** Taking a lock registers it in a
+>    process-wide table and, once per process, one `atexit` hook. The hook
+>    runs for every lock the process still holds whose file still carries its
+>    line: it appends `ended=<ISO 8601> exit_code=<code>` (and, for 128,
+>    `signal=terminating`: the code cannot say which signal) and renames
+>    `<path>.lock` to `<path>.lock.cancelled`, an atomic release that keeps the
+>    history. The `finally` release is unchanged and removes the lock from the
+>    table first, so the hook sees only locks a cancellation left. The hook
+>    takes no lock of its own (the signal may have stopped the main task
+>    inside a take or a release): it reads a copy of the table and swallows its
+>    own errors. The next writer that takes the lock finds
+>    `<path>.lock.cancelled`, records it (layer 4's record), and deletes it.
+> 3. **Dead on this host: an automatic takeover.** A lock whose `host` and
+>    `boot` are this machine's and whose `pid` is not running, or runs with
+>    another `start` (a reused pid), or whose `boot` differs on the same host
+>    (a reboot), belongs to a process that is gone: the writer takes it over
+>    with a `@warn` naming the old line. The takeover is race-free between two
+>    writers: the dead lock is renamed to `<path>.lock.stale.<pid>` (only one
+>    rename succeeds), then created exclusively as before. A live holder is
+>    refused as before, its liveness stated.
+> 4. **Another host: a heartbeat, reported, never removed.** The holder
+>    refreshes the lock's modification time every `heartbeat` seconds (60):
+>    not from a Julia timer, which stops in a busy turn, but from a small
+>    watcher process started beside the lock (`sh`: while the holder's pid is
+>    alive and the lock's first line is still the holder's, `touch -c` the lock;
+>    it exits when either stops, so it never outlives the holder by more than
+>    one period and never recreates or refreshes a lock it does not own), and
+>    stopped by the release. A lock from another host whose modification time
+>    is older than ten minutes (ten periods) is reported in the refusal as
+>    probably stale, with its evidence (host, pid, job, the heartbeat's age);
+>    removing it stays the user's decision, as before. A fresher one is refused
+>    as live. Without a watcher (no `sh`), the line says `heartbeat=0` and the
+>    age test is not applied.
+>
+> **One verdict for writers and readers** (F-60). One function classifies a
+> path's lock (none; live here; dead here; cancelled; live elsewhere; probably
+> stale elsewhere; unjudged, an older line) and the writer's take, the
+> refusal's text and the lock-aware readers (`_ra_open`) all read it. A reader
+> announces a live writer as before and retries a failed open once; for a dead,
+> stale or cancelled lock it says so and lets the open's own error propagate
+> unchanged, instead of the "failed twice while a live Octopus writer holds its
+> lock" diagnosis F-60 found on a stale lock beside a missing or a text file.
+>
+> **The record.** A writer that takes over a dead lock or consumes a cancelled
+> one records the event in its `:run_artifact_output` receipt (`lock_event`:
+> `nothing`, or the event, `:cancelled` or `:taken_over`, and the old line with
+> what the hook added) and in the artifact as a row of a new product,
+> `/lock_events` (columns `slot`, the `/execution` row of the window that found
+> it; `event`; `line`; `found`, an ISO 8601 time), written with the column
+> table functions and their row cursor, created only when an event occurs, so
+> files without one are unchanged; `read(out, :lock_events)` returns it. A
+> memory artifact holds no lock and records none; `save_run_artifact` takes the
+> target's lock under the same four layers, and its `atexit` release also
+> removes the save's temporary file.
+>
+> To be shown, each red on the tree before it: the release under SIGTERM in a
+> busy CPU turn, during a CUDA kernel and in an MPI wait (rank 0 holding the
+> lock, under the launcher); the takeover of a SIGKILLed holder's lock on this
+> host, with the pid-reuse and reboot guards; a cross-host lock (a line naming
+> another host) refused as live with a fresh modification time and reported as
+> probably stale with an old one; the readers' verdicts on F-60's two cases;
+> results bitwise identical and the turn time unchanged with the watcher
+> running. MPI: only rank 0 holds the lock, so every layer runs on rank 0, and
+> a refusal there reaches every rank by the prepare's existing collective.
 
 ### Execution diagnostics
 
