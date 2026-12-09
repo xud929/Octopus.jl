@@ -650,7 +650,9 @@ end
     # The class form: a given emit replaces the template's, in silence; a given sigma is the removed keyword,
     # refused by name (the friendly constructor's refusal) with nothing built or claimed.
     logs, derived = Test.collect_test_logs(() -> LumpedRadSpec(e_spec; name="EI_DE", emit=2 .* _EI_EMIT, rng_id=_EI_ID0 + 53))
-    @test Octopus.params(derived) == Octopus.params(LumpedRadSpec(; base..., name="EI_DE", emit=2 .* _EI_EMIT, rng_id=_EI_ID0 + 53))
+    # (the class form also stores its label, the template's name: plan step 9 part (c), item (a))
+    @test Octopus.params(derived) == Octopus.params(LumpedRadSpec(; base..., name="EI_DE", emit=2 .* _EI_EMIT,
+                                                                  rng_id=_EI_ID0 + 53, template="EI_PE"))
     @test isempty(logs)
     logs, msg = Test.collect_test_logs(() -> _ei_refusal(() -> LumpedRadSpec(e_spec; name="EI_DS", sigma=_EI_SIGMA, rng_id=_EI_ID0 + 54)))
     @test startswith(msg, "ArgumentError: the `LumpedRadSpec` keyword `sigma` was removed in the API cleanup") && isempty(logs)
