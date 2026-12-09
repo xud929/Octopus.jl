@@ -306,8 +306,11 @@ precision, rounded to the element's type), so the compiled cavity is bit for
 bit the strength-built element's; the strength route stores `strength` and
 `gamma0`, with `reference = ref` also the reference's particle, `mc2` and
 `charge`, beside `gamma0` (the owner's answer 11 of 2026-12-08: read by no
-number of the map, only by the beam check's species half below; the flat
-spelling is `mc2`, and `charge` default 1, beside `strength` and `gamma0`),
+number of the map, only by the beam check's species half below; `mc2`,
+and `charge` default 1, given directly beside `strength` and `gamma0` are read
+as that stored form, which a snapshot or the class form hands back, and are
+documented as the stored form only, `reference = ref` being the spelling to
+write: the owner's answer 9 of 2026-12-08 at plan step 9's interview),
 and `reference` itself is never stored. Since the API cleanup (owner
 decisions 4 and 6, 2026-12-05) a thin cavity takes ONE reference input,
 `gamma0` beside `strength` or the energy beside `voltage` (or `reference`),
@@ -408,8 +411,8 @@ remedies (`reference = beam.reference`, or the physical-input form). A
 strength-route cavity given a bare `gamma0` names an energy and no particle,
 so it is held to the beam's Lorentz factor only: a cavity declaring `gamma0 =
 293.1` (275 GeV protons) accepts an electron beam of that gamma, the
-documented gap of that spelling; give `reference = ref` (or the flat `mc2` and
-`charge`) to have the species checked. Under a `ReferenceRamp` the ramp's own checks speak
+documented gap of that spelling; give `reference = ref` to have the species
+checked. Under a `ReferenceRamp` the ramp's own checks speak
 first (the beam against the program's first-turn reference, each cavity's
 reference key reading the ramp's knob, the knob against the program); then,
 at the window's first turn, every cavity's species and declared energy are

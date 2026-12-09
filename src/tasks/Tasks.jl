@@ -3630,7 +3630,7 @@ The particle a reference-declaring cavity names: its stored `mc2` and `charge`
 as the compile resolves it), with the rounding of the precision `mc2` was given
 in. The voltage route stores them as its physical inputs; the strength route
 stores them beside `gamma0` when built with `reference = ReferenceParticle(...)`
-(or given the flat `mc2`, and `charge`, beside `gamma0`): the owner's answer 11
+(or read back in that stored form, `mc2` and `charge` beside `gamma0`): the owner's answer 11
 of 2026-12-08, rounding-triage unit CP; until then a strength-built cavity on
 275 GeV protons (gamma0 293.1) was accepted on an electron beam of gamma 293.
 `nothing` for a strength route given a bare `gamma0` (it names an energy, not a
