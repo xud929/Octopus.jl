@@ -2807,6 +2807,11 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
                 line0 = isfile(p * ".lock") ? String(strip(read(p * ".lock", String))) : ""
                 pid0 = parse(Int, read(joinpath(dir, "rank0.pid"), String))
                 @test occursin("pid=$(pid0) ", line0) && length(rank_pids()) == 2
+                # No watcher under the multi-process policy, though the child
+                # set the period to 1 s: no `sh` is forked from an MPI rank
+                # until that spawn is measured on the production fabric (FX2 of
+                # plan step 9, review lead R2-6; 470ff31 wrote heartbeat=1).
+                @test occursin(" heartbeat=0 ", line0)
                 ccall(:kill, Cint, (Cint, Cint), pid0, 15)  # SIGTERM to rank 0 alone, mid-collective
                 t_sig = time()
                 while !isfile(p * ".lock.cancelled") && time() - t_sig < 60

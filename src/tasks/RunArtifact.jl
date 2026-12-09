@@ -202,31 +202,46 @@ file, rank 0 also holds the sidecar lock `<path>.lock`, created exclusively
 (`O_CREAT | O_EXCL`) with one line, `host=<hostname> pid=<pid>
 since=<ISO 8601 time> task=<task kind>` and, since plan step 9 (owner
 decision 21), `start=<the process's start time> boot=<the kernel's boot id>
-job=<the scheduler's job id, or none> heartbeat=<seconds>`, taken before the
+job=<the scheduler's job id, or none> heartbeat=<seconds> pidns=<the process's
+pid namespace>`, taken before the
 file opens, fresh or appending, and removed after it closes, at finalize and
 on every crash path. A second Octopus writer on the path — any process, any
 host, either `append` — is refused by name with the lock's line, what is
-known of its holder and the remedy. A lock outlives its holder less often
+known of its holder and the remedy; when the holder is THIS process (another
+`RunArtifact` object on the same path, its `execute!` still running or
+prepared and not finalized) the refusal says so and to finish or close that
+artifact, not to stop the holder. A lock outlives its holder less often
 since plan step 9, in layers, each covering what the one before cannot: a
 holder cancelled by SIGTERM (what `kill`, `timeout`, `scancel` and a
 wall-time limit send; Julia then runs its `atexit` hooks and no `finally`
 block) releases the lock from an exit hook by renaming it to
 `<path>.lock.cancelled` with `ended=<time> exit_code=<code>` appended (and
 `signal=terminating` for 128), which the next writer records and deletes; a
-lock whose holder is gone on THIS host — its pid not running, running with
-another start time (a reused pid), or a boot id that is not this boot's — is
-taken over by the next writer with a warning naming the old line; and a
-small watcher process refreshes the lock's modification time every 60 s
-while its holder lives, so a lock from ANOTHER host not refreshed for ten
-minutes is reported in the refusal as probably stale, with its host, job,
-pid and the heartbeat's age. Nothing removes a lock from another host, nor
+lock whose holder is CONFIRMED gone on this host — in this process's pid
+namespace its pid not running or running with another start time (a reused
+pid), or started before the host's last boot — is taken over by the next
+writer with a warning naming the old line; and a small watcher process
+refreshes the lock's modification time every 60 s while its holder lives, so
+a lock from ANOTHER host not refreshed for ten minutes is reported in the
+refusal as probably stale, with its host, job, pid and the heartbeat's age.
+A pid names a process only in its pid namespace: a lock written in another
+one (a container on this host), on a same-named machine (a boot id that is
+not this boot's, its holder started after this boot), or whose pid exists
+but is hidden (`/proc` mounted with `hidepid`) is refused with that evidence,
+never taken over (FX2 of plan step 9: before it, a live holder in a
+container was taken over). A `save_run_artifact`'s lock, held for one write,
+and every lock under `MultiProcessExecutionPolicy` start no watcher and say
+`heartbeat=0` (no process is forked from an MPI rank until that spawn is
+measured on the production fabric), so another host reads them unjudged.
+Nothing removes a lock from another host, nor
 one whose line is an older writer's (no start time and boot id): its holder
 may be alive where this process cannot see (the mount is NFS, where HDF5's
 own file lock is not effective), so that removal stays the user's, by hand,
 and the refusal says which file. A cancelled release or a takeover is on
 record in the `:run_artifact_output` receipt (`lock_event`) and as a row of
-`/lock_events` (`slot`, `event`, `line`, `found`; `read(out, :lock_events)`),
-created only when one occurs. The lock is ADVISORY and for Octopus writers:
+`/lock_events` (`slot`, `event`, `line`, `found`; `read(out, :lock_events)`,
+the table with no row in a file where none occurred), created only when one
+occurs. The lock is ADVISORY and for Octopus writers:
 HDF5 itself does not honour it, and readers never take it —
 [`TaskOutput`](@ref), [`turn_modulation_provenance`](@ref) and `MomentOutput`
 read while a writer holds the file, see its last flushed state, and say so
@@ -1139,20 +1154,27 @@ end
 # covering what the one before cannot:
 #   1. the LINE names what the later layers read, after the old fields:
 #      `start` (the holder's process start time, /proc/<pid>/stat field 22),
-#      `boot` (the kernel's boot id), `job` (the scheduler's job id) and
-#      `heartbeat` (the watcher's period in seconds, 0 without one);
+#      `boot` (the kernel's boot id), `job` (the scheduler's job id),
+#      `heartbeat` (the watcher's period in seconds, 0 without one) and, since
+#      FX2 of plan step 9, `pidns` (the holder's pid namespace);
 #   2. CANCELLED: one `atexit` hook per process (`_ra_exit_release`) renames
 #      every lock the process still holds to `<path>.lock.cancelled`, its end
 #      time and exit code appended; the next writer records the release (its
 #      receipt, `/lock_events`) and deletes the file;
-#   3. DEAD ON THIS HOST: a lock whose pid is gone, runs with another start
-#      time (a reused pid) or predates a reboot is taken over with a warning,
-#      race-free between writers (`_ra_take_over`);
+#   3. DEAD ON THIS HOST: a lock whose holder is CONFIRMED gone -- in this
+#      process's pid namespace its pid is absent or runs with another start
+#      time (a reused pid), or it started before this host's last boot -- is
+#      taken over with a warning, race-free between writers (`_ra_take_over`);
+#      any doubt (another pid namespace, a same-named machine, a pid hidden by
+#      `hidepid`) is refused with its evidence (FX2, review lead R2-1: a live
+#      holder in a container was taken over and its file corrupted);
 #   4. ANOTHER HOST: a watcher process refreshes the lock's modification time
 #      every period while the holder lives (`_ra_start_heartbeat`), and a lock
 #      from another host not refreshed for `_RA_STALE_PERIODS` periods is
 #      REPORTED as probably stale, never removed: the holder may be alive on a
 #      host this process cannot see, and removing it stays the user's decision.
+#      No watcher for a save's lock nor under the multi-process policy
+#      (`_ra_heartbeat_period`, FX2).
 # One verdict (`_ra_lock_verdict`) serves the writer's take, the refusal's text
 # and the readers. A line without `start` and `boot` (an older writer's, or a
 # system without /proc) is judged by none of the automatic layers: it is
@@ -1232,6 +1254,119 @@ function _ra_boot_id()
     return isempty(id) ? nothing : String(id)
 end
 
+"""
+    _ra_boot_time() -> Union{Nothing,Int}
+
+The time this host booted, in seconds since the epoch (`btime` of
+`/proc/stat`), `nothing` without /proc: a line whose boot id is not this
+boot's is a reboot only when its holder started before it (FX2 of plan step
+9, review lead R2-1).
+"""
+function _ra_boot_time()
+    s = _ra_read_lock_file("/proc/stat")
+    s === nothing && return nothing
+    m = match(r"(?m)^btime\s+(\d+)\s*$", s)
+    return m === nothing ? nothing : tryparse(Int, m[1])
+end
+
+"""
+    _ra_pid_namespace() -> Union{Nothing,String}
+
+This process's pid namespace (`readlink /proc/self/ns/pid`, `pid:[<inode>]`),
+`nothing` without /proc. A pid names a process only in its namespace: a holder
+in a container with a pid namespace of its own shares the host name and the
+boot id, and its line's pid outside is absent or another process (FX2 of plan
+step 9, review lead R2-1, measured: a live holder taken over and its file
+corrupted).
+"""
+function _ra_pid_namespace()
+    ns = try
+        readlink("/proc/self/ns/pid")
+    catch err
+        err isa Union{Base.IOError,SystemError,ArgumentError} || rethrow()
+        return nothing
+    end
+    ns = strip(ns)
+    return (isempty(ns) || any(isspace, ns)) ? nothing : String(ns)
+end
+
+"""
+    _ra_unix_time(since) -> Union{Nothing,Int}
+
+The seconds since the epoch of a lock line's `since` (`%Y-%m-%dT%H:%M:%S%z`,
+the form `_ra_now_iso` writes), `nothing` for any other text. Days from the
+civil date by the proleptic Gregorian rule (H. Hinnant's `days_from_civil`),
+so no calendar package is needed.
+"""
+function _ra_unix_time(since::AbstractString)
+    m = match(r"^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)([+-])(\d\d)(\d\d)$", since)
+    m === nothing && return nothing
+    y, mo, d, h, mi, s = (parse(Int, m[i]) for i in 1:6)
+    (1 <= mo <= 12 && 1 <= d <= 31 && h <= 23 && mi <= 59 && s <= 60) || return nothing
+    offset = (m[7] == "-" ? -1 : 1) * (parse(Int, m[8]) * 3600 + parse(Int, m[9]) * 60)
+    yy = mo <= 2 ? y - 1 : y
+    era = fld(yy, 400)
+    yoe = yy - 400 * era
+    doy = fld(153 * (mo > 2 ? mo - 3 : mo + 9) + 2, 5) + d - 1
+    doe = 365 * yoe + fld(yoe, 4) - fld(yoe, 100) + doy
+    days = 146097 * era + doe - 719468
+    return 86400 * days + 3600 * h + 60 * mi + s - offset
+end
+
+"""
+    _ra_pid_probe(pid) -> NamedTuple{(:state, :start, :why)}
+
+Process `pid` in THIS process's pid namespace, for layer 3: `state` is
+- `:gone`: `kill(pid, 0)` fails with ESRCH, or /proc shows a zombie or dead
+  state;
+- `:running`: the process exists (`kill(pid, 0)` succeeds, or fails with EPERM:
+  another user's process, alive) and `start` is its start time
+  (`/proc/<pid>/stat` field 22);
+- `:hidden`: the process exists but its /proc entry cannot be read (another
+  user's process under a /proc mounted with `hidepid`), so its start time is
+  unknown;
+- `:unknown`: any other answer, or a pid outside `1:typemax(Cint)` (never
+  signalled: `kill(0, 0)` and `kill(-1, 0)` address process groups).
+`why` says which, in words. Signal 0 delivers nothing; it only asks.
+"""
+function _ra_pid_probe(pid::Integer)
+    1 <= pid <= typemax(Cint) ||
+        return (state=:unknown, start=nothing, why="pid $(pid) is not a process id")
+    alive() = begin
+        r = ccall(:kill, Cint, (Cint, Cint), pid, 0)
+        r == 0 ? 0 : Libc.errno()
+    end
+    e = alive()
+    e == Libc.ESRCH && return (state=:gone, start=nothing, why="kill($(pid), 0) answers ESRCH: no such process")
+    (e == 0 || e == Libc.EPERM) ||
+        return (state=:unknown, start=nothing, why="kill($(pid), 0) answers errno $(e)")
+    f = _ra_proc_fields(pid)
+    if f === nothing
+        # Gone between the two questions, or hidden from this user.
+        alive() == Libc.ESRCH &&
+            return (state=:gone, start=nothing, why="kill($(pid), 0) answers ESRCH: no such process")
+        return (state=:hidden, start=nothing,
+                why="pid $(pid) exists but /proc/$(pid)/stat cannot be read (/proc mounted with hidepid?)")
+    end
+    length(f) < 20 && return (state=:unknown, start=nothing, why="/proc/$(pid)/stat has too few fields")
+    f[1] in ("Z", "X", "x") && return (state=:gone, start=nothing, why="pid $(pid) is a zombie")
+    return (state=:running, start=String(f[20]),
+            why=e == Libc.EPERM ? "pid $(pid) is another user's process (EPERM)" : "pid $(pid) runs")
+end
+
+"""
+    _ra_here() -> NamedTuple
+
+What this process knows of where it runs, for `_ra_lock_verdict`: `host`,
+`boot` (`_ra_boot_id`), `btime` (`_ra_boot_time`), `pidns`
+(`_ra_pid_namespace`), its own `pid` and `start`, and `probe`, the question
+put to a pid of its namespace (`_ra_pid_probe`). Read at every call. A test
+hands the verdict a copy with facts of its own (another namespace, a hidden
+pid) through its `here` keyword.
+"""
+_ra_here() = (host=gethostname(), boot=_ra_boot_id(), btime=_ra_boot_time(), pidns=_ra_pid_namespace(),
+              pid=Int(getpid()), start=_ra_proc_start(getpid()), probe=_ra_pid_probe)
+
 # The scheduler's job id for the lock's line: the first of
 # `_RA_JOB_ID_VARIABLES` set, `none` without one.
 function _ra_job_id()
@@ -1249,14 +1384,17 @@ The one line a writer puts into its lock: `host=<hostname> pid=<pid>
 since=<ISO 8601 local time> task=<task kind>` (the line of 2026-10-16), then
 `start=<this process's start time> boot=<the kernel's boot id> job=<the job id
 or none> heartbeat=<the watcher's period in seconds, 0 without one>` (plan step
-9); `start` and `boot` read `none` on a system without /proc, which makes the
-line one the automatic layers do not judge.
+9), then `pidns=<this process's pid namespace, readlink /proc/self/ns/pid>`
+(FX2 of plan step 9, review lead R2-1); `start`, `boot` and `pidns` read
+`none` on a system without /proc, which makes the line one the automatic
+layers do not judge.
 """
 function _ra_lock_line(task_kind::AbstractString, heartbeat::Integer)
     start = something(_ra_proc_start(getpid()), "none")
     boot = something(_ra_boot_id(), "none")
+    pidns = something(_ra_pid_namespace(), "none")
     return "host=$(gethostname()) pid=$(getpid()) since=$(_ra_now_iso()) task=$(task_kind) " *
-           "start=$(start) boot=$(boot) job=$(_ra_job_id()) heartbeat=$(heartbeat)"
+           "start=$(start) boot=$(boot) job=$(_ra_job_id()) heartbeat=$(heartbeat) pidns=$(pidns)"
 end
 
 """
@@ -1314,34 +1452,50 @@ end
 _ra_seconds(x::Real) = isinteger(x) ? string(Int(x)) : string(x)
 
 """
-    _ra_lock_verdict(path) -> NamedTuple{(:kind, :line, :reason, :age)}
+    _ra_lock_verdict(path; here=nothing) -> NamedTuple{(:kind, :line, :reason, :age)}
 
 The ONE classification of the sidecar lock of the artifact at `path` (plan
 step 9; owner decision 21 and audit F-60), read by the writer's take
 (`_ra_create_lock`), the refusal's text (`_ra_lock_refusal`) and the
-lock-aware readers (`_ra_open`). `kind`:
+lock-aware readers (`_ra_open`); its line is judged by `_ra_line_verdict`,
+which the takeover's guard is judged by too. `kind`:
 - `:none`: no lock and no cancelled lock;
-- `:live_here`: the line names this host and this boot, and its pid runs with
-  the line's start time;
-- `:dead_here`: the line names this host, and its pid is not running (or is a
-  zombie), runs with another start time (a reused pid), or the line's boot id
-  is not this boot's (a reboot): the holder is gone, and a writer takes the
-  lock over;
+- `:live_here`: the line names this host, this boot and this process's pid
+  namespace, and its pid runs with the line's start time (this process
+  itself included, holding the path through another `RunArtifact`);
+- `:dead_here`: the holder is gone, and a writer takes the lock over. Only
+  where that is CONFIRMED (FX2 of plan step 9, review lead R2-1): the line
+  names this host and this boot, was written in this process's pid namespace,
+  and its pid is absent there (`kill(pid, 0)` answers ESRCH, or a zombie) or
+  runs with another start time (a reused pid); or the line names this host
+  and another boot id and its holder started (`since`) before this host
+  booted (`btime` of `/proc/stat`): a reboot;
 - `:cancelled`: no lock, but `<path>.lock.cancelled`, the release an exit hook
   made when its holder was cancelled;
 - `:live_elsewhere`: the line names another host and its heartbeat refreshed
   the lock within `_RA_STALE_PERIODS` of the line's periods;
 - `:stale_elsewhere`: the line names another host and the lock was last
   refreshed longer ago than that: probably stale, reported, never removed;
-- `:unjudged`: a lock none of the automatic layers can judge -- a line without
-  `start` and `boot` (an older writer's, or a system without /proc), one from
-  another host without a heartbeat (none on the line, or `heartbeat=0`), an
-  empty one (its writer between creating the lock and writing its line).
+- `:unjudged`: a lock none of the automatic layers can judge, refused with its
+  evidence -- a line without `start` and `boot` (an older writer's, or a
+  system without /proc); one of this host name whose boot id is not this
+  boot's though its holder started after this boot (another machine of the
+  same name), or whose `since` or this host's boot time cannot be read; one
+  written in another pid namespace (a container) or without the `pidns` field
+  (a writer of before FX2), or when this process cannot read its own; one
+  whose pid exists but whose /proc entry is hidden (`hidepid`) or that `kill`
+  answers otherwise; one from another host without a heartbeat (none on the
+  line, or `heartbeat=0`); an empty one (its writer between creating the lock
+  and writing its line). Until FX2 a holder in another pid namespace, on a
+  same-named machine, or hidden by `hidepid` read as gone and was taken over
+  ALIVE (the reviewer's probe: the holder's file corrupted).
 `line` is the lock's first line (the first cancelled record for `:cancelled`;
 `nothing` for `:none`), `reason` the evidence in words, `age` the seconds since
 the lock's last refresh where the age test applied, `nothing` elsewhere.
+`here` is `_ra_here()` read at the call when not given (a test gives facts of
+its own).
 """
-function _ra_lock_verdict(path::AbstractString)
+function _ra_lock_verdict(path::AbstractString; here=nothing)
     lockfile = _ra_lock_path(path)
     text = _ra_read_lock_file(lockfile)
     if text === nothing
@@ -1352,40 +1506,35 @@ function _ra_lock_verdict(path::AbstractString)
                 reason="its last writer was cancelled and released the lock as it exited ($(lockfile).cancelled)",
                 age=nothing)
     end
-    line = _ra_first_line(text)
+    return _ra_line_verdict(_ra_first_line(text), lockfile; here=here)
+end
+
+"""
+    _ra_line_verdict(line, file; here=nothing) -> NamedTuple{(:kind, :line, :reason, :age)}
+
+The verdict on one lock line found in `file` (the lock, or the takeover's
+guard `<path>.lock.break`, which carries its writer's line): every kind of
+`_ra_lock_verdict` but `:none` and `:cancelled`. `file`'s modification time
+is the age of a line from another host.
+"""
+function _ra_line_verdict(line::AbstractString, file::AbstractString; here=nothing)
     isempty(line) && return (kind=:unjudged,
         line="its line is empty: the writer was interrupted before it wrote it",
         reason="the lock holds no line: its writer stopped between creating it and writing it, or is writing it now",
         age=nothing)
     f = _ra_parse_lock_line(line)
     host = get(f, "host", "")
+    myhost = here === nothing ? gethostname() : here.host
+    host == myhost && return _ra_same_host_verdict(String(line), f, here === nothing ? _ra_here() : here)
     pid = tryparse(Int, get(f, "pid", ""))
-    start, boot, job = get(f, "start", "none"), get(f, "boot", "none"), get(f, "job", "none")
-    if host == gethostname()
-        (pid === nothing || start == "none" || boot == "none") && return (kind=:unjudged, line=line,
-            reason="its line carries no process start time and boot id (an older Octopus writer's, or a system " *
-                   "without /proc), so whether its process is alive is not judged", age=nothing)
-        here = _ra_boot_id()
-        here === nothing && return (kind=:unjudged, line=line,
-            reason="this host has no boot id to compare the line's with, so whether its process is alive is " *
-                   "not judged", age=nothing)
-        boot == here || return (kind=:dead_here, line=line,
-            reason="the line's boot id $(boot) is not this host's, $(here): the machine rebooted since", age=nothing)
-        now = _ra_proc_start(pid)
-        now === nothing && return (kind=:dead_here, line=line,
-            reason="pid $(pid) is not running on this host", age=nothing)
-        now == start || return (kind=:dead_here, line=line,
-            reason="pid $(pid) runs with start time $(now), the line's is $(start): the pid was reused", age=nothing)
-        return (kind=:live_here, line=line,
-                reason="pid $(pid) is running on this host with the line's start time", age=nothing)
-    end
+    job = get(f, "job", "none")
     hb = tryparse(Float64, get(f, "heartbeat", ""))
     (hb === nothing || !(hb > 0)) && return (kind=:unjudged, line=line,
         reason="it names another host ($(host)) and " *
                (hb === nothing ? "its line carries no heartbeat (an older Octopus writer's)" :
-                "has no heartbeat (heartbeat=0: its holder could start no watcher)") *
+                "has no heartbeat (heartbeat=0: its holder started no watcher)") *
                ", so how recently its holder refreshed it is not judged", age=nothing)
-    m = mtime(lockfile)
+    m = mtime(file)
     m > 0 || return (kind=:none, line=nothing, reason="no lock", age=nothing)    # released in the meantime
     age = max(time() - m, 0.0)
     who = "host $(host), job $(job), pid $(pid === nothing ? "?" : pid)"
@@ -1400,13 +1549,82 @@ function _ra_lock_verdict(path::AbstractString)
                    "(every $(_ra_seconds(hb)) s)", age=age)
 end
 
+# Whether the parsed line `f` names THIS process: its host, boot, pid
+# namespace, pid and start time (review lead R2-7: another `RunArtifact` of
+# this process holds the path, and the remedy is to finish or close it, not
+# to stop the holder).
+_ra_line_is_this_process(f::AbstractDict, here) =
+    here.start !== nothing && here.boot !== nothing && here.pidns !== nothing &&
+    get(f, "host", "") == here.host && get(f, "boot", "") == here.boot &&
+    get(f, "pidns", "") == here.pidns && get(f, "pid", "") == string(here.pid) &&
+    get(f, "start", "") == here.start
+
+# The verdict on a line naming this host (layer 3), confirmed or `:unjudged`:
+# the rule of `_ra_lock_verdict`'s `:dead_here`, in its order -- the fields, the
+# boot (a reboot is judged before the namespace: it ended every namespace),
+# the pid namespace, then the pid in it.
+function _ra_same_host_verdict(line::String, f::AbstractDict, here)
+    unjudged(why) = (kind=:unjudged, line=line, reason=why, age=nothing)
+    pid = tryparse(Int, get(f, "pid", ""))
+    start, boot = get(f, "start", "none"), get(f, "boot", "none")
+    (pid === nothing || start == "none" || boot == "none") && return unjudged(
+        "its line carries no process start time and boot id (an older Octopus writer's, or a system " *
+        "without /proc), so whether its process is alive is not judged")
+    here.boot === nothing && return unjudged(
+        "this host has no boot id to compare the line's with, so whether its process is alive is not judged")
+    if boot != here.boot
+        since_text = get(f, "since", "")
+        since = _ra_unix_time(since_text)
+        (since !== nothing && here.btime !== nothing && since < here.btime) && return (kind=:dead_here,
+            line=line, age=nothing,
+            reason="the line's boot id $(boot) is not this host's, $(here.boot), and its holder started " *
+                   "($(since_text)) before this host booted ($(_ra_iso(here.btime))): the machine rebooted since")
+        return unjudged("the line's boot id $(boot) is not this host's, $(here.boot), but " *
+            (since === nothing ? "its start ($(since_text)) cannot be read" :
+             here.btime === nothing ? "this host's boot time cannot be read" :
+             "its holder started ($(since_text)) after this host booted ($(_ra_iso(here.btime)))") *
+            ": it may be another machine of the same name, so whether its process is alive is not judged")
+    end
+    ns = get(f, "pidns", nothing)
+    ns === nothing && return unjudged(
+        "its line names no pid namespace (an Octopus writer of before the pidns field), so whether pid " *
+        "$(pid) is its holder is not judged from this process's namespace")
+    here.pidns === nothing && return unjudged(
+        "this process cannot read its own pid namespace, so whether pid $(pid) is the line's holder is not judged")
+    ns == here.pidns || return unjudged(
+        "its holder ran in the pid namespace $(ns) and this process runs in $(here.pidns) (a container on " *
+        "this host): pid $(pid) there is not pid $(pid) here, so whether its holder is alive is not judged from here")
+    _ra_line_is_this_process(f, here) && return (kind=:live_here, line=line, age=nothing,
+        reason="pid $(pid) is THIS process, which holds the lock through another RunArtifact on this path")
+    probe = here.probe(pid)
+    probe.state === :gone && return (kind=:dead_here, line=line, age=nothing,
+        reason="pid $(pid) is not running on this host ($(probe.why))")
+    if probe.state === :running
+        probe.start == start || return (kind=:dead_here, line=line, age=nothing,
+            reason="pid $(pid) runs with start time $(probe.start), the line's is $(start): the pid was reused")
+        return (kind=:live_here, line=line, age=nothing,
+                reason="pid $(pid) is running on this host with the line's start time")
+    end
+    return unjudged("whether pid $(pid) is the line's holder is not judged: $(probe.why)")
+end
+
+_ra_iso(t::Real) = Libc.strftime("%Y-%m-%dT%H:%M:%S%z", t)
+
 # The refusal of a lock a writer may not take, its text by the verdict: the
-# lock path, the holder's line, what the verdict found and the remedy.
+# lock path, the holder's line, what the verdict found and the remedy. A lock
+# THIS process holds (another `RunArtifact` on the same path, open in an
+# execute! still running or prepared and not finalized) is not answered with
+# "stop it", which would mean stopping this process (FX2, review lead R2-7).
 function _ra_lock_refusal(path::AbstractString, v, refused::AbstractString)
     lockfile = _ra_lock_path(path)
     head = "RunArtifact at $(path): another Octopus writer holds its lock $(lockfile) ($(v.line)); a second " *
            "writer on one path would silently lose one run's output, so $(refused) is refused. "
-    tail = if v.kind === :live_here
+    tail = if v.kind === :live_here && v.line !== nothing &&
+              _ra_line_is_this_process(_ra_parse_lock_line(v.line), _ra_here())
+        "Its holder is this process: $(v.reason), open in an execute! still running or prepared and not " *
+        "yet finalized. Finish or close that artifact first (let its execute! return), or give this one " *
+        "another path."
+    elseif v.kind === :live_here
         "Its holder is alive: $(v.reason). Wait for it to finish, or stop it: a cancelled holder releases the " *
         "lock as it exits, and the lock of one killed outright is taken over by the next writer on this host."
     elseif v.kind === :live_elsewhere
@@ -1423,10 +1641,13 @@ end
 # The locks this process holds (layer 2's table): the artifact path, the line,
 # the watcher (its pid kept apart for the exit hook, which cannot ask libuv), a
 # save's temporary file, and the events the take found, recorded by a prepare
-# and then consumed. The table is a vector REPLACED whole under `lock` on every
-# take, update and release, and read with one atomic load by the exit hook,
-# which takes no lock: a signal may have stopped the main task inside a take or
-# a release, holding it.
+# and then consumed; and, while a takeover runs (`_ra_take_over`), its guard
+# `<path>.lock.break` (`guard`; `temp` then the takeover's stale copy), so a
+# cancellation inside the takeover has the exit hook remove both (FX2, review
+# lead R2-5). The table is a vector REPLACED whole under `lock` on every take,
+# update and release, and read with one atomic load by the exit hook, which
+# takes no lock: a signal may have stopped the main task inside a take or a
+# release, holding it.
 const _RALockEvent = NamedTuple{(:event, :line, :found),Tuple{Symbol,String,String}}
 struct _RAHeldLock
     path::String
@@ -1435,7 +1656,10 @@ struct _RAHeldLock
     watcher_pid::Int32
     temp::Union{Nothing,String}
     events::Vector{_RALockEvent}
+    guard::Union{Nothing,String}
 end
+_RAHeldLock(path, line, watcher, watcher_pid, temp, events) =
+    _RAHeldLock(path, line, watcher, watcher_pid, temp, events, nothing)
 mutable struct _RAHeldTable
     @atomic entries::Vector{_RAHeldLock}
     @atomic hooked::Bool
@@ -1499,6 +1723,11 @@ gets here, so its cancelled file stays for the next writer to record.
 function _ra_consume_lock_events!(path::AbstractString, line::AbstractString)
     e = _ra_held_entry(path, line)
     (e === nothing || isempty(e.events)) && return _RALockEvent[]
+    # A cancellation landing between the record (the prepare's rows and
+    # receipt) and this delete leaves the release on record AND in the
+    # cancelled file, which the exit hook carries on and the next writer
+    # records a second time (review lead R2-8): a duplicate is preferred to a
+    # loss, which the other order (delete first, record after) would risk.
     any(ev -> ev.event === :cancelled, e.events) && rm(_ra_lock_path(path) * ".cancelled"; force=true)
     _ra_hold!(_RAHeldLock(e.path, e.line, e.watcher, e.watcher_pid, e.temp, _RALockEvent[]))
     return e.events
@@ -1510,7 +1739,9 @@ end
 The `atexit` hook of layer 2, registered once per process at its first take.
 For every lock the process still holds -- the `finally` release removes its
 entry first, so these are the locks a cancellation (or an `exit` inside a run)
-left -- it stops the watcher, removes a save's temporary file, and, when the
+left -- it stops the watcher, removes a save's temporary file (or a
+takeover's stale copy) and a takeover's guard `<path>.lock.break` still
+carrying this process's line, and, when the
 lock file still carries this process's line, appends `ended=<ISO 8601>
 exit_code=<code>` (and, for 128, `signal=terminating`: Julia hands its exit
 hooks 128 for SIGTERM, SIGINT and SIGQUIT alike, so the code cannot say which
@@ -1537,6 +1768,11 @@ end
 function _ra_cancel_held(e::_RAHeldLock, code::Int)
     e.watcher_pid > 0 && _ra_signal_own_child(e.watcher_pid)
     e.temp === nothing || rm(e.temp; force=true)
+    # A takeover's guard, only while it still carries this process's line.
+    if e.guard !== nothing
+        g = _ra_read_lock_file(e.guard)
+        (g !== nothing && _ra_first_line(g) == e.line) && rm(e.guard; force=true)
+    end
     lockfile = _ra_lock_path(e.path)
     text = _ra_read_lock_file(lockfile)
     (text === nothing || _ra_first_line(text) != e.line) && return nothing
@@ -1655,28 +1891,124 @@ rename alone is not race-free: a writer that judged the dead lock and renames
 it a moment after another writer took it over moves the live lock away, and two
 writers hold the path. So the takeover runs under `<path>.lock.break`, created
 exclusively (one takeover at a time; a writer that does not need one never
-touches it): there the lock is read again and, still carrying the dead line,
-renamed to `<path>.lock.stale.<this pid>` and the lock created exclusively with
-`line` as any take creates it; then the stale copy and the break file are
-removed (the dead line is in the warning, the receipt and `/lock_events`).
-`:taken` when this writer now holds the lock; `:busy` when another writer holds
-the break file; `:changed` when the lock no longer carries the dead line, or
-another writer created the lock after the rename (the caller judges again).
+touches it) with this writer's line: there the lock is read again and, still
+carrying the dead line, moved aside to `<path>.lock.stale.<this pid>`
+(`_ra_move_aside_if`, which puts back a lock that turns out to carry another
+line) and the lock created exclusively with `line` as any take creates it;
+then the stale copy and the guard are removed (the dead line is in the
+warning, the receipt and `/lock_events`). While held, the guard is in the
+table of held locks, so a cancellation inside the takeover has the exit hook
+remove it; a guard found left behind (a writer SIGKILLed inside its takeover,
+or cancelled there before FX2) whose own line names a holder judged dead here
+by the same rule is removed with a warning and the guard taken
+(`_ra_break_dead_guard`); before FX2 every later takeover of the path waited
+two seconds and refused (review lead R2-5). `:taken` when this writer now
+holds the lock; `:busy` when another writer holds the guard (or one that
+cannot be judged dead); `:changed` when the lock no longer carries the dead
+line, or another writer created the lock after the move (the caller judges
+again).
 """
 function _ra_take_over(path::AbstractString, v, line::AbstractString)
-    lockfile = _ra_lock_path(path)
+    p, l = String(path), String(line)
+    lockfile = _ra_lock_path(p)
     brk = lockfile * ".break"
-    _ra_try_create_lock(brk, line) || return :busy
+    broken = nothing
+    if !_ra_try_create_lock(brk, l)
+        broken = _ra_break_dead_guard(brk)
+        broken === nothing && return :busy
+        if !_ra_try_create_lock(brk, l)
+            # Another writer took the guard first: the removal is still said.
+            _ra_warn_broken_guard(p, brk, broken, "another writer's takeover now holds the guard")
+            return :busy
+        end
+    end
+    stale = lockfile * ".stale." * string(getpid())
     try
+        _ra_hold!(_RAHeldLock(p, l, nothing, Int32(0), stale, _RALockEvent[], brk))
+        # Said once this writer holds the guard in its place.
+        broken === nothing || _ra_warn_broken_guard(p, brk, broken, "this takeover proceeds")
         text = _ra_read_lock_file(lockfile)
         (text !== nothing && _ra_first_line(text) == v.line) || return :changed
-        stale = lockfile * ".stale." * string(getpid())
-        Base.Filesystem.rename(lockfile, stale)
+        _ra_move_aside_if(lockfile, stale, String(v.line)) || return :changed
         rm(stale; force=true)
-        return _ra_try_create_lock(lockfile, line) ? :taken : :changed
+        return _ra_try_create_lock(lockfile, l) ? :taken : :changed
     finally
+        # Out of the table first: a cancellation from here on leaves at most
+        # the guard, which the next takeover judges dead and removes.
+        _ra_unhold!(p, l)
         rm(brk; force=true)
     end
+end
+
+# Move `file` aside to `aside` and keep it there only when its first line is
+# `line`, the line the caller judged; `true` then. The rename is atomic, so
+# what is kept aside is exactly what was moved; a file another writer put at
+# `file` since the judgement is put back -- a hard link, which never replaces
+# a file created there in the meantime -- and `false` returned, as when `file`
+# is gone.
+function _ra_move_aside_if(file::String, aside::String, line::String)
+    try
+        Base.Filesystem.rename(file, aside)
+    catch err
+        err isa Base.IOError || rethrow()
+        return false
+    end
+    text = _ra_read_lock_file(aside)
+    (text !== nothing && _ra_first_line(text) == line) && return true
+    try
+        hardlink(aside, file)
+    catch err
+        err isa Base.IOError || rethrow()
+    end
+    rm(aside; force=true)
+    return false
+end
+
+_ra_warn_broken_guard(path::String, brk::String, broken, next::AbstractString) =
+    @warn "RunArtifact at $(path): the takeover guard $(brk) was left by a writer that is gone " *
+          "($(broken.reason)), stopped inside a takeover; it was removed, and $(next). The guard's line: " *
+          "$(broken.line)" path = path guard = brk old_line = broken.line reason = broken.reason
+
+# A takeover guard `brk` another writer holds: removed when its own line names
+# a holder `_ra_line_verdict` judges dead on this host (the rule of the lock
+# itself: confirmed in this pid namespace, or a reboot), returning `(line,
+# reason)` for the caller's warning, which it gives once it holds the guard in
+# its place. Any other guard -- live, from another host, unjudged, empty -- is
+# waited on (`nothing`), as is one gone since the failed create (released by
+# its writer: the caller's next attempt takes it).
+function _ra_break_dead_guard(brk::String)
+    text = _ra_read_lock_file(brk)
+    text === nothing && return nothing
+    gline = _ra_first_line(text)
+    gv = _ra_line_verdict(gline, brk)
+    gv.kind === :dead_here || return nothing
+    aside = brk * ".dead." * string(getpid())
+    _ra_move_aside_if(brk, aside, gline) || return nothing
+    rm(aside; force=true)
+    return (line=gline, reason=gv.reason)
+end
+
+"""
+    _ra_heartbeat_period(watcher::Bool) -> Int
+
+The heartbeat period of a lock about to be taken, in seconds, 0 for none (no
+watcher process is started, and the line says `heartbeat=0`):
+- 0 when the take asks for none (`watcher=false`): `save_run_artifact`, whose
+  lock lives for the milliseconds of one write (before FX2 every save forked a
+  watcher `sh`, 1.1 ms against 0.4 ms per save on a small image; review lead
+  R2-6);
+- 0 under the multi-process policy (`MultiProcessExecutionPolicy`, any rank
+  count): no `sh` is forked from an MPI rank, a process with registered
+  network memory, until that spawn is measured on the production fabric
+  (Slingshot/CXI); the lock's other layers stand, and a reader on another host
+  reads the lock as unjudged rather than aged (FX2, review lead R2-6);
+- 0 when `_RA_HEARTBEAT_PERIOD[]` is 0 or there is no `sh`;
+- `_RA_HEARTBEAT_PERIOD[]` otherwise.
+"""
+function _ra_heartbeat_period(watcher::Bool)
+    period = _RA_HEARTBEAT_PERIOD[]
+    (watcher && period > 0 && !_mp_multi_process_active()) || return 0
+    return Sys.which("sh") === nothing ? 0 : Int(period)
 end
 
 """
@@ -1691,7 +2023,7 @@ function _ra_take_lock!(art::RunArtifact, task_kind::AbstractString)
 end
 
 """
-    _ra_create_lock(path, task_kind; refused="this execute!", temp=nothing) -> line
+    _ra_create_lock(path, task_kind; refused="this execute!", temp=nothing, watcher=true) -> line
 
 The take of the sidecar lock `<path>.lock`, shared by the artifact's own take
 and by `save_run_artifact`, which holds the lock of its target for the write
@@ -1704,19 +2036,21 @@ naming the lock path, the line, what the verdict found and the remedy
 (`_ra_lock_refusal`). Then the lock enters the process's table of held locks
 for the exit hook, with the events the take found -- the takeover, and the
 releases in a `<path>.lock.cancelled` -- for the prepare to record and consume
-(`_ra_consume_lock_events!`), and the heartbeat watcher starts (period
-`_RA_HEARTBEAT_PERIOD[]`, the line's `heartbeat`; a watcher that cannot start
-is warned about and the line rewritten with `heartbeat=0`). A failure after the
-lock is created removes it again before the error propagates, so a failed
-take leaves no lock.
+(`_ra_consume_lock_events!`), and the heartbeat watcher starts with the
+period `_ra_heartbeat_period(watcher)` decides, the line's `heartbeat` (none,
+`heartbeat=0`, for `watcher=false`, a save's lock, and under the
+multi-process policy; a watcher that cannot start is warned about and the
+line rewritten with `heartbeat=0`). A failure after the lock is created
+removes it again before the error propagates, so a failed take leaves no
+lock.
 """
 function _ra_create_lock(path::AbstractString, task_kind::AbstractString;
                          refused::AbstractString="this execute!",
-                         temp::Union{Nothing,AbstractString}=nothing)
+                         temp::Union{Nothing,AbstractString}=nothing,
+                         watcher::Bool=true)
     p = String(path)
     lockfile = _ra_lock_path(p)
-    period = _RA_HEARTBEAT_PERIOD[]
-    hb = period > 0 && Sys.which("sh") !== nothing ? Int(period) : 0
+    hb = _ra_heartbeat_period(watcher)
     line = _ra_lock_line(task_kind, hb)
     taken = _RALockEvent[]
     created = false
@@ -1772,7 +2106,7 @@ function _ra_create_lock(path::AbstractString, task_kind::AbstractString;
         end
         # No watcher: the line must not promise a heartbeat a reader on another
         # host would read as a stopped one.
-        quiet = replace(line, r"heartbeat=\d+$" => "heartbeat=0")
+        quiet = replace(line, r" heartbeat=\d+( |$)" => s" heartbeat=0\1")
         @warn "RunArtifact at $(p): the heartbeat watcher of its lock could not start (no usable sh), so the " *
               "lock's line says heartbeat=0 and a reader on another host cannot tell its age" path = p lock = lockfile
         write(lockfile, quiet * "\n")
@@ -3198,7 +3532,9 @@ function save_run_artifact(art::RunArtifact, path::AbstractString)
     # named to the lock's take, so a save cancelled mid-write has its exit hook
     # remove it with the lock's release (plan step 9).
     tmp = p * ".saving-" * string(getpid())
-    line = _ra_create_lock(p, "save_run_artifact"; refused="this save_run_artifact", temp=tmp)
+    # No watcher (`watcher=false`): the lock lives for the milliseconds of the
+    # write (FX2 of plan step 9, review lead R2-6).
+    line = _ra_create_lock(p, "save_run_artifact"; refused="this save_run_artifact", temp=tmp, watcher=false)
     try
         try
             write(tmp, buf)
@@ -3599,13 +3935,18 @@ whose liveness cannot be judged (`:unjudged`, an older writer's line), is
 announced once per writer and process -- an `@info` naming the writer's line
 (host, pid, since when, task, ...) and that the rows are valid through each
 group's `rows_valid_through_turn` cursor and the ledger's `current_turn` --
-and an open that fails under it (a flush landing) is retried once before the
-failure propagates with the lock information and the open's own error in it.
-A lock whose writer is GONE (`:dead_here`, `:stale_elsewhere`, `:cancelled`) is
-announced as such, once, and the open's own error propagates unchanged: until
-plan step 9 every lock read as a live writer's, so a stale lock beside a
-missing file or a text file turned the open's error into "failed twice while
-a live Octopus writer holds its lock" (F-60). Only the open is retried and
+and an open of an existing HDF5 file that fails under it (a flush landing) is
+retried once before the failure propagates with the lock information and the
+open's own error in it. A lock whose writer is GONE (`:dead_here`,
+`:stale_elsewhere`, `:cancelled`) is announced as such, once, and the open's
+own error propagates unchanged: until plan step 9 every lock read as a live
+writer's, so a stale lock beside a missing file or a text file turned the
+open's error into "failed twice while a live Octopus writer holds its lock"
+(F-60). Whatever the verdict, a path that does not exist or is not an HDF5
+file (`HDF5.ishdf5`, checked when the open fails) is no flush landing: the
+open's own error propagates unchanged, unretried (FX2 of plan step 9, review
+lead R2-3: every lock left by a writer of before plan step 9 is `:unjudged`,
+and kept F-60's wording beside a missing file). Only the open is retried and
 rewrapped, never `f`: a torn group `f` refuses keeps its own error. Every
 public reader goes through here -- `TaskOutput`, `turn_modulation_provenance`
 and the `MomentOutput` HDF5 reads -- so a standalone (pre-artifact) moment
@@ -3629,12 +3970,17 @@ function _ra_open(path)
           "cursor (the rows_valid rows the readers return) and the ledger's " *
           "current_turn, and a read may fail while a flush " *
           "lands" path = p writer = v.line verdict = v.kind maxlog = 1 _id = id
+    # No file, or not an HDF5 one: no flush explains the failure, so the
+    # open's own error goes out as it is (review lead R2-3).
+    torn_flush() = isfile(p) && HDF5.ishdf5(p)
     try
         return HDF5.h5open(p, "r")
     catch
+        torn_flush() || rethrow()
         try
             return HDF5.h5open(p, "r")
         catch err
+            torn_flush() || rethrow()
             error("reading the run artifact at $(p) failed twice while $(who) " *
                   "holds its lock ($(v.line)): the file is being written and the open landed " *
                   "on a flush both times; read it again, or wait for the writer to finish. The " *
@@ -3711,8 +4057,9 @@ missing file, a file that is not HDF5; audit F-60). `read(out, :lock_events)`
 returns what the writers' takes found: one row per cancelled release recorded
 or dead lock taken over, `slot` (the window's ledger row), `event`
 (`"cancelled"`, `"taken_over"`), `line` (the old lock's line, a cancelled one
-with `ended=... exit_code=...`) and `found` (ISO 8601), present only in a
-file where one occurred.
+with `ended=... exit_code=...`) and `found` (ISO 8601); the group exists only
+in a file where one occurred, and a file without it returns the table with no
+row.
 """
 struct TaskOutput
     path::String
@@ -4103,6 +4450,9 @@ function _ra_column_table(g, columns)
     return (; (Symbol(name) => (rows == 0 ? T[] : T.(g[name][1:rows]))
                for (name, T) in columns)...)
 end
+# The column table with no row: every column an empty vector of its type, the
+# shape `_ra_column_table` returns for a group whose cursor blesses none.
+_ra_empty_column_table(columns) = (; (Symbol(name) => T[] for (name, T) in columns)...)
 _ra_beam_references(g) = _ra_column_table(g, _RA_BEAM_REFERENCE_COLUMNS)
 _ra_column_table_toc(g, columns) =
     (columns=[name for (name, _) in columns], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
@@ -4233,9 +4583,10 @@ end
 # `event`, `line` (the old lock's line; for a cancelled one with what the hook
 # appended, `ended=... exit_code=...`) and `found` (the ISO 8601 time of the
 # take). Written by `prepare_run_artifact!` after the ledger row, created only
-# when an event occurs (a file without one is unchanged), never replayed; the
-# cursor, reader and contents rules are the column tables' (above). The same
-# events are the `:run_artifact_output` receipt's `lock_event`.
+# when an event occurs (a file without one is unchanged, and its reader returns
+# the table with no row: FX2, review lead R2-4), never replayed; the cursor,
+# reader and contents rules are the column tables' (above). The same events
+# are the `:run_artifact_output` receipt's `lock_event`.
 # ---------------------------------------------------------------------------
 const _RA_LOCK_EVENT_COLUMNS = (("slot", Int64), ("event", String), ("line", String), ("found", String))
 
@@ -4820,7 +5171,12 @@ function Base.read(out::TaskOutput, kind::Symbol;
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
         kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
         kind === :pic_mesh_cells && return _ra_pic_mesh_cells(_ra_require_group(f, out, kind))
-        kind === :lock_events && return _ra_column_table(_ra_require_group(f, out, kind), _RA_LOCK_EVENT_COLUMNS)
+        # An absent /lock_events is the documented empty answer, the
+        # column table with no row: no take of this file found an event (the
+        # normal case), or a file from before the group existed (FX2 of plan
+        # step 9, review lead R2-4; the /turn_modulation precedent).
+        kind === :lock_events && return haskey(f, "lock_events") ?
+            _ra_column_table(f["lock_events"], _RA_LOCK_EVENT_COLUMNS) : _ra_empty_column_table(_RA_LOCK_EVENT_COLUMNS)
         # The machine snapshot is a column of the ledger (D14), so its group
         # is /execution; the row is the last one unless `slot` picks another.
         kind === :machine && return _ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path)

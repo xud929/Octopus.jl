@@ -672,32 +672,50 @@ One `execute!` holds its artifact exclusively across processes (2026-10-16):
 while it runs, the sidecar lock `<path>.lock` holds one line naming the
 host, the process id, the time and the task kind, and a second Octopus
 writer on the path — from any process or host, with either `append` — is
-refused with that line, what is known of its holder and the remedy. Since
-plan step 9 (owner decision 21, `docs/design/run_artifact.md`) the line also
-carries the holder's process start time, the kernel's boot id, the
-scheduler's job id and its heartbeat period, and a lock outlives its holder
-less often: a holder cancelled by SIGTERM (`kill`, `timeout`, `scancel`, a
-wall-time limit) releases it from an `atexit` hook as
-`<path>.lock.cancelled` (its line, then `ended=... exit_code=...`), which
-the next writer records and deletes; a lock whose holder is gone on this
-host (its pid not running, running with another start time, or the machine
-rebooted since) is taken over by the next writer with a warning naming the
-old line; a lock from another host is refreshed by a small watcher process
+refused with that line, what is known of its holder and the remedy; when
+the holder is this very process (another `RunArtifact` object on the same
+path whose `execute!` is still running or that was prepared and not
+finalized), the refusal says so and to finish or close that artifact, not
+to stop the holder. Since plan step 9 (owner decision 21,
+`docs/design/run_artifact.md`) the line also carries the holder's process
+start time, the kernel's boot id, the scheduler's job id, its heartbeat
+period and its pid namespace, and a lock outlives its holder less often: a
+holder cancelled by SIGTERM (`kill`, `timeout`, `scancel`, a wall-time
+limit) releases it from an `atexit` hook as `<path>.lock.cancelled` (its
+line, then `ended=... exit_code=...`), which the next writer records and
+deletes; a lock whose holder is confirmed gone on this host — in this
+process's pid namespace its pid not running or running with another start
+time, or started before the machine's last boot — is taken over by the next
+writer with a warning naming the old line. A pid names a process only in
+its pid namespace, so a lock written in another one (a container on the
+same host), one of the same host name with another boot id whose holder
+started after this boot (another machine of that name), and one whose pid
+exists but is hidden from you (`/proc` mounted with `hidepid`) are never
+taken over: they are refused with that evidence, and removing them is
+yours. A lock from another host is refreshed by a small watcher process
 every 60 s while its holder lives, and one not refreshed for ten minutes is
 reported in the refusal as probably stale, with its host, job, pid and the
 heartbeat's age — removing it stays your decision, as does removing a lock
-whose line is an older writer's (no start time or boot id). A writer that
+whose line is an older writer's (no start time or boot id). No watcher runs
+for the lock `save_run_artifact` holds for its one write, nor for any lock
+under `MultiProcessExecutionPolicy` (no process is forked from an MPI rank
+until that spawn is measured on the production fabric): their lines say
+`heartbeat=0`, so a writer on another host is refused them as not judged
+rather than told their age. A writer that
 records a cancelled release or a takeover says so in its
 `:run_artifact_output` receipt (`lock_event`) and in the artifact's
 `/lock_events` table (`read(out, :lock_events)`: the window's `slot`,
-`event`, the old `line`, `found`), created only when an event occurs.
+`event`, the old `line`, `found`), created only when an event occurs; in a
+file without one the same read returns the table with no row.
 Reading does not take the lock: `TaskOutput`, `turn_modulation_provenance`
 and `MomentOutput` read a file another process is writing as of its last
 flush, say so once per writer with an `@info` naming the lock's line (rows
 valid through each group's `rows_valid_through_turn` cursor and the ledger's
-`current_turn`), and retry a failed open once; beside a lock whose writer is
-not live (gone here, probably stale elsewhere, cancelled) they say that
-instead and let the open's own error through (audit F-60). The lock is
+`current_turn`), and retry a failed open of an existing HDF5 file once;
+beside a lock whose writer is not live (gone here, probably stale elsewhere,
+cancelled) they say that instead, and whatever the lock, a path that does
+not exist or is not an HDF5 file gets the open's own error unchanged (audit
+F-60). The lock is
 advisory and for Octopus writers; HDF5 itself does not honour it. Every reader applies that cursor (2026-10-19):
 the cursor is the row index the writer owns (`rows_valid`, with
 `rows_valid_through_turn` its turn), rows beyond it are a torn tail from an

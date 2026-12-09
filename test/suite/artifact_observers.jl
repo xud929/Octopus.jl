@@ -2715,6 +2715,17 @@ function Octopus.observe!(o::_LockHeartbeatPeek, ctx::Octopus.TrackingContext, r
     push!(o.seen, (running=running, line=line, before=Float64(old), after=mtime(lockfile), spun=time() - t0, s=s))
     return nothing
 end
+# A logger that hands every warning to `on(message, kwargs)` the moment it is
+# logged, inside the code that logs it: the lock's guard test runs the exit
+# hook from there, as a SIGTERM landing at that point would (FX2, R2-5).
+struct _LockWarnHook <: Base.CoreLogging.AbstractLogger
+    on::Function
+end
+Base.CoreLogging.min_enabled_level(::_LockWarnHook) = Base.CoreLogging.Warn
+Base.CoreLogging.shouldlog(::_LockWarnHook, args...) = true
+Base.CoreLogging.catch_exceptions(::_LockWarnHook) = false
+Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group, id, file, line; kwargs...) =
+    (h.on(string(message), kwargs); nothing)
 @testset "Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields" begin
     # Plan step 9: owner decision 21 of 2026-12-05 and comprehensive audit F-60
     # (docs/design/run_artifact.md, the addendum of plan step 9 to "Cross-process
@@ -2733,13 +2744,18 @@ end
         drift = (DriftSpec(L=1.0),)
         myhost = gethostname()
         myboot = String(strip(read("/proc/sys/kernel/random/boot_id", String)))
+        mypidns = readlink("/proc/self/ns/pid")
+        mybtime = parse(Int, match(r"(?m)^btime\s+(\d+)", read("/proc/stat", String))[1])
+        iso(t) = Libc.strftime("%Y-%m-%dT%H:%M:%S%z", t)
         start_of(pid) = (s = read("/proc/$(pid)/stat", String); String(split(s[findlast(')', s) + 2:end])[20]))
         serial = Ref(0)
-        # A lock line in the format of plan step 9, by hand, unique per call (the
-        # readers announce a line once per process).
-        lockline(; host=myhost, pid=getpid(), start=start_of(getpid()), boot=myboot, job="none", heartbeat=60) =
-            "host=$(host) pid=$(pid) since=2026-12-08T00:00:00+0000 task=Hand$(serial[] += 1) " *
-            "start=$(start) boot=$(boot) job=$(job) heartbeat=$(heartbeat)"
+        # A lock line in the format of plan step 9 and FX2 (`pidns` last;
+        # `pidns=nothing` writes the line of 470ff31, which lacked it), by hand,
+        # unique per call (the readers announce a line once per process).
+        lockline(; host=myhost, pid=getpid(), start=start_of(getpid()), boot=myboot, job="none", heartbeat=60,
+                 pidns=mypidns, since="2026-12-08T00:00:00+0000") =
+            "host=$(host) pid=$(pid) since=$(since) task=Hand$(serial[] += 1) " *
+            "start=$(start) boot=$(boot) job=$(job) heartbeat=$(heartbeat)" * (pidns === nothing ? "" : " pidns=$(pidns)")
         setmtime(f, t) = run(`touch -c -d @$(round(Int, t)) $(f)`)
         attempt(p; append=false) = try
             execute!(TrackingTask(drift; artifact=RunArtifact(p; append=append)), rep; turns=1)
@@ -2760,11 +2776,17 @@ end
             artL = RunArtifact(pL)
             Octopus.prepare_run_artifact!(artL, String[], 0, 1)
             lineL = String(strip(read(pL * ".lock", String)))
-            @test occursin(r"^host=\S+ pid=\d+ since=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4} task=\S+ start=\d+ boot=\S+ job=\S+ heartbeat=60$", lineL)
+            @test occursin(r"^host=\S+ pid=\d+ since=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4} task=\S+ start=\d+ boot=\S+ job=\S+ heartbeat=60 pidns=pid:\[\d+\]$", lineL)
             @test occursin("host=$(myhost) pid=$(getpid()) ", lineL) && occursin(" start=$(start_of(getpid())) boot=$(myboot) ", lineL)
+            @test endswith(lineL, " pidns=$(mypidns)")
             errL = attempt(pL)
             @test occursin("holds its lock $(pL).lock", errL) && occursin(lineL, errL)
-            @test occursin("Its holder is alive: pid $(getpid()) is running on this host", errL)
+            # The holder is THIS process (artL, prepared above and not yet
+            # finalized): the refusal says so and to finish or close that
+            # artifact, not to "stop it" (FX2, review lead R2-7; on 470ff31 it
+            # read "Its holder is alive ... Wait for it to finish, or stop it").
+            @test occursin("Its holder is this process: pid $(getpid()) is THIS process", errL)
+            @test occursin("Finish or close that artifact first", errL) && !occursin("stop it", errL)
             Octopus.finalize_run_artifact!(artL)
             @test !isfile(pL * ".lock")
             # the job: the first scheduler variable set, in the design's order
@@ -2779,9 +2801,13 @@ end
         end
 
         @testset "dead on this host: a gone pid, a reused pid and a reboot are taken over with a warning; a live pid and an older line are refused" begin
+            # The reboot: another boot id, its holder started before this host
+            # booted (FX2: a line of another boot id started AFTER this boot is
+            # a same-named machine, refused in the next testset).
             for (case, l, why) in (("dead pid", lockline(pid=dead_pid(), start="12345"), "is not running on this host"),
                                    ("reused pid", lockline(start="1"), "the pid was reused"),
-                                   ("reboot", lockline(boot="00000000-0000-0000-0000-000000000000"), "rebooted"))
+                                   ("reboot", lockline(boot="00000000-0000-0000-0000-000000000000",
+                                                       since=iso(mybtime - 3600)), "rebooted"))
                 p = joinpath(dir, "taken_$(replace(case, ' ' => '_')).h5")
                 write(p * ".lock", l * "\n")
                 @testset "taken over: $(case)" begin
@@ -2810,6 +2836,74 @@ end
             end
         end
 
+        @testset "dead here only when confirmed (FX2, R2-1): another pid namespace, a line without one, a same-named machine and a hidden pid are refused with their evidence" begin
+            # A pid names a process only in its pid namespace, and a host name
+            # with a boot id names a machine only when the boot is this one's.
+            # On 470ff31 every case of the first loop was judged dead and TAKEN
+            # OVER (the reviewer's probe p2x_pidns: a live holder in a container
+            # taken over, its file corrupted); each is now refused, the lock and
+            # the path untouched. The cross-process form is the lane-gated
+            # testset "Run artifact lock across pid namespaces".
+            for (k, (case, l, why)) in enumerate((
+                    ("another pid namespace", lockline(pid=dead_pid(), start="12345", pidns="pid:[1]"),
+                     "ran in the pid namespace pid:[1] and this process runs in $(mypidns)"),
+                    ("another pid namespace, pid 1 of a container", lockline(pid=1, start="1", pidns="pid:[2]"),
+                     "pid 1 there is not pid 1 here"),
+                    ("a line without the namespace (470ff31)", lockline(pid=dead_pid(), start="12345", pidns=nothing),
+                     "names no pid namespace"),
+                    ("a same-named machine: another boot id, started after this boot",
+                     lockline(boot="00000000-0000-0000-0000-000000000000", since=iso(time() - 60)),
+                     "may be another machine of the same name")))
+                p = joinpath(dir, "unjudged_$(k).h5")
+                write(p * ".lock", l * "\n")
+                @testset "refused: $(case)" begin
+                    v = Octopus._ra_lock_verdict(p)
+                    @test v.kind === :unjudged && occursin(why, v.reason)
+                    err = attempt(p)
+                    @test occursin("holds its lock $(p).lock ($(l))", err) && occursin(why, err)
+                    @test occursin("remove $(p).lock", err)
+                    @test isfile(p * ".lock") && read(p * ".lock", String) == l * "\n" && !isfile(p) && isempty(litter(p))
+                end
+                rm(p * ".lock"; force=true)
+            end
+            # EPERM is alive: pid 1 is another user's process (kill answers
+            # EPERM unless this is root); with its own start time it is live,
+            # with another a reused pid. Green on 470ff31 too on this host,
+            # whose /proc is readable: a pin of the rule, not a red.
+            v1 = Octopus._ra_lock_verdict(begin
+                p1 = joinpath(dir, "pid1.h5"); write(p1 * ".lock", lockline(pid=1, start=start_of(1)) * "\n"); p1
+            end)
+            @test v1.kind === :live_here && occursin("pid 1 is running on this host with the line's start time", v1.reason)
+            write(p1 * ".lock", lockline(pid=1, start="1") * "\n")
+            @test Octopus._ra_lock_verdict(p1).kind === :dead_here
+            rm(p1 * ".lock")
+            # The rule at the unit level, on facts handed to the verdict (`here`):
+            # what this host cannot show -- a pid hidden by hidepid, an errno
+            # other than ESRCH and EPERM, no namespace or boot of its own -- and
+            # the reboot's edge, `since` against this boot's time.
+            here0 = Octopus._ra_here()
+            pH = joinpath(dir, "here.h5")
+            judge(l; kw...) = (write(pH * ".lock", l * "\n"); Octopus._ra_lock_verdict(pH; here=merge(here0, (; kw...))))
+            lh = lockline(pid=4242, start="777")
+            vh = judge(lh; probe=pid -> (state=:hidden, start=nothing, why="pid $(pid) exists but /proc/$(pid)/stat cannot be read"))
+            @test vh.kind === :unjudged && occursin("/proc/4242/stat cannot be read", vh.reason)
+            @test judge(lh; probe=pid -> (state=:unknown, start=nothing, why="errno 22")).kind === :unjudged
+            @test judge(lh; probe=pid -> (state=:gone, start=nothing, why="ESRCH")).kind === :dead_here
+            @test judge(lh; probe=pid -> (state=:running, start="777", why="EPERM")).kind === :live_here
+            @test judge(lh; probe=pid -> (state=:running, start="778", why="EPERM")).kind === :dead_here
+            @test judge(lh; pidns=nothing).kind === :unjudged
+            @test judge(lh; pidns="pid:[3]").kind === :unjudged
+            @test judge(lh; boot=nothing).kind === :unjudged
+            t_line = Octopus._ra_unix_time("2026-06-01T12:00:00+0000")
+            @test t_line == 1780315200 && Octopus._ra_unix_time(iso(mybtime)) == mybtime
+            lb = lockline(pid=4242, start="777", boot="another-boot", since="2026-06-01T12:00:00+0000")
+            @test judge(lb; btime=t_line + 1).kind === :dead_here         # started before this boot: a reboot
+            @test judge(lb; btime=t_line).kind === :unjudged              # at or after it: a same-named machine
+            @test judge(lb; btime=nothing).kind === :unjudged
+            @test judge(lockline(pid=4242, start="777", boot="another-boot", since="yesterday"); btime=t_line).kind === :unjudged
+            rm(pH * ".lock")
+        end
+
         @testset "another host: a fresh heartbeat is live, an old one probably stale and never removed, no heartbeat not aged" begin
             pX = joinpath(dir, "elsewhere.h5")
             lX = lockline(host="elsewhere.invalid", pid=4242, start="777", boot="another-boot", job="98765")
@@ -2831,15 +2925,25 @@ end
             rm(pX * ".lock")
         end
 
-        @testset "the readers (F-60): beside a lock whose writer is not live the open's own error propagates; a live one keeps the retry" begin
+        @testset "the readers (F-60): beside a missing or non-HDF5 file the open's own error propagates whatever the verdict; an HDF5 file under a live or unjudged lock keeps the retry" begin
             own_error(p) = try; Octopus.HDF5.h5open(p, "r"); nothing; catch e; e; end
             read_error(p) = try; read(TaskOutput(p), :execution); nothing; catch e; e; end
-            pM, pT = joinpath(dir, "missing.h5"), joinpath(dir, "text.h5")
+            pM, pT, pX = joinpath(dir, "missing.h5"), joinpath(dir, "text.h5"), joinpath(dir, "torn.h5")
             write(pT, "not an hdf5 file")
-            gone = ("dead here" => () -> lockline(pid=dead_pid(), start="12345"),
-                    "stale elsewhere" => () -> lockline(host="elsewhere.invalid", pid=4242, start="1", boot="b"),
-                    "cancelled" => () -> lockline(pid=dead_pid()) * "\nended=2026-12-08T00:00:01+0000 exit_code=128 signal=terminating")
-            for (case, mk) in gone, p in (pM, pT)
+            # Every verdict a lock can have beside a file that cannot be an
+            # artifact. The not-live ones were F-60 (plan step 9); the live and
+            # the unjudged ones kept "failed twice ... the open landed on a flush
+            # both times" until FX2 (review lead R2-3, the reviewer's p2x_misc
+            # section C): an older writer's line -- every lock left in the field
+            # before plan step 9 -- is unjudged, so F-60 kept its wording there.
+            verdicts = ("dead here" => () -> lockline(pid=dead_pid(), start="12345"),
+                        "stale elsewhere" => () -> lockline(host="elsewhere.invalid", pid=4242, start="1", boot="b"),
+                        "cancelled" => () -> lockline(pid=dead_pid()) * "\nended=2026-12-08T00:00:01+0000 exit_code=128 signal=terminating",
+                        "live here" => () -> lockline(),
+                        "unjudged, an older writer's line" =>
+                            () -> "host=$(myhost) pid=$(dead_pid()) since=2026-10-16T00:00:00+0000 task=Hand$(serial[] += 1)",
+                        "unjudged, another pid namespace" => () -> lockline(pid=dead_pid(), start="1", pidns="pid:[1]"))
+            for (case, mk) in verdicts, p in (pM, pT)
                 l = mk()
                 file = case == "cancelled" ? p * ".lock.cancelled" : p * ".lock"
                 write(file, l * "\n")
@@ -2848,19 +2952,34 @@ end
                     e0 = own_error(p)
                     logs, e = Test.collect_test_logs(() -> read_error(p))
                     @test e0 !== nothing && e !== nothing
-                    @test typeof(e) == typeof(e0) && !occursin("failed twice", sprint(showerror, e))
-                    @test any(lg -> lg.level == Base.CoreLogging.Info && occursin("writer that is not live", string(lg.message)), logs)
+                    @test typeof(e) == typeof(e0) && sprint(showerror, e) == sprint(showerror, e0)
+                    @test !occursin("failed twice", sprint(showerror, e))
+                    # the lock is still announced, by its verdict
+                    @test any(lg -> lg.level == Base.CoreLogging.Info &&
+                                    startswith(string(get(lg.kwargs, :writer, "")), first(split(l, '\n'))), logs)
                 end
                 rm(file)
             end
-            lv = lockline()
-            write(pM * ".lock", lv * "\n")
-            logs, e = Test.collect_test_logs(() -> read_error(pM))
-            @test e isa ErrorException && occursin("failed twice while a live Octopus writer", sprint(showerror, e))
-            @test occursin(lv, sprint(showerror, e)) && occursin("The open's own error", sprint(showerror, e))
-            @test any(lg -> lg.level == Base.CoreLogging.Info && occursin("holds the run artifact's lock", string(lg.message)) &&
-                            lg.kwargs[:writer] == lv, logs)
-            rm(pM * ".lock")
+            # An existing HDF5 file whose open fails -- here one cut short after
+            # its superblock, the shape of an open landing on a flush -- keeps
+            # the retry under a live or unjudged lock, and the failure names the
+            # lock and carries the open's own error.
+            execute!(TrackingTask(drift; artifact=RunArtifact(pX)), rep; turns=1)
+            open(io -> truncate(io, 512), pX, "r+")
+            @test Octopus.HDF5.ishdf5(pX) && own_error(pX) !== nothing
+            for (case, l, who) in (("live here", lockline(), "a live Octopus writer"),
+                                   ("unjudged", lockline(pid=dead_pid(), start="1", pidns="pid:[1]"),
+                                    "an Octopus writer whose liveness is not judged"))
+                write(pX * ".lock", l * "\n")
+                @testset "the retry kept: $(case) beside a torn HDF5 file" begin
+                    logs, e = Test.collect_test_logs(() -> read_error(pX))
+                    @test e isa ErrorException && occursin("failed twice while $(who)", sprint(showerror, e))
+                    @test occursin(l, sprint(showerror, e)) && occursin("The open's own error", sprint(showerror, e))
+                    @test any(lg -> lg.level == Base.CoreLogging.Info && occursin("holds the run artifact's lock", string(lg.message)) &&
+                                    get(lg.kwargs, :writer, "") == l, logs)
+                end
+                rm(pX * ".lock")
+            end
         end
 
         @testset "the cancelled release is recorded by the next writer whose prepare succeeds, and by a memory artifact's save as a warning" begin
@@ -2872,6 +2991,12 @@ end
             pC = joinpath(dir, "cancelled.h5")
             quiet(() -> execute!(TrackingTask(drift; artifact=RunArtifact(pC)), rep; turns=2))
             @test !isfile(pC * ".lock") && !haskey(read(TaskOutput(pC)), "lock_events")      # no event: the file is unchanged
+            # ... and its reader returns the table with no row, the shape of
+            # the column tables (FX2, review lead R2-4; on 470ff31 it refused
+            # "carries no lock_events", the normal case answered by an error).
+            le0 = read(TaskOutput(pC), :lock_events)
+            @test le0 == (slot=Int64[], event=String[], line=String[], found=String[])
+            @test eltype(le0.slot) === Int64 && eltype(le0.event) === String && !haskey(read(TaskOutput(pC), :all), :lock_events)
             lC = lockline(pid=dead_pid())
             recC = lC * "\nended=2026-12-08T00:00:01+0000 exit_code=128 signal=terminating\n"
             write(pC * ".lock.cancelled", recC)
@@ -2897,6 +3022,7 @@ end
             am = RunArtifact(; storage=:memory)
             rsm = audited(() -> execute!(TrackingTask(drift; artifact=am), rep; turns=2))
             @test one(rsm, :run_artifact_output).lock_event === nothing
+            @test read(TaskOutput(am), :lock_events) == (slot=Int64[], event=String[], line=String[], found=String[])
             pS = joinpath(dir, "saved.h5")
             lS = lockline(pid=dead_pid(), start="9")
             write(pS * ".lock", lS * "\n")
@@ -2959,6 +3085,126 @@ end
             rm(pH * ".lock.cancelled"); rm(joinpath(dir, "save.h5.lock.cancelled")); rm(pZ * ".lock")
         end
 
+        @testset "a takeover guard left behind (FX2, R2-5): a dead one is removed with a warning, a live one waited on; while held it is in the exit hook's table" begin
+            # A writer stopped inside its takeover leaves `<path>.lock.break`.
+            # On 470ff31 every later takeover of the path then waited 2 s and
+            # refused (the reviewer's p2x_misc section D), even when the
+            # guard's own line named a dead pid, and a SIGTERM inside a
+            # takeover left the guard too: the exit hook did not know it.
+            pG = joinpath(dir, "guard.h5")
+            lD, lGd = lockline(pid=dead_pid(), start="12345"), lockline(pid=dead_pid(), start="12346")
+            write(pG * ".lock", lD * "\n")
+            write(pG * ".lock.break", lGd * "\n")
+            # The exit hook run from inside the takeover, at its warning about
+            # the broken guard -- after this writer took the guard in its place
+            # and before it moves the dead lock -- as a SIGTERM landing there
+            # would run it: the hook finds the guard in the table and removes
+            # it (the dead lock is the next writer's); the takeover then
+            # proceeds, its own guard gone.
+            at_hook = Ref{Any}(nothing)
+            hook = _LockWarnHook((msg, kw) -> occursin("takeover guard", msg) && (at_hook[] = begin
+                held = [(e.path, e.guard) for e in @atomic Octopus._RA_HELD.entries]
+                Octopus._ra_exit_release(Int32(128))
+                (held=held, guard_after=isfile(pG * ".lock.break"), lock_after=isfile(pG * ".lock"))
+            end))
+            Base.CoreLogging.with_logger(hook) do
+                execute!(TrackingTask(drift; artifact=RunArtifact(pG)), rep; turns=1)
+            end
+            @test at_hook[] !== nothing
+            @test at_hook[] !== nothing && at_hook[].held == [(pG, pG * ".lock.break")]
+            @test at_hook[] !== nothing && !at_hook[].guard_after && at_hook[].lock_after
+            le = read(TaskOutput(pG), :lock_events)
+            @test le.event == ["taken_over"] && le.line == [lD]
+            @test !isfile(pG * ".lock") && isempty(litter(pG)) && isempty(@atomic Octopus._RA_HELD.entries)
+            # The warnings: the guard's line and the lock's, both named.
+            lD2, lGd2 = lockline(pid=dead_pid(), start="12345"), lockline(pid=dead_pid(), start="12346")
+            write(pG * ".lock", lD2 * "\n")
+            write(pG * ".lock.break", lGd2 * "\n")
+            @test_logs (:warn, quoted(lGd2)) (:warn, quoted(lD2)) match_mode=:any execute!(
+                TrackingTask(drift; artifact=RunArtifact(pG; append=true)), rep; turns=1, start_turn=1)
+            @test !isfile(pG * ".lock") && isempty(litter(pG))
+            # A guard whose line names a LIVE holder (pid 1, its own start
+            # time) or one not judged (another pid namespace) is waited on and
+            # refused as before, guard and lock untouched.
+            for lG in (lockline(pid=1, start=start_of(1)), lockline(pid=dead_pid(), start="1", pidns="pid:[1]"))
+                write(pG * ".lock", lD * "\n")
+                write(pG * ".lock.break", lG * "\n")
+                errG = attempt(pG; append=true)
+                @test occursin("is being taken over by another writer", errG) && occursin(lG, errG)
+                @test read(pG * ".lock.break", String) == lG * "\n" && read(pG * ".lock", String) == lD * "\n"
+                rm(pG * ".lock.break"); rm(pG * ".lock")
+            end
+            # The hook leaves a guard that no longer carries this process's line.
+            lE = Octopus._ra_lock_line("TrackingTask", 0)
+            write(pG * ".lock.break", lGd * "\n")
+            Octopus._ra_hold!(Octopus._RAHeldLock(pG, lE, nothing, Int32(0), nothing, Octopus._RALockEvent[], pG * ".lock.break"))
+            Octopus._ra_exit_release(Int32(128))
+            @test read(pG * ".lock.break", String) == lGd * "\n"
+            Octopus._ra_unhold!(pG, lE)
+            rm(pG * ".lock.break")
+            @test isempty(@atomic Octopus._RA_HELD.entries)
+        end
+
+        @testset "no watcher for a save's lock nor under the multi-process policy (FX2, R2-6)" begin
+            # A spy `sh` first on the PATH logs each watcher start (its fourth
+            # argument, the lock path) and execs the real one. On 470ff31 every
+            # save forked a watcher for the milliseconds its lock lives (the
+            # reviewer's p2x_misc section E), and an MPI rank forked one per
+            # execute! and per save, untested on the production fabric; both now
+            # say heartbeat=0 and start none. A save's watcher can be killed by
+            # the save's own release before the spy logs it, so the save is
+            # judged while it holds the lock: at its warning about a cancelled
+            # release it found, the table entry of its lock is read (no
+            # watcher, heartbeat=0). The MPI launcher's own line is pinned in
+            # mpi.jl.
+            realsh = Sys.which("sh")
+            spydir = mkpath(joinpath(dir, "spy"))
+            starts = joinpath(spydir, "starts")
+            write(joinpath(spydir, "sh"), "#!$(realsh)\nprintf '%s\\n' \"\$4\" >> '$(starts)'\nexec '$(realsh)' \"\$@\"\n")
+            chmod(joinpath(spydir, "sh"), 0o755)
+            started() = isfile(starts) ? readlines(starts) : String[]
+            period0 = Octopus._RA_HEARTBEAT_PERIOD[]
+            try
+                Octopus._RA_HEARTBEAT_PERIOD[] = 1
+                withenv("PATH" => spydir * ":" * ENV["PATH"]) do
+                    @test Sys.which("sh") == joinpath(spydir, "sh")
+                    # The control: an execute!'s lock starts its watcher, through the spy.
+                    pW = joinpath(dir, "spied.h5")
+                    artW = RunArtifact(pW)
+                    Octopus.prepare_run_artifact!(artW, String[], 0, 1)
+                    @test started() == [pW * ".lock"] && occursin(r" heartbeat=1( |$)", artW.lock_line)
+                    @test process_running(Octopus._ra_held_entry(pW, artW.lock_line).watcher)
+                    Octopus.finalize_run_artifact!(artW)
+                    # A save: none.
+                    am2 = RunArtifact(; storage=:memory)
+                    execute!(TrackingTask(drift; artifact=am2), rep; turns=1)
+                    pS2 = joinpath(dir, "saved_unwatched.h5")
+                    write(pS2 * ".lock.cancelled", lockline(pid=dead_pid()) * "\nended=2026-12-08T00:00:01+0000 exit_code=128\n")
+                    during = Ref{Any}(nothing)
+                    hook = _LockWarnHook((msg, kw) -> occursin("save_run_artifact replaced", msg) &&
+                        (during[] = [(line=e.line, watcher=e.watcher) for e in @atomic(Octopus._RA_HELD.entries) if e.path == pS2]))
+                    @test Base.CoreLogging.with_logger(() -> save_run_artifact(am2, pS2), hook) == pS2
+                    @test during[] !== nothing && length(during[]) == 1
+                    @test during[] !== nothing && only(during[]).watcher === nothing && occursin(" heartbeat=0 ", only(during[]).line)
+                    @test !(pS2 * ".lock" in started()) && !isfile(pS2 * ".lock") && !isfile(pS2 * ".lock.cancelled")
+                    # The multi-process policy (one rank, the serial passthrough): none.
+                    pP = joinpath(dir, "divided.h5")
+                    artP = RunArtifact(pP)
+                    pk = _LockHeartbeatPeek(artP, 0, 0.0, Any[])
+                    execute!(TrackingTask((drift..., ScheduledObserver(pk)); policy=MultiProcessExecutionPolicy(threads=1),
+                                          artifact=artP), rep; turns=1)
+                    @test !(pP * ".lock" in started())
+                    @test !only(pk.seen).running && occursin(" heartbeat=0 ", only(pk.seen).line)
+                    @test !isfile(pP * ".lock")
+                    # The decision, outside a policy: the period, or none when asked for none.
+                    @test Octopus._ra_heartbeat_period(true) == 1 && Octopus._ra_heartbeat_period(false) == 0
+                    @test started() == [pW * ".lock"]                  # the control's start, and only it
+                end
+            finally
+                Octopus._RA_HEARTBEAT_PERIOD[] = period0
+            end
+        end
+
         @testset "the heartbeat: refreshed through a turn that never yields, never on a stranger's lock, gone within a period of its holder" begin
             # The watcher is a process of its own, so the lock's modification time
             # advances while the holder's turn never yields (a Julia timer would
@@ -2973,41 +3219,61 @@ end
                 pk = only(peek.seen)
                 @test pk.running && occursin(" heartbeat=1", pk.line) && pk.spun >= 3.5
                 @test pk.after >= pk.before + 90                     # refreshed during the spin, not before it
+                # The watcher's exits below are bounded by TEN periods (10 s at
+                # 1 s), not by one: it exits within a period of what it checks
+                # on an idle machine, but under a loaded parallel gate its
+                # `sleep 1` and its `cat` of /proc may each be descheduled, and a
+                # bound tight enough to see the period would be a timing pin on
+                # a CPU nobody measured (FX2, review lead R2-9). What the pins
+                # hold is that it EXITS, not how fast; on 470ff31 the bound was
+                # 3 s and 2.5 s.
+                exits_within(proc; periods=10) = begin
+                    t0 = time()
+                    while process_running(proc) && time() - t0 < 2 * periods
+                        sleep(0.05)
+                    end
+                    !process_running(proc) && time() - t0 < periods
+                end
+                refreshed_within(file, since; periods=10) = begin
+                    t0 = time()
+                    while mtime(file) <= since + 90 && time() - t0 < periods
+                        sleep(0.1)
+                    end
+                    mtime(file) > since + 90
+                end
                 artW = RunArtifact(joinpath(dir, "watched.h5"))
                 Octopus.prepare_run_artifact!(artW, String[], 0, 1)
                 w = Octopus._ra_held_entry(artW.path, artW.lock_line).watcher
                 write(artW.path * ".lock", "host=elsewhere pid=1\n")
-                t0 = time()
-                while process_running(w) && time() - t0 < 10
-                    sleep(0.05)
-                end
-                @test !process_running(w) && time() - t0 < 3
+                @test exits_within(w)
                 setmtime(artW.path * ".lock", old)
                 sleep(1.5)
                 @test abs(mtime(artW.path * ".lock") - round(Int, old)) < 1     # never refreshed a stranger's lock
                 @test_logs (:warn, r"no longer carries this writer's line") Octopus.finalize_run_artifact!(artW)
                 rm(artW.path * ".lock")
-                # The script alone, for a holder this test can kill: a `sleep`.
-                holder = run(`sleep 600`; wait=false)
-                hpid = getpid(holder)
-                lockW = joinpath(dir, "fake.h5.lock")
-                lineW = lockline(pid=hpid, start=start_of(hpid))
-                write(lockW, lineW * "\n")
-                watcher = run(pipeline(`sh -c $(Octopus._RA_HEARTBEAT_SCRIPT) octopus-lock-heartbeat $(lockW) $(hpid) 1 $(lineW) $(start_of(hpid))`;
-                                       stdin=devnull, stdout=devnull, stderr=devnull); wait=false)
-                sleep(1.5)
-                @test process_running(watcher)
-                setmtime(lockW, old)
-                sleep(1.5)
-                @test mtime(lockW) > old + 90
-                kill(holder, Base.SIGKILL)
-                wait(holder)
-                t0 = time()
-                while process_running(watcher) && time() - t0 < 10
-                    sleep(0.05)
+                # The script alone, for a holder this test can kill: a `sleep`,
+                # it and its watcher killed in the `finally` whatever happens.
+                holder, watcher = nothing, nothing
+                try
+                    holder = run(`sleep 600`; wait=false)
+                    hpid = getpid(holder)
+                    lockW = joinpath(dir, "fake.h5.lock")
+                    lineW = lockline(pid=hpid, start=start_of(hpid))
+                    write(lockW, lineW * "\n")
+                    watcher = run(pipeline(`sh -c $(Octopus._RA_HEARTBEAT_SCRIPT) octopus-lock-heartbeat $(lockW) $(hpid) 1 $(lineW) $(start_of(hpid))`;
+                                           stdin=devnull, stdout=devnull, stderr=devnull); wait=false)
+                    setmtime(lockW, old)
+                    @test refreshed_within(lockW, old)
+                    @test process_running(watcher)
+                    kill(holder, Base.SIGKILL)
+                    wait(holder)
+                    @test exits_within(watcher)
+                    @test read(lockW, String) == lineW * "\n"                  # left for the next writer to judge
+                finally
+                    for pr in (holder, watcher)
+                        pr === nothing || !process_running(pr) || (kill(pr, Base.SIGKILL); wait(pr))
+                    end
                 end
-                @test !process_running(watcher) && time() - t0 < 2.5       # within about one period
-                @test read(lockW, String) == lineW * "\n"                  # left for the next writer to judge
             finally
                 Octopus._RA_HEARTBEAT_PERIOD[] = period0
             end
@@ -3189,11 +3455,19 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
             @test readyA && readyB
             lineA, lineB = lockline_of(pA), lockline_of(pB)
 
+            # Bounds of TEN periods (10 s at 1 s) on the watchers' refresh and
+            # exit, polled, not one period slept: under a loaded parallel gate
+            # a `sleep 1` and a fork may be descheduled, and the pins hold that
+            # the watcher refreshes and exits, not how fast (FX2, review lead
+            # R2-9; on 470ff31 a 2.5 s sleep and a 3 s bound).
             @testset "the heartbeat refreshes the children's locks through their busy turns" begin
                 @test occursin(" heartbeat=1", lineA) && occursin(" heartbeat=1", lineB)
                 old = floor(Int, time()) - 100
                 run(`touch -c -d @$(old) $(pA * ".lock") $(pB * ".lock")`)
-                sleep(2.5)
+                t0 = time()
+                while (mtime(pA * ".lock") <= old + 90 || mtime(pB * ".lock") <= old + 90) && time() - t0 < 10
+                    sleep(0.1)
+                end
                 @test mtime(pA * ".lock") > old + 90 && mtime(pB * ".lock") > old + 90
                 @test !isempty(watchers(pB * ".lock")) && !isempty(watchers(pA * ".lock"))
             end
@@ -3202,10 +3476,10 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
                 kill(procB, Base.SIGKILL)
                 wait(procB)
                 t0 = time()
-                while !isempty(watchers(pB * ".lock")) && time() - t0 < 10
+                while !isempty(watchers(pB * ".lock")) && time() - t0 < 20
                     sleep(0.05)
                 end
-                @test isempty(watchers(pB * ".lock")) && time() - t0 < 3
+                @test isempty(watchers(pB * ".lock")) && time() - t0 < 10
                 @test isfile(pB * ".lock") && !isfile(pB * ".lock.cancelled") && lockline_of(pB) == lineB
                 rsB = @test_logs (:warn, quoted(lineB)) match_mode=:any audited(() -> execute!(
                     TrackingTask(drift; artifact=RunArtifact(pB; append=true)), rep; turns=1, start_turn=0))
@@ -3270,6 +3544,104 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
     end
 end
 end # _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits")
+if _lane_gate("Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole")
+@testset "Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole" begin
+    # FX2 of plan step 9, review lead R2-1 (the reviewer's probe p2x_pidns): a
+    # holder in a container with a pid namespace of its own -- here `unshare
+    # --user --pid --fork --mount-proc --map-root-user`, the shape of
+    # Apptainer's `--containall` or of podman -- shares this host's name and
+    # boot id, and its line's pid (1, inside) names another process outside.
+    # On 470ff31 the verdict outside was "dead here: the pid was reused", the
+    # second writer took the LIVE lock over and ran, the holder warned that its
+    # lock had been removed, and its own read of its file afterwards failed
+    # ("Cannot determine whether moments exists"). The holder is a script under
+    # this process's flags, killed with its namespace (`--kill-child`) in the
+    # `finally` whatever happened. Without unprivileged user and pid namespaces
+    # (a kernel or an AppArmor policy that refuses them, as on GitHub's Ubuntu
+    # runners) the case is NOT exercised, and says so.
+    unshare = Sys.which("unshare")
+    flags = `--user --pid --fork --kill-child --mount-proc --map-root-user`
+    unavailable = if unshare === nothing
+        "no unshare on the PATH"
+    else
+        out = IOBuffer()
+        success(pipeline(`$(unshare) $(flags) true`; stdout=out, stderr=out)) ? nothing :
+            "unshare $(join(flags.exec, ' ')) failed: " * strip(String(take!(out)))
+    end
+    if unavailable !== nothing
+        @info "a holder in another pid namespace was NOT exercised: unprivileged user and pid namespaces are unavailable here" reason = unavailable
+        @test_skip "a holder in another pid namespace: $(unavailable)"
+    else
+        mktempdir() do dir
+            root = pkgdir(Octopus)
+            p, marker = joinpath(dir, "shared.h5"), joinpath(dir, "holder.ready")
+            rep = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
+            holder = """
+                using Octopus
+                struct WaitObserver <: Octopus.AbstractBeamObserver
+                    marker::String
+                end
+                function Octopus.observe!(o::WaitObserver, ctx, rep)
+                    ctx.turn == 0 || return nothing
+                    write(o.marker, string(getpid()))
+                    t0 = time()
+                    while time() - t0 < 300 && !isfile(o.marker * ".stop")
+                        sleep(0.2)
+                    end
+                    return nothing
+                end
+                rep = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
+                t = TrackingTask((DriftSpec(L=1.0), ScheduledObserver(MomentObserver(; name="m", orders=1)),
+                                  ScheduledObserver(WaitObserver(ARGS[2]))); artifact=RunArtifact(ARGS[1]; capacity=1))
+                execute!(t, rep; turns=3)
+                println("HOLDER-DONE rows=", length(read(TaskOutput(ARGS[1]), :moments; name="m").turn))
+                """
+            buf = IOBuffer()
+            cmd = `$(unshare) $(flags) $(Base.julia_cmd()) --startup-file=no --project=$(root) -e $(holder) $(p) $(marker)`
+            proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
+            try
+                t0 = time()
+                while !isfile(marker) && process_running(proc) && time() - t0 < 600
+                    sleep(0.2)
+                end
+                ready = isfile(marker) && isfile(p * ".lock")
+                ready || @info "the holder in its own pid namespace never reached its turn" out = String(take!(buf))
+                @test ready
+                if ready
+                    line = String(strip(read(p * ".lock", String)))
+                    @test read(marker, String) == "1"                      # pid 1, inside
+                    @test startswith(line, "host=$(gethostname()) pid=1 ") && occursin(r" pidns=pid:\[\d+\]$", line)
+                    @test !endswith(line, " pidns=$(readlink("/proc/self/ns/pid"))")
+                    v = Octopus._ra_lock_verdict(p)
+                    @test v.kind === :unjudged && occursin("pid 1 there is not pid 1 here", v.reason)
+                    err = try
+                        execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p; append=true)), rep;
+                                 turns=1, start_turn=0)
+                        "the second writer ran while the holder is alive"
+                    catch e
+                        sprint(showerror, e)
+                    end
+                    @test occursin("holds its lock $(p).lock ($(line))", err) && occursin("pid 1 there is not pid 1 here", err)
+                    @test String(strip(read(p * ".lock", String))) == line            # the holder's lock untouched
+                    touch(marker * ".stop")
+                    t1 = time()
+                    while process_running(proc) && time() - t1 < 120
+                        sleep(0.2)
+                    end
+                    out = String(take!(buf))
+                    done = !process_running(proc) && success(proc) && occursin("HOLDER-DONE rows=3", out)
+                    done || @info "the holder in its own pid namespace did not finish whole" out
+                    @test done && !occursin("lock file was removed", out)
+                    @test !isfile(p * ".lock") && !isfile(p * ".lock.cancelled")
+                    @test read(TaskOutput(p), :execution).start_turn == [0]           # its window only: no second writer
+                end
+            finally
+                process_running(proc) && (kill(proc, Base.SIGKILL); wait(proc))
+            end
+        end
+    end
+end
+end # _lane_gate("Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole")
 @testset "Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader" begin
     # 2026-10-16 crab-cavity noise neighbour audit, fix unit E: S4-1, S4-2,
     # S4-3, S4-10 (the output receipts), S4-5, S4-8, S4-9 (the artifact's
