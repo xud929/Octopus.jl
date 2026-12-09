@@ -3773,3 +3773,10 @@ Closed by unit RN of plan step 9's first session (the owner's placement at that 
 section 8); the session's record lands after its gate. The row as it stood, with its closing note in the state cell:
 
 | The counter RNG recurses for BigFloat | **closed 2026-12-08 by plan step 9's first session (`272301e`, unit RN): every counter-RNG draw entry (`octopus_uniform01` for a method code or its spelling, `counter_uniform01`, `splitmix_uniform01` and the normals on them) refuses a floating-point type other than Float32 and Float64 by name (`_refuse_counter_draw_type`, `@generated` so the message is a constant of the device IR), and a counter-RNG Gaussian `Beam` in such a type is refused on the host before its stream is taken; red 45 pass 180 fail 2 error of 227, green 227/227; Float32 and Float64 code and digests byte-identical before and after. A refused draw on a line tracked element by element comes after the upstream elements moved the beam (documented, pinned; a later row)** · **→ plan step 9's first session, a small unit beside the artifact work (the owner's placement, 2026-12-08: a refusal by name, red then green)** · **open (2026-12-08, found by the rounding triage: category F, a crash, not rounding)** | `octopus_uniform01(seed, method::UInt8, ..., ::Type{T})` (`src/math/counter_rng.jl`) for T other than Float32 and Float64 calls `rng_method_code(method)`, which returns the UInt8 unchanged, and so calls itself: a BigFloat beam through any drawing element dies of a StackOverflowError (79984 identical frames; evidence `rng_big.jl`). Remedy: a refusal by name naming the supported types, or a Float64 draw widened, red then green. |
+
+The CI run since the last table (read from the public Actions API on 2026-12-09, at the interview of plan step 9's
+part (c)):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 521 | 48232340678 | `362b5f2` | plan step 9's first part, its record and the handoff of part (c) | 2026-12-09T04:57:30Z | 2026-12-09T05:55:55Z | 58 min 25 s | success: six shards and the accounting job |

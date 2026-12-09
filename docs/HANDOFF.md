@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-08/09 by the session that carried out plan step 9's first part, the
+**Status: approved** (2026-12-09, as written, with the four "possibly beside it" items added to the batch; section 8).
+Written 2026-12-08/09 by the session that carried out plan step 9's first part, the
 run artifact's lock and its choices ([record](history/run_artifact_lock_2026_12_08.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -111,5 +112,26 @@ entry point); the one-interview rule. Questions for the owner at approval, asked
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved 2026-12-09** at the interview of the session that carries out part (c), in one interview (two dialogs).
+The state of section 1 verified first: `main` level with `origin/main` at `362b5f2`, the tree clean, the worktrees the
+main checkout and `paper-cpc`, no job; CI run 521 (id 48232340678) on `362b5f2` green, six shards and the accounting
+job, 58 min 25 s, recorded in the ledger archive's CI table. The owner's answers to section 6:
+
+1. **The heartbeat under MPI:** this batch writes an opt-in harness (a multi-rank job, the watcher spawned on rank 0,
+   its refresh seen, the run's results and turn time compared with and without it) that the owner runs on Perlmutter;
+   whether to enable it is decided from that measurement at a later interview. Until then an MPI run's lock keeps
+   `heartbeat=0`.
+2. **The prepare's rank-0 refusals:** in this batch (the broadcast of the prepare's outcome).
+3. **The aperture and the RF cavity survey after a compiled runtime object:** a derived length on the runtime objects
+   that carry one, the walks advancing by it; a runtime object with no length ahead of a position-dependent spec (an
+   RF cavity, a recording aperture) refused by name. In this batch.
+4. **The refused draw on a line tracked element by element:** in this batch (a preflight from a derived "draws"
+   property), with the `todo.md` item 7 of "Small observations of plan step 9" (the process `artifact_observers.jl`
+   leaves in the gate's process group) beside it.
+5. **The strong-strong collision-marker defects:** in this batch.
+6. **Part (c)'s scope and setup:** section 3 and section 4 as written. The fan-out: Agent subagents, each in a git
+   worktree with a depot of its own; three units for (c) after the addendum and two for the side items (the
+   strong-strong markers with the prepare's broadcast and the MPI harness; the arc positions with the draw preflight
+   and the leftover process), the coordinator integrating, then one reviewer at xhigh for two passes.
+7. **The push:** once the session's full gate (CUDA active) is green on the final tree and the fast lane on the
+   record's commit, push without asking again; a red gate is never pushed.
