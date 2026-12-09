@@ -987,6 +987,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`run_artifact_lock_2026_12_08.md`](history/run_artifact_lock_2026_12_08.md) —
+  plan step 9's first part (2026-12-08/09): the run artifact's sidecar lock (the `atexit` release, the takeover
+  of a holder confirmed dead in its own pid namespace, the heartbeat watcher with its libuv handle unreferenced,
+  one verdict for writers and readers, `/lock_events`), the artifact choices (a complete mid-run save, luminosity
+  `s`, probes' `path`, element-name labels), the counter RNG's refusal, the review's two passes and the gate;
+  the Faddeeva measurement behind the owner's question.
 - [`rounding_triage_2026_12_08.md`](history/rounding_triage_2026_12_08.md) —
   plan step 8b, the rounding triage: the inventory of the cross-backend classes
   and their gate cost, `validation/rounding_triage.jl` against a 256-bit
