@@ -3319,6 +3319,87 @@ StrongStrongCollision(label; poisson_solver=nothing) =
 _inert_in_single_beam(::StrongStrongCollision) = true
 
 """
+    _strong_strong_hidden_markers(line) -> Vector{Tuple{Any,Vector{Tuple{Any,String}}}}
+
+Every item of one strong-strong line that the cut compiles WHOLE while it holds
+collision markers, with those markers and their placement paths
+(`_collision_marker_sites`). The walk descends exactly what the cut descends
+(`_append_strong_strong_line!`'s methods: a tuple or a vector recursed, a
+marker bare or in a `LineEntry` a cut); every other item goes to the element
+compile in one piece -- a line placed in a tuple or a vector, a line carrying
+parameters of its own (bare, or a placement of a line), a line placement with
+occurrence overrides -- and a marker inside it is compiled away as inert
+(`_inert_in_single_beam`). The suite holds the two walks' container sets equal
+through their methods.
+"""
+_strong_strong_hidden_markers(line) = _collect_hidden_collision_markers!(Any[], line)
+_collect_hidden_collision_markers!(out, line::Tuple) =
+    (foreach(item -> _collect_hidden_collision_markers!(out, item), line); out)
+_collect_hidden_collision_markers!(out, line::AbstractVector) =
+    (foreach(item -> _collect_hidden_collision_markers!(out, item), line); out)
+_collect_hidden_collision_markers!(out, ::StrongStrongCollision) = out
+_collect_hidden_collision_markers!(out, entry::LineEntry) =
+    getfield(entry, :spec) isa StrongStrongCollision ? out : _collect_whole_item_markers!(out, entry)
+_collect_hidden_collision_markers!(out, item) = _collect_whole_item_markers!(out, item)
+function _collect_whole_item_markers!(out, item)
+    sites = _collision_marker_sites(item)
+    isempty(sites) || push!(out, (item, sites))
+    return out
+end
+
+"""
+    _refuse_hidden_collision_markers(line, which) -> nothing
+
+Refuse, by name, a collision marker the strong-strong cut cannot see (plan
+step 9 (c), the owner's answer 5): a marker inside an item the cut compiles
+whole (`_strong_strong_hidden_markers`). Before it, one line doing it gave the
+two lines' marker-count refusal and both lines doing it ran with no collision
+at all, silently. Called by the task's construction for each line after
+`_element_tuple` (the one site the tuple, vector, `BeamLine` and `Lattice`
+inputs arrive at), so nothing is built, run or written. The message names the
+line, the markers with their paths, the sub-line, why it compiles whole and a
+remedy that puts the marker at the line's top level. A `TrackingTask` is not
+touched: there a marker is inert wherever it sits and is counted (R2 of
+docs/design/machine_description_followups.md).
+"""
+function _refuse_hidden_collision_markers(line, which::Integer)
+    hidden = _strong_strong_hidden_markers(line)
+    isempty(hidden) && return nothing
+    item, sites = first(hidden)
+    spec = item isa LineEntry ? getfield(item, :spec) : item
+    subname = spec isa ElementSpec{:line} ? line_name(spec) : string(nameof(typeof(spec)))
+    own = spec isa ElementSpec{:line} ?
+          sort!([string(k) for k in keys(getfield(spec, :params)) if k !== :name && k !== :entries]) : String[]
+    overridden = item isa LineEntry && !isempty(getfield(item, :overrides))
+    why, remedy = if !isempty(own) || overridden
+        keys_ = !isempty(own) ? own : sort!(string.(collect(keys(getfield(item, :overrides)))))
+        ((!isempty(own) ? "it carries parameters of its own ($(join(own, ", ")))" :
+                          "its placement carries occurrence overrides ($(join(keys_, ", ")))") *
+         ", so it stays one placement the compile encloses whole",
+         "split $(repr(subname)) at the marker and place the marker between the two parts at the " *
+         "line's top level, each part carrying $(repr(subname))'s $(join(keys_, ", ")), " *
+         "BeamLine(name, <before>..., BeamLine(\"<part a>\", <placements>...; $(first(keys_)) = ...), " *
+         "marker, BeamLine(\"<part b>\", <placements>...; $(first(keys_)) = ...), <after>...) " *
+         "(the parts then move separately: check that is the geometry meant), or drop the " *
+         "$(!isempty(own) ? "parameters" : "overrides") so $(repr(subname)) dissolves into its placements")
+    else
+        ("it is placed inside a tuple or a vector, where a line is not dissolved",
+         "give the line as a BeamLine, BeamLine(name, <children>...), whose structural sub-lines " *
+         "dissolve into their placements at the task's admission, or splice $(repr(subname))'s " *
+         "placements into the tuple, (..., line_entries(sub)..., ...)")
+    end
+    markers = join(("collision marker :$(getfield(m, :label)) at $(isempty(p) ? repr(subname) : p)"
+                    for (m, p) in sites), ", ")
+    more = length(hidden) > 1 ? " ($(length(hidden) - 1) more sub-line(s) of line$(which) hide markers too)" : ""
+    throw(ArgumentError(
+        "StrongStrongTask: line$(which) holds the $(markers) inside the sub-line $(repr(subname))$(more), " *
+        "which the strong-strong cut compiles whole -- $(why) -- so the cut cannot see the marker " *
+        "and its collision would never run (hidden in one line, the two lines' marker counts " *
+        "disagree; hidden in both, no collision runs at all). A collision marker must be at the " *
+        "top level of its line: $(remedy)."))
+end
+
+"""
     StrongStrongTask(line1, line2; policy=nothing,
                      default_poisson_solver=GaussianPoissonSolver(),
                      artifact=nothing, diagnostics=StrongStrongDiagnostics(),
@@ -3327,7 +3408,14 @@ _inert_in_single_beam(::StrongStrongCollision) = true
 Track two live beams through ordinary tracking lines containing matching
 `StrongStrongCollision` markers.
 
-The two lines must contain the same ordered collision labels. Ordinary elements
+The two lines must contain the same ordered collision labels, each marker at
+the top level of its line (bare or placed in a `BeamLine`; a structural
+sub-line of a `BeamLine` or a `Lattice` dissolves, so its marker counts): a
+marker inside a sub-line the cut compiles whole -- a line placed in a tuple or
+a vector, a line carrying parameters of its own, a line placement with
+occurrence overrides -- is refused by name at construction (plan step 9 (c)).
+Lines with no marker are a valid task: the two beams are tracked with no
+collision, and a run artifact opens with no luminosity channel. Ordinary elements
 before, between, and after collision markers are compiled into fused tracking
 segments whenever possible. With `policy=nothing`, an execution policy is
 inferred from the two beam containers passed to `execute!`. An explicit policy
@@ -3609,6 +3697,10 @@ function _strong_strong_task(line1, line2;
     record_turn_times === nothing || _require_bool("StrongStrongTask", :record_turn_times, record_turn_times)
     line_tuple1 = _element_tuple(line1)
     line_tuple2 = _element_tuple(line2)
+    # A collision marker the cut cannot see, refused by name before anything is
+    # built (plan step 9 (c), the owner's answer 5).
+    _refuse_hidden_collision_markers(line_tuple1, 1)
+    _refuse_hidden_collision_markers(line_tuple2, 2)
     # The task's line inputs as given: a Machine never reaches this point (`_element_tuple` above refuses it by
     # name since API migration stage 7, ruling 46; the retired fourth route that stood for its lattice is gone).
     input1 = line1
@@ -4457,9 +4549,12 @@ function _execute_strong_strong_task!(
     # earlier groups cut back.
     #
     # The artifact opens FIRST: named probes in either line bind to it
-    # during their prepare through the active-artifact scope.
+    # during their prepare through the active-artifact scope. Typed: `blocks1`
+    # holds `Any`, so a line with no collision marker (a valid task, the two
+    # beams tracked with no collision) gave an empty `Vector{Any}` the prepare
+    # has no method for (plan step 9 (c), the owner's answer 5).
     labels = task.artifact === nothing ? nothing :
-             [String(b.collision.label) for b in blocks1 if b.collision !== nothing]
+             String[String(b.collision.label) for b in blocks1 if b.collision !== nothing]
     if task.artifact !== nothing
         # The recorder's columns walk both lines in the order of `prov` (beam
         # 1's elements, then beam 2's), so the k-th entry describes the k-th

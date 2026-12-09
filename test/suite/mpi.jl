@@ -2812,6 +2812,12 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
                 # until that spawn is measured on the production fabric (FX2 of
                 # plan step 9, review lead R2-6; 470ff31 wrote heartbeat=1).
                 @test occursin(" heartbeat=0 ", line0)
+                # ... and no watcher process exists (the internal switch of the opt-in
+                # harness, `_RA_MPI_HEARTBEAT`, is off by default: plan step 9 (c)).
+                watchers = [pid for pid in filter(f -> all(isdigit, f), readdir("/proc"))
+                            if (try; occursin("octopus-lock-heartbeat", read("/proc/$(pid)/cmdline", String)) &&
+                                     occursin(p * ".lock", read("/proc/$(pid)/cmdline", String)); catch; false; end)]
+                @test isempty(watchers)
                 ccall(:kill, Cint, (Cint, Cint), pid0, 15)  # SIGTERM to rank 0 alone, mid-collective
                 t_sig = time()
                 while !isfile(p * ".lock.cancelled") && time() - t_sig < 60
@@ -2840,6 +2846,245 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
     end
 end
 end # _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher")
+if _lane_gate("A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)")
+@testset "A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)" begin
+    # `prepare_run_artifact!` returned at once on a non-root rank, so a refusal
+    # (the lock's; a continued file's labels, ledger, loss layout) was raised on
+    # rank 0 alone: a caller that caught it entered its next collective while
+    # the other ranks were in the run's first one (review lead R2-2 of plan step
+    # 9; docs/experiences.md, "A verdict taken on one rank's data is a deadlock
+    # in waiting"). Rank 0 now decides and broadcasts the outcome
+    # (`_ra_share_prepare_outcome`). One launch at three ranks runs four
+    # windows, each caught by the child and followed by a barrier: a lock held
+    # by this live process (TrackingTask, then StrongStrongTask), a continued
+    # file whose luminosity labels the task does not have, and a fresh path that
+    # runs (the control). Each rank writes its verdict and its passage through
+    # the barrier to files of its own (docs/experiences.md, "A launcher's merged
+    # stdout is not a data channel"). Red on 362b5f2: the launch hung in the
+    # first window and was killed at the bound, rank 0 "refused", ranks 1 and 2
+    # with no verdict.
+    launcher = try
+        MPICH_jll.mpiexec()
+    catch err
+        @info "MPICH_jll provided no mpiexec; the prepare's broadcast was NOT exercised" err
+        nothing
+    end
+    if launcher === nothing
+        @test_broken false          # visible in the summary, unlike a silent skip
+    else
+        mktempdir() do dir
+            np = 3
+            child = """
+                using Octopus, MPI
+                MPI.Initialized() || MPI.Init(threadlevel=:funneled)
+                const RANK = MPI.Comm_rank(MPI.COMM_WORLD)
+                dir = ARGS[1]
+                policy = MultiProcessExecutionPolicy(threads=1, shard=:balanced)   # three ranks
+                L6(dmu) = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
+                solver = GaussianPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
+                                               slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
+                function window(name, kind)
+                    p = joinpath(dir, name * ".h5")
+                    set_global_rng!(seed=7, method=:philox)
+                    verdict = try
+                        if kind == "tracking"
+                            beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
+                                        emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
+                            execute!(TrackingTask((DriftSpec(L=1.0), ScheduledObserver(MomentObserver(; name="m", orders=1)));
+                                                  policy=policy, artifact=RunArtifact(p; append=true)), beam; turns=2)
+                        else
+                            line = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver))
+                            b1 = Beam(96, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+                            b2 = Beam(96, policy, Float64; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
+                            execute!(StrongStrongTask(line, line; policy=policy, artifact=RunArtifact(p; append=true)),
+                                     b1, b2; turns=2)
+                        end
+                        "ran"
+                    catch e
+                        string("refused ", nameof(typeof(e)), ": ", e isa Union{ArgumentError,ErrorException} ? e.msg : sprint(showerror, e))
+                    end
+                    write(joinpath(dir, string(name, ".rank", RANK, ".verdict")), verdict)
+                    MPI.Barrier(MPI.COMM_WORLD)          # the caller's next collective
+                    write(joinpath(dir, string(name, ".rank", RANK, ".after")), "passed")
+                end
+                window("locked_tracking", "tracking")
+                window("locked_strong", "strong_strong")
+                window("labels", "tracking")
+                window("fresh", "tracking")
+                """
+            # The windows' fixtures: two paths whose lock this live process holds,
+            # a continued file whose one luminosity channel is "ip" (a tracking
+            # line with no strong beam has none), and a fresh path.
+            held = [(joinpath(dir, n * ".h5"), Octopus._ra_create_lock(joinpath(dir, n * ".h5"), "suite"; watcher=false))
+                    for n in ("locked_tracking", "locked_strong")]
+            let art = RunArtifact(joinpath(dir, "labels.h5"))
+                Octopus.prepare_run_artifact!(art, ["ip"], 0, 2; task_kind="suite")
+                Octopus.commit_run_artifact!(art)
+                Octopus.finalize_run_artifact!(art)
+            end
+            labels_before = read(joinpath(dir, "labels.h5"))
+            cmd = addenv(`$(launcher) -n $(np) $(Base.julia_cmd()) --startup-file=no --threads=1 -e $(child) $(dir)`,
+                         "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
+            out = IOBuffer()
+            proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
+            t0 = time()
+            while process_running(proc) && time() - t0 < 900
+                sleep(0.5)
+            end
+            hung = process_running(proc)
+            hung && kill(proc, Base.SIGKILL)
+            wait(proc)
+            foreach(((p, line),) -> Octopus._ra_remove_lock(p, line), held)
+            verdict(name, r) = (f = joinpath(dir, string(name, ".rank", r, ".verdict")); isfile(f) ? read(f, String) : nothing)
+            passed(name, r) = isfile(joinpath(dir, string(name, ".rank", r, ".after")))
+            hung && @info "the MPI launch did not end within 900 s and was killed" out = last(String(take!(out)), 4000)
+            @test !hung && success(proc)
+            println("    MPI prepare broadcast: launch at $(np) ranks ", hung ? "HUNG" : "exited", " after ",
+                    round(time() - t0; digits=1), " s")
+            for (name, fragment) in (("locked_tracking", "locked_tracking.h5.lock"),
+                                     ("locked_strong", "locked_strong.h5.lock"),
+                                     ("labels", "do not match"))
+                vs = [verdict(name, r) for r in 0:(np - 1)]
+                ok = all(v -> v !== nothing && startswith(v, "refused ArgumentError: ") && occursin(fragment, v), vs) &&
+                     allequal(vs)
+                ok || @info "the ranks' verdicts on the window $(name)" vs
+                @test ok                                              # one refusal, every rank, rank 0's message
+                @test all(r -> passed(name, r), 0:(np - 1))           # and nobody waits in the next collective
+            end
+            @test read(joinpath(dir, "labels.h5")) == labels_before   # the refused continuation left the file as it was
+            @test all(r -> verdict("fresh", r) == "ran" && passed("fresh", r), 0:(np - 1))
+            @test read(TaskOutput(joinpath(dir, "fresh.h5")), :execution).turns == [2]
+        end
+    end
+end
+end # _lane_gate("A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)")
+if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
+@testset "Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)" begin
+    # The opt-in harness profiling/mpi_lock_heartbeat.jl measures the watcher's
+    # fork on the production fabric; this holds the switch it sets
+    # (`Octopus._RA_MPI_HEARTBEAT`, internal, default off: the default is
+    # pinned by the SIGTERM block above and by the in-process lock layers) to
+    # what it promises, at two ranks under the suite's launcher. The child runs
+    # three windows of one line (a linear map, the radiation excitation drawing
+    # per particle, a moment reduction): OFF; ON with a 1 s period, rank 0
+    # spinning 2.5 s inside turn 1 so the lock's modification time must advance
+    # by the watcher alone; ON again, rank 0 holding in turn 1 until this
+    # process sends it SIGTERM. Each rank reports through files of its own.
+    launcher = try
+        MPICH_jll.mpiexec()
+    catch err
+        @info "MPICH_jll provided no mpiexec; the MPI heartbeat switch was NOT exercised" err
+        nothing
+    end
+    if launcher === nothing
+        @test_broken false          # visible in the summary, unlike a silent skip
+    else
+        mktempdir() do dir
+            child = """
+                using Octopus, MPI
+                MPI.Initialized() || MPI.Init(threadlevel=:funneled)
+                const RANK = MPI.Comm_rank(MPI.COMM_WORLD)
+                dir = ARGS[1]
+                struct Peek <: Octopus.AbstractBeamObserver
+                    art::RunArtifact
+                    spin::Float64
+                    hold::Bool
+                end
+                function Octopus.observe!(o::Peek, ctx, rep)
+                    (ctx.turn == 1 && RANK == 0) || return nothing
+                    line = o.art.lock_line
+                    e = Octopus._ra_held_entry(o.art.path, line)
+                    pid = (e === nothing || e.watcher === nothing) ? 0 : Int(e.watcher_pid)
+                    m0 = mtime(o.art.path * ".lock")
+                    name = basename(o.art.path)
+                    o.hold && write(joinpath(dir, name * ".ready"), string(getpid(), " ", pid))
+                    t0 = time(); s = 0.0
+                    while time() - t0 < (o.hold ? 300.0 : o.spin)
+                        s += sin(s + 1.0e-9)
+                    end
+                    write(joinpath(dir, name * ".seen"), string(pid, " ", m0, " ", mtime(o.art.path * ".lock"), " ", s, "\n", line))
+                    return nothing
+                end
+                policy = MultiProcessExecutionPolicy(threads=1)
+                rad = LumpedRadSpec{Float64}(damping_turns=(4000.0, 4000.0, 2000.0), beta=(1.0, 1.0, 1.0),
+                                             alpha=(0.0, 0.0, 0.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), is_damping=true,
+                                             is_excitation=true, rng_id=31)
+                l6 = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02))
+                function window(name, on, spin, hold)
+                    Octopus._RA_MPI_HEARTBEAT[] = on
+                    Octopus._RA_HEARTBEAT_PERIOD[] = 1
+                    set_global_rng!(seed=7, method=:philox)
+                    beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
+                    art = RunArtifact(joinpath(dir, name * ".h5"))
+                    execute!(TrackingTask((l6, rad, ScheduledObserver(Peek(art, spin, hold)),
+                                           ScheduledObserver(MomentObserver(; name="m", orders=1)));
+                                          policy=policy, artifact=art), beam; turns=3)
+                    Octopus._RA_MPI_HEARTBEAT[] = false
+                    h = UInt64(0)
+                    for a in coordinate_arrays(beam), v in a
+                        h = (h << 1) | (h >> 63); h ⊻= reinterpret(UInt64, Float64(v))
+                    end
+                    write(joinpath(dir, string(name, ".rank", RANK, ".digest")), string(h))
+                end
+                window("off", false, 0.0, false)
+                window("on", true, 2.5, false)
+                window("cancel", true, 0.0, true)
+                """
+            cmd = addenv(`$(launcher) -n 2 $(Base.julia_cmd()) --startup-file=no --threads=1 -e $(child) $(dir)`,
+                         "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
+            out = IOBuffer()
+            proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
+            ready = joinpath(dir, "cancel.h5.ready")
+            t0 = time()
+            while !isfile(ready) && process_running(proc) && time() - t0 < 900
+                sleep(0.2)
+            end
+            alive(pid) = pid > 0 && isdir("/proc/$(pid)")
+            function gone_within(pid, seconds)
+                t = time()
+                while alive(pid) && time() - t < seconds
+                    sleep(0.05)
+                end
+                return !alive(pid)
+            end
+            if !isfile(ready)
+                process_running(proc) && kill(proc, Base.SIGKILL)
+                wait(proc)
+                @info "the MPI child never reached its cancellation window; the switch was NOT exercised" out = last(String(take!(out)), 4000)
+                @test_broken false
+            else
+                rank0, watcher = parse.(Int, split(read(ready, String)))
+                @test watcher > 0 && alive(watcher)                        # ON: rank 0 forked its watcher
+                ccall(:kill, Cint, (Cint, Cint), rank0, 15)                # SIGTERM to rank 0, mid-turn
+                t_sig = time()
+                cancelled = joinpath(dir, "cancel.h5.lock.cancelled")
+                while !isfile(cancelled) && time() - t_sig < 60
+                    sleep(0.05)
+                end
+                @test isfile(cancelled) && occursin(" heartbeat=1 ", read(cancelled, String))
+                @test gone_within(watcher, 10)                             # the cancellation stopped it
+                sleep(1.0)
+                process_running(proc) && kill(proc, Base.SIGKILL)
+                wait(proc)
+                seen(name) = (s = split(read(joinpath(dir, name * ".h5.seen"), String), '\n'; limit=2);
+                              (parse.(Float64, split(s[1])[1:3])..., s[2]))
+                pid_off, _, _, line_off = seen("off")
+                pid_on, m0, m1, line_on = seen("on")
+                @test pid_off == 0 && occursin(" heartbeat=0 ", line_off)   # OFF: today's MPI run
+                @test pid_on > 0 && occursin(" heartbeat=1 ", line_on)      # ON: the single-process rule
+                @test m1 > m0 + 0.5                                         # refreshed during a turn that never yields
+                println("    MPI heartbeat switch: the lock's mtime advanced ", round(m1 - m0; digits=2),
+                        " s during rank 0's 2.5 s spin")
+                @test gone_within(Int(pid_on), 10) && !isfile(joinpath(dir, "on.h5.lock"))   # the release stopped it
+                for r in 0:1
+                    d(name) = read(joinpath(dir, string(name, ".rank", r, ".digest")), String)
+                    @test d("off") == d("on")                               # the switch moves no bit
+                end
+            end
+        end
+    end
+end
+end # _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
 @testset "A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)" begin
     # Under `MultiProcessExecutionPolicy` the one-type refusal (`_refuse_strong_strong_solver_types`) runs in
     # `execute!` before the per-task guard, the storage admission, the policy's activation and its shard

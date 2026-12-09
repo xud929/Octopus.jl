@@ -3202,6 +3202,30 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
                     # The decision, outside a policy: the period, or none when asked for none.
                     @test Octopus._ra_heartbeat_period(true) == 1 && Octopus._ra_heartbeat_period(false) == 0
                     @test started() == [pW * ".lock"]                  # the control's start, and only it
+                    # The internal measurement switch of the opt-in MPI harness (plan step 9 (c), the
+                    # owner's answer 1; profiling/mpi_lock_heartbeat.jl): OFF by default, which the two
+                    # pins above rely on (red if the default flips); on, rank 0 of the same divided run
+                    # starts the watcher with the single-process period and line, and its release stops it.
+                    @test Octopus._RA_MPI_HEARTBEAT[] === false
+                    watchers_of(lockfile) = [pid for pid in filter(f -> all(isdigit, f), readdir("/proc"))
+                                             if (try; occursin(lockfile, read("/proc/$(pid)/cmdline", String)); catch; false; end)]
+                    Octopus._RA_MPI_HEARTBEAT[] = true
+                    try
+                        pQ = joinpath(dir, "divided_switch.h5")
+                        artQ = RunArtifact(pQ)
+                        pq = _LockHeartbeatPeek(artQ, 0, 0.0, Any[])
+                        execute!(TrackingTask((drift..., ScheduledObserver(pq)); policy=MultiProcessExecutionPolicy(threads=1),
+                                              artifact=artQ), rep; turns=1)
+                        @test started() == [pW * ".lock", pQ * ".lock"]
+                        @test only(pq.seen).running && occursin(" heartbeat=1 ", only(pq.seen).line)
+                        t0 = time()
+                        while !isempty(watchers_of(pQ * ".lock")) && time() - t0 < 10
+                            sleep(0.1)
+                        end
+                        @test !isfile(pQ * ".lock") && isempty(watchers_of(pQ * ".lock"))
+                    finally
+                        Octopus._RA_MPI_HEARTBEAT[] = false
+                    end
                 end
             finally
                 Octopus._RA_HEARTBEAT_PERIOD[] = period0
@@ -4343,6 +4367,23 @@ end
                     (p -> HDF5.h5open(f -> HDF5.create_group(HDF5.create_group(f, "turn_modulation"), "2"), p, "r+"),
                      ["ip"], (; turn_modulation=entries, turn_modulation_columns=columns),
                      "/turn_modulation/2 already exists"),
+                # Plan step 9 (c): the two column tables written after the ledger
+                # row, judged before it (a torn cursor refused after the append,
+                # on rank 0 alone, before). The lock-events table is judged only
+                # when the take found an event: a cancelled writer's release.
+                Octopus._ra_check_beam_references =>
+                    (p -> HDF5.h5open(p, "r+") do f
+                         g = Octopus._ra_beam_references_group!(f)
+                         HDF5.delete_attribute(g, "rows_valid")
+                     end, ["ip"], (;), "/beam_references at"),
+                Octopus._ra_check_lock_events =>
+                    (p -> begin
+                         HDF5.h5open(p, "r+") do f
+                             g = Octopus._ra_column_table_group!(f, "lock_events", Octopus._RA_LOCK_EVENT_COLUMNS)
+                             HDF5.delete_attribute(g, "rows_valid")
+                         end
+                         write(p * ".lock.cancelled", "host=elsewhere pid=1 ended=2026-12-09T00:00:00 exit_code=128\n")
+                     end, ["ip"], (;), "/lock_events at"),
             )
             @test !isempty(Octopus._RA_PREPARE_CHECKS)
             for check in Octopus._RA_PREPARE_CHECKS
@@ -4360,6 +4401,8 @@ end
                         @test err isa ArgumentError && occursin(fragment, msg)
                         @test read(p) == before
                         @test art.file === nothing && !isfile(p * ".lock")
+                        # A refused prepare leaves a cancelled release for the next writer.
+                        check === Octopus._ra_check_lock_events && @test isfile(p * ".lock.cancelled")
                     end
                 end
             end
@@ -4368,7 +4411,9 @@ end
             # after the open and before its first ledger write, and no by-name
             # refusal of an OPEN file lives outside the table.
             lines = split(read(joinpath(pkgdir(Octopus), "src", "tasks", "RunArtifact.jl"), String), '\n')
-            start = findfirst(l -> startswith(l, "function prepare_run_artifact!("), lines)
+            # Rank 0's body since plan step 9 (c), whose outcome the public
+            # `prepare_run_artifact!` broadcasts to every rank.
+            start = findfirst(l -> startswith(l, "function _ra_prepare_root!("), lines)
             stop = findnext(==("end"), lines, start)
             body = lines[start:stop]
             open_at = findfirst(l -> occursin("HDF5.h5open(art.path", l), body)
@@ -4522,6 +4567,63 @@ end
         end
     end
 end
+@testset "A torn /beam_references or /lock_events table of a continued file is refused before its ledger row, for both task kinds, the file byte-identical (plan step 9 (c), FX2's findings)" begin
+    # Both tables are written after the prepare's ledger row: `/beam_references`
+    # by both task kinds right after the prepare, `/lock_events` inside it when
+    # the take found an event. Their cursor refused there, after the append, on
+    # rank 0 alone: the refused window left a phantom ledger row (red on
+    # 362b5f2: the file's bytes changed) and, under MPI, the other ranks in
+    # their next collective. Both are now checks of the prepare's table
+    # (`_ra_check_beam_references`, `_ra_check_lock_events`), judged before
+    # anything is written; the message's remedy, append=false, runs.
+    HDF5 = Octopus.HDF5
+    mktempdir() do dir
+        rep() = Phase6DRep([1.0e-4, -2.0e-4], zeros(2), [3.0e-5, 0.0], zeros(2), [1.0e-2, -1.0e-2], zeros(2))
+        mkb(id) = Beam(32, CPUThreadsExecutionPolicy(threads=1); rng_id=id, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2,
+                       reference=ReferenceParticle(:proton; E0=275.0e9), npart=1.0e11)
+        ip = StrongStrongCollision(:ip)
+        runs = (
+            tracking = (art -> execute!(TrackingTask((DriftSpec(L=1.0),); artifact=art), rep(); turns=2),
+                        art -> execute!(TrackingTask((DriftSpec(L=1.0),); artifact=art), rep(); turns=1, start_turn=2)),
+            strong_strong = (art -> execute!(StrongStrongTask((ip, DriftSpec(L=1.0)), (ip, DriftSpec(L=1.0)); artifact=art),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_000_000)),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_000_001)); turns=2),
+                             art -> execute!(StrongStrongTask((ip, DriftSpec(L=1.0)), (ip, DriftSpec(L=1.0)); artifact=art),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_000_002)),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_000_003));
+                                             turns=1, start_turn=2)),
+        )
+        tear_references!(p) = HDF5.h5open(f -> HDF5.delete_attribute(f["beam_references"], "rows_valid"), p, "r+")
+        function tear_events!(p)
+            HDF5.h5open(p, "r+") do f
+                g = Octopus._ra_column_table_group!(f, "lock_events", Octopus._RA_LOCK_EVENT_COLUMNS)
+                HDF5.delete_attribute(g, "rows_valid")
+            end
+            # The take finds an event to record: a cancelled writer's release.
+            write(p * ".lock.cancelled", "host=elsewhere pid=1 ended=2026-12-09T00:00:00+0000 exit_code=128\n")
+        end
+        for (kind, (first!, again!)) in pairs(runs), (table, tear!) in (("/beam_references", tear_references!),
+                                                                       ("/lock_events", tear_events!))
+            @testset let task_kind = kind, torn = table
+                p = joinpath(dir, string(kind, "_", basename(table), ".h5"))
+                first!(RunArtifact(p))
+                tear!(p)
+                before = read(p)
+                err = try; again!(RunArtifact(p; append=true)); nothing; catch e; e; end
+                msg = err === nothing ? "" : sprint(showerror, err)
+                @test err isa ArgumentError && occursin(table * " at " * p, msg) && occursin("append=false", msg)
+                @test read(p) == before                         # no ledger row, nothing else
+                @test !isfile(p * ".lock")
+                table == "/lock_events" && @test isfile(p * ".lock.cancelled")   # left for the next writer
+                # The remedy as the message gives it: append=false runs.
+                again!(RunArtifact(p; append=false))
+                @test read(TaskOutput(p), :execution).turns == [1]
+                rm(p * ".lock.cancelled"; force=true)
+            end
+        end
+    end
+end
+
 @testset "The path registry warns for a writer still open, not for a finished writer's path continued" begin
     # 2026-08-05_b audit, U7-10: two live standalone observers writing one
     # path ended self-consistent and wrong, so a process-wide registry (weak

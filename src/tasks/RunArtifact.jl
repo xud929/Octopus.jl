@@ -1191,6 +1191,17 @@ _ra_lock_path(path::AbstractString) = String(path) * ".lock"
 # bitwise and timing comparison of plan step 9 reads.
 const _RA_HEARTBEAT_PERIOD = Ref(60)
 const _RA_STALE_PERIODS = 10
+# The heartbeat under the multi-process policy: OFF (`false`), the default and
+# the behaviour of plan step 9 (no `sh` forked from an MPI rank, `heartbeat=0`
+# on the line). An internal MEASUREMENT PROBE, not an option (no schema, not
+# exported; plan step 9 (c), the owner's answer 1): the opt-in harness
+# `profiling/mpi_lock_heartbeat.jl` sets it so rank 0 of a
+# `MultiProcessExecutionPolicy` run starts the watcher as a single-process run
+# does (`_ra_heartbeat_period`, the same period rule, the same `uv_unref`),
+# for the owner to measure the fork on the production fabric (Slingshot/CXI)
+# and decide at a later interview whether to enable it. The suite pins the
+# default.
+const _RA_MPI_HEARTBEAT = Ref(false)
 # The scheduler job-id variables, in the order read: the first one set names
 # the job on the lock's line, `none` when none is.
 const _RA_JOB_ID_VARIABLES = ("SLURM_JOB_ID", "PBS_JOBID", "LSB_JOBID", "FLUX_JOB_ID", "JOB_ID")
@@ -1728,7 +1739,21 @@ function _ra_consume_lock_events!(path::AbstractString, line::AbstractString)
     # cancelled file, which the exit hook carries on and the next writer
     # records a second time (review lead R2-8): a duplicate is preferred to a
     # loss, which the other order (delete first, record after) would risk.
-    any(ev -> ev.event === :cancelled, e.events) && rm(_ra_lock_path(path) * ".cancelled"; force=true)
+    # The delete cannot refuse the prepare it follows (plan step 9 (c), FX2's
+    # finding): the file is open and on record by now, and a throw here was
+    # raised on rank 0 alone. A delete that fails warns, and the next writer
+    # records the release a second time (the duplicate preferred above).
+    if any(ev -> ev.event === :cancelled, e.events)
+        cancelled = _ra_lock_path(path) * ".cancelled"
+        try
+            rm(cancelled; force=true)
+        catch err
+            err isa Base.IOError || rethrow()
+            @warn "RunArtifact at $(path): the cancelled release $(cancelled) is on record (its " *
+                  "/lock_events rows, the receipt) but could not be deleted, so the next writer " *
+                  "records it again: $(sprint(showerror, err))" path = path cancelled = cancelled
+        end
+    end
     _ra_hold!(_RAHeldLock(e.path, e.line, e.watcher, e.watcher_pid, e.temp, _RALockEvent[]))
     return e.events
 end
@@ -2016,13 +2041,16 @@ watcher process is started, and the line says `heartbeat=0`):
   count): no `sh` is forked from an MPI rank, a process with registered
   network memory, until that spawn is measured on the production fabric
   (Slingshot/CXI); the lock's other layers stand, and a reader on another host
-  reads the lock as unjudged rather than aged (FX2, review lead R2-6);
+  reads the lock as unjudged rather than aged (FX2, review lead R2-6). The
+  internal measurement switch `_RA_MPI_HEARTBEAT` (default off; plan step 9
+  (c)) lifts this rule for the opt-in harness `profiling/mpi_lock_heartbeat.jl`:
+  rank 0, the only rank that takes the lock, then starts the watcher;
 - 0 when `_RA_HEARTBEAT_PERIOD[]` is 0 or there is no `sh`;
 - `_RA_HEARTBEAT_PERIOD[]` otherwise.
 """
 function _ra_heartbeat_period(watcher::Bool)
     period = _RA_HEARTBEAT_PERIOD[]
-    (watcher && period > 0 && !_mp_multi_process_active()) || return 0
+    (watcher && period > 0 && (_RA_MPI_HEARTBEAT[] || !_mp_multi_process_active())) || return 0
     return Sys.which("sh") === nothing ? 0 : Int(period)
 end
 
@@ -2261,7 +2289,10 @@ is given, names exactly this task's apertures (`aperture_names` is the
 task's loss record's names; `nothing`, the default, is a writer that records
 no losses and leaves the group unchecked); and the provenance slot the
 ledger row would take is free, with the recorder's column walk agreeing with
-the provenance. The in-process path registry is written AFTER the last of
+the provenance; its `/beam_references` table, and, when the take found lock
+events, its `/lock_events` table, are readable at their cursors (both written
+after the ledger row, where a torn cursor refused after the append before plan
+step 9 (c)). The in-process path registry is written AFTER the last of
 these refusals, so a refused writer is never registered as a live one (unit
 A's open point, 2026-10-16); the lock keeps its place before the registry.
 
@@ -2299,6 +2330,17 @@ file whose luminosity groups are exactly those keeps them (`_ra_applied_labels`;
 the file's identities win), `labels` is rewritten in place to the labels
 applied after the last refusal, and one `@info` names the mapping. On a rank
 other than 0, which opens no file, `labels` is left as given.
+
+Under the multi-process policy the prepare is ONE collective decision (plan
+step 9 (c), the owner's answer 2): rank 0 runs it (`_ra_prepare_root!`) and
+broadcasts its outcome (`_ra_share_prepare_outcome`, two small broadcasts on
+every rank, inside the execution scope), so every refusal -- the lock's, a
+continued file's label, ledger, loss-layout or table refusal, an artifact
+already open -- is raised on every rank, an `ArgumentError` or an `error` of
+the same type with the same message; a non-root rank records its receipt only
+for a prepare rank 0 completed. Before it, a refusal was raised on rank 0 alone,
+and a caller that caught it left the other ranks waiting in their first
+collective. Outside the multi-process policy nothing is communicated.
 """
 function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
                                first_turn::Int, planned_turns::Int;
@@ -2310,29 +2352,105 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
                                machine_cache::Union{Nothing,Base.RefValue{Any}}=nothing,
                                channel_attrs::AbstractVector=Any[],
                                positional_labels::Union{Nothing,AbstractVector{<:AbstractString}}=nothing)
-    art.file === nothing || error("RunArtifact at $(art.path) is already open; " *
-                                  "one artifact serves one execute! at a time")
     (isempty(channel_attrs) || length(channel_attrs) == length(labels)) || error(
         "prepare_run_artifact!: $(length(channel_attrs)) channel attribute set(s) for " *
         "$(length(labels)) luminosity label(s)")
     (positional_labels === nothing || length(positional_labels) == length(labels)) || error(
         "prepare_run_artifact!: $(length(positional_labels)) positional label(s) for " *
         "$(length(labels)) luminosity label(s)")
-    # A recorder outlives nothing: whatever the previous execute! left is gone
-    # before this one decides whether it records (on every rank, so a
-    # non-root rank never holds one either).
-    empty!(art.turn_modulation_recorders)
     # One run, one output file, written by rank 0. Every rank still runs the
     # observers -- their reductions are collectives and a rank that skipped
     # them would hang its peers -- but only rank 0 opens the file, so the
-    # others leave `file === nothing` and every write below no-ops. A
-    # non-root rank still records the output receipt, with the decisions it
-    # did not make (`continued`, `execution`) as `nothing`.
+    # others leave `file === nothing` and every write no-ops. The prepare is
+    # ONE collective decision (plan step 9 (c), the owner's answer 2): rank 0
+    # decides (`_ra_prepare_root!`), then its outcome is broadcast
+    # (`_ra_share_prepare_outcome`), so a refusal on rank 0 -- a lock, label,
+    # ledger or loss-layout refusal of a continued file -- is raised on every
+    # rank, of the same type with the same message, and a caller that catches
+    # it leaves no rank waiting in the next collective. A non-root rank then
+    # records the output receipt, with the decisions it did not make
+    # (`continued`, `execution`) as `nothing`, only for a prepare rank 0
+    # completed.
     if !_mp_is_root()
+        # A recorder outlives nothing (a non-root rank never holds one either).
+        empty!(art.turn_modulation_recorders)
+        _ra_share_prepare_outcome(nothing)
         _record_execution!(:run_artifact_output, _observer_backend(),
                            _ra_output_receipt(art, task_kind, turn_modulation, machine))
         return nothing
     end
+    try
+        _ra_prepare_root!(art, labels, first_turn, planned_turns;
+                          turn_modulation=turn_modulation, turn_modulation_columns=turn_modulation_columns,
+                          aperture_names=aperture_names, task_kind=task_kind, machine=machine,
+                          machine_cache=machine_cache, channel_attrs=channel_attrs,
+                          positional_labels=positional_labels)
+    catch err
+        _ra_share_prepare_outcome(err)
+        rethrow()
+    end
+    _ra_share_prepare_outcome(nothing)
+    return nothing
+end
+
+# The exception types a refusal of the prepare is re-raised as on every rank,
+# by their index in this tuple (the broadcast's type code; 0 for any other
+# type). Both carry their whole text in `msg`.
+const _RA_PREPARE_OUTCOME_TYPES = (ArgumentError, ErrorException)
+
+"""
+    _ra_share_prepare_outcome(err) -> nothing
+
+The prepare's outcome, broadcast from rank 0 under the multi-process policy
+(plan step 9 (c), the owner's answer 2; the reset epoch's pattern,
+`_next_reset_reference_epoch`): rank 0 passes what its prepare raised
+(`nothing` for a prepare it completed), every other rank `nothing`. Two
+broadcasts: `(refused, type code, message bytes)`, then, for a refusal, the
+message. A non-root rank then raises rank 0's refusal: an exception of the same
+type (`_RA_PREPARE_OUTCOME_TYPES`) with the same message, or, for any other
+type, an `ErrorException` naming rank 0's type and its `showerror` text; rank 0
+returns, and its caller rethrows the original. Outside the multi-process
+policy, nothing is communicated or recorded.
+"""
+function _ra_share_prepare_outcome(err)
+    _mp_multi_process_active() || return nothing
+    root = _mp_is_root()
+    head = Int64[0, 0, 0]
+    text = UInt8[]
+    if root && err !== nothing
+        code = something(findfirst(T -> err isa T, _RA_PREPARE_OUTCOME_TYPES), 0)
+        text = Vector{UInt8}(code == 0 ? sprint(showerror, err) : err.msg)
+        head .= (1, code, length(text))
+    end
+    _mp_bcast!(head)
+    head[1] == 0 && return nothing
+    buf = root ? text : Vector{UInt8}(undef, head[3])
+    head[3] > 0 && _mp_bcast!(buf)
+    root && return nothing
+    msg = String(buf)
+    head[2] == 0 && throw(ErrorException(
+        "prepare_run_artifact! was refused on rank 0 by an exception this rank cannot rebuild: " * msg))
+    throw(_RA_PREPARE_OUTCOME_TYPES[head[2]](msg))
+end
+
+"""
+    _ra_prepare_root!(art, labels, first_turn, planned_turns; ...) -> nothing
+
+Rank 0's prepare (the only rank that opens the file): the body of
+[`prepare_run_artifact!`](@ref), which documents it, with every keyword passed.
+What it raises is broadcast to every rank by its caller.
+"""
+function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
+                           first_turn::Int, planned_turns::Int;
+                           turn_modulation, turn_modulation_columns, aperture_names, task_kind,
+                           machine, machine_cache, channel_attrs, positional_labels)
+    # Decided by rank 0, which alone opens the file (a non-root rank's
+    # `art.file` is always `nothing`), so broadcast with the other refusals.
+    art.file === nothing || error("RunArtifact at $(art.path) is already open; " *
+                                  "one artifact serves one execute! at a time")
+    # A recorder outlives nothing: whatever the previous execute! left is gone
+    # before this one decides whether it records.
+    empty!(art.turn_modulation_recorders)
     # The machine snapshot (D14), rendered before the lock and the open so a
     # codec refusal touches nothing on disk: the text, its digest and the bulk
     # tables it references; three empty values without a machine.
@@ -2419,7 +2537,9 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         # left a phantom row the reader paired with a stranger group).
         ctx = (path=art.path, labels=applied, first_turn=Int64(first_turn),
                entries=turn_modulation, columns=turn_modulation_columns,
-               aperture_names=aperture_names)
+               aperture_names=aperture_names,
+               lock_events=art.lock_line === nothing ? _RALockEvent[] :
+                           _ra_lock_events(art.path, art.lock_line))
         for check in _RA_PREPARE_CHECKS
             check(file, ctx)
         end
@@ -2689,7 +2809,7 @@ end
 # `prepare_run_artifact!` runs every entry, in order, after the open and before
 # its first write, so a refused continuation leaves the file byte-identical.
 # Each check takes the open file and the window's context
-# `(path, labels, first_turn, entries, columns, aperture_names)` and returns
+# `(path, labels, first_turn, entries, columns, aperture_names, lock_events)` and returns
 # `nothing` or throws the `ArgumentError` that names the cause. The order
 # matters where a later check reads what an earlier one established (the
 # ledger before its columns and the provenance slot). The suite derives one
@@ -2894,9 +3014,39 @@ _ra_check_turn_modulation(file, ctx) =
     _ra_validate_turn_modulation!(file, ctx.path, length(file["execution"]["start_turn"]) + 1,
                                   ctx.entries, ctx.columns)
 
+"""
+The `/beam_references` table this window appends its rows to after the prepare
+(`_ra_write_beam_references!`, both task kinds, every window), when the file
+has one, is readable at its cursor: the column tables' refusals
+(`_ra_column_table_valid`: no cursor, a negative one, a cursor claiming rows a
+column does not hold), read-only. Before plan step 9 (c) the writer's own
+cursor refused after the ledger append, on rank 0 alone (FX2's finding): a
+phantom ledger row and, under MPI, the other ranks in their next collective.
+"""
+function _ra_check_beam_references(file, ctx)
+    haskey(file, "beam_references") || return nothing
+    _ra_column_table_valid(file["beam_references"], _RA_BEAM_REFERENCE_COLUMNS)
+    return nothing
+end
+
+"""
+The `/lock_events` table, when this window's take found events to record
+(`ctx.lock_events`: a cancelled writer's release, a dead holder's lock taken
+over) and the file has one, is readable at its cursor (`_ra_column_table_valid`,
+read-only). Before plan step 9 (c) `_ra_write_lock_events!`'s cursor refused
+after the ledger append, on rank 0 alone (FX2's finding). A take with no event
+writes nothing there and is not judged by it, as before.
+"""
+function _ra_check_lock_events(file, ctx)
+    (isempty(ctx.lock_events) || !haskey(file, "lock_events")) && return nothing
+    _ra_column_table_valid(file["lock_events"], _RA_LOCK_EVENT_COLUMNS)
+    return nothing
+end
+
 const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_ledger,
                             _ra_check_ledger_columns, _ra_check_partial_slots,
-                            _ra_check_loss_apertures, _ra_check_turn_modulation)
+                            _ra_check_loss_apertures, _ra_check_turn_modulation,
+                            _ra_check_beam_references, _ra_check_lock_events)
 
 """
 Write `/turn_modulation/<slot>` for the ledger row `slot` just appended:
@@ -4399,6 +4549,25 @@ cursor, or a cursor claiming rows a column does not hold, is refused by name
 with the remedy of `_ra_row_cursor`.
 """
 function _ra_column_table_cursor!(g, columns)
+    valid = _ra_column_table_valid(g, columns)
+    for (name, _) in columns
+        d = g[name]
+        length(d) > valid && HDF5.set_extent_dims(d, (valid,))
+    end
+    return valid
+end
+
+"""
+    _ra_column_table_valid(g, columns) -> Int
+
+The refusals of [`_ra_column_table_cursor!`](@ref), read-only: the rows the
+cursor `rows_valid` blesses, or the by-name refusal of a group without the
+cursor, with a negative one, or with a cursor claiming rows a column does not
+hold. Run by the prepare's checks (`_ra_check_beam_references`,
+`_ra_check_lock_events`) before anything is written, and by the cursor before
+it cuts a torn tail.
+"""
+function _ra_column_table_valid(g, columns)
     where, path = String(HDF5.name(g)), String(HDF5.filename(g))
     haskey(HDF5.attributes(g), "rows_valid") || throw(ArgumentError(
         "RunArtifact(append=true): $(where) at $(path) carries no cursor (rows_valid): the group is torn or " *
@@ -4414,7 +4583,6 @@ function _ra_column_table_cursor!(g, columns)
             "RunArtifact(append=true): $(where) at $(path) has rows_valid = $(valid) but its column $(name) " *
             "holds $(len) row(s): the cursor claims rows the file does not hold, so the group is torn; use a " *
             "new path or append=false"))
-        len > valid && HDF5.set_extent_dims(d, (valid,))
     end
     return valid
 end

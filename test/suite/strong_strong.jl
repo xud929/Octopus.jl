@@ -10286,3 +10286,130 @@ end
     err = try; O._collision_solver(StrongStrongTask((c1,), (c2,)), c1, c2); nothing; catch e; e; end
     @test err isa ArgumentError && err.msg == "collision ip specifies different Poisson solver configurations in line1 and line2"
 end
+
+@testset "A strong-strong task with no collision marker writes its run artifact with no luminosity channel, and a collision marker the strong-strong cut cannot see is refused by name before anything is written (plan step 9 (c), the owner's answer 5)" begin
+    O = Octopus
+    mkb(rng_id, charge, mc2, E0) = begin
+        set_global_rng!(seed=5, method=:philox)
+        Beam(64, CPUThreadsExecutionPolicy(), Float64;
+             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+             rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+    end
+    beams() = (mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9))
+    L6s(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0),
+                                      alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
+    l6a = L6s((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))
+    l6b = L6s((0.8, 0.072, 90.9), (0.228, 0.210, -0.01))
+    d = DriftSpec(L=0.5)
+    ip = StrongStrongCollision(:ip)
+    audited(f) = (a = ExecutionAudit(); with_execution_audit(f, a); execution_receipts(a))
+    one(rs, c) = only(filter(r -> r.consumer === c, rs)).values
+    coords(b) = [copy(Array(getfield(b.rep, k))) for k in (:x, :px, :y, :py, :z, :pz)]
+
+    # (1) No collision marker is a valid task (the two beams tracked with no
+    # collision; `StrongStrongTask((), ())` is the empty task): with an
+    # artifact it died of `MethodError: prepare_run_artifact!(::RunArtifact,
+    # ::Vector{Any}, ...)`, the labels comprehension untyped when empty. The run
+    # writes its artifact with the luminosity channels the cut used (none), its
+    # ledger row, and the same coordinates as the run without an artifact; a
+    # continuation of the file runs too.
+    for (l1, l2) in (((l6a,), (l6b,)), ((), ()))
+        t0 = StrongStrongTask(l1, l2)
+        @test isempty(O._strong_strong_collisions(t0.line1)) && isempty(O._strong_strong_collisions(t0.line2))
+        r1, r2 = beams()
+        execute!(t0, r1, r2; turns=2)
+        p = tempname() * ".h5"
+        t = StrongStrongTask(l1, l2; artifact=p)
+        b1, b2 = beams()
+        rs = audited(() -> execute!(t, b1, b2; turns=2))
+        @test one(rs, :strong_strong_output).channels == String[]
+        @test coords(b1) == coords(r1) && coords(b2) == coords(r2)
+        @test isfile(p) && !isfile(p * ".lock")
+        ta = StrongStrongTask(l1, l2; artifact=RunArtifact(p; append=true))
+        rsa = audited(() -> execute!(ta, b1, b2; turns=1, start_turn=2))
+        @test one(rsa, :strong_strong_output).channels == String[]
+        Octopus.HDF5.h5open(p, "r") do f
+            @test isempty(keys(f["luminosity"]))
+            @test read(f["execution"]["start_turn"]) == [0, 2]
+            @test read(f["execution"]["turns"]) == [2, 1]
+            @test read(f["execution"]["current_turn"]) == [1, 2]
+        end
+    end
+
+    # (2) A collision marker inside a sub-line the cut compiles WHOLE -- a line
+    # placed in a tuple or a vector, a line carrying parameters of its own
+    # (bare or nested), a structural sub-line inside one -- was invisible to the
+    # cut: one line doing it gave the count-mismatch refusal, both lines doing
+    # it ran with no collision at all, silently. Each is refused by name at
+    # construction (the marker, the sub-line, the line, the remedy), before
+    # anything is written.
+    sub(nm) = BeamLine(nm, d, ip, d; expand=false)
+    subo(nm) = BeamLine(nm, d, ip, d; x_offset=1.0e-6)
+    nested(nm) = BeamLine(nm, d, BeamLine(nm * "_in", d, ip; expand=false); x_offset=1.0e-6)
+    hidden = [
+        ("a structural sub-line in a tuple, one line", (l6a, sub("S1")), (l6b, d, ip, d), 1, "S1"),
+        ("a structural sub-line in a tuple, both lines", (l6a, sub("S1")), (l6b, sub("S2")), 1, "S1"),
+        ("a structural sub-line in a vector, line 2", Any[l6a, ip, d], Any[l6b, sub("S2")], 2, "S2"),
+        ("an own-state sub-line in a BeamLine, both", BeamLine("L1", l6a, subo("S1")), BeamLine("L2", l6b, subo("S2")), 1, "S1"),
+        ("an own-state sub-line in a BeamLine, line 2", BeamLine("L1", l6a, ip), BeamLine("L2", l6b, subo("S2")), 2, "S2"),
+        ("an own-state line given bare", subo("S1"), subo("S2"), 1, "S1"),
+        ("a marker two lines deep in an own-state sub-line", BeamLine("L1", l6a, nested("N1")), BeamLine("L2", l6b, nested("N2")), 1, "N1"),
+        ("an own-state sub-line in a Lattice", Lattice(BeamLine("L1", l6a, subo("S1"))), Lattice(BeamLine("L2", l6b, subo("S2"))), 1, "S1"),
+        ("a structural sub-line whose occurrence carries overrides",
+         with_overrides(Lattice(BeamLine("L1", l6a, sub("S1"); expand=false)), "L1/S1" => (x_offset=1.0e-6,)),
+         with_overrides(Lattice(BeamLine("L2", l6b, sub("S2"); expand=false)), "L2/S2" => (x_offset=1.0e-6,)), 1, "S1"),
+    ]
+    for (tag, l1, l2, which, subname) in hidden
+        p = tempname() * ".h5"
+        err = try; StrongStrongTask(l1, l2; artifact=p); nothing; catch e; e; end
+        @test err isa ArgumentError
+        msg = err === nothing ? "" : sprint(showerror, err)
+        ok = occursin("StrongStrongTask", msg) && occursin("line$(which)", msg) &&
+             occursin("collision marker :ip", msg) && occursin(repr(subname), msg) &&
+             occursin("top level", msg)
+        ok || @info "hidden-marker refusal" tag msg
+        @test ok
+        @test !isfile(p) && !isfile(p * ".lock")
+    end
+
+    # The remedies the message names, built as written and run: the tuple's
+    # structural sub-line dissolves when the line is a BeamLine; the own-state
+    # sub-line is split around the marker, each part keeping the parameters.
+    remedies = [
+        (BeamLine("L1", l6a, sub("S1")), BeamLine("L2", l6b, sub("S2"))),
+        ((l6a, line_entries(sub("S1"))...), (l6b, line_entries(sub("S2"))...)),
+        (BeamLine("L1", l6a, BeamLine("S1a", d; x_offset=1.0e-6), ip, BeamLine("S1b", d; x_offset=1.0e-6)),
+         BeamLine("L2", l6b, BeamLine("S2a", d; x_offset=1.0e-6), ip, BeamLine("S2b", d; x_offset=1.0e-6))),
+    ]
+    for (l1, l2) in remedies
+        p = tempname() * ".h5"
+        t = StrongStrongTask(l1, l2; artifact=p)
+        @test [c.label for c in O._strong_strong_collisions(t.line1)] == [:ip]
+        b1, b2 = beams()
+        rs = audited(() -> execute!(t, b1, b2; turns=2))
+        @test one(rs, :strong_strong_output).channels == ["ip"]
+        lum = read(TaskOutput(p), :luminosity; name="ip")
+        @test lum.turn == [0, 1] && all(isfinite, lum.value) && all(>(0), lum.value)
+    end
+
+    # The refusal's walk descends exactly the containers the cut descends: the
+    # argument types of the cut's methods and of the walk's, read through
+    # reflection, are one set (a container the cut learns to descend and the
+    # walk does not would let a marker through it be refused while the cut sees
+    # it, or the converse).
+    argtype(m, i) = Base.unwrap_unionall(m.sig).parameters[i]
+    cut_types = Set(argtype(m, 5) for m in methods(O._append_strong_strong_line!))
+    walk_types = Set(argtype(m, 3) for m in methods(O._collect_hidden_collision_markers!))
+    @test cut_types == walk_types
+    @test StrongStrongCollision in cut_types && O.LineEntry in cut_types && length(cut_types) == 5
+
+    # The TrackingTask twin is unchanged: a collision marker outside a
+    # strong-strong task is inert and counted, a hidden one included (R2 of
+    # docs/design/machine_description_followups.md).
+    tt = TrackingTask(BeamLine("L1", l6a, subo("S1")))
+    b1, _ = beams()
+    @test configuration_report(tt, b1).binding.collision_markers == 1
+    execute!(tt, b1; turns=1)
+    @test all(c -> all(isfinite, c), coords(b1))
+end

@@ -701,7 +701,16 @@ for the lock `save_run_artifact` holds for its one write, nor for any lock
 under `MultiProcessExecutionPolicy` (no process is forked from an MPI rank
 until that spawn is measured on the production fabric): their lines say
 `heartbeat=0`, so a writer on another host is refused them as not judged
-rather than told their age. A writer that
+rather than told their age. The measurement is the opt-in harness
+`profiling/mpi_lock_heartbeat.jl` (launched by hand, for example with
+`srun` across two Perlmutter nodes): it runs one fixed point with rank 0's
+watcher off and on through an internal switch that is not an option and is
+off by default, and whether to enable the watcher under MPI is decided from
+its record. Under `MultiProcessExecutionPolicy` the artifact's preparation
+is one decision for every rank: rank 0 takes the lock and judges the file,
+and its refusal (the lock's, a continued file's) is raised on every rank,
+of the same type with the same message, so a caller that catches it leaves
+no rank waiting. A writer that
 records a cancelled release or a takeover says so in its
 `:run_artifact_output` receipt (`lock_event`) and in the artifact's
 `/lock_events` table (`read(out, :lock_events)`: the window's `slot`,

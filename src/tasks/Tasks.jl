@@ -3253,14 +3253,42 @@ How many `StrongStrongCollision` markers the elements hold (R2, 2026-11-26):
 bare in a tuple or vector, placed through a line (a `LineEntry` whose spec is
 the marker) or inside a line kept whole, nested lines descended -- the inert
 members the single-beam compile skipped, for the binding receipt's
-`collision_markers`; for a strong-strong line, the markers it was cut at.
+`collision_markers`; for a strong-strong line, the markers it was cut at (a
+marker the cut cannot see is refused at the task's construction,
+`_refuse_hidden_collision_markers`). The length of `_collision_marker_sites`,
+the one walk.
 """
-_collision_marker_count(elements::Union{Tuple,AbstractVector}) =
-    sum(_collision_marker_count, elements; init=0)
-_collision_marker_count(entry::LineEntry) = _collision_marker_count(getfield(entry, :spec))
-_collision_marker_count(line::ElementSpec{:line}) =
-    sum(_collision_marker_count, line_entries(line); init=0)
-_collision_marker_count(x) = _inert_in_single_beam(x) ? 1 : 0
+_collision_marker_count(elements) = length(_collision_marker_sites(elements))
+
+"""
+    _collision_marker_sites(elements) -> Vector{Tuple{Any,String}}
+
+Every `StrongStrongCollision` marker the elements hold, with its placement
+path: bare in a tuple or vector, placed through a line (a `LineEntry` whose
+spec is the marker) or inside a line kept whole, nested lines descended. A
+marker is what the single-beam compile skips as inert
+(`_inert_in_single_beam`); the path is the marker's placement path joined
+below the enclosing placements' (`""` for a bare marker in a tuple). The one
+walk `_collision_marker_count` counts and the strong-strong hidden-marker
+refusal names (plan step 9 (c), the owner's answer 5).
+"""
+_collision_marker_sites(elements) =
+    _collect_collision_marker_sites!(Tuple{Any,String}[], elements, Tuple{String,Int}[])
+_collect_collision_marker_sites!(out, elements::Union{Tuple,AbstractVector}, at) =
+    (foreach(e -> _collect_collision_marker_sites!(out, e, at), elements); out)
+function _collect_collision_marker_sites!(out, entry::LineEntry, at)
+    path = _join_placement_path(at, getfield(entry, :path))
+    spec = getfield(entry, :spec)
+    spec isa ElementSpec{:line} || return _collect_collision_marker_sites!(out, spec, path)
+    foreach(e -> _collect_collision_marker_sites!(out, e, path), line_entries(spec))
+    return out
+end
+# A bare line (in a tuple or a vector, or given as the elements): its
+# placements' paths begin with its own name.
+_collect_collision_marker_sites!(out, line::ElementSpec{:line}, at) =
+    (foreach(e -> _collect_collision_marker_sites!(out, e, at), line_entries(line)); out)
+_collect_collision_marker_sites!(out, x, at) =
+    (_inert_in_single_beam(x) && push!(out, (x, _render_entry_path(at))); out)
 
 _bind_apertures(entries::Tuple, ::Nothing) = entries
 
