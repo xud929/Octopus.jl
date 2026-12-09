@@ -468,12 +468,20 @@ normals) of a MethodError naming no cause. The owner's decision of 2026-12-08:
 a refusal by name, not a widened draw.
 
 It fires inside the draw, the one funnel every consumer passes, so the state
-it leaves is the route's: on a task and on the fused `track!` (a line of at
-most `_HOST_FUSION_LIMIT` operations) a particle is stored only after the whole
-line and every particle throws at the draw, so the beam is the beam given; a
-noise rule is realised on the host before the turn tracks, the beam given too;
-a longer line tracked element by element has been moved by the elements before
-the drawing one in the refused turn (the suite pins all three).
+it leaves is the route's: on the fused `track!` and on a task, over a line of
+at most `_HOST_FUSION_LIMIT` operations tracked in one pass, a particle is
+stored only after the whole line and every particle throws at the draw, so the
+beam is the beam given; a noise rule is realised on the host before the turn
+tracks, the beam given too; a line tracked in more than one pass -- a longer
+line, element by element, task or bare `track!`, or a task's line an in-line
+hook cuts into segments -- has been moved by the elements before the drawing
+one when the refusal comes in the refused turn, on a task after that turn's
+task-level actions have run as well (plan step 9, review lead R1-5: this said
+"on a task" unconditionally; the suite pins each route). No check refuses the type
+before the first launch (a preflight in the turn plan would; none exists). On
+CUDA the branch compiles as device IR and throws in the kernel, and the host
+sees a `KernelException` without this message (the device cannot carry it
+back).
 
 `@generated` so that the message, which names `T`, is a string constant of the
 generated code rather than a string built at run time: the draw is reachable

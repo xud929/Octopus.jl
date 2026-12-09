@@ -30,6 +30,7 @@
 using Octopus
 using MPI
 using Printf
+using Logging
 
 include(joinpath(@__DIR__, "mpi_seam_check_fixture.jl"))
 
@@ -1140,6 +1141,58 @@ let policy = mp_policy(threads=1)
     end
     all(verdicts) || fail("a mixed Float32/Float64 beam pair ran on rank $(child_rank()): $(verdicts)")
     println("MPI-SSMIXED rank=", child_rank(), " refused=", join(verdicts, ","))
+end
+flush(stdout)
+_RECEIPT_IO === nothing || flush(_RECEIPT_IO)
+
+# --- plan step 9, review lead R1-6: the weak-strong channel labels on every rank --------
+#
+# The labels a weak-strong run applies are rank 0's decision -- a continued file holding the
+# positional labels keeps them, read from the file only rank 0 opens -- so the `:tracking_output`
+# receipt's `channels` is the labels applied on rank 0 and `nothing` on every other rank, said
+# rather than guessed (the `continued`/`execution` convention of `:run_artifact_output`); on
+# d03cafa a non-root rank listed the labels requested. And the label-clash warning is rank 0's,
+# once per task over two windows of it; on d03cafa every rank warned at every `execute!`. Each
+# rank prints its own line, so a rank that disagreed or never got there shows by its line.
+struct _MPICheckWarnCounter <: Logging.AbstractLogger
+    pattern::String
+    n::Base.RefValue{Int}
+end
+Logging.min_enabled_level(::_MPICheckWarnCounter) = Logging.Warn
+Logging.shouldlog(::_MPICheckWarnCounter, args...) = true
+Logging.catch_exceptions(::_MPICheckWarnCounter) = false
+Logging.handle_message(c::_MPICheckWarnCounter, level, msg, args...; kw...) =
+    (occursin(c.pattern, string(msg)) && (c.n[] += 1); nothing)
+let policy = mp_policy(threads=1)
+    sb = GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0), sigma=(1.0e-1, 1.0e-1), klum=1.0, ns=1)
+    named(n) = GaussianStrongBeamSpec(sb; name=n)
+    drift = DriftSpec(L=1.0)
+    channels_of(f) = (audit = ExecutionAudit(); with_execution_audit(f, audit);
+                      only(r for r in execution_receipts(audit) if r.consumer === :tracking_output).values.channels)
+    pclash = _mpi_check_artifact_path(_ARTIFACT_DIR, "ws_clash")
+    prenamed = _mpi_check_artifact_path(_ARTIFACT_DIR, "ws_renamed")
+    beam = _mpi_check_build_beam(policy)
+    Octopus._with_execution_policy(Octopus._resolve_execution_policy(policy, beam.rep)) do
+        Octopus._mp_is_root() && foreach(p -> isfile(p) && rm(p), (pclash, prenamed))
+        Octopus._mp_barrier()
+    end
+    # A clash the names make (`IP[1]` beside two `IP`): every channel positional, warned once.
+    counter = _MPICheckWarnCounter("not unique", Ref(0))
+    clash = TrackingTask((named("IP"), drift, named("IP"), drift, named("IP[1]")); policy=policy,
+                         artifact=RunArtifact(pclash; append=true))
+    clashed = with_logger(counter) do
+        execute!(clash, _mpi_check_build_beam(policy); turns=1)
+        channels_of(() -> execute!(clash, _mpi_check_build_beam(policy); turns=1, start_turn=1))
+    end
+    # A positional file continued by the same line with its strong beams named: rank 0 keeps the
+    # file's labels.
+    execute!(TrackingTask((sb, drift, sb); policy=policy, artifact=RunArtifact(prenamed; append=true)),
+             _mpi_check_build_beam(policy); turns=1)
+    renamed = channels_of(() -> execute!(TrackingTask((named("IP6"), drift, named("IP8")); policy=policy,
+                                                      artifact=RunArtifact(prenamed; append=true)),
+                                         _mpi_check_build_beam(policy); turns=1, start_turn=1))
+    println("MPI-WSCHAN rank=", child_rank(), " clash=", repr(clashed), " warnings=", counter.n[],
+            " renamed=", repr(renamed))
 end
 flush(stdout)
 _RECEIPT_IO === nothing || flush(_RECEIPT_IO)

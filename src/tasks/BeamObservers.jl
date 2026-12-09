@@ -281,13 +281,15 @@ a task's tuple; plan step 9, owner decision 17 (iii)). Consumed through the
 `_ACTIVE_PROBE_S_MAP` scope during prepare, so the artifact bind can stamp the
 design's `s` attribute and the provenance `path` (`_active_probe_s`,
 `_active_probe_path`); task-hook observers are absent from the map and stamp
-neither.
+neither. `s` is NaN for a probe the walk reached behind a runtime object,
+whose length no accessor gives (`_collect_spec_s!`'s `AbstractTrackOp` arm,
+plan step 9, review lead R1-4): the bind stamps no `s` for it.
 """
 function _line_probe_placements(elements, more...)
     d = IdDict{Any,NamedTuple{(:s, :lines),Tuple{Float64,String}}}()
     for line in (elements, more...)
         out = Tuple{Float64,Float64,Any}[]
-        _collect_spec_s!(out, line, Ref(0.0), Val(:__probe__))
+        _collect_spec_s!(out, line, Ref(0.0), Val((:__probe__, :__stamped_arc__)))
         for (pos, _, item) in out
             hook, segments = item isa Tuple ? item : (item, nothing)
             obs = hook isa ScheduledObserver ? hook.observer : hook

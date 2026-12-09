@@ -716,16 +716,21 @@ The values of a task kind's output receipt (`:tracking_output`,
 `:strong_strong_output`): `artifact` (the path, `nothing` without one),
 `channels` (the luminosity channel labels the artifact opened with, as
 applied -- a weak-strong channel's element-name label, or the positional label
-a continued file kept, plan step 9; `nothing` without an artifact) and the
-task's own output options in `extra` (`loss_report` on
-the `TrackingTask`). Recorded by each task once per `execute!` AFTER its
-artifact is prepared -- or in its place when there is none -- so a prepare
-refusal leaves no output receipt claiming a run.
+a continued file kept, plan step 9; `nothing` without an artifact, and
+`nothing` on a weak-strong task's non-root rank, which opens no file and so
+cannot know whether rank 0 kept a continued file's labels: the caller passes
+`nothing` there, review lead R1-6; a strong-strong task's collision labels,
+which no file rewrites, are the same on every rank) and the task's own output
+options in `extra` (`loss_report` on the `TrackingTask`). Recorded by each
+task once per `execute!` AFTER its artifact is prepared -- or in its place
+when there is none -- so a prepare refusal leaves no output receipt claiming a
+run.
 """
 _ra_task_output_receipt(::Nothing, channels; extra...) =
     (; artifact=nothing, channels=nothing, extra...)
 _ra_task_output_receipt(art::RunArtifact, channels; extra...) =
-    (; artifact=_ra_has_path(art) ? art.path : nothing, channels=collect(String, channels), extra...)
+    (; artifact=_ra_has_path(art) ? art.path : nothing,
+       channels=channels === nothing ? nothing : collect(String, channels), extra...)
 
 """
     _ra_artifact_entry(art, consumer) -> ConfigurationEntry
@@ -2028,9 +2033,9 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         # The labels this window applies (plan step 9, owner decision 17 (iv)):
         # the task's, unless a continued file's channels carry the POSITIONAL
         # labels of the same line (a file written before the weak-strong
-        # channels were named), whose identities win; decided before the
-        # checks, which judge the applied labels, and written back into
-        # `labels` with one @info after the last of them.
+        # channels were named, or with no usable names), whose identities
+        # win; decided before the checks, which judge the applied labels, and
+        # written back into `labels` with one @info after the last of them.
         applied = _ra_applied_labels(file, fresh, labels, positional_labels)
         attrs_by_label = Dict{String,NamedTuple}(
             applied[i] => channel_attrs[i] for i in eachindex(channel_attrs))
@@ -2140,8 +2145,9 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
             # The file's positional identities win (plan step 9, owner decision
             # 17 (iv)): one @info names the mapping, after the last refusal.
             @info "RunArtifact(append=true): the luminosity channels at $(art.path) carry the " *
-                  "positional labels of a file written before the weak-strong channels were " *
-                  "named by element; the file's labels are kept for this line's channels: " *
+                  "positional labels strong_beam_<i> (a file written before the weak-strong " *
+                  "channels were named by element, or by a line whose strong beams had no name " *
+                  "usable as a label); the file's labels are kept for this line's channels: " *
                   join(("$(l) => $(a)" for (l, a) in zip(labels, applied) if l != a), ", ")
             copyto!(labels, applied)
         end
@@ -2361,11 +2367,15 @@ The luminosity labels a window applies (plan step 9, owner decision 17 (iv)):
 `positional_labels` is given (a weak-strong task's `strong_beam_<i>`, one per
 channel) and differs from `labels`, and the file's luminosity groups are
 exactly those positional labels -- a file written before the weak-strong
-channels were named by element continued by the same line -- when the file's
-identities win and the positional labels are returned (a new vector). Any
-other disagreement is the label check's (`_ra_check_labels`), which refuses
-it by name: a file with name labels continued by a line whose names changed
-included. Reads the file only.
+channels were named by element, or by a line whose strong beams had no name
+usable as a label, continued by the same line -- when the file's identities
+win and the positional labels are returned (a new vector). A channel's label
+is never another channel's positional label (`_weak_strong_channels`, review
+lead R1-1), so `labels` and the positional labels agree on every label of that
+form and the mapping can rename a channel only from a name to its own
+positional label. Any other disagreement is the label check's
+(`_ra_check_labels`), which refuses it by name: a file with name labels
+continued by a line whose names changed included. Reads the file only.
 """
 function _ra_applied_labels(file, fresh::Bool, labels::Vector{String}, positional_labels)
     (fresh || positional_labels === nothing || labels == positional_labels) && return labels
@@ -2381,13 +2391,40 @@ Stamp one luminosity channel's own attributes (plan step 9, owner decision 17
 strong-strong one, each an arc length in metres; nothing for `nothing` (a
 channel the caller gave no attributes, `prepare_run_artifact!` called without
 them). At a fresh channel's creation and at the commit of a continued file,
-idempotent for the same lattice, corrective if the element moved.
+idempotent for the same lattice, corrective if the element moved. The stamp
+is the window's whole statement of the channel's position: an attribute of
+the other task kind's form (`_RA_CHANNEL_ATTR_FORMS`) is deleted -- a
+weak-strong `"ip"` continued by a strong-strong collision `:ip` kept its `s`,
+which the reader prefers, so the strong-strong channel read `s = 7.0` (review
+lead R1-3) -- and an attribute given as `nothing` (a position the arc walk
+could not know, behind a runtime object; lead R1-4) is deleted rather than
+left at a previous window's value.
 """
 _ra_stamp_channel_attrs!(g, ::Nothing) = nothing
 function _ra_stamp_channel_attrs!(g, attrs::NamedTuple)
-    for (k, v) in pairs(attrs)
-        _ra_set_attr!(g, String(k), v)
+    own = keys(attrs)
+    for form in _RA_CHANNEL_ATTR_FORMS
+        any(in(own), form) && continue
+        foreach(k -> _ra_delete_attr!(g, String(k)), form)
     end
+    for (k, v) in pairs(attrs)
+        v === nothing ? _ra_delete_attr!(g, String(k)) : _ra_set_attr!(g, String(k), v)
+    end
+    return nothing
+end
+
+"""
+The two forms of a luminosity channel's position attributes (plan step 9):
+the weak-strong `s` and the strong-strong `s_beam1`/`s_beam2`, as
+`_weak_strong_channels` and `_strong_strong_channel_attrs` build them and
+`_ra_lum_s` reads them. A stamp of one form deletes the other's
+(`_ra_stamp_channel_attrs!`).
+"""
+const _RA_CHANNEL_ATTR_FORMS = ((:s,), (:s_beam1, :s_beam2))
+
+"""Delete the attribute `name` of `obj` if it has one."""
+function _ra_delete_attr!(obj, name::String)
+    haskey(HDF5.attributes(obj), name) && HDF5.delete_attribute(obj, name)
     return nothing
 end
 
@@ -3110,12 +3147,20 @@ recorders, and every probe bound to the artifact in this `execute!` (the
 moment observers' buffers, the BPM's artifact rows) -- each through its own
 flush function, so its cursor moves with it, and stamps the ledger's
 `current_turn` (`_ra_flush_producers!`). Saved from a task-level observer at
-turn `k`, the file holds every product's rows through turn `k`; the flush is
-each producer's ordinary partial flush, so the rows and the file after the run
-are those of a run without the save (only the batched datasets' chunk
-boundaries may differ). Before that change the image held the flushed rows
-only, the batched tail missing. Outside a live window there is nothing
-pending and the save writes the image as it stands. Before any `execute!`
+turn `k`, the file holds the batched products' rows through turn `k` -- the
+luminosity, the turn-modulation series, the moment, BPM and snapshot rows --
+and the ledger at `k`; the flush is each producer's ordinary partial flush, so
+the rows and the file after the run are those of a run without the save (only
+the batched datasets' chunk boundaries may differ). Before that change the
+image held the flushed rows only, the batched tail missing. What the window
+writes at its END is not in a mid-run save (plan step 9, review lead R1-2):
+`/losses` -- a first window's checkpoint has no `/losses` group however many
+particles were lost by turn `k`, and a continued window's holds the previous
+window's losses until this window ends --, the window's `/pic_mesh_cells`
+rows, and a phase-space reset trial ending at turn `k` itself (its row is
+written after the task-level observers); the window's `/beam_references` row
+is present with `completed = 0` and its prepare-time values. Outside a live
+window there is nothing pending and the save writes the image as it stands. Before any `execute!`
 there is no image and the call is refused by name; so is a `storage=:file`
 artifact, whose file is already on disk. Under the multi-process policy rank 0
 holds the image, flushes and writes; every other rank returns `nothing`.
@@ -3393,7 +3438,12 @@ function _ra_commit_probe!(f, pending::PendingProbeBind)
         _ra_set_attr!(g, "name", pending.name)
         _ra_set_attr!(g, "rows_valid_through_turn", Int64(typemin(Int32)))
     end
-    pending.s === nothing || _ra_set_attr!(g, "s", pending.s)
+    # A NaN `s` is a placement whose arc the walk could not know (behind a
+    # runtime object, review lead R1-4): no `s`, a previous window's deleted,
+    # the channels' rule (`_ra_stamp_channel_attrs!`).
+    if pending.s !== nothing
+        isnan(pending.s) ? _ra_delete_attr!(g, "s") : _ra_set_attr!(g, "s", pending.s)
+    end
     pending.path === nothing || _ra_set_attr!(g, "path", pending.path)
     # The probe's own attributes (the BPM's device model), rewritten on
     # continue like `s`: idempotent for the same model, corrective if it moved.
@@ -3612,10 +3662,12 @@ discovery to data, the `MomentOutput` ergonomics generalized:
 ```julia
 out = TaskOutput("run.h5")
 read(out)                                    # recursive contents: kind => name =>
-                                             #   (columns, rows[, s]) -- metadata only
-read(out, :luminosity)                       # Dict name => (turn=..., value=...)
-read(out, :luminosity; name="ip")            # one collision's series
-read(out, :moments; name="IP6")              # columns as a NamedTuple
+                                             #   (columns, rows, rows_on_disk, ...) -- metadata
+                                             #   only: a luminosity channel's s, a probe's
+                                             #   s and path where stamped
+read(out, :luminosity)                       # Dict name => (turn=..., value=..., s=...)
+read(out, :luminosity; name="ip")            # one collision's series, with its s
+read(out, :moments; name="IP6")              # columns as a NamedTuple, beside s, path, attrs
 read(out, :moments; name="IP6", column=Moment(; x=1))   # one column
 read(out, :moments; name="IP6", orders=1:2)  # a moment selection
 read(out, :bpm; name="BPM_07", column=:x)

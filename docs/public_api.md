@@ -613,21 +613,34 @@ code -- is complete up to its turn (plan step 9, owner decision 17 of
 observers' and the artifact-mode BPMs' rows), each through its own flush so
 its cursor moves with it, and stamps the ledger's `current_turn`; the run's
 own rows and its finished artifact are those of a run without the save.
-Before, a mid-run save held the flushed rows only.
+Before, a mid-run save held the flushed rows only. What the window writes at
+its end is not in such a save: `/losses` (a first window's checkpoint has no
+`/losses` group however many particles were lost by then, and a continued
+window's checkpoint holds the previous window's losses until the window
+ends), the window's `/pic_mesh_cells` rows, and a phase-space reset trial
+ending at the save's own turn; the window's `/beam_references` row is there
+with `completed = 0`.
 
 Since the same step a weak-strong luminosity channel is labelled by its
 strong-beam element's own `name` (`<name>[k]` for the k-th of several sharing
-one; the positional `strong_beam_<i>` for an element without a name or with
-one that cannot be an HDF5 group name -- empty, `"."`, or containing `/`; a
+one; the positional `strong_beam_<i>` for an element without a name, with one
+that cannot be an HDF5 group name -- empty, `"."`, or containing `/` -- or
+with a name of the form `strong_beam_<j>` on any channel but the j-th; labels
+that still clash make every channel positional, with one warning per task; a
 file written with the positional labels is continued under them, with one
 `@info` naming the mapping), and the `:tracking_output` receipt's `channels`
-lists the labels applied. Each luminosity channel carries its arc position
-(`s`: the weak-strong strong-beam element's centre; `s = (beam_1, beam_2)`:
-the strong-strong collision marker in each line; `nothing` on an older file),
-and a line-placed probe its provenance `path` beside `s` (the enclosing lines
-from the root down ending in its own `name`, `RING/ARC1[2]/IP6` for a probe in
-the second `ARC1`; `nothing` for a task hook). `path` is the probe protocol's
-attribute, so a probe's own `attrs` may not use the name.
+lists the labels applied (`nothing` on a rank other than 0 under the
+multi-process policy: only rank 0 opens the file that decides them). Each
+luminosity channel carries its arc position (`s`: the weak-strong strong-beam
+element's centre; `s = (beam_1, beam_2)`: the strong-strong collision marker
+in each line; `nothing` on an older file, and for an element that is, or sits
+behind, a runtime object -- a `compile_runtime` result in the task's line --
+whose length no accessor gives), and a line-placed probe its provenance `path` beside `s` (the
+enclosing lines from the root down ending in its own `name`, `RING/ARC1[2]/IP6`
+for a probe in the second `ARC1`; `nothing` for a task hook; a probe behind a
+runtime object carries no `s`). `path` is the probe protocol's attribute, so a
+probe's own `attrs` may not use the name. A channel continued by the other
+task kind carries that kind's position only.
 
 Moment names are canonical strings such as `m100000`; if any exponent is
 multi-digit, separator form is used, such as `m10_0_0_0_0_0`. The execution

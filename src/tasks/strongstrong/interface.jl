@@ -849,8 +849,10 @@ Each collision marker of one line, in line order, with its arc length in that
 line (plan step 9, owner decision 17 (ii): the luminosity channel's `s_beam1`
 and `s_beam2`): the markers found by the walk the compile cuts the line by
 (`_strong_strong_collisions`' methods), the arc advanced over every other item
-by the one arc walker (`_collect_spec_s!`, matching no kind), so the markers
-are exactly the compile's and the arc exactly the probes'.
+by the one arc walker (`_collect_spec_s!`, matching no kind, under the
+stamped-arc tag the probes' walk carries), so the markers are exactly the
+compile's and the arc exactly the probes': NaN for a marker behind a runtime
+object, whose length no accessor gives (review lead R1-4).
 """
 function _strong_strong_collision_arcs(line)
     out = Any[]
@@ -875,7 +877,7 @@ function _collect_strong_strong_collisions!(out, item, arc=nothing)
 end
 _strong_strong_advance_arc!(::Nothing, item) = nothing
 _strong_strong_advance_arc!(arc::Base.RefValue{Float64}, item) =
-    (_collect_spec_s!(Tuple{Float64,Float64,Any}[], item, arc, Val(:__arc_only__)); nothing)
+    (_collect_spec_s!(Tuple{Float64,Float64,Any}[], item, arc, Val(:__stamped_arc__)); nothing)
 
 """
     _strong_strong_channel_attrs(task, labels) -> Vector{NamedTuple}
@@ -895,7 +897,11 @@ function _strong_strong_channel_attrs(task, labels)
     (first.(a1) == want && first.(a2) == want) || error(
         "the strong-strong luminosity channels $(want) are not the collision markers the arc " *
         "walk finds in the two lines ($(first.(a1)), $(first.(a2)))")
-    return NamedTuple[(s_beam1=a1[i][2], s_beam2=a2[i][2]) for i in eachindex(labels)]
+    # A marker behind a runtime object in either line has no known arc (NaN,
+    # `_collect_spec_s!`'s `AbstractTrackOp` arm; review lead R1-4): the pair
+    # is stamped whole or not at all, as `_ra_lum_s` reads it.
+    return NamedTuple[(isnan(a1[i][2]) || isnan(a2[i][2])) ? (s_beam1=nothing, s_beam2=nothing) :
+                      (s_beam1=a1[i][2], s_beam2=a2[i][2]) for i in eachindex(labels)]
 end
 
 """

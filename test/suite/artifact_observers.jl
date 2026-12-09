@@ -5153,6 +5153,32 @@ end
         @test isempty(am.bound_producers) && isempty(ass.bound_producers)
         @test save_run_artifact(am, joinpath(dir, "after.h5")) == joinpath(dir, "after.h5")
         @test read(TaskOutput(joinpath(dir, "after.h5")), :moments; name="m") == read(got, :moments; name="m")
+
+        # (f) What a mid-run save does NOT hold, as `?save_run_artifact` states
+        # it (plan step 9, review lead R1-2; reviewer probe p2): `/losses` is
+        # written at the window's end, so a first window's checkpoint has no
+        # `/losses` group although a particle was lost by then, and a continued
+        # window's checkpoint holds the previous window's losses; the finished
+        # artifact holds the window's own. Pinned so the documentation cannot
+        # drift from the writer silently.
+        lossy() = (DriftSpec(L=0.5), ApertureSpec(x_limit=2.0e-3, name="COLL"), DriftSpec(L=1.0))
+        lrep() = Phase6DRep([1.0e-4, 5.0e-3, 1.0e-4], zeros(3), zeros(3), zeros(3), zeros(3), zeros(3))
+        pl1, pl2 = joinpath(dir, "loss_checkpoint.h5"), joinpath(dir, "loss_checkpoint_2.h5")
+        al = RunArtifact(joinpath(dir, "lossy.h5"); storage=:memory, capacity=64, append=true)
+        tl = TrackingTask(lossy(); hooks=(ScheduledObserver(SaveArtifactAtTurn(al, 1, pl1)),
+                                          ScheduledObserver(SaveArtifactAtTurn(al, 4, pl2))), artifact=al)
+        rl = lrep()
+        allow_lost_particles(; enabled=true) do
+            execute!(tl, rl; turns=3)
+        end
+        @test H.h5open(f -> haskey(f, "losses"), pl1, "r") == false                  # lost at turn 0, written at the end
+        @test read(TaskOutput(al), :losses).summary.dead == 1
+        rl.x[3] = 9.0e-3                                                             # one more to lose in window 2
+        allow_lost_particles(; enabled=true) do
+            execute!(tl, rl; turns=3)                                                # turns 3:5, the checkpoint at 4
+        end
+        @test read(TaskOutput(pl2), :losses).summary.dead == 1                       # the previous window's
+        @test read(TaskOutput(al), :losses).summary.dead == 2
     end
 end
 
@@ -5214,6 +5240,70 @@ end
                  mkb(), mkb(); turns=1, start_turn=1)
         @test s_of(pss, "ip") == (beam_1=0.5, beam_2=3.0)
         @test read(TaskOutput(pss), :luminosity; name="ip").turn == [0, 1]
+        # (d') A channel continued by the other task kind (plan step 9, review
+        # lead R1-3; reviewer probe p4): the stamp deletes the other form's
+        # attributes. On d03cafa a weak-strong "ip" at 7 m continued by the
+        # strong-strong collision :ip kept its `s`, which the reader prefers, so
+        # the strong-strong channel read 7.0; the reverse kept `s_beam1/2`.
+        named_ip = GaussianStrongBeamSpec(sb; name="ip")
+        pws = joinpath(dir, "ws_then_ss.h5")
+        execute!(TrackingTask((DriftSpec(L=7.0), named_ip, DriftSpec(L=1.0)); artifact=RunArtifact(pws; append=true)), axis(); turns=1)
+        execute!(StrongStrongTask((DriftSpec(L=1.0), ip, DriftSpec(L=1.0)), line2; artifact=RunArtifact(pws; append=true)),
+                 mkb(), mkb(); turns=1, start_turn=1)
+        a = lumattrs(pws, "ip")
+        @test !haskey(a, "s") && get(a, "s_beam1", nothing) == 1.0 && get(a, "s_beam2", nothing) == 3.0   # was s = 7.0 kept
+        @test s_of(pws, "ip") == (beam_1=1.0, beam_2=3.0)                           # was 7.0
+        psw = joinpath(dir, "ss_then_ws.h5")
+        execute!(StrongStrongTask((DriftSpec(L=1.0), ip, DriftSpec(L=1.0)), line2; artifact=RunArtifact(psw; append=true)),
+                 mkb(), mkb(); turns=1)
+        execute!(TrackingTask((DriftSpec(L=7.0), named_ip, DriftSpec(L=1.0)); artifact=RunArtifact(psw; append=true)), axis();
+                 turns=1, start_turn=1)
+        a = lumattrs(psw, "ip")
+        @test get(a, "s", nothing) == 7.0 && !haskey(a, "s_beam1") && !haskey(a, "s_beam2")   # was s_beam1/2 kept
+        # The two forms the stamp knows are the two the channel builders make.
+        @test map(keys, Octopus._weak_strong_channels((sb,), (compile_runtime(sb),)).attrs) == [Octopus._RA_CHANNEL_ATTR_FORMS[1]]
+        @test map(keys, Octopus._strong_strong_channel_attrs(StrongStrongTask((ip, DriftSpec(L=1.0)), line2), ["ip"])) ==
+              [Octopus._RA_CHANNEL_ATTR_FORMS[2]]
+        # (d'') Behind a runtime object, whose length no accessor gives, a
+        # position is unknown: a channel or probe there stamps no `s` (plan
+        # step 9, review lead R1-4; reviewer probe p1 section G). On d03cafa a
+        # strong beam after a compiled 2 m drift was stamped s = 0.0 and a probe
+        # after both s = 1.0; positions ahead of the runtime object are known.
+        mo(n) = ScheduledObserver(MomentObserver(; name=n, orders=1))
+        prt = joinpath(dir, "runtime.h5")
+        execute!(TrackingTask((DriftSpec(L=1.5), mo("ahead"), sb, compile_runtime(DriftSpec(L=2.0)), sb, DriftSpec(L=1.0),
+                               mo("behind"), compile_runtime(GaussianStrongBeamSpec(sb; name="RT")));
+                              artifact=RunArtifact(prt; append=true)), axis(); turns=1)
+        @test s_of(prt, "strong_beam_1") == 1.5
+        @test s_of(prt, "strong_beam_2") === nothing && !haskey(lumattrs(prt, "strong_beam_2"), "s")   # was 1.5
+        @test s_of(prt, "strong_beam_3") === nothing                                 # was 2.5
+        @test read(TaskOutput(prt), :moments; name="ahead").s == 1.5
+        @test read(TaskOutput(prt), :moments; name="behind").s === nothing           # was 2.5
+        # A bare compiled strong beam first in the tuple: its centre is unknown too.
+        prt0 = joinpath(dir, "runtime0.h5")
+        execute!(TrackingTask((compile_runtime(sb), DriftSpec(L=1.0)); artifact=RunArtifact(prt0)), axis(); turns=1)
+        @test s_of(prt0, "strong_beam_1") === nothing                                # was 0.0
+        # A continuation whose line meets a runtime object deletes the stale `s`
+        # of the channel and of the probe rather than keeping the first window's.
+        execute!(TrackingTask((compile_runtime(DriftSpec(L=1.5)), mo("ahead"), sb, compile_runtime(DriftSpec(L=2.0)), sb,
+                               DriftSpec(L=1.0), mo("behind"), compile_runtime(GaussianStrongBeamSpec(sb; name="RT")));
+                              artifact=RunArtifact(prt; append=true)), axis(); turns=1, start_turn=1)
+        @test s_of(prt, "strong_beam_1") === nothing && !haskey(lumattrs(prt, "strong_beam_1"), "s")   # was 0.0
+        @test H.h5open(f -> haskey(H.attributes(f["moments/ahead"]), "s"), prt, "r") == false           # was 0.0
+        @test read(TaskOutput(prt), :luminosity; name="strong_beam_1").turn == [0, 1]
+        # The strong-strong twin: a marker behind a runtime object in either
+        # line stamps neither `s_beam1` nor `s_beam2` (the pair whole or not at
+        # all), and a probe after it in that line no `s`.
+        pssr = joinpath(dir, "ss_runtime.h5")
+        execute!(StrongStrongTask((compile_runtime(DriftSpec(L=1.0)), ip, DriftSpec(L=1.0), mo("ss_behind")), line2;
+                                  artifact=RunArtifact(pssr)), mkb(), mkb(); turns=1)
+        a = lumattrs(pssr, "ip")
+        @test !haskey(a, "s_beam1") && !haskey(a, "s_beam2") && s_of(pssr, "ip") === nothing   # was (beam_1 = 0.0, beam_2 = 3.0)
+        @test read(TaskOutput(pssr), :moments; name="ss_behind").s === nothing      # was 1.0
+        # Only the walks whose positions the artifact stamps carry the unknown:
+        # the aperture positions keep the walker's long-standing contract, a
+        # runtime object advancing nothing (a limit the coordinator records).
+        @test Octopus._aperture_s_positions((compile_runtime(DriftSpec(L=2.0)), ApertureSpec(x_limit=1.0e-3, name="A"))) == [0.0]
         # (e) A file written before the channels carried it reads `nothing`,
         # its rows as before.
         # (Each attribute is (re)written first, so the delete runs on the
@@ -5327,12 +5417,47 @@ end
         rs1b = audited(() -> execute!(TrackingTask(BeamLine("RING", drift, named("IP6"), drift, sb); artifact=RunArtifact(p1b)),
                                       axis(); turns=1))
         @test channels(rs1b) == ["IP6", "strong_beam_2"]
-        # (b) A name that spells another channel's positional label would make
-        # two channels one: every channel takes its positional label, warned.
+        # (b) A name of the positional form `strong_beam_<j>` is a label only on
+        # the j-th channel (plan step 9, review lead R1-1): on any other it is no
+        # label, the channel takes its own positional label and no clash is left
+        # to warn about. On d03cafa the name spelled channel 2's identity on
+        # channel 1, a clash, every channel positional and warned.
         p1c = joinpath(dir, "clash.h5")
-        rs1c = @test_logs (:warn, r"not unique") match_mode=:any audited(
+        rs1c = @test_logs min_level=Logging.Warn audited(                            # was the "not unique" warning
             () -> execute!(TrackingTask((named("strong_beam_2"), drift, sb); artifact=RunArtifact(p1c)), axis(); turns=1))
         @test channels(rs1c) == ["strong_beam_1", "strong_beam_2"]
+        rs1d = audited(() -> execute!(TrackingTask((named("strong_beam_1"), drift, named("X")); artifact=RunArtifact(p1c)),
+                                      axis(); turns=1))
+        @test channels(rs1d) == ["strong_beam_1", "X"]                               # its own positional label: kept
+        # Names spelling the positional labels in the other order, continued
+        # (reviewer probe p1 section A): on d03cafa window 1 wrote element 1
+        # (klum 1) into `strong_beam_2` and window 2, whose labels equal the
+        # positional set, into `strong_beam_1`, so each group held both
+        # elements' rows. Now every window labels each element positionally.
+        sbk(klum, n) = GaussianStrongBeamSpec(GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0),
+                                                                     sigma=(1.0e-1, 1.0e-1), klum=klum, ns=1); name=n)
+        swapped = (sbk(1.0, "strong_beam_2"), drift, sbk(1000.0, "strong_beam_1"))
+        pA = joinpath(dir, "swapped.h5")
+        for w in 0:1
+            @test channels(audited(() -> execute!(TrackingTask(swapped; artifact=RunArtifact(pA; append=true)), axis();
+                                                  turns=1, start_turn=w))) == ["strong_beam_1", "strong_beam_2"]
+        end
+        lumA = read(TaskOutput(pA), :luminosity)
+        @test allequal(lumA["strong_beam_1"].value) && allequal(lumA["strong_beam_2"].value)   # was [15.9, 15915] in one group
+        @test lumA["strong_beam_2"].value[1] / lumA["strong_beam_1"].value[1] ≈ 1000.0
+        # The clash rule stands for a clash the names still make (`IP[1]` beside
+        # two `IP`): every channel positional, warned -- once per task and
+        # cause, not at every `execute!` of it (review lead R1-6: three windows
+        # of one task warned three times on d03cafa; on rank 0 only, the MPI
+        # launcher block in mpi.jl).
+        tclash = TrackingTask((named("IP"), drift, named("IP"), drift, named("IP[1]")); artifact=RunArtifact(joinpath(dir, "c3.h5")))
+        clash_logs = Test.collect_test_logs() do
+            for _ in 1:3
+                @test channels(audited(() -> execute!(tclash, axis(); turns=1))) == ["strong_beam_1", "strong_beam_2", "strong_beam_3"]
+            end
+        end[1]
+        @test count(l -> l.level == Logging.Warn && occursin("not unique", string(l.message)), clash_logs) == 1   # was 3
+        @test tclash.reported_channel_clash[] == ["IP[1]", "IP[2]", "IP[1]"]
         # (c) A file written with the positional labels (every file before this
         # change), continued by the same line with its strong beams named: the
         # file's labels are kept, one @info names the mapping, the receipt

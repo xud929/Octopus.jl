@@ -162,6 +162,12 @@ struct TrackingTask <: AbstractTask
     # an element. `execute!(task)` resolves the slot's attached beam on each call; the
     # provenance `machine` above records and never selects.
     source_lattice::Union{Nothing,Lattice}
+    # The weak-strong channel labels whose clash this task already warned about
+    # (`_weak_strong_channels`), `nothing` until one is: one cause, one warning
+    # per task, on rank 0 (plan step 9, review lead R1-6: the warning fired on
+    # every rank at every `execute!` of one task). The labels, not a flag, so
+    # a clash a later `set_param!` makes is a new cause and warns.
+    reported_channel_clash::Base.RefValue{Any}
 end
 
 """Routes `luminosity_tracking` accepts."""
@@ -396,7 +402,8 @@ function TrackingTask(elements;
                         record_turn_times, Float64[], luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
                         provenance, _description_boundaries(elements), Ref{Any}(nothing),
-                        _has_accelerating_cavity(element_tuple), _task_source_lattice(elements))
+                        _has_accelerating_cavity(element_tuple), _task_source_lattice(elements),
+                        Ref{Any}(nothing))
 end
 
 """
@@ -1059,45 +1066,72 @@ _collect_placed_hook_s!(out, hook, path, s, K::Val) = _collect_spec_s!(out, hook
 # compiled strong beam handed to a task as a runtime object -- a bare
 # `GaussianStrongBeam`, or a runtime wrapper holding one -- is collected under
 # the strong beam's kind, in the order `_collect_strong_beams!` reads it (the
-# same walk `_strong_beams_of` takes), at the arc it sits; a runtime object
-# advances nothing, the walker's contract for every non-spec. The specs are
+# same walk `_strong_beams_of` takes), at the arc it sits. The specs are
 # collected by the kind arms above.
+#
+# A runtime object's length (plan step 9, review lead R1-4). No accessor
+# exposes one: a compiled element keeps no placement length (the `L` field some
+# kernels carry is a kernel parameter of those types alone, no contract over
+# `AbstractTrackOp`, and a wrapper or a `CompositeLine` has none), so the arc
+# after a runtime object is not known. Under a walk whose positions the run
+# artifact stamps as an `s` -- the probes', the weak-strong channels' and the
+# strong-strong collision markers', each tagged `:__stamped_arc__` -- the
+# object's length is unknown (NaN): a strong beam it holds has an unknown
+# centre and every later position is unknown, so the consumer stamps no `s`
+# rather than a wrong number (a compiled 2 m drift ahead of a strong beam
+# stamped `s = 0.0`, the beam sitting at 2 m; a probe after one had the same
+# wrong `s` before this batch). Under every other walk -- the aperture
+# positions, the cavity survey, the reference chain, whose consumers do
+# arithmetic with the result -- the walker's long-standing contract stands: a
+# runtime object advances nothing.
 function _collect_spec_s!(out, element::AbstractTrackOp, s, ::Val{K}) where {K}
+    len = _kind_matches(:__stamped_arc__, K) ? NaN : 0.0
     if _kind_matches(:gaussian_strong_beam, K)
         for beam in _collect_strong_beams!(Any[], element)
-            push!(out, (s[], 0.0, beam))
+            push!(out, (s[], len, beam))
         end
     end
+    s[] += len
     return out
 end
 
 """
-    _weak_strong_channels(elements, strong_beams) -> NamedTuple
+    _weak_strong_channels(elements, strong_beams, reported=Ref{Any}(nothing)) -> NamedTuple
 
 The luminosity channels of a weak-strong task (plan step 9, owner decision 17
 of 2026-12-05, items (ii) and (iv)): one per compiled strong beam of
 `strong_beams` (`_strong_beams_of`, line order), each found by the ONE arc walk
-the probes use (`_collect_spec_s!` under the strong beam's kind, the
-`AbstractTrackOp` arm above collecting a compiled one) in the same order --
-checked equal, count and kind, so a channel can never take another element's
-name or position. Returns
+the probes use (`_collect_spec_s!` under the strong beam's kind and the
+stamped-arc tag, the `AbstractTrackOp` arm above collecting a compiled one) in
+the same order -- checked equal, count and kind, so a channel can never take
+another element's name or position. Returns
 
 - `labels`: the strong-beam element's own `name` (the spec's, never the kind's
   default path label); the k-th of several channels sharing a name
-  `<name>[k]`; the positional `strong_beam_<i>` for an element without a name
-  or whose name cannot be an HDF5 group name (empty, `"."`, or containing `/`);
-  if the labels so built are not unique (a name spelling another channel's
-  label), every channel takes its positional label, with one warning naming
-  the clash;
+  `<name>[k]`; the positional `strong_beam_<i>` for an element without a name,
+  whose name cannot be an HDF5 group name (empty, `"."`, or containing `/`),
+  or whose name has the positional form `strong_beam_<j>` (digits) and is not
+  the channel's own positional label: such a name, usable as written, would
+  give channel `i` channel `j`'s identity, and a continued file holding the
+  positional labels would then carry each element's rows into the other's
+  group (plan step 9, review lead R1-1: the names `strong_beam_2` and
+  `strong_beam_1` on elements 1 and 2 crossed the two channels at the second
+  window). If the labels so built are not unique (a name spelling another
+  channel's indexed label, `IP[1]` beside two `IP`), every channel takes its
+  positional label, with one warning naming the clash -- on rank 0, once per
+  cause and task: `reported` (the task's `reported_channel_clash`) keeps the
+  clashing labels already warned about;
 - `positional`: the positional labels `strong_beam_<i>`, which a continued file
-  written before the channels were named keeps (`prepare_run_artifact!`'s
-  `positional_labels`);
+  holding exactly those keeps (`prepare_run_artifact!`'s `positional_labels`);
 - `attrs`: `(s = <centre>,)` per channel, the element's entry arc length plus
-  half its placement length, stamped on the channel as `s`.
+  half its placement length, stamped on the channel as `s`; `(s = nothing,)`
+  where the walk met a runtime object at or before the element, whose length
+  no accessor gives (the `AbstractTrackOp` arm above), so the channel carries
+  no `s` rather than a wrong one.
 """
-function _weak_strong_channels(elements, strong_beams)
+function _weak_strong_channels(elements, strong_beams, reported::Base.RefValue{Any}=Ref{Any}(nothing))
     found = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(found, elements, Ref(0.0), Val(:gaussian_strong_beam))
+    _collect_spec_s!(found, elements, Ref(0.0), Val((:gaussian_strong_beam, :__stamped_arc__)))
     n = length(strong_beams)
     walked = Symbol[_ws_channel_kind(f[3]) for f in found]
     compiled = Symbol[_ws_channel_kind(b) for b in strong_beams]
@@ -1105,8 +1139,9 @@ function _weak_strong_channels(elements, strong_beams)
         "the weak-strong luminosity channels: the arc walk over the task's line found the strong " *
         "beams $(walked) and the compiled line holds $(compiled); the two walks disagree, so no " *
         "channel could be given its element's name and position")
-    positional = [string("strong_beam_", i) for i in 1:n]
-    names = Union{Nothing,String}[_ws_channel_name(f[3]) for f in found]
+    positional = [_ws_positional_label(i) for i in 1:n]
+    names = Union{Nothing,String}[_ws_channel_own_name(_ws_channel_name(found[i][3]), positional[i])
+                                  for i in 1:n]
     counts = Dict{String,Int}()
     for nm in names
         nm === nothing || (counts[nm] = get(counts, nm, 0) + 1)
@@ -1125,14 +1160,32 @@ function _weak_strong_channels(elements, strong_beams)
         end
     end
     if !allunique(labels)
-        @warn "the weak-strong luminosity channels: the element-name labels $(labels) are not " *
-              "unique (a strong beam's name spells another channel's label); every channel " *
-              "takes its positional label" positional
+        # One cause, one warning, on the rank that writes (review lead R1-6:
+        # every rank warned, at every `execute!` of one task).
+        if _mp_is_root() && reported[] != labels
+            @warn "the weak-strong luminosity channels: the element-name labels $(labels) are not " *
+                  "unique (a strong beam's name spells another channel's label); every channel " *
+                  "takes its positional label" positional
+            reported[] = copy(labels)
+        end
         copyto!(labels, positional)
     end
-    attrs = NamedTuple[(s=f[1] + f[2] / 2,) for f in found]
+    attrs = NamedTuple[(s=_ws_known_arc(f[1] + f[2] / 2),) for f in found]
     return (labels=labels, positional=positional, attrs=attrs)
 end
+# The positional label of the i-th channel, `strong_beam_<i>`: the one
+# spelling, which the positional-form test below is built from.
+const _WS_POSITIONAL_PREFIX = "strong_beam_"
+const _WS_POSITIONAL_FORM = Regex("^" * _WS_POSITIONAL_PREFIX * "[0-9]+\$")
+_ws_positional_label(i::Integer) = string(_WS_POSITIONAL_PREFIX, i)
+# A name of the positional form `strong_beam_<digits>` is the channel's label
+# only as its own positional label; any other such name is no label (review
+# lead R1-1).
+_ws_channel_own_name(::Nothing, own::String) = nothing
+_ws_channel_own_name(nm::String, own::String) =
+    (nm != own && occursin(_WS_POSITIONAL_FORM, nm)) ? nothing : nm
+# An arc position the walk knows, `nothing` where it met a runtime object (NaN).
+_ws_known_arc(s::Float64) = isnan(s) ? nothing : s
 _ws_channel_kind(entry::LineEntry) = _ws_channel_kind(getfield(entry, :spec))
 _ws_channel_kind(::ElementSpec{K}) where {K} = K
 _ws_channel_kind(::GaussianStrongBeam) = :gaussian_strong_beam
@@ -2360,7 +2413,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # and the output receipt below; the prepare rewrites `labels` in place to
     # the positional labels a continued file written before kept. `nothing`
     # without an artifact.
-    channels = art === nothing ? nothing : _weak_strong_channels(task.elements, strong_beams)
+    channels = art === nothing ? nothing :
+               _weak_strong_channels(task.elements, strong_beams, task.reported_channel_clash)
     labels = channels === nothing ? nothing : channels.labels
     if art !== nothing
         # The artifact opens BEFORE the observers prepare, because named probes
@@ -2450,8 +2504,14 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # `[:run_artifact_output, :tracking_output]` with no turn tracked, a
     # receipt claiming a run where the stated rule says a refused run leaves
     # none.
+    # The labels applied are rank 0's decision -- a continued file's
+    # positional labels win there, read from the file only rank 0 opens -- so
+    # a non-root rank records `channels = nothing`, said rather than guessed,
+    # as `:run_artifact_output` records `continued` and `execution` (plan step
+    # 9, review lead R1-6: a non-root rank listed the labels requested).
     _record_execution!(:tracking_output, backend_type(policy),
-                       _ra_task_output_receipt(art, labels; loss_report=task.loss_report))
+                       _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
+                                               loss_report=task.loss_report))
     _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation, segment_plan)
     ramp === nothing || _start_reference_ramp!(ramp, task, policy, first_turn, turns)
     if artifact_diagnostics

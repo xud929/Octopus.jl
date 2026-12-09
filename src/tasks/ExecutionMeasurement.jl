@@ -133,7 +133,7 @@ _measure_copy_rules(::Type{<:TrackingTask}) = (
     luminosity_tracking=:share, reported_sharing=:deepcopy, phase_space_reset=:fresh,
     particle_tunes=:fresh, execution_guard=:fresh, machine=:share,
     description_boundaries=:deepcopy, machine_snapshot_cache=:fresh,
-    has_accelerating_cavity=:share, source_lattice=:share)
+    has_accelerating_cavity=:share, source_lattice=:share, reported_channel_clash=:deepcopy)
 
 _measure_copy_rules(::Type{<:StrongStrongTask}) = (
     line1=:deepcopy, line2=:deepcopy, policy=:variant, default_poisson_solver=:deepcopy,

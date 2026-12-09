@@ -30,6 +30,17 @@
         0.0f0 < value < 1.0f0
     end
 end
+# A task-level action that counts its calls: the refused RNG draw's task route
+# below pins that the turn's actions ran before the refusal (plan step 9, review
+# lead R1-5).
+struct _CountingTurnAction <: Octopus.AbstractBeamAction
+    calls::Base.RefValue{Int}
+end
+Octopus.apply_action!(a::_CountingTurnAction, ctx::Octopus.TrackingContext, rep) = (a.calls[] += 1; nothing)
+# An in-line hook that does nothing but cut the task's line into two segments.
+struct _NoopLineObserver <: Octopus.AbstractBeamObserver end
+Octopus.observe!(::_NoopLineObserver, ctx::Octopus.TrackingContext, rep) = nothing
+
 @testset "The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element" begin
     # Plan step 9, the ledger row "The counter RNG recurses for BigFloat" (found by the rounding
     # triage, 2026-12-08; evidence docs/history/rounding_triage_2026_12_08_evidence/rng_big.jl):
@@ -136,9 +147,9 @@ end
         return err isa ArgumentError && occursin("counter RNG", text) && occursin("BigFloat", text) &&
                occursin("Float64 or Float32", text)
     end
-    # - a task, and the fused bare `track!` (a line up to `_HOST_FUSION_LIMIT` ops): a
-    #   particle is stored only after the whole line, and every particle throws at the draw,
-    #   so the beam is bit for bit the beam given;
+    # - a task over a short line, and the fused bare `track!` (a line up to
+    #   `_HOST_FUSION_LIMIT` ops): a particle is stored only after the whole line, and every
+    #   particle throws at the draw, so the beam is bit for bit the beam given;
     rep = beam_of(BigFloat)
     saved = snapshot(rep)
     @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), radiation(BigFloat));
@@ -169,6 +180,27 @@ end
     track!(expected, upstream, 1; policy=policy, context=TrackingContext())
     @test !unchanged(rep, saved)
     @test unchanged(rep, snapshot(expected))
+    # - and so does a TASK over such a line (plan step 9, review lead R1-5; reviewer probe p2:
+    #   the refusal's docstring said a task leaves the beam given, whatever its line): the beam
+    #   the upstream elements give, and the turn's task-level actions run before the refusal.
+    #   Pinned as documented, so a preflight refusal before the first launch flips it.
+    calls = Ref(0)
+    rep = beam_of(BigFloat)
+    long_task = TrackingTask((ntuple(_ -> DriftSpec{BigFloat}(; L=0.5), Octopus._HOST_FUSION_LIMIT + 2)...,
+                              radiation(BigFloat)); policy=policy, hooks=(_CountingTurnAction(calls),))
+    @test refused_by_name(refusal_of(() -> execute!(long_task, rep; turns=2)))
+    @test !unchanged(rep, saved)
+    @test unchanged(rep, snapshot(expected))
+    @test calls[] == 1
+    #   A short line an in-line hook cuts into two segments is two passes too: the first
+    #   segment's drift has moved the beam when the second segment's draw refuses.
+    rep = beam_of(BigFloat)
+    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5),
+                                                                  ScheduledObserver(_NoopLineObserver()),
+                                                                  radiation(BigFloat)); policy=policy), rep; turns=2)))
+    expected_cut = beam_of(BigFloat)
+    track!(expected_cut, (drift,), 1; policy=policy, context=TrackingContext())
+    @test unchanged(rep, snapshot(expected_cut)) && !unchanged(rep, saved)
     # The remedy the refusal prints, run as printed: the beam and its line in Float64 track.
     rep = beam_of(Float64)
     execute!(TrackingTask((DriftSpec{Float64}(; L=0.5), radiation(Float64)); policy=policy), rep; turns=2)

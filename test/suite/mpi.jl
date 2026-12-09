@@ -1969,6 +1969,20 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                     @test sort(tagged(out, "MPI-SSMIXED ")) == ["rank=$(r) refused=true,true,true" for r in 0:(P - 1)]
                 end
             end
+            # The weak-strong channel labels are rank 0's decision (plan step 9, review lead R1-6):
+            # the `:tracking_output` receipt lists the labels applied on rank 0 -- the positional
+            # labels a clash leaves, and a continued positional file's labels for a line whose
+            # strong beams are now named -- and `nothing` on every other rank (on d03cafa a non-root
+            # rank listed the labels requested); the clash warning fires on rank 0, once over the
+            # task's two windows (on d03cafa on every rank, at every `execute!`).
+            for (out, P) in ((out1, 1), (out2, 2), (out4, 4), (out3b, 3), (out2b, 2))
+                @testset let ranks = P
+                    @test sort(tagged(out, "MPI-WSCHAN ")) ==
+                          [r == 0 ? "rank=0 clash=[\"strong_beam_1\", \"strong_beam_2\", \"strong_beam_3\"] " *
+                                    "warnings=1 renamed=[\"strong_beam_1\", \"strong_beam_2\"]" :
+                                    "rank=$(r) clash=nothing warnings=0 renamed=nothing" for r in 0:(P - 1)]
+                end
+            end
 
             # --- step 4c: the PIC collide divides -------------------------
             #
