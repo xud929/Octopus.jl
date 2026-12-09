@@ -2713,6 +2713,114 @@ if _lane_gate("The developer harnesses run divided under an MPI launcher")
     end
 end
 end # _lane_gate("The developer harnesses run divided under an MPI launcher")
+if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher")
+@testset "A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher" begin
+    # Plan step 9, owner decision 21 (docs/design/run_artifact.md, the addendum
+    # of plan step 9): only rank 0 holds the artifact's sidecar lock, so every
+    # layer runs there. Here its exit hook against a SIGTERM that lands while
+    # rank 0 waits in a collective -- the moment probe's reduction -- for rank 1,
+    # which holds back in an observer until released. On 4fbd578 rank 0 left its
+    # `<path>.lock` and the next writer was refused. The ranks' pids come back
+    # through per-rank files, never the launcher's merged stdout (docs/experiences.md,
+    # "A launcher's merged stdout is not a data channel"); the launch is bounded,
+    # and every rank and the launcher are killed at the end whatever happened.
+    launcher = try
+        MPICH_jll.mpiexec()
+    catch err
+        @info "MPICH_jll provided no mpiexec; the lock's release in an MPI wait was NOT exercised" err
+        nothing
+    end
+    if launcher === nothing
+        @test_broken false          # visible in the summary, unlike a silent skip
+    else
+        mktempdir() do dir
+            p = joinpath(dir, "mpi_lock.h5")
+            child = """
+                using Octopus, MPI
+                MPI.Initialized() || MPI.Init(threadlevel=:funneled)
+                const RANK = MPI.Comm_rank(MPI.COMM_WORLD)
+                struct HoldBack <: Octopus.AbstractBeamObserver
+                    dir::String
+                end
+                function Octopus.observe!(o::HoldBack, ctx, rep)
+                    ctx.turn == 0 || return nothing
+                    write(joinpath(o.dir, string("rank", RANK, ".pid")), string(getpid()))
+                    if RANK == 0
+                        touch(joinpath(o.dir, "rank0.ready"))      # next: the moment reduction, a collective
+                    else
+                        t0 = time()
+                        while !isfile(joinpath(o.dir, "go")) && time() - t0 < 300
+                            sleep(0.1)
+                        end
+                    end
+                    return nothing
+                end
+                isdefined(Octopus, :_RA_HEARTBEAT_PERIOD) && (Octopus._RA_HEARTBEAT_PERIOD[] = 1)
+                policy = MultiProcessExecutionPolicy(threads=1)
+                set_global_rng!(seed=7, method=:philox)
+                beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
+                task = TrackingTask((DriftSpec(L=1.0), ScheduledObserver(HoldBack(ARGS[1])),
+                                     ScheduledObserver(MomentObserver(; name="m", orders=1)));
+                                    policy=policy, artifact=RunArtifact(ARGS[2]; capacity=1))
+                execute!(task, beam; turns=3)
+                """
+            # The load path and project of this process, as the seam check gives its child.
+            cmd = addenv(`$(launcher) -n 2 $(Base.julia_cmd()) --startup-file=no --threads=2 -e $(child) $(dir) $(p)`,
+                         "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
+            out = IOBuffer()
+            proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
+            ready_file = joinpath(dir, "rank0.ready")
+            t0 = time()
+            while !isfile(ready_file) && process_running(proc) && time() - t0 < 1200
+                sleep(0.2)
+            end
+            rank_pids() = [parse(Int, read(joinpath(dir, "rank$(r).pid"), String)) for r in 0:1
+                           if isfile(joinpath(dir, "rank$(r).pid"))]
+            stop_launch() = begin
+                touch(joinpath(dir, "go"))
+                sleep(1.0)
+                foreach(pid -> ccall(:kill, Cint, (Cint, Cint), pid, 9), rank_pids())
+                process_running(proc) && kill(proc, Base.SIGKILL)
+                wait(proc)
+            end
+            if !isfile(ready_file)
+                stop_launch()
+                # The environment could not run an MPI child at all: loud, and NOT a pass.
+                @info "the MPI child never reached its collective; the lock's release in an MPI wait was NOT exercised" out = last(String(take!(out)), 4000)
+                @test_broken false
+            else
+                sleep(2.0)                                   # rank 0 in the reduction, rank 1 holding back
+                line0 = isfile(p * ".lock") ? String(strip(read(p * ".lock", String))) : ""
+                pid0 = parse(Int, read(joinpath(dir, "rank0.pid"), String))
+                @test occursin("pid=$(pid0) ", line0) && length(rank_pids()) == 2
+                ccall(:kill, Cint, (Cint, Cint), pid0, 15)  # SIGTERM to rank 0 alone, mid-collective
+                t_sig = time()
+                while !isfile(p * ".lock.cancelled") && time() - t_sig < 60
+                    sleep(0.05)
+                end
+                t_rel = time() - t_sig
+                text = isfile(p * ".lock.cancelled") ? read(p * ".lock.cancelled", String) : ""
+                stop_launch()
+                println("    MPI wait SIGTERM: rank 0's release ", round(t_rel; digits=2), " s after the signal")
+                isempty(text) && @info "rank 0 left no cancelled release" lock = isfile(p * ".lock") out = last(String(take!(out)), 4000)
+                @test !isempty(line0) && startswith(text, line0 * "\nended=")
+                @test occursin(r"\nended=\S+ exit_code=128 signal=terminating\n$", text)
+                @test !isfile(p * ".lock") && t_rel < 30
+                # The next writer, this process: the path is free, the release on
+                # its receipt and in /lock_events, the cancelled file gone.
+                a = ExecutionAudit()
+                with_execution_audit(a) do
+                    execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p; append=true)),
+                             Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=1, start_turn=0)
+                end
+                ev = only(filter(r -> r.consumer === :run_artifact_output, execution_receipts(a))).values.lock_event
+                @test ev.event === :cancelled && startswith(ev.line, line0 * " ended=")
+                @test read(TaskOutput(p), :lock_events).event == ["cancelled"] && !isfile(p * ".lock.cancelled")
+            end
+        end
+    end
+end
+end # _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher")
 @testset "A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)" begin
     # Under `MultiProcessExecutionPolicy` the one-type refusal (`_refuse_strong_strong_solver_types`) runs in
     # `execute!` before the per-task guard, the storage admission, the policy's activation and its shard
