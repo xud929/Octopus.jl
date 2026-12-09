@@ -4391,6 +4391,20 @@ end
                          end
                          write(p * ".lock.cancelled", "host=elsewhere pid=1 ended=2026-12-09T00:00:00 exit_code=128\n")
                      end, ["ip"], (;), "/lock_events at"),
+                # Review lead R1-1 of plan step 9 (c): `/beam_recipes`, written right after the prepare by both
+                # task kinds, and `/pic_mesh_cells`, written at a PIC window's end, judged before the ledger row
+                # (the derived testset "Every column table a window appends to after its ledger row ..." tears
+                # every column table the source creates).
+                Octopus._ra_check_beam_recipes =>
+                    (p -> HDF5.h5open(p, "r+") do f
+                         g = Octopus._ra_column_table_group!(f, "beam_recipes", Octopus._RA_BEAM_RECIPE_COLUMNS)
+                         HDF5.delete_attribute(g, "rows_valid")
+                     end, ["ip"], (;), "/beam_recipes at"),
+                Octopus._ra_check_pic_mesh_cells =>
+                    (p -> HDF5.h5open(p, "r+") do f
+                         g = Octopus._ra_column_table_group!(f, "pic_mesh_cells", Octopus._RA_PIC_MESH_CELL_COLUMNS)
+                         HDF5.delete_attribute(g, "rows_valid")
+                     end, ["ip"], (;), "/pic_mesh_cells at"),
             )
             @test !isempty(Octopus._RA_PREPARE_CHECKS)
             for check in Octopus._RA_PREPARE_CHECKS
@@ -4629,6 +4643,226 @@ end
             end
         end
     end
+end
+
+@testset "Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1)" begin
+    # `/beam_recipes` (plan step 9 (c)) joined the column tables written after the prepare's ledger row with no
+    # entry in `_RA_PREPARE_CHECKS`: its torn cursor was refused by its writer after the ledger row (a phantom
+    # row; under MPI on rank 0 alone, and the launch hung), and a missing column surfaced as a bare `KeyError`
+    # (review lead R1-1). The column tables are DERIVED here from the source through the parser -- every
+    # `_ra_column_table_group!(<file>, "<group>", <columns>)` call in RunArtifact.jl, the one creator every
+    # writer of a column table calls -- and each is torn two ways, its cursor deleted and its last column
+    # deleted: a continuation's prepare must refuse each by name before the ledger row, the file
+    # byte-identical, its lock gone. A `.lock.cancelled` gives the take an event to record, so a table judged
+    # only when this window will write to it (`/lock_events`) is judged too. A new column table therefore
+    # cannot join the writers without a check of the prepare. Red on d5a10f1: `/beam_recipes` and
+    # `/pic_mesh_cells` accepted torn (no check), every missing column a `KeyError`.
+    HDF5 = Octopus.HDF5
+    src = Meta.parseall(read(joinpath(pkgdir(Octopus), "src", "tasks", "RunArtifact.jl"), String))
+    tables = Dict{String,Symbol}()
+    function collect_tables!(ex)
+        ex isa Expr || return nothing
+        if ex.head === :call && ex.args[1] === :_ra_column_table_group! && length(ex.args) == 4 &&
+           ex.args[3] isa String && ex.args[4] isa Symbol
+            tables[ex.args[3]] = ex.args[4]
+        end
+        foreach(collect_tables!, ex.args)
+        return nothing
+    end
+    collect_tables!(src)
+    @test issubset(Set(["beam_references", "beam_recipes", "pic_mesh_cells", "lock_events"]), Set(keys(tables)))
+    mktempdir() do dir
+        for (group, cname) in sort!(collect(tables)), tear in (:cursor, :column)
+            columns = getfield(Octopus, cname)
+            @testset let table = group, torn = tear
+                p = joinpath(dir, string(group, "_", tear, ".h5"))
+                art0 = RunArtifact(p)
+                Octopus.prepare_run_artifact!(art0, ["ip"], 0, 2; task_kind="suite")
+                Octopus.commit_run_artifact!(art0)
+                Octopus.finalize_run_artifact!(art0)
+                HDF5.h5open(p, "r+") do f
+                    g = Octopus._ra_column_table_group!(f, group, columns)
+                    tear === :cursor ? HDF5.delete_attribute(g, "rows_valid") : HDF5.delete_object(g, last(columns)[1])
+                end
+                write(p * ".lock.cancelled", "host=elsewhere pid=1 ended=2026-12-09T00:00:00+0000 exit_code=128\n")
+                before = read(p)
+                art = RunArtifact(p; append=true)
+                err = try; Octopus.prepare_run_artifact!(art, ["ip"], 2, 2; task_kind="suite"); nothing; catch e; e; end
+                msg = err === nothing ? "" : sprint(showerror, err)
+                fragment = tear === :cursor ? "carries no cursor" : "has no column $(last(columns)[1])"
+                ok = err isa ArgumentError && occursin("/$(group) at $(p)", msg) && occursin(fragment, msg) &&
+                     occursin("append=false", msg)
+                ok || @info "the continuation of a torn column table" group tear msg
+                @test ok
+                @test read(p) == before                       # no ledger row, nothing else
+                @test art.file === nothing && !isfile(p * ".lock")
+                art.file === nothing || Octopus.finalize_run_artifact!(art)
+                rm(p * ".lock.cancelled"; force=true)
+            end
+        end
+        # The `/losses` group is not a column table, but its per-loss rows are kept by the window's write at its
+        # end (`_ra_write_losses!`), which refused other columns there, after the run, on rank 0 alone: the
+        # prepare's loss check judges them with the apertures (FX1's neighbour sweep). Red on d5a10f1: accepted.
+        p = joinpath(dir, "losses_columns.h5")
+        art0 = RunArtifact(p)
+        Octopus.prepare_run_artifact!(art0, ["ip"], 0, 2; task_kind="suite")
+        Octopus.commit_run_artifact!(art0)
+        Octopus.finalize_run_artifact!(art0)
+        HDF5.h5open(p, "r+") do f
+            g = HDF5.create_group(f, "losses")
+            g["aperture_names"] = ["COLL"]
+            g["aperture_counts"] = Int64[1]
+            g["data"] = zeros(1, 2)
+            g["column_names"] = ["turn", "x"]
+        end
+        before = read(p)
+        art = RunArtifact(p; append=true)
+        err = try
+            Octopus.prepare_run_artifact!(art, ["ip"], 2, 2; task_kind="suite", aperture_names=["COLL"])
+            nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("the /losses group at $(p) carries the per-loss columns", sprint(showerror, err))
+        @test read(p) == before && art.file === nothing && !isfile(p * ".lock")
+        art.file === nothing || Octopus.finalize_run_artifact!(art)
+    end
+end
+
+@testset "A torn or column-less /beam_recipes table of a continued file is refused before its ledger row for both task kinds, the artifact closed and its lock gone, and the strong-strong post-prepare writes sit inside the try that finalizes (plan step 9 (c), review lead R1-1)" begin
+    # Red on d5a10f1: both kinds refused after the ledger row (the bytes changed, a phantom row), a missing
+    # column a bare `KeyError` (the reader's too), and the StrongStrongTask left its artifact open and locked --
+    # its `/beam_references` and `/beam_recipes` writes sat between the prepare and the try that finalizes -- so
+    # its next execute! on the same artifact was refused "already open". Now `_ra_check_beam_recipes` judges the
+    # table in the prepare's table (rank 0 decides, every rank raises), the column tables refuse a missing column
+    # by name, and the strong-strong writes after the prepare sit inside the finalizing try.
+    HDF5 = Octopus.HDF5
+    mktempdir() do dir
+        rep() = Phase6DRep([1.0e-4, -2.0e-4], zeros(2), [3.0e-5, 0.0], zeros(2), [1.0e-2, -1.0e-2], zeros(2))
+        mkb(id) = Beam(32, CPUThreadsExecutionPolicy(threads=1); rng_id=id, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2,
+                       reference=ReferenceParticle(:proton; E0=275.0e9), npart=1.0e11)
+        ip = StrongStrongCollision(:ip)
+        runs = (
+            tracking = (art -> execute!(TrackingTask((DriftSpec(L=1.0),); artifact=art), rep(); turns=2),
+                        art -> execute!(TrackingTask((DriftSpec(L=1.0),); artifact=art), rep(); turns=1, start_turn=2)),
+            strong_strong = (art -> execute!(StrongStrongTask((ip, DriftSpec(L=1.0)), (ip, DriftSpec(L=1.0)); artifact=art),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_100_000)),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_100_001)); turns=2),
+                             art -> execute!(StrongStrongTask((ip, DriftSpec(L=1.0)), (ip, DriftSpec(L=1.0)); artifact=art),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_100_002)),
+                                             mkb(Octopus._unheld_rng_id(Octopus.next_rng_id!() + 5_100_003));
+                                             turns=1, start_turn=2)),
+        )
+        tears = (cursor=(p -> HDF5.h5open(f -> HDF5.delete_attribute(f["beam_recipes"], "rows_valid"), p, "r+"),
+                         "carries no cursor"),
+                 column=(p -> HDF5.h5open(f -> HDF5.delete_object(f["beam_recipes"], "source"), p, "r+"),
+                         "has no column source"))
+        for (kind, (first!, again!)) in pairs(runs), (tear, (tear!, fragment)) in pairs(tears)
+            @testset let task_kind = kind, torn = tear
+                p = joinpath(dir, string(kind, "_", tear, ".h5"))
+                first!(RunArtifact(p))
+                tear!(p)
+                before = read(p)
+                art = RunArtifact(p; append=true)
+                attempt() = try; again!(art); nothing; catch e; e; end
+                err = attempt()
+                msg = err === nothing ? "" : sprint(showerror, err)
+                @test err isa ArgumentError && occursin("/beam_recipes at " * p, msg) && occursin(fragment, msg) &&
+                      occursin("append=false", msg)
+                @test read(p) == before                         # no ledger row, nothing else
+                @test art.file === nothing && !isfile(p * ".lock")
+                # The same artifact refuses again for the same reason, not as "already open".
+                err2 = attempt()
+                @test err2 isa ArgumentError && occursin("/beam_recipes at " * p, sprint(showerror, err2))
+                art.file === nothing || Octopus.finalize_run_artifact!(art)
+                if tear === :column
+                    # The reader names the missing column too, rather than a bare KeyError.
+                    rerr = try; read(TaskOutput(p), :beam_recipes); nothing; catch e; e; end
+                    @test rerr isa ArgumentError && occursin("has no column source", sprint(showerror, rerr))
+                end
+                # The remedy as the message gives it: append=false runs.
+                again!(RunArtifact(p; append=false))
+                @test read(TaskOutput(p), :execution).turns == [1] && !isempty(read(TaskOutput(p), :beam_recipes).recipe)
+            end
+        end
+    end
+    # The strong-strong twin's structure, read through the parser: in `_execute_strong_strong_task!` the
+    # prepare is the last statement of the block that calls it, and the window's post-prepare writes sit inside
+    # a `try` whose `catch` finalizes the artifact (the TrackingTask's run is enclosed by
+    # `_close_artifact_after_failure!` whole). On d5a10f1 three statements followed the prepare outside the try.
+    src = Meta.parseall(read(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "interface.jl"), String))
+    callees(ex) = ex isa Expr ?
+        vcat(ex.head === :call && ex.args[1] isa Symbol ? Symbol[ex.args[1]] : Symbol[], (callees(a) for a in ex.args)...) :
+        Symbol[]
+    function find_function(ex, name)
+        ex isa Expr || return nothing
+        if ex.head === :function
+            sig = ex.args[1]
+            while sig isa Expr && sig.head === :where
+                sig = sig.args[1]
+            end
+            sig isa Expr && sig.head === :call && sig.args[1] === name && return ex
+        end
+        for a in ex.args
+            r = find_function(a, name)
+            r === nothing || return r
+        end
+        return nothing
+    end
+    fn = find_function(src, :_execute_strong_strong_task!)
+    @test fn !== nothing
+    finalizing, preparing = Expr[], Expr[]
+    function walk!(ex)
+        ex isa Expr || return nothing
+        ex.head === :try && length(ex.args) >= 3 && ex.args[3] isa Expr &&
+            :finalize_run_artifact! in callees(ex.args[3]) && push!(finalizing, ex)
+        ex.head === :block && any(s -> s isa Expr && s.head === :call && s.args[1] === :prepare_run_artifact!, ex.args) &&
+            push!(preparing, ex)
+        foreach(walk!, ex.args)
+        return nothing
+    end
+    fn === nothing || walk!(fn)
+    @test length(preparing) == 1
+    if length(preparing) == 1
+        stmts = filter(s -> !(s isa LineNumberNode), only(preparing).args)
+        @test last(stmts) isa Expr && last(stmts).args[1] === :prepare_run_artifact!
+    end
+    inside = reduce(vcat, (callees(t.args[1]) for t in finalizing); init=Symbol[])
+    for w in (:_ra_write_beam_references!, :_ra_write_window_beam_recipes!, :_open_strong_strong_mesh_cells!)
+        @test w in inside
+    end
+end
+
+@testset "A recipe whose coordinate type this process cannot resolve is refused by name by read(out, :beam_recipes), with the artifact's prefix and the remedy, while read(out, :all) still reads the artifact (plan step 9 part (c), review lead R1-3)" begin
+    # A recipe's coordinate type is resolved on reading (the rebuild reads it); a process that has not loaded the
+    # package defining it (a ForwardDiff `Dual` beam read without ForwardDiff) cannot. On d5a10f1 that refused
+    # `read(out, :beam_recipes)` with the machine snapshot's prefix ("machine snapshot: at beam_recipe") and
+    # `read(out, :all)` as a whole. The text below is what a writer with the package `NoSuchPackageFX1` loaded
+    # would have stored: the coordinate type's module renamed, the text under its own digest, the row pointing
+    # at it (the writer's content-addressed rule).
+    HDF5 = Octopus.HDF5
+    p = tempname() * ".h5"
+    b = Beam(8, CPUThreadsExecutionPolicy(threads=1); emit=(1.0e-6, 1.0e-6, 1.0e-6))
+    execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p)), b; turns=1)
+    foreign_digest = HDF5.h5open(p, "r+") do f
+        g = f["beam_recipe_texts"]
+        text = String(read(g[only(keys(g))]))
+        foreign = replace(text, "[true, \"Core\", \"Float64\"," => "[true, \"NoSuchPackageFX1\", \"Float64\","; count=1)
+        @test foreign != text
+        digest = Octopus._ra_text_digest(foreign)
+        Octopus._ra_write_recipe_text!(f, digest, foreign)
+        f["beam_recipes"]["recipe_sha256"][1] = digest
+        digest
+    end
+    err = try; read(TaskOutput(p), :beam_recipes); nothing; catch e; e; end
+    msg = err === nothing ? "" : sprint(showerror, err)
+    @test err isa ArgumentError && occursin("/beam_recipe_texts/" * foreign_digest, msg) &&
+          occursin("NoSuchPackageFX1", msg) && occursin("using NoSuchPackageFX1", msg) &&
+          !startswith(msg, "ArgumentError: machine snapshot")
+    # `:all` reads the artifact, that row's recipe `nothing`, with one warning naming the text and the remedy.
+    all_ = @test_logs (:warn, r"/beam_recipe_texts/.*using NoSuchPackageFX1"s) read(TaskOutput(p), :all)
+    @test all_.beam_recipes.recipe == [nothing] && all_.beam_recipes.recipe_sha256 == [foreign_digest]
+    @test all_.execution.turns == [1]
 end
 
 @testset "The path registry warns for a writer still open, not for a finished writer's path continued" begin
@@ -6102,20 +6336,21 @@ end
         Octopus.HDF5.delete_object(f["beam_recipe_texts"], rt.recipe_sha256[1])
     end
     @test occursin("does not hold under /beam_recipe_texts", msg(() -> read(TaskOutput(po), :beam_recipes)))
-    # (i) a recipe the codec refuses (a generator type that resolves to no loaded module) stops the run BEFORE
-    # the artifact opens: no file, no ledger row
-    hidden = Module(:BRHiddenRNGs)
-    Core.eval(hidden, :(struct HiddenRNG end))
+    # (i) a recipe the codec refuses (a coordinate type that resolves to no loaded module) stops the run BEFORE
+    # the artifact opens: no file, no ledger row. (Until review lead R1-3 of plan step 9 (c) the probe was an
+    # explicit generator's type; a generator is now recorded by its printed name, which the codec never resolves:
+    # "A recipe records an explicit generator by its printed name ...", beam_core.jl.)
+    hidden = Module(:BRHiddenTypes)
+    Core.eval(hidden, :(struct HiddenFloat end))
     r = mkb(Float64).recipe
-    odd = BeamRecipe(r.form, r.n_macro, r.coordinate_type, r.backend, r.options,
-                     merge(r.stream, (seed=nothing, method=nothing, rng_id=nothing, rng=hidden.HiddenRNG)),
-                     r.reference, r.reference_spelling, r.npart, r.npart_given, false)
+    odd = BeamRecipe(r.form, r.n_macro, hidden.HiddenFloat, r.backend, r.options, r.stream,
+                     r.reference, r.reference_spelling, r.npart, r.npart_given, r.reproducible)
     rep = Phase6DRep((zeros(64) for _ in 1:6)...)
     odd_beam = Octopus._beam_record(CPUThreadsBackend, rep, r.reference, r.npart, r.npart_given, 64,
                                     r.reference_spelling, odd)
     pz = joinpath(dir, "refused.h5")
     m = msg(() -> execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(pz)), odd_beam; turns=1))
-    @test occursin("HiddenRNG", m) && occursin("does not resolve back to itself", m)
+    @test occursin("HiddenFloat", m) && occursin("does not resolve back to itself", m)
     @test !isfile(pz)
 end
 

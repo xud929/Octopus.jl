@@ -808,8 +808,22 @@ are structure, and a label (`_SPEC_LABELS`: `name`, the class form's `template`)
 is read by no compile; anything else — a misalignment, a tracking method — is
 state.
 """
-_line_has_own_state(spec::ElementSpec{:line}) =
-    any(k -> !(k in _SPEC_LABEL_KEYS) && k !== :entries, keys(getfield(spec, :params)))
+_line_has_own_state(spec::ElementSpec{:line}) = any(_is_line_own_state_key, keys(getfield(spec, :params)))
+
+"""
+    _is_line_own_state_key(key) -> Bool
+    _line_own_state_keys(spec::ElementSpec{:line}) -> Vector{Symbol}
+
+The ONE rule of a line's own state, which `_line_has_own_state` and every
+message that names a line's "parameters of its own" read (review lead R1-4 of
+plan step 9 (c): the strong-strong hidden-marker refusal spelled it by hand as
+every key but `name` and `entries`, so a class-form `template` label was
+named as a parameter that keeps a line whole): a stored key that is neither
+the line's structure (`entries`) nor a label (`_SPEC_LABELS`). The keys, sorted.
+"""
+_is_line_own_state_key(k::Symbol) = !(k in _SPEC_LABEL_KEYS) && k !== :entries
+_line_own_state_keys(spec::ElementSpec{:line}) =
+    sort!([k for k in keys(getfield(spec, :params)) if _is_line_own_state_key(k)])
 
 _structural_line_entry(e::LineEntry) =
     e.spec isa ElementSpec{:line} && !_line_has_own_state(e.spec) && isempty(e.overrides)
@@ -955,7 +969,11 @@ _placement_length(spec::ElementSpec{:line}) =
 """
     s_positions(line)
 
-Arc position of every placement: the summed `L` of everything ahead of it.
+Arc position of every placement: the summed length of everything ahead of it
+(`_placement_length`: an element's `L`, a sub-line's contents, and a compiled
+runtime object's own `_runtime_arc_length`; plan step 9 part (c)). A runtime
+object that defines no length makes every position after it NaN, said rather
+than counted as zero.
 
 Computed rather than cached, like `_aperture_s_positions`. A `PatchSpec` carries
 its path length in `dz` and not `L`, so a line containing one reports arc length
@@ -1246,7 +1264,14 @@ _cross_backend_rounding(elem::CompositeLine) = _cross_backend_rounding(elem.ops)
 _inner_method(elem::CompositeLine) =
     isempty(elem.ops) ? Symplectic6DMap() : _inner_method(first(elem.ops))
 
-"""Total arc length of a line, used for the survey when it is misaligned."""
+"""
+    total_length(line)
+
+Total arc length of a line, used for the survey when it is misaligned: the sum
+of its placements' lengths (`_placement_length`, as `s_positions` advances), a
+compiled runtime object counting its `_runtime_arc_length`; NaN when one of
+them defines none (plan step 9 part (c)).
+"""
 total_length(spec::ElementSpec{:line}) =
     sum(_placement_length, line_entries(spec); init=0.0)
 

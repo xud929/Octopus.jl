@@ -2363,10 +2363,13 @@ is given, names exactly this task's apertures (`aperture_names` is the
 task's loss record's names; `nothing`, the default, is a writer that records
 no losses and leaves the group unchecked); and the provenance slot the
 ledger row would take is free, with the recorder's column walk agreeing with
-the provenance; its `/beam_references` table, and, when the take found lock
-events, its `/lock_events` table, are readable at their cursors (both written
-after the ledger row, where a torn cursor refused after the append before plan
-step 9 (c)). The in-process path registry is written AFTER the last of
+the provenance; its `/beam_references` and `/beam_recipes` tables, its
+`/pic_mesh_cells` table and, when the take found lock events, its
+`/lock_events` table, are readable at their cursors with every column, and its
+`/losses` per-loss rows carry this writer's columns (all written after the
+ledger row, where a torn table refused after the append, on rank 0 alone,
+before plan step 9 (c): FX2's findings and review lead R1-1). The in-process
+path registry is written AFTER the last of
 these refusals, so a refused writer is never registered as a live one (unit
 A's open point, 2026-10-16); the lock keeps its place before the registry.
 
@@ -3068,6 +3071,17 @@ function _ra_check_loss_group_apertures(g, where::String, names::Vector{String},
         "RunArtifact(append=true): the $(where) group at $(path) has no aperture_names " *
         "dataset, so it is not a group this writer can continue; use a new path or append=false"))
     stored = String.(read(g["aperture_names"]))
+    # The per-loss rows' columns, read by the window's /losses write at its end (`_ra_write_losses!`, which
+    # keeps a continued file's earlier rows under the replay rule): judged here, before the ledger row and on
+    # every rank, rather than there, on rank 0 after the run (plan step 9 (c), FX1's neighbour sweep of review
+    # lead R1-1).
+    if haskey(g, "data")
+        cols = haskey(g, "column_names") ? String.(read(g["column_names"])) : nothing
+        cols == LOSS_RECORD_COLUMNS || throw(ArgumentError(
+            "RunArtifact(append=true): the $(where) group at $(path) carries the per-loss columns " *
+            (cols === nothing ? "of no column_names dataset" : "$(cols)") * ", not $(LOSS_RECORD_COLUMNS), so it " *
+            "is not a group this writer can continue; use a new path or append=false"))
+    end
     stored == names || throw(ArgumentError(
         "RunArtifact(append=true): the $(where) group at $(path) names the apertures " *
         "$(stored) but this task's line has " *
@@ -3117,10 +3131,53 @@ function _ra_check_lock_events(file, ctx)
     return nothing
 end
 
+"""
+The `/beam_recipes` table both task kinds append to right after the prepare
+(`_ra_write_window_beam_recipes!`, every window; a `BeamSwapAction`'s rows
+during it), when the file has one, is readable at its cursor with every column
+(`_ra_column_table_valid`, read-only), and `/beam_recipe_texts`, where the
+window's texts go, is a group when present. Review lead R1-1 of plan step 9
+(c): the table joined the writers with no entry here, so its torn cursor was
+refused by its writer after the ledger append, on rank 0 alone (a phantom
+ledger row; under MPI the other ranks waited in their next collective), and a
+missing column surfaced as a bare `KeyError`. The texts earlier rows reference
+are not opened: the writer reads none of them, and the reader refuses a
+missing one by name.
+"""
+function _ra_check_beam_recipes(file, ctx)
+    (haskey(file, "beam_recipe_texts") && !(file["beam_recipe_texts"] isa HDF5.Group)) && throw(ArgumentError(
+        "RunArtifact(append=true): /beam_recipe_texts at $(ctx.path) is not a group, so the window's beam recipe " *
+        "texts cannot be written under it; the file is not this writer's; use a new path or append=false"))
+    haskey(file, "beam_recipes") || return nothing
+    _ra_column_table_valid(file["beam_recipes"], _RA_BEAM_RECIPE_COLUMNS)
+    return nothing
+end
+
+"""
+The `/pic_mesh_cells` table a strong-strong window with a PIC or Gaussian-PIC
+collision appends to at its end (`_ra_write_pic_mesh_cells!`), when the file
+has one, is readable at its cursor with every column (`_ra_column_table_valid`,
+read-only); a group written before the `source_beam` column (plan step 7's
+layout, which the writer continues by adding the column) is judged on the
+columns it holds. Judged for every window, whether or not it will write a row:
+a torn table is a torn file. Before plan step 9 (c) (FX1's neighbour sweep of
+review lead R1-1) the writer's cursor refused it at the window's end, after the
+run, on rank 0 alone.
+"""
+function _ra_check_pic_mesh_cells(file, ctx)
+    haskey(file, "pic_mesh_cells") || return nothing
+    g = file["pic_mesh_cells"]
+    columns = g isa HDF5.Group && !haskey(g, "source_beam") ?
+              Tuple(c for c in _RA_PIC_MESH_CELL_COLUMNS if c[1] != "source_beam") : _RA_PIC_MESH_CELL_COLUMNS
+    _ra_column_table_valid(g, columns)
+    return nothing
+end
+
 const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_ledger,
                             _ra_check_ledger_columns, _ra_check_partial_slots,
                             _ra_check_loss_apertures, _ra_check_turn_modulation,
-                            _ra_check_beam_references, _ra_check_lock_events)
+                            _ra_check_beam_references, _ra_check_lock_events,
+                            _ra_check_beam_recipes, _ra_check_pic_mesh_cells)
 
 """
 Write `/turn_modulation/<slot>` for the ledger row `slot` just appended:
@@ -4644,14 +4701,26 @@ end
     _ra_column_table_valid(g, columns) -> Int
 
 The refusals of [`_ra_column_table_cursor!`](@ref), read-only: the rows the
-cursor `rows_valid` blesses, or the by-name refusal of a group without the
-cursor, with a negative one, or with a cursor claiming rows a column does not
-hold. Run by the prepare's checks (`_ra_check_beam_references`,
-`_ra_check_lock_events`) before anything is written, and by the cursor before
-it cuts a torn tail.
+cursor `rows_valid` blesses, or the by-name refusal of an object that is not a
+group, of a group missing a column of `columns` (review lead R1-1 of plan step
+9 (c): a bare `KeyError` before), without the cursor, with a negative one, or
+with a cursor claiming rows a column does not hold. Run by the prepare's checks
+(`_ra_check_beam_references`, `_ra_check_lock_events`, `_ra_check_beam_recipes`,
+`_ra_check_pic_mesh_cells`) before anything is written, and by the cursor
+before it cuts a torn tail.
 """
 function _ra_column_table_valid(g, columns)
     where, path = String(HDF5.name(g)), String(HDF5.filename(g))
+    g isa HDF5.Group || throw(ArgumentError(
+        "RunArtifact(append=true): $(where) at $(path) is not a group, so it is not this writer's column table; " *
+        "use a new path or append=false"))
+    for (name, _) in columns
+        # A missing column by name (review lead R1-1: a bare `KeyError` from `g[name]` before).
+        haskey(g, name) || throw(ArgumentError(
+            "RunArtifact(append=true): $(where) at $(path) has no column $(name) (it holds " *
+            "$(join(sort!(collect(String, keys(g))), ", "))): the group is torn or not this writer's; use a new " *
+            "path or append=false"))
+    end
     haskey(HDF5.attributes(g), "rows_valid") || throw(ArgumentError(
         "RunArtifact(append=true): $(where) at $(path) carries no cursor (rows_valid): the group is torn or " *
         "not this writer's; use a new path or append=false"))
@@ -4705,8 +4774,15 @@ end
 
 # The rows a READER returns: the cursor, clamped to the shortest column with the
 # warning `_ra_rows_valid` gives a cursor beyond the data (a torn group).
-_ra_column_table_rows(g, columns) =
-    _ra_rows_valid(g, minimum(length(g[name]) for (name, _) in columns), String(HDF5.name(g)))
+# A missing column is refused by name (review lead R1-1 of plan step 9 (c): a bare `KeyError` before).
+function _ra_column_table_rows(g, columns)
+    for (name, _) in columns
+        haskey(g, name) || throw(ArgumentError(
+            "$(HDF5.filename(g)): $(HDF5.name(g)) has no column $(name) (it holds " *
+            "$(join(sort!(collect(String, keys(g))), ", "))): the group is torn or not this writer's"))
+    end
+    return _ra_rows_valid(g, minimum(length(g[name]) for (name, _) in columns), String(HDF5.name(g)))
+end
 _ra_beam_references_rows(g) = _ra_column_table_rows(g, _RA_BEAM_REFERENCE_COLUMNS)
 # The reader: every column of `_RA_BEAM_REFERENCE_COLUMNS` as a vector, the rows the cursor blesses, read
 # as the prefix `d[1:rows]` and never as the whole column: a torn tail beyond the cursor may hold an
@@ -4755,7 +4831,8 @@ const _RA_CONTENT_ADDRESSED_GROUPS = ("machine_tables", "machine_snapshots", "be
 _ra_tracked_recipe(beam::Beam) = beam.recipe
 _ra_tracked_recipe(rep::Phase6DRep) = _bare_rep_recipe(rep)
 
-# The texts of recipes already rendered in this process, by value (`BeamRecipe` compares and hashes as `===`):
+# The texts of recipes already rendered in this process, by value (a `BeamRecipe`'s `==` and `hash` are structural
+# and type-exact, `_recipe_equal` in src/beam/Beam.jl: an equal recipe built anew hits; review lead R1-7):
 # rendering costs about 0.25 ms a recipe, once per beam per execute! without it (measured 2026-12-09, 1489-byte
 # text), the R9 cost the machine snapshot's cache answers the same way. Bounded: emptied past 64 recipes.
 const _RA_RECIPE_TEXT_CACHE = Dict{BeamRecipe,Tuple{String,String}}()
@@ -4885,12 +4962,17 @@ const _WINDOW_RECIPE_ARTIFACT = Base.ScopedValues.ScopedValue{Any}(nothing)
 # The reader: the column table's blessed rows and the decoded recipe of each (`_beam_recipe_from_text`, the text
 # checked against its digest). A digest whose text the file does not hold, or a text that does not hash to it, is
 # refused by name. A file without the group reads as the empty table (no window recorded a recipe: a file
-# written before the group existed, the `/lock_events` posture).
-function _ra_beam_recipes(f)
+# written before the group existed, the `/lock_events` posture). A text this process cannot decode -- a type the
+# recipe names (its coordinate type, its backend) that no loaded module defines -- is refused by name with the
+# artifact's own prefix, the text's path and the codec's remedy (review lead R1-3 of plan step 9 (c)); with
+# `partial = true`, the form `read(out, :all)` uses, its rows read `recipe = nothing` instead and one warning
+# names each such text, so one recipe cannot make the whole artifact unreadable.
+function _ra_beam_recipes(f; partial::Bool=false)
     haskey(f, "beam_recipes") || return merge(_ra_empty_column_table(_RA_BEAM_RECIPE_COLUMNS), (recipe=BeamRecipe[],))
     table = _ra_column_table(f["beam_recipes"], _RA_BEAM_RECIPE_COLUMNS)
-    decoded = Dict{String,BeamRecipe}()
-    recipes = BeamRecipe[]
+    decoded = Dict{String,Union{Nothing,BeamRecipe}}()
+    undecoded = String[]
+    recipes = Union{Nothing,BeamRecipe}[]
     for digest in table.recipe_sha256
         r = get!(decoded, digest) do
             (haskey(f, "beam_recipe_texts") && haskey(f["beam_recipe_texts"], digest)) || throw(ArgumentError(
@@ -4900,11 +4982,23 @@ function _ra_beam_recipes(f)
             _ra_text_digest(text) == digest || throw(ArgumentError(
                 "$(HDF5.filename(f)): the recipe text under /beam_recipe_texts/$(digest) hashes to " *
                 "$(_ra_text_digest(text)); the file was altered"))
-            _beam_recipe_from_text(text)
+            try
+                _beam_recipe_from_text(text)
+            catch err
+                err isa ArgumentError || rethrow()
+                refusal = "$(HDF5.filename(f)): the beam recipe text /beam_recipe_texts/$(digest) does not decode " *
+                          "in this process: $(err.msg)"
+                partial || throw(ArgumentError(refusal))
+                push!(undecoded, refusal)
+                nothing
+            end
         end
         push!(recipes, r)
     end
-    return merge(table, (recipe=recipes,))
+    isempty(undecoded) || @warn "read(out, :all): $(length(undecoded)) beam recipe text(s) do not decode in this " *
+                                "process; their /beam_recipes rows read recipe = nothing (read(out, :beam_recipes) " *
+                                "refuses them by name): " * join(undecoded, "; ")
+    return merge(table, (recipe=any(isnothing, recipes) ? recipes : convert(Vector{BeamRecipe}, recipes),))
 end
 
 # ---------------------------------------------------------------------------
@@ -5531,7 +5625,12 @@ reproducible beam's initial coordinates bit for bit. It records how each beam
 was BUILT, not its state at the window's start: a beam tracked by an earlier
 window or changed in place by hand reads the same recipe. A file written
 before the product existed reads as the empty table, and a continued one has
-rows from its first window written since.
+rows from its first window written since. A recipe text this process cannot
+decode (a coordinate type from a package it has not loaded) is refused by name,
+the text's path `/beam_recipe_texts/<sha256>` and the remedy in the message;
+`read(out, :all)` instead warns and reads that row's `recipe` as `nothing`, so
+one recipe cannot make the whole artifact unreadable (review lead R1-3 of plan
+step 9 (c)).
 
 `:reset_trials` returns one outcome row per attempted phase-space reset trial,
 with its particle counts, completion and fold flags, reference epoch and
@@ -5613,7 +5712,11 @@ function Base.read(out::TaskOutput, kind::Symbol;
     end
     if kind === :all
         present = _ra_contents(out)
-        items = [Symbol(k) => read(out, Symbol(k)) for k in sort(collect(keys(present)))]
+        # `/beam_recipes` partially: a recipe text this process cannot decode reads as `nothing` with a warning
+        # rather than refusing the whole artifact (review lead R1-3 of plan step 9 (c)).
+        items = [Symbol(k) => (k == "beam_recipes" ? _ra_open(f -> _ra_beam_recipes(f; partial=true), out) :
+                               read(out, Symbol(k)))
+                 for k in sort(collect(keys(present)))]
         return (; items...)
     end
     turn === nothing || kind === :snapshot || throw(ArgumentError(

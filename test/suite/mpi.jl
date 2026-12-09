@@ -2866,10 +2866,14 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
     # the other ranks were in the run's first one (review lead R2-2 of plan step
     # 9; docs/experiences.md, "A verdict taken on one rank's data is a deadlock
     # in waiting"). Rank 0 now decides and broadcasts the outcome
-    # (`_ra_share_prepare_outcome`). One launch at three ranks runs four
+    # (`_ra_share_prepare_outcome`). One launch at three ranks runs six
     # windows, each caught by the child and followed by a barrier: a lock held
     # by this live process (TrackingTask, then StrongStrongTask), a continued
-    # file whose luminosity labels the task does not have, and a fresh path that
+    # file whose luminosity labels the task does not have, a continued file
+    # whose `/beam_recipes` table is torn (TrackingTask, then StrongStrongTask:
+    # review lead R1-1, the table's check joined the prepare's table; on d5a10f1
+    # rank 0 alone refused it, after the ledger row, and the launch hung, FX1's
+    # hand probe at two and three ranks), and a fresh path that
     # runs (the control). Each rank writes its verdict and its passage through
     # the barrier to files of its own (docs/experiences.md, "A launcher's merged
     # stdout is not a data channel"). Red on 362b5f2: the launch hung in the
@@ -2922,6 +2926,8 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 window("locked_tracking", "tracking")
                 window("locked_strong", "strong_strong")
                 window("labels", "tracking")
+                window("torn_recipes_tracking", "tracking")
+                window("torn_recipes_strong", "strong_strong")
                 window("fresh", "tracking")
                 """
             # The windows' fixtures: two paths whose lock this live process holds,
@@ -2935,6 +2941,21 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 Octopus.finalize_run_artifact!(art)
             end
             labels_before = read(joinpath(dir, "labels.h5"))
+            # Two continued files whose `/beam_recipes` table carries no cursor: the tracking window's (no
+            # luminosity channel: its line has no strong beam) and the strong-strong window's ("ip").
+            torn_before = Dict{String,Vector{UInt8}}()
+            for (name, labels) in (("torn_recipes_tracking", String[]), ("torn_recipes_strong", ["ip"]))
+                p = joinpath(dir, name * ".h5")
+                art = RunArtifact(p)
+                Octopus.prepare_run_artifact!(art, labels, 0, 2; task_kind="suite")
+                Octopus.commit_run_artifact!(art)
+                Octopus.finalize_run_artifact!(art)
+                Octopus.HDF5.h5open(p, "r+") do f
+                    g = Octopus._ra_column_table_group!(f, "beam_recipes", Octopus._RA_BEAM_RECIPE_COLUMNS)
+                    Octopus.HDF5.delete_attribute(g, "rows_valid")
+                end
+                torn_before[name] = read(p)
+            end
             cmd = addenv(`$(launcher) -n $(np) $(Base.julia_cmd()) --startup-file=no --threads=1 -e $(child) $(dir)`,
                          "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
             out = IOBuffer()
@@ -2955,7 +2976,9 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                     round(time() - t0; digits=1), " s")
             for (name, fragment) in (("locked_tracking", "locked_tracking.h5.lock"),
                                      ("locked_strong", "locked_strong.h5.lock"),
-                                     ("labels", "do not match"))
+                                     ("labels", "do not match"),
+                                     ("torn_recipes_tracking", "/beam_recipes at"),
+                                     ("torn_recipes_strong", "/beam_recipes at"))
                 vs = [verdict(name, r) for r in 0:(np - 1)]
                 ok = all(v -> v !== nothing && startswith(v, "refused ArgumentError: ") && occursin(fragment, v), vs) &&
                      allequal(vs)
@@ -2964,6 +2987,9 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 @test all(r -> passed(name, r), 0:(np - 1))           # and nobody waits in the next collective
             end
             @test read(joinpath(dir, "labels.h5")) == labels_before   # the refused continuation left the file as it was
+            for (name, bytes) in torn_before                          # no phantom ledger row, its lock gone
+                @test read(joinpath(dir, name * ".h5")) == bytes && !isfile(joinpath(dir, name * ".h5.lock"))
+            end
             @test all(r -> verdict("fresh", r) == "ran" && passed("fresh", r), 0:(np - 1))
             @test read(TaskOutput(joinpath(dir, "fresh.h5")), :execution).turns == [2]
         end

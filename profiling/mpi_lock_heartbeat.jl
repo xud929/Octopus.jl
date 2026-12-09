@@ -46,8 +46,10 @@ Env (all optional): OCTOPUS_HB_OUT (output directory; default
 ./mpi_lock_heartbeat_<job id or time>), OCTOPUS_HB_N_MACRO (262144),
 OCTOPUS_HB_TURNS (turns per arm, 200), OCTOPUS_HB_PAIRS (OFF/ON pairs, 3,
 ordered OFF ON, ON OFF, OFF ON, ... so neither arm always runs first),
-OCTOPUS_HB_PERIOD (the watcher's period in seconds in an ON arm, 2; an arm
-should last several periods: the verdict says when one was too short).
+OCTOPUS_HB_PERIOD (the watcher's period in seconds in an ON arm, 2; read as a
+number of seconds, `2` or `2.0`, and refused by name unless positive, finite
+and whole: the lock's period, `_RA_HEARTBEAT_PERIOD`, counts whole seconds; an
+arm should last several periods: the verdict says when one was too short).
 
 What it records. Every rank, to its own files in OCTOPUS_HB_OUT (never through
 the launcher's merged stdout, which drops bytes under load:
@@ -65,22 +67,38 @@ library version, `FI_PROVIDER` and every `FI_*`/`MPICH_*` variable, the node
 list, every stderr line that names libfabric, CXI, MPICH, fork, an error or a
 warning, and one `HB-VERDICT` line.
 
-A clean measurement: every ON arm `watcher=started` with `refreshes >= 1`
-(about turns x turn time / period), `watcher_after=gone lock_after=released`;
-every OFF arm `heartbeat=0 watcher=none`; `digests=identical` across all arms;
-the ON/OFF turn-time ratio within the run-to-run noise of the OFF arms (both are
-printed); no libfabric/MPICH warning or error in any rank's stderr. Paste the
-`summary.txt` back to the owner's session.
+The verdict judges five criteria, each printed: (1) every ON arm
+`watcher=started` with `refreshes >= 1` (about turns x turn time / period),
+`watcher_after=gone lock_after=released`; (2) every OFF arm `heartbeat=0
+watcher=none lock_after=released`; (3) `digests=identical` across all arms;
+(4) the ON/OFF ratio of the median turn times within the run-to-run noise of
+the OFF arms, |ratio - 1| <= the OFF arms' spread (max - min) / median, which
+needs at least two OFF arms (OCTOPUS_HB_PAIRS >= 2); (5) no libfabric/MPICH
+warning or error line in any rank's stderr. `HB-VERDICT CLEAN` when all five
+hold; `NOT CLEAN` when any of them fails; `NOT JUDGED` when (1), (2), (3) and
+(5) hold but (4) cannot be judged (fewer than two OFF arms, or a spread that
+is not a finite number). Paste the `summary.txt` back to the owner's session.
 =#
 using Octopus
 using MPI
 using Printf
 
 env_int(name, default) = parse(Int, get(ENV, name, string(default)))
+# The watcher's period, in seconds as the header says: a number (`2`, `2.0`), refused by name unless it is
+# positive, finite and whole, because the lock's period (`_RA_HEARTBEAT_PERIOD`, the `sleep` the watcher runs)
+# counts whole seconds. Until review lead R1-5 it was parsed as an `Int`, so `0.5` died in `parse` on every rank.
+function env_period(name, default)
+    text = get(ENV, name, string(default))
+    v = tryparse(Float64, text)
+    (v !== nothing && isfinite(v) && v > 0 && isinteger(v)) || throw(ArgumentError(
+        "$(name) = $(repr(text)): the heartbeat period must be a positive, finite, whole number of seconds " *
+        "(the lock's period _RA_HEARTBEAT_PERIOD counts whole seconds); set, e.g., $(name)=2"))
+    return v
+end
 const N_MACRO = env_int("OCTOPUS_HB_N_MACRO", 262_144)
 const TURNS = env_int("OCTOPUS_HB_TURNS", 200)
 const PAIRS = env_int("OCTOPUS_HB_PAIRS", 3)
-const PERIOD = env_int("OCTOPUS_HB_PERIOD", 2)
+const PERIOD = env_period("OCTOPUS_HB_PERIOD", 2)
 const OUT = get(ENV, "OCTOPUS_HB_OUT",
                 joinpath(pwd(), "mpi_lock_heartbeat_" * get(ENV, "SLURM_JOB_ID", string(round(Int, time())))))
 
@@ -165,7 +183,7 @@ end
 
 function run_arm(index, on::Bool, turns)
     Octopus._RA_MPI_HEARTBEAT[] = on
-    Octopus._RA_HEARTBEAT_PERIOD[] = PERIOD
+    Octopus._RA_HEARTBEAT_PERIOD[] = Int(PERIOD)
     path = joinpath(OUT, @sprintf("arm%02d_%s.h5", index, on ? "on" : "off"))
     RANK == 0 && (rm(path; force = true); rm(path * ".lock"; force = true))
     MPI.Barrier(COMM)
@@ -219,7 +237,7 @@ if RANK == 0
     lines = String[]
     say(s) = (push!(lines, s); println(stdout, s))
     say("HB-HARNESS profiling/mpi_lock_heartbeat.jl  ranks=$(NRANKS) nodes=$(length(unique(hosts))) " *
-        "n_macro=$(N_MACRO) turns/arm=$(TURNS) pairs=$(PAIRS) period=$(PERIOD) s out=$(OUT)")
+        "n_macro=$(N_MACRO) turns/arm=$(TURNS) pairs=$(PAIRS) period=$(Int(PERIOD)) s out=$(OUT)")
     say("HB-ENV mpi_library: " * first(split(MPI.Get_library_version(), '\n')))
     say("HB-ENV implementation: " * string(MPI.identify_implementation()))
     say("HB-ENV FI_PROVIDER=" * get(ENV, "FI_PROVIDER", "<unset>"))
@@ -229,11 +247,13 @@ if RANK == 0
     say("HB-ENV SLURM_JOB_ID=" * get(ENV, "SLURM_JOB_ID", "<unset>") * " SLURM_JOB_NODELIST=" *
         get(ENV, "SLURM_JOB_NODELIST", "<unset>") * " hosts=" * join(unique(hosts), ","))
     reference = arms[1].digests
+    # Criteria (1) and (2) of the header, per arm: the one predicate the HB-ARM lines and the verdict read.
+    arm_ok(a) = a.on ? (a.hb == string(Int(PERIOD)) && a.pid > 0 && a.refreshes >= 1 && a.gone && a.released) :
+                       (a.hb == "0" && a.pid == 0 && a.released)
     for a in arms
         per_turn = a.wall / a.turns
         expected = a.wall / PERIOD
-        ok = a.on ? (a.hb == string(PERIOD) && a.pid > 0 && a.refreshes >= 1 && a.gone && a.released) :
-                    (a.hb == "0" && a.pid == 0 && a.released)
+        ok = arm_ok(a)
         note = a.on && a.refreshes == 0 && expected < 2 ? " (arm shorter than two periods: raise OCTOPUS_HB_TURNS)" : ""
         say(@sprintf("HB-ARM %2d %-3s heartbeat=%s watcher=%s refreshes=%d (about %.0f expected) watcher_after=%s lock_after=%s turn_time=%.6f s (slowest rank) digests=%s verdict=%s%s",
                      a.index, a.on ? "on" : "off", a.hb, a.pid > 0 ? "started(pid $(a.pid))" : "none", a.refreshes,
@@ -246,8 +266,13 @@ if RANK == 0
     median(v) = (s = sort(v); n = length(s); isodd(n) ? s[(n + 1) ÷ 2] : (s[n ÷ 2] + s[n ÷ 2 + 1]) / 2)
     ratio = median(t_on) / median(t_off)
     spread = length(t_off) > 1 ? (maximum(t_off) - minimum(t_off)) / median(t_off) : NaN
-    say(@sprintf("HB-TIME median turn time on=%.6f s off=%.6f s ratio on/off=%.4f; OFF arms' spread %.2f %%",
-                 median(t_on), median(t_off), ratio, 100 * spread))
+    # Criterion (4): judged only with a finite spread from at least two OFF arms; `nothing` when it cannot be.
+    timing_ok = isfinite(spread) && isfinite(ratio) ? abs(ratio - 1) <= spread : nothing
+    say(@sprintf("HB-TIME median turn time on=%.6f s off=%.6f s ratio on/off=%.4f; OFF arms' spread %.2f %% (%d OFF arm(s)); ",
+                 median(t_on), median(t_off), ratio, 100 * spread, length(t_off)) *
+        (timing_ok === nothing ? "timing NOT JUDGED: the spread needs at least two OFF arms (OCTOPUS_HB_PAIRS >= 2) " *
+                                 "and a finite value" :
+         timing_ok ? "|ratio - 1| within the spread" : "|ratio - 1| OUTSIDE the spread"))
     pattern = r"(?i)libfabric|\bfi_|cxi|mpich|fork|error|warn"
     flagged = String[]
     for f in sort!(filter(f -> endswith(f, ".stderr"), readdir(OUT)))
@@ -258,14 +283,16 @@ if RANK == 0
     say("HB-STDERR $(length(flagged)) flagged line(s) across the ranks' stderr files" *
         (isempty(flagged) ? "" : " (the first 20 follow)"))
     foreach(l -> say("HB-STDERR " * l), first(flagged, 20))
-    clean = all(a -> a.on ? (a.hb == string(PERIOD) && a.pid > 0 && a.refreshes >= 1 && a.gone && a.released) :
-                            (a.hb == "0" && a.pid == 0 && a.released), arms) &&
-            all(a -> a.digests == reference, arms) && isempty(flagged)
-    say("HB-VERDICT " * (clean ? "CLEAN" : "NOT CLEAN") * ": the watcher " *
+    # The verdict over the header's five criteria: (1)+(2) per arm, (3) digests, (4) timing, (5) stderr.
+    others = all(arm_ok, arms) && all(a -> a.digests == reference, arms) && isempty(flagged)
+    verdict = !others || timing_ok === false ? "NOT CLEAN" : timing_ok === nothing ? "NOT JUDGED" : "CLEAN"
+    say("HB-VERDICT " * verdict * ": the watcher " *
         (all(a -> !a.on || (a.refreshes >= 1 && a.gone), arms) ? "started, refreshed and stopped in every ON arm" :
                                                                  "misbehaved in an ON arm (see HB-ARM)") *
         "; results " * (all(a -> a.digests == reference, arms) ? "bitwise identical ON and OFF" : "DIFFER") *
         @sprintf("; turn time ON/OFF %.4f", ratio) *
+        (timing_ok === nothing ? " (not judged: fewer than two OFF arms, or a spread that is not finite)" :
+         @sprintf(" (%s the OFF arms' spread %.2f %%)", timing_ok ? "within" : "OUTSIDE", 100 * spread)) *
         "; " * (isempty(flagged) ? "no fabric warning" : "$(length(flagged)) stderr line(s) to read") *
         ". Whether to enable the heartbeat under MPI is the owner's decision.")
     write(joinpath(OUT, "summary.txt"), join(lines, "\n") * "\n")

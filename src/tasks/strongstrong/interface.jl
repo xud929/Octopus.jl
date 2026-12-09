@@ -3370,8 +3370,9 @@ function _refuse_hidden_collision_markers(line, which::Integer)
     item, sites = first(hidden)
     spec = item isa LineEntry ? getfield(item, :spec) : item
     subname = spec isa ElementSpec{:line} ? line_name(spec) : string(nameof(typeof(spec)))
-    own = spec isa ElementSpec{:line} ?
-          sort!([string(k) for k in keys(getfield(spec, :params)) if k !== :name && k !== :entries]) : String[]
+    # A line's own state by the one rule the cut keeps it whole by (`_line_own_state_keys`; a label such as the
+    # class form's `template` is not state: review lead R1-4 of plan step 9 (c)).
+    own = spec isa ElementSpec{:line} ? string.(_line_own_state_keys(spec)) : String[]
     overridden = item isa LineEntry && !isempty(getfield(item, :overrides))
     why, remedy = if !isempty(own) || overridden
         keys_ = !isempty(own) ? own : sort!(string.(collect(keys(getfield(item, :overrides)))))
@@ -4585,14 +4586,6 @@ function _execute_strong_strong_task!(
                               task_kind=string(nameof(typeof(task))),
                               machine=task.machine, machine_cache=task.machine_snapshot_cache,
                               channel_attrs=_strong_strong_channel_attrs(task, labels))
-        # The window's `/beam_references` rows, one per beam (API migration stage 6, ruling 41).
-        _ra_write_beam_references!(task.artifact,
-            [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
-                                 _saved_design_reference(task.machine, task.source_lattices[which]))
-             for which in 1:2])
-        _ra_write_window_beam_recipes!(task.artifact, recipe_entries, first_turn)
-        # A fresh mesh-cell record per collision for this window (`/pic_mesh_cells`, plan step 7).
-        _open_strong_strong_mesh_cells!(task, labels)
     end
     # Absolute window, matching Tasks.jl: `should_run` sees `first_turn + offset`.
     # A refusal here (a duplicate probe name, a continued group's column
@@ -4601,7 +4594,20 @@ function _execute_strong_strong_task!(
     # task's truncation while this process holds the handle (2026-10-16
     # neighbour audit, lead U5-2; the TrackingTask twin closes through its
     # `finally`). Close it and rethrow, as the turn loop's crash path does.
+    # The window's writes after the prepare sit inside it too (review lead R1-1 of plan step 9 (c): they sat
+    # between the prepare and this `try`, so a refusal there left the artifact open and its lock held, and the
+    # next execute! on it was refused "already open").
     try
+        if task.artifact !== nothing
+            # The window's `/beam_references` rows, one per beam (API migration stage 6, ruling 41).
+            _ra_write_beam_references!(task.artifact,
+                [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
+                                     _saved_design_reference(task.machine, task.source_lattices[which]))
+                 for which in 1:2])
+            _ra_write_window_beam_recipes!(task.artifact, recipe_entries, first_turn)
+            # A fresh mesh-cell record per collision for this window (`/pic_mesh_cells`, plan step 7).
+            _open_strong_strong_mesh_cells!(task, labels)
+        end
         Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => task.artifact,
                                _ACTIVE_PROBE_S_MAP =>
                                    (task.artifact === nothing ? nothing :

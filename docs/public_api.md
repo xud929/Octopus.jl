@@ -126,7 +126,8 @@ the whole beam's macroparticle count, the coordinate type and backend, the
 resolved options of the form in the coordinate type (the Gaussian maps
 `coupling`, `mode`, `eta`, `zeta`, `initial_offset` included), the random
 stream (the counter RNG's seed and method at the draw, the stream drawn and
-the id requested, or an explicit generator's type), the construction
+the id requested, or an explicit generator's type as its printed name, a
+`String` never resolved on reading), the construction
 reference with its spelling, `npart`, `npart_given`, and `reproducible`. The
 `:beam_initialization` receipt is derived from it. `Beam(recipe,
 policy_or_backend)` rebuilds a reproducible recipe's beam bit for bit (the
@@ -803,6 +804,10 @@ digest to bytes). `read(out, :beam_recipes)` returns the columns with the
 decoded `BeamRecipe`s in `recipe`, so `Beam(read(out, :beam_recipes).recipe[1],
 policy)` rebuilds the tracked beam's initial coordinates; a file written
 before the product reads as the empty table and gains it at its next window.
+A recipe text this process cannot decode (a coordinate type from a package
+not loaded) is refused by name by `read(out, :beam_recipes)`, the text's path
+and the remedy in the message, while `read(out, :all)` warns and reads that
+row's `recipe` as `nothing` (review lead R1-3 of plan step 9 (c)).
 A strong-strong artifact whose collision settles PIC meshes (a
 `PICPoissonSolver` or `GaussianPICPoissonSolver`, CPU or CUDA) also holds
 `/pic_mesh_cells` since plan step 7 (the owner's answer 14 of 2026-12-07): one

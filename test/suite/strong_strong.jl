@@ -10415,3 +10415,40 @@ end
     execute!(tt, b1; turns=1)
     @test all(c -> all(isfinite, c), coords(b1))
 end
+
+@testset "The hidden-marker refusal reads a line's own state from the one rule the cut uses: a sub-line carrying only a label is a plain line, refused for its placement and dissolved in a BeamLine (plan step 9 (c), review lead R1-4)" begin
+    # The refusal listed a sub-line's "own" parameters as every key but `name` and `entries`, while the cut keeps
+    # a line whole by `_line_has_own_state`, where a label (`_SPEC_LABELS`: the class form's `template`) is not
+    # state. On d5a10f1 a tuple-placed sub-line whose only key was `template` was refused "it carries parameters
+    # of its own (template)" with the remedy "drop the parameters so it dissolves", which does not work (it is
+    # the tuple that keeps it whole), and the same sub-line placed in a BeamLine was accepted. Every consumer of
+    # the rule now calls `_line_own_state_keys`. Derived over the label table: every label but `name` (which
+    # every line carries) is exercised, and a label this test has no value for fails by name.
+    O = Octopus
+    d = DriftSpec(L=0.5)
+    ip = StrongStrongCollision(:ip)
+    label_values = Dict{Symbol,Any}(:template => "T")
+    msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
+    for key in O._SPEC_LABEL_KEYS
+        key === :name && continue
+        @testset let label = key
+            @test haskey(label_values, key)
+            value = get(label_values, key, "T")
+            plain = BeamLine("SUB", d, ip, d)
+            setproperty!(plain, key, value)
+            own = BeamLine("SUB", d, ip, d; x_offset=1.0e-6)
+            setproperty!(own, key, value)
+            @test isempty(O._line_own_state_keys(plain)) && !O._line_has_own_state(plain)
+            @test O._line_own_state_keys(own) == [:x_offset] && O._line_has_own_state(own)
+            # Placed in a tuple: refused for the placement, the label not a parameter of its own.
+            m = msg(() -> StrongStrongTask((plain, d), (plain, d)))
+            @test occursin("placed inside a tuple or a vector", m) && !occursin("parameters of its own", m)
+            # Placed in a BeamLine: it dissolves and its marker is seen (the remedy of the refusal above).
+            t = StrongStrongTask(BeamLine("TOP", plain, d), BeamLine("TOP", plain, d))
+            @test [c.label for c in O._strong_strong_collisions(t.line1)] == [:ip]
+            # With a parameter of its own beside the label: the parameter is named, the label is not.
+            m = msg(() -> StrongStrongTask((own, d), (own, d)))
+            @test occursin("parameters of its own (x_offset)", m) && !occursin(String(key), m[findfirst("parameters", m)[1]:end])
+        end
+    end
+end

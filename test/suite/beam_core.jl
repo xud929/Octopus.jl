@@ -3020,9 +3020,9 @@ end
         @test a.recipe.form === :adopted && a.recipe.n_macro == 96 && a.recipe.coordinate_type === T &&
               a.recipe.options === NamedTuple() && a.recipe.stream === nothing && !a.recipe.reproducible &&
               a.recipe.npart === 5.0 && a.recipe.npart_given && a.recipe.reference === a.construction_reference
-        # an explicit generator: its type, no counter key, not reproducible
+        # an explicit generator: its type's printed name (review lead R1-3), no counter key, not reproducible
         x = Beam(8, CPUThreadsBackend, T; rng=Xoshiro(3))
-        @test x.recipe.stream === (seed=nothing, method=nothing, rng_id=nothing, requested_rng_id=0, rng=Xoshiro) &&
+        @test x.recipe.stream === (seed=nothing, method=nothing, rng_id=nothing, requested_rng_id=0, rng="Random.Xoshiro") &&
               !x.recipe.reproducible
     end
 end
@@ -3102,7 +3102,7 @@ end
         x = Beam(32, CPUThreadsBackend, T; rng=Xoshiro(7), emit=(1e-9, 1e-9, 1e-6))
         counter = Octopus._GLOBAL_RNG_ID_COUNTER[]
         m = msg(() -> Beam(x.recipe, CPUThreadsBackend))
-        @test occursin("not reproducible", m) && occursin("explicit rng of type Xoshiro", m) &&
+        @test occursin("not reproducible", m) && occursin("explicit rng of type Random.Xoshiro", m) &&
               occursin("state the recipe does not record", m) && occursin("counter RNG", m)
         @test Octopus._GLOBAL_RNG_ID_COUNTER[] == counter
         # the remedy as written: the same keywords and a generator in the same state
@@ -3183,4 +3183,52 @@ end
     @test occursin("defines no NoSuchBackend",
                    msg(() -> Octopus._beam_recipe_from_text(replace(text, "CPUThreadsBackend" => "NoSuchBackend"))))
     @test occursin("takes the options", msg(() -> Octopus._beam_recipe_from_text(replace(text, "\"zeta\", " => "\"zetta\", "; count=1))))
+end
+
+@testset "A recipe records an explicit generator by its printed name, which no reader resolves, and the receipt keeps the generator's type (plan step 9 part (c), review lead R1-3)" begin
+    # An explicit `rng` is descriptive only: its state is not recorded, the recipe is not reproducible and its
+    # rebuild is refused. On d5a10f1 the recipe held the generator's TYPE and the codec stored it as `(module,
+    # name, parameters)`, resolved on reading: a beam drawn from a generator the reading process does not define
+    # (one defined in the writer's `Main`, a package not loaded) made `read(out, :beam_recipes)` and `read(out,
+    # :all)` refuse the whole artifact in a fresh session, and one defined in a module no path names was refused
+    # at the RUN, the writer refusing what its reader would. The recipe now holds the type's printed name,
+    # module-qualified whatever the printing context (`_recipe_rng_name`), which the codec saves as text.
+    home = Module(:FX1GeneratorHome)
+    Gen = Core.eval(home, quote
+        using Random
+        struct FX1Gen <: Random.AbstractRNG
+            x::Random.Xoshiro
+        end
+        Random.rng_native_52(::FX1Gen) = UInt64
+        Random.rand(r::FX1Gen, ::Random.SamplerType{UInt64}) = rand(r.x, UInt64)
+        Random.rand(r::FX1Gen, sp::Random.SamplerTrivial{Random.CloseOpen01{Float64}}) = rand(r.x, sp)
+        FX1Gen
+    end)
+    msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
+    holder = Ref{Any}()
+    audit = with_execution_audit() do
+        holder[] = Beam(8, CPUThreadsExecutionPolicy(threads=1); emit=(1.0e-6, 1.0e-6, 1.0e-6), rng=Gen(Xoshiro(1)))
+    end
+    b = holder[]
+    name = "Main.FX1GeneratorHome.FX1Gen"
+    @test b.recipe.stream.rng == name && b.recipe.stream.rng isa String && !b.recipe.reproducible
+    # The receipt's own field is unchanged: the generator's type.
+    receipt = only(filter(x -> x.consumer === :beam_initialization, execution_receipts(audit))).values
+    @test receipt.rng === Gen && receipt === Octopus._beam_initialization_receipt(b.recipe, Gen(Xoshiro(1)))
+    # Module-qualified in every printing context: Xoshiro is `Random.Xoshiro` from Main, where it is visible.
+    for T in (Float32, Float64)
+        @test Beam(8, CPUThreadsBackend, T; rng=Xoshiro(2)).recipe.stream.rng == "Random.Xoshiro"
+    end
+    # The codec saves the name as text and never resolves it: a name no module of this process defines reads back.
+    text = Octopus._beam_recipe_text(b.recipe)
+    @test Octopus._beam_recipe_from_text(text) == b.recipe
+    foreign = replace(text, name => "NoSuchPackageFX1.Gen")
+    @test foreign != text && Octopus._beam_recipe_from_text(foreign).stream.rng == "NoSuchPackageFX1.Gen"
+    # The rebuild refuses it by name, the name in the message.
+    @test occursin("explicit rng of type $(name)", msg(() -> Beam(b.recipe, CPUThreadsBackend)))
+    # A run with an artifact records the recipe and reads it back, singly and in `:all`.
+    p = tempname() * ".h5"
+    execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p)), b; turns=1)
+    @test read(TaskOutput(p), :beam_recipes).recipe == [b.recipe]
+    @test read(TaskOutput(p), :all).beam_recipes.recipe == [b.recipe]
 end

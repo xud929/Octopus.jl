@@ -713,7 +713,10 @@ receipt records (the receipt's fields are derived from the recipe,
   counter RNG's global seed (`UInt64`) and method (`:philox`, `:splitmix`) in
   force at the draw, the stream drawn (`UInt64`) and the id requested; for an
   explicit `rng`, `seed`, `method` and `rng_id` are `nothing` and `rng` is the
-  generator's type (its state is not recorded);
+  generator's type's printed name, module-qualified (`"Random.Xoshiro"`), a
+  `String`: descriptive only, as the recipe is not reproducible, so no reader
+  has to resolve it (review lead R1-3 of plan step 9 (c); its state is not
+  recorded). The `:beam_initialization` receipt keeps the type itself;
 - `reference` (the construction reference, `nothing` for a coordinate-only
   beam) and `reference_spelling` (`:reference`, `:flat`, `:none`), `npart` and
   `npart_given`, as the beam holds them;
@@ -794,16 +797,32 @@ _bare_rep_recipe(rep::Phase6DRep) =
                  Float64(length(rep)), false)
 
 # A drawn form's stream: the counter RNG's seed and method at the draw, the stream drawn and the id requested,
-# or the explicit generator's type with the counter fields `nothing`.
+# or the explicit generator's printed name with the counter fields `nothing`.
 _beam_recipe_stream(drawn, requested_rng_id, rng) =
     NamedTuple{_BEAM_RECIPE_STREAM_FIELDS}((drawn.seed, drawn.method, drawn.stream, requested_rng_id,
-                                            _beam_rng_receipt(rng)))
+                                            _recipe_rng_name(rng)))
 
 """
-    _beam_initialization_receipt(recipe::BeamRecipe) -> NamedTuple
+    _recipe_rng_name(rng) -> Union{Nothing,String}
+
+An explicit generator as a recipe records it (review lead R1-3 of plan step 9
+(c)): `nothing` for none, else its type printed module-qualified from `Core`,
+so the name is the same whatever the caller's module imports (`Random.Xoshiro`,
+`Main.MyRNG`, `Main.M.G{Float32, 3}`). Text, never resolved: such a recipe is
+not reproducible, so nothing reads the type back.
+"""
+_recipe_rng_name(::Nothing) = nothing
+_recipe_rng_name(rng) = sprint(show, typeof(rng); context=:module => Core)
+
+"""
+    _beam_initialization_receipt(recipe::BeamRecipe, rng=nothing) -> NamedTuple
 
 The `:beam_initialization` execution receipt of a drawn or grid beam, derived
-from its recipe (one source, never two spellings; plan step 9 part (c)): the
+from its recipe (one source, never two spellings; plan step 9 part (c)) and,
+for the RNG class's `rng`, from the explicit generator `rng` the constructor
+drew with: the receipt records its TYPE, which the recipe holds only as a
+printed name (`_recipe_rng_name`; review lead R1-3), the two checked to agree
+(a recipe naming a generator with no `rng` passed is an internal error). The
 distribution, the bounded class (`lower`, `upper`, the grid's counts, spacing
 and request; `nothing` where inactive), the Gaussian class
 (`_BEAM_GAUSSIAN_OPTIONS`, `nothing` on a bounded form), the RNG class (the
@@ -812,16 +831,19 @@ grid), the whole beam's macroparticle count and the coordinate type. The
 coupling, dispersion and offset maps are in the recipe and not in the receipt,
 as before. An adopted representation records no receipt.
 """
-function _beam_initialization_receipt(r::BeamRecipe)
+function _beam_initialization_receipt(r::BeamRecipe, rng=nothing)
     o = r.options
     pick(names) = NamedTuple{names}(map(k -> get(o, k, nothing), names))
     s = r.stream
+    isequal(s === nothing ? nothing : s.rng, s === nothing ? nothing : _recipe_rng_name(rng)) || error(
+        "_beam_initialization_receipt: the recipe names the generator $(repr(s.rng)) but the receipt was given " *
+        "$(repr(_recipe_rng_name(rng))) (an internal error)")
     return (distribution=r.form,
             pick((:lower, :upper, :grid_size, :grid_step, :requested_grid_size, :requested_grid_step))...,
             pick(_BEAM_GAUSSIAN_OPTIONS)...,
             rng_id=s === nothing ? nothing : s.rng_id,
             requested_rng_id=s === nothing ? nothing : s.requested_rng_id,
-            rng=s === nothing ? nothing : s.rng,
+            rng=s === nothing ? nothing : _beam_rng_receipt(rng),
             n_macro=r.n_macro, coordinate_type=r.coordinate_type)
 end
 
@@ -1613,7 +1635,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
         _beam_recipe_stream(drawn, rng_id, rng), reference, spelling, npart, npart_given)
     beam = _shard_initialized_beam(
         _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe), shard)
-    _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe))
+    _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe, rng))
 	return beam
 end
 
@@ -1909,7 +1931,7 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}, counter; distribution, lower,
                               _beam_recipe_stream(drawn, rng_id, rng), reference, spelling, npart, npart_given)
         beam = _shard_initialized_beam(
             _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe), shard)
-        _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe))
+        _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe, rng))
         return beam
     end
     for (key, value, default) in ((:rng, rng, nothing), (:rng_id, rng_id, 0))

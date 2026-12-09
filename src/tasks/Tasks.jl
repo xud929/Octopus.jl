@@ -1430,9 +1430,9 @@ function _refuse_hooks_in_whole_line(line::ElementSpec{:line})
     hooks = String[]
     _collect_whole_line_hooks!(hooks, line)
     isempty(hooks) && return nothing
-    own = [k for k in keys(getfield(line, :params)) if !(k in _SPEC_LABEL_KEYS) && k !== :entries]
+    own = _line_own_state_keys(line)
     why = isempty(own) ? "it is placed inside a tuple, a vector or another line" :
-          "it carries parameters of its own ($(join(sort!(string.(own)), ", ")))"
+          "it carries parameters of its own ($(join(string.(own), ", ")))"
     throw(ArgumentError(
         "the line $(repr(line_name(line))) compiles whole -- $(why) -- and holds " *
         "$(length(hooks)) in-line hook(s): $(join(hooks, "; ")). A line that compiles to one " *
