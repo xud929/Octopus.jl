@@ -707,8 +707,9 @@ end
         execute!(tv, mk(); turns=2, start_turn=3)
         execute!(tv, mk(); turns=1, start_turn=2)      # rewind
         Octopus.HDF5.h5open(pa, "r") do f
+            # `/beam_recipes` and its texts in every artifact since plan step 9 part (c)
             @test sort(collect(keys(f))) ==
-                  ["beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
+                  ["beam_recipe_texts", "beam_recipes", "beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
             m = read(f["moments"]["IP6"]["data"])
             @test Int.(m[:, 1]) == [0, 1, 2]
             @test read(f["moments"]["IP6"]["column_names"])[1] == "turn"
@@ -784,9 +785,10 @@ end
         # nests every kind present. Selection keywords are refused where they
         # cannot mean anything.
         @test sort(collect(keys(read(tout, :moments)))) == ["IP6"]
-        # every artifact holds /beam_references since API migration stage 6 (ruling 41)
+        # every artifact holds /beam_references since API migration stage 6 (ruling 41), and /beam_recipes since
+        # plan step 9 part (c) (its texts are not a product kind)
         @test sort(collect(string.(keys(read(tout, :all))))) ==
-              ["beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
+              ["beam_recipes", "beam_references", "bpm", "execution", "luminosity", "moments", "snapshot"]
         @test Int.(read(tout, :all).bpm["BPM_07"].turn) == [0, 1, 2]
         @test_throws ArgumentError read(tout, :nonsense)
         @test_throws ArgumentError read(tout, :moments; name="absent")
@@ -1681,7 +1683,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test el_off.slots[2].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
     @test el_off.slots[3].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
     Octopus.HDF5.h5open(p_off, "r") do f
-        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments", "turn_modulation"]
+        @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments", "turn_modulation"]
         # The slot group's cursor `elements_valid_through` joined `element_count`
         # 2026-10-16 (the partial-slot decision; the receipts-and-slots testset).
         @test attr_names(f["turn_modulation"]["1"]) == ["element_count", "elements_valid_through"]
@@ -1709,7 +1711,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test all(s.series isa Vector{Float64} && length(s.series) == 5 for s in el.slots)
     @test prov_on[1].state === nothing
     Octopus.HDF5.h5open(p_on, "r") do f
-        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments", "turn_modulation"]
+        @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments", "turn_modulation"]
         eg = f["turn_modulation"]["1"]["1"]
         @test haskey(eg, "series")
         d = eg["series"]
@@ -1826,7 +1828,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test isempty(turn_modulation_provenance(p_in))
     Octopus.HDF5.h5open(p_in, "r") do f
         @test !haskey(f, "turn_modulation")
-        @test group_names(f) == ["beam_references", "execution", "luminosity", "moments"]
+        @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments"]
     end
 
     # (f) CHUNKING and REPOSITIONING (6.3): two windows of 3 turns on a
@@ -4068,9 +4070,14 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         producer_paths = (pG, pReset, pPIC, pLock)
         written = union((HDF5.h5open(f -> Set(Symbol(String(k)) for k in keys(f)), path)
                          for path in producer_paths)...)
-        @test written == Set(Octopus._RA_KINDS)
+        # The content-addressed groups (the machine snapshot's, the beam recipes' texts) are written beside the
+        # products and are not product kinds (plan step 9 part (c)).
+        @test setdiff(written, Symbol.(Octopus._RA_CONTENT_ADDRESSED_GROUPS)) == Set(Octopus._RA_KINDS)
+        @test :beam_recipe_texts in written
         @test union((Set(propertynames(read(TaskOutput(path), :all))) for path in producer_paths)...) == Set(Octopus._RA_KINDS)
-        @test union((Set(Symbol.(keys(read(TaskOutput(path))))) for path in producer_paths)...) == Set(Octopus._RA_KINDS)
+        # the table of contents lists the content-addressed groups too (digest => bytes), beside the kinds
+        @test setdiff(union((Set(Symbol.(keys(read(TaskOutput(path))))) for path in producer_paths)...),
+                      Symbol.(Octopus._RA_CONTENT_ADDRESSED_GROUPS)) == Set(Octopus._RA_KINDS)
         for path in producer_paths
             HDF5.h5open(path, "r") do f
                 for (k, shape) in pairs(Octopus._RA_GROUPS)
@@ -5964,4 +5971,157 @@ end
               occursin("\"IP6\"", err)                                               # was "did not throw"
         @test read(p3) == before
     end
+end
+
+@testset "The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c))" begin
+    dir = mktempdir()
+    bits(b) = [(h = Array(a); reinterpret(Base.uinttype(eltype(h)), h)) for a in coordinate_arrays(b)]
+    msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
+    cpu = CPUThreadsExecutionPolicy(threads=2)
+    line_of(T) = (DriftSpec(L=0.5, numeric_type=T), QuadrupoleSpec(L=0.2, k1=0.3, numeric_type=T),
+                  DriftSpec(L=0.5, numeric_type=T))
+    line = line_of(Float64)
+    mkb(T; kw...) = Beam(64, cpu, T; beta=(2.0, 3.0, 10.0), alpha=(0.1, -0.2, 0.0), emit=(1e-9, 2e-9, 1e-6),
+                         R=(0.01, 0.02, -0.03, 0.04), eta=(0.01, 0.0, 0.002, 0.0), zeta=(1e-3, 0.0, 0.0, 0.0),
+                         initial_offset=(1e-5, 0, 0, 0, 0, 0), reference=ReferenceParticle(:proton; E0=100e9),
+                         npart=1e11, kw...)
+    for T in (Float32, Float64)
+        @testset let coordinate_type = T
+            # (a) EFFECTIVENESS: a beam built, a 3-turn run, then the artifact's recipe rebuilds a fresh copy of
+            # the beam as it was before tracking -- what the run RECORDED, not what was passed.
+            set_global_rng!(seed=0x5eed, method=:philox)
+            b = mkb(T)
+            before = bits(b)
+            p = joinpath(dir, "eff_$(T).h5")
+            task = TrackingTask(line_of(T); policy=cpu, artifact=RunArtifact(p))
+            execute!(task, b; turns=3)
+            @test bits(b) != before                                    # the run moved the beam
+            set_global_rng!(seed=0x0bad, method=:splitmix)           # the rebuild reads the recorded seed
+            out = TaskOutput(p)
+            rows = read(out, :beam_recipes)
+            @test rows.slot == [1] && rows.beam == [1] && rows.turn == [0] && rows.source == ["window"]
+            @test rows.recipe[1] == b.recipe && length(rows.recipe_sha256[1]) == 64
+            @test bits(Beam(rows.recipe[1], cpu)) == before
+            # (b) the text, content-addressed and not a product kind; the table of contents lists both
+            toc = read(out)
+            @test toc["beam_recipes"].rows == 1 && toc["beam_recipes"].columns == ["slot", "beam", "turn", "source", "recipe_sha256"]
+            @test collect(keys(toc["beam_recipe_texts"])) == rows.recipe_sha256
+            @test haskey(read(out, :all), :beam_recipes) && !haskey(read(out, :all), :beam_recipe_texts)
+            @test :beam_recipes in Octopus._RA_KINDS && Octopus._RA_GROUPS.beam_recipes === :single
+            # (c) a continued file: the second window's row at its first turn; one text for the one recipe
+            task2 = TrackingTask(line_of(T); policy=cpu, artifact=RunArtifact(p; append=true))
+            execute!(task2, b; turns=2, start_turn=3)
+            rows2 = read(out, :beam_recipes)
+            @test rows2.slot == [1, 2] && rows2.turn == [0, 3] && rows2.recipe[2] == b.recipe
+            @test length(read(out)["beam_recipe_texts"]) == 1
+        end
+    end
+    # (d) SWAPS: one row per coordinate replacement, the provider's beam's recipe or an adopted recipe for a bare
+    # representation, at the swap's turn; a refused swap (a length mismatch) writes no row.
+    set_global_rng!(seed=0x5eed, method=:philox)
+    b = mkb(Float64)
+    other = Beam(64, cpu, Float64; emit=(1e-9, 1e-9, 1e-6), rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000))
+    bare = Phase6DRep((zeros(64) for _ in 1:6)...)
+    ps = joinpath(dir, "swap.h5")
+    hooks = (ScheduledAction(BeamSwapAction(() -> other), AtTurns([1])),
+             ScheduledAction(BeamSwapAction(ctx -> bare), AtTurns([2])))
+    execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(ps), hooks=hooks), b; turns=3)
+    rs = read(TaskOutput(ps), :beam_recipes)
+    @test rs.source == ["window", "swap", "swap"] && rs.turn == [0, 1, 2] && rs.beam == [1, 1, 1] && rs.slot == [1, 1, 1]
+    @test rs.recipe[1] == b.recipe && rs.recipe[2] == other.recipe && rs.recipe[3] == Octopus._bare_rep_recipe(bare)
+    @test rs.recipe[3].form === :adopted && !rs.recipe[3].reproducible
+    pr = joinpath(dir, "swap_refused.h5")
+    short = Phase6DRep((zeros(3) for _ in 1:6)...)
+    @test_throws DimensionMismatch execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(pr),
+        hooks=(ScheduledAction(BeamSwapAction(() -> short), AtTurns([1])),)), mkb(Float64); turns=2)
+    @test read(TaskOutput(pr), :beam_recipes).source == ["window"]
+    # a swap outside any window records nothing and needs no artifact
+    r0 = Phase6DRep((zeros(64) for _ in 1:6)...)
+    @test Octopus.apply_action!(BeamSwapAction(() -> other), Octopus.TrackingContext(), r0) === nothing &&
+          r0.x == other.rep.x
+    # (e) a window on a bare representation records its adopted recipe
+    pb = joinpath(dir, "bare.h5")
+    execute!(TrackingTask(line_of(Float32); policy=cpu, artifact=RunArtifact(pb)), Phase6DRep((zeros(Float32, 5) for _ in 1:6)...); turns=1)
+    rb = read(TaskOutput(pb), :beam_recipes)
+    @test rb.source == ["window"] && rb.recipe[1].form === :adopted && rb.recipe[1].coordinate_type === Float32 &&
+          rb.recipe[1].n_macro == 5
+    # (f) IN MEMORY and a MID-RUN SAVE: the window's row is written at its start, so both hold it
+    set_global_rng!(seed=0x5eed, method=:philox)
+    bm = mkb(Float64)
+    before = bits(bm)
+    am = RunArtifact(joinpath(dir, "mem.h5"); storage=:memory)
+    psave = joinpath(dir, "mid.h5")
+    execute!(TrackingTask(line; policy=cpu, artifact=am, hooks=(ScheduledObserver(SaveArtifactAtTurn(am, 1, psave)),)),
+             bm; turns=3)
+    for out in (TaskOutput(am), TaskOutput(psave))
+        rm_ = read(out, :beam_recipes)
+        @test rm_.source == ["window"] && rm_.recipe[1] == bm.recipe && bits(Beam(rm_.recipe[1], cpu)) == before
+    end
+    # (g) A FILE WRITTEN BEFORE THE PRODUCT (a fresh file with the group and its texts deleted, as the base
+    # tree 362b5f2 left it): it reads as the empty table and is continued, the group appearing at the next
+    # window, the earlier window reading as having no row.
+    po = joinpath(dir, "old.h5")
+    execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(po)), mkb(Float64); turns=1)
+    Octopus.HDF5.h5open(po, "r+") do f
+        Octopus.HDF5.delete_object(f, "beam_recipes")
+        Octopus.HDF5.delete_object(f, "beam_recipe_texts")
+    end
+    empty_rows = read(TaskOutput(po), :beam_recipes)
+    @test isempty(empty_rows.slot) && isempty(empty_rows.recipe) && keys(empty_rows) == keys(rs)
+    execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(po; append=true)), mkb(Float64); turns=1, start_turn=1)
+    ro = read(TaskOutput(po), :beam_recipes)
+    @test ro.slot == [2] && ro.turn == [1] && read(TaskOutput(po), :execution).turns == [1, 1]
+    # (h) the cursor rules: a torn tail beyond the cursor is not returned and is cut at the next append; a row
+    # naming a text the file does not hold is refused by name
+    Octopus.HDF5.h5open(po, "r+") do f
+        d = f["beam_recipes"]["turn"]
+        Octopus.HDF5.set_extent_dims(d, (2,))
+        d[2] = 99
+    end
+    @test read(TaskOutput(po), :beam_recipes).turn == [1] && read(TaskOutput(po))["beam_recipes"].rows_on_disk == 1
+    execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(po; append=true)), mkb(Float64); turns=1, start_turn=2)
+    rt = read(TaskOutput(po), :beam_recipes)
+    @test rt.slot == [2, 3] && rt.turn == [1, 2] && !(99 in rt.turn)
+    Octopus.HDF5.h5open(po, "r+") do f
+        Octopus.HDF5.delete_object(f["beam_recipe_texts"], rt.recipe_sha256[1])
+    end
+    @test occursin("does not hold under /beam_recipe_texts", msg(() -> read(TaskOutput(po), :beam_recipes)))
+    # (i) a recipe the codec refuses (a generator type that resolves to no loaded module) stops the run BEFORE
+    # the artifact opens: no file, no ledger row
+    hidden = Module(:BRHiddenRNGs)
+    Core.eval(hidden, :(struct HiddenRNG end))
+    r = mkb(Float64).recipe
+    odd = BeamRecipe(r.form, r.n_macro, r.coordinate_type, r.backend, r.options,
+                     merge(r.stream, (seed=nothing, method=nothing, rng_id=nothing, rng=hidden.HiddenRNG)),
+                     r.reference, r.reference_spelling, r.npart, r.npart_given, false)
+    rep = Phase6DRep((zeros(64) for _ in 1:6)...)
+    odd_beam = Octopus._beam_record(CPUThreadsBackend, rep, r.reference, r.npart, r.npart_given, 64,
+                                    r.reference_spelling, odd)
+    pz = joinpath(dir, "refused.h5")
+    m = msg(() -> execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(pz)), odd_beam; turns=1))
+    @test occursin("HiddenRNG", m) && occursin("does not resolve back to itself", m)
+    @test !isfile(pz)
+end
+
+@testset "The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates" begin
+    dir = mktempdir()
+    bits(b) = [(h = Array(a); reinterpret(Base.uinttype(eltype(h)), h)) for a in coordinate_arrays(b)]
+    cpu = CPUThreadsExecutionPolicy(threads=2)
+    ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver(kbb1=0.0, kbb2=0.0))
+    set_global_rng!(seed=0x5eed, method=:philox)
+    mk(T, id) = Beam(32, cpu, T; reference=ReferenceParticle(:proton; E0=275e9), npart=1e11, rng_id=id,
+                     emit=(1e-9, 1e-9, 1e-6), eta=(0.01, 0.0, 0.0, 0.0))
+    base = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    b1, b2 = mk(Float64, base), mk(Float64, base + 1)
+    before = (bits(b1), bits(b2))
+    p = joinpath(dir, "ss.h5")
+    task = StrongStrongTask((DriftSpec(L=1.0), ip), (DriftSpec(L=1.0), ip); policy=cpu, artifact=RunArtifact(p; append=true))
+    execute!(task, b1, b2; turns=2)
+    execute!(task, b1, b2; turns=1)
+    rows = read(TaskOutput(p), :beam_recipes)
+    @test rows.slot == [1, 1, 2, 2] && rows.beam == [1, 2, 1, 2] && rows.turn == [0, 0, 2, 2] &&
+          all(==("window"), rows.source)
+    @test rows.recipe[1] == b1.recipe && rows.recipe[2] == b2.recipe && rows.recipe[1] != rows.recipe[2]
+    @test (bits(Beam(rows.recipe[1], cpu)), bits(Beam(rows.recipe[2], cpu))) == before
+    @test length(read(TaskOutput(p))["beam_recipe_texts"]) == 2
 end

@@ -1,4 +1,4 @@
-export BeamParams, Phase6DRep, Beam,
+export BeamParams, Phase6DRep, Beam, BeamRecipe,
        coordinate_arrays, coordinate_array, add_offset!, beam_statistics,
        is_live, count_live, count_dead, allow_lost_particles,
        write_beam_coordinates,
@@ -270,25 +270,27 @@ function _standard_gaussian_rep(::Type{BTAG}, ::Type{T}, N::Integer;
 end
 
 """
-    _standard_gaussian_draw(BTAG, T, N; cutoff, rng, rng_id) -> (rep, stream)
+    _standard_gaussian_draw(BTAG, T, N; cutoff, rng, rng_id, counter) -> (rep, stream, seed, method)
 
 `_standard_gaussian_rep`'s draw with the counter stream it drew from: the id
 taken or claimed (a `UInt64`), or `nothing` when an explicit `rng` drew and
 no stream was claimed. `Beam` records `stream` as the `rng_id` field of its
 `:beam_initialization` receipt (plan step 5b, the owner's answer 3 of
-2026-12-06).
+2026-12-06), and `seed` and `method` (the counter RNG's global seed and
+method's name read for the draw, `nothing` for an explicit `rng`) in its
+recipe. `counter`, the rebuild's (`Beam(recipe, ...)`, plan step 9 part (c)):
+`nothing`, or `(seed, method, stream)` to draw from a recipe's seed, method
+and stream instead of the global settings and the registry's assignment,
+leaving the global settings as they are (`_recipe_counter`).
 """
 function _standard_gaussian_draw(::Type{BTAG}, ::Type{T}, N::Integer;
                                  cutoff=_BEAM_DEFAULT_CUTOFF, rng=nothing,
-                                 rng_id::Integer=0) where {BTAG<:AbstractExecutionBackend,T<:Real}
+                                 rng_id::Integer=0, counter=nothing) where {BTAG<:AbstractExecutionBackend,T<:Real}
 	_check_beam_sampling(cutoff, rng_id)
 	resolved_rng = _resolve_rng(BTAG, rng, rng_id)
 	if resolved_rng === nothing
 		_require_counter_draw_type(T)
-		counter_seed = global_rng_seed()
-		counter_method = global_rng_method_code()
-		counter_rng_id = rng_id == 0 ? next_rng_id!(consumer=:beam) :
-		                               claim_rng_id!(rng_id; consumer=:beam)
+		counter_seed, counter_method, counter_rng_id = _counter_stream!(counter, rng_id)
 		# Drawn and standardized on the host for EITHER backend, uploaded once
 		# (2026-10-18 audit F-189/U27-5): the standardized rep is the same
 		# array on both backends, bit for bit.
@@ -297,12 +299,40 @@ function _standard_gaussian_draw(::Type{BTAG}, ::Type{T}, N::Integer;
 				cutoff=cutoff, seed=counter_seed, rng_method=counter_method,
 				rng_id=counter_rng_id)))
 		end, 6)
-		return (rep=Phase6DRep(coords...), stream=UInt64(counter_rng_id))
+		return (rep=Phase6DRep(coords...), stream=UInt64(counter_rng_id), seed=counter_seed,
+		        method=rng_method_symbol(counter_method))
 	end
 	coords = ntuple(i -> begin
 		_standardize!(_alloc_randn(BTAG, T, Int(N); cutoff=cutoff, rng=resolved_rng))
 	end, 6)
-	return (rep=Phase6DRep(coords...), stream=nothing)
+	return (rep=Phase6DRep(coords...), stream=nothing, seed=nothing, method=nothing)
+end
+
+"""
+    _counter_stream!(counter, rng_id) -> (seed, method_code, stream)
+
+The counter draw's key: without `counter`, the global seed and method in force
+and the stream `rng_id` resolves to (`0` takes the next automatic id, a
+positive id is claimed for the beam class), as every draw did before; with
+`counter = (seed, method, stream)`, a recipe's (the rebuild, `Beam(recipe,
+...)`), those values, the global settings untouched. The rebuild's stream is
+claimed only when the beam class does not hold it yet (`_rng_id_held_by`, the
+rule of "A claim at a choke point must know the holder's own id"): in the
+process that built the original the id is the beam's own stream, held, and
+the rebuild is silent; in a fresh process it is claimed explicitly for the
+beam class, so the automatic sequence skips it from then on, and a claim of an
+id another class holds warns as any shared stream does.
+"""
+function _counter_stream!(::Nothing, rng_id)
+	seed, method = global_rng_seed(), global_rng_method_code()
+	stream = rng_id == 0 ? next_rng_id!(consumer=:beam) : claim_rng_id!(rng_id; consumer=:beam)
+	return seed, method, stream
+end
+function _counter_stream!(counter::NamedTuple, rng_id)
+	stream = counter.stream
+	held = _rng_id_held_by(stream, :beam)
+	held || claim_rng_id!(stream; consumer=:beam)
+	return UInt64(counter.seed), rng_method_code(counter.method), UInt64(stream)
 end
 
 """
@@ -655,6 +685,147 @@ end
 struct _BeamRecord end
 
 """
+    BeamRecipe
+
+How a [`Beam`](@ref) was built: a record (not a Core Object, like
+[`ReferenceParticle`](@ref)) that every beam carries as its constant field
+`recipe`, made once in the constructors' one funnel from the values the draw
+and the normalization READ, the values its `:beam_initialization` execution
+receipt records (the receipt's fields are derived from the recipe,
+`_beam_initialization_receipt`; plan step 9 part (c), addendum (v) of
+`docs/design/run_artifact.md`). Fields:
+
+- `form`: `:gaussian`, `:uniform`, `:grid`, or `:adopted` for
+  `Beam(rep, backend; ...)`;
+- `n_macro`: the WHOLE beam's macroparticle count (a rank's shard under a
+  `MultiProcessExecutionPolicy` carries the whole beam's recipe);
+- `coordinate_type` and `backend`: the coordinate type and the backend type
+  (`CPUThreadsBackend`, `CUDABackend`) the beam was built for;
+- `options`: the resolved options of the form, in the coordinate type. Gaussian:
+  `beta`, `alpha`, `emit` (`nothing` for the unit sizes), `cutoff`, `coupling`
+  (the four x-y coupling coefficients, from whichever of `coupling`, `R`, `C`
+  or `optics` gave them), `mode`, `eta`, `zeta`, `initial_offset`. `:uniform`:
+  `lower`, `upper`. `:grid`: `lower`, `upper`, `grid_size` (the resolved point
+  counts), `grid_step` (the realized spacing), `requested_grid_size` and
+  `requested_grid_step` (the request, as given). `:adopted`: none;
+- `stream`: the random stream, `nothing` for a grid and an adopted
+  representation, else `(seed, method, rng_id, requested_rng_id, rng)`: the
+  counter RNG's global seed (`UInt64`) and method (`:philox`, `:splitmix`) in
+  force at the draw, the stream drawn (`UInt64`) and the id requested; for an
+  explicit `rng`, `seed`, `method` and `rng_id` are `nothing` and `rng` is the
+  generator's type (its state is not recorded);
+- `reference` (the construction reference, `nothing` for a coordinate-only
+  beam) and `reference_spelling` (`:reference`, `:flat`, `:none`), `npart` and
+  `npart_given`, as the beam holds them;
+- `reproducible`: `true` for a counter-RNG draw and a grid, `false` for an
+  explicit `rng` and an adopted representation.
+
+`Beam(recipe, policy_or_backend)` rebuilds a reproducible recipe's beam bit for
+bit. The backend copy and the shard copy carry the recipe unchanged. A recipe
+round-trips exactly through the saved-data codec of `Machine.data` (it can be
+saved as machine data), and a `RunArtifact` records the recipe of every beam a
+window tracks (`read(out, :beam_recipes)`).
+
+What it does NOT record: the beam's state when it is tracked. A beam tracked by
+an earlier `execute!`, or changed in place by hand (`add_offset!`, a write to
+its arrays), keeps the recipe of how it was BUILT; its current coordinates are
+not derived from it (`/beam_references` records a window's reference).
+"""
+struct BeamRecipe
+    form::Symbol
+    n_macro::Int
+    coordinate_type::Type
+    backend::Type
+    options::NamedTuple
+    stream::Union{Nothing,NamedTuple}
+    reference::Union{Nothing,ReferenceParticle{Float64}}
+    reference_spelling::Symbol
+    npart::Float64
+    npart_given::Bool
+    reproducible::Bool
+end
+
+# Type-exact equality, the one the codec's round trip and the rebuild are judged by: every field of the same
+# type and `isequal` (a Float32 option is not the Float64 of the same value, `-0.0` is not `0.0`), tuples and
+# named tuples element by element, a BigFloat with its precision; `===` alone would call two equal BigFloat
+# options different, the number being a mutable object.
+_recipe_equal(a, b) = typeof(a) === typeof(b) && _recipe_equal_same(a, b)
+_recipe_equal_same(a::Union{Tuple,NamedTuple}, b) = keys(a) == keys(b) && all(_recipe_equal(x, y) for (x, y) in zip(a, b))
+_recipe_equal_same(a::BigFloat, b) = precision(a) == precision(b) && isequal(a, b)
+_recipe_equal_same(a, b) = isequal(a, b)
+Base.:(==)(a::BeamRecipe, b::BeamRecipe) =
+    all(_recipe_equal(getfield(a, f), getfield(b, f)) for f in fieldnames(BeamRecipe))
+Base.hash(r::BeamRecipe, h::UInt) = hash(ntuple(i -> getfield(r, i), fieldcount(BeamRecipe)), hash(BeamRecipe, h))
+
+"""The four forms of a [`BeamRecipe`](@ref), the one list its readers check against."""
+const _BEAM_RECIPE_FORMS = (:gaussian, :uniform, :grid, :adopted)
+
+"""
+The option names of each form of a [`BeamRecipe`](@ref), in the order the
+recipe stores them: the one table the constructors' recipes, the rebuild and the
+codec's reader check against.
+"""
+const _BEAM_RECIPE_OPTIONS = (
+    gaussian=(:beta, :alpha, :emit, :cutoff, :coupling, :mode, :eta, :zeta, :initial_offset),
+    uniform=(:lower, :upper),
+    grid=(:lower, :upper, :grid_size, :grid_step, :requested_grid_size, :requested_grid_step),
+    adopted=())
+
+"""The field names of a drawn recipe's `stream`."""
+const _BEAM_RECIPE_STREAM_FIELDS = (:seed, :method, :rng_id, :requested_rng_id, :rng)
+
+# A recipe from the values a constructor read (the one maker the five builders call): the options are
+# keyed by the form's table, and `reproducible` follows from the form and the stream.
+function _beam_recipe(form::Symbol, n_macro::Integer, ::Type{T}, ::Type{BTAG}, options::NamedTuple, stream,
+                      reference, spelling::Symbol, npart::Float64, npart_given::Bool) where {T,BTAG}
+    keys(options) == _BEAM_RECIPE_OPTIONS[form] || throw(ArgumentError(
+        "BeamRecipe: the $(form) form takes the options $(_BEAM_RECIPE_OPTIONS[form]); got $(keys(options)) " *
+        "(an internal error)"))
+    reproducible = form === :grid || (form in (:gaussian, :uniform) && stream !== nothing && stream.rng === nothing)
+    return BeamRecipe(form, Int(n_macro), T, BTAG, options, stream, reference, spelling, npart, npart_given,
+                      reproducible)
+end
+
+# The adopted recipe of a bare representation (no `Beam`): what `Beam(rep, backend)` with no physics records --
+# the representation's count, coordinate type and storage backend, no reference, `npart` the count, not given.
+# The run artifact's row for a window or a swap that tracks a representation rather than a beam.
+_bare_rep_recipe(rep::Phase6DRep) =
+    _beam_recipe(:adopted, length(rep), eltype(rep.x), _infer_backend(rep), NamedTuple(), nothing, nothing, :none,
+                 Float64(length(rep)), false)
+
+# A drawn form's stream: the counter RNG's seed and method at the draw, the stream drawn and the id requested,
+# or the explicit generator's type with the counter fields `nothing`.
+_beam_recipe_stream(drawn, requested_rng_id, rng) =
+    NamedTuple{_BEAM_RECIPE_STREAM_FIELDS}((drawn.seed, drawn.method, drawn.stream, requested_rng_id,
+                                            _beam_rng_receipt(rng)))
+
+"""
+    _beam_initialization_receipt(recipe::BeamRecipe) -> NamedTuple
+
+The `:beam_initialization` execution receipt of a drawn or grid beam, derived
+from its recipe (one source, never two spellings; plan step 9 part (c)): the
+distribution, the bounded class (`lower`, `upper`, the grid's counts, spacing
+and request; `nothing` where inactive), the Gaussian class
+(`_BEAM_GAUSSIAN_OPTIONS`, `nothing` on a bounded form), the RNG class (the
+stream drawn, the id requested, the explicit generator's type; `nothing` on a
+grid), the whole beam's macroparticle count and the coordinate type. The
+coupling, dispersion and offset maps are in the recipe and not in the receipt,
+as before. An adopted representation records no receipt.
+"""
+function _beam_initialization_receipt(r::BeamRecipe)
+    o = r.options
+    pick(names) = NamedTuple{names}(map(k -> get(o, k, nothing), names))
+    s = r.stream
+    return (distribution=r.form,
+            pick((:lower, :upper, :grid_size, :grid_step, :requested_grid_size, :requested_grid_step))...,
+            pick(_BEAM_GAUSSIAN_OPTIONS)...,
+            rng_id=s === nothing ? nothing : s.rng_id,
+            requested_rng_id=s === nothing ? nothing : s.requested_rng_id,
+            rng=s === nothing ? nothing : s.rng,
+            n_macro=r.n_macro, coordinate_type=r.coordinate_type)
+end
+
+"""
     Beam{BTAG,REP}
 
 The runtime beam: the phase-space representation `rep` (this process's
@@ -683,12 +854,17 @@ migration stage 4, `docs/design/api_reference_and_task_interfaces.md`):
 - `reference_spelling`: `:reference`, `:flat` or `:none`, which keeps each
   spelling's derived-scale admission (R5): a defaulted `npart` is refused for
   `:reference`, warned once for `:flat`, and a coordinate-only beam has no
-  physical factor to derive from.
+  physical factor to derive from;
+- `recipe`: the [`BeamRecipe`](@ref), how the beam was built (the form, its
+  resolved options, the random stream, the construction reference and the
+  population), from which `Beam(recipe, policy_or_backend)` rebuilds a
+  reproducible beam bit for bit; it records how the beam was built, not its
+  current state (plan step 9 part (c)).
 
 The record is mutable so that the beam's reference can advance together with
 its coordinates' normalization at a completed boundary of an execution (stage
 6 of the migration); `rep`, `construction_reference`, `npart`, `npart_given`,
-`n_global` and `reference_spelling` are constant, and a bare
+`n_global`, `reference_spelling` and `recipe` are constant, and a bare
 `beam.reference = x` is refused by name. `beam.params`, the record's form before stage 4 and then a deprecated
 view derived from these fields, was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused
 by name: read `beam.reference` and `beam.npart`.
@@ -704,11 +880,13 @@ mutable struct Beam{BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep}
     const npart_given::Bool
     const n_global::Int
     const reference_spelling::Symbol
+    const recipe::BeamRecipe
     Beam{BTAG,REP}(::_BeamRecord, rep::REP, reference::Union{Nothing,ReferenceParticle{Float64}},
                    construction::Union{Nothing,ReferenceParticle{Float64}},
                    npart::Float64, npart_given::Bool, n_global::Int,
-                   reference_spelling::Symbol) where {BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep} =
-        new{BTAG,REP}(rep, reference, construction, npart, npart_given, n_global, reference_spelling)
+                   reference_spelling::Symbol,
+                   recipe::BeamRecipe) where {BTAG<:AbstractExecutionBackend,REP<:AbstractPhaseRep} =
+        new{BTAG,REP}(rep, reference, construction, npart, npart_given, n_global, reference_spelling, recipe)
 end
 
 # The one funnel every Beam passes (API migration stage 4, plan 2.2): the
@@ -716,23 +894,31 @@ end
 # backend copy (the shard copy included). The spelling agrees with the
 # reference by construction; a disagreement is an internal error. A new beam's
 # construction reference IS its reference; the backend copy carries a moved
-# current reference beside the construction one (the eight-argument form).
+# current reference beside the construction one (the nine-argument form). The
+# recipe (plan step 9 part (c)) is made by each constructor from what it read
+# and carried unchanged by the backend copy; it must describe the same
+# construction reference, population and spelling as the record.
 function _beam_record(::Type{BTAG}, rep::Phase6DRep, reference::Union{Nothing,ReferenceParticle{Float64}},
                       npart::Float64, npart_given::Bool, n_global::Int,
-                      spelling::Symbol) where {BTAG<:AbstractExecutionBackend}
-    return _beam_record(BTAG, rep, reference, reference, npart, npart_given, n_global, spelling)
+                      spelling::Symbol, recipe::BeamRecipe) where {BTAG<:AbstractExecutionBackend}
+    return _beam_record(BTAG, rep, reference, reference, npart, npart_given, n_global, spelling, recipe)
 end
 function _beam_record(::Type{BTAG}, rep::Phase6DRep, reference::Union{Nothing,ReferenceParticle{Float64}},
                       construction::Union{Nothing,ReferenceParticle{Float64}},
                       npart::Float64, npart_given::Bool, n_global::Int,
-                      spelling::Symbol) where {BTAG<:AbstractExecutionBackend}
+                      spelling::Symbol, recipe::BeamRecipe) where {BTAG<:AbstractExecutionBackend}
     (spelling in (:reference, :flat, :none) && (spelling === :none) == (reference === nothing)) ||
         throw(ArgumentError("Beam: the reference spelling $(repr(spelling)) disagrees with the reference " *
                             "$(repr(reference)) (an internal error)"))
     (construction === nothing) == (reference === nothing) ||
         throw(ArgumentError("Beam: the construction reference $(repr(construction)) and the current reference " *
                             "$(repr(reference)) must both be present or both absent (an internal error)"))
-    return Beam{BTAG,typeof(rep)}(_BeamRecord(), rep, reference, construction, npart, npart_given, n_global, spelling)
+    (recipe.reference === construction && recipe.npart === npart && recipe.npart_given === npart_given &&
+     recipe.reference_spelling === spelling && recipe.n_macro == n_global) ||
+        throw(ArgumentError("Beam: the recipe's construction reference, population, spelling or macroparticle " *
+                            "count disagrees with the beam's record (an internal error)"))
+    return Beam{BTAG,typeof(rep)}(_BeamRecord(), rep, reference, construction, npart, npart_given, n_global, spelling,
+                                  recipe)
 end
 
 """
@@ -834,7 +1020,7 @@ end
 function _beam_with_rep(beam::Beam, rep::Phase6DRep, ::Type{BTAG}) where {BTAG<:AbstractExecutionBackend}
     _check_rep_backend(rep, BTAG, "the beam's backend copy")
     return _beam_record(BTAG, rep, beam.reference, beam.construction_reference, beam.npart, beam.npart_given,
-                        beam.n_global, beam.reference_spelling)
+                        beam.n_global, beam.reference_spelling, beam.recipe)
 end
 
 """
@@ -872,7 +1058,11 @@ function Beam(rep::Phase6DRep, backend::Type{BTAG}; kwargs...) where {BTAG<:Abst
         "which draws the coordinates"))
     _check_rep_backend(rep, BTAG, "Beam(rep, $(nameof(BTAG)))")
     reference, npart, npart_given, spelling = _beam_physics(length(rep); kwargs...)
-    return _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling)
+    # The adopted form's recipe (plan step 9 part (c)): the representation's count, type and backend and the
+    # beam's physics; not reproducible, its coordinates were given. No receipt, as before.
+    recipe = _beam_recipe(:adopted, length(rep), eltype(rep.x), BTAG, NamedTuple(), nothing,
+                          reference, spelling, npart, npart_given)
+    return _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe)
 end
 
 Beam(rep::Phase6DRep, policy::AbstractExecutionPolicy; kwargs...) = Beam(rep, backend_type(policy); kwargs...)
@@ -882,6 +1072,94 @@ Beam(rep::Phase6DRep, ::MultiProcessExecutionPolicy; kwargs...) = throw(Argument
     "adopted representation is a beam this process holds whole; build the beam with " *
     "Beam(n_global, policy, T; ...), which draws the whole beam and keeps this rank's shard, or adopt " *
     "the representation under the policy's CPU backend (CPUThreadsBackend)"))
+
+"""
+    Beam(recipe::BeamRecipe, policy_or_backend) -> Beam
+
+Rebuild the beam a reproducible [`BeamRecipe`](@ref) describes (plan step 9
+part (c)): the same constructor with the recipe's form, resolved options,
+construction reference (in its spelling), `npart` when it was given, and the
+counter RNG's seed, method and stream the original drew from, so the
+coordinates, the reference, `npart`, `npart_given` and the recipe itself are
+bit for bit the original's on the same backend, in either precision. The
+counter path draws on the host for either backend (F-189), so a recipe of a
+CPU beam rebuilt on `CUDABackend` holds the same draw; the coupling,
+dispersion and offset maps run on the target backend, as in the original
+construction. Under a `MultiProcessExecutionPolicy` each rank keeps its shard
+of the same whole beam, as `Beam(n_global, policy, T; ...)` does.
+
+The rebuild reads the recipe's seed and method without changing the
+process's global RNG settings (`set_global_rng!`). Its stream is the
+recipe's: in the process that built the original it is the beam class's own,
+and the rebuild claims nothing and warns nothing; in another process it is
+claimed for the beam class (`claim_rng_id!`), as an explicit `rng_id` would
+be, so later automatic assignments skip it, and an id another class holds
+there warns as any shared stream does. A `:beam_initialization` receipt is
+recorded as for the original.
+
+Refused by name, before anything is activated or drawn: a recipe that is not
+reproducible (`recipe.reproducible == false`): a beam drawn from an explicit
+`rng`, whose generator state the recipe does not record, and an adopted
+representation, whose coordinates were given rather than drawn.
+"""
+function Beam(recipe::BeamRecipe, policy::AbstractExecutionPolicy)
+    _refuse_irreproducible_recipe(recipe)
+    return _rebuild_beam(recipe, backend_type(policy), policy)
+end
+function Beam(recipe::BeamRecipe, backend::Type{BTAG}) where {BTAG<:AbstractExecutionBackend}
+    _refuse_irreproducible_recipe(recipe)
+    return _rebuild_beam(recipe, backend, nothing)
+end
+
+function _refuse_irreproducible_recipe(recipe::BeamRecipe)
+    recipe.reproducible && return nothing
+    if recipe.form === :adopted
+        throw(ArgumentError(
+            "Beam(recipe, ...): the recipe is not reproducible: its beam adopted a given representation " *
+            "(Beam(rep, backend; ...), form :adopted, $(recipe.n_macro) particles), so its coordinates were given, " *
+            "not drawn, and the recipe does not hold them; keep the representation and adopt it again, " *
+            "Beam(rep, backend; reference = recipe.reference, npart = recipe.npart)"))
+    end
+    rng = recipe.stream === nothing ? nothing : recipe.stream.rng
+    throw(ArgumentError(
+        "Beam(recipe, ...): the recipe is not reproducible: its beam (form $(repr(recipe.form))) was drawn from " *
+        "an explicit rng of type $(rng), whose state the recipe does not record; rebuild it with the same " *
+        "keywords and a generator in the same state (Beam(n, policy, T; rng = <generator>, ...)), or draw " *
+        "from the counter RNG (no rng; set_global_rng!(seed = ...) and rng_id), whose recipe is reproducible"))
+end
+
+# The recipe's physics as the constructor's keywords, in the spelling the original used, so the rebuilt record
+# (reference, spelling, npart, npart_given) and its derived-scale admission are the original's.
+function _beam_recipe_physics(r::BeamRecipe)
+    ref = r.reference
+    physics = r.reference_spelling === :reference ? (reference=ref,) :
+              r.reference_spelling === :flat ? (charge=ref.charge, mc2=ref.mc2, E0=ref.E0) : NamedTuple()
+    return r.npart_given ? merge(physics, (npart=r.npart,)) : physics
+end
+
+# The rebuild through the constructor itself (`_initialize_beam`), every keyword re-validated as at the
+# original's construction; the drawn forms take the recipe's counter key (`_counter_stream!`).
+function _rebuild_beam(r::BeamRecipe, ::Type{BTAG}, policy) where {BTAG<:AbstractExecutionBackend}
+    T, o, s = r.coordinate_type, r.options, r.stream
+    keys(o) == _BEAM_RECIPE_OPTIONS[r.form] || throw(ArgumentError(
+        "Beam(recipe, ...): the $(r.form) recipe carries the options $(keys(o)); the form's are " *
+        "$(_BEAM_RECIPE_OPTIONS[r.form])"))
+    physics = _beam_recipe_physics(r)
+    if r.form === :grid
+        return _initialize_beam(nothing, BTAG, T, nothing; distribution=:grid, lower=o.lower, upper=o.upper,
+                                grid_size=o.requested_grid_size, grid_step=o.requested_grid_step,
+                                execution_policy=policy, physics...)
+    end
+    counter = (seed=s.seed, method=s.method, stream=s.rng_id)
+    if r.form === :uniform
+        return _initialize_beam(r.n_macro, BTAG, T, counter; distribution=:uniform, lower=o.lower, upper=o.upper,
+                                rng_id=s.requested_rng_id, execution_policy=policy, physics...)
+    end
+    return _initialize_beam(r.n_macro, BTAG, T, counter; distribution=:gaussian, beta=o.beta, alpha=o.alpha,
+                            emit=o.emit, cutoff=o.cutoff, coupling=o.coupling, mode=o.mode, eta=o.eta,
+                            zeta=o.zeta, initial_offset=o.initial_offset, rng_id=s.requested_rng_id,
+                            execution_policy=policy, physics...)
+end
 
 coordinate_arrays(beam::Beam) = coordinate_arrays(beam.rep)
 coordinate_array(beam::Beam, dim::Integer) = coordinate_array(beam.rep, dim)
@@ -1159,7 +1437,7 @@ _shard_rep(rep::Phase6DRep, range) =
 
 function Beam(N::Integer, backend::Type{BTAG}, FloatT::Type{RT}=Float64;
               kwargs...) where {BTAG<:AbstractExecutionBackend,RT<:Real}
-    return _initialize_beam(N, backend, RT; kwargs...)
+    return _initialize_beam(N, backend, RT, nothing; kwargs...)
 end
 
 """
@@ -1202,10 +1480,13 @@ end
 
 function Beam(backend::Type{BTAG}, FloatT::Type{RT}=Float64;
               kwargs...) where {BTAG<:AbstractExecutionBackend,RT<:Real}
-    return _initialize_beam(nothing, backend, RT; kwargs...)
+    return _initialize_beam(nothing, backend, RT, nothing; kwargs...)
 end
 
-function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT::Type{RT}=Float64;
+# `counter` (positional, so no keyword of the public forms reaches it): `nothing` for a construction, or the
+# rebuild's recipe key `(seed, method, stream)` (`Beam(recipe, ...)`, `_counter_stream!`).
+function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT::Type{RT}=Float64,
+              counter::Union{Nothing,NamedTuple}=nothing;
               distribution=N === nothing ? :grid : :gaussian,
               lower=nothing, upper=nothing, grid_size=nothing, grid_step=nothing,
               beta=nothing,
@@ -1264,7 +1545,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
     coupling = something(coupling, zeros(RT, 4))
     mode = something(mode, XY_MODEA)
 	if distribution === :uniform || distribution === :grid
-        return _bounded_beam(N, BTAG, RT; distribution, lower, upper, grid_size, grid_step,
+        return _bounded_beam(N, BTAG, RT, counter; distribution, lower, upper, grid_size, grid_step,
             beta, alpha, emit, zeta, eta, coupling, R, C, mode, cutoff,
             rng, rng_id, initial_offset, execution_policy, kwargs...)
     end
@@ -1305,7 +1586,7 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	# lives and makes no such claim.
 	draw_backend = rng === nothing ? CPUThreadsBackend : BTAG
 	drawn = _standard_gaussian_draw(draw_backend, RT, Int(N);
-		cutoff=cutoff, rng=rng, rng_id=rng_id)
+		cutoff=cutoff, rng=rng, rng_id=rng_id, counter=counter)
 	rep = drawn.rep
 	if normalization[1] === :emit
 		_normalize_emit!(rep, β, α, normalization[2])
@@ -1316,20 +1597,23 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	_apply_initial_maps!(rep, BTAG, RT;
 		coupling=r, eta=η, zeta=ζ, mode=mode, policy=execution_policy)
 	add_offset!(rep, offset)
-    beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
     # The Gaussian and RNG class (plan step 5b, the owner's answer 3 of
     # 2026-12-06): the values the draw and the normalization READ, in the
     # coordinate type -- beta and alpha resolved (from `optics` when given),
     # emit `nothing` for the unit sizes, the cutoff the clip or resample used,
     # rng_id the stream drawn (`nothing` when an explicit rng drew) beside the
-    # request, rng the explicit generator's type.
-    _record_execution!(:beam_initialization, BTAG,
-        (distribution=:gaussian, lower=nothing, upper=nothing, grid_size=nothing,
-         grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
-         beta=β, alpha=α, emit=normalization[1] === :emit ? normalization[2] : nothing,
-         cutoff=RT(cutoff), rng_id=drawn.stream, requested_rng_id=rng_id,
-         rng=_beam_rng_receipt(rng),
-         n_macro=length(rep), coordinate_type=RT))
+    # request, rng the explicit generator's type -- recorded in the beam's
+    # recipe with the maps the draw applied (the coupling coefficients from
+    # whichever spelling gave them, the mode, eta, zeta, the offset) and the
+    # counter's seed and method (plan step 9 part (c)); the receipt is derived
+    # from the recipe.
+    recipe = _beam_recipe(:gaussian, length(rep), RT, BTAG,
+        (beta=β, alpha=α, emit=normalization[1] === :emit ? normalization[2] : nothing, cutoff=RT(cutoff),
+         coupling=r, mode=mode, eta=η, zeta=ζ, initial_offset=offset),
+        _beam_recipe_stream(drawn, rng_id, rng), reference, spelling, npart, npart_given)
+    beam = _shard_initialized_beam(
+        _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe), shard)
+    _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe))
 	return beam
 end
 
@@ -1553,12 +1837,10 @@ function _beam_grid_axes(lo, hi, grid_size, grid_step, ::Type{T}) where {T}
     return axes, counts, spacing, n
 end
 
-function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id) where {T}
+function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id, counter=nothing) where {T}
     resolved_rng = _resolve_rng(CPUThreadsBackend, rng, rng_id)
-    counter_seed = global_rng_seed()
-    method = global_rng_method_code()
-    stream = resolved_rng === nothing ?
-        (rng_id == 0 ? next_rng_id!(consumer=:beam) : claim_rng_id!(rng_id; consumer=:beam)) : nothing
+    counter_seed, method, stream = resolved_rng === nothing ? _counter_stream!(counter, rng_id) :
+                                   (nothing, nothing, nothing)
     coords = ntuple(6) do d
         draws = resolved_rng === nothing ?
             [octopus_uniform01(counter_seed, method, 0, stream, i, d, T) for i in 1:n] :
@@ -1570,8 +1852,10 @@ function _uniform_box_rep(::Type{T}, n, lo, hi; rng, rng_id) where {T}
         end
         draws
     end
-    # the stream drawn, `nothing` when an explicit rng drew (the receipt's rng_id)
-    return (rep=Phase6DRep(coords...), stream=stream === nothing ? nothing : UInt64(stream))
+    # the stream drawn, `nothing` when an explicit rng drew (the receipt's rng_id), and the counter's seed and
+    # method's name the draw read (the recipe's; `nothing` for an explicit rng)
+    return (rep=Phase6DRep(coords...), stream=stream === nothing ? nothing : UInt64(stream),
+            seed=counter_seed, method=method === nothing ? nothing : rng_method_symbol(method))
 end
 
 """
@@ -1592,10 +1876,7 @@ bounded forms' neutral value (plan step 5b; three hand copies of `5` before).
 const _BEAM_DEFAULT_CUTOFF = 5
 const _BEAM_RNG_OPTIONS = (:rng_id, :rng)
 
-"""The Gaussian class's receipt fields on a bounded distribution, every one `nothing` (inactive)."""
-const _BEAM_GAUSSIAN_INACTIVE_RECEIPT = NamedTuple{_BEAM_GAUSSIAN_OPTIONS}(ntuple(_ -> nothing, length(_BEAM_GAUSSIAN_OPTIONS)))
-
-function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
+function _bounded_beam(N, ::Type{BTAG}, ::Type{T}, counter; distribution, lower, upper,
         grid_size, grid_step, beta, alpha, emit, zeta, eta, coupling,
         R, C, mode, cutoff, rng, rng_id, initial_offset, execution_policy,
         kwargs...) where {BTAG<:AbstractExecutionBackend,T}
@@ -1621,15 +1902,14 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         rng_id <= typemax(UInt64) || throw(ArgumentError("Beam rng_id exceeds UInt64"))
         reference, npart, npart_given, spelling = _beam_physics(n; kwargs...)
         shard = _prepare_beam_initialization(execution_policy, n)
-        drawn = _uniform_box_rep(T, n, lo, hi; rng, rng_id)
+        drawn = _uniform_box_rep(T, n, lo, hi; rng, rng_id, counter)
         rep = _rep_on_backend(BTAG, drawn.rep)
-        beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
-        _record_execution!(:beam_initialization, BTAG,
-            (distribution=:uniform, lower=lo, upper=hi, grid_size=nothing,
-             grid_step=nothing, requested_grid_size=nothing, requested_grid_step=nothing,
-             _BEAM_GAUSSIAN_INACTIVE_RECEIPT...,
-             rng_id=drawn.stream, requested_rng_id=rng_id, rng=_beam_rng_receipt(rng),
-             n_macro=length(rep), coordinate_type=T))
+        # The recipe (plan step 9 part (c)) holds what the draw read; the receipt is derived from it.
+        recipe = _beam_recipe(:uniform, length(rep), T, BTAG, (lower=lo, upper=hi),
+                              _beam_recipe_stream(drawn, rng_id, rng), reference, spelling, npart, npart_given)
+        beam = _shard_initialized_beam(
+            _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe), shard)
+        _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe))
         return beam
     end
     for (key, value, default) in ((:rng, rng, nothing), (:rng_id, rng_id, 0))
@@ -1645,13 +1925,16 @@ function _bounded_beam(N, ::Type{BTAG}, ::Type{T}; distribution, lower, upper,
         end
     end
     rep = _rep_on_backend(BTAG, Phase6DRep(coords...))
-    beam = _shard_initialized_beam(_beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling), shard)
-    _record_execution!(:beam_initialization, BTAG,
-        (distribution=:grid, lower=lo, upper=hi, grid_size=counts, grid_step=spacing,
+    # The recipe (plan step 9 part (c)): the bounds and counts read, the realized spacing, the request as given;
+    # no stream. The receipt is derived from it.
+    recipe = _beam_recipe(:grid, length(rep), T, BTAG,
+        (lower=lo, upper=hi, grid_size=counts, grid_step=spacing,
          requested_grid_size=grid_size === nothing ? nothing : Tuple(grid_size),
-         requested_grid_step=grid_step === nothing ? nothing : Tuple(grid_step),
-         _BEAM_GAUSSIAN_INACTIVE_RECEIPT..., rng_id=nothing, requested_rng_id=nothing, rng=nothing,
-         n_macro=length(rep), coordinate_type=T))
+         requested_grid_step=grid_step === nothing ? nothing : Tuple(grid_step)),
+        nothing, reference, spelling, npart, npart_given)
+    beam = _shard_initialized_beam(
+        _beam_record(BTAG, rep, reference, npart, npart_given, length(rep), spelling, recipe), shard)
+    _record_execution!(:beam_initialization, BTAG, _beam_initialization_receipt(recipe))
     return beam
 end
 

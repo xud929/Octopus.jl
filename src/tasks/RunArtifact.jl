@@ -320,6 +320,14 @@ built from tuples records nothing either way (`""`). A value that is not
 `true` or `false` is refused by name. Carried by the `:run_artifact_output`
 receipt as `machine_snapshot` beside `machine_recorded` (what happened).
 
+Every `execute!` also records how each beam it tracks was built (plan step 9
+part (c)): `/beam_recipes`, one row per beam at the window's start and one per
+`BeamSwapAction` replacement, each naming the beam's [`BeamRecipe`](@ref) by
+the digest of its codec text, stored once under `/beam_recipe_texts/<sha256>`
+like the machine snapshot; `read(out, :beam_recipes)` decodes them, and
+`Beam(recipe, policy)` rebuilds a reproducible beam's initial coordinates. A
+recipe records how a beam was built, not its state at the window's start.
+
 **What the prepare resolved** is on record once per `execute!` as the
 `:run_artifact_output` receipt (`with_execution_audit`; 2026-10-16 fix batch,
 S4-1/S4-2), recorded by `prepare_run_artifact!` itself -- the one consumer
@@ -4262,8 +4270,9 @@ function _ra_contents(f::HDF5.File)
     out = Dict{String,Vector{String}}()
     for kind in keys(f)
         # The machine snapshots and their bulk tables are not product kinds:
-        # `read(out, :machine)` and `read_machine` read them (D14, R9).
-        String(kind) in ("machine_tables", "machine_snapshots") && continue
+        # `read(out, :machine)` and `read_machine` read them (D14, R9); nor are
+        # the beam recipes' texts, which `read(out, :beam_recipes)` decodes.
+        String(kind) in _RA_CONTENT_ADDRESSED_GROUPS && continue
         obj = f[kind]
         # Named-group kinds list their probe/channel names; single
         # products (losses, execution) are present with no names.
@@ -4288,7 +4297,8 @@ end
 const _RA_GROUPS = (luminosity=:named, moments=:named, snapshot=:named, bpm=:named,
                     reset_trials=:named, reset_losses=:named,
                     losses=:single, execution=:single, turn_modulation=:slotted,
-                    beam_references=:single, pic_mesh_cells=:single, lock_events=:single)
+                    beam_references=:single, pic_mesh_cells=:single, lock_events=:single,
+                    beam_recipes=:single)
 const _RA_NAMED_KINDS = Tuple(k for (k, shape) in pairs(_RA_GROUPS) if shape === :named)
 const _RA_PROBE_KINDS = Tuple(k for k in _RA_NAMED_KINDS if k !== :luminosity)
 const _RA_KINDS = keys(_RA_GROUPS)
@@ -4641,6 +4651,188 @@ _ra_column_table_toc(g, columns) =
     (columns=[name for (name, _) in columns], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
      rows_on_disk=haskey(g, "slot") ? length(g["slot"]) : 0)
 _ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
+
+# ---------------------------------------------------------------------------
+# `/beam_recipes` (plan step 9 part (c), addendum (v) of docs/design/run_artifact.md): how every beam a window
+# tracks was built. One row per beam at the window's start (`slot`, the ledger row; `beam`, 1, or 1 and 2 for a
+# StrongStrongTask; `turn`, the window's first turn; `source = "window"`) and one per coordinate replacement a
+# `BeamSwapAction` makes during the window (`turn`, the swap's; `source = "swap"`), each naming its recipe by
+# `recipe_sha256`. The recipe's text, the saved-data codec of `Machine.data` (`_beam_recipe_text`), is stored
+# once per distinct digest under `/beam_recipe_texts/<sha256>` (not a product kind; the machine snapshot's R9
+# layout: a text per row would cost gigabytes over many single-turn windows), written BEFORE the row that
+# references it, so a writer stopped between the two leaves an unreferenced text and never a dangling digest.
+# The rows go through the column-table functions `/beam_references` uses, under its cursor rules (a row is
+# blessed when every column is written; a torn tail is cut at the next append; the readers return the
+# blessed prefix). Never replayed: a continued file keeps every window's rows, and a file written before the
+# group existed gains it at its next window, its earlier windows reading as having no row. Rank 0 writes (a
+# rank without the file returns); every rank computes the texts, so a recipe the codec refuses is refused on
+# every rank alike, before the prepare. What it does NOT record: a beam's state at the window's start (a beam
+# tracked by an earlier window, or changed in place by hand, is recorded by how it was built).
+# ---------------------------------------------------------------------------
+const _RA_BEAM_RECIPE_COLUMNS = (("slot", Int64), ("beam", Int64), ("turn", Int64), ("source", String),
+                                 ("recipe_sha256", String))
+
+"""The content-addressed groups of the artifact, none a product kind: the machine snapshot's texts and bulk
+tables (D14, R9) and the beam recipes' texts (plan step 9 part (c)). `read(out, :all)` and the contents walker
+skip them; the table of contents maps each digest to its size."""
+const _RA_CONTENT_ADDRESSED_GROUPS = ("machine_tables", "machine_snapshots", "beam_recipe_texts")
+
+# The recipe of what a window tracks in one slot: a `Beam`'s own, or the adopted recipe of a bare representation
+# (`_bare_rep_recipe`, the form `Beam(rep, backend)` records with no physics).
+_ra_tracked_recipe(beam::Beam) = beam.recipe
+_ra_tracked_recipe(rep::Phase6DRep) = _bare_rep_recipe(rep)
+
+# The texts of recipes already rendered in this process, by value (`BeamRecipe` compares and hashes as `===`):
+# rendering costs about 0.25 ms a recipe, once per beam per execute! without it (measured 2026-12-09, 1489-byte
+# text), the R9 cost the machine snapshot's cache answers the same way. Bounded: emptied past 64 recipes.
+const _RA_RECIPE_TEXT_CACHE = Dict{BeamRecipe,Tuple{String,String}}()
+const _RA_RECIPE_TEXT_CACHE_LOCK = ReentrantLock()
+
+"""
+    _ra_beam_recipe_entry(recipe) -> (text, digest)
+
+A recipe's codec text and its SHA-256 digest (`_ra_text_digest`), from the
+cache when this process rendered the same recipe before. A recipe the codec
+refuses (a type that does not resolve back to itself) is refused here, which
+every caller reaches before anything is written.
+"""
+function _ra_beam_recipe_entry(recipe::BeamRecipe)
+    hit = lock(() -> get(_RA_RECIPE_TEXT_CACHE, recipe, nothing), _RA_RECIPE_TEXT_CACHE_LOCK)
+    hit === nothing || return hit
+    text = _beam_recipe_text(recipe)
+    entry = (text, _ra_text_digest(text))
+    lock(_RA_RECIPE_TEXT_CACHE_LOCK) do
+        length(_RA_RECIPE_TEXT_CACHE) >= 64 && empty!(_RA_RECIPE_TEXT_CACHE)
+        _RA_RECIPE_TEXT_CACHE[recipe] = entry
+    end
+    return entry
+end
+
+"""
+    _ra_window_beam_recipes(tracked) -> Vector{NamedTuple}
+
+The window's `/beam_recipes` entries, one per tracked slot in order (`tracked`:
+the `Beam`s, or a bare representation for a `TrackingTask` run on one): `(beam,
+text, digest)`. Pure; both task kinds call it on every rank BEFORE
+`prepare_run_artifact!`, so a refusal of the codec lands before the artifact
+opens, and pass the result to `_ra_write_window_beam_recipes!` after it.
+"""
+function _ra_window_beam_recipes(tracked)
+    entries = NamedTuple{(:beam, :text, :digest),Tuple{Int,String,String}}[]
+    for (i, x) in enumerate(tracked)
+        text, digest = _ra_beam_recipe_entry(_ra_tracked_recipe(x))
+        push!(entries, (beam=i, text=text, digest=digest))
+    end
+    return entries
+end
+
+"""
+    _ra_write_window_beam_recipes!(art, entries, first_turn) -> nothing
+    _ra_write_beam_recipes!(art, entries, turn, source) -> nothing
+
+Append `/beam_recipes` rows for this execute!'s slot: the window's, one per
+entry of `_ra_window_beam_recipes` at the window's first turn with `source =
+"window"` (called by both task kinds right after the `/beam_references` rows),
+and a swap's (`source = "swap"`, `_ra_record_swap_recipe!`). Each distinct text
+is written under `/beam_recipe_texts/<sha256>` before the rows; each row is
+written column by column at the cursor (a torn tail is cut first) and blessed
+by it. Nothing on a rank that holds no file.
+"""
+_ra_write_window_beam_recipes!(art::RunArtifact, entries, first_turn::Integer) =
+    _ra_write_beam_recipes!(art, entries, first_turn, "window")
+function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, source::String)
+    f = art.file
+    f === nothing && return nothing
+    isempty(entries) && return nothing
+    for e in entries
+        _ra_write_recipe_text!(f, e.digest, e.text)
+    end
+    g = _ra_column_table_group!(f, "beam_recipes", _RA_BEAM_RECIPE_COLUMNS)
+    n = _ra_column_table_cursor!(g, _RA_BEAM_RECIPE_COLUMNS)
+    for (i, e) in enumerate(entries)
+        values = (Int64(art.execution_slot), Int64(e.beam), Int64(turn), source, String(e.digest))
+        for ((name, T), v) in zip(_RA_BEAM_RECIPE_COLUMNS, values)
+            d = g[name]
+            HDF5.set_extent_dims(d, (n + i,))
+            d[n + i] = convert(T, v)
+        end
+        # The row is complete: bless it. A crash before this line leaves the row beyond the cursor.
+        _ra_set_attr!(g, "rows_valid", Int64(n + i))
+    end
+    HDF5.flush(f)
+    return nothing
+end
+
+# One recipe text under `/beam_recipe_texts/<sha256>`, its byte count as the attribute `bytes`; a digest
+# already present is left as it is (content-addressed, as `_ra_write_machine_snapshot!`).
+function _ra_write_recipe_text!(file, digest::AbstractString, text::AbstractString)
+    g = haskey(file, "beam_recipe_texts") ? file["beam_recipe_texts"] : HDF5.create_group(file, "beam_recipe_texts")
+    haskey(g, digest) && return nothing
+    g[digest] = String(text)
+    _ra_set_attr!(g[digest], "bytes", Int64(ncodeunits(text)))
+    return nothing
+end
+
+"""
+    _ra_swap_recipe_entry(rep, replacement) -> pending or nothing
+    _ra_record_swap_recipe!(pending, turn) -> nothing
+
+The `/beam_recipes` row of a `BeamSwapAction`'s coordinate replacement during a
+window (plan step 9 part (c)): the provider's beam's recipe, or the adopted
+recipe of a bare `Phase6DRep`, for the executing beam whose representation
+`rep` is (`_EXECUTING_BEAMS`; slot 1 for a `TrackingTask` run on a bare
+representation), at the swap's turn. Only inside a window with an artifact
+(`_WINDOW_RECIPE_ARTIFACT`): outside one the entry is `nothing` and nothing is
+recorded. The swap takes the entry BEFORE it replaces the coordinates, so a
+recipe the codec refuses stops the swap before it mutates the beam, and
+records it after.
+"""
+function _ra_swap_recipe_entry(rep, replacement)
+    art = _WINDOW_RECIPE_ARTIFACT[]
+    art === nothing && return nothing
+    beams = _EXECUTING_BEAMS[]
+    which = beams === nothing ? 1 : something(findfirst(b -> b isa Beam && b.rep === rep, beams), 1)
+    text, digest = _ra_beam_recipe_entry(_ra_tracked_recipe(replacement))
+    return (art=art, entry=(beam=which, text=text, digest=digest))
+end
+_ra_record_swap_recipe!(::Nothing, turn) = nothing
+_ra_record_swap_recipe!(pending, turn) = _ra_write_beam_recipes!(pending.art, [pending.entry], turn, "swap")
+
+"""
+    _WINDOW_RECIPE_ARTIFACT
+
+The `RunArtifact` of the window being tracked, or `nothing`: put in scope by
+both task kinds around their turn loops (the TrackingTask around
+`_execute_tracking_task!`, the StrongStrongTask beside `_EXECUTING_BEAMS`) for
+the one consumer that writes during the turns from a hook with no task in
+hand, a `BeamSwapAction`'s `/beam_recipes` row (plan step 9 part (c)).
+"""
+const _WINDOW_RECIPE_ARTIFACT = Base.ScopedValues.ScopedValue{Any}(nothing)
+
+# The reader: the column table's blessed rows and the decoded recipe of each (`_beam_recipe_from_text`, the text
+# checked against its digest). A digest whose text the file does not hold, or a text that does not hash to it, is
+# refused by name. A file without the group reads as the empty table (no window recorded a recipe: a file
+# written before the group existed, the `/lock_events` posture).
+function _ra_beam_recipes(f)
+    haskey(f, "beam_recipes") || return merge(_ra_empty_column_table(_RA_BEAM_RECIPE_COLUMNS), (recipe=BeamRecipe[],))
+    table = _ra_column_table(f["beam_recipes"], _RA_BEAM_RECIPE_COLUMNS)
+    decoded = Dict{String,BeamRecipe}()
+    recipes = BeamRecipe[]
+    for digest in table.recipe_sha256
+        r = get!(decoded, digest) do
+            (haskey(f, "beam_recipe_texts") && haskey(f["beam_recipe_texts"], digest)) || throw(ArgumentError(
+                "$(HDF5.filename(f)): a /beam_recipes row names the recipe text $(digest), which the file does not " *
+                "hold under /beam_recipe_texts; the file was written only partially or edited"))
+            text = String(read(f["beam_recipe_texts"][digest]))
+            _ra_text_digest(text) == digest || throw(ArgumentError(
+                "$(HDF5.filename(f)): the recipe text under /beam_recipe_texts/$(digest) hashes to " *
+                "$(_ra_text_digest(text)); the file was altered"))
+            _beam_recipe_from_text(text)
+        end
+        push!(recipes, r)
+    end
+    return merge(table, (recipe=recipes,))
+end
 
 # ---------------------------------------------------------------------------
 # `/pic_mesh_cells` (plan step 7, the owner's answer 14 of 2026-12-07): the
@@ -5215,9 +5407,9 @@ end
     read(out::TaskOutput, kind::Symbol; name=nothing, column=nothing, turn=nothing,
          particle_id=nothing, orders=nothing, extra=(), exclude=(), slot=nothing)
 
-One product of the artifact. `kind` is one of `:luminosity`, `:moments`,
-`:snapshot`, `:bpm`, `:reset_trials`, `:reset_losses`, `:losses`, `:execution`,
-`:turn_modulation` -- or `:all`
+One product of the artifact. `kind` is one of
+$(join(("`:$(k)`" for k in _RA_KINDS), ", ")) (the product table
+`_RA_GROUPS`, from which this list is derived) -- or `:all`
 for every product present, nested by kind (named kinds as
 `Dict{String,NamedTuple}`; reads the WHOLE file, snapshots included) -- or
 `:machine`, a view of the ledger rather than a product: the embedded machine
@@ -5254,6 +5446,19 @@ repeated line with its index, `ARC1[2]`; plan step 9) — beside the columns
 the group's own attributes beyond the protocol's (the BPM's device model,
 `x_offset` to `y_noise` and `rng_id`; F-90, 2026-10-21), an empty NamedTuple
 where none are stamped.
+
+`:beam_recipes` returns how every beam a window tracked was built (plan step 9
+part (c)): one row per beam at each `execute!`'s start (`slot`, the ledger
+row; `beam`, 1, or 1 and 2 for a `StrongStrongTask`; `turn`, the window's
+first turn; `source = "window"`) and one per coordinate replacement a
+`BeamSwapAction` made (`turn`, the swap's; `source = "swap"`), each with its
+`recipe_sha256` and the decoded [`BeamRecipe`](@ref) in `recipe` (an `:adopted`
+recipe for a bare representation). `Beam(rows.recipe[i], policy)` rebuilds a
+reproducible beam's initial coordinates bit for bit. It records how each beam
+was BUILT, not its state at the window's start: a beam tracked by an earlier
+window or changed in place by hand reads the same recipe. A file written
+before the product existed reads as the empty table, and a continued one has
+rows from its first window written since.
 
 `:reset_trials` returns one outcome row per attempted phase-space reset trial,
 with its particle counts, completion and fold flags, reference epoch and
@@ -5353,6 +5558,9 @@ function Base.read(out::TaskOutput, kind::Symbol;
         kind === :losses && return _ra_losses(_ra_require_group(f, out, kind))
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
         kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
+        # An absent /beam_recipes is the empty table: no window of this file recorded a recipe (a file
+        # written before the group existed; plan step 9 part (c)).
+        kind === :beam_recipes && return _ra_beam_recipes(f)
         kind === :pic_mesh_cells && return _ra_pic_mesh_cells(_ra_require_group(f, out, kind))
         # An absent /lock_events is the documented empty answer, the
         # column table with no row: no take of this file found an event (the
@@ -5407,7 +5615,8 @@ luminosity channel `s` as `read(out, :luminosity)` returns it (a number, `(beam_
 beam_2)`, or `nothing`; plan step 9) --
 and the single products carry their own `(columns, rows, ...)`;
 `machine_snapshots`, present when a row embedded a machine snapshot (D14, R9),
-maps each snapshot's SHA-256 digest to its byte count, and `machine_tables`,
+maps each snapshot's SHA-256 digest to its byte count, as `beam_recipe_texts`
+maps each beam recipe's text (plan step 9 part (c)), and `machine_tables`,
 present when a snapshot referenced a bulk table, maps each table's digest to
 its length;
 `turn_modulation` is its provenance vector whole (attributes, the nominals
@@ -5435,6 +5644,12 @@ function Base.read(out::TaskOutput)
                 toc[k] = _ra_pic_mesh_cells_toc(obj)
             elseif k == "lock_events"
                 toc[k] = _ra_column_table_toc(obj, _RA_LOCK_EVENT_COLUMNS)
+            elseif k == "beam_recipes"
+                toc[k] = _ra_column_table_toc(obj, _RA_BEAM_RECIPE_COLUMNS)
+            elseif k == "beam_recipe_texts"
+                # The recipe texts, content-addressed: digest => byte count.
+                toc[k] = Dict{String,Int}(String(name) => Int(_ra_get_attr(obj[name], "bytes", 0))
+                                          for name in keys(obj))
             elseif k == "machine_tables"
                 # The snapshot's bulk tables, content-addressed: digest => length.
                 toc[k] = Dict{String,Int}(String(name) => length(obj[name]) for name in keys(obj))

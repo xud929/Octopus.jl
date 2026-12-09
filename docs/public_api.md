@@ -119,6 +119,25 @@ records each as the value the draw read: `rng_id` the stream drawn (`nothing`
 when an explicit `rng` drew) beside `requested_rng_id`, `rng` the explicit
 generator's type.
 
+Every beam carries how it was built, `beam.recipe`, a `BeamRecipe` (plan step
+9 part (c); a record like `ReferenceParticle`, not a Core Object): the form
+(`:gaussian`, `:uniform`, `:grid`, or `:adopted` for `Beam(rep, backend)`),
+the whole beam's macroparticle count, the coordinate type and backend, the
+resolved options of the form in the coordinate type (the Gaussian maps
+`coupling`, `mode`, `eta`, `zeta`, `initial_offset` included), the random
+stream (the counter RNG's seed and method at the draw, the stream drawn and
+the id requested, or an explicit generator's type), the construction
+reference with its spelling, `npart`, `npart_given`, and `reproducible`. The
+`:beam_initialization` receipt is derived from it. `Beam(recipe,
+policy_or_backend)` rebuilds a reproducible recipe's beam bit for bit (the
+same coordinates, reference and population; the recipe's seed and method are
+read, the process's global RNG settings are left as they are), and refuses by
+name a recipe that is not (an explicit `rng`, whose state is not recorded; an
+adopted representation, whose coordinates were given). A recipe saves as
+`Machine.data` through the saved-data codec, type for type. It records how a
+beam was built, not its current state: a tracked beam, or one changed in
+place, keeps its build recipe.
+
 A beam matched to a lattice point takes the point's optics as one object, the
 recommended spelling (design D15; the flat `beta`, `alpha`, `zeta`, `eta`, `R`
 keywords remain as the stored representation and for scripts written before
@@ -762,6 +781,16 @@ current (window-end) reference and its construction reference, each as
 Symbol and each reference a `(charge, mc2, key, value)` tuple or `nothing`)
 is recorded only when the reference can move (a ramp or an accelerating
 line), so fixed-reference runs record what they recorded before.
+Since plan step 9 part (c) every artifact also holds `/beam_recipes`: one row
+per beam at each `execute!`'s start (`slot`, `beam`, `turn` the window's
+first, `source = "window"`) and one per coordinate replacement a
+`BeamSwapAction` makes (`source = "swap"`, the swap's turn), each naming its
+recipe by `recipe_sha256`; the codec text is stored once per digest under
+`/beam_recipe_texts/<sha256>` (not a product kind; the table of contents maps
+digest to bytes). `read(out, :beam_recipes)` returns the columns with the
+decoded `BeamRecipe`s in `recipe`, so `Beam(read(out, :beam_recipes).recipe[1],
+policy)` rebuilds the tracked beam's initial coordinates; a file written
+before the product reads as the empty table and gains it at its next window.
 A strong-strong artifact whose collision settles PIC meshes (a
 `PICPoissonSolver` or `GaussianPICPoissonSolver`, CPU or CUDA) also holds
 `/pic_mesh_cells` since plan step 7 (the owner's answer 14 of 2026-12-07): one

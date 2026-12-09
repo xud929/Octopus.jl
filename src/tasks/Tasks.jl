@@ -1911,9 +1911,12 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 reset_state === nothing || (reset_state.running = true)
                 tune_state === nothing || (tune_state.running = true)
                 try
-                    _execute_tracking_task!(
-                        task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
-                        turn_modulation=prov, segment_plan=segment_plan)
+                    # The window's artifact in scope for a swap's `/beam_recipes` row (plan step 9 part (c)).
+                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact) do
+                        _execute_tracking_task!(
+                            task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
+                            turn_modulation=prov, segment_plan=segment_plan)
+                    end
                 finally
                     reset_state === nothing || (reset_state.running = false)
                     tune_state === nothing || (tune_state.running = false)
@@ -2429,6 +2432,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # name exactly these, as its luminosity groups must match the labels
         # (2026-10-19 fix batch, F-57).
         record = task.loss_record[]
+        # The window's `/beam_recipes` entries (plan step 9 part (c)): the executing beam's recipe, or the
+        # adopted recipe of the bare representation, rendered before the prepare so a recipe the codec refuses
+        # stops the run before the artifact opens; written beside the `/beam_references` row below.
+        recipe_entries = _ra_window_beam_recipes((something(_executing_beam(1), rep),))
         prepare_run_artifact!(art, labels, Int(first_turn), Int(turns);
                               turn_modulation=turn_modulation,
                               turn_modulation_columns=_turn_modulation_columns!(Any[], runtime_elems),
@@ -2441,6 +2448,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # and the source of the reference's motion; completed by the success path.
         _ra_write_beam_references!(art, [_beam_reference_row(_executing_beam(1), 1, _reference_source(task, ramp),
                                                              _saved_design_reference(task.machine, task.source_lattice))])
+        _ra_write_window_beam_recipes!(art, recipe_entries, first_turn)
     end
     _bind_phase_space_reset_window!(reset_state, task, first_turn, turns)
     Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => art,

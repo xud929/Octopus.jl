@@ -727,6 +727,20 @@ let policy = mp_policy(threads=1)
             end
         end
     end
+    # The beams' recipes (plan step 9 part (c)): every rank prints its own beams' recipe digests and whether
+    # `Beam(recipe, policy)` rebuilds this rank's shard of a fresh draw bit for bit, each into its own receipt
+    # file; rank 0 alone reads the artifact's `/beam_recipes` rows, written once by rank 0, and decodes them.
+    let (f1, f2) = _mpi_check_ss_beams(policy)
+        bits(b) = [reinterpret(UInt64, Array(a)) for a in coordinate_arrays(b)]
+        rebuilt = bits(Beam(b1.recipe, policy)) == bits(f1) && bits(Beam(b2.recipe, policy)) == bits(f2)
+        @printf("MPI-SSRECIPE rank=%d b1=%s b2=%s rebuild=%s\n", child_rank(),
+                Octopus._ra_beam_recipe_entry(b1.recipe)[2], Octopus._ra_beam_recipe_entry(b2.recipe)[2], rebuilt)
+    end
+    if child_rank() == 0
+        rows = read(TaskOutput(path), :beam_recipes)
+        println("MPI-SSRECIPEROWS ", join(rows.slot, ","), " ", join(rows.beam, ","), " ", join(rows.source, ","), " ",
+                join(rows.recipe_sha256, ","), " decoded=", rows.recipe == [b1.recipe, b2.recipe])
+    end
     if child_rank() == 0
         rec = _mpi_check_ss_record(path)
         println("MPI-SSLUMTURNS ", join(rec.turns, ","))

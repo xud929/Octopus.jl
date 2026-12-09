@@ -1002,7 +1002,10 @@ end
 
 Replace the current representation with the `Phase6DRep` or `Beam` returned by
 `provider(ctx)`. If `provider` accepts no arguments, it is called as
-`provider()`.
+`provider()`. In a task with a `RunArtifact`, each replacement is recorded as a
+`/beam_recipes` row at the swap's turn (`source = "swap"`): the provider's
+beam's [`BeamRecipe`](@ref), or an `:adopted` recipe for a bare `Phase6DRep`
+(`read(out, :beam_recipes)`; plan step 9 part (c)).
 """
 struct BeamSwapAction{F} <: AbstractBeamAction
     provider::F
@@ -1130,7 +1133,12 @@ end
 function apply_action!(action::BeamSwapAction, ctx::TrackingContext, rep)
     replacement = _call_provider(action.provider, ctx)
     replacement_rep = replacement isa Beam ? replacement.rep : replacement
+    # Inside a window with an artifact, the replacement's recipe (the provider's beam's, or the adopted recipe of
+    # a bare representation) is rendered BEFORE the coordinates are replaced and recorded after, one
+    # `/beam_recipes` row at the swap's turn (plan step 9 part (c)).
+    pending = _ra_swap_recipe_entry(rep, replacement)
     _copy_rep!(rep, replacement_rep)
+    _ra_record_swap_recipe!(pending, ctx.turn)
     return nothing
 end
 

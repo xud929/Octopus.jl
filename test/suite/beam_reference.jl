@@ -111,9 +111,12 @@ _br_remedies(m) = occursin("reference = ReferenceParticle(...)", m) && occursin(
     @test ismutabletype(B) && B === Beam{CPUThreadsBackend,typeof(b.rep)}
     # `construction_reference` since API migration stage 6 (ruling 38): the reference the beam was built on,
     # constant; `reference` is the CURRENT one, moved by the executor's transition alone.
-    @test fieldnames(Beam) == (:rep, :reference, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling)
+    # `recipe` since plan step 9 part (c): how the beam was built, constant.
+    @test fieldnames(Beam) == (:rep, :reference, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling,
+                               :recipe)
     @test propertynames(b) == fieldnames(Beam) && !hasproperty(b, :params) && !hasfield(B, :params)
-    @test all(f -> isconst(B, f), (:rep, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling)) &&
+    @test all(f -> isconst(B, f), (:rep, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling,
+                                   :recipe)) &&
           !isconst(B, :reference)
     @test fieldtype(B, :npart) === Float64 && fieldtype(B, :reference) === Union{Nothing,ReferenceParticle{Float64}}
     @test length(Base.unwrap_unionall(Beam).parameters) == 2                # Beam{BTAG,REP}: BPAR is gone

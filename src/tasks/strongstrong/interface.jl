@@ -4121,7 +4121,8 @@ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Bea
     admission = nothing
     try
         admission = _admit_storage!((beam1.rep, beam2.rep))
-        return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2)) do
+        return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2),
+                                      _WINDOW_RECIPE_ARTIFACT => task.artifact) do
             result = _execute_strong_strong_window!(task, beam1, beam2; turns=turns, start_turn=start_turn)
             # The window completed: each beam's current reference follows the executor's transition
             # (ruling 38; here the single accelerating pass of its own line).
@@ -4569,6 +4570,9 @@ function _execute_strong_strong_task!(
             record = task.loss_records[which][]
             record === nothing ? String[] : aperture_names(record)
         end
+        # The window's `/beam_recipes` entries, one per beam (plan step 9 part (c)), rendered before the prepare
+        # on every rank so a recipe the codec refuses is refused alike before the artifact opens.
+        recipe_entries = _ra_window_beam_recipes((beam1, beam2))
         prepare_run_artifact!(task.artifact, labels, Int(first_turn), Int(turns);
                               turn_modulation=prov, turn_modulation_columns=columns,
                               aperture_names=(beam_1=beam_apertures[1], beam_2=beam_apertures[2]),
@@ -4580,6 +4584,7 @@ function _execute_strong_strong_task!(
             [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
                                  _saved_design_reference(task.machine, task.source_lattices[which]))
              for which in 1:2])
+        _ra_write_window_beam_recipes!(task.artifact, recipe_entries, first_turn)
         # A fresh mesh-cell record per collision for this window (`/pic_mesh_cells`, plan step 7).
         _open_strong_strong_mesh_cells!(task, labels)
     end

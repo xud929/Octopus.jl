@@ -1113,7 +1113,9 @@ end
           lss.beam_1.particle_id == [1, 2] && lss.beam_1.aperture_s == [0.0]
     # `/beam_references` holds one row per execute! and beam in every artifact since API
     # migration stage 6 (ruling 41; only its RECEIPT is conditional on a movable reference).
-    @test Octopus.HDF5.h5open(f -> sort(String.(keys(f))), pss) == ["beam_references", "execution", "losses", "luminosity"]
+    # ... and `/beam_recipes` with its texts since plan step 9 part (c).
+    @test Octopus.HDF5.h5open(f -> sort(String.(keys(f))), pss) ==
+          ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "losses", "luminosity"]
     @test read(TaskOutput(pss))["losses"].beam_1.apertures == ["COLL_A"]
     @test read(TaskOutput(pss), :all).losses == lss
     # The receipts say what each line's compile bound, per beam, with the

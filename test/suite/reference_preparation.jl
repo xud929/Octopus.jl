@@ -585,7 +585,9 @@ end
     B = typeof(b)
     # (a) the record: `reference` is CURRENT (mutable, moved by the executor alone), `construction_reference`
     #     is the reference the beam was built on (constant), equal at construction
-    @test fieldnames(Beam) == (:rep, :reference, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling)
+    # `recipe` since plan step 9 part (c): how the beam was built, constant.
+    @test fieldnames(Beam) == (:rep, :reference, :construction_reference, :npart, :npart_given, :n_global, :reference_spelling,
+                               :recipe)
     @test isconst(B, :construction_reference) && !isconst(B, :reference)
     @test fieldtype(B, :construction_reference) === Union{Nothing,ReferenceParticle{Float64}}
     @test b.construction_reference === ref && b.reference === ref

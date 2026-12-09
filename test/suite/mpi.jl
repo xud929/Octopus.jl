@@ -1842,6 +1842,18 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             end
             @test all(reference.values .> 0)                       # anti-vacuity
             @test reference.turns == "0,1,2"
+            # The beams' recipes (plan step 9 part (c)): every rank reported, in its own file, the same two
+            # recipe digests, the digests of this process's single-process beams, and that its recipe rebuilds
+            # its shard bit for bit; the artifact's rows were written once, by rank 0, one per beam, and decode
+            # to the beams' recipes.
+            let (c1, c2) = _mpi_check_ss_beams(CPUThreadsExecutionPolicy(threads=1))
+                d1, d2 = Octopus._ra_beam_recipe_entry(c1.recipe)[2], Octopus._ra_beam_recipe_entry(c2.recipe)[2]
+                for (n, out) in ((1, out1), (2, out2), (2, out2b), (3, out3b))
+                    lines = tagged(out, "MPI-SSRECIPE ")
+                    @test sort(lines) == ["rank=$(r) b1=$(d1) b2=$(d2) rebuild=true" for r in 0:(n - 1)]
+                    @test tagged(out, "MPI-SSRECIPEROWS ") == ["1,1 1,2 window,window $(d1),$(d2) decoded=true"]
+                end
+            end
             for (tag, want) in (("MPI-SSLUM ", reference.lum), ("MPI-SSMOM1 ", reference.m1),
                                 ("MPI-SSMOM2 ", reference.m2), ("MPI-SSBEAM1 ", reference.beam1),
                                 ("MPI-SSBEAM2 ", reference.beam2),

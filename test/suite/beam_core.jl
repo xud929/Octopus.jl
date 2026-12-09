@@ -2848,3 +2848,245 @@ end
     @test ME0 === EMASS_EV
     @test PMASS_EV == 938.27208943e6
 end
+
+# ---------------------------------------------------------------------------
+# The beam's recipe (plan step 9 part (c), addendum (v) of docs/design/run_artifact.md): every Beam carries a
+# `BeamRecipe` made in the constructors' one funnel, the `:beam_initialization` receipt is derived from it,
+# `Beam(recipe, policy_or_backend)` rebuilds a reproducible beam bit for bit, and the recipe round-trips through
+# the saved-data codec of `Machine.data`.
+# ---------------------------------------------------------------------------
+
+# Bitwise equality of two beams' coordinates (host copies; `-0.0` and NaN payloads distinguished).
+_br_bits(b) = [(h = Array(a); reinterpret(Base.uinttype(eltype(h)), h)) for a in coordinate_arrays(b)]
+_br_same(a, b) = _br_bits(a) == _br_bits(b)
+# The beam fixtures of the recipe testsets, one per form and spelling, in coordinate type T: the Gaussian one
+# with every map non-trivial (coupling through `R` in mode B, eta, zeta, an offset, alpha, emit, a Float64
+# cutoff that rounds in Float32 and clips about 3 % of the draws) and the flat physics; the `optics` spelling; the bounded forms.
+function _br_fixtures(T, target)
+    o = LinearOptics(; beta=(0.6, 0.4, 2.0), alpha=(0.1, -0.2, 0.0), R=(0.01, 0.02, -0.03, 0.04),
+                     eta=(0.001, 0.0, 0.002, 0.0), zeta=(0.1, 0.01, 0.0, 0.0))
+    return (
+        maps=() -> Beam(96, target, T; beta=(0.5, 2.0, 3.0), alpha=(0.1, -0.2, 0.3), emit=(1e-9, 2e-9, 3e-6),
+                        R=(0.01, 0.02, -0.03, 0.04), mode=XY_MODEB, eta=(0.001, 0.0, 0.002, 0.0),
+                        zeta=(0.1, 0.01, 0.0, 0.0), initial_offset=(1e-4, 0, -2e-4, 0, 0.01, 1e-5), cutoff=2.2,
+                        charge=-1, mc2=EMASS_EV, E0=10e9),
+        optics=() -> Beam(64, target, T; optics=o, emit=(1e-9, 2e-9, 3e-6),
+                          reference=ReferenceParticle(:proton; p0c=275e9), npart=6.9e10),
+        unit=() -> Beam(64, target, T; cutoff=Inf),
+        uniform=() -> Beam(64, target, T; distribution=:uniform, lower=(-1, -1, -1, -1, -1, -1),
+                           upper=(1, 2, 3, 4, 5, 6), npart=1e10),
+        grid=() -> Beam(target, T; lower=(0.0, 0, -1, 0, 0, 0), upper=(0.3, 0, 1, 0, 0, 0),
+                        grid_step=[0.1, 0, 0.5, 0, 0, 0], reference=ReferenceParticle(:electron; E0=18e9)))
+end
+
+@testset "Beam recipe: every form's recipe holds what its constructor read, the receipt is derived from it, the copies carry it" begin
+    set_global_rng!(seed=0x5eed, method=:philox)
+    for T in (Float32, Float64)
+        f = _br_fixtures(T, CPUThreadsBackend)
+        holder = Ref{Any}()
+        audit = with_execution_audit() do
+            holder[] = f.maps()
+        end
+        b = holder[]
+        r = b.recipe
+        @test r isa BeamRecipe && isconst(typeof(b), :recipe)
+        @test r.form === :gaussian && r.n_macro == 96 && r.coordinate_type === T && r.backend === CPUThreadsBackend
+        @test keys(r.options) == Octopus._BEAM_RECIPE_OPTIONS.gaussian
+        # every option in the coordinate type, as the draw and the maps read it (R spelled the coupling)
+        @test r.options.coupling === T.((0.01, 0.02, -0.03, 0.04)) && r.options.mode === XY_MODEB
+        @test r.options.eta === T.((0.001, 0.0, 0.002, 0.0)) && r.options.zeta === T.((0.1, 0.01, 0.0, 0.0))
+        @test r.options.initial_offset === T.((1e-4, 0, -2e-4, 0, 0.01, 1e-5)) && r.options.cutoff === T(2.2)
+        @test r.options.emit === T.((1e-9, 2e-9, 3e-6)) && r.options.alpha === T.((0.1, -0.2, 0.3))
+        @test r.stream.seed === UInt64(0x5eed) && r.stream.method === :philox && r.stream.rng_id isa UInt64 &&
+              r.stream.requested_rng_id === 0 && r.stream.rng === nothing
+        @test r.reference === b.construction_reference && r.reference_spelling === :flat &&
+              r.npart === 96.0 && !r.npart_given && r.reproducible
+        # the receipt IS the recipe's derivation (one source), field for field and type for type
+        receipt = only(filter(x -> x.consumer === :beam_initialization, execution_receipts(audit))).values
+        @test receipt === Octopus._beam_initialization_receipt(r)
+        for (name, mk) in pairs(f)
+            audit2 = with_execution_audit() do
+                holder[] = mk()
+            end
+            @testset let coordinate_type = T, fixture = name
+                bb = holder[]
+                @test bb.recipe.form === (name === :grid ? :grid : name === :uniform ? :uniform : :gaussian)
+                @test keys(bb.recipe.options) == Octopus._BEAM_RECIPE_OPTIONS[bb.recipe.form]
+                @test only(filter(x -> x.consumer === :beam_initialization, execution_receipts(audit2))).values ===
+                      Octopus._beam_initialization_receipt(bb.recipe)
+                @test bb.recipe.reproducible && (bb.recipe.stream === nothing) == (name === :grid)
+            end
+        end
+        # the backend copy and the shard copy carry the recipe unchanged
+        @test Octopus._beam_with_rep(b, Phase6DRep(map(copy, coordinate_arrays(b.rep))...), CPUThreadsBackend).recipe === r
+        @test Octopus._shard_initialized_beam(b, 1:10).recipe === r
+        # the adopted form: the representation's count, type and backend, the physics given; not reproducible
+        rep = Phase6DRep(map(copy, coordinate_arrays(b.rep))...)
+        a = Beam(rep, CPUThreadsBackend; reference=ReferenceParticle(:proton; E0=100e9), npart=5)
+        @test a.recipe.form === :adopted && a.recipe.n_macro == 96 && a.recipe.coordinate_type === T &&
+              a.recipe.options === NamedTuple() && a.recipe.stream === nothing && !a.recipe.reproducible &&
+              a.recipe.npart === 5.0 && a.recipe.npart_given && a.recipe.reference === a.construction_reference
+        # an explicit generator: its type, no counter key, not reproducible
+        x = Beam(8, CPUThreadsBackend, T; rng=Xoshiro(3))
+        @test x.recipe.stream === (seed=nothing, method=nothing, rng_id=nothing, requested_rng_id=0, rng=Xoshiro) &&
+              !x.recipe.reproducible
+    end
+end
+
+@testset "Beam(recipe, policy_or_backend) rebuilds a reproducible beam bit for bit, both precisions and backends, without moving the global RNG settings" begin
+    for T in (Float32, Float64), (name, mk) in pairs(_br_fixtures(T, CPUThreadsBackend))
+        @testset let coordinate_type = T, fixture = name
+            set_global_rng!(seed=0x5eed, method=:philox)
+            b = mk()
+            # another seed and method in force at the rebuild: the recipe's are read, the global ones kept
+            set_global_rng!(seed=0x0bad, method=:splitmix)
+            for target in (CPUThreadsBackend, CPUThreadsExecutionPolicy(threads=2), MultiProcessExecutionPolicy())
+                rb = Beam(b.recipe, target)
+                @test global_rng_seed() === UInt64(0x0bad) && global_rng_method() === :splitmix
+                @test _br_same(rb, b)
+                @test rb.reference === b.reference && rb.construction_reference === b.construction_reference &&
+                      rb.npart === b.npart && rb.npart_given === b.npart_given &&
+                      rb.reference_spelling === b.reference_spelling && rb.n_global == b.n_global
+                @test rb.recipe == b.recipe      # the rebuilt beam's own recipe is the original's
+            end
+        end
+    end
+    # The rebuild is the test that the recipe is complete: a recipe missing one of the maps or options (each
+    # replaced by its neutral value, a synthetic omission) rebuilds ANOTHER beam, so the comparison above
+    # would fail on a recipe that dropped it.
+    set_global_rng!(seed=0x5eed, method=:philox)
+    for T in (Float32, Float64)
+        b = _br_fixtures(T, CPUThreadsBackend).maps()
+        r = b.recipe
+        neutral = (coupling=ntuple(_ -> zero(T), 4), mode=XY_MODEA, eta=ntuple(_ -> zero(T), 4),
+                   zeta=ntuple(_ -> zero(T), 4), initial_offset=ntuple(_ -> zero(T), 6),
+                   alpha=ntuple(_ -> zero(T), 3), emit=nothing, beta=ntuple(_ -> one(T), 3), cutoff=T(Inf))
+        for (key, value) in pairs(neutral)
+            @testset let coordinate_type = T, omitted = key
+                cut = BeamRecipe(r.form, r.n_macro, r.coordinate_type, r.backend, merge(r.options, NamedTuple{(key,)}((value,))),
+                                 r.stream, r.reference, r.reference_spelling, r.npart, r.npart_given, r.reproducible)
+                @test !_br_same(Beam(cut, CPUThreadsBackend), b)
+            end
+        end
+        for (key, value) in pairs((seed=r.stream.seed + 1, method=:splitmix, rng_id=r.stream.rng_id + 1))
+            @testset let coordinate_type = T, omitted = key
+                cut = BeamRecipe(r.form, r.n_macro, r.coordinate_type, r.backend, r.options,
+                                 merge(r.stream, NamedTuple{(key,)}((value,))), r.reference, r.reference_spelling,
+                                 r.npart, r.npart_given, r.reproducible)
+                @test !_br_same(Beam(cut, CPUThreadsBackend), b)
+            end
+        end
+    end
+    # CUDA: a CUDA beam's recipe rebuilds it on the device bit for bit (its maps ran on the device, as they do
+    # in the rebuild), and a CPU recipe of a beam with no map rebuilt on CUDA is the CPU beam (the counter path
+    # draws, standardizes and normalizes on the host for either backend, F-189).
+    if CUDA_TESTS_ACTIVE
+        for T in (Float32, Float64), (name, mk) in pairs(_br_fixtures(T, CUDABackend))
+            @testset let coordinate_type = T, fixture = name, backend = :cuda
+                set_global_rng!(seed=0x5eed, method=:philox)
+                g = mk()
+                @test g.rep.x isa Octopus.CUDA.CuArray && g.recipe.backend === CUDABackend
+                rg = Beam(g.recipe, CUDABackend)
+                @test rg.rep.x isa Octopus.CUDA.CuArray && _br_same(rg, g) && rg.recipe == g.recipe
+                @test _br_same(Beam(g.recipe, CUDAExecutionPolicy()), g)
+            end
+        end
+        for T in (Float32, Float64)
+            set_global_rng!(seed=0x5eed, method=:philox)
+            c = Beam(64, CPUThreadsBackend, T; beta=(0.5, 2.0, 3.0), alpha=(0.1, -0.2, 0.3), emit=(1e-9, 2e-9, 3e-6))
+            @test _br_same(Beam(c.recipe, CUDABackend), c)
+        end
+    else
+        @test_skip "CUDA device not available: the device rebuild was not run"
+    end
+end
+
+@testset "Beam(recipe, ...) refuses a recipe that is not reproducible by name, claims nothing for it, and keeps the stream registry silent on the beam's own stream" begin
+    set_global_rng!(seed=0x5eed, method=:philox)
+    msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
+    for T in (Float32, Float64)
+        x = Beam(32, CPUThreadsBackend, T; rng=Xoshiro(7), emit=(1e-9, 1e-9, 1e-6))
+        counter = Octopus._GLOBAL_RNG_ID_COUNTER[]
+        m = msg(() -> Beam(x.recipe, CPUThreadsBackend))
+        @test occursin("not reproducible", m) && occursin("explicit rng of type Xoshiro", m) &&
+              occursin("state the recipe does not record", m) && occursin("counter RNG", m)
+        @test Octopus._GLOBAL_RNG_ID_COUNTER[] == counter
+        # the remedy as written: the same keywords and a generator in the same state
+        @test _br_same(Beam(32, CPUThreadsBackend, T; rng=Xoshiro(7), emit=(1e-9, 1e-9, 1e-6)), x)
+        rep = Phase6DRep(map(copy, coordinate_arrays(x.rep))...)
+        a = Beam(rep, CPUThreadsBackend; reference=ReferenceParticle(:proton; E0=100e9))
+        m = msg(() -> Beam(a.recipe, CPUThreadsExecutionPolicy()))
+        @test occursin("not reproducible", m) && occursin("adopted a given representation", m) &&
+              occursin("Beam(rep, backend; reference = recipe.reference, npart = recipe.npart)", m)
+        # the remedy as written
+        again = Beam(rep, CPUThreadsBackend; reference=a.recipe.reference, npart=a.recipe.npart)
+        @test again.recipe.reference === a.recipe.reference && _br_same(again, a)
+    end
+    # The stream registry. In the process that built the beam the rebuild draws the beam's own stream and warns
+    # nothing, auto-assigned or explicit; in a registry that has forgotten it (a fresh process's view) the
+    # rebuild claims it for the beam class, so the automatic sequence skips it from then on.
+    warns(f) = [l for l in Test.collect_test_logs(f)[1] if l.level >= Base.CoreLogging.Warn]
+    base = Octopus.next_rng_id!()
+    Octopus.reset_rng_id_counter!(base)
+    auto = Beam(16, CPUThreadsBackend, Float64)
+    explicit = Beam(16, CPUThreadsBackend, Float64; rng_id=base + 500)
+    for b in (auto, explicit)
+        @test isempty(warns(() -> Beam(b.recipe, CPUThreadsBackend)))
+    end
+    id = auto.recipe.stream.rng_id
+    Octopus.reset_rng_id_counter!(id - 1)          # the registry forgets every holder; id is the next auto id
+    @test !Octopus._rng_id_held_by(id, :beam)
+    rebuilt = Ref{Any}()
+    @test isempty(warns(() -> (rebuilt[] = Beam(auto.recipe, CPUThreadsBackend))))
+    @test _br_same(rebuilt[], auto)
+    @test Octopus._rng_id_held_by(id, :beam)       # claimed for the beam class
+    @test Octopus.next_rng_id!() != id             # and the automatic sequence skips it
+    # another class holding the id: the claim warns as any shared stream does
+    Octopus.reset_rng_id_counter!(id - 1)
+    @test Octopus.next_rng_id!(consumer=:lumped_radiation) == id
+    @test any(l -> occursin("already held", string(l.message)), warns(() -> Beam(auto.recipe, CPUThreadsBackend)))
+    Octopus.reset_rng_id_counter!(base + 1000)
+end
+
+@testset "BeamRecipe round-trips through the saved-data codec: text to recipe to text identical, every value's type kept, and as Machine data" begin
+    set_global_rng!(seed=0x5eed, method=:philox)
+    recipes = BeamRecipe[]
+    for T in (Float32, Float64), mk in values(_br_fixtures(T, CPUThreadsBackend))
+        push!(recipes, mk().recipe)
+    end
+    push!(recipes, Beam(16, CPUThreadsBackend, Float32; rng_id=0x55, distribution=:uniform,
+                        lower=(-1, -1, -1, -1, -1, -1), upper=(1, 1, 1, 1, 1, 1)).recipe)
+    push!(recipes, Beam(16, CPUThreadsBackend, Float64; rng=Xoshiro(1)).recipe)
+    push!(recipes, Beam(4, CPUThreadsBackend, BigFloat; rng=Xoshiro(1), beta=(2, 1, 1)).recipe)
+    push!(recipes, Beam(Phase6DRep((zeros(Float32, 3) for _ in 1:6)...), CPUThreadsBackend).recipe)
+    push!(recipes, Beam(CPUThreadsBackend, Float32; lower=(0, 0, 0, 0, 0, 0), upper=(1, 0, 0, 0, 0, 0),
+                        grid_size=(UInt8(3), 1, 1, 1, 1, 1)).recipe)
+    for (i, r) in enumerate(recipes)
+        @testset let recipe = i, form = r.form, coordinate_type = r.coordinate_type
+            text = Octopus._beam_recipe_text(r)
+            back = Octopus._beam_recipe_from_text(text)
+            @test back == r                                     # type-exact: Float32 stays Float32, nothing, tuples
+            @test Octopus._beam_recipe_text(back) == text
+            @test typeof(back.options) === typeof(r.options) && typeof(back.stream) === typeof(r.stream)
+        end
+    end
+    # A recipe saved as machine data reads back equal through write_machine / read_machine.
+    dir = mktempdir()
+    m = Machine(Lattice(BeamLine("br_codec", DriftSpec(L=1.0))); data=Dict(:beam_recipe => recipes[1],
+                :all => Dict{Symbol,Any}(Symbol("r", i) => r for (i, r) in enumerate(recipes))))
+    path = write_machine(joinpath(dir, "br.toml"), m)
+    back = read_machine(path)
+    @test back.data[:beam_recipe] == recipes[1]
+    @test all(back.data[:all][Symbol("r", i)] == r for (i, r) in enumerate(recipes))
+    @test machine_toml(back) == machine_toml(m)
+    # The reader refuses by name what no writer writes: an unknown form, an option set that is not the form's,
+    # a `reproducible` flag the form and stream contradict, a type that does not resolve.
+    msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
+    text = Octopus._beam_recipe_text(recipes[1])
+    @test occursin("is not one of (:gaussian, :uniform, :grid, :adopted)",
+                   msg(() -> Octopus._beam_recipe_from_text(replace(text, "value = \"gaussian\"" => "value = \"ellipse\""; count=1))))
+    @test occursin("says reproducible = false", msg(() -> Octopus._beam_recipe_from_text(replace(text, r"false, true\] \} \}" => "false, false] } }"))))
+    @test occursin("defines no NoSuchBackend",
+                   msg(() -> Octopus._beam_recipe_from_text(replace(text, "CPUThreadsBackend" => "NoSuchBackend"))))
+    @test occursin("takes the options", msg(() -> Octopus._beam_recipe_from_text(replace(text, "\"zeta\", " => "\"zetta\", "; count=1))))
+end

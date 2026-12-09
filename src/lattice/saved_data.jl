@@ -395,3 +395,158 @@ register_machine_data_type!(CanonicalDispersion; name="CanonicalDispersion",
 register_machine_data_type!(LinearOptics; name="LinearOptics",
     encode=o -> (twiss=o.twiss, dispersion=o.dispersion, mu=o.mu, s=o.s, frame=o.frame),
     decode=d -> LinearOptics{eltype(d.twiss.beta)}(d.twiss, d.dispersion, d.mu, d.s, d.frame))
+
+# ---------------------------------------------------------------------------
+# The beam's recipe (plan step 9 part (c), addendum (v) of docs/design/run_artifact.md): a `BeamRecipe` saved
+# as machine data through a registered codec, its payload a named tuple of the built-in saved values -- the
+# same codec writes it into a machine snapshot's `[data]` and the run artifact's `/beam_recipe_texts` -- so a
+# Float32 beam's options read back as Float32, `nothing` as `nothing`, tuples, Symbols and the reference record
+# as themselves. Three values the generic codec has no built-in form for are spelled by the payload: the
+# coordinate type, the backend type and an explicit generator's type, each as `(module, name, parameters)`
+# resolved on reading among the modules this process has loaded (no Julia source is evaluated), and the x-y
+# coupling `mode`, an enum, as its name. The codec was chosen over a built-in record tag (the
+# `ReferenceParticle` route) because every field of the recipe already has a built-in saved form but the three
+# types and the enum, so a registered named-tuple payload is the whole codec, and its name `BeamRecipe` is the
+# file format's stable name (`register_machine_data_type!`).
+# ---------------------------------------------------------------------------
+
+# A type as `(module, name, parameters)`: the defining module's full path, the type's name, and its parameters
+# (types, recursively, or values the codec saves). Refused by name when the spelling does not resolve back to
+# the same type in this process (a writer refuses what its reader would refuse).
+function _recipe_type_payload(T)
+    T isa DataType || throw(ArgumentError(
+        "BeamRecipe codec: $(T) is not a concrete type, so it cannot be saved as a recipe's type"))
+    params = Tuple(p isa Type ? _recipe_type_payload(p) : p for p in T.parameters)
+    payload = (_type=true, module_path=join(string.(fullname(parentmodule(T))), "."), name=String(nameof(T)),
+               parameters=params)
+    resolved = try
+        _recipe_type_resolve(payload)
+    catch
+        nothing
+    end
+    resolved === T || throw(ArgumentError(
+        "BeamRecipe codec: the type $(T) does not resolve back to itself from its module path " *
+        "$(payload.module_path) and name $(payload.name) in this process, so a recipe naming it cannot be read " *
+        "back; build the beam in a coordinate type and with a generator Octopus or a loaded package defines"))
+    return payload
+end
+
+function _recipe_type_resolve(p::NamedTuple)
+    keys(p) == (:_type, :module_path, :name, :parameters) && p._type === true || throw(ArgumentError(
+        "BeamRecipe codec: a saved type needs exactly _type = true, module_path, name and parameters; got " *
+        "$(keys(p))"))
+    parts = split(p.module_path, '.')
+    root = Symbol(first(parts))
+    m = root === :Main ? Main : root === :Core ? Core : root === :Base ? Base : nothing
+    if m === nothing
+        loaded = Base.loaded_modules_array()
+        i = findfirst(x -> nameof(x) === root, loaded)
+        m = i === nothing ? nothing : loaded[i]
+    end
+    m isa Module || throw(ArgumentError(
+        "BeamRecipe codec: the saved type $(p.module_path).$(p.name) needs the module $(root), which this process " *
+        "has not loaded; load it (using $(root)) before reading the recipe"))
+    for part in parts[2:end]
+        sub = isdefined(m, Symbol(part)) ? getfield(m, Symbol(part)) : nothing
+        sub isa Module || throw(ArgumentError(
+            "BeamRecipe codec: the saved type's module path $(p.module_path) names no module $(part) in this process"))
+        m = sub
+    end
+    isdefined(m, Symbol(p.name)) || throw(ArgumentError(
+        "BeamRecipe codec: the module $(p.module_path) defines no $(p.name) in this process"))
+    T = getfield(m, Symbol(p.name))
+    T isa Type || throw(ArgumentError("BeamRecipe codec: $(p.module_path).$(p.name) is not a type"))
+    params = Tuple(x isa NamedTuple && haskey(x, :_type) ? _recipe_type_resolve(x) : x for x in p.parameters)
+    return isempty(params) ? T : T{params...}
+end
+
+const _RECIPE_MODES = Dict(Symbol(m) => m for m in instances(XYCouplingMode))
+
+_recipe_options_payload(o::NamedTuple) =
+    haskey(o, :mode) ? merge(o, (mode=Symbol(o.mode),)) : o
+function _recipe_options_value(o::NamedTuple)
+    haskey(o, :mode) || return o
+    haskey(_RECIPE_MODES, o.mode) || throw(ArgumentError(
+        "BeamRecipe codec: the saved coupling mode $(repr(o.mode)) is not one of $(join(sort!(collect(keys(_RECIPE_MODES))), ", "))"))
+    return merge(o, (mode=_RECIPE_MODES[o.mode],))
+end
+
+function _beam_recipe_payload(r::BeamRecipe)
+    s = r.stream
+    stream = s === nothing ? nothing :
+             merge(s, (rng=s.rng === nothing ? nothing : _recipe_type_payload(s.rng),))
+    return (form=r.form, n_macro=Int64(r.n_macro), coordinate_type=_recipe_type_payload(r.coordinate_type),
+            backend=_recipe_type_payload(r.backend), options=_recipe_options_payload(r.options), stream=stream,
+            reference=r.reference, reference_spelling=r.reference_spelling, npart=r.npart,
+            npart_given=r.npart_given, reproducible=r.reproducible)
+end
+
+"""The field names of a saved recipe's payload, the one list its reader checks."""
+const _BEAM_RECIPE_PAYLOAD_FIELDS = (:form, :n_macro, :coordinate_type, :backend, :options, :stream, :reference,
+                                     :reference_spelling, :npart, :npart_given, :reproducible)
+
+# The reader: every field checked by name against the recipe's own tables (the forms, each form's options, the
+# stream's fields), the types resolved, and the stored `reproducible` re-derived (`_beam_recipe`) and compared.
+function _beam_recipe_value(p)
+    p isa NamedTuple && keys(p) == _BEAM_RECIPE_PAYLOAD_FIELDS || throw(ArgumentError(
+        "BeamRecipe codec: a saved recipe holds exactly $(_BEAM_RECIPE_PAYLOAD_FIELDS); got " *
+        (p isa NamedTuple ? string(keys(p)) : string(typeof(p)))))
+    p.form in _BEAM_RECIPE_FORMS || throw(ArgumentError(
+        "BeamRecipe codec: the saved form $(repr(p.form)) is not one of $(_BEAM_RECIPE_FORMS)"))
+    p.options isa NamedTuple || throw(ArgumentError("BeamRecipe codec: the saved options must be a named tuple"))
+    stream = p.stream
+    if stream !== nothing
+        stream isa NamedTuple && keys(stream) == _BEAM_RECIPE_STREAM_FIELDS || throw(ArgumentError(
+            "BeamRecipe codec: a saved stream holds exactly $(_BEAM_RECIPE_STREAM_FIELDS)"))
+        stream = merge(stream, (rng=stream.rng === nothing ? nothing : _recipe_type_resolve(stream.rng),))
+    end
+    p.reference isa Union{Nothing,ReferenceParticle{Float64}} || throw(ArgumentError(
+        "BeamRecipe codec: the saved construction reference must be numeric or nothing; got $(typeof(p.reference))"))
+    p.reference_spelling in (:reference, :flat, :none) || throw(ArgumentError(
+        "BeamRecipe codec: the saved reference spelling $(repr(p.reference_spelling)) is not one of " *
+        ":reference, :flat, :none"))
+    (p.npart isa Float64 && p.npart_given isa Bool && p.reproducible isa Bool && p.n_macro isa Int64) ||
+        throw(ArgumentError("BeamRecipe codec: n_macro, npart, npart_given and reproducible must read as Int64, " *
+                            "Float64, Bool and Bool"))
+    T, B = _recipe_type_resolve(p.coordinate_type), _recipe_type_resolve(p.backend)
+    B <: AbstractExecutionBackend || throw(ArgumentError(
+        "BeamRecipe codec: the saved backend $(B) is not an execution backend"))
+    r = _beam_recipe(p.form, p.n_macro, T, B, _recipe_options_value(p.options), stream, p.reference,
+                     p.reference_spelling, p.npart, p.npart_given)
+    r.reproducible === p.reproducible || throw(ArgumentError(
+        "BeamRecipe codec: the saved recipe says reproducible = $(p.reproducible), but its form and stream make " *
+        "it $(r.reproducible)"))
+    return r
+end
+
+register_machine_data_type!(BeamRecipe; name="BeamRecipe", encode=_beam_recipe_payload, decode=_beam_recipe_value)
+
+"""
+    _beam_recipe_text(recipe::BeamRecipe) -> String
+    _beam_recipe_from_text(text::AbstractString) -> BeamRecipe
+
+A recipe's text, the saved-data codec of `Machine.data` (`value = { type =
+"BeamRecipe", ... }`, what `write_machine` writes for a recipe saved under a
+key), and its reader: `text -> recipe -> text` is the identity and the recipe
+read back is `===` the one written (the run artifact's `/beam_recipe_texts`,
+plan step 9 part (c)).
+"""
+function _beam_recipe_text(recipe::BeamRecipe)
+    tables = Dict{String,Any}()
+    ctx = _TomlContext(Float64, tables, ["beam_recipe"])
+    encoded = Base.ScopedValues.with(_SAVED_DATA_KNOB_ROOTS => nothing) do
+        _encode_saved_value(recipe, ctx)
+    end
+    isempty(tables) || throw(ArgumentError("BeamRecipe codec: a recipe stored a bulk table (an internal error)"))
+    return sprint(_toml_emit, _TomlBlock("value" => encoded))
+end
+function _beam_recipe_from_text(text::AbstractString)
+    doc = _toml_parse_document(text)
+    ctx = _TomlContext(Float64, Dict{String,Any}(), ["beam_recipe"])
+    haskey(doc, "value") && length(doc) == 1 || _toml_refuse(ctx, "a recipe text holds exactly one key, value")
+    value = Base.ScopedValues.with(_SAVED_DATA_KNOB_ROOTS => nothing) do
+        _decode_saved_value(doc["value"], ctx)
+    end
+    value isa BeamRecipe || _toml_refuse(ctx, "the text holds a $(typeof(value)), not a BeamRecipe")
+    return value
+end
