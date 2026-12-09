@@ -122,7 +122,8 @@ a digit, no exact map amplified a one-ulp input beyond 1024 ulps of scale within
     route; the known, declared algorithm class (4096 / 8192), below a Float32 ulp.
 11. **F, not rounding: the counter RNG recurses for BigFloat**: `octopus_uniform01(..., ::Type{T})`
     (`src/math/counter_rng.jl`) calls itself for any T but Float32 and Float64 (a StackOverflowError, not a
-    refusal).
+    refusal). Fixed by plan step 9 as the owner decided (2026-12-08): every draw entry refuses such a type by
+    name (`_refuse_counter_draw_type`), so the drawing rows keep no 256-bit route.
 
 **The backlog of plan step 8, answered:** the plain radicands of `_patch_map` and `_rot_xz` A wherever measured
 (2.6 to 17 from exact, item 8 aside); the solenoid-patch-drift split residual A (every split 4.5 to 4.9 from

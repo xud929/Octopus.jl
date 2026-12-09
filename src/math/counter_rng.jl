@@ -440,7 +440,66 @@ end
 @inline octopus_uint64(seed, method, turn, rng_id, particle_index, component) =
     octopus_uint64(seed, rng_method_code(method), turn, rng_id, particle_index, component)
 
-"""Method-selected version of `counter_uniform01`."""
+"""
+The coordinate types the counter RNG draws: exactly the types with a
+`_uniform_open01` method (the suite pins the two sets equal), so a type gains a
+draw by gaining that method. A draw in another floating-point type is refused
+by name (`_refuse_counter_draw_type`), and so is a Gaussian `Beam` drawn from
+the counter RNG in one (`_require_counter_draw_type`, before its stream is
+taken).
+"""
+const _COUNTER_RNG_FLOAT_TYPES = (Float32, Float64)
+
+"""`_COUNTER_RNG_FLOAT_TYPES` as the refusals spell it, "Float32 or Float64"."""
+const _COUNTER_RNG_FLOAT_NAMES = join(string.(_COUNTER_RNG_FLOAT_TYPES), " or ")
+
+"""
+    _refuse_counter_draw_type(T)
+
+The one refusal of a counter-RNG draw in a floating-point type outside
+`_COUNTER_RNG_FLOAT_TYPES` (a BigFloat or Float16 beam through the radiation
+element's excitation or a noise rule, a direct call), by name, with the
+supported types and the remedy. Until plan step 9 (2026-12-08; found by the
+rounding triage) such a draw called itself: `octopus_uniform01`'s forwarding
+method took every AbstractFloat and re-dispatched a UInt8 method code to
+itself, so a BigFloat beam through a drawing element died of a
+StackOverflowError, and `counter_uniform01` / `splitmix_uniform01` (and their
+normals) of a MethodError naming no cause. The owner's decision of 2026-12-08:
+a refusal by name, not a widened draw.
+
+It fires inside the draw, the one funnel every consumer passes, so the state
+it leaves is the route's: on a task and on the fused `track!` (a line of at
+most `_HOST_FUSION_LIMIT` operations) a particle is stored only after the whole
+line and every particle throws at the draw, so the beam is the beam given; a
+noise rule is realised on the host before the turn tracks, the beam given too;
+a longer line tracked element by element has been moved by the elements before
+the drawing one in the refused turn (the suite pins all three).
+
+`@generated` so that the message, which names `T`, is a string constant of the
+generated code rather than a string built at run time: the draw is reachable
+from the fused CUDA kernel (a Float16 beam through the radiation element's
+excitation compiles this branch), whose device IR takes no runtime string
+building (AGENTS.md; `_numeric_type_parameter` is the same pattern).
+"""
+@generated function _refuse_counter_draw_type(::Type{T}) where {T}
+    message = "the counter RNG draws $(_COUNTER_RNG_FLOAT_NAMES) only, not $(T): a drawing " *
+              "element (the radiation element's excitation, a white- or pink-noise turn " *
+              "rule) or a direct counter-RNG draw met a beam or a line in $(T). Track the " *
+              "beam and its line in Float64 or Float32 (Beam(n, policy, Float64) and each " *
+              "element's Spec{Float64}(; ...) form); a line tracked element by element (a " *
+              "long line) has been moved by the elements before the drawing one in the " *
+              "refused turn"
+    return :(throw(ArgumentError($message)))
+end
+
+"""
+    octopus_uniform01(seed, method, turn, rng_id, particle_index, component, T=Float64)
+
+Method-selected version of `counter_uniform01`: `method` is a method code
+(`RNG_PHILOX`, `RNG_SPLITMIX`) or its symbol. `T` is one of
+`_COUNTER_RNG_FLOAT_TYPES` (Float32, Float64); another floating-point type is
+refused by name (`_refuse_counter_draw_type`).
+"""
 @inline function octopus_uniform01(seed, method_code::UInt8, turn, rng_id, particle_index, component,
                                   ::Type{Float64})
     return _uniform_open01(
@@ -457,8 +516,21 @@ end
     )
 end
 
-@inline octopus_uniform01(seed, method, turn, rng_id, particle_index, component, ::Type{T}) where {T<:AbstractFloat} =
+# A method spelled as a symbol or string resolves to its code, and only such a
+# spelling forwards: the forwarder used to take any `method`, and since
+# `rng_method_code` returns a UInt8 code unchanged, a code with a type that has
+# no method above called this method again (the plan step 9 recursion). A code
+# reaches the two methods above or the refusal below, never this one; a
+# spelling is resolved (an unknown one refused as such) before its type is
+# judged; any other `method` matches no method, as it matched no
+# `rng_method_code` before.
+@inline octopus_uniform01(seed, method::Union{Symbol,AbstractString}, turn, rng_id, particle_index,
+                          component, ::Type{T}) where {T<:AbstractFloat} =
     octopus_uniform01(seed, rng_method_code(method), turn, rng_id, particle_index, component, T)
+
+@inline octopus_uniform01(seed, method_code::UInt8, turn, rng_id, particle_index, component,
+                          ::Type{T}) where {T<:AbstractFloat} =
+    _refuse_counter_draw_type(T)
 
 @inline octopus_uniform01(seed, method, turn, rng_id, particle_index, component) =
     octopus_uniform01(seed, method, turn, rng_id, particle_index, component, Float64)
@@ -610,8 +682,10 @@ end
 
 Return a deterministic uniform value in the open interval `(0, 1)`.
 
-`T` may be `Float64` or `Float32`. The result is generated from high-order
-counter RNG bits and is suitable for CPU and CUDA device code.
+`T` may be `Float64` or `Float32` (`_COUNTER_RNG_FLOAT_TYPES`); another
+floating-point type is refused by name (`_refuse_counter_draw_type`), as it is
+by `splitmix_uniform01` and the normals built on both. The result is generated
+from high-order counter RNG bits and is suitable for CPU and CUDA device code.
 """
 @inline counter_uniform01(seed, turn, rng_id, particle_index, component) =
     counter_uniform01(seed, turn, rng_id, particle_index, component, Float64)
@@ -630,6 +704,12 @@ end
     )
 end
 
+# Another floating-point type: refused by name, not a MethodError naming no
+# cause (plan step 9; `_refuse_counter_draw_type`).
+@inline counter_uniform01(seed, turn, rng_id, particle_index, component,
+                          ::Type{T}) where {T<:AbstractFloat} =
+    _refuse_counter_draw_type(T)
+
 """SplitMix64-backed version of [`counter_uniform01`](@ref)."""
 @inline splitmix_uniform01(seed, turn, rng_id, particle_index, component) =
     splitmix_uniform01(seed, turn, rng_id, particle_index, component, Float64)
@@ -647,6 +727,10 @@ end
         splitmix_uint64(seed, turn, rng_id, particle_index, component), Float32,
     )
 end
+
+@inline splitmix_uniform01(seed, turn, rng_id, particle_index, component,
+                           ::Type{T}) where {T<:AbstractFloat} =
+    _refuse_counter_draw_type(T)
 
 # Use one fewer source bit than the significand precision so adding the half-bin
 # offset is exact. The resulting midpoint grids are strictly inside (0, 1) for

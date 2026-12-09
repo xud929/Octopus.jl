@@ -30,6 +30,151 @@
         0.0f0 < value < 1.0f0
     end
 end
+@testset "The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element" begin
+    # Plan step 9, the ledger row "The counter RNG recurses for BigFloat" (found by the rounding
+    # triage, 2026-12-08; evidence docs/history/rounding_triage_2026_12_08_evidence/rng_big.jl):
+    # `octopus_uniform01`'s forwarding method took every AbstractFloat and, given a UInt8 method
+    # code and a type with no specialised method, called itself, so a BigFloat or Float16 draw
+    # died of a StackOverflowError (79984 identical frames) -- a BigFloat beam through the
+    # radiation element's excitation or a noise rule, and a Gaussian `Beam(n, backend, BigFloat)`
+    # drawn from the counter RNG; the sibling draws (`counter_uniform01`, `splitmix_uniform01`
+    # and their normals) died of a MethodError naming no cause. The owner's decision of
+    # 2026-12-08: a refusal by name, not a widened draw.
+    #
+    # A StackOverflowError escapes `try` in the task it happens in on Julia 1.12 (measured: it
+    # killed the probe script through a `try`), so every call runs in a spawned task whose
+    # failure `fetch` reports: the unfixed tree records failures here instead of losing the file.
+    refusal_of(f) = let task = Threads.@spawn f()
+        try
+            fetch(task)
+            nothing
+        catch err
+            err isa TaskFailedException ? task.result : err
+        end
+    end
+    message(err) = err isa Exception ? sprint(showerror, err) : repr(err)
+    supported = (Float32, Float64)
+    @testset "the supported set is the uniform map's methods" begin
+        # The refusals name `_COUNTER_RNG_FLOAT_TYPES`; a type gains a draw by gaining a
+        # `_uniform_open01` method, so the tuple is pinned to those methods both ways.
+        @test Set(Octopus._COUNTER_RNG_FLOAT_TYPES) == Set(supported)
+        @test Set(Octopus._COUNTER_RNG_FLOAT_TYPES) ==
+              Set(m.sig.parameters[3].parameters[1] for m in methods(Octopus._uniform_open01))
+    end
+    for T in supported
+        @test Octopus.octopus_uniform01(UInt64(7), :philox, 0, UInt64(11), 1, 1, T) isa T
+        @test Octopus.octopus_normal(UInt64(7), Octopus.RNG_SPLITMIX, 0, UInt64(11), 1, 1, T) isa T
+    end
+
+    # (a) Every draw entry taking a type refuses one it cannot draw, by name, with the
+    # supported types and the remedy; the method code and its symbol spelling alike.
+    for T in (BigFloat, Float16)
+        draws = Pair{String,Function}[]
+        for method in (Octopus.RNG_PHILOX, Octopus.RNG_SPLITMIX, :philox, :splitmix)
+            push!(draws,
+                "octopus_uniform01 $(repr(method))" => () -> Octopus.octopus_uniform01(UInt64(7), method, 0, UInt64(11), 1, 1, T),
+                "octopus_normal_pair $(repr(method))" => () -> Octopus.octopus_normal_pair(UInt64(7), method, 0, UInt64(11), 1, 1, T),
+                "octopus_normal $(repr(method))" => () -> Octopus.octopus_normal(UInt64(7), method, 0, UInt64(11), 1, 1, T))
+        end
+        push!(draws,
+            "counter_uniform01" => () -> counter_uniform01(UInt64(7), 0, UInt64(11), 1, 1, T),
+            "splitmix_uniform01" => () -> Octopus.splitmix_uniform01(UInt64(7), 0, UInt64(11), 1, 1, T),
+            "counter_normal_pair" => () -> Octopus.counter_normal_pair(UInt64(7), 0, UInt64(11), 1, 1, T),
+            "splitmix_normal_pair" => () -> Octopus.splitmix_normal_pair(UInt64(7), 0, UInt64(11), 1, 1, T),
+            "counter_normal" => () -> counter_normal(UInt64(7), 0, UInt64(11), 1, 1, T),
+            "splitmix_normal" => () -> Octopus.splitmix_normal(UInt64(7), 0, UInt64(11), 1, 1, T))
+        for (entry, draw) in draws
+            @testset let draw_type = T, entry = entry
+                err = refusal_of(draw)
+                @test err isa ArgumentError
+                text = message(err)
+                @test occursin("counter RNG", text)
+                @test occursin(string(T), text)
+                @test all(S -> occursin(string(S), text), supported)
+                @test occursin("Float64 or Float32", text)
+            end
+        end
+    end
+    # The fix's neighbours: a misspelt method is refused as a method before its type is judged,
+    # and a method given as an Int is not called a type problem (it matches no method, as it
+    # matched no `rng_method_code` before the fix).
+    err = refusal_of(() -> Octopus.octopus_uniform01(UInt64(7), :mersenne, 0, UInt64(11), 1, 1, BigFloat))
+    @test err isa ArgumentError && occursin("unknown RNG method", message(err))
+    @test refusal_of(() -> Octopus.octopus_uniform01(UInt64(7), 1, 0, UInt64(11), 1, 1, Float64)) isa MethodError
+
+    # (b) A Gaussian Beam drawn from the counter RNG in such a type is refused by name on
+    # both entry points BEFORE the stream is taken (the counter does not move; "A refused
+    # Beam has drawn nothing"), and the remedies it prints run: the explicit generator it
+    # names, and the beam in Float64.
+    for T in (BigFloat, Float16), second in (CPUThreadsExecutionPolicy(), CPUThreadsBackend)
+        @testset let draw_type = T, second = second
+            counter = Octopus._GLOBAL_RNG_ID_COUNTER[]
+            err = refusal_of(() -> Beam(4, second, T))
+            @test err isa ArgumentError
+            text = message(err)
+            @test occursin("Beam", text) && occursin(string(T), text)
+            @test all(S -> occursin(string(S), text), supported)
+            @test occursin("rng = Random.Xoshiro(seed)", text)
+            @test Octopus._GLOBAL_RNG_ID_COUNTER[] == counter
+            @test eltype(Beam(4, second, T; rng=Random.Xoshiro(20261208)).rep.x) === T
+            @test eltype(Beam(4, second, Float64).rep.x) === Float64
+        end
+    end
+
+    # (c) A BigFloat beam through a drawing element on the CPU meets the same named refusal,
+    # by every route that reaches a draw. The refusal fires inside the draw (a precision check
+    # before the first turn would need a hand-kept list of the drawing elements; the draw is
+    # the one funnel every consumer passes), so the state it leaves is pinned per route:
+    beam_of(::Type{T}) where {T} = Phase6DRep(ntuple(d -> T[T(1.0e-4) * d * i for i in 1:8], 6)...)
+    snapshot(rep) = Tuple(copy(a) for a in coordinate_arrays(rep))
+    unchanged(rep, saved) = all(map(isequal, coordinate_arrays(rep), saved))
+    radiation(::Type{T}) where {T} = LumpedRadSpec{T}(; damping_turns=(4000.0, 4000.0, 2000.0),
+        beta=(0.8, 0.072, 90.0), alpha=(0.0, 0.0, 0.0), emit=(95.0e-6, 8.5e-6, 6.0e-2) .^ 2 ./ (0.8, 0.072, 90.0))
+    policy = CPUThreadsExecutionPolicy()
+    function refused_by_name(err)
+        text = message(err)
+        return err isa ArgumentError && occursin("counter RNG", text) && occursin("BigFloat", text) &&
+               occursin("Float64 or Float32", text)
+    end
+    # - a task, and the fused bare `track!` (a line up to `_HOST_FUSION_LIMIT` ops): a
+    #   particle is stored only after the whole line, and every particle throws at the draw,
+    #   so the beam is bit for bit the beam given;
+    rep = beam_of(BigFloat)
+    saved = snapshot(rep)
+    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), radiation(BigFloat));
+                                                                 policy=policy), rep; turns=2)))
+    @test unchanged(rep, saved)
+    element = compile_runtime(radiation(BigFloat))
+    rep = beam_of(BigFloat)
+    @test refused_by_name(refusal_of(() -> track!(rep, (element,), 2; policy=policy, context=TrackingContext())))
+    @test unchanged(rep, saved)
+    # - a noise rule, realised on the host before the turn tracks: the beam given;
+    noisy = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
+                                       strength_noise=WhiteNoise(5.0e-3))
+    rep = beam_of(BigFloat)
+    @test refused_by_name(refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), noisy); policy=policy),
+                                                    rep; turns=2)))
+    @test unchanged(rep, saved)
+    # - a line longer than `_HOST_FUSION_LIMIT` tracks element by element, so the refusal leaves
+    #   the beam where the elements before the drawing one put it in the refused turn: the
+    #   beam the upstream elements alone give, bit for bit (a partial turn, stated here and in
+    #   the refusal's docstring; a host-side precision check would be the remedy if the owner
+    #   wants this route unchanged too).
+    drift = compile_runtime(DriftSpec{BigFloat}(; L=0.5))
+    upstream = ntuple(_ -> drift, Octopus._HOST_FUSION_LIMIT + 2)
+    rep = beam_of(BigFloat)
+    @test refused_by_name(refusal_of(() -> track!(rep, (upstream..., element), 1; policy=policy,
+                                                  context=TrackingContext())))
+    expected = beam_of(BigFloat)
+    track!(expected, upstream, 1; policy=policy, context=TrackingContext())
+    @test !unchanged(rep, saved)
+    @test unchanged(rep, snapshot(expected))
+    # The remedy the refusal prints, run as printed: the beam and its line in Float64 track.
+    rep = beam_of(Float64)
+    execute!(TrackingTask((DriftSpec{Float64}(; L=0.5), radiation(Float64)); policy=policy), rep; turns=2)
+    @test all(a -> all(isfinite, a), coordinate_arrays(rep))
+    @test !unchanged(rep, snapshot(beam_of(Float64)))
+end
 @testset "a torn coordinate record is reported, not mis-framed" begin
     # The compact format is `UInt32(n)` then `6n` Float64s, with no framing and
     # no per-record length, so a partial write mis-frames EVERY later record: a

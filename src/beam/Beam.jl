@@ -228,6 +228,27 @@ function _check_beam_sampling(cutoff, rng_id)
 	return nothing
 end
 
+"""
+Refuse, by name, a Gaussian beam drawn from the counter RNG in a type it does
+not draw (`_COUNTER_RNG_FLOAT_TYPES`, `src/math/counter_rng.jl`): a BigFloat or
+Float16 beam without an explicit `rng`. The draw refuses such a type itself
+(`_refuse_counter_draw_type`), but only inside `_alloc_counter_randn`, after the
+policy is activated and the stream taken; this lands first (plan step 9, the
+counter RNG's recursion row; until then the draw died of a StackOverflowError
+with the stream already taken). Called from `Beam` before the policy is
+activated and from `_standard_gaussian_draw` for its direct callers, as
+`_check_beam_sampling` is. An explicit `rng` draws any AbstractFloat on the CPU
+and is not refused. Host only, so the message names the type.
+"""
+function _require_counter_draw_type(::Type{RT}) where {RT}
+	RT in _COUNTER_RNG_FLOAT_TYPES && return nothing
+	throw(ArgumentError(
+		"Beam: the counter RNG draws $(_COUNTER_RNG_FLOAT_NAMES) only, not $(RT), and a Gaussian beam " *
+		"without an explicit rng draws from it. Build the beam in Float64 or Float32 " *
+		"(Beam(n, policy, Float64)), or draw it on the CPU from an explicit generator, " *
+		"Beam(n, CPUThreadsExecutionPolicy(), $(RT); rng = Random.Xoshiro(seed))"))
+end
+
 function _standardize!(values)
 	N = length(values)
 	μ = sum(values) / N
@@ -263,6 +284,7 @@ function _standard_gaussian_draw(::Type{BTAG}, ::Type{T}, N::Integer;
 	_check_beam_sampling(cutoff, rng_id)
 	resolved_rng = _resolve_rng(BTAG, rng, rng_id)
 	if resolved_rng === nothing
+		_require_counter_draw_type(T)
 		counter_seed = global_rng_seed()
 		counter_method = global_rng_method_code()
 		counter_rng_id = rng_id == 0 ? next_rng_id!(consumer=:beam) :
@@ -1271,6 +1293,8 @@ function _initialize_beam(N::Union{Nothing,Integer}, backend::Type{BTAG}, FloatT
 	rng === nothing || rng isa AbstractRNG || throw(ArgumentError(
 		"Beam rng must be an AbstractRNG or nothing; got $(repr(rng)) (the counter RNG is seeded once per " *
 		"process with set_global_rng!(seed = ...), and each beam's stream is chosen with rng_id)"))
+	# The counter RNG's types, before the policy is activated and the stream taken (plan step 9).
+	rng === nothing && _require_counter_draw_type(RT)
     shard = _prepare_beam_initialization(execution_policy, Int(N))
 	# The counter path draws, standardizes and normalizes on the HOST for either
 	# backend and uploads once, so a CUDA beam is the CPU beam of the same seed
