@@ -18,8 +18,9 @@ producer, and the per-observer `capacity` keywords retired with the
 writers. Of the deferred niceties, the s-position
 attributes LANDED 2026-08-19 (probes stamp `attrs: name, s` at bind, from
 the one U11-1 arc walker; the reader surfaces `s` beside the columns);
-weak-strong label names and a first-class live text mirror remain an open
-ledger row. Prerequisites had landed before implementation: the luminosity-sink
+a first-class live text mirror remains an open ledger row (the weak-strong
+label names, the luminosity `s` and the probes' provenance path landed with
+plan step 9, 2026-12-08: the schema's addendum below). Prerequisites had landed before implementation: the luminosity-sink
 unification (2026-08-17), the keyword retirement, and the weak-strong
 fresh-observer append fix (2026-08-18). The artifact's third option,
 `record_turn_modulation` (stage 1 of `turn_modulation_record.md`, landed
@@ -89,7 +90,9 @@ sharpened:
 One group per producer; identity, row cursor and (for line-placed probes)
 position as attributes:
 
-    /luminosity/ip6          (turns, values)   attrs: label, rows_valid_through_turn
+    /luminosity/ip6          (turns, values)   attrs: label, rows_valid_through_turn,
+                                               s (weak-strong) or s_beam1, s_beam2
+                                               (strong-strong; plan step 9)
     /luminosity/ip8          (turns, values)
     /moments/IP6             scheduled blocks  attrs: name, rows_valid_through_turn,
                                                s (line-placed probes)
@@ -154,6 +157,7 @@ position as attributes:
                              machine_description.md; the paragraph "The
                              machine snapshot" below)
 
+(Superseded 2026-12-08 by plan step 9's addendum below, which stamps both.)
 (2026-10-22, F-64: the luminosity `s` and the probe's provenance-path
 attribute shown here until this date were never stamped; `name` is the
 identity, `s` is stamped only for a line-placed probe, and every row group
@@ -212,7 +216,7 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > "documented as it is" for F-64). Four writer changes, each with its reader:
 >
 > (i) **A mid-run `save_run_artifact` is complete up to its turn.** Before the
-> image dump (or the file copy) the save flushes every producer that batches
+> image dump the save flushes every producer that batches
 > rows under `capacity`: the luminosity channels' pending rows, the
 > turn-modulation recorders, and every probe bound to the artifact (the
 > moment observers' buffers, the BPM's artifact rows), each through its own
