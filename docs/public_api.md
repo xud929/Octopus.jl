@@ -1309,6 +1309,10 @@ true` an older writer stored beside it). Use Julia help:
 ?machine_toml
 ?parse_machine
 ?with_overrides
+?MachineOverlay
+?read_overlay
+?parse_overlay
+?apply_overlay
 ?placement_table
 ?find_placements
 ?line_tree
@@ -1630,6 +1634,53 @@ scan     = [with_overrides(lattice, QuadrupoleSpec => (nst = n,); name = "DBA_ns
 eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; rng_id = 11), nothing, nothing),))
 lattice == dba_trim                                  # false; the source lattice and its line are untouched
 write_machine("result/dba_trim.machine.toml", dba_trim)   # the QF[2] member carries `overrides = { kn = [0.0, 1.52] }`
+```
+
+**Apply An Overlay** (plan step 9 part (c); design
+`docs/design/machine_description.md`, the addendum after D18, item (b)). An
+overlay file is a small TOML scenario applied on a base machine through
+`with_overrides` and the knobs: `overlay = 1` (the format), `name`
+(required, recorded), optional `machine` (another machine is refused by
+name) and `description`, a `[knobs]` table of values for knobs the machine
+already declares (by the full dotted path; a number, or the snapshot's typed
+spelling `{ type = "Int", value = 6 }`), and `[[overrides]]` entries in
+order, each with `lattice` (required when the machine holds more than one),
+exactly one of `path` (a selector), `tag` and `kind`, and `set`, a table of
+parameter = value read by the snapshot's value rules (the placement's kind
+hint and precision, so `kn = [0.0, 1.52]` is the tuple a snapshot member
+holds and `{ expr = "..." }` a knob expression). `read_overlay(path)` and
+`parse_overlay(text; source)` return a `MachineOverlay` checked for its
+format, every malformed key refused by name with its key path;
+`apply_overlay(machine, overlay_or_path)` returns the derived machine. Every
+check runs first: the machine's name; each knob declared under the
+machine's knob roots, independent (an overlay moves values, it does not
+define knobs) and given a finite number of its declared type; each override
+entry decoded and built through `with_overrides`, so its guard list, its
+unmatched-selector and unknown-lattice refusals and its empty-table refusal
+run by construction. Then the knobs are set through `set_knob!` (they are
+process-global: the source machine moves too, as with a hand `set_knob!`),
+and the derived machine is returned with `data[:overlays]`, the source's
+record with this overlay's `(name, machine, description, source, sha256,
+text)` appended. A refused overlay leaves the machine, its lattices and the
+knob table as they were; an overlay with no knob value and no override is
+refused by name, and so is a `Lattice` (no saved data: apply it on
+`Machine(lattice)`). The key `data[:overlays]` is reserved: any other shape,
+a digest that is not its text's, or a text that is not an overlay naming the
+record's name is refused by name on every route into a `Machine`, the
+snapshot reader included. Every run artifact that embeds the derived machine
+records the overlays (`TrackingTask(derived[:HSR]; machine = derived)`); a
+task given only the lattice records the knob values and the overrides as
+placement data, not the overlay. There is no overlay writer: the derived
+machine's snapshot is the full record, and `machine_diff(base, derived)`
+lists the overrides and the record (the knob values too when `base` is a
+snapshot file written before the overlay; two in-memory machines read one
+knob table).
+
+```julia
+derived = apply_overlay(eic, "scenarios/low_beta_ip6.toml")
+derived.data[:overlays][end].name                  # "low_beta_ip6"
+task = TrackingTask(derived[:HSR]; machine = derived, artifact = RunArtifact("result/run.h5"))
+machine_diff(eic, derived)                         # the overrides and the record
 ```
 
 Optional nesting and saved data (design

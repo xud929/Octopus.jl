@@ -103,7 +103,8 @@ include("beam/Beam.jl")
 # The machine description (design note docs/design/machine_description.md):
 # the `Lattice` record with its `ReferenceParticle`, the `Machine` namespace
 # of lattices, the derived lattice (`with_overrides`), the TOML snapshot's
-# writer and reader, and the `@elements` block macro. Records over the line layer,
+# writer and reader, the overlay files applied on a machine (`apply_overlay`),
+# and the `@elements` block macro. Records over the line layer,
 # not Core Objects; after the elements they wrap and the beam, before the
 # one-turn-matrix helper and the tasks, which accept them.
 include("lattice/Lattice.jl")
@@ -114,6 +115,7 @@ include("lattice/toml.jl")
 include("lattice/saved_data.jl")
 include("lattice/files.jl")
 include("lattice/tools.jl")
+include("lattice/overlay.jl")
 include("lattice/elements_macro.jl")
 # Standalone MAD-X source translation: parser and semantic/physics converter,
 # followed by native Julia emission; no external accelerator-code dependency.

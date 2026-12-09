@@ -56,7 +56,11 @@ machine.data)`),
 order; `machine.name`, `machine.lattices`, `machine.knob_roots` and `machine.data`
 are the stored fields. `data` is a user-selected dictionary or named tuple,
 with keys normalized to symbols. The outer mapping is copied; values are the
-user's objects. Persistence does not recalculate data, validate it against the
+user's objects. One key is reserved: `data[:overlays]` is the record of the
+overlays applied ([`apply_overlay`](@ref)), a vector of `(name, machine,
+description, source, sha256, text)` named tuples checked on every route into
+a machine (its digest against its text, its text parsed as an overlay) and
+refused by name in any other shape. Persistence does not recalculate data, validate it against the
 lattice, or automatically configure tracking. Use `read_machine` to retrieve
 machine-level data; `read_lattice` returns the lattice alone. Two machines are
 `==` when their names, data and shared roots agree
@@ -125,6 +129,10 @@ function _machine_saved_data(data)
         haskey(result, normalized) && throw(ArgumentError("duplicate Machine data key $(repr(normalized))"))
         result[normalized] = value
     end
+    # A reserved key: the overlays applied (`apply_overlay`, src/lattice/overlay.jl), checked on every
+    # route into a machine (the snapshot reader and `with_overrides` included) and refused by name in any
+    # other shape (plan step 9 part (c), the addendum after D18, item (b)).
+    haskey(result, :overlays) && (result[:overlays] = _machine_overlays_record(result[:overlays]))
     return result
 end
 

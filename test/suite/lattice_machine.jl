@@ -6982,3 +6982,502 @@ end
         end
     end
 end
+
+# [OV] Plan step 9 part (c), unit OV: overlay files (docs/design/machine_description.md, the addendum
+# after D18, item (b)): the format, the order of apply_overlay (every check, then the knobs, then the
+# record), the reserved saved-data key, the record in the run artifact. Knob roots of their own
+# (ovl_*), every knob a testset moves restored before it ends.
+
+@testset "Machine overlays: parse_overlay reads the format and refuses every malformed key by name" begin
+    msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    text = """
+    overlay = 1
+    name = "ovl_scenario"
+    machine = "OVLM"
+    description = "a squeeze, step 3"
+
+    [knobs]
+    "ovl_p.k1" = 0.123
+    ovl_p.arc.n = { type = "Int", value = 6 }
+
+    [[overrides]]
+    lattice = "OVLM"
+    path = "OVLM/QF[2]"
+    set = { kn = [0.0, 1.52] }
+
+    [[overrides]]
+    tag = "cryostat"
+    set = { x_offset = 1.0e-4 }
+
+    [[overrides]]
+    kind = "drift"
+    set = { L = 0.7 }
+    """
+    ov = parse_overlay(text; source="fixture")
+    @test ov isa MachineOverlay && ov.name == "ovl_scenario" && ov.machine == "OVLM" &&
+          ov.description == "a squeeze, step 3" && ov.source == "fixture" && ov.text == text
+    @test ov.sha256 == bytes2hex(Octopus.SHA.sha256(Vector{UInt8}(codeunits(text)))) && length(ov.sha256) == 64
+    # The knob values sorted by path, the typed spelling's type kept; the entries in file order, each
+    # selector as with_overrides takes it.
+    @test [k.path for k in ov.knobs] == [Symbol("ovl_p.arc.n"), Symbol("ovl_p.k1")]
+    @test ov.knobs[1].value == 6 && ov.knobs[1].type === Int && ov.knobs[2].value == 0.123 && ov.knobs[2].type === nothing
+    @test [e.by for e in ov.overrides] == [:path, :tag, :kind]
+    @test ov.overrides[1].selector == "OVLM/QF[2]" && ov.overrides[1].lattice == "OVLM"
+    @test ov.overrides[2].selector === :cryostat && ov.overrides[2].lattice === nothing
+    @test ov.overrides[3].selector === ElementSpec{:drift} && ov.overrides[3].set == Dict("L" => 0.7)
+    @test occursin("MachineOverlay(\"ovl_scenario\" for \"OVLM\": 2 knob values, 3 override entries", repr(ov))
+    # The optional keys absent: nothing; the file route records the absolute path.
+    let o = parse_overlay("overlay = 1\nname = \"n\"\n[knobs]\n\"ovl_p.k1\" = 1\n")
+        @test o.machine === nothing && o.description === nothing && o.source == "<text>" && isempty(o.overrides)
+    end
+    mktempdir() do dir
+        p = joinpath(dir, "scenario.toml")
+        write(p, text)
+        o = read_overlay(p)
+        @test o.source == abspath(p) && o.text == text && o.sha256 == ov.sha256
+        m = msg(() -> read_overlay(joinpath(dir, "missing.toml")))
+        @test occursin("read_overlay: no file at", m) && occursin("parse_overlay(text)", m)
+    end
+    # Every refusal names the source, the key's path and the reason.
+    base = "overlay = 1\nname = \"n\"\n"
+    knob1 = "[knobs]\n\"ovl_p.k1\" = 1.0\n"
+    cases = [
+        ("overlay = 1\nname = ", "the text is not valid TOML"),
+        ("name = \"n\"\n" * knob1, "at the top level: the text states no `overlay` format"),
+        ("overlay = 2\nname = \"n\"\n" * knob1, "at overlay: unknown overlay format 2"),
+        ("overlay = true\nname = \"n\"\n" * knob1, "at overlay: unknown overlay format true"),
+        ("overlay = \"1\"\nname = \"n\"\n" * knob1, "at overlay: unknown overlay format \"1\""),
+        ("overlay = 1\n" * knob1, "at name: an overlay needs `name`, a non-empty string"),
+        ("overlay = 1\nname = \"  \"\n" * knob1, "at name: an overlay needs `name`"),
+        ("overlay = 1\nname = 3\n" * knob1, "at name: an overlay needs `name`"),
+        (base * "lattices = 1\n" * knob1, "at lattices: unknown key \"lattices\"; an overlay's keys are overlay, name, machine, description, knobs, overrides"),
+        (base * "machine = 3\n" * knob1, "at machine: `machine` must be a non-empty string; got 3"),
+        (base * "description = 1\n" * knob1, "at description: `description` must be a string; got 1"),
+        (base * "knobs = 3\n", "at knobs: [knobs] must be a table"),
+        (base * "[knobs]\n\"ovl_p.k1\" = { expr = \"ovl_p.k2 * 2.0\" }\n", "at knobs.ovl_p.k1: the knob ovl_p.k1 is given as a definition (expr)"),
+        (base * "[knobs]\n\"ovl_p.k1\" = { type = \"Float64\", unset = true }\n", "is given as a definition (type, unset); an overlay moves the values"),
+        (base * "[knobs]\n\"ovl_p.k1\" = true\n", "at knobs.ovl_p.k1: the knob ovl_p.k1 takes a number; got true"),
+        (base * "[knobs]\n\"ovl_p.k1\" = \"1.0\"\n", "the knob ovl_p.k1 takes a number; got \"1.0\""),
+        (base * "[knobs]\n\"ovl_p.k1\" = { type = \"Real\", value = 1.0 }\n", "unknown type name \"Real\"; the types a knob value names are"),
+        (base * "[knobs]\n\"ovl_p.k1\" = { type = \"Int\" }\n", "a typed knob value needs both `type` and `value`"),
+        (base * "[knobs]\n\"ovl_p.k1\" = { type = \"Int\", value = 1, note = \"x\" }\n", "unknown key \"note\" in a typed knob value"),
+        (base * "[knobs]\n\"ovl_p.k1\" = 1.0\n[knobs.ovl_p]\nk1 = 2.0\n", "the knob ovl_p.k1 is given twice"),
+        (base * "[knobs]\n[knobs.ovl_p]\n", "an empty table where a knob value or a namespace of knob values belongs"),
+        (base * "[overrides]\npath = \"R/Q\"\nset = { L = 1.0 }\n", "at overrides: `overrides` must be an array of tables, each entry written [[overrides]]"),
+        (base * "[[overrides]]\npath = \"R/Q\"\nvalues = { L = 1.0 }\n", "at overrides[1].values: unknown key \"values\" in an override entry; its keys are lattice, path, tag, kind, set"),
+        (base * "[[overrides]]\nset = { L = 1.0 }\n", "at overrides[1]: an override entry names its placements by exactly one of path"),
+        (base * "[[overrides]]\npath = \"R/Q\"\ntag = \"t\"\nset = { L = 1.0 }\n", "exactly one of path (a selector such as \"RING/QF[2]\"), tag (a placement tag) and kind (a registered kind name); got path and tag"),
+        (base * "[[overrides]]\npath = \"R/Q[0]\"\nset = { L = 1.0 }\n", "at overrides[1].path: the selector does not parse: ordinals are 1-based"),
+        (base * "[[overrides]]\npath = 3\nset = { L = 1.0 }\n", "at overrides[1].path: `path` must be a non-empty string; got 3"),
+        (base * "[[overrides]]\nkind = \"quad\"\nset = { L = 1.0 }\n", "at overrides[1].kind: unknown element kind \"quad\"; the registered kinds are"),
+        (base * "[[overrides]]\npath = \"R/Q\"\n", "at overrides[1]: an override entry needs `set`"),
+        (base * "[[overrides]]\npath = \"R/Q\"\nset = 1.0\n", "at overrides[1].set: `set` must be a table of parameter = value; got 1.0"),
+        (base * "[[overrides]]\nlattice = 3\npath = \"R/Q\"\nset = { L = 1.0 }\n", "at overrides[1].lattice: `lattice` must be the non-empty name"),
+        (base, "at the top level: the overlay \"n\" sets no knob value and has no override entry"),
+        (base * "[knobs]\n", "sets no knob value and has no override entry"),
+    ]
+    for (t, want) in cases
+        m = msg(() -> parse_overlay(t; source="case"))
+        ok = startswith(m, "ArgumentError: machine overlay \"case\": ") && occursin(want, m)
+        ok || @info "overlay refusal" t want m
+        @test ok
+    end
+    # Every registered kind is a valid `kind` (derived from the registry, not a list kept here).
+    for k in keys(Octopus.ELEMENT_META_BY_KIND)
+        @test only(parse_overlay(base * "[[overrides]]\nkind = \"$(k)\"\nset = { L = 1.0 }\n").overrides).selector === ElementSpec{k}
+    end
+end
+
+@testset "Machine overlays: apply_overlay checks everything first, then sets the knobs and derives through with_overrides; a refused overlay changes nothing" begin
+    msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    @knob ovl_a.k1 = 1.5
+    @knob ovl_a.trim = 0.02
+    @knob ovl_a.d = ovl_a.trim * 2.0
+    @knob ovl_a.n::Int = 4
+    @knob ovl_x.k = 1.0                              # declared, outside the machine's roots
+    knob_paths = [Symbol("ovl_a.k1"), Symbol("ovl_a.trim"), Symbol("ovl_a.d"), Symbol("ovl_a.n"), Symbol("ovl_x.k")]
+    original = Dict(p => knob_value(p) for p in knob_paths if p !== Symbol("ovl_a.d"))
+    knobs_now() = Dict(p => knob_value(p) for p in knob_paths)
+    restore!() = foreach(p -> set_knob!(p, original[p]), collect(keys(original)))
+    QF  = QuadrupoleSpec(; name="QF", L=0.35, k1=@knob_expr(ovl_a.k1), nst=4, integrator_order=4)
+    QD  = QuadrupoleSpec(; name="QD", L=0.25, kn=(0.0, -1.1), nst=4, integrator_order=4)
+    D   = DriftSpec(; name="D", L=0.6)
+    MK  = MarkerSpec(; name="MK")
+    lat = Lattice(BeamLine("OVA", QF, D, QD, D, MK); knob_root=:ovl_a)
+    m = Machine(lat)
+    pristine = Lattice(BeamLine("OVA", QF, D, QD, D, MK); knob_root=:ovl_a)
+    try
+        # (1) An overlay that applies: two knob values (one typed), a tuple, a knob expression, a kind.
+        text = """
+        overlay = 1
+        name = "ovl_trim"
+        machine = "OVA"
+        [knobs]
+        "ovl_a.trim" = 0.05
+        "ovl_a.n" = { type = "Int", value = 6 }
+        [[overrides]]
+        path = "OVA/QD"
+        set = { kn = [0.0, -1.2], x_offset = { expr = "ovl_a.trim * 3.0" } }
+        [[overrides]]
+        kind = "drift"
+        set = { L = 0.7 }
+        [[overrides]]
+        path = "OVA/D[2]"
+        set = { L = 0.65 }
+        """
+        ov = parse_overlay(text; source="ovl_trim.toml")
+        epoch = knob_epoch()
+        derived = apply_overlay(m, ov)
+        @test knob_value("ovl_a.trim") == 0.05 && knob_value("ovl_a.n") === 6 && knob_value("ovl_a.d") == 0.1
+        @test knob_value("ovl_a.k1") == 1.5 && knob_epoch() > epoch
+        es = line_entries(derived[:OVA].line)
+        ovr(i) = getfield(es[i], :overrides)
+        # The snapshot's value rules with the placement's kind hint: `kn` a tuple (the kind declares one), the
+        # `{ expr }` a knob expression; a later entry wins on the same placement and key.
+        @test ovr(3)[:kn] === (0.0, -1.2) && ovr(3)[:x_offset] isa AbstractKnobExpression &&
+              knob_value(ovr(3)[:x_offset]) ≈ 0.15
+        @test ovr(2)[:L] === 0.7 && ovr(4)[:L] === 0.65 && isempty(ovr(1)) && isempty(ovr(5))
+        # The hand-built twin: with_overrides with the same pairs is the same lattice.
+        twin = with_overrides(m, :OVA, "OVA/QD" => (kn=(0.0, -1.2), x_offset=@knob_expr(ovl_a.trim * 3.0)),
+                              ElementSpec{:drift} => (L=0.7,), "OVA/D[2]" => (L=0.65,))
+        @test derived[:OVA] == twin[:OVA] && derived.name == "OVA" && derived.knob_roots == m.knob_roots
+        @test derived[:OVA] != lat                                     # anti-vacuity
+        # The source untouched; the record attached.
+        @test lat == pristine && m[:OVA] === lat && !haskey(m.data, :overlays)
+        rec = only(derived.data[:overlays])
+        @test rec == (name="ovl_trim", machine="OVA", description=nothing, source="ovl_trim.toml", sha256=ov.sha256, text=text)
+        # The path form reads the file, and records its absolute path.
+        restore!()
+        mktempdir() do dir
+            p = joinpath(dir, "ovl_trim.toml")
+            write(p, text)
+            d2 = apply_overlay(m, p)
+            @test d2[:OVA] == derived[:OVA] && only(d2.data[:overlays]).source == abspath(p) &&
+                  only(d2.data[:overlays]).sha256 == ov.sha256 && knob_value("ovl_a.trim") == 0.05
+        end
+        restore!()
+
+        # (2) Refused overlays leave the machine, its lattices and the knob table as they were: the
+        #     snapshot text, every knob value and the knob epoch read before and after each.
+        refused(t, want) = begin
+            before_text, before_knobs, before_epoch = machine_toml(m), knobs_now(), knob_epoch()
+            r = msg(() -> apply_overlay(m, parse_overlay(t; source="case")))
+            ok = startswith(r, "ArgumentError: machine overlay \"case\": ") && occursin(want, r)
+            ok || @info "overlay refusal" t want r
+            @test ok
+            @test machine_toml(m) == before_text && knobs_now() == before_knobs && knob_epoch() == before_epoch
+            @test lat == pristine && !haskey(m.data, :overlays)
+        end
+        hdr = "overlay = 1\nname = \"bad\"\n"
+        good_override = "[[overrides]]\npath = \"OVA/QD\"\nset = { kn = [0.0, -1.3] }\n"
+        good_knob = "[knobs]\n\"ovl_a.trim\" = 0.07\n"
+        # A valid override with an invalid knob, and a valid knob with an invalid override.
+        refused(hdr * "[knobs]\n\"ovl_a.nope\" = 1.0\n" * good_override,
+                "at knobs.ovl_a.nope: the knob ovl_a.nope is not declared in this process")
+        refused(hdr * good_knob * "[[overrides]]\npath = \"OVA/QD\"\nset = { k1 = 1.0 }\n",
+                "at overrides[1]: with_overrides(\"OVA\"): placement OVA/QD: `k1` is folded into `kn[2]`")
+        refused(hdr * good_knob * good_override * "[[overrides]]\npath = \"OVA/QX\"\nset = { L = 1.0 }\n",
+                "at overrides[2]: with_overrides(\"OVA\"): the selector \"OVA/QX\" matches no placement of line \"OVA\"")
+        # The knob checks.
+        refused(hdr * "[knobs]\n\"ovl_a.d\" = 1.0\n", "the knob ovl_a.d is derived, defined by the expression ovl_a.trim * 2.0")
+        refused(hdr * "[knobs]\n\"ovl_x.k\" = 2.0\n", "the knob ovl_x.k is under none of the knob roots the machine \"OVA\" and its lattices declare (ovl_a)")
+        refused(hdr * "[knobs]\n\"ovl_a.n\" = 1.5\n", "knob ovl_a.n is declared ::Int64; cannot convert 1.5::Float64 to it")
+        refused(hdr * "[knobs]\n\"ovl_a.trim\" = { type = \"Float32\", value = 1.0 }\n", "the knob ovl_a.trim is declared ::Float64, and the overlay types its value Float32")
+        refused(hdr * "[knobs]\n\"ovl_a.trim\" = nan\n", "the knob ovl_a.trim takes a finite number")
+        refused(hdr * "[knobs]\n\"ovl_a.trim\" = inf\n", "the knob ovl_a.trim takes a finite number")
+        refused(hdr * "machine = \"EIC\"\n" * good_knob, "at machine: the overlay \"bad\" is written for the machine \"EIC\" and was applied on the machine \"OVA\"")
+        # The override checks: by construction through with_overrides, and the value rules.
+        refused(hdr * "[[overrides]]\nlattice = \"HSR\"\npath = \"OVA/QD\"\nset = { L = 1.0 }\n", "with_overrides(\"OVA\"): no lattice named \"HSR\"")
+        refused(hdr * "[[overrides]]\npath = \"OVA/QD\"\nset = {}\n", "is empty, so the variant would change nothing")
+        refused(hdr * "[[overrides]]\nkind = \"drift\"\nset = { voltage = 1.0 }\n", "placement OVA/D: `voltage` is not a parameter the kind :drift declares")
+        refused(hdr * "[[overrides]]\npath = \"OVA/MK\"\nset = { L = 1.0 }\n", "placement OVA/MK: `L` is not a parameter the kind :marker declares")
+        refused(hdr * "[[overrides]]\npath = \"OVA/QD\"\nset = { kn = \"a\" }\n", "at overrides[1].set.kn: a bare string \"a\" where the kind declares")
+        refused(hdr * "[[overrides]]\npath = \"OVA/QD\"\nset = { name = \"QQ\" }\n", "placement OVA/QD: `name` cannot be overridden on the placement OVA/QD")
+        # A selector matching several placements is one value when they decode it alike (two Float64
+        # quadrupoles); a Float32 lattice narrows the value by its elements' stored type, as the snapshot does.
+        let d = apply_overlay(m, parse_overlay(hdr * "[[overrides]]\nkind = \"quadrupole\"\nset = { kn = [0.0, 0.3] }\n"))
+            @test [get(getfield(e, :overrides), :kn, nothing) for e in line_entries(d[:OVA].line)] ==
+                  [(0.0, 0.3), nothing, (0.0, 0.3), nothing, nothing]
+        end
+        let l32 = Lattice(BeamLine("OV32", QuadrupoleSpec(; name="Q32", numeric_type=Float32, L=0.2, kn=(0.0f0, 0.5f0)),
+                                   DriftSpec(; name="D32", numeric_type=Float32, L=0.5)); eltype=Float32),
+            d = apply_overlay(Machine(l32), parse_overlay(hdr * "[[overrides]]\npath = \"OV32/Q32\"\nset = { kn = [0.0, 0.1] }\n"))
+            v = getfield(line_entries(d[:OV32].line)[1], :overrides)[:kn]
+            @test v === (0.0f0, 0.1f0)
+            @test v === getfield(line_entries(parse_machine(machine_toml(d))[:OV32].line)[1], :overrides)[:kn]
+        end
+        # The refusal of a selector whose placements would decode one value differently: a guard for a kind
+        # yet to come (pinned just below: no two registered kinds do, and the lattice's eltype tripwire
+        # keeps one precision per lattice), driven with two placements given two readings.
+        let rows = [r for r in placement_table(lat.line; leaves=false) if r.path in ("OVA/QF", "OVA/QD")],
+            e = (lattice=nothing, by=:kind, selector=ElementSpec{:quadrupole}, set=Dict{String,Any}("kn" => [0.0, 0.3]))
+            r = msg(() -> Octopus._overlay_refuse_mixed_decoding("case", "overrides[1]", e, rows[1],
+                        Dict{Symbol,Any}(:kn => (0.0, 0.3)), rows[2], Dict{Symbol,Any}(:kn => (0.0f0, 0.3f0))))
+            @test occursin("machine overlay \"case\": at overrides[1]: the kind selector \"quadrupole\" matches placements whose kinds or precisions decode `kn` differently", r) &&
+                  occursin("OVA/QF (a quadrupole) reads kn = (0.0, 0.3), OVA/QD (a quadrupole) reads kn = (0.0f0, 0.3f0)", r) &&
+                  occursin("give one entry per kind (kind = \"<kind>\") or per placement (path = \"...\")", r)
+        end
+        # The pin, derived from the registry: every pair of registered kinds, every key both declare, a set of
+        # TOML values; where both kinds accept a value, they decode it to the same value of the same type.
+        let samples = Any[[0.0, 1.0], 1.0, 1, "x", true, [1, 2], [[1.0, 0.0], [0.0, 1.0]]],
+            ctx = Octopus._TomlContext(Float64, nothing, ["pin"]), metas = collect(Octopus.ELEMENT_META_BY_KIND),
+            dec(meta, key, raw) = try; Octopus._toml_decode_value(raw, Octopus._toml_element_hint(meta, key), ctx); catch; :refused; end
+            divergent, compared = Any[], 0
+            for (ka, ma) in metas, (kb, mb) in metas
+                string(ka) < string(kb) || continue
+                for key in intersect(Set(Octopus._toml_declared_keys(ma)), Set(Octopus._toml_declared_keys(mb))), raw in samples
+                    a, b = dec(ma, key, raw), dec(mb, key, raw)
+                    (a === :refused || b === :refused) && continue
+                    compared += 1
+                    Octopus._overlay_same_value(a, b) || push!(divergent, (ka, kb, key, raw, a, b))
+                end
+            end
+            @test compared > 1000 && isempty(divergent)
+            isempty(divergent) || @info "kinds decoding one value differently" divergent
+        end
+        # One value rule for a placement override, through the parser: the snapshot reader's member overrides
+        # and the overlay's entries both call `_toml_decode_member_override`, and the overlay's file holds no
+        # copy of the rule (no direct `_toml_decode_value` or `_toml_element_hint` call).
+        let sites(names) = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) in names, _src_jl_files()),
+            routes = Set((x.file, x.func) for x in sites((:_toml_decode_member_override,)))
+            @test ("src/lattice/toml.jl", :_toml_decode_line) in routes && ("src/lattice/overlay.jl", :_overlay_derive) in routes
+            @test isempty([(x.file, x.line) for x in sites((:_toml_decode_value, :_toml_element_hint)) if x.file == "src/lattice/overlay.jl"])
+        end
+        # A Lattice holds no saved data: refused by name, the remedy built and run.
+        let r = msg(() -> apply_overlay(lat, ov))
+            @test occursin("apply_overlay(Lattice(\"OVA\")): a Lattice holds no saved data", r) &&
+                  occursin("apply_overlay(Machine(lattice), overlay)", r)
+            @test knobs_now()[Symbol("ovl_a.trim")] == original[Symbol("ovl_a.trim")]
+            @test apply_overlay(Machine(lat), ov)[:OVA] == derived[:OVA]
+        end
+        restore!()
+        # A two-lattice machine: `lattice` is required; given, the other lattice is the same object.
+        @knob ovl_b.k1 = 0.5
+        lat_b = Lattice(BeamLine("OVB", QuadrupoleSpec(; name="QB", L=0.3, k1=@knob_expr(ovl_b.k1)), D); knob_root=:ovl_b)
+        two = Machine("OV2"; lattices=(lat, lat_b))
+        let r = msg(() -> apply_overlay(two, parse_overlay(hdr * "[[overrides]]\npath = \"OVB/QB\"\nset = { L = 0.4 }\n")))
+            @test occursin("at overrides[1]: the machine \"OV2\" holds 2 lattices (\"OVA\", \"OVB\"), so an override entry names the one it writes: lattice = \"OVA\"", r)
+        end
+        let d = apply_overlay(two, parse_overlay(hdr * "[knobs]\n\"ovl_b.k1\" = 0.6\n[[overrides]]\nlattice = \"OVB\"\npath = \"OVB/QB\"\nset = { L = 0.4 }\n"))
+            @test d[:OVA] === lat && d[:OVB] != lat_b && getfield(line_entries(d[:OVB].line)[1], :overrides)[:L] === 0.4
+            @test knob_value("ovl_b.k1") == 0.6 && keys(d) == ("OVA", "OVB")
+        end
+        set_knob!("ovl_b.k1", 0.5)
+    finally
+        restore!()
+    end
+    @test knobs_now()[Symbol("ovl_a.trim")] == 0.02 && knob_value("ovl_a.n") === 4
+end
+
+@testset "Machine overlays: data[:overlays] is reserved, round-trips, is carried by with_overrides and appended by a second overlay; machine_diff lists the overlay's changes" begin
+    msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    @knob ovl_c.trim = 0.02
+    @knob ovl_c.k1 = 1.1
+    QF = QuadrupoleSpec(; name="QF", L=0.35, k1=@knob_expr(ovl_c.k1), nst=4, integrator_order=4)
+    D  = DriftSpec(; name="D", L=0.6)
+    lat = Lattice(BeamLine("OVC", QF, D, QF, D); knob_root=:ovl_c)
+    m = Machine(lat; data=Dict(:note => "base"))
+    t1 = "overlay = 1\nname = \"first\"\ndescription = \"one\"\n[knobs]\n\"ovl_c.trim\" = 0.04\n[[overrides]]\npath = \"OVC/QF[2]\"\nset = { kn = [0.0, 1.3] }\n"
+    t2 = "overlay = 1\nname = \"second\"\nmachine = \"OVC\"\n[[overrides]]\npath = \"OVC/D\"\nset = { L = 0.55 }\n"
+    try
+        mktempdir() do dir
+            base_path = write_machine(joinpath(dir, "base.toml"), m)          # the knob values before the overlay
+            d1 = apply_overlay(m, parse_overlay(t1; source="first.toml"))
+            d2 = apply_overlay(d1, parse_overlay(t2; source="second.toml"))
+            # A second overlay appends; the other saved data is kept.
+            @test [r.name for r in d2.data[:overlays]] == ["first", "second"] && d2.data[:note] == "base"
+            @test d2.data[:overlays][1] == only(d1.data[:overlays]) && d2.data[:overlays][2].machine == "OVC" &&
+                  d2.data[:overlays][1].description == "one" && d2.data[:overlays][2].description === nothing
+            # The record round-trips through every snapshot route, equal.
+            @test parse_machine(machine_toml(d2)) == d2 && isequal(parse_machine(machine_toml(d2)).data[:overlays], d2.data[:overlays])
+            p = write_machine(joinpath(dir, "d2.toml"), d2)
+            @test read_machine(p) == d2 && read_machine(p).data[:overlays][2].text == t2
+            # with_overrides carries it (it passes the machine's data).
+            w = with_overrides(d2, :OVC, "OVC/D[2]" => (L=0.5,))
+            @test isequal(w.data[:overlays], d2.data[:overlays])
+            # machine_diff, in memory: exactly the overlay's overrides and the record (both sides read the
+            # process's knob table, so the knob values do not differ); from the base's file: the knob too.
+            changes = machine_diff(m, d1)
+            paths = [c.path for c in changes]
+            @test all(c -> c.change === :added, changes)
+            @test filter(p -> !startswith(p, "data.overlays."), paths) ==
+                  ["lattices.OVC.lines.OVC.members[3].overrides.kn[1]", "lattices.OVC.lines.OVC.members[3].overrides.kn[2]"]
+            @test count(p -> startswith(p, "data.overlays."), paths) > 0 && !any(p -> startswith(p, "knobs."), paths)
+            @test any(c -> c.path == "data.overlays.values[1].values[1]" && c.after == "first", changes)
+            fchanges = machine_diff(base_path, d1)
+            @test only(filter(c -> startswith(c.path, "knobs."), fchanges)) ==
+                  (path="knobs.ovl_c.trim", change=:changed, before=0.02, after=0.04)
+            @test Set(c.path for c in fchanges if !startswith(c.path, "knobs.")) == Set(paths)
+        end
+        # The reserved key refused by name in any other shape, on the constructor (so on every route).
+        good = only(apply_overlay(m, parse_overlay(t1; source="first.toml")).data[:overlays])
+        shape = "Machine data key :overlays is reserved to the overlays applied (apply_overlay)"
+        for (bad, why) in ((5, "got a value of type Int64"),
+                           ("text", "got a value of type String"),
+                           (Any[], "got an empty vector"),
+                           (Any[(name="x",)], "entry 1 is a named tuple with the fields (:name,)"),
+                           (Any[good, 3], "entry 2 is a Int64"),
+                           (Any[merge(good, (sha256=repeat("0", 64),))], "entry 1's `sha256`"),
+                           (Any[merge(good, (name=:first,))], "entry 1's `name` is a Symbol, not a string"),
+                           (Any[merge(good, (machine=3,))], "entry 1's `machine` is a Int64, not a string or nothing"),
+                           (Any[merge(good, (name="other",))], "entry 1's name, machine and description"),
+                           (Any[merge(good, (text="overlay = 2\n", sha256=bytes2hex(Octopus.SHA.sha256("overlay = 2\n"))))],
+                            "entry 1's text is not an overlay"))
+            for key in (:overlays, "overlays")
+                r = msg(() -> Machine(lat; data=Dict(key => bad)))
+                ok = occursin(shape, r) && occursin(why, r)
+                ok || @info "reserved key" bad r
+                @test ok
+            end
+        end
+        # A concretely typed vector of good records is accepted, stored as the codec's Vector{Any}, written.
+        let mm = Machine(lat; data=Dict(:overlays => [good]))
+            @test mm.data[:overlays] isa Vector{Any} && mm.data[:overlays] == Any[good]
+            @test parse_machine(machine_toml(mm)) == mm
+        end
+        # A snapshot whose record was edited is refused by the reader (the record's check runs there too).
+        let txt = machine_toml(apply_overlay(m, parse_overlay(t1; source="first.toml")))
+            @test occursin("description = \\\"one\\\"", txt)
+            r = msg(() -> parse_machine(replace(txt, "description = \\\"one\\\"" => "description = \\\"two\\\"")))
+            @test occursin(shape, r) && occursin("is not the digest of its text", r)
+        end
+    finally
+        set_knob!("ovl_c.trim", 0.02)
+    end
+    @test knob_value("ovl_c.trim") == 0.02
+end
+
+@testset "Machine overlays: a run on an overlaid machine records the overlay in its artifact and tracks as the hand-built twin bit for bit" begin
+    @knob ovl_t.k1 = 1.2
+    @knob ovl_s.k1 = 0.4
+    coords(r) = [collect(getproperty(r, f)) for f in (:x, :px, :y, :py, :z, :pz)]
+    rep() = Phase6DRep([1.0e-4, -2.0e-4, 3.0e-4], [0.0, 1.0e-5, -1.0e-5], [1.0e-4, 0.0, -1.0e-4],
+                       [0.0, 0.0, 2.0e-6], [0.0, 1.0e-3, -1.0e-3], [0.0, 1.0e-4, 0.0])
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    QF = QuadrupoleSpec(; name="QF", L=0.35, k1=@knob_expr(ovl_t.k1), nst=4, integrator_order=4)
+    QD = QuadrupoleSpec(; name="QD", L=0.25, kn=(0.0, -1.1), nst=4, integrator_order=4)
+    D  = DriftSpec(; name="D", L=0.6)
+    lat = Lattice(BeamLine("OVT", QF, D, QD, D); knob_root=:ovl_t)
+    m = Machine(lat)
+    text = "overlay = 1\nname = \"ovl_run\"\nmachine = \"OVT\"\n[knobs]\n\"ovl_t.k1\" = 1.35\n" *
+           "[[overrides]]\npath = \"OVT/QD\"\nset = { kn = [0.0, -1.25] }\n"
+    try
+        # The base run, for anti-vacuity.
+        r0 = rep()
+        execute!(TrackingTask(lat; policy=cpu), r0; turns=3)
+        # (1) TrackingTask with the machine as provenance: the record, the knob value and the override in the
+        #     artifact's machine; the tracked coordinates equal the hand-built twin's bit for bit.
+        derived = apply_overlay(m, parse_overlay(text; source="ovl_run.toml"))
+        art = RunArtifact(; storage=:memory)
+        r1 = rep()
+        execute!(TrackingTask(derived[:OVT]; machine=derived, policy=cpu, artifact=art), r1; turns=3)
+        out = TaskOutput(art)
+        rm = read_machine(out)
+        @test rm == derived && only(rm.data[:overlays]).name == "ovl_run" && only(rm.data[:overlays]).text == text
+        @test occursin("k1 = 1.35", read(out, :machine)) && occursin("overrides = { kn = [0.0, -1.25] }", read(out, :machine))
+        # A task given only the lattice records the values and the overrides, not the overlay.
+        art_l = RunArtifact(; storage=:memory)
+        r1l = rep()
+        execute!(TrackingTask(derived[:OVT]; policy=cpu, artifact=art_l), r1l; turns=3)
+        let rl = read_machine(TaskOutput(art_l)), txt = read(TaskOutput(art_l), :machine)
+            @test !haskey(rl.data, :overlays) && rl[:OVT] == derived[:OVT]
+            @test occursin("k1 = 1.35", txt) && occursin("overrides = { kn = [0.0, -1.25] }", txt) && !occursin("ovl_run", txt)
+        end
+        @test coords(r1l) == coords(r1)
+        # The hand-built twin: the knob back, then with_overrides and set_knob! by hand.
+        set_knob!("ovl_t.k1", 1.2)
+        twin = with_overrides(lat, "OVT/QD" => (kn=(0.0, -1.25),))
+        set_knob!("ovl_t.k1", 1.35)
+        r2 = rep()
+        execute!(TrackingTask(twin; policy=cpu), r2; turns=3)
+        @test coords(r2) == coords(r1) && coords(r1) != coords(r0)
+        set_knob!("ovl_t.k1", 1.2)
+
+        # (2) StrongStrongTask on two lattices of one machine: the knob of one, an override on the other.
+        ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
+        L6(b, t) = Linear6DSpec{Float64}(; beta1=b, beta2=b, alpha1=(0.0, 0.0, 0.0), alpha2=(0.0, 0.0, 0.0), dmu=2pi .* t)
+        QS = QuadrupoleSpec(; name="QS", L=0.1, k1=@knob_expr(ovl_s.k1), nst=2, integrator_order=2)
+        QH = QuadrupoleSpec(; name="QH", L=0.1, kn=(0.0, 0.2), nst=2, integrator_order=2)
+        l1 = Lattice(BeamLine("OVS1", ip, QS, L6((0.55, 0.056, 12.7), (0.08, 0.14, -0.069))); knob_root=:ovl_s)
+        l2 = Lattice(BeamLine("OVS2", ip, QH, L6((0.8, 0.072, 90.9), (0.228, 0.210, -0.01))))
+        ms = Machine("OVS"; lattices=(l1, l2))
+        stext = "overlay = 1\nname = \"ovl_ss\"\n[knobs]\n\"ovl_s.k1\" = 0.45\n" *
+                "[[overrides]]\nlattice = \"OVS2\"\npath = \"OVS2/QH\"\nset = { kn = [0.0, 0.25] }\n"
+        mkb(rng_id, charge, mc2, E0, beta) = begin
+            set_global_rng!(seed=20261209, method=:philox)
+            Beam(100, CPUThreadsExecutionPolicy(), Float64; beta=beta, alpha=(0.0, 0.0, 0.0),
+                 emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ beta, cutoff=5.0, rng_id=rng_id,
+                 charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+        end
+        beams() = (mkb(0x4f560001, -1.0, EMASS_EV, 10.0e9, (0.55, 0.056, 12.7)),
+                   mkb(0x4f560002, 1.0, PMASS_EV, 275.0e9, (0.8, 0.072, 90.9)))
+        b10, b20 = beams()
+        execute!(StrongStrongTask(l1, l2; machine=ms, policy=CPUThreadsExecutionPolicy()), b10, b20; turns=2)
+        sd = apply_overlay(ms, parse_overlay(stext; source="ovl_ss.toml"))
+        @test sd[:OVS1] === l1 && sd[:OVS2] != l2
+        sart = RunArtifact(; storage=:memory)
+        b1, b2 = beams()
+        execute!(StrongStrongTask(sd[:OVS1], sd[:OVS2]; machine=sd, policy=CPUThreadsExecutionPolicy(), artifact=sart), b1, b2; turns=2)
+        let srm = read_machine(TaskOutput(sart))
+            @test srm == sd && only(srm.data[:overlays]).name == "ovl_ss" && only(srm.data[:overlays]).source == "ovl_ss.toml"
+            @test occursin("k1 = 0.45", read(TaskOutput(sart), :machine))
+        end
+        set_knob!("ovl_s.k1", 0.4)
+        stwin = with_overrides(ms, :OVS2, "OVS2/QH" => (kn=(0.0, 0.25),))
+        set_knob!("ovl_s.k1", 0.45)
+        t1, t2 = beams()
+        execute!(StrongStrongTask(stwin[:OVS1], stwin[:OVS2]; machine=stwin, policy=CPUThreadsExecutionPolicy()), t1, t2; turns=2)
+        @test coords(t1.rep) == coords(b1.rep) && coords(t2.rep) == coords(b2.rep)
+        @test coords(b1.rep) != coords(b10.rep) && coords(b2.rep) != coords(b20.rep)
+    finally
+        set_knob!("ovl_t.k1", 1.2)
+        set_knob!("ovl_s.k1", 0.4)
+    end
+    @test knob_value("ovl_t.k1") == 1.2 && knob_value("ovl_s.k1") == 0.4
+end
+
+@testset "with_overrides and apply_overlay claim an rng_id override's stream only once the variant stands (plan step 9 part (c), the overlay route's neighbour audit)" begin
+    # Until plan step 9 part (c) the derived route claimed an `rng_id` override's counter-RNG stream as it
+    # copied the placement, before the `Lattice` tripwire ran: a variant refused for an override's knob
+    # expression outside the declared roots left its stream claimed (a refusal after a mutation of the
+    # process-global id registry). The overlay route builds every lattice's variant first.
+    msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
+    @knob ovl_r_in.k = 1.0
+    @knob ovl_r_out.k = 2.0
+    held(id) = Octopus._rng_id_held_by(id, :lumped_radiation)
+    mkrad() = ElementSpec{:lumped_radiation}(copy(getfield(element_meta(:lumped_radiation).example, :params)))
+    lat = Lattice(BeamLine("OVR", mkrad(), DriftSpec(; name="D", L=1.0)); knob_root=:ovl_r_in)
+    p = entry_path(line_entries(lat.line)[1])
+    id1, id2, id3 = 0x4f56_7a01, 0x4f56_7a02, 0x4f56_7a03
+    @test !held(id1) && !held(id2) && !held(id3)
+    # (1) The lattice form and the machine form: refused by the knob-root tripwire, the id is not claimed.
+    let r = msg(() -> with_overrides(lat, p => (rng_id=id1, x_offset=@knob_expr(ovl_r_out.k * 1.0e-6))))
+        @test occursin("lies outside the declared knob root(s) ovl_r_in", r) && !held(id1)
+    end
+    let r = msg(() -> with_overrides(Machine(lat), :OVR, p => (rng_id=id1, x_offset=@knob_expr(ovl_r_out.k * 1.0e-6))))
+        @test occursin("lies outside the declared knob root(s) ovl_r_in", r) && !held(id1)
+    end
+    # (2) An overlay over two lattices: the first lattice's entry claims, the second's is refused by the
+    #     tripwire; nothing is claimed and the knob table does not move.
+    lat2 = Lattice(BeamLine("OVR2", mkrad(), DriftSpec(; name="D", L=1.0)); knob_root=:ovl_r_in)
+    two = Machine("OVR12"; lattices=(lat, lat2), knob_root=:ovl_r_in)
+    text = "overlay = 1\nname = \"rng\"\n[knobs]\n\"ovl_r_in.k\" = 1.5\n" *
+           "[[overrides]]\nlattice = \"OVR\"\npath = \"$(p)\"\nset = { rng_id = $(Int(id2)) }\n" *
+           "[[overrides]]\nlattice = \"OVR2\"\npath = \"$(entry_path(line_entries(lat2.line)[1]))\"\nset = { x_offset = { expr = \"ovl_r_out.k * 1.0e-6\" } }\n"
+    epoch = knob_epoch()
+    let r = msg(() -> apply_overlay(two, parse_overlay(text; source="rng.toml")))
+        @test occursin("machine overlay \"rng.toml\": at overrides[2] (lattice \"OVR2\")", r) &&
+              occursin("lies outside the declared knob root(s) ovl_r_in", r)
+        @test !held(id2) && knob_value("ovl_r_in.k") == 1.0 && knob_epoch() == epoch
+    end
+    # (3) Anti-vacuity: an accepted variant claims its stream, on both routes.
+    v = with_overrides(lat, p => (rng_id=id1,))
+    @test held(id1) && getfield(line_entries(v.line)[1], :overrides)[:rng_id] == id1
+    try
+        d = apply_overlay(two, parse_overlay(replace(text, r"\[\[overrides\]\]\nlattice = \"OVR2\".*"s => ""); source="rng.toml"))
+        @test held(id2) && knob_value("ovl_r_in.k") == 1.5 && d[:OVR2] === lat2
+    finally
+        set_knob!("ovl_r_in.k", 1.0)
+    end
+    @test knob_value("ovl_r_in.k") == 1.0 && !held(id3)
+end

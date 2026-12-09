@@ -1502,8 +1502,7 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
             # The element's precision where it stores one, the line's otherwise, at the MEMBER's location (until
             # plan step 6 a decode refusal of a member override, a flag given a number among them, named the
             # line's table and not the member: `lines.X.overrides.k` for `lines.X.members[i].overrides.k`).
-            octx = _TomlContext(obj isa ElementSpec && haskey(getfield(obj, :params), :numeric_type) ?
-                                numeric_type(obj) : lctx.numeric_type, ctx.tables, mctx.where)
+            octx = _toml_member_override_context(obj, lctx.numeric_type, ctx.tables, mctx.where)
             for key in sort!(collect(String, keys(ov)))
                 sym = Symbol(key)
                 if ometa !== nothing
@@ -1514,8 +1513,7 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
                             siblings=merge(getfield(obj, :params), _toml_removed_siblings(ov)),
                             source="the snapshot's override on $(kind(obj)) member $(repr(String(ref)))", file=true))
                 end
-                hint = ometa === nothing ? nothing : _toml_element_hint(ometa, sym)
-                overrides[sym] = _toml_decode_value(ov[key], hint, _toml_at(octx, "overrides.$(key)"))
+                overrides[sym] = _toml_decode_member_override(obj, sym, ov[key], _toml_at(octx, "overrides.$(key)"))
                 # The one guard list every override route runs (`_PLACEMENT_OVERRIDE_GUARDS`,
                 # src/elements/beam_line.jl: an element placement's `name`, a line placement's
                 # structure, a convention, a folded strength, a key the kind does not declare: the
@@ -1538,6 +1536,28 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
         push!(entries, LineEntry(obj, _toml_parse_path(m["path"], _toml_at(mctx, "path")), tags, overrides))
     end
     return BeamLine(; name=String(name), entries=entries, own...)
+end
+
+"""
+    _toml_member_override_context(obj, line_type::Type, tables, where) -> _TomlContext
+    _toml_decode_member_override(obj, key::Symbol, raw, ctx::_TomlContext) -> value
+
+The value rule of a placement override, one source for every reader of one:
+the snapshot's member `overrides` table (`_toml_decode_line`) and an overlay
+file's `[[overrides]]` entry (`_overlay_derive`, src/lattice/overlay.jl, plan
+step 9 part (c)). The context's precision is the placed element's stored
+`numeric_type` where it stores one, the enclosing line's (`line_type`: the
+line's own `numeric_type`, else the lattice's `eltype`) otherwise; the value is
+decoded by `_toml_decode_value` with the hint of the placed object's kind
+(`_toml_element_hint`; none for a hook, a marker or an unregistered kind), so
+an override reads the same through either door.
+"""
+_toml_member_override_context(obj, line_type::Type, tables, where::Vector{String}) =
+    _TomlContext(obj isa ElementSpec && haskey(getfield(obj, :params), :numeric_type) ? numeric_type(obj) : line_type,
+                 tables, where)
+function _toml_decode_member_override(obj, key::Symbol, raw, ctx::_TomlContext)
+    meta = obj isa ElementSpec ? _element_meta_or_nothing(kind(obj)) : nothing
+    return _toml_decode_value(raw, meta === nothing ? nothing : _toml_element_hint(meta, key), ctx)
 end
 
 """

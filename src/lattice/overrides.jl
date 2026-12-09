@@ -65,19 +65,49 @@ eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; r
 ```
 """
 function with_overrides(lattice::Lattice, pairs::Pair...; name::AbstractString=_lattice_name(lattice))
+    variant, claims = _with_overrides_unclaimed(lattice, pairs; name=name)
+    _claim_override_streams!(claims)
+    return variant
+end
+
+"""
+    _with_overrides_unclaimed(lattice, pairs; name) -> (variant::Lattice, claims)
+    _claim_override_streams!(claims) -> nothing
+
+`with_overrides` in two halves: the variant built with every check run (the
+key guards, the unmatched selector, the whole-table stray-key rule, the
+`Lattice` construction tripwires), and the counter-RNG stream claims of its
+`rng_id` overrides (`_claim_override_stream!`, a process-global registry)
+collected as `(spec, key, value)` rather than made; then the claims. Until plan
+step 9 part (c) the copy claimed as it went, so a variant the `Lattice`
+tripwire then refused (an override's knob expression outside the declared
+roots) left its stream claimed: a refusal after a mutation, found by the
+overlay route's neighbour audit. `apply_overlay` builds every lattice's
+variant first and claims once all of them stand.
+"""
+function _with_overrides_unclaimed(lattice::Lattice, pairs; name::AbstractString=_lattice_name(lattice))
     where = "with_overrides($(repr(_lattice_name(lattice))))"
     isempty(pairs) && throw(ArgumentError(
         "$(where): no `selector => overrides` pair was given, so the variant would be a copy " *
         "that changed nothing. Name the placements and the parameters to vary, e.g. " *
         "with_overrides(lattice, sel\"RING/QF[2]\" => (kn = (0.0, 1.52),))"))
-    line = _overrides_line(getfield(lattice, :line), pairs, where; name=String(name))
+    claims = Tuple{Any,Symbol,Any}[]
+    line = _overrides_line(getfield(lattice, :line), pairs, where; name=String(name), claims=claims)
     # No `_SPEC_EPOCH` bump here, unlike the in-place route: nothing shared was
     # mutated. The source's placements and specs are untouched (the copies hold
     # the overrides, the spec objects are the same), and a task built from the
     # variant compiles it fresh; a task built from the source has nothing to
     # recompile.
     roots = getfield(lattice, :knob_roots)
-    return Lattice(line; knob_root=isempty(roots) ? nothing : roots, eltype=getfield(lattice, :eltype))
+    variant = Lattice(line; knob_root=isempty(roots) ? nothing : roots, eltype=getfield(lattice, :eltype))
+    return variant, claims
+end
+
+function _claim_override_streams!(claims)
+    for (spec, key, value) in claims
+        _claim_override_stream!(spec, key, value)
+    end
+    return nothing
 end
 function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, pairs::Pair...;
                         name::AbstractString=getfield(machine, :name))
@@ -88,14 +118,16 @@ function with_overrides(machine::Machine, which::Union{Symbol,AbstractString}, p
         join(map(repr, keys(machine)), ", ") * " (keys(machine)). Name one of those: " *
         "with_overrides(machine, :$(first(keys(machine))), selector => (param = value,))"))
     source = machine[key]
-    variant = with_overrides(source, pairs...)      # keeps its name, the machine's key
+    variant, claims = _with_overrides_unclaimed(source, pairs)      # keeps its name, the machine's key
     lattices = Tuple(Lattice[l === source ? variant : l for l in getfield(machine, :lattices)])
     roots = getfield(machine, :knob_roots)
-    return Machine(String(name); lattices, knob_root=isempty(roots) ? nothing : roots, data=machine.data)
+    derived = Machine(String(name); lattices, knob_root=isempty(roots) ? nothing : roots, data=machine.data)
+    _claim_override_streams!(claims)                                # after the machine's own checks
+    return derived
 end
 
 """
-    _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name=line_name(line)) -> ElementSpec{:line}
+    _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name=line_name(line), claims) -> ElementSpec{:line}
 
 The copy of `line` with the pairs' overrides applied: every placement copied
 (`_copy_line_entry`), each pair's selector resolved through `find_entries` on
@@ -107,7 +139,8 @@ and written into the copy's `overrides`; the line's own parameters (its
 copy's top line is named `name` (the derived lattice's rename); nested copies
 keep their own names.
 """
-function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name::String=line_name(line))
+function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString; name::String=line_name(line),
+                         claims::Vector{Tuple{Any,Symbol,Any}})
     rows = placement_table(line; leaves=false)
     changes = Dict{Tuple,Dict{Symbol,Any}}()
     targets = Dict{Tuple,Any}()       # id => the row, for the whole-table check below
@@ -155,7 +188,7 @@ function _overrides_line(line::ElementSpec{:line}, pairs, where::AbstractString;
             throw(ArgumentError("$(where): placement $(row.path): " * err.msg))
         end
     end
-    return _copy_override_branch(line, (), changes, branches; top_name=name)
+    return _copy_override_branch(line, (), changes, branches, claims; top_name=name)
 end
 
 function _outermost_override_matches(rows)
@@ -170,18 +203,18 @@ function _outermost_override_matches(rows)
     return selected
 end
 
-function _copy_override_branch(line, prefix, changes, branches; top_name::String=line_name(line))
+function _copy_override_branch(line, prefix, changes, branches, claims; top_name::String=line_name(line))
     copies = LineEntry[]
     for (i, entry) in enumerate(line_entries(line))
         id = (prefix..., i)
         spec = entry.spec
         if id in branches && spec isa ElementSpec{:line}
-            spec = _copy_override_branch(spec, id, changes, branches)
+            spec = _copy_override_branch(spec, id, changes, branches, claims)
         end
         overrides = copy(entry.overrides)
         for (key, value) in get(changes, id, Dict{Symbol,Any}())
             overrides[key] = value
-            _claim_override_stream!(spec, key, value)
+            push!(claims, (spec, key, value))          # claimed after the variant stands (`_claim_override_streams!`)
         end
         push!(copies, LineEntry(spec, copy(entry.path), copy(entry.tags), overrides))
     end
