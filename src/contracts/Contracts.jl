@@ -5381,10 +5381,18 @@ staleness bookkeeping.
 
 Counted in its own `:carried` metric rather than dropped, because what the
 contract does not decide has to be visible (U4-2).
+
+Built from the one table of the labels (`_SPEC_LABELS`,
+src/knowledge/Knowledge.jl; plan step 9 part (c)): `name` and the class
+form's `template` label, each with its reason. `template` is declared by no
+kind's schema (it is the class form's provenance, accepted by every kind
+through `_KIND_INDEPENDENT_SPEC_KEYS`), so this sweep never meets it and the
+`:carried` metric counts `name` alone; its entry states the decision where
+the contract's other exemptions live, and the suite pins that a spec with and
+without the label compiles to the same runtime for every kind ("The class
+form's `template` label ...", test/suite/lattice_machine.jl).
 """
-const CARRIED_ELEMENT_PARAMS = Dict{Symbol,String}(
-    :name => "a label carried into beam-line provenance paths and into diagnostics that name an element rather than an index; no tracking kernel reads it, for any kind",
-)
+const CARRIED_ELEMENT_PARAMS = Dict{Symbol,String}(k => String(reason) for (k, reason) in pairs(_SPEC_LABELS))
 
 const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # (:drift, :nst) and (:drift, :integrator_order) lived here with "the drift

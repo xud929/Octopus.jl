@@ -1430,7 +1430,7 @@ function _refuse_hooks_in_whole_line(line::ElementSpec{:line})
     hooks = String[]
     _collect_whole_line_hooks!(hooks, line)
     isempty(hooks) && return nothing
-    own = [k for k in keys(getfield(line, :params)) if k !== :name && k !== :entries]
+    own = [k for k in keys(getfield(line, :params)) if !(k in _SPEC_LABEL_KEYS) && k !== :entries]
     why = isempty(own) ? "it is placed inside a tuple, a vector or another line" :
           "it carries parameters of its own ($(join(sort!(string.(own)), ", ")))"
     throw(ArgumentError(

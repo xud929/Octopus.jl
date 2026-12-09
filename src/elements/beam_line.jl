@@ -168,6 +168,29 @@ function _reject_element_placement_name(spec, name::Symbol, path::AbstractString
         "Dict{Symbol,Any}(:name => $(repr(new)))))."))
 end
 
+"""
+    _reject_label_placement_override(spec, key, path, value)
+
+A placement override of a label of the spec (`_SPEC_LABELS`) other than `name`,
+which guards 3 and 4 refuse with their own remedies -- today the class form's
+`template` -- is refused by name on every placement (plan step 9 part (c), item
+(a) of the addendum after D18 in `docs/design/machine_description.md`): the
+label records which template the SPEC was derived from, a fact of the spec
+shared by every placement of it, not a parameter one placement varies, and no
+compile reads it. The remedy is a spec of its own, derived through the class
+form, which stores the label.
+"""
+function _reject_label_placement_override(spec, name::Symbol, path::AbstractString, value=nothing)
+    (spec isa ElementSpec && name in _SPEC_LABEL_KEYS && name !== :name) || return nothing
+    k = kind(spec)
+    throw(ArgumentError(
+        "`$(name)` cannot be overridden on the placement $(path) of a $(repr(k)) element ($(name) = " *
+        "$(repr(value)) was given): `$(name)` is a label of the spec (the class form's record of the " *
+        "template it was derived from), shared by every placement of it and read by no compile, not a " *
+        "placement parameter. Derive a spec of its own and place that (e.g. " *
+        "$(_friendly_name_hint(k))(template; name = \"...\")), or leave the label as the spec stores it"))
+end
+
 # The friendly constructor's name for a kind, for a remedy's text (the flexible
 # form when none is registered).
 function _friendly_name_hint(k::Symbol)
@@ -269,10 +292,10 @@ end
     _reject_undeclared_override(spec, key, path)
 
 The declared-key rule of a placement override, ONE rule on every route (plan step 6, the owner's answer 9
-of 2026-12-07, run as `_guard_declared_key`, the eighth member of `_PLACEMENT_OVERRIDE_GUARDS`): on an
+of 2026-12-07, run as `_guard_declared_key`, the last member of `_PLACEMENT_OVERRIDE_GUARDS`): on an
 element spec of a kind with metadata, a key outside the kind's declared keys (`_toml_declared_keys`,
 src/lattice/toml.jl, the snapshot codec's one table: the registered parameters, the placement keys,
-`name`, `numeric_type`) is refused by name with the declared keys, even where the spec stores it as
+the kind-independent stored keys `_KIND_INDEPENDENT_SPEC_KEYS`) is refused by name with the declared keys, even where the spec stores it as
 metadata through `set_param!`: a placement override is a declared parameter's value on one placement, and
 the snapshot can write no other back. Until the machine-description stage 5 audit (unit B, 2026-11-25) the
 in-place route STORED any key (`line[1].bogus = 1`), the compile warned "stored as descriptive metadata
@@ -331,6 +354,8 @@ end
 _guard_line_structure(spec, key::Symbol, value, path::AbstractString, held) = _reject_line_placement_override(spec, key)
 _guard_element_name(spec, key::Symbol, value, path::AbstractString, held) =
     _reject_element_placement_name(spec, key, path, value)
+_guard_spec_label(spec, key::Symbol, value, path::AbstractString, held) =
+    _reject_label_placement_override(spec, key, path, value)
 _guard_convention(spec, key::Symbol, value, path::AbstractString, held) =
     (spec isa ElementSpec && _is_convention_key(kind(spec), key)) ?
         _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
@@ -357,19 +382,21 @@ override table before the write):
    bend sugar (`k1`, `angle`, `chord`);
 3. `_guard_line_structure`: a line placement's `L`, `entries`, `name`;
 4. `_guard_element_name`: an element placement's `name` (its provenance path);
-5. `_guard_convention`: a convention key (`misalign_convention`, the patch's
+5. `_guard_spec_label`: a label of the spec other than `name` (`_SPEC_LABELS`:
+   the class form's `template`), on every placement (plan step 9 part (c));
+6. `_guard_convention`: a convention key (`misalign_convention`, the patch's
    `convention`) judged from the one table (`_check_misalign_convention`);
-6. `_guard_bool_flag`: an element kind's flag parameter (`_check_bool_param`,
+7. `_guard_bool_flag`: an element kind's flag parameter (`_check_bool_param`,
    the flexible form's flag rule; plan step 5b's review, lead R1-10: until then
    a placement took `bend_fringe = :yes`, refused only at compile without its
    path, and a String flag the snapshot wrote and could not read back);
-7. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
+8. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
    stores (`_refuse_masking_reference_key`; the review's lead R1-14: an
    override `gamma0 = nothing` moved a declared cavity to the beam's
    reference without a word), or one the placement's own override declares
    (`held`; plan step 6, review lead R2-4: `entry.gamma0 = nothing` over the
    placement's `gamma0 = 5.0` on a physical-input cavity did the same).
-8. `_guard_declared_key`: a key outside the kind's declared keys
+9. `_guard_declared_key`: a key outside the kind's declared keys
    (`_reject_undeclared_override`, the snapshot codec's table
    `_toml_declared_keys`), a key the spec stores as metadata included (plan
    step 6, the owner's answer 9: until then this rule was route-specific).
@@ -393,8 +420,8 @@ hand-built `LineEntry` checked none. The suite's tripwire
 test/suite/lattice_machine.jl) probes every guard on every route.
 """
 const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
-                                    _guard_element_name, _guard_convention, _guard_bool_flag, _guard_reference_mask,
-                                    _guard_declared_key)
+                                    _guard_element_name, _guard_spec_label, _guard_convention, _guard_bool_flag,
+                                    _guard_reference_mask, _guard_declared_key)
 
 """
     _check_placement_override(spec, key, value, path; held) -> nothing
@@ -777,10 +804,12 @@ Base.repeat(spec::ElementSpec{:line}, n::Integer; expand=true) =
 """
 Whether a line carries anything of its own, and therefore stays a single
 placement rather than dissolving (§10 of the design note). `name` and `entries`
-are structure; anything else — a misalignment, a tracking method — is state.
+are structure, and a label (`_SPEC_LABELS`: `name`, the class form's `template`)
+is read by no compile; anything else — a misalignment, a tracking method — is
+state.
 """
 _line_has_own_state(spec::ElementSpec{:line}) =
-    any(k -> k !== :name && k !== :entries, keys(getfield(spec, :params)))
+    any(k -> !(k in _SPEC_LABEL_KEYS) && k !== :entries, keys(getfield(spec, :params)))
 
 _structural_line_entry(e::LineEntry) =
     e.spec isa ElementSpec{:line} && !_line_has_own_state(e.spec) && isempty(e.overrides)

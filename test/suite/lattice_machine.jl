@@ -1050,7 +1050,9 @@ end
     params_of(s) = getfield(s, :params)
     # (a) Registry-derived: every kind with a type as its friendly constructor
     # has the class form, and a no-change derivation of the metadata example
-    # equals it up to the name (the all-keyword form accepts every stored key).
+    # equals it up to the name and the class form's `template` label (the
+    # all-keyword form accepts every stored key; the label is the example's
+    # name, no key for an unnamed example: plan step 9 part (c)).
     checked = Symbol[]
     let
         for k in sort!(collect(keys(Octopus.ELEMENT_META_BY_KIND)))
@@ -1062,7 +1064,10 @@ end
             ex isa ElementSpec || continue
             d = ctor(ex; name="md11_derived")
             @test d !== ex && getparam(d, :name) == "md11_derived" && Octopus.kind(d) === k
+            exname = get(params_of(ex), :name, "")
+            @test get(params_of(d), :template, nothing) == (isempty(exname) ? nothing : exname)
             p0 = copy(params_of(ex)); p1 = copy(params_of(d)); delete!(p0, :name); delete!(p1, :name)
+            delete!(p1, :template)
             @test keys(p0) == keys(p1) && all(kk -> same_value(p0[kk], p1[kk]), keys(p0))
             push!(checked, k)
         end
@@ -1100,6 +1105,7 @@ end
     @test getparam(r2, :e1) ≈ 0.1 && getparam(r2, :e2) ≈ 0.1 && getparam(r2, :h) ≈ 0.2 && getparam(r2, :L) == 1.0
     r3 = RBendSpec(rb; name="R3")
     @test all(kk -> kk === :name || same_value(getparam(r3, kk), getparam(rb, kk)), keys(params_of(rb)))
+    @test getparam(r3, :template) == "R" && !haskey(params_of(rb), :template)
     rf = RBendSpec(RBendSpec(; name="RF", L=1.0, angle=0.1, e1=0.01); name="RF2", angle=0.2)
     @test getparam(rf, :e1) ≈ 0.11 && getparam(rf, :e2) ≈ 0.1
     rc = RBendSpec(; name="RC", chord=1.0, angle=0.1)
@@ -1127,7 +1133,9 @@ end
     @test getparam(qq, :L) == 0.4 && getparam(qq, :kn) == getparam(qe, :kn) && getparam(qf, :kn) == (0.0, 2.0)
     # (f) The @elements block: the positional template passes through, the
     # binding name and the header type apply (rules 1, 3, 6); the derived
-    # lattice's snapshot is flat and round-trips.
+    # lattice's snapshot is flat and round-trips, each derived element's table
+    # holding its `template` label (plan step 9 part (c); until then the
+    # snapshot recorded no provenance and this line pinned "no template").
     sandbox = Module(:md11_elements)
     Core.eval(sandbox, :(using Octopus))
     Core.eval(sandbox, quote
@@ -1145,7 +1153,8 @@ end
     lat = Lattice(CELL)
     text = machine_toml(Machine(lat))
     @test occursin("kn = [0.0, 1.0]", text) && occursin("kn = [0.0, -1.0]", text)
-    @test !occursin("k1", text) && !occursin("template", text) && !occursin("base", text)
+    @test !occursin("k1", text) && !occursin("base", text)
+    @test count("template = \"Q\"", text) == 2 && count("template", text) == 2
     @test parse_machine(text)[:CELL] == lat
     # (g) The flexible form folds a named strength as the constructors do:
     # stored as the tuple, compiled, both spellings refused, the typed form
@@ -1165,6 +1174,217 @@ end
     @test hand != text
     reread = parse_machine(hand)[:CELL]
     @test getparam(line_entries(reread.line)[1], :kn) == (0.0, 1.0) && machine_toml(Machine(reread)) == text
+end
+@testset "Spec labels: every consumer of the kind-independent stored keys reads the one table, each deciding per key (plan step 9 part (c), item (a))" begin
+    # Item (a) of the addendum after D18 (docs/design/machine_description.md): the class form's `template` label is a
+    # kind-independent stored key beside `name` and `numeric_type`, read from ONE table by every consumer of those
+    # keys. Until then each reader spelled `name` and `numeric_type` by hand (the snapshot's declared keys, the
+    # contract's carried keys, the line's own-state rule), so a third key would have been one more hand copy per
+    # reader. Each consumer is CALLED here on every key of the table, for every registered kind, so a reader that
+    # spells its own list fails on the key it forgot (the synthetic omission is recorded in the unit's report).
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    @test O._KIND_INDEPENDENT_SPEC_KEYS == (:name, :numeric_type, :template)
+    @test all(k -> k in O._KIND_INDEPENDENT_SPEC_KEYS, O._SPEC_LABEL_KEYS) && O._SPEC_LABEL_KEYS == (:name, :template)
+    @test keys(O._KIND_INDEPENDENT_PARAMS) == O._KIND_INDEPENDENT_SPEC_KEYS
+    # `name` and `numeric_type` are declared by every kind's schema, `template` by none (the class form's provenance,
+    # described on element_help's class-form line).
+    valid(k, ex) = k === :name ? "LBL" : k === :template ? "TPL" : O.numeric_type(ex)
+    kinds = sort!(collect(keys(O.ELEMENT_META_BY_KIND)))
+    @test length(kinds) >= 35
+    for k in kinds
+        meta = O.ELEMENT_META_BY_KIND[k]
+        @test haskey(meta.parameters, :name) && haskey(meta.parameters, :numeric_type) && !haskey(meta.parameters, :template)
+        ex = meta.example
+        for key in O._KIND_INDEPENDENT_SPEC_KEYS
+            @testset let kind = k, key = key
+                # the snapshot codec: declared, and decoded by an entry of its own
+                @test key in O._toml_declared_keys(meta)
+                @test O._toml_element_hint(meta, key) isa O.ParamMeta
+                # the unknown-key warning: silent on the key
+                @test_logs min_level=Base.CoreLogging.Warn O._warn_unknown_spec_keys(ElementSpec{k}, Dict{Symbol,Any}(key => valid(key, ex)))
+                # the contract's carried keys: the labels, each with its reason
+                @test haskey(O.CARRIED_ELEMENT_PARAMS, key) == (key in O._SPEC_LABEL_KEYS)
+                if ex isa ElementSpec
+                    # an assignment: accepted on every kind (the kind's schema or the table)
+                    spec = ElementSpec{k}(copy(O.params(ex)))
+                    @test msg(() -> setproperty!(spec, key, valid(key, ex))) == "ACCEPTED" && getparam(spec, key) == valid(key, ex)
+                    # a placement override: a label refused (name by its own guards, template by `_guard_spec_label`),
+                    # the number type accepted
+                    m = msg(() -> O._check_placement_override(ElementSpec{k}(copy(O.params(ex))), key, valid(key, ex), "P/X"))
+                    @test (m == "ACCEPTED") == !(key in O._SPEC_LABEL_KEYS)
+                end
+            end
+        end
+    end
+    # the line's own state: a label keeps no line whole, the number type does
+    @test !O._line_has_own_state(BeamLine("SL", DriftSpec(; L=1.0); template="ARC"))
+    @test O._line_has_own_state(BeamLine("SL", DriftSpec(; L=1.0); numeric_type=Float64))
+    @test O.CARRIED_ELEMENT_PARAMS == Dict{Symbol,String}(k => String(v) for (k, v) in pairs(O._SPEC_LABELS))
+end
+@testset "The class form's `template` label: stored by every kind's class form, kept by every route that copies stored parameters, a non-empty string on every route, never read by a compile (plan step 9 part (c), item (a))" begin
+    # Item (a) of the addendum after D18 (docs/design/machine_description.md). Red on 362b5f2: the class form
+    # stored no label (R11 recorded no provenance), and a `template` given by hand was an unknown key, warned of,
+    # accepted in any shape and refused by the snapshot's writer (the unit's report holds the log).
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())
+    # Structural, bit-for-bit equality of two compiled runtimes (floats by `===`, so -0.0 and NaN payloads count).
+    function same_bits(a, b)
+        typeof(a) === typeof(b) || return false
+        a === b && return true
+        a isa Number && return a === b
+        a isa Union{AbstractString,Symbol,Function,Type,Nothing} && return isequal(a, b)
+        if a isa AbstractArray
+            return size(a) == size(b) && all(same_bits(x, y) for (x, y) in zip(a, b))
+        elseif a isa Tuple || a isa NamedTuple
+            return length(a) == length(b) && all(same_bits(x, y) for (x, y) in zip(a, b))
+        elseif a isa AbstractDict
+            return keys(a) == keys(b) && all(same_bits(a[k], b[k]) for k in keys(a))
+        end
+        n = fieldcount(typeof(a))
+        n == 0 && return isequal(a, b)
+        return all(i -> (isdefined(a, i) == isdefined(b, i)) && (!isdefined(a, i) || same_bits(getfield(a, i), getfield(b, i))), 1:n)
+    end
+    # (1) Registry-derived, every kind with a friendly constructor: through the class form (every kind but the line)
+    #     the label is the template's name, a chain records the immediate template, an unnamed template gives no key,
+    #     and the keyword rebuild, the flexible form, the knob resolution and the numeric retyping keep it; for every
+    #     kind a spec with and without the label compiles to runtimes equal bit for bit that move the contract's probe
+    #     coordinates identically on the CPU (the effectiveness contract's working point, `_effectiveness_probe`).
+    contract = O.ElementParameterEffectivenessContract()
+    u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)
+    derived = Symbol[]; compiled = Symbol[]
+    for k in sort!(collect(keys(O.ELEMENT_META_BY_KIND)))
+        meta = O.ELEMENT_META_BY_KIND[k]
+        ctor = meta.friendly_constructor
+        ctor === nothing && continue
+        probe = O._effectiveness_probe(contract, meta.spec_type, meta)
+        probe === nothing && continue
+        @testset let kind = k
+            plain = quiet(() -> ctor(; probe...))
+            if ctor isa Type && k !== :line
+                tpl = ElementSpec{k}(merge(copy(O.params(plain)), Dict{Symbol,Any}(:name => "TPL")))
+                d = quiet(() -> ctor(tpl; name="D"))
+                @test getparam(d, :template) == "TPL" && getparam(d, :name) == "D"
+                @test getparam(quiet(() -> ctor(d; name="D2")), :template) == "D"                  # the immediate template
+                unnamed = ElementSpec{k}(filter(p -> first(p) !== :name, copy(O.params(plain))))
+                @test !haskey(O.params(quiet(() -> ctor(unnamed; name="D3"))), :template)          # no name, no key
+                @test O.params(quiet(() -> ctor(; O.params(d)...))) == O.params(d)                  # the keyword rebuild
+                @test O.params(ElementSpec{k}(copy(O.params(d)))) == O.params(d)                    # the flexible form
+                @test getparam(O.resolve_knobs(d), :template) == "TPL"                              # the knob resolution
+                T32 = O._with_numeric_type(d, Float32)                                               # the numeric retyping
+                @test getparam(T32, :template) == "TPL" && O.numeric_type(T32) === Float32
+                push!(derived, k)
+            end
+            labelled = quiet(() -> ctor(; probe..., template="TPL"))
+            @test getparam(labelled, :template) == "TPL"
+            @test same_bits(compile_runtime(plain), compile_runtime(labelled))
+            @test isequal(O._element_metadata_probe(plain, u), O._element_metadata_probe(labelled, u))
+            push!(compiled, k)
+        end
+    end
+    @test length(derived) >= 33 && :aperture in derived && :sbend in derived && !(:line in derived)
+    @test length(compiled) >= 34 && :thin_crab_cavity in compiled && :quadrupole in compiled
+    # the RBEND alias (its own class-form method) and the sector-bend form over an RBEND template
+    rb = RBendSpec(; name="RB", L=1.0, angle=0.1)
+    @test getparam(RBendSpec(rb; name="RB2", angle=0.2), :template) == "RB"
+    @test getparam(SBendSpec(rb; name="SB2"), :template) == "RB"
+    @test getparam(RBendSpec(RBendSpec(rb; name="RB2"); name="RB3"), :template) == "RB2"
+    # the typed forms keep a given label
+    @test getparam(QuadrupoleSpec{Float32}(; L=1.0, k1=1.0, template="Q"), :template) == "Q"
+    # a line: no class form, the label accepted as a label (it keeps no line whole), compiled as without it
+    plainline = BeamLine("LL", QuadrupoleSpec(; name="LQ", L=0.4, k1=1.0), DriftSpec(; L=1.0))
+    labline = BeamLine("LL", QuadrupoleSpec(; name="LQ", L=0.4, k1=1.0), DriftSpec(; L=1.0); template="ARC")
+    @test getparam(labline, :template) == "ARC" && !O._line_has_own_state(labline)
+    @test same_bits(compile_runtime(plainline), compile_runtime(labline))
+    # (2) Refused by name on every route: a Symbol, an empty string, a number, `nothing`; the class form refuses a
+    #     given `template` (it records the label itself), and an override on a placement is refused.
+    q = QuadrupoleSpec(; name="Q", L=0.4, k1=1.0)
+    for bad in (:Q, "", 3, nothing)
+        needle = "template = $(repr(bad))::$(typeof(bad)) is not a label"
+        @test occursin(needle, msg(() -> QuadrupoleSpec(; L=0.4, k1=1.0, template=bad)))
+        @test occursin(needle, msg(() -> ElementSpec{:quadrupole}(Dict{Symbol,Any}(:L => 0.4, :template => bad))))
+        @test occursin(needle, msg(() -> BeamLine("LB", DriftSpec(; L=1.0); template=bad)))
+        s = QuadrupoleSpec(q; name="QS")
+        @test occursin(needle, msg(() -> (s.template = bad))) && getparam(s, :template) == "Q"
+        @test occursin(needle, msg(() -> set_param!(s, :template, bad))) && getparam(s, :template) == "Q"
+    end
+    m = msg(() -> QuadrupoleSpec(q; name="QX", template="OTHER"))
+    @test occursin("template = \"OTHER\" was given, but the class form records the template it derives from itself", m)
+    # ... and the remedy the message writes works: the keyword form stores a label as given
+    @test getparam(QuadrupoleSpec(; O.params(q)..., name="QX", template="OTHER"), :template) == "OTHER"
+    line = BeamLine("PL", QuadrupoleSpec(q; name="QF"), DriftSpec(; L=1.0))
+    m = msg(() -> (line_entries(line)[1].template = "Z"))
+    @test occursin("`template` cannot be overridden on the placement PL/QF", m) && isempty(getfield(line_entries(line)[1], :overrides))
+    m = msg(() -> with_overrides(Lattice(line), "PL/QF" => (template = "Z",)))
+    @test occursin("with_overrides(\"PL\"): placement PL/QF", m) && occursin("`template` cannot be overridden", m)
+    # (3) An assignment of a valid label is accepted and bumps the recompile epoch, as every assignment does
+    s = QuadrupoleSpec(q; name="QA")
+    e0 = O._spec_epoch()
+    s.template = "Q2"
+    @test getparam(s, :template) == "Q2" && O._spec_epoch() > e0
+end
+@testset "Machine snapshot: the class form's `template` label is written in the element's table and read back as written, a hand-written one outside a non-empty string refused at its path (plan step 9 part (c), item (a))" begin
+    O = Octopus
+    msg(f) = try; f(); "ACCEPTED"; catch err; err isa ArgumentError ? sprint(showerror, err) : rethrow(); end
+    sandbox = Module(:tl_template_elements)
+    Core.eval(sandbox, :(using Octopus))
+    Core.eval(sandbox, :(module RHIC
+        using Octopus
+        @elements begin
+            Q = quadrupole(L = 1.0)
+            D = drift(L = 0.5)
+        end
+    end))
+    Core.eval(sandbox, quote
+        const RB = RBendSpec(; name = "RB", L = 2.0, angle = 0.01)
+        @elements begin
+            QF = quadrupole(RHIC.Q; k1 = 1.0)
+            QD = quadrupole(RHIC.Q; k1 = -1.0)
+            QF2 = quadrupole(QF; k1 = 1.2)
+            CELL = line(QF, RHIC.D, QD, RHIC.D, QF2, RB, RBendSpec(RB; name = "RB2", angle = 0.02))
+        end
+    end)
+    CELL = Core.eval(sandbox, :CELL)
+    lat = Lattice(CELL)
+    text = machine_toml(Machine(lat))
+    # each derived element's table holds its label; the template Q is not placed in the file, the label is
+    # written as it is (the reader never looks it up); the format number stays 3
+    @test count("template = \"Q\"", text) == 2 && count("template = \"QF\"", text) == 1 && count("template = \"RB\"", text) == 1
+    @test count("template = ", text) == 4 && occursin("format = 3", text) && !occursin("[lattices.CELL.elements.Q]", text)
+    back = parse_machine(text)[:CELL]
+    @test back == lat && machine_toml(Machine(back)) == text
+    @test [get(O.params(e.spec), :template, nothing) for e in line_entries(back.line)] ==
+          ["Q", nothing, "Q", nothing, "QF", nothing, "RB"]
+    # a label naming an element the file does not hold is read as written
+    hand = replace(text, "template = \"QF\"" => "template = \"NOWHERE\""; count=1)
+    @test getparam(line_entries(parse_machine(hand)[:CELL].line)[5].spec, :template) == "NOWHERE"
+    # machine_diff shows a label difference
+    diff = machine_diff(lat, parse_machine(hand)[:CELL])
+    @test length(diff) == 1 && diff[1].change === :changed && endswith(diff[1].path, ".template") &&
+          diff[1].before == "QF" && diff[1].after == "NOWHERE"
+    # a derived lattice keeps the label (its placements share the specs)
+    v = with_overrides(lat, "CELL/QF" => (x_offset = 1.0e-4,))
+    @test count("template = \"Q\"", machine_toml(Machine(v))) == 2
+    # a hand-written table with `template = 3`, `""` or a Symbol marker: refused by name at the key's path
+    at = "lattices.CELL.elements.QF2.template"
+    for (lit, needle) in (("3", "an integer 3"), ("\"\"", "template = \"\"::String is not a label"),
+                          ("{ symbol = \"QF\" }", "QF"))
+        m = msg(() -> parse_machine(replace(text, "template = \"QF\"" => "template = $(lit)"; count=1)))
+        @test occursin("machine snapshot: at $(at)", m) && occursin(needle, m)
+    end
+    # the writer refuses what its reader refuses: a label put past every door through the raw dictionary
+    raw = Lattice(BeamLine("RAW", QuadrupoleSpec(Core.eval(sandbox, :QF); name = "QR")))
+    getfield(line_entries(raw.line)[1].spec, :params)[:template] = :QF
+    m = msg(() -> machine_toml(Machine(raw)))
+    @test occursin("template = :QF::Symbol is not a label", m) && occursin("at lattices.RAW.elements.QR.template", m)
+    # a line's own label: written in its table, read back; an empty one refused at the line table's path
+    girder = Lattice(BeamLine("GIRD", BeamLine("SUB", QuadrupoleSpec(; name = "GQ", L = 0.4, k1 = 1.0);
+                                               template = "ARC", y_offset = 0.0), DriftSpec(; L = 1.0)))
+    gt = machine_toml(Machine(girder))
+    @test occursin("template = \"ARC\"", gt) && parse_machine(gt)[:GIRD] == girder
+    m = msg(() -> parse_machine(replace(gt, "template = \"ARC\"" => "template = \"\"")))
+    @test occursin("machine snapshot: at lattices.GIRD.lines.SUB.template", m) && occursin("is not a label", m)
 end
 @testset "The class form's reference replaces the template's stored reference keys on every kind whose constructor takes one (plan step 5b, lead R1-3)" begin
     # Plan step 4's review, lead R1-3: `RFCavitySpec(template; name, reference = ref)` over a template storing
@@ -1212,7 +1432,8 @@ end
         @testset let k = k
             derived = ctor(t; name="D", reference=ref)
             rest = Dict{Symbol,Any}(q => v for (q, v) in O.params(t) if !(q in keys_k) && q !== :name)
-            @test O.params(derived) == O.params(ctor(; rest..., name="D", reference=ref))
+            # the class form also stores its label, the template's name (plan step 9 part (c), item (a))
+            @test O.params(derived) == O.params(ctor(; rest..., name="D", reference=ref, template="T"))
             stored = [q for q in keys_k if haskey(O.params(t), q)]
             @test !isempty(stored)
             for q in stored
@@ -4922,6 +5143,9 @@ end
              (:_guard_folded_or_removed, 1, :k1, 1.9, "`kn`"),
              (:_guard_line_structure, 3, :name, "GLX", "structure of line"),
              (:_guard_element_name, 1, :name, "QX", "provenance path"),
+             # the class form's label, a label of the spec (plan step 9 part (c), item (a)); a line placement too
+             (:_guard_spec_label, 1, :template, "QX", "is a label of the spec"),
+             (:_guard_spec_label, 3, :template, "QX", "is a label of the spec"),
              (:_guard_convention, 1, :misalign_convention, :middle, "is not a misalignment convention"),
              (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"),
              # the element kinds' flag rule (plan step 5b's review, lead R1-10)

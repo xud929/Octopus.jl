@@ -1097,6 +1097,8 @@ reader use the same hint, so the two cannot disagree.
 function _toml_element_hint(meta::ElementMeta, key::Symbol)
     pm = get(meta.parameters, key, nothing)
     pm === nothing && (pm = get(_PLACEMENT_PARAMS, key, nothing))
+    # A kind-independent stored key no schema declares (the class form's `template` label) by the one table's entry.
+    pm === nothing && (pm = get(_KIND_INDEPENDENT_PARAMS, key, nothing))
     pm === nothing && return nothing
     ex = meta.example
     (ex isa ElementSpec && haskey(getfield(ex, :params), key)) || return pm
@@ -1133,6 +1135,7 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     nt = get(stored, :numeric_type, nothing)
     ectx = nt isa Type ? _TomlContext(nt, ctx.tables, ctx.where) : ctx
     plain_t = ectx.numeric_type <: AbstractFloat ? ectx.numeric_type : Float64
+    _toml_check_labels(k, stored, ctx, "the snapshot writer, a $(k) element")
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
         # A removed stored key put in the raw dictionary (`_REMOVED_STORED_KEYS`): by name, never written.
@@ -1164,7 +1167,18 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     return _TomlTable(pairs)
 end
 _toml_declared_keys(meta::ElementMeta) =
-    Set{Symbol}((keys(meta.parameters)..., _PLACEMENT_PARAM_KEYS..., :name, :numeric_type))
+    Set{Symbol}((keys(meta.parameters)..., _PLACEMENT_PARAM_KEYS..., _KIND_INDEPENDENT_SPEC_KEYS...))
+# The class form's label (`_check_spec_label`) judged at a snapshot location, on the writer (which refuses what
+# its reader refuses) and the reader (the element and line tables), so the refusal names the key's place.
+function _toml_check_labels(k::Symbol, params::AbstractDict, ctx::_TomlContext, source::AbstractString)
+    for key in _SPEC_LABEL_KEYS
+        haskey(params, key) || continue
+        _toml_located(_toml_at(ctx, string(key))) do
+            _check_spec_label(k, key, params[key], source)
+        end
+    end
+    return nothing
+end
 # A removed stored key's value and its siblings as the refusal names them (`_removed_stored_key_message`):
 # the file's raw values, the stored `nothing` marker read as `nothing`.
 _toml_removed_value(x) = x isa AbstractDict && length(x) == 1 && get(x, "nothing", false) === true ? nothing : x
@@ -1227,6 +1241,7 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         params[sym] = v
     end
     _toml_check_conventions(k, params, ctx, "the snapshot's $(kname) element")
+    _toml_check_labels(k, params, ctx, "the snapshot's $(kname) element")
     return ElementSpec{k}(params)
 end
 
@@ -1431,6 +1446,7 @@ function _toml_line_table(line::ElementSpec{:line}, ids::IdDict, ctx::_TomlConte
     meta = element_meta(:line)
     stored = getfield(line, :params)
     declared = _toml_declared_keys(meta)
+    _toml_check_labels(:line, stored, ctx, "the snapshot writer, line $(repr(nm))")
     for key in sort!(collect(keys(stored)); by=string)
         (key === :name || key === :entries) && continue
         key in declared || _toml_refuse(_toml_at(ctx, string(key)),
@@ -1467,6 +1483,7 @@ function _toml_decode_line(tbl::AbstractDict, id::AbstractString, objects::Abstr
     name = get(tbl, "name", id)
     name isa AbstractString || _toml_refuse(_toml_at(ctx, "name"), "`name` must be a string; got $(repr(name))")
     _toml_check_conventions(:line, own, ctx, "the snapshot's line $(repr(String(name)))")
+    _toml_check_labels(:line, own, ctx, "the snapshot's line $(repr(String(name)))")
     entries = LineEntry[]
     for (i, m) in enumerate(members)
         mctx = _toml_at(ctx, "members[$(i)]")

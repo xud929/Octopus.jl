@@ -51,7 +51,9 @@ rejected with the valid list); genuinely new metadata keys go through
 Dict, which skips the recompile epoch below and leaves an already-built task
 tracking stale physics (2026-08-05 audit, U13-2). Placement keys the compile
 consumes for every kind (offsets, pitches, tilt, `ref_tilt`,
-`misalign_convention`) are always assignable. Every in-place parameter
+`misalign_convention`) are always assignable, and so are the kind-independent
+stored keys (`name`, `numeric_type`, the class form's `template` label, a
+non-empty string; `_KIND_INDEPENDENT_SPEC_KEYS`). Every in-place parameter
 mutation bumps a global
 spec epoch, so tasks already built from this spec recompile their runtime line
 at the next `execute!` — exactly like knob assignment.
@@ -87,6 +89,9 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # (plan step 5b, item (f)); a number equal to 0 or 1 too (plan step 6,
         # the owner's answer 5 of 2026-12-07: a flag is a Bool).
         _check_bool_params(Kind, params)
+        # The class form's label is a non-empty string on every route
+        # (`_check_spec_labels`; plan step 9 part (c), item (a)).
+        _check_spec_labels(Kind, params)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
         spec = new{Kind}(params)
@@ -288,9 +293,11 @@ function _warn_unknown_spec_keys(::Type{ElementSpec{Kind}}, params::Dict{Symbol,
     # own subset, so e.g. `e1` on a quadrupole is read (measured 7.7e-7 shift)
     # and was being reported as untracked.
     extra = _extra_tracked_keys(Val(Kind))
+    # The kind-independent stored keys (`_KIND_INDEPENDENT_SPEC_KEYS`: `name`,
+    # `numeric_type`, the class form's `template` label) are known to every kind.
     unknown = [k for k in keys(params)
                if !haskey(meta.parameters, k) && !(k in _PLACEMENT_PARAM_KEYS) &&
-                  !(k in extra)]
+                  !(k in _KIND_INDEPENDENT_SPEC_KEYS) && !(k in extra)]
     isempty(unknown) && return nothing
     # `maxlog`, because this fires more than once per spec (2026-08-05_b audit,
     # U12-18). The warning lives in the inner constructor -- the right choke
@@ -338,8 +345,9 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     _is_convention_key(Kind, name) &&
         _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
     _check_bool_param(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
+    _check_spec_label(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
     p = getfield(spec, :params)
-    if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS)
+    if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS) && !(name in _KIND_INDEPENDENT_SPEC_KEYS)
         meta = _element_meta_or_nothing(spec)
         if meta !== nothing && !isempty(meta.parameters) &&
            !haskey(meta.parameters, name)
@@ -394,6 +402,8 @@ function set_param!(spec::ElementSpec, key::Symbol, value)
     _refuse_removed_stored_key(spec, key; value=value)
     # A flag is a Bool on this door too (`_check_bool_param`; plan step 6, the owner's answer 5).
     _check_bool_param(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
+    # The class form's label is a non-empty string here too (`_check_spec_label`).
+    _check_spec_label(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # A `nothing` on a reference key reads as absent here too (`_reference_key_reads_absent`).
     if _reference_key_reads_absent(kind(spec), key, value)
         _refuse_masking_reference_key(spec, key, value, () -> "set_param!: $(kind(spec))")
@@ -652,6 +662,87 @@ const _PLACEMENT_PARAMS = (
     ref_tilt=ParamMeta(default=0, unit="rad", type=Real,
         meaning="DESIGN roll of the element about s — geometry, not an error; wraps outside the misalignment, and a :madx alignment error against it is stated in the unrolled design frame"),
 )
+
+"""
+    _SPEC_LABELS, _SPEC_LABEL_KEYS
+    _KIND_INDEPENDENT_PARAMS, _KIND_INDEPENDENT_SPEC_KEYS
+
+The stored keys of an element spec that belong to no kind's physics, ONE
+table every consumer of them reads (plan step 9 part (c), item (a) of the
+addendum after D18 in `docs/design/machine_description.md`): `name`, the
+provenance label; `numeric_type`, the number type the runtime compiles in;
+`template`, the class form's label (`QuadrupoleSpec(Q; name = "QF", k1 =
+1.0)` stores `template = "Q"`, the template's `name`; `_derive_spec`,
+src/elements/templates.jl). Until then `name` and `numeric_type` were spelled
+by hand at each reader. Each consumer decides per key from this table:
+
+- the unknown-key warning (`_warn_unknown_spec_keys`) and an assignment
+  `spec.key = value` (`setproperty!`) accept every key of it on every kind;
+- the snapshot codec declares every key of it (`_toml_declared_keys`,
+  src/lattice/toml.jl) and decodes a key no schema declares by this table's
+  entry (`_toml_element_hint`), so `template = 3` is refused by type;
+- `_SPEC_LABELS` are the labels among them, carried and never consumed: the
+  effectiveness contract's kind-independent exemption
+  (`CARRIED_ELEMENT_PARAMS`, src/contracts/Contracts.jl, built from it with
+  these reasons) and a line's own state (`_line_has_own_state`: a label does
+  not keep a line whole);
+- the placement override guards (`_PLACEMENT_OVERRIDE_GUARDS`,
+  src/elements/beam_line.jl) refuse a label on a placement: `name` by its own
+  guards (a line's structure, an element's provenance path), `template` by
+  `_guard_spec_label` (a label of the spec, not a placement parameter);
+- a `template` value is a non-empty string on every route
+  (`_check_spec_label`).
+
+`name` and `numeric_type` are declared in every kind's schema (spliced from
+`_PLACEMENT_PARAMS`); `template` in none: it is the class form's provenance,
+described on `element_help`'s class-form line and accepted by every kind
+through this table. The suite's tripwire ("Spec labels: every consumer of
+the kind-independent stored keys reads the one table ...",
+test/suite/lattice_machine.jl) calls every consumer on every key.
+"""
+const _SPEC_LABELS = (
+    name="a label carried into beam-line provenance paths and into diagnostics that name an element rather than an index; no tracking kernel reads it, for any kind",
+    template="the class form's label, the name of the template a spec was derived from (QuadrupoleSpec(Q; name = \"QF\", ...) stores template = \"Q\"), provenance written to the snapshot and read back as written; no compile reads it, for any kind",
+)
+const _SPEC_LABEL_KEYS = keys(_SPEC_LABELS)
+const _KIND_INDEPENDENT_PARAMS = (
+    name=_PLACEMENT_PARAMS.name,
+    numeric_type=_PLACEMENT_PARAMS.numeric_type,
+    template=ParamMeta(default=nothing, type=AbstractString,
+        meaning="the name of the template the class form derived this spec from (QuadrupoleSpec(Q; name = \"QF\", ...) stores template = \"Q\"; a chain records the immediate template; no key when the template has no name): provenance, written to the machine snapshot and read back as written, never read by a compile; a non-empty string on every route, refused on a placement override"),
+)
+const _KIND_INDEPENDENT_SPEC_KEYS = keys(_KIND_INDEPENDENT_PARAMS)
+
+"""
+    _check_spec_label(kind, key, value, source) -> nothing
+    _check_spec_labels(kind, params; source) -> nothing
+
+The value rule of the class form's label, `template`, on every route that
+writes one (the flexible form, the door every friendly, typed, class-form
+constructor, keyword rebuild, numeric retyping and the snapshot reader pass;
+an assignment `spec.template = ...`; `set_param!`; the snapshot writer): a
+non-empty `AbstractString`, anything else (a `Symbol`, an empty string, a
+number, `nothing`) refused by name. Every other key passes (`name` keeps its
+own rules). `source` is a `String` or a function returning one.
+"""
+function _check_spec_label(Kind::Symbol, key::Symbol, value, source)
+    key === :template || return nothing
+    (value isa AbstractString && !isempty(value)) && return nothing
+    where = source isa AbstractString ? source : source()
+    meta = get(ELEMENT_META_BY_KIND, Kind, nothing)
+    ctor = meta === nothing ? nothing : meta.friendly_constructor
+    derive = (ctor isa Type && Kind !== :line) ?
+        "Derive the spec through the class form ($(nameof(ctor))(template; name = ...)), which stores it, give" :
+        "Give"
+    throw(ArgumentError(
+        "$(where): template = $(repr(value))::$(typeof(value)) is not a label: `template` is the class form's " *
+        "record of the template a spec was derived from, a non-empty string (the template's name, e.g. " *
+        "template = \"Q\"). $(derive) a non-empty string, or leave the key out"))
+end
+function _check_spec_labels(Kind::Symbol, params::AbstractDict; source=() -> "ElementSpec{$(repr(Kind))}")
+    haskey(params, :template) && _check_spec_label(Kind, :template, params[:template], source)
+    return nothing
+end
 
 """
     _placement_param(key; meaning) -> ParamMeta
@@ -1212,7 +1303,7 @@ Validation checklist:
 - declare the placement keys by splicing `_PLACEMENT_PARAMS...`, or through `_placement_param(:key; meaning=...)` where the kind has more to say about one: `validate_element_metadata` holds every placement entry to the table's unit, default and alternatives, compares EVERY declared default (the example's or not) with the map omitting the parameter compiles to, requires a Symbol or type default to lie within its `alternatives`, and refuses empty descriptions, keywords, meanings and construction help (F-168, F-171, F-172);
 - declare every parameter's value class, `ParamMeta(; type=Real, ...)` (R8d, batch B, 2026-11-26): `Real` for a number that may be a knob expression, `Integer` for a count, `Bool`, `Symbol` for an enum, `AbstractString`, `Type`, `AbstractTrackingMethod`, `Tuple{Vararg{Real}}` for a strength or optics tuple, `Union{Nothing, T}` where the stored value may be `nothing`, an object type for a rule or a record, `Any` only for a deliberately polymorphic parameter; the validator refuses an undeclared one and holds the default, the alternatives and the example's stored value to the declaration, the snapshot codec coerces by it, and `element_help` prints it;
 - declare `rng_consumer = :class` on a kind whose schema declares `rng_id`, and only on such a kind (`validate_element_metadata` holds the equivalence): the flexible form `ElementSpec{kind}(params)` -- the snapshot reader's, the knob resolve's and the override routes' way in -- claims an explicit id under that class in the process registry, as the friendly constructor's `claim_rng_id!` does (R8b, 2026-11-26); the kind's own stored id (auto-assigned for `rng_id = 0`) passes every rebuild silently;
-- the class form `MyElementSpec(template; name, kwargs...)` is installed by the registration itself on a type `friendly_constructor` (R11, 2026-11-26; `_install_class_form!`, `_derive_spec`): keep the all-keyword form accepting every key the kind stores, which the suite's registry-derived tripwire (a no-change derivation of the `example` equals it up to the name) checks for every kind;
+- the class form `MyElementSpec(template; name, kwargs...)` is installed by the registration itself on a type `friendly_constructor` (R11, 2026-11-26; `_install_class_form!`, `_derive_spec`): keep the all-keyword form accepting every key the kind stores, the class form's `template` label included (a kind-independent stored key, `_KIND_INDEPENDENT_SPEC_KEYS`, declared in no schema: pass unknown keywords through to the stored dictionary), which the suite's registry-derived tripwire (a no-change derivation of the `example` equals it up to the name and the label) checks for every kind;
 - the canonical surface is the all-keyword form `MyElementSpec(; all physics keywords...)` (stage 1 of `docs/design/api_reference_and_task_interfaces.md`): a positional convenience `MyElementSpec(x; ...)` forwards to the same builder as the keyword `name_of_x = x` and refuses a keyword of the same name beside it (`_refuse_positional_duplicate`), an exclusivity the keyword form enforces holds on the positional route too, and the typed form `MyElementSpec{T}(...)` refuses an unequal `numeric_type` keyword (`_typed_spec_params` and `_stamp_numeric_type!` do it); the suite's "Element constructors: every friendly constructor's keyword, typed, positional and template spellings ..." testset derives the positional conveniences from the methods and checks every kind;
 - run `validate_element_metadata()`;
 - run `element_help(MyElementSpec)` and `element_help(:my_element)`;
@@ -1913,7 +2004,9 @@ function element_help(query; io::IO=stdout)
         kind_label, "}; name = \"...\", kwargs...) ",
         "derives a new spec of this kind from a template (MAD-X `QF: Q, K1 = 1.0`): a keyword replaces ",
         "its key, a named strength its slot in the stored tuple; the kind, the numeric type and the ",
-        "name are checked by name. See the docstring of ", nameof(class_ctor), ".")
+        "name are checked by name; the result stores the label template = \"<the template's name>\" ",
+        "(provenance, written to the machine snapshot, read by no compile). See the docstring of ",
+        nameof(class_ctor), ".")
 
     schema = parameter_schema(T)
     println(io, "Parameters:")

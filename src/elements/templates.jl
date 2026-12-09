@@ -40,12 +40,21 @@ one given is refused, not converted (a template without one takes the given
 type; none given inherits the template's); `name` is required (the
 `@elements` block supplies the binding name, rule 1; two specs of one name
 would share a provenance path); the result is a new spec and the template is
-never mutated; the snapshot stays flat (a derivation's provenance is not
-recorded). The derived parameters are rebuilt THROUGH the kind's keyword
-constructor, so every check it performs runs on the result.
+never mutated. The result stores `template`, the template's `name` (no key
+when the template has none; a chain records the immediate template; a
+`template` keyword is refused by name, the form records the label itself),
+a kind-independent label (`_KIND_INDEPENDENT_SPEC_KEYS`) that no compile
+reads (a spec with and without it compiles to the same runtime bit for bit),
+kept by every route that copies stored parameters and written by the
+snapshot as `template = "Q"` in the element's table; the snapshot stays flat
+otherwise, every parameter written and the template never looked up (plan
+step 9 part (c), item (a) of the addendum after D18 in
+`docs/design/machine_description.md`). The derived parameters are rebuilt
+THROUGH the kind's keyword constructor, so every check it performs runs on
+the result.
 
     @elements begin
-        QF = quadrupole(RHIC.Q; k1 =  1.0)      # QuadrupoleSpec(RHIC.Q; name = "QF", numeric_type = Float64, k1 = 1.0)
+        QF = quadrupole(RHIC.Q; k1 =  1.0)      # QuadrupoleSpec(RHIC.Q; name = "QF", numeric_type = Float64, k1 = 1.0): template = "Q"
         QD = quadrupole(RHIC.Q; k1 = -1.0)
     end
 """
@@ -68,7 +77,20 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
     haskey(kw, :name) || throw(ArgumentError(
         "$(who)(template; ...): `name` is required on the class form (an `@elements` block " *
         "supplies the binding name); two specs of one name would share a provenance path"))
+    # The label is the form's own record of the template (plan step 9 part (c), item (a)): a
+    # given one would state a template the spec was not derived from.
+    haskey(kw, :template) && throw(ArgumentError(
+        "$(who)(template; ...): template = $(repr(kw[:template])) was given, but the class form records " *
+        "the template it derives from itself (template = the template's name, " *
+        "$(repr(get(getfield(template, :params), :name, nothing)))); drop the keyword, or state a label " *
+        "through the keyword form $(who)(; ..., template = \"...\"), which stores it as given"))
     merged = copy(getfield(template, :params))
+    # The class form's label: the template's `name`, the immediate template of a chain (its own
+    # label replaced); no key when the template has no name.
+    delete!(merged, :template)
+    let label = get(merged, :name, nothing)
+        (label isa AbstractString && !isempty(label)) && (merged[:template] = String(label))
+    end
     stored_T = get(merged, :numeric_type, nothing)
     given_T = get(kw, :numeric_type, nothing)
     if given_T !== nothing && stored_T !== nothing && given_T !== stored_T

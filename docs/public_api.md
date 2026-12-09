@@ -1281,7 +1281,24 @@ resets `h` and `b0`, the RBEND alias (`RBendSpec(template; ...)`) reads its
 template as an RBEND and refolds the faces at the new angle; chains and knob
 expressions are accepted; a wrong kind, a mixed `numeric_type` and a missing
 `name` are refused by name; the template is never mutated and the snapshot
-stores the resulting definition. The stored key of a removed spelling (one
+stores the resulting definition. The derived spec stores the label
+`template`, the template's `name` (`QF` above stores `template = "Q"`; a chain
+records the immediate template; no key when the template has none; a
+`template` keyword on the class form is refused by name, the form records the
+label itself; plan step 9 part (c), item (a) of the addendum after D18 in
+`docs/design/machine_description.md`): a kind-independent stored key beside
+`name` and `numeric_type`, read from one table (`_KIND_INDEPENDENT_SPEC_KEYS`)
+by every consumer of those keys, provenance that no compile reads (a spec
+with and without it compiles to the same runtime bit for bit), kept by the
+keyword rebuild, the flexible form, the numeric retyping, a derived lattice
+and the snapshot, which writes it as `template = "Q"` in the element's table
+and reads it back as written (never looking the template up; the format stays
+3); every friendly constructor and the flexible form accept it as the stored
+form, a non-empty string, anything else refused by name on every route, the
+snapshot's writer included, and a placement override of it is refused by name
+(a label of the spec, not a placement parameter). The MAD-X translator
+flattens a class element (`QF: Q, K1 = 1.0`) into its own parameters, so a
+translated lattice carries no label. The stored key of a removed spelling (one
 table, `_REMOVED_STORED_KEYS`) -- a thin cavity's `beta0`, the radiation
 element's `sigma`, the Gaussian strong beam's `mean` and `hvoffset` (removed in
 the API cleanup), and the PTC finite-length cavities' `beta0` (removed in the
